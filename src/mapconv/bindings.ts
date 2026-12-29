@@ -9,11 +9,13 @@ import type {
 } from "@/content/bindings";
 import type { groundChoices } from "./groundDetail";
 import type {
+  Detail,
   Landform,
   MapFeature,
   MapPatch,
   Material,
   PlacedTile,
+  Strokes,
 } from "./mapDoc";
 import type { PackageFormat } from "./publishName";
 import type { BlendWidth } from "./tileBlend";
@@ -628,6 +630,14 @@ export interface DetailTiles {
   blend: BlendWidth;
 }
 
+/** The materials whose kind of ground detail is used. */
+export type DetailMaterials = {
+  materials?: GroundMaterials;
+  /** Where the ground is painted: the ids of the materials by their place in a square, and the
+   *  names of the squares. */
+  painted?: { order: string[]; squares: Squares };
+};
+
 /** The splat distribution and detail normal map a write would make from the
  *  heightmap picture, as `data:` URLs. */
 export const mcGroundWeights = defineCommand<
@@ -636,7 +646,7 @@ export const mcGroundWeights = defineCommand<
     minHeight: number;
     maxHeight: number;
     tiles?: DetailTiles;
-  },
+  } & DetailMaterials,
   { distribution: string; detailNormals: string }
 >("coilbox-mapconv", "mc_ground_weights");
 
@@ -663,7 +673,7 @@ export const mcWriteSplats = defineCommand<
     choices: GroundChoices;
     tiles?: DetailTiles;
     onProgress: Channel<GroundConverting>;
-  },
+  } & DetailMaterials,
   { files: string[]; mapinfoChanged: boolean }
 >("coilbox-mapconv", "mc_write_splats");
 
@@ -1158,11 +1168,11 @@ export interface TileCut {
   area: { x: number; z: number; sizeX: number; sizeZ: number };
   /** The terrain tiles on the map, from the bottom to the top. */
   tiles: PlacedTile[];
-  /** What covers the author's ground under them. */
+  /** What covers the author's ground under them, and what it is painted with. */
   materials?: GroundMaterials;
   /** The patches over them, from the bottom to the top. */
   patches: MapPatch[];
-  /** What was sculpted, over both. */
+  /** What was sculpted and painted, over both. */
   strokes?: PlacedStrokes;
   /** The ramps and paths over them, from the bottom to the top. */
   landforms?: Landform[];
@@ -1744,33 +1754,41 @@ export interface PlacedPatches {
   patches: MapPatch[];
   /** What the sea floor is painted for, where it is. */
   paint?: SeaPaint;
-  /** What was sculpted, over the patches. */
+  /** What was sculpted and painted, over the patches. */
   strokes?: PlacedStrokes;
   /** The ramps and paths over that, from the bottom to the top. */
   landforms?: Landform[];
+  /** The materials that the ground is painted with. */
+  materials?: Material[];
 }
 
 /** Squares of the map by their key, "column,row". */
 export type Squares = Record<string, string>;
 
-/** The sculpted squares of a map, by the names of their files. */
-export interface PlacedStrokes {
-  heights: Squares;
-}
+/** What the author made with a brush, by the names of its files. `order`, `paint` and the
+ *  others are as `Strokes` in `mapDoc.ts` has them. */
+export type PlacedStrokes = Strokes;
 
-/** Write squares of a project's folder and answer their names. `heights` has the values of
- *  each, as base64. A square with no change in it has no file and answers null. */
+/** The kinds of squares in `.strokes/`. */
+export type StrokeKind = "heights" | "paint" | "rulesOff";
+
+/** Write squares of a project's folder and answer their names. Each has its values as base64.
+ *  A square with nothing in it has no file and answers null. */
 export const mcWriteStrokes = defineCommand<
-  { folder: string; heights: Squares },
-  { heights: Record<string, string | null> }
+  { folder: string } & { [kind in StrokeKind]?: Squares },
+  { [kind in StrokeKind]: Record<string, string | null> }
 >("coilbox-mapconv", "mc_write_strokes");
 
 /** Read squares by their names. `file` is under `coilbox://mapconvthumb/` and has the values
- *  of the squares in `keys`, one after another. A square that cannot be read is in `damaged`
- *  by its key, with why. */
+ *  of `squares`, one after another, `bytes` of each. A square that cannot be read is in
+ *  `damaged`, with why. */
 export const mcReadStrokes = defineCommand<
-  { folder: string; heights: Squares },
-  { file: string; keys: string[]; damaged: Record<string, string> }
+  { folder: string } & { [kind in StrokeKind]?: Squares },
+  {
+    file: string;
+    squares: { of: StrokeKind; key: string; bytes: number }[];
+    damaged: { of: StrokeKind; key: string; why: string }[];
+  }
 >("coilbox-mapconv", "mc_read_strokes");
 
 /** Delete what coilbox wrote in `.strokes/` and `coilbox-map.json` does not name. */
@@ -1823,7 +1841,10 @@ export type MaterialKind =
 export interface GroundMaterials {
   /** The project's folder. */
   folder: string;
-  list: Pick<Material, "id" | "picture" | "tileSize" | "angle">[];
+  list: (Pick<Material, "id" | "picture" | "tileSize" | "angle"> & {
+    /** Where the ground detail follows the materials. */
+    detail?: Detail;
+  })[];
   /** The id of the one that covers the author's ground picture. */
   cover?: string;
 }

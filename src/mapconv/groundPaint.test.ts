@@ -1,0 +1,164 @@
+import { describe, expect, it } from "vitest";
+import { amountsOf } from "./brushShapes";
+import { brushPlaces } from "./brushStamps";
+import {
+  NO_PAINT,
+  PAINT_SQUARE,
+  type Painted,
+  PaintStroke,
+  PLANE,
+  withPaint,
+} from "./groundPaint";
+import { SYMMETRIES } from "./symmetry";
+
+const MAP = { width: 1024, height: 1024 };
+const ORDER = ["a", "b", "c", "d"];
+
+/** A map with these planes at the first value. */
+const paintOf = (values: number[], order = ORDER): Painted => {
+  const square = new Uint8Array(values.length * PLANE);
+  values.forEach((value, n) => {
+    square[n * PLANE] = value;
+  });
+  return { order, squares: new Map([["0,0", square]]) };
+};
+/** All planes at a value of the map. */
+const at = ({ squares }: Pick<Painted, "squares">, x: number, z: number) => {
+  const key = `${Math.floor(x / PAINT_SQUARE)},${Math.floor(z / PAINT_SQUARE)}`;
+  const square = squares.get(key) ?? new Uint8Array();
+  const first = (z % PAINT_SQUARE) * PAINT_SQUARE + (x % PAINT_SQUARE);
+  return Array.from(
+    { length: square.length / PLANE },
+    (_, n) => square[n * PLANE + first],
+  );
+};
+/** The middle of a value of the map. */
+const middle = (x: number, z: number) => ({ x: x * 4 + 2, z: z * 4 + 2 });
+const dot = (stroke: PaintStroke, x: number, z: number, radius: number) => {
+  const place = middle(x, z);
+  stroke.along([[place, place]], radius, true);
+  return stroke;
+};
+
+describe("what a stroke does to a value, by the table of the contract", () => {
+  it.each([
+    [[0, 0, 0, 0], 1, 0.5, [0, 128, 0, 0]],
+    [[0, 128, 0, 0], 1, 0.5, [0, 192, 0, 0]],
+    [[100, 100, 55, 0], 0, 0.5, [177, 50, 28, 0]],
+    [[100, 100, 55, 0], 3, 1, [0, 0, 0, 255]],
+    [[1, 1, 1, 252], 0, 0.01, [4, 1, 1, 249]],
+    [[100, 100, 55, 0], null, 0.5, [50, 50, 28, 0]],
+  ])("%j, plane %s by %d", (before, plane, amount, after) => {
+    const material = plane === null ? null : ORDER[plane];
+    const paint = paintOf(before);
+    const stroke = dot(new PaintStroke(paint, material, amount, MAP), 0, 0, 8);
+    expect(at(stroke, 0, 0)).toEqual(after);
+    const moves = stroke.moves();
+    const kept = moves && at(withPaint(paint, moves), 0, 0);
+    expect([...(kept ?? []), 0, 0, 0, 0].slice(0, 4)).toEqual(after);
+    // What was there stays as it was, for undo.
+    expect(at(paint, 0, 0)).toEqual(before);
+  });
+});
+
+describe("one stroke", () => {
+  it("never goes past its strength where it crosses itself, and the next adds", () => {
+    const cross = (paint: Painted) => {
+      const stroke = new PaintStroke(paint, "a", 0.5, MAP);
+      stroke.along([[middle(20, 40), middle(60, 40)]], 40, false);
+      stroke.along([[middle(40, 20), middle(40, 60)]], 40, false);
+      const moves = stroke.moves();
+      if (!moves) throw new Error("nothing painted");
+      return withPaint(paint, moves);
+    };
+    const once = cross(NO_PAINT);
+    expect(at(once, 40, 40)).toEqual([128]);
+    expect(at(once, 30, 40)).toEqual([128]);
+    expect(at(cross(once), 40, 40)).toEqual([192]);
+  });
+
+  it("has no dots where the pointer went far at once", () => {
+    const stroke = new PaintStroke(NO_PAINT, "a", 1, MAP);
+    stroke.along([[middle(10, 50), middle(240, 70)]], 24, true);
+    for (let x = 10; x <= 240; x++)
+      expect(at(stroke, x, Math.round(50 + ((x - 10) * 20) / 230))).toEqual([
+        255,
+      ]);
+  });
+
+  it("has one value at a hard edge that is part paint", () => {
+    const stroke = dot(new PaintStroke(NO_PAINT, "a", 1, MAP), 50, 50, 30);
+    const row = Array.from({ length: 11 }, (_, n) => at(stroke, 50 + n, 50)[0]);
+    // At 28 elmos of 30 it is full, and at 32 it is not there.
+    expect(row).toEqual([255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0]);
+    const other = dot(new PaintStroke(NO_PAINT, "a", 1, MAP), 50, 50, 32);
+    expect([57, 58, 59].map((x) => at(other, x, 50)[0])).toEqual([255, 128, 0]);
+  });
+
+  it("gives a new material the next plane, and takes the first of two with one name", () => {
+    const paint = paintOf([10, 20], ["a", "b"]);
+    const rock = dot(new PaintStroke(paint, "rock", 1, MAP), 200, 200, 8);
+    const next = withPaint(
+      paint,
+      rock.moves() ?? { material: null, amounts: new Map() },
+    );
+    expect(next.order).toEqual(["a", "b", "rock"]);
+    expect(at(next, 200, 200)).toEqual([0, 0, 255]);
+    // The squares that it did not touch are the very same.
+    expect(next.squares.get("0,0")).toBe(paint.squares.get("0,0"));
+    const twice = paintOf([10, 20], ["a", "a"]);
+    const more = dot(new PaintStroke(twice, "a", 1, MAP), 0, 0, 8).moves();
+    expect(more && at(withPaint(twice, more), 0, 0)).toEqual([255]);
+  });
+
+  it("changes nothing where there is nothing to erase or to add", () => {
+    const erase = new PaintStroke(paintOf([0, 9]), null, 1, MAP);
+    expect(dot(erase, 200, 200, 40).moves()).toBeNull();
+    const full = new PaintStroke(paintOf([255]), "a", 1, MAP);
+    expect(dot(full, 0, 0, 1).moves()).toBeNull();
+    const outside = new PaintStroke(NO_PAINT, "a", 1, MAP);
+    expect(dot(outside, -50, 300, 40).moves()).toBeNull();
+  });
+
+  it("leaves no plane and no order once all is erased", () => {
+    const paint = paintOf([0, 9]);
+    const all = dot(new PaintStroke(paint, null, 1, MAP), 0, 0, 8).moves();
+    expect(all && withPaint(paint, all)).toBe(NO_PAINT);
+  });
+});
+
+describe("the copies of a stroke", () => {
+  it.each(SYMMETRIES.filter((one) => one !== "none"))(
+    "are exact with %s, for a line and for a shape",
+    (symmetry) => {
+      const stroke = new PaintStroke(NO_PAINT, "a", 0.7, MAP);
+      const [a, b] = [
+        { x: 200.0625, z: 130.5 },
+        { x: 331.25, z: 260.125 },
+      ];
+      const ends = [a, b].map((p) => brushPlaces(p, symmetry, 1024, 1024));
+      stroke.along(
+        ends[0].map((from, n) => [from, ends[1][n]]),
+        50,
+        false,
+      );
+      const shape = { amounts: amountsOf("ridge"), angle: 25 };
+      stroke.stamp(
+        brushPlaces({ x: 700, z: 180.5 }, symmetry, 1024, 1024),
+        90,
+        shape,
+      );
+      let painted = 0;
+      for (let z = 0; z < 256; z += 3)
+        for (let x = 0; x < 256; x++) {
+          const own = at(stroke, x, z)[0] ?? 0;
+          if (own > 0) painted++;
+          for (const copy of brushPlaces(middle(x, z), symmetry, 1024, 1024))
+            expect(at(stroke, (copy.x - 2) / 4, (copy.z - 2) / 4)[0] ?? 0).toBe(
+              own,
+            );
+        }
+      expect(painted).toBeGreaterThan(500);
+    },
+  );
+});

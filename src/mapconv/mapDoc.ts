@@ -192,11 +192,18 @@ export interface TileLook {
   seaFloor?: boolean;
 }
 
-/** The ground that the author shaped with a brush. */
+/** The ground that the author shaped and painted with a brush. Each square of the map names
+ *  its file in `.strokes/`, by "column,row" from the north west. */
 export interface Strokes {
-  /** The changed squares of 64 by 64 heights, by "column,row" from the north west. Each
-   *  names its file in `.strokes/`. Absent with none. */
+  /** The changed squares of 64 by 64 heights. Absent with none. */
   heights?: Record<string, string>;
+  /** The ids of the materials that the ground is painted with, by their place in a square of
+   *  paint. No place changes while there is paint. Two can have one material. */
+  order?: string[];
+  /** The painted squares, each with a value for every 4 elmos. Absent with none. */
+  paint?: Record<string, string>;
+  /** Where the rules of Automatic ground are kept off. */
+  rulesOff?: Record<string, string>;
   /** Any field this version does not know. */
   [unknown: string]: unknown;
 }
@@ -705,21 +712,30 @@ function patch(v: unknown, path: string): MapPatch {
   };
 }
 
-function strokes(v: unknown, path: string): Strokes {
-  const raw = record(v, path);
-  if (raw.heights === undefined) return raw;
-  const squares = record(raw.heights, `${path}.heights`);
-  const heights: Record<string, string> = {};
-  for (const [key, name] of Object.entries(squares)) {
-    const at = `${path}.heights["${key}"]`;
+/** Squares of the map, each with the name of its file. */
+function squares(v: unknown, path: string): Record<string, string> {
+  const named: Record<string, string> = {};
+  for (const [key, name] of Object.entries(record(v, path))) {
+    const at = `${path}["${key}"]`;
     if (!/^(0|[1-9]\d*),(0|[1-9]\d*)$/.test(key))
       fail(at, "at a column and a row");
     const file = text(name, at);
-    heights[key] = /^[0-9a-f]{64}$/.test(file)
+    named[key] = /^[0-9a-f]{64}$/.test(file)
       ? file
       : fail(at, "64 digits from 0 to f");
   }
-  return { ...raw, heights };
+  return named;
+}
+
+function strokes(v: unknown, path: string): Strokes {
+  const raw = record(v, path);
+  const read: Strokes = { ...raw };
+  for (const kind of ["heights", "paint", "rulesOff"] as const)
+    if (raw[kind] !== undefined)
+      read[kind] = squares(raw[kind], `${path}.${kind}`);
+  if (raw.order !== undefined)
+    read.order = each(raw.order, `${path}.order`, text);
+  return read;
 }
 
 /** The number fields `keys`, each of them more than 0, or 0 as well with `zero`. */

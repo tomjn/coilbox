@@ -1,19 +1,22 @@
 // @vitest-environment happy-dom
 /**
  * The strokes of an open project (issue #7354): reading the squares that the document names,
- * and writing those of a stroke before the document changes.
+ * and writing those of a stroke before the document changes. Strokes of paint (issue #7360)
+ * wait in the same line.
  */
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { useCallback, useMemo, useState } from "react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Squares } from "./bindings";
+import { type Painted, PLANE } from "./groundPaint";
+import type { Material, Strokes } from "./mapDoc";
 import { useStepHistory } from "./pages/components/useStepHistory";
 import type { StrokeMoves } from "./strokeHeights";
-import { type Remake, useStrokes } from "./useStrokes";
+import { type NewStrokes, type Remake, useStrokes } from "./useStrokes";
 
 const m = vi.hoisted(() => ({
   /** The files, by their names. */
-  files: new Map<string, Int32Array>(),
+  files: new Map<string, Int32Array | Uint8Array>(),
   damaged: {} as Record<string, string>,
   /** What the cache has. */
   cache: new ArrayBuffer(0),
@@ -27,17 +30,25 @@ vi.mock("./bindings", () => ({
   mcCleanStrokes: m.clean,
 }));
 
-const nameOf = (values: Int32Array) => {
+const nameOf = (values: Int32Array | Uint8Array) => {
   const changed = [...values.entries()].filter(([, value]) => value !== 0);
   return changed.map(([at, value]) => `${at}=${value}`).join(" ") || null;
 };
-const store = (text: string) => {
+const store = (of: string, text: string) => {
   const bytes = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
-  const values = new Int32Array(bytes.buffer);
+  const values = of === "paint" ? bytes : new Int32Array(bytes.buffer);
   const name = nameOf(values);
   if (name) m.files.set(name, values);
   return name;
 };
+type Asked = { heights?: Squares; paint?: Squares };
+const each = <T,>(
+  { heights, paint }: Asked,
+  make: (of: string, key: string, value: string) => T,
+) =>
+  Object.entries({ heights, paint }).flatMap(([of, squares]) =>
+    Object.entries(squares ?? {}).map(([key, value]) => make(of, key, value)),
+  );
 
 beforeEach(() => {
   m.files.clear();
@@ -45,26 +56,33 @@ beforeEach(() => {
   m.read.mockReset();
   m.write.mockReset();
   m.clean.mockClear();
-  m.read.mockImplementation(async ({ heights }: { heights: Squares }) => {
-    const keys = Object.keys(heights).filter((key) => !(key in m.damaged));
-    const all = keys.map((key) => m.files.get(heights[key]));
-    const out = new Int32Array(keys.length * 4096);
-    all.forEach((values, n) => {
-      if (!values) throw new Error(`no ${heights[keys[n]]}`);
-      out.set(values, n * 4096);
+  m.read.mockImplementation(async (asked: Asked) => {
+    const all = each(asked, (of, key, name) => ({ of, key, name }));
+    const parts: number[] = [];
+    const squares = all.flatMap(({ of, key, name }) => {
+      if (key in m.damaged) return [];
+      const values = m.files.get(name);
+      if (!values) throw new Error(`no ${name}`);
+      parts.push(...new Uint8Array(values.buffer));
+      return [{ of, key, bytes: values.byteLength }];
     });
-    m.cache = out.buffer;
-    const damaged = Object.entries(m.damaged);
+    m.cache = Uint8Array.from(parts).buffer;
     return {
-      ...{ file: "s.bin", keys },
-      damaged: Object.fromEntries(damaged.filter(([key]) => key in heights)),
+      ...{ file: "s.bin", squares },
+      damaged: all.flatMap(({ of, key }) =>
+        key in m.damaged ? [{ of, key, why: m.damaged[key] }] : [],
+      ),
     };
   });
-  m.write.mockImplementation(async ({ heights }: { heights: Squares }) => ({
-    heights: Object.fromEntries(
-      Object.entries(heights).map(([key, text]) => [key, store(text)]),
-    ),
-  }));
+  m.write.mockImplementation(async (asked: Asked) => {
+    const names: Record<string, Record<string, string | null>> = {
+      ...{ heights: {}, paint: {}, rulesOff: {} },
+    };
+    each(asked, (of, key, text) => {
+      names[of][key] = store(of, text);
+    });
+    return names;
+  });
   vi.stubGlobal("fetch", async () => ({ arrayBuffer: async () => m.cache }));
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -96,15 +114,17 @@ function mount(start?: Squares) {
       const strokes = steps[steps.length - 1];
       const samples = useMemo(() => ({ width: 129, height: 129 }), []);
       const change = useCallback(
-        (heights: Squares) =>
+        ({ heights = {} }: NewStrokes) =>
           setSteps((all) => [
             ...all,
             Object.keys(heights).length ? heights : undefined,
           ]),
         [],
       );
+      const named = useMemo(() => strokes && { heights: strokes }, [strokes]);
       const ground = useStrokes({
-        ...{ folder, ready: true, revision, strokes, samples, change },
+        ...{ folder, ready: true, revision, samples, change },
+        strokes: named,
       });
       const undo = () => setSteps((all) => all.slice(0, -1));
       return { ...ground, strokes, steps: steps.length, undo };
@@ -334,12 +354,17 @@ it("answers null where another project was opened meanwhile", async () => {
 });
 
 /** The same with the page's history, which undo and redo go through. */
-function mountWithHistory() {
+function mountWithHistory(start: Strokes = {}) {
   const hook = renderHook(() => {
-    const [strokes, setStrokes] = useState<Squares>();
+    const [strokes, setStrokes] = useState<Strokes>(start);
     const samples = useMemo(() => ({ width: 129, height: 129 }), []);
-    const change = (next: Squares) => {
-      const place = (to: typeof strokes) => () => setStrokes(to);
+    const change = ({ heights, painted }: NewStrokes) => {
+      const next: Strokes = {
+        ...strokes,
+        ...(heights && { heights }),
+        ...(painted && { paint: painted.squares, order: painted.order }),
+      };
+      const place = (to: Strokes) => () => setStrokes(to);
       place(next)();
       history.push({ undo: place(strokes), redo: place(next) });
     };
@@ -348,7 +373,7 @@ function mountWithHistory() {
       ...{ strokes, samples, change },
     });
     const history = useStepHistory(ground);
-    return { ...ground, strokes, history };
+    return { ...ground, strokes, history, put: setStrokes };
   });
   const now = () => hook.result.current;
   const stroke = (by: number) => now().add(moves({ "0,0": by }));
@@ -356,7 +381,9 @@ function mountWithHistory() {
   const settles = (at: number) =>
     waitFor(() => {
       expect(now().saving).toBe(false);
-      expect(now().strokes?.["0,0"] ?? null).toBe(at ? `0=${at}` : null);
+      expect(now().strokes.heights?.["0,0"] ?? null).toBe(
+        at ? `0=${at}` : null,
+      );
       expect(height()).toBe(at);
     });
   return { now, stroke, settles };
@@ -467,4 +494,138 @@ it("remakes what an undo leaves that waits for a stroke", async () => {
   const answer = remaking(now);
   await waitFor(() => expect(answer).toEqual({ names: { "0,0": "0=6" } }));
   await settles(3);
+});
+
+describe("paint", () => {
+  const material = (id: string) => ({ id }) as Material;
+  /** A stroke at full strength on the first value of the square 0,0. */
+  const painting = (id: string | null, amount = 1) => ({
+    moves: {
+      material: id,
+      amounts: new Map([
+        [
+          "0,0",
+          Float32Array.from({ length: PLANE }, (_, n) => (n ? 0 : amount)),
+        ],
+      ]),
+    },
+    material: id === null ? null : material(id),
+  });
+  const file = (planes: number[]) => {
+    const values = new Uint8Array(planes.length * PLANE);
+    planes.forEach((value, n) => {
+      values[n * PLANE] = value;
+    });
+    const name = nameOf(values) ?? "";
+    m.files.set(name, values);
+    return name;
+  };
+  /** What there is of each material at the first value. */
+  const shown = ({ painted }: { painted: Painted }) => {
+    const square = painted.squares.get("0,0");
+    return painted.order.map((id, n) => [id, square?.[n * PLANE] ?? 0]);
+  };
+  const done = (now: () => { saving: boolean }) => idle(now);
+
+  it("is read with the heights, at the plane of its material", async () => {
+    m.files.set("0=5", square({ 0: 5 }));
+    const { now } = mountWithHistory({
+      ...{ heights: { "0,0": "0=5" }, order: ["sand", "rock"] },
+      paint: { "0,0": file([10, 20]) },
+    });
+    expect(now().paintReady).toBe(false);
+    await waitFor(() => expect(now().paintReady).toBe(true));
+    expect(shown(now())).toEqual([
+      ["sand", 10],
+      ["rock", 20],
+    ]);
+    expect(now().changes?.[0]).toBe(5);
+    expect(m.read).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows at once, and gives a material the next plane when it is first used", async () => {
+    const { now } = mountWithHistory();
+    act(() => now().paint(painting("sand")));
+    expect(shown(now())).toEqual([["sand", 255]]);
+    expect(now().strokes).toEqual({});
+    act(() => now().paint(painting("rock", 0.5)));
+    await done(now);
+    expect(shown(now())).toEqual([
+      ["sand", 128],
+      ["rock", 127],
+    ]);
+    expect(now().strokes).toEqual({
+      order: ["sand", "rock"],
+      paint: { "0,0": `0=128 ${PLANE}=127` },
+    });
+  });
+
+  it("keeps its order with strokes of height, and undoes them one by one", async () => {
+    const { now, stroke, settles } = mountWithHistory();
+    act(() => {
+      stroke(3);
+      now().paint(painting("sand"));
+      stroke(10);
+    });
+    await settles(13);
+    expect(shown(now())).toEqual([["sand", 255]]);
+    act(() => now().history.undo());
+    await settles(3);
+    expect(shown(now())).toEqual([["sand", 255]]);
+    act(() => now().history.undo());
+    await waitFor(() => expect(shown(now())).toEqual([]));
+    expect(now().changes?.[0]).toBe(3);
+    act(() => {
+      now().history.redo();
+      now().paint(painting("sand", 0.5));
+      now().history.undo();
+    });
+    await done(now);
+    await waitFor(() => expect(shown(now())).toEqual([["sand", 255]]));
+  });
+
+  it("has no order once the last of it is erased, and starts afresh", async () => {
+    const { now } = mountWithHistory();
+    act(() => {
+      now().paint(painting("sand"));
+      now().paint(painting(null));
+    });
+    await done(now);
+    expect(now().strokes).toEqual({ order: [], paint: {} });
+    expect(m.write).toHaveBeenCalledTimes(1);
+    act(() => now().paint(painting("rock")));
+    await done(now);
+    expect(now().strokes.order).toEqual(["rock"]);
+  });
+
+  it("follows a material that another one took the place of, and reads no file for it", async () => {
+    const paint = { "0,0": file([10]) };
+    const { now } = mountWithHistory({ order: ["sand"], paint });
+    await waitFor(() => expect(now().paintReady).toBe(true));
+    act(() => now().put({ order: ["rock"], paint }));
+    await waitFor(() => expect(shown(now())).toEqual([["rock", 10]]));
+    expect(m.read).toHaveBeenCalledTimes(1);
+  });
+
+  it("goes when it cannot be written, and keeps the order for squares that cannot be read", async () => {
+    m.damaged = { "1,0": "it is not a PNG" };
+    const { now } = mountWithHistory({
+      order: ["sand"],
+      paint: { "0,0": file([10]), "1,0": file([20]) },
+    });
+    await waitFor(() => expect(now().paintReady).toBe(true));
+    expect(now().paintDamaged).toEqual({ "1,0": "it is not a PNG" });
+    expect(now().damaged).toEqual({});
+    m.write.mockRejectedValueOnce(new Error("the disk is full"));
+    act(() => now().paint(painting("sand")));
+    await done(now);
+    expect(now().error).toBe("the disk is full");
+    expect(shown(now())).toEqual([["sand", 10]]);
+    act(() => now().paint(painting(null)));
+    await done(now);
+    expect(now().strokes).toEqual({
+      order: ["sand"],
+      paint: { "1,0": file([20]) },
+    });
+  });
 });

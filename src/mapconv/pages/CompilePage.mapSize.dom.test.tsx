@@ -106,7 +106,10 @@ vi.mock("../bindings", () => ({
   mcCleanStrokes: async () => ({ removed: [] }),
   mcReadStrokes: async ({ heights }: { heights: Record<string, string> }) => ({
     file: Object.values(heights).join(" "),
-    ...{ keys: Object.keys(heights), damaged: {} },
+    squares: Object.keys(heights).map((key) => ({
+      ...{ of: "heights", key, bytes: 16384 },
+    })),
+    damaged: [],
   }),
   mcWriteStrokes: m.writeStrokes,
   mcCancel: m.cancel,

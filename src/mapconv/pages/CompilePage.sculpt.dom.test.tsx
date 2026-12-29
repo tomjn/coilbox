@@ -299,7 +299,7 @@ describe("a stroke", () => {
 
 it("goes with the sea level, which writes the two heights alone", async () => {
   m.doc = { strokes: { heights: { "0,0": NAME } } };
-  m.read.mockResolvedValue({ file: "", keys: [], damaged: {} });
+  m.read.mockResolvedValue({ file: "", squares: [], damaged: [] });
   await setup();
   const [terrain] = screen.getAllByRole("button", { name: /^Terrain/ });
   fireEvent.click(terrain);
@@ -325,8 +325,10 @@ describe("Make symmetric", () => {
     values[20 * 64 + 20] = 20 * 64;
     values[4096 + 20 * 64 + 40] = -10 * 64;
     m.read.mockImplementation(async ({ heights }) => ({
-      ...{ file: "strokes.bin", damaged: {} },
-      keys: Object.keys(heights),
+      ...{ file: "strokes.bin", damaged: [] },
+      squares: Object.keys(heights).map((key) => ({
+        ...{ of: "heights", key, bytes: 16384 },
+      })),
     }));
     const preview = new Uint16Array(129 * 129).fill(32768);
     vi.stubGlobal("fetch", async (url: string) => ({
@@ -389,8 +391,8 @@ describe("Make symmetric", () => {
     await start();
     cleanup();
     m.read.mockResolvedValue({
-      ...{ file: "", keys: [] },
-      damaged: { "0,0": "it is not a PNG" },
+      ...{ file: "", squares: [] },
+      damaged: [{ of: "heights", key: "0,0", why: "it is not a PNG" }],
     });
     await setup();
     fireEvent.click(button("Symmetry"));
@@ -513,7 +515,7 @@ describe("the panel", () => {
 
   it("takes all sculpting away as one step", async () => {
     m.doc = { strokes: { heights: { "0,0": NAME, "1,1": OTHER }, more: 1 } };
-    m.read.mockResolvedValue({ file: "", keys: [], damaged: {} });
+    m.read.mockResolvedValue({ file: "", squares: [], damaged: [] });
     await setup();
     const clear = button("Clear sculpting");
     await waitFor(() => expect(clear.getAttribute("aria-disabled")).toBeNull());
@@ -555,8 +557,8 @@ describe("the panel", () => {
 it("lists what cannot be read of the strokes", async () => {
   m.doc = { strokes: { heights: { "0,0": NAME, "1,1": OTHER } } };
   m.read.mockResolvedValue({
-    ...{ file: "", keys: ["1,1"] },
-    damaged: { "0,0": "it is not there" },
+    ...{ file: "", squares: [{ of: "heights", key: "1,1", bytes: 16384 }] },
+    damaged: [{ of: "heights", key: "0,0", why: "it is not there" }],
   });
   vi.stubGlobal("fetch", async () => ({
     arrayBuffer: async () => new ArrayBuffer(64 * 64 * 4),
