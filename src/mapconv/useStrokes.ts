@@ -27,6 +27,7 @@ import {
   withMoves,
   withSquares,
 } from "./strokeHeights";
+import { useCleanedFolder } from "./useCleanedFolder";
 
 const NONE: Squares = {};
 const SQUARE_BYTES = SQUARE * SQUARE * 4;
@@ -183,19 +184,9 @@ export function useStrokes({
   const [error, setError] = useState<string | null>(null);
   const [turn, setTurn] = useState(0);
 
-  // The files that nothing names, which undo needed until the project was closed. None is
-  // written before that is over, or it could be deleted before the document names it.
-  const cleaned = useRef<{ folder: string; done: Promise<unknown> } | null>(
-    null,
+  const cleaned = useCleanedFolder(folder, ready, (opts) =>
+    mcCleanStrokes(opts),
   );
-  useEffect(() => {
-    if (!folder || !ready || cleaned.current?.folder === folder) return;
-    // They stay until the next time where this fails.
-    const done = Promise.resolve()
-      .then(() => mcCleanStrokes({ folder }))
-      .catch(() => {});
-    cleaned.current = { folder, done };
-  }, [folder, ready]);
 
   // Does the next thing there is to do, and is run again when that is over.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `turn` says that something ended or was added
@@ -289,7 +280,7 @@ export function useStrokes({
         squareOf(values, key, samples),
       ]);
       try {
-        await cleaned.current?.done;
+        await cleaned();
         const written = await writeSquares(folder, squares);
         // Taken away meanwhile.
         if (!isOpen() || pending.current[0] !== one) return;
@@ -353,45 +344,48 @@ export function useStrokes({
     setError(null);
     inTurn("change", () => latest.current.change(NONE));
   }, [inTurn]);
-  const remake = useCallback(async (make: Remake) => {
-    const { folder, of, isReady } = latest.current;
-    // There is no document to change.
-    if (!isReady) return NONE;
-    for (;;) {
-      await new Promise<void>((resolve) => {
-        waiting.current.push(resolve);
-        setTurn((n) => n + 1);
-      });
-      const { samples, strokes } = latest.current;
-      const isOpen = () => latest.current.isReady && latest.current.of === of;
-      if (!isOpen() || !samples) return null;
-      const { values, damaged } = held.current;
-      const fault = strokeFaultText(damaged);
-      if (fault) throw new Error(fault);
-      if (!values) return NONE;
-      const { kept, changed } = newSquares(
-        { changes: values, map: samples, names: strokes },
-        make(values, samples),
-      );
-      const written: Record<string, string | null> = {};
-      if (changed.size > 0) {
-        await cleaned.current?.done;
-        Object.assign(written, await writeSquares(folder, changed));
+  const remake = useCallback(
+    async (make: Remake) => {
+      const { folder, of, isReady } = latest.current;
+      // There is no document to change.
+      if (!isReady) return NONE;
+      for (;;) {
+        await new Promise<void>((resolve) => {
+          waiting.current.push(resolve);
+          setTurn((n) => n + 1);
+        });
+        const { samples, strokes } = latest.current;
+        const isOpen = () => latest.current.isReady && latest.current.of === of;
+        if (!isOpen() || !samples) return null;
+        const { values, damaged } = held.current;
+        const fault = strokeFaultText(damaged);
+        if (fault) throw new Error(fault);
+        if (!values) return NONE;
+        const { kept, changed } = newSquares(
+          { changes: values, map: samples, names: strokes },
+          make(values, samples),
+        );
+        const written: Record<string, string | null> = {};
+        if (changed.size > 0) {
+          await cleaned();
+          Object.assign(written, await writeSquares(folder, changed));
+        }
+        if (!isOpen()) return null;
+        // A stroke or an undo meanwhile. A stroke is in `held` before the document is drawn.
+        if (
+          pending.current.length > 0 ||
+          held.current.values !== values ||
+          latest.current.strokes !== strokes
+        )
+          continue;
+        const names = Object.entries(written).flatMap(([key, name]) =>
+          name ? [[key, name]] : [],
+        );
+        return { ...kept, ...Object.fromEntries(names) };
       }
-      if (!isOpen()) return null;
-      // A stroke or an undo meanwhile. A stroke is in `held` before the document is drawn.
-      if (
-        pending.current.length > 0 ||
-        held.current.values !== values ||
-        latest.current.strokes !== strokes
-      )
-        continue;
-      const names = Object.entries(written).flatMap(([key, name]) =>
-        name ? [[key, name]] : [],
-      );
-      return { ...kept, ...Object.fromEntries(names) };
-    }
-  }, []);
+    },
+    [cleaned],
+  );
 
   const isRead = held.current.of === of;
   return {
