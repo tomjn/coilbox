@@ -129,7 +129,7 @@ function copyFor(square: Uint8Array | undefined, plane: number | null) {
 }
 
 /** A square without the empty planes at its end. */
-function trimmed(square: Uint8Array): Uint8Array {
+export function trimmed(square: Uint8Array): Uint8Array {
   let end = square.length;
   while (end > 0 && square[end - 1] === 0) end--;
   const length = Math.ceil(end / PLANE) * PLANE;
@@ -253,11 +253,11 @@ export class PaintStroke {
     });
   }
 
-  /** Paints one stamp of a shape, with its copies. */
+  /** Paints one stamp of a shape, or of a round brush, with its copies. */
   stamp(
     places: readonly BrushPlace[],
     radius: number,
-    shape: TurnedShape,
+    shape?: TurnedShape,
   ): HeightRect[] {
     return places.flatMap((place) => {
       const { x, z } = place;
