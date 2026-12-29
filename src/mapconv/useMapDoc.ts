@@ -47,6 +47,8 @@ const NONE: State = { status: "none", doc: NO_DOC, history: emptyHistory };
 const LOADING: State = { ...NONE, status: "loading" };
 
 export interface UseMapDoc {
+  /** Writes the last change if it still waits, and answers once the file has it. */
+  written: () => Promise<void>;
   doc: MapDoc;
   /** What the files that the project writes call it. Undefined until
    *  `keepProjectId`. */
@@ -179,14 +181,15 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
       flush(folderPath);
     };
   }, [folderPath, reads, commit, flush]);
+  const written = useCallback(async () => {
+    if (folderPath) flush(folderPath);
+    await writes.current;
+  }, [folderPath, flush]);
   // Closing the app does not unmount the page.
   useEffect(() => {
     if (!folderPath) return;
-    return onBeforeExit(async () => {
-      flush(folderPath);
-      await writes.current;
-    });
-  }, [folderPath, flush]);
+    return onBeforeExit(written);
+  }, [folderPath, written]);
   const readAgain = useCallback(() => setReads((n) => n + 1), []);
 
   const saveSoon = useCallback(() => {
@@ -273,6 +276,7 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
     missing: state.missing === true,
     change,
     readAgain,
+    written,
     undo,
     redo,
     canUndo: ready && state.history.past.length > 0,

@@ -77,7 +77,7 @@ function mount(change: Partial<SculptBrush> = {}) {
   const props: SculptBrush = {
     ...{ handle, active: true, worldWidth: WORLD, worldHeight: WORLD },
     ...{ symmetry: "none", heights: ground, under: ground, changes: null },
-    paint: null,
+    ...{ paint: null, weathering: null, wear: 1 },
     ...{ radius: 80, speed: 64, way: "raise", passes: 30, levelHeight: null },
     ...{ onStroke, onReached: vi.fn(), onPickHeight: vi.fn() },
     ...{ bare: change.heights ?? ground, landforms: [], onCovered: vi.fn() },
@@ -161,6 +161,44 @@ describe("a press that is held", () => {
     send("pointerup", 200, 304);
     expect(moved(200, 304)).toBeGreaterThan(6);
     expect(moved(824, 304)).toBe(moved(200, 304));
+  });
+});
+
+describe("Weather", () => {
+  const moves = new Int32Array(129 * 129).fill(-5 * 64);
+
+  it("starts no stroke and turns no camera while it is worked out", () => {
+    const { send, controls, show, onStroke } = mount({ way: "weather" });
+    send("pointerdown", 512, 512);
+    expect(controls.enabled).toBe(false);
+    frame(100);
+    send("pointerup", 512, 512);
+    expect(show).not.toHaveBeenCalled();
+    expect(onStroke).not.toHaveBeenCalled();
+    expect(controls.enabled).toBe(true);
+  });
+
+  it("goes to where it leads and no further", () => {
+    const { send, moved } = mount({
+      ...{ way: "weather", weathering: { moves, from: null } },
+    });
+    send("pointerdown", 512, 512);
+    for (let n = 0; n < 40; n++) frame(50);
+    send("pointerup", 512, 512);
+    expect(moved(512, 512)).toBe(-5);
+  });
+
+  it("goes only the rest of the way where an earlier stroke has been", () => {
+    const { send, moved } = mount({
+      ...{ way: "weather", weathering: { moves, from: null } },
+      changes: new Int32Array(129 * 129).fill(-4 * 64),
+      // 4 elmos lower than the ground under it.
+      heights: level(32768 - Math.round((4 / 200) * 65535)),
+    });
+    send("pointerdown", 512, 512);
+    for (let n = 0; n < 40; n++) frame(50);
+    send("pointerup", 512, 512);
+    expect(moved(512, 512)).toBe(-1);
   });
 });
 

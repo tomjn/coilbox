@@ -55093,6 +55093,19 @@ msgstr ""
 msgid "Weapons this project owns. Copy one out of {gameName}, change it here, then equip it into any unit's slot on that unit's Weapons tab."
 msgstr ""
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgctxt "the ground"
+msgid "Weather"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Weather preview"
+msgstr ""
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "Weather the whole map"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Weaves while circling"
 msgstr ""
@@ -55782,6 +55795,10 @@ msgstr ""
 msgid "Whole"
 msgstr ""
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "Whole map"
+msgstr ""
+
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/pages/components/ReplayBuildOrders.tsx
 #: src/content/pages/components/ReplayHeatWindow.tsx
@@ -56185,6 +56202,10 @@ msgstr ""
 
 #: src/lego/pages/components/GameScriptPanel.tsx
 msgid "Worked out from what moved"
+msgstr ""
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "Working out how the ground wears"
 msgstr ""
 
 #: src/content/pages/components/AdvantageChart.tsx

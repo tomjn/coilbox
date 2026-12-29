@@ -51,6 +51,10 @@ const m = vi.hoisted(() => ({
     maxHeight?: number;
   },
   images: vi.fn(),
+  /** Holds the answer of the worker that weathers back until it is done. */
+  weathers: null as Promise<void> | null,
+  /** What runs when the app is asked to close. */
+  closing: new Set<() => unknown>(),
   heightFile: vi.fn(async (_: { tiles: object }) => ({
     path: "/m/coilbox-tiles-view.png",
     minHeight: 0,
@@ -58,6 +62,12 @@ const m = vi.hoisted(() => ({
   })),
 }));
 
+vi.mock("@/lib/beforeExit", () => ({
+  onBeforeExit: (flush: () => unknown) => {
+    m.closing.add(flush);
+    return () => m.closing.delete(flush);
+  },
+}));
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
 vi.mock("../bindings", () => ({
   mcInspectProject: () => Promise.reject(new Error("not mocked")),
@@ -98,6 +108,7 @@ vi.mock("../bindings", () => ({
     ...{ width: 129, height: 129 },
   }),
   mcMirrorImages: m.images,
+  mcResizeLeft: async () => ({ files: [] }),
 }));
 vi.mock("@tauri-apps/api/core", () => ({
   Channel: class {
@@ -145,6 +156,18 @@ vi.mock("./components/MapPreview3D", () => ({
     return null;
   },
 }));
+vi.mock("../playabilityJobs", async (original) => {
+  const jobs = await original<typeof import("../playabilityJobs")>();
+  return {
+    ...jobs,
+    weatherOffThread: async (
+      ...args: Parameters<typeof jobs.weatherOffThread>
+    ) => {
+      await m.weathers;
+      return jobs.weatherOffThread(...args);
+    },
+  };
+});
 vi.mock("./components/useSculptBrush", () => ({
   useSculptBrush: (opts: SculptBrush) => {
     m.brush = opts;
@@ -259,7 +282,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   localStorage.clear();
-  Object.assign(m, { doc: null, saved: [], brush: null });
+  Object.assign(m, { doc: null, saved: [], brush: null, weathers: null });
   m.compile.mockReset();
   m.write.mockReset();
   m.read.mockReset();
@@ -286,6 +309,36 @@ describe("a stroke", () => {
     await waitFor(() => expect(shownThere()).toBeCloseTo(50, 1));
     await waitFor(() => expect(saved()?.strokes).toBeUndefined());
     expect(button("Undo").disabled).toBe(true);
+  });
+
+  it("is in the project's file before the app closes", async () => {
+    let write = (_: object) => {};
+    m.write.mockReturnValue(
+      new Promise((resolve) => {
+        write = resolve;
+      }),
+    );
+    await setup();
+    await sculpt();
+    await waitFor(() => expect(m.write).toHaveBeenCalled());
+    const closed = vi.fn();
+    const close = Promise.all([...m.closing].map((flush) => flush()));
+    void close.then(closed);
+    await act(() => new Promise((done) => setTimeout(done, 50)));
+    expect(closed).not.toHaveBeenCalled();
+    await act(async () => write({ heights: { "0,0": NAME } }));
+    await waitFor(() => expect(closed).toHaveBeenCalled());
+    expect(saved()?.strokes).toEqual({ heights: { "0,0": NAME } });
+  });
+
+  it("does not hold the app open once the page has gone", async () => {
+    m.write.mockReturnValue(new Promise(() => {}));
+    await setup();
+    await sculpt();
+    await waitFor(() => expect(m.write).toHaveBeenCalled());
+    const close = Promise.all([...m.closing].map((flush) => flush()));
+    cleanup();
+    await close;
   });
 
   it("goes when it cannot be written, and the panel says why", async () => {
@@ -637,4 +690,138 @@ it("lists what cannot be read of the strokes", async () => {
       "A square of the sculpted ground cannot be read: it is not there",
     ),
   ).toBeTruthy();
+});
+
+describe("Weather the whole map", () => {
+  /** A steep hill in the north west, which has been written. */
+  const withHill = async (doc: object = {}) => {
+    m.doc = { ...doc };
+    await setup();
+    await waitFor(() => expect(m.brush?.active).toBe(true));
+    await act(async () => {
+      const { under, bare, changes, onStroke } = m.brush as SculptBrush;
+      if (!bare || !under) throw new Error("no ground");
+      const stroke = new Stroke(under, changes, bare.words);
+      stroke.stamp([{ x: 256, z: 256 }], 100, 45);
+      onStroke(stroke.moves(), null);
+    });
+    await waitFor(() => expect(saved()?.strokes?.heights).toBeTruthy());
+    fireEvent.click(panel().getByRole("radio", { name: "Weather" }));
+  };
+  const ask = async () => {
+    fireEvent.click(
+      panel().getByRole("button", { name: "Weather the whole map" }),
+    );
+    await screen.findByText("Weather preview");
+  };
+  const words = () => m.view.heightWords?.words as Uint16Array;
+
+  it("shows a preview that writes nothing, and Cancel leaves no trace", async () => {
+    await withHill();
+    const before = words().slice();
+    const writes = m.write.mock.calls.length;
+    await ask();
+    expect(words()).not.toEqual(before);
+    expect(m.brush?.active).toBe(false);
+    expect(screen.queryByRole("button", { name: "Compile" })).toBeNull();
+    fireEvent.click(button("Cancel"));
+    expect(words()).toEqual(before);
+    expect(m.brush?.active).toBe(true);
+    expect(button("Compile")).toBeTruthy();
+    expect(m.write).toHaveBeenCalledTimes(writes);
+  });
+
+  it("is kept as it was shown, as one step", async () => {
+    await withHill();
+    const before = words().slice();
+    m.write.mockResolvedValue({ heights: { "0,0": OTHER } });
+    await ask();
+    const shown = words().slice();
+    fireEvent.click(button("Keep"));
+    expect(screen.queryByText("Weather preview")).toBeNull();
+    expect(words()).toEqual(shown);
+    await waitFor(() => expect(saved()?.strokes?.heights?.["0,0"]).toBe(OTHER));
+    // The square of the hill is read again.
+    m.read.mockResolvedValue({ file: "", squares: [], damaged: [] });
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(saved()?.strokes?.heights?.["0,0"]).toBe(NAME));
+    expect(before).not.toEqual(shown);
+  });
+
+  it("leaves no way to another preview while it is worked out", async () => {
+    let answer = () => {};
+    m.weathers = new Promise((resolve) => {
+      answer = resolve;
+    });
+    await withHill({ symmetry: "eastWest" });
+    for (const name of [/^Symmetry/, /^Map size/])
+      fireEvent.click(screen.getAllByRole("button", { name })[0]);
+    const make = () => button("Make symmetric");
+    await waitFor(() => expect(make().disabled).toBe(false));
+    const side = () =>
+      within(
+        screen.getByRole("group", { name: /^Map size units to add/ }),
+      ).getAllByRole<HTMLInputElement>("spinbutton")[0];
+    fireEvent.click(
+      panel().getByRole("button", { name: "Weather the whole map" }),
+    );
+    expect(screen.queryByText("Weather preview")).toBeNull();
+    expect(make().disabled).toBe(true);
+    expect(side().disabled).toBe(true);
+    await act(async () => answer());
+    await screen.findByText("Weather preview");
+    expect(make().disabled).toBe(true);
+    expect(screen.getAllByRole("button", { name: "Keep" })).toHaveLength(1);
+    fireEvent.click(button("Cancel"));
+    expect(make().disabled).toBe(false);
+    expect(side().disabled).toBe(false);
+  });
+
+  it("does less at a lower strength", async () => {
+    await withHill();
+    const before = words().slice();
+    await ask();
+    const far = () =>
+      words().reduce((sum, word, at) => sum + Math.abs(word - before[at]), 0);
+    const whole = far();
+    const field = within(panel().getByRole("group", { name: "Whole map" }));
+    const strength = field.getByRole("textbox", { name: "Strength" });
+    fireEvent.change(strength, { target: { value: "50" } });
+    fireEvent.keyDown(strength, { key: "Enter" });
+    fireEvent.blur(strength);
+    expect(far() / whole).toBeCloseTo(0.5, 1);
+  });
+
+  it("leaves a ramp on top as it is", async () => {
+    await withHill({
+      landforms: [
+        {
+          ...RAMP,
+          from: { x: 160, z: 256, height: 50 },
+          to: { x: 360, z: 256, height: 90 },
+        },
+      ],
+    });
+    const before = words().slice();
+    await ask();
+    const along = Array.from({ length: 21 }, (_, n) => 32 * 129 + 22 + n);
+    expect(along.map((at) => words()[at])).toEqual(
+      along.map((at) => before[at]),
+    );
+    expect(words()).not.toEqual(before);
+  });
+
+  it("goes when the ground changes, and when another way is chosen", async () => {
+    await withHill();
+    await ask();
+    fireEvent.click(panel().getByRole("radio", { name: "Raise" }));
+    expect(screen.queryByText("Weather preview")).toBeNull();
+    fireEvent.click(panel().getByRole("radio", { name: "Weather" }));
+    expect(screen.queryByText("Weather preview")).toBeNull();
+    await ask();
+    fireEvent.click(button("Undo"));
+    await waitFor(() =>
+      expect(screen.queryByText("Weather preview")).toBeNull(),
+    );
+  });
 });

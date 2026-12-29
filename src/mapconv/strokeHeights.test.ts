@@ -9,7 +9,12 @@ import {
   serializeMapDoc,
 } from "./mapDoc";
 import { type LaidPatch, PatchHeights } from "./patchHeights";
-import { type Heights, heightsOf } from "./playability";
+import {
+  type Heights,
+  heightsOf,
+  maxSlopeValue,
+  slopeMap,
+} from "./playability";
 import {
   addRect,
   heightOn,
@@ -23,6 +28,7 @@ import {
   withStrokes,
 } from "./strokeHeights";
 import { mirrored, ringOf, SYMMETRIES, type Symmetry } from "./symmetry";
+import { weathered } from "./weather";
 
 const NAME = "a".repeat(64);
 
@@ -377,6 +383,97 @@ describe("Level", () => {
     for (let n = 0; n < 5; n++) stroke.level([middle], 80, 400, 50);
     expect(stroke.reached).toBe("max");
   });
+});
+
+describe("Weather", () => {
+  const SIDE = 129;
+  const WORLD = (SIDE - 1) * 8;
+  const middle = { x: 512, z: 512 };
+
+  /** The same hill on each side, and how far each height of it is to move, in elmos. */
+  const hills = (symmetry: Symmetry) => {
+    const flat = level(SIDE, 20, -100, 700);
+    const raised = new Stroke(flat, null, flat.words);
+    const places = [{ x: 400, z: 440 }];
+    raised.stamp(
+      [...places, ...mirrored(places[0], symmetry, WORLD, WORLD)],
+      300,
+      200,
+    );
+    const words = raised.words.slice();
+    const ground = heightsOf({ ...flat, words }, -100, 700);
+    const moves = weathered({ heights: ground, tiles: null, symmetry });
+    return { ground, moves, whole: (at: number) => moves[at] / 64 };
+  };
+
+  it("stops at the weathering, however long it is held", () => {
+    const { ground, moves, whole } = hills("none");
+    const stroke = new Stroke(ground, null, ground.words);
+    for (let n = 0; n < 200; n++) stroke.weather([middle], 480, whole, 0.1);
+    const changes = changesOf(stroke, ground);
+    const far = [...changes].filter(
+      (change, at) =>
+        Math.abs(change) > Math.abs(moves[at]) + 1 || change * moves[at] < 0,
+    );
+    expect(far).toEqual([]);
+    const near = [...moves.keys()].filter(
+      (at) => Math.hypot((at % SIDE) - 64, Math.floor(at / SIDE) - 64) < 40,
+    );
+    const done = near.filter((at) => Math.abs(changes[at] - moves[at]) <= 1);
+    expect(done.length / near.length).toBeGreaterThan(0.95);
+  });
+
+  it("does as much in half a second at the full strength as in one at half", () => {
+    const { ground, whole } = hills("none");
+    const weatheredIn = (frames: number, by: number) => {
+      const stroke = new Stroke(ground, null, ground.words);
+      for (let n = 0; n < frames; n++) stroke.weather([middle], 300, whole, by);
+      return changesOf(stroke, ground);
+    };
+    const [fast, slow] = [weatheredIn(30, 1 / 60), weatheredIn(60, 1 / 120)];
+    const off = fast.map((change, at) => Math.abs(change - slow[at]));
+    expect(Math.min(...fast)).toBeLessThan(-3 * 64);
+    expect(Math.max(...off)).toBeLessThan(64);
+  });
+
+  it("leaves no gentle ground too steep at the edge of the brush", () => {
+    const { ground, whole } = hills("none");
+    const stroke = new Stroke(ground, null, ground.words);
+    for (let n = 0; n < 60; n++)
+      stroke.weather([{ x: 480, z: 500 }], 64, whole, 1 / 60);
+    const after = heightsOf({ ...ground, words: stroke.words }, -100, 700);
+    const [was, is] = [slopeMap(ground).slope, slopeMap(after).slope];
+    const limit = maxSlopeValue(15);
+    const steep = [...was.keys()].filter(
+      (at) => was[at] <= limit && is[at] > maxSlopeValue(15.2),
+    );
+    expect(steep).toEqual([]);
+    expect(stroke.moves().size).toBeGreaterThan(0);
+  });
+
+  it.each(SYMMETRIES.filter((one) => one !== "none"))(
+    "gives the mirror image for %s, also where the copies meet",
+    (symmetry) => {
+      const { ground, whole } = hills(symmetry);
+      const stroke = new Stroke(ground, null, ground.words);
+      const at = { x: 472, z: 400 };
+      const places = [at, ...mirrored(at, symmetry, WORLD, WORLD)];
+      for (let n = 0; n < 5; n++) stroke.weather(places, 200, whole, 0.1);
+      const changes = changesOf(stroke, ground);
+      expect(changes.some((change) => change !== 0)).toBe(true);
+      for (let z = 0; z < SIDE; z++)
+        for (let x = 0; x < SIDE; x++)
+          for (const copy of mirrored(
+            { x: x * 8, z: z * 8 },
+            symmetry,
+            WORLD,
+            WORLD,
+          ))
+            expect(changes[(copy.z / 8) * SIDE + copy.x / 8]).toBe(
+              changes[z * SIDE + x],
+            );
+    },
+  );
 });
 
 describe("the end of the range", () => {
