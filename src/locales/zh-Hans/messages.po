@@ -59942,6 +59942,13 @@ msgstr "无法读取地图文件夹。{failure}"
 msgid "The map for this warpath could not be generated."
 msgstr "无法生成此征途的地图。"
 
+#. placeholder {0}: formatNumber(featureCount)
+#. placeholder {1}: formatNumber(MANY_FEATURES)
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The map has {0} features. A match gets slow above {1}."
+msgstr "地图上有 {0} 个物体。超过 {1} 个时，对局会变慢。"
+
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "The map has fewer than two start positions."

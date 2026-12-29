@@ -135,6 +135,9 @@ export interface ProblemInputs {
   rulesFaults?: Record<string, string>;
   /** And where the rules of Automatic features are kept off. */
   featuresFaults?: Record<string, string>;
+  /** Whether Compile stops for those, as it does while there is a rule whose features are
+   *  written. Only Map size and Make symmetric do otherwise. */
+  featuresFaultsStop?: boolean;
   /** The joins of terrain tiles that do not fit, or only nearly do. */
   joins?: Join[];
   /** The worlds of terrain tiles that the map's settings do not suit. */
@@ -775,6 +778,7 @@ function strokeProblems({
   paintFaults = {},
   rulesFaults = {},
   featuresFaults = {},
+  featuresFaultsStop = false,
 }: ProblemInputs): Problem[] {
   const found = [
     [strokeFaultText(strokeFaults), "sculpt", strokeFaults],
@@ -787,7 +791,9 @@ function strokeProblems({
     // The squares of each kind are as large.
     const [key] = Object.keys(faults);
     const [x, z] = key.split(",").map((at) => (Number(at) + 0.5) * SQUARE * 8);
-    return [{ level: "error", text, where: { tool, at: { x, z } } }];
+    const stops = faults !== featuresFaults || featuresFaultsStop;
+    const level = stops ? "error" : "warning";
+    return [{ level, text, where: { tool, at: { x, z } } }];
   });
 }
 

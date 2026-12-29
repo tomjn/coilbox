@@ -42,6 +42,11 @@ import { mirroredFeature, type Symmetry } from "./symmetry";
  *  `rts/Sim/Misc/GlobalConstants.h`. The wrecks of a match are among them. */
 export const MOST_FEATURES = 32_000;
 
+/** Above this many features on a map a match gets slow: the last count measured that kept over
+ *  half the frames a second of the bare map. That was the engine in a window on an M1 Pro, with
+ *  Metal Factions trees on a map of 16 by 16, seen from half way up. */
+export const MANY_FEATURES = 12_000;
+
 export interface FeatureJob {
   rules: readonly FeatureRule[];
   ground: GroundParts;

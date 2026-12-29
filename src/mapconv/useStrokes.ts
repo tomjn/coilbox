@@ -75,7 +75,7 @@ const only = (of: StrokeKind, all: Readonly<Record<string, string>>): Squares =>
       return kind === of ? [[key, value]] : [];
     }),
   );
-const hasAny = (squares: Squares | undefined) =>
+export const hasAny = (squares: Squares | undefined) =>
   Object.keys(squares ?? NONE).length > 0;
 const sameOrder = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((id, n) => id === b[n]);

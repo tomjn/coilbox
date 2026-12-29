@@ -59942,6 +59942,13 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση των φακέλων �
 msgid "The map for this warpath could not be generated."
 msgstr "Δεν ήταν δυνατή η δημιουργία του χάρτη για αυτό το Μονοπάτι Μάχης."
 
+#. placeholder {0}: formatNumber(featureCount)
+#. placeholder {1}: formatNumber(MANY_FEATURES)
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The map has {0} features. A match gets slow above {1}."
+msgstr "Ο χάρτης έχει {0} αντικείμενα. Πάνω από {1}, ένας αγώνας γίνεται αργός."
+
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "The map has fewer than two start positions."

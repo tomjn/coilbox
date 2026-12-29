@@ -270,9 +270,9 @@ Coilbox keeps what you sculpt and paint in `.strokes/` in the project folder, wh
 
 #### Weather
 
-Weather makes smooth hills look natural. Rain cuts gullies into the slopes and carries the soil down, and the soil settles at the foot. Raise a few rough hills first, then weather them.
+Weather makes smooth hills look natural. Rain cuts gullies into the slopes and carries the soil down. The soil comes to rest at the foot, as low aprons where the gullies come out. Soil that runs into water, onto a terrain tile or off the map is lost. Raise a few rough hills first, then weather them.
 
-- With the brush, hold the mouse button down on a hill. The ground stops at its natural depth, however long you hold the button. Press again to wear it further.
+- With the brush, hold the mouse button down on a hill. The ground stops at its natural depth, however long you hold the button. Press again to wear it further. A brush as large as the hill is enough, because the soil runs on past the edge of the brush.
 - To do the whole map at once, set the Strength above Weather the whole map and select it. The 3D view shows a preview, and you can still change the Strength. Select Keep or Cancel in the bar at the bottom. Keep is one step for undo. Choosing another tool drops the preview, and so does any change of the ground.
 
 The same ground always gets the same gullies.
@@ -281,9 +281,9 @@ Some ground keeps its shape:
 
 - Ground under water stays as it is, and the waterline does not move.
 - Terrain tiles keep their own heights, and ramps and paths stay on top.
-- Ground of up to 22.5 degrees never gets steeper than that, which a hovercraft with the engine's default `maxSlope` of 15 can climb. The flat top of a cliff stays flat.
+- Ground of up to 22.5 degrees never gets steeper than that, which a hovercraft with the engine's default `maxSlope` of 15 can climb. Steeper ground can get steeper still. The flat top of a cliff stays flat.
 
-If a unit of your game climbs less than 22.5 degrees, look at the [Passable](#layers) layer after you select Keep.
+Weathering can close a way up a hill. After you select Keep, look at the [Passable](#layers) layer for each kind of unit that has to get up there, whatever it can climb. A unit that climbs more than 22.5 degrees may use ground that got too steep for it. One that climbs less can lose gentle ground too. To open the way again, add a [ramp](#ramps) or undo.
 
 With Mirror what I place on, every side gets the same gullies. On a map whose sides differ, they are those of the side that wears most, so they can run across a slope on the others. Turn Mirror what I place off to weather such a map.
 
@@ -332,7 +332,7 @@ One stroke is one step for undo. Press Escape during a stroke to give it up. Wit
 
 Paint lies over everything else on the ground but the marks, and stays where it is when you move a tile or a patch under it. See [What lies on top of what](#what-lies-on-top-of-what).
 
-Keep a rule off and Let it back in work on Automatic ground and [Automatic features](#automatic-features) with the same brush. [Keep a rule off](#keep-a-rule-off) says how.
+Keep a rule off and Let it back in work on [Automatic ground](#automatic-ground) and [Automatic features](#automatic-features) with the same brush. [Keep a rule off](#keep-a-rule-off) says how.
 
 If you change the Tile size, the Angle or the Ground detail of a material, all ground that is painted with it changes. A map can be painted with 16 materials, and those of ramps and paths count too. After that the lists have only those.
 
@@ -804,7 +804,7 @@ Ground detail follows the materials of the rules. Compile writes the ground to `
 
 Let it back in does the opposite. With a Strength below 100 the rule stays there in part. Each stroke is one step for undo, and Mirror what I place on copies it to the other side. The area belongs to its place on the map, and stays if you turn the rule off and on again. Map size, a copy of the map and Make symmetric take it along as they do the paint.
 
-While Features is chosen, the 3D view shows in red where they are kept off. The features go once the stroke has ended. With a Strength below 100 only some of them do.
+While Features is chosen, the 3D view shows in red where they are kept off. The features go once the stroke has ended. With a Strength below 100 only some of them do. On a map with a [symmetry](#symmetry) they go on all sides, also with Mirror what I place off. If the project has such an area, you can choose Features without a rule too.
 
 ### Automatic features
 
@@ -837,7 +837,7 @@ You cannot select or move the features of a rule. Select Make them mine to turn 
 
 Features that you place by hand are never moved. If your project has a features file, the first rule takes its features into the project in the same step. A list for a feature placer that you wrote yourself stays as it is, and so do its features. The panel says how many there are, because the 3D view does not show them once there is a rule. Lines of the file that cannot be read are listed before that, because they are not on the map from then on.
 
-A new rule for trees has a larger Spacing on a map above 16 by 16, so that it does not make too many. The engine has room for 32,000 features on a map. Those you placed, those on the points of overlays and the wrecks of a match all count. If the rules would go over that they make none, and the list of problems says so. Compile then stops until you raise a Spacing or lower a Density, unless you chose Do not write them.
+A new rule for trees has a larger Spacing on a map above 16 by 16, so that it does not make too many. The engine has room for 32,000 features on a map. Those you placed, those on the points of overlays and the wrecks of a match all count. If the rules would go over that they make none, and the list of problems says so. Compile then stops until you raise a Spacing or lower a Density, unless you chose Do not write them. Above 12,000 features a match gets slow, so the section and the list of problems warn you then.
 
 The rules need a Min height and a Max height under Terrain. Without them Compile stops and says so.
 
