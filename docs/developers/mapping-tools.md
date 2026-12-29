@@ -99,6 +99,7 @@ The tool rail picks what a click or drag on the stage does. Each tool except Sel
 - Patches (P) puts your own pictures on parts of the ground. See [Patches](#patches).
 - Sculpt (S) raises and lowers the ground with a brush. See [Sculpt](#sculpt).
 - Ramp (A) makes an even slope between two points of the ground. See [Ramps](#ramps).
+- Path (C) raises, cuts or levels the ground along a line of points, such as a ridge, a river bed or a road. See [Paths](#paths).
 - Metal (M) places, moves and deletes metal spots. See [Metal](#metal).
 - Points (O) places spots that a game can use as it likes, such as oil wells. See [Points](#points).
 - Features (F) places, scatters and imports trees, rocks and other features. See [Features](#features).
@@ -108,11 +109,11 @@ The tool rail picks what a click or drag on the stage does. Each tool except Sel
 
 A key does nothing while you type in a field, while a list, a menu or a drawer is open, or while a mouse button is held down on the map. It does nothing with Ctrl, Cmd or Alt held. The key is the letter that your keyboard layout types, so with a layout that has no Latin letters, such as Russian or Greek, switch to one that has them or use the buttons.
 
-Tiles, Patches, Ramp, Metal, Points, Features and Start boxes work alike:
+Tiles, Patches, Ramp, Path, Metal, Points, Features and Start boxes work alike:
 
 - A thick white line is round what is selected, and a thin green line shows what a click would place. A dashed line is a mirrored copy of either. A start box keeps its team's colour, and the white line beside it is thicker when it is selected.
 - Press Escape once to put down what you are placing, or to drop what is selected. Press it again to leave the tool. If you put a tile or a feature down, the one you placed last is selected, and the next Escape still leaves the tool. If you change that one first, the next Escape drops it.
-- The arrow keys move what is selected. A press is 128 elmos for a tile, 16 for a metal spot, a point or a start box, and 8 for a patch, a ramp or a feature. A key you hold down is one step for undo.
+- The arrow keys move what is selected. A press is 128 elmos for a tile, 16 for a metal spot, a point or a start box, and 8 for a patch, a ramp, a path or a feature. A key you hold down is one step for undo.
 - Delete on the keyboard, or the Delete button in the panel, removes what is selected.
 - The cross beside a name in the panel does what Escape does there.
 
@@ -163,7 +164,7 @@ With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetr
 
 The sculpting goes with the ground when you use [Map size](#make-the-map-larger-or-smaller), also onto a copy of the map. On ground that you cut off it goes, and it does not come back if you add ground there later. [Make symmetric](#symmetry) copies it with the heights of the side you keep. One undo brings back all of it.
 
-[Ramps](#ramps) lie over what you sculpt. The panel says so when a stroke goes under one.
+[Ramps](#ramps) and [paths](#paths) lie over what you sculpt. The panel says so when a stroke goes under one.
 
 Coilbox keeps the sculpting in `.strokes/` in the project folder, which is not part of the map's package. Compile puts it in the map, and leaves your own heightmap as it is.
 
@@ -184,6 +185,32 @@ A ramp stays a ramp, so you can change it at any time. When you move or delete o
 A ramp stops at Min height and Max height, and the panel says when it does. The Sea level slider moves the heights of ramps with the rest of the map.
 
 With Mirror what I place on, a ramp gets its copies, and they change with it. If you change one with the switch off, it is on its own from then on. Where a ramp crosses its own copy, the ground goes between the two, so it does not have the slope that is shown there.
+
+### Paths
+
+A path changes the ground along a line of points. Use one for a ridge, a river bed or a road. The Path tool needs a Min height and a Max height under Terrain, and the panel says which is missing.
+
+1. Select the Path tool, and click the ground for each point. The stage shows where the next click goes. A drag still turns the view while you draw. Backspace takes the last point back.
+2. Press Enter, or click the last point again, to end the path. A double click adds a point and ends the path there. Escape ends it too.
+3. Say what the path does to the ground. A new path changes nothing until you do.
+
+There are three ways to set the height:
+
+- Raise or lower adds Raise by to the ground along the path. Type a number below 0 for a river bed.
+- One height brings the ground to the Height you type.
+- Height of each point goes evenly from the height of one point to that of the next, as a road does. The points start at the height of the ground. Click a point to type its height.
+
+Click a path to select it. Then drag a point to move it, or drag the path between its points to move all of it. Click the line to put a point in there, and press Delete to take the chosen point away. Without a chosen point, Delete removes the path. Add points carries on from the end. Each point you add is one step for undo.
+
+Curved takes the path through its points in a curve. With it off, the parts between the points are straight. Width is how wide the flat middle is, and Side slope width is how far beside it the path takes to reach the ground. A point can have a Width of its own. Empty that field to give it the path's again.
+
+Rough edges moves the edge of the flat middle in and out, so that it does not look drawn with a ruler. Strength is how far it moves at most, and Size is how long its bends are. The map gets the same edge each time you compile it. When you drag a point of a long path, the edge behind that point follows once the pointer stops.
+
+While a path does not use the height of each point, a point you move takes the height of the ground at its new place. With Height of each point on, it keeps the height it has.
+
+Like a ramp, a path stays a path that you can change at any time, and stops at Min height and Max height. It is in the same list as the ramps, and the one that is higher in the list lies over the others. A path that crosses itself changes the ground there once.
+
+With Mirror what I place on, a path gets its copies, with their rough edges mirrored too. Where a path meets its own copy, Raise or lower counts once, so a river is not twice as deep there.
 
 ### Metal
 
@@ -469,7 +496,7 @@ Select the question mark beside a field to read what it does. Many also have Lea
 
 ### Make the map larger or smaller
 
-Map size in the panel adds ground at any side of a map that you have already worked on, or cuts ground off. Everything on the map stays where it is on the ground: what you sculpted, ramps, terrain tiles, patches, metal spots, points, start positions, start boxes, features and marks.
+Map size in the panel adds ground at any side of a map that you have already worked on, or cuts ground off. Everything on the map stays where it is on the ground: what you sculpted, ramps, paths, terrain tiles, patches, metal spots, points, start positions, start boxes, features and marks.
 
 1. Open Map size.
 2. Under Map size units to add, type how much to add at West, East, North or South. One unit is 512 elmos. Type a minus to cut ground off, such as -2. The panel gives the new size, and the stage draws a line round it and colours the ground that goes red. If part of the new map is out of view, the view moves back to show all of it. Clear the numbers to get your own view back. The width and the height must each be an even number of units.
@@ -477,7 +504,7 @@ Map size in the panel adds ground at any side of a map that you have already wor
 4. If you add ground, set the Width of the slope. The new ground starts at the height of the old edge and reaches its own height over this distance. The old ground does not change.
 5. Select Apply.
 
-What you have placed on ground that you cut off goes with it. The panel counts it before you select Apply, and Undo brings it back. A terrain tile, a patch or a ramp stays while a part of it is on the map, and shows in full if you make the map larger again. A start box that reaches over the new edge is cut to the edge. If a team has no start left it is taken out, and the teams after it move up. Min height and Max height stay as they are, also when you cut off the highest hill.
+What you have placed on ground that you cut off goes with it. The panel counts it before you select Apply, and Undo brings it back. A terrain tile, a patch, a ramp or a path stays while a part of it is on the map, and shows in full if you make the map larger again. A start box that reaches over the new edge is cut to the edge. If a team has no start left it is taken out, and the teams after it move up. Min height and Max height stay as they are, also when you cut off the highest hill.
 
 If the map has a symmetry, sides that belong together change together. With Ring those are west with east, and north with south. Turn off Keep the symmetry to change one alone. Apply then sets Symmetry to None, and what you have placed stays.
 
@@ -497,7 +524,7 @@ Terrain tiles do not grow. If you covered the map with Fill, use Fill again to c
 
 ### Extend the map with a copy of itself
 
-Map size can fill the new ground with the map that is already there. You can build one half or one quarter of a map and get the rest from it. A copy takes the ground, the heights, what you sculpted, ramps, the metal, type and grass maps, terrain tiles, patches, metal spots, points, start positions, start boxes, features and marks. Each overlay is copied by itself. Your map stays as it is in one part of the new map.
+Map size can fill the new ground with the map that is already there. You can build one half or one quarter of a map and get the rest from it. A copy takes the ground, the heights, what you sculpted, ramps, paths, the metal, type and grass maps, terrain tiles, patches, metal spots, points, start positions, start boxes, features and marks. Each overlay is copied by itself. Your map stays as it is in one part of the new map.
 
 1. Open Map size and set New ground to Copy of the map.
 2. Under West or east, choose the Side that a copy goes on, or No copy. Do the same under North or south. With a copy both ways the new map has four parts. The one in the corner lies the one copy's way after the other's.
@@ -536,13 +563,13 @@ Where two tiles that do not fit meet at the old edge, the ground there can chang
 
 Pick the symmetry under Symmetry: Left to right, Top to bottom, both of those at once, the two diagonals, Half turn, Quarter turn or Ring. The diagonals and Quarter turn need a square map. The stage draws the axis as a dashed blue line, or as a dashed ring at the middle for a turn.
 
-With Mirror what I place on, the Metal, Points, Features, Start boxes, Tiles, Patches and Ramp tools put a copy on the other side of everything you place, move or delete. The Sculpt tool does the same to the ground on the other side. The copy of a point starts with the same value and kind. If you change either later, only the point you selected changes. A tile or a patch that reaches over the axis gets no copy. A ramp that reaches over it does. With Left to right and top to bottom, a tile or a patch that reaches over a single axis gets a copy across the other, and only one that reaches over both gets none. Cut a tile takes only the square you drag. The copies of what is selected have a dashed line round them, so you can see what else will change.
+With Mirror what I place on, the Metal, Points, Features, Start boxes, Tiles, Patches, Ramp and Path tools put a copy on the other side of everything you place, move or delete. The Sculpt tool does the same to the ground on the other side. The copy of a point starts with the same value and kind. If you change either later, only the point you selected changes. A tile or a patch that reaches over the axis gets no copy. A ramp or a path that reaches over it does. With Left to right and top to bottom, a tile or a patch that reaches over a single axis gets a copy across the other, and only one that reaches over both gets none. Cut a tile takes only the square you drag. The copies of what is selected have a dashed line round them, so you can see what else will change.
 
 Ring is for a map with 3 sides, or with 5 or more, and works on a map of any shape. Type the number of Sides, from 3 to 255. The map is divided into that many equal slices round its middle, and the 3D view draws the lines between them. Each slice has a number, counted clockwise from north. When you zoom out too far for all the numbers to fit, some of them are hidden.
 
 With Mirror what I place on, what you put in one slice gets a copy in each of the others, turned to match:
 
-- A copy that would be outside the map is left out, as happens near the corners. For a start box that is when any of its corners would be outside, and for a patch or a ramp when its middle would be. The panel says how many copies are left out.
+- A copy that would be outside the map is left out, as happens near the corners. For a start box that is when any of its corners would be outside, and for a patch, a ramp or a path when its middle would be. The panel says how many copies are left out.
 - If you move something so that a copy would leave the map, that copy goes. It comes back when you move the thing to where the copy fits again. All the copies of a metal spot, point or feature are then made again, so an amount, value or kind that you gave one of them alone is lost. Undo brings it back. A start box that comes back is the last in the list.
 - Terrain tiles turn only by quarter turns, so they get no copies in a ring. Fill the map covers the map as it does with no symmetry.
 - Make symmetric is not there for Ring.
@@ -551,7 +578,7 @@ For 2 sides use Half turn, and for 4 sides on a square map use Quarter turn.
 
 Make symmetric copies one side of the map onto the other, or one quarter onto the other three. Choose the Side to keep and a Blend width to soften the join, and the stage shows a preview. Keep writes mirrored copies of the source images, with `-sym` in their names, and mirrors what you have placed. Cancel throws the preview away.
 
-The sculpted ground on the side you keep is copied to the others, and Blend width softens its join too. Terrain tiles, patches and ramps go by their middle. One whose middle is on the side you keep stays and gets its copies, with the features that came with it. One on another side goes. A tile or a patch that reaches over the axis stays as it is, so the two sides can differ there. The preview shows the tiles, the patches and the ramps as they will be. The features, metal spots, points and start positions move when you select Keep. Each overlay is copied by itself. One undo takes all of it back.
+The sculpted ground on the side you keep is copied to the others, and Blend width softens its join too. Terrain tiles, patches, ramps and paths go by their middle. One whose middle is on the side you keep stays and gets its copies, with the features that came with it. One on another side goes. A tile or a patch that reaches over the axis stays as it is, so the two sides can differ there. The preview shows the tiles, the patches, the ramps and the paths as they will be. The features, metal spots, points and start positions move when you select Keep. Each overlay is copied by itself. One undo takes all of it back.
 
 ### The action bar
 
