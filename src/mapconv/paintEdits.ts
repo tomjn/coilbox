@@ -17,7 +17,7 @@ import {
   trimmed,
 } from "./groundPaint";
 import type { MapPoint } from "./mapDoc";
-import { type KeepRule, keptBy, keptOf } from "./mirrorPlaced";
+import { type KeepRule, keptBy, sourceNumberBy } from "./mirrorPlaced";
 import { symmetryCopies } from "./placedCopies";
 import type { Resized } from "./resizePlaced";
 
@@ -135,6 +135,7 @@ export function mirroredPaint(
   if (copies.length === 0 || squares.size === 0) return squares;
   const between = copies.some(({ way }) => way.turn % 1 !== 0);
   const isKept = keptBy(rule);
+  const numberOf = sourceNumberBy(rule);
   // The place itself comes first.
   const sources = [(at: MapPoint) => at, ...copies.map(({ at }) => at)].map(
     sourceOf,
@@ -153,13 +154,7 @@ export function mirroredPaint(
 
   /** The number of the source of a value. */
   const choose = (column: number, row: number) =>
-    keptOf(
-      sources.map((source) => {
-        const { x, z } = placeIn(source, column, row);
-        return { x: x * PAINT_STEP, z: z * PAINT_STEP };
-      }),
-      rule,
-    );
+    numberOf(middleOf(column, row));
 
   /** Whether there is paint where the values of a square can come from. */
   const hasPaint = (west: number, north: number) =>

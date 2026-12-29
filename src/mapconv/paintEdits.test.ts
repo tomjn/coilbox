@@ -7,7 +7,7 @@ import { copiedPaint, mirroredPaint, movedPaint } from "./paintEdits";
 import { symmetryCopies } from "./placedCopies";
 import { resizedBy } from "./resizePlaced";
 import type { Side } from "./resizeSides";
-import { mirrored, ringOf, SYMMETRIES, type Symmetry } from "./symmetry";
+import { mirrored, type NamedSymmetry, ringOf, SYMMETRIES } from "./symmetry";
 
 const NONE = { west: 0, east: 0, north: 0, south: 0 };
 /** The elmos of a map of so many units. */
@@ -135,13 +135,24 @@ describe("the paint of a map with a copy beside it", () => {
 });
 
 const SIDES = SYMMETRIES.flatMap((symmetry) =>
-  sidesOf(symmetry).map((keep): [Symmetry, MirrorKeep] => [symmetry, keep]),
+  sidesOf(symmetry).map((keep): [NamedSymmetry, MirrorKeep] => [
+    symmetry,
+    keep,
+  ]),
 );
 const ruleOf = (
-  symmetry: Symmetry,
+  symmetry: NamedSymmetry,
   keep: MirrorKeep,
   { width, height }: Sides,
 ): KeepRule => ({ symmetry, keep, worldWidth: width, worldHeight: height });
+const sliceOf = (
+  sides: number,
+  slice: number,
+  { width, height }: Sides,
+): KeepRule => ({
+  ...{ symmetry: ringOf(sides), slice },
+  ...{ worldWidth: width, worldHeight: height },
+});
 const middle = (x: number, z: number): MapPoint => ({
   ...{ x: (x + 0.5) * 4, z: (z + 0.5) * 4 },
 });
@@ -240,8 +251,8 @@ describe("the paint made symmetric in a ring", () => {
   const MAP = mapOf(2, 2);
 
   it("is at the place of each copy, with an edge as hard", () => {
-    const rule = ruleOf(ringOf(5), "north", MAP);
-    const spot = { x: 560, z: 200 };
+    const rule = sliceOf(5, 0, MAP);
+    const spot = { x: 696, z: 256 };
     const away = (p: MapPoint, to: MapPoint) =>
       Math.hypot(p.x - to.x, p.z - to.z);
     const before = fill(MAP, 1, (x, z) =>
@@ -266,7 +277,7 @@ describe("the paint made symmetric in a ring", () => {
   it.each([3, 4, 7])(
     "has nothing of the other slices, also at the lines between them, with %i",
     (sides) => {
-      const rule = ruleOf(ringOf(sides), "north", MAP);
+      const rule = sliceOf(sides, sides - 1, MAP);
       const isKept = keptBy(rule);
       const before = fill(MAP, 1, (x, z) => (isKept(middle(x, z)) ? 200 : 90));
       const sourceOf = sourcesBy(rule);

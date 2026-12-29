@@ -26,6 +26,7 @@ const PROPS: Props = {
     heightmap: "/m/heights.png",
     revision: "",
     others: [],
+    kinds: [],
     features: "",
   },
   worldWidth: 8192,
@@ -69,4 +70,45 @@ it("shows the preview if the map needs every height by the time it is made", asy
     513, 1025,
   ]);
   expect(result.current.busy).toBeNull();
+});
+
+it("asks for a slice of a ring, and keeps the numbers of kinds of ground", async () => {
+  m.preview.mockResolvedValue(MADE);
+  m.images.mockResolvedValue({ files: ["a", "b", "c", "d"] });
+  const sources = {
+    ...PROPS.sources,
+    ...{
+      others: ["/m/metal.png", "/m/types.png", ""],
+      kinds: ["/m/types.png"],
+    },
+  };
+  const { result, rerender } = renderHook(useMakeSymmetric, {
+    initialProps: { ...PROPS, symmetry: "ring5", sources },
+  });
+  expect(result.current).toMatchObject({ slices: 5, slice: 0, ready: true });
+  act(() => result.current.setSlice(4));
+  await act(() => result.current.show());
+  expect(m.preview.mock.calls[0][0].rule).toEqual({ sides: 5, slice: 4 });
+  expect(result.current.preview).not.toBeNull();
+  let kept: unknown;
+  await act(async () => {
+    kept = await result.current.write(async (rule) => rule);
+  });
+  expect(kept).toMatchObject({ own: { symmetry: "ring5", slice: 4 } });
+  const [run] = m.images.mock.calls[0];
+  expect(run.rule).toEqual({ sides: 5, slice: 4 });
+  expect(run.sources).toEqual([
+    { path: "/m/texture.png", heights: false },
+    { path: "/m/metal.png", heights: false },
+    { path: "/m/types.png", heights: false, kinds: true },
+    { path: "/m/heights.png", heights: true },
+  ]);
+  // A slice that a ring of fewer sides does not have.
+  rerender({ ...PROPS, symmetry: "ring3", sources });
+  expect(result.current).toMatchObject({ slices: 3, slice: 0, preview: null });
+  rerender({ ...PROPS, sources });
+  await act(() => result.current.show());
+  expect(m.preview.mock.lastCall?.[0].rule).toEqual({
+    ...{ symmetry: "eastWest", keep: "west" },
+  });
 });

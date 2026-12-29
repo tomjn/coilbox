@@ -10,9 +10,19 @@ import {
   type MapPatch,
   type PlacedTile,
 } from "./mapDoc";
-import { type KeepRule, mirrorDoc, sidesOf } from "./mirrorPlaced";
+import {
+  type KeepRule,
+  type KeepSide,
+  mirrorDoc,
+  sidesOf,
+} from "./mirrorPlaced";
 import { heightsOf } from "./playability";
-import { copyFolds, SYMMETRIES, type Symmetry } from "./symmetry";
+import {
+  copyFolds,
+  type NamedSymmetry,
+  SYMMETRIES,
+  type Symmetry,
+} from "./symmetry";
 import { placeTile, type TileWorld } from "./tileEdits";
 import { TileHeights, type TileRelief } from "./tileHeights";
 import { turnedRelief } from "./tilePictures";
@@ -69,7 +79,7 @@ const world = (symmetry: Symmetry = "none"): TileWorld => ({
   },
   sizeOf: (placed) => sides(infoOf(placed.tile) ?? long, wayOf(placed)),
 });
-const ruleOf = (symmetry: Symmetry, keep: KeepRule["keep"]): KeepRule => ({
+const ruleOf = (symmetry: NamedSymmetry, keep: KeepSide["keep"]): KeepRule => ({
   ...{ symmetry, keep, worldWidth: MAP, worldHeight: MAP },
 });
 
@@ -296,7 +306,11 @@ describe("the patches of a map that is made symmetric", () => {
     ...{ id, name: id, picture: `${id}.png`, x, z, angle },
     ...{ sizeX: 200, sizeZ: 100, blend: 16 },
   });
-  const mirror = (kind: Symmetry, keep: KeepRule["keep"], ...of: MapPatch[]) =>
+  const mirror = (
+    kind: NamedSymmetry,
+    keep: KeepSide["keep"],
+    ...of: MapPatch[]
+  ) =>
     mirrorDoc({ ...emptyMapDoc(), patches: of }, ruleOf(kind, keep), world())
       .patches ?? [];
 
