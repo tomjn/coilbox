@@ -6,7 +6,7 @@
 
 import { strToU8, zipSync, zlibSync } from "fflate";
 import type { SideKind } from "./field";
-import { type Painted, paint } from "./paint";
+import { distribution, type Painted, paint } from "./paint";
 import { type Piece, SET_ID, SET_NAME } from "./pieces";
 import { BED, LOW, type Shape, shapeOf } from "./shape";
 
@@ -75,14 +75,15 @@ function chunk(kind: string, data: Uint8Array): Uint8Array {
   return out;
 }
 
-/** An 8 bit RGB PNG, or a 16 bit grey one. */
+/** An 8 bit RGB or RGBA PNG, or a 16 bit grey one. */
 export function png(
   width: number,
   height: number,
   pixels: Uint8Array | Uint16Array,
 ): Uint8Array {
   const grey = pixels instanceof Uint16Array;
-  const across = width * (grey ? 2 : 3);
+  const channels = grey ? 1 : pixels.length / (width * height);
+  const across = width * (grey ? 2 : channels);
   // Each row starts with a byte that says it is not filtered. No filter helps speckle.
   const rows = new Uint8Array((across + 1) * height);
   const view = new DataView(rows.buffer);
@@ -96,7 +97,8 @@ export function png(
   const head = new Uint8Array(13);
   new DataView(head.buffer).setUint32(0, width);
   new DataView(head.buffer).setUint32(4, height);
-  head.set([grey ? 16 : 8, grey ? 0 : 2], 8);
+  // The kinds of PNG: 0 is grey, 2 RGB and 6 RGBA.
+  head.set([grey ? 16 : 8, grey ? 0 : channels === 4 ? 6 : 2], 8);
   const parts = [
     Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10),
     chunk("IHDR", head),
@@ -112,14 +114,20 @@ export function png(
   return out;
 }
 
-/** The two pictures of a piece, by their names in the set. */
+/** The three pictures of a piece, by their names in the set. */
 export function pieceFiles({
   piece,
   painted,
   samples,
 }: MadePiece): Record<string, Uint8Array> {
   const across = piece.size / 8 + 1;
+  const detail = piece.size / 8;
   return {
+    [`${piece.id}.distribution.png`]: png(
+      detail,
+      detail,
+      distribution(painted.material, piece.size),
+    ),
     [`${piece.id}.png`]: png(piece.size, piece.size, painted.rgb),
     [`${piece.id}.height.png`]: png(across, across, samples),
   };
@@ -146,6 +154,7 @@ export function tileSet(pieces: readonly Piece[]) {
         sizeZ: piece.size,
         heights: `${piece.id}.height.png`,
         picture: `${piece.id}.png`,
+        distribution: `${piece.id}.distribution.png`,
         baseHeight: base,
         lowest: FLOOR - base,
         highest: CEILING - base,

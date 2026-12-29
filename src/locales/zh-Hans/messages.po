@@ -58199,6 +58199,11 @@ msgstr "草地图为 {width} × {height}px，与地面图的形状不符。"
 msgid "the ground"
 msgstr "地面"
 
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
+msgstr "来自 {set} 的图块 {tile} 的地面细节已损坏。请将其删除或重新放置。"
+
 #: src/mapconv/groundSize.ts
 #, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -60676,6 +60681,11 @@ msgstr "纹理所在的文件不是游戏启动时就有的，所以请重新启
 #, fuzzy
 msgid "The tile {tile} from {set} cannot be used: {why}"
 msgstr "无法使用来自 {set} 的图块 {tile}：{why}"
+
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The tile {tile} from {set} is missing its ground detail. Delete it or place it again."
+msgstr "来自 {set} 的图块 {tile} 缺少地面细节。请将其删除或重新放置。"
 
 #: src/mapconv/useProjectTiles.ts
 #, fuzzy

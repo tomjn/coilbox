@@ -112,6 +112,10 @@ export function damagedTile(
     return missing
       ? t`The tile ${tile} from ${set} is missing its picture. Delete it or place it again.`
       : t`The picture of the tile ${tile} from ${set} is damaged. Delete it or place it again.`;
+  if (part === "distribution")
+    return missing
+      ? t`The tile ${tile} from ${set} is missing its ground detail. Delete it or place it again.`
+      : t`The ground detail of the tile ${tile} from ${set} is damaged. Delete it or place it again.`;
   return missing
     ? t`The tile ${tile} from ${set} is missing its heights. Delete it or place it again.`
     : t`The heights of the tile ${tile} from ${set} are damaged. Delete it or place it again.`;

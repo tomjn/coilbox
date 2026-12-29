@@ -58199,6 +58199,11 @@ msgstr "Die Graskarte ist {width} × {height} px groß und hat damit nicht die F
 msgid "the ground"
 msgstr "den Boden"
 
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
+msgstr "Das Bodendetail der Kachel {tile} aus {set} ist beschädigt. Löschen Sie sie oder platzieren Sie sie neu."
+
 #: src/mapconv/groundSize.ts
 #, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -60676,6 +60681,11 @@ msgstr "Die Textur liegt in einer Datei, mit der das Spiel nicht gestartet ist, 
 #, fuzzy
 msgid "The tile {tile} from {set} cannot be used: {why}"
 msgstr "Die Kachel {tile} aus {set} kann nicht verwendet werden: {why}"
+
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The tile {tile} from {set} is missing its ground detail. Delete it or place it again."
+msgstr "Der Kachel {tile} aus {set} fehlt ihr Bodendetail. Löschen Sie sie oder platzieren Sie sie neu."
 
 #: src/mapconv/useProjectTiles.ts
 #, fuzzy

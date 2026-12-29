@@ -84,7 +84,9 @@ To send a newer version, save the set again. Coilbox asks before it replaces the
 
 ## Write the files yourself
 
-A set is a folder with a file named `tileset.json` and two PNG pictures for each tile, so a script or another program can write one. [Terrain tile format](../reference/terrain-tiles.md) lists every field, the size and kind of each picture, and what coilbox refuses.
+A set is a folder with a file named `tileset.json` and two or three PNG pictures for each tile, so a script or another program can write one. [Terrain tile format](../reference/terrain-tiles.md) lists every field, the size and kind of each picture, and what coilbox refuses.
+
+A tile can also have its own [ground detail](../reference/terrain-tiles.md#ground-detail), which says where rock, pebbles, plain ground and shore detail show. Cut a tile keeps it, from your own Detail distribution or from the tiles in the piece. To make one by hand, save an 8-bit RGBA PNG with one pixel for each 8 elmos, and name it in the tile's `distribution`. Red is rock, green pebbles, blue plain ground and alpha shore. An image editor may show such a picture as see-through, because alpha is shore and not transparency.
 
 The format can do three things that the Cut a tile panel cannot:
 

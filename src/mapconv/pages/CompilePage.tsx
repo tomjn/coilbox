@@ -77,6 +77,7 @@ import { useUndoRedoKeys } from "@/workshop/history";
 import {
   type CompileOpts,
   type CompressionType,
+  type DetailTiles,
   type FeaturePlacerResult,
   type GroundConverting,
   type LogLine,
@@ -467,6 +468,8 @@ interface Compiled {
   outDir: string;
   outSuffix: string;
   texture: string;
+  /** The terrain tiles in the `.smf`, which the ground detail is written for. */
+  tiles?: DetailTiles;
   at: Date;
 }
 
@@ -1036,6 +1039,7 @@ export default function CompilePage() {
         tiles: doc.tiles ?? [],
         patches: patchesOf(doc),
         blend: tileBlend,
+        distribution: groundDetail?.distribution.file || undefined,
         paint: seaPaint(look),
         ...(seaFloor && { seaFloor }),
         matched: !!doc.tileLook,
@@ -1181,6 +1185,11 @@ export default function CompilePage() {
         outDir,
         outSuffix: res.outSuffix,
         texture: opts.maintexture,
+        tiles: ground.tiles && {
+          folder: ground.tiles.folder,
+          tiles: ground.tiles.tiles,
+          blend: ground.tiles.blend,
+        },
         at: new Date(),
       };
       setResult(compiled);
@@ -1662,6 +1671,8 @@ export default function CompilePage() {
           outSuffix: compiled.outSuffix,
           texture: compiled.texture || undefined,
           choices: groundChoices(chosen),
+          // The author's own distribution replaces what the tiles carry.
+          ...(!chosen.distribution.file && { tiles: compiled.tiles }),
           onProgress,
         }),
       );
@@ -3241,6 +3252,7 @@ export default function CompilePage() {
     texture: maintexture,
     outDir,
     filesVersion,
+    tiles: raised && tileFile ? tileFile : undefined,
   });
   const placedStarts = useMemo(
     () => starts.filter((s): s is StartPos => s !== null),

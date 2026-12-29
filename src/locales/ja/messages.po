@@ -58199,6 +58199,11 @@ msgstr "植生マップは {width} × {height}px で、地面画像と形が違�
 msgid "the ground"
 msgstr "地面"
 
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
+msgstr "{set} のタイル {tile} の地面のディテールが破損しています。削除するか、配置し直してください。"
+
 #: src/mapconv/groundSize.ts
 #, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -60676,6 +60681,11 @@ msgstr "テクスチャはゲーム開始時になかったファイルにある
 #, fuzzy
 msgid "The tile {tile} from {set} cannot be used: {why}"
 msgstr "{set} のタイル {tile} は使えません：{why}"
+
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The tile {tile} from {set} is missing its ground detail. Delete it or place it again."
+msgstr "{set} のタイル {tile} に地面のディテールがありません。削除するか、配置し直してください。"
 
 #: src/mapconv/useProjectTiles.ts
 #, fuzzy

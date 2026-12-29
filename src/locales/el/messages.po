@@ -58199,6 +58199,11 @@ msgstr "Ο χάρτης γρασιδιού είναι {width} × {height}px, π�
 msgid "the ground"
 msgstr "το έδαφος"
 
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
+msgstr "Η λεπτομέρεια εδάφους του πλακιδίου {tile} από το {set} είναι κατεστραμμένη. Διαγράψτε το ή τοποθετήστε το ξανά."
+
 #: src/mapconv/groundSize.ts
 #, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -60676,6 +60681,11 @@ msgstr "Η υφή βρίσκεται σε αρχείο που δεν είχε τ
 #, fuzzy
 msgid "The tile {tile} from {set} cannot be used: {why}"
 msgstr "Το πλακίδιο {tile} από το {set} δεν μπορεί να χρησιμοποιηθεί: {why}"
+
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The tile {tile} from {set} is missing its ground detail. Delete it or place it again."
+msgstr "Από το πλακίδιο {tile} του {set} λείπει η λεπτομέρεια εδάφους. Διαγράψτε το ή τοποθετήστε το ξανά."
 
 #: src/mapconv/useProjectTiles.ts
 #, fuzzy

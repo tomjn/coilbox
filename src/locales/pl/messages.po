@@ -58199,6 +58199,11 @@ msgstr "Mapa trawy ma {width} × {height} px, a to nie jest kształt obrazu grun
 msgid "the ground"
 msgstr "ziemia"
 
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
+msgstr "Szczegóły gruntu kafelka {tile} z zestawu {set} są uszkodzone. Usuń go lub umieść ponownie."
+
 #: src/mapconv/groundSize.ts
 #, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -60676,6 +60681,11 @@ msgstr "Tekstura jest w pliku, którego gra nie miała na starcie, więc uruchom
 #, fuzzy
 msgid "The tile {tile} from {set} cannot be used: {why}"
 msgstr "Nie można użyć kafelka {tile} z zestawu {set}: {why}"
+
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The tile {tile} from {set} is missing its ground detail. Delete it or place it again."
+msgstr "Kafelkowi {tile} z zestawu {set} brakuje szczegółów gruntu. Usuń go lub umieść ponownie."
 
 #: src/mapconv/useProjectTiles.ts
 #, fuzzy

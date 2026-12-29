@@ -58199,6 +58199,11 @@ msgstr "Карта трави має {width} × {height} пікс., і ця фо
 msgid "the ground"
 msgstr "земля"
 
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
+msgstr "Деталізацію ґрунту плитки {tile} з набору {set} пошкоджено. Видаліть її або розмістіть знову."
+
 #: src/mapconv/groundSize.ts
 #, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -60676,6 +60681,11 @@ msgstr "Текстура у файлі, з яким гра не запускал
 #, fuzzy
 msgid "The tile {tile} from {set} cannot be used: {why}"
 msgstr "Плитку {tile} з набору {set} не можна використати: {why}"
+
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The tile {tile} from {set} is missing its ground detail. Delete it or place it again."
+msgstr "Плитці {tile} з набору {set} бракує деталізації ґрунту. Видаліть її або розмістіть знову."
 
 #: src/mapconv/useProjectTiles.ts
 #, fuzzy

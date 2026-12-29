@@ -58199,6 +58199,11 @@ msgstr "Gräskartan är {width} × {height} px, vilket inte är samma form som m
 msgid "the ground"
 msgstr "marken"
 
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
+msgstr "Markdetaljerna för plattan {tile} från {set} är skadade. Ta bort den eller placera den igen."
+
 #: src/mapconv/groundSize.ts
 #, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -60676,6 +60681,11 @@ msgstr "Texturen finns i en fil som spelet inte startade med, så starta om för
 #, fuzzy
 msgid "The tile {tile} from {set} cannot be used: {why}"
 msgstr "Plattan {tile} från {set} kan inte användas: {why}"
+
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The tile {tile} from {set} is missing its ground detail. Delete it or place it again."
+msgstr "Plattan {tile} från {set} saknar sina markdetaljer. Ta bort den eller placera den igen."
 
 #: src/mapconv/useProjectTiles.ts
 #, fuzzy

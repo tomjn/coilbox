@@ -30,7 +30,7 @@ The set that every player gets is in `src-tauri/tilesets/`. Put a new version th
 bun run tiles:own --bundle
 ```
 
-It copies the set only when every measurement passes and the set is the stored one. The set is 8.6 MB, and each version of it stays in the repository's history for good. So do this once, when you are finished.
+It copies the set only when every measurement passes and the set is the stored one. The set is 8.7 MB, and each version of it stays in the repository's history for good. So do this once, when you are finished.
 
 `scripts/check-bundled-tiles.ts` runs at the start of each release build. It stops the build in these cases:
 
@@ -52,6 +52,17 @@ The code is in `src/mapconv/ownTiles/`.
 | `field.ts` | Noise, and how it is pulled to a line that tiles share at their sides |
 | `set.ts` | The licence, the files, `tileset.json` and the zip |
 | `bundled.ts` | Whether the set may ship |
+
+## Ground detail
+
+Each tile also has a picture that says which ground detail texture shows where, described in [Terrain tile format](../reference/terrain-tiles.md#ground-detail). `distribution` in `paint.ts` makes it from the materials of the pixels.
+
+| Material | Channel |
+|---|---|
+| Rock | Red, rock |
+| Earth | Green, pebbles |
+| Grass, dry grass | Blue, ground |
+| Sand, seabed | Alpha, shore |
 
 ## Rules
 

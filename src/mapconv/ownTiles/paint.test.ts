@@ -7,6 +7,7 @@ import { EAST, NORTH, poorJoins, SOUTH, sidesOf, WEST } from "../tileFit";
 import { squareOwners, TILE_GRID } from "../tileGround";
 import { UNTURNED } from "../tileTurn";
 import { hash, hashLine, measure, smallSet } from "./measure";
+import { distribution } from "./paint";
 import { PIECES } from "./pieces";
 import {
   type MadePiece,
@@ -66,6 +67,36 @@ function edgesOf({ piece: { size }, painted: { rgb } }: MadePiece): TileEdges {
   return { sizeX: size, sizeZ: size, heights, colours };
 }
 
+// Grass, dry grass, earth, rock, sand and seabed, as `paint.ts` numbers them.
+const [GRASS_, , EARTH, ROCK, SAND] = [0, 1, 2, 3, 4, 5];
+
+/** 8 by 8 pixels, which are one pixel of a distribution. */
+const block = (...counts: [number, number][]) =>
+  Uint8Array.from(
+    counts.flatMap(([material, n]) => Array<number>(n).fill(material)),
+  );
+
+describe("a distribution from materials", () => {
+  it("rounds to 255 by the largest remainder", () => {
+    const made = block([ROCK, 10], [EARTH, 6], [GRASS_, 48]);
+    expect([...distribution(made, 8)]).toEqual([40, 24, 191, 0]);
+  });
+
+  it("gives equal remainders to the earlier channels", () => {
+    const made = block([SAND, 16], [GRASS_, 16], [EARTH, 16], [ROCK, 16]);
+    expect([...distribution(made, 8)]).toEqual([64, 64, 64, 63]);
+  });
+
+  it("takes rows from the north and pixels from the west", () => {
+    const made = Uint8Array.from({ length: 256 }, (_, i) =>
+      i % 16 >= 8 && i < 128 ? ROCK : GRASS_,
+    );
+    expect([...distribution(made, 16)].filter((_, i) => i % 4 === 0)).toEqual([
+      0, 255, 0, 0,
+    ]);
+  });
+});
+
 describe("coilbox's own tiles, painted", () => {
   const pieces = PIECES.filter(({ id }) => SOME.includes(id));
   const made = pieces.map(makePiece);
@@ -112,6 +143,30 @@ describe("coilbox's own tiles, painted", () => {
     }));
     const squares = (across * size) / TILE_GRID;
     expect(poorJoins(squareOwners(squares, squares, laid), laid)).toEqual([]);
+  });
+
+  it("gives every pixel of a distribution 255 between the four channels", () => {
+    for (const { piece, painted } of made) {
+      const out = distribution(painted.material, piece.size);
+      expect(out).toHaveLength((piece.size / 8) ** 2 * 4);
+      for (let i = 0; i < out.length; i += 4)
+        expect(out[i] + out[i + 1] + out[i + 2] + out[i + 3]).toBe(255);
+    }
+  });
+
+  it.each([
+    ["sea", [0, 0, 0, 1]],
+    ["level-small-1", [0, 0, 1, 0]],
+  ])("draws %s as what its ground is", (id, share) => {
+    const [piece] = PIECES.filter((one) => one.id === id);
+    const out = distribution(makePiece(piece).painted.material, piece.size);
+    const sums = [0, 1, 2, 3].map((c) =>
+      out.reduce((sum, v, i) => (i % 4 === c ? sum + v : sum), 0),
+    );
+    const most = share.indexOf(1);
+    expect(sums[most] / (out.length / 4) / 255).toBeGreaterThan(
+      id === "sea" ? 0.999 : 0.9,
+    );
   });
 
   it("packs the same files into the same zip", () => {
