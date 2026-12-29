@@ -59547,6 +59547,11 @@ msgstr "De sista 32 pixlarna till höger och 128 längst ned, som originalspelet
 msgid "The last change to the ground of a map was not kept"
 msgstr "Den senaste ändringen av marken på en karta sparades inte"
 
+#: src/mapconv/useMapDoc.ts
+#, fuzzy
+msgid "The last change to this map is still being saved."
+msgstr "Den senaste ändringen av den här kartan sparas fortfarande."
+
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #, fuzzy
 msgid "The last recording failed. Try again, then watch it with rewind?"

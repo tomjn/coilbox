@@ -59547,6 +59547,11 @@ msgstr "Τα τελευταία 32 pixel δεξιά και 128 κάτω, που 
 msgid "The last change to the ground of a map was not kept"
 msgstr "Η τελευταία αλλαγή στο έδαφος ενός χάρτη δεν αποθηκεύτηκε"
 
+#: src/mapconv/useMapDoc.ts
+#, fuzzy
+msgid "The last change to this map is still being saved."
+msgstr "Η τελευταία αλλαγή σε αυτόν τον χάρτη αποθηκεύεται ακόμη."
+
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #, fuzzy
 msgid "The last recording failed. Try again, then watch it with rewind?"

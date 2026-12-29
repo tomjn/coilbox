@@ -48324,6 +48324,10 @@ msgstr "The last 32 pixels on the right and 128 at the bottom, which the origina
 msgid "The last change to the ground of a map was not kept"
 msgstr "The last change to the ground of a map was not kept"
 
+#: src/mapconv/useMapDoc.ts
+msgid "The last change to this map is still being saved."
+msgstr "The last change to this map is still being saved."
+
 #: src/content/pages/components/WatchWithRewindButton.tsx
 msgid "The last recording failed. Try again, then watch it with rewind?"
 msgstr "The last recording failed. Try again, then watch it with rewind?"

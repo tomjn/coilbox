@@ -59547,6 +59547,11 @@ msgstr "两种方式都不会保留右侧最后 32 像素和底部最后 128 像
 msgid "The last change to the ground of a map was not kept"
 msgstr "对地图地面的最后一次更改未保存"
 
+#: src/mapconv/useMapDoc.ts
+#, fuzzy
+msgid "The last change to this map is still being saved."
+msgstr "对此地图的最后一次更改仍在保存。"
+
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #, fuzzy
 msgid "The last recording failed. Try again, then watch it with rewind?"

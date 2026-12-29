@@ -108,9 +108,12 @@ const holdWrites = () => {
 /** The page of a project, as far as the ground goes. */
 async function open(folder: string) {
   const hook = renderHook(
-    ({ folder }) => {
+    ({ folder, sized }: { folder: string; sized: boolean }) => {
       const doc = useMapDoc(folder);
-      const samples = useMemo(() => ({ width: 129, height: 129 }), []);
+      const samples = useMemo(
+        () => (sized ? { width: 129, height: 129 } : null),
+        [sized],
+      );
       const ground = useStrokes({
         ...{ folder, ready: doc.ready, revision: "1", samples },
         strokes: doc.doc.strokes,
@@ -119,7 +122,7 @@ async function open(folder: string) {
       });
       return { doc, ground };
     },
-    { initialProps: { folder } },
+    { initialProps: { folder, sized: true } },
   );
   const now = () => hook.result.current;
   const isOpen = () =>
@@ -165,13 +168,32 @@ it("is there for whoever opens the project during the write", async () => {
   const again = await open("/a");
   await act(async () => {});
   expect(again.now().doc.ready).toBe(false);
+  expect(again.now().doc.error).toBe(
+    "The last change to this map is still being saved.",
+  );
   go();
   await again.isOpen();
+  expect(again.now().doc.error).toBeNull();
   await waitFor(() => expect(again.height()).toBe(5));
   again.add("0,0", 1);
   await waitFor(() => expect(again.now().ground.saving).toBe(false));
   again.unmount();
   await waitFor(() => expect(inFile("/a")).toEqual({ "0,0": 6 }));
+});
+
+it("is kept where the size of the map is not known as the page is left", async () => {
+  const page = await open("/a");
+  await page.isOpen();
+  page.add("0,0", 1);
+  await waitFor(() => expect(page.now().ground.saving).toBe(false));
+  const go = holdWrites();
+  page.add("0,0", 5);
+  page.add("1,0", 3);
+  await act(async () => {});
+  page.rerender({ folder: "/a", sized: false });
+  page.unmount();
+  go();
+  await waitFor(() => expect(inFile("/a")).toEqual({ "0,0": 6, "1,0": 3 }));
 });
 
 it("goes into its own project where the page opens another one", async () => {
@@ -181,7 +203,7 @@ it("goes into its own project where the page opens another one", async () => {
   const go = holdWrites();
   page.add("0,0", 5);
   await act(async () => {});
-  page.rerender({ folder: "/b" });
+  page.rerender({ folder: "/b", sized: true });
   await waitFor(() => expect(page.now().doc.doc.symmetry).toBe("eastWest"));
   expect(page.height()).toBe(0);
   go();
