@@ -270,7 +270,7 @@ Coilbox keeps what you sculpt and paint in `.strokes/` in the project folder, wh
 
 #### Weather
 
-Weather makes smooth hills look natural. Rain cuts gullies into the slopes and carries the soil down. The soil comes to rest at the foot, as low aprons where the gullies come out. Raise a few rough hills first, then weather them.
+Weather makes smooth hills look natural. Rain cuts gullies into the slopes and carries the soil down. The soil comes to rest at the foot, as low aprons where the gullies come out. Soil that runs into water, onto a terrain tile or off the map is lost. Raise a few rough hills first, then weather them.
 
 - With the brush, hold the mouse button down on a hill. The ground stops at its natural depth, however long you hold the button. Press again to wear it further. A brush as large as the hill is enough, because the soil runs on past the edge of the brush.
 - To do the whole map at once, set the Strength above Weather the whole map and select it. The 3D view shows a preview, and you can still change the Strength. Select Keep or Cancel in the bar at the bottom. Keep is one step for undo. Choosing another tool drops the preview, and so does any change of the ground.
