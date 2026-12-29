@@ -8,12 +8,14 @@
 #![cfg_attr(test, allow(clippy::disallowed_methods))]
 
 mod archive;
+mod auto_ground;
 mod custom_features;
 mod decompile;
 mod edit_copy;
 mod feature_import;
 mod features;
 mod files;
+mod ground_paint;
 mod ground_picture;
 mod heightmap;
 mod inspect;
@@ -1432,6 +1434,7 @@ fn prepare(
     let mut opts = metal_image::apply(opts, metal_image, cwd)?;
     let tiles = tiles.filter(|placed| !placed.tiles.is_empty());
     let patches = patches.filter(|placed| !placed.is_empty());
+    let has_rules = materials.as_ref().is_some_and(|all| all.has_rules());
     // Sculpted ground with no heightmap of its own starts level at Min height. This goes
     // before the tiles, which need a heightmap.
     let worked_out = |p: &&patch_ground::Placed| p.strokes().is_some() || p.landforms().is_some();
@@ -1441,7 +1444,13 @@ fn prepare(
         }
     }
     // Under all that goes on the ground.
-    opts = material_ground::apply(opts, materials.as_ref(), cwd, cancel)?;
+    if has_rules {
+        // The rules go by the heights of the finished map.
+        opts = heightmap::apply(opts, height_convert.take(), cwd)?;
+        cancel.check()?;
+    }
+    let on_it = (tiles.as_ref(), patches.as_ref());
+    opts = material_ground::apply(opts, materials.as_ref(), on_it, cwd, cancel)?;
     if tiles.is_some() || patches.is_some() || look.is_some() {
         // The tiles go on the converted heights, which also say what is under water.
         opts = heightmap::apply(opts, height_convert.take(), cwd)?;
@@ -1689,9 +1698,11 @@ const DNTS_CACHE_SUBDIR: &str = "mapconv-dnts";
 /// texture the ground type is picked from, and `choices` the textures, tile
 /// sizes and strengths (#6089), and the author's own whole map images (#6090),
 /// each reported on `on_progress` as its conversion starts. `tiles` are the terrain tiles
-/// that the map was compiled with, whose own ground detail is used (#7385). Returns
-/// `{ files, mapinfoChanged }`.
+/// that the map was compiled with, whose own ground detail is used (#7385), and `materials`
+/// and `painted` what covers the ground and what it is painted with, whose kinds of ground
+/// detail are used (#7360). Returns `{ files, mapinfoChanged }`.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 async fn mc_write_splats<R: Runtime>(
     app: AppHandle<R>,
     out_dir: String,
@@ -1699,6 +1710,8 @@ async fn mc_write_splats<R: Runtime>(
     texture: Option<String>,
     choices: splat::Choices,
     tiles: Option<tile_ground::Placed>,
+    materials: Option<material_ground::GroundMaterials>,
+    painted: Option<splat::Painted>,
     on_progress: Channel<splat::Converting>,
 ) -> CliResult {
     if let Err(e) = coilbox_portable::refuse_read_only(Path::new(&out_dir)) {
@@ -1715,7 +1728,11 @@ async fn mc_write_splats<R: Runtime>(
             texture.as_deref().filter(|t| !t.is_empty()).map(Path::new),
             &cache,
             &choices,
-            tiles.as_ref(),
+            splat::Over {
+                tiles: tiles.as_ref(),
+                materials: materials.as_ref(),
+                painted: painted.as_ref(),
+            },
             &|converting| {
                 let _ = on_progress.send(converting);
             },
@@ -1793,7 +1810,7 @@ async fn mc_ground_textures<R: Runtime>(
 
 /// `mc_ground_weights` makes the splat distribution and detail normal map
 /// `mc_write_splats` would, from the heightmap picture, for the 3D preview. `tiles` are
-/// those that the picture was made with.
+/// those that the picture was made with, and `materials` and `painted` are as it takes them.
 /// Returns `{ distribution, detailNormals }` as `data:` URLs.
 #[tauri::command]
 async fn mc_ground_weights(
@@ -1801,13 +1818,20 @@ async fn mc_ground_weights(
     min_height: f64,
     max_height: f64,
     tiles: Option<tile_ground::Placed>,
+    materials: Option<material_ground::GroundMaterials>,
+    painted: Option<splat::Painted>,
 ) -> CliResult {
     let result = tauri::async_runtime::spawn_blocking(move || {
         let map = splat::picture_heights(Path::new(&heightmap), min_height, max_height)?;
         if map.w < 2 || map.h < 2 {
             return Err(format!("{heightmap} is too small to be a heightmap"));
         }
-        let distribution = splat::distribution(&map, tiles.as_ref())?;
+        let over = splat::Over {
+            tiles: tiles.as_ref(),
+            materials: materials.as_ref(),
+            painted: painted.as_ref(),
+        };
+        let distribution = splat::distribution(&map, over)?;
         let normals = splat::detail_normals(&map, &distribution, splat::detail_density(&map));
         Ok::<_, String>(json!({
             "detailNormals": preview_url(normals)?,
@@ -3559,15 +3583,32 @@ async fn mc_clean_materials(folder: PathBuf) -> CliResult {
     .await
 }
 
-/// `mc_write_strokes` writes squares of sculpted heights into the project's `.strokes/`.
-/// `heights` has the values of each square by its key, as base64. Returns `{ heights }`,
-/// the name of each by its key, or null for one with no change.
+/// The squares that the page sends of each kind, where one that it leaves out has none.
+fn stroke_groups(
+    heights: Option<strokes::Squares>,
+    paint: Option<strokes::Squares>,
+    rules_off: Option<strokes::Squares>,
+) -> strokes::Groups {
+    strokes::Groups {
+        heights: heights.unwrap_or_default(),
+        paint: paint.unwrap_or_default(),
+        rules_off: rules_off.unwrap_or_default(),
+    }
+}
+
+/// `mc_write_strokes` writes squares into the project's `.strokes/`: sculpted `heights`,
+/// `paint`, and where the rules of automatic ground are off. Each has the values of its
+/// squares by their keys, as base64. Returns `strokes::Written`, the name of each square by
+/// its key, or null for one with nothing in it.
 #[tauri::command]
-async fn mc_write_strokes(folder: PathBuf, heights: strokes::Squares) -> CliResult {
-    blocking_json(move || {
-        strokes::write(&folder, &heights).map(|names| json!({ "heights": names }))
-    })
-    .await
+async fn mc_write_strokes(
+    folder: PathBuf,
+    heights: Option<strokes::Squares>,
+    paint: Option<strokes::Squares>,
+    rules_off: Option<strokes::Squares>,
+) -> CliResult {
+    let groups = stroke_groups(heights, paint, rules_off);
+    blocking_json(move || strokes::write(&folder, &groups)).await
 }
 
 /// `mc_read_strokes` reads squares of the project by their names. Returns `strokes::Read`,
@@ -3576,12 +3617,15 @@ async fn mc_write_strokes(folder: PathBuf, heights: strokes::Squares) -> CliResu
 async fn mc_read_strokes<R: Runtime>(
     app: AppHandle<R>,
     folder: PathBuf,
-    heights: strokes::Squares,
+    heights: Option<strokes::Squares>,
+    paint: Option<strokes::Squares>,
+    rules_off: Option<strokes::Squares>,
 ) -> CliResult {
     let cache = thumb_cache_dir(&app);
+    let groups = stroke_groups(heights, paint, rules_off);
     blocking_json(move || {
-        let cache = cache.ok_or("no cache directory to write the heights to")?;
-        strokes::read_to_cache(&folder, &heights, &cache)
+        let cache = cache.ok_or("no cache directory to write the squares to")?;
+        strokes::read_to_cache(&folder, &groups, &cache)
     })
     .await
 }

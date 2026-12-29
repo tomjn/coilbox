@@ -3,7 +3,7 @@ use std::fs;
 use serde_json::json;
 
 use super::*;
-use crate::splat::{distribution, Heights};
+use crate::splat::{distribution, tiled, Heights, Over};
 use crate::tile_ground::tests::{carry, placed, project};
 
 /// The pixels of a side of the test map's distribution.
@@ -38,7 +38,7 @@ fn blended(folder: &Path, tiles: &[(&str, i32, i32, f64)], blend: u32) -> Placed
 
 /// The land's own picture and the one with the tiles.
 fn both(map: &Heights, tiles: &Placed) -> [RgbaImage; 2] {
-    [None, Some(tiles)].map(|tiles| distribution(map, tiles).unwrap())
+    [Over::default(), tiled(tiles)].map(|over| distribution(map, over).unwrap())
 }
 
 #[test]
@@ -61,7 +61,7 @@ fn a_map_whose_tiles_carry_nothing_is_as_it_was() {
     }
     // One that is not there is still told of.
     let missing = placed(&folder, &[("nowhere", 0, 0, 0.0)]);
-    let error = distribution(&hills(), Some(&missing)).unwrap_err();
+    let error = distribution(&hills(), tiled(&missing)).unwrap_err();
     assert!(error.contains("\"nowhere\""), "{error}");
 }
 
@@ -251,7 +251,7 @@ fn what_is_left_out_of_a_join_stays_left_out() {
     let sum = |pixel: &Rgba<u8>| pixel.0.iter().map(|&part| i32::from(part)).sum::<i32>();
     let across = |west, east| {
         let tiles = [(west, 0, 0, 0.0), (east, 128, 0, 0.0)];
-        let map = distribution(&hills(), Some(&blended(&folder, &tiles, 64))).unwrap();
+        let map = distribution(&hills(), tiled(&blended(&folder, &tiles, 64))).unwrap();
         (0..32)
             .map(|x| sum(map.get_pixel(x, 8)))
             .collect::<Vec<_>>()
@@ -276,7 +276,7 @@ fn a_distribution_that_cannot_be_used_is_refused_with_its_tiles_name() {
     let file = folder.join(".tiles/demo/sand.distribution.png");
     let tiles = placed(&folder, &[("sand", 0, 0, 0.0)]);
     let refused = |why: &str| {
-        let error = distribution(&hills(), Some(&tiles)).unwrap_err();
+        let error = distribution(&hills(), tiled(&tiles)).unwrap_err();
         assert!(error.contains("\"sand\"") && error.contains(why), "{error}");
     };
     let good = fs::read(&file).unwrap();

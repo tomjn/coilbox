@@ -41,6 +41,7 @@ fn placed(folder: &Path, patches: &[Patch]) -> Placed {
         patches: patches.to_vec(),
         paint: None,
         strokes: None,
+        materials: Vec::new(),
         landforms: Vec::new(),
     }
 }
