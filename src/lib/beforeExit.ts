@@ -23,9 +23,16 @@ const flushers = new Set<Flusher>();
 let detach: (() => void) | undefined;
 
 /** Run every registered flusher and resolve once all have settled. One that
- *  fails does not stop the others. */
+ *  fails does not stop the others. One that is added meanwhile is run too, such as that of a
+ *  page which is left while it still has something to write. */
 export async function flushBeforeExit(): Promise<void> {
-  await Promise.allSettled([...flushers].map(async (flush) => flush()));
+  const run = new Set<Flusher>();
+  for (;;) {
+    const added = [...flushers].filter((flush) => !run.has(flush));
+    if (added.length === 0) return;
+    for (const flush of added) run.add(flush);
+    await Promise.allSettled(added.map(async (flush) => flush()));
+  }
 }
 
 function flushWithoutWaiting() {
