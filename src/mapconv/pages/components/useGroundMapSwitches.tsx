@@ -31,7 +31,7 @@ function useGridLayer(
   grid: MetalGrid | null,
   paint: (grid: MetalGrid) => Uint8ClampedArray,
 ) {
-  const layer = useHeatmapSceneLayer(handle);
+  const layer = useHeatmapSceneLayer(handle, { onWater: true });
   useEffect(() => {
     if (!layer) return;
     if (grid) layer.drawPixels(paint(grid), grid.width, grid.height);
