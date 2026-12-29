@@ -301,7 +301,7 @@ describe("a Metal from before", () => {
   };
   const TODAY: Material = {
     ...{ ...FORMER, picture: ".materials/metal.png", detail: "none" },
-    ...{ tileSize: 2048, cells: 16 },
+    ...{ tileSize: 2048, cells: 16, shine: true },
   };
   const metals = () => saved()?.list.filter(({ id }) => id === "metal");
   const pickLook = async () => {

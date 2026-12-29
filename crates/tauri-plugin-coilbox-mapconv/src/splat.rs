@@ -45,7 +45,7 @@ use crate::auto_ground::{RuleLine, Rules};
 use crate::ground_paint::Layers;
 use crate::landforms::Landform;
 use crate::luapatch::{apply, Key, Mode, Val};
-use crate::material_ground::{Detail, GroundMaterials};
+use crate::material_ground::{GroundMaterials, Material};
 use crate::project_files::{self, Aside};
 use crate::smf;
 use crate::strokes::Squares;
@@ -788,21 +788,37 @@ pub(crate) fn tiled(tiles: &Placed) -> Over<'_> {
 /// The elmos to a pixel of a distribution, along each side.
 const PIXEL: u32 = 8;
 
-/// The ground detail of the author's ground, before anything is placed on it.
+/// Four numbers for each kind of ground, which are mixed by how much of it shows.
+struct Kinds<'a> {
+    /// Those of the author's ground at a pixel, where no material lies on it.
+    land: &'a dyn Fn(u32, u32) -> [f64; 4],
+    /// Those of a material, or `None` for one that leaves what is under it.
+    of: &'a dyn Fn(&Material) -> Option<[f64; 4]>,
+}
+
+/// The author's ground with its cover and rules, before anything is placed on it.
 struct Bare<'a> {
-    map: &'a Heights,
+    land: &'a dyn Fn(u32, u32) -> [f64; 4],
+    /// The pixels along the side of the map.
+    across: u32,
     cover: Option<[f64; 4]>,
     rules: Option<Rules<'a>>,
-    /// The kinds of the materials of the rules.
+    /// Those of the materials of the rules.
     kinds: [Option<[f64; 4]>; 3],
     /// Which squares of the map show a tile, row by row, or nothing where none counts.
     tiled: Vec<bool>,
 }
 
 impl<'a> Bare<'a> {
-    fn new(map: &'a Heights, over: Over<'a>, tiles: Option<&Placed>) -> Result<Self, String> {
+    fn new(
+        map: &'a Heights,
+        over: Over<'a>,
+        tiles: Option<&Placed>,
+        kinds: &Kinds<'a>,
+    ) -> Result<Self, String> {
         let size = ((map.w as u32 - 1) * PIXEL, (map.h as u32 - 1) * PIXEL);
-        let cover = over.materials.and_then(GroundMaterials::cover_detail);
+        let cover = over.materials.and_then(GroundMaterials::covering);
+        let cover = cover.and_then(kinds.of);
         let rules = over.materials;
         let rules = rules.map(|all| Rules::new(all, &map.elmos, size, 0..size.0));
         let rules = rules.transpose()?.flatten();
@@ -814,10 +830,11 @@ impl<'a> Bare<'a> {
         };
         let ruling = over.materials.map_or([None; 3], GroundMaterials::ruling);
         Ok(Self {
-            map,
-            cover: cover.map(Detail::weights),
+            land: kinds.land,
+            across: map.w as u32 - 1,
+            cover,
             rules,
-            kinds: ruling.map(|material| Some(over.materials?.detail_of(material?)?.weights())),
+            kinds: ruling.map(|material| (kinds.of)(material?)),
             tiled,
         })
     }
@@ -838,8 +855,8 @@ impl<'a> Bare<'a> {
     /// The channels of a pixel, before they are rounded. `line` is that of its row.
     fn at(&self, line: Option<&RuleLine>, x: u32, y: u32) -> [f64; 4] {
         let side = tile_ground::SQUARE as u32 / PIXEL;
-        let square = y / side * ((self.map.w as u32 - 1) / side) + x / side;
-        let land = || weights(self.map, f64::from(x) + 0.5, f64::from(y) + 0.5);
+        let square = y / side * (self.across / side) + x / side;
+        let land = || (self.land)(x, y);
         if self.tiled.get(square as usize) == Some(&true) {
             return land();
         }
@@ -873,9 +890,53 @@ fn middle(at: u32) -> f64 {
 ///
 /// Names a tile, a painted square, or a ramp or path that cannot be used.
 pub fn distribution(map: &Heights, over: Over) -> Result<RgbaImage, String> {
+    let kinds = Kinds {
+        land: &|x, y| weights(map, f64::from(x) + 0.5, f64::from(y) + 0.5),
+        of: &|material| Some(over.materials?.detail_of(material)?.weights()),
+    };
+    mixed(map, over, &kinds, |picture| match over.tiles {
+        Some(tiles) if !tiles.tiles.is_empty() => lay_details(tiles, picture),
+        _ => Ok(()),
+    })
+}
+
+/// How much of the ground shines (#7452), a pixel for each heightmap square. Red is what
+/// shines, green what does not, and what is left is the author's ground and the tiles, of
+/// which this says nothing. `lay_patches` puts the patches on it, which lie under the ramps,
+/// the paths and the paint.
+///
+/// # Errors
+///
+/// Names a painted square, or a ramp or path that cannot be used, and those of `lay_patches`.
+pub(crate) fn shining(
+    map: &Heights,
+    over: Over,
+    lay_patches: impl FnOnce(&mut RgbaImage) -> Result<(), String>,
+) -> Result<RgbaImage, String> {
+    let kinds = Kinds {
+        land: &|_, _| [0.0; 4],
+        of: &|material| {
+            Some(if material.shine {
+                [1.0, 0.0, 0.0, 0.0]
+            } else {
+                [0.0, 1.0, 0.0, 0.0]
+            })
+        },
+    };
+    mixed(map, over, &kinds, lay_patches)
+}
+
+/// The numbers of the ground of a map: those of the land, the cover and the rules, what
+/// `place` puts on it, and then those of the materials of ramps and paths and of the paint.
+fn mixed(
+    map: &Heights,
+    over: Over,
+    kinds: &Kinds,
+    place: impl FnOnce(&mut RgbaImage) -> Result<(), String>,
+) -> Result<RgbaImage, String> {
     let (w, h) = (map.w as u32 - 1, map.h as u32 - 1);
     let tiles = over.tiles.filter(|tiles| !tiles.tiles.is_empty());
-    let mut bare = Bare::new(map, over, tiles)?;
+    let mut bare = Bare::new(map, over, tiles, kinds)?;
     let mut picture = RgbaImage::new(w, h);
     for y in 0..h {
         bare.reach(y)?;
@@ -885,9 +946,7 @@ pub fn distribution(map: &Heights, over: Over) -> Result<RgbaImage, String> {
             picture.put_pixel(x, y, Rgba(bytes(channels)));
         }
     }
-    if let Some(tiles) = tiles {
-        lay_details(tiles, &mut picture)?;
-    }
+    place(&mut picture)?;
     if let Some(materials) = over.materials {
         let painted = over.painted.filter(|painted| !painted.squares.is_empty());
         let layers = Layers {
@@ -895,7 +954,7 @@ pub fn distribution(map: &Heights, over: Over) -> Result<RgbaImage, String> {
             paint: painted.map(|painted| &painted.squares),
             landforms: over.landforms,
         };
-        lay_paint(&mut picture, materials, layers, &mut bare)?;
+        lay_paint(&mut picture, materials, layers, &mut bare, kinds)?;
     }
     Ok(picture)
 }
@@ -907,11 +966,12 @@ fn lay_paint(
     materials: &GroundMaterials,
     layers: Layers,
     bare: &mut Bare,
+    kinds: &Kinds,
 ) -> Result<(), String> {
     let (w, h) = picture.dimensions();
     let used = layers.materials(&materials.list).into_iter();
     let (planes, kinds): (Vec<usize>, Vec<[f64; 4]>) = used
-        .filter_map(|(plane, material)| Some((plane, materials.detail_of(material)?.weights())))
+        .filter_map(|(plane, material)| Some((plane, (kinds.of)(material)?)))
         .unzip();
     if planes.is_empty() {
         return Ok(());

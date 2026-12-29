@@ -50,6 +50,10 @@ pub struct Material {
     /// The kind of ground detail that goes with it, for what makes that.
     #[serde(default, skip_serializing)]
     pub detail: Option<Detail>,
+    /// Whether it shines under the sun, for what makes the texture of that. The ground picture
+    /// is the same either way.
+    #[serde(default, skip_serializing)]
+    pub shine: bool,
 }
 
 /// A kind of ground detail, in the order of the channels of a splat distribution, or none.
@@ -325,7 +329,7 @@ impl GroundMaterials {
         self.list.iter().find(|material| material.id == *id)
     }
 
-    fn covering(&self) -> Option<&Material> {
+    pub(crate) fn covering(&self) -> Option<&Material> {
         self.find(self.cover.as_ref())
     }
 
@@ -362,11 +366,6 @@ impl GroundMaterials {
     /// Whether a material covers the author's ground.
     pub(crate) fn has_cover(&self) -> bool {
         self.covering().is_some()
-    }
-
-    /// The kind of ground detail of the cover.
-    pub(crate) fn cover_detail(&self) -> Option<Detail> {
-        self.detail_of(self.covering()?)
     }
 
     /// The kind of ground detail that `material` has on this map. The stones of a shore show

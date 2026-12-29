@@ -226,7 +226,11 @@ impl Lie {
 
     /// The columns and rows of pixels it can cover in the part of the ground that starts at
     /// `origin` and has `size`.
-    fn covers(&self, origin: (u32, u32), size: (u32, u32)) -> (Range<usize>, Range<usize>) {
+    pub(crate) fn covers(
+        &self,
+        origin: (u32, u32),
+        size: (u32, u32),
+    ) -> (Range<usize>, Range<usize>) {
         let half = self.half_box();
         let along = |middle: f64, half: f64, origin: u32, size: u32| {
             let on_part = |at: f64| (at - f64::from(origin)).clamp(0.0, f64::from(size));

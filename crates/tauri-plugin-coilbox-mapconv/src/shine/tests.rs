@@ -32,7 +32,12 @@ fn try_compile(dir: &Path, shinemap: bool) -> Result<(), String> {
         opts["shinemap"] = json!(dir.join("shinemap.png"));
     }
     let opts = serde_json::from_value(opts).unwrap();
-    apply(&opts, None, &dir.join("maps"), &Cancel::default())
+    apply(
+        &opts,
+        Over::default(),
+        &dir.join("maps"),
+        &Cancel::default(),
+    )
 }
 
 fn named(dir: &Path) -> Option<String> {
@@ -111,14 +116,14 @@ fn a_shine_map_that_is_all_black_gives_no_texture() {
 #[test]
 fn dark_and_rusty_ground_shines_less_and_none_of_it_white() {
     let much = |ground: [u8; 3]| {
-        let Rgba([r, ..]) = texel(Rgb(ground), 1.0);
+        let Rgba([r, ..]) = texel(Rgb(ground), [(&TA, 1.0), (&PLATES, 0.0)]);
         f32::from(r) / f32::from(ground[0])
     };
     assert_eq!(much([20, 22, 24]), 0.0);
     assert!(much(RUSTY) < much(STEEL) * 0.6);
-    assert!(much([255; 3]) <= STRENGTH + 0.01);
+    assert!(much([255; 3]) <= TA.strength + 0.01);
     // It keeps the colour of the ground.
-    let Rgba([r, g, b, _]) = texel(Rgb([200, 180, 160]), 1.0);
+    let Rgba([r, g, b, _]) = texel(Rgb([200, 180, 160]), [(&TA, 1.0), (&PLATES, 0.0)]);
     assert!(r > g && g > b);
 }
 
@@ -127,7 +132,7 @@ fn a_long_map_has_a_coarser_texture() {
     let shine = GrayImage::from_pixel(1, 1, Luma([255]));
     let side = |long: u32| {
         let ground = RgbImage::from_pixel(long, 64, Rgb(STEEL));
-        draw(&ground, &shine).unwrap().width()
+        draw(&ground, &shine, None).unwrap().width()
     };
     assert_eq!((side(FINE), side(FINE + 1024)), (2048, 1152));
 }
@@ -157,7 +162,8 @@ fn tiles_shine_only_where_they_are_of_the_metal_world() {
     let mut opts = crate::tile_ground::tests::opts();
     for (minh, shines) in [(0.0, 255), (-100.0, 0)] {
         opts.minh = Some(minh);
-        let is_wet = water(&opts, (1024, 1024), &folder).unwrap();
+        let map = heights(&opts, (1024, 1024), &folder).unwrap();
+        let is_wet = |x, z| is_wet(map.as_ref(), x, z);
         let made = with_tiles(half.clone(), (1024, 1024), &tiles, is_wet).unwrap();
         assert_eq!(made.get_pixel(600 / 16, 60 / 16).0, [shines], "{minh}");
         // Ground with no tile is as the shine map has it.
@@ -198,4 +204,163 @@ fn the_name_goes_from_a_mapinfo_with_an_error_after_it() {
     let left = std::fs::read_to_string(&info).unwrap();
     assert!(!left.contains(SHINE_FILE), "{left}");
     assert!(!dir.join(RECORD_FILE).exists());
+}
+
+/// A project of 1024 pixels square with the materials `metal`, which shines, and `sand`, and
+/// sand painted from 512 to 768 elmos from the west, down to 512 from the north. `change` gets
+/// what [`apply`] is given.
+fn laid_ground(
+    change: impl FnOnce(&mut serde_json::Value, &mut serde_json::Value, &mut serde_json::Value),
+) -> Option<RgbaImage> {
+    let dir = project();
+    std::fs::create_dir_all(dir.join(".materials")).unwrap();
+    let steel = RgbImage::from_pixel(8, 8, Rgb(STEEL));
+    steel.save(dir.join(".materials/m.png")).unwrap();
+    let mut opts = json!({ "maintexture": dir.join("texture.png"), "outSuffix": "m" });
+    let one = |id: &str, shine: bool| {
+        json!({ "id": id, "picture": ".materials/m.png", "tileSize": 64, "angle": 0,
+                "shine": shine })
+    };
+    let list = json!([one("metal", true), one("sand", false)]);
+    let mut materials = json!({ "folder": dir, "list": list, "cover": "metal" });
+    let half = crate::ground_paint::tests::square(1, |_, x, _| if x < 64 { 255 } else { 0 });
+    let strokes = crate::ground_paint::tests::painted(&dir, &["sand"], &[("1,0", half)]);
+    let mut patches = json!({
+        "folder": dir, "patches": [], "materials": list,
+        "strokes": strokes,
+    });
+    change(&mut opts, &mut materials, &mut patches);
+    let opts = serde_json::from_value(opts).unwrap();
+    let materials: GroundMaterials = serde_json::from_value(materials).unwrap();
+    let patches: patch_ground::Placed = serde_json::from_value(patches).unwrap();
+    let over = Over {
+        tiles: None,
+        patches: Some(&patches),
+        materials: Some(&materials),
+    };
+    apply(&opts, over, &dir.join("maps"), &Cancel::default()).unwrap();
+    named(&dir).map(|_| texture(&dir))
+}
+
+/// Whether the ground shines at a place in elmos.
+fn at(made: &RgbaImage, x: u32, z: u32) -> bool {
+    made.get_pixel(x / 4, z / 4)[0] > 30
+}
+
+#[test]
+fn metal_shines_and_sand_on_it_does_not() {
+    let made = laid_ground(|_, _, _| ()).unwrap();
+    assert!(at(&made, 100, 100) && at(&made, 900, 100) && at(&made, 600, 700));
+    assert!(!at(&made, 600, 100));
+    // The edge of the paint is soft, with no step from one texel to the next as large as all.
+    let row: Vec<i32> = (0..256).map(|x| made.get_pixel(x, 25)[0].into()).collect();
+    let most = row
+        .windows(2)
+        .map(|two| (two[1] - two[0]).abs())
+        .max()
+        .unwrap();
+    assert!(most < row[10], "{most} {}", row[10]);
+}
+
+#[test]
+fn metal_on_sand_shines_and_the_sand_does_not() {
+    let made = laid_ground(|_, materials, patches| {
+        materials["cover"] = json!("sand");
+        patches["strokes"]["order"] = json!(["metal"]);
+    })
+    .unwrap();
+    assert!(!at(&made, 100, 100) && !at(&made, 600, 700));
+    assert!(at(&made, 600, 100));
+}
+
+#[test]
+fn a_slope_shines_by_its_own_material() {
+    // The heights rise to the east, steeply enough for all of it to be a slope.
+    for (slopes, shines) in [("metal", true), ("sand", false)] {
+        let made = laid_ground(|opts, materials, _| {
+            let dir = materials["folder"].as_str().unwrap().to_string();
+            let heights = image::ImageBuffer::from_fn(129, 129, |x, _| Luma([x as u16 * 511]));
+            heights.save(Path::new(&dir).join("height.png")).unwrap();
+            opts["heightmap"] = json!(format!("{dir}/height.png"));
+            (opts["minh"], opts["maxh"]) = (json!(100), json!(2000));
+            materials["cover"] = json!(if shines { "sand" } else { "metal" });
+            materials["rules"] = json!({
+                "slopes": { "on": true, "material": slopes, "from": 30, "to": 40 },
+                "shore": { "on": false, "land": 0, "water": 0, "height": 0, "steepest": 0 },
+                "seaBed": { "on": false },
+            });
+        });
+        assert_eq!(
+            made.is_some_and(|made| at(&made, 300, 800)),
+            shines,
+            "{slopes}"
+        );
+    }
+}
+
+#[test]
+fn metal_under_water_does_not_shine() {
+    let sunk = |low: f64| {
+        laid_ground(|opts, materials, _| {
+            let dir = materials["folder"].as_str().unwrap().to_string();
+            let flat = GrayImage::from_pixel(129, 129, Luma([0]));
+            flat.save(Path::new(&dir).join("height.png")).unwrap();
+            opts["heightmap"] = json!(format!("{dir}/height.png"));
+            (opts["minh"], opts["maxh"]) = (json!(low), json!(low + 100.0));
+        })
+    };
+    assert!(sunk(-50.0).is_none());
+    assert!(at(&sunk(50.0).unwrap(), 100, 100));
+}
+
+#[test]
+fn a_material_from_before_gives_no_shine() {
+    let made = laid_ground(|_, materials, patches| {
+        for list in [&mut materials["list"], &mut patches["materials"]] {
+            list[0].as_object_mut().unwrap().remove("shine");
+        }
+    });
+    assert!(made.is_none());
+}
+
+#[test]
+fn a_patch_on_metal_takes_its_shine_by_how_solid_it_is() {
+    let with = |alpha: u8| {
+        laid_ground(|_, _, patches| {
+            let dir = patches["folder"].as_str().unwrap().to_string();
+            RgbaImage::from_pixel(8, 8, Rgba([90, 90, 90, alpha]))
+                .save(Path::new(&dir).join("patch.png"))
+                .unwrap();
+            patches["patches"] = json!([{
+                "id": "p", "name": "P", "picture": "patch.png", "x": 200, "z": 800,
+                "sizeX": 100, "sizeZ": 100, "angle": 0, "blend": 0,
+            }]);
+        })
+        .unwrap()
+    };
+    let solid = with(255);
+    assert!(!at(&solid, 200, 800) && at(&solid, 300, 800) && at(&solid, 200, 700));
+    assert!(at(&with(0), 200, 800));
+    let half = with(128).get_pixel(50, 200)[0];
+    let whole = solid.get_pixel(80, 200)[0];
+    assert!(half.abs_diff(whole / 2) < 6, "{half} {whole}");
+}
+
+#[test]
+fn a_material_covers_what_the_shine_map_says() {
+    // The west of the shine map is white, and the cover is sand.
+    let made = laid_ground(|opts, materials, patches| {
+        let dir = materials["folder"].as_str().unwrap().to_string();
+        opts["shinemap"] = json!(format!("{dir}/shinemap.png"));
+        materials["cover"] = json!("sand");
+        patches["strokes"]["paint"] = json!({});
+    });
+    assert!(made.is_none());
+    let made = laid_ground(|opts, materials, _| {
+        let dir = materials["folder"].as_str().unwrap().to_string();
+        opts["shinemap"] = json!(format!("{dir}/shinemap.png"));
+        materials.as_object_mut().unwrap().remove("cover");
+    })
+    .unwrap();
+    assert!(at(&made, 100, 100) && !at(&made, 900, 100));
 }
