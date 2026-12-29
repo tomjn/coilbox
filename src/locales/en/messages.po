@@ -10203,6 +10203,10 @@ msgstr "Add login"
 msgid "Add lualibs/cob_vars.lua to the game"
 msgstr "Add lualibs/cob_vars.lua to the game"
 
+#: src/mapconv/pages/components/MaterialsSection.tsx
+msgid "Add material"
+msgstr "Add material"
+
 #: src/campaign/pages/CampaignEditPage.tsx
 msgid "Add mission from preset"
 msgstr "Add mission from preset"
@@ -11280,6 +11284,7 @@ msgstr "and remix it again to get one that plays on {gameType}."
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 msgid "Angle"
@@ -14146,6 +14151,7 @@ msgstr "Can't damage its own unit"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/OverlayFileQuestion.tsx
 #: src/mapconv/pages/components/OverlayKeyField.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
@@ -15303,6 +15309,7 @@ msgstr "Clear sculpting"
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
@@ -18071,6 +18078,10 @@ msgstr "Cover the map with this tile and the others like it, under the tiles you
 msgid "Cover the map with this tile, under the tiles you placed."
 msgstr "Cover the map with this tile, under the tiles you placed."
 
+#: src/mapconv/pages/components/MaterialsSection.tsx
+msgid "Cover the whole map"
+msgstr "Cover the whole map"
+
 #: src/content/unitFieldNotes.ts
 msgid "Crash drag"
 msgstr "Crash drag"
@@ -20264,6 +20275,11 @@ msgstr "Drops flares"
 msgid "dry earth"
 msgstr "dry earth"
 
+#: src/mapconv/materialText.ts
+msgctxt "ground texture"
+msgid "Dry grass"
+msgstr "Dry grass"
+
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 msgid "Duel"
 msgstr "Duel"
@@ -20680,6 +20696,7 @@ msgstr "Ellipsoid"
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
@@ -23954,6 +23971,11 @@ msgstr "Graphics"
 msgid "Grass"
 msgstr "Grass"
 
+#: src/mapconv/materialText.ts
+msgctxt "ground texture"
+msgid "Grass"
+msgstr "Grass"
+
 #: src/content/unitFieldNotes.ts
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Gravity"
@@ -24013,6 +24035,7 @@ msgstr "Grid only"
 #: src/lego/pages/components/EnvironmentPicker.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 msgid "Ground"
 msgstr "Ground"
@@ -24027,6 +24050,7 @@ msgid "Ground colour"
 msgstr "Ground colour"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 msgid "Ground detail"
 msgstr "Ground detail"
 
@@ -25480,6 +25504,7 @@ msgstr "Image or video"
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/usePatchToolState.ts
+#: src/mapconv/useMaterials.ts
 msgid "Images"
 msgstr "Images"
 
@@ -29352,6 +29377,11 @@ msgstr "Matchmaking pairs you up and starts the accept countdown."
 msgid "Matchup"
 msgstr "Matchup"
 
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
+msgid "Materials"
+msgstr "Materials"
+
 #: src/lego/banking.ts
 msgid "Max aileron"
 msgstr "Max aileron"
@@ -29572,6 +29602,11 @@ msgstr "metal"
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #: src/scenario/pages/components/StartConditions.tsx
+msgid "Metal"
+msgstr "Metal"
+
+#: src/mapconv/materialText.ts
+msgctxt "ground texture"
 msgid "Metal"
 msgstr "Metal"
 
@@ -33143,6 +33178,7 @@ msgstr "none"
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/StatsSection.tsx
 #: src/mapconv/pages/components/MarkField.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
@@ -36127,6 +36163,7 @@ msgid "Payload"
 msgstr "Payload"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 msgid "Pebbles"
 msgstr "Pebbles"
 
@@ -37655,6 +37692,10 @@ msgstr "Put in another compound part of the same category"
 #: src/lego/pages/BuilderPage.tsx
 msgid "Put in another part of the same shape, colour and size"
 msgstr "Put in another part of the same shape, colour and size"
+
+#: src/mapconv/pages/components/MaterialsSection.tsx
+msgid "Put in its place"
+msgstr "Put in its place"
 
 #: src/scenario/pages/components/MissionHomeActions.tsx
 msgid "Put it in the game"
@@ -39200,6 +39241,7 @@ msgstr "Remixed from"
 #: src/lego/pages/components/BuiltBySection.tsx
 #: src/lego/pages/components/ProportionsPanel.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/multiplayer/battle/MemberRow.tsx
 #: src/multiplayer/pages/HighlightsSettings.tsx
 #: src/operations/pages/components/OperationActions.tsx
@@ -40524,7 +40566,9 @@ msgstr "Roam"
 msgid "Rock"
 msgstr "Rock"
 
+#: src/mapconv/materialText.ts
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 msgctxt "ground texture"
 msgid "Rock"
 msgstr "Rock"
@@ -40872,6 +40916,11 @@ msgstr "Same name and size"
 #: src/content/pages/components/DuplicateContent.tsx
 msgid "Same name, different sizes"
 msgstr "Same name, different sizes"
+
+#: src/mapconv/materialText.ts
+msgctxt "ground texture"
+msgid "Sand"
+msgstr "Sand"
 
 #: src/account/pages/SettingsSection.tsx
 #: src/conquest/mapEditor/FactionForm.tsx
@@ -41599,6 +41648,11 @@ msgstr "sea and sand"
 msgid "Sea level"
 msgstr "Sea level"
 
+#: src/mapconv/materialText.ts
+msgctxt "ground texture"
+msgid "Seabed"
+msgstr "Seabed"
+
 #: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #: src/multiplayer/pages/MatchmakingPage.tsx
@@ -42040,6 +42094,7 @@ msgstr "Select a map"
 
 #: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/usePatchToolState.ts
+#: src/mapconv/useMaterials.ts
 msgid "Select a picture"
 msgstr "Select a picture"
 
@@ -43108,6 +43163,7 @@ msgid "Shop"
 msgstr "Shop"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 msgid "Shore"
 msgstr "Shore"
 
@@ -44112,6 +44168,16 @@ msgstr "snapshot"
 #: src/downloads/pages/components/RapidBrowser.tsx
 msgid "Snapshot"
 msgstr "Snapshot"
+
+#: src/mapconv/materialText.ts
+msgctxt "ground texture"
+msgid "Snow"
+msgstr "Snow"
+
+#: src/mapconv/materialText.ts
+msgctxt "ground texture"
+msgid "Soil"
+msgstr "Soil"
 
 #: src/lego/pages/components/ReferencePicker.tsx
 msgid "Solar collector (a building)"
@@ -48747,6 +48813,10 @@ msgid "the picture is not the shape this unit's footprint frames to, which is a 
 msgstr "the picture is not the shape this unit's footprint frames to, which is a bug in coilbox rather than in the game."
 
 #: src/mapconv/problems.ts
+msgid "The picture of the material {name} cannot be read: {why}"
+msgstr "The picture of the material {name} cannot be read: {why}"
+
+#: src/mapconv/problems.ts
 msgid "The picture of the patch {name} cannot be read: {why}"
 msgstr "The picture of the patch {name} cannot be read: {why}"
 
@@ -51847,6 +51917,7 @@ msgid "Tile sets"
 msgstr "Tile sets"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 msgid "Tile size"
 msgstr "Tile size"
 

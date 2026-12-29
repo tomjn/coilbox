@@ -74,6 +74,12 @@ import { HEIGHTS_DELAY_MS } from "../../heightsDelay";
 import { getHeightWords, getImageInfo } from "../../imageCache";
 import { useImageVersion } from "../../imageFiles";
 import { type LiveHeights, useLiveHeights } from "../../liveHeights";
+import type { ShownMaterials } from "../../materialLayers";
+import {
+  COVER_CHUNK,
+  COVER_DEFINE,
+  COVER_UNIFORMS,
+} from "../../materialShader";
 import { COPIES_NAME, WATER_NAME } from "../../minimapRender";
 import { clearOfFog } from "../../noFog";
 import { patternNumber } from "../../seaFloorShader";
@@ -101,6 +107,7 @@ import { GROUND_NORMAL_CHUNK } from "./reliefNormalShader";
 import { placeSunLight, SUN_MARK_NAME } from "./sunMark";
 import { type ExpandBounds, useExpandedFrame } from "./useExpandedFrame";
 import { useGroundArt } from "./useGroundArt";
+import { type MaterialStage, useMaterialLayer } from "./useMaterialLayer";
 import { type SeaFloorStage, useSeaFloorLayer } from "./useSeaFloorLayer";
 import { type KeepTexture, useTextures } from "./useTextures";
 import { useWholeMapView } from "./useWholeMapView";
@@ -387,7 +394,8 @@ type Stage = {
     /** The colour that the floor is painted in, or null for the author's own. */
     painted: SeaFloor["colour"] | null,
   ) => void;
-} & SeaFloorStage;
+} & SeaFloorStage &
+  Pick<MaterialStage, "setCover">;
 
 /** A map's colour splats as the shader takes them: the four patterns, the
  *  distribution weighing them, and each channel's tiling and strength. */
@@ -642,6 +650,7 @@ export function MapPreview3D({
   groundArt = null,
   groundPatches = null,
   seaFloor = null,
+  materials = null,
   detailSrc,
   splats,
   minHeight: ownMin,
@@ -692,6 +701,8 @@ export function MapPreview3D({
   groundPatches?: THREE.Texture | null;
   /** What the bare sea floor is painted as, which is not in the picture either. */
   seaFloor?: SeaFloor | null;
+  /** The ground materials that show, over the colour and under the tiles. */
+  materials?: ShownMaterials | null;
   /**
    * The detail texture the engine would draw over this map, as a `data:` URL:
    * the map's own `resources.detailTex`, else the engine's default (issue
@@ -1170,6 +1181,11 @@ export function MapPreview3D({
         const floorColour = { value: new THREE.Vector3() };
         const floorPattern = { value: 0 };
         const floorMap: { value: THREE.Texture | null } = { value: null };
+        const coverLayer = { value: 0 };
+        const coverLie = { value: new THREE.Matrix2() };
+        const materialMap: { value: THREE.DataArrayTexture | null } = {
+          value: null,
+        };
         const patchOn = { value: 0 };
         const patchMap: { value: THREE.Texture | null } = { value: null };
         // A shader reads 16 textures at most, so the kinds of detail share these two, as only
@@ -1216,6 +1232,9 @@ export function MapPreview3D({
           shader.uniforms.floorColour = floorColour;
           shader.uniforms.floorPattern = floorPattern;
           shader.uniforms.floorMap = floorMap;
+          shader.uniforms.coverLayer = coverLayer;
+          shader.uniforms.coverLie = coverLie;
+          shader.uniforms.materialMap = materialMap;
           shader.uniforms.patchOn = patchOn;
           shader.uniforms.patchMap = patchMap;
           shader.uniforms.seaLight = { value: painted?.light ?? [1, 1, 1] };
@@ -1295,7 +1314,7 @@ uniform float splatOn;
 uniform sampler2D splatDistr;
 uniform vec4 splatScales;
 uniform vec4 splatMults;
-uniform vec2 mapWorld;${PAINTED_SEA_UNIFORMS}${PATCH_UNIFORMS}`,
+uniform vec2 mapWorld;${PAINTED_SEA_UNIFORMS}${COVER_UNIFORMS}${PATCH_UNIFORMS}`,
             )
             .replace(
               "#include <map_fragment>",
@@ -1328,7 +1347,7 @@ float dntsMix = 0.0;
   } else {
     detail = texture2D( detailMap, vMapUv * detailRepeat ).rgb * 2.0 - 1.0;
   }
-  vec3 raw = sRGBTransferOETF( diffuseColor ).rgb;${TILE_FLOOR_CHUNK}${PATCH_CHUNK}
+  vec3 raw = sRGBTransferOETF( diffuseColor ).rgb;${COVER_CHUNK}${TILE_FLOOR_CHUNK}${PATCH_CHUNK}
   raw += detail * detailOn;${PAINTED_SEA_CHUNK}
   diffuseColor.rgb = sRGBTransferEOTF( vec4( max( raw, 0.0 ), 1.0 ) ).rgb;
 }`,
@@ -2016,6 +2035,23 @@ uniform vec4 reliefUv;`,
           captureReflection();
           render();
         };
+        const setCover: Stage["setCover"] = (cover) => {
+          if (cancelled) return;
+          const { [COVER_DEFINE]: last, ...defines } = material.defines ?? {};
+          if ((last === undefined) !== (cover === null)) {
+            material.defines = cover
+              ? { ...defines, [COVER_DEFINE]: "" }
+              : defines;
+            material.needsUpdate = true;
+          }
+          materialMap.value = cover?.map ?? null;
+          if (cover) {
+            coverLayer.value = cover.layer;
+            coverLie.value = cover.lie;
+          }
+          captureReflection();
+          render();
+        };
         const setPatches: Stage["setPatches"] = (patches) => {
           if (cancelled) return;
           patchMap.value = patches;
@@ -2080,6 +2116,7 @@ uniform vec4 reliefUv;`,
           setSun,
           setTileSeas,
           setSeaFloor,
+          setCover,
           setPatches,
           matchOuterSea,
         });
@@ -2147,6 +2184,7 @@ uniform vec4 reliefUv;`,
     return () => seas?.dispose();
   }, [stage, groundArt]);
   useSeaFloorLayer(stage, seaFloor);
+  const underCover = useMaterialLayer(stage, materials);
   useEffect(() => {
     if (!stage || !groundPatches) return;
     stage.setPatches(groundPatches);
@@ -2294,8 +2332,10 @@ uniform vec4 reliefUv;`,
     [colourSrc],
     () => setTextureFailed(true),
   );
-  const colourTex = useGroundArt(picture, groundArt, () =>
-    stage?.handle.render(),
+  const colourTex = useGroundArt(
+    picture && (underCover ?? picture),
+    groundArt,
+    () => stage?.handle.render(),
   );
   const colourOn = !!stage && (!!colourTex || colourOnStage === stage);
   useEffect(() => {
@@ -2472,6 +2512,7 @@ uniform vec4 reliefUv;`,
   }, [stage, reliefOn]);
   const groundOn = ground && ground.stage === stage ? ground : null;
   const seaColour = seaFloor?.colour ?? null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the sea's colour is read from the ground's picture
   useEffect(() => {
     if (!groundOn || !colourOn) return;
     const { field, min, max } = groundOn;
@@ -2480,7 +2521,7 @@ uniform vec4 reliefUv;`,
       (u, v) => groundArt !== null && showsTile(groundArt, u, v),
       seaColour,
     );
-  }, [groundOn, colourOn, groundArt, seaColour]);
+  }, [groundOn, colourOn, colourTex, groundArt, seaColour]);
   const onGroundRef = useRef(onGround);
   onGroundRef.current = onGround;
   const groundReader = useMemo(() => {

@@ -513,12 +513,38 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Files lists every file the map's package will hold, and lets you add and remove files. Files that `mapinfo.lua` names but cannot find are listed at the top.
 - Other settings lists every other `mapinfo.lua` setting, so you can change one without editing the file.
 - Ground texture is the main texture, the minimap and the mip levels. Make from the 3D view makes a 1024 pixel minimap from the stage, With features or without.
+- Materials covers the map with a picture that repeats, such as grass or sand. See [Materials](#materials).
 - Ground detail chooses the small detail textures repeated over the ground up close, each with a tile size and strength. You can also bring your own detail distribution, normal map and specular map. Write ground detail turns them into the DDS files the engine reads. A terrain tile can carry its own distribution, which is then used where the tile shows, unless you brought one of your own.
 - Source maps is the type map, vegetation map, shine map and features file. A shine map says where the ground shines like metal: white shines most and black does not shine. Compile makes `maps/coilbox_shine.dds` from it and the ground picture, so bright plates shine more than rust and dark seams. A terrain tile on top shines only if its world is Metal and it is above the water. A patch shines where the ground under it does. Clear the field to have no shine. The 3D view does not show it.
 - Output is the output folder and the output name, which is the file name of the `.smf` and `.smt`. Another output folder changes only where the map is written. What you placed stays in the project's own folder, and Mapping projects opens the project with the folder you chose. If that folder has no `mapinfo.lua`, coilbox starts the new one from the one it wrote last, or from the project's own. Files that you added under Files stay in the old folder. If the folder belongs to another project too, or is not there, the panel says so. Coilbox does not compile into a chosen folder that is missing.
-- Compression tuning is the compression type, Threshold, Compare count and Blur the texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles, patches or a painted sea floor. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
+- Compression tuning is the compression type, Threshold, Compare count and Blur the texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles, patches, a painted sea floor or a cover from Materials. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
 
 Select the question mark beside a field to read what it does. Many also have Learn more, which opens the matching page of the Spring mapping wiki, and name the option that the compiler has for the field.
+
+### Materials
+
+A material is a small picture that repeats over the ground. Coilbox has eight: Grass, Dry grass, Soil, Sand, Rock, Snow, Seabed and Metal. You can add pictures of your own.
+
+To cover the ground with one:
+
+1. Open Materials in the panel.
+2. Choose a material under Cover the whole map. The 3D view shows it at once.
+
+The cover stays until you choose another one or None. It goes over your ground picture and under everything else: terrain tiles, a painted sea floor, patches and marks. A part of your picture that is clear, so that the map has a hole there, stays a hole.
+
+Select a material in the list to change it:
+
+- Tile size is how many elmos of ground the picture's width covers. One pixel of the ground picture is one elmo, so a picture 512 pixels wide is sharpest at 512.
+- Angle turns it clockwise, in degrees, as seen from above with north up.
+- Ground detail is the kind of detail that goes with it: rock, pebbles, ground or shore. It changes nothing on the map yet.
+
+The first picture always starts at the north west corner of the map. If you add ground at the west or the north side, the pattern moves on your old ground.
+
+Add material takes a PNG, BMP, TGA, JPEG or TIFF. It works best with a picture made to repeat, because the edges of any other one show as lines. A picture with more pixels than the map's ground picture is refused. Remove takes one that you added out of the list. If it covers the map, coilbox asks which material goes in its place.
+
+Coilbox keeps a copy of each material that you use, add or change in `.materials/` in the project folder, which is not part of the map's package. So you can move the project to another computer, and a later coilbox with another Sand does not change your map. A copy that you no longer use stays until you next open the project, so that undo works. If a copy that covers the map cannot be read, the problems list names it and Compile stops.
+
+Compile writes the covered ground to `coilbox-materials-ground.png` and leaves your own picture as it is. It does not use your mip levels on a covered map, because they show the ground without the cover.
 
 ### Make the map larger or smaller
 

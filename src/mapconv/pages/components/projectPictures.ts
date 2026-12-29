@@ -3,11 +3,12 @@
  * (issues #6655 and #7242). Each is a copy in `.patches/`.
  */
 
-import { createContext, useContext, useEffect, useMemo, useRef } from "react";
+import { createContext, useContext, useMemo } from "react";
 
 import { basename } from "@/lib/helpers";
 import { mcAddPatch, mcCleanPatches } from "../../bindings";
 import { type MapDoc, markPath } from "../../mapDoc";
+import { useCleanedFolder } from "../../useCleanedFolder";
 
 export interface ProjectPictures {
   /** Why no picture can be added now. */
@@ -32,29 +33,18 @@ export function useProjectPictures({
   width: number;
   height: number;
 }): ProjectPictures {
-  // The pictures that nothing names, which undo needed until the project was closed. None is
-  // added before that is over, or it could be deleted before the document names it.
-  const cleaned = useRef<{ folder: string; done: Promise<unknown> } | null>(
-    null,
+  const cleaned = useCleanedFolder(folder, ready, (opts) =>
+    mcCleanPatches(opts),
   );
-  useEffect(() => {
-    if (!folder || !ready || cleaned.current?.folder === folder) return;
-    // They stay until the next time where this fails.
-    const done = Promise.resolve()
-      .then(() => mcCleanPatches({ folder }))
-      .catch(() => {});
-    cleaned.current = { folder, done };
-  }, [folder, ready]);
-
   return useMemo(
     () => ({
       unavailable: !folder || !ready || !width || !height,
       add: async (source: string) => {
-        await cleaned.current?.done;
+        await cleaned();
         return mcAddPatch({ folder, source, width, height });
       },
     }),
-    [folder, ready, width, height],
+    [folder, ready, width, height, cleaned],
   );
 }
 
