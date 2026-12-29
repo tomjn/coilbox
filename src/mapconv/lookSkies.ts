@@ -36,7 +36,8 @@ const sunAt = (direction: number, height: number) =>
 
 const SAFE_WATER = { waterDamage: "0", voidWater: "false" };
 
-/** Chosen by eye in the 3D view, on a map with a hill and a lake. */
+/** Chosen by eye in the 3D view, on a map with a hill and a lake. The document has only the
+ *  name, so after a change here a map with the old value counts as changed by its author. */
 export const LOOK_SKIES = {
   "coilbox temperate": {
     skyColor: "#3f7fc4",

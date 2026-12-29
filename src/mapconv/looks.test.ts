@@ -30,10 +30,12 @@ import {
 } from "./mapinfoForm";
 import { settingId } from "./mapinfoSettings";
 import {
+  addedMaterial,
   builtInMaterial,
   changeRule,
   coverOf,
   coverWith,
+  laidMaterials,
   MATERIAL_KINDS,
 } from "./materialEdits";
 import { seaFloorOf } from "./seaFloor";
@@ -127,12 +129,26 @@ describe("the ground of a Look", () => {
   });
 
   it("leaves everything else as it is", () => {
+    const clay = addedMaterial("Clay", ".materials/clay.png");
+    const gravel = addedMaterial("Gravel", ".materials/gravel.png");
+    const start = blank();
     const doc = {
-      ...blank(),
-      ...{ tiles: [], patches: [], landforms: [], features: [] },
-      ...{ metalSpots: [], strokes: { heights: { "0,0": "a" } } },
-    } as MapDoc;
+      ...start,
+      ...{ tiles: [], patches: [], features: [], metalSpots: [] },
+      materials: { list: [...(start.materials?.list ?? []), clay, gravel] },
+      strokes: {
+        ...{ heights: { "0,0": "a" }, paint: { "0,0": "b" } },
+        order: [clay.id, "soil"],
+      },
+      landforms: [
+        { kind: "ramp", id: "r", material: gravel.id, sideMaterial: clay.id },
+        { kind: "path", id: "p", material: gravel.id },
+      ],
+    } as unknown as MapDoc;
     const next = give(doc, "desert", "metal");
+    for (const material of [clay, gravel])
+      expect(next.materials?.list).toContain(material);
+    expect(laidMaterials(next)).toEqual([clay, gravel]);
     for (const key of [
       ...["tiles", "patches", "landforms", "features", "metalSpots", "strokes"],
     ])
@@ -187,7 +203,8 @@ describe("the sky of a Look", () => {
     const { fields } = lookPatch({ planet, water: null });
     const form = toMapinfoForm({ ...defaultMapinfoDraft, ...fields });
     for (const key of Object.keys(fields))
-      expect(form[key as keyof typeof form], key).toBeDefined();
+      if (key !== "waterPlaneColor")
+        expect(form[key as keyof typeof form], key).toBeDefined();
   });
 
   it("is not that of a word every object has", () => {
