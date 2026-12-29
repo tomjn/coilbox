@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import shared from "../../shared/strokes.json";
 import {
   emptyMapDoc,
   type MapPoint,
@@ -35,20 +36,25 @@ const changesOf = (stroke: Stroke, map: Heights) =>
   withMoves(null, [stroke.moves()], map) ??
   new Int32Array(map.width * map.height);
 
-describe("a change on a word", () => {
-  // Those of `shared/strokes.json`, which `strokes.rs` is tested with.
-  it.each([
-    [13107, 3200, -100, 400, 19661],
-    [13107, -960, -100, 400, 11141],
-    [60000, 6400, -100, 400, 65535],
-    [32768, -64000, 0, 200, 0],
-    [32768, 1, 0, 200, 32773],
-    [65535, -1, -100, 400, 65533],
-    [0, 640, 0, 1, 65535],
-    [500, 0, -100, 400, 500],
-    [7, 640, 50, 50, 7],
-  ])("%i by %i on %i to %i is %i", (word, change, low, high, result) => {
-    expect(layChange(word, change, low, high)).toBe(result);
+/** `strokes.rs` is tested with the same file. */
+describe("the shared cases", () => {
+  it.each(shared.cases)("$word by $change on $range is $result", (one) => {
+    const [low, high] = one.range;
+    expect(layChange(one.word, one.change, low, high)).toBe(one.result);
+  });
+
+  it("have each change on the same sample of the map", () => {
+    const { columns, rows, range, word, squares, words } = shared.map;
+    const own = Object.entries(squares).map(([key, list]) => {
+      const values = new Int32Array(64 * 64);
+      for (const [x, z, change] of list) values[z * 64 + x] = change;
+      return [key, values] as [string, Int32Array];
+    });
+    const changes = withSquares(null, own, { width: columns, height: rows });
+    const ground = new Uint16Array(columns * rows).fill(word);
+    const expected = ground.slice();
+    for (const [x, z, after] of words) expected[z * columns + x] = after;
+    expect(layChanges(ground, changes, range[0], range[1])).toEqual(expected);
   });
 });
 
