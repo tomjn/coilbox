@@ -1256,6 +1256,12 @@ msgstr "{0, plural, one {# πηγή} other {# πηγές}}"
 msgid "{0, plural, one {# spot has metal farther than the extractor radius from its centre. The widest reaches {widest} elmos.} other {# spots have metal farther than the extractor radius from their centre. The widest reaches {widest} elmos.}}"
 msgstr "{0, plural, one {# σημείο έχει μέταλλο πιο μακριά από το κέντρο του απ’ ό,τι η ακτίνα του εξαγωγέα. Το πιο ευρύ φτάνει τα {widest} elmos.} other {# σημεία έχουν μέταλλο πιο μακριά από το κέντρο τους απ’ ό,τι η ακτίνα του εξαγωγέα. Το πιο ευρύ φτάνει τα {widest} elmos.}}"
 
+#. placeholder {0}: start.spots.length
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "{0, plural, one {# spot} other {# spots}}"
+msgstr "{0, plural, one {# σημείο} other {# σημεία}}"
+
 #. placeholder {0}: lost.boxesCut
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
@@ -2130,6 +2136,11 @@ msgstr "{already, plural, one {# ήταν ήδη.} other {# ήταν ήδη.}}"
 msgid "{already, plural, one {Put it back} other {Put them back}}"
 msgstr "{already, plural, one {Επαναφορά} other {Επαναφορά όλων}}"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "{amount} behind"
+msgstr "{amount} πίσω"
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "{amount} elmos"
@@ -2139,6 +2150,11 @@ msgstr "{amount} elmos"
 #, fuzzy
 msgid "{amount} left"
 msgstr "Απομένουν {amount}"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "{amount} longer"
+msgstr "{amount} μακρύτερα"
 
 #: src/lego/loadoutFamily.ts
 #, fuzzy
@@ -11539,6 +11555,11 @@ msgstr "Σχετικά με το Coilbox"
 msgid "About commands per minute"
 msgstr "Σχετικά με τις εντολές ανά λεπτό"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "About comparing the starts"
+msgstr "Σχετικά με τη σύγκριση των εκκινήσεων"
+
 #: src/mapconv/pages/SettingsSection.tsx
 #, fuzzy
 msgid "About compression"
@@ -16854,6 +16875,7 @@ msgstr "Κατασκευαστές, εργοστάσια, αισθητήρες �
 #: src/content/pages/components/BuildTreeDrawer.tsx
 #: src/lego/buildingPlans.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "Building"
@@ -17658,6 +17680,11 @@ msgstr "Αδιάβατο"
 #, fuzzy
 msgid "Cannot launch without unit data"
 msgstr "Δεν είναι δυνατή η εκκίνηση χωρίς δεδομένα μονάδων"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Cannot reach one"
+msgstr "Δεν φτάνει σε κανέναν"
 
 #: src/conquest/mapEditor/FactionForm.tsx
 #: src/conquest/mapEditor/LocationPanel.tsx
@@ -20557,6 +20584,11 @@ msgstr "Σύγκριση εξοπλισμών"
 msgid "Compare p99 with"
 msgstr "Σύγκριση p99 με"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Compare the starts"
+msgstr "Σύγκριση των εκκινήσεων"
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Compare to"
@@ -21629,6 +21661,11 @@ msgstr "Δεν ήταν δυνατός ο έλεγχος του δρομολογ
 #, fuzzy
 msgid "Could not collect what the widget saved: {detail}"
 msgstr "Δεν ήταν δυνατή η συλλογή όσων αποθήκευσε το widget: {detail}"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Could not compare the starts: {error}"
+msgstr "Δεν ήταν δυνατή η σύγκριση των εκκινήσεων: {error}"
 
 #: src/play/engineConfirmation.ts
 #, fuzzy
@@ -25170,6 +25207,11 @@ msgstr "Κάθε αλλαγή πεδίου και κάθε εξοπλισμέν�
 msgid "Each field change is written into its unit's own file. Coilbox keeps the original of every file it changes until you undo or accept."
 msgstr "Κάθε αλλαγή πεδίου γράφεται στο αρχείο της μονάδας της. Το Coilbox κρατά το αρχικό κάθε αρχείου που αλλάζει μέχρι να κάνετε αναίρεση ή αποδοχή."
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Each figure is compared with that of the best start. A difference as small as those between the two sides of a symmetric map is not marked."
+msgstr "Κάθε τιμή συγκρίνεται με εκείνη της καλύτερης εκκίνησης. Μια διαφορά τόσο μικρή όσο αυτές ανάμεσα στις δύο πλευρές ενός συμμετρικού χάρτη δεν επισημαίνεται."
+
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
 msgid "Each figure is the total for the army {playerName} controlled, divided by the match's minutes, averaged over the games counted. The average is the mean of each game's own rate, with the median beside it."
@@ -25540,6 +25582,7 @@ msgstr "Ελλειψοειδές"
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "elmos"
@@ -26874,6 +26917,7 @@ msgid "Extraction depth"
 msgstr "Βάθος εξόρυξης"
 
 #: src/mapconv/pages/components/ExtractorFields.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #, fuzzy
 msgid "Extractor"
 msgstr "Εξορύκτης"
@@ -33149,6 +33193,11 @@ msgstr "Απόσταση ενεργοποίησης καμικάζι"
 msgid "kbot"
 msgstr "kbot"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Kbot"
+msgstr "Kbot"
+
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Kbot speed"
@@ -33578,6 +33627,12 @@ msgstr "Κάμψη γονάτου"
 #, fuzzy
 msgid "Lanczos"
 msgstr "Lanczos"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgctxt "ground on a map"
+msgid "Land"
+msgstr "Έδαφος"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -36541,6 +36596,7 @@ msgstr "μέταλλο"
 #: src/mapconv/pages/components/mapTools.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -36552,6 +36608,16 @@ msgstr "Μέταλλο"
 msgctxt "ground texture"
 msgid "Metal"
 msgstr "Μέταλλο"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Metal a second"
+msgstr "Μέταλλο το δευτερόλεπτο"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Metal and land are what a start gets to before any other, as {unitName} travels. What two starts get to at about the same time is nobody's."
+msgstr "Μέταλλο και έδαφος είναι όσα φτάνει μια εκκίνηση πριν από κάθε άλλη, όπως κινείται η μονάδα {unitName}. Ό,τι φτάνουν δύο εκκινήσεις περίπου ταυτόχρονα δεν ανήκει σε καμία."
 
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/UnitStatsTable.tsx
@@ -39180,6 +39246,11 @@ msgstr "Δεν βρέθηκαν διπλότυπα."
 #, fuzzy
 msgid "No emoji match \"{query}\"."
 msgstr "Κανένα emoji δεν ταιριάζει με «{query}»."
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "No enemy"
+msgstr "Κανένας εχθρός"
 
 #: src/multiplayer/battle/contentBlock.ts
 #, fuzzy
@@ -43934,6 +44005,11 @@ msgstr "Άλλες μονάδες"
 #, fuzzy
 msgid "Other units cannot shove this one out of the way while it is holding its ground."
 msgstr "Οι άλλες μονάδες δεν μπορούν να σπρώξουν αυτή τη μονάδα από τη θέση της όσο κρατά τη θέση της."
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Others can"
+msgstr "Άλλες φτάνουν"
 
 #: src/multiplayer/LobbyStatusButton.tsx
 #, fuzzy
@@ -50168,6 +50244,16 @@ msgstr "Κωδικός πρόσβασης αίθουσας"
 msgid "Room port"
 msgstr "Θύρα αίθουσας"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Room to build"
+msgstr "Χώρος για κτίσματα"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Room to build is the share of the ground within {elmos} elmos of the start where the building fits. A circle of that size has room for one of each of the game's buildings."
+msgstr "Χώρος για κτίσματα είναι το μερίδιο του εδάφους σε απόσταση έως {elmos} elmos από την εκκίνηση όπου χωράει το κτίριο. Ένας κύκλος αυτού του μεγέθους χωράει ένα από κάθε κτίριο του παιχνιδιού."
+
 #: src/direct/LanRooms.tsx
 #, fuzzy
 msgid "Rooms on this network will not be listed, but you can still join one by address."
@@ -55314,6 +55400,7 @@ msgstr "Αρχή"
 
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #, fuzzy
 msgctxt "starting place"
 msgid "Start"
@@ -55321,6 +55408,7 @@ msgstr "Εκκίνηση"
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #, fuzzy
 msgid "start {number}"
 msgstr "εκκίνηση {number}"
@@ -55768,6 +55856,11 @@ msgstr "ξεκινά από {value}"
 #, fuzzy
 msgid "Starts cloaked"
 msgstr "Ξεκινά αόρατο"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Starts in the same start box are allies. Every other start is an enemy."
+msgstr "Οι εκκινήσεις στην ίδια περιοχή εκκίνησης είναι σύμμαχοι. Κάθε άλλη εκκίνηση είναι εχθρός."
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #, fuzzy
@@ -56678,6 +56771,11 @@ msgstr "Συζητήστε το στο {0}, που υπάρχει στη λίσ�
 #, fuzzy
 msgid "tank"
 msgstr "άρμα"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Tank"
+msgstr "Άρμα"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -67685,6 +67783,16 @@ msgstr "Ίσαλος γραμμή"
 msgid "Waterline (presence only)"
 msgstr "Ίσαλος γραμμή (μόνο παρουσία)"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Way to an enemy, kbot"
+msgstr "Διαδρομή προς εχθρό, kbot"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Way to an enemy, tank"
+msgstr "Διαδρομή προς εχθρό, άρμα"
+
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "Waypoint"
@@ -67797,6 +67905,22 @@ msgstr "Όπλα στο παιχνίδι"
 #, fuzzy
 msgid "Weapons this project owns. Copy one out of {gameName}, change it here, then equip it into any unit's slot on that unit's Weapons tab."
 msgstr "Όπλα που ανήκουν σε αυτό το έργο. Αντιγράψτε ένα από το {gameName}, αλλάξτε το εδώ και μετά εξοπλίστε το σε θέση οποιασδήποτε μονάδας στην καρτέλα Όπλα εκείνης της μονάδας."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Weather"
+msgstr "Διάβρωση"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Weather preview"
+msgstr "Προεπισκόπηση διάβρωσης"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Weather the whole map"
+msgstr "Διάβρωση όλου του χάρτη"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -68656,6 +68780,11 @@ msgstr "Όποιος το κοινοποίησε δεν έγραψε περιγ�
 msgid "Whole"
 msgstr "Ολόκληρο"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Whole map"
+msgstr "Όλος ο χάρτης"
+
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/pages/components/ReplayBuildOrders.tsx
 #: src/content/pages/components/ReplayHeatWindow.tsx
@@ -69153,6 +69282,11 @@ msgstr "Υπολογίζεται ξανά από την τιμή του παιχ
 #, fuzzy
 msgid "Worked out from what moved"
 msgstr "Υπολογίστηκε από ό,τι κινήθηκε"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Working out how the ground wears"
+msgstr "Υπολογισμός της διάβρωσης του εδάφους"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/LivingValueChart.tsx

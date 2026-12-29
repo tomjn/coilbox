@@ -8,10 +8,16 @@ import {
 } from "./playability";
 import { type ShoreJob, shoreNear } from "./shore";
 import {
+  type CompareJob,
+  type Comparison,
+  compareStarts,
+} from "./startComparison";
+import {
   paintTerrain,
   type TerrainJob,
   type TerrainPicture,
 } from "./terrainLayers";
+import { type WeatherJob, weathered } from "./weather";
 
 /**
  * One job on a worker of its own, because a large map is seconds of
@@ -120,6 +126,22 @@ export function reachOffThread(
   );
 }
 
+/** {@link compareStarts} off the main thread. */
+export function compareOffThread(
+  job: CompareJob,
+  signal?: AbortSignal,
+): Promise<Comparison> {
+  return offThread(
+    job,
+    compareStarts,
+    () =>
+      new Worker(new URL("./startComparison.worker.ts", import.meta.url), {
+        type: "module",
+      }),
+    signal,
+  );
+}
+
 /** {@link shoreNear} off the main thread. */
 export function shoreOffThread(
   job: ShoreJob,
@@ -130,6 +152,22 @@ export function shoreOffThread(
     shoreNear,
     () =>
       new Worker(new URL("./shore.worker.ts", import.meta.url), {
+        type: "module",
+      }),
+    signal,
+  );
+}
+
+/** {@link weathered} off the main thread. */
+export function weatherOffThread(
+  job: WeatherJob,
+  signal?: AbortSignal,
+): Promise<Int32Array> {
+  return offThread(
+    job,
+    weathered,
+    () =>
+      new Worker(new URL("./weather.worker.ts", import.meta.url), {
         type: "module",
       }),
     signal,

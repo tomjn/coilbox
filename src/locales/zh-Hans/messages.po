@@ -1256,6 +1256,12 @@ msgstr "{0, plural, other {# 个来源}}"
 msgid "{0, plural, one {# spot has metal farther than the extractor radius from its centre. The widest reaches {widest} elmos.} other {# spots have metal farther than the extractor radius from their centre. The widest reaches {widest} elmos.}}"
 msgstr "{0, plural, other {# 个点位的金属距其中心超过开采器半径。最远达 {widest} elmo。}}"
 
+#. placeholder {0}: start.spots.length
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "{0, plural, one {# spot} other {# spots}}"
+msgstr "{0, plural, other {# 个金属点}}"
+
 #. placeholder {0}: lost.boxesCut
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
@@ -2130,6 +2136,11 @@ msgstr "{already, plural, other {# 个原本就是。}}"
 msgid "{already, plural, one {Put it back} other {Put them back}}"
 msgstr "{already, plural, other {放回}}"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "{amount} behind"
+msgstr "落后 {amount}"
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "{amount} elmos"
@@ -2139,6 +2150,11 @@ msgstr "{amount} elmo"
 #, fuzzy
 msgid "{amount} left"
 msgstr "剩余 {amount}"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "{amount} longer"
+msgstr "多 {amount}"
 
 #: src/lego/loadoutFamily.ts
 #, fuzzy
@@ -11539,6 +11555,11 @@ msgstr "关于 Coilbox"
 msgid "About commands per minute"
 msgstr "关于每分钟命令数"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "About comparing the starts"
+msgstr "关于比较出生点"
+
 #: src/mapconv/pages/SettingsSection.tsx
 #, fuzzy
 msgid "About compression"
@@ -16854,6 +16875,7 @@ msgstr "建造单位、工厂、传感器和运输单位"
 #: src/content/pages/components/BuildTreeDrawer.tsx
 #: src/lego/buildingPlans.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "Building"
@@ -17658,6 +17680,11 @@ msgstr "无法通行"
 #, fuzzy
 msgid "Cannot launch without unit data"
 msgstr "没有单位数据，无法启动"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Cannot reach one"
+msgstr "无法到达"
 
 #: src/conquest/mapEditor/FactionForm.tsx
 #: src/conquest/mapEditor/LocationPanel.tsx
@@ -20557,6 +20584,11 @@ msgstr "比较配装"
 msgid "Compare p99 with"
 msgstr "p99 比较对象"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Compare the starts"
+msgstr "比较出生点"
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Compare to"
@@ -21629,6 +21661,11 @@ msgstr "无法检查你的路由器"
 #, fuzzy
 msgid "Could not collect what the widget saved: {detail}"
 msgstr "无法收集小部件保存的内容：{detail}"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Could not compare the starts: {error}"
+msgstr "无法比较出生点：{error}"
 
 #: src/play/engineConfirmation.ts
 #, fuzzy
@@ -25170,6 +25207,11 @@ msgstr "每处字段更改和装备的武器都会写入其单位自己的文件
 msgid "Each field change is written into its unit's own file. Coilbox keeps the original of every file it changes until you undo or accept."
 msgstr "每处字段更改都会写入其单位自己的文件。在你撤销或接受之前，Coilbox 会保留它更改的每个文件的原件。"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Each figure is compared with that of the best start. A difference as small as those between the two sides of a symmetric map is not marked."
+msgstr "每项数值都与最好的出生点相比。如果差距小到与对称地图两侧之间的差距相当，则不作标记。"
+
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
 msgid "Each figure is the total for the army {playerName} controlled, divided by the match's minutes, averaged over the games counted. The average is the mean of each game's own rate, with the median beside it."
@@ -25540,6 +25582,7 @@ msgstr "椭球体"
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "elmos"
@@ -26874,6 +26917,7 @@ msgid "Extraction depth"
 msgstr "开采深度"
 
 #: src/mapconv/pages/components/ExtractorFields.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #, fuzzy
 msgid "Extractor"
 msgstr "提取器"
@@ -33149,6 +33193,11 @@ msgstr "自杀攻击触发距离"
 msgid "kbot"
 msgstr "kbot"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Kbot"
+msgstr "Kbot"
+
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Kbot speed"
@@ -33578,6 +33627,12 @@ msgstr "膝部弯曲"
 #, fuzzy
 msgid "Lanczos"
 msgstr "Lanczos"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgctxt "ground on a map"
+msgid "Land"
+msgstr "土地"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -36541,6 +36596,7 @@ msgstr "金属"
 #: src/mapconv/pages/components/mapTools.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -36552,6 +36608,16 @@ msgstr "金属"
 msgctxt "ground texture"
 msgid "Metal"
 msgstr "金属"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Metal a second"
+msgstr "每秒金属"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Metal and land are what a start gets to before any other, as {unitName} travels. What two starts get to at about the same time is nobody's."
+msgstr "金属和土地是指按 {unitName} 的行进方式，某个出生点先于其他所有出生点到达的部分。两个出生点几乎同时到达的部分不属于任何一方。"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/UnitStatsTable.tsx
@@ -39180,6 +39246,11 @@ msgstr "未发现重复项。"
 #, fuzzy
 msgid "No emoji match \"{query}\"."
 msgstr "没有与“{query}”匹配的表情。"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "No enemy"
+msgstr "没有敌人"
 
 #: src/multiplayer/battle/contentBlock.ts
 #, fuzzy
@@ -43934,6 +44005,11 @@ msgstr "其他单位"
 #, fuzzy
 msgid "Other units cannot shove this one out of the way while it is holding its ground."
 msgstr "此单位坚守阵地时，其他单位无法把它推开。"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Others can"
+msgstr "其他可以"
 
 #: src/multiplayer/LobbyStatusButton.tsx
 #, fuzzy
@@ -50168,6 +50244,16 @@ msgstr "房间密码"
 msgid "Room port"
 msgstr "房间端口"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Room to build"
+msgstr "建造空间"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Room to build is the share of the ground within {elmos} elmos of the start where the building fits. A circle of that size has room for one of each of the game's buildings."
+msgstr "建造空间是指距出生点 {elmos} elmo 以内能放下该建筑的地面所占的比例。这样大小的圆可以容纳游戏中的每种建筑各一座。"
+
 #: src/direct/LanRooms.tsx
 #, fuzzy
 msgid "Rooms on this network will not be listed, but you can still join one by address."
@@ -55314,6 +55400,7 @@ msgstr "起点"
 
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #, fuzzy
 msgctxt "starting place"
 msgid "Start"
@@ -55321,6 +55408,7 @@ msgstr "起点"
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #, fuzzy
 msgid "start {number}"
 msgstr "出生点 {number}"
@@ -55768,6 +55856,11 @@ msgstr "初始值 {value}"
 #, fuzzy
 msgid "Starts cloaked"
 msgstr "开始时已隐形"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Starts in the same start box are allies. Every other start is an enemy."
+msgstr "位于同一出生区域内的出生点是盟友。其他出生点都是敌人。"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #, fuzzy
@@ -56677,6 +56770,11 @@ msgstr "在 {0} 中讨论，它在你的聊天列表中。"
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "tank"
+msgstr "坦克"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Tank"
 msgstr "坦克"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
@@ -67685,6 +67783,16 @@ msgstr "吃水线"
 msgid "Waterline (presence only)"
 msgstr "吃水线（仅判断是否存在）"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Way to an enemy, kbot"
+msgstr "到敌人的路程，kbot"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Way to an enemy, tank"
+msgstr "到敌人的路程，坦克"
+
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "Waypoint"
@@ -67797,6 +67905,22 @@ msgstr "游戏中的武器"
 #, fuzzy
 msgid "Weapons this project owns. Copy one out of {gameName}, change it here, then equip it into any unit's slot on that unit's Weapons tab."
 msgstr "此项目拥有的武器。从 {gameName} 中复制一件，在这里修改，然后在任意单位的“武器”标签页中将其装备到该单位的槽位。"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Weather"
+msgstr "侵蚀"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Weather preview"
+msgstr "侵蚀预览"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Weather the whole map"
+msgstr "侵蚀整张地图"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -68656,6 +68780,11 @@ msgstr "分享者没有写描述。"
 msgid "Whole"
 msgstr "完整"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Whole map"
+msgstr "整张地图"
+
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/pages/components/ReplayBuildOrders.tsx
 #: src/content/pages/components/ReplayHeatWindow.tsx
@@ -69153,6 +69282,11 @@ msgstr "游戏变化时会根据游戏的值重新计算。在这里输入数字
 #, fuzzy
 msgid "Worked out from what moved"
 msgstr "根据移动的内容推算"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Working out how the ground wears"
+msgstr "正在计算地面侵蚀"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/LivingValueChart.tsx

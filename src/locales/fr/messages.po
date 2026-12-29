@@ -1256,6 +1256,12 @@ msgstr "{0, plural, one {# source} other {# sources}}"
 msgid "{0, plural, one {# spot has metal farther than the extractor radius from its centre. The widest reaches {widest} elmos.} other {# spots have metal farther than the extractor radius from their centre. The widest reaches {widest} elmos.}}"
 msgstr "{0, plural, one {# emplacement a du métal plus loin que le rayon de l’extracteur depuis son centre. Le plus large atteint {widest} elmos.} other {# emplacements ont du métal plus loin que le rayon de l’extracteur depuis leur centre. Le plus large atteint {widest} elmos.}}"
 
+#. placeholder {0}: start.spots.length
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "{0, plural, one {# spot} other {# spots}}"
+msgstr "{0, plural, one {# emplacement} other {# emplacements}}"
+
 #. placeholder {0}: lost.boxesCut
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
@@ -2130,6 +2136,11 @@ msgstr "{already, plural, one {# l’était déjà.} other {# l’étaient déj�
 msgid "{already, plural, one {Put it back} other {Put them back}}"
 msgstr "{already, plural, one {Le remettre} other {Les remettre}}"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "{amount} behind"
+msgstr "{amount} de moins"
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "{amount} elmos"
@@ -2139,6 +2150,11 @@ msgstr "{amount} elmos"
 #, fuzzy
 msgid "{amount} left"
 msgstr "{amount} restant"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "{amount} longer"
+msgstr "{amount} de plus"
 
 #: src/lego/loadoutFamily.ts
 #, fuzzy
@@ -11539,6 +11555,11 @@ msgstr "À propos de Coilbox"
 msgid "About commands per minute"
 msgstr "À propos des commandes par minute"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "About comparing the starts"
+msgstr "À propos de la comparaison des départs"
+
 #: src/mapconv/pages/SettingsSection.tsx
 #, fuzzy
 msgid "About compression"
@@ -16854,6 +16875,7 @@ msgstr "Constructeurs, usines, capteurs et transports"
 #: src/content/pages/components/BuildTreeDrawer.tsx
 #: src/lego/buildingPlans.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "Building"
@@ -17658,6 +17680,11 @@ msgstr "Infranchissable"
 #, fuzzy
 msgid "Cannot launch without unit data"
 msgstr "Lancement impossible sans données d’unités"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Cannot reach one"
+msgstr "Ne peut en atteindre aucun"
 
 #: src/conquest/mapEditor/FactionForm.tsx
 #: src/conquest/mapEditor/LocationPanel.tsx
@@ -20557,6 +20584,11 @@ msgstr "Comparer les équipements"
 msgid "Compare p99 with"
 msgstr "Comparer le p99 avec"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Compare the starts"
+msgstr "Comparer les départs"
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Compare to"
@@ -21629,6 +21661,11 @@ msgstr "Impossible de vérifier votre routeur"
 #, fuzzy
 msgid "Could not collect what the widget saved: {detail}"
 msgstr "Impossible de récupérer ce que le widget a enregistré : {detail}"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Could not compare the starts: {error}"
+msgstr "Impossible de comparer les départs : {error}"
 
 #: src/play/engineConfirmation.ts
 #, fuzzy
@@ -25170,6 +25207,11 @@ msgstr "Chaque modification de champ et arme équipée est écrite dans le fichi
 msgid "Each field change is written into its unit's own file. Coilbox keeps the original of every file it changes until you undo or accept."
 msgstr "Chaque modification de champ est écrite dans le fichier propre à son unité. Coilbox garde l’original de chaque fichier modifié jusqu’à ce que vous annuliez ou acceptiez."
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Each figure is compared with that of the best start. A difference as small as those between the two sides of a symmetric map is not marked."
+msgstr "Chaque chiffre est comparé à celui du meilleur départ. Une différence aussi petite que celles entre les deux côtés d'une carte symétrique n'est pas signalée."
+
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
 msgid "Each figure is the total for the army {playerName} controlled, divided by the match's minutes, averaged over the games counted. The average is the mean of each game's own rate, with the median beside it."
@@ -25540,6 +25582,7 @@ msgstr "Ellipsoïde"
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "elmos"
@@ -26874,6 +26917,7 @@ msgid "Extraction depth"
 msgstr "Profondeur d’extraction"
 
 #: src/mapconv/pages/components/ExtractorFields.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #, fuzzy
 msgid "Extractor"
 msgstr "Extracteur"
@@ -33149,6 +33193,11 @@ msgstr "Distance de déclenchement du kamikaze"
 msgid "kbot"
 msgstr "kbot"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Kbot"
+msgstr "Kbot"
+
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Kbot speed"
@@ -33578,6 +33627,12 @@ msgstr "Flexion du genou"
 #, fuzzy
 msgid "Lanczos"
 msgstr "Lanczos"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgctxt "ground on a map"
+msgid "Land"
+msgstr "Terrain"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -36541,6 +36596,7 @@ msgstr "métal"
 #: src/mapconv/pages/components/mapTools.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -36552,6 +36608,16 @@ msgstr "Métal"
 msgctxt "ground texture"
 msgid "Metal"
 msgstr "Métal"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Metal a second"
+msgstr "Métal par seconde"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Metal and land are what a start gets to before any other, as {unitName} travels. What two starts get to at about the same time is nobody's."
+msgstr "Le métal et le terrain sont ce qu'un départ atteint avant tous les autres, à la façon dont {unitName} se déplace. Ce que deux départs atteignent presque en même temps n'est à personne."
 
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/UnitStatsTable.tsx
@@ -39180,6 +39246,11 @@ msgstr "Aucun doublon trouvé."
 #, fuzzy
 msgid "No emoji match \"{query}\"."
 msgstr "Aucun emoji ne correspond à « {query} »."
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "No enemy"
+msgstr "Aucun ennemi"
 
 #: src/multiplayer/battle/contentBlock.ts
 #, fuzzy
@@ -43934,6 +44005,11 @@ msgstr "Autres unités"
 #, fuzzy
 msgid "Other units cannot shove this one out of the way while it is holding its ground."
 msgstr "Les autres unités ne peuvent pas pousser celle-ci quand elle tient sa position."
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Others can"
+msgstr "D'autres le peuvent"
 
 #: src/multiplayer/LobbyStatusButton.tsx
 #, fuzzy
@@ -50168,6 +50244,16 @@ msgstr "Mot de passe du salon"
 msgid "Room port"
 msgstr "Port du salon"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Room to build"
+msgstr "Place pour construire"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Room to build is the share of the ground within {elmos} elmos of the start where the building fits. A circle of that size has room for one of each of the game's buildings."
+msgstr "La place pour construire est la part du terrain à moins de {elmos} elmos du départ où le bâtiment tient. Un cercle de cette taille peut contenir un exemplaire de chaque bâtiment du jeu."
+
 #: src/direct/LanRooms.tsx
 #, fuzzy
 msgid "Rooms on this network will not be listed, but you can still join one by address."
@@ -55314,6 +55400,7 @@ msgstr "Début"
 
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #, fuzzy
 msgctxt "starting place"
 msgid "Start"
@@ -55321,6 +55408,7 @@ msgstr "Départ"
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #, fuzzy
 msgid "start {number}"
 msgstr "départ {number}"
@@ -55768,6 +55856,11 @@ msgstr "commence à {value}"
 #, fuzzy
 msgid "Starts cloaked"
 msgstr "Commence camouflé"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Starts in the same start box are allies. Every other start is an enemy."
+msgstr "Les départs d'une même zone de départ sont alliés. Tout autre départ est un ennemi."
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #, fuzzy
@@ -56678,6 +56771,11 @@ msgstr "Discutez-en dans {0}, qui est dans votre liste de discussions."
 #, fuzzy
 msgid "tank"
 msgstr "char"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Tank"
+msgstr "Char"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -67685,6 +67783,16 @@ msgstr "Ligne de flottaison"
 msgid "Waterline (presence only)"
 msgstr "Ligne de flottaison (présence uniquement)"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Way to an enemy, kbot"
+msgstr "Trajet vers un ennemi, kbot"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Way to an enemy, tank"
+msgstr "Trajet vers un ennemi, char"
+
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "Waypoint"
@@ -67797,6 +67905,22 @@ msgstr "Armes du jeu"
 #, fuzzy
 msgid "Weapons this project owns. Copy one out of {gameName}, change it here, then equip it into any unit's slot on that unit's Weapons tab."
 msgstr "Les armes de ce projet. Copiez-en une depuis {gameName}, modifiez-la ici, puis équipez-la sur l’emplacement de n’importe quelle unité dans l’onglet Armes de cette unité."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Weather"
+msgstr "Éroder"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Weather preview"
+msgstr "Aperçu de l’érosion"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Weather the whole map"
+msgstr "Éroder toute la carte"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -68656,6 +68780,11 @@ msgstr "La personne qui a partagé ceci n’a écrit aucune description."
 msgid "Whole"
 msgstr "Entier"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Whole map"
+msgstr "Toute la carte"
+
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/pages/components/ReplayBuildOrders.tsx
 #: src/content/pages/components/ReplayHeatWindow.tsx
@@ -69153,6 +69282,11 @@ msgstr "Recalculé à partir de la valeur du jeu à chaque changement du jeu. Sa
 #, fuzzy
 msgid "Worked out from what moved"
 msgstr "Déduit de ce qui a bougé"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Working out how the ground wears"
+msgstr "Calcul de l’érosion du terrain"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/LivingValueChart.tsx

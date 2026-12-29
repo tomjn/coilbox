@@ -8,6 +8,7 @@ import { createContext, useContext } from "react";
 import type { ShapeChoice } from "../../brushStamps";
 import type { Landform } from "../../mapDoc";
 import type { MaterialsState } from "../../useMaterials";
+import type { WeatherState } from "../../useWeather";
 import type { SculptWay } from "./useSculptBrush";
 
 /** Paint as well: whether it is on, and its material. */
@@ -39,6 +40,17 @@ export interface SculptToolState {
   /** The height that Level goes to, or null while none is set. */
   levelHeight: number | null;
   setLevelHeight: (height: number | null) => void;
+  /** Weather the whole map. */
+  weather: Pick<
+    WeatherState,
+    "busy" | "error" | "asked" | "preview" | "show" | "keep" | "cancel"
+  > & {
+    /** From 1 to 100. */
+    strength: number;
+    setStrength: (strength: number) => void;
+  };
+  /** Whether it is off, because another preview is on the view or is being made. */
+  weatherOff?: boolean;
   /** The end of the range that held the last stroke back. */
   reached: "min" | "max" | null;
   /** What lies over some of the ground of the last stroke. */
@@ -86,6 +98,11 @@ const NONE: SculptToolState = {
   },
   levelHeight: null,
   setLevelHeight: () => {},
+  weather: {
+    ...{ busy: false, error: null, asked: false, preview: null },
+    ...{ show: () => {}, keep: () => {}, cancel: () => {} },
+    ...{ strength: 100, setStrength: () => {} },
+  },
   reached: null,
   covered: null,
   flat: false,

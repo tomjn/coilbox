@@ -406,6 +406,7 @@ import { type HeightPair, SeaLevelControl } from "./components/SeaLevelControl";
 import { Section } from "./components/Section";
 import { SettingsNotices } from "./components/SettingsNotices";
 import { SettingsPanelButton } from "./components/SettingsPanelButton";
+import { StartTable } from "./components/StartTable";
 import { SunToolProvider } from "./components/SunToolPanel";
 import { SymmetrySection } from "./components/SymmetrySection";
 import { SculptToolProvider } from "./components/sculptToolContext";
@@ -438,6 +439,7 @@ import { useRampToolState } from "./components/useRampToolState";
 import { useSculptToolState } from "./components/useSculptToolState";
 import { useSettingsPanel } from "./components/useSettingsPanel";
 import { useSizeOutline } from "./components/useSizeOutline";
+import { useStartComparison } from "./components/useStartComparison";
 import { useStartPositionDrag } from "./components/useStartPositionDrag";
 import type { StartPos } from "./components/useStartPositionMarkers";
 import { useStepHistory } from "./components/useStepHistory";
@@ -2157,6 +2159,18 @@ export default function CompilePage() {
       changeDoc(doc);
     },
   });
+  // A stroke is in the document only once its files are written, which takes a while for a whole
+  // map. The app stays open until then.
+  const { settled } = sculpted;
+  const { written } = mapDoc;
+  useEffect(
+    () =>
+      onBeforeExit(async () => {
+        await settled();
+        await written();
+      }),
+    [settled, written],
+  );
   // What the Paint tool lays down.
   const [paintChoice, setPaintChoice] = useState<PaintChoice>(FIRST_CHOICE);
   // Whether the Sculpt tool lays that material down too.
@@ -2793,11 +2807,15 @@ export default function CompilePage() {
         : [],
     [metalToolOn, savedSpots, selected, mirrorRule],
   );
+  // Those of the start chosen in Playability, which is worked out further down. They
+  // stand alone, except under the Metal tool, which has to show all.
+  const [startSpots, setStartSpots] = useState<MetalSpot[] | null>(null);
+  const drawnSpots = (!metalToolOn && startSpots) || markedSpots;
   // What `useProblems` found last, which runs further down.
   const [spotFaults, setSpotFaults] = useState(NO_FAULTS);
   // Kept as text, so that an answer that changes nothing does not draw them again.
   const crossedKey = JSON.stringify(
-    savedSpots.flatMap((spot, i) =>
+    drawnSpots.flatMap((spot, i) =>
       spotFaults.has(placeKey(spot)) ? [i] : [],
     ),
   );
@@ -2811,7 +2829,10 @@ export default function CompilePage() {
     worldHeight: textureInfo?.height ?? 0,
     groundAt,
     grid: metalShown ? shownGrid : null,
-    spots: metalShown || metalToolOn ? markedSpots : NO_SPOTS,
+    spots:
+      metalShown || metalToolOn || drawnSpots === startSpots
+        ? drawnSpots
+        : NO_SPOTS,
     extractorRadius,
     selected: metalToolOn ? selected : null,
     copies: markedCopies,
@@ -3044,6 +3065,7 @@ export default function CompilePage() {
     ground: patchTool,
     sculpted,
     landforms: mapDoc.doc.landforms,
+    tiles: tileGround.art?.owners ?? null,
     flat: !advanced.heightmap.trim(),
     paint: {
       ...{ on: paintsAsWell, setOn: setPaintsAsWell, material: paintMaterial },
@@ -3133,6 +3155,9 @@ export default function CompilePage() {
     worldHeight: textureInfo?.height ?? 0,
     everyHeight,
   });
+  // Weather the whole map has a preview too. Only one of the two can be open.
+  const { weather } = sculptTool;
+  const previewing = make.preview !== null || weather.preview !== null;
   // Stretched to the full range as the compile will, unless no-clamp is set.
   const mirroredWords = make.preview?.heightWords;
   const mirroredView = useMemo(
@@ -4041,8 +4066,23 @@ export default function CompilePage() {
   const gameChoice = { name: measureGame, onChange: setMeasureGame };
   const extractor = useExtractorChoice(
     gameChoice,
-    tool.id === "metal" || openSections.includes("metal"),
+    tool.id === "metal" ||
+      openSections.includes("metal") ||
+      openSections.includes("playability"),
   );
+  const startComparison = useStartComparison({
+    handle: sceneHandle,
+    heights: sourceHeights.heights,
+    starts: placedStarts,
+    boxes: mapDoc.doc.startBoxes,
+    spots: savedSpots.length > 0 ? savedSpots : foundSpots,
+    extractorRadius,
+    game: gameChoice,
+    wanted:
+      openSections.includes("playability") && advanced.heightmap.trim() !== "",
+  });
+  const { chosenSpots } = startComparison;
+  useEffect(() => setStartSpots(chosenSpots), [chosenSpots]);
   const terrainSwitches = useTerrainLayerSwitches({
     handle: sceneHandle,
     heights: sourceHeights.heights,
@@ -4521,7 +4561,9 @@ export default function CompilePage() {
                         heightWords={
                           mirroredView
                             ? (mirroredGround.heights ?? mirroredView)
-                            : (raisedNow ?? viewHeights.current)
+                            : (weather.preview ??
+                              raisedNow ??
+                              viewHeights.current)
                         }
                         groundArt={
                           mirroredDoc ? mirroredGround.art : tileGround.art
@@ -4640,7 +4682,15 @@ export default function CompilePage() {
                               <SunToolProvider value={sunTool}>
                                 <TileToolProvider value={tileTool}>
                                   <PatchToolProvider value={patchTool.tool}>
-                                    <SculptToolProvider value={sculptTool}>
+                                    <SculptToolProvider
+                                      value={{
+                                        ...sculptTool,
+                                        // The other preview shows other ground.
+                                        weatherOff:
+                                          make.preview !== null ||
+                                          make.busy !== null,
+                                      }}
+                                    >
                                       <PaintToolProvider value={paintTool}>
                                         <RampToolProvider value={rampTool}>
                                           <PathToolProvider value={pathTool}>
@@ -4696,7 +4746,9 @@ export default function CompilePage() {
                             ? undefined
                             : t`Needs a heightmap, under Terrain.`
                         }
-                        disabled={!mapDoc.ready || running || writing}
+                        disabled={
+                          !mapDoc.ready || running || writing || weather.asked
+                        }
                       />
                     </SymmetrySection>
                   </Section>
@@ -4726,7 +4778,8 @@ export default function CompilePage() {
                         testing ||
                         publishing ||
                         make.preview !== null ||
-                        make.busy !== null
+                        make.busy !== null ||
+                        weather.asked
                       }
                       onApply={() => void applySize()}
                     />
@@ -4954,6 +5007,12 @@ export default function CompilePage() {
                         <Trans>Compile the map to check it.</Trans>
                       </p>
                     )}
+                    <div className="mt-3">
+                      <StartTable
+                        comparison={startComparison}
+                        extractor={extractor.chosen}
+                      />
+                    </div>
                   </Section>
                   <Section
                     title={t`Files`}
@@ -5514,8 +5573,23 @@ export default function CompilePage() {
                 </Button>
               </>
             )}
+            {weather.preview && (
+              <>
+                <span className="min-w-0 truncate text-xs text-muted-foreground">
+                  <Trans>Weather preview</Trans>
+                </span>
+                <BarTip tip={t`Keep`}>
+                  <Button size="sm" onClick={weather.keep}>
+                    <Trans>Keep</Trans>
+                  </Button>
+                </BarTip>
+                <Button size="sm" variant="outline" onClick={weather.cancel}>
+                  <Trans>Cancel</Trans>
+                </Button>
+              </>
+            )}
             {/* A preview takes the place of what builds the map, which would
-                build it unmirrored, so the bar stays one row (issue #6197). */}
+                build it without that, so the bar stays one row (issue #6197). */}
             {running ? (
               <BarTip tip={t`Cancel`}>
                 <Button size="sm" variant="outline" onClick={cancel}>
@@ -5526,7 +5600,7 @@ export default function CompilePage() {
                 </Button>
               </BarTip>
             ) : (
-              !make.preview && (
+              !previewing && (
                 <BarTip tip={compileOff ?? t`Compile`}>
                   {/* Not `disabled`, which a keyboard cannot reach to hear why. */}
                   <Button
@@ -5551,7 +5625,7 @@ export default function CompilePage() {
               )
             )}
             {/* Hidden, not removed, so each keeps what it was told. */}
-            <div className="contents" hidden={!!make.preview}>
+            <div className="contents" hidden={previewing}>
               <Popover open={writeMenuOpen} onOpenChange={setWriteMenuOpen}>
                 <BarTip tip={(!result && compileWhyNot) || t`Write`}>
                   <PopoverTrigger asChild>
@@ -5700,7 +5774,7 @@ export default function CompilePage() {
             <div
               className="contents"
               hidden={
-                !!make.preview &&
+                previewing &&
                 test.state !== "running" &&
                 publish.state !== "running"
               }
@@ -5905,7 +5979,7 @@ export default function CompilePage() {
                 )}
               </Popover>
             </div>
-            <div className="contents" hidden={!!make.preview}>
+            <div className="contents" hidden={previewing}>
               <TestPlayButton
                 stages={stages}
                 state={test}

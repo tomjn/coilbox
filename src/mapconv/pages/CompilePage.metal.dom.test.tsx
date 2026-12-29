@@ -45,6 +45,9 @@ const m = vi.hoisted(() => ({
     onEscape: () => boolean;
   },
   marks: vi.fn(),
+  compared: vi.fn(),
+  /** Those of the start chosen in the table of the starts. */
+  chosenSpots: null as object[] | null,
   compile: vi.fn(async (_args: unknown) => ({})),
 }));
 
@@ -147,6 +150,12 @@ vi.mock("./components/useMetalLayer", () => ({
   useMetalLayer: (opts: unknown) => {
     m.marks(opts);
     return null;
+  },
+}));
+vi.mock("./components/useStartComparison", () => ({
+  useStartComparison: (opts: unknown) => {
+    m.compared(opts);
+    return { needed: false, chosenSpots: m.chosenSpots };
   },
 }));
 vi.mock("./components/useSymmetryLayer", () => ({
@@ -252,6 +261,8 @@ afterEach(() => {
   m.editing = null;
   m.grid = null;
   m.marks.mockReset();
+  m.compared.mockReset();
+  m.chosenSpots = null;
   m.compile.mockClear();
 });
 
@@ -816,5 +827,38 @@ describe("with a symmetry in a ring", () => {
       screen.getByRole("switch", { name: "Mirror what I place" }),
     );
     expect(panel().queryByText(/outside the map/)).toBeNull();
+  });
+});
+
+describe("the start chosen in the comparison (issue #7424)", () => {
+  const spots = [
+    { x: 160, z: 320, metal: 3 },
+    { x: 800, z: 320, metal: 3 },
+  ];
+  const box = {
+    nameLong: "West",
+    nameShort: "W",
+    startPoints: [],
+    boxes: [
+      [
+        { x: 0, z: 0 },
+        { x: 400, z: 0 },
+        { x: 400, z: 1024 },
+      ],
+    ],
+  };
+
+  it("has its spots alone on the 3D view, and all of them under the Metal tool", async () => {
+    m.chosenSpots = [spots[1]];
+    await setup({ doc: { metalSpots: spots, startBoxes: [box] } });
+    await waitFor(() => expect(lastMarks().spots).toBe(m.chosenSpots));
+    expect(m.compared.mock.lastCall?.[0]).toMatchObject({
+      starts: [{ x: 100, z: 100 }],
+      spots,
+      boxes: [box],
+      wanted: true,
+    });
+    chooseMetal();
+    expect(lastMarks().spots).toEqual(spots);
   });
 });

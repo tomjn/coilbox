@@ -238,12 +238,12 @@ A picture with more pixels than the map's ground picture is refused, because no 
 
 ### Sculpt
 
-The Sculpt tool changes the height of the ground with a brush, which is round or has another shape. It can raise, lower, smooth and level it. It works on any map project, also on one with no heightmap. It needs a Min height and a Max height under Terrain, and the panel says which is missing.
+The Sculpt tool changes the height of the ground with a brush, which is round or has another shape. It can raise, lower, smooth, level and weather it. It works on any map project, also on one with no heightmap. It needs a Min height and a Max height under Terrain, and the panel says which is missing.
 
-1. Select the Sculpt tool, and then Raise, Lower, Smooth or Level.
+1. Select the Sculpt tool, and then Raise, Lower, Smooth, Level or Weather.
 2. Choose the [shape of the brush](#brush-shapes).
 3. Set the Radius of the brush in elmos. The slider goes from 8 to 1,000, and you can type more.
-4. Set the Strength from 1 to 100. It is how fast the ground moves. For Raise, Lower and Level, at 100 the ground in the middle of the brush moves by the Radius each second. At 100 Smooth goes over the ground 50 times a second.
+4. Set the Strength from 1 to 100. It is how fast the ground moves. For Raise, Lower and Level, at 100 the ground in the middle of the brush moves by the Radius each second. At 100 Smooth goes over the ground 50 times a second, and Weather does all it will do in one second.
 5. Hold the left mouse button down on the ground, and drag to sculpt along a line. The ground keeps moving while you hold the button, also when the pointer is still.
 
 Coilbox keeps the shape, the angle, the Radius and the Strength for your next project.
@@ -251,6 +251,8 @@ Coilbox keeps the shape, the angle, the Radius and the Strength for your next pr
 Smooth moves each height towards the mean of those round it, so it takes off spikes and softens cliffs.
 
 Level brings the ground to the height in the Height field. Type one, or hold Shift and click the ground to take its height. While Shift is held the ring closes in on the pointer. With the field empty, a stroke takes the height where it starts.
+
+[Weather](#weather) wears the ground as rain does.
 
 The ground moves most in the middle of the brush and not at all at its edge. It stops at Min height and Max height. To go further, change those under Terrain first. On a map with a heightmap that stretches the heightmap over the new range, so the ground that is there moves too. On a map with no heightmap the ground lies at Min height, so Lower works only on ground that you have raised. When a stroke stops at either one, the panel says which.
 
@@ -266,6 +268,27 @@ Paint as well lays a [material](#materials) on the ground that you sculpt, such 
 
 Coilbox keeps what you sculpt and paint in `.strokes/` in the project folder, which is not part of the map's package.
 
+#### Weather
+
+Weather makes smooth hills look natural. Rain cuts gullies into the slopes and carries the soil down, and the soil settles at the foot. Raise a few rough hills first, then weather them.
+
+- With the brush, hold the mouse button down on a hill. The ground stops at its natural depth, however long you hold the button. Press again to wear it further.
+- To do the whole map at once, set the Strength above Weather the whole map and select it. The 3D view shows a preview, and you can still change the Strength. Select Keep or Cancel in the bar at the bottom. Keep is one step for undo. Choosing another tool drops the preview, and so does any change of the ground.
+
+The same ground always gets the same gullies.
+
+Some ground keeps its shape:
+
+- Ground under water stays as it is, and the waterline does not move.
+- Terrain tiles keep their own heights, and ramps and paths stay on top.
+- Ground of up to 22.5 degrees never gets steeper than that, which a hovercraft with the engine's default `maxSlope` of 15 can climb. The flat top of a cliff stays flat.
+
+If a unit of your game climbs less than 22.5 degrees, look at the [Passable](#layers) layer after you select Keep.
+
+With Mirror what I place on, every side gets the same gullies. On a map whose sides differ, they are those of the side that wears most, so they can run across a slope on the others. Turn Mirror what I place off to weather such a map.
+
+Coilbox works out the weathering each time the ground changes, and a stroke starts only once that is done. The panel shows when it is at work. A 32 by 32 map can take half a minute if all of it is rough. More strokes of Weather do not have to wait for that.
+
 #### Brush shapes
 
 A shape says how far the ground moves at each place under the brush. The list shows each one from above. The ground moves furthest where the picture is white, and not at all where it is black.
@@ -279,7 +302,7 @@ A shape says how far the ground moves at each place under the brush. The list sh
 - Channels is raised land with stream beds cut into it.
 - Rock is broken into blocks with cracks between them.
 
-They look like this with Raise. Lower turns them upside down. Smooth and Level work fastest where the shape is highest.
+They look like this with Raise. Lower turns them upside down. Smooth, Level and Weather work fastest where the shape is highest.
 
 Every shape but Round has an Angle, clockwise in degrees. The list beside it says where the angle comes from:
 
@@ -567,7 +590,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
   - If you change Water so that its floor cannot be painted, such as a Water opacity of 1 or less, nothing is painted and you cannot turn it on or off.
 - No fog in Sky and light puts the fog further off than the engine draws. Turn it off to get your own fog back. Once you have left the page, you get the fog in `mapinfo.lua`, or the engine's own if that has none. Fog colour still counts with no fog, because the engine mixes it into the sky and into the sea past the map's edge.
 - Map options are the settings a host can change before a match, written to `mapoptions.lua`.
-- Playability measures the map with a game's units: how much of it each kind of unit can reach, the narrowest points between starts, and where buildings fit.
+- Playability measures the map with a game's units: how much of it each kind of unit can reach, the narrowest points between starts, and where buildings fit. With two or more start positions it also compares them. See [Compare the starts](#compare-the-starts).
 - Files lists every file the map's package will hold, and lets you add and remove files. Files that `mapinfo.lua` names but cannot find are listed at the top.
 - Other settings lists every other `mapinfo.lua` setting, so you can change one without editing the file.
 - Ground texture is the main texture, the minimap and the mip levels. Make from the 3D view makes a 1024 pixel minimap from the stage, With features or without.
@@ -579,6 +602,23 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Compression tuning is the compression type, Threshold, Compare count and Blur the texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a decompiled map and on one with terrain tiles, a mark on the ground, patches, a painted sea floor, a cover from Materials, a rule of Automatic ground, paint, or a ramp or path with a material. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
 
 Select the question mark beside a field to read what it does. Many also have Learn more, which opens the matching page of the Spring mapping wiki, and name the option that the compiler has for the field.
+
+### Compare the starts
+
+Compare the starts is a table in Playability with a row for each start position. It shows whether one player has it better than the others. It is there once the map has a heightmap and two start positions.
+
+- Metal is what the start gets to before any other start, with the number of spots. With an extractor of the chosen game, it is the metal that extractor earns there each second.
+- Room to build is how much of the ground near the start takes a building of the chosen game. Near means within a circle that has room for one of each of the game's buildings. Ground past the edge of the map counts as ground where nothing fits.
+- Way to an enemy is how far a tank and a kbot travel to the nearest enemy start, round cliffs and deep water. It says so when they cannot get to one. A game with no tanks or no kbots has no column for them.
+- Land is the share of the map that the start gets to before any other start.
+
+The names under the table are the game's units that it measures with. If a game has many tanks or kbots, the table takes the movement limits that most of them share. Metal and land are measured with the kbot, or with the tank in a game without kbots.
+
+An orange figure says how far a start is behind the best one. Small differences are not marked, because the two sides of a symmetric map can differ a little too. Metal and ground that two starts get to at about the same time belong to nobody.
+
+Starts in the same start box are allies. Without start boxes, every other start is an enemy.
+
+Select a row to see that start's land in blue on the 3D view, with its metal spots. Select it again to hide them. The figures follow the map as you change it, also after a compile.
 
 ### Symmetry
 

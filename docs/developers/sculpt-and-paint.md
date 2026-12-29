@@ -44,6 +44,8 @@ The hill rises for as long as you hold the button, and so does its copy. The hei
 
 The top is now flat at 260 elmos, 160 above the ground round it. An elmo is the engine's unit of length. Point at the hill and read its height at the bottom left.
 
+To give the cliffs gullies and soil at their foot, select Weather and hold the button on the hill for two seconds. The flat top stays flat. This step is optional, and the pictures in this guide are without it.
+
 To see the cliffs, select Look from above again, which tilts the view. With the Select tool on, drag to turn it. Before you go on, select Look from above once more.
 
 If a stroke goes wrong, select Undo at the top of the tools. One stroke is one step.
