@@ -14,7 +14,7 @@ import { useTextures } from "./useTextures";
 
 /** The side of the picture of a cover's mean colour. No map has more squares than that. */
 const MEAN = 256;
-/** How long the paint has to sit still before the water mirrors it, in milliseconds. */
+/** How long the paint and the shore have to sit still before the water mirrors them, in milliseconds. */
 const REFLECT_DELAY_MS = 300;
 
 /** How the ground's shader takes the materials. */
@@ -23,12 +23,22 @@ export interface StageMaterials {
   map: THREE.DataArrayTexture;
   /** The one that covers the author's ground, or null for none. */
   cover: { layer: number; lie: THREE.Matrix2 } | null;
+  /** How much paint there is, and what the rules read. Null with neither. */
+  amounts: THREE.DataArrayTexture | null;
   paint: {
-    map: THREE.DataArrayTexture;
     layers: number;
     /** For each plane the layer of its material in the other map, or -1, and how it lies. */
     materials: number[];
     lies: number[];
+  } | null;
+  rules: {
+    /** The layer of `amounts` with where they are kept off and the shore. */
+    plane: number;
+    /** For each the layer of its material in `map`, or -1, and how it lies. */
+    materials: number[];
+    lies: number[];
+    slopes: readonly [number, number];
+    shore: readonly [number, number];
   } | null;
 }
 
@@ -76,7 +86,8 @@ function useKept<T extends { dispose: () => void }>(
 }
 
 /**
- * Covers and paints the 3D view's ground as Compile does. The shader draws both. The answer is
+ * Covers and paints the 3D view's ground as Compile does, and lays the rules of Automatic
+ * ground on it. The shader draws them. The answer is
  * for the ground's picture under a cover, which shows at the edge of a terrain tile, where the
  * two are mixed, and tells the colour of the sea: the cover's mean colour, or null for the
  * author's.
@@ -85,6 +96,11 @@ export function useMaterialLayer(
   stage: MaterialStage | null,
   materials: ShownMaterials | null,
   painted: PaintSquares | null,
+  /** Where the rules are kept off, and how close the waterline is. */
+  {
+    rulesOff,
+    near,
+  }: { rulesOff?: PaintSquares | null; near?: Uint8Array | null },
   /** Of the map, in elmos. */
   width: number,
   height: number,
@@ -92,6 +108,7 @@ export function useMaterialLayer(
   const renderer = stage?.handle.renderer;
   const pictures = materials?.pictures;
   const layers = Math.ceil((materials?.planes.length ?? 0) / PLANES);
+  const hasRules = materials?.rules !== undefined;
   const made = useKept(() => {
     if (!pictures || !renderer) return null;
     const map = layerTexture(
@@ -102,34 +119,42 @@ export function useMaterialLayer(
   }, [pictures, renderer]);
   const paint = useKept(
     () =>
-      renderer && layers > 0 && width > 0 && height > 0
-        ? new PaintTexture({ width, height }, layers, renderer)
+      renderer && (layers > 0 || hasRules) && width > 0 && height > 0
+        ? new PaintTexture({ width, height }, layers, hasRules, renderer)
         : null,
-    [renderer, layers, width, height],
+    [renderer, layers, hasRules, width, height],
   );
 
   // Before the stage gets it below, which draws the frame.
   const squares = painted ?? NO_PAINT.squares;
-  const latest = useRef(squares);
-  latest.current = squares;
+  const off = rulesOff ?? NO_PAINT.squares;
+  const shore = near ?? null;
+  const now = { squares, off, shore };
+  const latest = useRef(now);
+  latest.current = now;
   useEffect(() => {
     if (!paint || !stage) return;
     paint.lay(squares);
+    paint.layRules(off, shore);
     stage.handle.render();
-  }, [stage, paint, squares]);
+  }, [stage, paint, squares, off, shore]);
   // What the water mirrors is drawn six times over, so it waits for a stroke to end.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the squares are the trigger
+  // biome-ignore lint/correctness/useExhaustiveDependencies: they are the triggers
   useEffect(() => {
     if (!paint || !stage) return;
     const timer = setTimeout(() => stage.reflect(), REFLECT_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [stage, paint, squares]);
+  }, [stage, paint, squares, off, shore]);
   useEffect(() => {
     if (!paint || !stage) return;
     const { handle } = stage;
     handle.paint = {
-      show: (squares, rect) => paint.show(squares, rect),
-      drop: () => paint.lay(latest.current),
+      show: (squares, rect, of = "paint") => paint.show(squares, rect, of),
+      drop: () => {
+        const { squares, off, shore } = latest.current;
+        paint.lay(squares);
+        paint.layRules(off, shore);
+      },
     };
     return () => {
       handle.paint = undefined;
@@ -144,8 +169,10 @@ export function useMaterialLayer(
     }
     // Until the new pictures are ready the ground stays as it is.
     if (made?.pictures !== materials.pictures) return;
-    const { list, cover, planes } = materials;
+    const { list, cover, planes, rules } = materials;
     const lieOf = (n: number) => materialLie(list[n], made.pictures[n]);
+    const liesOf = (all: readonly number[]) =>
+      all.flatMap((n) => (n < 0 ? [0, 0, 0, 0] : lieOf(n).elements));
     const own = Array.from(
       { length: (paint?.layers ?? 0) * PLANES },
       (_, n) => planes[n] ?? -1,
@@ -153,10 +180,20 @@ export function useMaterialLayer(
     stage.setMaterials({
       map: made.map,
       cover: cover < 0 ? null : { layer: cover, lie: lieOf(cover) },
-      paint: paint && {
-        ...{ map: paint.texture, layers: paint.layers, materials: own },
-        lies: own.flatMap((n) => (n < 0 ? [0, 0, 0, 0] : lieOf(n).elements)),
-      },
+      amounts: paint?.texture ?? null,
+      paint:
+        paint && paint.layers > 0
+          ? { layers: paint.layers, materials: own, lies: liesOf(own) }
+          : null,
+      // The texture of before can still be there, which has no layer for them.
+      rules:
+        paint?.hasRules && rules
+          ? {
+              ...{ plane: paint.layers, slopes: rules.slopes },
+              ...{ shore: rules.shore, lies: liesOf(rules.materials) },
+              materials: [...rules.materials],
+            }
+          : null,
     });
   }, [stage, made, materials, paint]);
 

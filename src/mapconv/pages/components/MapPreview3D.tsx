@@ -82,6 +82,7 @@ import {
   COVER_UNIFORMS,
   PAINT_CHUNK,
   PAINT_DEFINE,
+  RULES_DEFINE,
 } from "../../materialShader";
 import { COPIES_NAME, WATER_NAME } from "../../minimapRender";
 import { clearOfFog } from "../../noFog";
@@ -655,6 +656,8 @@ export function MapPreview3D({
   seaFloor = null,
   materials = null,
   groundPaint = null,
+  rulesOff = null,
+  shoreNear = null,
   detailSrc,
   splats,
   minHeight: ownMin,
@@ -710,6 +713,10 @@ export function MapPreview3D({
   materials?: ShownMaterials | null;
   /** How much paint there is, by the squares of `groundPaint.ts`. It lies over the patches. */
   groundPaint?: PaintSquares | null;
+  /** Where the rules of `materials` are kept off, by the same squares. */
+  rulesOff?: PaintSquares | null;
+  /** How close the waterline is, by `shore.ts`, for the Shore rule. */
+  shoreNear?: Uint8Array | null;
   /**
    * The detail texture the engine would draw over this map, as a `data:` URL:
    * the map's own `resources.detailTex`, else the engine's default (issue
@@ -1198,6 +1205,11 @@ export function MapPreview3D({
         };
         const paintLayers: { value: number[] } = { value: [] };
         const paintLies: { value: number[] } = { value: [] };
+        const rulesPlane = { value: 0 };
+        const ruleLayers = { value: new THREE.Vector3() };
+        const ruleLies: { value: number[] } = { value: [] };
+        const ruleSlopes = { value: new THREE.Vector2() };
+        const ruleShore = { value: new THREE.Vector2() };
         const patchOn = { value: 0 };
         const patchMap: { value: THREE.Texture | null } = { value: null };
         // A shader reads 16 textures at most, so the kinds of detail share these two, as only
@@ -1250,6 +1262,11 @@ export function MapPreview3D({
           shader.uniforms.paintMap = paintMap;
           shader.uniforms.paintLayers = paintLayers;
           shader.uniforms.paintLies = paintLies;
+          shader.uniforms.rulesPlane = rulesPlane;
+          shader.uniforms.ruleLayers = ruleLayers;
+          shader.uniforms.ruleLies = ruleLies;
+          shader.uniforms.ruleSlopes = ruleSlopes;
+          shader.uniforms.ruleShore = ruleShore;
           shader.uniforms.patchOn = patchOn;
           shader.uniforms.patchMap = patchMap;
           shader.uniforms.seaLight = { value: painted?.light ?? [1, 1, 1] };
@@ -2052,20 +2069,25 @@ uniform vec4 reliefUv;`,
         };
         const setMaterials: Stage["setMaterials"] = (materials) => {
           if (cancelled) return;
-          const { cover, paint } = materials ?? { cover: null, paint: null };
+          const { cover, paint, rules } = materials ?? {
+            ...{ cover: null, paint: null, rules: null },
+          };
           const {
             [COVER_DEFINE]: covers,
             [PAINT_DEFINE]: paints,
+            [RULES_DEFINE]: ruled,
             ...others
           } = material.defines ?? {};
           if (
             (covers === undefined) !== (cover === null) ||
+            (ruled === undefined) !== (rules === null) ||
             paints !== paint?.layers
           ) {
             material.defines = {
               ...others,
               ...(cover && { [COVER_DEFINE]: "" }),
               ...(paint && { [PAINT_DEFINE]: paint.layers }),
+              ...(rules && { [RULES_DEFINE]: "" }),
             };
             material.needsUpdate = true;
           }
@@ -2074,9 +2096,16 @@ uniform vec4 reliefUv;`,
             coverLayer.value = cover.layer;
             coverLie.value = cover.lie;
           }
-          paintMap.value = paint?.map ?? null;
+          paintMap.value = materials?.amounts ?? null;
           paintLayers.value = paint?.materials ?? [];
           paintLies.value = paint?.lies ?? [];
+          if (rules) {
+            rulesPlane.value = rules.plane;
+            ruleLayers.value.fromArray(rules.materials);
+            ruleLies.value = rules.lies;
+            ruleSlopes.value.fromArray(rules.slopes);
+            ruleShore.value.fromArray(rules.shore);
+          }
           captureReflection();
           render();
         };
@@ -2216,6 +2245,7 @@ uniform vec4 reliefUv;`,
     stage,
     materials,
     groundPaint,
+    { rulesOff, near: shoreNear },
     worldWidth,
     worldHeight,
   );
@@ -2377,13 +2407,15 @@ uniform vec4 reliefUv;`,
     stage.setColour(colourTex);
     setColourOnStage(stage);
   }, [stage, colourTex]);
+  // The rules of Automatic ground follow the heights too.
+  const hasRules = materials?.rules !== undefined;
   // What the water mirrors is drawn six times over, so it waits for a change to end.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the tiles and the heights are the triggers
   useEffect(() => {
-    if (!stage || !groundArt) return;
+    if (!stage || (!groundArt && !hasRules)) return;
     const timer = setTimeout(() => stage.reflect(), HEIGHTS_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [stage, groundArt, grid]);
+  }, [stage, groundArt, hasRules, grid]);
   useEffect(() => {
     if (!stage || !picture) return;
     return () => {
