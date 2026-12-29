@@ -40,6 +40,15 @@ it("has an angle for each shape but Round", () => {
   });
 });
 
+it("opens its list beside the field, so the chosen shape hides none", () => {
+  show({ shape: "rock", angle: 0, angleWay: "fixed" });
+  const field = screen.getByRole("combobox", { name: "Shape" });
+  fireEvent.keyDown(field, { key: "Enter" });
+  expect(screen.getAllByRole("option")).toHaveLength(8);
+  const list = screen.getByRole("listbox");
+  expect(list.closest("[data-radix-popper-content-wrapper]")).toBeTruthy();
+});
+
 it("takes no angle where the typed one does not count", () => {
   show({ shape: "ridge", angle: 20, angleWay: "random" });
   const angle = screen.getByRole("textbox", { name: "Angle" });

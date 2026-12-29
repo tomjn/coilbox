@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import { type ComponentProps, Fragment, type ReactNode } from "react";
 import {
   Select,
   SelectContent,
@@ -141,6 +141,7 @@ export function OptionSelect({
   ariaLabel,
   ariaInvalid,
   describedBy,
+  position,
 }: {
   value: string;
   onValueChange: (value: string) => void;
@@ -157,6 +158,9 @@ export function OptionSelect({
   ariaInvalid?: boolean;
   /** The id of a message paragraph explaining why, `FieldProblem`'s. */
   describedBy?: string;
+  /** "popper" opens the list beside the trigger, from its first option. The default lays the
+   *  chosen option over the trigger, which can push the ones before it out of sight. */
+  position?: ComponentProps<typeof SelectContent>["position"];
 }) {
   const hint = options.find((o) => o.value === value)?.hint;
   // Radix takes an empty value to mean that nothing is picked, and shows the
@@ -184,7 +188,7 @@ export function OptionSelect({
           </span>
         ) : null}
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent position={position}>
         {grouped
           ? groupRuns(options).map((run, index) =>
               run.group === undefined ? (

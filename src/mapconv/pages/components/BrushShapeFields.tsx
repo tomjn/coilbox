@@ -73,6 +73,7 @@ export function BrushShapeFields({
         size="sm"
         className="data-[size=sm]:h-9 px-2 text-xs"
         ariaLabel={t`Shape`}
+        position="popper"
         value={value.shape}
         onValueChange={(shape) => onChange({ ...value, shape: asShape(shape) })}
         options={SHAPES.map((shape) => ({
