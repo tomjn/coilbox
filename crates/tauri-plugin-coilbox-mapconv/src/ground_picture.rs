@@ -133,24 +133,27 @@ impl Ground<'_> {
         }
     }
 
-    /// Compile makes this file again whenever something under it changes, so a short wait
-    /// matters more than its size.
     pub fn write(&self, path: &Path, cancel: &Cancel) -> Result<(), String> {
-        let colour = if self.channels == 4 {
-            png::ColorType::Rgba
-        } else {
-            png::ColorType::Rgb
-        };
-        write_png_with(
-            path,
-            png::Compression::Fast,
-            self.size,
-            colour,
-            png::BitDepth::Eight,
-            |y, row| {
-                row.copy_from_slice(&self.pixels[y as usize * row.len()..][..row.len()]);
-                cancel.check()
-            },
-        )
+        write_rows(path, self.size, self.channels, |y, row| {
+            row.copy_from_slice(&self.pixels[y as usize * row.len()..][..row.len()]);
+            cancel.check()
+        })
     }
+}
+
+/// Writes a ground picture whose rows `fill` answers. Compile makes this file again whenever
+/// something on the ground changes, so a short wait matters more than its size.
+pub(crate) fn write_rows(
+    path: &Path,
+    size: (u32, u32),
+    channels: usize,
+    fill: impl FnMut(u32, &mut [u8]) -> Result<(), String>,
+) -> Result<(), String> {
+    let colour = if channels == 4 {
+        png::ColorType::Rgba
+    } else {
+        png::ColorType::Rgb
+    };
+    let fast = png::Compression::Fast;
+    write_png_with(path, fast, size, colour, png::BitDepth::Eight, fill)
 }

@@ -331,17 +331,22 @@ fn a_picture_that_is_not_the_one_that_was_written_is_not_copied_from() {
     assert_eq!(as_a_new_one(&folder, &scene).1, None);
 }
 
-/// Counts how often it is asked, and is cancelled in the middle.
-struct Stops<'a>(&'a Cancel);
+/// A layer on one row of squares, which is cancelled while it is drawn.
+struct Stops<'a> {
+    cancel: Option<&'a Cancel>,
+    colour: u8,
+}
 
 impl Layer for Stops<'_> {
-    fn key(&self, _: &mut Keys) -> Result<(), String> {
-        Ok(())
+    fn key(&self, keys: &mut Keys) -> Result<(), String> {
+        keys.between(640.0, 768.0, &self.colour)
     }
 
     fn draw(&self, ground: &mut Ground, _: &Cancel) -> Result<(), String> {
-        ground.pixels.fill(1);
-        self.0 .0.store(true, Ordering::SeqCst);
+        ground.pixels.fill(self.colour);
+        if let Some(cancel) = self.cancel {
+            cancel.0.store(true, Ordering::SeqCst);
+        }
         Ok(())
     }
 }
@@ -349,25 +354,70 @@ impl Layer for Stops<'_> {
 #[test]
 fn a_cancel_in_the_middle_leaves_the_last_picture_and_nothing_beside_it() {
     let folder = scene::project(false);
-    let scene = Scene::new(&folder);
-    let first = scene.given(&folder);
     let files = || {
         let entries = fs::read_dir(&folder).unwrap();
         let mut names: Vec<_> = entries.map(|entry| entry.unwrap().file_name()).collect();
         names.sort();
         names
     };
-    let (before, there) = (fs::read(folder.join(GROUND_FILE)).unwrap(), files());
-    let cancel = Cancel::default();
-    let layers: [Box<dyn Layer + '_>; 1] = [Box::new(Stops(&cancel))];
-    let opts = tiles::opts();
-    let Err(error) = apply(opts, &layers, &folder, false, &folder, &cancel) else {
-        panic!("it went on");
+    let run = |colour: u8, stops: bool| {
+        let cancel = Cancel::default();
+        let layers: [Box<dyn Layer + '_>; 1] = [Box::new(Stops {
+            cancel: stops.then_some(&cancel),
+            colour,
+        })];
+        let opts = tiles::opts();
+        let done = apply(opts, &layers, &folder, false, &folder, &cancel);
+        done.map(|(_, drawn)| drawn.unwrap().ground.pixels.into_vec())
     };
-    assert_eq!(error, "run was cancelled");
+    // While all of it is drawn, there is nothing yet.
+    let none = files();
+    assert_eq!(run(1, true).unwrap_err(), "run was cancelled");
+    assert_eq!(files(), none);
+    // While a part of it is, there is the one before.
+    run(1, false).unwrap();
+    let (before, there) = (fs::read(folder.join(GROUND_FILE)).unwrap(), files());
+    assert_eq!(run(2, true).unwrap_err(), "run was cancelled");
     assert!(fs::read(folder.join(GROUND_FILE)).unwrap() == before);
     assert_eq!(files(), there);
-    assert_eq!(difference(&scene.given(&folder), &first), None);
+    // The next one starts from that.
+    let part = run(2, false).unwrap();
+    let line = scene::SIZE.0 as usize * 3;
+    let rows = |pixels: &[u8], colour: u8| -> Vec<usize> {
+        let lines = pixels.chunks_exact(line).enumerate();
+        let of_it = lines.filter(|(_, line)| line.iter().all(|&part| part == colour));
+        of_it.map(|(row, _)| row).collect()
+    };
+    assert_eq!(rows(&part, 2), (640..768).collect::<Vec<_>>());
+    assert_eq!(rows(&part, 1).len(), scene::SIZE.1 as usize - 128);
+    assert_eq!(files(), there);
+}
+
+/// Only a plain picture can be read by the row, and any other is drawn on as a whole.
+#[test]
+fn a_change_on_each_kind_of_picture_is_as_in_a_ground_that_is_all_drawn() {
+    use image::DynamicImage;
+    let folder = scene::project(false);
+    let path = folder.join("texture.png");
+    let own = image::open(&path).unwrap();
+    let clear = image::RgbaImage::from_fn(scene::SIZE.0, scene::SIZE.1, |x, y| {
+        image::Rgba([x as u8, y as u8, 9, 20])
+    });
+    let kinds: [(&str, DynamicImage); 5] = [
+        ("grey", own.to_luma8().into()),
+        ("grey with alpha", own.to_luma_alpha8().into()),
+        ("16 bits", own.to_rgb16().into()),
+        ("solid with alpha", own.to_rgba8().into()),
+        ("clear everywhere", clear.into()),
+    ];
+    for (kind, picture) in kinds {
+        picture.save(&path).unwrap();
+        let mut scene = Scene::new(&folder);
+        scene.given(&folder);
+        scene.patches["patches"][1]["x"] = json!(400);
+        let (drawn, difference) = as_a_new_one(&folder, &scene);
+        assert_eq!((drawn, difference), (12..14, None), "{kind}");
+    }
 }
 
 #[test]

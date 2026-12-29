@@ -4,15 +4,12 @@
 //! What lies on the ground is a list of layers, from the bottom to the top. Each says what
 //! every row of the map's squares is drawn from, and the record beside the file keeps a hash
 //! of that for each row. After a change, only the rows from the first to the last that differ
-//! are drawn again. The others are copied from the file that is there.
+//! are drawn again. The others are copied from the file that is there (`redraw.rs`).
 
-use std::fs::File;
-use std::io::BufReader;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock, PoisonError};
 
-use image::DynamicImage;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -22,6 +19,8 @@ use crate::sidecar::CompileOpts;
 use crate::strokes::name_of;
 use crate::tile_ground::SQUARE;
 use crate::{heightmap, Cancel};
+
+mod redraw;
 
 /// The ground picture that Compile reads when anything is drawn on the ground, in the
 /// project's folder.
@@ -153,7 +152,7 @@ impl Keys {
 }
 
 /// Something that lies on the ground.
-pub(crate) trait Layer {
+pub(crate) trait Layer: Sync {
     /// Counts all that each row is drawn from. What is left out here stays on the ground as it
     /// was after a change to it.
     ///
@@ -211,37 +210,6 @@ fn changed(now: &[String], last: &[String]) -> Range<usize> {
     first.unwrap_or(0)..end.unwrap_or(0)
 }
 
-/// Copies the rows of squares that are not in `but` to `ground` from the picture at `path`.
-/// It is read a line at a time, because two pictures of a large map do not fit in memory.
-fn copy_rows(
-    ground: &mut Ground,
-    path: &Path,
-    but: &Range<usize>,
-    cancel: &Cancel,
-) -> Result<(), String> {
-    let fail = |e: &dyn std::fmt::Display| format!("could not read {}: {e}", path.display());
-    let file = File::open(path).map_err(|e| fail(&e))?;
-    let decoder = png::Decoder::new(BufReader::new(file));
-    let mut reader = decoder.read_info().map_err(|e| fail(&e))?;
-    let info = reader.info();
-    if (info.width, info.height) != ground.size
-        || info.bit_depth != png::BitDepth::Eight
-        || info.color_type.samples() != ground.channels
-    {
-        return Err(fail(&"it is not the picture that Compile wrote"));
-    }
-    let line = ground.size.0 as usize * ground.channels;
-    let kept = but.start * SQUARE..but.end * SQUARE;
-    for (y, out) in ground.pixels.chunks_exact_mut(line).enumerate() {
-        cancel.check()?;
-        let read = reader.next_row().map_err(|e| fail(&e))?;
-        if !kept.contains(&y) {
-            out.copy_from_slice(read.ok_or_else(|| fail(&"it ends early"))?.data());
-        }
-    }
-    Ok(())
-}
-
 /// The options with the ground picture that has the `layers` on it, and that picture. With no
 /// layers nothing changes. `folder` is the project's. With `prints`, it answers what the
 /// author's ground was like too.
@@ -284,40 +252,51 @@ pub(crate) fn apply(
         .and_then(|bytes| serde_json::from_slice(&bytes).ok())
         .filter(|last: &Record| crate::file_stamp(&path).as_ref() == Some(&last.written));
     let all = 0..rows.len();
-    let mut again = last.map_or(all.clone(), |last| changed(&rows, &last.rows));
+    let again = last.map_or(all.clone(), |last| changed(&rows, &last.rows));
 
-    let read = |path: &Path| -> Result<DynamicImage, String> {
+    let read = |path: &Path| -> Result<Ground, String> {
         cancel.check()?;
-        crate::open_image(path).map_err(|e| unread(path, e))
+        let picture = crate::open_image(path).map_err(|e| unread(path, e))?;
+        Ok(Ground::new(picture))
     };
     let print = |ground: &Ground| {
-        prints
-            .then(|| mip_levels::prints(ground, cancel))
-            .transpose()
+        let prints = prints.then(|| mip_levels::prints(ground, cancel));
+        prints.transpose()
     };
     let (ground, author) = if again.is_empty() {
         let author = if prints {
-            print(&Ground::new(read(&source)?))?
+            print(&read(&source)?)?
         } else {
             None
         };
-        (Ground::new(read(&path)?), author)
+        (read(&path)?, author)
     } else {
-        let mut ground = Ground::new(read(&source)?);
-        let author = print(&ground)?;
-        if again != all && copy_rows(&mut ground, &path, &again, cancel).is_err() {
-            cancel.check()?;
-            // Some of the rows can be the old picture's. Two do not fit in memory.
-            drop(ground);
-            ground = Ground::new(read(&source)?);
-            again = all;
-        }
-        let mut band = ground.band(again);
-        for layer in layers {
-            layer.draw(&mut band, cancel)?;
-            cancel.check()?;
-        }
-        ground.write(&path, cancel)?;
+        let part = if again == all {
+            None
+        } else {
+            let part = redraw::Redraw {
+                source: &source,
+                old: &path,
+                size,
+                again,
+                prints,
+            };
+            part.run(layers, cancel)?
+        };
+        let (ground, author) = match part {
+            Some(done) => done,
+            None => {
+                let mut ground = read(&source)?;
+                let author = print(&ground)?;
+                let mut band = ground.band(all);
+                for layer in layers {
+                    layer.draw(&mut band, cancel)?;
+                    cancel.check()?;
+                }
+                ground.write(&path, cancel)?;
+                (ground, author)
+            }
+        };
         let record = Record {
             rows,
             written: stamp(&path)?,

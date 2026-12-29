@@ -261,7 +261,9 @@ impl Given {
 /// change them, and one that only makes Compile faster must not.
 #[test]
 fn a_map_is_as_it_was_with_a_stage_for_each_thing() {
-    let cases: [(&str, bool, fn(&mut Scene), &str); 10] = [
+    // Whether its ground has holes, what is taken away or changed, and the hash.
+    type Case = (&'static str, bool, fn(&mut Scene), &'static str);
+    let cases: [Case; 10] = [
         ("all", false, |_| (), "deb14ef6150781a9"),
         ("all with holes", true, |_| (), "1974751adf17b320"),
         (

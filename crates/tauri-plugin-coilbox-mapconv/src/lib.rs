@@ -1540,7 +1540,7 @@ fn prepare(
         }));
     }
     // `mapcompile` says why it will not take a picture of another size.
-    let is_whole = |side: u32| side % tile_ground::SQUARE as u32 == 0;
+    let is_whole = |side: u32| side.is_multiple_of(tile_ground::SQUARE as u32);
     let heights = known.filter(|_| is_whole(size.0) && is_whole(size.1));
     if let Some((sea, heights)) = sea_floor.zip(heights) {
         let squares =

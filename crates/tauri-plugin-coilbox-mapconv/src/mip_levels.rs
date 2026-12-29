@@ -17,7 +17,7 @@ use crate::sidecar::CompileOpts;
 use crate::Cancel;
 
 /// The side of a square of the ground in pixels.
-const SQUARE: usize = 32;
+pub(crate) const SQUARE: usize = 32;
 
 /// The smaller pictures of one square, four bytes a pixel, the largest first.
 type Levels = [Vec<u8>; 3];
@@ -50,16 +50,14 @@ fn halve(above: &[u8], side: usize) -> Vec<u8> {
 /// large map do not fit in memory, so the author's own is known by these once it is drawn on.
 pub(crate) type Prints = Vec<[u8; 32]>;
 
-/// The pixels of a square of the ground, four bytes each, and all 0 for a hole.
-fn square(ground: &Ground, at: usize) -> Vec<u8> {
-    let width = ground.size.0 as usize;
-    let across = width / SQUARE;
-    let first = at / across * SQUARE * width + at % across * SQUARE;
+/// The pixels of the square at `column`, four bytes each, and all 0 for a hole. `rows` are the
+/// [`SQUARE`] rows of the ground that it is in.
+fn square(rows: &[u8], channels: usize, column: usize) -> Vec<u8> {
+    let stride = rows.len() / SQUARE;
+    let across = column * SQUARE * channels..(column + 1) * SQUARE * channels;
     let mut square = Vec::with_capacity(SQUARE * SQUARE * 4);
-    for line in 0..SQUARE {
-        let from = (first + line * width) * ground.channels;
-        let line = &ground.pixels[from..from + SQUARE * ground.channels];
-        for pixel in line.chunks_exact(ground.channels) {
+    for line in rows.chunks_exact(stride) {
+        for pixel in line[across.clone()].chunks_exact(channels) {
             // Without a hole in the author's there is none, and then there is no alpha.
             if pixel.get(3).is_none_or(|&alpha| alpha >= SOLID) {
                 square.extend([pixel[0], pixel[1], pixel[2], 255]);
@@ -71,30 +69,42 @@ fn square(ground: &Ground, at: usize) -> Vec<u8> {
     square
 }
 
+/// The rows of the ground that a line of squares is in, by its number.
+fn rows_of<'a>(ground: &'a Ground, line: usize) -> &'a [u8] {
+    let bytes = ground.size.0 as usize * ground.channels * SQUARE;
+    &ground.pixels[line * bytes..][..bytes]
+}
+
+/// The hashes of a line of squares, which these [`SQUARE`] rows of the ground are.
+pub(crate) fn prints_of(rows: &[u8], channels: usize) -> Prints {
+    let across = rows.len() / SQUARE / channels / SQUARE;
+    let print = |column| Sha256::digest(square(rows, channels, column)).into();
+    (0..across).map(print).collect()
+}
+
 /// The hashes of the squares of `ground`, which is a whole map.
 ///
 /// # Errors
 ///
 /// Stops when the run is cancelled.
 pub(crate) fn prints(ground: &Ground, cancel: &Cancel) -> Result<Prints, String> {
-    let across = ground.size.0 as usize / SQUARE;
-    let mut prints = vec![[0; 32]; across * (ground.size.1 as usize / SQUARE)];
+    let mut lines = vec![Vec::new(); ground.size.1 as usize / SQUARE];
     let cores = thread::available_parallelism().map_or(1, usize::from);
-    let share = prints.len().div_ceil(cores).max(1);
+    let share = lines.len().div_ceil(cores).max(1);
     thread::scope(|scope| {
-        for (n, prints) in prints.chunks_mut(share).enumerate() {
+        for (n, lines) in lines.chunks_mut(share).enumerate() {
             scope.spawn(move || {
-                for (at, print) in prints.iter_mut().enumerate() {
-                    if at % across == 0 && cancel.check().is_err() {
+                for (at, line) in lines.iter_mut().enumerate() {
+                    if cancel.check().is_err() {
                         return;
                     }
-                    *print = Sha256::digest(square(ground, n * share + at)).into();
+                    *line = prints_of(rows_of(ground, n * share + at), ground.channels);
                 }
             });
         }
     });
     cancel.check()?;
-    Ok(prints)
+    Ok(lines.concat())
 }
 
 /// The squares of the ground that are not as in the author's, by their place in the rows from
@@ -118,10 +128,12 @@ impl Changed {
         if changed.len() == now.len() {
             return Ok(Self::All);
         }
+        let across = drawn.size.0 as usize / SQUARE;
         let mut squares = Vec::with_capacity(changed.len());
         for at in changed {
             cancel.check()?;
-            let half = halve(&square(drawn, at), SQUARE);
+            let rows = rows_of(drawn, at / across);
+            let half = halve(&square(rows, drawn.channels, at % across), SQUARE);
             let quarter = halve(&half, SQUARE / 2);
             let eighth = halve(&quarter, SQUARE / 4);
             squares.push((at, [half, quarter, eighth]));
@@ -169,7 +181,7 @@ fn follow(
 pub(crate) fn has_any(opts: &CompileOpts, size: (u32, u32)) -> bool {
     let mips = [&opts.mip1, &opts.mip2, &opts.mip3];
     // `mapcompile` says why it will not take a picture of another size.
-    let is_whole = |side: u32| side % SQUARE as u32 == 0;
+    let is_whole = |side: u32| side.is_multiple_of(SQUARE as u32);
     mips.iter().any(|mip| mip.is_some()) && is_whole(size.0) && is_whole(size.1)
 }
 

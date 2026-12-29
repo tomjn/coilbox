@@ -36,8 +36,8 @@ pub(crate) fn holes(ground: &Ground) -> Option<GrayImage> {
     if ground.channels != 4 {
         return None;
     }
-    let solid = |pixel: &[u8]| if pixel[3] < SOLID { 0 } else { 255 };
-    let mask: Vec<u8> = ground.pixels.chunks_exact(4).map(solid).collect();
+    let solid = |pixel: &[u8; 4]| if pixel[3] < SOLID { 0 } else { 255 };
+    let mask: Vec<u8> = ground.pixels.as_chunks::<4>().0.iter().map(solid).collect();
     let mask = mask.contains(&0).then_some(mask)?;
     GrayImage::from_raw(ground.size.0, ground.size.1, mask)
 }
