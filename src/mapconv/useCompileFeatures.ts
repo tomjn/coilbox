@@ -118,16 +118,16 @@ export interface CompileFeatures {
    *  is those alone, since they are what compile will write. Until then it is
    *  what the project's features file and feature placer list place. */
   placed: FeatureSpot[];
-  /** What the project's own files place, as the document would keep it, for the
-   *  author to take as their own. */
+  /** What the project's own files place, as the document would keep it, for the author or the
+   *  first rule to take into the project. It leaves out what a list of the author's own places,
+   *  because that stays and would place them a second time. */
   fromFiles: MapFeature[];
-  /** Those of `fromFiles` that a rule takes into the project, which leaves out what a list of
-   *  the author's own places: that stays, and would place them a second time. */
-  forRules: MapFeature[];
   /** How many that list places. */
   authorsOwn: number;
-  /** Those of `fromFiles` that are in the features file. */
+  /** What the features file alone places. */
   inFeaturesFile: MapFeature[];
+  /** How many that are. */
+  inFileCount: number;
   /** Lines and rows the files hold that could not be read. */
   errors: string[];
   /** The files are still being read. */
@@ -391,7 +391,7 @@ export function useCompileFeatures({
     folder && ownRead?.folder === folder ? ownRead.custom : NO_CUSTOM;
   const own = useMemo(() => customTypes(custom), [custom]);
   const fromDoc = useMemo(() => docFeatureSpots(docFeatures), [docFeatures]);
-  const fromFiles = useMemo(
+  const inFiles = useMemo(
     () => featuresFromSpots(current?.spots ?? NO_FEATURES),
     [current],
   );
@@ -399,7 +399,7 @@ export function useCompileFeatures({
     () => featuresFromSpots(current?.inFile ?? NO_FEATURES),
     [current],
   );
-  const forRules = current?.isAuthors ? inFeaturesFile : fromFiles;
+  const fromFiles = current?.isAuthors ? inFeaturesFile : inFiles;
   // The document's features replace the files' once it has any: they are the
   // ones compile writes, and keeping both would draw a taken feature twice and
   // leave one behind when it is moved.
@@ -463,8 +463,8 @@ export function useCompileFeatures({
     placed,
     fromFiles,
     inFeaturesFile,
-    forRules,
-    authorsOwn: fromFiles.length - forRules.length,
+    inFileCount: inFeaturesFile.length,
+    authorsOwn: inFiles.length - fromFiles.length,
     errors: current?.errors ?? [],
     loading: !!folder && !current,
     games: games.map((g) => g.name),

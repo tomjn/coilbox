@@ -366,7 +366,7 @@ describe("what stands on the points", () => {
   });
 });
 
-describe("what the first rule takes", () => {
+describe("what the project can take of its files", () => {
   const list = [spot("fir"), { ...spot("rock"), source: "featurePlacer" }];
   it.each([
     ["all of it, where coilbox wrote the list", async () => [], 2],
@@ -387,8 +387,8 @@ describe("what the first rule takes", () => {
     m.left.mockImplementation(async () => ({ places: await places() }));
     const { result } = run(false);
     await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(result.current.fromFiles).toHaveLength(2);
-    expect(result.current.forRules).toHaveLength(count);
+    expect(result.current.placed).toHaveLength(2);
+    expect(result.current.fromFiles).toHaveLength(count);
     expect(result.current.authorsOwn).toBe(2 - count);
     expect(m.left).toHaveBeenLastCalledWith({
       ...{ outDir: "/proj", folder: "/proj" },
