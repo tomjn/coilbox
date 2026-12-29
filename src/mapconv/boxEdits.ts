@@ -20,13 +20,13 @@ import { pointInPolygon } from "@/startbox/polygon";
 import type { MapStartBox } from "./bindings";
 import type { MapPoint, StartBox } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
-import { copyFolds, isRing } from "./symmetry";
+import { copyFolds, isAnyAngle } from "./symmetry";
 
 /** A shape needs this many corners to hold any ground. */
 export const MIN_CORNERS = 3;
 
 /** How far apart, in elmos, two positions can be and still be the same place.
- *  Positions are whole elmos. A ring turns a rounded point, which can then be 0.71 out
+ *  Positions are whole elmos. A ring or a line turns a rounded point, which can then be 0.71 out
  *  along one side of the map, and the copy it is compared with is rounded by up to 0.5. */
 const SAME_PLACE = 1.5;
 
@@ -65,10 +65,10 @@ export function onMap(at: MapPoint, rule: MirrorRule): MapPoint {
   return { x: Math.round(held.x), z: Math.round(held.z) };
 }
 
-/** Whether a copy with these places reaches outside the map, which only a ring's can. A
+/** Whether a copy with these places reaches outside the map, which only a ring's or a line's can. A
  *  copy of rounded places can be out by a rounding. */
 export const leavesMap = (places: MapPoint[], rule: MirrorRule): boolean =>
-  isRing(rule.symmetry) &&
+  isAnyAngle(rule.symmetry) &&
   places.some(
     ({ x, z }) =>
       Math.min(x, z) < -SAME_PLACE ||
@@ -273,7 +273,7 @@ function withReturned(
   shape: number,
   rule: MirrorRule,
 ): StartBox[] {
-  if (!rule.on || !isRing(rule.symmetry)) return boxes;
+  if (!rule.on || !isAnyAngle(rule.symmetry)) return boxes;
   const is = shapes[shape];
   const next = [...boxes];
   const own = startPoints.filter((p) => insideShape(is, p));
@@ -297,7 +297,7 @@ function withReturned(
   return next;
 }
 
-/** Move a corner, and the same corner of each copy. In a ring, a copy that this takes off
+/** Move a corner, and the same corner of each copy. In a ring or across a line, a copy that this takes off
  *  the map goes, and one that it brings onto the map comes. */
 export function moveCorner(
   boxes: StartBox[],
@@ -348,7 +348,7 @@ export function moveCorner(
 /**
  * Move a box with its start points, held on the map as a whole so that it keeps its
  * shape at an edge, and the copies of its shapes and points with it. A copied point
- * stays where it is when the move would put it outside its own box. In a ring, a copy that
+ * stays where it is when the move would put it outside its own box. In a ring or across a line, a copy that
  * this takes off the map goes, and one that it brings onto the map comes.
  */
 export function moveBox(

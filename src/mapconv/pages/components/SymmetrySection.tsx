@@ -13,8 +13,13 @@ import { leftOutCopies } from "../../leftOutCopies";
 import type { MapDoc } from "../../mapDoc";
 import {
   asSymmetry,
+  copiesTiles,
+  isLine,
   isRing,
   LEAST_SIDES,
+  type Line,
+  lineAngle,
+  lineOf,
   MOST_SIDES,
   type Ring,
   ringOf,
@@ -27,25 +32,91 @@ import { squareReason, symmetryLabel } from "../../symmetryText";
 import { useMirror } from "../../useMirror";
 import { ToolField } from "./ToolField";
 
+interface CopiesOn {
+  /** Whether what is placed gets copies. */
+  mirror: boolean;
+  doc: MapDoc;
+  worldWidth: number;
+  worldHeight: number;
+}
+
+/** What gets no copies in a ring or across a line. */
+function NoCopies({
+  symmetry,
+  mirror,
+  doc,
+  worldWidth,
+  worldHeight,
+}: CopiesOn & { symmetry: Ring | Line }) {
+  const leftOut = useMemo(
+    () =>
+      mirror
+        ? leftOutCopies(doc, { symmetry, worldWidth, worldHeight, on: true })
+        : 0,
+    [doc, symmetry, worldWidth, worldHeight, mirror],
+  );
+  return (
+    <>
+      {!copiesTiles(symmetry) && (
+        <p>
+          <Trans>Terrain tiles get no copies.</Trans>
+        </p>
+      )}
+      {leftOut > 0 && (
+        <p>
+          <Plural
+            value={leftOut}
+            one="# copy is outside the map and left out."
+            other="# copies are outside the map and left out."
+          />
+        </p>
+      )}
+    </>
+  );
+}
+
+/** What a line has below the choice of kind: its angle, and what gets no copies. */
+function LineFields({
+  line,
+  onAngle,
+  disabled,
+  ...copies
+}: CopiesOn & {
+  line: Line;
+  onAngle: (angle: number) => void;
+  disabled: boolean;
+}) {
+  const { t } = useLingui();
+  return (
+    <div className="space-y-2">
+      <div className="flex">
+        <ToolField
+          label={t`Angle`}
+          unit="°"
+          value={String(lineAngle(line))}
+          disabled={disabled}
+          onCommit={onAngle}
+        />
+      </div>
+      <div className="space-y-1 text-sm text-muted-foreground">
+        <NoCopies symmetry={line} {...copies} />
+      </div>
+    </div>
+  );
+}
+
 /** What a ring has below the choice of kind: its sides, and what gets no copies. */
 function RingFields({
   ring,
   onSides,
-  mirror,
-  doc,
   disabled,
-  worldWidth,
-  worldHeight,
-}: {
+  ...copies
+}: CopiesOn & {
   ring: Ring;
   onSides: (sides: number) => void;
-  /** Whether what is placed gets copies. */
-  mirror: boolean;
-  doc: MapDoc;
   disabled: boolean;
-  worldWidth: number;
-  worldHeight: number;
 }) {
+  const { worldWidth, worldHeight } = copies;
   const { t } = useLingui();
   // Two sides are no ring. The author is told what to use, and the ring stays.
   const [typedTwo, setTypedTwo] = useState(false);
@@ -57,16 +128,6 @@ function RingFields({
       : null;
   const count = typedTwo ? 2 : 4;
   const kind = better && symmetryLabel(better);
-  const leftOut = useMemo(
-    () =>
-      mirror
-        ? leftOutCopies(doc, {
-            ...{ symmetry: ring, worldWidth, worldHeight },
-            on: true,
-          })
-        : 0,
-    [doc, ring, worldWidth, worldHeight, mirror],
-  );
   return (
     <div className="space-y-2">
       <div className="flex">
@@ -86,18 +147,7 @@ function RingFields({
         <p role="status" className="empty:hidden">
           {kind && t`For ${count} sides, use ${kind}.`}
         </p>
-        <p>
-          <Trans>Terrain tiles get no copies.</Trans>
-        </p>
-        {leftOut > 0 && (
-          <p>
-            <Plural
-              value={leftOut}
-              one="# copy is outside the map and left out."
-              other="# copies are outside the map and left out."
-            />
-          </p>
-        )}
+        <NoCopies symmetry={ring} {...copies} />
       </div>
     </div>
   );
@@ -134,6 +184,7 @@ export function SymmetrySection({
   };
   const kinds: Symmetry[] = [
     ...SYMMETRIES,
+    isLine(chosen) ? chosen : lineOf(0),
     isRing(chosen) ? chosen : ringOf(LEAST_SIDES),
   ];
 
@@ -166,8 +217,13 @@ export function SymmetrySection({
                 {symmetryLabel(symmetry)}
               </Button>
             );
-            // One key for all rings, so that a change of Sides keeps the focus.
-            const key = isRing(symmetry) ? "ring" : symmetry;
+            // One key for all rings and one for all lines, so that a change of Sides or of
+            // Angle keeps the focus.
+            const key = isRing(symmetry)
+              ? "ring"
+              : isLine(symmetry)
+                ? "line"
+                : symmetry;
             if (fits) return <span key={key}>{button}</span>;
             return (
               <Tooltip key={key}>
@@ -180,6 +236,17 @@ export function SymmetrySection({
           })}
         </div>
       </TooltipProvider>
+      {isLine(chosen) && (
+        <LineFields
+          line={chosen}
+          onAngle={(angle) => choose(lineOf(angle))}
+          mirror={mirror}
+          doc={doc}
+          disabled={disabled}
+          worldWidth={worldWidth}
+          worldHeight={worldHeight}
+        />
+      )}
       {isRing(chosen) && (
         <RingFields
           ring={chosen}

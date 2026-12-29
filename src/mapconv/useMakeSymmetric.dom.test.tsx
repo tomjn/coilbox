@@ -112,3 +112,25 @@ it("asks for a slice of a ring, and keeps the numbers of kinds of ground", async
     ...{ symmetry: "eastWest", keep: "west" },
   });
 });
+
+it("asks for a side of a line, which keeps its number as the line turns", async () => {
+  m.preview.mockResolvedValue(MADE);
+  const { result, rerender } = renderHook(useMakeSymmetric, {
+    initialProps: { ...PROPS, symmetry: "line30" },
+  });
+  expect(result.current).toMatchObject({
+    ...{ sides: ["northWest", "southEast"], keep: "northWest", ready: true },
+    ...{ slices: null, keepsTiles: true },
+  });
+  act(() => result.current.setKeep("southEast"));
+  expect(result.current.rule).toEqual({
+    ...{ symmetry: "line30", side: 1, worldWidth: 8192, worldHeight: 8192 },
+  });
+  await act(() => result.current.show());
+  expect(m.preview.mock.calls[0][0].rule).toEqual({ line: 30, side: 1 });
+  expect(result.current.preview).not.toBeNull();
+  rerender({ ...PROPS, symmetry: "line90" });
+  expect(result.current).toMatchObject({
+    ...{ keep: "south", preview: null, keepsTiles: false },
+  });
+});

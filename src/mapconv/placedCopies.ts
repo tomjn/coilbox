@@ -5,10 +5,10 @@
 
 import type { MapPoint, Mark } from "./mapDoc";
 import {
+  anyAngleWays,
   copyFolds,
   copyPlaces,
-  isRing,
-  ringWays,
+  isAnyAngle,
   type Symmetry,
 } from "./symmetry";
 import {
@@ -30,7 +30,7 @@ export interface PlacedCopy {
 
 /** How things lie in each copy that `copyFolds` makes, in the same order. */
 const waysOf = (symmetry: Symmetry): readonly TileWay[] =>
-  isRing(symmetry) ? ringWays(symmetry) : SYMMETRY_WAYS[symmetry];
+  isAnyAngle(symmetry) ? anyAngleWays(symmetry) : SYMMETRY_WAYS[symmetry];
 
 /** The copies that a symmetry makes. */
 export const symmetryCopies = (

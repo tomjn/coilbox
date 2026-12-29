@@ -18,8 +18,17 @@ import {
   mcMirrorPreview,
 } from "./bindings";
 import type { HeightWords } from "./heightGrid";
+import type { LineSide } from "./mirrorLine";
 import { type KeepRule, sidesOf } from "./mirrorPlaced";
-import { isRing, ringSides, type Symmetry } from "./symmetry";
+import {
+  copiesTiles,
+  isLine,
+  isRing,
+  lineAngle,
+  ringSides,
+  type Symmetry,
+} from "./symmetry";
+import { lineSides } from "./symmetryText";
 
 /** The longest edges of the preview, as the 3D view loads its own. */
 const TEXTURE_MAX = 2048;
@@ -63,7 +72,9 @@ export function useMakeSymmetric({
   /** Whether the preview needs every height of the map, to lay tiles and patches on. */
   everyHeight: boolean;
 }) {
-  const [chosen, setKeep] = useState<MirrorKeep>("west");
+  const [chosen, setChosen] = useState<MirrorKeep>("west");
+  // By its number, because its name goes with the angle of the line.
+  const [lineSide, setLineSide] = useState<LineSide>(0);
   const [chosenSlice, setSlice] = useState(0);
   const [blend, setBlend] = useState("0");
   const [preview, setPreview] = useState<{
@@ -78,8 +89,22 @@ export function useMakeSymmetric({
 
   const slices = ringSides(symmetry);
   const slice = chosenSlice < (slices ?? 0) ? chosenSlice : 0;
-  const sides = isRing(symmetry) ? [] : sidesOf(symmetry);
-  const keep = sides.includes(chosen) ? chosen : (sides[0] ?? "west");
+  const sides: readonly MirrorKeep[] = isRing(symmetry)
+    ? []
+    : isLine(symmetry)
+      ? lineSides(symmetry)
+      : sidesOf(symmetry);
+  const angle = lineAngle(symmetry);
+  const keep =
+    angle !== null
+      ? sides[lineSide]
+      : sides.includes(chosen)
+        ? chosen
+        : (sides[0] ?? "west");
+  const setKeep = (side: MirrorKeep) => {
+    if (angle === null) setChosen(side);
+    else setLineSide(side === sides[1] ? 1 : 0);
+  };
   const width = Math.max(0, Number(blend) || 0);
   const { texture, heightmap, revision, others, kinds, features } = sources;
   const key = JSON.stringify([
@@ -110,11 +135,17 @@ export function useMakeSymmetric({
     () =>
       isRing(symmetry)
         ? { symmetry, slice, worldWidth, worldHeight }
-        : { symmetry, keep, worldWidth, worldHeight },
-    [symmetry, keep, slice, worldWidth, worldHeight],
+        : isLine(symmetry)
+          ? { symmetry, side: lineSide, worldWidth, worldHeight }
+          : { symmetry, keep, worldWidth, worldHeight },
+    [symmetry, keep, slice, lineSide, worldWidth, worldHeight],
   );
   const imageRule: MirrorImageRule =
-    slices === null ? { symmetry, keep } : { sides: slices, slice };
+    slices !== null
+      ? { sides: slices, slice }
+      : angle !== null
+        ? { line: angle, side: lineSide }
+        : { symmetry, keep };
   const run = {
     rule: imageRule,
     blend: width,
@@ -222,6 +253,8 @@ export function useMakeSymmetric({
     /** The slice of a ring to keep, clockwise from north and from 0. */
     slice,
     setSlice,
+    /** Whether the terrain tiles stay where they are, as they cannot lie as the copies do. */
+    keepsTiles: !copiesTiles(symmetry),
     blend,
     setBlend,
     /** `blend` in elmos. */

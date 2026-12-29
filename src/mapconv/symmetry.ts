@@ -22,7 +22,11 @@ import { headingOf, offsetOf, type TileWay } from "./tileTurn";
 /** So many equal slices round the middle of the map, as a project names them: `ring5`. */
 export type Ring = `ring${number}`;
 
-export type Symmetry = NamedSymmetry | Ring;
+/** A mirror across a line through the middle of the map, by its angle in degrees clockwise
+ *  from north, from 0 up to 180: `line22.5`. */
+export type Line = `line${number}`;
+
+export type Symmetry = NamedSymmetry | Ring | Line;
 
 export type NamedSymmetry =
   | "none"
@@ -32,7 +36,7 @@ export type NamedSymmetry =
   | "otherDiagonal"
   | "quarterTurn";
 
-/** Every kind but a ring, in the order the picker lists them. */
+/** Every kind but a ring and a line, in the order the picker lists them. */
 export const SYMMETRIES: readonly NamedSymmetry[] = [
   "none",
   "eastWest",
@@ -60,10 +64,39 @@ export function ringSides(name: string): number | null {
 
 export const isRing = (name: string): name is Ring => ringSides(name) !== null;
 
+/** So many decimals of a degree are left when an angle is worked out, which takes the
+ *  rounding off it. */
+const ANGLE_DECIMALS = 6;
+
+/** The line at an angle in degrees. A line has two ends, so 180 is 0. */
+export function lineOf(angle: number): Line {
+  const turned = ((angle % 180) + 180) % 180;
+  return `line${Number(turned.toFixed(ANGLE_DECIMALS)) % 180}`;
+}
+
+/** The angle of a line, or null for any other kind. */
+export function lineAngle(name: string): number | null {
+  const digits = /^line(-?\d+(\.\d+)?)$/.exec(name)?.[1];
+  return digits === undefined ? null : Number(digits);
+}
+
+export const isLine = (name: string): name is Line => lineAngle(name) !== null;
+
+/** Whether a kind turns or mirrors by any angle. Its copies can then lie between the samples
+ *  of the map, and outside the map. Every other kind takes the map onto itself. */
+export const isAnyAngle = (name: string): name is Ring | Line =>
+  isRing(name) || isLine(name);
+
+/** Whether terrain tiles get copies. They turn by quarter turns only. */
+export const copiesTiles = (symmetry: Symmetry): boolean =>
+  !isRing(symmetry) && (lineAngle(symmetry) ?? 0) % 45 === 0;
+
 /** The kind a saved name stands for. A name this coilbox does not know, such as
  *  one a newer coilbox wrote, is `none`. */
 export function asSymmetry(name: string): Symmetry {
   if (isRing(name)) return name;
+  const angle = lineAngle(name);
+  if (angle !== null) return lineOf(angle);
   return SYMMETRIES.find((s) => s === name) ?? "none";
 }
 
@@ -145,10 +178,12 @@ const FOLDS: Record<Exclude<NamedSymmetry, "none">, Fold[]> = {
   quarterTurn: [turn(1), turn(2), turn(3)],
 };
 
-/** How things lie in each copy that a ring makes: turned clockwise, by one slice more in
- *  each. The first slice is the one clockwise from north. */
-export const ringWays = (ring: Ring): TileWay[] => {
-  const sides = ringSides(ring) ?? 0;
+/** How things lie in each copy that a ring or a line makes. Those of a ring are turned
+ *  clockwise, by one slice more in each. The first slice is the one clockwise from north. */
+export const anyAngleWays = (symmetry: Ring | Line): TileWay[] => {
+  const angle = lineAngle(symmetry);
+  if (angle !== null) return [{ turn: (2 * angle) / 90, mirror: true }];
+  const sides = ringSides(symmetry) ?? 0;
   return Array.from({ length: Math.max(0, sides - 1) }, (_, n) => ({
     turn: (4 * (n + 1)) / sides,
     mirror: false,
@@ -162,7 +197,7 @@ const ON_EDGE = 1e-6;
 const toEdge = (at: number, side: number) =>
   Math.abs(at) < ON_EDGE ? 0 : Math.abs(at - side) < ON_EDGE ? side : at;
 
-/** Things turned about the middle of the map, whatever its shape. */
+/** Things turned or mirrored about the middle of the map, whatever its shape. */
 const turned = (way: TileWay): Fold => ({
   at: (p, w, h) => {
     const { x, z } = offsetOf({ x: p.x - w / 2, z: p.z - h / 2 }, way);
@@ -172,17 +207,16 @@ const turned = (way: TileWay): Fold => ({
 });
 
 const foldsOf = (symmetry: Exclude<Symmetry, "none">): Fold[] =>
-  isRing(symmetry) ? ringWays(symmetry).map(turned) : FOLDS[symmetry];
+  isAnyAngle(symmetry) ? anyAngleWays(symmetry).map(turned) : FOLDS[symmetry];
 
-/** Whether a copy at a place is left out because that is outside the map. Every other kind
- *  takes the map onto itself. */
+/** Whether a copy at a place is left out because that is outside the map. */
 export const isLeftOut = (
   { x, z }: MapPoint,
   symmetry: Symmetry,
   worldWidth: number,
   worldHeight: number,
 ): boolean =>
-  isRing(symmetry) &&
+  isAnyAngle(symmetry) &&
   !(x >= 0 && z >= 0 && x <= worldWidth && z <= worldHeight);
 
 /** An angle in degrees from 0 up to 360. */
@@ -210,8 +244,23 @@ export function placesOf<T>(
   return places;
 }
 
+/** How far apart, in elmos, two positions can be and still be the same place. */
+export const SAME_PLACE = 0.5;
+
+export const near = (a: MapPoint, b: MapPoint) =>
+  Math.abs(a.x - b.x) <= SAME_PLACE && Math.abs(a.z - b.z) <= SAME_PLACE;
+
+/** What stands at whole elmos can be 0.71 beside the slanted line that it was put on, and its
+ *  mirror image is then twice as far from it. */
+const OWN_IMAGE = 1.5;
+
+/** Whether the mirror image of a place is so near that the place is on the line. */
+export const isOwnImage = (a: MapPoint, b: MapPoint) =>
+  Math.abs(a.x - b.x) <= OWN_IMAGE && Math.abs(a.z - b.z) <= OWN_IMAGE;
+
 /**
- * {@link placesOf} without the copies that are left out. All that lists the copies of a
+ * {@link placesOf} without the copies that are left out. What is on a mirror line at any
+ * angle has none. All that lists the copies of a
  * thing goes through here, because they are paired by their number in the list.
  */
 export function copyPlaces<T>(
@@ -223,15 +272,17 @@ export function copyPlaces<T>(
   worldHeight: number,
 ): { fold: T; at: MapPoint }[] {
   return placesOf(pos, folds, at).filter(
-    (one) => !isLeftOut(one.at, symmetry, worldWidth, worldHeight),
+    (one) =>
+      !isLeftOut(one.at, symmetry, worldWidth, worldHeight) &&
+      !(isLine(symmetry) && isOwnImage(one.at, pos)),
   );
 }
 
 /**
  * The other positions a point maps to: one for a mirror or a half turn, three
  * for a quarter turn or two mirrors, none for `none` and any kind the map's shape rules
- * out. A point on an axis has fewer. A ring has one for each slice but its own, without
- * those outside the map.
+ * out. A point on an axis has fewer. A ring has one for each slice but its own. Those of a
+ * ring or a line that would be outside the map are left out.
  */
 export function mirrored(
   pos: MapPoint,
@@ -255,8 +306,8 @@ export function mirrored(
 /**
  * One function per copy the symmetry makes, each taking a point to its place in
  * that copy. Unlike {@link mirrored} a point on the axis is answered too, with
- * itself, so a whole shape can be taken across. So is one that a ring takes outside the
- * map, which {@link isLeftOut} tells.
+ * itself, so a whole shape can be taken across. So is one that a ring or a line takes
+ * outside the map, which {@link isLeftOut} tells.
  */
 export function copyFolds(
   symmetry: Symmetry,
@@ -335,16 +386,14 @@ export interface Axis {
 
 const NO_AXIS: Axis = { lines: [], centre: null };
 
-/** The place a share of the way from the middle of the map to its edge. `slices` is how far
- *  round it is, clockwise from north. */
+/** The place a share of the way from the middle of the map to its edge. `turn` is how far
+ *  round it is, in quarter turns clockwise from north. */
 function towardsEdge(
-  slices: number,
-  ring: Ring,
+  turn: number,
   share: number,
   w: number,
   h: number,
 ): MapPoint {
-  const turn = (4 * slices) / (ringSides(ring) ?? 1);
   const { x, z } = offsetOf({ x: 0, z: -1 }, { turn, mirror: false });
   const edge = Math.min(w / 2 / Math.abs(x), h / 2 / Math.abs(z));
   return { x: w / 2 + x * edge * share, z: h / 2 + z * edge * share };
@@ -359,7 +408,12 @@ export const sliceMiddles = (
 ): MapPoint[] =>
   isRing(symmetry) && worldWidth > 0 && worldHeight > 0
     ? Array.from({ length: ringSides(symmetry) ?? 0 }, (_, n) =>
-        towardsEdge(n + 0.5, symmetry, 0.5, worldWidth, worldHeight),
+        towardsEdge(
+          (4 * (n + 0.5)) / (ringSides(symmetry) ?? 1),
+          0.5,
+          worldWidth,
+          worldHeight,
+        ),
       )
     : [];
 
@@ -385,12 +439,17 @@ export function axisOf(
     return {
       lines: Array.from({ length: ringSides(symmetry) ?? 0 }, (_, n) => [
         middle,
-        towardsEdge(n, symmetry, 1, w, h),
+        towardsEdge((4 * n) / (ringSides(symmetry) ?? 1), 1, w, h),
       ]),
       centre: null,
     };
   }
-  switch (symmetry) {
+  const angle = lineAngle(symmetry);
+  if (angle !== null) {
+    const end = (turn: number) => towardsEdge(turn, 1, w, h);
+    return { lines: [[end(angle / 90), end(angle / 90 + 2)]], centre: null };
+  }
+  switch (symmetry as Exclude<NamedSymmetry, "none">) {
     case "eastWest":
       return {
         lines: [

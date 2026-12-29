@@ -6,6 +6,7 @@
  * "Mirror what I place" switch is saved.
  */
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -23,6 +24,7 @@ const m = vi.hoisted(() => ({
   settings: {} as Record<string, unknown>,
   size: { width: 1024, height: 1024 },
   docText: null as string | null,
+  extra: {} as object,
   writes: [] as { folder: string; text: string }[],
   axis: vi.fn(),
 }));
@@ -158,7 +160,7 @@ async function setup(
   saved: string | null = null,
 ) {
   m.size = size;
-  m.docText = saved && JSON.stringify({ symmetry: saved });
+  m.docText = saved && JSON.stringify({ symmetry: saved, ...m.extra });
   m.draft = READY;
   render(
     <MemoryRouter>
@@ -279,6 +281,51 @@ describe("the symmetry picker on a square map", () => {
   });
 });
 
+describe("Mirror at an angle", () => {
+  const saved = () => JSON.parse(m.writes[m.writes.length - 1].text).symmetry;
+  const angle = () =>
+    screen.getByRole<HTMLInputElement>("textbox", { name: "Angle" });
+
+  it("starts at 0 on a map of any shape, and takes an angle", async () => {
+    await setup({ width: 2048, height: 1024 });
+    fireEvent.click(kind("Mirror at an angle"));
+    expect(lastAxis()).toBe("line0");
+    expect(angle().value).toBe("0");
+    expect(screen.queryByText("Terrain tiles get no copies.")).toBeNull();
+    for (const [typed, line] of [
+      ["22.5", "line22.5"],
+      ["180", "line0"],
+      ["-10", "line170"],
+    ]) {
+      fireEvent.change(angle(), { target: { value: typed } });
+      fireEvent.blur(angle());
+      expect(lastAxis()).toBe(line);
+    }
+    expect(angle().value).toBe("170");
+    expect(screen.getByText("Terrain tiles get no copies.")).toBeTruthy();
+    await waitFor(() => expect(saved()).toBe("line170"));
+  });
+
+  it("is turned by its end with the Select tool alone", async () => {
+    await setup({ width: 1024, height: 1024 }, "line30");
+    act(() => m.axis.mock.lastCall?.[0].onTurn?.("line77"));
+    expect(lastAxis()).toBe("line77");
+    fireEvent.keyDown(document.body, { key: "z", metaKey: true });
+    expect(lastAxis()).toBe("line30");
+    fireEvent.click(screen.getAllByRole("button", { name: "Metal" })[0]);
+    expect(m.axis.mock.lastCall?.[0].onTurn).toBeUndefined();
+  });
+
+  it("says how many copies are outside the map", async () => {
+    m.extra = { metalSpots: [{ x: 1900, z: 500, metal: 2 }] };
+    await setup({ width: 2048, height: 1024 }, "line30");
+    expect(
+      screen.getByText("1 copy is outside the map and left out."),
+    ).toBeTruthy();
+    m.extra = {};
+  });
+});
+
 describe("the note on the stage", () => {
   it.each([
     ["eastWest", "Mirror: left to right"],
@@ -287,6 +334,7 @@ describe("the note on the stage", () => {
     ["otherDiagonal", "Mirror: top right to bottom left"],
     ["centre", "Half turn"],
     ["quarterTurn", "Quarter turn"],
+    ["line30", "Mirror: at 30°"],
   ])("names %s as %s", async (saved, note) => {
     await setup({ width: 1024, height: 1024 }, saved);
     const stage = screen

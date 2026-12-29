@@ -11294,6 +11294,7 @@ msgstr ""
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/SymmetrySection.tsx
 msgid "Angle"
 msgstr ""
 
@@ -29939,6 +29940,10 @@ msgctxt "kind of mirroring"
 msgid "Mirror"
 msgstr ""
 
+#: src/mapconv/symmetryText.ts
+msgid "Mirror at an angle"
+msgstr ""
+
 #: src/lego/shortcuts.ts
 msgid "Mirror new pieces as you place them"
 msgstr ""
@@ -29957,6 +29962,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/SymmetrySection.tsx
 msgid "Mirror what I place"
+msgstr ""
+
+#: src/mapconv/symmetryText.ts
+msgid "Mirror: at {angle}°"
 msgstr ""
 
 #: src/mapconv/symmetryText.ts

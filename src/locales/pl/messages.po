@@ -13966,6 +13966,7 @@ msgstr "i zremiksuj go ponownie, aby uzyskać wersję uruchamianą na {gameType}
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/SymmetrySection.tsx
 #, fuzzy
 msgid "Angle"
 msgstr "Kąt"
@@ -36880,6 +36881,11 @@ msgctxt "kind of mirroring"
 msgid "Mirror"
 msgstr "Odbicie"
 
+#: src/mapconv/symmetryText.ts
+#, fuzzy
+msgid "Mirror at an angle"
+msgstr "Odbicie pod kątem"
+
 #: src/lego/shortcuts.ts
 #, fuzzy
 msgid "Mirror new pieces as you place them"
@@ -36904,6 +36910,11 @@ msgstr "Odbij z zachodu na wschód"
 #, fuzzy
 msgid "Mirror what I place"
 msgstr "Odbijaj to, co umieszczam"
+
+#: src/mapconv/symmetryText.ts
+#, fuzzy
+msgid "Mirror: at {angle}°"
+msgstr "Odbicie: pod kątem {angle}°"
 
 #: src/mapconv/symmetryText.ts
 #, fuzzy

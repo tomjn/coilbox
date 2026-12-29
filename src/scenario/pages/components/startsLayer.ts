@@ -25,7 +25,7 @@ import { markerLabel, type StartMarker } from "./startPositions";
 
 /** What the start positions are drawn under, so they can be found and removed
  *  as one thing. */
-const ROOT_NAME = "scenario-start-positions";
+export const STARTS_ROOT_NAME = "scenario-start-positions";
 
 /** How wide the ring on the ground is, in elmos. Wide enough to read as a place
  *  rather than a point at the zoom the whole map is framed at. */
@@ -98,7 +98,7 @@ export function labelTexture(
 export function createStartsLayer(deps: StartsLayerDeps): StartsLayer {
   const { handle } = deps;
   const root = new THREE.Group();
-  root.name = ROOT_NAME;
+  root.name = STARTS_ROOT_NAME;
   handle.scene.add(root);
 
   /** Everything one pass allocated, so the next pass can free it. */

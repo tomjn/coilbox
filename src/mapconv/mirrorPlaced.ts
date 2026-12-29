@@ -7,8 +7,9 @@
  * A terrain tile or a patch goes by its middle (issue #6643). One that reaches over the axis
  * stays as it is, without the copies that would cover part of it.
  *
- * In a ring one slice is kept (issue #7371). What stands where nothing of that slice comes,
- * because its source would be outside the map, stays without copies.
+ * In a ring one slice is kept (issue #7371), and of a line at any angle one side (issue
+ * #7372). What stands where nothing of that comes, because its source would be outside the
+ * map, stays without copies.
  */
 
 import type { MirrorKeep } from "./bindings";
@@ -32,6 +33,7 @@ import type {
   StartBox,
 } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
+import { insideHalf, type LineSide } from "./mirrorLine";
 import { foldedPatch, overlap as patchesOverlap } from "./patchEdits";
 import {
   clearCopies,
@@ -41,18 +43,23 @@ import {
   type PlacedCopy,
   symmetryCopies,
 } from "./placedCopies";
-import { sliceAt } from "./ringSlices";
+import { insideOf, sliceAt } from "./ringSlices";
 import {
+  copiesTiles,
   copyFolds,
   copyPlaces,
+  isAnyAngle,
   isLeftOut,
-  isRing,
+  isOwnImage,
+  type Line,
+  lineAngle,
   mirrored,
   type NamedSymmetry,
   type Ring,
   ringSides,
 } from "./symmetry";
 import {
+  isWithin,
   laid,
   newIds,
   overlap,
@@ -64,7 +71,7 @@ import { TILE_GRID, type TileArea } from "./tileGround";
 import { combined, wayOf } from "./tileTurn";
 
 /** The sides, halves or quarters each kind can keep, the default first. A ring keeps one of
- *  its slices. */
+ *  its slices, and a line one of its two sides. */
 export function sidesOf(symmetry: NamedSymmetry): readonly MirrorKeep[] {
   switch (symmetry) {
     case "none":
@@ -101,10 +108,35 @@ export interface KeepSlice extends WorldSides {
   slice: number;
 }
 
-export type KeepRule = KeepSide | KeepSlice;
+export interface KeepHalf extends WorldSides {
+  symmetry: Line;
+  side: LineSide;
+}
 
-export const keepsSlice = (rule: KeepRule): rule is KeepSlice =>
-  "slice" in rule;
+/** What is kept of a kind that turns or mirrors by any angle, as `isAnyAngle` has them. */
+export type KeepAnyAngle = KeepSlice | KeepHalf;
+
+export type KeepRule = KeepSide | KeepAnyAngle;
+
+export const isAnyAngleRule = (rule: KeepRule): rule is KeepAnyAngle =>
+  !("keep" in rule);
+
+/** How many parts of the map are copies of each other. */
+export const partsOf = ({ symmetry }: KeepAnyAngle): number =>
+  ringSides(symmetry) ?? 2;
+
+/** How far a place is inside the part that is kept, in elmos. Below 0 outside it. */
+export function insideKept(rule: KeepAnyAngle): (p: MapPoint) => number {
+  const inside =
+    "slice" in rule
+      ? insideOf({ sides: partsOf(rule), slice: rule.slice })
+      : insideHalf({ angle: lineAngle(rule.symmetry) ?? 0, side: rule.side });
+  const { worldWidth, worldHeight } = rule;
+  return ({ x, z }) => inside(x - worldWidth / 2, z - worldHeight / 2);
+}
+
+/** A place this near to a mirror line, in elmos, is on it and so on the kept side. */
+const ON_LINE = 1e-6;
 
 const SIDE: Record<MirrorKeep, (a: number, b: number) => number> = {
   west: (a) => -a,
@@ -144,8 +176,12 @@ function outranks(
  */
 export function sourceNumberBy(rule: KeepRule): (p: MapPoint) => number {
   const { worldWidth, worldHeight } = rule;
-  if (keepsSlice(rule)) {
-    const sides = ringSides(rule.symmetry) ?? 1;
+  if ("side" in rule) {
+    const inside = insideKept(rule);
+    return (p) => (inside(p) >= -ON_LINE ? 0 : 1);
+  }
+  if ("slice" in rule) {
+    const sides = partsOf(rule);
     return ({ x, z }) => {
       const own = sliceAt(x - worldWidth / 2, z - worldHeight / 2, sides);
       return own === null ? 0 : (rule.slice - own + sides) % sides;
@@ -171,8 +207,8 @@ export function keptBy(rule: KeepRule): (p: MapPoint) => boolean {
   return (p) => numberOf(p) === 0;
 }
 
-/** The place on the kept side that a place has its ground from, or null for one that a ring
- *  has outside the map. */
+/** The place on the kept side that a place has its ground from, or null where that is outside
+ *  the map. */
 export function sourceBy(rule: KeepRule): (p: MapPoint) => MapPoint | null {
   const { symmetry, worldWidth, worldHeight } = rule;
   const numberOf = sourceNumberBy(rule);
@@ -193,6 +229,15 @@ function fateBy(rule: KeepRule): (p: MapPoint) => "copied" | "stays" | "goes" {
   return (p) => (isKept(p) ? "copied" : sourceOf(p) ? "goes" : "stays");
 }
 
+/** {@link fateBy} for what is only a point. One on a line at any angle is kept with both
+ *  sides, and `copyPlaces` gives it no copy. */
+function pointFateBy(rule: KeepRule): ReturnType<typeof fateBy> {
+  const fateOf = fateBy(rule);
+  if (!("side" in rule)) return fateOf;
+  const [fold] = copyFolds(rule.symmetry, rule.worldWidth, rule.worldHeight);
+  return (p) => (isOwnImage(p, fold(p)) ? "copied" : fateOf(p));
+}
+
 /** Whether `p` is the member of its own orbit that is kept. */
 export const keptSide = (p: MapPoint, rule: KeepRule): boolean =>
   keptBy(rule)(p);
@@ -204,7 +249,7 @@ interface Copied<T> {
 
 /**
  * Whether a tile or a patch stays, which goes by its middle, and its copies. `over` are those
- * that would lie over it or over another copy.
+ * that would lie over it or over another copy. One that is not `isOnMap` is not made.
  */
 function copiesOfKept<T extends MapPoint>(
   own: T,
@@ -212,6 +257,7 @@ function copiesOfKept<T extends MapPoint>(
   copied: (own: T, copy: PlacedCopy) => T,
   middleOf: (one: T) => MapPoint,
   overlap: (a: T, b: T) => boolean,
+  isOnMap: (one: T) => boolean,
 ): { stays: boolean; clear: Copied<T>[]; over: Copied<T>[] } {
   const { symmetry, worldWidth, worldHeight } = rule;
   const all = symmetryCopies(symmetry, worldWidth, worldHeight).map((copy) => ({
@@ -224,12 +270,16 @@ function copiesOfKept<T extends MapPoint>(
     symmetry,
     overlap,
   );
-  if (keepsSlice(rule)) {
-    const fate = free.length === 0 ? "stays" : fateBy(rule)(middleOf(own));
-    const isThere = ({ thing }: Copied<T>) =>
-      !isLeftOut(middleOf(thing), symmetry, worldWidth, worldHeight);
-    const clear = fate === "copied" ? all.filter(isThere) : [];
-    return { stays: fate !== "goes", clear, over: [] };
+  if (isAnyAngleRule(rule)) {
+    const there = all.filter(({ thing }) => isOnMap(thing));
+    const number = sourceNumberBy(rule)(middleOf(own));
+    const isAlone = free.length === 0;
+    return {
+      // Nothing comes in the place of one whose source would be outside the map.
+      stays: isAlone || number === 0 || !there.includes(all[number - 1]),
+      clear: isAlone || number > 0 ? [] : there,
+      over: there.filter(({ thing }) => !free.includes(thing)),
+    };
   }
   return {
     stays: outranks(middleOf(own), free.map(middleOf), rule),
@@ -266,7 +316,7 @@ interface TileCopy {
  * side is copied where they reach over the axis too, under everything else. A copy that is
  * there already is not made again, so doing this twice is the same as once.
  *
- * A tile cannot lie as the slices of a ring do, so there all of them stay.
+ * A tile turns by quarter turns only. Where the symmetry has other angles, all of them stay.
  */
 export function mirroredTiles(
   tiles: readonly PlacedTile[],
@@ -275,7 +325,8 @@ export function mirroredTiles(
   id: () => string,
 ): { tiles: PlacedTile[]; copies: Map<string, TileCopy[]> } {
   const copies = new Map<string, TileCopy[]>();
-  if (keepsSlice(rule)) return { tiles: [...tiles], copies };
+  if (!copiesTiles(rule.symmetry)) return { tiles: [...tiles], copies };
+  const { worldWidth, worldHeight } = rule;
   const under: PlacedTile[] = [];
   const next = tiles.flatMap((tile) => {
     const { sizeX, sizeZ, guessed } = sizeOf(tile);
@@ -288,6 +339,7 @@ export function mirroredTiles(
       copiedArea,
       (one) => ({ x: one.x + one.sizeX / 2, z: one.z + one.sizeZ / 2 }),
       overlap,
+      (one) => isWithin(one, worldWidth, worldHeight),
     );
     const fills = !!tile.fill && !found.stays && hasKept(area, rule);
     if (!found.stays && !fills) return [];
@@ -336,6 +388,8 @@ const mirroredPatches = (
       (own, { at, way }) => foldedPatch(own, at, way),
       ({ x, z }) => ({ x, z }),
       patchesOverlap,
+      (one) =>
+        !isLeftOut(one, rule.symmetry, rule.worldWidth, rule.worldHeight),
     );
     if (!found.stays) return [];
     const copies = found.clear.map(({ thing }) => ({
@@ -365,7 +419,7 @@ function mirroredLandforms(
       (copy) => copy !== null,
     );
     const middle = middleOf(one);
-    if (keepsSlice(rule)) {
+    if (isAnyAngleRule(rule)) {
       const fate = fateOf(middle);
       if (fate === "stays") next.push(one);
       if (fate !== "copied") continue;
@@ -405,7 +459,7 @@ function mirroredList<T extends MapPoint>(
   rule: KeepRule,
   copies: (item: T) => T[],
 ): T[] {
-  const fateOf = fateBy(rule);
+  const fateOf = pointFateBy(rule);
   const kept = list.filter((item) => fateOf(item) === "copied");
   const stays = list.filter((item) => fateOf(item) !== "goes");
   return [...stays, ...kept.flatMap(copies)];
@@ -426,15 +480,16 @@ export const middle = (shape: MapPoint[]) => ({
 function mirroredBoxes(boxes: StartBox[], rule: KeepRule): StartBox[] {
   const names: MirrorRule = { ...rule, on: true };
   const fateOf = fateBy(rule);
+  const pointFateOf = pointFateBy(rule);
   // A turned place can be a rounding outside the map.
   const placed = (p: MapPoint) =>
-    isRing(rule.symmetry) ? onMap(p, names) : whole(p);
+    isAnyAngle(rule.symmetry) ? onMap(p, names) : whole(p);
   const next: (StartBox | null)[] = [];
   const slots: number[] = [];
   const kept: StartBox[] = [];
   for (const box of boxes) {
     const shapes = box.boxes.filter((s) => fateOf(middle(s)) !== "goes");
-    const points = box.startPoints.filter((p) => fateOf(p) !== "goes");
+    const points = box.startPoints.filter((p) => pointFateOf(p) !== "goes");
     const emptied =
       shapes.length + points.length === 0 &&
       box.boxes.length + box.startPoints.length > 0;
@@ -446,7 +501,7 @@ function mirroredBoxes(boxes: StartBox[], rule: KeepRule): StartBox[] {
       kept.push({
         ...box,
         boxes: shapes.filter((s) => fateOf(middle(s)) === "copied"),
-        startPoints: points.filter((p) => fateOf(p) === "copied"),
+        startPoints: points.filter((p) => pointFateOf(p) === "copied"),
       });
     }
   }
@@ -581,29 +636,29 @@ export const rowPoint = (row: StartRow): MapPoint | null => {
 
 /**
  * The form's start positions, one row a team, with those off the kept side
- * replaced in order by copies of those on it. A row with no position stays. A ring puts copies
- * between whole elmos, so those are rounded.
+ * replaced in order by copies of those on it. A row with no position stays. A ring or a line
+ * puts copies between whole elmos, so those are rounded.
  */
 export function mirrorStartRows(rows: StartRow[], rule: KeepRule): StartRow[] {
   const next: (StartRow | null)[] = [...rows];
   const slots: number[] = [];
   const copies: MapPoint[] = [];
   const { symmetry, worldWidth, worldHeight } = rule;
-  const fateOf = fateBy(rule);
-  const inRing = isRing(symmetry);
+  const fateOf = pointFateBy(rule);
+  const rounds = isAnyAngle(symmetry);
   rows.forEach((row, i) => {
     const p = rowPoint(row);
     if (!p) return;
     const fate = fateOf(p);
     if (fate === "stays") return;
     // Rounding can bring the copy of a place on a line into the kept slice.
-    if (fate === "goes" || (inRing && copies.some((copy) => near(copy, p)))) {
+    if (fate === "goes" || (rounds && copies.some((copy) => near(copy, p)))) {
       slots.push(i);
       next[i] = null;
       return;
     }
     const made = mirrored(p, symmetry, worldWidth, worldHeight);
-    copies.push(...(inRing ? made.map(whole) : made));
+    copies.push(...(rounds ? made.map(whole) : made));
   });
   copies.forEach(({ x, z }, i) => {
     const copy = { x: String(x), z: String(z) };

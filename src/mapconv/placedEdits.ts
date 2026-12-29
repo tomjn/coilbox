@@ -12,13 +12,7 @@
 import type { MapPoint, Mark } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
 import { type Copying, copyWays, MARKED, symmetryCopies } from "./placedCopies";
-import { copyPlaces, mirrored } from "./symmetry";
-
-/** How far apart, in elmos, two positions can be and still be the same place. */
-export const SAME_PLACE = 0.5;
-
-export const near = (a: MapPoint, b: MapPoint) =>
-  Math.abs(a.x - b.x) <= SAME_PLACE && Math.abs(a.z - b.z) <= SAME_PLACE;
+import { copyPlaces, mirrored, near } from "./symmetry";
 
 type Placed = MapPoint & { rot?: number; marks?: Mark[] };
 

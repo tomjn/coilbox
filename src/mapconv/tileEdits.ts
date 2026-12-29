@@ -25,7 +25,7 @@ import {
   type PlacedTile,
 } from "./mapDoc";
 import { clearCopies, copiedArea, symmetryCopies } from "./placedCopies";
-import { isRing, type Symmetry } from "./symmetry";
+import { copiesTiles, isAnyAngle, type Symmetry } from "./symmetry";
 import { squareOwners, TILE_GRID, type TileArea, touching } from "./tileGround";
 import {
   between,
@@ -439,20 +439,29 @@ export const overlap = (a: TileArea, b: TileArea) =>
   a.z < b.z + b.sizeZ &&
   b.z < a.z + a.sizeZ;
 
+/** Whether all of an area is on a map with these sides. */
+export const isWithin = (
+  { x, z, sizeX, sizeZ }: TileArea,
+  width: number,
+  height: number,
+) => x >= 0 && z >= 0 && x + sizeX <= width && z + sizeZ <= height;
+
 /** Where a tile lies on the map, and which way. */
 export type TilePlace = MapPoint & { way: TileWay };
 
 /**
  * Where the symmetry puts the copies of a tile, in the order of `copyFolds`, without those
  * that `clearCopies` leaves out for a tile that reaches over an axis. `size` is that of the
- * tile as it lies. A tile turns only by quarter turns, so it has no copies in a ring.
+ * tile as it lies. A tile turns only by quarter turns, so it has no copies in a ring or
+ * across a line at another angle. A diagonal line on a map that is not square takes some
+ * places outside the map, and only a copy that is wholly on the map is made there.
  */
 export function tileCopies(
   { x, z, way }: TilePlace,
   { sizeX, sizeZ, guessed }: TileSize,
   { symmetry = "none", width, height }: Omit<TileWorld, "find" | "sizeOf">,
 ): TilePlace[] {
-  if (guessed || isRing(symmetry)) return [];
+  if (guessed || !copiesTiles(symmetry)) return [];
   const area = { x, z, sizeX, sizeZ };
   const copies = symmetryCopies(symmetry, width, height).map((copy) => ({
     area: copiedArea(area, copy),
@@ -460,7 +469,11 @@ export function tileCopies(
   }));
   return clearCopies({ area, way }, copies, symmetry, (a, b) =>
     overlap(a.area, b.area),
-  ).map(({ area, way }) => ({ x: area.x, z: area.z, way }));
+  )
+    .filter(
+      ({ area }) => !isAnyAngle(symmetry) || isWithin(area, width, height),
+    )
+    .map(({ area, way }) => ({ x: area.x, z: area.z, way }));
 }
 
 const copiesOf = (tile: PlacedTile, world: Omit<TileWorld, "find">) =>

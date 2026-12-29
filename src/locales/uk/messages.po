@@ -13966,6 +13966,7 @@ msgstr "і зробіть ремікс знову, щоб отримати то�
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/SymmetrySection.tsx
 #, fuzzy
 msgid "Angle"
 msgstr "Кут"
@@ -36880,6 +36881,11 @@ msgctxt "kind of mirroring"
 msgid "Mirror"
 msgstr "Віддзеркалення"
 
+#: src/mapconv/symmetryText.ts
+#, fuzzy
+msgid "Mirror at an angle"
+msgstr "Дзеркало під кутом"
+
 #: src/lego/shortcuts.ts
 #, fuzzy
 msgid "Mirror new pieces as you place them"
@@ -36904,6 +36910,11 @@ msgstr "Віддзеркалити із заходу на схід"
 #, fuzzy
 msgid "Mirror what I place"
 msgstr "Віддзеркалювати розміщене"
+
+#: src/mapconv/symmetryText.ts
+#, fuzzy
+msgid "Mirror: at {angle}°"
+msgstr "Дзеркало: під кутом {angle}°"
 
 #: src/mapconv/symmetryText.ts
 #, fuzzy

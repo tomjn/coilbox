@@ -7,16 +7,17 @@ import type { Extension, MirrorKeep, Squares } from "./bindings";
 import { extended } from "./extendSides";
 import type { MapPoint } from "./mapDoc";
 import {
+  insideKept,
+  isAnyAngleRule,
+  type KeepAnyAngle,
   type KeepRule,
   type KeepSide,
-  type KeepSlice,
-  keepsSlice,
   keptBy,
+  partsOf,
   sourceNumberBy,
 } from "./mirrorPlaced";
 import { symmetryCopies } from "./placedCopies";
 import type { Resized } from "./resizePlaced";
-import { insideOf } from "./ringSlices";
 import {
   type Samples,
   SQUARE,
@@ -24,7 +25,7 @@ import {
   samplesOf,
   squareOf,
 } from "./strokeHeights";
-import { isLeftOut, ringSides } from "./symmetry";
+import { isLeftOut } from "./symmetry";
 
 /** The changes on the map of the new size. Those of ground that is cut off are gone, and new
  *  ground has none. */
@@ -101,22 +102,21 @@ export function shareOf(far: number, blend: number): number {
   return t * t * (3 - 2 * t);
 }
 
-/** The changes with those of one slice of a ring turned into the others. A turned sample is
- *  between others, so its value is between the four round it. */
+/** The changes with those of one slice of a ring turned into the others, or those of one side
+ *  of a line mirrored to the other. A sample that is turned by any angle is between others, so
+ *  its value is between the four round it. */
 function turnedChanges(
   changes: Int32Array,
   { width, height }: Samples,
-  rule: KeepSlice,
+  rule: KeepAnyAngle,
   blend: number,
 ): Int32Array {
-  const { symmetry, slice, worldWidth, worldHeight } = rule;
-  const sides = ringSides(symmetry) ?? 1;
+  const { symmetry, worldWidth, worldHeight } = rule;
+  const parts = partsOf(rule);
   const copies = symmetryCopies(symmetry, worldWidth, worldHeight);
   const isKept = keptBy(rule);
   const numberOf = sourceNumberBy(rule);
-  const insideSlice = insideOf({ sides, slice });
-  const inside = ({ x, z }: MapPoint) =>
-    insideSlice(x - worldWidth / 2, z - worldHeight / 2);
+  const inside = insideKept(rule);
   const isOnMap = (place: MapPoint) =>
     !isLeftOut(place, symmetry, worldWidth, worldHeight);
 
@@ -144,7 +144,7 @@ function turnedChanges(
     return 0;
   };
 
-  /** The value at a place on the map. A join takes those of other slices too. */
+  /** The value at a place on the map. A join takes those outside the kept part too. */
   const sampled = (place: MapPoint, isJoin: boolean): number => {
     const west = Math.floor(place.x / STEP);
     const north = Math.floor(place.z / STEP);
@@ -190,14 +190,14 @@ function turnedChanges(
       const p = { x: column * STEP, z: row * STEP };
       const number = numberOf(p);
       if (number === 0 && blend <= 0) continue;
-      /** The place turned into the kept slice, and then by some slices more. */
+      /** The place taken into the kept part, and then by some parts more. */
       const turned = (more: number) => {
-        const by = (number + more + sides) % sides;
+        const by = (number + more + parts) % parts;
         return by === 0 ? p : copies[by - 1].at(p);
       };
       let sum = 0;
       let total = 0;
-      /** Adds what is so many slices from the kept one, and answers whether it has a share. */
+      /** Adds what is so many parts from the kept one, and answers whether it has a share. */
       const add = (more: number) => {
         const place = turned(more);
         const share = shareOf(inside(place), blend);
@@ -208,9 +208,9 @@ function turnedChanges(
         return share > 0;
       };
       if (blend > 0) {
-        // Each way from the kept slice, a place is further from it than the one before.
-        for (let more = 0; more <= sides / 2 && add(more); more++);
-        for (let more = 1; more < sides / 2 && add(-more); more++);
+        // Each way from the kept part, a place is further from it than the one before.
+        for (let more = 0; more <= parts / 2 && add(more); more++);
+        for (let more = 1; more < parts / 2 && add(-more); more++);
       }
       const source = turned(0);
       if (total > 0) next[row * width + column] = Math.round(sum / total);
@@ -235,7 +235,7 @@ export function mirroredChanges(
   const worldWidth = (width - 1) * STEP;
   const worldHeight = (height - 1) * STEP;
   const rule: KeepRule = { ...kept, worldWidth, worldHeight };
-  if (keepsSlice(rule)) return turnedChanges(changes, map, rule, blend);
+  if (isAnyAngleRule(rule)) return turnedChanges(changes, map, rule, blend);
   const copies = symmetryCopies(rule.symmetry, worldWidth, worldHeight);
   const numberOf = sourceNumberBy(rule);
   const placesOf = (p: MapPoint) => copies.map((copy) => copy.at(p));
