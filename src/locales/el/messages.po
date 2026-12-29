@@ -54544,8 +54544,28 @@ msgstr "Το σημείο {number} στο X {x}, Z {z} έχει πολύ λίγ�
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "Spot {number} at X {x}, Z {z} has too little water for any metal extractor of {game}."
+msgstr "Το σημείο {number} στο X {x}, Z {z} έχει πολύ λίγο νερό για κάθε εξαγωγέα μετάλλου του {game}."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is in water too deep for any metal extractor of {game}."
+msgstr "Το σημείο {number} στο X {x}, Z {z} βρίσκεται σε νερό πολύ βαθύ για κάθε εξαγωγέα μετάλλου του {game}."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is on ground too steep for any metal extractor of {game}."
+msgstr "Το σημείο {number} στο X {x}, Z {z} βρίσκεται σε έδαφος πολύ απότομο για κάθε εξαγωγέα μετάλλου του {game}."
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} is outside the map, so it cannot be written to the metal map."
 msgstr "Το σημείο {number} στο X {x}, Z {z} βρίσκεται εκτός χάρτη, οπότε δεν μπορεί να γραφτεί στον χάρτη μετάλλου."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is too near the map's edge for any metal extractor of {game}."
+msgstr "Το σημείο {number} στο X {x}, Z {z} είναι πολύ κοντά στην άκρη του χάρτη για κάθε εξαγωγέα μετάλλου του {game}."
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy

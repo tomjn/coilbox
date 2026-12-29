@@ -672,8 +672,8 @@ export function buildableShare(
         }
       }
       let level = sum / 4;
-      if (level < low && low < high) level = low;
-      if (level > high && high > low) level = high;
+      if (level < low && low < high) level = low + 0.01;
+      if (level > high && high > low) level = high - 0.01;
       if (hiXZ[i] - level > tolerance || level - loXZ[i] > tolerance) continue;
       fine++;
     }
@@ -685,9 +685,19 @@ export function buildableShare(
 const DEFAULT_MAX_WATER_DEPTH = 1e6;
 const DEFAULT_MIN_WATER_DEPTH = -1e6;
 
-function num(value: unknown, fallback: number): number {
+/** A def's number, which a `.fbi` file has as text. */
+export function num(value: unknown, fallback: number): number {
   const n = typeof value === "string" ? Number(value.trim()) : value;
   return typeof n === "number" && Number.isFinite(n) ? n : fallback;
+}
+
+/** Whether a def with no movement class floats. `UnitDef.cpp` reads `floater`
+ *  with a default of whether `waterline` is declared at all. */
+export function floatsOnWater(def: Record<string, unknown>): boolean {
+  const floater = field(def, "floater");
+  return floater !== undefined
+    ? flag(floater)
+    : field(def, "waterline") !== undefined;
 }
 
 /** The game's movement classes, as `MoveDef`'s constructor reads them. */
@@ -732,14 +742,7 @@ export function buildingSpecs(
   for (const key of Object.keys(units).sort()) {
     const def = units[key];
     if (field(def, "movementclass") !== undefined) continue;
-    // `UnitDef.cpp` reads `floater` with a default of whether `waterline`
-    // is declared at all.
-    const floater = field(def, "floater");
-    const floats =
-      floater !== undefined
-        ? flag(floater)
-        : field(def, "waterline") !== undefined;
-    if (flag(field(def, "canfly")) || floats) continue;
+    if (flag(field(def, "canfly")) || floatsOnWater(def)) continue;
     const fx = num(field(def, "footprintx"), 0);
     const fz = num(field(def, "footprintz"), 0);
     if (fx <= 0 || fz <= 0) continue;

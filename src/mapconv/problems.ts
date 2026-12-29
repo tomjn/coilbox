@@ -14,6 +14,7 @@ import { formatList } from "@/lib/format";
 import type { Inspection, OverlayFile, SeaPaint } from "./bindings";
 import type { SectionKey } from "./compileSections";
 import { otherPaint } from "./engineSea";
+import { placeKey, type SpotFault, type SpotFaults } from "./extractorSpots";
 import { tooLargeText, tooLargeToCompile } from "./groundSize";
 import {
   type MapDoc,
@@ -129,6 +130,8 @@ export interface ProblemInputs {
   /** The starts some of the game's units cannot leave or reach, indexing
    *  {@link placedStarts}. */
   cutOff: CutOff[];
+  /** The spots where none of the game's extractors can be built. */
+  unbuildable?: { game: string; faults: SpotFaults };
   /** The overlay files in the map's folder, or null while they have not been read. */
   overlayFiles?: OverlayFile[] | null;
   /** What those files call this project, if it has written any. */
@@ -503,6 +506,15 @@ export function unfitSpotText(
   }
 }
 
+/** A line about one spot, with how many more are the same. */
+const withSameProblem = (text: string, more: number): string =>
+  more > 0
+    ? `${text} ${plural(more, {
+        one: "# more spot has the same problem.",
+        other: "# more spots have the same problem.",
+      })}`
+    : text;
+
 /** One error for each thing wrong, naming the first spot it is wrong with. */
 function unfitSpotProblems({ doc, unfitSpots }: ProblemInputs): Problem[] {
   const reasons = new Set(unfitSpots.map((u) => u.why));
@@ -510,20 +522,53 @@ function unfitSpotProblems({ doc, unfitSpots }: ProblemInputs): Problem[] {
     const [first, ...rest] = unfitSpots.filter((u) => u.why === why);
     const spot = doc.metalSpots[first.index];
     if (!spot) return [];
-    const named = unfitSpotText(spot, first);
-    const more = rest.length;
     return {
       level: "error" as const,
-      text:
-        more > 0
-          ? `${named} ${plural(more, {
-              one: "# more spot has the same problem.",
-              other: "# more spots have the same problem.",
-            })}`
-          : named,
+      text: withSameProblem(unfitSpotText(spot, first), rest.length),
       where: { tool: "metal" as const, at: spot },
     };
   });
+}
+
+/** Why none of the game's extractors can be built on one spot. */
+function unbuildableText(
+  spot: MetalSpot,
+  index: number,
+  why: SpotFault,
+  game: string,
+): string {
+  const number = index + 1;
+  const x = Math.round(spot.x);
+  const z = Math.round(spot.z);
+  switch (why) {
+    case "steep":
+      return t`Spot ${number} at X ${x}, Z ${z} is on ground too steep for any metal extractor of ${game}.`;
+    case "deep":
+      return t`Spot ${number} at X ${x}, Z ${z} is in water too deep for any metal extractor of ${game}.`;
+    case "shallow":
+      return t`Spot ${number} at X ${x}, Z ${z} has too little water for any metal extractor of ${game}.`;
+    case "edge":
+      return t`Spot ${number} at X ${x}, Z ${z} is too near the map's edge for any metal extractor of ${game}.`;
+  }
+}
+
+/** One warning for each reason, naming the first spot it goes for. */
+function unbuildableProblems({ doc, unbuildable }: ProblemInputs): Problem[] {
+  if (!unbuildable) return [];
+  const { game, faults } = unbuildable;
+  const byWhy = new Map<SpotFault, { spot: MetalSpot; index: number }[]>();
+  for (const [index, spot] of doc.metalSpots.entries()) {
+    const why = faults.get(placeKey(spot));
+    if (!why) continue;
+    const same = byWhy.get(why);
+    if (same) same.push({ spot, index });
+    else byWhy.set(why, [{ spot, index }]);
+  }
+  return [...byWhy].map(([why, [{ spot, index }, ...rest]]) => ({
+    level: "warning",
+    text: withSameProblem(unbuildableText(spot, index, why, game), rest.length),
+    where: { tool: "metal", at: spot },
+  }));
 }
 
 /** One error for each tile that cannot be read, however often it is placed. Compile
@@ -804,6 +849,7 @@ export function findProblems(inputs: ProblemInputs): Problem[] {
     ...sizeProblems(inputs),
     ...settingProblems(inputs),
     ...placeProblems(inputs),
+    ...unbuildableProblems(inputs),
     ...overlayProblems(inputs),
     ...fileProblems(inputs),
   ];

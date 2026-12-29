@@ -1,3 +1,4 @@
+import { type SpotJob, spotFaults } from "./extractorSpots";
 import {
   cutOffStarts,
   measurePlayability,
@@ -80,6 +81,22 @@ export function paintOffThread(
     paintTerrain,
     () =>
       new Worker(new URL("./terrainLayers.worker.ts", import.meta.url), {
+        type: "module",
+      }),
+    signal,
+  );
+}
+
+/** {@link spotFaults} off the main thread. */
+export function spotFaultsOffThread(
+  job: SpotJob,
+  signal?: AbortSignal,
+): Promise<ReturnType<typeof spotFaults>> {
+  return offThread(
+    job,
+    spotFaults,
+    () =>
+      new Worker(new URL("./extractorSpots.worker.ts", import.meta.url), {
         type: "module",
       }),
     signal,

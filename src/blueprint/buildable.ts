@@ -48,9 +48,9 @@
  *
  * ## What is left out, and why none of it marks a building wrongly
  *
- * - `levelGround`. A def that turns it off takes its height from the ground
- *   under its middle rather than from the levelled average. The engine's
- *   default is on and the two differ by very little.
+ * - `levelGround`, for a caller that does not set it. A def that turns it off
+ *   takes its height from the ground under its middle rather than from the
+ *   levelled average. The engine's default is on.
  * - Everything that is not terrain: features, other units, the building mask
  *   and geothermal vents. Overlapping buildings are `./footprint.ts`.
  *
@@ -130,6 +130,9 @@ export interface TerrainLimits {
    *  it: `[-maxWaterDepth, -minWaterDepth]`. */
   minWaterDepth: number;
   maxWaterDepth: number;
+  /** False for a def that turns `levelGround` off, so that it stands at the
+   *  height of the ground under its middle. */
+  levelGround?: boolean;
 }
 
 /**
@@ -244,6 +247,9 @@ function squareGround(ground: Ground, x: number, z: number): number {
  *
  * A floater whose average comes out below the water is not levelled to the
  * ground at all: it takes `-waterline`, because that is where it will sit.
+ *
+ * The 0.01 is the engine's. Without it, ground exactly `tolerance` away from the
+ * height is refused or not by the rounding.
  */
 function buildHeight(
   ground: Ground,
@@ -251,6 +257,13 @@ function buildHeight(
   limits: TerrainLimits,
 ): number {
   const { tolerance } = limits;
+  if (limits.levelGround === false) {
+    const middle = ground.cornerAt(
+      Math.round(pos.x / SQUARE_SIZE),
+      Math.round(pos.z / SQUARE_SIZE),
+    );
+    return ground.hasWater && limits.floats ? Math.max(0, middle) : middle;
+  }
   const x1 = Math.floor((pos.x - SQUARE_SIZE / 2) / SQUARE_SIZE);
   const z1 = Math.floor((pos.z - SQUARE_SIZE / 2) / SQUARE_SIZE);
 
@@ -269,8 +282,8 @@ function buildHeight(
   }
 
   let average = sum / count;
-  if (average < low && low < high) average = low;
-  if (average > high && high > low) average = high;
+  if (average < low && low < high) average = low + 0.01;
+  if (average > high && high > low) average = high - 0.01;
   if (ground.hasWater && average < 0 && limits.floats) {
     return -limits.waterline;
   }

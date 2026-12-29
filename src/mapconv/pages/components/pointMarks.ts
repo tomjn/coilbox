@@ -11,7 +11,7 @@ import * as THREE from "three";
 import type { MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
 import type { MapPoint } from "../../mapDoc";
-import { DISC_RIM, markDisc, markLine, piecesOf } from "./markLine";
+import { DISC_RIM, markDisc, markLine, piecesOf, WRONG_DISC } from "./markLine";
 
 /** How far a marker sits above the ground, in elmos. Enough to clear the
  *  terrain the shader draws, which the ring only samples. */
@@ -47,6 +47,8 @@ export interface PointMarks {
   ringRadius: number;
   /** The indexes of the points with a model on them. */
   withModel?: ReadonlySet<number>;
+  /** The indexes of the points that something is wrong with, which have a cross. */
+  crossed?: readonly number[];
   /** Whether a point that is neither selected nor a copy has a ring. */
   plainRings: boolean;
   /** The index of the point drawn highlighted, if any. */
@@ -77,17 +79,20 @@ export function drawPointMarks(marks: PointMarks) {
       return [dx, ground - base + LIFT_ELMOS, dz];
     });
 
-  const plain = markDisc(DISC_ELMOS, marks.colour, 24);
-  const chosen = markDisc(
-    DISC_ELMOS * SELECTED_SCALE,
-    marks.selectedColour,
-    24,
-  );
+  const { colour, selectedColour } = marks;
+  const largeDisc = DISC_ELMOS * SELECTED_SCALE;
+  const plain = markDisc(DISC_ELMOS, colour, 24);
+  const chosen = markDisc(largeDisc, selectedColour, 24);
+  const wrong = markDisc(DISC_ELMOS, WRONG_DISC, 24, true);
+  const wrongChosen = markDisc(largeDisc, selectedColour, 24, true);
+  const crossed = new Set(marks.crossed);
   const unseen = new THREE.MeshBasicMaterial({
     side: THREE.DoubleSide,
     visible: false,
   });
-  owned.push(plain.dispose, chosen.dispose, () => unseen.dispose());
+  for (const { dispose } of [plain, chosen, wrong, wrongChosen])
+    owned.push(dispose);
+  owned.push(() => unseen.dispose());
   // The rings of all that look alike are one line, or 200 points would take 400.
   const rings: Record<"modelPoint" | "spot" | "copy", number[]> = {
     modelPoint: [],
@@ -107,7 +112,8 @@ export function drawPointMarks(marks: PointMarks) {
     // Built in elmos, so the whole marker takes the scene's elmo scale.
     group.scale.setScalar(handle.scale);
     root.add(group);
-    const disc = (i === selected ? chosen : plain).make();
+    const [good, bad] = i === selected ? [chosen, wrongChosen] : [plain, wrong];
+    const disc = (crossed.has(i) ? bad : good).make();
     disc.position.y = LIFT_ELMOS;
     group.add(disc);
     discs.push(disc);

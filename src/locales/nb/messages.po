@@ -54544,8 +54544,28 @@ msgstr "Plass {number} ved X {x}, Z {z} har for lite rom til {metal} metall. Fly
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "Spot {number} at X {x}, Z {z} has too little water for any metal extractor of {game}."
+msgstr "Plass {number} ved X {x}, Z {z} har for lite vann for alle metallutvinnere i {game}."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is in water too deep for any metal extractor of {game}."
+msgstr "Plass {number} ved X {x}, Z {z} ligger i vann som er for dypt for alle metallutvinnere i {game}."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is on ground too steep for any metal extractor of {game}."
+msgstr "Plass {number} ved X {x}, Z {z} ligger på grunn som er for bratt for alle metallutvinnere i {game}."
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} is outside the map, so it cannot be written to the metal map."
 msgstr "Plass {number} ved X {x}, Z {z} er utenfor kartet, så den kan ikke skrives til metallkartet."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is too near the map's edge for any metal extractor of {game}."
+msgstr "Plass {number} ved X {x}, Z {z} ligger for nær kartkanten for alle metallutvinnere i {game}."
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy

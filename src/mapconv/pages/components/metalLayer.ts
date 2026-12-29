@@ -9,7 +9,9 @@
  *
  * The discs and rings are those of `pointMarks.ts`. The amount stands beside the
  * selected spot, its mirrored copies and the one under the pointer (issue #7365),
- * and not beside every spot, because the labels would cover the ground.
+ * and not beside every spot, because the labels would cover the ground. A spot that
+ * the chosen game's extractors cannot be built on has a cross on its disc (issue
+ * #7370).
  */
 
 import * as THREE from "three";
@@ -48,7 +50,8 @@ export interface MetalLayer {
    * grid is the picture on the ground and may be null, as when the project has
    * no metal map yet. No spots and no grid draws nothing, which is how the
    * layer is switched off. `selected` is the index of the spot drawn
-   * highlighted, if any, and `copies` are those of its mirrored copies.
+   * highlighted, if any, and `copies` are those of its mirrored copies. Those of
+   * `crossed` have a cross.
    */
   draw: (
     grid: MetalGrid | null,
@@ -56,6 +59,7 @@ export interface MetalLayer {
     extractorRadius: number,
     selected?: number | null,
     copies?: readonly number[],
+    crossed?: readonly number[],
   ) => void;
   /** Show the amount of the spot at `index` too, the one under the pointer, or of
    *  none. It lasts until the next `draw`. */
@@ -111,7 +115,14 @@ export function createMetalLayer(deps: MetalLayerDeps): MetalLayer {
   };
 
   return {
-    draw: (grid, spots, extractorRadius, selected = null, copies = []) => {
+    draw: (
+      grid,
+      spots,
+      extractorRadius,
+      selected = null,
+      copies = [],
+      crossed = [],
+    ) => {
       clear();
       if (grid) {
         heat.drawPixels(paintMetalGrid(grid), grid.width, grid.height);
@@ -131,6 +142,7 @@ export function createMetalLayer(deps: MetalLayerDeps): MetalLayer {
         plainRings: true,
         selected,
         copies,
+        crossed,
       }));
       drawn = { spots, selected, copies };
       pointed = null;

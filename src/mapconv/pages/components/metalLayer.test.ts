@@ -218,6 +218,40 @@ describe("the metal layer", () => {
     expect(colours).toEqual([0xfef08a, 0xffffff]);
   });
 
+  it("puts a cross on a spot nothing can be built on, selected or not", () => {
+    const { handle } = scene();
+    const layer = createMetalLayer({ handle, ...WORLD, groundAt: () => 0 });
+    const spots = [100, 300, 500, 700].map((x) => ({ x, z: 100, metal: 1 }));
+    layer.draw(null, spots, 100, 1, [2], [0, 1]);
+    const discs = layer.discs() as THREE.Mesh[];
+    const corners = discs.map((d) => d.geometry.attributes.position.count);
+    // Two bars of four corners.
+    expect(corners).toEqual([
+      corners[2] + 8,
+      corners[2] + 8,
+      corners[2],
+      corners[2],
+    ]);
+    const colourAt = (disc: THREE.Mesh, corner: number) => {
+      const { color } = disc.geometry.attributes;
+      return new THREE.Color().fromBufferAttribute(color, corner).getHex();
+    };
+    const [wrong, selected, , plain] = discs;
+    const last = corners[2] - 1;
+    expect(colourAt(wrong, last)).toBe(0xf87171);
+    expect(colourAt(selected, last)).toBe(0xffffff);
+    expect(colourAt(plain, last)).toBe(0xfef08a);
+    // The cross is dark on each, and stays on the disc, so clear of its label.
+    for (const disc of [wrong, selected])
+      expect(colourAt(disc, last + 1)).toBe(0x111111);
+    expect(width(wrong)).toBeCloseTo(width(plain), 6);
+    expect(amounts(layer)).toEqual({ 1: "1", 2: "1" });
+
+    layer.draw(null, spots, 100, 1, [2]);
+    for (const disc of layer.discs() as THREE.Mesh[])
+      expect(disc.geometry.attributes.position.count).toBe(corners[2]);
+  });
+
   it("gives one disc for each spot, in the order the spots were given", () => {
     const { handle } = scene();
     const layer = createMetalLayer({ handle, ...WORLD, groundAt: () => 0 });

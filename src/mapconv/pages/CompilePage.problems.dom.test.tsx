@@ -18,6 +18,7 @@ import { useEffect } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sectionId } from "../compileSections";
+import { type Heights, heightsOf } from "../playability";
 import { PROBLEM_SECTIONS, type Problem } from "../problems";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
@@ -32,6 +33,9 @@ const m = vi.hoisted(() => ({
   size: { width: 1024, height: 1024 },
   /** The texture cannot be read. */
   broken: false,
+  heights: { heights: null as Heights | null, error: null },
+  /** What the game's units are, or null while they are read. */
+  defs: null as { units: Record<string, object>; moveDefs: [] } | null,
 }));
 
 vi.mock("../problems", async (original) => {
@@ -130,7 +134,24 @@ vi.mock("../metalGrid", () => ({
   useImageMetalGrid: () => ({ grid: null, error: null, settled: false }),
 }));
 vi.mock("../sourceHeights", () => ({
-  useSourceHeights: () => ({ heights: null, error: null }),
+  useSourceHeights: () => m.heights,
+}));
+vi.mock("@/content/config", async (original) => {
+  const selection = { selected: { enginePath: "/engine", rootPath: "/data" } };
+  const games = [{ name: "Alpha", primaryArchive: { name: "alpha.sdz" } }];
+  const scan = { data: { games, maps: [], errors: [] }, loading: false };
+  return {
+    ...(await original<Record<string, unknown>>()),
+    useScanTargetSelection: () => selection,
+    useUnitsyncScan: () => scan,
+    useUnitsyncUnitDataset: () => ({ dataset: null }),
+  };
+});
+vi.mock("@/workshop/config", () => ({
+  useUnitDefs: (_e: string, _d: string, archive?: string) =>
+    archive && m.defs
+      ? { defs: m.defs, defsFor: archive, status: "ready", error: null }
+      : { defs: null, defsFor: null, status: "loading", error: null },
 }));
 vi.mock("@/downloads/config", () => ({
   useWriteRoot: () => ({ path: "/spring/maps" }),
@@ -191,11 +212,13 @@ const GOOD = {
 
 function show(draft: Record<string, unknown> = GOOD) {
   m.draft = draft;
-  render(
+  const page = () => (
     <MemoryRouter>
       <CompilePage />
-    </MemoryRouter>,
+    </MemoryRouter>
   );
+  const { rerender } = render(page());
+  return () => rerender(page());
 }
 
 const counted = (name: string | RegExp) =>
@@ -234,6 +257,8 @@ afterEach(() => {
   m.problems = null;
   m.broken = false;
   m.size = { width: 1024, height: 1024 };
+  m.heights = { heights: null, error: null };
+  m.defs = null;
   vi.restoreAllMocks();
 });
 
@@ -347,5 +372,51 @@ describe("the problems list", () => {
         .getByRole("button", { name: "Compile" })
         .getAttribute("aria-disabled"),
     ).toBeNull();
+  });
+
+  it("warns of a metal spot nothing can be built on, until something can", async () => {
+    const land = (at: (x: number) => number) => {
+      const words = new Uint16Array(129 * 129).map((_, i) => at(i % 129));
+      return {
+        heights: heightsOf({ words, width: 129, height: 129 }, 0, 400),
+        error: null,
+      };
+    };
+    const units = (maxslope: number) => ({
+      units: { mex: { extractsmetal: 0.001, footprintx: 3, maxslope } },
+      moveDefs: [] as [],
+    });
+    const hills = land((x) => (x % 4 < 2 ? 0 : 20000));
+    m.docText = JSON.stringify({
+      version: 1,
+      metalSpots: [{ x: 512, z: 512, metal: 2 }],
+    });
+    m.heights = hills;
+    m.defs = units(10);
+    const again = show();
+    const gone = () =>
+      waitFor(
+        () =>
+          expect(
+            screen.queryByRole("button", { name: /^Problems/ }),
+          ).toBeNull(),
+        { timeout: 3000 },
+      );
+    await showLine(
+      "Problems 1",
+      /Spot 1 at X 512, Z 512 is on ground too steep .* of Alpha\./,
+    );
+    expect(screen.getByLabelText("Metal spots")).toBeTruthy();
+    // Other ground.
+    m.heights = land(() => 1000);
+    again();
+    await gone();
+    m.heights = hills;
+    again();
+    await counted("Problems 1");
+    // Another game's extractors.
+    m.defs = units(89);
+    again();
+    await gone();
   });
 });

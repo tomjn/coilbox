@@ -54544,8 +54544,28 @@ msgstr "スポット {number}（X {x}、Z {z}）には {metal} のメタルを�
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "Spot {number} at X {x}, Z {z} has too little water for any metal extractor of {game}."
+msgstr "X {x}、Z {z} のスポット {number} は、{game} のどのメタルエクストラクターにも水が浅すぎます。"
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is in water too deep for any metal extractor of {game}."
+msgstr "X {x}、Z {z} のスポット {number} は、{game} のどのメタルエクストラクターにも深すぎる水中にあります。"
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is on ground too steep for any metal extractor of {game}."
+msgstr "X {x}、Z {z} のスポット {number} は、{game} のどのメタルエクストラクターにも急すぎる斜面にあります。"
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} is outside the map, so it cannot be written to the metal map."
 msgstr "スポット {number}（X {x}、Z {z}）はマップの外にあるため、メタルマップに書き込めません。"
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is too near the map's edge for any metal extractor of {game}."
+msgstr "X {x}、Z {z} のスポット {number} は、{game} のどのメタルエクストラクターにもマップの端に近すぎます。"
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy

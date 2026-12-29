@@ -54544,8 +54544,28 @@ msgstr "位于 X {x}、Z {z} 的点位 {number} 空间太小，容不下 {metal}
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "Spot {number} at X {x}, Z {z} has too little water for any metal extractor of {game}."
+msgstr "X {x}、Z {z} 处的金属点 {number} 水深不足，{game} 的任何金属开采器都无法建造。"
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is in water too deep for any metal extractor of {game}."
+msgstr "X {x}、Z {z} 处的金属点 {number} 所在水域过深，{game} 的任何金属开采器都无法建造。"
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is on ground too steep for any metal extractor of {game}."
+msgstr "X {x}、Z {z} 处的金属点 {number} 所在地面过陡，{game} 的任何金属开采器都无法建造。"
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} is outside the map, so it cannot be written to the metal map."
 msgstr "位于 X {x}、Z {z} 的点位 {number} 在地图之外，因此无法写入金属图。"
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is too near the map's edge for any metal extractor of {game}."
+msgstr "X {x}、Z {z} 处的金属点 {number} 离地图边缘太近，{game} 的任何金属开采器都无法建造。"
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy

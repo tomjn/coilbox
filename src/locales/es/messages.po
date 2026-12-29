@@ -54544,8 +54544,28 @@ msgstr "El punto {number}, en X {x}, Z {z}, tiene muy poco espacio para {metal} 
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "Spot {number} at X {x}, Z {z} has too little water for any metal extractor of {game}."
+msgstr "El punto {number} en X {x}, Z {z} tiene muy poca agua para cualquier extractor de metal de {game}."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is in water too deep for any metal extractor of {game}."
+msgstr "El punto {number} en X {x}, Z {z} está en agua demasiado profunda para cualquier extractor de metal de {game}."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is on ground too steep for any metal extractor of {game}."
+msgstr "El punto {number} en X {x}, Z {z} está en un terreno demasiado empinado para cualquier extractor de metal de {game}."
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} is outside the map, so it cannot be written to the metal map."
 msgstr "El punto {number}, en X {x}, Z {z}, está fuera del mapa, así que no se puede escribir en el mapa de metal."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is too near the map's edge for any metal extractor of {game}."
+msgstr "El punto {number} en X {x}, Z {z} está demasiado cerca del borde del mapa para cualquier extractor de metal de {game}."
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
