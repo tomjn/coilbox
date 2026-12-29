@@ -312,6 +312,7 @@ fn a_square_of_paint_has_the_name_and_the_file_that_the_contract_says() {
         heights,
         paint: present(&written.paint),
         rules_off: present(&written.rules_off),
+        ..Groups::default()
     };
     let cache = temp_dir("strokes-paint-cache");
     let seen = read_to_cache(&folder, &names, &cache).unwrap();
@@ -366,6 +367,61 @@ fn paint_that_is_no_square_is_refused_and_so_is_a_file_of_another_kind() {
     let heights = strokes(&folder, &[("0,0", square(&[(0, 0, 5)]))]).heights;
     assert!(read_bytes(&folder, Kind::Paint, &heights["0,0"]).is_err());
     assert!(read(&folder, &off).is_err());
+}
+
+/// Squares of where features are kept off and nothing else.
+fn features_off(squares: &[(&str, &[u8])]) -> Groups {
+    let engine = base64::engine::general_purpose::STANDARD;
+    let squares = squares.iter();
+    Groups {
+        features_off: squares
+            .map(|(key, bytes)| (key.to_string(), engine.encode(bytes)))
+            .collect(),
+        ..Groups::default()
+    }
+}
+
+#[test]
+fn where_features_are_kept_off_is_a_square_of_one_plane() {
+    let folder = temp_dir("strokes-features-off");
+    let two = vec![1; 2 * PLANE];
+    let error = write(&folder, &features_off(&[("0,0", &two)])).unwrap_err();
+    assert!(error.contains("1 to 1 times"), "{error}");
+    assert!(!folder.join(FOLDER).exists());
+
+    let mut off = vec![0; PLANE];
+    (off[3], off[PLANE - 1]) = (255, 7);
+    let sent = features_off(&[("4,0", &off), ("5,0", &[0; PLANE])]);
+    let written = serde_json::to_value(write(&folder, &sent).unwrap()).unwrap();
+    assert_eq!(written["featuresOff"]["5,0"], json!(null));
+    let name = written["featuresOff"]["4,0"].as_str().unwrap().to_string();
+
+    let names = Groups {
+        features_off: Squares::from([
+            ("4,0".to_string(), name.clone()),
+            ("6,0".to_string(), "0".repeat(64)),
+        ]),
+        ..Groups::default()
+    };
+    let cache = temp_dir("strokes-features-off-cache");
+    let seen = read_to_cache(&folder, &names, &cache).unwrap();
+    assert_eq!(seen.squares, [found(Kind::FeaturesOff, "4,0", PLANE)]);
+    assert_eq!(std::fs::read(cache.join(&seen.file)).unwrap(), off);
+    let json = serde_json::to_value(&seen).unwrap();
+    assert_eq!(json["squares"][0]["of"], "featuresOff");
+    assert_eq!(json["damaged"][0]["of"], "featuresOff");
+    assert_eq!(json["damaged"][0]["key"], "6,0");
+
+    // A file of the rules has more planes than one of these can have.
+    let rules = write(&folder, &groups(&[], &[("0,0", two)])).unwrap();
+    let rules = rules.rules_off["0,0"].clone().unwrap();
+    assert!(read_bytes(&folder, Kind::FeaturesOff, &rules).is_err());
+
+    // Cleaning keeps the file that only this kind names.
+    let doc = json!({ "strokes": { "featuresOff": { "4,0": name } } });
+    std::fs::write(folder.join(map_doc::FILE_NAME), doc.to_string()).unwrap();
+    assert_eq!(clean(&folder).unwrap(), [file_name(&rules)]);
+    assert_eq!(read_bytes(&folder, Kind::FeaturesOff, &name).unwrap(), off);
 }
 
 #[cfg(unix)]
