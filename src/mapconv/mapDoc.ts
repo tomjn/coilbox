@@ -288,6 +288,10 @@ interface LandformBase {
   side: number;
   /** Whether it is a mirrored copy, whose rough edges are mirrored too. */
   flip?: boolean;
+  /** The ids of the materials of the flat middle and of what is round it. Absent for none.
+   *  One that is not in the list counts as none. */
+  material?: string;
+  sideMaterial?: string;
   /** Any field this version does not know. */
   [unknown: string]: unknown;
 }
@@ -802,7 +806,7 @@ function landform(v: unknown, path: string): Landform {
   const base = {
     ...raw,
     id: text(raw.id, `${path}.id`),
-    ...texts(raw, path, "name", "group"),
+    ...texts(raw, path, "name", "group", "material", "sideMaterial"),
     ...lengths(raw, path, false, "width"),
     ...lengths(raw, path, true, "side"),
     ...(raw.flip !== undefined && { flip: flag("flip") }),

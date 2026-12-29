@@ -70,14 +70,15 @@ export const orderWith = (
 const rounded = (value: number) => Math.floor(value + 0.5);
 
 /**
- * Works out `to`, `count` values from `first`, from `from`, which can have fewer planes. In
+ * Works out `to`, `count` values from `first`, from `from`, which can have fewer planes and
+ * can be `to` itself. In
  * plane `plane` the stroke lays its material, over what the others have, or `alone`. With null
  * it takes all away.
  */
-function lay(
+export function lay(
   from: Uint8Array | undefined,
   to: Uint8Array,
-  amounts: Float32Array,
+  amounts: Float32Array | Float64Array,
   plane: number | null,
   first: number,
   count: number,

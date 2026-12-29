@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { addLandform, deleteLandform, makeLandformOf } from "./landformEdits";
 import {
   emptyMapDoc,
   type MapDoc,
   type Material,
   parseMapDoc,
+  type Ramp,
   serializeMapDoc,
 } from "./mapDoc";
 import {
@@ -15,6 +17,7 @@ import {
   coverOf,
   coverWith,
   detailMaterials,
+  laidMaterials,
   MATERIAL_KINDS,
   materialsOf,
   paintedMaterials,
@@ -133,6 +136,67 @@ it("coilbox's own are those of the contract", () => {
     ["metal", "rock"],
   ]);
   expect(addedMaterial("Clay", "a").id).toMatch(/^[0-9a-f-]{36}$/);
+});
+
+describe("the materials of ramps and paths", () => {
+  const ramp: Ramp = {
+    ...{ id: "r", kind: "ramp", width: 64, side: 32, runIn: 0, runOut: 0 },
+    from: { x: 100, z: 100, height: 0 },
+    to: { x: 300, z: 100, height: 0 },
+  };
+  const map = { width: 1024, height: 1024, symmetry: "none" } as const;
+  const made = (doc: MapDoc, part: "material" | "sideMaterial", of: Material) =>
+    makeLandformOf(doc, "r", map, part, of);
+  const start = addLandform(addMaterial(EMPTY, CLAY), ramp, map);
+  const doc = made(made(start, "material", SAND), "sideMaterial", CLAY);
+
+  it("are in the list and are read back", () => {
+    expect(ids(doc)).toEqual(["clay", "sand"]);
+    expect(doc.landforms?.[0]).toMatchObject({
+      ...{ material: "sand", sideMaterial: "clay" },
+    });
+    expect(usedMaterials(doc)).toEqual([SAND, CLAY]);
+    expect(parseMapDoc(serializeMapDoc(doc))).toEqual({ doc });
+    const wrong = JSON.stringify({ landforms: [{ ...ramp, material: 3 }] });
+    expect(parseMapDoc(wrong)).toEqual({
+      error: "landforms[0].material must be text",
+    });
+  });
+
+  it("leave the list with None, and with the ramp", () => {
+    const none = makeLandformOf(doc, "r", map, "material", null);
+    expect(ids(none)).toEqual(["clay"]);
+    expect(none.landforms?.[0]).not.toHaveProperty("material");
+    expect(ids(deleteLandform(doc, "r", map))).toEqual(["clay"]);
+    // Not while something else uses it.
+    const covered = coverWith(doc, SAND);
+    expect(ids(deleteLandform(covered, "r", map))).toEqual(["clay", "sand"]);
+  });
+
+  it("are changed where another takes the place of one", () => {
+    const next = removeMaterial(doc, "clay", ROCK);
+    expect(ids(next)).toEqual(["sand", "rock"]);
+    expect(next.landforms?.[0]).toMatchObject({
+      ...{ material: "sand", sideMaterial: "rock" },
+    });
+    const both = removeMaterial(doc, "clay", SAND);
+    expect(ids(both)).toEqual(["sand"]);
+    expect(both.landforms?.[0].sideMaterial).toBe("sand");
+  });
+
+  it("change nothing where the ramp is gone", () => {
+    expect(makeLandformOf(EMPTY, "r", map, "material", SAND)).toBe(EMPTY);
+  });
+
+  it("are given to what lays and what reads the ground, and not to the cover", () => {
+    expect(laidMaterials(doc)).toEqual([SAND, CLAY]);
+    expect(coverMaterials(doc, "/m")).toBeUndefined();
+    const { landforms } = doc;
+    const { materials, ...rest } = detailMaterials(doc, "/m");
+    expect(materials?.list.map(({ id }) => id)).toEqual(["sand", "clay"]);
+    expect(rest).toEqual({ landforms });
+    expect(detailMaterials(start, "/m")).toEqual({});
+  });
 });
 
 describe("paint", () => {

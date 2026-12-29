@@ -15,6 +15,7 @@ import type {
   StrokeKind,
 } from "./bindings";
 import { isPainted } from "./groundPaint";
+import { landformMaterials, withLandformMaterials } from "./landformPaint";
 import {
   type AutoGround,
   type Detail,
@@ -69,12 +70,24 @@ export const coverOf = (doc: MapDoc): Material | undefined =>
 /** The materials that the ground is painted with. One counts from its first stroke until there
  *  is no paint at all, because its plane is kept that long. */
 export function paintedMaterials(doc: MapDoc): Material[] {
-  const order = isPainted(doc) ? (doc.strokes?.order ?? []) : [];
+  return listed(doc, isPainted(doc) ? (doc.strokes?.order ?? []) : []);
+}
+
+/** The materials with these ids that the document has, each once. */
+function listed(doc: MapDoc, ids: readonly string[]): Material[] {
   const list = materialsOf(doc);
-  return [...new Set(order)].flatMap(
+  return [...new Set(ids)].flatMap(
     (name) => list.find(({ id }) => id === name) ?? [],
   );
 }
+
+/** The materials that lie over the patches: those of paint, and of ramps and paths. */
+export const laidMaterials = (doc: MapDoc): Material[] => [
+  ...new Set([
+    ...paintedMaterials(doc),
+    ...listed(doc, landformMaterials(doc.landforms)),
+  ]),
+];
 
 /** The materials that show on the map. */
 export function usedMaterials(doc: MapDoc): Material[] {
@@ -83,7 +96,7 @@ export function usedMaterials(doc: MapDoc): Material[] {
     ...new Set([
       ...(cover ? [cover] : []),
       ...ruleMaterials(doc),
-      ...paintedMaterials(doc),
+      ...laidMaterials(doc),
     ]),
   ];
 }
@@ -94,6 +107,20 @@ function isAsAtFirst(material: Material): boolean {
   const first = builtInMaterial(material.id, material.picture);
   const keys = new Set([...Object.keys(first), ...Object.keys(material)]);
   return [...keys].every((key) => first[key] === material[key]);
+}
+
+/** Whether it stays in the list of a document that uses these. */
+const isKept = (used: ReadonlySet<string>) => (one: Material) =>
+  used.has(one.id) || !isAsAtFirst(one);
+
+const usedIn = (doc: MapDoc) => new Set(usedMaterials(doc).map(({ id }) => id));
+
+/** The document without those of coilbox's own that nothing uses any more. */
+export function withoutSpare(doc: MapDoc): MapDoc {
+  const list = materialsOf(doc);
+  return list.every(isKept(usedIn(doc)))
+    ? doc
+    : withMaterials(doc, list, doc.materials?.cover);
 }
 
 /** The document with another list and another cover. */
@@ -108,8 +135,7 @@ function withMaterials(
     ...rest,
     materials: { ...unknown, list, ...(cover !== undefined && { cover }) },
   } as MapDoc;
-  const used = new Set(usedMaterials(next).map(({ id }) => id));
-  const kept = list.filter((one) => used.has(one.id) || !isAsAtFirst(one));
+  const kept = list.filter(isKept(usedIn(next)));
   if (kept.length === 0) return rest as MapDoc;
   return {
     ...next,
@@ -124,6 +150,16 @@ const listWith = (doc: MapDoc, material: Material): Material[] => {
     ? list.map((one) => (one.id === material.id ? material : one))
     : [...list, material];
 };
+
+/** The document with the material in the list where it has none with that id. The next change
+ *  has to use it. */
+export const withListed = (doc: MapDoc, material: Material): MapDoc =>
+  materialsOf(doc).some(({ id }) => id === material.id)
+    ? doc
+    : {
+        ...doc,
+        materials: { ...doc.materials, list: listWith(doc, material) },
+      };
 
 /** Puts a new material in the list. */
 export const addMaterial = (doc: MapDoc, material: Material): MapDoc =>
@@ -266,8 +302,21 @@ export function removeMaterial(
           },
         }
       : ruled;
+  const put = (one: string | undefined) => (one === id ? instead?.id : one);
+  const next =
+    instead && landformMaterials(doc.landforms).includes(id)
+      ? {
+          ...repainted,
+          landforms: doc.landforms?.map((one) =>
+            withLandformMaterials(one, {
+              material: put(one.material),
+              sideMaterial: put(one.sideMaterial),
+            }),
+          ),
+        }
+      : repainted;
   return withMaterials(
-    repainted,
+    next,
     list.filter((one) => one.id !== id),
     cover === id ? instead?.id : cover,
   );
@@ -318,7 +367,7 @@ export function groundMaterials(
   const list = new Set([
     ...(cover ? [cover] : []),
     ...(rules ? ruleMaterials(doc, rules) : []),
-    ...paintedMaterials(doc),
+    ...laidMaterials(doc),
   ]);
   if (!folder || list.size === 0) return undefined;
   return {
@@ -338,9 +387,11 @@ export function detailMaterials(
   rules?: AutoGround,
 ): DetailMaterials {
   const materials = groundMaterials(doc, folder, rules);
+  const { landforms } = doc;
   const { order = [], paint: squares = {} } = doc.strokes ?? {};
   return {
     ...(materials && { materials }),
     ...(folder && isPainted(doc) && { painted: { order, squares } }),
+    ...(folder && landformMaterials(landforms).length > 0 && { landforms }),
   };
 }

@@ -637,6 +637,8 @@ export type DetailMaterials = {
   /** Where the ground is painted: the ids of the materials by their place in a square, and the
    *  names of the squares. */
   painted?: { order: string[]; squares: Squares };
+  /** The ramps and paths, where any has a material. */
+  landforms?: Landform[];
 };
 
 /** The splat distribution and detail normal map a write would make from the
@@ -1759,7 +1761,7 @@ export interface PlacedPatches {
   strokes?: PlacedStrokes;
   /** The ramps and paths over that, from the bottom to the top. */
   landforms?: Landform[];
-  /** The materials that the ground is painted with. */
+  /** The materials that the ground is painted with, and those of the ramps and paths. */
   materials?: Material[];
 }
 

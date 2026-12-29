@@ -8,15 +8,18 @@
  */
 
 import { t } from "@lingui/core/macro";
+import { type LandformMaterials, withLandformMaterials } from "./landformPaint";
 import { isOnMiddle, nearestOnPath } from "./landforms";
 import type {
   Landform,
   LandformPoint,
   MapDoc,
   MapPoint,
+  Material,
   Path,
   Ramp,
 } from "./mapDoc";
+import { withListed, withoutSpare } from "./materialEdits";
 import type { MapSides } from "./patchEdits";
 import { type PlacedCopy, symmetryCopies } from "./placedCopies";
 import { isLeftOut } from "./symmetry";
@@ -55,23 +58,24 @@ export function withNames(
   });
 }
 
-/** The document with these landforms. A group with one member left is none. */
+/** The document with these landforms. A group with one member left is none. A material of
+ *  coilbox's own that nothing uses any more goes too. */
 export function withLandforms(
   doc: MapDoc,
   landforms: readonly Landform[],
 ): MapDoc {
   const { landforms: _, ...rest } = doc;
-  if (landforms.length === 0) return rest as MapDoc;
+  if (landforms.length === 0) return withoutSpare(rest as MapDoc);
   const count = (group: string) =>
     landforms.filter((one) => one.group === group).length;
-  return {
+  return withoutSpare({
     ...doc,
     landforms: landforms.map((one) => {
       if (one.group === undefined || count(one.group) > 1) return one;
       const { group: _, ...alone } = one;
       return alone as Landform;
     }),
-  };
+  });
 }
 
 /** The landform with each of its points put through `to`. */
@@ -303,6 +307,24 @@ export function reorderLandform(doc: MapDoc, id: string, by: 1 | -1): MapDoc {
     ...rest.slice(to),
   ]);
 }
+
+/** Makes a landform and its copies of another material, in the middle or at the sides, or of
+ *  none with null. The list gets one that it does not have. */
+export const makeLandformOf = (
+  doc: MapDoc,
+  id: string,
+  map: MapSides,
+  part: keyof LandformMaterials,
+  material: Material | null,
+): MapDoc =>
+  landformsOf(doc).some((one) => one.id === id)
+    ? editLandform(
+        material ? withListed(doc, material) : doc,
+        id,
+        map,
+        (landform) => withLandformMaterials(landform, { [part]: material?.id }),
+      )
+    : doc;
 
 const held = (at: number, side: number) => Math.min(side, Math.max(0, at));
 
