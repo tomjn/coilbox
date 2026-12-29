@@ -270,7 +270,7 @@ export class PaintStroke {
     const { before, plane, strength } = this;
     const most = Math.fround(strength);
     /** What was painted of the rectangle. */
-    let changed: HeightRect | null = null;
+    const rect: HeightRect = { x0: x1, z0: z1, x1: x0, z1: z0 };
     for (const part of partsOf({ x0, z0, x1, z1 })) {
       const own = before.squares.get(part.key);
       // Nothing to take away.
@@ -301,14 +301,12 @@ export class PaintStroke {
         if (from < 0) continue;
         // Those between that did not change come out as they are.
         lay(own, square, amounts, plane, first + from, to - from);
-        changed = {
-          x0: Math.min(changed?.x0 ?? x1, part.x + from),
-          z0: Math.min(changed?.z0 ?? z1, part.z + row),
-          x1: Math.max(changed?.x1 ?? x0, part.x + to),
-          z1: Math.max(changed?.z1 ?? z0, part.z + row + 1),
-        };
+        rect.x0 = Math.min(rect.x0, part.x + from);
+        rect.z0 = Math.min(rect.z0, part.z + row);
+        rect.x1 = Math.max(rect.x1, part.x + to);
+        rect.z1 = Math.max(rect.z1, part.z + row + 1);
       }
     }
-    return changed ? [changed] : [];
+    return rect.x0 < rect.x1 ? [rect] : [];
   }
 }

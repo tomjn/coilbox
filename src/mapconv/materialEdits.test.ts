@@ -61,7 +61,7 @@ describe("the materials in the document", () => {
     if ("error" in read) throw new Error(read.error);
     expect(coverOf(read.doc)).toBeUndefined();
     expect(usedMaterials(read.doc)).toEqual([]);
-    expect(groundMaterials(read.doc, "/m")).toBeUndefined();
+    expect(coverMaterials(read.doc, "/m")).toBeUndefined();
   });
 });
 
