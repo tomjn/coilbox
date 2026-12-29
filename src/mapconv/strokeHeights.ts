@@ -179,7 +179,7 @@ export interface TurnedShape {
 
 /** How far a shape reaches from its middle along the map, and what it has of its full amount
  *  at an offset from there, in elmos. */
-function castOf(
+export function castOf(
   { way = UNTURNED }: BrushPlace,
   radius: number,
   shape?: TurnedShape,

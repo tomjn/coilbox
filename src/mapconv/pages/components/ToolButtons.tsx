@@ -13,6 +13,12 @@ import { BarTip } from "./BarTip";
  *  moves. */
 export const CHOSEN = "border-primary bg-accent text-foreground";
 
+/** One of a row of choices. The chosen one looks like that of a list. */
+export const TOGGLE = cn(
+  "h-7 flex-1 text-xs data-[state=on]:border-primary",
+  "data-[state=on]:bg-accent data-[state=on]:text-foreground",
+);
+
 /** For a button that can go when it is pressed. The panel of the tool gets the focus then,
  *  or a keyboard would start again from the top of the page. The ref is for what holds the
  *  button. */

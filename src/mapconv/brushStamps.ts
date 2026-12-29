@@ -5,7 +5,7 @@
  * the next.
  */
 
-import type { ShapeName } from "./brushShapes";
+import type { PaintShape, ShapeName } from "./brushShapes";
 import type { MapPoint } from "./mapDoc";
 import { symmetryCopies } from "./placedCopies";
 import { isLeftOut, normalRot, type Symmetry } from "./symmetry";
@@ -16,8 +16,8 @@ export const ANGLE_WAYS = ["fixed", "random", "follow"] as const;
 export type AngleWay = (typeof ANGLE_WAYS)[number];
 
 /** The shape of a brush as an author chooses it. */
-export interface ShapeChoice {
-  shape: ShapeName;
+export interface ShapeChoice<Shape extends PaintShape = ShapeName> {
+  shape: Shape;
   /** Clockwise from above, in degrees. */
   angle: number;
   angleWay: AngleWay;

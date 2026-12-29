@@ -21,9 +21,22 @@ export const SHAPES = [
 ] as const;
 export type ShapeName = (typeof SHAPES)[number];
 
-/** The shape that a saved name stands for. One that is not known is Round. */
-export const asShape = (name: string): ShapeName =>
-  SHAPES.find((one) => one === name) ?? "round";
+/** The shapes of a brush that paints. Disc has a hard edge. */
+export const PAINT_SHAPES = ["disc", ...SHAPES] as const;
+export type PaintShape = (typeof PAINT_SHAPES)[number];
+
+/** The one of these that a saved name stands for, or the first where it is none of them. */
+export const asShapeOf = <T extends string>(
+  shapes: readonly [T, ...T[]],
+  name: string,
+): T => shapes.find((one) => one === name) ?? shapes[0];
+
+export const asShape = (name: string): ShapeName => asShapeOf(SHAPES, name);
+
+/** Whether a brush is the same all round, so that it has no angle and is not put down as
+ *  stamps. */
+export const isRound = (shape: PaintShape): shape is "disc" | "round" =>
+  shape === "disc" || shape === "round";
 
 /** From 0 at `from` to 1 at `to`, level at both. */
 function smooth(from: number, to: number, at: number) {
@@ -153,7 +166,7 @@ export const roundAmount = (awaySquared: number) => {
   return share * share;
 };
 
-function make(name: ShapeName): Float32Array {
+function make(name: PaintShape): Float32Array {
   const amounts = new Float32Array(SHAPE_SIDE * SHAPE_SIDE);
   const place = (n: number) => (2 * n) / (SHAPE_SIDE - 1) - 1;
   let most = 0;
@@ -163,7 +176,8 @@ function make(name: ShapeName): Float32Array {
       const away = Math.hypot(u, v);
       if (away >= 1) continue;
       let amount = roundAmount(away * away);
-      if (name !== "round") {
+      if (name === "disc") amount = 1;
+      else if (name !== "round") {
         const [formula, fades] = FORMULAS[name];
         amount = formula(u, v, away) * (1 - smooth(fades, 1, away));
       }
@@ -173,10 +187,10 @@ function make(name: ShapeName): Float32Array {
   return amounts.map((amount) => amount / most);
 }
 
-const made = new Map<ShapeName, Float32Array>();
+const made = new Map<PaintShape, Float32Array>();
 
 /** The amounts of a shape, row by row from the north. */
-export function amountsOf(name: ShapeName): Float32Array {
+export function amountsOf(name: PaintShape): Float32Array {
   const amounts = made.get(name) ?? make(name);
   made.set(name, amounts);
   return amounts;
@@ -233,10 +247,10 @@ function outline(amounts: Float32Array): number[] {
   return pieces;
 }
 
-const outlines = new Map<ShapeName, number[]>();
+const outlines = new Map<PaintShape, number[]>();
 
 /** The {@link outline} of a shape, worked out once. */
-export function outlineOf(name: ShapeName): number[] {
+export function outlineOf(name: PaintShape): number[] {
   const pieces = outlines.get(name) ?? outline(amountsOf(name));
   outlines.set(name, pieces);
   return pieces;
