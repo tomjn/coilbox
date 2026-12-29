@@ -15,7 +15,7 @@ The map in the pictures is Docs Valley, an island 4 by 4 in map size units. Each
 
 ![The Start a new project drawer with Generated land chosen, the fields on the left and a preview of an island on the right.](/screenshots/make-a-map/01-new-project.jpg)
 
-Image files starts from a ground picture you painted yourself, with a heightmap if you have one, and Blank map starts from flat ground of one colour. The steps after this one are the same whichever you choose. To build the ground of a blank map from ready made pieces, read [Build a map from terrain tiles](map-from-tiles.md).
+Image files starts from a ground picture you painted yourself, with a heightmap if you have one, and Blank map starts from flat ground of one colour. The steps after this one are the same whichever you choose. To make the ground of a blank map yourself, read [Shape and paint the ground of a map](sculpt-and-paint.md). To build it from ready made pieces, read [Build a map from terrain tiles](map-from-tiles.md).
 
 The map opens on the Compile page. The 3D view in the middle is the stage, the tools run down its left side, and the panel on the right holds the map's settings.
 
@@ -26,6 +26,8 @@ The map opens on the Compile page. The 3D view in the middle is the stage, the t
 3. Drag the Sea level slider to flood more or less of the map. It changes both heights at once, and says how much of the map is under water.
 
 ![The Terrain section with the sea level raised so that 50.5% of the map is under water, and shallow water around the shore of the island on the stage.](/screenshots/make-a-map/02-sea-level.jpg)
+
+To raise hills, dig lakes, cut ramps and lay roads, use the Sculpt, Ramp and Path tools on the rail. The Paint tool puts grass, sand or rock where you want it. [Shape and paint the ground of a map](sculpt-and-paint.md) shows how.
 
 The stage draws the ground at the heights the compile will write. The line at the bottom left gives the position, height and slope under the pointer.
 
