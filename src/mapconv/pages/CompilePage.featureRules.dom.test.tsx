@@ -41,6 +41,8 @@ const m = vi.hoisted(() => ({
   /** Set to hold the rules up until it is called. */
   hold: null as null | Promise<void>,
   fail: null as null | string,
+  /** What the rules were given last. */
+  placed: [] as object[],
   /** What the page has of the land, which a test can change while the page is open. */
   land: {} as {
     heights: Heights;
@@ -182,6 +184,7 @@ vi.mock("../playabilityJobs", async (original) => {
     featuresOffThread: async (
       ...asked: Parameters<typeof real.featuresOffThread>
     ): Promise<MadeFeatures> => {
+      m.placed = [...asked[0].placed];
       await m.hold;
       if (m.fail) throw new Error(m.fail);
       return real.featuresOffThread(...asked);
@@ -220,12 +223,19 @@ vi.mock("@/scenario/pages/components/FeaturePicker", () => ({
   FeaturePickerButton: ({
     features,
     onValueChange,
+    disabled,
   }: {
     features: { name: string }[];
     onValueChange: (name: string) => void;
+    disabled?: boolean;
   }) =>
     features.map(({ name }) => (
-      <button key={name} type="button" onClick={() => onValueChange(name)}>
+      <button
+        key={name}
+        type="button"
+        disabled={disabled}
+        onClick={() => onValueChange(name)}
+      >
         Pick {name}
       </button>
     )),
@@ -391,6 +401,14 @@ describe("the section", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Undo$/ }));
     await waitFor(() => expect(doc().features).toEqual([own]));
     await waitFor(() => expect(shown()).toEqual(before));
+  });
+
+  it("cannot change the types of a rule while it is off", async () => {
+    await withRule();
+    await setup({ minh: "" });
+    fireEvent.click(await section().findByRole("button", { name: /^fir/ }));
+    expect(button("Pick rock").disabled).toBe(true);
+    expect(button("Take fir out of the rule").disabled).toBe(true);
   });
 
   it("says what the map has to have first", async () => {
@@ -575,6 +593,16 @@ describe("Compile", () => {
       expect(screen.getAllByText(why).length).toBeGreaterThan(1),
     );
     expect(m.compile).not.toHaveBeenCalled();
+  });
+
+  it("counts what stands on the points of an overlay as placed", async () => {
+    const kinds = [{ id: "a", name: "Oil", feature: "oak" }];
+    const points = [{ x: 100, z: 200, rot: 0, kind: "a" }];
+    const overlay = { key: "oil", color: "#ffffff", kinds, points };
+    await withRule({ features: [own], overlays: [overlay] });
+    await setup();
+    await waitFor(() => expect(m.placed).toHaveLength(2));
+    expect(m.placed[1]).toMatchObject({ x: 100, z: 200 });
   });
 
   it("gets what it did before in a project with no rule", async () => {

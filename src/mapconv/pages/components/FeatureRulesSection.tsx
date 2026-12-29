@@ -157,6 +157,7 @@ export function FeatureRulesSection({
             units={unitNames}
             loading={files.typesLoading}
             source={files.source}
+            disabled={off}
             types={rule.types}
             onChange={(types) =>
               change(changeFeatureRule(doc, rule.id, { types }))

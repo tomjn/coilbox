@@ -3261,6 +3261,12 @@ export default function CompilePage() {
   // The preview of Make symmetric shows those of another document.
   const ownLandformPaint = useRef(landformPaint.painted);
   if (!mirroredDoc) ownLandformPaint.current = landformPaint.painted;
+  const { features: ownFeatures, overlays: ownOverlays } = mapDoc.doc;
+  // The game puts features on the points too.
+  const allPlaced = useMemo(
+    () => [...ownFeatures, ...pointFeatures(ownOverlays ?? [])],
+    [ownFeatures, ownOverlays],
+  );
   // The features of the rules of Automatic features, which are only worked out and never kept.
   const ruled = useFeatureRules({
     folder: docFolder,
@@ -3271,7 +3277,8 @@ export default function CompilePage() {
       looking ||
       readingTexture ||
       !!heightSource.reading ||
-      !!readHeights.reading || tileGround.reading ||
+      !!readHeights.reading ||
+      tileGround.reading ||
       patchTool.reading ||
       (savedSpots.length === 0 && metal.reading === true) ||
       (raised && raisedNow !== raisedStill) ||
@@ -3285,7 +3292,7 @@ export default function CompilePage() {
     roads: mapDoc.doc.landforms ?? NO_ROADS,
     metal: savedSpots.length > 0 ? savedSpots : metalSpots,
     starts: placedStarts,
-    placed: mapDoc.doc.features,
+    placed: allPlaced,
     symmetry,
   });
   // Lets a compile go on that waits for them.

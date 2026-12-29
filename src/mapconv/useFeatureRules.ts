@@ -109,6 +109,8 @@ export function useFeatureRules({
   const [made, setMade] = useState<{
     folder: string;
     job: FeatureJob;
+    /** The last that could be worked out, and the rules that it is of. */
+    of: readonly FeatureRule[];
     result: MadeFeatures | null;
     error: string | null;
   } | null>(null);
@@ -118,11 +120,16 @@ export function useFeatureRules({
     featuresOffThread(job, abort.signal).then(
       (result) => {
         if (!abort.signal.aborted)
-          setMade({ folder, job, result, error: null });
+          setMade({ folder, job, of: job.rules, result, error: null });
       },
       (e: unknown) => {
         if (!abort.signal.aborted)
-          setMade({ folder, job, result: null, error: errorText(e) });
+          setMade((before) => ({
+            ...(before?.folder === folder
+              ? before
+              : { of: job.rules, result: null }),
+            ...{ folder, job, error: errorText(e) },
+          }));
       },
     );
     return () => abort.abort();
@@ -133,10 +140,7 @@ export function useFeatureRules({
     () =>
       last?.result
         ? new Map(
-            last.job.rules.map(({ id }, n) => [
-              id,
-              last.result?.features[n] ?? [],
-            ]),
+            last.of.map(({ id }, n) => [id, last.result?.features[n] ?? []]),
           )
         : NONE,
     [last],
@@ -153,6 +157,6 @@ export function useFeatureRules({
   return {
     ...{ byRule, all, error: last?.error ?? null },
     busy: rules.length > 0 && (waits || (job !== null && last?.job !== job)),
-    tooMany: last?.result?.tooMany ?? false,
+    tooMany: last?.error === null && last.result?.tooMany === true,
   };
 }

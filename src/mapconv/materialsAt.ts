@@ -93,6 +93,7 @@ export function shareOf(
         })
       : null;
   const across = (heights.width - 1) * 2;
+  const down = (heights.height - 1) * 2;
   const heightAt = (x: number, z: number) =>
     heightOn(heights.words, heights, { x, z });
 
@@ -102,17 +103,12 @@ export function shareOf(
     const east = heightAt(x + BESIDE, z) - heightAt(x - BESIDE, z);
     const south = heightAt(x, z + BESIDE) - heightAt(x, z - BESIDE);
     const rise = Math.hypot(east, south) / (2 * BESIDE);
-    const [column, row] = valueAt(
-      x,
-      z,
-      across,
-      near ? near.length / across : 0,
-    );
+    const [column, row] = valueAt(x, z, across, down);
     const amounts = ruleAmounts(rules, {
       near: near ? near[row * across + column] / 255 : 0,
       ...{ height, angle: (Math.atan(rise) * 180) / Math.PI },
     });
-    const off = squareAt(rulesOff, x, z);
+    const off = squareAt(rulesOff, valueAt(x, z, across, down));
     let share = under;
     for (const { n, share: own } of laid) {
       const kept = 1 - (off?.square[n * PLANE + off.at] ?? 0) / 255;
@@ -125,7 +121,7 @@ export function shareOf(
   const over = ({ order, squares }: Painted) => {
     const own = order.map(wants);
     return (share: number, x: number, z: number) => {
-      const found = squareAt(squares, x, z);
+      const found = squareAt(squares, valueAt(x, z, across, down));
       if (!found) return share;
       const { square, at } = found;
       let [all, wanted] = [0, 0];
@@ -157,19 +153,16 @@ const isTiled = (tiles: SquareOwners | null, x: number, z: number) => {
   return squares[at] !== NO_TILE;
 };
 
-/** The column and the row of the value that a place has, of those for each 4 elmos. */
+/** The column and the row of the value that a place has, of those for each 4 elmos. What is on
+ *  the last edge of the map has the last value. */
 const valueAt = (x: number, z: number, across: number, down: number) => [
   Math.min(across - 1, Math.floor(x / PAINT_STEP)),
   Math.min(down - 1, Math.floor(z / PAINT_STEP)),
 ];
 
-/** The square of paint that a place is in, and the number of its value there. */
-function squareAt(squares: Painted["squares"], x: number, z: number) {
+/** The square of paint that a value is in, and its number there. */
+function squareAt(squares: Painted["squares"], [column, row]: number[]) {
   if (squares.size === 0) return null;
-  const [column, row] = [
-    Math.floor(x / PAINT_STEP),
-    Math.floor(z / PAINT_STEP),
-  ];
   const of = (value: number) => Math.floor(value / PAINT_SQUARE);
   const square = squares.get(`${of(column)},${of(row)}`);
   if (!square) return null;

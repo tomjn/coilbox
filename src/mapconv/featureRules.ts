@@ -262,8 +262,9 @@ function landFor(rule: FeatureRule, job: FeatureJob) {
     if (share === 0 || isOnRoad(p)) return 0;
     if (slopeFrom > 0)
       share *= smooth(slopeFrom, slopeFrom + SLOPE_FADE, slope);
-    if (slopeTo < 90) share *= 1 - smooth(slopeTo - SLOPE_FADE, slopeTo, slope);
-    if (heightTo !== undefined)
+    if (slopeTo > 0 && slopeTo < 90)
+      share *= 1 - smooth(slopeTo - SLOPE_FADE, slopeTo, slope);
+    if (heightTo !== undefined && heightTo > low)
       share *=
         1 - smooth(low + (heightTo - low) * HEIGHT_FADE, heightTo, height);
     if (
