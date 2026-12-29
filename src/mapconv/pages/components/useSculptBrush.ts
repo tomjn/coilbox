@@ -28,9 +28,9 @@ import {
   type BrushWork,
   brushPlace,
   type GroundBrush,
+  IDLE,
   useGroundBrush,
 } from "./useGroundBrush";
-import { IDLE } from "./usePaintBrush";
 
 /** How far apart a round brush works within one frame, as a share of the radius. */
 const ROUND_SPACING = 0.25;

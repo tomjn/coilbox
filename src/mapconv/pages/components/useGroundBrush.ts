@@ -67,6 +67,15 @@ export interface BrushWork {
   end: () => (() => void) | null;
 }
 
+/** A press that turns no camera and paints nothing. */
+export const IDLE: BrushWork = {
+  along: () => {},
+  stamp: () => {},
+  show: () => {},
+  drop: () => {},
+  end: () => null,
+};
+
 export interface GroundBrush<Shape extends PaintShape> {
   handle: MapScene3D | null;
   /** Whether the tool is on and the ground can be worked on. */
@@ -275,12 +284,14 @@ export function useGroundBrush<Shape extends PaintShape>(
     const onDownTaken = (event: PointerEvent) => {
       if (event.button !== 0 || pointer === null || stroke) return;
       const { canStart, shape } = latest.current;
-      if (event.defaultPrevented || !canStart() || !isRead(shape.shape)) {
+      if (event.defaultPrevented || !canStart()) {
         release();
         return;
       }
       find(event);
-      stroke = latest.current.start(hover, event.shiftKey);
+      stroke = isRead(shape.shape)
+        ? latest.current.start(hover, event.shiftKey)
+        : IDLE;
       if (!stroke) {
         release();
         draw();
