@@ -7,7 +7,8 @@
 //
 // Options: --label (names the output, default still), --planet (default
 // temperate), --port (the vite dev server's, default 1479), --query (added to
-// the page's query) and --out (default docs/reports/map-effects).
+// the page's query), --out (default docs/reports/map-effects) and --spot
+// (x,z,distance,turn: one place at the lowest tilt, in place of the poses).
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
@@ -18,9 +19,18 @@ const { values } = parseArgs({
     planet: { type: "string", default: "temperate" },
     port: { type: "string", default: "1479" },
     query: { type: "string", default: "" },
+    spot: { type: "string" },
     out: { type: "string", default: "docs/reports/map-effects" },
   },
 });
+const LOWEST_TILT = 1.25;
+let places = { far: "far", close: "close", tilt: "tilt" };
+if (values.spot) {
+  const [x, z, dist, turn = 0] = values.spot.split(",").map(Number);
+  if (![x, z, dist, turn].every(Number.isFinite))
+    throw new Error("--spot takes x,z,distance,turn");
+  places = { spot: { x, z, dist, turn, polar: LOWEST_TILT } };
+}
 mkdirSync(values.out, { recursive: true });
 
 const session = `map-compare-${values.label}-${values.planet}`;
@@ -48,9 +58,14 @@ try {
   );
   const error = JSON.parse(ab("eval", "window.__mapError || ''"));
   if (error) throw new Error(error);
-  for (const pose of ["far", "close", "tilt"]) {
+  for (const [pose, place] of Object.entries(places)) {
     const { pictures, ...result } = JSON.parse(
-      JSON.parse(ab("eval", `JSON.stringify(window.__compare("${pose}"))`)),
+      JSON.parse(
+        ab(
+          "eval",
+          `JSON.stringify(window.__compare(${JSON.stringify(place)}))`,
+        ),
+      ),
     );
     for (const [name, png] of Object.entries(pictures)) {
       writeFileSync(
