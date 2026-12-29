@@ -286,7 +286,7 @@ Some ground keeps its shape:
 
 Weathering can close a way up a hill. After you select Keep, look at the [Passable](#layers) layer for each kind of unit that has to get up there, whatever it can climb. A unit that climbs more than 22.5 degrees may use ground that got too steep for it. One that climbs less can lose gentle ground too. To open the way again, add a [ramp](#ramps) or undo.
 
-With Mirror what I place on, every side gets the same gullies. On a map whose sides differ, they are those of the side that wears most, so they can run across a slope on the others. Metal on one side still keeps its shape there. If that is the side that wears most, the ground at the same place on the others keeps its shape too. Turn Mirror what I place off to weather such a map.
+With Mirror what I place on, every side gets the same gullies. On a map whose sides differ, they are those of the side that wears most, so they can run across a slope on the others. Metal or a terrain tile on one side still keeps its shape there. If that is the side that wears most, the ground at the same place on the others keeps its shape too. Turn Mirror what I place off to weather such a map.
 
 Where all the land is metal or terrain tiles, Weather the whole map is off, the panel says why and the brush does nothing.
 
