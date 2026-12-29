@@ -59589,6 +59589,11 @@ msgstr "Ostatnie 32 piksele z prawej i 128 u dołu, których oryginalna gra nigd
 msgid "The last change to the ground of a map was not kept"
 msgstr "Ostatnia zmiana terenu mapy nie została zapisana"
 
+#: src/mapconv/useMapDoc.ts
+#, fuzzy
+msgid "The last change to this map is still being saved."
+msgstr "Ostatnia zmiana tej mapy jest nadal zapisywana."
+
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #, fuzzy
 msgid "The last recording failed. Try again, then watch it with rewind?"

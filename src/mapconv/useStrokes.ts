@@ -130,6 +130,9 @@ type StepKind = "undo" | "redo" | "change";
 
 interface Waiting {
   of: string;
+  /** The folder and the size of the map that it was made on. */
+  folder: string;
+  samples: Samples;
   kind: StepKind;
   /** What the stroke moves, and nothing for the others. */
   moves: StrokeMoves;
@@ -722,13 +725,13 @@ export function useStrokes({
   const wait = useCallback(
     (stroke: Pick<Waiting, "moves" | "paint" | "rules">) => {
       if (!samples) return;
-      const one: Waiting = { of, kind: "change", ...stroke };
+      const one: Waiting = { of, folder, samples, kind: "change", ...stroke };
       pending.current = [...pending.current, one];
       shown.current = withWaiting(shown.current, [one], samples);
       setError(null);
       setTurn((n) => n + 1);
     },
-    [of, samples],
+    [of, folder, samples],
   );
   const add = useCallback(
     (moves: StrokeMoves, paint?: PaintLaid) => {
@@ -747,11 +750,13 @@ export function useStrokes({
   );
   const inTurn = useCallback((kind: StepKind, step: () => void) => {
     const { of } = latest.current;
-    if (!pending.current.some((one) => one.of === of)) {
+    const before = pending.current.find((one) => one.of === of);
+    if (!before) {
       step();
       return;
     }
-    const one = { of, kind, moves: NO_MOVES, step };
+    const { folder, samples } = before;
+    const one = { of, folder, samples, kind, moves: NO_MOVES, step };
     pending.current = [...pending.current, one];
     setTurn((n) => n + 1);
   }, []);
@@ -774,11 +779,13 @@ export function useStrokes({
   useEffect(() => {
     if (!folder) return;
     return () => {
-      const { of, samples, leave } = last.current;
-      const left = pending.current.filter((one) => one.of === of);
-      if (left.length === 0 || !samples) return;
+      // The size of the map may not be known now, as after another texture was picked.
+      const left = pending.current.filter((one) => one.folder === folder);
+      if (left.length === 0) return;
+      const { leave } = last.current;
+      const { of, samples } = left[0];
       // What is being written stops at this, and is written again.
-      pending.current = pending.current.filter((one) => one.of !== of);
+      pending.current = pending.current.filter((one) => one.folder !== folder);
       const own = held.current.of === of ? held.current : nothing(of, "");
       const idle = Promise.allSettled([cleaned(), flight.current]);
       leave(folder, async (doc) => {
