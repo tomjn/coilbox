@@ -3036,7 +3036,8 @@ export default function CompilePage() {
     strokes,
     landforms: mapDoc.doc.landforms,
     level: flat !== null,
-    settled: raisedStill,
+    // A tool that only looks at the ground asks for no file.
+    settled: raised ? raisedStill : null,
   });
   // Make symmetric: its preview on the view, then the `-sym` copies (#6103).
   const make = useMakeSymmetric({
