@@ -3765,26 +3765,29 @@ fn stroke_groups(
     heights: Option<strokes::Squares>,
     paint: Option<strokes::Squares>,
     rules_off: Option<strokes::Squares>,
+    features_off: Option<strokes::Squares>,
 ) -> strokes::Groups {
     strokes::Groups {
         heights: heights.unwrap_or_default(),
         paint: paint.unwrap_or_default(),
         rules_off: rules_off.unwrap_or_default(),
+        features_off: features_off.unwrap_or_default(),
     }
 }
 
 /// `mc_write_strokes` writes squares into the project's `.strokes/`: sculpted `heights`,
-/// `paint`, and where the rules of automatic ground are off. Each has the values of its
-/// squares by their keys, as base64. Returns `strokes::Written`, the name of each square by
-/// its key, or null for one with nothing in it.
+/// `paint`, and where the rules of automatic ground and the features placed by rule are off.
+/// Each has the values of its squares by their keys, as base64. Returns `strokes::Written`,
+/// the name of each square by its key, or null for one with nothing in it.
 #[tauri::command]
 async fn mc_write_strokes(
     folder: PathBuf,
     heights: Option<strokes::Squares>,
     paint: Option<strokes::Squares>,
     rules_off: Option<strokes::Squares>,
+    features_off: Option<strokes::Squares>,
 ) -> CliResult {
-    let groups = stroke_groups(heights, paint, rules_off);
+    let groups = stroke_groups(heights, paint, rules_off, features_off);
     blocking_json(move || strokes::write(&folder, &groups)).await
 }
 
@@ -3797,9 +3800,10 @@ async fn mc_read_strokes<R: Runtime>(
     heights: Option<strokes::Squares>,
     paint: Option<strokes::Squares>,
     rules_off: Option<strokes::Squares>,
+    features_off: Option<strokes::Squares>,
 ) -> CliResult {
     let cache = thumb_cache_dir(&app);
-    let groups = stroke_groups(heights, paint, rules_off);
+    let groups = stroke_groups(heights, paint, rules_off, features_off);
     blocking_json(move || {
         let cache = cache.ok_or("no cache directory to write the squares to")?;
         strokes::read_to_cache(&folder, &groups, &cache)
