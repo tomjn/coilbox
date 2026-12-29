@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::ground_picture::{Ground, SOLID};
 use crate::heightmap;
+use crate::landforms::Landform;
 use crate::patch_ground::{self, stamp, Patch};
 use crate::sidecar::CompileOpts;
 use crate::strokes::Squares;
@@ -243,6 +244,8 @@ struct MadeFrom<'a> {
     noclamp: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     strokes: Option<&'a Squares>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    landforms: Option<&'a [Landform]>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -314,6 +317,7 @@ pub(crate) fn apply(
         strokes: patches
             .and_then(patch_ground::Placed::strokes)
             .map(|strokes| &strokes.heights),
+        landforms: patches.and_then(patch_ground::Placed::landforms),
     })
     .map_err(|e| e.to_string())?;
 

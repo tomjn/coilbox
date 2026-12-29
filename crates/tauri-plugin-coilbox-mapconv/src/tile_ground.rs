@@ -19,6 +19,7 @@ use serde_json::Value;
 
 use crate::ground_picture::{Ground, SOLID};
 use crate::heightmap::{self, Words};
+use crate::landforms::Landform;
 use crate::sea_floor::SeaFloor;
 use crate::sidecar::CompileOpts;
 use crate::strokes::Squares;
@@ -928,6 +929,8 @@ struct MadeFrom<'a> {
     patches: Option<&'a [patch_ground::Patch]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     strokes: Option<&'a Squares>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    landforms: Option<&'a [Landform]>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -1010,6 +1013,7 @@ pub fn apply(
         strokes: over
             .and_then(patch_ground::Placed::strokes)
             .map(|strokes| &strokes.heights),
+        landforms: over.and_then(patch_ground::Placed::landforms),
     })
     .map_err(|e| e.to_string())?;
 

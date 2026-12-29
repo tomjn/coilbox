@@ -8,6 +8,7 @@ use std::path::Path;
 use image::{imageops, GrayImage};
 
 use crate::heightmap::Words;
+use crate::landforms::{self, Landform};
 use crate::patch_ground::{Lie, Placed};
 use crate::strokes::Strokes;
 use crate::tile_ground::height_of;
@@ -144,7 +145,7 @@ fn alpha_at(alpha: &GrayImage, (u, v): (f64, f64), size: (f64, f64)) -> f64 {
 impl Placed {
     /// Whether nothing is put on the ground.
     pub fn is_empty(&self) -> bool {
-        self.patches.is_empty() && self.strokes().is_none()
+        self.patches.is_empty() && self.strokes().is_none() && self.landforms().is_none()
     }
 
     /// The strokes, where any square is sculpted.
@@ -153,19 +154,24 @@ impl Placed {
         strokes.filter(|strokes| !strokes.heights.is_empty())
     }
 
-    /// Whether the heights change, by a patch with a heightmap or by a stroke.
+    /// The ramps and paths, where there are any.
+    pub(crate) fn landforms(&self) -> Option<&[Landform]> {
+        Some(self.landforms.as_slice()).filter(|list| !list.is_empty())
+    }
+
+    /// Whether the heights change, by a patch with a heightmap, a stroke, a ramp or a path.
     pub fn have_heights(&self) -> bool {
-        self.patches_have_heights() || self.strokes().is_some()
+        self.patches_have_heights() || self.strokes().is_some() || self.landforms().is_some()
     }
 
     fn patches_have_heights(&self) -> bool {
         self.patches.iter().any(|patch| patch.heights.is_some())
     }
 
-    /// Puts the heights of the patches and then the strokes in `words`, those of a map with
-    /// `columns` by `rows` samples on `range`, and answers the range that they are on now.
-    /// That is wider where a patch goes higher or lower, and a stroke never makes it so.
-    /// Where it is not, the words outside the patches and the strokes stay.
+    /// Puts the heights of the patches, then the strokes, then the ramps and paths in
+    /// `words`, those of a map with `columns` by `rows` samples on `range`, and answers the
+    /// range that they are on now. That is wider where a patch goes higher or lower, and
+    /// nothing else makes it so. Where it is not, the words outside all of these stay.
     ///
     /// A patch with no heightmap changes nothing.
     pub fn raise(
@@ -178,6 +184,9 @@ impl Placed {
         let (mut words, range) = self.raise_by_patches(words, size, range, cancel)?;
         if let Some(strokes) = self.strokes() {
             strokes.lay(Path::new(&self.folder), &mut words, size, range, cancel)?;
+        }
+        if let Some(list) = self.landforms() {
+            landforms::lay(list, &mut words, size, range, cancel)?;
         }
         Ok((words, range))
     }

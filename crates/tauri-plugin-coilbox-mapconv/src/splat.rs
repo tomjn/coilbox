@@ -363,7 +363,7 @@ pub fn dnts_png(kind: Dnts, cache: &Path) -> Result<Vec<u8>, String> {
 // Noise. Every function here repeats with a whole number of cells per unit, so
 // a texture sampled over 0 to 1 tiles without a seam.
 
-fn hash(x: i64, y: i64, seed: u32) -> u32 {
+pub(crate) fn hash(x: i64, y: i64, seed: u32) -> u32 {
     let mut h = (x as u32).wrapping_mul(0x8da6_b343)
         ^ (y as u32).wrapping_mul(0xd816_3841)
         ^ seed.wrapping_mul(0xcb1a_b31f);
@@ -377,7 +377,7 @@ fn unit(h: u32) -> f64 {
     f64::from(h) / f64::from(u32::MAX)
 }
 
-fn smooth(t: f64) -> f64 {
+pub(crate) fn smooth(t: f64) -> f64 {
     t * t * (3.0 - 2.0 * t)
 }
 

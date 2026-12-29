@@ -12,6 +12,7 @@ use serde_json::{json, Value};
 
 use crate::archive::archive_root;
 use crate::heightmap::{self, Convert};
+use crate::landforms::Landform;
 use crate::patch_ground::{self, Patch};
 use crate::sea_floor::SeaFloor;
 use crate::sidecar::CompileOpts;
@@ -50,6 +51,9 @@ pub struct Cut {
     /// The heights that the author sculpted.
     #[serde(default)]
     strokes: Option<Strokes>,
+    /// The ramps and paths, over the strokes.
+    #[serde(default)]
+    landforms: Vec<Landform>,
     #[serde(default)]
     blend: u32,
     /// What the map's water has the sea floor painted for, by the page's settings.
@@ -345,6 +349,7 @@ impl Cut {
                 patches: self.patches.clone(),
                 paint: None,
                 strokes: self.strokes.clone(),
+                landforms: self.landforms.clone(),
             }),
         };
         let source = Source {
