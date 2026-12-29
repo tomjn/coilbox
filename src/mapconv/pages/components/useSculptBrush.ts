@@ -7,11 +7,12 @@
  * the brush has heights of its own, which it draws on the view and finds the ground with.
  */
 
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 
 import type { HeightRect } from "@/lib/mapScene";
 import { amountsOf, isRound, type ShapeName } from "../../brushShapes";
 import { brushPlaces } from "../../brushStamps";
+import { type Painted, type PaintMoves, PaintStroke } from "../../groundPaint";
 import { hidesGround, kindOver, layLandforms } from "../../landforms";
 import type { Landform, MapPoint } from "../../mapDoc";
 import type { Heights } from "../../playability";
@@ -56,7 +57,16 @@ export interface SculptBrush extends GroundBrush<ShapeName> {
   passes: number;
   /** The height that Level goes to, or null for the one where the stroke starts. */
   levelHeight: number | null;
-  onStroke: (moves: StrokeMoves) => void;
+  /** What a stroke lays down as well, or null for nothing. */
+  paint: {
+    /** The paint now. */
+    painted: Painted;
+    /** The id of the material. */
+    material: string;
+    /** How much of it there is in the middle of the brush, from 0 to 1. */
+    strength: number;
+  } | null;
+  onStroke: (moves: StrokeMoves, paint: PaintMoves | null) => void;
   /** The end of the range that held a stroke back, or null, once it is over. */
   onReached: (end: "min" | "max" | null) => void;
   /** What hides some of the ground that a stroke changed, or null, once it is over. */
@@ -84,7 +94,7 @@ export function useSculptBrush(opts: SculptBrush): void {
   latest.current = opts;
 
   const start = (at: MapPoint | null, shiftKey: boolean): BrushWork | null => {
-    const { heights, bare, under, changes, landforms, way } = opts;
+    const { heights, bare, under, changes, landforms, way, paint } = opts;
     if (!heights || !bare || !under) return null;
     /** The height that this stroke of Level goes to. */
     let target = 0;
@@ -98,6 +108,14 @@ export function useSculptBrush(opts: SculptBrush): void {
       target = to;
     }
     const stroke = new Stroke(under, changes, bare.words);
+    const map = { width: opts.worldWidth, height: opts.worldHeight };
+    const paints =
+      paint &&
+      new PaintStroke(paint.painted, paint.material, paint.strength, map);
+    /** The parts that were painted since they were last drawn. */
+    let done: HeightRect[] = [];
+    /** The last stamp of paint. A stroke lays down no more while the pointer is still. */
+    let last = "";
     /** What the view shows of the stroke, with the ramps and paths over it. */
     const shown = landforms.length > 0 ? heights.words.slice() : stroke.words;
     /** The parts of the ground that the stroke moved since they were last drawn. */
@@ -126,6 +144,12 @@ export function useSculptBrush(opts: SculptBrush): void {
             ? stroke.level(places, radius, target, by, turned)
             : stroke.stamp(places, radius, way === "raise" ? by : -by, turned);
       for (const rect of rects) addRect(moved, rect);
+      const [{ x, z }] = places;
+      const stamp = `${x},${z},${angle},${radius}`;
+      if (!paints || stamp === last) return;
+      last = stamp;
+      for (const rect of paints.stamp(places, radius, turned))
+        addRect(done, rect);
     };
 
     /** Where a round brush last worked. */
@@ -166,11 +190,15 @@ export function useSculptBrush(opts: SculptBrush): void {
           handle?.heights?.show(shown, rect);
         }
         moved = [];
+        if (paints)
+          for (const rect of done) handle?.paint?.show(paints.squares, rect);
+        done = [];
       },
       drop: () => {
         const { handle, heights } = latest.current;
         if (heights)
           for (const rect of drawn) handle?.heights?.show(heights.words, rect);
+        if (paints) handle?.paint?.drop();
       },
       end: () => {
         const { landforms, bare, onReached, onCovered, onStroke } =
@@ -178,16 +206,24 @@ export function useSculptBrush(opts: SculptBrush): void {
         onReached(stroke.reached);
         const moves = stroke.moves();
         onCovered(bare && coveredBy(moves, landforms, bare));
-        return moves.size > 0 ? () => onStroke(moves) : null;
+        const painted = paints?.moves() ?? null;
+        return moves.size > 0 || painted
+          ? () => onStroke(moves, painted)
+          : null;
       },
     };
   };
 
   const { heights, bare, under } = opts;
+  const painted = opts.paint?.painted;
+  const on = useMemo(
+    () => (painted ? { heights, painted } : heights),
+    [heights, painted],
+  );
   useGroundBrush({
     ...opts,
     name: "map-sculpt-brush",
-    on: heights,
+    on,
     ground: heights,
     heightAt: heights && ((at) => heightOn(heights.words, heights, at)),
     picks: opts.way === "level",

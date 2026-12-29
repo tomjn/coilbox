@@ -44,12 +44,14 @@ const m = vi.hoisted(() => ({
   view: {} as {
     materials?: ShownMaterials | null;
     rulesOff?: PaintSquares;
+    groundPaint?: PaintSquares;
     shoreNear?: Uint8Array | null;
   },
   /** The files whose stamps Compile looks at. */
   stamped: [] as string[],
   read: vi.fn(),
   readStrokes: vi.fn(),
+  images: vi.fn(),
   write: vi.fn(),
   brush: null as null | PaintBrush,
   weights: vi.fn(async (_: object) => ({
@@ -86,6 +88,11 @@ vi.mock("../bindings", () => ({
   mcCleanStrokes: async () => ({ removed: [] }),
   mcReadStrokes: m.readStrokes,
   mcWriteStrokes: m.write,
+  mcMirrorPreview: async () => ({
+    ...{ picture: "p.png", heights: "mirror-hf.bin" },
+    ...{ width: 129, height: 129 },
+  }),
+  mcMirrorImages: m.images,
   mcCleanPatches: async () => ({ removed: [] }),
   mcAddMaterial: m.add,
   mcCleanMaterials: async () => ({ removed: [] }),
@@ -262,6 +269,7 @@ afterEach(() => {
   });
   for (const mock of [m.add, m.compile, m.read, m.write, m.readStrokes])
     mock.mockReset();
+  m.images.mockReset();
   m.weights.mockClear();
   vi.unstubAllGlobals();
 });
@@ -450,5 +458,108 @@ describe("Keep a rule off", () => {
     expect(
       await screen.findByText(/Automatic ground is kept off cannot be read/),
     ).toBeTruthy();
+  });
+});
+
+describe("Make symmetric", () => {
+  const [PAINT, OFF, NEW_PAINT, NEW_OFF] = ["b", "c", "d", "e"].map((letter) =>
+    letter.repeat(64),
+  );
+  const start = async () => {
+    m.doc = ruled({
+      symmetry: "eastWest",
+      strokes: {
+        ...{ order: ["sand"], paint: { "0,0": PAINT } },
+        rulesOff: { "0,0": OFF },
+      },
+    });
+    m.readStrokes.mockImplementation(async (asked: object) => ({
+      ...{ file: "strokes.bin", damaged: [] },
+      squares: ["paint", "rulesOff"]
+        .filter((of) => of in asked)
+        .map((of) => ({ of, key: "0,0", bytes: PLANE })),
+    }));
+    const squares = new Uint8Array(2 * PLANE);
+    squares[0] = 100;
+    squares[PLANE] = 200;
+    // The kept side is all under water.
+    const sea = new Uint16Array(129 * 129);
+    vi.stubGlobal("fetch", async (url: string) => ({
+      arrayBuffer: async () =>
+        (url.includes("mirror-hf") ? sea : squares).buffer.slice(0),
+    }));
+    await setup();
+    await waitFor(() => expect(shown("paint")).toEqual([100, 0]));
+    fireEvent.click(button("Symmetry"));
+    const make = await screen.findByRole("button", { name: "Make symmetric" });
+    await waitFor(() => expect(make).toHaveProperty("disabled", false));
+    await waitFor(() => expect(hasShore()).toBe(true));
+    fireEvent.click(make);
+    await screen.findByRole("button", { name: "Keep" });
+  };
+  const hasShore = () => m.view.shoreNear?.some((near) => near > 0);
+  /** The first value of the map and the one that it is mirrored to. */
+  const shown = (of: "paint" | "rulesOff") => {
+    const squares = of === "paint" ? m.view.groundPaint : m.view.rulesOff;
+    return [squares?.get("0,0")?.[0], squares?.get("1,0")?.[127] ?? 0];
+  };
+
+  it("shows the paint, the rules and the shore as Keep leaves them", async () => {
+    await start();
+    await waitFor(() => expect(shown("paint")).toEqual([100, 100]));
+    expect(shown("rulesOff")).toEqual([200, 200]);
+    await waitFor(() => expect(hasShore()).toBe(false));
+    expect(m.write).not.toHaveBeenCalled();
+    fireEvent.click(button("Cancel"));
+    await waitFor(() => expect(shown("paint")).toEqual([100, 0]));
+    await waitFor(() => expect(hasShore()).toBe(true));
+  });
+
+  it("writes both once, and names them in the same step", async () => {
+    m.images.mockResolvedValue({ files: ["/m/t-sym.png", "/m/h-sym.png"] });
+    await start();
+    m.write.mockResolvedValue({
+      ...{ heights: {}, paint: { "1,0": NEW_PAINT } },
+      rulesOff: { "1,0": NEW_OFF },
+    });
+    fireEvent.click(button("Keep"));
+    await waitFor(() =>
+      expect(saved()?.strokes).toEqual({
+        order: ["sand"],
+        paint: { "0,0": PAINT, "1,0": NEW_PAINT },
+        rulesOff: { "0,0": OFF, "1,0": NEW_OFF },
+      }),
+    );
+    expect(m.write).toHaveBeenCalledTimes(1);
+    const [asked] = m.write.mock.calls[0];
+    expect(Object.keys(asked)).toEqual(["folder", "paint", "rulesOff"]);
+    expect(Object.keys(asked.paint)).toEqual(["1,0"]);
+    fireEvent.click(button("Undo"));
+    await waitFor(() =>
+      expect(saved()?.strokes).toEqual({
+        ...{ order: ["sand"], paint: { "0,0": PAINT } },
+        rulesOff: { "0,0": OFF },
+      }),
+    );
+  });
+
+  it("writes nothing where a square of paint cannot be read", async () => {
+    await start();
+    cleanup();
+    m.readStrokes.mockResolvedValue({
+      ...{ file: "", squares: [] },
+      damaged: [{ of: "paint", key: "0,0", why: "it is not there" }],
+    });
+    await setup();
+    fireEvent.click(button("Symmetry"));
+    const make = await screen.findByRole("button", { name: "Make symmetric" });
+    await waitFor(() => expect(make).toHaveProperty("disabled", false));
+    fireEvent.click(make);
+    fireEvent.click(await screen.findByRole("button", { name: "Keep" }));
+    expect(
+      (await screen.findAllByText(/painted ground cannot be read/)).length,
+    ).toBeGreaterThan(0);
+    expect(m.images).not.toHaveBeenCalled();
+    expect(m.saved).toEqual([]);
   });
 });

@@ -7,7 +7,20 @@ import { createContext, useContext } from "react";
 
 import type { ShapeChoice } from "../../brushStamps";
 import type { Landform } from "../../mapDoc";
+import type { MaterialsState } from "../../useMaterials";
 import type { SculptWay } from "./useSculptBrush";
+
+/** Paint as well: whether it is on, and its material. */
+export interface PaintAsWell {
+  on: boolean;
+  setOn: (on: boolean) => void;
+  /** The id of the material, which the Paint tool has too. */
+  material: string;
+  setMaterial: (id: string) => void;
+  /** The ids that can be chosen, or null for all. */
+  only: readonly string[] | null;
+  pictures: MaterialsState["pictures"];
+}
 
 export interface SculptToolState {
   /** What the brush does to the ground. */
@@ -21,6 +34,8 @@ export interface SculptToolState {
   /** From 1 to 100. */
   strength: number;
   setStrength: (strength: number) => void;
+  /** The material that a stroke lays down as well. */
+  paint: PaintAsWell;
   /** The height that Level goes to, or null while none is set. */
   levelHeight: number | null;
   setLevelHeight: (height: number | null) => void;
@@ -61,6 +76,14 @@ const NONE: SculptToolState = {
   setRadius: () => {},
   strength: FIRST_BRUSH.strength,
   setStrength: () => {},
+  paint: {
+    on: false,
+    setOn: () => {},
+    material: "",
+    setMaterial: () => {},
+    only: null,
+    pictures: new Map(),
+  },
   levelHeight: null,
   setLevelHeight: () => {},
   reached: null,

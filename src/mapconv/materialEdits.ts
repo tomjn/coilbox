@@ -12,6 +12,7 @@ import type {
   GroundMaterials,
   MaterialKind,
   Squares,
+  StrokeKind,
 } from "./bindings";
 import { isPainted } from "./groundPaint";
 import {
@@ -22,6 +23,7 @@ import {
   RULES,
   type RuleName,
 } from "./mapDoc";
+import { withSculpting } from "./strokeHeights";
 import { normalRot } from "./symmetry";
 
 /** Elmos that a new material's picture covers. One of coilbox's own has a pixel for each. */
@@ -195,6 +197,22 @@ export function withRulesOff(doc: MapDoc, squares: Squares): MapDoc {
     ...rest,
     ...(Object.keys(next).length > 0 && { strokes: next }),
   } as MapDoc;
+}
+
+/** The document with the squares that its own became, of the kinds that it had. */
+export function withRemade(
+  doc: MapDoc,
+  { heights, paint, rulesOff }: Record<StrokeKind, Squares>,
+): MapDoc {
+  let next = withSculpting(doc, heights);
+  if (isPainted(doc))
+    next = paintWith(next, {
+      squares: paint,
+      order: doc.strokes?.order ?? [],
+      material: null,
+    });
+  if (doc.strokes?.rulesOff) next = withRulesOff(next, rulesOff);
+  return next;
 }
 
 export type MaterialChange = Partial<

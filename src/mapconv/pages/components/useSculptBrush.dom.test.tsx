@@ -7,6 +7,7 @@ import { renderHook } from "@testing-library/react";
 import * as THREE from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
+import { NO_PAINT, type PaintMoves } from "../../groundPaint";
 import { layLandforms } from "../../landforms";
 import type { Path, Ramp } from "../../mapDoc";
 import { heightsOf } from "../../playability";
@@ -62,17 +63,21 @@ function mount(change: Partial<SculptBrush> = {}) {
   const scene = new THREE.Scene();
   const show = vi.fn();
   const near = vi.fn();
+  const showPaint = vi.fn();
+  const dropPaint = vi.fn();
   const render = vi.fn();
   const handle = {
     renderer: { domElement: dom, getSize: (v: THREE.Vector2) => v.set(1, 1) },
     ...{ camera, controls, scene, scale: SCALE, render },
     heights: { width: 129, height: 129, show, near },
+    paint: { show: showPaint, drop: dropPaint },
   } as unknown as MapScene3D;
   const ground = level();
-  const onStroke = vi.fn((_: StrokeMoves) => {});
+  const onStroke = vi.fn((_: StrokeMoves, _paint: PaintMoves | null) => {});
   const props: SculptBrush = {
     ...{ handle, active: true, worldWidth: WORLD, worldHeight: WORLD },
     ...{ symmetry: "none", heights: ground, under: ground, changes: null },
+    paint: null,
     ...{ radius: 80, speed: 64, way: "raise", passes: 30, levelHeight: null },
     ...{ onStroke, onReached: vi.fn(), onPickHeight: vi.fn() },
     ...{ bare: change.heights ?? ground, landforms: [], onCovered: vi.fn() },
@@ -92,7 +97,7 @@ function mount(change: Partial<SculptBrush> = {}) {
   };
   return {
     ...{ hook, props, dom, controls, show, near, render, onStroke, ground },
-    ...{ send, moved, scene },
+    ...{ send, moved, scene, showPaint, dropPaint },
   };
 }
 
@@ -205,6 +210,54 @@ describe("a stroke that is given up", () => {
     expect(scene.getObjectByName("map-sculpt-brush")).toBeUndefined();
     expect(controls.enabled).toBe(true);
     expect(onStroke).not.toHaveBeenCalled();
+  });
+});
+
+describe("Paint as well", () => {
+  const paint = { painted: NO_PAINT, material: "rock", strength: 0.5 };
+  /** How much of the paint there is in the middle of a value. */
+  const laid = (moves: PaintMoves | null, x: number, z: number) => {
+    const [column, row] = [Math.floor(x / 4), Math.floor(z / 4)];
+    const key = `${Math.floor(column / 128)},${Math.floor(row / 128)}`;
+    const all = moves?.amounts.get(key);
+    return all?.[(row % 128) * 128 + (column % 128)] ?? 0;
+  };
+
+  it("lays down its largest share by Strength, however long the press is", () => {
+    const { send, moved, onStroke, showPaint } = mount({
+      ...{ paint, symmetry: "eastWest" },
+    });
+    send("pointerdown", 200, 304);
+    frame(50);
+    expect(showPaint).toHaveBeenCalled();
+    showPaint.mockClear();
+    for (let n = 0; n < 10; n++) frame(100);
+    // The ground goes on and the paint does not.
+    expect(showPaint).not.toHaveBeenCalled();
+    send("pointerup", 200, 304);
+    expect(moved(200, 304)).toBeGreaterThan(60);
+    const [, moves] = onStroke.mock.calls[0];
+    expect(moves?.material).toBe("rock");
+    expect(laid(moves, 200, 304)).toBeCloseTo(0.5, 1);
+    expect(laid(moves, 200, 304)).toBeLessThanOrEqual(0.5);
+    expect(laid(moves, 823, 304)).toBe(laid(moves, 200, 304));
+    expect(laid(moves, 200, 392)).toBe(0);
+  });
+
+  it("is a stroke where the ground does not move, and goes on Escape", () => {
+    const { send, onStroke, dropPaint } = mount({
+      ...{ paint, way: "level", levelHeight: 0 },
+    });
+    send("pointerdown", 512, 512);
+    frame(100);
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(dropPaint).toHaveBeenCalledTimes(1);
+    send("pointerup", 512, 512);
+    expect(onStroke).not.toHaveBeenCalled();
+    send("pointerdown", 512, 512);
+    frame(100);
+    send("pointerup", 512, 512);
+    expect(onStroke.mock.calls[0][1]?.amounts.size).toBe(4);
   });
 });
 

@@ -12,6 +12,7 @@ import {
 import { afterEach, expect, it, vi } from "vitest";
 import { SHAPES } from "../../brushShapes";
 import type { ShapeChoice } from "../../brushStamps";
+import { NO_PAINT } from "../../groundPaint";
 import { BrushShapeFields } from "./BrushShapeFields";
 import { useSculptToolState } from "./useSculptToolState";
 
@@ -60,13 +61,20 @@ it("takes no angle where the typed one does not count", () => {
 
 const mount = (storage = memoryStorage()) => {
   const ground = { heights: null, bare: null, under: null };
-  const sculpted = { changes: null, ready: true, error: null } as never;
+  const sculpted = {
+    ...{ changes: null, ready: true, error: null, painted: NO_PAINT },
+  } as never;
+  const paint = {
+    ...{ on: false, setOn: () => {}, material: "sand" },
+    setMaterial: () => {},
+  };
+  const materials = { brush: null, brushError: null, pictures: new Map() };
   const map = { worldWidth: 1024, worldHeight: 1024, handle: null };
   return renderHook(
     () =>
       useSculptToolState({
         ...{ ground, sculpted, ...map, whyNot: null, flat: false },
-        ...{ active: false, symmetry: "none" },
+        ...{ active: false, symmetry: "none", paint, materials },
       }),
     {
       wrapper: ({ children }) => (
