@@ -244,9 +244,21 @@ function visitRamp(ramp: Ramp, rect: HeightRect, visit: Visit) {
   const { from, to, width, side, runIn, runOut } = ramp;
   const length = rampLength(ramp);
   const [ux, uz] = [(to.x - from.x) / length, (to.z - from.z) / length];
-  for (let z = rect.z0; z < rect.z1; z++)
-    for (let x = rect.x0; x < rect.x1; x++) {
-      const [px, pz] = [x * STEP - from.x, z * STEP - from.z];
+  const out = width / 2 + side;
+  for (let z = rect.z0; z < rect.z1; z++) {
+    const pz = z * STEP - from.z;
+    // The part of the row that the ramp and its sides cross, and a sample more each way. Most
+    // of the box round a long slanted ramp is not on it.
+    let [first, last] = [rect.x0, rect.x1];
+    if (uz !== 0) {
+      const ends = [pz * ux - out, pz * ux + out].map(
+        (across) => (from.x + across / uz) / STEP,
+      );
+      first = Math.max(first, Math.floor(Math.min(...ends)) - 1);
+      last = Math.min(last, Math.ceil(Math.max(...ends)) + 2);
+    }
+    for (let x = first; x < last; x++) {
+      const px = x * STEP - from.x;
       const s = px * ux + pz * uz;
       const across = px * uz - pz * ux;
       const d = across < 0 ? -across : across;
@@ -258,6 +270,7 @@ function visitRamp(ramp: Ramp, rect: HeightRect, visit: Visit) {
       const rise = to.height - from.height;
       visit(x, z, share, from.height + (rise * along) / length);
     }
+  }
 }
 
 function visitPath(
