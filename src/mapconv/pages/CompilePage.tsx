@@ -3335,6 +3335,10 @@ export default function CompilePage() {
     landforms: mapDoc.doc.landforms,
     tiles: tileGround.art?.owners ?? null,
     madeOf: ownGround,
+    places: [
+      ...placedStarts,
+      ...(savedSpots.length > 0 ? savedSpots : metalSpots),
+    ].map(({ x, z }) => ({ x, z })),
     flat: !advanced.heightmap.trim(),
     paint: {
       ...{ on: paintsAsWell, setOn: setPaintsAsWell, material: paintMaterial },
@@ -3343,9 +3347,10 @@ export default function CompilePage() {
     materials,
     whyNot: groundWhyNot,
   });
-  // Weather the whole map has a preview too. Only one of the two can be open.
-  const { weather } = sculptTool;
-  const previewing = make.preview !== null || weather.preview !== null;
+  // Weather the whole map and Decks have a preview too. Only one of the three can be open.
+  const { weather, decks } = sculptTool;
+  const previewing =
+    make.preview !== null || weather.preview !== null || decks.preview !== null;
   const { features: ownFeatures, overlays: ownOverlays } = mapDoc.doc;
   // The game puts features on the points too.
   const allPlaced = useMemo(
@@ -4847,6 +4852,7 @@ export default function CompilePage() {
                           mirroredView
                             ? (mirroredGround.heights ?? mirroredView)
                             : (weather.preview ??
+                              decks.preview ??
                               raisedNow ??
                               viewHeights.current)
                         }
@@ -4971,7 +4977,7 @@ export default function CompilePage() {
                                       value={{
                                         ...sculptTool,
                                         // The other preview shows other ground.
-                                        weatherOff:
+                                        wholeMapOff:
                                           make.preview !== null ||
                                           make.busy !== null,
                                       }}
@@ -5032,7 +5038,11 @@ export default function CompilePage() {
                             : t`Needs a heightmap, under Terrain.`
                         }
                         disabled={
-                          !mapDoc.ready || running || writing || weather.asked
+                          !mapDoc.ready ||
+                          running ||
+                          writing ||
+                          weather.asked ||
+                          decks.asked
                         }
                       />
                     </SymmetrySection>
@@ -5064,7 +5074,8 @@ export default function CompilePage() {
                         publishing ||
                         make.preview !== null ||
                         make.busy !== null ||
-                        weather.asked
+                        weather.asked ||
+                        decks.asked
                       }
                       onApply={() => void applySize()}
                     />
@@ -5893,6 +5904,21 @@ export default function CompilePage() {
                   </Button>
                 </BarTip>
                 <Button size="sm" variant="outline" onClick={weather.cancel}>
+                  <Trans>Cancel</Trans>
+                </Button>
+              </>
+            )}
+            {decks.preview && (
+              <>
+                <span className="min-w-0 truncate text-xs text-muted-foreground">
+                  <Trans>Decks preview</Trans>
+                </span>
+                <BarTip tip={t`Keep`}>
+                  <Button size="sm" onClick={decks.keep} disabled={decks.busy}>
+                    <Trans>Keep</Trans>
+                  </Button>
+                </BarTip>
+                <Button size="sm" variant="outline" onClick={decks.cancel}>
                   <Trans>Cancel</Trans>
                 </Button>
               </>

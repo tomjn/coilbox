@@ -9,10 +9,11 @@ import { asShape } from "../../brushShapes";
 import type { ShapeChoice } from "../../brushStamps";
 import { landformMaterials, onlyMaterials } from "../../landformPaint";
 import { hidesGround } from "../../landforms";
-import type { Landform } from "../../mapDoc";
+import type { Landform, MapPoint } from "../../mapDoc";
 import type { LaidMaterials } from "../../materialsAt";
 import type { SquareOwners } from "../../tileGround";
 import { useChosenShape } from "../../useBrushShapes";
+import { useDecks } from "../../useDecks";
 import type { MaterialsState } from "../../useMaterials";
 import type { SculptedGround } from "../../useStrokes";
 import { useWeather } from "../../useWeather";
@@ -31,6 +32,7 @@ export const LEAST_RADIUS = 8;
 export const BRUSH_SETTING = "mapconv.compile.sculptBrush";
 
 const NO_LANDFORMS: Landform[] = [];
+const NO_PLACES: MapPoint[] = [];
 
 export function useSculptToolState({
   ground,
@@ -40,6 +42,7 @@ export function useSculptToolState({
   landforms = NO_LANDFORMS,
   tiles,
   madeOf,
+  places = NO_PLACES,
   paint,
   materials,
   active,
@@ -59,10 +62,12 @@ export function useSculptToolState({
   tiles: SquareOwners | null;
   /** What the ground is made of beside the tiles. */
   madeOf: LaidMaterials;
+  /** The starts and the metal spots, which stay flat on a deck. */
+  places?: readonly MapPoint[];
   paint: Omit<PaintAsWell, "only" | "pictures">;
   materials: Pick<MaterialsState, "brush" | "brushError" | "pictures">;
 }): SculptToolState {
-  const [way, setWay] = useState<SculptToolState["way"]>("raise");
+  const [chosen, setWay] = useState<SculptToolState["way"]>("raise");
   const [saved, setSaved] = useSetting<SavedBrush>(BRUSH_SETTING, FIRST_BRUSH);
   const { radius, strength, angle, angleWay } = saved;
   const { list, read } = useChosenShape(saved.shape);
@@ -87,17 +92,26 @@ export function useSculptToolState({
   const speed = (radius * strength) / 100;
   const isOpen = active && whyNot === null && sculpted.ready;
   const [wholeStrength, setWholeStrength] = useState(100);
-  const { weathering, onWeathered, ...weather } = useWeather({
-    on: isOpen && way === "weather",
+  const whole = {
     ...{ heights: ground, changes, landforms, tiles, materials: madeOf },
     materialsReady: sculpted.paintReady && sculpted.rulesReady,
-    ...{ symmetry: view.symmetry, strength: wholeStrength, add: sculpted.add },
+    ...{ symmetry: view.symmetry, add: sculpted.add },
+  };
+  const decks = useDecks({
+    ...{ ...whole, places, on: isOpen && chosen === "decks" },
+  });
+  // It goes from the list with the last metal of the map.
+  const way = chosen === "decks" && !decks.canHave ? "raise" : chosen;
+  const { weathering, onWeathered, ...weather } = useWeather({
+    on: isOpen && way === "weather",
+    ...{ ...whole, strength: wholeStrength },
   });
   useSculptBrush({
     ...view,
     ...{ worldWidth, worldHeight, changes, radius },
     active:
       isOpen &&
+      way !== "decks" &&
       // The view shows other ground than the brush would work on.
       weather.preview === null &&
       // Also while the picture of the paint is copied, or a drag would turn the camera.
@@ -151,6 +165,7 @@ export function useSculptToolState({
       strength: wholeStrength,
       setStrength: (n) => setWholeStrength(Math.min(100, Math.max(1, n))),
     },
+    decks,
     setShape: (next) => setSaved({ ...saved, ...next }),
     reached: tells && held?.on === range ? held.end : null,
     // It hides nothing once it is deleted, or set to raise the ground.
