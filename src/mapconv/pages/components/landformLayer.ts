@@ -1,7 +1,7 @@
 /**
- * The lines of the selected ramp or path on the Compile page's 3D view (issue #7356): along
- * its middle and down both sides, a disc at each end of a ramp, and how steep it is. The
- * copies that change with it are dashed.
+ * The lines of the selected ramp or path on the Compile page's 3D view (issues #7356 and
+ * #7357): along its middle and down both sides, a disc at each end of a ramp or each point of
+ * a path, and how steep a ramp is. The copies that change with it are dashed.
  */
 
 import { i18n } from "@lingui/core";
@@ -9,7 +9,7 @@ import * as THREE from "three";
 
 import type { MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
-import { pathPieces, rampAngle, rampCorners } from "../../landforms";
+import { pathPieces, pathSides, rampAngle, rampCorners } from "../../landforms";
 import type { Landform, MapPoint } from "../../mapDoc";
 import { LIFT_ELMOS } from "./boxLayer";
 import { createMarkLabels } from "./markLabel";
@@ -21,18 +21,30 @@ export const LANDFORM_ROOT_NAME = "map-landforms";
 /** How large the disc at an end of a ramp is, in elmos. */
 export const END_ELMOS = 32;
 const WHITE = 0xffffff;
+const GREEN = 0x86efac;
+/** The chosen point is larger, as the chosen corner of a start box is. */
+const CHOSEN_SCALE = 1.5;
 
 /** The angle of a ramp as it is shown. */
 export const angleText = (degrees: number): string =>
   `${i18n.number(degrees, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}°`;
 
 function linesOf(landform: Landform): GroundLines["lines"] {
-  if (landform.kind === "path") return pathPieces(landform).pieces;
+  if (landform.kind === "path")
+    return [...pathPieces(landform).pieces, ...pathSides(landform)];
   const corners = rampCorners(landform, true);
   return [
     ...corners.map((from, n) => ({ from, to: corners[(n + 1) % 4] })),
     { from: landform.from, to: landform.to },
   ];
+}
+
+/** What is drawn of the points of a path. */
+export interface PathMarks {
+  /** The number of the chosen point. */
+  chosen?: number | null;
+  /** The last point is where a click would put it. */
+  hanging?: boolean;
 }
 
 export interface LandformLayer {
@@ -41,6 +53,7 @@ export interface LandformLayer {
     selected: Landform | null,
     copies: readonly Landform[],
     heightAt: (at: MapPoint) => number,
+    marks?: PathMarks,
   ) => void;
   dispose: () => void;
 }
@@ -55,18 +68,22 @@ export function createLandformLayer(
   // Built in elmos, so everything takes the scene's elmo scale.
   root.scale.setScalar(handle.scale);
   const map = { width: worldWidth, height: worldHeight };
-  const lines: Record<"copy" | "selected", MarkLine> = {
+  const lines: Record<"copy" | "selected" | "preview", MarkLine> = {
     copy: markLine(handle, "copy", [], { elmo: 1 }),
     selected: markLine(handle, "selected", [], { elmo: 1 }),
+    preview: markLine(handle, "preview", [], { elmo: 1 }),
   };
   const ends = markDisc(END_ELMOS, WHITE, 16);
-  const discs = [ends.make(), ends.make()];
+  const discs: THREE.Mesh[] = [];
+  const next = markDisc(END_ELMOS, GREEN, 16);
+  const nextDisc = next.make();
   const middle = new THREE.Group();
-  root.add(lines.copy.object, lines.selected.object, ...discs, middle);
+  root.add(...Object.values(lines).map(({ object }) => object));
+  root.add(nextDisc, middle);
   const labels = createMarkLabels(handle, "map-landform-angle");
 
   return {
-    draw: (selected, copies, heightAt) => {
+    draw: (selected, copies, heightAt, marks = {}) => {
       if (!selected && copies.length === 0) {
         if (!root.parent) return;
         labels.set([]);
@@ -78,18 +95,44 @@ export function createLandformLayer(
         const { x, z } = worldToScene(at, worldWidth, worldHeight, 1);
         return [x, heightAt(at) + LIFT_ELMOS, z];
       };
-      const along = (landform: Landform) =>
-        linesOf(landform).flatMap((line) => alongGround(line, place, map));
+      const along = (lines: GroundLines["lines"]) =>
+        lines.flatMap((line) => alongGround(line, place, map));
       lines.copy.object.visible = copies.length > 0;
-      lines.copy.set(copies.flatMap(along));
+      lines.copy.set(copies.flatMap((copy) => along(linesOf(copy))));
       lines.selected.object.visible = selected !== null;
-      lines.selected.set(selected ? along(selected) : []);
       const ramp = selected?.kind === "ramp" ? selected : null;
-      for (const disc of discs) disc.visible = ramp !== null;
+      const path = selected?.kind === "path" ? selected : null;
+      const { hanging = false, chosen = null } = marks;
+      const points = path?.points ?? (ramp ? [ramp.from, ramp.to] : []);
+      lines.preview.object.visible = path !== null && hanging;
+      if (path && hanging) {
+        const { pieces, spans } = pathPieces(path);
+        const isNew = ({ span }: { span: number }) => span === spans.length - 1;
+        lines.preview.set(along(pieces.filter(isNew)));
+        lines.selected.set(
+          along([
+            ...pieces.filter((piece) => !isNew(piece)),
+            ...pathSides(path),
+          ]),
+        );
+      } else lines.selected.set(selected ? along(linesOf(selected)) : []);
+      const down = hanging ? points.slice(0, -1) : points;
+      while (discs.length < down.length) {
+        const disc = ends.make();
+        discs.push(disc);
+        root.add(disc);
+      }
+      for (const [n, disc] of discs.entries()) {
+        disc.visible = n < down.length;
+        if (!disc.visible) continue;
+        disc.position.set(...place(down[n]));
+        disc.scale.setScalar(path && n === chosen ? CHOSEN_SCALE : 1);
+      }
+      const last = points.at(-1);
+      nextDisc.visible = hanging && last !== undefined;
+      if (hanging && last) nextDisc.position.set(...place(last));
       if (ramp) {
         const { from, to } = ramp;
-        discs[0].position.set(...place(from));
-        discs[1].position.set(...place(to));
         middle.position.set(
           ...place({ x: (from.x + to.x) / 2, z: (from.z + to.z) / 2 }),
         );
@@ -106,6 +149,7 @@ export function createLandformLayer(
       labels.set([]);
       for (const line of Object.values(lines)) line.free();
       ends.dispose();
+      next.dispose();
       if (!root.parent) return;
       root.removeFromParent();
       handle.render();

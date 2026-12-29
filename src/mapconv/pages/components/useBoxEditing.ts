@@ -86,7 +86,11 @@ export interface BoxEditing {
 }
 
 /** The distance from `p` to the line segment from `a` to `b`. */
-function toSegment(p: ScreenPoint, a: ScreenPoint, b: ScreenPoint): number {
+export function toSegment(
+  p: ScreenPoint,
+  a: ScreenPoint,
+  b: ScreenPoint,
+): number {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const length = dx * dx + dy * dy;

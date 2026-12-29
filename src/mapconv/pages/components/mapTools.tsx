@@ -13,6 +13,7 @@ import {
   Pickaxe,
   Ruler,
   Shovel,
+  Spline,
   Sun,
   TreePine,
   TrendingUp,
@@ -25,6 +26,7 @@ import { FeatureToolPanel } from "./FeatureToolPanel";
 import { MeasureToolPanel } from "./MeasureToolPanel";
 import { MetalToolPanel } from "./MetalToolPanel";
 import { PatchToolPanel } from "./PatchToolPanel";
+import { PathToolPanel } from "./PathToolPanel";
 import { PointToolPanel } from "./PointToolPanel";
 import { RampToolPanel } from "./RampToolPanel";
 import { SculptToolPanel } from "./SculptToolPanel";
@@ -69,8 +71,7 @@ export const TOOL_GROUPS = [
 export interface MapTool {
   id: string;
   group: (typeof TOOL_GROUPS)[number]["id"];
-  /** The letter that picks the tool. G and C are kept for tools that change the
-   *  ground. */
+  /** The letter that picks the tool. G is kept for a tool that changes the ground. */
   hotkey: string;
   label: string;
   /** What the tool does, in one line, for the rail's tooltip. */
@@ -152,6 +153,20 @@ const rampTool: MapTool = {
   },
   icon: TrendingUp,
   panel: RampToolPanel,
+};
+
+const pathTool: MapTool = {
+  id: "path",
+  group: "ground",
+  hotkey: "C",
+  get label() {
+    return t`Path`;
+  },
+  get what() {
+    return t`Click the ground to draw a path, and press Enter to end it. Drag a point to move it, or click the line to put one in.`;
+  },
+  icon: Spline,
+  panel: PathToolPanel,
 };
 
 const metalTool: MapTool = {
@@ -247,6 +262,7 @@ export const MAP_TOOLS: MapTool[] = [
   patchesTool,
   sculptTool,
   rampTool,
+  pathTool,
   metalTool,
   pointsTool,
   featuresTool,
