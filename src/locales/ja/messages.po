@@ -31136,7 +31136,7 @@ msgstr "{view}ビューでのユニットの表示: {modeName}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
+msgid "How the <0>.smt</0> tile texture is compressed. It is a trade-off of file size, speed and quality:<1/>1: none (largest file, fastest build)<2/>2: fast (compares the last N tiles)<3/>3: insane (compares the whole map; smallest, very slow)<4/>4: high quality fast (recommended)"
 msgstr "<0>.smt</0> タイルテクスチャの圧縮方法。ファイルサイズ、速度、品質のトレードオフです：<1/>1 — なし（ファイル最大、ビルド最速）<2/>2 — 高速（直近 N 個のタイルを比較）<3/>3 — 最高圧縮（マップ全体を比較。最小、非常に遅い）<4/>4 — 高品質・高速（推奨）"
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx

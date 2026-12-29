@@ -31136,7 +31136,7 @@ msgstr "Як вигляд {view} малює юніт: {modeName}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
+msgid "How the <0>.smt</0> tile texture is compressed. It is a trade-off of file size, speed and quality:<1/>1: none (largest file, fastest build)<2/>2: fast (compares the last N tiles)<3/>3: insane (compares the whole map; smallest, very slow)<4/>4: high quality fast (recommended)"
 msgstr "Як стискається текстура плиток <0>.smt</0> – компроміс між розміром файлу, швидкістю і якістю:<1/>1 – без стиснення (найбільший файл, найшвидша збірка)<2/>2 – швидке (порівнює останні N плиток)<3/>3 – шалене (порівнює всю мапу; найменший файл, дуже повільно)<4/>4 – якісне швидке (рекомендовано)"
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx

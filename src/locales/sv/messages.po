@@ -31136,7 +31136,7 @@ msgstr "Hur vyn {view} ritar enheten: {modeName}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
+msgid "How the <0>.smt</0> tile texture is compressed. It is a trade-off of file size, speed and quality:<1/>1: none (largest file, fastest build)<2/>2: fast (compares the last N tiles)<3/>3: insane (compares the whole map; smallest, very slow)<4/>4: high quality fast (recommended)"
 msgstr "Hur <0>.smt</0>-plattexturen komprimeras — en avvägning mellan filstorlek, hastighet och kvalitet:<1/>1 — ingen (största filen, snabbast bygge)<2/>2 — snabb (jämför de senaste N plattorna)<3/>3 — vansinnig (jämför hela kartan, minst, mycket långsam)<4/>4 — hög kvalitet, snabb (rekommenderas)"
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx

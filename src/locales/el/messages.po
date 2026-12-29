@@ -31136,7 +31136,7 @@ msgstr "Πώς η προβολή {view} σχεδιάζει τη μονάδα: {m
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
+msgid "How the <0>.smt</0> tile texture is compressed. It is a trade-off of file size, speed and quality:<1/>1: none (largest file, fastest build)<2/>2: fast (compares the last N tiles)<3/>3: insane (compares the whole map; smallest, very slow)<4/>4: high quality fast (recommended)"
 msgstr "Πώς συμπιέζεται η υφή πλακιδίων <0>.smt</0> — ένας συμβιβασμός ανάμεσα σε μέγεθος αρχείου, ταχύτητα και ποιότητα:<1/>1 — καμία (μεγαλύτερο αρχείο, γρηγορότερη δημιουργία)<2/>2 — γρήγορη (συγκρίνει τα τελευταία N πλακίδια)<3/>3 — ακραία (συγκρίνει όλο τον χάρτη, μικρότερο, πολύ αργό)<4/>4 — υψηλή ποιότητα, γρήγορη (προτείνεται)"
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx

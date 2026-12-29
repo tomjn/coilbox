@@ -31136,7 +31136,7 @@ msgstr "Comment la vue {view} dessine l’unité : {modeName}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
+msgid "How the <0>.smt</0> tile texture is compressed. It is a trade-off of file size, speed and quality:<1/>1: none (largest file, fastest build)<2/>2: fast (compares the last N tiles)<3/>3: insane (compares the whole map; smallest, very slow)<4/>4: high quality fast (recommended)"
 msgstr "Comment la texture en tuiles <0>.smt</0> est compressée, un compromis entre taille de fichier, vitesse et qualité :<1/>1 : aucune (fichier le plus gros, construction la plus rapide)<2/>2 : rapide (compare les N dernières tuiles)<3/>3 : extrême (compare toute la carte ; le plus petit, très lent)<4/>4 : haute qualité rapide (recommandé)"
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx

@@ -5119,13 +5119,17 @@ export default function CompilePage() {
                             <p>
                               <Trans>
                                 How the <code>.smt</code> tile texture is
-                                compressed — a trade-off of file size, speed and
-                                quality:
-                                <br />1 — none (largest file, fastest build)
-                                <br />2 — fast (compares the last N tiles)
-                                <br />3 — insane (compares the whole map;
-                                smallest, very slow)
-                                <br />4 — high quality fast (recommended)
+                                compressed. It is a trade-off of file size,
+                                speed and quality:
+                                <br />
+                                1: none (largest file, fastest build)
+                                <br />
+                                2: fast (compares the last N tiles)
+                                <br />
+                                3: insane (compares the whole map; smallest,
+                                very slow)
+                                <br />
+                                4: high quality fast (recommended)
                               </Trans>
                             </p>
                             <p>

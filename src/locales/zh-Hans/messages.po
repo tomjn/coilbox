@@ -31136,7 +31136,7 @@ msgstr "{view}视图的单位显示方式：{modeName}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
+msgid "How the <0>.smt</0> tile texture is compressed. It is a trade-off of file size, speed and quality:<1/>1: none (largest file, fastest build)<2/>2: fast (compares the last N tiles)<3/>3: insane (compares the whole map; smallest, very slow)<4/>4: high quality fast (recommended)"
 msgstr "<0>.smt</0> 图块纹理的压缩方式，需在文件大小、速度和质量之间权衡：<1/>1 — 不压缩（文件最大，构建最快）<2/>2 — 快速（比较最近 N 个图块）<3/>3 — 极致（比较整张地图，文件最小，非常慢）<4/>4 — 高质量快速（推荐）"
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx
