@@ -25,8 +25,9 @@ import {
   type RuleName,
 } from "./mapDoc";
 import { materialName } from "./materialText";
-import { withSculpting } from "./strokeHeights";
+import { withSculpting, withStrokes } from "./strokeHeights";
 import { normalRot } from "./symmetry";
+import type { NewStrokes } from "./useStrokes";
 
 /** Elmos that a new material's picture covers. One of coilbox's own has a pixel for each. */
 export const MATERIAL_SIZE = 512;
@@ -234,6 +235,18 @@ export function withRulesOff(doc: MapDoc, squares: Squares): MapDoc {
     ...rest,
     ...(Object.keys(next).length > 0 && { strokes: next }),
   } as MapDoc;
+}
+
+/** The document with what a stroke makes of its own strokes. */
+export function strokesOnto(
+  doc: MapDoc,
+  { heights, painted, rulesOff }: NewStrokes,
+): MapDoc {
+  let next = doc;
+  if (heights) next = withStrokes(next, heights);
+  if (painted) next = paintWith(next, painted);
+  if (rulesOff) next = withRulesOff(next, rulesOff);
+  return next;
 }
 
 /** The document with the squares that its own became, of the kinds that it had. */

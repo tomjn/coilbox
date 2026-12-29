@@ -9,6 +9,7 @@ import {
   redoEdit,
   undoEdit,
 } from "@/lib/scenarioEditing/history";
+import { notify } from "@/notify/notify";
 import { mcReadMapDoc, mcWriteMapDoc } from "./bindings";
 import { isFolderGone } from "./folderGone";
 import {
@@ -18,6 +19,7 @@ import {
   serializeMapDoc,
 } from "./mapDoc";
 import { GOOD_ID } from "./overlayEdits";
+import type { Finished } from "./useStrokes";
 
 /** How long after the last change the file is written, the delay the Compile
  *  draft saves after. */
@@ -42,11 +44,31 @@ interface State {
   missing?: boolean;
 }
 
+/** What is still being written into each folder, also by a page that has gone. */
+const unfinished = new Map<string, Promise<unknown>>();
+
+function untilDone(folder: string, work: Promise<unknown>) {
+  const all = Promise.allSettled([unfinished.get(folder), work]).then(() => {
+    if (unfinished.get(folder) === all) unfinished.delete(folder);
+  });
+  unfinished.set(folder, all);
+}
+
+/** Reads the file once nothing is being written into its folder, or this page would have the
+ *  document from before that and save it over the new one. */
+async function readFile(folder: string) {
+  while (unfinished.has(folder)) await unfinished.get(folder);
+  return mcReadMapDoc({ folder });
+}
+
 const NO_DOC = emptyMapDoc();
 const NONE: State = { status: "none", doc: NO_DOC, history: emptyHistory };
 const LOADING: State = { ...NONE, status: "loading" };
 
 export interface UseMapDoc {
+  /** Hands over what is still to be done for the document of a folder as that is left. The
+   *  file is written after it, and nobody can open the folder before that. */
+  leave: (folder: string, finish: (doc: MapDoc) => Promise<Finished>) => void;
   /** Writes the last change if it still waits, and answers once the file has it. */
   written: () => Promise<void>;
   doc: MapDoc;
@@ -126,6 +148,7 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
       projectId === undefined ? doc : { ...doc, projectId },
     );
     const saved = writes.current.then(() => mcWriteMapDoc({ folder, text }));
+    untilDone(folder, saved);
     writes.current = saved
       .then(() => setError(null))
       .catch((e) => setError(errorText(e)));
@@ -147,7 +170,7 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
     setError(null);
     if (!folderPath) return;
     let cancelled = false;
-    mcReadMapDoc({ folder: folderPath })
+    readFile(folderPath)
       .then(async ({ text }) => {
         const missing = text === null && (await isFolderGone(folderPath));
         if (cancelled) return;
@@ -190,6 +213,37 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
     if (!folderPath) return;
     return onBeforeExit(written);
   }, [folderPath, written]);
+  const leave = useCallback(
+    (folder: string, finish: (doc: MapDoc) => Promise<Finished>) => {
+      const now = latest.current;
+      if (now.status !== "ready" || now.folder !== folder) return;
+      flush(folder);
+      const { doc, projectId } = now;
+      const before = writes.current;
+      const work = (async () => {
+        const { doc: next, lost } = await finish(doc);
+        await before;
+        if (next !== doc) {
+          const text = serializeMapDoc(
+            projectId === undefined ? next : { ...next, projectId },
+          );
+          await mcWriteMapDoc({ folder, text });
+        }
+        if (lost !== null) throw new Error(lost);
+      })().catch((e: unknown) => {
+        // The page that would show it has gone.
+        void notify({
+          title: t`The last change to the ground of a map was not kept`,
+          body: `${folder}: ${errorText(e)}`,
+          ...{ level: "error", sticky: true },
+        });
+      });
+      untilDone(folder, work);
+      const stop = onBeforeExit(() => work);
+      void work.then(stop);
+    },
+    [flush],
+  );
   const readAgain = useCallback(() => setReads((n) => n + 1), []);
 
   const saveSoon = useCallback(() => {
@@ -276,6 +330,7 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
     missing: state.missing === true,
     change,
     readAgain,
+    leave,
     written,
     undo,
     redo,

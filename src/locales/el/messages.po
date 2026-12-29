@@ -59542,6 +59542,11 @@ msgstr "Δεν ήταν δυνατή η δημιουργία του εδάφου
 msgid "The last 32 pixels on the right and 128 at the bottom, which the original game never showed, are not kept either way."
 msgstr "Τα τελευταία 32 pixel δεξιά και 128 κάτω, που το αρχικό παιχνίδι δεν έδειχνε ποτέ, δεν διατηρούνται σε καμία περίπτωση."
 
+#: src/mapconv/useMapDoc.ts
+#, fuzzy
+msgid "The last change to the ground of a map was not kept"
+msgstr "Η τελευταία αλλαγή στο έδαφος ενός χάρτη δεν αποθηκεύτηκε"
+
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #, fuzzy
 msgid "The last recording failed. Try again, then watch it with rewind?"

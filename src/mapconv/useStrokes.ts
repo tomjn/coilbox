@@ -28,7 +28,8 @@ import {
   rulesOffAs,
   withPaint,
 } from "./groundPaint";
-import type { Material, Strokes } from "./mapDoc";
+import type { MapDoc, Material, Strokes } from "./mapDoc";
+import { strokesOnto } from "./materialEdits";
 import { groundFaultText } from "./problems";
 import { newSquares, type Resculpted } from "./sculptedEdits";
 import {
@@ -347,6 +348,240 @@ function renamed(squares: Squares, names: Names) {
   return next;
 }
 
+/** What of the document's squares has to be read again. */
+function staleIn(held: Held, strokes: Strokes, revision: string) {
+  const want = allOf(strokes);
+  const order = strokes.order ?? NO_ORDER;
+  const { names, damaged, ground } = held;
+  const again = held.revision !== revision;
+  const stale = [
+    ...Object.keys(want).filter(
+      (key) => names[key] !== want[key] || (again && key in damaged),
+    ),
+    ...Object.keys(names).filter((key) => !(key in want)),
+  ];
+  // With paint alone: what is said of the order without it does not count.
+  const otherOrder =
+    hasAny(strokes.paint) && !sameOrder(ground.paint.order, order);
+  return {
+    want,
+    order,
+    stale,
+    otherOrder,
+    any: stale.length > 0 || otherOrder,
+  };
+}
+
+/** `held` with what is stale in it read again. */
+async function readHeld(
+  folder: string,
+  held: Held,
+  strokes: Strokes,
+  { revision, samples }: { revision: string; samples: Samples },
+): Promise<Held> {
+  const { want, order, stale, otherOrder } = staleIn(held, strokes, revision);
+  const { of, damaged, ground } = held;
+  const asked = Object.fromEntries(
+    stale.filter((key) => key in want).map((key) => [key, want[key]]),
+  );
+  const found = !hasAny(asked)
+    ? { read: new Map<string, ArrayBuffer>(), damaged: {} }
+    : await readSquares(folder, asked).catch((e: unknown) => ({
+        read: new Map<string, ArrayBuffer>(),
+        damaged: Object.fromEntries(
+          Object.keys(asked).map((one) => [one, errorText(e)]),
+        ),
+      }));
+  const kept = Object.entries(damaged).filter(
+    ([one]) => one in want && !stale.includes(one),
+  );
+  const staleOf = (of: StrokeKind) =>
+    stale.flatMap((one): [string, ArrayBuffer | undefined][] => {
+      const [kind, key] = one.split(" ");
+      return kind === of ? [[key, found.read.get(one)]] : [];
+    });
+  const heights = staleOf("heights");
+  /** The squares of bytes with those that were read. */
+  const bytesOf = (of: "paint" | "rulesOff", before: PaintSquares) => {
+    const read = staleOf(of);
+    if (read.length === 0) return before;
+    const squares = new Map(before);
+    for (const [key, bytes] of read) {
+      if (bytes) squares.set(key, new Uint8Array(bytes));
+      else squares.delete(key);
+    }
+    return squares;
+  };
+  const squares = bytesOf("paint", ground.paint.squares);
+  const isSame = squares === ground.paint.squares && !otherOrder;
+  return {
+    of,
+    revision,
+    names: want,
+    damaged: { ...Object.fromEntries(kept), ...found.damaged },
+    ground: {
+      heights: !hasAny(strokes.heights)
+        ? null
+        : heights.length === 0
+          ? ground.heights
+          : withSquares(
+              ground.heights,
+              heights.map(([key, bytes]): [string, Int32Array | null] => [
+                key,
+                bytes ? new Int32Array(bytes) : null,
+              ]),
+              samples,
+            ),
+      paint: isSame
+        ? ground.paint
+        : hasAny(strokes.paint)
+          ? { order, squares }
+          : NO_PAINT,
+      rulesOff: bytesOf("rulesOff", ground.rulesOff),
+    },
+  };
+}
+
+/** The files of a stroke, and the ground with it. */
+interface Written {
+  names: Record<StrokeKind, Names>;
+  ground: Ground;
+}
+
+/** Writes the squares that a stroke changes. */
+async function writeStroke(
+  folder: string,
+  before: Ground,
+  one: Waiting,
+  samples: Samples,
+): Promise<Written> {
+  const ground = withWaiting(before, [one], samples);
+  const bytesOf = (
+    moves: PaintMoves | undefined,
+    squares: PaintSquares,
+  ): [string, Uint8Array | null][] =>
+    [...(moves?.amounts.keys() ?? [])].map((key) => [
+      key,
+      squares.get(key) ?? null,
+    ]);
+  const names = await writeInParts(folder, {
+    heights: [...one.moves.keys()].map((key) => [
+      key,
+      squareOf(ground.heights, key, samples),
+    ]),
+    paint: bytesOf(one.paint?.moves, ground.paint.squares),
+    rulesOff: bytesOf(one.rules, ground.rulesOff),
+  });
+  return { names, ground };
+}
+
+/** What a stroke that was written makes of the document's strokes. */
+function strokesWith(
+  there: Strokes,
+  before: Ground,
+  one: Waiting,
+  { names }: Written,
+): NewStrokes {
+  const squares = renamed(there.paint ?? NONE, names.paint);
+  return {
+    ...(one.moves.size > 0 && {
+      heights: renamed(there.heights ?? NONE, names.heights),
+    }),
+    ...(one.paint && {
+      painted: {
+        squares,
+        // The squares that cannot be read keep it too.
+        order: hasAny(squares)
+          ? [...orderWith(before.paint.order, one.paint.moves.material)]
+          : [],
+        material: one.paint.material,
+      },
+    }),
+    ...(one.rules && {
+      rulesOff: renamed(there.rulesOff ?? NONE, names.rulesOff),
+    }),
+  };
+}
+
+/** What is known of the squares once a stroke was written. */
+function heldWith(held: Held, { names, ground }: Written): Held {
+  const written = KINDS.flatMap((of) =>
+    Object.keys(names[of]).map((key) => named(of, key)),
+  );
+  const [heights, paint, rulesOff] = KINDS.map((of) =>
+    renamed(only(of, held.names), names[of]),
+  );
+  return {
+    ...held,
+    names: allOf({ heights, paint, rulesOff }),
+    damaged: Object.fromEntries(
+      Object.entries(held.damaged).filter(([name]) => !written.includes(name)),
+    ),
+    ground,
+  };
+}
+
+/** What becomes of a document that was left, and why a stroke is not in it. */
+export interface Finished {
+  doc: MapDoc;
+  lost: string | null;
+}
+
+/**
+ * The document with the strokes that still waited when its page was left (issue #7434). An undo
+ * takes back the last of those. One of an earlier step is left out, as the page took its
+ * history with it.
+ */
+async function finishStrokes(
+  doc: MapDoc,
+  held: Held,
+  waiting: readonly Waiting[],
+  { folder, samples }: { folder: string; samples: Samples },
+): Promise<Finished> {
+  let now = { doc, held };
+  const past: (typeof now)[] = [];
+  let future: (typeof now)[] = [];
+  let lost: string | null = null;
+  for (const one of waiting) {
+    if (one.kind === "undo") {
+      const last = past.pop();
+      if (last) {
+        future.push(now);
+        now = last;
+      }
+      continue;
+    }
+    if (one.kind === "redo") {
+      const last = future.pop();
+      if (last) {
+        past.push(now);
+        now = last;
+      }
+      continue;
+    }
+    past.push(now);
+    future = [];
+    if (one.step) {
+      // Clear sculpting is the only change that is not a stroke.
+      now = { ...now, doc: strokesOnto(now.doc, { heights: NONE }) };
+      continue;
+    }
+    try {
+      const strokes = now.doc.strokes ?? {};
+      const { revision } = now.held;
+      const own = staleIn(now.held, strokes, revision).any
+        ? await readHeld(folder, now.held, strokes, { revision, samples })
+        : now.held;
+      const written = await writeStroke(folder, own.ground, one, samples);
+      const next = strokesWith(strokes, own.ground, one, written);
+      now = { doc: strokesOnto(now.doc, next), held: heldWith(own, written) };
+    } catch (e) {
+      lost = errorText(e);
+    }
+  }
+  return { doc: now.doc, lost };
+}
+
 export function useStrokes({
   folder,
   ready,
@@ -354,6 +589,7 @@ export function useStrokes({
   strokes,
   samples,
   change,
+  leave,
 }: {
   /** The project's folder. */
   folder: string;
@@ -367,6 +603,8 @@ export function useStrokes({
   samples: Samples | null;
   /** Gives the document other squares, as one step for undo. */
   change: (next: NewStrokes) => void;
+  /** Takes what is left to do for the document of a folder when that is left. */
+  leave: (folder: string, finish: (doc: MapDoc) => Promise<Finished>) => void;
 }): SculptedGround {
   const of = samples ? `${folder}|${samples.width}x${samples.height}` : "";
   const isReady = ready && folder !== "";
@@ -377,6 +615,7 @@ export function useStrokes({
     samples,
     strokes: strokes ?? {},
     change,
+    leave,
   };
   const latest = useRef(now);
   latest.current = now;
@@ -385,6 +624,8 @@ export function useStrokes({
   /** What `held` has with the strokes in `pending`. */
   const shown = useRef<Ground>(BARE);
   const busy = useRef(false);
+  /** What is being read or written. */
+  const flight = useRef<Promise<void>>(Promise.resolve());
   /** Those who wait until there is nothing left to do. */
   const waiting = useRef<(() => void)[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -417,23 +658,10 @@ export function useStrokes({
       setTurn((n) => n + 1);
       return;
     }
-    const want = allOf(strokes ?? {});
-    const order = strokes?.order ?? NO_ORDER;
-    const { names, damaged } = held.current;
-    const again = held.current.revision !== revision;
-    const stale = [
-      ...Object.keys(want).filter(
-        (key) => names[key] !== want[key] || (again && key in damaged),
-      ),
-      ...Object.keys(names).filter((key) => !(key in want)),
-    ];
-    // With paint alone: what is said of the order without it does not count.
-    const otherOrder =
-      hasAny(strokes?.paint) &&
-      !sameOrder(held.current.ground.paint.order, order);
     const run = (work: () => Promise<void>) => {
       busy.current = true;
-      void work().finally(() => {
+      flight.current = work();
+      void flight.current.finally(() => {
         busy.current = false;
         setTurn((n) => n + 1);
       });
@@ -448,146 +676,36 @@ export function useStrokes({
     };
 
     const read = async () => {
-      const asked = Object.fromEntries(
-        stale.filter((key) => key in want).map((key) => [key, want[key]]),
-      );
-      const found = !hasAny(asked)
-        ? { read: new Map<string, ArrayBuffer>(), damaged: {} }
-        : await readSquares(folder, asked).catch((e: unknown) => ({
-            read: new Map<string, ArrayBuffer>(),
-            damaged: Object.fromEntries(
-              Object.keys(asked).map((one) => [one, errorText(e)]),
-            ),
-          }));
+      const next = await readHeld(folder, held.current, strokes ?? {}, {
+        ...{ revision, samples },
+      });
       if (!isOpen()) return;
-      const kept = Object.entries(damaged).filter(
-        ([one]) => one in want && !stale.includes(one),
-      );
-      const { ground } = held.current;
-      const staleOf = (of: StrokeKind) =>
-        stale.flatMap((one): [string, ArrayBuffer | undefined][] => {
-          const [kind, key] = one.split(" ");
-          return kind === of ? [[key, found.read.get(one)]] : [];
-        });
-      const heights = staleOf("heights");
-      /** The squares of bytes with those that were read. */
-      const bytesOf = (of: "paint" | "rulesOff", before: PaintSquares) => {
-        const read = staleOf(of);
-        if (read.length === 0) return before;
-        const squares = new Map(before);
-        for (const [key, bytes] of read) {
-          if (bytes) squares.set(key, new Uint8Array(bytes));
-          else squares.delete(key);
-        }
-        return squares;
-      };
-      const squares = bytesOf("paint", ground.paint.squares);
-      const isSame = squares === ground.paint.squares && !otherOrder;
-      held.current = {
-        of,
-        revision,
-        names: want,
-        damaged: { ...Object.fromEntries(kept), ...found.damaged },
-        ground: {
-          heights: !hasAny(strokes?.heights)
-            ? null
-            : heights.length === 0
-              ? ground.heights
-              : withSquares(
-                  ground.heights,
-                  heights.map(([key, bytes]): [string, Int32Array | null] => [
-                    key,
-                    bytes ? new Int32Array(bytes) : null,
-                  ]),
-                  samples,
-                ),
-          paint: isSame
-            ? ground.paint
-            : hasAny(strokes?.paint)
-              ? { order, squares }
-              : NO_PAINT,
-          rulesOff: bytesOf("rulesOff", ground.rulesOff),
-        },
-      };
+      held.current = next;
       show();
     };
 
     const write = async () => {
       const [one] = pending.current;
-      const before = held.current.ground;
-      const after = withWaiting(before, [one], samples);
-      const keys = [...one.moves.keys()];
-      const painted = [...(one.paint?.moves.amounts.keys() ?? [])];
-      const kept = [...(one.rules?.amounts.keys() ?? [])];
+      const own = held.current;
+      const order = strokes?.order ?? NO_ORDER;
       try {
         await cleaned();
-        const { heights, paint, rulesOff } = await writeInParts(folder, {
-          heights: keys.map((key) => [
-            key,
-            squareOf(after.heights, key, samples),
-          ]),
-          paint: painted.map((key) => [
-            key,
-            after.paint.squares.get(key) ?? null,
-          ]),
-          rulesOff: kept.map((key) => [key, after.rulesOff.get(key) ?? null]),
-        });
+        const written = await writeStroke(folder, own.ground, one, samples);
         // Taken away meanwhile.
         if (!isOpen() || pending.current[0] !== one) return;
         const there = latest.current.strokes;
+        const keysOf = (of: StrokeKind) => Object.keys(written.names[of]);
         // Other squares meanwhile. The stroke is worked out again on those.
         if (
-          keys.some(
-            (key) => there.heights?.[key] !== strokes?.heights?.[key],
-          ) ||
-          painted.some((key) => there.paint?.[key] !== strokes?.paint?.[key]) ||
-          kept.some(
-            (key) => there.rulesOff?.[key] !== strokes?.rulesOff?.[key],
+          KINDS.some((of) =>
+            keysOf(of).some((key) => there[of]?.[key] !== strokes?.[of]?.[key]),
           ) ||
           (one.paint && !sameOrder(there.order ?? NO_ORDER, order))
         )
           return;
-        const squares = renamed(there.paint ?? NONE, paint);
-        const next: NewStrokes = {
-          ...(keys.length > 0 && {
-            heights: renamed(there.heights ?? NONE, heights),
-          }),
-          ...(one.paint && {
-            painted: {
-              squares,
-              // The squares that cannot be read keep it too.
-              order: hasAny(squares)
-                ? [...orderWith(before.paint.order, one.paint.moves.material)]
-                : [],
-              material: one.paint.material,
-            },
-          }),
-          ...(one.rules && {
-            rulesOff: renamed(there.rulesOff ?? NONE, rulesOff),
-          }),
-        };
-        const own = held.current;
-        const written = [
-          ...keys.map((key) => named("heights", key)),
-          ...painted.map((key) => named("paint", key)),
-          ...kept.map((key) => named("rulesOff", key)),
-        ];
-        held.current = {
-          ...own,
-          names: allOf({
-            heights: renamed(only("heights", own.names), heights),
-            paint: renamed(only("paint", own.names), paint),
-            rulesOff: renamed(only("rulesOff", own.names), rulesOff),
-          }),
-          damaged: Object.fromEntries(
-            Object.entries(own.damaged).filter(
-              ([name]) => !written.includes(name),
-            ),
-          ),
-          ground: after,
-        };
+        held.current = heldWith(own, written);
         pending.current = pending.current.slice(1);
-        latest.current.change(next);
+        latest.current.change(strokesWith(there, own.ground, one, written));
       } catch (e) {
         if (!isOpen() || pending.current[0] !== one) return;
         pending.current = withoutItsUndo(pending.current.slice(1));
@@ -596,7 +714,7 @@ export function useStrokes({
       }
     };
 
-    if (stale.length > 0 || otherOrder) run(read);
+    if (staleIn(held.current, strokes ?? {}, revision).any) run(read);
     else if (pending.current.length > 0) run(write);
     else goOn();
   }, [folder, ready, of, samples, revision, strokes, turn]);
@@ -648,6 +766,27 @@ export function useStrokes({
       setTurn((n) => n + 1);
     });
   }, []);
+  // While the page changes to another folder, `latest` is of that one already.
+  const last = useRef(now);
+  useEffect(() => {
+    last.current = now;
+  });
+  useEffect(() => {
+    if (!folder) return;
+    return () => {
+      const { of, samples, leave } = last.current;
+      const left = pending.current.filter((one) => one.of === of);
+      if (left.length === 0 || !samples) return;
+      // What is being written stops at this, and is written again.
+      pending.current = pending.current.filter((one) => one.of !== of);
+      const own = held.current.of === of ? held.current : nothing(of, "");
+      const idle = Promise.allSettled([cleaned(), flight.current]);
+      leave(folder, async (doc) => {
+        await idle;
+        return finishStrokes(doc, own, left, { folder, samples });
+      });
+    };
+  }, [folder, cleaned]);
   // Nothing goes on once the page has gone, and nobody may wait for it then.
   useEffect(
     () => () => {
