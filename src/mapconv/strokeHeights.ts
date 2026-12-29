@@ -1,0 +1,286 @@
+/**
+ * The ground as the author shapes it with a brush (issue #7354). A stroke is kept as how far
+ * it moved each height, in 1/64 of an elmo, over the tiles and the patches. `strokes.rs`
+ * gives Compile the same words, and `shared/strokes.json` tests both.
+ *
+ * On the page, all changes of a map are in one `Int32Array` with a value for each sample.
+ */
+
+import type { HeightRect } from "@/lib/mapScene";
+import type { Squares } from "./bindings";
+import type { MapDoc, MapPoint } from "./mapDoc";
+import type { Heights } from "./playability";
+
+/** The elmos between two height samples. */
+const STEP = 8;
+/** The samples along a side of the squares that the changes are kept in. */
+export const SQUARE = 64;
+const PER_ELMO = 64;
+
+export const strokesOf = (doc: MapDoc): Squares | undefined => {
+  const heights = doc.strokes?.heights;
+  return heights && Object.keys(heights).length > 0 ? heights : undefined;
+};
+
+/** The document with these squares, and without the fields that would be empty. */
+export function withStrokes(doc: MapDoc, heights: Squares): MapDoc {
+  const { strokes, ...others } = doc;
+  const { heights: _, ...kept } = strokes ?? {};
+  const next = {
+    ...kept,
+    ...(Object.keys(heights).length > 0 && { heights }),
+  };
+  return Object.keys(next).length > 0
+    ? { ...doc, strokes: next }
+    : (others as MapDoc);
+}
+
+const wordAt = (height: number, low: number, high: number) =>
+  Math.floor(((height - low) / (high - low)) * 65535 + 0.5);
+
+/** A word with a change on it. A change never makes the range wider. */
+export function layChange(
+  word: number,
+  change: number,
+  low: number,
+  high: number,
+): number {
+  if (change === 0 || high <= low) return word;
+  const height = low + (word / 65535) * (high - low) + change / PER_ELMO;
+  return wordAt(Math.min(high, Math.max(low, height)), low, high);
+}
+
+export function layChanges(
+  words: Uint16Array,
+  changes: Int32Array,
+  low: number,
+  high: number,
+): Uint16Array {
+  const next = words.slice();
+  for (let at = 0; at < next.length; at++)
+    if (changes[at] !== 0)
+      next[at] = layChange(next[at], changes[at], low, high);
+  return next;
+}
+
+/** The samples of a map. */
+export interface Samples {
+  width: number;
+  height: number;
+}
+
+/** Calls `each` with the place on the map and in the square of each of its samples that are
+ *  on the map. */
+function eachIn(
+  key: string,
+  { width, height }: Samples,
+  each: (at: number, inSquare: number) => void,
+) {
+  const [column, row] = key.split(",").map(Number);
+  const west = column * SQUARE;
+  const north = row * SQUARE;
+  const across = Math.min(SQUARE, width - west);
+  const down = Math.min(SQUARE, height - north);
+  for (let z = 0; z < down; z++)
+    for (let x = 0; x < across; x++)
+      each((north + z) * width + west + x, z * SQUARE + x);
+}
+
+/** The values of one square. Those past the edge of the map are 0. */
+export function squareOf(
+  changes: Int32Array | null,
+  key: string,
+  map: Samples,
+): Int32Array {
+  const square = new Int32Array(SQUARE * SQUARE);
+  if (changes)
+    eachIn(key, map, (at, inSquare) => {
+      square[inSquare] = changes[at];
+    });
+  return square;
+}
+
+/** The changes with these squares in place of what was there. Null empties one. */
+export function withSquares(
+  changes: Int32Array | null,
+  squares: Iterable<[string, Int32Array | null]>,
+  map: Samples,
+): Int32Array {
+  const next = changes?.slice() ?? new Int32Array(map.width * map.height);
+  for (const [key, square] of squares)
+    eachIn(key, map, (at, inSquare) => {
+      next[at] = square?.[inSquare] ?? 0;
+    });
+  return next;
+}
+
+/** How far one stroke moved the samples of the squares it changed, by their keys. */
+export type StrokeMoves = ReadonlyMap<string, Int32Array>;
+
+/** The changes with the moves of these strokes added. */
+export function withMoves(
+  changes: Int32Array | null,
+  strokes: readonly StrokeMoves[],
+  map: Samples,
+): Int32Array | null {
+  if (strokes.length === 0) return changes;
+  const next = changes?.slice() ?? new Int32Array(map.width * map.height);
+  for (const moves of strokes)
+    for (const [key, square] of moves)
+      eachIn(key, map, (at, inSquare) => {
+        next[at] += square[inSquare];
+      });
+  return next;
+}
+
+const overlap = (a: HeightRect, b: HeightRect) =>
+  a.x0 <= b.x1 && b.x0 <= a.x1 && a.z0 <= b.z1 && b.z0 <= a.z1;
+
+/** Adds `rect` to a list whose rectangles do not meet, and joins those that then do. */
+export function addRect(rects: HeightRect[], rect: HeightRect) {
+  let all = rect;
+  for (let n = rects.length - 1; n >= 0; n--) {
+    const one = rects[n];
+    if (!overlap(one, all)) continue;
+    all = {
+      x0: Math.min(one.x0, all.x0),
+      z0: Math.min(one.z0, all.z0),
+      x1: Math.max(one.x1, all.x1),
+      z1: Math.max(one.z1, all.z1),
+    };
+    rects.splice(n, 1);
+    // It can meet one that was passed over.
+    n = rects.length;
+  }
+  rects.push(all);
+}
+
+/** One stroke of the brush, from when it is pressed until it is let go. */
+export class Stroke {
+  /** The heights of the whole map as the stroke leaves them. */
+  readonly words: Uint16Array;
+  /** In elmos and not rounded, or the small steps of a slow brush would be lost. */
+  private readonly moved: Float32Array;
+  private readonly squares = new Set<number>();
+  private readonly acrossSquares: number;
+
+  /** `under` is the ground without any strokes, and `words` that ground with `changes`. */
+  constructor(
+    private readonly under: Heights,
+    private readonly changes: Int32Array | null,
+    words: Uint16Array,
+  ) {
+    this.words = words.slice();
+    this.moved = new Float32Array(words.length);
+    this.acrossSquares = Math.ceil(under.width / SQUARE);
+  }
+
+  /**
+   * Moves the ground by `by` elmos in the middle of each place, and by less towards `radius`.
+   * Where the places reach over each other only the nearest one counts, or the ground at the
+   * axis of a symmetry would move twice as fast. Answers the rectangle of each that is on
+   * the map.
+   */
+  stamp(places: readonly MapPoint[], radius: number, by: number): HeightRect[] {
+    const { width, height, minHeight: low, maxHeight: high } = this.under;
+    if (high <= low) return [];
+    const rects: HeightRect[] = [];
+    const within = radius * radius;
+    for (const [n, { x, z }] of places.entries()) {
+      const x0 = Math.max(0, Math.ceil((x - radius) / STEP));
+      const x1 = Math.min(width, Math.floor((x + radius) / STEP) + 1);
+      const z0 = Math.max(0, Math.ceil((z - radius) / STEP));
+      const z1 = Math.min(height, Math.floor((z + radius) / STEP) + 1);
+      if (x0 >= x1 || z0 >= z1) continue;
+      const near = places.flatMap((other, m) =>
+        m !== n && Math.hypot(other.x - x, other.z - z) < 2 * radius
+          ? [{ ...other, first: m < n }]
+          : [],
+      );
+      for (let row = z0; row < z1; row++)
+        for (let column = x0; column < x1; column++) {
+          const dx = column * STEP - x;
+          const dz = row * STEP - z;
+          const away = dx * dx + dz * dz;
+          if (away >= within) continue;
+          let nearest = true;
+          for (const other of near) {
+            const ox = column * STEP - other.x;
+            const oz = row * STEP - other.z;
+            const there = ox * ox + oz * oz;
+            if (there < away || (there === away && other.first)) {
+              nearest = false;
+              break;
+            }
+          }
+          if (!nearest) continue;
+          const share = 1 - away / within;
+          this.move(row * width + column, share * share * by, low, high);
+        }
+      rects.push({ x0, z0, x1, z1 });
+      this.touch({ x0, z0, x1, z1 });
+    }
+    return rects;
+  }
+
+  /** What the stroke changed. Empty where that is nothing. */
+  moves(): StrokeMoves {
+    const found = new Map<string, Int32Array>();
+    for (const square of this.squares) {
+      const column = square % this.acrossSquares;
+      const key = `${column},${Math.floor(square / this.acrossSquares)}`;
+      const values = new Int32Array(SQUARE * SQUARE);
+      let any = false;
+      eachIn(key, this.under, (at, inSquare) => {
+        const value = Math.round(this.moved[at] * PER_ELMO);
+        values[inSquare] = value;
+        if (value !== 0) any = true;
+      });
+      if (any) found.set(key, values);
+    }
+    return found;
+  }
+
+  private move(at: number, by: number, low: number, high: number) {
+    const under = low + (this.under.words[at] / 65535) * (high - low);
+    const before = (this.changes?.[at] ?? 0) / PER_ELMO;
+    const held = (change: number) =>
+      under + change < low
+        ? low - under
+        : under + change > high
+          ? high - under
+          : change;
+    // Held before the step too, or a change that reaches past the range would have to be
+    // worked off first.
+    const change = held(held(before + this.moved[at]) + by);
+    this.moved[at] = change - before;
+    const height = Math.min(high, Math.max(low, under + change));
+    this.words[at] = wordAt(height, low, high);
+  }
+
+  private touch({ x0, z0, x1, z1 }: HeightRect) {
+    const last = (end: number) => Math.floor((end - 1) / SQUARE);
+    for (let row = Math.floor(z0 / SQUARE); row <= last(z1); row++)
+      for (let column = Math.floor(x0 / SQUARE); column <= last(x1); column++)
+        this.squares.add(row * this.acrossSquares + column);
+  }
+}
+
+/** How high the ground of `words` is at a place on the map, in elmos. */
+export function heightOn(
+  words: Uint16Array,
+  { width, height, minHeight, maxHeight }: Omit<Heights, "words">,
+  at: MapPoint,
+): number {
+  const x = Math.min(width - 1, Math.max(0, at.x / STEP));
+  const z = Math.min(height - 1, Math.max(0, at.z / STEP));
+  const west = Math.min(width - 2, Math.floor(x));
+  const north = Math.min(height - 2, Math.floor(z));
+  const first = north * width + west;
+  const across = x - west;
+  const along = (from: number) =>
+    words[from] + (words[from + 1] - words[from]) * across;
+  const top = along(first);
+  const word = top + (along(first + width) - top) * (z - north);
+  return minHeight + (word / 65535) * (maxHeight - minHeight);
+}

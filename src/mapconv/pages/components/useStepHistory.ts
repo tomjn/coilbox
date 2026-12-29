@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { HISTORY_LIMIT } from "@/lib/scenarioEditing/history";
+import type { SculptedGround } from "../../useStrokes";
 
 /** One change the page can take back and make again. */
 export interface Step {
@@ -28,8 +29,13 @@ const EMPTY: Stack = { past: [], future: [] };
  *
  * It keeps as many steps as the document does. With more, an old step would take
  * back what it changed on the form and find nothing to take back in the document.
+ *
+ * A stroke of the Sculpt tool is a step only once its files are written. An undo or a redo
+ * before that waits for it, or it would be of the step before.
  */
-export function useStepHistory() {
+export function useStepHistory(
+  strokes?: Pick<SculptedGround, "inTurn" | "saving" | "undoing">,
+) {
   const stack = useRef<Stack>(EMPTY);
   const [, setVersion] = useState(0);
   const set = useCallback((next: Stack) => {
@@ -61,7 +67,7 @@ export function useStepHistory() {
     [set, goesOn],
   );
 
-  const undo = useCallback(() => {
+  const undoNow = useCallback(() => {
     const { past, future } = stack.current;
     const step = past[past.length - 1];
     if (!step) return;
@@ -69,13 +75,23 @@ export function useStepHistory() {
     step.undo();
   }, [set]);
 
-  const redo = useCallback(() => {
+  const redoNow = useCallback(() => {
     const { past, future } = stack.current;
     const step = future[0];
     if (!step) return;
     set({ past: [...past, step], future: future.slice(1) });
     step.redo();
   }, [set]);
+
+  const inTurn = strokes?.inTurn;
+  const undo = useCallback(
+    () => (inTurn ? inTurn("undo", undoNow) : undoNow()),
+    [inTurn, undoNow],
+  );
+  const redo = useCallback(
+    () => (inTurn ? inTurn("redo", redoNow) : redoNow()),
+    [inTurn, redoNow],
+  );
 
   const clear = useCallback(() => {
     if (stack.current !== EMPTY) set(EMPTY);
@@ -87,7 +103,7 @@ export function useStepHistory() {
     undo,
     redo,
     clear,
-    canUndo: stack.current.past.length > 0,
-    canRedo: stack.current.future.length > 0,
+    canUndo: stack.current.past.length > 0 || strokes?.saving === true,
+    canRedo: stack.current.future.length > 0 || strokes?.undoing === true,
   };
 }

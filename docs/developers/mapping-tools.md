@@ -44,7 +44,7 @@ If either side is more than 64 map size units, New project warns you that the ma
 Under Start from, choose one of these. Generated land is chosen the first time, and the one you chose last after that.
 
 - Image files starts from a ground picture you already have. Pick it under Texture. Each side must be a multiple of 1024 pixels, and New project says which size is nearest if yours is not. Pick a Heightmap too if you have one. Without one the ground is flat until you pick one under Terrain.
-- Blank map starts from flat ground of one colour. Type the Width and Height in map size units as even numbers, the Ground colour and the Ground height above the sea.
+- Blank map starts from flat ground of one colour. Type the Width and Height in map size units as even numbers, the Ground colour and the Ground height above the sea. Its Min height is 400 elmos below the ground and its Max height is 400 above it, so you can dig and raise it with the [Sculpt](#sculpt) tool.
 - Generated land makes hills, valleys and sea for you, with a preview beside the form. Choose the Planet, the Land layout, a Seed, and how high the Highest ground and how deep the Deepest sea are.
 - Total Annihilation or TA: Kingdoms map starts from a map in your own copy of either game. See [Turn a Total Annihilation map into a Recoil map](import-ta-map.md) for the steps, and for what comes across and what does not.
 
@@ -97,6 +97,7 @@ The tool rail picks what a click or drag on the stage does. Each tool except Sel
 - Select (V) turns the view, and lets you drag start positions.
 - Tiles (T) builds the ground from ready made squares. See [Tiles](#tiles).
 - Patches (P) puts your own pictures on parts of the ground. See [Patches](#patches).
+- Sculpt (S) raises and lowers the ground with a brush. See [Sculpt](#sculpt).
 - Metal (M) places, moves and deletes metal spots. See [Metal](#metal).
 - Points (O) places spots that a game can use as it likes, such as oil wells. See [Points](#points).
 - Features (F) places, scatters and imports trees, rocks and other features. See [Features](#features).
@@ -137,6 +138,27 @@ On a map imported from Total Annihilation the picture on the sea floor is painte
 A picture with more pixels than the map's ground picture is refused, because no more than that can show. Coilbox keeps a copy of each picture in `.patches/` in the project folder, which is not part of the map's package. If you delete a patch, its copy stays until you next open the project, so that undo works. Compile writes the ground with the patches to `coilbox-patches-ground.png` and leaves your own files as they are. It does not use your mip levels on a map with patches, because they do not show them.
 
 Cut a tile takes the ground with its patches, as you see it.
+
+### Sculpt
+
+The Sculpt tool changes the height of the ground with a round brush. It works on any map project, also on one with no heightmap. It needs a Min height and a Max height under Terrain, and the panel says which is missing.
+
+1. Select the Sculpt tool, and then Raise or Lower.
+2. Set the Radius of the brush in elmos. The slider goes from 8 to 1,000, and you can type more.
+3. Set the Strength from 1 to 100. It is how fast the ground moves. At 100 the ground in the middle of the brush moves by the Radius each second.
+4. Hold the left mouse button down on the ground, and drag to sculpt along a line. The ground keeps moving while you hold the button, also when the pointer is still.
+
+The ground moves most in the middle of the brush and not at all at its edge. It stops at Min height and Max height. To go further, change those under Terrain first. On a map with a heightmap that stretches the heightmap over the new range, so the ground that is there moves too. On a map with no heightmap the ground lies at Min height, so Lower works only on ground that you have raised.
+
+One stroke, from when you press the button until you let go, is one step for undo. Press Escape during a stroke to give it up. Clear sculpting takes away everything you sculpted, and undo brings it back.
+
+What you sculpt lies over the terrain tiles and the patches. If you move a tile or a patch, the sculpting stays where it is on the map, and raises or lowers whatever is under it now. The Sea level slider moves it with the rest of the ground.
+
+With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetry), and by a Ring too. Where the brush reaches over the axis the ground does not move faster.
+
+Map size and Make symmetric do not take the sculpting with them yet. If you add or cut ground at the west or the north, the sculpting stays as far from the new corner as it was from the old one. Use both before you sculpt.
+
+Coilbox keeps the sculpting in `.strokes/` in the project folder, which is not part of the map's package. Compile puts it in the map, and leaves your own heightmap as it is.
 
 ### Metal
 
@@ -489,7 +511,7 @@ Where two tiles that do not fit meet at the old edge, the ground there can chang
 
 Pick the symmetry under Symmetry: Left to right, Top to bottom, both of those at once, the two diagonals, Half turn, Quarter turn or Ring. The diagonals and Quarter turn need a square map. The stage draws the axis as a dashed blue line, or as a dashed ring at the middle for a turn.
 
-With Mirror what I place on, the Metal, Points, Features, Start boxes, Tiles and Patches tools put a copy on the other side of everything you place, move or delete. The copy of a point starts with the same value and kind. If you change either later, only the point you selected changes. A tile or a patch that reaches over the axis gets no copy. With Left to right and top to bottom, one that reaches over a single axis gets a copy across the other, and only one that reaches over both gets none. Cut a tile takes only the square you drag. The copies of what is selected have a dashed line round them, so you can see what else will change.
+With Mirror what I place on, the Metal, Points, Features, Start boxes, Tiles and Patches tools put a copy on the other side of everything you place, move or delete. The Sculpt tool does the same to the ground on the other side. The copy of a point starts with the same value and kind. If you change either later, only the point you selected changes. A tile or a patch that reaches over the axis gets no copy. With Left to right and top to bottom, one that reaches over a single axis gets a copy across the other, and only one that reaches over both gets none. Cut a tile takes only the square you drag. The copies of what is selected have a dashed line round them, so you can see what else will change.
 
 Ring is for a map with 3 sides, or with 5 or more, and works on a map of any shape. Type the number of Sides, from 3 to 255. The map is divided into that many equal slices round its middle, and the 3D view draws the lines between them. Each slice has a number, counted clockwise from north. When you zoom out too far for all the numbers to fit, some of them are hidden.
 

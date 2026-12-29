@@ -426,13 +426,13 @@ export function NewProjectDrawer({
       ...units,
       colour: channels(colour),
     });
-    // The level heightmap sits halfway up, so the ground is at the height
-    // asked for.
+    // The level heightmap sits halfway up, so the ground is at the height asked for, with
+    // room to sculpt it both ways.
     return {
       name: at.name,
       ...made,
-      minHeight: 0,
-      maxHeight: groundHeight * 2,
+      minHeight: groundHeight - START_HIGH,
+      maxHeight: groundHeight + START_HIGH,
     };
   }
 

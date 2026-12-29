@@ -1149,6 +1149,8 @@ export interface TileCut {
   tiles: PlacedTile[];
   /** The patches over them, from the bottom to the top. */
   patches: MapPatch[];
+  /** What was sculpted, over both. */
+  strokes?: PlacedStrokes;
   blend: BlendWidth;
   /** The author's own Detail distribution for the whole map, if there is one. */
   distribution?: string;
@@ -1281,7 +1283,8 @@ export const mcWriteTileHeights = defineCommand<
       /** The patches, whose heights are written too. */
       patches?: PlacedPatches;
     };
-    heightmap: string;
+    /** Without one the ground is level at Min height. */
+    heightmap?: string;
     /** The map's sides in elmos. */
     width: number;
     height: number;
@@ -1726,7 +1729,38 @@ export interface PlacedPatches {
   patches: MapPatch[];
   /** What the sea floor is painted for, where it is. */
   paint?: SeaPaint;
+  /** What was sculpted, over the patches. */
+  strokes?: PlacedStrokes;
 }
+
+/** Squares of the map by their key, "column,row". */
+export type Squares = Record<string, string>;
+
+/** The sculpted squares of a map, by the names of their files. */
+export interface PlacedStrokes {
+  heights: Squares;
+}
+
+/** Write squares of a project's folder and answer their names. `heights` has the values of
+ *  each, as base64. A square with no change in it has no file and answers null. */
+export const mcWriteStrokes = defineCommand<
+  { folder: string; heights: Squares },
+  { heights: Record<string, string | null> }
+>("coilbox-mapconv", "mc_write_strokes");
+
+/** Read squares by their names. `file` is under `coilbox://mapconvthumb/` and has the values
+ *  of the squares in `keys`, one after another. A square that cannot be read is in `damaged`
+ *  by its key, with why. */
+export const mcReadStrokes = defineCommand<
+  { folder: string; heights: Squares },
+  { file: string; keys: string[]; damaged: Record<string, string> }
+>("coilbox-mapconv", "mc_read_strokes");
+
+/** Delete what coilbox wrote in `.strokes/` and `coilbox-map.json` does not name. */
+export const mcCleanStrokes = defineCommand<
+  { folder: string },
+  { removed: string[] }
+>("coilbox-mapconv", "mc_clean_strokes");
 
 /** Copy the picture at `source` into `.patches/` in the project, for a map whose ground
  *  picture is `width` by `height`. Refused with more pixels than that has. Answers the path

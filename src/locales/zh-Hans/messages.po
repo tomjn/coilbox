@@ -1474,6 +1474,12 @@ msgstr "{0, plural, other {# 个残骸}}"
 msgid "{0, plural, one {# zone} other {# zones}}"
 msgstr "{0, plural, other {# 个区域}}"
 
+#. placeholder {0}: faults.length
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "{0, plural, one {A square of the sculpted ground cannot be read: {why}} other {# squares of the sculpted ground cannot be read: {why}}}"
+msgstr "{0, plural, other {无法读取 # 个塑形地面方块: {why}}}"
+
 #. placeholder {0}: group.paletteModels.length
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -18838,6 +18844,11 @@ msgstr "清除筛选条件"
 msgid "Clear record"
 msgstr "清除记录"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Clear sculpting"
+msgstr "清除塑形"
+
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
@@ -25409,6 +25420,7 @@ msgstr "椭球体"
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "elmos"
@@ -30359,6 +30371,11 @@ msgstr "原地待命"
 msgid "Hold Shift and drag to draw a box. Beside the map, each side's units in the box are counted with what they are worth in metal, as the match plays. A unit still being built counts for the part that is built, and a unit in a transport counts where its transport is. Escape clears the box."
 msgstr "按住 Shift 并拖动可绘制矩形区域。对局播放时，地图旁边会统计区域内各方的单位及其金属价值。仍在建造的单位按已建造的部分计算，运输单位内的单位按运输单位所在位置计算。Escape 会清除矩形区域。"
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Hold the button down on the ground to raise or lower it."
+msgstr "在地面上按住按钮可将其升高或降低。"
+
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #, fuzzy
 msgid "Hold the landing pad for two minutes"
@@ -35128,6 +35145,12 @@ msgstr "低端必须在 0 到高度之间。"
 msgid "Low values make cliffs look jagged."
 msgstr "数值低会使悬崖看起来有锯齿。"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Lower"
+msgstr "降低"
+
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -37925,6 +37948,26 @@ msgstr "需要在“地形”下设置高度图、最小高度和最大高度。
 #, fuzzy
 msgid "Needs a heightmap, under Terrain."
 msgstr "需要在“地形”下设置高度图。"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Max height above the Min height, under Terrain."
+msgstr "需要在“地形”下将最大高度设为高于最小高度。"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Max height, under Terrain."
+msgstr "需要在“地形”下设置最大高度。"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Min height and a Max height, under Terrain."
+msgstr "需要在“地形”下设置最小高度和最大高度。"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Min height, under Terrain."
+msgstr "需要在“地形”下设置最小高度。"
 
 #: src/scenario/pages/components/registries.ts
 #, fuzzy
@@ -46436,6 +46479,7 @@ msgid "Radar stealth"
 msgstr "雷达隐身"
 
 #: src/lego/pages/components/ShapeFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Radius"
 msgstr "半径"
@@ -46499,6 +46543,12 @@ msgstr "彩虹"
 #, fuzzy
 msgid "Raise"
 msgstr "抬高"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Raise"
+msgstr "升高"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
@@ -50978,6 +51028,11 @@ msgstr "拖动预览动作"
 #, fuzzy
 msgid "Scrub the script preview"
 msgstr "拖动浏览脚本预览"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Sculpt"
+msgstr "塑形"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
@@ -55671,6 +55726,7 @@ msgstr "流消息"
 
 #: src/lego/pages/components/JoinedTo.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Strength"
 msgstr "强度"
@@ -67458,6 +67514,11 @@ msgstr "导出文件的写出形式"
 #, fuzzy
 msgid "What the {scope} collection of {projectName} compiles to on top of {gameName}. Built from the project every time it is opened, so there is nothing here to save."
 msgstr "{projectName} 的 {scope} 合集在 {gameName} 之上编译出的内容。每次打开时都会从项目重新构建，所以这里没有需要保存的内容。"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "What the brush does"
+msgstr "画笔的作用"
 
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 #, fuzzy

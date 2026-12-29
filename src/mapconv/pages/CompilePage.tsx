@@ -250,6 +250,7 @@ import { hasSea, seaFloorOf, withSeaFloor } from "../seaFloor";
 import { panoramaJpeg } from "../skyPanorama";
 import { compiledHeightGrid, useSourceHeights } from "../sourceHeights";
 import { START_HIGH, START_LOW, startHeights } from "../startHeights";
+import { strokesOf, withStrokes } from "../strokeHeights";
 import { PREVIEW_SUN_DIR } from "../sunAngles";
 import { asSymmetry, effective } from "../symmetry";
 import { symmetryNote } from "../symmetryText";
@@ -281,6 +282,7 @@ import { MIRROR_SETTING, MirrorProvider } from "../useMirror";
 import { useMirrorPreview } from "../useMirrorPreview";
 import { useProblems } from "../useProblems";
 import { useProjectTiles } from "../useProjectTiles";
+import { useStrokes } from "../useStrokes";
 import { useTileGround, useTileHeightFile } from "../useTileGround";
 import { shownWorld, type World, worldOf } from "../worlds";
 import {
@@ -365,6 +367,7 @@ import { SettingsNotices } from "./components/SettingsNotices";
 import { SettingsPanelButton } from "./components/SettingsPanelButton";
 import { SunToolProvider } from "./components/SunToolPanel";
 import { SymmetrySection } from "./components/SymmetrySection";
+import { SculptToolProvider } from "./components/sculptToolContext";
 import {
   TestPlayButton,
   type TestPlayState,
@@ -383,6 +386,7 @@ import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
 import { useNewMapView } from "./components/useNewMapView";
 import { usePatchToolState } from "./components/usePatchToolState";
 import { usePointToolState } from "./components/usePointToolState";
+import { useSculptToolState } from "./components/useSculptToolState";
 import { useSettingsPanel } from "./components/useSettingsPanel";
 import { useSizeOutline } from "./components/useSizeOutline";
 import { useStartPositionDrag } from "./components/useStartPositionDrag";
@@ -1038,6 +1042,7 @@ export default function CompilePage() {
         folder: docFolder,
         tiles: doc.tiles ?? [],
         patches: patchesOf(doc),
+        ...(strokesOf(doc) && { strokes: placedStrokes(doc) }),
         blend: tileBlend,
         distribution: groundDetail?.distribution.file || undefined,
         paint: seaPaint(look),
@@ -1061,12 +1066,23 @@ export default function CompilePage() {
     return { folder: docFolder, tiles, blend: tileBlend };
   }
 
-  /** The patches Compile puts on a copy of the texture. A sea floor that an import painted
-   *  has to be painted for under them too. */
+  /** The patches Compile puts on a copy of the texture, and what was sculpted, which is laid
+   *  on the same heights. A sea floor that an import painted has to be painted for under
+   *  them too. */
   function placedPatches() {
     const patches = patchesOf(mapDoc.doc);
-    if (!docFolder || patches.length === 0) return undefined;
-    return { folder: docFolder, patches, paint: seaPaint(look) };
+    const strokes = placedStrokes(mapDoc.doc);
+    if (!docFolder || (patches.length === 0 && !strokes)) return undefined;
+    return {
+      ...{ folder: docFolder, patches, paint: seaPaint(look) },
+      ...(strokes && { strokes }),
+    };
+  }
+
+  /** What was sculpted, by the names of its files. */
+  function placedStrokes(doc: MapDoc) {
+    const heights = strokesOf(doc);
+    return heights && { heights };
   }
 
   /** The look the author gave the map, for its tiles or in Sky and light. */
@@ -2040,8 +2056,28 @@ export default function CompilePage() {
   const { tiles } = mapDoc.doc;
   const hasTiles = (tiles?.length ?? 0) > 0;
   const patchesRaise = hasPatchHeights(mapDoc.doc);
+  const strokes = strokesOf(mapDoc.doc);
   // Whether the ground has other heights than the author's own.
-  const raised = hasTiles || patchesRaise;
+  const raised = hasTiles || patchesRaise || strokes !== undefined;
+  // The brush works on heights that are put together as if there were some already.
+  const laysHeights = raised || tool.id === "sculpt";
+  // What the author sculpted, over the patches.
+  const samples = useMemo(
+    () =>
+      textureInfo && {
+        width: Math.floor(textureInfo.width / 8) + 1,
+        height: Math.floor(textureInfo.height / 8) + 1,
+      },
+    [textureInfo],
+  );
+  const sculpted = useStrokes({
+    folder: docFolder,
+    ready: mapDoc.ready,
+    revision: `${pickId}|${filesVersion}`,
+    strokes,
+    samples,
+    change: (heights) => changeDoc(withStrokes(mapDoc.doc, heights)),
+  });
   const tileBlend = mapDoc.doc.tileBlend ?? DEFAULT_BLEND;
   // Both are drawn at the size of the texture.
   const sizeWanted = metalFromSpots || raised;
@@ -2193,6 +2229,7 @@ export default function CompilePage() {
   // Over by itself in a moment.
   const compileWaits =
     resizing ||
+    sculpted.saving ||
     mapDoc.loading ||
     readingTexture ||
     fitting ||
@@ -2262,7 +2299,7 @@ export default function CompilePage() {
       void removeMetalLayout(outDir);
     }
   }, [docFolder, writesLayout]);
-  const history = useStepHistory();
+  const history = useStepHistory(sculpted);
   /** Changes the document as one step. The Tiles tool looks after its tiles' features
    *  itself. */
   function changeTiles(next: MapDoc): MapDoc {
@@ -2778,13 +2815,13 @@ export default function CompilePage() {
   const underTiles = useMemo(() => {
     const width = Math.floor((textureInfo?.width ?? 0) / 8) + 1;
     const height = Math.floor((textureInfo?.height ?? 0) / 8) + 1;
-    return raised &&
+    return laysHeights &&
       authorWords?.length === width * height &&
       Number.isFinite(authorMin) &&
       Number.isFinite(authorMax)
       ? heightsOf({ words: authorWords, width, height }, authorMin, authorMax)
       : null;
-  }, [raised, authorWords, authorMin, authorMax, textureInfo]);
+  }, [laysHeights, authorWords, authorMin, authorMax, textureInfo]);
   const tileGround = useTileGround({
     folder: docFolder,
     tiles,
@@ -2830,13 +2867,46 @@ export default function CompilePage() {
         ? null
         : t`Needs a heightmap, a Min height and a Max height, under Terrain.`,
     ground: hasTiles ? tileGround.heights : underTiles,
+    sculpted: {
+      ...{ on: strokes !== undefined || tool.id === "sculpt" },
+      ...{ changes: sculpted.changes, ready: sculpted.ready },
+      saving: sculpted.saving,
+    },
     range: { minHeight: authorMin, maxHeight: authorMax },
     focusOn,
   });
-  // The ground with its tiles and its patches, as it is now and once it has sat still.
-  const { heights: raisedNow, settled: raisedStill } = patchesRaise
-    ? patchTool
-    : tileGround;
+  const needsMin = !Number.isFinite(authorMin);
+  const needsMax = !Number.isFinite(authorMax);
+  const sculptTool = useSculptToolState({
+    handle: sceneHandle,
+    active: tool.id === "sculpt" && mapDoc.ready,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    symmetry: mirrorOn ? symmetry : "none",
+    ground: patchTool,
+    sculpted,
+    whyNot: !docFolder
+      ? t`Choose an output folder first.`
+      : !textureInfo
+        ? t`Needs the size of the ground picture, which has not been read.`
+        : !mapDoc.ready
+          ? t`The project's map file has not been read.`
+          : needsMin && needsMax
+            ? t`Needs a Min height and a Max height, under Terrain.`
+            : needsMin
+              ? t`Needs a Min height, under Terrain.`
+              : needsMax
+                ? t`Needs a Max height, under Terrain.`
+                : authorMax <= authorMin
+                  ? t`Needs a Max height above the Min height, under Terrain.`
+                  : null,
+  });
+  // The ground with its tiles, its patches and what was sculpted, as it is now and once it
+  // has sat still.
+  const { heights: raisedNow, settled: raisedStill } =
+    patchesRaise || strokes !== undefined || tool.id === "sculpt"
+      ? patchTool
+      : tileGround;
   // What is measured, layered and checked is that ground.
   const sourceHeights =
     raised && !authorHeights.error
@@ -2858,6 +2928,8 @@ export default function CompilePage() {
     maxHeight: authorMax,
     noclamp: advanced.noclamp,
     patches: patchesRaise ? mapDoc.doc.patches : undefined,
+    strokes,
+    level: flat !== null,
     settled: raisedStill,
   });
   // Make symmetric: its preview on the view, then the `-sym` copies (#6103).
@@ -2890,7 +2962,7 @@ export default function CompilePage() {
       mirroredWords &&
       compiledHeightGrid(
         mirroredWords,
-        // Tiles and patches are laid on every height of the map.
+        // Tiles, patches and strokes are laid on every height of the map.
         raised ? drawnWidth / 8 + 1 : mirroredWords.width,
         raised ? drawnHeight / 8 + 1 : mirroredWords.height,
         advanced.noclamp,
@@ -3201,10 +3273,12 @@ export default function CompilePage() {
   // stay over whatever the heights became next.
   // biome-ignore lint/correctness/useExhaustiveDependencies: new heights are the trigger
   useEffect(() => setSeaPreview(null), [viewLow, viewHigh]);
+  // What was sculpted lies on the ground and goes with it.
+  const landMoves = hasTiles || patchesRaise;
   /** The view's range with the sea where `next` has it, moved by whole elmos so that
    *  the form's heights stay whole. */
   const atSea = (next: HeightPair) => {
-    if (!raisedNow) return { ...next, by: 0 };
+    if (!landMoves || !raisedNow) return { ...next, by: 0 };
     const by = Math.round(next.minHeight - viewRange.minHeight);
     return {
       minHeight: viewRange.minHeight + by,
@@ -3215,7 +3289,7 @@ export default function CompilePage() {
   /** Writes what the Sea level control was let go at. With tiles on the map, or patches
    *  with heights, they move as far as the author's ground, or the land would come apart. */
   function commitSeaLevel(next: HeightPair) {
-    if (!raised) {
+    if (!landMoves) {
       changeAdvanced({
         ...advanced,
         minh: String(next.minHeight),
@@ -3724,6 +3798,7 @@ export default function CompilePage() {
     heightmapError: heightSource.error,
     tileFaults: tileGround.faults,
     patchFaults: patchTool.faults,
+    strokeFaults: sculpted.damaged,
     joins: tileTool.joins,
     looks: lookMismatch,
     crossed,
@@ -4246,12 +4321,14 @@ export default function CompilePage() {
                               <SunToolProvider value={sunTool}>
                                 <TileToolProvider value={tileTool}>
                                   <PatchToolProvider value={patchTool.tool}>
-                                    <ProjectPicturesProvider value={pictures}>
-                                      <tool.panel
-                                        doc={mapDoc.doc}
-                                        change={changeDoc}
-                                      />
-                                    </ProjectPicturesProvider>
+                                    <SculptToolProvider value={sculptTool}>
+                                      <ProjectPicturesProvider value={pictures}>
+                                        <tool.panel
+                                          doc={mapDoc.doc}
+                                          change={changeDoc}
+                                        />
+                                      </ProjectPicturesProvider>
+                                    </SculptToolProvider>
                                   </PatchToolProvider>
                                 </TileToolProvider>
                               </SunToolProvider>

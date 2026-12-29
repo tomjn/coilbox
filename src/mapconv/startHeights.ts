@@ -2,7 +2,7 @@
  * The Min and Max height that a heightmap starts with when the author has typed none
  * (issue #6700). Left empty, `mapcompile` takes 0 and 1, which makes hills one elmo high.
  *
- * The lowest ground is at the sea, as on a blank map, and the highest is as far up as that of
+ * The lowest ground is at the sea, and the highest is as far up as that of
  * generated land.
  */
 

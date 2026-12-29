@@ -1,5 +1,5 @@
 /**
- * The heights of a map with the patches that have a heightmap on it, for the 3D view and
+ * The heights of a map with the patches that have a heightmap on it and what was sculpted, for the 3D view and
  * for what measures the map before it is compiled (issue #6655). `Placed::raise` in
  * `patch_heights.rs` gives Compile the same words, and `shared/patch-heights.json` tests
  * both.
@@ -9,6 +9,7 @@ import type { MapPatch } from "./mapDoc";
 import { fadeShare } from "./patchArt";
 import { halfBox } from "./patchEdits";
 import { type Heights, heightsOf } from "./playability";
+import { layChange, layChanges } from "./strokeHeights";
 import { turnOf } from "./tileTurn";
 
 /** The elmos between two height samples. */
@@ -144,8 +145,16 @@ export class PatchHeights {
   /** The ground's own words on the range of the last answer. */
   private scaled: { low: number; high: number; words: Uint16Array };
 
-  /** `ground` is the map without patches, with its tiles. */
-  constructor(private readonly ground: Heights) {
+  /** The same with the changes on them. */
+  private changed: { low: number; high: number; words: Uint16Array } | null =
+    null;
+
+  /** `ground` is the map without patches, with its tiles. `changes` are what was sculpted,
+   *  as `strokeHeights.ts` has them. They lie over the patches. */
+  constructor(
+    private readonly ground: Heights,
+    private readonly changes: Int32Array | null = null,
+  ) {
     const { minHeight: low, maxHeight: high, words } = ground;
     this.scaled = { low, high, words };
   }
@@ -153,6 +162,11 @@ export class PatchHeights {
   /** The heights with `patches` on the ground, from the bottom to the top. Only the samples
    *  under them are worked out, unless they change the range. */
   update(patches: readonly LaidPatch[]): Heights {
+    return this.both(patches).heights;
+  }
+
+  /** The heights, and those `under` what was sculpted. */
+  both(patches: readonly LaidPatch[]): { heights: Heights; under: Heights } {
     const { width, height, minHeight, maxHeight } = this.ground;
     let low = Math.min(minHeight, maxHeight);
     let high = Math.max(minHeight, maxHeight);
@@ -215,7 +229,32 @@ export class PatchHeights {
             span > 0 ? Math.round(((height - low) / span) * 65535) : 0;
         }
     }
-    return heightsOf({ words, width, height }, low, high);
+    const under = heightsOf({ words, width, height }, low, high);
+    const { changes } = this;
+    if (!changes) return { heights: under, under };
+    const laid = this.withChanges(changes, low, high).slice();
+    for (const { across, down } of on)
+      for (let z = down[0]; z <= down[1]; z++)
+        for (let x = across[0]; x <= across[1]; x++) {
+          const at = z * width + x;
+          laid[at] = layChange(words[at], changes[at], low, high);
+        }
+    const grid = { words: laid, width, height };
+    return { heights: heightsOf(grid, low, high), under };
+  }
+
+  /** The ground with the changes and no patches. Kept, because a patch that is dragged
+   *  leaves most of it as it is. */
+  private withChanges(
+    changes: Int32Array,
+    low: number,
+    high: number,
+  ): Uint16Array {
+    if (this.changed?.low !== low || this.changed.high !== high) {
+      const words = layChanges(this.onRange(low, high), changes, low, high);
+      this.changed = { low, high, words };
+    }
+    return this.changed.words;
   }
 
   private onRange(low: number, high: number): Uint16Array {
