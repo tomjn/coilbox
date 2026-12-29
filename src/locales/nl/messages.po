@@ -59584,6 +59584,11 @@ msgstr "Het land van deze kaart kon niet gebouwd worden. {terrainError}"
 msgid "The last 32 pixels on the right and 128 at the bottom, which the original game never showed, are not kept either way."
 msgstr "De laatste 32 pixels rechts en 128 onderaan, die het oorspronkelijke spel nooit toonde, vervallen in beide gevallen."
 
+#: src/mapconv/useMapDoc.ts
+#, fuzzy
+msgid "The last change to the ground of a map was not kept"
+msgstr "De laatste wijziging aan de grond van een kaart is niet bewaard"
+
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #, fuzzy
 msgid "The last recording failed. Try again, then watch it with rewind?"
@@ -67962,7 +67967,7 @@ msgstr "Voorbeeld van verwering"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Weather the whole map"
-msgstr "Hele kaart verweren"
+msgstr "De hele kaart verweren"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

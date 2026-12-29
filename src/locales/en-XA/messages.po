@@ -48354,6 +48354,10 @@ msgstr ""
 msgid "The last 32 pixels on the right and 128 at the bottom, which the original game never showed, are not kept either way."
 msgstr ""
 
+#: src/mapconv/useMapDoc.ts
+msgid "The last change to the ground of a map was not kept"
+msgstr ""
+
 #: src/content/pages/components/WatchWithRewindButton.tsx
 msgid "The last recording failed. Try again, then watch it with rewind?"
 msgstr ""

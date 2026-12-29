@@ -59584,6 +59584,11 @@ msgstr "Não foi possível gerar o terreno deste mapa. {terrainError}"
 msgid "The last 32 pixels on the right and 128 at the bottom, which the original game never showed, are not kept either way."
 msgstr "Os últimos 32 pixels à direita e 128 embaixo, que o jogo original nunca mostrava, não são mantidos em nenhum dos casos."
 
+#: src/mapconv/useMapDoc.ts
+#, fuzzy
+msgid "The last change to the ground of a map was not kept"
+msgstr "A última alteração no terreno de um mapa não foi salva"
+
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #, fuzzy
 msgid "The last recording failed. Try again, then watch it with rewind?"

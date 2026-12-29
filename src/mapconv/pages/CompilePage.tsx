@@ -213,9 +213,8 @@ import {
   detailMaterials,
   groundMaterials,
   laidMaterials,
-  paintWith,
+  strokesOnto,
   withRemade,
-  withRulesOff,
 } from "../materialEdits";
 import { materialName } from "../materialText";
 import {
@@ -293,7 +292,7 @@ import { hasSea, seaFloorOf, withSeaFloor } from "../seaFloor";
 import { panoramaJpeg } from "../skyPanorama";
 import { compiledHeightGrid, useSourceHeights } from "../sourceHeights";
 import { START_HIGH, START_LOW, startHeights } from "../startHeights";
-import { samplesOf, strokesOf, withStrokes } from "../strokeHeights";
+import { samplesOf, strokesOf } from "../strokeHeights";
 import { PREVIEW_SUN_DIR } from "../sunAngles";
 import { asSymmetry, effective } from "../symmetry";
 import { symmetryNote } from "../symmetryText";
@@ -2162,13 +2161,8 @@ export default function CompilePage() {
     revision: `${pickId}|${filesVersion}`,
     strokes: mapDoc.doc.strokes,
     samples,
-    change: ({ heights, painted, rulesOff }) => {
-      let { doc } = mapDoc;
-      if (heights) doc = withStrokes(doc, heights);
-      if (painted) doc = paintWith(doc, painted);
-      if (rulesOff) doc = withRulesOff(doc, rulesOff);
-      changeDoc(doc);
-    },
+    change: (next) => changeDoc(strokesOnto(mapDoc.doc, next)),
+    leave: mapDoc.leave,
   });
   // A stroke is in the document only once its files are written, which takes a while for a whole
   // map. The app stays open until then.

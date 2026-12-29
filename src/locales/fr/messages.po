@@ -59584,6 +59584,11 @@ msgstr "Le terrain de cette carte n’a pas pu être construit. {terrainError}"
 msgid "The last 32 pixels on the right and 128 at the bottom, which the original game never showed, are not kept either way."
 msgstr "Les 32 derniers pixels à droite et 128 en bas, que le jeu d’origine n’a jamais affichés, ne sont conservés dans aucun des deux cas."
 
+#: src/mapconv/useMapDoc.ts
+#, fuzzy
+msgid "The last change to the ground of a map was not kept"
+msgstr "La dernière modification du terrain d'une carte n'a pas été enregistrée"
+
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #, fuzzy
 msgid "The last recording failed. Try again, then watch it with rewind?"
