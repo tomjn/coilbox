@@ -331,14 +331,27 @@ describe("a stroke", () => {
     expect(saved()?.strokes).toEqual({ heights: { "0,0": NAME } });
   });
 
-  it("does not hold the app open once the page has gone", async () => {
-    m.write.mockReturnValue(new Promise(() => {}));
+  it("is in the project's file after the page has gone", async () => {
+    let write = (_: object) => {};
+    m.write.mockReturnValue(
+      new Promise((resolve) => {
+        write = resolve;
+      }),
+    );
     await setup();
     await sculpt();
     await waitFor(() => expect(m.write).toHaveBeenCalled());
+    // The app was asked to close before that.
     const close = Promise.all([...m.closing].map((flush) => flush()));
     cleanup();
     await close;
+    expect(m.saved).toEqual([]);
+    expect(m.closing.size).toBe(1);
+    write({ heights: { "0,0": NAME } });
+    await waitFor(() =>
+      expect(saved()?.strokes).toEqual({ heights: { "0,0": NAME } }),
+    );
+    expect(m.closing.size).toBe(0);
   });
 
   it("goes when it cannot be written, and the panel says why", async () => {
