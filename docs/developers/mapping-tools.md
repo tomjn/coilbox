@@ -821,17 +821,17 @@ Each rule has these fields:
 - Keep off ramps and paths leaves the flat middle of each [ramp](#ramps) and [path](#paths) bare, with 16 elmos beside it.
 - Keep away from other features leaves room for what you placed and for the features of the other rules. The rule that is higher in the list goes first. Between two rules the larger Spacing counts.
 
-A change of the map does not move the features elsewhere. If you raise a hill, features go or come on the ground that changed, and for rocks near a cliff as far round it as Near a cliff says. All others stay in their place. [Map size](#make-the-map-larger-or-smaller) takes them along with the ground.
+A change of the map does not move the features elsewhere. If you raise a hill, features go or come on the ground that changed, and for rocks near a cliff as far round it as Near a cliff says. All others stay in their place. [Map size](#make-the-map-larger-or-smaller) takes them along with the ground. If the map loses its symmetry with that, or gets another one from a copy of itself, the features on the other sides change, so select Make them mine first if you want to keep them.
 
 With a [symmetry](#symmetry) all sides get the same features, whether Mirror what I place is on or off. A place is left out on every side if it is no good on one of them.
 
 You cannot select or move the features of a rule. Select Make them mine to turn them into ordinary ones. That takes the rule away and leaves the other rules as they are. Undo brings the rule back.
 
-Features that you place by hand are never moved. If your project has its features in a features file or in Lua, the first rule takes them into the project in the same step. Lines of the file that cannot be read are listed before that, because they are not on the map from then on.
+Features that you place by hand are never moved. If your project has a features file, the first rule takes its features into the project in the same step. A list for a feature placer that you wrote yourself stays as it is, and so do its features. The panel says how many there are, because the 3D view does not show them once there is a rule. Lines of the file that cannot be read are listed before that, because they are not on the map from then on.
 
 A new rule for trees has a larger Spacing on a map above 16 by 16, so that it does not make too many. The engine has room for 32,000 features on a map, and the wrecks of a match are among them. If the rules would go over that they make none, the list of problems says so, and Compile stops until you raise a Spacing or lower a Density.
 
-The rules need a Min height and a Max height under Terrain.
+The rules need a Min height and a Max height under Terrain. Without them Compile stops and says so.
 
 ### The action bar
 

@@ -855,6 +855,8 @@ export default function CompilePage() {
   }
 
   const runIdRef = useRef<string | null>(null);
+  /** Compiles that wait until the rules of Automatic features are worked out. */
+  const afterRules = useRef<(() => void)[]>([]);
   const logEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -1236,9 +1238,29 @@ export default function CompilePage() {
     runIdRef.current = runId;
     const onLog = new Channel<LogLine>();
     onLog.onmessage = (line) => setLogLines((prev) => [...prev, line]);
+    // A picture changed since it was read is read again for the view and the checks.
+    const changed = await refreshImages();
+    if (!hasRules) return build(runId, onLog);
+    if (changed) filesChanged();
+    // The rules make other features of it, and those are of a later render than this one.
+    await new Promise<void>((resolve) => {
+      afterRules.current.push(resolve);
+      setAsked((n) => n + 1);
+    });
+    if (folderNow.current === docFolder)
+      return latestBuild.current(runId, onLog);
+    // Another project was opened meanwhile.
+    setRunning(false);
+    runIdRef.current = null;
+    return null;
+  }
+
+  /** Compiles what this render has. */
+  async function build(
+    runId: string,
+    onLog: Channel<LogLine>,
+  ): Promise<Compiled | null> {
     try {
-      // A picture changed since it was read is read again for the view and the checks.
-      await refreshImages();
       const opts = buildOpts();
       // Read first, so an image saved during the compile is compiled again.
       compiledFrom.current = null;
@@ -2195,7 +2217,8 @@ export default function CompilePage() {
   );
   const tileBlend = mapDoc.doc.tileBlend ?? DEFAULT_BLEND;
   // Both are drawn at the size of the texture.
-  const sizeWanted = metalFromSpots || raised;
+  const hasRules = (mapDoc.doc.featureRules?.length ?? 0) > 0;
+  const sizeWanted = metalFromSpots || raised || hasRules;
   // Read here as well as by the texture field, which is not there while its
   // section is shut, as it is at first.
   const [unreadTexture, setUnreadTexture] = useState<string | null>(null);
@@ -2628,13 +2651,20 @@ export default function CompilePage() {
   const fileError = otherFile.error ?? formFile.error;
   // Nothing is said of the map's settings until the file has been read, or cannot be.
   const fileKnown = fileRead || fileError !== null;
+  // How many looks at the pictures' files are on their way.
+  const [looks, setLooks] = useState(0);
+  const looking = looks > 0;
   // A picture can be saved again in another program (issue #7288).
   // biome-ignore lint/correctness/useExhaustiveDependencies: docFolder and pickId look when a project is opened, and filesChanged only counts up
   useEffect(() => {
-    const look = () =>
-      void refreshImages().then((changed) => {
-        if (changed) filesChanged();
-      });
+    const look = () => {
+      setLooks((n) => n + 1);
+      void refreshImages()
+        .then((changed) => {
+          if (changed) filesChanged();
+        })
+        .finally(() => setLooks((n) => n - 1));
+    };
     look();
     window.addEventListener("focus", look);
     return () => window.removeEventListener("focus", look);
@@ -3237,6 +3267,13 @@ export default function CompilePage() {
     rules: mapDoc.doc.featureRules,
     heights: sourceHeights.heights,
     waits:
+      // Each says so in the same render as what it reads has changed.
+      looking ||
+      readingTexture ||
+      !!heightSource.reading ||
+      !!readHeights.reading || tileGround.reading ||
+      patchTool.reading ||
+      (savedSpots.length === 0 && metal.reading === true) ||
       (raised && raisedNow !== raisedStill) ||
       !(sculpted.ready && sculpted.paintReady && sculpted.rulesReady) ||
       (groundWhyNot === null && !sourceHeights.heights && !sourceHeights.error),
@@ -3251,6 +3288,13 @@ export default function CompilePage() {
     placed: mapDoc.doc.features,
     symmetry,
   });
+  // Lets a compile go on that waits for them.
+  const latestBuild = useRef(build);
+  latestBuild.current = build;
+  const [, setAsked] = useState(0);
+  useEffect(() => {
+    if (!ruled.busy) for (const go of afterRules.current.splice(0)) go();
+  });
   // All that stands on the map. What edits features goes by those of the document alone.
   const allFeatures = useMemo(
     () => [...mapDoc.doc.features, ...ruled.all],
@@ -3259,7 +3303,6 @@ export default function CompilePage() {
   // Compile would write the features of the land before.
   const compileWaits = pageWaits || (featuresFromDoc !== false && ruled.busy);
   const canRun = compileWhyNot === undefined && !compileWaits;
-  const hasRules = (mapDoc.doc.featureRules?.length ?? 0) > 0;
   /** Why the rules make nothing, though they should. */
   const ruledWhyNot = !hasRules
     ? null
@@ -3267,7 +3310,10 @@ export default function CompilePage() {
       ? t`The rules of Automatic features make more features than the engine has room for, which is ${formatNumber(MOST_FEATURES)} on a map. Raise the Spacing of one or lower its Density.`
       : ruled.error !== null
         ? t`The automatic features could not be worked out: ${ruled.error}`
-        : null;
+        : // Known only once the project has been read.
+          groundWhyNot !== null && mapDoc.ready && !readingTexture
+          ? t`Automatic features: ${groundWhyNot}`
+          : null;
   const rulesOpen =
     settings.open && openSections.includes("autoFeatures") && mapDoc.ready;
   const features = useCompileFeatures({
@@ -4264,13 +4310,12 @@ export default function CompilePage() {
   useEffect(() => setSpotFaults(foundFaults), [foundFaults]);
   // An error turns Package and Publish off. What is missing for a compile does not,
   // as a map compiled before can still be packaged.
-  const ruleProblem = ruledWhyNot ?? (hasRules ? groundWhyNot : null);
   const found: Problem[] = [
-    ...(ruleProblem
+    ...(ruledWhyNot
       ? [
           {
-            level: ruledWhyNot ? ("error" as const) : ("warning" as const),
-            text: ruledWhyNot ?? t`Automatic features: ${ruleProblem}`,
+            level: "error" as const,
+            text: ruledWhyNot,
             where: { section: "autoFeatures" as const },
           },
         ]
@@ -5249,7 +5294,7 @@ export default function CompilePage() {
                       materials={materials}
                       map={{ width: textureWidth, height: textureHeight }}
                       whyNot={groundWhyNot}
-                      fault={ruledWhyNot}
+                      fault={groundWhyNot === null ? ruledWhyNot : null}
                       disabled={running}
                     />
                   </Section>

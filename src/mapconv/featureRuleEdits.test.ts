@@ -5,6 +5,7 @@ import {
   changeFeatureRule,
   newRule,
   removeFeatureRule,
+  renameInRules,
   takeOverRule,
 } from "./featureRuleEdits";
 import {
@@ -149,4 +150,11 @@ it("moves the pattern with the ground when the size of the map changes", () => {
   };
   const { doc } = resizeDoc(WITH, resized, world as never);
   expect(doc.featureRules?.[0].origin).toEqual({ x: 1024, z: -1024 });
+});
+
+it("follows a new name of one of the map's own features", () => {
+  const two = changeFeatureRule(WITH, RULE.id, { types: ["My_Rock", "fir"] });
+  const next = renameInRules(two, "my_rock", "boulder");
+  expect(next.featureRules?.[0].types).toEqual(["boulder", "fir"]);
+  expect(renameInRules(WITH, "my_rock", "boulder")).toBe(WITH);
 });

@@ -1764,6 +1764,12 @@ msgstr "{0, plural, other {最初の # 分間}}"
 msgid "{0, plural, one {the last # minute} other {the last # minutes}}"
 msgstr "{0, plural, other {最後の # 分間}}"
 
+#. placeholder {0}: files.authorsOwn
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once there is a rule the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once there is a rule the 3D view does not show them.}}"
+msgstr "{0, plural, other {このマップには、オブジェクトを#個配置する独自の Lua があります。それらはそのまま残り、ルールがあると3Dビューには表示されません。}}"
+
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
 #, fuzzy
@@ -15051,8 +15057,8 @@ msgstr "自動オブジェクト"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "Automatic features: {ruleProblem}"
-msgstr "自動オブジェクト: {ruleProblem}"
+msgid "Automatic features: {groundWhyNot}"
+msgstr "自動オブジェクト: {groundWhyNot}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

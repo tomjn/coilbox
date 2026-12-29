@@ -17,6 +17,7 @@ import {
 const m = vi.hoisted(() => ({
   settings: {} as Record<string, unknown>,
   read: vi.fn(),
+  left: vi.fn(),
   models: vi.fn(),
   defs: {
     features: [] as unknown[],
@@ -44,6 +45,7 @@ vi.mock("@picoframe/frame", () => ({
 }));
 vi.mock("./bindings", () => ({
   mcReadFeatures: m.read,
+  mcResizeLeft: m.left,
 }));
 vi.mock("./featureModels", () => ({
   readCustomFeatures: async () => m.custom,
@@ -361,5 +363,35 @@ describe("what stands on the points", () => {
     rerender([palm]);
     expect(result.current.pointSet).toBeNull();
     expect(result.current.set).toBe(set);
+  });
+});
+
+describe("what the first rule takes", () => {
+  const list = [spot("fir"), { ...spot("rock"), source: "featurePlacer" }];
+  it.each([
+    ["all of it, where coilbox wrote the list", async () => [], 2],
+    [
+      "not the list of the author's own",
+      async () => ["mapconfig/featureplacer/set.lua"],
+      1,
+    ],
+    [
+      "not a list that cannot be told apart",
+      async () => {
+        throw new Error("no");
+      },
+      1,
+    ],
+  ])("is %s", async (_, places: () => Promise<string[]>, count) => {
+    m.read.mockResolvedValue({ features: list, errors: [] });
+    m.left.mockImplementation(async () => ({ places: await places() }));
+    const { result } = run(false);
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.fromFiles).toHaveLength(2);
+    expect(result.current.forRules).toHaveLength(count);
+    expect(result.current.authorsOwn).toBe(2 - count);
+    expect(m.left).toHaveBeenLastCalledWith({
+      ...{ outDir: "/proj", folder: "/proj" },
+    });
   });
 });

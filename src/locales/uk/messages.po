@@ -1764,6 +1764,12 @@ msgstr "{0, plural, one {перша # хвилина} few {перші # хвил
 msgid "{0, plural, one {the last # minute} other {the last # minutes}}"
 msgstr "{0, plural, one {остання # хвилина} few {останні # хвилини} many {останні # хвилин} other {останні # хвилини}}"
 
+#. placeholder {0}: files.authorsOwn
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once there is a rule the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once there is a rule the 3D view does not show them.}}"
+msgstr "{0, plural, one {Карта має власний Lua, що розміщує # об’єкт. Він лишається як є, а коли є правило, 3D-вигляд його не показує.} few {Карта має власний Lua, що розміщує # об’єкти. Вони лишаються як є, а коли є правило, 3D-вигляд їх не показує.} many {Карта має власний Lua, що розміщує # об’єктів. Вони лишаються як є, а коли є правило, 3D-вигляд їх не показує.} other {Карта має власний Lua, що розміщує # об’єкта. Вони лишаються як є, а коли є правило, 3D-вигляд їх не показує.}}"
+
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
 #, fuzzy
@@ -15051,8 +15057,8 @@ msgstr "Автоматичні об’єкти"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "Automatic features: {ruleProblem}"
-msgstr "Автоматичні об’єкти: {ruleProblem}"
+msgid "Automatic features: {groundWhyNot}"
+msgstr "Автоматичні об’єкти: {groundWhyNot}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

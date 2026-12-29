@@ -59,7 +59,7 @@ export function FeatureRulesSection({
   files: Pick<
     CompileFeatures,
     | ("types" | "typesLoading" | "source" | "gameName")
-    | ("fromFiles" | "loading" | "errors")
+    | ("forRules" | "authorsOwn" | "loading" | "errors")
   >;
   materials: Pick<MaterialsState, "pictures">;
   /** The sides of the map in elmos. */
@@ -91,7 +91,7 @@ export function FeatureRulesSection({
       : t`No features chosen`;
   const add = (kind: RuleKind) => {
     const next = newRule(doc, kind, map);
-    change(addFeatureRule(doc, next, files.fromFiles));
+    change(addFeatureRule(doc, next, files.forRules));
     setOpened(next.id);
     onAdd();
   };
@@ -192,6 +192,15 @@ export function FeatureRulesSection({
             </span>
           </div>
         </ToolPart>
+      )}
+      {files.authorsOwn > 0 && (
+        <p className="text-xs text-muted-foreground">
+          <Plural
+            value={files.authorsOwn}
+            one="The map has Lua of its own that places # feature. That stays as it is, and once there is a rule the 3D view does not show it."
+            other="The map has Lua of its own that places # features. Those stay as they are, and once there is a rule the 3D view does not show them."
+          />
+        </p>
       )}
       <div className="flex flex-wrap items-center gap-1.5">
         {(["trees", "rocks"] as const).map((kind) => (

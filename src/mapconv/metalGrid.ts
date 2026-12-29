@@ -83,16 +83,22 @@ export function useImageMetalGrid(
   width?: number,
   height?: number,
   nearest = false,
-): { grid: MetalGrid | null; error: string | null; settled: boolean } {
+): {
+  grid: MetalGrid | null;
+  error: string | null;
+  settled: boolean;
+  /** Whether the file as it is now is still to be read. */
+  reading?: boolean;
+} {
   const key =
     path && width && height ? `${path}|${width}|${height}|${nearest}` : null;
   const version = useImageVersion(path);
   const [state, setState] = useState<{
     key: string;
+    version: number;
     grid: MetalGrid | null;
     error: string | null;
   } | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: version is the trigger to read again
   useEffect(() => {
     if (!key || !path || !width || !height) return;
     let cancelled = false;
@@ -108,16 +114,18 @@ export function useImageMetalGrid(
       .then((r) => readMetalGrid(mapconvThumbUrl(r.file), width, height))
       .then((grid) => {
         if (!cancelled)
-          setState({ key, grid, error: grid ? null : WRONG_SIZE });
+          setState({ key, version, grid, error: grid ? null : WRONG_SIZE });
       })
       .catch((e: unknown) => {
-        if (!cancelled) setState({ key, grid: null, error: errorText(e) });
+        if (!cancelled)
+          setState({ key, version, grid: null, error: errorText(e) });
       });
     return () => {
       cancelled = true;
     };
   }, [key, path, width, height, nearest, version]);
+  const reading = key !== null && state?.version !== version;
   if (state?.key !== key || !state)
-    return { grid: null, error: null, settled: false };
-  return { grid: state.grid, error: state.error, settled: true };
+    return { grid: null, error: null, settled: false, reading: key !== null };
+  return { grid: state.grid, error: state.error, settled: true, reading };
 }

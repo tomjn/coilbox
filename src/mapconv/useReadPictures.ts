@@ -41,10 +41,25 @@ export function useReadPictures<T extends object>({
   revision: string;
   read: (folder: string, picture: string) => Promise<T>;
 }): ReadonlyMap<string, T | string> {
+  return usePictures({ folder, paths, revision, read }).pictures;
+}
+
+/** {@link useReadPictures}, with whether some of them are still to be read. */
+export function usePictures<T extends object>({
+  folder,
+  paths,
+  revision,
+  read,
+}: Parameters<typeof useReadPictures<T>>[0]): {
+  pictures: ReadonlyMap<string, T | string>;
+  reading: boolean;
+} {
   const of = `${folder}|${revision}`;
   const [pictures, setPictures] = useState<ReadonlyMap<string, T | string>>(
     new Map(),
   );
+  /** The revision that each was read at. */
+  const [at, setAt] = useState<ReadonlyMap<string, string>>(new Map());
   const asked = useRef({ of: "", paths: new Set<string>() });
   const latest = useRef(read);
   latest.current = read;
@@ -60,8 +75,10 @@ export function useReadPictures<T extends object>({
         .then((found) => {
           if (asked.current.of !== of) return;
           setPictures((last) => new Map(last).set(path, found));
+          setAt((last) => new Map(last).set(path, of));
         });
     }
   }, [folder, of, paths]);
-  return pictures;
+  const reading = folder !== "" && paths.some((path) => at.get(path) !== of);
+  return { pictures, reading };
 }

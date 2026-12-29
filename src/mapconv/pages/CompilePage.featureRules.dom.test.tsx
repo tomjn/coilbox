@@ -24,6 +24,7 @@ import {
 } from "vitest";
 import type { MadeFeatures } from "../featureRules";
 import type { MapDoc, MapFeature } from "../mapDoc";
+import type { Heights } from "../playability";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 
@@ -40,7 +41,31 @@ const m = vi.hoisted(() => ({
   /** Set to hold the rules up until it is called. */
   hold: null as null | Promise<void>,
   fail: null as null | string,
+  /** What the page has of the land, which a test can change while the page is open. */
+  land: {} as {
+    heights: Heights;
+    words: Uint16Array;
+    error: null;
+    reading?: boolean;
+  },
+  others: { metal: false, tiles: false, patches: false },
+  told: new Set<() => void>(),
+  /** What a look at the files finds. */
+  look: vi.fn(async () => false),
+  /** Holds up the size of the texture. */
+  size: null as null | Promise<void>,
 }));
+/** Changes the land, as a source of it does. */
+const setLand = (next: Partial<typeof m.land>) => {
+  m.land = { ...m.land, ...next };
+  for (const tell of m.told) tell();
+};
+/** Level ground at a height, on a range from -50 to 50. */
+const level = (height: number) => {
+  const words = new Uint16Array(129 * 129).fill(((height + 50) / 100) * 65535);
+  const grid = { ...{ width: 129, height: 129 }, words };
+  return { heights: { ...grid, minHeight: -50, maxHeight: 50 }, words };
+};
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
 vi.mock("../bindings", () => ({
@@ -98,14 +123,57 @@ vi.mock("../drafts", () => ({ useCompileDraft: () => [m.draft, () => {}] }));
 vi.mock("../projects", () => ({
   useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
 }));
-// Level ground, 50 elmos above the water.
 vi.mock("../sourceHeights", async (original) => {
-  const words = new Uint16Array(129 * 129).fill(65535);
-  const grid = { ...{ width: 129, height: 129 }, words };
-  const heights = { ...grid, minHeight: -50, maxHeight: 50 };
-  const read = { heights, error: null, words };
-  return { ...(await original<object>()), useSourceHeights: () => read };
+  const { useSyncExternalStore } = await import("react");
+  const subscribe = (tell: () => void) => {
+    m.told.add(tell);
+    return () => m.told.delete(tell);
+  };
+  return {
+    ...(await original<object>()),
+    useSourceHeights: () => useSyncExternalStore(subscribe, () => m.land),
+  };
 });
+vi.mock("../imageFiles", async (original) => ({
+  ...(await original<object>()),
+  refreshImages: () => m.look(),
+}));
+vi.mock("../metalGrid", () => ({
+  useImageMetalGrid: () => ({
+    ...{ grid: null, error: null, settled: false, reading: m.others.metal },
+  }),
+}));
+vi.mock("../useTileGround", async (original) => {
+  const real = await original<typeof import("../useTileGround")>();
+  return {
+    ...real,
+    useTileGround: (...asked: Parameters<typeof real.useTileGround>) => ({
+      ...real.useTileGround(...asked),
+      reading: m.others.tiles,
+    }),
+  };
+});
+vi.mock("./components/usePatchToolState", async (original) => {
+  const real =
+    await original<typeof import("./components/usePatchToolState")>();
+  return {
+    ...real,
+    usePatchToolState: (
+      ...asked: Parameters<typeof real.usePatchToolState>
+    ) => ({
+      ...real.usePatchToolState(...asked),
+      reading: m.others.patches,
+    }),
+  };
+});
+vi.mock("../imageCache", async (original) => ({
+  ...(await original<object>()),
+  getImageInfo: async (path: string) => {
+    if (path.includes("height")) return { width: 129, height: 129, thumb: "" };
+    await m.size;
+    return { width: 1024, height: 1024, thumb: "" };
+  },
+}));
 // The real rules, which wait where a test says so.
 vi.mock("../playabilityJobs", async (original) => {
   const real = await original<typeof import("../playabilityJobs")>();
@@ -176,10 +244,16 @@ beforeEach(() => {
   m.files = {
     ...{ placed: [], errors: [], loading: false, games: [], gameName: "" },
     ...{ chooseGame: () => {}, set: null, unmodelled: [], fromFiles: [] },
+    ...{ forRules: [], authorsOwn: 0 },
     ...{ types: [{ name: "fir" }, { name: "rock" }, { name: "geovent" }] },
     ...{ typesLoading: false, source: null, custom: [], inFeaturesFile: [] },
     ...{ customErrors: [], gameNames: [] },
   };
+  m.land = { ...level(50), error: null };
+  m.others = { metal: false, tiles: false, patches: false };
+  m.size = null;
+  m.look.mockReset();
+  m.look.mockResolvedValue(false);
   m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
 });
 afterEach(() => {
@@ -192,11 +266,11 @@ afterEach(() => {
   m.compile.mockReset();
 });
 
-async function setup(advanced: object = {}) {
+async function setup(advanced: object = {}, sections = ["texture"]) {
   m.draft = {
     maintexture: "/m/texture.png",
     // The field says how large the texture is.
-    openSections: ["texture", "autoFeatures"],
+    openSections: [...sections, "autoFeatures"],
     outDir: "/m",
     outSuffix: "m",
     advanced: {
@@ -239,6 +313,18 @@ const type = (name: string, value: string) => {
 };
 
 describe("the section", () => {
+  it("leaves out what Lua of the author's own places, and says so", async () => {
+    const files = [own, { ...own, x: 100 }, { ...own, x: 200 }];
+    m.files = {
+      ...m.files,
+      ...{ fromFiles: files, forRules: files.slice(0, 1), authorsOwn: 2 },
+    };
+    await setup();
+    expect(section().getByText(/Lua of its own that places 2/)).toBeTruthy();
+    await press("Add trees");
+    await waitFor(() => expect(doc().features).toEqual([own]));
+  });
+
   it("adds a rule that makes features once it has something to pick from", async () => {
     await setup();
     expect(m.shown.on).toBe(false);
@@ -272,7 +358,7 @@ describe("the section", () => {
 
   it("takes the features of the project's files with the first rule, in one step", async () => {
     const files = [own, { ...own, x: 100 }];
-    m.files = { ...m.files, fromFiles: files };
+    m.files = { ...m.files, fromFiles: files, forRules: files };
     await setup();
     await press("Add rocks");
     await waitFor(() => expect(doc().features).toEqual(files));
@@ -369,6 +455,108 @@ describe("Compile", () => {
     const [{ opts, tileFeatures }] = m.compile.mock.calls[0];
     expect(opts.features).toBe("/m/coilbox-features.txt");
     expect(tileFeatures.names).toEqual(["fir", "oak"]);
+  });
+
+  /** A rule that has its trees between 10 and 40 elmos above the water. */
+  const onLowLand = async () => {
+    await withRule();
+    const [rule] = (m.doc as MapDoc).featureRules ?? [];
+    m.doc = { featureRules: [{ ...rule, heightFrom: 10, heightTo: 40 }] };
+    m.land = { ...m.land, ...level(20) };
+  };
+
+  it("waits for a heightmap that it finds changed, and takes what the rules make of that", async () => {
+    await onLowLand();
+    await setup();
+    await waitFor(() => expect(shown().length).toBeGreaterThan(5));
+    await waitFor(() => expect(isOff()).toBe(false));
+    const before = shown();
+    m.look.mockImplementationOnce(async () => {
+      setLand({ reading: true });
+      return true;
+    });
+    fireEvent.click(compile());
+    await act(async () => {});
+    await act(async () => {});
+    expect(m.written).toEqual([]);
+    expect(m.compile).not.toHaveBeenCalled();
+    // The ground is near the greatest height now, where few stand.
+    act(() => setLand({ ...level(35), reading: false }));
+    await waitFor(() => expect(m.compile).toHaveBeenCalledTimes(1));
+    expect(m.written).toEqual([shown()]);
+    expect(shown().length).toBeLessThan(before.length);
+    await waitFor(() => expect(isOff()).toBe(false));
+  });
+
+  it("is off while the files are looked at after coilbox gets the focus", async () => {
+    await withRule();
+    await setup();
+    await waitFor(() => expect(isOff()).toBe(false));
+    let found = (_: boolean) => {};
+    m.look.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          found = resolve;
+        }),
+    );
+    fireEvent.focus(window);
+    expect(isOff()).toBe(true);
+    await act(async () => found(false));
+    await waitFor(() => expect(isOff()).toBe(false));
+  });
+
+  it.each(["land", "metal", "tiles", "patches"] as const)(
+    "is off while the %s is read, and so is Make them mine",
+    async (source) => {
+      await withRule();
+      const read = (reading: boolean) => {
+        if (source === "land") setLand({ reading });
+        else {
+          m.others[source] = reading;
+          setLand({});
+        }
+      };
+      await setup();
+      await waitFor(() => expect(isOff()).toBe(false));
+      fireEvent.click(button(/^fir/));
+      await waitFor(() =>
+        expect(button("Make them mine").disabled).toBe(false),
+      );
+      act(() => read(true));
+      expect(isOff()).toBe(true);
+      expect(button("Make them mine").disabled).toBe(true);
+      act(() => read(false));
+      await waitFor(() => expect(isOff()).toBe(false));
+    },
+  );
+
+  it("is off until the size of a project that was just opened is known", async () => {
+    await withRule();
+    let known = () => {};
+    m.size = new Promise((resolve) => {
+      known = resolve;
+    });
+    await setup({}, []);
+    expect(isOff()).toBe(true);
+    fireEvent.click(compile());
+    await act(async () => {});
+    expect(m.compile).not.toHaveBeenCalled();
+    known();
+    await waitFor(() => expect(isOff()).toBe(false));
+    expect(shown().length).toBeGreaterThan(5);
+  });
+
+  it("stops without a Min height, and says why", async () => {
+    await withRule();
+    await setup({ minh: "" });
+    await waitFor(() => expect(isOff()).toBe(false));
+    fireEvent.click(compile());
+    const why = "Automatic features: Needs a Min height, under Terrain.";
+    expect(await screen.findByText(why)).toBeTruthy();
+    expect(m.compile).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /^Problems/ }));
+    const list = await screen.findByRole("dialog");
+    expect(within(list).getByText(why)).toBeTruthy();
   });
 
   it("stops where the rules cannot be worked out, which is a problem", async () => {
