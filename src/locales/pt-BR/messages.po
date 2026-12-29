@@ -13966,6 +13966,7 @@ msgstr "e remixe de novo para ter um que rode em {gameType}."
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/SymmetrySection.tsx
 #, fuzzy
 msgid "Angle"
 msgstr "Ângulo"
@@ -36880,6 +36881,11 @@ msgctxt "kind of mirroring"
 msgid "Mirror"
 msgstr "Espelhamento"
 
+#: src/mapconv/symmetryText.ts
+#, fuzzy
+msgid "Mirror at an angle"
+msgstr "Espelho em ângulo"
+
 #: src/lego/shortcuts.ts
 #, fuzzy
 msgid "Mirror new pieces as you place them"
@@ -36904,6 +36910,11 @@ msgstr "Espelhar de oeste a leste"
 #, fuzzy
 msgid "Mirror what I place"
 msgstr "Espelhar o que eu coloco"
+
+#: src/mapconv/symmetryText.ts
+#, fuzzy
+msgid "Mirror: at {angle}°"
+msgstr "Espelho: a {angle}°"
 
 #: src/mapconv/symmetryText.ts
 #, fuzzy

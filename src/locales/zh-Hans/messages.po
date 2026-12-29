@@ -13966,6 +13966,7 @@ msgstr "然后重新改编，即可得到可在 {gameType} 上运行的版本。
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/SymmetrySection.tsx
 #, fuzzy
 msgid "Angle"
 msgstr "角度"
@@ -36880,6 +36881,11 @@ msgctxt "kind of mirroring"
 msgid "Mirror"
 msgstr "镜像"
 
+#: src/mapconv/symmetryText.ts
+#, fuzzy
+msgid "Mirror at an angle"
+msgstr "按角度镜像"
+
 #: src/lego/shortcuts.ts
 #, fuzzy
 msgid "Mirror new pieces as you place them"
@@ -36904,6 +36910,11 @@ msgstr "东西镜像"
 #, fuzzy
 msgid "Mirror what I place"
 msgstr "镜像我放置的内容"
+
+#: src/mapconv/symmetryText.ts
+#, fuzzy
+msgid "Mirror: at {angle}°"
+msgstr "镜像：{angle}°"
 
 #: src/mapconv/symmetryText.ts
 #, fuzzy

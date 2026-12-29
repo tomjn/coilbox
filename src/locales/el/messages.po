@@ -13966,6 +13966,7 @@ msgstr "και κάντε του ξανά remix για να πάρετε ένα 
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/SymmetrySection.tsx
 #, fuzzy
 msgid "Angle"
 msgstr "Γωνία"
@@ -36880,6 +36881,11 @@ msgctxt "kind of mirroring"
 msgid "Mirror"
 msgstr "Κατοπτρισμός"
 
+#: src/mapconv/symmetryText.ts
+#, fuzzy
+msgid "Mirror at an angle"
+msgstr "Κατοπτρισμός υπό γωνία"
+
 #: src/lego/shortcuts.ts
 #, fuzzy
 msgid "Mirror new pieces as you place them"
@@ -36904,6 +36910,11 @@ msgstr "Κατοπτρισμός από δύση προς ανατολή"
 #, fuzzy
 msgid "Mirror what I place"
 msgstr "Κατοπτρισμός όσων τοποθετώ"
+
+#: src/mapconv/symmetryText.ts
+#, fuzzy
+msgid "Mirror: at {angle}°"
+msgstr "Κατοπτρισμός: στις {angle}°"
 
 #: src/mapconv/symmetryText.ts
 #, fuzzy

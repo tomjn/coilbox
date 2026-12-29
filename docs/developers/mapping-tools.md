@@ -164,7 +164,7 @@ One stroke, from when you press the button until you let go, is one step for und
 
 What you sculpt lies over the terrain tiles and the patches. If you move a tile or a patch, the sculpting stays where it is on the map, and raises or lowers whatever is under it now. The Sea level slider moves it with the rest of the ground.
 
-With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetry), and by a Ring too. Where the brush reaches over the axis the ground does not move faster. In a copy the shape of the brush is mirrored or turned as the ground there is.
+With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetry), and by a Ring and a Mirror at an angle too. Where the brush reaches over the axis the ground does not move faster. In a copy the shape of the brush is mirrored or turned as the ground there is.
 
 Paint as well lays a [material](#materials) on the ground that you sculpt, such as rock on a cliff as you raise it. Turn it on in the panel and select the material in the list below it. The Paint tool then has the same one selected. The material is there most in the middle of the brush, as much as the Strength says, and fades out to the edge. It does not grow while you hold the button, as the ground does. The heights and the paint of one stroke are one step for undo. Clear sculpting leaves the paint. Erase it with the [Paint](#paint) tool.
 
@@ -211,7 +211,7 @@ Below 100 the material mixes with what is there. Holding the brush still or cros
 
 Erase takes paint away with the same brush, and the ground under it shows again.
 
-One stroke is one step for undo. Press Escape during a stroke to give it up. With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetry), and by a Ring too.
+One stroke is one step for undo. Press Escape during a stroke to give it up. With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetry), and by a Ring and a Mirror at an angle too.
 
 Paint lies over your ground picture, the cover from Materials, [Automatic ground](#automatic-ground), terrain tiles, a painted sea floor, patches and the materials of ramps and paths. Marks at metal spots, vents and points stay on top. It stays where it is on the map when you move a tile or a patch under it. It goes with the ground when you use [Map size](#make-the-map-larger-or-smaller), also onto a copy of the map. On ground that you cut off it goes, and it does not come back if you add ground there later. [Make symmetric](#symmetry) copies the paint of the side you keep. One undo brings back all of it.
 
@@ -630,7 +630,7 @@ Map size in the panel adds ground at any side of a map that you have already wor
 
 What you have placed on ground that you cut off goes with it. The panel counts it before you select Apply, and Undo brings it back. A terrain tile, a patch, a ramp or a path stays while a part of it is on the map, and shows in full if you make the map larger again. A start box that reaches over the new edge is cut to the edge. If a team has no start left it is taken out, and the teams after it move up. Min height and Max height stay as they are, also when you cut off the highest hill.
 
-If the map has a symmetry, sides that belong together change together. With Ring those are west with east, and north with south. Turn off Keep the symmetry to change one alone. Apply then sets Symmetry to None, and what you have placed stays.
+If the map has a symmetry, sides that belong together change together. With Ring and Mirror at an angle those are west with east, and north with south. Turn off Keep the symmetry to change one alone. Apply then sets Symmetry to None, and what you have placed stays.
 
 Apply writes the ground picture, the heightmap and the map's other pictures and features file again at the new size, in `.ground/` in the project folder, and the panel's fields then name those files. Your own files are not changed. No clamp is turned on, because the new heightmap holds the map's real heights. If the new ground is higher than Max height or lower than Min height, that field changes too. Compile the map again before you package it.
 
@@ -685,24 +685,26 @@ Where two tiles that do not fit meet at the old edge, the ground there can chang
 
 ### Symmetry
 
-Pick the symmetry under Symmetry: Left to right, Top to bottom, both of those at once, the two diagonals, Half turn, Quarter turn or Ring. The diagonals and Quarter turn need a square map. The stage draws the axis as a dashed blue line, or as a dashed ring at the middle for a turn.
+Pick the symmetry under Symmetry: Left to right, Top to bottom, both of those at once, the two diagonals, Half turn, Quarter turn, Mirror at an angle or Ring. The diagonals and Quarter turn need a square map. The stage draws the axis as a dashed blue line, or as a dashed ring at the middle for a turn.
 
 With Mirror what I place on, the Metal, Points, Features, Start boxes, Tiles, Patches, Ramp and Path tools put a copy on the other side of everything you place, move or delete. The Sculpt and Paint tools do the same to the ground on the other side. The copy of a point starts with the same value and kind. If you change either later, only the point you selected changes. A tile or a patch that reaches over the axis gets no copy. A ramp or a path that reaches over it does. With Left to right and top to bottom, a tile or a patch that reaches over a single axis gets a copy across the other, and only one that reaches over both gets none. Cut a tile takes only the square you drag. The copies of what is selected have a dashed line round them, so you can see what else will change.
 
+Mirror at an angle is for two sides that face each other across a slant, such as a river that does not follow an edge of the map. The line goes through the middle and works on a map of any shape. Type the Angle in degrees, clockwise from a line that runs from top to bottom. 45 runs from the top right to the bottom left, and 90 from left to right. Decimals such as 22.5 work too. With the Select tool you can also drag either end of the line on the 3D view, which turns it by whole degrees. Press Escape during the drag to put it back. Turning the line does not move what you have placed, so copies you made before stay where they were and no longer change together.
+
 Ring is for a map with 3 sides, or with 5 or more, and works on a map of any shape. Type the number of Sides, from 3 to 255. The map is divided into that many equal slices round its middle, and the 3D view draws the lines between them. Each slice has a number, counted clockwise from north. When you zoom out too far for all the numbers to fit, some of them are hidden.
 
-With Mirror what I place on, what you put in one slice gets a copy in each of the others, turned to match:
+With Mirror what I place on, what you put in one slice of a ring gets a copy in each of the others, turned to match. The rest is the same for a ring and for a mirror at an angle:
 
 - A copy that would be outside the map is left out, as happens near the corners. For a start box that is when any of its corners would be outside, and for a patch, a ramp or a path when its middle would be. The panel says how many copies are left out.
 - If you move something so that a copy would leave the map, that copy goes. It comes back when you move the thing to where the copy fits again. All the copies of a metal spot, point or feature are then made again, so an amount, value or kind that you gave one of them alone is lost. Undo brings it back. A start box that comes back is the last in the list.
-- Terrain tiles turn only by quarter turns, so they get no copies in a ring. Fill the map covers the map as it does with no symmetry.
-- Make symmetric keeps one slice and turns it into the others.
+- Terrain tiles turn only by quarter turns, so they get no copies in a ring. Fill the map covers the map as it does with no symmetry. Across a line they get copies at 0, 45, 90 and 135 degrees only, and only a copy that is wholly on the map is placed.
+- Make symmetric keeps one slice of a ring and turns it into the others. Of a line it keeps one side and mirrors it onto the other.
 
 For 2 sides use Half turn, and for 4 sides on a square map use Quarter turn.
 
 Make symmetric copies one side of the map onto the other, or one quarter onto the other three. Choose the Side to keep and a Blend width to soften the join, and the stage shows a preview. Keep writes mirrored copies of the source images, with `-sym` in their names, and mirrors what you have placed. Cancel throws the preview away.
 
-With Ring, choose the Slice to keep by its number in the 3D view. The heights and the colours are turned with it, so they come out a little softer in the other slices. The type map, the grass map and your paint keep their exact values. Ground in the corners can have no match, because its place in the slice you keep would be outside the map. That ground stays as it is, with what stands on it. Terrain tiles all stay where they are.
+With Ring, choose the Slice to keep by its number in the 3D view. With Mirror at an angle, choose the Side to keep by the compass direction nearest to it. The heights and the colours are turned or mirrored with it, so they come out a little softer in the parts that are replaced. The type map, the grass map and your paint keep their exact values. Ground in the corners can have no match, because its place in the part you keep would be outside the map. That ground stays as it is, with what stands on it. Terrain tiles all stay where they are, unless the line is at 0, 45, 90 or 135 degrees. A metal spot, point, feature or start position on the line itself stays, whichever side you keep.
 
 The sculpted ground on the side or slice you keep is copied to the others, and Blend width softens its join too. The paint is copied as well, and the areas where you keep a rule of Automatic ground off. Blend width does not change those, so an edge in them stays as hard as it was. Terrain tiles, patches, ramps and paths go by their middle. One whose middle is on the side you keep stays and gets its copies, with the features that came with it. One on another side goes. A tile or a patch that reaches over the axis stays as it is, so the two sides can differ there. The preview shows the tiles, the patches, the ramps, the paths, the paint and Automatic ground as they will be. The features, metal spots, points and start positions move when you select Keep. Each overlay is copied by itself. One undo takes all of it back.
 

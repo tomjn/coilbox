@@ -13966,6 +13966,7 @@ msgstr "en remix hem opnieuw om er een te krijgen die op {gameType} speelt."
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/SymmetrySection.tsx
 #, fuzzy
 msgid "Angle"
 msgstr "Hoek"
@@ -36880,6 +36881,11 @@ msgctxt "kind of mirroring"
 msgid "Mirror"
 msgstr "Spiegeling"
 
+#: src/mapconv/symmetryText.ts
+#, fuzzy
+msgid "Mirror at an angle"
+msgstr "Spiegelen onder een hoek"
+
 #: src/lego/shortcuts.ts
 #, fuzzy
 msgid "Mirror new pieces as you place them"
@@ -36904,6 +36910,11 @@ msgstr "West naar oost spiegelen"
 #, fuzzy
 msgid "Mirror what I place"
 msgstr "Spiegelen wat ik plaats"
+
+#: src/mapconv/symmetryText.ts
+#, fuzzy
+msgid "Mirror: at {angle}°"
+msgstr "Spiegelen: onder {angle}°"
 
 #: src/mapconv/symmetryText.ts
 #, fuzzy

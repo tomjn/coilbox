@@ -11295,6 +11295,7 @@ msgstr "and remix it again to get one that plays on {gameType}."
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/SymmetrySection.tsx
 msgid "Angle"
 msgstr "Angle"
 
@@ -29940,6 +29941,10 @@ msgctxt "kind of mirroring"
 msgid "Mirror"
 msgstr "Mirror"
 
+#: src/mapconv/symmetryText.ts
+msgid "Mirror at an angle"
+msgstr "Mirror at an angle"
+
 #: src/lego/shortcuts.ts
 msgid "Mirror new pieces as you place them"
 msgstr "Mirror new pieces as you place them"
@@ -29959,6 +29964,10 @@ msgstr "Mirror west to east"
 #: src/mapconv/pages/components/SymmetrySection.tsx
 msgid "Mirror what I place"
 msgstr "Mirror what I place"
+
+#: src/mapconv/symmetryText.ts
+msgid "Mirror: at {angle}°"
+msgstr "Mirror: at {angle}°"
 
 #: src/mapconv/symmetryText.ts
 msgid "Mirror: left to right"
