@@ -308,6 +308,9 @@ export interface Material {
   /** Degrees clockwise, seen from above with north up. */
   angle: number;
   detail: Detail;
+  /** How many cells its picture has along each side. `materialCells.ts` picks one for each
+   *  place, and works with 16 only. Absent for a picture that repeats whole. */
+  cells?: number;
   /** Any field this version does not know. */
   [unknown: string]: unknown;
 }
@@ -920,6 +923,7 @@ function material(v: unknown, path: string): Material {
     detail:
       DETAILS.find((detail) => detail === raw.detail) ??
       fail(`${path}.detail`, `one of ${DETAILS.join(", ")}`),
+    ...numbers(raw, path, "cells"),
   };
 }
 

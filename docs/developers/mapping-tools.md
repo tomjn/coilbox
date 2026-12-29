@@ -759,6 +759,8 @@ Add material takes a PNG, BMP, TGA, JPEG or TIFF. It works best with a picture m
 
 Coilbox keeps a copy of each material that you use, add or change in `.materials/` in the project folder, which is not part of the map's package. So you can move the project to another computer, and a later coilbox with another Sand does not change your map. A copy that you no longer use stays until you next open the project, so that undo works. If a copy that shows on the map cannot be read, the problems list names it and Compile stops.
 
+The picture of a material can also be a grid of 16 by 16 cells, which has `"cells": 16` in `coilbox-map.json`. The map then shows one of the 256 cells at each place, so that the ground does not repeat. A row of the picture is a state, which says which corners of the cell are rusty, and the 16 cells of a row are its designs. The picture has to be square, with sides that divide by 16, and only one material on a map can have cells. If one cannot be used, the 3D view repeats its whole picture, the problems list says why and Compile stops. None of coilbox's own materials has cells yet.
+
 Compile writes the covered ground to `coilbox-ground.png`.
 
 ### Automatic ground

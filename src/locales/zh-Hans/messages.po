@@ -60172,6 +60172,16 @@ msgstr "对局已经在进行中"
 msgid "The match stats of the match on {mapName} were not sent"
 msgstr "{mapName} 上对局的统计未发送"
 
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "The material {name} has cells, and so does another one on the map. Only one can."
+msgstr "材质 {name} 带有单元格，地图上的另一个材质也有。只能有一个。"
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "The material {name} says that its picture has {cells} cells along each side. It can only have 16."
+msgstr "材质 {name} 声明其图片每边有 {cells} 个单元格。只能是 16 个。"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "The maximum charge the shield can hold, reduced by incoming weapon damage."
@@ -60627,6 +60637,11 @@ msgstr "图片仅限于占据了 {position} 的对局，以及占据它的队伍
 #, fuzzy
 msgid "the picture is not the shape this unit's footprint frames to, which is a bug in coilbox rather than in the game."
 msgstr "图片的形状与此单位占地框出的形状不符，这是 coilbox 的错误，而不是游戏的。"
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "The picture of the material {name} cannot be cut into 16 by 16 cells. It must be square, with sides that divide by 16."
+msgstr "材质 {name} 的图片无法切成 16 × 16 个单元格。它必须是正方形，且边长能被 16 整除。"
 
 #: src/mapconv/problems.ts
 #, fuzzy

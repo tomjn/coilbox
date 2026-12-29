@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { Material } from "./mapDoc";
+import { CELL_CHUNK, CELLS } from "./materialCells";
 import { turnOf } from "./tileTurn";
 
 /** How a material lies on the ground: what takes a place in elmos from the map's north west
@@ -27,6 +28,10 @@ export const PAINT_DEFINE = "GROUND_PAINT";
 /** Defined for a map where a rule of Automatic ground is on. */
 export const RULES_DEFINE = "GROUND_RULES";
 
+/** Defined for a map where a material with `cells` shows. Without one `materialAt` is the read
+ *  of `materialMap` that it was before there were cells. */
+export const CELLS_DEFINE = "GROUND_CELLS";
+
 const ANY = [COVER_DEFINE, PAINT_DEFINE, RULES_DEFINE]
   .map((name) => `defined( ${name} )`)
   .join(" || ");
@@ -40,6 +45,15 @@ const ANY = [COVER_DEFINE, PAINT_DEFINE, RULES_DEFINE]
 export const COVER_UNIFORMS = `
 #if ${ANY}
 uniform sampler2DArray materialMap;
+#ifdef ${CELLS_DEFINE}${CELL_CHUNK}
+vec3 materialAt( float layer, mat2 lie, vec2 place, vec2 stepX, vec2 stepY ) {
+  if ( layer == cellLayer )
+    return cellColour( lie * place * ${CELLS}.0, lie * stepX * ${CELLS}.0, lie * stepY * ${CELLS}.0 );
+  return textureGrad( materialMap, vec3( lie * place, layer ), lie * stepX, lie * stepY ).rgb;
+}
+#else
+#define materialAt( layer, lie, place, stepX, stepY ) textureGrad( materialMap, vec3( lie * place, layer ), lie * stepX, lie * stepY ).rgb
+#endif
 #endif
 #if defined( ${PAINT_DEFINE} ) || defined( ${RULES_DEFINE} )
 uniform sampler2DArray paintMap;
@@ -88,8 +102,7 @@ export const COVER_CHUNK = `
   if ( texture2D( tileSeas, vec2( vMapUv.x, 1.0 - vMapUv.y ) ).x < 0.5 ) {
     groundStepX /= min( 1.0, max( length( groundStepX ), 1e-6 ) );
     groundStepY /= min( 1.0, max( length( groundStepY ), 1e-6 ) );
-    raw = textureGrad( materialMap, vec3( coverLie * groundPlace, coverLayer ),
-      coverLie * groundStepX, coverLie * groundStepY ).rgb;
+    raw = materialAt( coverLayer, coverLie, groundPlace, groundStepX, groundStepY );
   }
 #endif
 #ifdef ${RULES_DEFINE}
@@ -112,8 +125,8 @@ export const COVER_CHUNK = `
     for ( int n = 2; n >= 0; n -- ) {
       if ( ruleLayers[ n ] < 0.0 || ruleAmounts[ n ] <= 0.0 ) continue;
       mat2 lie = ruleLies[ n ];
-      raw = mix( raw, textureGrad( materialMap, vec3( lie * groundPlace, ruleLayers[ n ] ),
-        lie * groundStepX, lie * groundStepY ).rgb, ruleAmounts[ n ] );
+      raw = mix( raw, materialAt( ruleLayers[ n ], lie, groundPlace, groundStepX, groundStepY ),
+        ruleAmounts[ n ] );
     }
   }
 #endif`;
@@ -136,9 +149,8 @@ export const PAINT_CHUNK = `
       int plane = layer * 4 + n;
       if ( amounts[ n ] <= 0.0 || paintLayers[ plane ] < 0.0 ) continue;
       mat2 lie = paintLies[ plane ];
-      paintSum += amounts[ n ] * textureGrad( materialMap,
-        vec3( lie * groundPlace, paintLayers[ plane ] ),
-        lie * groundStepX, lie * groundStepY ).rgb;
+      paintSum += amounts[ n ]
+        * materialAt( paintLayers[ plane ], lie, groundPlace, groundStepX, groundStepY );
       paintAll += amounts[ n ];
     }
   }

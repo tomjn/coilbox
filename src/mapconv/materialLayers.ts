@@ -2,6 +2,7 @@
 
 import * as THREE from "three";
 import type { Material } from "./mapDoc";
+import { CELL_SIDE, CELLS, stateShares } from "./materialCells";
 import type { ReadPicture } from "./useReadPictures";
 
 /** The side of a layer in pixels. One texture has all materials, so they are all of a size. */
@@ -11,7 +12,8 @@ export const LAYER = 512;
 export interface ShownMaterials {
   /** One for each of `list`. Another list where any of them is another picture. */
   pictures: readonly ReadPicture[];
-  list: readonly Pick<Material, "tileSize" | "angle">[];
+  /** At most one of them has `cells`, which its picture can be cut into. */
+  list: readonly Pick<Material, "tileSize" | "angle" | "cells">[];
   /** The number in the list of the one that covers the author's ground, or -1 for none. */
   cover: number;
   /** That of the material in each plane of the paint, or -1 for one that cannot be shown. Empty
@@ -83,22 +85,87 @@ export function layerPixels(image: HTMLImageElement): Uint8ClampedArray {
 
 /** The colour of all pixels together. */
 export function meanColour(pixels: Uint8ClampedArray): number[] {
-  const sum = [0, 0, 0];
-  for (let at = 0; at < pixels.length; at += 4)
-    for (const c of [0, 1, 2]) sum[c] += pixels[at + c];
-  return sum.map((all) => Math.round((all * 4) / pixels.length));
+  let [red, green, blue] = [0, 0, 0];
+  for (let at = 0; at < pixels.length; at += 4) {
+    red += pixels[at];
+    green += pixels[at + 1];
+    blue += pixels[at + 2];
+  }
+  return [red, green, blue].map((all) => Math.round((all * 4) / pixels.length));
 }
 
-/** The layers as one texture. The shader mixes with the values of the pictures. */
+/** A picture cut into its cells. */
+export interface CellPixels {
+  /** The layers of `LAYER` pixels a side, one for each state. A layer has the 16 designs of its
+   *  state, four to a row. */
+  pixels: Uint8ClampedArray;
+  /** The mean colour of the ground, where some states are more common than others. */
+  mean: number[];
+}
+
+/** Cuts a square picture into cells. They are drawn one by one, as neighbours in the picture
+ *  are not neighbours on the ground and must not mix where the size changes. */
+function cutCells(image: HTMLImageElement): CellPixels {
+  const [across, down] = [4, 4];
+  const canvas = document.createElement("canvas");
+  canvas.width = LAYER;
+  canvas.height = LAYER * CELLS;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context)
+    return {
+      pixels: new Uint8ClampedArray(LAYER * LAYER * 4 * CELLS),
+      mean: [0, 0, 0],
+    };
+  const side = image.width / CELLS;
+  context.imageSmoothingQuality = side > CELL_SIDE ? "high" : "low";
+  for (let state = 0; state < CELLS; state++)
+    for (let design = 0; design < CELLS; design++) {
+      const row = state * down + Math.floor(design / across);
+      context.drawImage(
+        ...([image, design * side, state * side, side, side] as const),
+        ...([(design % across) * CELL_SIDE, row * CELL_SIDE] as const),
+        ...([CELL_SIDE, CELL_SIDE] as const),
+      );
+    }
+  const { data: pixels } = context.getImageData(0, 0, LAYER, LAYER * CELLS);
+  for (let at = 3; at < pixels.length; at += 4) pixels[at] = 255;
+  const layer = LAYER * LAYER * 4;
+  const means = stateShares().map((share, n) =>
+    meanColour(pixels.subarray(n * layer, (n + 1) * layer)).map(
+      (c) => c * share,
+    ),
+  );
+  const mean = [0, 1, 2].map((c) =>
+    Math.round(means.reduce((sum, one) => sum + one[c], 0)),
+  );
+  return { pixels, mean };
+}
+
+const cut = new WeakMap<HTMLImageElement, CellPixels>();
+
+/** The {@link cutCells} of a picture, worked out once. */
+export function cellPixels(image: HTMLImageElement): CellPixels {
+  const cells = cut.get(image) ?? cutCells(image);
+  cut.set(image, cells);
+  return cells;
+}
+
+/** The pictures as one texture, each with one or more layers of its own. The shader mixes with
+ *  the values of the pictures. */
 export function layerTexture(
-  layers: readonly Uint8ClampedArray[],
+  pictures: readonly Uint8ClampedArray[],
   anisotropy: number,
 ): THREE.DataArrayTexture {
-  const all = new Uint8Array(LAYER * LAYER * 4 * layers.length);
-  layers.forEach((pixels, n) => {
-    all.set(pixels, LAYER * LAYER * 4 * n);
-  });
-  const texture = new THREE.DataArrayTexture(all, LAYER, LAYER, layers.length);
+  const all = new Uint8Array(
+    pictures.reduce((sum, { length }) => sum + length, 0),
+  );
+  let at = 0;
+  for (const pixels of pictures) {
+    all.set(pixels, at);
+    at += pixels.length;
+  }
+  const layers = all.length / (LAYER * LAYER * 4);
+  const texture = new THREE.DataArrayTexture(all, LAYER, LAYER, layers);
   texture.colorSpace = THREE.NoColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;

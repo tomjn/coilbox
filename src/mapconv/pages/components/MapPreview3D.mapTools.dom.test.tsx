@@ -871,7 +871,7 @@ it("covers the ground with a material, and turns it without a new texture", asyn
   const image = { width: 512, height: 512 } as HTMLImageElement;
   const pictures = [{ image, width: 512, height: 512 }];
   let scene: MapScene3D | null = null;
-  const view = (angle: number | null) => (
+  const view = (angle: number | null, cells?: number) => (
     <PersistentStoreProvider storage={memoryStorage()}>
       <MapPreview3D
         heightWords={HEIGHTS}
@@ -881,7 +881,7 @@ it("covers the ground with a material, and turns it without a new texture", asyn
             ? null
             : {
                 pictures,
-                list: [{ tileSize: 256, angle }],
+                list: [{ tileSize: 256, angle, ...(cells && { cells }) }],
                 cover: 0,
                 planes: [],
                 names: [],
@@ -917,6 +917,14 @@ it("covers the ground with a material, and turns it without a new texture", asyn
   rerender(view(90));
   await waitFor(() => expect(coverLie.value.elements[0]).toBe(0));
   expect(materialMap.value).toBe(map);
+  expect(ground().defines).not.toHaveProperty("GROUND_CELLS");
+  rerender(view(90, 16));
+  await waitFor(() => expect(ground().defines).toHaveProperty("GROUND_CELLS"));
+  expect(materialMap.value.image.depth).toBe(16);
+  rerender(view(90));
+  await waitFor(() =>
+    expect(ground().defines).not.toHaveProperty("GROUND_CELLS"),
+  );
   rerender(view(null));
   await waitFor(() =>
     expect(ground().defines).not.toHaveProperty("GROUND_COVER"),

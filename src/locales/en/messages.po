@@ -48829,6 +48829,14 @@ msgstr "The match is already running"
 msgid "The match stats of the match on {mapName} were not sent"
 msgstr "The match stats of the match on {mapName} were not sent"
 
+#: src/mapconv/problems.ts
+msgid "The material {name} has cells, and so does another one on the map. Only one can."
+msgstr "The material {name} has cells, and so does another one on the map. Only one can."
+
+#: src/mapconv/problems.ts
+msgid "The material {name} says that its picture has {cells} cells along each side. It can only have 16."
+msgstr "The material {name} says that its picture has {cells} cells along each side. It can only have 16."
+
 #: src/content/unitFieldNotes.ts
 msgid "The maximum charge the shield can hold, reduced by incoming weapon damage."
 msgstr "The maximum charge the shield can hold, reduced by incoming weapon damage."
@@ -49198,6 +49206,10 @@ msgstr "The picture is limited to the matches where {position} was taken, and to
 #: src/content/pages/components/UnitModelPanel.tsx
 msgid "the picture is not the shape this unit's footprint frames to, which is a bug in coilbox rather than in the game."
 msgstr "the picture is not the shape this unit's footprint frames to, which is a bug in coilbox rather than in the game."
+
+#: src/mapconv/problems.ts
+msgid "The picture of the material {name} cannot be cut into 16 by 16 cells. It must be square, with sides that divide by 16."
+msgstr "The picture of the material {name} cannot be cut into 16 by 16 cells. It must be square, with sides that divide by 16."
 
 #: src/mapconv/problems.ts
 msgid "The picture of the material {name} cannot be read: {why}"
