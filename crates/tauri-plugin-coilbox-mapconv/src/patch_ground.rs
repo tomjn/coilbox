@@ -29,7 +29,8 @@ use crate::tile_set;
 use crate::vent_mark::{inside, Sea};
 use crate::{ground_paint, patch_heights, Cancel};
 
-/// The ground picture that Compile reads when there are patches or paint, in the project's folder.
+/// The ground picture that Compile reads when there are patches or paint, in the project's
+/// folder.
 pub const GROUND_FILE: &str = "coilbox-patches-ground.png";
 
 /// The heightmap that Compile reads when a patch has heights.
@@ -726,8 +727,8 @@ pub(crate) fn stamp(path: &Path) -> Result<String, String> {
 ///
 /// # Errors
 ///
-/// Stops at a patch or a material that is missing or damaged, and names it. Stops too when the run is
-/// cancelled.
+/// Stops at a patch or a material that is missing or damaged, and names it. Stops too when
+/// the run is cancelled.
 pub fn apply(
     mut opts: CompileOpts,
     placed: Option<&Placed>,
@@ -842,8 +843,8 @@ pub fn apply(
     if let Some(path) = &targets.ground {
         opts.maintexture = path.to_string_lossy().into_owned();
         // As with tiles: smaller pictures of the author's ground would show it from far
-        // away in place of the patches and the paint, and at its own threshold `mapcompile` draws one dark
-        // square in place of another.
+        // away in place of the patches and the paint, and at its own threshold `mapcompile`
+        // draws one dark square in place of another.
         (opts.mip1, opts.mip2, opts.mip3) = (None, None, None);
         opts.th = opts.th.or(Some(0.0));
     }
@@ -856,8 +857,8 @@ struct Targets {
     heights: Option<PathBuf>,
 }
 
-/// Writes the ground picture, for patches and paint, and the heightmap, for patches with heights and
-/// for strokes. Answers the heights that 0 and 65535 of that stand for.
+/// Writes the ground picture, for patches and paint, and the heightmap, for patches with
+/// heights and for strokes. Answers the heights that 0 and 65535 of that stand for.
 fn write(
     placed: &Placed,
     source: &Path,
