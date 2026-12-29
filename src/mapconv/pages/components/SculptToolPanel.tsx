@@ -3,6 +3,7 @@ import { Button, cn } from "@picoframe/frame";
 import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { strokesOf } from "../../strokeHeights";
+import { BrushShapeFields } from "./BrushShapeFields";
 import type { MapToolPanelProps } from "./mapTools";
 import { useSculptTool } from "./sculptToolContext";
 import { ToolField } from "./ToolField";
@@ -15,7 +16,8 @@ const WAY = cn(
 
 const WAYS = ["raise", "lower", "smooth", "level"] as const;
 
-/** The Sculpt tool's panel (issue #7354): what the brush does, its size and its strength. */
+/** The Sculpt tool's panel (issue #7354): what the brush does, its shape, its size and
+ *  its strength. */
 export function SculptToolPanel({ doc }: MapToolPanelProps) {
   const { t } = useLingui();
   const tool = useSculptTool();
@@ -47,6 +49,7 @@ export function SculptToolPanel({ doc }: MapToolPanelProps) {
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
+      <BrushShapeFields value={tool.shape} onChange={tool.setShape} />
       <div className="flex items-center gap-2">
         <Slider
           thumbLabel={t`Radius`}

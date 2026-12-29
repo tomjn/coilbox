@@ -143,12 +143,15 @@ Cut a tile takes the ground with its patches, as you see it.
 
 ### Sculpt
 
-The Sculpt tool changes the height of the ground with a round brush. It can raise, lower, smooth and level it. It works on any map project, also on one with no heightmap. It needs a Min height and a Max height under Terrain, and the panel says which is missing.
+The Sculpt tool changes the height of the ground with a brush, which is round or has another shape. It can raise, lower, smooth and level it. It works on any map project, also on one with no heightmap. It needs a Min height and a Max height under Terrain, and the panel says which is missing.
 
 1. Select the Sculpt tool, and then Raise, Lower, Smooth or Level.
-2. Set the Radius of the brush in elmos. The slider goes from 8 to 1,000, and you can type more.
-3. Set the Strength from 1 to 100. It is how fast the ground moves. For Raise, Lower and Level, at 100 the ground in the middle of the brush moves by the Radius each second. At 100 Smooth goes over the ground 50 times a second.
-4. Hold the left mouse button down on the ground, and drag to sculpt along a line. The ground keeps moving while you hold the button, also when the pointer is still.
+2. Choose the [shape of the brush](#brush-shapes).
+3. Set the Radius of the brush in elmos. The slider goes from 8 to 1,000, and you can type more.
+4. Set the Strength from 1 to 100. It is how fast the ground moves. For Raise, Lower and Level, at 100 the ground in the middle of the brush moves by the Radius each second. At 100 Smooth goes over the ground 50 times a second.
+5. Hold the left mouse button down on the ground, and drag to sculpt along a line. The ground keeps moving while you hold the button, also when the pointer is still.
+
+Coilbox keeps the shape, the angle, the Radius and the Strength for your next project.
 
 Smooth moves each height towards the mean of those round it, so it takes off spikes and softens cliffs.
 
@@ -160,13 +163,36 @@ One stroke, from when you press the button until you let go, is one step for und
 
 What you sculpt lies over the terrain tiles and the patches. If you move a tile or a patch, the sculpting stays where it is on the map, and raises or lowers whatever is under it now. The Sea level slider moves it with the rest of the ground.
 
-With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetry), and by a Ring too. Where the brush reaches over the axis the ground does not move faster.
+With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetry), and by a Ring too. Where the brush reaches over the axis the ground does not move faster. In a copy the shape of the brush is mirrored or turned as the ground there is.
 
 The sculpting goes with the ground when you use [Map size](#make-the-map-larger-or-smaller), also onto a copy of the map. On ground that you cut off it goes, and it does not come back if you add ground there later. [Make symmetric](#symmetry) copies it with the heights of the side you keep. One undo brings back all of it.
 
-[Ramps](#ramps) and [paths](#paths) lie over what you sculpt. The panel says so when a stroke goes under one.
+[Ramps](#ramps) and [paths](#paths) lie over what you sculpt. The panel says so when a stroke goes under one that sets the height of the ground. A path on Raise or lower does not, so the stroke still shows there.
 
 Coilbox keeps the sculpting in `.strokes/` in the project folder, which is not part of the map's package. Compile puts it in the map, and leaves your own heightmap as it is.
+
+#### Brush shapes
+
+A shape says how far the ground moves at each place under the brush. The list shows each one from above. The ground moves furthest where the picture is white, and not at all where it is black.
+
+- Round is a smooth hill.
+- Mesa has a flat top and steep sides.
+- Crater has a rim round a bowl.
+- Ridge has a long crest.
+- Terraces goes up in steps.
+- Dunes has rows of sand waves.
+- Channels is raised land with stream beds cut into it.
+- Rock is broken into blocks with cracks between them.
+
+They look like this with Raise. Lower turns them upside down. Smooth and Level work fastest where the shape is highest.
+
+Every shape but Round has an Angle, clockwise in degrees. The list beside it says where the angle comes from:
+
+- Fixed uses the angle you type.
+- Random gives each stamp an angle of its own. The line on the ground shows the next one.
+- Follow the drag turns the shape along the way you drag, so Ridge makes one long crest. The ground starts to move once you have dragged for half a radius. If you press and do not drag, the shape is put down when you let go.
+
+A round brush works along the whole drag. Any other shape is put down as stamps, half a radius apart, so that it stays sharp. A stamp grows for as long as you hold the pointer near it.
 
 ### Ramps
 
@@ -526,7 +552,7 @@ Map size in the panel adds ground at any side of a map that you have already wor
 
 1. Open Map size.
 2. Under Map size units to add, type how much to add at West, East, North or South. One unit is 512 elmos. Type a minus to cut ground off, such as -2. The panel gives the new size, and the stage draws a line round it and colours the ground that goes red. If part of the new map is out of view, the view moves back to show all of it. Clear the numbers to get your own view back. The width and the height must each be an even number of units.
-3. If you add ground, set its Ground height and Ground colour, or leave them as they are. They start as the height and colour along the side you add to. If you add to more than one side, Other ground at each side gives each its own.
+3. If you add ground, set its Ground height and Ground colour, or leave them as they are. They start as the height and colour along the side you add to. The height leaves out patches, ramps and paths, because those reach onto the new ground themselves. If you add to more than one side, Other ground at each side gives each its own.
 4. If you add ground, set the Width of the slope. The new ground starts at the height of the old edge and reaches its own height over this distance. The old ground does not change.
 5. Select Apply.
 

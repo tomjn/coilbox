@@ -184,8 +184,8 @@ describe("a drag", () => {
     for (const adding of [false, true]) {
       const { send, controls } = mount({ adding });
       send("pointerdown", 300, 800);
-      expect(controls.enabled).toBe(true);
       send("pointermove", 400, 900);
+      expect(controls.enabled).toBe(true);
       send("pointerup", 400, 900);
     }
     expect(calls.onAdd).not.toHaveBeenCalled();

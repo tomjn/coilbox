@@ -166,11 +166,7 @@ import { useCleanGround } from "../groundPictures";
 import { useHeightSource } from "../heightSource";
 import { getImageInfo, invalidateImage } from "../imageCache";
 import { refreshImages, useImageVersion } from "../imageFiles";
-import {
-  hasLandformHeights,
-  landformsOf,
-  raiseLandforms,
-} from "../landformEdits";
+import { landformsOf, raiseLandforms } from "../landformEdits";
 import { type LayerId, useCompileLayers } from "../layers";
 import {
   featuresOutput,
@@ -3391,7 +3387,7 @@ export default function CompilePage() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: new heights are the trigger
   useEffect(() => setSeaPreview(null), [viewLow, viewHigh]);
   // What was sculpted lies on the ground and goes with it.
-  const landMoves = hasTiles || patchesRaise || hasLandformHeights(mapDoc.doc);
+  const landMoves = hasTiles || patchesRaise || landforms.length > 0;
   /** The view's range with the sea where `next` has it, moved by whole elmos so that
    *  the form's heights stay whole. */
   const atSea = (next: HeightPair) => {

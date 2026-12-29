@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
 import { layLandforms } from "../../landforms";
-import type { Ramp } from "../../mapDoc";
+import type { Path, Ramp } from "../../mapDoc";
 import { heightsOf } from "../../playability";
 import type { StrokeMoves } from "../../strokeHeights";
 import { heightOn, withMoves } from "../../strokeHeights";
@@ -76,6 +76,7 @@ function mount(change: Partial<SculptBrush> = {}) {
     ...{ radius: 80, speed: 64, way: "raise", passes: 30, levelHeight: null },
     ...{ onStroke, onReached: vi.fn(), onPickHeight: vi.fn() },
     ...{ bare: change.heights ?? ground, landforms: [], onCovered: vi.fn() },
+    shape: { shape: "round", angle: 0, angleWay: "fixed" },
     ...change,
   };
   const hook = renderHook((p: SculptBrush) => useSculptBrush(p), {
@@ -321,6 +322,64 @@ it("smooths as fast at any rate of frames", () => {
   expect(after(48) / slow).toBeCloseTo(1, 1);
 });
 
+describe("a shape that is not round", () => {
+  const ridge = (angleWay: "fixed" | "random" | "follow", angle = 0) => ({
+    shape: { shape: "ridge", angle, angleWay } as const,
+    radius: 160,
+  });
+
+  it("stays where it was put down until the pointer is half a radius on", () => {
+    const { send, onStroke, ground } = mount(ridge("fixed"));
+    send("pointerdown", 400, 512);
+    frame(50);
+    send("pointermove", 470, 512);
+    frame(50);
+    send("pointerup", 470, 512);
+    const all = withMoves(null, [onStroke.mock.calls[0][0]], ground);
+    // Past the edge of the first, and within a radius of the pointer.
+    const row = all?.subarray(64 * 129, 65 * 129) ?? [];
+    expect(row[50]).toBeGreaterThan(64);
+    for (let x = 71; x < 129; x++) expect(row[x]).toBe(0);
+  });
+
+  it("starts at the angle that the line showed, at Random too", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.37);
+    const { send, scene } = mount(ridge("random"));
+    const line = () => {
+      const group = scene.getObjectByName("map-sculpt-brush");
+      const mark = group?.children[0].children[0] as THREE.Object3D & {
+        geometry: THREE.BufferGeometry;
+      };
+      mark.geometry.computeBoundingBox();
+      return mark.geometry.boundingBox?.getSize(new THREE.Vector3());
+    };
+    send("pointermove", 512, 512);
+    const before = line();
+    send("pointerdown", 512, 512);
+    frame(16);
+    expect(line()?.x).toBeCloseTo(before?.x ?? 0);
+    expect(line()?.z).toBeCloseTo(before?.z ?? 0);
+  });
+
+  it("follows the drag, and is put down where the pointer never moved", () => {
+    const drag = mount(ridge("follow"));
+    drag.send("pointerdown", 512, 400);
+    frame(100);
+    expect(drag.show).not.toHaveBeenCalled();
+    drag.send("pointermove", 512, 600);
+    frame(100);
+    drag.send("pointerup", 512, 600);
+    // Along the drag, to the south, and not beside it.
+    expect(drag.moved(512, 496)).toBeGreaterThan(3 * drag.moved(624, 496));
+
+    const press = mount(ridge("follow"));
+    press.send("pointerdown", 512, 512);
+    frame(100);
+    press.send("pointerup", 512, 512);
+    expect(press.moved(512, 512)).toBeGreaterThan(3);
+  });
+});
+
 describe("a stroke on a ramp", () => {
   const ramp: Ramp = {
     ...{ id: "a", kind: "ramp", width: 64, side: 0, runIn: 0, runOut: 0 },
@@ -346,6 +405,24 @@ describe("a stroke on a ramp", () => {
     send("pointerup", 512, 512);
     expect(moved(512, 512)).toBeGreaterThan(6);
     expect(props.onCovered).toHaveBeenCalledWith("ramp");
+  });
+
+  it.each([
+    ["change", null],
+    ["level", "path"],
+    ["follow", "path"],
+    ["none", null],
+  ] as const)("says of a path that is on %s: %s", (mode, said) => {
+    const over: Path = {
+      ...{ id: "p", kind: "path", curved: false, mode, width: 64, side: 0 },
+      points: [ramp.from, ramp.to],
+      ...{ amount: 20, height: 30, rough: { strength: 0, size: 64, seed: 1 } },
+    };
+    const { send, props } = mount({ ...withRamp(), landforms: [over] });
+    send("pointerdown", 512, 512);
+    frame(100);
+    send("pointerup", 512, 512);
+    expect(props.onCovered).toHaveBeenCalledWith(said);
   });
 
   it("says nothing of a ramp that is elsewhere", () => {

@@ -776,6 +776,11 @@ export function pathSides(path: Path): { from: MapPoint; to: MapPoint }[] {
   return lines;
 }
 
+/** Whether a landform brings the ground to heights of its own, so that nothing under it
+ *  shows. A path that raises or lowers takes the ground as it is. */
+export const hidesGround = (one: Landform): boolean =>
+  one.kind === "ramp" || one.mode === "level" || one.mode === "follow";
+
 /** The kind of the top landform with a share in a sample that `is` answers for, or null. */
 export function kindOver(
   landforms: readonly Landform[],

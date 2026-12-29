@@ -261,6 +261,22 @@ impl Map {
             ..tiles
         }
     }
+
+    /// What new ground starts from: the tiles and the strokes, without the patches, ramps and
+    /// paths. Compile puts those on the new ground too, so heights that have them would get
+    /// them twice, and would stay when one is deleted. A stroke does not reach past the old
+    /// edge, so the new ground has to start from it here.
+    fn placed_for_new_ground(&self) -> Placed {
+        let strokes = self.patches.clone().map(|patches| patch_ground::Placed {
+            patches: Vec::new(),
+            landforms: Vec::new(),
+            ..patches
+        });
+        Placed {
+            patches: strokes,
+            ..self.placed()
+        }
+    }
 }
 
 fn samples(size: (u32, u32)) -> (usize, usize) {
@@ -319,14 +335,15 @@ pub struct Grown {
     pub max_height: f64,
 }
 
-/// The height and the colour along each side of the map as it is seen, for the new ground
-/// to start with.
+/// The height along each side of the ground that new ground starts from, and the colour there
+/// as it is seen.
 pub fn suggest(map: &Map) -> Result<Sides<NewGround>, String> {
     let cancel = Cancel::default();
     let size = map.size()?;
     let words = map.words(size)?;
     let placed = map.placed();
-    let seen = seen::heights(&placed, words.clone(), size, map.range(), &cancel)?;
+    let start = map.placed_for_new_ground();
+    let seen = seen::heights(&start, words.clone(), size, map.range(), &cancel)?;
     let picture = crate::open_source(&map.texture)?;
     let colours = seen::side_colours(&placed, picture, words, map.range(), &cancel)?;
     let (columns, rows) = samples(size);
@@ -406,18 +423,7 @@ fn write_files(
 
     started(1, &map.heightmap)?;
     let words = map.words(old)?;
-    // Without the patches, ramps and paths. Compile puts them on the new ground too, so
-    // heights that have them would get them twice, and would stay when one is deleted. A
-    // stroke does not reach past the old edge, so the new ground has to start from it here.
-    let strokes = map.patches.clone().map(|patches| patch_ground::Placed {
-        patches: Vec::new(),
-        landforms: Vec::new(),
-        ..patches
-    });
-    let tiles = Placed {
-        patches: strokes,
-        ..map.placed()
-    };
+    let tiles = map.placed_for_new_ground();
     // The gap beside a copy takes its colours from the ground as it is seen, too.
     let edges = if change.copies.is_some_and(|copies| copies.has_gap()) && !tiles.tiles.is_empty() {
         let picture = crate::open_source(&map.texture)?;

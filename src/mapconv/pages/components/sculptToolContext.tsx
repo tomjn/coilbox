@@ -5,6 +5,7 @@
 
 import { createContext, useContext } from "react";
 
+import type { ShapeChoice } from "../../brushStamps";
 import type { Landform } from "../../mapDoc";
 import type { SculptWay } from "./useSculptBrush";
 
@@ -12,6 +13,8 @@ export interface SculptToolState {
   /** What the brush does to the ground. */
   way: SculptWay;
   setWay: (way: SculptWay) => void;
+  shape: ShapeChoice;
+  setShape: (shape: ShapeChoice) => void;
   /** In elmos. */
   radius: number;
   setRadius: (radius: number) => void;
@@ -35,12 +38,28 @@ export interface SculptToolState {
   error: string | null;
 }
 
+/** What is kept of the brush between projects. */
+export interface SavedBrush extends ShapeChoice {
+  radius: number;
+  strength: number;
+}
+
+export const FIRST_BRUSH: SavedBrush = {
+  shape: "round",
+  angle: 0,
+  angleWay: "fixed",
+  radius: 128,
+  strength: 50,
+};
+
 const NONE: SculptToolState = {
   way: "raise",
   setWay: () => {},
-  radius: 128,
+  shape: FIRST_BRUSH,
+  setShape: () => {},
+  radius: FIRST_BRUSH.radius,
   setRadius: () => {},
-  strength: 50,
+  strength: FIRST_BRUSH.strength,
   setStrength: () => {},
   levelHeight: null,
   setLevelHeight: () => {},

@@ -64,7 +64,7 @@ export function usePointEditing(opts: PointEditing): void {
     if (!handle || !layer || !active) return;
     const dom = handle.renderer.domElement;
     const raycaster = new THREE.Raycaster();
-    let press: { x: number; y: number } | null = null;
+    let press: { x: number; y: number; down: PointerEvent } | null = null;
     let drag: {
       pointer: number;
       index: number;
@@ -99,7 +99,7 @@ export function usePointEditing(opts: PointEditing): void {
 
     const onDown = (event: PointerEvent) => {
       if (event.button !== 0 || event.defaultPrevented) return;
-      press = { x: event.clientX, y: event.clientY };
+      press = { x: event.clientX, y: event.clientY, down: event };
       const index = pointAt(event);
       if (index === null) return;
       const point = latest.current.points[index];
@@ -123,11 +123,18 @@ export function usePointEditing(opts: PointEditing): void {
      *  taken it, as the start positions' drag does, means it was not a click on
      *  the ground. */
     const onDownTaken = (event: PointerEvent) => {
-      if (event.defaultPrevented && !drag) press = null;
+      if (drag) return;
+      if (event.defaultPrevented) press = null;
+      // The camera has seen the press, and waits until this is no click.
+      else if (press) handle.controls.enabled = false;
     };
 
     const onMove = (event: PointerEvent) => {
       if (!drag) {
+        if (press && !isClick(press, { x: event.clientX, y: event.clientY })) {
+          press = null;
+          handle.controls.enabled = true;
+        }
         dom.style.cursor = pointAt(event) !== null ? "grab" : "crosshair";
         return;
       }
@@ -162,14 +169,15 @@ export function usePointEditing(opts: PointEditing): void {
         }
         return;
       }
+      if (!begun) return;
+      handle.controls.enabled = true;
       if (
-        !begun ||
         event.button !== 0 ||
         !isClick(begun, { x: event.clientX, y: event.clientY })
       ) {
         return;
       }
-      const at = groundUnder(event, pointerOnGround);
+      const at = groundUnder(begun.down, pointerOnGround);
       if (!at) return;
       const { canPlace, worldWidth: w, worldHeight: h } = latest.current;
       if (!canPlace) {
@@ -181,10 +189,10 @@ export function usePointEditing(opts: PointEditing): void {
 
     const stop = () => {
       press = null;
+      handle.controls.enabled = true;
       if (!drag) return;
       const { pointer, index, from } = drag;
       drag = null;
-      handle.controls.enabled = true;
       if (dom.hasPointerCapture?.(pointer)) dom.releasePointerCapture(pointer);
       dom.style.cursor = "crosshair";
       putDisc(index, from);
@@ -194,7 +202,7 @@ export function usePointEditing(opts: PointEditing): void {
       onEscape(event, () => {
         if (!drag) {
           // Letting go of the button is no click any more.
-          press = null;
+          stop();
           return latest.current.onEscape();
         }
         stop();
