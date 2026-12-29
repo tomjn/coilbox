@@ -407,9 +407,14 @@ fn write_files(
     started(1, &map.heightmap)?;
     let words = map.words(old)?;
     // Without the patches. Compile puts them on the new ground too, so heights that have
-    // them would get them twice, and would stay when a patch is deleted.
+    // them would get them twice, and would stay when a patch is deleted. A stroke does not
+    // reach past the old edge, so the new ground has to start from it here.
+    let strokes = map.patches.clone().map(|patches| patch_ground::Placed {
+        patches: Vec::new(),
+        ..patches
+    });
     let tiles = Placed {
-        patches: None,
+        patches: strokes,
         ..map.placed()
     };
     // The gap beside a copy takes its colours from the ground as it is seen, too.

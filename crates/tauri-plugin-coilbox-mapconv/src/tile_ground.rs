@@ -21,6 +21,7 @@ use crate::ground_picture::{Ground, SOLID};
 use crate::heightmap::{self, Words};
 use crate::sea_floor::SeaFloor;
 use crate::sidecar::CompileOpts;
+use crate::strokes::Squares;
 use crate::ta_water::{slope_light, Paint, Shows};
 use crate::tile_blend::{self, Amounts, Colours, Edge, Heights, Keep, Near};
 use crate::tile_set::{self, OwnSet, Part, Tile, GRID};
@@ -925,6 +926,8 @@ struct MadeFrom<'a> {
     /// Those with heights change the depth that the ground is painted for.
     #[serde(skip_serializing_if = "Option::is_none")]
     patches: Option<&'a [patch_ground::Patch]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    strokes: Option<&'a Squares>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -1004,6 +1007,9 @@ pub fn apply(
         range,
         noclamp: opts.noclamp,
         patches: over.map(|patches| patches.patches.as_slice()),
+        strokes: over
+            .and_then(patch_ground::Placed::strokes)
+            .map(|strokes| &strokes.heights),
     })
     .map_err(|e| e.to_string())?;
 
@@ -1058,14 +1064,15 @@ pub fn apply(
 
 /// Writes the heightmap alone, after a change to the tiles, for what reads the heights
 /// from a file before the map is compiled. `source` and `range` are the author's own, and
-/// `size` is that of the map in elmos. Answers the file and the range it is on.
+/// `size` is that of the map in elmos. Without a `source` the ground is level at Min height.
+/// Answers the file and the range it is on.
 ///
 /// # Errors
 ///
 /// As [`apply`].
 pub fn write_heights(
     placed: &Placed,
-    source: &Path,
+    source: Option<&Path>,
     size: (u32, u32),
     range: (f64, f64),
     noclamp: bool,
@@ -1073,16 +1080,25 @@ pub fn write_heights(
     placed.check()?;
     let folder = Path::new(&placed.folder);
     coilbox_portable::refuse_read_only(folder)?;
-    refuse_written(source, folder)?;
+    if let Some(source) = source {
+        refuse_written(source, folder)?;
+    }
     crate::make_output(folder)?;
     let path = folder.join(VIEW_FILE);
     let _guard = one_at_a_time();
     let sets = read_sets(folder, &placed.tiles)?;
     let found = find(&placed.tiles, &sets)?;
     let land = Land::new(&found, size)?;
-    let (words, range) =
-        land.heights(placed, &found, source, range, noclamp, &Cancel::default())?;
-    let (words, range) = placed.raise(words, &land, range, &Cancel::default())?;
+    let cancel = Cancel::default();
+    let (words, range) = match source {
+        Some(source) => land.heights(placed, &found, source, range, noclamp, &cancel)?,
+        None => {
+            let (columns, rows) = land.samples();
+            let level = vec![0; columns * rows];
+            combine(&land, placed.blend, &found, level, range, &cancel)?
+        }
+    };
+    let (words, range) = placed.raise(words, &land, range, &cancel)?;
     let partial = path.with_extension("partial");
     land.save_heights(&partial, &words)
         .and_then(|()| put(&partial, &path))

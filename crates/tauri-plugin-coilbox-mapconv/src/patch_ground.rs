@@ -18,6 +18,7 @@ use crate::ground_picture::{Ground, SOLID};
 use crate::heightmap::{self, Words};
 use crate::project::TOO_MANY_PIXELS;
 use crate::sidecar::CompileOpts;
+use crate::strokes::{Squares, Strokes};
 use crate::ta_water::{Paint, Shows};
 use crate::tile_blend::fall;
 use crate::tile_ground::{compiled, SQUARE};
@@ -165,6 +166,9 @@ pub struct Placed {
     /// too, or the water would change its colours.
     #[serde(default)]
     pub paint: Option<Paint>,
+    /// The heights that the author sculpted, which go on those of the patches.
+    #[serde(default)]
+    pub strokes: Option<Strokes>,
 }
 
 /// Where a patch lies.
@@ -574,14 +578,24 @@ impl Placed {
         if let Some(paint) = &self.paint {
             paint.check()?;
         }
+        if let Some(strokes) = &self.strokes {
+            strokes.check()?;
+        }
         self.patches.iter().try_for_each(Patch::check)
     }
 
-    /// Puts the stamps of the files of the patches in `files`.
+    /// Puts the stamps of the files of the patches and the strokes in `files`.
     pub(crate) fn stamp_files(&self, files: &mut BTreeMap<PathBuf, String>) -> Result<(), String> {
         for patch in &self.patches {
             for file in patch.files(Path::new(&self.folder))? {
                 let stamp = stamp(&file).map_err(|e| patch.fail(e))?;
+                files.insert(file, stamp);
+            }
+        }
+        if let Some(strokes) = self.strokes() {
+            for file in strokes.files(Path::new(&self.folder)) {
+                // Laying it says why one cannot be read. One past the edge is never read.
+                let stamp = crate::file_stamp(&file).unwrap_or_default();
                 files.insert(file, stamp);
             }
         }
@@ -625,6 +639,8 @@ struct MadeFrom<'a> {
     paint: Option<&'a Paint>,
     range: Option<(f64, f64)>,
     noclamp: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    strokes: Option<&'a Squares>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -643,7 +659,8 @@ pub(crate) fn stamp(path: &Path) -> Result<String, String> {
 }
 
 /// The options with the patches on the ground picture, and on the heightmap where any has
-/// heights. With none, nothing changes.
+/// heights or there are strokes. Strokes alone leave the ground picture as it was. With
+/// neither, nothing changes.
 ///
 /// # Errors
 ///
@@ -655,7 +672,7 @@ pub fn apply(
     out_dir: &Path,
     cancel: &Cancel,
 ) -> Result<CompileOpts, String> {
-    let Some(placed) = placed.filter(|placed| !placed.patches.is_empty()) else {
+    let Some(placed) = placed.filter(|placed| !placed.is_empty()) else {
         return Ok(opts);
     };
     // `mapcompile` runs in `out_dir`, so a relative path starts there.
@@ -668,19 +685,26 @@ pub fn apply(
     let folder = Path::new(&placed.folder);
     coilbox_portable::refuse_read_only(folder)?;
     let raises = placed.have_heights();
+    let art = !placed.patches.is_empty();
     let known = heightmap.zip(opts.minh.zip(opts.maxh));
     if raises && known.is_none() {
-        return Err(
-            "A patch with heights needs a Heightmap, a Min height and a Max height.".into(),
-        );
+        let what = if placed.strokes().is_some() {
+            "Sculpted ground"
+        } else {
+            "A patch with heights"
+        };
+        return Err(format!(
+            "{what} needs a Heightmap, a Min height and a Max height."
+        ));
     }
     // Without all of these it is not known what is under water, and `mapcompile` says what
     // is missing.
     let known = known.filter(|_| raises || placed.paint.is_some());
-    let paths: Vec<PathBuf> = std::iter::once(GROUND_FILE)
-        .chain(raises.then_some(HEIGHT_FILE))
-        .map(|name| folder.join(name))
-        .collect();
+    let targets = Targets {
+        ground: art.then(|| folder.join(GROUND_FILE)),
+        heights: raises.then(|| folder.join(HEIGHT_FILE)),
+    };
+    let paths: Vec<&PathBuf> = targets.ground.iter().chain(&targets.heights).collect();
 
     static WRITING: Mutex<()> = Mutex::new(());
     let _guard = WRITING.lock().unwrap_or_else(PoisonError::into_inner);
@@ -698,6 +722,7 @@ pub fn apply(
         paint: placed.paint.as_ref(),
         range: known.as_ref().map(|&(_, range)| range),
         noclamp: opts.noclamp,
+        strokes: placed.strokes().map(|strokes| &strokes.heights),
     })
     .map_err(|e| e.to_string())?;
 
@@ -712,7 +737,7 @@ pub fn apply(
     let range = if let Some(last) = last.filter(same) {
         last.range
     } else {
-        let range = write(placed, &source, known, opts.noclamp, &paths, cancel)?;
+        let range = write(placed, &source, known, opts.noclamp, &targets, cancel)?;
         let record = Record {
             made_from,
             written: paths
@@ -727,35 +752,52 @@ pub fn apply(
         range
     };
 
-    opts.maintexture = paths[0].to_string_lossy().into_owned();
-    if let (Some(path), Some((low, high))) = (paths.get(1), range) {
+    if let (Some(path), Some((low, high))) = (&targets.heights, range) {
         opts.heightmap = Some(path.to_string_lossy().into_owned());
         (opts.minh, opts.maxh) = (Some(low), Some(high));
         // They are stretched already.
         opts.noclamp = true;
     }
-    // As with tiles: smaller pictures of the author's ground would show it from far away in
-    // place of the patches, and at its own threshold `mapcompile` draws one dark square in
-    // place of another.
-    (opts.mip1, opts.mip2, opts.mip3) = (None, None, None);
-    opts.th = opts.th.or(Some(0.0));
+    if let Some(path) = &targets.ground {
+        opts.maintexture = path.to_string_lossy().into_owned();
+        // As with tiles: smaller pictures of the author's ground would show it from far
+        // away in place of the patches, and at its own threshold `mapcompile` draws one dark
+        // square in place of another.
+        (opts.mip1, opts.mip2, opts.mip3) = (None, None, None);
+        opts.th = opts.th.or(Some(0.0));
+    }
     Ok(opts)
 }
 
-/// Writes the ground picture to the first of `paths` and the heightmap to the second, for
-/// patches with heights. Answers the heights that 0 and 65535 of that stand for.
+/// The files that are written, each where it is needed.
+struct Targets {
+    ground: Option<PathBuf>,
+    heights: Option<PathBuf>,
+}
+
+/// Writes the ground picture, for patches, and the heightmap, for patches with heights and
+/// for strokes. Answers the heights that 0 and 65535 of that stand for.
 fn write(
     placed: &Placed,
     source: &Path,
     known: Option<(PathBuf, (f64, f64))>,
     noclamp: bool,
-    paths: &[PathBuf],
+    targets: &Targets,
     cancel: &Cancel,
 ) -> Result<Option<(f64, f64)>, String> {
-    let picture = crate::open_image(source)
-        .map_err(|e| format!("could not read {}: {e}", source.display()))?;
-    let mut ground = Ground::new(picture);
-    let size = ground.size;
+    let unread = |e: image::ImageError| format!("could not read {}: {e}", source.display());
+    // Without patches nothing is drawn on it, so only its size is wanted.
+    let ground = match &targets.ground {
+        Some(path) => Some((
+            path,
+            Ground::new(crate::open_image(source).map_err(unread)?),
+        )),
+        None => None,
+    };
+    let size = match &ground {
+        Some((_, ground)) => ground.size,
+        None => heightmap::dimensions(source).map_err(unread)?,
+    };
     let samples = (size.0 as usize / 8 + 1, size.1 as usize / 8 + 1);
     let raises = placed.have_heights();
     let heights = match known {
@@ -770,18 +812,20 @@ fn write(
             Err(_) => None,
         },
     };
-    let water = placed
-        .paint
-        .as_ref()
-        .zip(heights.as_ref())
-        .map(|(paint, (words, range))| Water::new(paint, words.clone(), *range, size));
-    placed.draw(&mut ground, water.as_ref(), cancel)?;
-    ground.write(&paths[0], cancel)?;
-    let Some((words, range)) = heights.filter(|_| raises) else {
+    if let Some((path, mut ground)) = ground {
+        let water = placed
+            .paint
+            .as_ref()
+            .zip(heights.as_ref())
+            .map(|(paint, (words, range))| Water::new(paint, words.clone(), *range, size));
+        placed.draw(&mut ground, water.as_ref(), cancel)?;
+        ground.write(path, cancel)?;
+    }
+    let Some((path, (words, range))) = targets.heights.as_ref().zip(heights) else {
         return Ok(None);
     };
     let size = (samples.0 as u32, samples.1 as u32);
-    tile_set::write_heights(&paths[1], size, &words)?;
+    tile_set::write_heights(path, size, &words)?;
     Ok(Some(range))
 }
 
