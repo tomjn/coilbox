@@ -10,6 +10,7 @@ import type { ShapeChoice } from "../../brushStamps";
 import { landformMaterials, onlyMaterials } from "../../landformPaint";
 import { hidesGround } from "../../landforms";
 import type { Landform } from "../../mapDoc";
+import type { LaidMaterials } from "../../materialsAt";
 import type { SquareOwners } from "../../tileGround";
 import { useChosenShape } from "../../useBrushShapes";
 import type { MaterialsState } from "../../useMaterials";
@@ -38,6 +39,7 @@ export function useSculptToolState({
   sculpted,
   landforms = NO_LANDFORMS,
   tiles,
+  madeOf,
   paint,
   materials,
   active,
@@ -55,6 +57,8 @@ export function useSculptToolState({
   landforms?: readonly Landform[];
   /** Which squares show a terrain tile, or null without tiles. */
   tiles: SquareOwners | null;
+  /** What the ground is made of beside the tiles. */
+  madeOf: LaidMaterials;
   paint: Omit<PaintAsWell, "only" | "pictures">;
   materials: Pick<MaterialsState, "brush" | "brushError" | "pictures">;
 }): SculptToolState {
@@ -85,7 +89,8 @@ export function useSculptToolState({
   const [wholeStrength, setWholeStrength] = useState(100);
   const { weathering, onWeathered, ...weather } = useWeather({
     on: isOpen && way === "weather",
-    ...{ ground, changes, landforms, tiles },
+    ...{ heights: ground, changes, landforms, tiles, materials: madeOf },
+    materialsReady: sculpted.paintReady && sculpted.rulesReady,
     ...{ symmetry: view.symmetry, strength: wholeStrength, add: sculpted.add },
   });
   useSculptBrush({
@@ -119,7 +124,7 @@ export function useSculptToolState({
         laid ? { moves: laid, material: brush } : undefined,
       );
       setToldOf(after);
-      if (way === "weather") onWeathered(after);
+      if (way === "weather") onWeathered(after, laid?.material);
     },
     // The brush says this of every stroke, and first.
     onReached: (end) => {

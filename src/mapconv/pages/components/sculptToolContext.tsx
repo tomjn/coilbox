@@ -43,7 +43,14 @@ export interface SculptToolState {
   /** Weather the whole map. */
   weather: Pick<
     WeatherState,
-    "busy" | "error" | "asked" | "preview" | "show" | "keep" | "cancel"
+    | "busy"
+    | "error"
+    | "isHeld"
+    | "asked"
+    | "preview"
+    | "show"
+    | "keep"
+    | "cancel"
   > & {
     /** From 1 to 100. */
     strength: number;
@@ -99,7 +106,8 @@ const NONE: SculptToolState = {
   levelHeight: null,
   setLevelHeight: () => {},
   weather: {
-    ...{ busy: false, error: null, asked: false, preview: null },
+    ...{ busy: false, error: null, isHeld: false },
+    ...{ asked: false, preview: null },
     ...{ show: () => {}, keep: () => {}, cancel: () => {} },
     ...{ strength: 100, setStrength: () => {} },
   },
