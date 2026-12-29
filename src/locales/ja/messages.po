@@ -13951,6 +13951,7 @@ msgstr "ほか {more} 件。埋もれたピースは合計 {triangles, plural, o
 msgid "and remix it again to get one that plays on {gameType}."
 msgstr "そこからもう一度リミックスすると、{gameType} で動くリプレイを作れます。"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
@@ -18092,6 +18093,12 @@ msgstr "チャンネルのトピック"
 #, fuzzy
 msgid "Channels"
 msgstr "チャンネル"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Channels"
+msgstr "水路"
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -22304,6 +22311,12 @@ msgstr "墜落時のエフェクト"
 msgid "Crater"
 msgstr "クレーター"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Crater"
+msgstr "クレーター"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crater diameter"
@@ -24979,6 +24992,12 @@ msgstr "枯れ草"
 #, fuzzy
 msgid "Duel"
 msgstr "一騎打ち"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Dunes"
+msgstr "砂丘"
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/blueprint/pages/components/BlueprintCardMenu.tsx
@@ -27669,6 +27688,12 @@ msgstr "固定"
 msgid "Fixed"
 msgstr "固定"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "angle of a brush"
+msgid "Fixed"
+msgstr "固定"
+
 #: src/startbox/mode.ts
 #, fuzzy
 msgid "Fixed (map)"
@@ -27951,6 +27976,12 @@ msgstr "ゲームのアップデートに追従"
 #, fuzzy
 msgid "Follow system"
 msgstr "システムに従う"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "angle of a brush"
+msgid "Follow the drag"
+msgstr "ドラッグに合わせる"
 
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy
@@ -31057,6 +31088,11 @@ msgstr "{view}ビューでのユニットの表示: {modeName}"
 #, fuzzy
 msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
 msgstr "<0>.smt</0> タイルテクスチャの圧縮方法。ファイルサイズ、速度、品質のトレードオフです：<1/>1 — なし（ファイル最大、ビルド最速）<2/>2 — 高速（直近 N 個のタイルを比較）<3/>3 — 最高圧縮（マップ全体を比較。最小、非常に遅い）<4/>4 — 高品質・高速（推奨）"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgid "How the angle is chosen"
+msgstr "角度の決め方"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
 #, fuzzy
@@ -36382,6 +36418,12 @@ msgstr ""
 #, fuzzy
 msgid "Merge the runtime folders"
 msgstr "ランタイムフォルダーを統合"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Mesa"
+msgstr "メサ"
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #: src/multiplayer/chat/ChatPane.tsx
@@ -46781,6 +46823,12 @@ msgstr "スロープとパス（上にあるものから順）"
 msgid "Random"
 msgstr "ランダム"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "angle of a brush"
+msgid "Random"
+msgstr "ランダム"
+
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
 msgid "Random angle"
@@ -49813,6 +49861,12 @@ msgstr "チームカラーのマスクをアルファに格納した RGB カラ�
 msgid "Ridge"
 msgstr "尾根"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Ridge"
+msgstr "尾根"
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "right"
@@ -49922,6 +49976,12 @@ msgstr "揺れ"
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #, fuzzy
 msgctxt "ground texture"
+msgid "Rock"
+msgstr "岩"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
 msgid "Rock"
 msgstr "岩"
 
@@ -50059,6 +50119,12 @@ msgstr "粗い縁"
 #, fuzzy
 msgid "Roughly the same as a zero area of effect but without that value's side effects, and it also stops cratering."
 msgstr "効果範囲 0 とほぼ同じですが、その値による副作用がなく、クレーターもできなくなります。"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Round"
+msgstr "円形"
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #, fuzzy
@@ -52749,6 +52815,7 @@ msgstr "影、水、パーティクル、アンチエイリアス。"
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/PieceCollisionFields.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #, fuzzy
 msgid "Shape"
 msgstr "形状"
@@ -56670,6 +56737,12 @@ msgstr "温帯"
 msgctxt "tile set"
 msgid "Temperate"
 msgstr "温帯"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Terraces"
+msgstr "段丘"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

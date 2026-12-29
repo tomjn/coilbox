@@ -3,15 +3,25 @@
  * view.
  */
 
-import { useState } from "react";
+import { useSetting } from "@picoframe/frame";
+import { useMemo, useState } from "react";
 
+import { asShape } from "../../brushShapes";
+import type { ShapeChoice } from "../../brushStamps";
 import type { Landform } from "../../mapDoc";
 import type { SculptedGround } from "../../useStrokes";
-import type { SculptToolState } from "./sculptToolContext";
+import {
+  FIRST_BRUSH,
+  type SavedBrush,
+  type SculptToolState,
+} from "./sculptToolContext";
 import { type SculptBrush, useSculptBrush } from "./useSculptBrush";
 
 /** The smallest radius, in elmos, which is the space between two heights. */
 export const LEAST_RADIUS = 8;
+
+/** The setting that the brush is saved in, for every project. */
+export const BRUSH_SETTING = "mapconv.compile.sculptBrush";
 
 const NO_LANDFORMS: Landform[] = [];
 
@@ -36,8 +46,12 @@ export function useSculptToolState({
   landforms?: readonly Landform[];
 }): SculptToolState {
   const [way, setWay] = useState<SculptToolState["way"]>("raise");
-  const [radius, setRadius] = useState(128);
-  const [strength, setStrength] = useState(50);
+  const [saved, setSaved] = useSetting<SavedBrush>(BRUSH_SETTING, FIRST_BRUSH);
+  const { radius, strength, angle, angleWay } = saved;
+  const shape = useMemo<ShapeChoice>(
+    () => ({ shape: asShape(saved.shape), angle, angleWay }),
+    [saved.shape, angle, angleWay],
+  );
   const [levelHeight, setLevelHeight] = useState<number | null>(null);
   // With the range it was on, so that it goes once the author changes that.
   const [held, setHeld] = useState<{ end: "min" | "max"; on: string } | null>(
@@ -59,7 +73,7 @@ export function useSculptToolState({
     bare: ground.bare,
     under: ground.under,
     landforms,
-    ...{ way, speed, levelHeight },
+    ...{ way, shape, speed, levelHeight },
     // At the full strength Smooth goes over the ground 50 times a second, which is less
     // than once a frame at 60 frames a second.
     passes: strength / 2,
@@ -78,7 +92,8 @@ export function useSculptToolState({
   const tells = toldOf === changes;
   return {
     ...{ way, setWay, radius, strength, whyNot, error, flat },
-    ...{ levelHeight, setLevelHeight },
+    ...{ levelHeight, setLevelHeight, shape },
+    setShape: (next) => setSaved({ ...saved, ...next }),
     reached: tells && held?.on === range ? held.end : null,
     // It is over nothing once it is deleted.
     covered:
@@ -88,7 +103,12 @@ export function useSculptToolState({
       setCovered(null);
       clear();
     },
-    setRadius: (n) => setRadius(Math.min(largest, Math.max(LEAST_RADIUS, n))),
-    setStrength: (n) => setStrength(Math.min(100, Math.max(1, n))),
+    setRadius: (n) =>
+      setSaved({
+        ...saved,
+        radius: Math.min(largest, Math.max(LEAST_RADIUS, n)),
+      }),
+    setStrength: (n) =>
+      setSaved({ ...saved, strength: Math.min(100, Math.max(1, n)) }),
   };
 }

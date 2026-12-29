@@ -13951,6 +13951,7 @@ msgstr "还有 {more} 个。被埋住的部件总共浪费了 {triangles, plural
 msgid "and remix it again to get one that plays on {gameType}."
 msgstr "然后重新改编，即可得到可在 {gameType} 上运行的版本。"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
@@ -18092,6 +18093,12 @@ msgstr "频道主题"
 #, fuzzy
 msgid "Channels"
 msgstr "频道"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Channels"
+msgstr "沟壑"
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -22304,6 +22311,12 @@ msgstr "坠毁效果"
 msgid "Crater"
 msgstr "环形坑"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Crater"
+msgstr "环形山"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crater diameter"
@@ -24979,6 +24992,12 @@ msgstr "干草地"
 #, fuzzy
 msgid "Duel"
 msgstr "单挑"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Dunes"
+msgstr "沙丘"
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/blueprint/pages/components/BlueprintCardMenu.tsx
@@ -27669,6 +27688,12 @@ msgstr "固定"
 msgid "Fixed"
 msgstr "固定"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "angle of a brush"
+msgid "Fixed"
+msgstr "固定"
+
 #: src/startbox/mode.ts
 #, fuzzy
 msgid "Fixed (map)"
@@ -27951,6 +27976,12 @@ msgstr "跟随游戏更新"
 #, fuzzy
 msgid "Follow system"
 msgstr "跟随系统"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "angle of a brush"
+msgid "Follow the drag"
+msgstr "跟随拖动方向"
 
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy
@@ -31057,6 +31088,11 @@ msgstr "{view}视图的单位显示方式：{modeName}"
 #, fuzzy
 msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
 msgstr "<0>.smt</0> 图块纹理的压缩方式，需在文件大小、速度和质量之间权衡：<1/>1 — 不压缩（文件最大，构建最快）<2/>2 — 快速（比较最近 N 个图块）<3/>3 — 极致（比较整张地图，文件最小，非常慢）<4/>4 — 高质量快速（推荐）"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgid "How the angle is chosen"
+msgstr "角度的选择方式"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
 #, fuzzy
@@ -36382,6 +36418,12 @@ msgstr ""
 #, fuzzy
 msgid "Merge the runtime folders"
 msgstr "合并运行时文件夹"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Mesa"
+msgstr "平顶山"
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #: src/multiplayer/chat/ChatPane.tsx
@@ -46781,6 +46823,12 @@ msgstr "坡道和路径，最上层的在最前"
 msgid "Random"
 msgstr "随机"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "angle of a brush"
+msgid "Random"
+msgstr "随机"
+
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
 msgid "Random angle"
@@ -49813,6 +49861,12 @@ msgstr "RGB 颜色，队伍颜色遮罩存放在其 alpha 通道中。这是 <0>
 msgid "Ridge"
 msgstr "山脊"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Ridge"
+msgstr "山脊"
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "right"
@@ -49922,6 +49976,12 @@ msgstr "摇晃"
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #, fuzzy
 msgctxt "ground texture"
+msgid "Rock"
+msgstr "岩石"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
 msgid "Rock"
 msgstr "岩石"
 
@@ -50059,6 +50119,12 @@ msgstr "粗糙边缘"
 #, fuzzy
 msgid "Roughly the same as a zero area of effect but without that value's side effects, and it also stops cratering."
 msgstr "大致相当于零作用范围，但没有该值的副作用，而且还会阻止产生弹坑。"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Round"
+msgstr "圆形"
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #, fuzzy
@@ -52749,6 +52815,7 @@ msgstr "阴影、水体、粒子和抗锯齿。"
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/PieceCollisionFields.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #, fuzzy
 msgid "Shape"
 msgstr "形状"
@@ -56670,6 +56737,12 @@ msgstr "温带"
 msgctxt "tile set"
 msgid "Temperate"
 msgstr "温带"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Terraces"
+msgstr "梯台"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

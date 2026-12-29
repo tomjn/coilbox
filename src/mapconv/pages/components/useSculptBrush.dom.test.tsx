@@ -76,6 +76,7 @@ function mount(change: Partial<SculptBrush> = {}) {
     ...{ radius: 80, speed: 64, way: "raise", passes: 30, levelHeight: null },
     ...{ onStroke, onReached: vi.fn(), onPickHeight: vi.fn() },
     ...{ bare: change.heights ?? ground, landforms: [], onCovered: vi.fn() },
+    shape: { shape: "round", angle: 0, angleWay: "fixed" },
     ...change,
   };
   const hook = renderHook((p: SculptBrush) => useSculptBrush(p), {
@@ -319,6 +320,64 @@ it("smooths as fast at any rate of frames", () => {
   const slow = after(8);
   expect(slow).toBeGreaterThan(10);
   expect(after(48) / slow).toBeCloseTo(1, 1);
+});
+
+describe("a shape that is not round", () => {
+  const ridge = (angleWay: "fixed" | "random" | "follow", angle = 0) => ({
+    shape: { shape: "ridge", angle, angleWay } as const,
+    radius: 160,
+  });
+
+  it("stays where it was put down until the pointer is half a radius on", () => {
+    const { send, onStroke, ground } = mount(ridge("fixed"));
+    send("pointerdown", 400, 512);
+    frame(50);
+    send("pointermove", 470, 512);
+    frame(50);
+    send("pointerup", 470, 512);
+    const all = withMoves(null, [onStroke.mock.calls[0][0]], ground);
+    // Past the edge of the first, and within a radius of the pointer.
+    const row = all?.subarray(64 * 129, 65 * 129) ?? [];
+    expect(row[50]).toBeGreaterThan(64);
+    for (let x = 71; x < 129; x++) expect(row[x]).toBe(0);
+  });
+
+  it("starts at the angle that the line showed, at Random too", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.37);
+    const { send, scene } = mount(ridge("random"));
+    const line = () => {
+      const group = scene.getObjectByName("map-sculpt-brush");
+      const mark = group?.children[0].children[0] as THREE.Object3D & {
+        geometry: THREE.BufferGeometry;
+      };
+      mark.geometry.computeBoundingBox();
+      return mark.geometry.boundingBox?.getSize(new THREE.Vector3());
+    };
+    send("pointermove", 512, 512);
+    const before = line();
+    send("pointerdown", 512, 512);
+    frame(16);
+    expect(line()?.x).toBeCloseTo(before?.x ?? 0);
+    expect(line()?.z).toBeCloseTo(before?.z ?? 0);
+  });
+
+  it("follows the drag, and is put down where the pointer never moved", () => {
+    const drag = mount(ridge("follow"));
+    drag.send("pointerdown", 512, 400);
+    frame(100);
+    expect(drag.show).not.toHaveBeenCalled();
+    drag.send("pointermove", 512, 600);
+    frame(100);
+    drag.send("pointerup", 512, 600);
+    // Along the drag, to the south, and not beside it.
+    expect(drag.moved(512, 496)).toBeGreaterThan(3 * drag.moved(624, 496));
+
+    const press = mount(ridge("follow"));
+    press.send("pointerdown", 512, 512);
+    frame(100);
+    press.send("pointerup", 512, 512);
+    expect(press.moved(512, 512)).toBeGreaterThan(3);
+  });
 });
 
 describe("a stroke on a ramp", () => {

@@ -13951,6 +13951,7 @@ msgstr "І ще {more}. Заховані елементи загалом мар�
 msgid "and remix it again to get one that plays on {gameType}."
 msgstr "і зробіть ремікс знову, щоб отримати той, що запускається на {gameType}."
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
@@ -18092,6 +18093,12 @@ msgstr "Тема каналу"
 #, fuzzy
 msgid "Channels"
 msgstr "Канали"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Channels"
+msgstr "Русла"
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -22304,6 +22311,12 @@ msgstr "Ефекти падіння"
 msgid "Crater"
 msgstr "Кратер"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Crater"
+msgstr "Кратер"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crater diameter"
@@ -24979,6 +24992,12 @@ msgstr "Суха трава"
 #, fuzzy
 msgid "Duel"
 msgstr "Дуель"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Dunes"
+msgstr "Дюни"
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/blueprint/pages/components/BlueprintCardMenu.tsx
@@ -27669,6 +27688,12 @@ msgstr "фіксоване"
 msgid "Fixed"
 msgstr "Фіксовані"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "angle of a brush"
+msgid "Fixed"
+msgstr "Сталий"
+
 #: src/startbox/mode.ts
 #, fuzzy
 msgid "Fixed (map)"
@@ -27951,6 +27976,12 @@ msgstr "Іти за оновленнями гри"
 #, fuzzy
 msgid "Follow system"
 msgstr "Як у системі"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "angle of a brush"
+msgid "Follow the drag"
+msgstr "За рухом перетягування"
 
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy
@@ -31057,6 +31088,11 @@ msgstr "Як вигляд {view} малює юніт: {modeName}"
 #, fuzzy
 msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
 msgstr "Як стискається текстура плиток <0>.smt</0> – компроміс між розміром файлу, швидкістю і якістю:<1/>1 – без стиснення (найбільший файл, найшвидша збірка)<2/>2 – швидке (порівнює останні N плиток)<3/>3 – шалене (порівнює всю мапу; найменший файл, дуже повільно)<4/>4 – якісне швидке (рекомендовано)"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgid "How the angle is chosen"
+msgstr "Як вибирається кут"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
 #, fuzzy
@@ -36382,6 +36418,12 @@ msgstr ""
 #, fuzzy
 msgid "Merge the runtime folders"
 msgstr "Об’єднати папки середовища місій"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Mesa"
+msgstr "Столова гора"
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #: src/multiplayer/chat/ChatPane.tsx
@@ -46781,6 +46823,12 @@ msgstr "Рампи та шляхи, спершу верхній елемент"
 msgid "Random"
 msgstr "Випадково"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "angle of a brush"
+msgid "Random"
+msgstr "Випадковий"
+
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
 msgid "Random angle"
@@ -49813,6 +49861,12 @@ msgstr "Колір RGB із маскою кольору команди в аль
 msgid "Ridge"
 msgstr "Хребет"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Ridge"
+msgstr "Хребет"
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "right"
@@ -49922,6 +49976,12 @@ msgstr "Похитування"
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #, fuzzy
 msgctxt "ground texture"
+msgid "Rock"
+msgstr "Скеля"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
 msgid "Rock"
 msgstr "Скеля"
 
@@ -50059,6 +50119,12 @@ msgstr "Нерівні краї"
 #, fuzzy
 msgid "Roughly the same as a zero area of effect but without that value's side effects, and it also stops cratering."
 msgstr "Приблизно те саме, що нульова зона ураження, але без побічних ефектів цього значення, і також не лишає кратерів."
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Round"
+msgstr "Круглий"
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #, fuzzy
@@ -52749,6 +52815,7 @@ msgstr "Тіні, вода, частинки й згладжування."
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/PieceCollisionFields.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #, fuzzy
 msgid "Shape"
 msgstr "Форма"
@@ -56670,6 +56737,12 @@ msgstr "Помірна"
 msgctxt "tile set"
 msgid "Temperate"
 msgstr "Помірний"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Terraces"
+msgstr "Тераси"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
