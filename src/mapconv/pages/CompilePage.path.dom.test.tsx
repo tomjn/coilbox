@@ -6,6 +6,7 @@
  * The gestures are replaced by a stand-in that keeps what the page gives it, and have a test
  * of their own.
  */
+
 import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
 import {
   act,
@@ -19,9 +20,11 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { NO_PAINT, type Painted, PLANE } from "../groundPaint";
 import type { HeightWords } from "../heightGrid";
 import type { LiveHeights } from "../liveHeights";
 import type { Landform, MapDoc, Path } from "../mapDoc";
+import type { ShownMaterials } from "../materialLayers";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 import type { PathEditing } from "./components/usePathEditing";
@@ -40,6 +43,8 @@ const m = vi.hoisted(() => ({
     minHeight?: number;
     maxHeight?: number;
     liveHeights?: LiveHeights;
+    landformPaint?: Painted | null;
+    materials?: ShownMaterials | null;
   },
   images: vi.fn(),
   heightFile: vi.fn(async (_: { tiles: object }) => ({
@@ -72,6 +77,13 @@ vi.mock("../bindings", () => ({
   mcProjectTiles: async () => ({ sets: [] }),
   mcGroundTextures: async () => ({ layers: [], closeUp: null, foreign: [] }),
   mcGroundWeights: async () => ({ dataUrl: null }),
+  mcAddMaterial: async ({ builtIn }: { builtIn: string }) => ({
+    ...{ picture: `.materials/${builtIn}.png`, width: 9, height: 9 },
+  }),
+  mcCleanMaterials: async () => ({ removed: [] }),
+  mcBuiltInMaterials: async () => ({
+    pictures: new Proxy({}, { get: (_, kind) => `${String(kind)}.png` }),
+  }),
   mcCleanPatches: async () => ({ removed: [] }),
   mcCleanStrokes: async () => ({ removed: [] }),
   mcReadStrokes: m.read,
@@ -113,6 +125,12 @@ vi.mock("../sourceHeights", async (original) => {
   const read = { heights: null, error: null, words };
   return { ...(await original<object>()), useSourceHeights: () => read };
 });
+vi.mock("../useReadPictures", async (original) => ({
+  ...(await original<object>()),
+  readPicture: async (_: string, path: string) => ({
+    ...{ image: { src: path }, width: 512, height: 512 },
+  }),
+}));
 vi.mock("@/downloads/config", () => ({
   useWriteRoot: () => ({ path: "/spring/maps" }),
 }));
@@ -478,5 +496,115 @@ it("gives Compile the path", async () => {
   await waitFor(() => expect(m.compile).toHaveBeenCalled());
   expect(m.compile.mock.calls[0][0].patches).toMatchObject({
     ...{ folder: "/m", patches: [], landforms: [path()] },
+  });
+});
+
+describe("the materials", () => {
+  const choose = async (label: string, option: string) => {
+    const box = () =>
+      panel().getByRole<HTMLButtonElement>("combobox", { name: label });
+    await waitFor(() => expect(box().disabled).toBe(false));
+    fireEvent.click(box());
+    fireEvent.click(screen.getByRole("option", { name: option }));
+  };
+  /** How much there is of a material at a place, as the 3D view has it. */
+  const amountAt = (id: string, x: number, z: number) => {
+    const { order, squares } = m.view.landformPaint ?? NO_PAINT;
+    const [column, row] = [x, z].map((at) => Math.floor(at / 4));
+    const square = squares.get(`${column >> 7},${row >> 7}`);
+    const plane = order.indexOf(id);
+    if (!square || plane < 0) return 0;
+    return square[plane * PLANE + (row & 127) * 128 + (column & 127)] ?? 0;
+  };
+  const select = async () => {
+    fireEvent.click(await panel().findByRole("button", { name: "Path 1" }));
+  };
+
+  it("are copied into the project and used in one step, and go with the path", async () => {
+    await open(path({ side: 64 }));
+    await select();
+    await choose("Material", "Sand");
+    await waitFor(() => expect(savedPaths()[0]?.material).toBe("sand"));
+    expect(saved()?.materials?.list).toMatchObject([
+      { id: "sand", picture: ".materials/sand.png" },
+    ]);
+    expect(m.saved).toHaveLength(1);
+    await choose("Side material", "Soil");
+    await waitFor(() => expect(savedPaths()[0]?.sideMaterial).toBe("soil"));
+    expect(amountAt("sand", 360, 160)).toBe(255);
+    expect(amountAt("soil", 360, 230)).toBeGreaterThan(200);
+    await waitFor(() =>
+      expect(m.view.materials).toMatchObject({
+        ...{ cover: -1, planes: [0, 1], names: ["sand", "soil"] },
+      }),
+    );
+    // Moved, it is in the new place only.
+    await act(async () =>
+      tool().onDrop({ id: "a", point: null, by: { x: 0, z: 400 } }),
+    );
+    await waitFor(() => expect(amountAt("sand", 360, 560)).toBe(255));
+    expect(amountAt("sand", 360, 160) + amountAt("soil", 360, 230)).toBe(0);
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(amountAt("sand", 360, 160)).toBe(255));
+    expect(amountAt("sand", 360, 560)).toBe(0);
+    fireEvent.click(button("Undo"));
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(savedPaths()).toEqual([path({ side: 64 })]));
+    expect(saved()?.materials).toBeUndefined();
+    expect(m.view.landformPaint?.squares.size).toBe(0);
+  });
+
+  it("are laid without a change of height, and taken off with None", async () => {
+    await open(path());
+    await select();
+    fireEvent.click(panel().getByRole("radio", { name: "None" }));
+    await waitFor(() => expect(savedPaths()[0]?.mode).toBe("none"));
+    expect(shownAt(45)).toBeCloseTo(50, 1);
+    await choose("Material", "Rock");
+    await waitFor(() => expect(amountAt("rock", 360, 160)).toBe(255));
+    await choose("Material", "None");
+    await waitFor(() => expect(savedPaths()[0]).not.toHaveProperty("material"));
+    expect(amountAt("rock", 360, 160)).toBe(0);
+  });
+
+  it("are given to Compile", async () => {
+    await open(path());
+    await select();
+    await choose("Material", "Sand");
+    await waitFor(() => expect(savedPaths()[0]?.material).toBe("sand"));
+    m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
+    await waitFor(() =>
+      expect(button("Compile").getAttribute("aria-disabled")).not.toBe("true"),
+    );
+    fireEvent.click(button("Compile"));
+    await waitFor(() => expect(m.compile).toHaveBeenCalled());
+    const [{ patches, materials }] = m.compile.mock.calls[0];
+    expect(patches.landforms).toEqual([path({ material: "sand" })]);
+    expect(patches.materials).toMatchObject([{ id: "sand", detail: "shore" }]);
+    // Those are for what covers the whole ground.
+    expect(materials).toBeUndefined();
+  });
+
+  it("are only those that there is room for", async () => {
+    const list = Array.from({ length: 17 }, (_, n) => ({
+      ...{ id: `clay${n}`, name: `Clay ${n}`, picture: "c.png" },
+      ...{ tileSize: 256, angle: 0, detail: "ground" },
+    }));
+    const others = list.slice(0, 16).map(({ id }, n) => ({
+      ...path({ material: id }),
+      ...{ id: `p${n}`, name: `Path ${n + 2}` },
+    }));
+    m.doc = {
+      materials: { list },
+      landforms: [path({ name: "Path 1" }), ...others],
+    };
+    await setup();
+    await ready();
+    await select();
+    expect(panel().getByText(/16 materials/)).toBeTruthy();
+    fireEvent.click(panel().getByRole("combobox", { name: "Material" }));
+    // With None.
+    expect(screen.getAllByRole("option")).toHaveLength(17);
+    expect(screen.queryByRole("option", { name: "Clay 16" })).toBeNull();
   });
 });

@@ -171,6 +171,7 @@ import { useHeightSource } from "../heightSource";
 import { getImageInfo, invalidateImage } from "../imageCache";
 import { refreshImages, useImageVersion } from "../imageFiles";
 import { landformsOf, raiseLandforms } from "../landformEdits";
+import { landformMaterials } from "../landformPaint";
 import { type LayerId, useCompileLayers } from "../layers";
 import {
   featuresOutput,
@@ -201,7 +202,7 @@ import {
   coverOf,
   detailMaterials,
   groundMaterials,
-  paintedMaterials,
+  laidMaterials,
   paintWith,
   withRemade,
   withRulesOff,
@@ -306,6 +307,7 @@ import {
 import { useExtendNotes } from "../useExtendNotes";
 import { useFlatHeights } from "../useFlatHeights";
 import { useImportFloor } from "../useImportFloor";
+import { useLandformPaint } from "../useLandformPaint";
 import { useMakeSymmetric } from "../useMakeSymmetric";
 import { useMapDoc } from "../useMapDoc";
 import { useMapResize } from "../useMapResize";
@@ -1131,7 +1133,7 @@ export default function CompilePage() {
     const patches = patchesOf(mapDoc.doc);
     const strokes = placedStrokes(mapDoc.doc);
     const landforms = landformsOf(mapDoc.doc);
-    const materials = paintedMaterials(mapDoc.doc);
+    const materials = laidMaterials(mapDoc.doc);
     if (!docFolder || (patches.length + landforms.length === 0 && !strokes))
       return undefined;
     return {
@@ -3042,6 +3044,7 @@ export default function CompilePage() {
     materials,
     rules,
     ground: sculpted,
+    landforms: mapDoc.doc.landforms,
     whyNot: materials.whyNot,
   });
   // The ground with all that is laid on it, as it is now and once it has sat still.
@@ -3166,6 +3169,12 @@ export default function CompilePage() {
     () => mirroredWords && mirrorPaint(rulesOff, make.rule),
     [mirroredWords, rulesOff, make.rule],
   );
+  const landformPaint = useLandformPaint({
+    handle: sceneHandle,
+    width: textureInfo?.width ?? 0,
+    height: textureInfo?.height ?? 0,
+    landforms: (mirroredDoc ?? mapDoc.doc).landforms,
+  });
   // The sand goes with the water of the ground that the view shows.
   const shoreNear = useShore({
     folder: docFolder,
@@ -3185,7 +3194,13 @@ export default function CompilePage() {
     heights: patchTool.heights,
     live: patchTool.live,
     shown: mirroredDoc && { doc: mirroredDoc, heights: mirroredGround.heights },
-    dragLandforms: patchTool.dragLandforms,
+    dragLandforms: (dragged) => {
+      // First, because the heights draw the frame.
+      landformPaint.drag(dragged);
+      patchTool.dragLandforms(dragged);
+    },
+    materials,
+    order: painted.order,
     focusOn,
     whyNot: groundWhyNot,
   };
@@ -3568,14 +3583,20 @@ export default function CompilePage() {
     });
   }
   const { strokes: allStrokes, materials: allMaterials } = mapDoc.doc;
+  // Plain ones have no part in it.
+  const madeOf =
+    landformMaterials(landforms).length > 0 ? landforms : undefined;
   const detailOf = useMemo(
     () =>
       detailMaterials(
-        { strokes: allStrokes, materials: allMaterials } as MapDoc,
+        {
+          ...{ strokes: allStrokes, materials: allMaterials },
+          landforms: madeOf,
+        } as MapDoc,
         docFolder,
         rules,
       ),
-    [allStrokes, allMaterials, docFolder, rules],
+    [allStrokes, allMaterials, madeOf, docFolder, rules],
   );
   const groundPreview = useGroundPreview(groundDetail, {
     heightmap: raised ? tileFile?.path : heightSource.path,
@@ -4486,6 +4507,7 @@ export default function CompilePage() {
                         seaFloor={seaFloor}
                         materials={materials.shown}
                         groundPaint={mirroredPaint ?? painted.squares}
+                        landformPaint={landformPaint.painted}
                         rulesOff={mirroredRulesOff ?? rulesOff}
                         shoreNear={shoreNear}
                         liveHeights={patchTool.live}
@@ -5120,13 +5142,15 @@ export default function CompilePage() {
                         onChange={changeAdvanced}
                         disabled={running}
                         // Compile has the same default for a map with patches, a
-                        // painted sea floor, a cover, a rule or paint.
+                        // painted sea floor, a cover, a rule, paint, or a ramp or
+                        // path with a material.
                         hasTiles={
                           hasTiles ||
                           patchesOf(mapDoc.doc).length > 0 ||
                           cover !== undefined ||
                           rules !== undefined ||
                           isPainted(mapDoc.doc) ||
+                          madeOf !== undefined ||
                           seaFloor !== null
                         }
                       />

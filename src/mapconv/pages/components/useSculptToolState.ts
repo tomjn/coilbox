@@ -5,9 +5,9 @@
 
 import { useSetting } from "@picoframe/frame";
 import { useMemo, useState } from "react";
-
 import { asShape } from "../../brushShapes";
 import type { ShapeChoice } from "../../brushStamps";
+import { landformMaterials, onlyMaterials } from "../../landformPaint";
 import { hidesGround } from "../../landforms";
 import type { Landform } from "../../mapDoc";
 import type { MaterialsState } from "../../useMaterials";
@@ -18,7 +18,6 @@ import {
   type SavedBrush,
   type SculptToolState,
 } from "./sculptToolContext";
-import { onlyOf } from "./usePaintToolState";
 import { type SculptBrush, useSculptBrush } from "./useSculptBrush";
 
 /** The smallest radius, in elmos, which is the space between two heights. */
@@ -115,7 +114,10 @@ export function useSculptToolState({
   const tells = toldOf === changes;
   return {
     ...{ way, setWay, radius, strength, whyNot, flat },
-    paint: { ...paint, only: onlyOf(painted.order), pictures },
+    paint: {
+      ...{ ...paint, pictures },
+      only: onlyMaterials(painted.order, landformMaterials(landforms)),
+    },
     error: (paint.on ? brushError : null) ?? error,
     ...{ levelHeight, setLevelHeight, shape },
     setShape: (next) => setSaved({ ...saved, ...next }),

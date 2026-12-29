@@ -7,6 +7,16 @@ import { allMaterials, useMaterialThumbs } from "./materialThumbs";
 import type { PaintToolState } from "./paintToolContext";
 import { ListRow } from "./ToolButtons";
 
+/** Says that the ground can have no other material than those that are offered. */
+export const FullOfMaterials = () => (
+  <p className="text-xs text-muted-foreground">
+    <Trans>
+      The ground is painted with {MOST_PAINTED} materials, which is the most it
+      can have.
+    </Trans>
+  </p>
+);
+
 /** The materials that a brush can lay down (issue #7360). */
 export function MaterialList({
   doc,
@@ -30,14 +40,7 @@ export function MaterialList({
           {error}
         </p>
       )}
-      {tool.only && (
-        <p className="text-xs text-muted-foreground">
-          <Trans>
-            The ground is painted with {MOST_PAINTED} materials, which is the
-            most it can have.
-          </Trans>
-        </p>
-      )}
+      {tool.only && <FullOfMaterials />}
       <ul
         aria-label={t`Materials`}
         className={cn("space-y-0.5", chosen === null && "opacity-60")}

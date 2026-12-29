@@ -13,6 +13,7 @@ import { basename, errorText } from "@/lib/helpers";
 import { FIRST_MATERIAL, ruleMaterials, rulesOf } from "./autoGround";
 import { type MaterialKind, mcAddMaterial, mcCleanMaterials } from "./bindings";
 import { orderWith } from "./groundPaint";
+import { landformMaterials, planesWith } from "./landformPaint";
 import {
   type AutoGround,
   type MapDoc,
@@ -72,6 +73,8 @@ export interface MaterialsState {
   change: (id: string, by: MaterialChange) => void;
   /** Changes a rule of Automatic ground. One that is on has a material of the project. */
   rule: (name: RuleName, by: Partial<AutoGround[RuleName]>) => void;
+  /** Changes the document with a material, which `next` puts to use. */
+  use: (id: string, next: (doc: MapDoc, material: Material) => MapDoc) => void;
   /** Wherever the map uses it, `instead` takes its place. */
   remove: (id: string, instead?: string) => void;
 }
@@ -130,7 +133,7 @@ export function useMaterials({
   const cleaned = useCleanedFolder(folder, ready, (opts) =>
     mcCleanMaterials(opts),
   );
-  const { materials, strokes, autoGround } = doc;
+  const { materials, strokes, autoGround, landforms } = doc;
   const [copies, setCopies] = useState<Copies>({ folder, made: new Map() });
   const known = copies.folder === folder ? copies.made : NO_COPIES;
   const find = (id: string): Material | undefined =>
@@ -151,10 +154,13 @@ export function useMaterials({
     read: readPicture,
   });
 
-  // The brush's own comes last, as it gets the next plane when it is first used. So its first
-  // stroke changes nothing here.
+  // The brush's own comes after the paint's, as it gets the next plane when it is first used.
+  // So its first stroke changes nothing here.
   const cover = coverOf(doc);
-  const planes = brush === null || !own ? order : orderWith(order, brush);
+  const planes = planesWith(
+    brush === null || !own ? order : orderWith(order, brush),
+    landformMaterials(landforms).filter((id) => find(id)),
+  );
   const wanted = [
     ...new Set([
       ...(cover ? [cover.id] : []),
@@ -172,6 +178,7 @@ export function useMaterials({
     list: readable.map(({ tileSize, angle }) => ({ tileSize, angle })),
     cover: cover ? numberOf(cover.id) : -1,
     planes: planes.map(numberOf),
+    names: planes,
     ...(rules && {
       rules: {
         materials: RULES.map((name) => {
@@ -203,13 +210,13 @@ export function useMaterials({
 
   const faults = useMemo(
     () =>
-      usedMaterials({ materials, strokes, autoGround } as MapDoc).flatMap(
-        (material) => {
-          const why = pictures.get(material.picture);
-          return typeof why === "string" ? [{ material, why }] : [];
-        },
-      ),
-    [materials, strokes, autoGround, pictures],
+      usedMaterials({
+        ...{ materials, strokes, autoGround, landforms },
+      } as MapDoc).flatMap((material) => {
+        const why = pictures.get(material.picture);
+        return typeof why === "string" ? [{ material, why }] : [];
+      }),
+    [materials, strokes, autoGround, landforms, pictures],
   );
 
   const [busy, setBusy] = useState(false);
@@ -347,6 +354,7 @@ export function useMaterials({
           : FIRST_MATERIAL[name];
       using(id, (doc, own) => changeRule(doc, name, by, own));
     },
+    use: using,
     remove: (id, instead) => {
       if (instead === undefined) {
         setError(null);

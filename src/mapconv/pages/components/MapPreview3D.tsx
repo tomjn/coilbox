@@ -63,7 +63,7 @@ import {
   type TileSea,
   tileSeaTexel,
 } from "../../engineSea";
-import type { PaintSquares } from "../../groundPaint";
+import type { Painted, PaintSquares } from "../../groundPaint";
 import {
   type DecimatedHeights,
   decimateHeights,
@@ -656,6 +656,7 @@ export function MapPreview3D({
   seaFloor = null,
   materials = null,
   groundPaint = null,
+  landformPaint = null,
   rulesOff = null,
   shoreNear = null,
   detailSrc,
@@ -713,6 +714,8 @@ export function MapPreview3D({
   materials?: ShownMaterials | null;
   /** How much paint there is, by the squares of `groundPaint.ts`. It lies over the patches. */
   groundPaint?: PaintSquares | null;
+  /** The materials of the ramps and paths, which lie under that. */
+  landformPaint?: Painted | null;
   /** Where the rules of `materials` are kept off, by the same squares. */
   rulesOff?: PaintSquares | null;
   /** How close the waterline is, by `shore.ts`, for the Shore rule. */
@@ -2245,6 +2248,7 @@ uniform vec4 reliefUv;`,
     stage,
     materials,
     groundPaint,
+    landformPaint,
     { rulesOff, near: shoreNear },
     worldWidth,
     worldHeight,

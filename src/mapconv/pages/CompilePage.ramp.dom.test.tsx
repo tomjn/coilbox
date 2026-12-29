@@ -74,6 +74,13 @@ vi.mock("../bindings", () => ({
   mcProjectTiles: async () => ({ sets: [] }),
   mcGroundTextures: async () => ({ layers: [], closeUp: null, foreign: [] }),
   mcGroundWeights: async () => ({ dataUrl: null }),
+  mcAddMaterial: async ({ builtIn }: { builtIn: string }) => ({
+    ...{ picture: `.materials/${builtIn}.png`, width: 9, height: 9 },
+  }),
+  mcCleanMaterials: async () => ({ removed: [] }),
+  mcBuiltInMaterials: async () => ({
+    pictures: new Proxy({}, { get: (_, kind) => `${String(kind)}.png` }),
+  }),
   mcCleanPatches: async () => ({ removed: [] }),
   mcCleanStrokes: async () => ({ removed: [] }),
   mcReadStrokes: m.read,

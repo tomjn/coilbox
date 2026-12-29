@@ -4,9 +4,9 @@
  */
 
 import { createContext, useContext } from "react";
-
 import type { PathChange } from "../../landformEdits";
 import type { Path } from "../../mapDoc";
+import { NO_MATERIALS } from "./LandformMaterials";
 import type { RampToolState } from "./rampToolContext";
 
 export interface PathToolState extends Omit<RampToolState, "edit"> {
@@ -34,6 +34,7 @@ const NONE: PathToolState = {
   setAdding: () => {},
   edit: () => {},
   editPoint: () => {},
+  materials: NO_MATERIALS,
   canReorder: () => false,
   reorder: () => {},
   remove: () => {},

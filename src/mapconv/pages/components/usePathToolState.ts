@@ -250,7 +250,7 @@ export function usePathToolState({
     if (!path) return [];
     if (path.mode === "level") return [path.height];
     if (path.mode === "follow") return path.points.map(({ height }) => height);
-    return path.amount === 0
+    return path.mode === "none" || path.amount === 0
       ? []
       : path.points.map((at) => groundAt(at, path) + path.amount);
   }, [path, all, bare]);
@@ -291,6 +291,7 @@ export function usePathToolState({
           ),
         );
     },
+    materials: placed.materials,
     canReorder: placed.canReorder,
     reorder: placed.reorder,
     remove,
