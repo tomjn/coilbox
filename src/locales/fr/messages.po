@@ -2956,6 +2956,11 @@ msgstr "{count, plural, one {Un carré du sol peint ne peut pas être lu: {why}}
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "{count, plural, one {A square of where Automatic features are kept off cannot be read: {why}} other {# squares of where Automatic features are kept off cannot be read: {why}}}"
+msgstr "{count, plural, one {Un carré où les éléments de décor automatiques sont exclus ne peut pas être lu: {why}} other {# carrés où les éléments de décor automatiques sont exclus ne peuvent pas être lus: {why}}}"
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "{count, plural, one {A square of where Automatic ground is kept off cannot be read: {why}} other {# squares of where Automatic ground is kept off cannot be read: {why}}}"
 msgstr "{count, plural, one {Un carré où le sol automatique est exclu ne peut pas être lu: {why}} other {# carrés où le sol automatique est exclu ne peuvent pas être lus: {why}}}"
 
@@ -27266,6 +27271,7 @@ msgstr "Jeux à la une"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/ruleText.ts
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/scenario/pages/components/FeaturePicker.tsx
 #: src/scenario/pages/components/modes.tsx

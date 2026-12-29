@@ -2429,6 +2429,10 @@ msgid "{count, plural, one {A square of the painted ground cannot be read: {why}
 msgstr ""
 
 #: src/mapconv/problems.ts
+msgid "{count, plural, one {A square of where Automatic features are kept off cannot be read: {why}} other {# squares of where Automatic features are kept off cannot be read: {why}}}"
+msgstr ""
+
+#: src/mapconv/problems.ts
 msgid "{count, plural, one {A square of where Automatic ground is kept off cannot be read: {why}} other {# squares of where Automatic ground is kept off cannot be read: {why}}}"
 msgstr ""
 
@@ -22135,6 +22139,7 @@ msgstr ""
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/ruleText.ts
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/scenario/pages/components/FeaturePicker.tsx
 #: src/scenario/pages/components/modes.tsx

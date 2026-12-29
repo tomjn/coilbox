@@ -2956,6 +2956,11 @@ msgstr "{count, plural, one {Ένα τετράγωνο του βαμμένου �
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "{count, plural, one {A square of where Automatic features are kept off cannot be read: {why}} other {# squares of where Automatic features are kept off cannot be read: {why}}}"
+msgstr "{count, plural, one {Ένα τετράγωνο όπου αποκλείονται τα αυτόματα αντικείμενα δεν μπορεί να διαβαστεί: {why}} other {# τετράγωνα όπου αποκλείονται τα αυτόματα αντικείμενα δεν μπορούν να διαβαστούν: {why}}}"
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "{count, plural, one {A square of where Automatic ground is kept off cannot be read: {why}} other {# squares of where Automatic ground is kept off cannot be read: {why}}}"
 msgstr "{count, plural, one {Ένα τετράγωνο όπου αποκλείεται το αυτόματο έδαφος δεν μπορεί να διαβαστεί: {why}} other {# τετράγωνα όπου αποκλείεται το αυτόματο έδαφος δεν μπορούν να διαβαστούν: {why}}}"
 
@@ -27266,6 +27271,7 @@ msgstr "Προτεινόμενα παιχνίδια"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/ruleText.ts
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/scenario/pages/components/FeaturePicker.tsx
 #: src/scenario/pages/components/modes.tsx

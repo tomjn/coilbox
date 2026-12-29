@@ -332,7 +332,7 @@ One stroke is one step for undo. Press Escape during a stroke to give it up. Wit
 
 Paint lies over everything else on the ground but the marks, and stays where it is when you move a tile or a patch under it. See [What lies on top of what](#what-lies-on-top-of-what).
 
-Keep a rule off and Let it back in work on [Automatic ground](#keep-a-rule-off) with the same brush.
+Keep a rule off and Let it back in work on Automatic ground and [Automatic features](#automatic-features) with the same brush. [Keep a rule off](#keep-a-rule-off) says how.
 
 If you change the Tile size, the Angle or the Ground detail of a material, all ground that is painted with it changes. A map can be painted with 16 materials, and those of ramps and paths count too. After that the lists have only those.
 
@@ -795,10 +795,12 @@ Ground detail follows the materials of the rules. Compile writes the ground to `
 #### Keep a rule off
 
 1. Select the [Paint](#paint) tool, and then Keep a rule off.
-2. Choose the rule. Only those that are on can be chosen.
+2. Choose the rule. Only those that are on can be chosen. Features is all the rules of [Automatic features](#automatic-features) together.
 3. Set the brush as for paint, and drag over the ground.
 
 Let it back in does the opposite. With a Strength below 100 the rule stays there in part. Each stroke is one step for undo, and Mirror what I place on copies it to the other side. The area belongs to its place on the map, and stays if you turn the rule off and on again. Map size, a copy of the map and Make symmetric take it along as they do the paint.
+
+While Features is chosen, the 3D view shows in red where they are kept off. The features go once the stroke has ended. With a Strength below 100 only some of them do.
 
 ### Automatic features
 
@@ -824,6 +826,8 @@ Each rule has these fields:
 A change of the map does not move the features elsewhere. If you raise a hill, features go or come on the ground that changed, and for rocks near a cliff as far round it as Near a cliff says. Next to those, features of the rules further down the list can go or come too, if they keep away from other features. All others stay in their place. [Map size](#make-the-map-larger-or-smaller) takes them along with the ground. If the map loses its symmetry with that, or gets another one from a copy of itself, the features on the other sides change, so select Make them mine first if you want to keep them.
 
 With a [symmetry](#symmetry) all sides get the same features, whether Mirror what I place is on or off. A place is left out on every side if it is no good on one of them.
+
+To clear a place that you want to build on, use [Keep a rule off](#keep-a-rule-off) with Features. One area counts for all rules. What you placed yourself stays there.
 
 You cannot select or move the features of a rule. Select Make them mine to turn them into ordinary ones. That takes the rule away and leaves the other rules as they are. Undo brings the rule back.
 
