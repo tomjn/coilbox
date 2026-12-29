@@ -198,6 +198,11 @@ export function lookPatch(
 
 const SKY_BOX = ["atmosphere", "skyBox"];
 
+/** The picture of the sky that the form writes, null where it takes that out, and undefined
+ *  where it leaves what the file has. */
+export const skyBoxIn = (draft: MapinfoDraft) =>
+  draft.other.find(({ path }) => settingId(path) === settingId(SKY_BOX))?.raw;
+
 /** `draft` for a map that has just got coilbox's own picture of its sky. A look leaves a row
  *  that takes out the picture of the last one, and the next write would take out this one. */
 export const withOwnSky = (draft: MapinfoDraft): MapinfoDraft => ({

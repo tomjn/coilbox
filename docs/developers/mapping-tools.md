@@ -741,7 +741,7 @@ You can change any part afterwards in its own section: [Materials](#materials), 
 - The first look you pick replaces the cover and the materials of Automatic ground that you had, and turns its three rules on. The numbers of the rules stay.
 - Another look replaces what the last look or World set. If you have changed a part since then, such as the cover or the fog colour, that part stays as you have it. A rule that you turned off stays off.
 - Plain takes the look's sky and water out and brings your own back.
-- The Metal look has stars, in a picture that Compile writes to `maps/metal_space.dds`. The 3D view shows them once the map has been compiled. Another look takes the picture away again. Write has no sky of its own to write for this look.
+- The Metal look has stars, in a picture that Compile writes to `maps/metal_space.dds`. The 3D view shows them after Compile and Write mapinfo.lua. Another look takes the picture away again. Write sky is not there for this look, because it has its sky already.
 - A look and a World in Sky and light set the same sky, fog and water, so the one you pick last counts. A World leaves the ground of a look alone.
 - The water of a look does no damage, and there is no water past the edge of the map. The sea floor under it is your own ground, so Paint the sea floor is not there.
 

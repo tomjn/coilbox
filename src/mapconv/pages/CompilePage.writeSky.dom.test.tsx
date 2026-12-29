@@ -213,6 +213,24 @@ describe("the Write sky button", () => {
     expect(writeSky()).toBeNull();
   });
 
+  const row = (raw: string | null) => ({
+    ...DRAFT,
+    mapinfo: {
+      startRows: [],
+      other: [{ path: ["atmosphere", "skyBox"], kind: "text", raw }],
+    },
+  });
+
+  it("is not there when a look brings a picture that no file names yet", async () => {
+    await writeMenu(undefined, row("metal_space.dds"));
+    expect(writeSky()).toBeNull();
+  });
+
+  it("is there when a look takes out the picture that the file names", async () => {
+    await writeMenu("metal_space.dds", row(null));
+    expect(writeSky()).toBeTruthy();
+  });
+
   it("makes a sky that stays when mapinfo.lua is written again", async () => {
     // As a Look and a World have it, to take out the picture of another.
     const other = [
