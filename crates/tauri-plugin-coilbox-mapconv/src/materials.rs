@@ -89,14 +89,14 @@ impl Kind {
         }
         std::fs::create_dir_all(cache)
             .map_err(|e| format!("could not create {}: {e}", cache.display()))?;
-        let from = match self {
-            // One whole cell, which has no rust.
-            Self::Metal => 0,
+        let (left, top) = match self {
+            // One whole cell with no rust, and of those one with plates of several tones.
+            Self::Metal => (9 * SMALL, 0),
             // From the middle of a panel, so that Ribbed metal shows where panels meet.
-            _ => SMALL / 2,
+            _ => (SMALL / 2, SMALL / 2),
         };
         let mut picture = self.picture();
-        let piece = imageops::crop(&mut picture, from, from, SMALL, SMALL).to_image();
+        let piece = imageops::crop(&mut picture, left, top, SMALL, SMALL).to_image();
         coilbox_portable::write_replacing(&written, &png(&piece)?)
             .map_err(|e| format!("could not write {}: {e}", written.display()))
     }
