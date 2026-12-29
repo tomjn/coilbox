@@ -30,6 +30,8 @@ mod mapinfo;
 mod mapinfo_read;
 mod mapinfo_settings;
 mod mapinfo_write;
+mod material_ground;
+mod materials;
 mod metal_image;
 mod metal_layout;
 mod minimap;
@@ -1342,6 +1344,7 @@ struct Made {
     height_convert: Option<heightmap::Convert>,
     tiles: Option<tile_ground::Placed>,
     patches: Option<patch_ground::Placed>,
+    materials: Option<material_ground::GroundMaterials>,
     look: Option<tile_look::Look>,
 }
 
@@ -1397,12 +1400,14 @@ fn prepare(
         mut height_convert,
         tiles,
         patches,
+        materials,
         look,
     } = made;
     make_output(cwd)?;
     let folders = [
         tiles.as_ref().map(|tiles| &tiles.folder),
         patches.as_ref().map(|patches| &patches.folder),
+        materials.as_ref().map(|materials| &materials.folder),
         look.as_ref().map(|look| &look.folder),
     ];
     for folder in folders.into_iter().flatten() {
@@ -1416,6 +1421,9 @@ fn prepare(
     let sources: Vec<PathBuf> = sources.map(|path| cwd.join(path)).collect();
     if let Some(patches) = &patches {
         patches.check(&sources)?;
+    }
+    if let Some(materials) = &materials {
+        materials.check(&sources)?;
     }
     if let Some((look, sea)) = look.as_ref().zip(sea_floor) {
         sea.check(Path::new(&look.folder), &sources)?;
@@ -1432,6 +1440,8 @@ fn prepare(
             opts.heightmap = Some(level_ground(&opts, &patches.folder, cwd)?);
         }
     }
+    // Under all that goes on the ground.
+    opts = material_ground::apply(opts, materials.as_ref(), cwd, cancel)?;
     if tiles.is_some() || patches.is_some() || look.is_some() {
         // The tiles go on the converted heights, which also say what is under water.
         opts = heightmap::apply(opts, height_convert.take(), cwd)?;
@@ -1483,6 +1493,7 @@ async fn mc_compile<R: Runtime>(
     height_convert: Option<heightmap::Convert>,
     tiles: Option<tile_ground::Placed>,
     patches: Option<patch_ground::Placed>,
+    materials: Option<material_ground::GroundMaterials>,
     tile_look: Option<tile_look::Look>,
     tile_features: Option<tile_features::Placed>,
     out_dir: String,
@@ -1510,6 +1521,7 @@ async fn mc_compile<R: Runtime>(
             height_convert,
             tiles,
             patches,
+            materials,
             look: tile_look,
         };
         let opts = prepare(opts, made, &cwd, &cancel)?;
@@ -3499,8 +3511,52 @@ async fn mc_read_patch_heights<R: Runtime>(
 /// `coilbox-map.json` does not name. Returns `{ removed }`.
 #[tauri::command]
 async fn mc_clean_patches(folder: PathBuf) -> CliResult {
-    blocking_json(move || patch_files::clean(&folder).map(|removed| json!({ "removed": removed })))
-        .await
+    blocking_json(move || {
+        patch_files::clean(&folder, patch_files::FOLDER)
+            .map(|removed| json!({ "removed": removed }))
+    })
+    .await
+}
+
+/// `mc_built_in_materials` draws small pictures of coilbox's own ground materials. Returns
+/// `{ pictures }`, the name of each under the thumbnail cache by its kind.
+#[tauri::command]
+async fn mc_built_in_materials<R: Runtime>(app: AppHandle<R>) -> CliResult {
+    let cache = thumb_cache_dir(&app);
+    blocking_json(move || {
+        let cache = cache.ok_or("no cache directory to write the pictures to")?;
+        materials::small(&cache).map(|pictures| json!({ "pictures": pictures }))
+    })
+    .await
+}
+
+/// `mc_add_material` puts a picture in the project's `.materials/`, for a map whose ground
+/// picture is `width` by `height`. It is the one at `source`, or coilbox's own of the kind
+/// `built_in`. Returns `patch_files::Added`.
+#[tauri::command]
+async fn mc_add_material(
+    folder: PathBuf,
+    source: Option<PathBuf>,
+    built_in: Option<materials::Kind>,
+    width: u32,
+    height: u32,
+) -> CliResult {
+    blocking_json(move || match (source, built_in) {
+        (Some(source), None) => materials::add(&folder, &source, (width, height)),
+        (None, Some(kind)) => materials::add_built_in(&folder, kind),
+        _ => Err("A material is a picture or one of coilbox's own.".into()),
+    })
+    .await
+}
+
+/// `mc_clean_materials` deletes the pictures in the project's `.materials/` that
+/// `coilbox-map.json` does not name. Returns `{ removed }`.
+#[tauri::command]
+async fn mc_clean_materials(folder: PathBuf) -> CliResult {
+    blocking_json(move || {
+        patch_files::clean(&folder, materials::FOLDER).map(|removed| json!({ "removed": removed }))
+    })
+    .await
 }
 
 /// `mc_write_strokes` writes squares of sculpted heights into the project's `.strokes/`.
@@ -3723,6 +3779,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_read_patch,
             mc_read_patch_heights,
             mc_clean_patches,
+            mc_built_in_materials,
+            mc_add_material,
+            mc_clean_materials,
             mc_write_strokes,
             mc_read_strokes,
             mc_clean_strokes,
@@ -6109,6 +6168,7 @@ mod tests {
             height_convert: None,
             tiles: None,
             patches: None,
+            materials: None,
             look: None,
         };
         let outside = Outside::new();
