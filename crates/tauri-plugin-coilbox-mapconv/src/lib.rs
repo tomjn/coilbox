@@ -3414,7 +3414,7 @@ fn kill(reg: &SharedRegistry, run_id: &str) -> bool {
 async fn mc_mirror_images(
     flags: State<'_, CancelFlags>,
     sources: Vec<mirror::Source>,
-    rule: mirror::Rule,
+    rule: mirror::MirrorRule,
     blend: f64,
     world_width: f64,
     world_height: f64,
@@ -3647,7 +3647,7 @@ async fn mc_mirror_preview<R: Runtime>(
     app: AppHandle<R>,
     texture: String,
     heightmap: String,
-    rule: mirror::Rule,
+    rule: mirror::MirrorRule,
     blend: f64,
     world_width: f64,
     world_height: f64,

@@ -6,6 +6,9 @@
 //! member is never written, so a picture is mirrored where it lies and is never
 //! held twice. An orbit mirrors by pixel index, so a heightmap, which has one
 //! sample more than a multiple of 8, keeps its middle row or column.
+//!
+//! A ring and a line at any angle take pixels to places between others, so they are in
+//! [`any_angle`].
 
 use image::{DynamicImage, ImageFormat};
 use serde::{Deserialize, Serialize};
@@ -15,6 +18,10 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::project_files::Aside;
+
+mod any_angle;
+
+use any_angle::{AnyAngle, Kept};
 
 /// The names are the ones `symmetry.ts` uses.
 #[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
@@ -49,6 +56,48 @@ pub enum Keep {
 pub struct Rule {
     pub symmetry: Kind,
     pub keep: Keep,
+}
+
+/// Every form of the rule that the commands take.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(untagged)]
+pub enum MirrorRule {
+    Named(Rule),
+    AnyAngle(AnyAngle),
+}
+
+/// A [`MirrorRule`] on a map of one size.
+enum OnMap {
+    Named(Rule),
+    AnyAngle(Kept),
+}
+
+impl MirrorRule {
+    fn on_map(self, size: (f64, f64)) -> Result<OnMap, String> {
+        Ok(match self {
+            Self::Named(rule) => OnMap::Named(rule),
+            Self::AnyAngle(rule) => OnMap::AnyAngle(Kept::new(rule, size)?),
+        })
+    }
+}
+
+impl OnMap {
+    /// The copies of what stands at a place, or `None` if that goes.
+    fn copies(&self, at: Standing) -> Option<Vec<Standing>> {
+        match self {
+            Self::Named(rule) => rule.keeps(at).then(|| rule.copies(at)),
+            Self::AnyAngle(kept) => kept.copies(at),
+        }
+    }
+}
+
+/// What the numbers of a picture are. Only heights are blended across the seam.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Holds {
+    Heights,
+    /// Each number stands for a kind of ground, so there is nothing between two of them.
+    Kinds,
+    Amounts,
 }
 
 /// How far the heights are blended across the seam, on a map this size.
@@ -185,9 +234,14 @@ impl Rule {
     }
 }
 
-/// The text of a features file made symmetric: the features on the kept side, then their
-/// copies. A line that is not a name and four numbers stays as it is.
-fn mirrored_features(text: &str, rule: Rule, (width, height): (f64, f64)) -> String {
+/// The text of a features file made symmetric: the features that stay, then the copies of
+/// those on the kept side. A line that is not a name and four numbers stays as it is.
+fn mirrored_features(
+    text: &str,
+    rule: MirrorRule,
+    (width, height): (f64, f64),
+) -> Result<String, String> {
+    let rule = rule.on_map((width, height))?;
     let (mut kept, mut copies) = (String::new(), String::new());
     for line in text.lines() {
         let fields: Vec<&str> = line.split_whitespace().collect();
@@ -199,17 +253,18 @@ fn mirrored_features(text: &str, rule: Rule, (width, height): (f64, f64)) -> Str
         // The angle in the file is turned round from the heading (`compiled_rotation`).
         let at =
             place.map(|((x, z), degrees)| (x - width / 2.0, z - height / 2.0, 180.0 - degrees));
-        if at.is_some_and(|at| !rule.keeps(at)) {
+        let copied = at.map(|at| (at, rule.copies(at)));
+        if matches!(copied, Some((_, None))) {
             continue;
         }
         kept.push_str(line);
         kept.push('\n');
-        let Some(at) = at else {
+        let Some((at, Some(copies_of_it))) = copied else {
             continue;
         };
         // One on an axis is its own copy, or has two copies in one place.
         let mut there = vec![(at.0, at.1)];
-        for (x, z, rot) in rule.copies(at) {
+        for (x, z, rot) in copies_of_it {
             if there.contains(&(x, z)) {
                 continue;
             }
@@ -224,10 +279,16 @@ fn mirrored_features(text: &str, rule: Rule, (width, height): (f64, f64)) -> Str
             ));
         }
     }
-    kept + &copies
+    Ok(kept + &copies)
 }
 
-trait Sample: Copy {
+/// How much of a blended join is from a place that is so far inside the kept side.
+fn share_of(inside: f64, blend: f64) -> f64 {
+    let t = ((inside + blend) / (2.0 * blend)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+trait Sample: Copy + Send + Sync {
     fn to(self) -> f64;
     fn from(v: f64) -> Self;
 }
@@ -297,9 +358,7 @@ fn samples<T: Sample>(
                     let (a, b) = doubled(orbit[i]);
                     let east = a as f64 / 2.0 * blend.world_width / f64::from(w - 1);
                     let south = b as f64 / 2.0 * blend.world_height / f64::from(h - 1);
-                    let t = ((rule.inside(east, south) + blend.width) / (2.0 * blend.width))
-                        .clamp(0.0, 1.0);
-                    weights[i] = t * t * (3.0 - 2.0 * t);
+                    weights[i] = share_of(rule.inside(east, south), blend.width);
                     total += weights[i];
                 }
             }
@@ -325,30 +384,60 @@ fn samples<T: Sample>(
 /// Make `picture` symmetric in place.
 pub fn mirror(
     picture: &mut DynamicImage,
-    rule: Rule,
-    blend: Option<Blend>,
+    rule: MirrorRule,
+    holds: Holds,
+    blend: Blend,
     cancel: &AtomicBool,
 ) -> Result<(), String> {
     let (w, h) = (picture.width(), picture.height());
-    if rule.needs_square() && w != h {
+    let rule = rule.on_map((blend.world_width, blend.world_height))?;
+    if w != h && matches!(&rule, OnMap::Named(rule) if rule.needs_square()) {
         return Err(format!(
             "this symmetry needs a square picture, and this one is {w} by {h}"
         ));
     }
+    let run = Run {
+        rule: &rule,
+        holds,
+        blend,
+        cancel,
+    };
     let dims = |channels: usize| (w, h, channels);
     use DynamicImage as D;
     match picture {
-        D::ImageLuma8(p) => samples(p, dims(1), rule, blend, cancel),
-        D::ImageLumaA8(p) => samples(p, dims(2), rule, blend, cancel),
-        D::ImageRgb8(p) => samples(p, dims(3), rule, blend, cancel),
-        D::ImageRgba8(p) => samples(p, dims(4), rule, blend, cancel),
-        D::ImageLuma16(p) => samples(p, dims(1), rule, blend, cancel),
-        D::ImageLumaA16(p) => samples(p, dims(2), rule, blend, cancel),
-        D::ImageRgb16(p) => samples(p, dims(3), rule, blend, cancel),
-        D::ImageRgba16(p) => samples(p, dims(4), rule, blend, cancel),
-        D::ImageRgb32F(p) => samples(p, dims(3), rule, blend, cancel),
-        D::ImageRgba32F(p) => samples(p, dims(4), rule, blend, cancel),
+        D::ImageLuma8(p) => run.samples(p, dims(1)),
+        D::ImageLumaA8(p) => run.samples(p, dims(2)),
+        D::ImageRgb8(p) => run.samples(p, dims(3)),
+        D::ImageRgba8(p) => run.samples(p, dims(4)),
+        D::ImageLuma16(p) => run.samples(p, dims(1)),
+        D::ImageLumaA16(p) => run.samples(p, dims(2)),
+        D::ImageRgb16(p) => run.samples(p, dims(3)),
+        D::ImageRgba16(p) => run.samples(p, dims(4)),
+        D::ImageRgb32F(p) => run.samples(p, dims(3)),
+        D::ImageRgba32F(p) => run.samples(p, dims(4)),
         _ => Err("this kind of picture cannot be mirrored".to_string()),
+    }
+}
+
+/// How one picture is made symmetric.
+struct Run<'a> {
+    rule: &'a OnMap,
+    holds: Holds,
+    blend: Blend,
+    cancel: &'a AtomicBool,
+}
+
+impl Run<'_> {
+    fn samples<T: Sample>(&self, data: &mut [T], dims: (u32, u32, usize)) -> Result<(), String> {
+        match self.rule {
+            OnMap::Named(rule) => {
+                let blend = (self.holds == Holds::Heights).then_some(self.blend);
+                samples(data, dims, *rule, blend, self.cancel)
+            }
+            OnMap::AnyAngle(kept) => {
+                any_angle::samples(data, dims, kept, self.holds, self.blend.width, self.cancel)
+            }
+        }
     }
 }
 
@@ -434,9 +523,24 @@ pub struct Source {
     pub path: String,
     #[serde(default)]
     pub heights: bool,
+    /// One whose numbers stand for kinds of ground.
+    #[serde(default)]
+    pub kinds: bool,
     /// A features file, which is a list of places and no picture.
     #[serde(default)]
     pub features: bool,
+}
+
+impl Source {
+    fn holds(&self) -> Holds {
+        if self.heights {
+            Holds::Heights
+        } else if self.kinds {
+            Holds::Kinds
+        } else {
+            Holds::Amounts
+        }
+    }
 }
 
 /// Write a mirrored copy of each source, and answer the copies in the same
@@ -444,7 +548,7 @@ pub struct Source {
 /// that fails or is cancelled leaves none behind.
 pub fn write_copies(
     sources: &[Source],
-    rule: Rule,
+    rule: MirrorRule,
     blend: Blend,
     cancel: &AtomicBool,
     progress: &dyn Fn(Progress),
@@ -473,17 +577,18 @@ pub fn write_copies(
                 let text = std::fs::read_to_string(path)
                     .map_err(|e| format!("could not read {}: {e}", path.display()))?;
                 let size = (blend.world_width, blend.world_height);
-                aside.write(dir, &name, mirrored_features(&text, rule, size).as_bytes())?;
+                let mirrored = mirrored_features(&text, rule, size)?;
+                aside.write(dir, &name, mirrored.as_bytes())?;
                 names.push(name);
                 continue;
             }
             let mut picture = crate::open_source(path)?;
-            mirror(&mut picture, rule, source.heights.then_some(blend), cancel).map_err(
-                |e| match e.as_str() {
+            mirror(&mut picture, rule, source.holds(), blend, cancel).map_err(|e| {
+                match e.as_str() {
                     CANCELLED => e,
                     _ => format!("{}: {e}", path.display()),
-                },
-            )?;
+                }
+            })?;
             aside.add(dir, &name, |file| save(&picture, file, &name, cancel))?;
             names.push(name);
         }
@@ -515,7 +620,7 @@ pub struct Preview {
 pub fn preview(
     texture: &Path,
     heightmap: &Path,
-    rule: Rule,
+    rule: MirrorRule,
     blend: Blend,
     (texture_max, height_max): (u32, u32),
     cache: &Path,
@@ -524,12 +629,12 @@ pub fn preview(
     let never = AtomicBool::new(false);
     let could_not = |e: &dyn std::fmt::Display| format!("could not write the preview: {e}");
     let mut ground = crate::open_source(texture)?.thumbnail(texture_max, texture_max);
-    mirror(&mut ground, rule, None, &never)?;
+    mirror(&mut ground, rule, Holds::Amounts, blend, &never)?;
     let heights = crate::open_source(heightmap)?
         .thumbnail(height_max, height_max)
         .to_luma16();
     let mut heights = DynamicImage::ImageLuma16(heights);
-    mirror(&mut heights, rule, Some(blend), &never)?;
+    mirror(&mut heights, rule, Holds::Heights, blend, &never)?;
     let words = heights.to_luma16();
     let bytes: Vec<u8> = words
         .as_raw()
@@ -588,7 +693,9 @@ mod tests {
             world_width: world,
             world_height: world,
         };
-        mirror(&mut picture, rule, Some(blend), &AtomicBool::new(false)).unwrap();
+        let named = MirrorRule::Named(rule);
+        let never = AtomicBool::new(false);
+        mirror(&mut picture, named, Holds::Heights, blend, &never).unwrap();
         picture
     }
 
@@ -683,7 +790,9 @@ mod tests {
             symmetry: Kind::Diagonal,
             keep: Keep::NorthEast,
         };
-        assert!(mirror(&mut wide, rule, None, &AtomicBool::new(false)).is_err());
+        let named = MirrorRule::Named(rule);
+        let never = AtomicBool::new(false);
+        assert!(mirror(&mut wide, named, Holds::Amounts, FLAT, &never).is_err());
     }
 
     fn sources(dir: &Path) -> Vec<Source> {
@@ -695,6 +804,7 @@ mod tests {
                 Source {
                     path: path.to_string_lossy().to_string(),
                     heights: *name == "height.png",
+                    kinds: false,
                     features: false,
                 }
             })
@@ -730,15 +840,21 @@ mod tests {
             .map(|s| std::fs::read(&s.path).unwrap())
             .collect();
         let cancel = AtomicBool::new(false);
-        let written = write_copies(&sources, WEST, FLAT, &cancel, &|_| {}).unwrap();
+        let written =
+            write_copies(&sources, MirrorRule::Named(WEST), FLAT, &cancel, &|_| {}).unwrap();
         assert_eq!(written[0], dir.path().join("texture-sym.png"));
         assert_symmetric(&crate::open_image(&written[0]).unwrap(), WEST);
         for (source, original) in sources.iter().zip(&originals) {
             assert_eq!(&std::fs::read(&source.path).unwrap(), original);
         }
         // A second run leaves the first copies alone.
-        let again = write_copies(&sources, WEST, FLAT, &cancel, &|_| {}).unwrap();
+        let again =
+            write_copies(&sources, MirrorRule::Named(WEST), FLAT, &cancel, &|_| {}).unwrap();
         assert_eq!(again[0], dir.path().join("texture-sym-2.png"));
+    }
+
+    fn mirrored_features(text: &str, rule: Rule, size: (f64, f64)) -> String {
+        super::mirrored_features(text, MirrorRule::Named(rule), size).unwrap()
     }
 
     #[test]
@@ -797,9 +913,17 @@ mod tests {
         sources.push(Source {
             path: path.to_string_lossy().to_string(),
             heights: false,
+            kinds: false,
             features: true,
         });
-        let written = write_copies(&sources, WEST, FLAT, &AtomicBool::new(false), &|_| {}).unwrap();
+        let written = write_copies(
+            &sources,
+            MirrorRule::Named(WEST),
+            FLAT,
+            &AtomicBool::new(false),
+            &|_| {},
+        )
+        .unwrap();
         assert_eq!(written[2], dir.path().join("features-sym.txt"));
         assert_eq!(
             std::fs::read_to_string(&written[2]).unwrap(),
@@ -813,7 +937,7 @@ mod tests {
         let sources = sources(dir.path());
         let cancel = AtomicBool::new(false);
         // Cancelled once the first copy is written.
-        let result = write_copies(&sources, WEST, FLAT, &cancel, &|p| {
+        let result = write_copies(&sources, MirrorRule::Named(WEST), FLAT, &cancel, &|p| {
             if p.index == 2 {
                 cancel.store(true, Ordering::Relaxed);
             }
@@ -833,7 +957,14 @@ mod tests {
         std::os::unix::fs::symlink(outside.folder.join("new"), dir.join("texture-sym.png"))
             .unwrap();
         outside.link(&dir, &["texture-sym.png.part", "height-sym.png.part"]);
-        write_copies(&sources, WEST, FLAT, &AtomicBool::new(false), &|_| {}).unwrap();
+        write_copies(
+            &sources,
+            MirrorRule::Named(WEST),
+            FLAT,
+            &AtomicBool::new(false),
+            &|_| {},
+        )
+        .unwrap();
         outside.is_replaced(&dir, &["texture-sym.png", "height-sym.png"]);
     }
 }
