@@ -60,7 +60,7 @@ vi.mock("@/lib/useCanvas3D", () => ({
           domElement,
           coordinateSystem: WebGLCoordinateSystem,
           extensions: { has: () => gl.filtersFloats },
-          capabilities: { maxTextureSize: 4096 },
+          capabilities: { maxTextureSize: 4096, getMaxAnisotropy: () => 16 },
           copyTextureToTexture: gl.copy,
         } as Record<string | symbol, unknown>,
         {
@@ -601,10 +601,10 @@ describe("the textures the ground's shader reads", () => {
     } as unknown as WebGLProgramParametersWithUniforms;
     ground()?.onBeforeCompile(shader, {} as WebGLRenderer);
     // three adds the ground's picture, its light table and the heights that lift the
-    // ground. Paint takes two of the 16.
-    expect(
-      shader.fragmentShader.match(/^uniform sampler/gm)?.length,
-    ).toBeLessThanOrEqual(16 - 3 - 2);
+    // ground. Paint takes the last of the 16.
+    expect(shader.fragmentShader.match(/^uniform sampler/gm)?.length).toBe(
+      16 - 3 - 1,
+    );
 
     const drawn = () => {
       const { dntsOn, splatOn, detailOn, detailMap, splatDistr } =
@@ -790,4 +790,58 @@ describe("the ground with every height", () => {
     handle.render();
     expect(handle.fineGrid?.mesh?.visible ?? false).toBe(false);
   });
+});
+
+it("covers the ground with a material, and turns it without a new texture", async () => {
+  vi.spyOn(TextureLoader.prototype, "loadAsync").mockImplementation(
+    async () => new Texture<HTMLImageElement>(),
+  );
+  const image = { width: 512, height: 512 } as HTMLImageElement;
+  const pictures = [{ image, width: 512, height: 512 }];
+  let scene: MapScene3D | null = null;
+  const view = (angle: number | null) => (
+    <PersistentStoreProvider storage={memoryStorage()}>
+      <MapPreview3D
+        heightWords={HEIGHTS}
+        textureSrc="ground"
+        materials={
+          angle === null
+            ? null
+            : { pictures, list: [{ tileSize: 256, angle }], cover: 0 }
+        }
+        minHeight={-20}
+        maxHeight={300}
+        worldWidth={512}
+        worldHeight={512}
+        showSky={false}
+        showClouds={false}
+        stillWater
+        onScene={(h) => {
+          scene = h;
+        }}
+      />
+    </PersistentStoreProvider>
+  );
+  const ground = () =>
+    (scene as MapScene3D | null)?.terrain?.material as MeshStandardMaterial;
+  const { rerender } = render(view(0));
+  await waitFor(() => expect(ground()?.defines).toHaveProperty("GROUND_COVER"));
+  const shader = {
+    map: true,
+    uniforms: {},
+    vertexShader: "",
+    fragmentShader: "",
+  } as unknown as WebGLProgramParametersWithUniforms;
+  ground().onBeforeCompile(shader, {} as WebGLRenderer);
+  const { coverLie, materialMap } = shader.uniforms;
+  const { value: map } = materialMap;
+  expect(coverLie.value.elements).toEqual([1 / 256, -0, 0, 1 / 256]);
+  rerender(view(90));
+  await waitFor(() => expect(coverLie.value.elements[0]).toBe(0));
+  expect(materialMap.value).toBe(map);
+  rerender(view(null));
+  await waitFor(() =>
+    expect(ground().defines).not.toHaveProperty("GROUND_COVER"),
+  );
+  vi.restoreAllMocks();
 });

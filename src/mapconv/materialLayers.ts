@@ -1,0 +1,86 @@
+/** The pictures of ground materials as the 3D view's shader reads them (issue #7358). */
+
+import * as THREE from "three";
+import type { Material } from "./mapDoc";
+import type { ReadPicture } from "./useReadPictures";
+
+/** The side of a layer in pixels. One texture has all materials, so they are all of a size. */
+export const LAYER = 512;
+
+/** The materials that show on the map, for the 3D view. */
+export interface ShownMaterials {
+  /** One for each of `list`. Another list where any of them is another picture. */
+  pictures: readonly ReadPicture[];
+  list: readonly Pick<Material, "tileSize" | "angle">[];
+  /** The number in the list of the one that covers the author's ground. */
+  cover: number;
+}
+
+/**
+ * A material's picture stretched to a layer. It repeats, so what is scaled at an edge is
+ * mixed with what is at the other side. A clear part counts as solid.
+ */
+export function layerPixels(image: HTMLImageElement): Uint8ClampedArray {
+  const canvas = document.createElement("canvas");
+  canvas.width = LAYER;
+  canvas.height = LAYER;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context) return new Uint8ClampedArray(LAYER * LAYER * 4);
+  const { width, height } = image;
+  if (width === LAYER && height === LAYER) context.drawImage(image, 0, 0);
+  else {
+    // With an eighth of the picture round it, more than any scaling reaches.
+    const [x, y] = [Math.ceil(width / 8), Math.ceil(height / 8)];
+    const round = document.createElement("canvas");
+    round.width = width + 2 * x;
+    round.height = height + 2 * y;
+    const all = round.getContext("2d");
+    if (all)
+      for (const down of [-1, 0, 1])
+        for (const across of [-1, 0, 1])
+          all.drawImage(image, x + across * width, y + down * height);
+    const [wide, high] = [LAYER / width, LAYER / height];
+    // The other ways to scale up sharpen, and Compile takes the colour between four pixels.
+    context.imageSmoothingQuality =
+      width > LAYER || height > LAYER ? "high" : "low";
+    context.drawImage(
+      round,
+      -x * wide,
+      -y * high,
+      round.width * wide,
+      round.height * high,
+    );
+  }
+  const { data } = context.getImageData(0, 0, LAYER, LAYER);
+  for (let at = 3; at < data.length; at += 4) data[at] = 255;
+  return data;
+}
+
+/** The colour of all pixels together. */
+export function meanColour(pixels: Uint8ClampedArray): number[] {
+  const sum = [0, 0, 0];
+  for (let at = 0; at < pixels.length; at += 4)
+    for (const c of [0, 1, 2]) sum[c] += pixels[at + c];
+  return sum.map((all) => Math.round((all * 4) / pixels.length));
+}
+
+/** The layers as one texture. The shader mixes with the values of the pictures. */
+export function layerTexture(
+  layers: readonly Uint8ClampedArray[],
+  anisotropy: number,
+): THREE.DataArrayTexture {
+  const all = new Uint8Array(LAYER * LAYER * 4 * layers.length);
+  layers.forEach((pixels, n) => {
+    all.set(pixels, LAYER * LAYER * 4 * n);
+  });
+  const texture = new THREE.DataArrayTexture(all, LAYER, LAYER, layers.length);
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.anisotropy = anisotropy;
+  texture.needsUpdate = true;
+  return texture;
+}
