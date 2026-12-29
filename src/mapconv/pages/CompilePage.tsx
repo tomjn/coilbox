@@ -2640,15 +2640,17 @@ export default function CompilePage() {
   const [formFile, setFormFile] = useState<{
     read: boolean;
     error: string | null;
-  }>({ read: false, error: null });
+    /** Which reading the answer is of. */
+    of: string | null;
+  }>({ read: false, error: null, of: null });
+  const reading = JSON.stringify([outDir, seedFrom, filesVersion]);
   // What is known of a folder stays until it has been read again, or the view would be
   // built anew without it each time.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder is the trigger
   useEffect(() => {
     setFolderInfo(null);
-    setFormFile({ read: false, error: null });
+    setFormFile({ read: false, error: null, of: null });
   }, [outDir]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: filesVersion is the trigger to read again
   useEffect(() => {
     if (!outDir) return;
     let live = true;
@@ -2656,17 +2658,17 @@ export default function CompilePage() {
       .then((r) => {
         if (!live) return;
         setFolderInfo(r.form);
-        setFormFile({ read: true, error: null });
+        setFormFile({ read: true, error: null, of: reading });
       })
       .catch((e) => {
         if (!live) return;
         setFolderInfo(null);
-        setFormFile({ read: false, error: errorText(e) });
+        setFormFile({ read: false, error: errorText(e), of: reading });
       });
     return () => {
       live = false;
     };
-  }, [outDir, seedFrom, filesVersion]);
+  }, [outDir, seedFrom, reading]);
   // What the file Write mapinfo.lua starts from sets, for Other settings.
   const [otherFile, setOtherFile] = useState<{
     settings: MapinfoSetting[];
@@ -2695,12 +2697,10 @@ export default function CompilePage() {
       live = false;
     };
   }, [outDir, seedFrom, filesVersion]);
-  /** The starts that only mapinfo.lua has are not known yet. */
+  /** The starts that only mapinfo.lua has are not known yet, or are being read again. What
+   *  was read last stays on screen until then. */
   const readingStarts =
-    outDir !== "" &&
-    needsFileStarts(startRows) &&
-    !formFile.read &&
-    formFile.error === null;
+    outDir !== "" && needsFileStarts(startRows) && formFile.of !== reading;
   const fileRead = formFile.read && otherFile.read;
   const fileError = otherFile.error ?? formFile.error;
   // Nothing is said of the map's settings until the file has been read, or cannot be.

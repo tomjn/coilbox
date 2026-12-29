@@ -819,7 +819,7 @@ Each rule has these fields:
 - In groups is how much they gather. At 0 they are spread evenly, and at 100 there is bare land between the groups.
 - Slope from and Slope to are in degrees. Height from and Height to are in elmos above the water. Leave a height empty for no limit.
 - Near a cliff keeps the features at the foot of cliffs, up to this far from it. Leave it empty to have them everywhere. Slope of a cliff is how steep the ground has to be to count as one.
-- Keep off metal and Keep off starts are how far they stay from metal spots and start positions. A team with no place under Start positions counts where the map's `mapinfo.lua` has it.
+- Keep off metal and Keep off starts are how far they stay from metal spots and start positions. A team with no place under Start positions counts where the map's `mapinfo.lua` has it. If you removed every start position, the project says that the map has none, and `mapinfo.lua` does not count.
 - Keep off ramps and paths leaves the flat middle of each [ramp](#ramps) and [path](#paths) bare, with 16 elmos beside it.
 - Keep away from other features leaves room for what you placed and for the features of the other rules. The rule that is higher in the list goes first. Between two rules the larger Spacing counts.
 
@@ -861,7 +861,7 @@ After a change, Compile draws only the part of the map that changed, as a band f
 
 Cancel leaves the picture of the last compile as it was.
 
-Earlier versions of coilbox left a picture for each kind of thing: `coilbox-materials-ground.png`, `coilbox-tiles-ground.png`, `coilbox-sea-ground.png`, `coilbox-patches-ground.png` and `coilbox-texture.png`. Nothing uses them now. Coilbox deletes the first four when you next open the project, if it wrote them on this computer and they have not changed since. Earlier versions kept no record of `coilbox-texture.png`, so that one stays until you have compiled the map with marks on it and opened the project again. A file that any of your projects uses always stays.
+Earlier versions of coilbox left a picture for each kind of thing: `coilbox-materials-ground.png`, `coilbox-tiles-ground.png`, `coilbox-sea-ground.png`, `coilbox-patches-ground.png` and `coilbox-texture.png`. Nothing uses them now. Coilbox deletes the first four when you next open the project, if the record beside each one says that coilbox wrote it and it has not changed since. A project that you copied brings its records with it, so its pictures can go too. Earlier versions kept no record of `coilbox-texture.png`, so that one stays until you have compiled the map with marks on it and opened the project again. A file that any of your projects uses always stays.
 
 ## Decompile a map
 
