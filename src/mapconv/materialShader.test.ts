@@ -100,6 +100,20 @@ describe("the shader of a map with no cells", () => {
     expect(compiled(CELLS_DEFINE).trim()).toBe("");
   });
 
+  it("reads the material with cells by its cells, and the others as before", () => {
+    const code = compiled(...all, CELLS_DEFINE);
+    const own = /vec3 materialAt\((.*?)\) \{ (.*?) \}/.exec(code)?.[2];
+    expect(own).toBe(
+      "if ( layer == cellLayer ) return cellColour( lie * place * 16.0, lie * stepX * 16.0, lie * stepY * 16.0 ); return textureGrad( materialMap, vec3( lie * place, layer ), lie * stepX, lie * stepY ).rgb;",
+    );
+    // The cover, the rules and the paint.
+    expect(code.match(/materialAt\( (?!float)\w+/g)).toEqual([
+      "materialAt( coverLayer",
+      "materialAt( ruleLayers",
+      "materialAt( paintLayers",
+    ]);
+  });
+
   it("reads no more textures with cells than without", () => {
     const textures = (...defined: string[]) =>
       compiled(...defined).match(/uniform sampler\w+ \w+/g);
