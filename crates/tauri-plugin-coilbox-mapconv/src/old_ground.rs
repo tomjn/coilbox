@@ -7,19 +7,21 @@ use std::path::Path;
 use serde::Deserialize;
 
 use crate::archive::archive_root;
-use crate::project_files;
 use crate::resize::Named;
+use crate::{ground_pass, project_files};
+
+/// The ground with the marks on it. Earlier versions left no record of it, so [`note_marked`]
+/// writes one.
+const MARKED: (&str, &str) = ("coilbox-texture.png", "coilbox-texture.json");
 
 /// The pictures that have a record beside them, with that.
-const RECORDED: [(&str, &str); 4] = [
+const RECORDED: [(&str, &str); 5] = [
     ("coilbox-materials-ground.png", "coilbox-materials.json"),
     ("coilbox-tiles-ground.png", "coilbox-tiles.json"),
     ("coilbox-sea-ground.png", "coilbox-sea.json"),
     ("coilbox-patches-ground.png", "coilbox-patches.json"),
+    MARKED,
 ];
-
-/// The ground with the marks on it, which had no record.
-const MARKED: &str = "coilbox-texture.png";
 
 /// What a record says of the files that it is for: the stamp of one, or of each.
 #[derive(Deserialize)]
@@ -81,20 +83,26 @@ pub fn clean(folder: &Path, named: &[String]) -> Result<Vec<String>, String> {
     Ok(removed)
 }
 
-/// Deletes the picture with the marks on it from the project in `folder`, once a compile with
-/// marks is drawn. Nothing says that coilbox wrote it, but earlier versions wrote over it here
-/// whatever it was. It stays where the project or a text in `named` names it.
+/// Notes the picture with the marks on it in the project in `folder` as one that coilbox wrote,
+/// where a map with marks is about to be compiled. Earlier versions wrote over it then, whatever
+/// it was. [`clean`] deletes it, because only that is told what other projects name.
+///
+/// It does nothing once `ground_pass.rs` has drawn here, because a picture that came later is
+/// the author's.
 ///
 /// # Errors
 ///
-/// Deletes nothing where it cannot be read what is named.
-pub fn clean_marked(folder: &Path, named: &[String]) -> Result<(), String> {
-    let path = folder.join(MARKED);
+/// Says why the record cannot be written.
+pub fn note_marked(folder: &Path) -> Result<(), String> {
+    let (picture, record) = MARKED;
+    let path = folder.join(picture);
     let is_file = path.symlink_metadata().is_ok_and(|found| found.is_file());
-    if is_file && !Named::read(folder, named)?.has(&path) {
-        project_files::remove(archive_root(folder), &path)?;
+    if !is_file || folder.join(ground_pass::RECORD_FILE).exists() {
+        return Ok(());
     }
-    Ok(())
+    let written = ground_pass::stamp(&path)?;
+    let json = serde_json::json!({ "written": written }).to_string();
+    project_files::write(archive_root(folder), &folder.join(record), json)
 }
 
 #[cfg(test)]
@@ -119,7 +127,6 @@ mod tests {
             let record_of = json!({ "made_from": "{}", "written": written, "range": [0, 1] });
             std::fs::write(folder.join(record), record_of.to_string()).unwrap();
         }
-        std::fs::write(folder.join(MARKED), "marked").unwrap();
         std::fs::write(folder.join("coilbox-ground.png"), "in use").unwrap();
         folder
     }
@@ -137,39 +144,61 @@ mod tests {
     fn the_pictures_of_earlier_versions_go_and_all_else_stays() {
         let folder = project();
         let named = [folder.join("texture.png").to_string_lossy().into_owned()];
-        assert_eq!(clean(&folder, &named).unwrap().len(), 8);
-        // Nothing says yet whose this one is.
-        assert_eq!(left(&folder), ["coilbox-ground.png", MARKED, "texture.png"]);
-        assert!(clean(&folder, &named).unwrap().is_empty());
-        clean_marked(&folder, &named).unwrap();
+        assert_eq!(clean(&folder, &named).unwrap().len(), 10);
         assert_eq!(left(&folder), ["coilbox-ground.png", "texture.png"]);
+        assert!(clean(&folder, &named).unwrap().is_empty());
+    }
+
+    /// Compiling one project knows nothing of what another one uses.
+    #[test]
+    fn the_picture_with_the_marks_is_noted_by_a_compile_and_goes_when_no_project_names_it() {
+        let folder = temp_dir("old-ground-marked");
+        let (picture, record) = MARKED;
+        note_marked(&folder).unwrap();
+        assert!(left(&folder).is_empty(), "there is nothing to note");
+        std::fs::write(folder.join(picture), "marked").unwrap();
+        clean(&folder, &[]).unwrap();
+        assert_eq!(left(&folder), [picture], "nothing says whose it is");
+
+        note_marked(&folder).unwrap();
+        assert_eq!(left(&folder), [record, picture]);
+        let of_another = folder.join(picture).to_string_lossy().into_owned();
+        assert!(clean(&folder, &[of_another]).unwrap().is_empty());
+        assert_eq!(left(&folder), [record, picture]);
+        assert_eq!(clean(&folder, &[]).unwrap(), [picture, record]);
+
+        // One that came after the ground was drawn in one go is the author's.
+        std::fs::write(folder.join(ground_pass::RECORD_FILE), "{}").unwrap();
+        std::fs::write(folder.join(picture), "the author's").unwrap();
+        note_marked(&folder).unwrap();
+        clean(&folder, &[]).unwrap();
+        assert_eq!(left(&folder), [ground_pass::RECORD_FILE, picture]);
     }
 
     /// An author can have carried on from what coilbox wrote, or have given their own ground one
     /// of these names.
     #[test]
     fn an_authors_own_ground_with_one_of_the_names_stays() {
-        let pictures = RECORDED.map(|(picture, _)| picture);
-        for name in pictures.into_iter().chain([MARKED]) {
+        for (name, _) in RECORDED {
             // The settings have a whole path, and the project's document a part of one.
             let folder = project();
             let whole = folder.join(name).to_string_lossy().into_owned();
-            clean(&folder, std::slice::from_ref(&whole)).unwrap();
-            clean_marked(&folder, &[whole]).unwrap();
+            clean(&folder, &[whole]).unwrap();
             assert!(folder.join(name).is_file(), "{name} was named and is gone");
-            assert_eq!(left(&folder).len(), if name == MARKED { 3 } else { 4 });
+            assert_eq!(left(&folder).len(), 4);
 
             let folder = project();
             let doc = json!({ "version": 1, "picture": name });
             std::fs::write(folder.join(crate::map_doc::FILE_NAME), doc.to_string()).unwrap();
             clean(&folder, &[]).unwrap();
-            clean_marked(&folder, &[]).unwrap();
             assert!(folder.join(name).is_file(), "{name} was named and is gone");
         }
         // Without a record that knows it, nothing says that coilbox wrote it.
         for (picture, record) in RECORDED {
             let folder = project();
-            std::fs::write(folder.join(picture), "painted over by the author").unwrap();
+            // Two writes can have the same time, so this is not as long as any of the names.
+            let theirs = "painted over by the author of the map";
+            std::fs::write(folder.join(picture), theirs).unwrap();
             clean(&folder, &[]).unwrap();
             assert!(folder.join(picture).is_file(), "{picture}");
             let folder = project();
@@ -184,7 +213,7 @@ mod tests {
         let folder = project();
         let before = left(&folder).len();
         std::fs::write(folder.join(crate::map_doc::FILE_NAME), "{").unwrap();
-        assert!(clean(&folder, &[]).is_err() && clean_marked(&folder, &[]).is_err());
+        assert!(clean(&folder, &[]).is_err());
         assert_eq!(left(&folder).len(), before + 1);
     }
 
@@ -194,9 +223,14 @@ mod tests {
         let folder = temp_dir("old-ground-link");
         let theirs = temp_dir("old-ground-outside").join("theirs.png");
         std::fs::write(&theirs, "not yours").unwrap();
-        std::os::unix::fs::symlink(&theirs, folder.join(MARKED)).unwrap();
-        clean_marked(&folder, &[]).unwrap();
-        assert!(folder.join(MARKED).is_symlink());
+        let (picture, record) = MARKED;
+        std::os::unix::fs::symlink(&theirs, folder.join(picture)).unwrap();
+        note_marked(&folder).unwrap();
+        assert!(!folder.join(record).exists());
+        let written = json!({ "written": crate::file_stamp(&theirs) });
+        std::fs::write(folder.join(record), written.to_string()).unwrap();
+        clean(&folder, &[]).unwrap();
+        assert!(folder.join(picture).is_symlink());
         assert_eq!(std::fs::read_to_string(&theirs).unwrap(), "not yours");
     }
 }

@@ -1579,13 +1579,12 @@ fn prepare(
     let folder = folder.into_iter().flatten().next();
     let folder = folder.map_or(cwd, |folder| Path::new(folder));
     let prints = mip_levels::has_any(&opts, size);
-    let own_files = build_compile_args(&opts);
+    if has_marks {
+        // Where it cannot be written, an old picture stays and nothing is wrong with the map.
+        let _ = old_ground::note_marked(folder);
+    }
     let (opts, drawn) = ground_pass::apply(opts, &layers, folder, prints, cwd, cancel)?;
     drop(layers);
-    if has_marks {
-        // Where it cannot be removed, there is a file more and nothing is wrong with the map.
-        let _ = old_ground::clean_marked(folder, &own_files);
-    }
     let opts = match drawn {
         Some(ground_pass::Drawn { ground, author }) => {
             let changed = author.map(|author| mip_levels::Changed::new(&author, &ground, cancel));

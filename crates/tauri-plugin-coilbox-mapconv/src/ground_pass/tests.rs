@@ -331,6 +331,28 @@ fn a_picture_that_is_not_the_one_that_was_written_is_not_copied_from() {
     assert_eq!(as_a_new_one(&folder, &scene).1, None);
 }
 
+/// Nothing on the map has changed, and the file has the size and the time that the record knows.
+#[test]
+fn a_damaged_picture_of_an_unchanged_project_is_drawn_again() {
+    let folder = scene::project(false);
+    let scene = Scene::new(&folder);
+    let first = scene.given(&folder);
+    let path = folder.join(GROUND_FILE);
+    let before = stamp(&path).unwrap();
+    let time = fs::metadata(&path).unwrap().modified().unwrap();
+    let mut bytes = fs::read(&path).unwrap();
+    let middle = bytes.len() / 2;
+    bytes[middle..].fill(0);
+    fs::write(&path, &bytes).unwrap();
+    let file = fs::File::options().write(true).open(&path).unwrap();
+    file.set_modified(time).unwrap();
+    assert_eq!(stamp(&path).unwrap(), before);
+    assert!(crate::open_image(&path).is_err());
+
+    assert_eq!(difference(&scene.given(&folder), &first), None);
+    assert!(crate::open_image(&path).is_ok());
+}
+
 /// A layer on one row of squares, which is cancelled while it is drawn.
 struct Stops<'a> {
     cancel: Option<&'a Cancel>,
