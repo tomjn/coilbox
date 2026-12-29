@@ -2,7 +2,8 @@
  * The settings that a map's terrain tiles were made for: the Tiles panel's button gives
  * them to the map, and the problems list says when the map does not have them (issue
  * #6592). A tile set has them in its `settings`. Sky and light gives a map those of a
- * world (`worlds.ts`), but for the light on the ground and its detail.
+ * world (`worlds.ts`), but for the light on the ground and its detail. Look gives it those of
+ * one of coilbox's own (`looks.ts`).
  */
 
 import { rgbToHex } from "../play/participants";
@@ -14,6 +15,7 @@ import type {
 } from "./bindings";
 import { canShow, seaPaint } from "./engineSea";
 import type { GroundDetail } from "./groundDetail";
+import { lookSky } from "./lookSkies";
 import type { MapDoc, PlacedTile } from "./mapDoc";
 import {
   COLOUR_DEFAULTS,
@@ -28,7 +30,7 @@ import {
   withFormAppearance,
 } from "./mapinfoForm";
 import { type OtherEdit, settingId } from "./mapinfoSettings";
-import { deadlySea, taLook } from "./taProject";
+import { deadlySea, NO_WATER_EFFECTS, taLook } from "./taProject";
 
 /** What a tile set says that its tiles need. */
 export interface LookSettings {
@@ -128,22 +130,34 @@ export interface LookPatch {
  * default, or the damage of lava would stay on after a change to another world.
  *
  * Without `ground`, the light on the ground and what is drawn over it are left as they are.
+ *
+ * One of coilbox's own Looks has fields of its own. It sets the light on the ground and nothing
+ * that is drawn over it, either way.
  */
 export function lookPatch(
   { planet, water }: LookSettings,
   ground = true,
 ): LookPatch {
+  const none = (path: string[]): OtherEdit => ({
+    path,
+    kind: "text",
+    raw: null,
+  });
+  const own = lookSky(planet);
+  if (own)
+    return {
+      fields: { ...own },
+      other: [
+        ["atmosphere", "skyBox"],
+        ...NO_WATER_EFFECTS.map((e) => e.path),
+      ].map(none),
+    };
   const { other = [], ...look } = taLook({
     planet,
     water,
     kingdoms: false,
     space: false,
     skyBox: planet.toLowerCase() === "metal" ? SPACE : null,
-  });
-  const none = (path: string[]): OtherEdit => ({
-    path,
-    kind: "text",
-    raw: null,
   });
   if (!ground) for (const key of LIGHT_FIELDS) delete look[key];
   return {

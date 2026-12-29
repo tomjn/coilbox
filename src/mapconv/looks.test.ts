@@ -1,0 +1,294 @@
+import { describe, expect, it } from "vitest";
+import { RULES_ON } from "./autoGround";
+import { changeLook, type GivenLook } from "./changeLook";
+import { defaultGroundDetail } from "./groundDetail";
+import { LOOK_SKIES } from "./lookSkies";
+import {
+  kindsOf,
+  LOOKS,
+  type Look,
+  lookCalled,
+  lookOfSky,
+  PLAIN,
+  shownLook,
+  skyOf,
+  withGroundLook,
+} from "./looks";
+import {
+  emptyMapDoc,
+  type MapDoc,
+  parseMapDoc,
+  RULES,
+  serializeMapDoc,
+  type TileLook,
+} from "./mapDoc";
+import {
+  defaultMapinfoDraft,
+  fromMapinfoForm,
+  type MapinfoDraft,
+  toMapinfoForm,
+} from "./mapinfoForm";
+import { settingId } from "./mapinfoSettings";
+import {
+  builtInMaterial,
+  changeRule,
+  coverOf,
+  coverWith,
+  MATERIAL_KINDS,
+} from "./materialEdits";
+import { seaFloorOf } from "./seaFloor";
+import {
+  lookPatch,
+  lookSettings,
+  type MapinfoFile,
+  mapLook,
+  withLook,
+} from "./tileLook";
+import { shownWorld, worldOf } from "./worlds";
+
+const COPIES = new Map(
+  MATERIAL_KINDS.map((kind) => [
+    kind as string,
+    builtInMaterial(kind, `.materials/${kind}.png`),
+  ]),
+);
+const own = (kind: (typeof MATERIAL_KINDS)[number]) =>
+  builtInMaterial(kind, `.materials/${kind}.png`);
+const called = (id: Look["id"]): Look => lookCalled(id) ?? PLAIN;
+const give = (doc: MapDoc, ...ids: Look["id"][]) =>
+  ids.reduce((next, id) => withGroundLook(next, called(id), COPIES), doc);
+/** A new Blank map. */
+const blank = (): MapDoc => ({
+  ...emptyMapDoc(),
+  materials: { list: [own("rock"), own("sand"), own("seabed")] },
+  autoGround: RULES_ON,
+});
+const groundOf = (doc: MapDoc) => ({
+  cover: coverOf(doc)?.id ?? null,
+  rules: RULES.map((name) => doc.autoGround?.[name].material),
+  on: RULES.map((name) => doc.autoGround?.[name].on),
+});
+const groundIn = ({ cover, rules }: Look) => ({
+  cover,
+  rules: RULES.map((name) => rules[name]),
+  on: [true, true, true],
+});
+
+describe("the ground of a Look", () => {
+  it.each(LOOKS)("is all of $id, over any other", (look) => {
+    for (const before of LOOKS) {
+      const doc = give(blank(), before.id, look.id);
+      expect(groundOf(doc)).toEqual(groundIn(look));
+      expect(doc.groundLook).toBe(look.id);
+      // Nothing of the one before is left.
+      expect(doc.materials?.list.map(({ id }) => id).sort()).toEqual(
+        kindsOf(look).sort(),
+      );
+    }
+  });
+
+  it("leaves the numbers of the rules", () => {
+    let doc = changeRule(blank(), "slopes", { from: 12, to: 20 });
+    doc = changeRule(doc, "shore", { land: 200, height: 5 });
+    const next = give(doc, "snow");
+    expect(next.autoGround?.slopes).toMatchObject({ from: 12, to: 20 });
+    expect(next.autoGround?.shore).toMatchObject({ land: 200, height: 5 });
+  });
+
+  it("keeps a cover chosen since, through two more", () => {
+    const doc = coverWith(give(blank(), "desert"), own("dryGrass"));
+    expect(groundOf(give(doc, "snow", "metal"))).toEqual({
+      ...groundIn(called("metal")),
+      cover: "dryGrass",
+    });
+    const bare = coverWith(give(blank(), "desert"), null);
+    expect(coverOf(give(bare, "snow", "metal"))).toBeUndefined();
+  });
+
+  it("keeps the material of a rule chosen since, and one switched off", () => {
+    let doc = give(blank(), "desert");
+    doc = changeRule(doc, "shore", {}, own("grass"));
+    doc = changeRule(doc, "seaBed", { on: false });
+    const next = give(doc, "snow", "metal");
+    expect(groundOf(next)).toEqual({
+      cover: "metal",
+      rules: ["metal", "grass", "metal"],
+      on: [true, true, false],
+    });
+  });
+
+  it("is set whole on a map with no Look yet, and one nobody knows", () => {
+    const off = coverWith(emptyMapDoc(), own("grass"));
+    expect(groundOf(give(off, "desert"))).toEqual(groundIn(called("desert")));
+    const strange = { ...off, groundLook: "volcanic" };
+    expect(groundOf(give(strange, "desert"))).toEqual(
+      groundIn(called("desert")),
+    );
+  });
+
+  it("leaves everything else as it is", () => {
+    const doc = {
+      ...blank(),
+      ...{ tiles: [], patches: [], landforms: [], features: [] },
+      ...{ metalSpots: [], strokes: { heights: { "0,0": "a" } } },
+    } as MapDoc;
+    const next = give(doc, "desert", "metal");
+    for (const key of [
+      ...["tiles", "patches", "landforms", "features", "metalSpots", "strokes"],
+    ])
+      expect(next[key]).toBe(doc[key]);
+  });
+
+  it("is read and written back, by a name nobody knows too", () => {
+    for (const groundLook of ["desert", "volcanic"]) {
+      const text = serializeMapDoc({ ...emptyMapDoc(), groundLook });
+      const read = parseMapDoc(text);
+      expect("doc" in read && serializeMapDoc(read.doc)).toBe(text);
+    }
+    expect(parseMapDoc('{"groundLook": 3}')).toHaveProperty("error");
+  });
+});
+
+const NO_FILE: MapinfoFile = { form: null, settings: [] };
+const page = (draft: MapinfoDraft, file = NO_FILE) => ({
+  ...{ draft, ground: undefined, file },
+});
+const world = (planet: string): TileLook => ({
+  ...{ set: "", settings: worldOf(planet)?.look, ownGround: true },
+});
+interface Step {
+  draft: MapinfoDraft;
+  last?: TileLook;
+  given: GivenLook | null;
+}
+const START: Step = { draft: defaultMapinfoDraft, given: null };
+/** Gives `next`, as the page does. `forgets` is a project that was opened again. */
+function step(
+  { draft, last, given }: Step,
+  next: TileLook | undefined,
+  forgets = false,
+): Step {
+  const made = changeLook(
+    ...([next, !!last && !last.ownGround, last] as const),
+    ...([forgets ? null : given, page(draft), false] as const),
+  );
+  return { draft: withLook(draft, made.put), last: next, given: made.given };
+}
+const sky = (id: Look["id"]) => skyOf(called(id));
+const other = (draft: MapinfoDraft, id: string) =>
+  draft.other.find((edit) => settingId(edit.path) === id)?.raw;
+
+describe("the sky of a Look", () => {
+  it.each(Object.keys(LOOK_SKIES))("%s reads, and is of a Look", (planet) => {
+    expect(lookSettings({ planet, water: null })).toBeTruthy();
+    expect(lookOfSky(planet)?.planet).toBe(planet);
+    // An older coilbox takes it for no world.
+    expect(worldOf(planet)).toBeUndefined();
+    const { fields } = lookPatch({ planet, water: null });
+    const form = toMapinfoForm({ ...defaultMapinfoDraft, ...fields });
+    for (const key of Object.keys(fields))
+      expect(form[key as keyof typeof form], key).toBeDefined();
+  });
+
+  it("is not that of a word every object has", () => {
+    expect(lookOfSky("constructor")).toBeUndefined();
+    expect(lookPatch({ planet: "constructor", water: null }).fields).toEqual(
+      lookPatch({ planet: "green planet", water: null }).fields,
+    );
+  });
+
+  it.each([false, true])("goes for a world picked after it (%s)", (forgets) => {
+    const desert = step(START, sky("desert"));
+    expect(desert.draft.sunDir).toEqual(LOOK_SKIES["coilbox desert"].sunDir);
+    const ice = step(desert, world("ice"), forgets);
+    expect(ice.draft).toEqual(step(START, world("ice")).draft);
+    expect(ice.draft.sunDir).toEqual(["", "", ""]);
+    expect(shownWorld(lookSettings(ice.last?.settings), page(ice.draft))).toBe(
+      worldOf("ice"),
+    );
+  });
+
+  it.each([false, true])("replaces a world and its lava (%s)", (forgets) => {
+    const lava = step(START, world("lava"));
+    const snow = step(lava, sky("snow"), forgets);
+    const { other: _, ...fields } = step(START, sky("snow")).draft;
+    expect(snow.draft).toMatchObject({ ...fields, waterDamage: "0" });
+    expect(snow.draft.waterPlaneColor).toBe("");
+    expect(other(snow.draft, "water.surfacecolor")).toBeUndefined();
+    expect(other(snow.draft, "water.normaltexture")).toBeNull();
+    expect(step(snow, undefined).draft).toEqual(defaultMapinfoDraft);
+  });
+
+  it("keeps a colour typed since, both ways", () => {
+    const typed = (last: Step): Step => ({
+      ...last,
+      draft: { ...last.draft, skyColor: "#123456" },
+    });
+    const after = step(typed(step(START, sky("desert"))), undefined);
+    expect(after.draft).toEqual({
+      ...defaultMapinfoDraft,
+      skyColor: "#123456",
+    });
+    const plain = step(typed(step(START, world("ice"))), undefined);
+    expect(plain.draft.skyColor).toBe("#123456");
+  });
+
+  it("has no painted sea floor", () => {
+    const { draft, last } = step(START, sky("metal"));
+    const app = mapLook(null, draft, null);
+    expect(
+      last && seaFloorOf({ ...last, seaFloor: true }, app),
+    ).toBeUndefined();
+  });
+
+  it("after Match map takes out its light and its flat detail", () => {
+    const set = { set: "ta-ice", settings: worldOf("ice")?.look };
+    const detail = defaultGroundDetail;
+    const matched = changeLook(
+      ...([set, true, undefined, null] as const),
+      ...([{ ...page(defaultMapinfoDraft), ground: detail }, false] as const),
+    );
+    const draft = withLook(defaultMapinfoDraft, matched.put);
+    expect(other(draft, "resources.detailtex")).toBe("flat_detail.png");
+    for (const given of [matched.given, null]) {
+      const made = changeLook(
+        ...([sky("desert"), true, set, given] as const),
+        ...([page(draft), false] as const),
+      );
+      const next = withLook(draft, made.put);
+      expect(other(next, "resources.detailtex")).toBeUndefined();
+      expect(next.sunDir).toEqual(LOOK_SKIES["coilbox desert"].sunDir);
+      expect(made.detail?.to).toBe(given ? detail : undefined);
+    }
+  });
+});
+
+describe("shownLook", () => {
+  it.each(LOOKS)("shows $id, and none once it is changed", (look) => {
+    const { draft, last } = step(START, skyOf(look));
+    const doc = { ...give(blank(), look.id), ...(last && { tileLook: last }) };
+    expect(shownLook(doc, page(draft))).toBe(look);
+    const bare = coverWith(doc, own("dryGrass"));
+    expect(shownLook(bare, page(draft))).toBeUndefined();
+    const off = changeRule(doc, "slopes", { on: false });
+    expect(shownLook(off, page(draft))).toBeUndefined();
+    if (!last) return;
+    const red = { ...draft, waterBaseColor: "#ff0000" };
+    expect(shownLook(doc, page(red))).toBeUndefined();
+    // As the page has it once the file is written and read.
+    const form = toMapinfoForm(draft) as unknown as MapinfoFile["form"];
+    const file = { form, settings: [] };
+    expect(shownLook(doc, page(fromMapinfoForm(form), file))).toBe(look);
+  });
+
+  it("shows Plain for a new Blank map, and none for one with no rules", () => {
+    expect(shownLook(blank(), page(defaultMapinfoDraft))).toBe(PLAIN);
+    expect(shownLook(emptyMapDoc(), page(defaultMapinfoDraft))).toBeUndefined();
+  });
+
+  it("shows none for the ground of a Look under a world", () => {
+    const { draft, last } = step(START, world("ice"));
+    const doc = { ...give(blank(), "desert"), tileLook: last };
+    expect(shownLook(doc, page(draft))).toBeUndefined();
+  });
+});

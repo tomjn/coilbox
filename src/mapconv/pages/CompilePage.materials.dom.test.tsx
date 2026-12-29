@@ -27,6 +27,7 @@ import {
   it,
   vi,
 } from "vitest";
+import type { MapAppearance } from "../bindings";
 import type { MapDoc, Material } from "../mapDoc";
 import type { ShownMaterials } from "../materialLayers";
 import CompilePage from "./CompilePage";
@@ -42,7 +43,10 @@ const m = vi.hoisted(() => ({
   compile: vi.fn(),
   clean: vi.fn(async () => ({ removed: [] as string[] })),
   /** What the 3D view is given. */
-  view: {} as { materials?: ShownMaterials | null },
+  view: {} as {
+    materials?: ShownMaterials | null;
+    appearance?: MapAppearance | null;
+  },
   /** The files whose stamps Compile looks at. */
   stamped: [] as string[],
   read: vi.fn(),
@@ -173,7 +177,7 @@ async function setup() {
   m.draft = {
     maintexture: "/m/texture.png",
     // The field says how large the texture is.
-    openSections: ["mapinfo", "texture", "materials", "output"],
+    openSections: ["mapinfo", "look", "texture", "materials", "output"],
     outDir: "/m",
     outSuffix: "m",
     advanced: {
@@ -418,4 +422,101 @@ it("names the cover in the problems list where its picture cannot be read", asyn
     ),
   ).toBeTruthy();
   expect(m.view.materials).toBeNull();
+});
+
+describe("Look", () => {
+  const picker = () =>
+    within(document.getElementById("compile-section-look") as HTMLElement);
+  const look = (name: string) => picker().getByRole("radio", { name });
+  const pick = async (name: string) => {
+    await waitFor(() => expect(look(name)).toHaveProperty("disabled", false));
+    fireEvent.click(look(name));
+  };
+  const press = (name: string) =>
+    fireEvent.click(screen.getByRole("button", { name }));
+  const doc = () => JSON.parse(m.saved.at(-1) ?? "{}") as MapDoc;
+  /** The sky as the 3D view has it. The preview's own is absent. */
+  const sky = () => m.view.appearance?.skyColor;
+  const DESERT = [0.435, 0.651, 0.812];
+
+  it("is one step for its ground, its sky and its water", async () => {
+    await setup();
+    const before = m.view.appearance;
+    await pick("Desert");
+    await waitFor(() => expect(doc().groundLook).toBe("desert"));
+    expect(doc()).toMatchObject({
+      materials: { cover: "sand" },
+      autoGround: {
+        slopes: { on: true, material: "rock", from: 30 },
+        shore: { on: true, material: "sand" },
+        seaBed: { on: true, material: "seabed" },
+      },
+      tileLook: { settings: { planet: "coilbox desert", water: null } },
+    });
+    expect(saved()?.list).toContainEqual(CLAY);
+    expect(sky()).toEqual(DESERT);
+    expect(look("Desert").getAttribute("aria-checked")).toBe("true");
+    press("Undo");
+    await waitFor(() => expect(doc().groundLook).toBeUndefined());
+    expect(doc()).toMatchObject({ materials: { list: [CLAY] } });
+    expect(doc().tileLook).toBeUndefined();
+    expect(doc().autoGround).toBeUndefined();
+    expect(m.view.appearance).toEqual(before);
+    press("Redo");
+    await waitFor(() => expect(doc().groundLook).toBe("desert"));
+    expect(sky()).toEqual(DESERT);
+  });
+
+  it("keeps the cover that the author chose since", async () => {
+    await setup();
+    await pick("Desert");
+    await waitFor(() => expect(saved()?.cover).toBe("sand"));
+    choose("Cover the whole map", "Red clay");
+    await waitFor(() => expect(saved()?.cover).toBe("clay"));
+    expect(look("Desert").getAttribute("aria-checked")).toBe("false");
+    await pick("Snow");
+    await waitFor(() => expect(doc().groundLook).toBe("snow"));
+    expect(saved()?.cover).toBe("clay");
+    expect(doc().autoGround?.shore.material).toBe("rock");
+  });
+
+  it("changes nothing where a material cannot be copied, and says why", async () => {
+    m.add.mockImplementation(async ({ builtIn }: { builtIn?: string }) => {
+      if (builtIn === "seabed") throw new Error("The disk is full.");
+      return { picture: `.materials/${builtIn}.png`, width: 9, height: 9 };
+    });
+    await setup();
+    const before = m.view.appearance;
+    await pick("Desert");
+    expect((await picker().findByRole("alert")).textContent).toBe(
+      "The disk is full.",
+    );
+    expect(section().queryByRole("alert")).toBeNull();
+    expect(m.saved).toEqual([]);
+    expect(m.view.appearance).toEqual(before);
+  });
+
+  it("keeps what was changed while the materials were copied", async () => {
+    let come = () => {};
+    const wait = new Promise<void>((done) => {
+      come = done;
+    });
+    m.add.mockImplementation(async ({ builtIn }: { builtIn?: string }) => {
+      await wait;
+      return { picture: `.materials/${builtIn}.png`, width: 9, height: 9 };
+    });
+    m.doc = { ...docWith({ list: [CLAY] }), symmetry: "none" };
+    await setup();
+    await pick("Desert");
+    await waitFor(() => expect(m.add).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole("button", { name: "Symmetry" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Left to right" }));
+    await waitFor(() => expect(doc().symmetry).toBe("eastWest"));
+    await act(async () => come());
+    await waitFor(() => expect(doc().groundLook).toBe("desert"));
+    expect(doc().symmetry).toBe("eastWest");
+    press("Undo");
+    await waitFor(() => expect(doc().groundLook).toBeUndefined());
+    expect(doc().symmetry).toBe("eastWest");
+  });
 });

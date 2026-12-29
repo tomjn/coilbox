@@ -6,6 +6,7 @@
 
 import type { MapinfoRead } from "./bindings";
 import type { GroundDetail } from "./groundDetail";
+import { lookSky } from "./lookSkies";
 import type { TileLook } from "./mapDoc";
 import {
   COLOUR_DEFAULTS,
@@ -197,7 +198,8 @@ export interface LookChange {
 
 /**
  * The step from the look `last` to `next`, or to none. With `ground` it is about the
- * ground too. `given` is what was kept of `last`, or null for nothing.
+ * ground too. `given` is what was kept of `last`, or null for nothing. One of coilbox's own
+ * Looks only takes out what `last` did to the ground.
  *
  * Without that, the settings of a map whose sea floor an import `painted` stay as they
  * are. An import's own light and sky are the same as a look's, and its water is what the
@@ -228,6 +230,8 @@ export function changeLook(
     } else if (old && !painted) base = takenOut(base, groundPatch(old), file);
   }
 
+  // Its light on the ground is part of its sky.
+  const setsGround = ground && !!settings && !lookSky(settings.planet);
   const patch = settings && lookPatch(settings, ground);
   const to = patch ? withLook(base, patch) : base;
   const part = (put: LookPatch): Part => ({
@@ -236,7 +240,7 @@ export function changeLook(
     written: false,
   });
   const only = changePatch(draft, to, null);
-  const detailTo = settings ? undefined : own;
+  const detailTo = setsGround ? undefined : own;
   return {
     put: changePatch(draft, to, patch),
     changes:
@@ -251,9 +255,11 @@ export function changeLook(
         ? {
             tileLook: next,
             sky: part(lookPatch(settings, false)),
-            ground: ground
+            ground: setsGround
               ? { ...part(groundPatch(settings)), detail: own }
-              : (known?.ground ?? null),
+              : ground
+                ? null
+                : (known?.ground ?? null),
           }
         : null,
   };

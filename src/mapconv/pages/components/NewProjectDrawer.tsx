@@ -14,7 +14,7 @@ import { channels } from "@/lib/teamColor";
 import { useOpenAnnihilation } from "@/multiplayer/openAnnihilation";
 import { notify } from "@/notify/notify";
 import { playOaGameFolder } from "@/play/bindings";
-import { FIRST_MATERIAL, RULES_ON } from "../../autoGround";
+import { RULES_ON } from "../../autoGround";
 import {
   mcAddMaterial,
   mcCreateBlankProject,
@@ -33,12 +33,8 @@ import { mapSamples } from "../../generatedLand";
 import { buildLandOffThread } from "../../generatedLandJobs";
 import { tooLargeText, tooLargeToCompile } from "../../groundSize";
 import { isRawHeightmap } from "../../heightSource";
-import {
-  emptyMapDoc,
-  type Material,
-  RULES,
-  serializeMapDoc,
-} from "../../mapDoc";
+import { kindsOf, type Look, PLAIN, skyOf, withGroundLook } from "../../looks";
+import { emptyMapDoc, type Material, serializeMapDoc } from "../../mapDoc";
 import type { MapinfoDraft } from "../../mapinfoForm";
 import { builtInMaterial } from "../../materialEdits";
 import { toDoFirst, wholeSides, wrongSidesText } from "../../newProjectChecks";
@@ -47,6 +43,7 @@ import { useWrittenFolders } from "../../projectMapinfo";
 import type { MapProject } from "../../projects";
 import { START_HIGH, START_LOW } from "../../startHeights";
 import { taMapDoc, taMapinfo } from "../../taProject";
+import { type LookSettings, lookPatch, lookSettings } from "../../tileLook";
 import {
   base64,
   GeneratedLandFields,
@@ -55,6 +52,7 @@ import {
   landFieldDefaults,
   landScale,
 } from "./GeneratedLand";
+import { LookPicker } from "./LookPicker";
 import { ColourField } from "./MapinfoOptions";
 import { SideField, SizeWarning, tooManyUnits, validSide } from "./MapSize";
 import { PathField } from "./PathField";
@@ -93,6 +91,12 @@ export interface NewProject {
 
 const GROUND_COLOUR = "#6f6a4f";
 
+/** What the map info of a map with this sky starts with. */
+const skyInfo = (sky: LookSettings): Partial<MapinfoDraft> => {
+  const { fields, other } = lookPatch(sky, false);
+  return { ...fields, other };
+};
+
 const PICTURES = ["png", "bmp", "tga", "jpg", "jpeg", "tif", "tiff"];
 
 /**
@@ -129,6 +133,7 @@ export function NewProjectDrawer({
   const [height, setHeight] = useState("8");
   const [colour, setColour] = useState(GROUND_COLOUR);
   const [ground, setGround] = useState("100");
+  const [look, setLook] = useState<Look>(PLAIN);
   const [land, setLand] = useState<LandFields>(landFieldDefaults);
   /** The TA folder the author picked, or null while they have not. */
   const [pickedTa, setPickedTa] = useState<string | null>(null);
@@ -157,6 +162,7 @@ export function NewProjectDrawer({
     setHeight("8");
     setColour(GROUND_COLOUR);
     setGround("100");
+    setLook(PLAIN);
     setLand(landFieldDefaults());
     setPickedTa(null);
     setPickedGame(null);
@@ -434,9 +440,11 @@ export function NewProjectDrawer({
       ...units,
       colour: channels(colour),
     });
+    const tileLook = skyOf(look);
+    let sky = lookSettings(tileLook?.settings);
     try {
       const list: Material[] = [];
-      for (const kind of RULES.map((name) => FIRST_MATERIAL[name])) {
+      for (const kind of kindsOf(look)) {
         const { picture } = await mcAddMaterial({
           ...{ folder: made.folder, builtIn: kind },
           ...{ width: units.width * 512, height: units.height * 512 },
@@ -446,14 +454,27 @@ export function NewProjectDrawer({
       await mcWriteMapDoc({
         folder: made.folder,
         text: serializeMapDoc({
-          ...emptyMapDoc(),
-          ...{ materials: { list }, autoGround: RULES_ON },
+          ...(look === PLAIN
+            ? {
+                ...emptyMapDoc(),
+                ...{ materials: { list }, autoGround: RULES_ON },
+              }
+            : withGroundLook(
+                emptyMapDoc(),
+                look,
+                new Map(list.map((one) => [one.id, one])),
+              )),
+          ...(tileLook && { tileLook }),
         }),
       });
     } catch (err) {
-      // The project is made, so it still opens.
+      // The project is made, so it still opens, as a plain one.
+      sky = null;
       void notify({
-        title: t`Couldn't turn on Automatic ground for the map.`,
+        title:
+          look === PLAIN
+            ? t`Couldn't turn on Automatic ground for the map.`
+            : t`Couldn't give the map its look.`,
         body: errorText(err),
         level: "error",
       });
@@ -465,6 +486,7 @@ export function NewProjectDrawer({
       ...made,
       minHeight: groundHeight - START_HIGH,
       maxHeight: groundHeight + START_HIGH,
+      ...(sky && { mapinfo: skyInfo(sky) }),
     };
   }
 
@@ -716,6 +738,11 @@ export function NewProjectDrawer({
               )}
               {from === "blank" && (
                 <>
+                  <LookPicker
+                    look={look}
+                    onPick={setLook}
+                    disabled={creating}
+                  />
                   <ColourField
                     label={t`Ground colour`}
                     value={colour}

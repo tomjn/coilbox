@@ -15,7 +15,7 @@ The map in the pictures is Docs Valley, an island 4 by 4 in map size units. Each
 
 ![The Start a new project drawer with Generated land chosen, the fields on the left and a preview of an island on the right.](/screenshots/make-a-map/01-new-project.jpg)
 
-Image files starts from a ground picture you painted yourself, with a heightmap if you have one, and Blank map starts from flat ground of one colour. The steps after this one are the same whichever you choose. To make the ground of a blank map yourself, read [Shape and paint the ground of a map](sculpt-and-paint.md). To build it from ready made pieces, read [Build a map from terrain tiles](map-from-tiles.md).
+Image files starts from a ground picture you painted yourself, with a heightmap if you have one, and Blank map starts from flat ground, plain or with a Look such as Desert or Snow. The steps after this one are the same whichever you choose. To make the ground of a blank map yourself, read [Shape and paint the ground of a map](sculpt-and-paint.md). To build it from ready made pieces, read [Build a map from terrain tiles](map-from-tiles.md).
 
 The map opens on the Compile page. The 3D view in the middle is the stage, the tools run down its left side, and the panel on the right holds the map's settings.
 
@@ -47,7 +47,7 @@ Write > Write ground detail in the action bar writes these textures into the map
 
 1. Select the Sun tool on the rail.
 2. Drag on the stage. Left and right turn the sun around the map, and up and down raise and lower it. The Direction and Height at the top of the panel follow.
-3. Open Sky and light and Water for the colours, fog and clouds, and the water's colour and depth. World in Sky and light sets most of them in one step, to those of a world of Total Annihilation.
+3. Open Sky and light and Water for the colours, fog and clouds, and the water's colour and depth. Look in the panel sets all of them in one step, with ground to match, such as a desert or a snow field. World in Sky and light sets them to those of a world of Total Annihilation and leaves your ground alone.
 
 ![The Sun tool on, with the sun shown low in the sky behind the island and the near side of the hills in shade.](/screenshots/make-a-map/04-sun.jpg)
 

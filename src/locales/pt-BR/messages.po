@@ -22202,6 +22202,11 @@ msgstr "Não foi possível copiar o link"
 msgid "Couldn't copy to the clipboard"
 msgstr "Não foi possível copiar para a área de transferência"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Couldn't give the map its look."
+msgstr "Não foi possível dar ao mapa a sua aparência."
+
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "Couldn't join {channel}"
@@ -23848,6 +23853,12 @@ msgstr "deserto"
 
 #: src/conquest/planets.ts
 #, fuzzy
+msgid "Desert"
+msgstr "Deserto"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
 msgid "Desert"
 msgstr "Deserto"
 
@@ -35169,6 +35180,13 @@ msgstr "Tamanho máximo"
 msgid "Longest time without a kill"
 msgstr "Mais tempo sem um abate"
 
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/LookPicker.tsx
+#, fuzzy
+msgctxt "of a map"
+msgid "Look"
+msgstr "Aparência"
+
 #: src/mapconv/pages/components/TestPlayButton.tsx
 #, fuzzy
 msgid "Look around alone"
@@ -36606,6 +36624,12 @@ msgstr "Metal"
 #: src/mapconv/materialText.ts
 #, fuzzy
 msgctxt "ground texture"
+msgid "Metal"
+msgstr "Metal"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
 msgid "Metal"
 msgstr "Metal"
 
@@ -45334,6 +45358,12 @@ msgstr "Colocar isto o copia para o cenário, então o que você compartilha lev
 #: src/content/keyboardLayout.ts
 #: src/lego/environment.ts
 #, fuzzy
+msgid "Plain"
+msgstr "Simples"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
 msgid "Plain"
 msgstr "Simples"
 
@@ -54649,6 +54679,12 @@ msgctxt "ground texture"
 msgid "Snow"
 msgstr "Neve"
 
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
+msgid "Snow"
+msgstr "Neve"
+
 #: src/mapconv/materialText.ts
 #, fuzzy
 msgctxt "ground texture"
@@ -56985,6 +57021,12 @@ msgstr "Manda uma das unidades da missão construir algo, em um ponto ou na fila
 
 #: src/conquest/planets.ts
 #, fuzzy
+msgid "Temperate"
+msgstr "Temperado"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
 msgid "Temperate"
 msgstr "Temperado"
 

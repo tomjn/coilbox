@@ -22202,6 +22202,11 @@ msgstr "Kunde inte kopiera länken"
 msgid "Couldn't copy to the clipboard"
 msgstr "Kunde inte kopiera till urklippet"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Couldn't give the map its look."
+msgstr "Det gick inte att ge kartan dess utseende."
+
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "Couldn't join {channel}"
@@ -23848,6 +23853,12 @@ msgstr "öken"
 
 #: src/conquest/planets.ts
 #, fuzzy
+msgid "Desert"
+msgstr "Öken"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
 msgid "Desert"
 msgstr "Öken"
 
@@ -35169,6 +35180,13 @@ msgstr "Största längd"
 msgid "Longest time without a kill"
 msgstr "Längsta tid utan att döda"
 
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/LookPicker.tsx
+#, fuzzy
+msgctxt "of a map"
+msgid "Look"
+msgstr "Utseende"
+
 #: src/mapconv/pages/components/TestPlayButton.tsx
 #, fuzzy
 msgid "Look around alone"
@@ -36606,6 +36624,12 @@ msgstr "Metall"
 #: src/mapconv/materialText.ts
 #, fuzzy
 msgctxt "ground texture"
+msgid "Metal"
+msgstr "Metall"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
 msgid "Metal"
 msgstr "Metall"
 
@@ -45336,6 +45360,12 @@ msgstr "Att placera den här kopierar den in i scenariot, så det du delar inneh
 #, fuzzy
 msgid "Plain"
 msgstr "Vanlig"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
+msgid "Plain"
+msgstr "Enkelt"
 
 #: src/lego/pages/components/GuidesPopover.tsx
 #, fuzzy
@@ -54649,6 +54679,12 @@ msgctxt "ground texture"
 msgid "Snow"
 msgstr "Snö"
 
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
+msgid "Snow"
+msgstr "Snö"
+
 #: src/mapconv/materialText.ts
 #, fuzzy
 msgctxt "ground texture"
@@ -56985,6 +57021,12 @@ msgstr "Ber en av uppdragets enheter att bygga något, på en punkt eller i en f
 
 #: src/conquest/planets.ts
 #, fuzzy
+msgid "Temperate"
+msgstr "Tempererad"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
 msgid "Temperate"
 msgstr "Tempererad"
 
