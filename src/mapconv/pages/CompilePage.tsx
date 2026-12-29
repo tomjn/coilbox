@@ -41,6 +41,7 @@ import {
   Sunrise,
   SwatchBook,
   TreePine,
+  Trees,
   VectorSquare,
   Waves,
 } from "lucide-react";
@@ -68,7 +69,7 @@ import { StripResizer } from "@/lego/pages/components/StripResizer";
 import { useMoreBelow } from "@/lego/pages/components/useMoreBelow";
 import { usePanelHeight, usePanelWidth } from "@/lego/panels";
 import { onBeforeExit } from "@/lib/beforeExit";
-import { formatList, formatTime } from "@/lib/format";
+import { formatList, formatNumber, formatTime } from "@/lib/format";
 import { basename, dirname, errorText } from "@/lib/helpers";
 import type { MapScene3D } from "@/lib/mapScene";
 import { settingsWritten } from "@/lib/storedSetting";
@@ -157,6 +158,7 @@ import { seaPaint } from "../engineSea";
 import { extendDoc, extendStartRows } from "../extendPlaced";
 import { NO_FAULTS, placeKey } from "../extractorSpots";
 import { plainVents } from "../featureEdits";
+import { MOST_FEATURES } from "../featureRules";
 import { isFolderGone, useFolderGone } from "../folderGone";
 import {
   defaultGroundDetail,
@@ -185,6 +187,7 @@ import {
 import {
   featuresOutput,
   groundMarks,
+  type Landform,
   type MapDoc,
   type MapPoint,
   type Material,
@@ -193,6 +196,7 @@ import {
   metalImageOutput,
   type PlacedTile,
   placedMarks,
+  placesFeatures,
   type TileLook,
 } from "../mapDoc";
 import {
@@ -315,6 +319,7 @@ import {
   useCompileFeatures,
 } from "../useCompileFeatures";
 import { useExtendNotes } from "../useExtendNotes";
+import { useFeatureRules } from "../useFeatureRules";
 import { useFlatHeights } from "../useFlatHeights";
 import { useImportFloor } from "../useImportFloor";
 import { useLandformPaint } from "../useLandformPaint";
@@ -346,6 +351,7 @@ import { AutoGroundSection } from "./components/AutoGroundSection";
 import { BarLabel, BarTip } from "./components/BarTip";
 import { BoxToolProvider } from "./components/boxToolContext";
 import { FeatureGameButton } from "./components/FeatureGameButton";
+import { FeatureRulesSection } from "./components/FeatureRulesSection";
 import { FilesSection } from "./components/FilesSection";
 import { FeatureToolProvider } from "./components/featureToolContext";
 import { GroundDetailSection } from "./components/GroundDetailSection";
@@ -571,6 +577,8 @@ function numOr(s: string, fallback: number): number {
   const n = Number(s);
   return s.trim() === "" || Number.isNaN(n) ? fallback : n;
 }
+
+const NO_ROADS: Landform[] = [];
 
 /** Build a `.smf`/`.smt` from source images via the `mapcompile` sidecar. */
 export default function CompilePage() {
@@ -1009,7 +1017,7 @@ export default function CompilePage() {
     ].filter((p): p is string => !!p);
     try {
       const { stamps } = await mcFileStamps({ paths });
-      const placed = featureWay === "smf" ? mapDoc.doc.features : null;
+      const placed = featureWay === "smf" ? allFeatures : null;
       const metalPlaced = drawnMetal ? metalCells(drawnMetal.grid) : null;
       return JSON.stringify([
         opts,
@@ -1094,9 +1102,9 @@ export default function CompilePage() {
   function placedNames() {
     if (!docFolder) return undefined;
     // Those on the overlays' points too, which the game puts on the map.
-    const { features, overlays = [] } = mapDoc.doc;
+    const { overlays = [] } = mapDoc.doc;
     const names = new Set(
-      [...features, ...pointFeatures(overlays)].map(({ name }) => name),
+      [...allFeatures, ...pointFeatures(overlays)].map(({ name }) => name),
     );
     return { folder: docFolder, names: [...names].sort() };
   }
@@ -1122,7 +1130,7 @@ export default function CompilePage() {
         ...(seaFloor && { seaFloor }),
         matched: !!doc.tileLook,
         marks: groundMarks(doc),
-        features: doc.features,
+        features: allFeatures,
         markPictures: doc.markPictures ?? {},
       },
       name: title || basename(docFolder),
@@ -1238,6 +1246,7 @@ export default function CompilePage() {
       const inputs = await compileInputs(ground);
       // Refused before anything is written, so the spot can be put right.
       const metalImage = placedMetalImage();
+      if (featuresFromDoc && ruledWhyNot) throw new Error(ruledWhyNot);
       // Placed features go in the map file through a file written from them,
       // which the author's own features file never stands in for.
       let compileOpts = opts;
@@ -1245,7 +1254,7 @@ export default function CompilePage() {
         // Lua places them, so the map file holds none.
         compileOpts = { ...opts, features: undefined };
       } else if (featuresFromDoc === "smf") {
-        const placed = mapDoc.doc.features;
+        const placed = allFeatures;
         const written =
           placed.length > 0
             ? (await mcWriteFeatures({ folder: docFolder, features: placed }))
@@ -1374,8 +1383,7 @@ export default function CompilePage() {
         setFile: setPlacer,
         setError: setPlacerError,
       },
-      () =>
-        mcWriteFeaturePlacer({ outDir: dir, features: mapDoc.doc.features }),
+      () => mcWriteFeaturePlacer({ outDir: dir, features: allFeatures }),
     );
   }
 
@@ -2334,7 +2342,7 @@ export default function CompilePage() {
   // The files of a new map size are being written.
   const [resizing, setResizing] = useState(false);
   // Over by itself in a moment.
-  const compileWaits =
+  const pageWaits =
     resizing ||
     sculpted.saving ||
     mapDoc.loading ||
@@ -2353,7 +2361,6 @@ export default function CompilePage() {
     installing ||
     testing ||
     publishing;
-  const canRun = compileWhyNot === undefined && !compileWaits;
   const featureWay =
     mapDoc.ready && docFolder !== "" ? featuresOutput(mapDoc.doc) : undefined;
   // While the placed features are written, one way or the other, they stand in
@@ -2503,6 +2510,10 @@ export default function CompilePage() {
   );
   const startRows = mapinfo.startRows;
   const starts = useMemo(() => (startRows ?? []).map(rowPoint), [startRows]);
+  const placedStarts = useMemo(
+    () => starts.filter((s): s is StartPos => s !== null),
+    [starts],
+  );
   useStartPositionDrag({
     handle: sceneHandle,
     starts,
@@ -2751,24 +2762,6 @@ export default function CompilePage() {
   const kindFeatures = (mapDoc.doc.overlays ?? []).some((overlay) =>
     overlay.kinds.some((kind) => kind.feature),
   );
-  const features = useCompileFeatures({
-    folder: docFolder || undefined,
-    featuresFile: advanced.features.trim(),
-    docFeatures: mapDoc.doc.features,
-    refresh: pickId,
-    on: layersOn.has("features") || minimapFeatures,
-    picking: tool.id === "features" || tool.id === "points" || kindFeatures,
-    filesVersion: filesVersion + library.brought,
-    pointFeatures: onPoints,
-  });
-  const featuresWhyNot = features.loading
-    ? t`Reading the features…`
-    : features.placed.length === 0
-      ? features.errors.length > 0
-        ? t`The features could not be read: ${features.errors[0]}`
-        : t`This project places no features.`
-      : undefined;
-  const featuresShown = layersOn.has("features") && !featuresWhyNot;
   const metalShown = layersOn.has("metal") && !metalWhyNot;
   const metalToolOn = tool.id === "metal";
   const savedSpots = mapDoc.doc.metalSpots;
@@ -3235,6 +3228,71 @@ export default function CompilePage() {
       : sourceHeights.heights,
     shore: rules?.shore.on ? rules.shore : null,
   });
+  // The preview of Make symmetric shows those of another document.
+  const ownLandformPaint = useRef(landformPaint.painted);
+  if (!mirroredDoc) ownLandformPaint.current = landformPaint.painted;
+  // The features of the rules of Automatic features, which are only worked out and never kept.
+  const ruled = useFeatureRules({
+    folder: docFolder,
+    rules: mapDoc.doc.featureRules,
+    heights: sourceHeights.heights,
+    waits:
+      (raised && raisedNow !== raisedStill) ||
+      !(sculpted.ready && sculpted.paintReady && sculpted.rulesReady) ||
+      (groundWhyNot === null && !sourceHeights.heights && !sourceHeights.error),
+    ground: {
+      ...{ cover: coverOf(mapDoc.doc)?.id, rules, rulesOff, floorIsPainted },
+      ...{ tiles: tileGround.art?.owners ?? null, patches: mapDoc.doc.patches },
+      ...{ landforms: ownLandformPaint.current, paint: painted },
+    },
+    roads: mapDoc.doc.landforms ?? NO_ROADS,
+    metal: savedSpots.length > 0 ? savedSpots : metalSpots,
+    starts: placedStarts,
+    placed: mapDoc.doc.features,
+    symmetry,
+  });
+  // All that stands on the map. What edits features goes by those of the document alone.
+  const allFeatures = useMemo(
+    () => [...mapDoc.doc.features, ...ruled.all],
+    [mapDoc.doc.features, ruled.all],
+  );
+  // Compile would write the features of the land before.
+  const compileWaits = pageWaits || (featuresFromDoc !== false && ruled.busy);
+  const canRun = compileWhyNot === undefined && !compileWaits;
+  const hasRules = (mapDoc.doc.featureRules?.length ?? 0) > 0;
+  /** Why the rules make nothing, though they should. */
+  const ruledWhyNot = !hasRules
+    ? null
+    : ruled.tooMany
+      ? t`The rules of Automatic features make more features than the engine has room for, which is ${formatNumber(MOST_FEATURES)} on a map. Raise the Spacing of one or lower its Density.`
+      : ruled.error !== null
+        ? t`The automatic features could not be worked out: ${ruled.error}`
+        : null;
+  const rulesOpen =
+    settings.open && openSections.includes("autoFeatures") && mapDoc.ready;
+  const features = useCompileFeatures({
+    folder: docFolder || undefined,
+    featuresFile: advanced.features.trim(),
+    docFeatures: allFeatures,
+    ownsFeatures: placesFeatures(mapDoc.doc),
+    refresh: pickId,
+    on: layersOn.has("features") || minimapFeatures,
+    picking:
+      tool.id === "features" ||
+      tool.id === "points" ||
+      kindFeatures ||
+      rulesOpen,
+    filesVersion: filesVersion + library.brought,
+    pointFeatures: onPoints,
+  });
+  const featuresWhyNot = features.loading
+    ? t`Reading the features…`
+    : features.placed.length === 0
+      ? features.errors.length > 0
+        ? t`The features could not be read: ${features.errors[0]}`
+        : t`This project places no features.`
+      : undefined;
+  const featuresShown = layersOn.has("features") && !featuresWhyNot;
   const onLandforms: Omit<Parameters<typeof useRampToolState>[0], "active"> = {
     handle: sceneHandle,
     worldWidth: textureInfo?.width ?? 0,
@@ -3422,8 +3480,7 @@ export default function CompilePage() {
       resized,
     );
     // The project's own features take the place of those in the features file.
-    const inFile =
-      mapDoc.doc.features.length === 0 ? features.inFeaturesFile : [];
+    const inFile = placesFeatures(mapDoc.doc) ? [] : features.inFeaturesFile;
     return {
       ...lost,
       features:
@@ -3661,10 +3718,6 @@ export default function CompilePage() {
     tiles: raised && tileFile ? tileFile : undefined,
     materials: detailOf,
   });
-  const placedStarts = useMemo(
-    () => starts.filter((s): s is StartPos => s !== null),
-    [starts],
-  );
 
   const measureTool = useMeasureTool({
     handle: sceneHandle,
@@ -4211,7 +4264,20 @@ export default function CompilePage() {
   useEffect(() => setSpotFaults(foundFaults), [foundFaults]);
   // An error turns Package and Publish off. What is missing for a compile does not,
   // as a map compiled before can still be packaged.
-  const releaseBlocked = problems.some((p) => p.level === "error");
+  const ruleProblem = ruledWhyNot ?? (hasRules ? groundWhyNot : null);
+  const found: Problem[] = [
+    ...(ruleProblem
+      ? [
+          {
+            level: ruledWhyNot ? ("error" as const) : ("warning" as const),
+            text: ruledWhyNot ?? t`Automatic features: ${ruleProblem}`,
+            where: { section: "autoFeatures" as const },
+          },
+        ]
+      : []),
+    ...problems,
+  ];
+  const releaseBlocked = found.some((p) => p.level === "error");
   const folderFacts = {
     gone: outDirGone,
     replaces: home === "" ? ownerOf(outDir) : null,
@@ -4231,9 +4297,9 @@ export default function CompilePage() {
     });
   const listed = [
     ...missing.map((m) => m.problem),
-    ...problems.filter((p) => p.level === "error"),
+    ...found.filter((p) => p.level === "error"),
     ...warnings,
-    ...problems.filter((p) => p.level === "warning"),
+    ...found.filter((p) => p.level === "warning"),
   ];
 
   // Where a problem's Show button last went, to scroll there once it is drawn.
@@ -5166,6 +5232,24 @@ export default function CompilePage() {
                       floorIsPainted={floorIsPainted}
                       isDry={isDry}
                       needsHeights={needsHeights}
+                      disabled={running}
+                    />
+                  </Section>
+                  <Section
+                    title={t`Automatic features`}
+                    icon={Trees}
+                    {...section("autoFeatures")}
+                  >
+                    <FeatureRulesSection
+                      doc={mapDoc.doc}
+                      change={changeDoc}
+                      onAdd={() => setLayer("features", true)}
+                      ruled={ruled}
+                      files={features}
+                      materials={materials}
+                      map={{ width: textureWidth, height: textureHeight }}
+                      whyNot={groundWhyNot}
+                      fault={ruledWhyNot}
                       disabled={running}
                     />
                   </Section>

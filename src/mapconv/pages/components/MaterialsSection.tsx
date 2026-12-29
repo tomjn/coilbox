@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
 import type { Detail, MapDoc, Material } from "../../mapDoc";
-import { coverOf, isMaterialKind, usedMaterials } from "../../materialEdits";
+import { coverOf, isMaterialKind, isMaterialUsed } from "../../materialEdits";
 import { materialName } from "../../materialText";
 import type { MaterialsState } from "../../useMaterials";
 import { allMaterials, useMaterialThumbs } from "./materialThumbs";
@@ -40,7 +40,7 @@ export function MaterialsSection({
   const all = allMaterials(doc);
   const one = all.find(({ id }) => id === opened);
   const others = all.filter(({ id }) => id !== opened);
-  const isUsed = usedMaterials(doc).some(({ id }) => id === opened);
+  const isUsed = opened !== null && isMaterialUsed(doc, opened);
   const details: { value: Detail; label: string }[] = [
     { value: "rock", label: t({ message: "Rock", context: "ground texture" }) },
     { value: "pebbles", label: t`Pebbles` },

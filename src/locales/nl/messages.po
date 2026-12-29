@@ -819,6 +819,12 @@ msgstr "{0, plural, one {# kaartobject aan de rand van de kaart wordt weggelaten
 msgid "{0, plural, one {# feature cannot be copied, and is left out} other {# features cannot be copied, and are left out}}"
 msgstr "{0, plural, one {# kaartobject kan niet gekopieerd worden en wordt weggelaten} other {# kaartobjecten kunnen niet gekopieerd worden en worden weggelaten}}"
 
+#. placeholder {0}: ruled.all.length
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# feature from the rules} other {# features from the rules}}"
+msgstr "{0, plural, one {# kaartobject van de regels} other {# kaartobjecten van de regels}}"
+
 #. placeholder {0}: strays.length
 #: src/mapconv/problems.ts
 #, fuzzy
@@ -11061,6 +11067,11 @@ msgstr "Een rotatie of schaal op een deel zonder geometrie, en die kan het forma
 msgid "A row already at a fixed number stays fixed, since that number does not move with the game."
 msgstr "Een rij die al op een vast getal staat, blijft vast, omdat dat getal niet met het spel meebeweegt."
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "A rule places features by the shape of the land and its materials, and follows both when they change. What you place yourself is never moved."
+msgstr "Een regel plaatst kaartobjecten naar de vorm van het land en de materialen, en volgt beide als ze veranderen. Wat je zelf plaatst, wordt nooit verplaatst."
+
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
 msgid "A search query"
@@ -12714,6 +12725,11 @@ msgstr "Repository toevoegen"
 msgid "Add required campaign"
 msgstr "Vereiste campagne toevoegen"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Add rocks"
+msgstr "Rotsen toevoegen"
+
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Add save keybind Ctrl + Shift + F8"
@@ -12824,6 +12840,16 @@ msgstr "Aan de wachtrij toevoegen"
 #, fuzzy
 msgid "Add to this scenario"
 msgstr "Aan dit scenario toevoegen"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Add trees"
+msgstr "Bomen toevoegen"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Add trees starts with the numbers for a forest, and Add rocks with those for boulders at the foot of a cliff. You can change all of them. The first rule takes the features of a features file into the project."
+msgstr "Bomen toevoegen begint met de waarden voor een bos, en Rotsen toevoegen met die voor keien aan de voet van een klif. Je kunt ze allemaal wijzigen. De eerste regel neemt de kaartobjecten van een objectbestand over in het project."
 
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/workshop/pages/components/CloneActions.tsx
@@ -15016,6 +15042,17 @@ msgstr ""
 #, fuzzy
 msgid "Automatic backup"
 msgstr "Automatische back-up"
+
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Automatic features"
+msgstr "Automatische kaartobjecten"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Automatic features: {ruleProblem}"
+msgstr "Automatische kaartobjecten: {ruleProblem}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -18935,6 +18972,7 @@ msgstr "Boetseerwerk wissen"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
@@ -23749,6 +23787,11 @@ msgstr "Demobestanden in je inhoudsmap."
 msgid "Dense"
 msgstr "Dicht"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Density"
+msgstr "Dichtheid"
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "Density layer"
@@ -25581,6 +25624,7 @@ msgstr "Ellipsoïde"
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #: src/mapconv/pages/components/AutoGroundSection.tsx
 #: src/mapconv/pages/components/BrushShapeFields.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
@@ -27237,6 +27281,11 @@ msgstr "Kaartobjecten voor {name}"
 #, fuzzy
 msgid "Features from"
 msgstr "Kaartobjecten uit"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Features to pick from"
+msgstr "Kaartobjecten om uit te kiezen"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -30197,6 +30246,11 @@ msgstr "Vermenigvuldiger voor hoogteverschil"
 msgid "Height difference multiplier (case variant)"
 msgstr "Vermenigvuldiger voor hoogteverschil (hoofdlettervariant)"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Height from"
+msgstr "Hoogte vanaf"
+
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #, fuzzy
@@ -30222,6 +30276,11 @@ msgstr "Hoogte van elk punt"
 #, fuzzy
 msgid "Height scale"
 msgstr "Hoogteschaal"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Height to"
+msgstr "Hoogte tot"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -31908,6 +31967,11 @@ msgstr "In het spel"
 msgid "In game widget"
 msgstr "Widget in het spel"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "In groups"
+msgstr "In groepen"
+
 #: src/content/engineSettingText.ts
 #, fuzzy
 msgid "In milliseconds."
@@ -33231,6 +33295,11 @@ msgstr "Bewaar een kopie van je hele engineconfiguratie, en zet die terug."
 msgid "Keep a rule off"
 msgstr "Een regel weghouden"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Keep away from other features"
+msgstr "Weg van andere kaartobjecten"
+
 #: src/lego/moduleFileIo.ts
 #, fuzzy
 msgid "Keep both"
@@ -33262,11 +33331,18 @@ msgstr "Toch behouden"
 msgid "Keep it as {from}"
 msgstr "Behouden als {from}"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #, fuzzy
 msgid "Keep off metal"
 msgstr "Niet op metaal"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Keep off ramps and paths"
+msgstr "Niet op hellingen en paden"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #, fuzzy
 msgid "Keep off starts"
@@ -35595,6 +35671,11 @@ msgstr "Kleiner maken"
 #, fuzzy
 msgid "Make symmetric"
 msgstr "Symmetrisch maken"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Make them mine"
+msgstr "Zelf overnemen"
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #, fuzzy
@@ -38202,6 +38283,11 @@ msgstr "Marine"
 msgid "NE-SW"
 msgstr "NO-ZW"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Near a cliff"
+msgstr "Bij een klif"
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Nearest"
@@ -39448,6 +39534,11 @@ msgstr "Nog geen favorieten."
 #, fuzzy
 msgid "no feature type called \"{def}\" in {game} or on its map"
 msgstr "geen kaartobjecttype met de naam “{def}” in {game} of op de kaart ervan"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "No features chosen"
+msgstr "Geen kaartobjecten gekozen"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
 #, fuzzy
@@ -43037,6 +43128,11 @@ msgstr "Alleen van belang voor een jager."
 #, fuzzy
 msgid "Only needed to watch on a release engine."
 msgstr "Alleen nodig om op een release-engine te kijken."
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Only on"
+msgstr "Alleen op"
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #, fuzzy
@@ -50397,6 +50493,7 @@ msgid "Rule (optional)"
 msgstr "Regel (optioneel)"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "Rules"
 msgstr "Regels"
@@ -54480,15 +54577,30 @@ msgstr "Helling"
 msgid "Slope direction"
 msgstr "Hellingsrichting"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Slope from"
+msgstr "Helling vanaf"
+
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Slope into cliff"
 msgstr "Helling die klif wordt"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Slope of a cliff"
+msgstr "Helling van een klif"
+
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
 msgid "Slope smoothing"
 msgstr "Helling gladstrijken"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Slope to"
+msgstr "Helling tot"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -54956,6 +55068,7 @@ msgstr "Door spaties gescheiden categorienamen."
 msgid "Space separated category names. Empty means anything."
 msgstr "Door spaties gescheiden categorienamen. Leeg betekent alles."
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #, fuzzy
 msgid "Spacing"
@@ -56650,6 +56763,11 @@ msgstr "{def} van de lijst halen"
 msgid "Take {def} out of the queue"
 msgstr "{def} uit de wachtrij halen"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Take {name} out of the rule"
+msgstr "{name} uit de regel halen"
+
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
 msgid "Take a base out of a game, or send one back"
@@ -57643,6 +57761,12 @@ msgstr "De aanval op {nodeName} is mislukt. Je gebied houdt stand."
 #, fuzzy
 msgid "The autohost applies this and rejects the request if you aren't its boss or host."
 msgstr "De autohost past dit toe en weigert het verzoek als je niet de baas of host bent."
+
+#. placeholder {0}: ruled.error
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The automatic features could not be worked out: {0}"
+msgstr "De automatische kaartobjecten konden niet worden berekend: {0}"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
@@ -60892,6 +61016,12 @@ msgstr "Het worteldeel ontbreekt."
 #, fuzzy
 msgid "The rules are grouped under Coilbox, so you can find and remove them in Windows Defender Firewall whenever you like."
 msgstr "De regels zijn gegroepeerd onder Coilbox, zodat je ze in Windows Defender Firewall kunt terugvinden en verwijderen wanneer je wilt."
+
+#. placeholder {0}: formatNumber(MOST_FEATURES)
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The rules of Automatic features make more features than the engine has room for, which is {0} on a map. Raise the Spacing of one or lower its Density."
+msgstr "De regels van Automatische kaartobjecten maken meer kaartobjecten dan de engine aankan, namelijk {0} per kaart. Vergroot de Tussenruimte van een regel of verlaag de Dichtheid."
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -65279,6 +65409,11 @@ msgstr "Omwentelingen per seconde"
 msgid "Turns the turret and lifts the barrel, the motion a turret makes tracking a target."
 msgstr "Draait de geschutskoepel en heft de loop, de beweging van een koepel die een doel volgt."
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Turns them into features that you can select and move, and takes the rule away"
+msgstr "Maakt er kaartobjecten van die je kunt selecteren en verplaatsen, en haalt de regel weg"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Turns with the unit's speed, which no fixed pose can hold."
@@ -69340,6 +69475,11 @@ msgstr "Afgeleid uit wat er bewoog"
 msgid "Working out how the ground wears"
 msgstr "Verwering van de grond wordt berekend"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Working out the features…"
+msgstr "Kaartobjecten berekenen…"
+
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/ReplayArmies.tsx
@@ -70338,6 +70478,11 @@ msgstr "Je spellen konden niet gelezen worden, dus niets hier is ertegen gecontr
 #, fuzzy
 msgid "Your games could not be read: {scanError}"
 msgstr "Je spellen konden niet gelezen worden: {scanError}"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Your ground picture"
+msgstr "Je grondafbeelding"
 
 #: src/direct/ReachablePorts.tsx
 #, fuzzy

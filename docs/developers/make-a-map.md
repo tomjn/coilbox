@@ -93,7 +93,7 @@ To leave room for bases, set Keep off metal and Keep off starts before you drag.
 
 ![The island covered in fir trees on both sides, with the Scatter panel showing treetype10 and 216 placed.](/screenshots/make-a-map/07-features.jpg)
 
-Place puts one feature where you click. From image scatters features from a picture you painted. Write the features chooses whether they go in the map file or in Lua that places them when the match starts.
+Place puts one feature where you click. From image scatters features from a picture you painted. [Automatic features](mapping-tools.md#automatic-features) places them by the shape of the land, and follows it when you change it. Write the features chooses whether they go in the map file or in Lua that places them when the match starts.
 
 ## 8. Read the layers and the problems list
 

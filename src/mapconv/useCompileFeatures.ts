@@ -282,6 +282,7 @@ export function useCompileFeatures({
   folder,
   featuresFile,
   docFeatures,
+  ownsFeatures = docFeatures.length > 0,
   refresh,
   on,
   picking = false,
@@ -292,8 +293,11 @@ export function useCompileFeatures({
   folder: string | undefined;
   /** The Source maps section's features file, empty for none. */
   featuresFile: string;
-  /** What `coilbox-map.json` places. */
+  /** What `coilbox-map.json` places, and its rules make. */
   docFeatures: readonly MapFeature[];
+  /** Whether those take the place of what the project's own files have. They do too where the
+   *  rules make nothing. */
+  ownsFeatures?: boolean;
   /** Changes when the project's files have been replaced and want reading again. */
   refresh: unknown;
   /** The layer is switched on, so the game's types and models are wanted. */
@@ -376,8 +380,8 @@ export function useCompileFeatures({
   // ones compile writes, and keeping both would draw a taken feature twice and
   // leave one behind when it is moved.
   const placed = useMemo(
-    () => (fromDoc.length > 0 ? fromDoc : (current?.spots ?? NO_FEATURES)),
-    [current, fromDoc],
+    () => (ownsFeatures ? fromDoc : (current?.spots ?? NO_FEATURES)),
+    [current, fromDoc, ownsFeatures],
   );
   const wanted = on && placed.length > 0;
   const needGame = wanted || picking || pointsWanted;

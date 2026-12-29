@@ -169,4 +169,4 @@ Compile puts all your work into the map, and makes a heightmap and a ground pict
 
 [Make a map from start to finish](make-a-map.md) goes on with the ground's close up look in [step 3](make-a-map.md#_3-give-the-ground-its-close-up-look) and the sky and sun in step 4. Trees and rocks are in step 7, and [step 9](make-a-map.md#_9-test-play) plays a match on the map.
 
-[Compile and decompile maps](mapping-tools.md) says more about [Sculpt](mapping-tools.md#sculpt), [Paint](mapping-tools.md#paint), [ramps](mapping-tools.md#ramps), [paths](mapping-tools.md#paths) and [Automatic ground](mapping-tools.md#automatic-ground).
+[Compile and decompile maps](mapping-tools.md) says more about [Sculpt](mapping-tools.md#sculpt), [Paint](mapping-tools.md#paint), [ramps](mapping-tools.md#ramps), [paths](mapping-tools.md#paths) and [Automatic ground](mapping-tools.md#automatic-ground). To cover the ground with trees and rocks that follow it, read [Automatic features](mapping-tools.md#automatic-features).

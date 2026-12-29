@@ -14,6 +14,7 @@ const SECTION_GROUPS = [
     "texture",
     "materials",
     "autoGround",
+    "autoFeatures",
     "groundDetail",
     "sources",
     "output",
