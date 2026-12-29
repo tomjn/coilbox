@@ -7,7 +7,9 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 use super::*;
-use crate::patch_ground::{self, GROUND_FILE, HEIGHT_FILE, RECORD_FILE};
+use crate::ground_pass::GROUND_FILE;
+use crate::mip_levels::tests::nothing;
+use crate::patch_ground::{self, HEIGHT_FILE};
 use crate::sidecar::CompileOpts;
 use crate::splat::{self, Over};
 use crate::strokes::Strokes;
@@ -96,12 +98,11 @@ pub(crate) fn apply(
     placed: &patch_ground::Placed,
     opts: CompileOpts,
 ) -> Result<CompileOpts, String> {
-    patch_ground::apply(
-        opts,
-        Some(placed),
-        Path::new(&placed.folder),
-        &Cancel::default(),
-    )
+    let made = Made {
+        patches: Some(placed.clone()),
+        ..nothing()
+    };
+    prepare(opts, made, Path::new(&placed.folder), &Cancel::default())
 }
 
 fn compiled(folder: &Path, strokes: Strokes) -> RgbImage {
@@ -325,11 +326,13 @@ fn paint_goes_over_a_tile_and_a_patch() {
     }]);
     over.patches = serde_json::from_value(patch).unwrap();
     let hill = tiles::placed(&folder, &[("hill", 128, 0, 0.0)]);
-    let made = made(&folder, Some(hill), over);
-    let out = prepare(tiles::opts(), made, &folder, &Cancel::default()).unwrap();
-    let ground = image::open(out.maintexture).unwrap().into_rgb8();
-    let tiled = image::open(folder.join(tile_ground::GROUND_FILE)).unwrap();
-    let tiled = tiled.into_rgb8();
+    let run = |over: patch_ground::Placed| {
+        let made = made(&folder, Some(hill.clone()), over);
+        let out = prepare(tiles::opts(), made, &folder, &Cancel::default()).unwrap();
+        image::open(out.maintexture).unwrap().into_rgb8()
+    };
+    let tiled = run(placed(&folder, Strokes::default()));
+    let ground = run(over);
     for y in (0..500).step_by(7) {
         for x in 0..254 {
             assert_eq!(ground.get_pixel(x, y).0, of(10, x, y), "{x}, {y}");
@@ -445,7 +448,7 @@ fn a_part_of_the_map_has_the_same_paint_as_the_whole() {
         let mut part = all.part(&columns, &rows);
         let over = placed(&folder, held.clone());
         over.draw(&mut part, None, &Cancel::default()).unwrap();
-        let part = RgbImage::from_raw(part.size.0, part.size.1, part.pixels).unwrap();
+        let part = RgbImage::from_raw(part.size.0, part.size.1, part.pixels.into_vec()).unwrap();
         let (left, top) = (columns.start as u32 * 128, rows.start as u32 * 128);
         is(&part, |x, y| whole.get_pixel(x + left, y + top).0);
     }
@@ -474,27 +477,16 @@ fn paint_alone_writes_the_ground_and_no_heights() {
 }
 
 #[test]
-fn a_project_with_no_paint_has_the_options_and_the_record_it_had() {
+fn a_project_with_no_paint_has_the_options_it_had() {
     let folder = project();
     let empty = placed(&folder, painted(&folder, &["sand"], &[]));
-    let before = format!("{:?}", tiles::opts());
+    let before = prepare(tiles::opts(), nothing(), &folder, &Cancel::default()).unwrap();
+    let before = format!("{before:?}");
     assert_eq!(
         format!("{:?}", apply(&empty, tiles::opts()).unwrap()),
         before
     );
     assert!(!folder.join(GROUND_FILE).exists());
-
-    let patch = json!([{
-        "name": "P", "picture": ".materials/rock.png", "x": 256, "z": 450, "sizeX": 64,
-        "sizeZ": 64, "angle": 0, "blend": 0,
-    }]);
-    let with_patch = patch_ground::Placed {
-        patches: serde_json::from_value(patch).unwrap(),
-        ..empty
-    };
-    apply(&with_patch, tiles::opts()).unwrap();
-    let record = fs::read_to_string(folder.join(RECORD_FILE)).unwrap();
-    assert!(!record.contains("painted") && !record.contains("sand"));
 }
 
 #[test]

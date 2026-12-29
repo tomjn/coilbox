@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use super::*;
 use crate::mip_levels;
-use crate::patch_ground::{self, HEIGHT_FILE};
+use crate::patch_ground::HEIGHT_FILE;
 use crate::sidecar::CompileOpts;
 use crate::tile_ground::{height_of, tests as tiles};
 use crate::{prepare, Made};
@@ -241,7 +241,7 @@ fn landforms_alone_change_the_heightmap_and_a_changed_one_makes_it_again() {
         folder.join(HEIGHT_FILE)
     );
     assert!(out.noclamp);
-    assert!(!folder.join(patch_ground::GROUND_FILE).exists());
+    assert!(!folder.join(crate::ground_pass::GROUND_FILE).exists());
     near(height_at(&out, (0, 0)), -10.0);
     near(height_at(&out, (0, 100)), 20.0);
     let out = run(&folder, opts, made(&folder, lower(-60.0))).unwrap();

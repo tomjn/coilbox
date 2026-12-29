@@ -234,7 +234,7 @@ The panel lists the patches with the top one first. The arrows beside a patch mo
 
 On a map imported from Total Annihilation the picture on the sea floor is painted for the map's water. Coilbox paints a patch for it too, so it looks like your picture on both sides of the shore. A very bright picture in deep water comes out darker, because the floor cannot be brighter than white. Where a patch with a heightmap raises or lowers a painted sea floor, your own ground keeps the paint of its old depth. You can see that where the patch fades out.
 
-A picture with more pixels than the map's ground picture is refused, because no more than that can show. Coilbox keeps a copy of each picture in `.patches/` in the project folder, which is not part of the map's package. If you delete a patch, its copy stays until you next open the project, so that undo works. Compile writes the ground with the patches to `coilbox-patches-ground.png`.
+A picture with more pixels than the map's ground picture is refused, because no more than that can show. Coilbox keeps a copy of each picture in `.patches/` in the project folder, which is not part of the map's package. If you delete a patch, its copy stays until you next open the project, so that undo works. Compile writes the ground with the patches to `coilbox-ground.png`.
 
 ### Sculpt
 
@@ -401,7 +401,7 @@ Coilbox also checks that players of that game can build on each spot you placed.
 
 If the map already has metal, from its metal map or from a `mapconfig/map_metal_layout.lua`, the panel offers to use those spots. Nothing changes until you select the offer.
 
-Mark on the ground is the picture drawn on the ground at the selected spot, and at the next one you place. The list holds the pictures in the project. Add picture adds one of your own, and a map imported from Total Annihilation brings its own with it. The picture moves with its spot, and the stage shows it as you will see it in the game. Compile stamps the pictures onto a copy of your texture, `coilbox-texture.png`, so your own file does not change. Use for all spots gives every metal spot the mark that is chosen there, or takes the marks off them all when None is chosen. It is off when every spot has that mark already, and when the selected spot has several pictures.
+Mark on the ground is the picture drawn on the ground at the selected spot, and at the next one you place. The list holds the pictures in the project. Add picture adds one of your own, and a map imported from Total Annihilation brings its own with it. The picture moves with its spot, and the stage shows it as you will see it in the game. Compile stamps the pictures onto a copy of your texture, `coilbox-ground.png`, so your own file does not change. Use for all spots gives every metal spot the mark that is chosen there, or takes the marks off them all when None is chosen. It is off when every spot has that mark already, and when the selected spot has several pictures.
 
 Under Write the spots as:
 
@@ -587,7 +587,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
   - It covers the floor of terrain tiles too, but not a sea that is in a tile's own picture. Patches stay on top.
   - Turn it on for an imported lava map and pick Gelidus to make the lava into an icy sea.
   - Steep floor comes out darker, because the engine shades it. Coilbox does not change your heights to prevent that.
-  - Compile writes the painted ground to `coilbox-sea-ground.png` in the project's folder. It needs the heightmap, Min height and Max height to know what is under water, and paints nothing without them.
+  - Compile writes the painted ground to `coilbox-ground.png` in the project's folder. It needs the heightmap, Min height and Max height to know what is under water, and paints nothing without them.
   - If you change Water so that its floor cannot be painted, such as a Water opacity of 1 or less, nothing is painted and you cannot turn it on or off.
 - No fog in Sky and light puts the fog further off than the engine draws. Turn it off to get your own fog back. Once you have left the page, you get the fog in `mapinfo.lua`, or the engine's own if that has none. Fog colour still counts with no fog, because the engine mixes it into the sky and into the sea past the map's edge.
 - Map options are the settings a host can change before a match, written to `mapoptions.lua`.
@@ -756,7 +756,7 @@ Add material takes a PNG, BMP, TGA, JPEG or TIFF. It works best with a picture m
 
 Coilbox keeps a copy of each material that you use, add or change in `.materials/` in the project folder, which is not part of the map's package. So you can move the project to another computer, and a later coilbox with another Sand does not change your map. A copy that you no longer use stays until you next open the project, so that undo works. If a copy that shows on the map cannot be read, the problems list names it and Compile stops.
 
-Compile writes the covered ground to `coilbox-materials-ground.png`.
+Compile writes the covered ground to `coilbox-ground.png`.
 
 ### Automatic ground
 
@@ -787,7 +787,7 @@ Where rules meet, Shore covers Sea bed, and Slopes covers both. The rules show o
 
 The rules follow the land. When you sculpt, place a patch with heights, add a ramp or move the sea level, the 3D view shows the change. Rock and the sea bed follow a stroke of the Sculpt brush while you make it. Sand follows when the stroke has ended.
 
-Ground detail follows the materials of the rules. Compile writes the ground to `coilbox-materials-ground.png`, as it does for a cover.
+Ground detail follows the materials of the rules. Compile writes the ground to `coilbox-ground.png`, as it does for a cover.
 
 #### Keep a rule off
 
@@ -812,6 +812,16 @@ The action bar runs the steps that turn the project into a map players can use. 
 - Test play does every step it needs, compile, write, package and install, then starts a match on the map. The arrow beside it picks the Game, the AI to play Against, or Look around alone.
 
 Coilbox keeps what you filled in when you leave the page or close coilbox.
+
+#### The ground picture that Compile makes
+
+With anything on the ground, Compile draws it all on one copy of your texture, `coilbox-ground.png` in the project folder, and compiles that. From the bottom to the top these are the cover and the rules of Automatic ground, terrain tiles, the painted sea floor, patches, ramps and paths, paint, and marks.
+
+After a change, Compile draws only the part of the map that changed, as a band from its west side to its east side. If you change two things, the band goes from the northernmost to the southernmost. Moving a patch, a tile, a mark or a stroke of paint is such a change. A new texture, another cover, another rule or a new height range changes all of the ground, so all of it is drawn again. Compile also draws all of it if you delete or edit `coilbox-ground.png`.
+
+Cancel leaves the picture of the last compile as it was.
+
+Earlier versions of coilbox left a picture for each kind of thing: `coilbox-materials-ground.png`, `coilbox-tiles-ground.png`, `coilbox-sea-ground.png`, `coilbox-patches-ground.png` and `coilbox-texture.png`. Nothing uses them now. Coilbox deletes the first four when you next open the project, if it wrote them on this computer and they have not changed since. Earlier versions kept no record of `coilbox-texture.png`, so that one stays until you have compiled the map with marks on it and opened the project again. A file that any of your projects uses always stays.
 
 ## Decompile a map
 

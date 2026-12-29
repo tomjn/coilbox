@@ -7,13 +7,13 @@ use serde_json::{json, Value};
 
 use super::*;
 use crate::ground_paint::tests::{painted, square};
-use crate::material_ground::{GROUND_FILE, RECORD_FILE};
+use crate::ground_pass::{GROUND_FILE, RECORD_FILE};
 use crate::mip_levels;
 use crate::patch_ground;
 use crate::sidecar::CompileOpts;
 use crate::splat;
 use crate::strokes::{self, Squares};
-use crate::tile_ground::{self, tests as tiles};
+use crate::tile_ground::tests as tiles;
 use crate::{prepare, Made};
 
 /// What the page is tested with too.
@@ -397,21 +397,16 @@ fn the_rules_go_by_the_finished_heights_and_lie_under_what_is_placed() {
             patches,
             ..made(materials(&folder))
         };
-        let out = run(&folder, made).unwrap();
-        // The whole, and the ground before anything is placed on it.
-        (picture(out.maintexture), picture(folder.join(GROUND_FILE)))
+        picture(run(&folder, made).unwrap().maintexture)
     };
     let own = picture(folder.join("texture.png"));
-    assert!(run(None, None).1 == own);
-    let (whole, under) = run(Some(placed), Some(patches));
-    assert_eq!(under.get_pixel(704, 704).0, COLOURS[0].1);
-    assert_eq!(under.get_pixel(560, 704), own.get_pixel(560, 704));
+    assert!(run(None, None) == own);
+    let whole = run(Some(placed), Some(patches));
+    assert_eq!(whole.get_pixel(560, 704), own.get_pixel(560, 704));
     assert_eq!(whole.get_pixel(704, 704).0, COLOURS[0].1);
     assert_eq!(whole.get_pixel(704, 640).0, [250, 0, 250]);
-    let tiled = picture(folder.join(tile_ground::GROUND_FILE));
-    assert_eq!(under.get_pixel(200, 300).0, COLOURS[0].1);
-    assert_ne!(tiled.get_pixel(200, 300).0, COLOURS[0].1);
-    assert_eq!(whole.get_pixel(200, 300), tiled.get_pixel(200, 300));
+    // On the tile, which is as steep.
+    assert_eq!(whole.get_pixel(200, 300).0, [7, 7, 7]);
 }
 
 #[test]

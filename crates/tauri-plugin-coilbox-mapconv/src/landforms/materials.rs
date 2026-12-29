@@ -4,11 +4,12 @@
 //! `src/mapconv/landformPaint.ts` works out the same bytes for the 3D view, and
 //! `shared/landforms.json` tests both.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::{path_reach, piece_box, place, reaching, Laid, Landform, Lattice, Rect, Shape};
+use crate::ground_pass::Keys;
 use crate::material_ground::Material;
-use crate::strokes::{PAINT_SIDE, PLANE};
+use crate::strokes::{self, PAINT_SIDE, PLANE};
 use crate::Cancel;
 
 /// The values of paint. The edge of a flat middle is as soft as they are far apart, half of
@@ -31,6 +32,31 @@ pub(crate) fn used<'a>(landforms: &[Landform], list: &'a [Material]) -> Vec<&'a 
         }
     }
     used
+}
+
+/// Counts what the ramps and paths are made of for the rows of the ground that they reach.
+pub(crate) fn key(
+    landforms: &[Landform],
+    list: &[Material],
+    keys: &mut Keys,
+) -> Result<(), String> {
+    let used = used(landforms, list);
+    if used.is_empty() {
+        return Ok(());
+    }
+    let count = keys.size().map(|side| (side as usize).div_ceil(4));
+    let made = Materials::new(landforms, &used, (count[0], count[1]), &Cancel::default())?;
+    // In the order that they are laid in. A square is worked out from those that reach it, and
+    // from the numbers of their materials' planes.
+    for one in &made.reached {
+        let landform = one.laid.landform;
+        let what = (landform, landform.made_of(), one.planes);
+        let rows: BTreeSet<usize> = one.squares.keys().map(|&(row, _)| row).collect();
+        for row in rows {
+            strokes::key_row(row, &what, keys)?;
+        }
+    }
+    Ok(())
 }
 
 /// The row and column of a square of the map.

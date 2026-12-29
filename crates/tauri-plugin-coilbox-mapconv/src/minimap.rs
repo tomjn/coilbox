@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use image::ImageFormat;
 
 use crate::archive::archive_root;
+use crate::ground_picture::Ground;
 use crate::project_files;
 use crate::sidecar::CompileOpts;
 
@@ -109,8 +110,13 @@ pub fn write_lobby_pictures(opts: &CompileOpts, out_dir: &Path) -> Result<(), St
 
 /// The compile's options with a minimap for `mapcompile` to read: the author's
 /// own file when one is chosen, and otherwise the texture scaled down. Run this
-/// after anything that changes the texture, so the minimap shows it too.
-pub fn apply(mut opts: CompileOpts, out_dir: &Path) -> Result<CompileOpts, String> {
+/// after anything that changes the texture, so the minimap shows it too. `ground` is what the
+/// texture holds, for one that is in memory already.
+pub fn apply(
+    mut opts: CompileOpts,
+    ground: Option<&Ground>,
+    out_dir: &Path,
+) -> Result<CompileOpts, String> {
     if opts.minimap.is_some() {
         return Ok(opts);
     }
@@ -123,9 +129,13 @@ pub fn apply(mut opts: CompileOpts, out_dir: &Path) -> Result<CompileOpts, Strin
             "the main texture is {WRITTEN_FILE}, which the minimap is written to. Choose your own texture."
         ));
     }
-    let texture = crate::open_image(&source)
-        .map_err(|e| format!("could not read {}: {e}", source.display()))?;
-    let small = texture.thumbnail_exact(SIDE, SIDE).into_rgb8();
+    let small = match ground {
+        Some(ground) => ground.thumbnail(SIDE, SIDE),
+        None => crate::open_image(&source)
+            .map_err(|e| format!("could not read {}: {e}", source.display()))?
+            .thumbnail_exact(SIDE, SIDE)
+            .into_rgb8(),
+    };
     project_files::save_picture(archive_root(out_dir), &path, small)?;
     opts.minimap = Some(path.to_string_lossy().into_owned());
     Ok(opts)
@@ -171,7 +181,7 @@ mod tests {
             .save(dir.join("texture.png"))
             .unwrap();
 
-        let out = apply(opts("texture.png", None), &dir).unwrap();
+        let out = apply(opts("texture.png", None), None, &dir).unwrap();
         let path = dir.join(WRITTEN_FILE);
         assert_eq!(out.minimap.as_deref(), path.to_str());
         let made = image::open(path).unwrap().into_rgb8();
@@ -185,7 +195,7 @@ mod tests {
     #[test]
     fn a_chosen_minimap_is_compiled_as_it_is() {
         let dir = folder("chosen");
-        let out = apply(opts("texture.png", Some("mine.png")), &dir).unwrap();
+        let out = apply(opts("texture.png", Some("mine.png")), None, &dir).unwrap();
         assert_eq!(out.minimap.as_deref(), Some("mine.png"));
         assert!(!dir.join(WRITTEN_FILE).exists());
         let _ = std::fs::remove_dir_all(&dir);
@@ -194,7 +204,7 @@ mod tests {
     #[test]
     fn a_texture_that_cannot_be_read_stops_the_compile() {
         let dir = folder("unreadable");
-        let error = apply(opts("missing.png", None), &dir).unwrap_err();
+        let error = apply(opts("missing.png", None), None, &dir).unwrap_err();
         assert!(error.contains("missing.png"), "{error}");
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -221,7 +231,7 @@ mod tests {
         RgbImage::from_pixel(2048, 1024, Rgb([0, 0, 250]))
             .save(dir.join("texture.png"))
             .unwrap();
-        let opts = apply(opts("texture.png", None), &dir).unwrap();
+        let opts = apply(opts("texture.png", None), None, &dir).unwrap();
         write_lobby_pictures(&opts, &dir).unwrap();
         let small = image::open(dir.join("m.png")).unwrap().into_rgb8();
         assert_eq!(*small.get_pixel(64, 64), Rgb([0, 0, 250]));
@@ -272,7 +282,7 @@ mod tests {
         RgbImage::from_pixel(2048, 2048, Rgb([0, 255, 0]))
             .save(dir.join(WRITTEN_FILE))
             .unwrap();
-        assert!(apply(opts(WRITTEN_FILE, None), &dir).is_err());
+        assert!(apply(opts(WRITTEN_FILE, None), None, &dir).is_err());
         let kept = image::open(dir.join(WRITTEN_FILE)).unwrap();
         assert_eq!(kept.into_rgb8().dimensions(), (2048, 2048));
         let _ = std::fs::remove_dir_all(&dir);
@@ -289,7 +299,7 @@ mod tests {
         let outside = Outside::new();
         outside.link(&dir, &names);
         write_rendered(&dir, &std::fs::read(dir.join("texture.png")).unwrap()).unwrap();
-        let opts = apply(opts("texture.png", None), &dir).unwrap();
+        let opts = apply(opts("texture.png", None), None, &dir).unwrap();
         write_lobby_pictures(&opts, &dir).unwrap();
         outside.is_replaced(&dir, &names);
         let _ = std::fs::remove_dir_all(&dir);

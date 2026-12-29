@@ -2,38 +2,22 @@
 //! #6687). Total Annihilation draws no water, so the picture on the floor is the sea. On an
 //! author's own ground there is sand there, which shows through the water of any world.
 //!
-//! Compile reads [`GROUND_FILE`] in place of the ground picture, with the terrain tiles on it
-//! by then. `tile_ground.rs` paints the floor of the tiles by the same rule, because nothing
-//! but marks may be painted on a tile's square after its blocks are fitted.
+//! It is the layer of `ground_pass.rs` over the terrain tiles. `tile_ground.rs` paints the
+//! floor of the tiles by the same rule, because nothing but marks may be painted on a tile's
+//! square after its blocks are fitted.
 //! `src/mapconv/seaFloor.ts` has the same rule for the 3D view.
 
-use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
-use std::sync::{Mutex, OnceLock, PoisonError};
+use std::sync::OnceLock;
 use std::thread;
 
 use serde::{Deserialize, Serialize};
 
+use crate::ground_pass::{Keys, Layer, MapHeights};
 use crate::ground_picture::{Ground, SOLID};
-use crate::heightmap;
-use crate::landforms::Landform;
-use crate::patch_ground::{self, stamp, Patch};
-use crate::sidecar::CompileOpts;
-use crate::strokes::Squares;
 use crate::ta_water::{Paint, Shows};
 use crate::tile_blend::fall;
-use crate::tile_ground::{self, compiled, Floor, SQUARE};
+use crate::tile_ground::{Floor, SLOPE_REACH, SQUARE};
 use crate::Cancel;
-
-/// The ground picture that Compile reads when the sea floor is painted, in the project's
-/// folder.
-pub const GROUND_FILE: &str = "coilbox-sea-ground.png";
-
-/// What it was made from, so an unchanged project does not write it again.
-pub(crate) const RECORD_FILE: &str = "coilbox-sea.json";
-
-/// Raise this when the same project would give another file than before.
-const VERSION: u32 = 1;
 
 /// The depth in elmos at which nothing is left of the author's floor.
 const FADE: f64 = 4.0;
@@ -156,20 +140,6 @@ impl SeaFloor {
     pub(crate) fn as_seen(&self, pixel: [u8; 3], depth: f32) -> [u8; 3] {
         mix(pixel, self.colour, Self::share(depth))
     }
-
-    /// Refuses the file that is written here as one of `sources`, the author's own.
-    pub(crate) fn check(&self, folder: &Path, sources: &[PathBuf]) -> Result<(), String> {
-        let ours = folder.join(GROUND_FILE);
-        if sources
-            .iter()
-            .any(|source| heightmap::same_file(source, &ours))
-        {
-            return Err(format!(
-                "{GROUND_FILE} is where the ground with its painted sea floor is written. Choose your own file."
-            ));
-        }
-        self.paint.check()
-    }
 }
 
 /// Paints the sea floor of `ground`, which can be a part of the map, but for the squares of
@@ -228,141 +198,44 @@ pub(crate) fn paint_ground(
     cancel.check()
 }
 
-/// What the file is made from. Any change to it makes it again.
-#[derive(Serialize)]
-struct MadeFrom<'a> {
-    version: u32,
-    source: &'a Path,
-    /// Every file read, with its stamp.
-    files: BTreeMap<PathBuf, String>,
-    sea: &'a SeaFloor,
-    /// Which squares of the map show a tile.
-    tiled: &'a [bool],
-    /// Those with heights change how deep the floor is.
-    patches: Option<&'a [Patch]>,
-    range: (f64, f64),
-    noclamp: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    strokes: Option<&'a Squares>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    landforms: Option<Vec<&'a Landform>>,
+/// The painted sea floor as a layer on the ground.
+pub(crate) struct PaintedFloor<'a> {
+    pub sea: &'a SeaFloor,
+    /// Which squares of the map show a tile, row by row.
+    pub tiled: Vec<bool>,
+    /// Those of the finished map.
+    pub heights: &'a MapHeights,
 }
 
-#[derive(Deserialize, Serialize)]
-struct Record {
-    /// [`MadeFrom`] as text, because a number can change when JSON is read back.
-    made_from: String,
-    /// The stamp of the file, so that one changed since is written again.
-    written: String,
+impl PaintedFloor<'_> {
+    /// How many squares there are across the map.
+    fn across(&self) -> usize {
+        (self.heights.samples.0 - 1) * 8 / SQUARE
+    }
 }
 
-/// The options with the author's sea floor painted on the ground picture. `opts` has the
-/// ground and the heights with the `tiles`, and `patches` go on it afterwards. Without the
-/// heights nothing is known to be under water, so then nothing changes.
-///
-/// # Errors
-///
-/// Says which file cannot be read or written, and stops when the run is cancelled.
-pub(crate) fn apply(
-    mut opts: CompileOpts,
-    folder: &Path,
-    sea: Option<&SeaFloor>,
-    tiles: Option<&tile_ground::Placed>,
-    patches: Option<&patch_ground::Placed>,
-    out_dir: &Path,
-    cancel: &Cancel,
-) -> Result<CompileOpts, String> {
-    let (Some(sea), Some(heights), Some(range)) = (sea, &opts.heightmap, opts.minh.zip(opts.maxh))
-    else {
-        return Ok(opts);
-    };
-    // `mapcompile` runs in `out_dir`, so a relative path starts there.
-    let source = out_dir.join(&opts.maintexture);
-    let heights = out_dir.join(heights);
-    let unread = |e: image::ImageError| format!("could not read {}: {e}", source.display());
-    let size = heightmap::dimensions(&source).map_err(unread)?;
-    // `mapcompile` says why it will not take a picture of such a size.
-    if [size.0, size.1]
-        .iter()
-        .any(|side| side % SQUARE as u32 != 0)
-    {
-        return Ok(opts);
-    }
-    coilbox_portable::refuse_read_only(folder)?;
-    let across = size.0 as usize / SQUARE;
-    let tiled = match tiles {
-        Some(tiles) => tile_ground::squares(tiles, size, |_| true)?,
-        None => vec![false; across * (size.1 as usize / SQUARE)],
-    };
-    let patches = patches.filter(|patches| patches.have_heights());
-
-    static WRITING: Mutex<()> = Mutex::new(());
-    let _guard = WRITING.lock().unwrap_or_else(PoisonError::into_inner);
-    let mut files = BTreeMap::new();
-    for file in [&source, &heights] {
-        files.insert(file.clone(), stamp(file)?);
-    }
-    if let Some(patches) = patches {
-        patches.stamp_files(&mut files)?;
-    }
-    let made_from = serde_json::to_string(&MadeFrom {
-        version: VERSION,
-        source: &source,
-        files,
-        sea,
-        tiled: &tiled,
-        patches: patches.map(|patches| patches.patches.as_slice()),
-        range,
-        noclamp: opts.noclamp,
-        strokes: patches
-            .and_then(patch_ground::Placed::strokes)
-            .map(|strokes| &strokes.heights),
-        landforms: patches.and_then(patch_ground::Placed::shaping),
-    })
-    .map_err(|e| e.to_string())?;
-
-    let path = folder.join(GROUND_FILE);
-    let record_path = folder.join(RECORD_FILE);
-    let last: Option<Record> = std::fs::read(&record_path)
-        .ok()
-        .and_then(|bytes| serde_json::from_slice(&bytes).ok());
-    let is_same = last.is_some_and(|last| {
-        last.made_from == made_from && crate::file_stamp(&path) == Some(last.written)
-    });
-    if !is_same {
-        // `mapcompile` says why it will not read one.
-        let Ok(words) = heightmap::read(&heights, size) else {
-            return Ok(opts);
-        };
-        let samples = (size.0 as usize / 8 + 1, size.1 as usize / 8 + 1);
-        let words = compiled(&words, samples, opts.noclamp);
-        let (words, range) = match patches {
-            Some(patches) => patches.raise(words, samples, range, cancel)?,
-            None => (words, range),
-        };
-        let floor = Floor::new(&sea.paint, samples.0, &words, range).with_sea(Some(sea));
-        let mut ground = Ground::new(crate::open_image(&source).map_err(unread)?);
-        paint_ground(
-            &mut ground,
-            &floor,
-            |column, row| tiled[row * across + column],
-            cancel,
-        )?;
-        ground.write(&path, cancel)?;
-        let record = Record {
-            made_from,
-            written: stamp(&path)?,
-        };
-        let json = serde_json::to_vec(&record).map_err(|e| e.to_string())?;
-        coilbox_portable::write_replacing(&record_path, &json)
-            .map_err(|e| format!("could not write {}: {e}", record_path.display()))?;
+impl Layer for PaintedFloor<'_> {
+    fn key(&self, keys: &mut Keys) -> Result<(), String> {
+        keys.all(&("sea floor", self.sea))?;
+        for (row, tiled) in self.tiled.chunks(self.across()).enumerate() {
+            let north = (row * SQUARE) as f64;
+            keys.between(north, north + SQUARE as f64, &tiled)?;
+        }
+        keys.heights(self.heights, SLOPE_REACH)
     }
 
-    opts.maintexture = path.to_string_lossy().into_owned();
-    // As with tiles: at its own threshold `mapcompile` draws one square of the sea in place of
-    // others, which shows as a pattern of blocks.
-    opts.th = opts.th.or(Some(0.0));
-    Ok(opts)
+    fn draw(&self, ground: &mut Ground, cancel: &Cancel) -> Result<(), String> {
+        let MapHeights {
+            words,
+            range,
+            samples,
+            ..
+        } = self.heights;
+        let floor = Floor::new(&self.sea.paint, samples.0, words, *range).with_sea(Some(self.sea));
+        let across = self.across();
+        let tiled = |column, row| self.tiled[row * across + column];
+        paint_ground(ground, &floor, tiled, cancel)
+    }
 }
 
 #[cfg(test)]

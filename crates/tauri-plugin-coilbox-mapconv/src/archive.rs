@@ -948,12 +948,13 @@ mod tests {
         std::fs::write(tiles.join("tileset.json"), "{}").unwrap();
         std::fs::write(tiles.join("hill.png"), "x").unwrap();
         for name in [
-            crate::tile_ground::GROUND_FILE,
+            crate::ground_pass::GROUND_FILE,
+            crate::ground_pass::RECORD_FILE,
             crate::tile_ground::HEIGHT_FILE,
             crate::tile_ground::VIEW_FILE,
             crate::tile_ground::RECORD_FILE,
-            crate::sea_floor::GROUND_FILE,
-            crate::sea_floor::RECORD_FILE,
+            crate::patch_ground::HEIGHT_FILE,
+            crate::patch_ground::RECORD_FILE,
             crate::tile_look::TYPES_FILE,
             crate::tile_look::RECORD_FILE,
         ] {
