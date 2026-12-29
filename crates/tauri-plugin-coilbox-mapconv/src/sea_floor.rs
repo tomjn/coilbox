@@ -18,6 +18,7 @@ use crate::ground_picture::{Ground, SOLID};
 use crate::heightmap;
 use crate::patch_ground::{self, stamp, Patch};
 use crate::sidecar::CompileOpts;
+use crate::strokes::Squares;
 use crate::ta_water::{Paint, Shows};
 use crate::tile_blend::fall;
 use crate::tile_ground::{self, compiled, Floor, SQUARE};
@@ -240,6 +241,8 @@ struct MadeFrom<'a> {
     patches: Option<&'a [Patch]>,
     range: (f64, f64),
     noclamp: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    strokes: Option<&'a Squares>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -308,6 +311,9 @@ pub(crate) fn apply(
         patches: patches.map(|patches| patches.patches.as_slice()),
         range,
         noclamp: opts.noclamp,
+        strokes: patches
+            .and_then(patch_ground::Placed::strokes)
+            .map(|strokes| &strokes.heights),
     })
     .map_err(|e| e.to_string())?;
 

@@ -830,7 +830,7 @@ fn the_heights_written_alone_are_those_that_compile_writes() {
     );
     let alone = || {
         let source = folder.join("heightmap.png");
-        write_heights(&tiles, &source, (SIDE, SIDE), (0.0, 100.0), true).unwrap()
+        write_heights(&tiles, Some(&source), (SIDE, SIDE), (0.0, 100.0), true).unwrap()
     };
     let (path, range) = alone();
     let out = apply(opts(), Some(&tiles), &folder, &Cancel::default()).unwrap();
@@ -852,7 +852,7 @@ fn the_heights_written_alone_leave_those_of_a_compile_as_they_were() {
     let moved = placed(&folder, &[("hill", 256, 0, 20.0)]);
     let source = folder.join("heightmap.png");
     let view = |tiles: &Placed, source: &Path| {
-        write_heights(tiles, source, (SIDE, SIDE), (0.0, 100.0), true)
+        write_heights(tiles, Some(source), (SIDE, SIDE), (0.0, 100.0), true)
     };
     let (path, _) = view(&moved, &source).unwrap();
     assert_eq!(fs::read(&compiled).unwrap(), before);
@@ -872,7 +872,7 @@ fn the_heights_are_not_written_alone_through_a_linked_folder() {
     std::os::unix::fs::symlink(&away, &maps).unwrap();
     tiles.folder = maps.to_string_lossy().into_owned();
     let source = maps.join("heightmap.png");
-    let error = write_heights(&tiles, &source, (SIDE, SIDE), (0.0, 100.0), true).unwrap_err();
+    let error = write_heights(&tiles, Some(&source), (SIDE, SIDE), (0.0, 100.0), true).unwrap_err();
     assert!(error.contains("is a link"), "{error}");
     assert_eq!(fs::read_dir(&away).unwrap().count(), before);
 }

@@ -40,6 +40,7 @@ fn placed(folder: &Path, patches: &[Patch]) -> Placed {
         folder: folder.to_string_lossy().into_owned(),
         patches: patches.to_vec(),
         paint: None,
+        strokes: None,
     }
 }
 

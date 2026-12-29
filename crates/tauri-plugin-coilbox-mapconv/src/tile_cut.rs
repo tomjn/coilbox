@@ -15,6 +15,7 @@ use crate::heightmap::{self, Convert};
 use crate::patch_ground::{self, Patch};
 use crate::sea_floor::SeaFloor;
 use crate::sidecar::CompileOpts;
+use crate::strokes::Strokes;
 use crate::ta_water::Paint;
 use crate::tile_blend::{fall, lifted};
 use crate::tile_defs::{self, Bundle, Defs};
@@ -46,6 +47,9 @@ pub struct Cut {
     /// Those over the tiles.
     #[serde(default)]
     patches: Vec<Patch>,
+    /// The heights that the author sculpted.
+    #[serde(default)]
+    strokes: Option<Strokes>,
     #[serde(default)]
     blend: u32,
     /// What the map's water has the sea floor painted for, by the page's settings.
@@ -290,8 +294,11 @@ impl Cut {
         let patches = patches
             .flat_map(|patch| std::iter::once(&patch.picture).chain(&patch.heights))
             .map(|path| self.folder.join(path));
+        let strokes = self.strokes.iter();
+        let strokes = strokes.flat_map(|strokes| strokes.files(&self.folder));
         own.chain(sets)
             .chain(patches)
+            .chain(strokes)
             .chain([sea])
             .chain(self.distribution.clone())
             .map(crate::file_stamp)
@@ -337,6 +344,7 @@ impl Cut {
                 folder,
                 patches: self.patches.clone(),
                 paint: None,
+                strokes: self.strokes.clone(),
             }),
         };
         let source = Source {

@@ -49,6 +49,7 @@ mod sky_cube;
 mod smf;
 mod splat;
 mod start_boxes;
+mod strokes;
 mod ta_blend;
 pub mod ta_catalogue;
 mod ta_fit;
@@ -1353,6 +1354,30 @@ fn make_output(folder: &Path) -> Result<(), String> {
     project_files::make_folder(root, folder)
 }
 
+/// Writes the level heightmap of sculpted ground that has none, in the project's `folder`,
+/// and answers its path.
+fn level_ground(opts: &CompileOpts, folder: &str, cwd: &Path) -> Result<String, String> {
+    if opts.minh.is_none() {
+        return Err("Sculpted ground needs a Min height, and there is none.".into());
+    }
+    if opts.maxh.is_none() {
+        return Err("Sculpted ground needs a Max height, and there is none.".into());
+    }
+    let folder = Path::new(folder);
+    coilbox_portable::refuse_read_only(folder)?;
+    let source = cwd.join(&opts.maintexture);
+    if heightmap::same_file(&source, &folder.join(strokes::LEVEL_FILE)) {
+        return Err(format!(
+            "{} is where the level ground is written. Choose your own file.",
+            strokes::LEVEL_FILE
+        ));
+    }
+    let size = heightmap::dimensions(&source)
+        .map_err(|e| format!("could not read {}: {e}", source.display()))?;
+    let path = strokes::level_heightmap(folder, size)?;
+    Ok(path.to_string_lossy().into_owned())
+}
+
 /// Writes the files of `made` and answers the options that name them. `mapcompile`
 /// runs in `cwd`, so a relative path starts there.
 fn prepare(
@@ -1393,7 +1418,14 @@ fn prepare(
     minimap::check_lobby_pictures(&opts, cwd)?;
     let mut opts = metal_image::apply(opts, metal_image, cwd)?;
     let tiles = tiles.filter(|placed| !placed.tiles.is_empty());
-    let patches = patches.filter(|placed| !placed.patches.is_empty());
+    let patches = patches.filter(|placed| !placed.is_empty());
+    // Sculpted ground with no heightmap of its own starts level at Min height. This goes
+    // before the tiles, which need a heightmap.
+    if let Some(patches) = patches.as_ref().filter(|p| p.strokes().is_some()) {
+        if opts.heightmap.is_none() && height_convert.is_none() {
+            opts.heightmap = Some(level_ground(&opts, &patches.folder, cwd)?);
+        }
+    }
     if tiles.is_some() || patches.is_some() || look.is_some() {
         // The tiles go on the converted heights, which also say what is under water.
         opts = heightmap::apply(opts, height_convert.take(), cwd)?;
@@ -2773,12 +2805,13 @@ fn damage_or(
 /// `mc_write_tile_heights` writes the heights of the map with its tiles and patches to
 /// `coilbox-tiles-view.png` in the project's folder, and answers
 /// `{ path, minHeight, maxHeight }`. The heightmap and the range are the author's own,
-/// and `width` and `height` are the map's in elmos.
+/// and `width` and `height` are the map's in elmos. Without a heightmap the ground is level
+/// at Min height.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 async fn mc_write_tile_heights(
     tiles: tile_ground::Placed,
-    heightmap: PathBuf,
+    heightmap: Option<PathBuf>,
     width: u32,
     height: u32,
     min_height: f64,
@@ -2790,7 +2823,7 @@ async fn mc_write_tile_heights(
             let range = (min_height, max_height);
             let size = (width, height);
             let (path, (low, high)) =
-                tile_ground::write_heights(&tiles, &heightmap, size, range, noclamp)?;
+                tile_ground::write_heights(&tiles, heightmap.as_deref(), size, range, noclamp)?;
             Ok(json!({ "path": path, "minHeight": low, "maxHeight": high }))
         })
         .await,
@@ -3464,6 +3497,41 @@ async fn mc_clean_patches(folder: PathBuf) -> CliResult {
         .await
 }
 
+/// `mc_write_strokes` writes squares of sculpted heights into the project's `.strokes/`.
+/// `heights` has the values of each square by its key, as base64. Returns `{ heights }`,
+/// the name of each by its key, or null for one with no change.
+#[tauri::command]
+async fn mc_write_strokes(folder: PathBuf, heights: strokes::Squares) -> CliResult {
+    blocking_json(move || {
+        strokes::write(&folder, &heights).map(|names| json!({ "heights": names }))
+    })
+    .await
+}
+
+/// `mc_read_strokes` reads squares of the project by their names. Returns `strokes::Read`,
+/// its file named under the thumbnail cache.
+#[tauri::command]
+async fn mc_read_strokes<R: Runtime>(
+    app: AppHandle<R>,
+    folder: PathBuf,
+    heights: strokes::Squares,
+) -> CliResult {
+    let cache = thumb_cache_dir(&app);
+    blocking_json(move || {
+        let cache = cache.ok_or("no cache directory to write the heights to")?;
+        strokes::read_to_cache(&folder, &heights, &cache)
+    })
+    .await
+}
+
+/// `mc_clean_strokes` deletes the files in the project's `.strokes/` that
+/// `coilbox-map.json` does not name. Returns `{ removed }`.
+#[tauri::command]
+async fn mc_clean_strokes(folder: PathBuf) -> CliResult {
+    blocking_json(move || strokes::clean(&folder).map(|removed| json!({ "removed": removed })))
+        .await
+}
+
 /// `mc_mirror_preview` draws what `mc_mirror_images` would write, at preview
 /// size, without writing into the map (#6103). Returns `{ picture, width,
 /// height, heights }`, the two files named under the thumbnail cache.
@@ -3649,6 +3717,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_read_patch,
             mc_read_patch_heights,
             mc_clean_patches,
+            mc_write_strokes,
+            mc_read_strokes,
+            mc_clean_strokes,
             mc_mirror_preview,
             mc_open_path,
             mc_open_url

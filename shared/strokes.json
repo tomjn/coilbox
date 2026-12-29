@@ -1,0 +1,35 @@
+{
+  "cases": [
+    { "word": 13107, "change": 3200, "range": [-100, 400], "result": 19661 },
+    { "word": 13107, "change": -960, "range": [-100, 400], "result": 11141 },
+    { "word": 60000, "change": 6400, "range": [-100, 400], "result": 65535 },
+    { "word": 32768, "change": -64000, "range": [0, 200], "result": 0 },
+    { "word": 32768, "change": 1, "range": [0, 200], "result": 32773 },
+    { "word": 65535, "change": -1, "range": [-100, 400], "result": 65533 },
+    { "word": 0, "change": 640, "range": [0, 1], "result": 65535 },
+    { "word": 500, "change": 0, "range": [-100, 400], "result": 500 },
+    { "word": 7, "change": 640, "range": [50, 50], "result": 7 }
+  ],
+  "map": {
+    "about": "1 by 1 map size units. Every word is `word` before the strokes. `squares` has the changes that are not 0, each [x, z, change] with x and z inside its square. `words` has the words that differ after, each [x, z, word] with x and z on the map.",
+    "columns": 65,
+    "rows": 65,
+    "range": [0, 200],
+    "word": 13107,
+    "squares": {
+      "0,0": [[0, 0, 3200], [63, 0, 640], [0, 63, -640], [63, 63, 1920]],
+      "1,0": [[0, 5, 640], [1, 5, 640]],
+      "0,1": [[7, 0, -640], [7, 1, -640]],
+      "1,1": [[0, 0, 3200]]
+    },
+    "words": [
+      [0, 0, 29491],
+      [63, 0, 16384],
+      [0, 63, 9830],
+      [63, 63, 22937],
+      [64, 5, 16384],
+      [7, 64, 9830],
+      [64, 64, 29491]
+    ]
+  }
+}
