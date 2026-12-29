@@ -7,8 +7,10 @@ import {
   type Painted,
   PaintStroke,
   PLANE,
+  rulesOffAs,
   withPaint,
 } from "./groundPaint";
+import { RULES } from "./mapDoc";
 import { SYMMETRIES } from "./symmetry";
 
 const MAP = { width: 1024, height: 1024 };
@@ -125,6 +127,22 @@ describe("one stroke", () => {
     const all = dot(new PaintStroke(paint, null, 1, MAP), 0, 0, 8).moves();
     expect(all && withPaint(paint, all)).toBe(NO_PAINT);
   });
+});
+
+it("a stroke that keeps a rule off adds to its plane alone, and Let it back in takes from it", () => {
+  const off = paintOf([100, 200, 9], [...RULES]);
+  const after = (alone: "add" | "take") => {
+    const stroke = new PaintStroke(off, "shore", 0.5, MAP, alone);
+    const moves = dot(stroke, 0, 0, 8).moves();
+    expect(moves?.alone).toBe(alone);
+    const kept = moves && at(withPaint(off, moves), 0, 0);
+    expect(kept).toEqual(at(stroke, 0, 0));
+    return kept;
+  };
+  expect(after("add")).toEqual([100, 228, 9]);
+  expect(after("take")).toEqual([100, 100, 9]);
+  const none = new PaintStroke(rulesOffAs(new Map()), "seaBed", 1, MAP, "take");
+  expect(dot(none, 0, 0, 8).moves()).toBeNull();
 });
 
 describe("the copies of a stroke", () => {
