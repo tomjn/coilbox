@@ -20,8 +20,9 @@ import { alongGround, type GroundLines } from "./useTileLayer";
 export const LANDFORM_ROOT_NAME = "map-landforms";
 /** How large the disc at an end of a ramp is, in elmos. */
 export const END_ELMOS = 32;
-/** The fewest pixels that its radius has, however far away it is. */
-const LEAST_END_PX = 6;
+/** The fewest pixels that its radius has, however far away it is. With fewer it is lost
+ *  between the lines of a ramp. */
+const LEAST_END_PX = 9;
 const WHITE = 0xffffff;
 const GREEN = 0x86efac;
 /** The chosen point is larger, as the chosen corner of a start box is. */
