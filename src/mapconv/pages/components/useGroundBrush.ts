@@ -16,7 +16,7 @@ import * as THREE from "three";
 import { mulberry32 } from "@/conquest/rng";
 import type { MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
-import { isRound, outlineOf, type PaintShape } from "../../brushShapes";
+import { isRead, isRound, outlineOf, type PaintShape } from "../../brushShapes";
 import {
   type ShapeChoice,
   STAMP_EVERY,
@@ -170,7 +170,8 @@ export function useGroundBrush<Shape extends PaintShape>(
           );
         const outline = () => {
           const { shape } = latest.current.shape;
-          if (isRound(shape)) return circle(radius);
+          // Round's place until the picture of a loaded one is read.
+          if (isRound(shape) || !isRead(shape)) return circle(radius);
           const angle = angleNow();
           const stamp = trail?.now(at, angle) ?? { at, angle };
           const { cos, sin } = turnOf(stamp.angle);
@@ -273,7 +274,8 @@ export function useGroundBrush<Shape extends PaintShape>(
      *  took starts no stroke. */
     const onDownTaken = (event: PointerEvent) => {
       if (event.button !== 0 || pointer === null || stroke) return;
-      if (event.defaultPrevented || !latest.current.canStart()) {
+      const { canStart, shape } = latest.current;
+      if (event.defaultPrevented || !canStart() || !isRead(shape.shape)) {
         release();
         return;
       }

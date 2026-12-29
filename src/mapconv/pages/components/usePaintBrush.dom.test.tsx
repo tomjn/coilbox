@@ -177,3 +177,14 @@ it("is given up with Escape, and when other paint comes in", () => {
   send("pointerup", 300, 300);
   expect(onStroke).not.toHaveBeenCalled();
 });
+
+it("starts no stroke with a loaded shape that has not been read", () => {
+  const { send, controls, onStroke } = mount({
+    shape: { shape: "e".repeat(32), angle: 0, angleWay: "fixed" },
+  });
+  send("pointerdown", 300, 300);
+  frame();
+  expect(controls.enabled).toBe(true);
+  send("pointerup", 300, 300);
+  expect(onStroke).not.toHaveBeenCalled();
+});

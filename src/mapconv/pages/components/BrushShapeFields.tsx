@@ -1,16 +1,25 @@
-import { useLingui } from "@lingui/react/macro";
-import { useEffect, useRef } from "react";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { Button } from "@picoframe/frame";
+import { open } from "@tauri-apps/plugin-dialog";
+import { ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Slider } from "@/components/ui/slider";
+import { mapconvThumbUrl } from "@/lib/assetUrl";
+import { errorText } from "@/lib/helpers";
+import { mcAddBrushShape, mcRemoveBrushShape } from "../../bindings";
 import {
   amountsOf,
   asShapeOf,
+  type BuiltInPaintShape,
+  isLoaded,
   isRound,
   type PaintShape,
   SHAPE_SIDE,
 } from "../../brushShapes";
 import { ANGLE_WAYS, type ShapeChoice } from "../../brushStamps";
 import { normalRot } from "../../symmetry";
+import { useBrushShapes } from "../../useBrushShapes";
 import { ToolField } from "./ToolField";
 
 /** As high as a `ToolField`. */
@@ -50,12 +59,13 @@ export function BrushShapeFields<Shape extends PaintShape>({
   value,
   onChange,
 }: {
+  /** Coilbox's own, which the loaded ones come after. */
   shapes: readonly [Shape, ...Shape[]];
   value: ShapeChoice<Shape>;
   onChange: (value: ShapeChoice<Shape>) => void;
 }) {
   const { t } = useLingui();
-  const names: Record<PaintShape, string> = {
+  const names: Record<BuiltInPaintShape, string> = {
     disc: t({ message: "Disc", context: "shape of a brush" }),
     round: t({ message: "Round", context: "shape of a brush" }),
     mesa: t({ message: "Mesa", context: "shape of a brush" }),
@@ -71,6 +81,56 @@ export function BrushShapeFields<Shape extends PaintShape>({
     random: t({ message: "Random", context: "angle of a brush" }),
     follow: t({ message: "Follow the drag", context: "angle of a brush" }),
   };
+  const { list, error, refresh } = useBrushShapes(true);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  // The author can change the angle while a file is chosen.
+  const latest = useRef({ value, onChange });
+  latest.current = { value, onChange };
+  const isGone = useRef(false);
+  useEffect(() => {
+    isGone.current = false;
+    return () => {
+      isGone.current = true;
+    };
+  }, []);
+
+  const select = (shape: string) => {
+    if (isGone.current) return;
+    const { value, onChange } = latest.current;
+    onChange({ ...value, shape: shape as Shape });
+  };
+  const run = async (work: () => Promise<void>) => {
+    setFailed(null);
+    setBusy(true);
+    try {
+      await work();
+    } catch (e) {
+      setFailed(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const add = () =>
+    run(async () => {
+      const source = await open({
+        title: t`Select a picture`,
+        multiple: false,
+        filters: [{ name: t`Images`, extensions: ["png"] }],
+      });
+      if (typeof source !== "string") return;
+      const { id } = await mcAddBrushShape({ source });
+      // It is in the list before it is selected, or it would count as gone.
+      await refresh();
+      select(id);
+    });
+  const remove = () =>
+    run(async () => {
+      await mcRemoveBrushShape({ id: value.shape });
+      select(shapes[0]);
+      await refresh();
+    });
+
   return (
     <>
       <OptionSelect
@@ -79,15 +139,54 @@ export function BrushShapeFields<Shape extends PaintShape>({
         ariaLabel={t`Shape`}
         position="popper"
         value={value.shape}
-        onValueChange={(shape) =>
-          onChange({ ...value, shape: asShapeOf(shapes, shape) })
-        }
-        options={shapes.map((shape) => ({
-          value: shape,
-          label: names[shape],
-          icon: <ShapePicture shape={shape} />,
-        }))}
+        onValueChange={(shape) => select(asShapeOf(shapes, shape, list))}
+        options={[
+          ...shapes.map((shape) => ({
+            value: shape as string,
+            label: names[shape as BuiltInPaintShape],
+            icon: <ShapePicture shape={shape} />,
+          })),
+          ...(list ?? []).map(({ id, name, file }) => ({
+            value: id,
+            label: name,
+            icon: (
+              <img
+                alt=""
+                src={mapconvThumbUrl(file)}
+                className="size-6 rounded-sm"
+              />
+            ),
+          })),
+        ]}
       />
+      <div className="flex gap-1.5">
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-7 px-2"
+          disabled={busy}
+          onClick={() => void add()}
+        >
+          {busy ? <Loader2 className="animate-spin" /> : <ImagePlus />}
+          <Trans>Add shape</Trans>
+        </Button>
+        {isLoaded(value.shape) && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-7 px-2"
+            disabled={busy}
+            onClick={() => void remove()}
+          >
+            <Trash2 /> <Trans>Remove</Trans>
+          </Button>
+        )}
+      </div>
+      {(failed ?? error) && (
+        <p role="alert" className="break-words text-xs text-destructive">
+          {failed ?? error}
+        </p>
+      )}
       {!isRound(value.shape) && (
         <div className="flex items-center gap-2">
           <div className="flex w-36">
