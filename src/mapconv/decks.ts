@@ -31,6 +31,9 @@ const CELL = 128;
 const SIDE = CELL / STEP;
 /** The cells of the smallest deck. One of three by three alone reads as a crumb. */
 const LEAST_CELLS = 12;
+/** The same of a deeper part in the floor of a lake. Only its sides in the shade show through the
+ *  water, so a small one reads as a mark on the floor. */
+const LEAST_DEEP_CELLS = 36;
 
 /** What the author can set, and what it is at first: the numbers of Total Annihilation's metal
  *  maps, where decks are 116 apart and slopes 57 degrees. */
@@ -116,9 +119,10 @@ const rectOf = (cell: number, { across }: Grid): Rect => {
   return { x0, z0, x1: x0 + SIDE, z1: z0 + SIDE };
 };
 
-/** 1 for each cell that stays, because some of it shows a tile or is not metal, or because there
- *  is no room for a deck beside such ones. */
-function heldCells(job: DecksJob, grid: Grid): Uint8Array {
+/** The ground that stays, as cells of level 1, and the rest of level 0. A cell stays if some of
+ *  it shows a tile or is not metal, or if there is no room for a deck beside such ones. The
+ *  edge is as straight as that of a deck, which takes some more metal in. */
+function heldGround(job: DecksJob, grid: Grid): DeckCells {
   const { heights, tiles, materials } = job;
   const held = new Uint8Array(grid.across * grid.down);
   const ground = { ...underLandforms(materials), heights, tiles };
@@ -134,14 +138,14 @@ function heldCells(job: DecksJob, grid: Grid): Uint8Array {
       }
   }
   const { across, down } = grid;
-  const kept = held.slice().fill(1);
+  const kept = new Int32Array(held.length).fill(1);
   for (let z = 0; z <= down - LEAST; z++)
     for (let x = 0; x <= across - LEAST; x++) {
       const square = squareAt(x, z, grid);
       if (square.some((cell) => held[cell])) continue;
       for (const cell of square) kept[cell] = 0;
     }
-  return kept;
+  return straightened(kept, Uint8Array.from(kept), across, down);
 }
 
 /** The cells of the smallest flat square from one on. Past the edge the map goes on as it
@@ -395,34 +399,26 @@ function besides(cell: number, { across, down }: Grid): number[] {
   return cells;
 }
 
-/** How wide the slope is from a deck to the ground that is held, in samples. That is the most
- *  that stays within the cells beside it where it runs at 45 degrees. */
-const BANK = Math.floor(SIDE * Math.SQRT1_2);
+/** How wide the slope is from a deck to the ground that is held, in samples: two cells. Over one
+ *  a rise of less than a step is so steep that a look gives it ribs, and it reads as a wall
+ *  that stands alone. */
+const BANK = 2 * SIDE;
 
-/** A held cell, or the half of a free one that is held with the three round its corner, so that
- *  a stair of held cells has a straight edge. */
+/** A held cell, or half of one. */
 interface HeldPart extends Rect {
   /** The way to that corner, or null for all of the cell. */
   corner: readonly [number, number] | null;
 }
 
-function heldParts(held: Uint8Array, grid: Grid): HeldPart[] {
-  const { across, down } = grid;
-  const is = (x: number, z: number) =>
-    x >= 0 && z >= 0 && x < across && z < down && held[z * across + x] === 1;
+function heldParts(ground: DeckCells, grid: Grid): HeldPart[] {
   const parts: HeldPart[] = [];
-  held.forEach((own, cell) => {
-    const rect = rectOf(cell, grid);
-    if (own) {
-      parts.push({ ...rect, corner: null });
-      return;
-    }
-    const [x, z] = [cell % across, Math.floor(cell / across)];
-    for (const corner of CORNERS) {
-      const [east, south] = corner;
-      if (is(x + east, z) && is(x, z + south) && is(x + east, z + south))
-        parts.push({ ...rect, corner });
-    }
+  ground.high.forEach((is, cell) => {
+    if (!is) return;
+    const corner = ground.corner[cell];
+    parts.push({
+      ...rectOf(cell, grid),
+      corner: corner < 0 ? null : CORNERS[corner],
+    });
   });
   return parts;
 }
@@ -462,7 +458,7 @@ interface Banks {
   height: Float64Array;
 }
 
-function banksOf(before: Float64Array, held: Uint8Array, grid: Grid): Banks {
+function banksOf(before: Float64Array, held: DeckCells, grid: Grid): Banks {
   const { width, height } = grid;
   const heightAt = (x: number, z: number) => before[z * width + x];
   const still = new Uint8Array(before.length);
@@ -674,8 +670,22 @@ function nested(cells: Int32Array, grid: Grid): Int32Array {
   return next;
 }
 
-/** Takes out the decks of which less than {@link LEAST_CELLS} cells show, on land and on the
- *  floor of a lake. A small lake stays. */
+/** Has land lie at the lowest deck for the width of the smallest one round a lake. A higher one
+ *  that ends at the water would take a bite out of its edge. */
+function withShores(cells: Int32Array, { across, down }: Grid): Int32Array {
+  return cells.map((level, cell) => {
+    if (level < 1) return level;
+    const [x, z] = [cell % across, Math.floor(cell / across)];
+    const south = Math.min(down - 1, z + LEAST);
+    const east = Math.min(across - 1, x + LEAST);
+    for (let row = Math.max(0, z - LEAST); row <= south; row++)
+      for (let to = Math.max(0, x - LEAST); to <= east; to++)
+        if (cells[row * across + to] < 0) return 0;
+    return level;
+  });
+}
+
+/** Takes out the decks of which too few cells show. A small lake stays. */
 function dropSmall(cells: Int32Array, held: Uint8Array, grid: Grid) {
   const levels = new Set(
     cells.filter((level) => level !== NONE && level !== -1),
@@ -685,7 +695,7 @@ function dropSmall(cells: Int32Array, held: Uint8Array, grid: Grid) {
       (cell) => cells[cell] === level && !held[cell],
       grid,
     ))
-      if (group.length < LEAST_CELLS)
+      if (group.length < (level < 0 ? LEAST_DEEP_CELLS : LEAST_CELLS))
         for (const cell of group) cells[cell] = NONE;
 }
 
@@ -750,7 +760,9 @@ export function decks(job: DecksJob): Decks {
   };
   if (high <= low || grid.across < LEAST || grid.down < LEAST)
     return { moves, isHeld: false, ...none };
-  const held = heldCells(job, grid);
+  const heldCells = heldGround(job, grid);
+  /** Those that are held whole. */
+  const held = Uint8Array.from(heldCells.low);
   if (held.every((is) => is === 1)) return { moves, isHeld: true, ...none };
   const common = commonHeights(map, held, grid);
   const levels = levelsFrom(common[0] ?? 0, job);
@@ -771,7 +783,7 @@ export function decks(job: DecksJob): Decks {
     }));
   });
 
-  const banks = isAnyHeld ? banksOf(before, held, grid) : null;
+  const banks = isAnyHeld ? banksOf(before, heldCells, grid) : null;
   /** The levels of `cells` as ground. */
   const laid = (cells: DeckCells, levels: Levels) => {
     const ground = new Float64Array(before.length);
@@ -928,7 +940,12 @@ export function decks(job: DecksJob): Decks {
       symmetry,
       grid,
     );
-    const without = widened(nested(cells, grid), held, [], grid);
+    const without = widened(
+      withShores(nested(cells, grid), grid),
+      held,
+      [],
+      grid,
+    );
     /** The level of a place, on its own side of the water. */
     const levelAt = ({ x, z, isDry }: (typeof places)[number]) => {
       let least = Number.POSITIVE_INFINITY;

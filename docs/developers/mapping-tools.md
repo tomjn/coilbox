@@ -306,11 +306,11 @@ Decks turns hills and lakes of metal into flat decks with straight slopes betwee
 
 The deck that most of the dry ground is on stays as high as it is, and the others are whole steps above or below it. Land comes to lie at least a quarter of a step above the water, and the floor of a lake at least half a step below it.
 
-Edges run along the plates of Metal or at 45 degrees to them. A deck is at least 384 elmos wide. Ground that is narrower goes down by a step or joins the deck beside it, and a narrow stream is filled. The panel says so if more than half of the water goes.
+Edges run along the plates of Metal or at 45 degrees to them. A deck is at least 384 elmos wide, and so is the land between a lake and a deck above the lowest. Ground that is narrower goes down by a step or joins the deck beside it, and a narrow stream is filled. The panel says so if more than half of the water goes.
 
 - Each start position and metal spot gets flat ground, on its own side of the water. The panel counts those that have no room for it, for example two that are close together with a high wall between them.
 - Ramps and paths keep their own heights. The panel counts the ramps with an end that no longer meets the ground. Decks makes no ramps itself. After you select Keep, look at the [Passable](#layers) layer, and move those ramps or draw new [ones](#ramps).
-- Ground that is not metal stays as it is, and so do terrain tiles. The metal beside it comes to it in one slope, 88 elmos wide. Next to a high hill of soil that slope can be steeper than the Angle.
+- Ground that is not metal stays as it is, and so do terrain tiles. The metal beside it comes to it in one slope, 256 elmos wide. A start or a metal spot on that slope does not stand flat, and the panel counts it.
 - A picture of your own does not count as metal, whatever it shows. Metal that only a ramp or a path has does not count either.
 
 With Mirror what I place on, every side gets the same decks. On a map whose sides differ, they are those of the side that changes most. Decks is off with a symmetry of three or more sides or at an angle of your own, because its copies do not lie on the plates.

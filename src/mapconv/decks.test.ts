@@ -465,6 +465,17 @@ describe("the range of the map", () => {
   });
 });
 
+test("a high deck keeps away from a lake", () => {
+  const map = mapOf((x, z) => {
+    if (x < 768 && z >= 512 && z < 1536) return -90;
+    return x < 1664 && z >= 768 && z < 1280 ? 176 : 60;
+  });
+  const row = elmos(built(map)).subarray(128 * SIDE, 129 * SIDE);
+  expect(row[7 * CELL + 8]).toBeCloseTo(60, 1);
+  expect(row[8 * CELL]).toBeCloseTo(60, 1);
+  expect(row[10 * CELL + 8]).toBeCloseTo(176, 1);
+});
+
 test("a deck of three by three cells goes, and a lake of that size stays", () => {
   const square = (height: number) =>
     mapOf((x, z) =>
@@ -473,6 +484,19 @@ test("a deck of three by three cells goes, and a lake of that size stays", () =>
   const middle = 120 * SIDE + 120;
   expect(elmos(built(square(176)))[middle]).toBeCloseTo(60, 1);
   expect(elmos(built(square(-60)))[middle]).toBeLessThan(-50);
+});
+
+test("a small pit in the floor of a lake is filled, and a large one stays", () => {
+  const floor = (half: number) => {
+    const map = mapOf((x, z) => {
+      const away = Math.max(Math.abs(x - 1024), Math.abs(z - 1024));
+      if (away < half) return -190;
+      return away < 768 ? -70 : 60;
+    });
+    return elmos(built(map))[128 * SIDE + 128];
+  };
+  expect(floor(256)).toBeCloseTo(floor(0), 1);
+  expect(floor(512)).toBeCloseTo(floor(0) - FIRST_STEP, 1);
 });
 
 test("it says when most of the water is gone", () => {
