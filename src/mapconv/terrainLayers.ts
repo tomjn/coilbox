@@ -39,6 +39,8 @@ export const BLOCKED_RGB: Rgb = [192, 38, 211];
 /** Ground it can stand on but not drive to from the largest area. */
 export const CUT_OFF_RGB: Rgb = [250, 204, 21];
 const PASS_ALPHA = 160;
+/** Ground that the chosen start gets to before any other. */
+export const LAND_RGB: Rgb = [56, 189, 248];
 
 function picture(
   cellsX: number,
@@ -90,6 +92,19 @@ export function paintPassable(
     if (labels[i] === largest) return [BLOCKED_RGB, 0];
     return [CUT_OFF_RGB, PASS_ALPHA];
   });
+}
+
+/** The cells of one start (`startComparison.ts`). */
+export function paintLand(
+  owner: Int16Array,
+  start: number,
+  cellsX: number,
+  cellsZ: number,
+): TerrainPicture {
+  return picture(cellsX, cellsZ, (i) => [
+    LAND_RGB,
+    owner[i] === start ? PASS_ALPHA : 0,
+  ]);
 }
 
 export function paintTerrain(job: TerrainJob): TerrainPicture {

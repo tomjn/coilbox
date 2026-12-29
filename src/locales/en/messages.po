@@ -1035,6 +1035,11 @@ msgstr "{0, plural, one {# source} other {# sources}}"
 msgid "{0, plural, one {# spot has metal farther than the extractor radius from its centre. The widest reaches {widest} elmos.} other {# spots have metal farther than the extractor radius from their centre. The widest reaches {widest} elmos.}}"
 msgstr "{0, plural, one {# spot has metal farther than the extractor radius from its centre. The widest reaches {widest} elmos.} other {# spots have metal farther than the extractor radius from their centre. The widest reaches {widest} elmos.}}"
 
+#. placeholder {0}: start.spots.length
+#: src/mapconv/pages/components/StartTable.tsx
+msgid "{0, plural, one {# spot} other {# spots}}"
+msgstr "{0, plural, one {# spot} other {# spots}}"
+
 #. placeholder {0}: lost.boxesCut
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "{0, plural, one {# start box is cut to the new edge.} other {# start boxes are cut to the new edge.}}"
@@ -1765,6 +1770,10 @@ msgstr "{already, plural, one {# already was.} other {# already were.}}"
 msgid "{already, plural, one {Put it back} other {Put them back}}"
 msgstr "{already, plural, one {Put it back} other {Put them back}}"
 
+#: src/mapconv/pages/components/StartTable.tsx
+msgid "{amount} behind"
+msgstr "{amount} behind"
+
 #: src/content/pages/components/MapRecords.tsx
 msgid "{amount} elmos"
 msgstr "{amount} elmos"
@@ -1772,6 +1781,10 @@ msgstr "{amount} elmos"
 #: src/lego/loadoutFamily.ts
 msgid "{amount} left"
 msgstr "{amount} left"
+
+#: src/mapconv/pages/components/StartTable.tsx
+msgid "{amount} longer"
+msgstr "{amount} longer"
 
 #: src/lego/loadoutFamily.ts
 msgid "{amount} over"
@@ -9330,6 +9343,10 @@ msgstr "About Coilbox"
 msgid "About commands per minute"
 msgstr "About commands per minute"
 
+#: src/mapconv/pages/components/StartTable.tsx
+msgid "About comparing the starts"
+msgstr "About comparing the starts"
+
 #: src/mapconv/pages/SettingsSection.tsx
 msgid "About compression"
 msgstr "About compression"
@@ -13639,6 +13656,7 @@ msgstr "Builders, factories, sensors and transports"
 #: src/content/pages/components/BuildTreeDrawer.tsx
 #: src/lego/buildingPlans.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #: src/scenario/validate.ts
 msgid "Building"
 msgstr "Building"
@@ -14304,6 +14322,10 @@ msgstr "Cannot go"
 #: src/runlite/unitLimit.ts
 msgid "Cannot launch without unit data"
 msgstr "Cannot launch without unit data"
+
+#: src/mapconv/pages/components/StartTable.tsx
+msgid "Cannot reach one"
+msgstr "Cannot reach one"
 
 #: src/conquest/mapEditor/FactionForm.tsx
 #: src/conquest/mapEditor/LocationPanel.tsx
@@ -16669,6 +16691,10 @@ msgstr "Compare loadouts"
 msgid "Compare p99 with"
 msgstr "Compare p99 with"
 
+#: src/mapconv/pages/components/StartTable.tsx
+msgid "Compare the starts"
+msgstr "Compare the starts"
+
 #: src/uberstress/pages/RunPage.tsx
 msgid "Compare to"
 msgstr "Compare to"
@@ -17540,6 +17566,10 @@ msgstr "Could not check your router"
 #: src/blueprint/useWidgetFiles.ts
 msgid "Could not collect what the widget saved: {detail}"
 msgstr "Could not collect what the widget saved: {detail}"
+
+#: src/mapconv/pages/components/StartTable.tsx
+msgid "Could not compare the starts: {error}"
+msgstr "Could not compare the starts: {error}"
 
 #: src/play/engineConfirmation.ts
 msgid "Could not confirm that engine {engineLabel} is installed: {why}"
@@ -20429,6 +20459,10 @@ msgstr "Each field change and equipped weapon is written into its unit's own fil
 msgid "Each field change is written into its unit's own file. Coilbox keeps the original of every file it changes until you undo or accept."
 msgstr "Each field change is written into its unit's own file. Coilbox keeps the original of every file it changes until you undo or accept."
 
+#: src/mapconv/pages/components/StartTable.tsx
+msgid "Each figure is compared with that of the best start. A difference as small as those between the two sides of a symmetric map is not marked."
+msgstr "Each figure is compared with that of the best start. A difference as small as those between the two sides of a symmetric map is not marked."
+
 #: src/content/pages/components/PlayerMatchFigures.tsx
 msgid "Each figure is the total for the army {playerName} controlled, divided by the match's minutes, averaged over the games counted. The average is the mean of each game's own rate, with the median beside it."
 msgstr "Each figure is the total for the army {playerName} controlled, divided by the match's minutes, averaged over the games counted. The average is the mean of each game's own rate, with the median beside it."
@@ -20735,6 +20769,7 @@ msgstr "Ellipsoid"
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "elmos"
 msgstr "elmos"
@@ -21817,6 +21852,7 @@ msgid "Extraction depth"
 msgstr "Extraction depth"
 
 #: src/mapconv/pages/components/ExtractorFields.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 msgid "Extractor"
 msgstr "Extractor"
 
@@ -26908,6 +26944,10 @@ msgstr "Kamikaze trigger distance"
 msgid "kbot"
 msgstr "kbot"
 
+#: src/mapconv/pages/components/StartTable.tsx
+msgid "Kbot"
+msgstr "Kbot"
+
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Kbot speed"
 msgstr "Kbot speed"
@@ -27257,6 +27297,11 @@ msgstr "Knee bend"
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Lanczos"
 msgstr "Lanczos"
+
+#: src/mapconv/pages/components/StartTable.tsx
+msgctxt "ground on a map"
+msgid "Land"
+msgstr "Land"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "Land built"
@@ -29664,6 +29709,7 @@ msgstr "metal"
 #: src/mapconv/pages/components/mapTools.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 msgid "Metal"
@@ -29673,6 +29719,14 @@ msgstr "Metal"
 msgctxt "ground texture"
 msgid "Metal"
 msgstr "Metal"
+
+#: src/mapconv/pages/components/StartTable.tsx
+msgid "Metal a second"
+msgstr "Metal a second"
+
+#: src/mapconv/pages/components/StartTable.tsx
+msgid "Metal and land are what a start gets to before any other, as {unitName} travels. What two starts get to at about the same time is nobody's."
+msgstr "Metal and land are what a start gets to before any other, as {unitName} travels. What two starts get to at about the same time is nobody's."
 
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/UnitStatsTable.tsx
@@ -31805,6 +31859,10 @@ msgstr "No duplicates found."
 #: src/multiplayer/chat/EmojiPicker.tsx
 msgid "No emoji match \"{query}\"."
 msgstr "No emoji match \"{query}\"."
+
+#: src/mapconv/pages/components/StartTable.tsx
+msgid "No enemy"
+msgstr "No enemy"
 
 #: src/multiplayer/battle/contentBlock.ts
 msgid "No engine"
@@ -35649,6 +35707,10 @@ msgstr "Other units"
 #: src/content/unitFieldNotes.ts
 msgid "Other units cannot shove this one out of the way while it is holding its ground."
 msgstr "Other units cannot shove this one out of the way while it is holding its ground."
+
+#: src/mapconv/pages/components/StartTable.tsx
+msgid "Others can"
+msgstr "Others can"
 
 #: src/multiplayer/LobbyStatusButton.tsx
 msgid "Others see you as away until you turn this off."
@@ -40728,6 +40790,14 @@ msgstr "Room password"
 msgid "Room port"
 msgstr "Room port"
 
+#: src/mapconv/pages/components/StartTable.tsx
+msgid "Room to build"
+msgstr "Room to build"
+
+#: src/mapconv/pages/components/StartTable.tsx
+msgid "Room to build is the share of the ground within {elmos} elmos of the start where the building fits. A circle of that size has room for one of each of the game's buildings."
+msgstr "Room to build is the share of the ground within {elmos} elmos of the start where the building fits. A circle of that size has room for one of each of the game's buildings."
+
 #: src/direct/LanRooms.tsx
 msgid "Rooms on this network will not be listed, but you can still join one by address."
 msgstr "Rooms on this network will not be listed, but you can still join one by address."
@@ -44904,12 +44974,14 @@ msgstr "Start"
 
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 msgctxt "starting place"
 msgid "Start"
 msgstr "Start"
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 msgid "start {number}"
 msgstr "start {number}"
 
@@ -45272,6 +45344,10 @@ msgstr "starts at {value}"
 #: src/content/unitFieldNotes.ts
 msgid "Starts cloaked"
 msgstr "Starts cloaked"
+
+#: src/mapconv/pages/components/StartTable.tsx
+msgid "Starts in the same start box are allies. Every other start is an enemy."
+msgstr "Starts in the same start box are allies. Every other start is an enemy."
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 msgid "Starts locked"
@@ -46006,6 +46082,10 @@ msgstr "Talk it over in {0}, which is in your chat list."
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "tank"
 msgstr "tank"
+
+#: src/mapconv/pages/components/StartTable.tsx
+msgid "Tank"
+msgstr "Tank"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Tank speed"
@@ -54914,6 +54994,14 @@ msgstr "Waterline"
 #: src/content/unitFieldNotes.ts
 msgid "Waterline (presence only)"
 msgstr "Waterline (presence only)"
+
+#: src/mapconv/pages/components/StartTable.tsx
+msgid "Way to an enemy, kbot"
+msgstr "Way to an enemy, kbot"
+
+#: src/mapconv/pages/components/StartTable.tsx
+msgid "Way to an enemy, tank"
+msgstr "Way to an enemy, tank"
 
 #: src/scenario/validate.ts
 msgid "Waypoint"
