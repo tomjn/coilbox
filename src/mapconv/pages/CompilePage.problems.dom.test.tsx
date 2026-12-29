@@ -73,6 +73,13 @@ vi.mock("@picoframe/frame", async () => {
 });
 vi.mock("../bindings", () => ({
   mcReadMapinfoSettings: () => Promise.reject(new Error("not mocked")),
+  mcReadVentMark: async () => ({
+    width: 1,
+    height: 1,
+    previewWidth: 1,
+    previewHeight: 1,
+    rgba: btoa("\x00\x00\x00\x00"),
+  }),
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => ({}),
   mcReadSkybox: async () => ({ dataUrl: null }),
