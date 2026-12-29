@@ -139,8 +139,12 @@ export function useWeather({
     () => ({ tiles, symmetry, materials }),
     [tiles, symmetry, materials],
   );
+  // Before that it is not known whether there is metal that the last result does not hold.
   const isExact =
-    made !== null && isSameSetting(made, setting) && made.bare === bare;
+    materialsReady &&
+    made !== null &&
+    isSameSetting(made, setting) &&
+    made.bare === bare;
   const error =
     failed && failed.bare === bare && isSameSetting(failed, setting)
       ? failed.why
@@ -188,6 +192,7 @@ export function useWeather({
     [isAfter, made, under],
   );
   const isFollowed =
+    materialsReady &&
     isSameGround &&
     left.current !== null &&
     isSameSetting(left.current.setting, setting);

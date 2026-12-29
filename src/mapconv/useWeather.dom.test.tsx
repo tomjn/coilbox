@@ -4,7 +4,7 @@ import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { RULES_ON } from "./autoGround";
 import { NO_PAINT, type Painted, PLANE } from "./groundPaint";
-import type { AutoGround } from "./mapDoc";
+import type { AutoGround, MapPatch } from "./mapDoc";
 import type { LaidMaterials } from "./materialsAt";
 import { heightsOf } from "./playability";
 import { useWeather } from "./useWeather";
@@ -45,6 +45,11 @@ const PLAIN: LaidMaterials = {
 const METAL_RULES: AutoGround = {
   ...RULES_ON,
   slopes: { ...RULES_ON.slopes, material: "metal" },
+};
+
+const PATCH: MapPatch = {
+  ...{ id: "a", name: "a", picture: "a.png", x: 128, z: 128 },
+  ...{ sizeX: 64, sizeZ: 64, angle: 0, blend: 0 },
 };
 
 const mount = (materials: LaidMaterials, more: object = {}) => {
@@ -98,6 +103,9 @@ it("starts again when metal comes, and with it when something of the ground chan
       rulesOff: new Map(),
       paint: paintOf("sand"),
     },
+    { ...PLAIN, landforms: paintOf("metal") },
+    { ...PLAIN, landforms: paintOf("metal"), patches: [PATCH] },
+    { ...PLAIN, landforms: paintOf("metal"), patches: [] },
   ];
   let count = 1;
   for (const materials of changes) {
@@ -125,6 +133,30 @@ it("starts only while Weather is chosen and the paint has been read", async () =
   expect(hook.result.current.busy).toBe(true);
   await isDone(hook);
   expect(m.jobs).toHaveLength(1);
+});
+
+it("has nothing of an older result while the paint is not read", async () => {
+  const hook = mount(PLAIN);
+  act(() => hook.result.current.show());
+  await isDone(hook);
+  const { weathering, preview } = hook.result.current;
+  expect(weathering).not.toBeNull();
+  expect(preview).not.toBeNull();
+  hook.change({ materialsReady: false });
+  expect(hook.result.current.weathering).toBeNull();
+  expect(hook.result.current.preview).toBeNull();
+  hook.change({ materialsReady: true });
+  expect(hook.result.current.weathering).toBe(weathering);
+  expect(hook.result.current.preview).not.toBeNull();
+  // Also of one that the brush goes on towards after a stroke.
+  const changes = new Int32Array(65 * 65);
+  act(() => {
+    hook.result.current.onWeathered(changes);
+    hook.change({ changes, heights: { bare: ground(), under: FIRST.under } });
+  });
+  expect(hook.result.current.weathering).toBe(weathering);
+  hook.change({ materialsReady: false });
+  expect(hook.result.current.weathering).toBeNull();
 });
 
 it("has nothing for the brush where all is held, and drops what was asked", async () => {
