@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   edgeNoise,
+  fall,
   LandformHeights,
   landformRect,
   layLandforms,
@@ -152,6 +153,68 @@ describe("a path", () => {
       heightAt(40, -50, [flipped]),
       5,
     );
+  });
+});
+
+describe("the rough edge at a joint of two pieces", () => {
+  const rough = { strength: 30, size: 64, seed: 1 };
+  const path = { ...PATH, width: 64, side: 64, amount: 100, rough };
+  // The first piece is along a row of samples.
+  const start = at(200, 504);
+  const corner = at(520, 504);
+  const words = (landform: Path) => {
+    const on = new Uint16Array(129 * 129).fill(32768);
+    const grid = { width: 129, height: 129 };
+    layLandforms(on, grid, { low: LOW, high: HIGH }, [landform]);
+    return on;
+  };
+
+  it.each([
+    ["less than 90 degrees to the right", at(720, 700)],
+    ["less than 90 degrees to the left", at(720, 300)],
+    ["more than 90 degrees to the right", at(320, 700)],
+    ["more than 90 degrees to the left", at(320, 300)],
+  ])("is mirrored on a copy where it turns %s", (_, end) => {
+    const points = [start, corner, end];
+    const own = words({ ...path, points });
+    const copy = words({
+      ...path,
+      points: points.map((one) => ({ ...one, x: 1024 - one.x })),
+      flip: true,
+    });
+    const apart = own.map((word, n) => {
+      const x = n % 129;
+      return Math.abs(word - copy[n - x + 128 - x]);
+    });
+    expect(Math.max(...apart)).toBeLessThanOrEqual(1);
+  });
+
+  it.each([
+    ["right", at(320, 700)],
+    ["left", at(320, 300)],
+  ])(
+    "has no step where it turns by more than 90 degrees to the %s",
+    (_, end) => {
+      const points = [start, corner, end];
+      // In line with the first piece, past the corner.
+      const beside = [-0.01, 0.01].map((z) =>
+        heightAt(corner.x + 60, corner.z + z, [{ ...path, points }]),
+      );
+      expect(Math.abs(beside[0] - beside[1])).toBeLessThan(0.1);
+    },
+  );
+
+  it("is on the side of the sample where a straight path only seems to turn", () => {
+    // The pieces are 9.6 by 12.8 elmos, which has no exact number.
+    const on = words({ ...path, points: [at(0, 0), at(480, 640)] });
+    for (let s = 80; s < 800; s += 80)
+      for (const a of [-40, 40]) {
+        const share = fall(8 + rough.strength * edgeNoise(s, a, rough), 64);
+        const [x, z] = [(s * 3 - a * 4) / 40, (s * 4 + a * 3) / 40];
+        if (x < 0 || z < 0) continue;
+        const height = LOW + (on[z * 129 + x] / 65535) * (HIGH - LOW);
+        expect(height).toBeCloseTo(100 * share, 1);
+      }
   });
 });
 

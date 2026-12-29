@@ -90,6 +90,25 @@ interface Span {
   height: [number, number];
 }
 
+/** How a sample lies beside the line of a piece: below 0 on its left as the path goes. */
+const crossOf = ({ from, to }: Piece, x: number, z: number) =>
+  (to.x - from.x) * (z * STEP - from.z) - (to.z - from.z) * (x * STEP - from.x);
+
+/** A turn between two pieces of a path up to this, for each elmo of their lengths, is rounding.
+ *  On a map of 16,384 elmos that is about 1e-12. */
+const NO_TURN = 1e-9;
+
+/** Whether a sample whose nearest place is the joint of two pieces is left of the path. It is
+ *  on the outer side of the turn, wherever that is from either piece. */
+function isLeftOfJoint(first: Piece, second: Piece, x: number, z: number) {
+  const turn =
+    (first.to.x - first.from.x) * (second.to.z - second.from.z) -
+    (first.to.z - first.from.z) * (second.to.x - second.from.x);
+  return Math.abs(turn) <= NO_TURN * first.length * second.length
+    ? crossOf(first, x, z) < 0
+    : turn > 0;
+}
+
 /** The place `k` of the way from `b` to `c` on the curve that goes through both. */
 function onCurve(
   [a, b, c, d]: readonly [MapPoint, MapPoint, MapPoint, MapPoint],
@@ -317,11 +336,19 @@ function visitPath(
         along[at] = start + length * t;
         spanOf[at] = span;
         const cross = dx * pz - dz * px;
-        // Round an end of the path it goes evenly through 0, or the edge would step there.
-        const isEnd =
-          (n === 0 && t === 0) || (n === pieces.length - 1 && t === 1);
         const d = Math.sqrt(away);
-        beside[at] = isEnd ? cross / length : cross < 0 ? -d : d;
+        // The number of the piece before the joint that is nearest.
+        const joint = t === 0 ? n - 1 : t === 1 ? n : null;
+        if (joint === -1 || joint === pieces.length - 1)
+          // Round an end of the path it goes evenly through 0, or the edge would step there.
+          beside[at] = cross / length;
+        else {
+          const isLeft =
+            joint === null
+              ? cross < 0
+              : isLeftOfJoint(pieces[joint], pieces[joint + 1], x, z);
+          beside[at] = isLeft ? -d : d;
+        }
       }
   }
   const { mode, side, rough, amount, height, flip = false } = path;
