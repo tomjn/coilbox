@@ -4,6 +4,7 @@
  * shader (`materialShader.ts`) and Compile in Rust, each for the colours of the ground.
  */
 
+import type { MaterialKind } from "./bindings";
 import {
   PAINT_SQUARE,
   PAINT_STEP,
@@ -42,6 +43,26 @@ export interface GroundParts {
   /** The materials of ramps and paths, and the paint over them. */
   landforms: Painted;
   paint: Painted;
+}
+
+/** Coilbox's own materials that are metal, by their ids, which are their kinds. A picture that
+ *  the author added is not known to be metal. */
+export const METAL: readonly MaterialKind[] = ["metal"];
+
+/** The materials of a ground, without its heights and tiles. */
+export type LaidMaterials = Omit<GroundParts, "heights" | "tiles">;
+
+/** Whether metal can lie anywhere on a ground. */
+export function hasMetal(ground: LaidMaterials): boolean {
+  const { cover, rules, landforms, paint } = ground;
+  const isMetal = (id: string | undefined) => METAL.some((kind) => kind === id);
+  return (
+    isMetal(cover) ||
+    RULES.some((name) => rules?.[name].on && isMetal(rules[name].material)) ||
+    [landforms, paint].some(
+      ({ order, squares }) => squares.size > 0 && order.some(isMetal),
+    )
+  );
 }
 
 /** The elmos on either side that the slope of a place is measured over. */

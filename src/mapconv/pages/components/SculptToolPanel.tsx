@@ -35,7 +35,7 @@ function WeatherWholeMap() {
         size="sm"
         variant="outline"
         className="h-7 px-2"
-        disabled={weatherOff || whyNot !== null || asked}
+        disabled={weatherOff || whyNot !== null || asked || weather.isHeld}
         onClick={weather.show}
       >
         {isWaiting && <Loader2 className="motion-safe:animate-spin" />}
@@ -48,6 +48,13 @@ function WeatherWholeMap() {
         >
           <Loader2 size={12} className="motion-safe:animate-spin" />
           <Trans>Working out how the ground wears</Trans>
+        </p>
+      )}
+      {weather.isHeld && (
+        <p role="status" className="text-xs text-muted-foreground">
+          <Trans>
+            All the land is metal or terrain tiles, which do not wear.
+          </Trans>
         </p>
       )}
       {weather.error && (

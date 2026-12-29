@@ -10859,6 +10859,10 @@ msgstr ""
 msgid "All tags"
 msgstr ""
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "All the land is metal or terrain tiles, which do not wear."
+msgstr ""
+
 #: src/uberstress/pages/HistoryPage.tsx
 msgid "All types"
 msgstr ""

@@ -13427,6 +13427,11 @@ msgstr "Wszystkie ustawienia"
 msgid "All tags"
 msgstr "Wszystkie tagi"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "All the land is metal or terrain tiles, which do not wear."
+msgstr "Cały ląd to metal lub kafelki terenu, które nie ulegają erozji."
+
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
 msgid "All types"
