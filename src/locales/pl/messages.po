@@ -7217,8 +7217,9 @@ msgid "{radius} elmos"
 msgstr "{radius} elmo"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "{rampsOff, plural, one {# ramp has an end that does not meet the ground.} other {# ramps have an end that does not meet the ground.}}"
-msgstr ""
+msgstr "{rampsOff, plural, one {# rampa ma koniec, który nie styka się z gruntem.} few {# rampy mają koniec, który nie styka się z gruntem.} many {# ramp ma koniec, który nie styka się z gruntem.} other {# rampy ma koniec, który nie styka się z gruntem.}}"
 
 #: src/content/pages/components/CommandRateChart.tsx
 #, fuzzy
@@ -7791,8 +7792,9 @@ msgid "{skippedTotal} cannot be deleted and will be left alone."
 msgstr "Nie można usunąć: {skippedTotal}, zostaną nietknięte."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "{sloped, plural, one {# start or metal spot is not on flat ground.} other {# starts or metal spots are not on flat ground.}}"
-msgstr ""
+msgstr "{sloped, plural, one {# pozycja startowa lub punkt metalu nie leży na płaskim gruncie.} few {# pozycje startowe lub punkty metalu nie leżą na płaskim gruncie.} many {# pozycji startowych lub punktów metalu nie leży na płaskim gruncie.} other {# pozycji startowej lub punktu metalu nie leży na płaskim gruncie.}}"
 
 #: src/workshop/project.ts
 #, fuzzy
@@ -23082,21 +23084,25 @@ msgid "Deck height"
 msgstr "Wysokość pokładu"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "Decks"
-msgstr ""
+msgstr "Pokłady"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgctxt "the ground"
 msgid "Decks"
-msgstr ""
+msgstr "Pokłady"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "Decks lie along the map, and this symmetry is at an angle to it."
-msgstr ""
+msgstr "Pokłady biegną wzdłuż mapy, a ta symetria leży do niej pod kątem."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Decks preview"
-msgstr ""
+msgstr "Podgląd pokładów"
 
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
@@ -37452,8 +37458,9 @@ msgid "More scenario actions"
 msgstr "Więcej akcji scenariusza"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "More than half of the water is gone."
-msgstr ""
+msgstr "Zniknęła ponad połowa wody."
 
 #: src/home/zones/ResumeRail.tsx
 #, fuzzy
@@ -40266,8 +40273,9 @@ msgid "No parent (top level)"
 msgstr "Bez rodzica (najwyższy poziom)"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "No part of the metal is wide enough for a deck."
-msgstr ""
+msgstr "Żadna część metalu nie jest dość szeroka na pokład."
 
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -56194,9 +56202,10 @@ msgid "Step"
 msgstr "Krok"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgctxt "between two decks"
 msgid "Step"
-msgstr ""
+msgstr "Stopień"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -65397,8 +65406,9 @@ msgid "Turn the selected tiles"
 msgstr "Obróć zaznaczone kafelki"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "Turn the whole map into decks"
-msgstr ""
+msgstr "Zamień całą mapę w pokłady"
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy

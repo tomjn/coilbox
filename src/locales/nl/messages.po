@@ -7217,8 +7217,9 @@ msgid "{radius} elmos"
 msgstr "{radius} elmo"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "{rampsOff, plural, one {# ramp has an end that does not meet the ground.} other {# ramps have an end that does not meet the ground.}}"
-msgstr ""
+msgstr "{rampsOff, plural, one {# helling heeft een uiteinde dat niet op de grond aansluit.} other {# hellingen hebben een uiteinde dat niet op de grond aansluit.}}"
 
 #: src/content/pages/components/CommandRateChart.tsx
 #, fuzzy
@@ -7791,8 +7792,9 @@ msgid "{skippedTotal} cannot be deleted and will be left alone."
 msgstr "{skippedTotal} kunnen niet worden verwijderd en blijven staan."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "{sloped, plural, one {# start or metal spot is not on flat ground.} other {# starts or metal spots are not on flat ground.}}"
-msgstr ""
+msgstr "{sloped, plural, one {# startpositie of metaalplek ligt niet op vlakke grond.} other {# startposities of metaalplekken liggen niet op vlakke grond.}}"
 
 #: src/workshop/project.ts
 #, fuzzy
@@ -23082,21 +23084,25 @@ msgid "Deck height"
 msgstr "Dekhoogte"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "Decks"
-msgstr ""
+msgstr "Dekken"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgctxt "the ground"
 msgid "Decks"
-msgstr ""
+msgstr "Dekken"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "Decks lie along the map, and this symmetry is at an angle to it."
-msgstr ""
+msgstr "Dekken lopen langs de kaart en deze symmetrie staat daar schuin op."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Decks preview"
-msgstr ""
+msgstr "Voorbeeld van dekken"
 
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
@@ -37452,8 +37458,9 @@ msgid "More scenario actions"
 msgstr "Meer scenarioacties"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "More than half of the water is gone."
-msgstr ""
+msgstr "Meer dan de helft van het water is weg."
 
 #: src/home/zones/ResumeRail.tsx
 #, fuzzy
@@ -40266,8 +40273,9 @@ msgid "No parent (top level)"
 msgstr "Geen ouder (bovenste niveau)"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "No part of the metal is wide enough for a deck."
-msgstr ""
+msgstr "Geen deel van het metaal is breed genoeg voor een dek."
 
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -56194,9 +56202,10 @@ msgid "Step"
 msgstr "Stap"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgctxt "between two decks"
 msgid "Step"
-msgstr ""
+msgstr "Trede"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -65397,8 +65406,9 @@ msgid "Turn the selected tiles"
 msgstr "De geselecteerde tegels draaien"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "Turn the whole map into decks"
-msgstr ""
+msgstr "De hele kaart in dekken veranderen"
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy

@@ -7217,8 +7217,9 @@ msgid "{radius} elmos"
 msgstr "{radius} elmos"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "{rampsOff, plural, one {# ramp has an end that does not meet the ground.} other {# ramps have an end that does not meet the ground.}}"
-msgstr ""
+msgstr "{rampsOff, plural, one {# ράμπα έχει άκρο που δεν συναντά το έδαφος.} other {# ράμπες έχουν άκρο που δεν συναντά το έδαφος.}}"
 
 #: src/content/pages/components/CommandRateChart.tsx
 #, fuzzy
@@ -7791,8 +7792,9 @@ msgid "{skippedTotal} cannot be deleted and will be left alone."
 msgstr "{skippedTotal} δεν μπορούν να διαγραφούν και θα μείνουν ως έχουν."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "{sloped, plural, one {# start or metal spot is not on flat ground.} other {# starts or metal spots are not on flat ground.}}"
-msgstr ""
+msgstr "{sloped, plural, one {# θέση εκκίνησης ή σημείο μετάλλου δεν είναι σε επίπεδο έδαφος.} other {# θέσεις εκκίνησης ή σημεία μετάλλου δεν είναι σε επίπεδο έδαφος.}}"
 
 #: src/workshop/project.ts
 #, fuzzy
@@ -23082,21 +23084,25 @@ msgid "Deck height"
 msgstr "Ύψος καταστρώματος"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "Decks"
-msgstr ""
+msgstr "Καταστρώματα"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgctxt "the ground"
 msgid "Decks"
-msgstr ""
+msgstr "Καταστρώματα"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "Decks lie along the map, and this symmetry is at an angle to it."
-msgstr ""
+msgstr "Τα καταστρώματα ακολουθούν τις πλευρές του χάρτη, και αυτή η συμμετρία είναι υπό γωνία."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Decks preview"
-msgstr ""
+msgstr "Προεπισκόπηση καταστρωμάτων"
 
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
@@ -37452,8 +37458,9 @@ msgid "More scenario actions"
 msgstr "Περισσότερες επιλογές σεναρίου"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "More than half of the water is gone."
-msgstr ""
+msgstr "Πάνω από το μισό νερό χάθηκε."
 
 #: src/home/zones/ResumeRail.tsx
 #, fuzzy
@@ -40266,8 +40273,9 @@ msgid "No parent (top level)"
 msgstr "Χωρίς γονικό (ανώτερο επίπεδο)"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "No part of the metal is wide enough for a deck."
-msgstr ""
+msgstr "Κανένα μέρος του μετάλλου δεν είναι αρκετά πλατύ για κατάστρωμα."
 
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -56194,9 +56202,10 @@ msgid "Step"
 msgstr "Βήμα"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgctxt "between two decks"
 msgid "Step"
-msgstr ""
+msgstr "Βήμα"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -65397,8 +65406,9 @@ msgid "Turn the selected tiles"
 msgstr "Περιστροφή των επιλεγμένων πλακιδίων"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "Turn the whole map into decks"
-msgstr ""
+msgstr "Μετατροπή όλου του χάρτη σε καταστρώματα"
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy

@@ -7217,8 +7217,9 @@ msgid "{radius} elmos"
 msgstr "{radius} elmo"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "{rampsOff, plural, one {# ramp has an end that does not meet the ground.} other {# ramps have an end that does not meet the ground.}}"
-msgstr ""
+msgstr "{rampsOff, plural, other {有 # 个坡道的一端与地面不相接。}}"
 
 #: src/content/pages/components/CommandRateChart.tsx
 #, fuzzy
@@ -7791,8 +7792,9 @@ msgid "{skippedTotal} cannot be deleted and will be left alone."
 msgstr "{skippedTotal} 个无法删除，将保持不变。"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "{sloped, plural, one {# start or metal spot is not on flat ground.} other {# starts or metal spots are not on flat ground.}}"
-msgstr ""
+msgstr "{sloped, plural, other {有 # 个出生点或金属点不在平地上。}}"
 
 #: src/workshop/project.ts
 #, fuzzy
@@ -23082,21 +23084,25 @@ msgid "Deck height"
 msgstr "甲板高度"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "Decks"
-msgstr ""
+msgstr "平台"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgctxt "the ground"
 msgid "Decks"
-msgstr ""
+msgstr "平台"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "Decks lie along the map, and this symmetry is at an angle to it."
-msgstr ""
+msgstr "平台沿地图的边排列，而此对称是斜的。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Decks preview"
-msgstr ""
+msgstr "平台预览"
 
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
@@ -37452,8 +37458,9 @@ msgid "More scenario actions"
 msgstr "更多场景操作"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "More than half of the water is gone."
-msgstr ""
+msgstr "超过一半的水消失了。"
 
 #: src/home/zones/ResumeRail.tsx
 #, fuzzy
@@ -40266,8 +40273,9 @@ msgid "No parent (top level)"
 msgstr "无父级（顶层）"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "No part of the metal is wide enough for a deck."
-msgstr ""
+msgstr "金属没有足够宽的部分来做平台。"
 
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -56194,9 +56202,10 @@ msgid "Step"
 msgstr "步长"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgctxt "between two decks"
 msgid "Step"
-msgstr ""
+msgstr "级高"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -65397,8 +65406,9 @@ msgid "Turn the selected tiles"
 msgstr "旋转选中的图块"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
 msgid "Turn the whole map into decks"
-msgstr ""
+msgstr "将整张地图变成平台"
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy

@@ -363,6 +363,17 @@ describe("starts and metal spots", () => {
     expect(sloped).toBe(0);
   });
 
+  test("one beside a wall of two steps gets more room", () => {
+    const map = mapOf((x, z) =>
+      x >= 512 && x < 1536 && z >= 512 && z < 1536 ? 292 : 60,
+    );
+    // The slope of the wall would reach 152 elmos out from it.
+    const place = { x: 380, z: 1000 };
+    const { moves, sloped } = decks(jobOf(map, { places: [place] }));
+    expect(unevenAt(elmos(laid(map, moves)), place)).toBeLessThan(NEAR);
+    expect(sloped).toBe(0);
+  });
+
   test("they stay on their side of the water", () => {
     const { moves } = decks(jobOf(ROUGH, { places }));
     const [before, after] = [elmos(ROUGH), elmos(laid(ROUGH, moves))];
@@ -433,7 +444,7 @@ describe("with a symmetry", () => {
 
 describe("the range of the map", () => {
   test("Min and Max height hold, and a deck that is past them is left out", () => {
-    const [low, high] = [-20, 200];
+    const [low, high] = [-20, 240];
     const map = mapOf(rough, SIDE, low, high);
     const { moves } = decks(jobOf(map));
     const before = elmos(map);
@@ -442,7 +453,7 @@ describe("the range of the map", () => {
       expect(own).toBeGreaterThan(low - NEAR);
       expect(own).toBeLessThan(high + NEAR);
     }
-    // The highest deck is at 176 and not cut off at 200.
+    // The highest deck is at 176 and not cut off at 240.
     const after = elmos(laid(map, moves));
     expect(Math.max(...after)).toBeCloseTo(176, 0);
   });
