@@ -214,6 +214,14 @@ export function castOf(
   return { reach, amount };
 }
 
+/** How much further than its radius Weather sets soil down. */
+const SOIL_REACH = 1.6;
+/** Out to the radius all soil is set down at one pace, which is this share of that of the cuts
+ *  in the middle, and beyond it tapers off. By then about as much is set down as is cut. Faster
+ *  towards the middle, it would make the foot of a hill steeper than a unit can climb. */
+const SOIL_EVEN = 3;
+const SOIL_PACE = 0.55;
+
 /** One stroke of the brush, from when it is pressed until it is let go. */
 export class Stroke {
   /** The heights of the whole map as the stroke leaves them. */
@@ -326,7 +334,7 @@ export class Stroke {
     const { worn, moved, words, shares } = this;
     const samples: number[] = [];
     const before: { worn: number; moved: number; word: number }[] = [];
-    const rects = this.over(places, radius, shape, (at, share) => {
+    const wear = (at: number, share: number) => {
       const had = worn[at];
       const has = Math.min(1, had + share * by);
       if (has === had) return 0;
@@ -334,7 +342,19 @@ export class Stroke {
       before.push({ worn: had, moved: moved[at], word: words[at] });
       worn[at] = has;
       return (has - had) * whole(at);
-    });
+    };
+    const rects = [
+      ...this.over(places, radius, shape, (at, share) =>
+        whole(at) > 0 ? 0 : wear(at, share),
+      ),
+      // Soil runs on past the ground that it was cut from. The foot of a hill is at the edge of
+      // a brush as large as the hill, which has no share there.
+      ...this.over(places, radius * SOIL_REACH, shape, (at, share) =>
+        whole(at) > 0
+          ? wear(at, SOIL_PACE * Math.min(1, share * SOIL_EVEN))
+          : 0,
+      ),
+    ];
     // Free again now. Where each sample is in the two lists, from 1.
     samples.forEach((at, n) => {
       shares[at] = n + 1;
