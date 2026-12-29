@@ -14,8 +14,12 @@
  * 4. A corner of a cell is rusty by `isRusty`. The state of a cell is a bit for each corner:
  *    1 north west, 2 north east, 4 south west and 8 south east. Two cells side by side
  *    share two corners, so rust runs on from one to the next.
- * 5. The cell is `state * 16 + design`, where the design is the top four bits of a hash. So a
- *    state is a row of the picture, a design is a column, and north west is the first of both.
+ * 5. The cell is `state * 16 + design`. So a state is a row of the picture, a design is a
+ *    column, and north west is the first of both.
+ * 6. The design is by `designAt`, which lays the ground out as a deck. What goes on over the
+ *    side of a cell lies beside what it goes on into: designs 0 to 2 are channels from west to
+ *    east, from north to south and where the two cross, 3 and 4 are one long plate, and 5 to 8
+ *    are one plate of two by two. Each of 9 to 15 stands alone.
  */
 
 import type { MapPoint, Material } from "./mapDoc";
@@ -35,7 +39,6 @@ const LARGE = { bits: 3, seed: 1507 };
 const SMALL = { bits: 2, seed: 1508 };
 /** A corner above this is rusty. A higher limit is less rust. */
 const LIMIT = 32500;
-const DESIGN_SEED = 3;
 
 export function hash(x: number, y: number, seed: number): number {
   let n =
@@ -69,6 +72,52 @@ function noise(
 export const isRusty = (x: number, y: number): boolean =>
   noise(x, y, LARGE) * 2 + noise(x, y, SMALL) * 4 > LIMIT;
 
+/** The designs of a cell that stands alone, by the kind of its section: light, mixed or dark.
+ *  A hatch (14) and vents (13) are one in sixteen of these, and most cells do not stand alone. */
+const SINGLE = [
+  [9, 9, 9, 9, 10, 10, 12, 12, 9, 9, 15, 10, 9, 14, 13, 9],
+  [9, 9, 10, 10, 11, 11, 12, 12, 15, 15, 9, 10, 11, 14, 13, 9],
+  [11, 11, 11, 11, 9, 12, 12, 11, 10, 10, 11, 9, 11, 15, 13, 12],
+];
+/** Of sixteen blocks of two by two cells, how many are one deck plate. In the others each row is
+ *  one long plate for so many in sixteen, or two cells that stand alone. */
+const DECK = [10, 5, 1];
+const LONG = [7, 9, 11];
+
+/**
+ * The deck is cut in sections by straight channels, about 8 cells apart. There is one for each
+ * eighth line, 0 to 3 cells after it, by a hash. Those from north to south start and end at one
+ * from west to east, and are elsewhere in each row of sections.
+ *
+ * It takes 4.3 hashes on average and 8 at the most. Take each only where this does.
+ */
+export function designAt(x: number, y: number): number {
+  const [insideX, insideY] = [x & 7, y & 7];
+  const channelY = hash(y >> 3, 0, 1601) >>> 30;
+  const row = (y >> 3) - (insideY < channelY ? 1 : 0);
+  const channelX = hash(x >> 3, row, 1602) >>> 30;
+  if (insideY === channelY) {
+    // The channel above ends at this one, and the one below starts at it.
+    const above = hash(x >> 3, row - 1, 1602) >>> 30;
+    return insideX === channelX || insideX === above ? 2 : 0;
+  }
+  if (insideX === channelX) return 1;
+  const column = (x >> 3) - (insideX < channelX ? 1 : 0);
+  const kind = [0, 1, 1, 2][hash(column, row, 1603) >>> 30];
+  // A block that a channel goes through has cells that stand alone.
+  if ((insideX ^ 1) !== channelX && (insideY ^ 1) !== channelY) {
+    if (hash(x >> 1, y >> 1, 1604) >>> 28 < DECK[kind])
+      return 5 + (x & 1) + 2 * (y & 1);
+    if (hash(x >> 1, y, 1605) >>> 28 < LONG[kind]) return 3 + (x & 1);
+  }
+  const single = (x: number, y: number) => SINGLE[kind][hash(x, y, 3) >>> 28];
+  const own = single(x, y);
+  // Hatches, vents and open panels do not lie beside their like.
+  return own >= 13 && (own === single(x - 1, y) || own === single(x, y - 1))
+    ? 9
+    : own;
+}
+
 /** The number of the cell in the picture that the cell at a column and a row of the ground
  *  shows, counted along its rows from the north west. */
 export function cellAt(x: number, y: number): number {
@@ -77,7 +126,7 @@ export function cellAt(x: number, y: number): number {
     (Number(isRusty(x + 1, y)) << 1) |
     (Number(isRusty(x, y + 1)) << 2) |
     (Number(isRusty(x + 1, y + 1)) << 3);
-  return state * CELLS + (hash(x, y, DESIGN_SEED) >>> 28);
+  return state * CELLS + designAt(x, y);
 }
 
 /** That of the cell at a place on the map. */
@@ -125,8 +174,8 @@ export function cellFault(
  * `materialMap` has a layer for each state from `cellLayer` on, and in it the 16 designs of
  * that state, four to a row (`cutCells`). The ground's shader has no room for a texture of
  * their own. What a slope reaches past the side of a cell comes from other designs of the
- * same state, whose sides are alike, and the smallest mip is the mean colour of the state. So
- * the ground stays calm where a cell is smaller than a pixel.
+ * same state, and the smallest mip is the mean colour of the state. So the ground stays calm
+ * where a cell is smaller than a pixel.
  *
  * A place is clamped to the middles of the outer pixels, as Compile does. The slopes are those
  * of the place before it is cut into cells, or a line would show at each cell.
@@ -152,13 +201,45 @@ ivec4 cellNoise( ivec2 at, int bits, uint seed ) {
   return ( northWest * ( side - east ) + northEast * east ) * ( side - south )
     + ( southWest * ( side - east ) + southEast * east ) * south;
 }
+/** The designs of a cell that stands alone, sixteen for each kind of section. */
+const int cellSingle[ 48 ] = int[ 48 ](
+  9, 9, 9, 9, 10, 10, 12, 12, 9, 9, 15, 10, 9, 14, 13, 9,
+  9, 9, 10, 10, 11, 11, 12, 12, 15, 15, 9, 10, 11, 14, 13, 9,
+  11, 11, 11, 11, 9, 12, 12, 11, 10, 10, 11, 9, 11, 15, 13, 12
+);
+int cellTop( ivec2 at, uint seed, int bits ) {
+  return int( cellHash( at, seed ) >> ( 32 - bits ) );
+}
+int cellDesign( ivec2 at ) {
+  ivec2 eighth = at >> 3;
+  ivec2 inside = at & 7;
+  int channelY = cellTop( ivec2( eighth.y, 0 ), 1601u, 2 );
+  int row = eighth.y - ( inside.y < channelY ? 1 : 0 );
+  int channelX = cellTop( ivec2( eighth.x, row ), 1602u, 2 );
+  if ( inside.y == channelY ) {
+    int above = cellTop( ivec2( eighth.x, row - 1 ), 1602u, 2 );
+    return inside.x == channelX || inside.x == above ? 2 : 0;
+  }
+  if ( inside.x == channelX ) return 1;
+  int column = eighth.x - ( inside.x < channelX ? 1 : 0 );
+  int kind = ( cellTop( ivec2( column, row ), 1603u, 2 ) + 1 ) >> 1;
+  if ( ( inside.x ^ 1 ) != channelX && ( inside.y ^ 1 ) != channelY ) {
+    if ( cellTop( at >> 1, 1604u, 4 ) < ivec3( 10, 5, 1 )[ kind ] ) return 5 + ( at.x & 1 ) + 2 * ( at.y & 1 );
+    if ( cellTop( ivec2( at.x >> 1, at.y ), 1605u, 4 ) < ivec3( 7, 9, 11 )[ kind ] ) return 3 + ( at.x & 1 );
+  }
+  int own = cellSingle[ kind * 16 + cellTop( at, 3u, 4 ) ];
+  if ( own < 13 ) return own;
+  bool isTwice = own == cellSingle[ kind * 16 + cellTop( at - ivec2( 1, 0 ), 3u, 4 ) ]
+    || own == cellSingle[ kind * 16 + cellTop( at - ivec2( 0, 1 ), 3u, 4 ) ];
+  return isTwice ? 9 : own;
+}
 vec3 cellColour( vec2 place, vec2 stepX, vec2 stepY ) {
   vec2 corner = floor( place );
   ivec2 at = ivec2( corner );
   ivec4 rust = cellNoise( at, ${LARGE.bits}, ${LARGE.seed}u ) * 2 + cellNoise( at, ${SMALL.bits}, ${SMALL.seed}u ) * 4;
   ivec4 rusty = ivec4( greaterThan( rust, ivec4( ${LIMIT} ) ) );
   int state = rusty.x | ( rusty.y << 1 ) | ( rusty.z << 2 ) | ( rusty.w << 3 );
-  int design = int( cellHash( at, ${DESIGN_SEED}u ) >> 28 );
+  int design = cellDesign( at );
   vec2 inside = clamp( place - corner, ${0.5 / CELL_SIDE}, ${1 - 0.5 / CELL_SIDE} );
   vec2 spot = ( vec2( design & 3, design >> 2 ) + inside ) / 4.0;
   return textureGrad( materialMap, vec3( spot, cellLayer + float( state ) ), stepX / 4.0, stepY / 4.0 ).rgb;

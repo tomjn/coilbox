@@ -10,9 +10,12 @@
 
 use crate::splat::{smooth, smoothstep, unit, value, voronoi, Cell};
 
+mod grain;
 mod metal;
+mod plates;
 mod ribs;
 
+pub use grain::grain;
 pub use metal::{metal, SIDE as METAL_SIDE};
 pub use ribs::metal_ribs;
 

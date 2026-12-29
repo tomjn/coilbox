@@ -18,7 +18,7 @@ mod paint;
 pub const FOLDER: &str = ".materials";
 
 /// Raise this when a small picture would be another than before.
-const VERSION: u32 = 2;
+const VERSION: u32 = 3;
 
 /// The side of a small picture. It is a piece at full size, because all of a picture that has
 /// nothing in it that stands out is one colour from afar.
@@ -108,6 +108,13 @@ fn png(picture: &RgbImage) -> Result<Vec<u8>, String> {
         .write_to(&mut bytes, ImageFormat::Png)
         .map_err(|e| format!("could not write the picture: {e}"))?;
     Ok(bytes.into_inner())
+}
+
+/// The picture of the grain that the Metal look has close up. It is no material.
+pub fn grain() -> Result<Vec<u8>, String> {
+    let side = paint::SIDE as u32;
+    let picture = RgbImage::from_raw(side, side, paint::grain());
+    png(&picture.expect("there are bytes for each pixel"))
 }
 
 /// Small pictures of coilbox's own in the thumbnail cache, by name.

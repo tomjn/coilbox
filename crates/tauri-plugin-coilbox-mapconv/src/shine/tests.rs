@@ -34,6 +34,7 @@ fn try_compile(dir: &Path, shinemap: bool) -> Result<(), String> {
     let opts = serde_json::from_value(opts).unwrap();
     apply(
         &opts,
+        None,
         Over::default(),
         &dir.join("maps"),
         &Cancel::default(),
@@ -238,7 +239,7 @@ fn laid_ground(
         patches: Some(&patches),
         materials: Some(&materials),
     };
-    apply(&opts, over, &dir.join("maps"), &Cancel::default()).unwrap();
+    apply(&opts, None, over, &dir.join("maps"), &Cancel::default()).unwrap();
     named(&dir).map(|_| texture(&dir))
 }
 

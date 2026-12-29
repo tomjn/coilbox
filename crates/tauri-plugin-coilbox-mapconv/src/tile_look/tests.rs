@@ -292,7 +292,10 @@ fn a_look_has_the_files_of_its_world_and_no_look_takes_them_away() {
     write(&root, Some(&core_prime)).unwrap();
     assert!(files(&root).contains("maps/space.dds"));
     write(&root, Some(&of("coilbox metal"))).unwrap();
-    assert_eq!(files(&root), names(&["maps/metal_space.dds", RECORD_FILE]));
+    assert_eq!(
+        files(&root),
+        names(&["maps/metal_detail.png", "maps/metal_space.dds", RECORD_FILE])
+    );
     write(&root, Some(&of("coilbox desert"))).unwrap();
     assert_eq!(files(&root), names(&[]));
 

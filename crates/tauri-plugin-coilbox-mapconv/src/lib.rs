@@ -9,6 +9,7 @@
 
 mod archive;
 mod auto_ground;
+mod bands;
 mod brush_shapes;
 mod custom_features;
 mod decompile;
@@ -502,10 +503,16 @@ fn read_map_texture(path: &Path, resource: &str) -> Option<String> {
             (dir, name)
         }
         // A project not yet compiled has no mapinfo.lua to name it.
-        None if resource == "detailTex" => (
-            nearby_dirs(path.parent()?).swap_remove(0),
-            mapinfo_write::FLAT_DETAIL.to_string(),
-        ),
+        None if resource == "detailTex" => {
+            let dir = nearby_dirs(path.parent()?).swap_remove(0);
+            let has_grain = mapinfo_write::GRAIN.is_in(&dir);
+            let name = if has_grain {
+                tile_look::GRAIN_FILE
+            } else {
+                mapinfo_write::FLAT_DETAIL
+            };
+            (dir, name.to_string())
+        }
         None => return None,
     };
     let rel = sanitize_rel(&name)?;
@@ -1539,7 +1546,13 @@ fn prepare(
         cancel.check()?;
     }
     ta_glow::write(archive::archive_root(cwd), vent_mark.as_ref())?;
+    let had_look = archive::archive_root(cwd)
+        .join(tile_look::RECORD_FILE)
+        .is_file();
     tile_look::write(archive::archive_root(cwd), look.as_ref())?;
+    if look.is_some() || had_look {
+        mapinfo_write::GRAIN.name(cwd, mapinfo_write::GRAIN.is_in(cwd))?;
+    }
 
     // From the bottom to the top.
     let mut layers: Vec<Box<dyn Layer + '_>> = Vec::new();
@@ -1603,8 +1616,15 @@ fn prepare(
     }
     let (opts, drawn) = ground_pass::apply(opts, &layers, folder, prints, cwd, cancel)?;
     drop(layers);
+    let over = shine::Over {
+        tiles: tiles.as_ref(),
+        patches: patches.as_ref(),
+        materials: materials.as_ref(),
+    };
+    let mut small = None;
     let opts = match drawn {
         Some(ground_pass::Drawn { ground, author }) => {
+            small = shine::small_ground(&ground, &opts, over);
             let changed = author.map(|author| mip_levels::Changed::new(&author, &ground, cancel));
             let changed = changed.transpose()?;
             let holes = || mip_holes::holes(&ground);
@@ -1630,12 +1650,7 @@ fn prepare(
     minimap::check_lobby_pictures(&opts, cwd)?;
     // After the check above, which is about the author's own files.
     let opts = heightmap::apply(opts, height_convert, cwd)?;
-    let over = shine::Over {
-        tiles: tiles.as_ref(),
-        patches: patches.as_ref(),
-        materials: materials.as_ref(),
-    };
-    shine::apply(&opts, over, cwd, cancel)?;
+    shine::apply(&opts, small, over, cwd, cancel)?;
     let written = sidecar::compiled_files(&opts.out_suffix);
     project_files::clear_links(written.map(|name| cwd.join(name)))?;
     Ok(opts)

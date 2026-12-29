@@ -121,14 +121,21 @@ impl Ground<'_> {
 
     /// The whole picture at a smaller size, without its holes.
     pub fn thumbnail(&self, width: u32, height: u32) -> RgbImage {
-        let (across, down) = self.size;
+        self.thumbnail_of(0..self.size.1, (width, height))
+    }
+
+    /// The same for some rows of its pixels.
+    pub fn thumbnail_of(&self, rows: Range<u32>, (width, height): (u32, u32)) -> RgbImage {
+        let (across, down) = (self.size.0, rows.end - rows.start);
+        let line = across as usize * self.channels;
+        let pixels = &self.pixels[rows.start as usize * line..rows.end as usize * line];
         let wrong = "there are pixels for its size";
         if self.channels == 4 {
-            let picture = ImageBuffer::<Rgba<u8>, _>::from_raw(across, down, &*self.pixels);
+            let picture = ImageBuffer::<Rgba<u8>, _>::from_raw(across, down, pixels);
             let small = imageops::thumbnail(&picture.expect(wrong), width, height);
             DynamicImage::from(small).into_rgb8()
         } else {
-            let picture = ImageBuffer::<Rgb<u8>, _>::from_raw(across, down, &*self.pixels);
+            let picture = ImageBuffer::<Rgb<u8>, _>::from_raw(across, down, pixels);
             imageops::thumbnail(&picture.expect(wrong), width, height)
         }
     }

@@ -42,6 +42,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::archive::archive_root;
 use crate::auto_ground::{RuleLine, Rules};
+use crate::bands::bands;
 use crate::ground_paint::Layers;
 use crate::landforms::Landform;
 use crate::luapatch::{apply, Key, Mode, Val};
@@ -1262,8 +1263,15 @@ fn bc3(img: &RgbaImage, next: fn(&RgbaImage) -> RgbaImage) -> Vec<u8> {
             level = Cow::Owned(next(&level));
         }
         let (w, h) = (level.width() as usize, level.height() as usize);
-        let mut blocks = vec![0u8; format.compressed_size(w, h)];
-        format.compress(level.as_raw(), w, h, params, &mut blocks);
+        // Each block of 4 by 4 pixels is packed by itself.
+        let parts = bands(h.div_ceil(4), |rows| {
+            let (first, end) = (rows.start * 4, (rows.end * 4).min(h));
+            let mut blocks = vec![0u8; format.compressed_size(w, end - first)];
+            let pixels = &level.as_raw()[first * w * 4..end * w * 4];
+            format.compress(pixels, w, end - first, params, &mut blocks);
+            blocks
+        });
+        let mut blocks = parts.concat();
         flip_level(&mut blocks, w, h);
         out.extend_from_slice(&blocks);
     }
