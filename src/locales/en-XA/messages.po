@@ -10280,6 +10280,10 @@ msgstr ""
 msgid "Add setting"
 msgstr ""
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+msgid "Add shape"
+msgstr ""
+
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 msgid "Add spawn"
 msgstr ""
@@ -25539,6 +25543,7 @@ msgid "Image or video"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
@@ -39327,6 +39332,7 @@ msgstr ""
 #: src/lego/pages/components/BuildMenuSection.tsx
 #: src/lego/pages/components/BuiltBySection.tsx
 #: src/lego/pages/components/ProportionsPanel.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/multiplayer/battle/MemberRow.tsx
@@ -42188,6 +42194,7 @@ msgstr ""
 msgid "Select a map"
 msgstr ""
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/usePatchToolState.ts
 #: src/mapconv/useMaterials.ts

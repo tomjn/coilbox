@@ -38,6 +38,7 @@ export function useProblems({
   unfitSpots,
   featuresInSmf,
   featuresFile,
+  ground,
   heights,
   heightmapError,
   tileFaults,
@@ -86,6 +87,8 @@ export function useProblems({
 > & {
   /** The features file the compile will take, empty for none. */
   featuresFile: string;
+  /** The ground picture. */
+  ground: string;
   outDir: string;
   outSuffix: string;
   folder: string;
@@ -100,6 +103,8 @@ export function useProblems({
   problems: Problem[];
   /** The metal spots that no extractor can be built on. */
   spotFaults: SpotFaults;
+  /** Whether the map was decompiled. */
+  decompiled: boolean;
 } {
   const [read, setRead] = useState<{
     outDir: string;
@@ -122,6 +127,7 @@ export function useProblems({
     images,
     metalmap: sources.metalmap.trim(),
     featuresFile,
+    ground,
     folder,
   });
   const active = texture !== null;
@@ -320,5 +326,5 @@ export function useProblems({
     projectId,
     featureNames,
   ]);
-  return { problems, spotFaults };
+  return { problems, spotFaults, decompiled: facts?.decompiled ?? false };
 }

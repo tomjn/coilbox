@@ -37,7 +37,7 @@ The line at the bottom left of the stage gives the place under the pointer. x go
 4. Type 500 in Radius and 50 in Strength. Press Enter after each number you type.
 5. Put the pointer at x 1000, z 1000. Hold the left mouse button down for about a second, and let go.
 
-The hill rises for as long as you hold the button, and so does its copy. The height at the bottom left changes when you let go and move the pointer. To make both hills exactly as high as in this guide, use Level:
+The hill rises for as long as you hold the button, and so does its copy. The height at the bottom left rises with it. To make both hills exactly as high as in this guide, use Level:
 
 6. Select Level, and type 260 in Height.
 7. Put the pointer at x 1000, z 1000 again. The hill under it is higher now, so the numbers may have changed although you did not move. Hold the button down for about three seconds.
@@ -55,7 +55,7 @@ If a stroke goes wrong, select Undo at the top of the tools. One stroke is one s
 1. Select Lower, and choose Round in the list of shapes.
 2. Type 1000 in Radius and 7 in Strength.
 3. Put the pointer on the dashed line in the middle of the map, at x 2048, z 2048. Hold the button for about three seconds, and let go.
-4. Move the pointer a little and read the height at the middle of the lake. It should be between -160 and -60. If it is higher, hold the button there a little longer. If it is lower, undo and try again.
+4. Read the height at the middle of the lake. It should be between -160 and -60. If it is higher, hold the button there a little longer. If it is lower, undo and try again.
 
 Water stands at height 0, so the ground below that is under water. This lake is too deep for tanks.
 

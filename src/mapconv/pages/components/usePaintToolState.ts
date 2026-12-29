@@ -16,6 +16,7 @@ import {
   type RuleName,
 } from "../../mapDoc";
 import { isMaterialKind, materialsOf } from "../../materialEdits";
+import { useChosenShape } from "../../useBrushShapes";
 import type { MaterialsState } from "../../useMaterials";
 import type { SculptedGround } from "../../useStrokes";
 import {
@@ -101,9 +102,15 @@ export function usePaintToolState({
     FIRST_PAINT_BRUSH,
   );
   const { radius, strength, angle, angleWay } = saved;
+  const { list, read } = useChosenShape(saved.shape);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the ring is drawn anew once it is read
   const shape = useMemo<ShapeChoice<PaintShape>>(
-    () => ({ shape: asShapeOf(PAINT_SHAPES, saved.shape), angle, angleWay }),
-    [saved.shape, angle, angleWay],
+    () => ({
+      shape: asShapeOf(PAINT_SHAPES, saved.shape, list),
+      angle,
+      angleWay,
+    }),
+    [saved.shape, angle, angleWay, list, read],
   );
   const { painted, paintReady, paint, error } = ground;
   const { rulesOff, rulesReady, keepOff } = ground;

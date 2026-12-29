@@ -7,6 +7,7 @@
  * on its own in `problems.test.ts`, and the reads from disk in Rust.
  */
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -33,6 +34,9 @@ const m = vi.hoisted(() => ({
   size: { width: 1024, height: 1024 },
   /** The texture cannot be read. */
   broken: false,
+  decompiled: false,
+  /** The ground pictures that were asked about. */
+  grounds: [] as unknown[],
   heights: { heights: null as Heights | null, error: null },
   /** What the game's units are, or null while they are read. */
   defs: null as { units: Record<string, object>; moveDefs: [] } | null,
@@ -69,6 +73,13 @@ vi.mock("@picoframe/frame", async () => {
 });
 vi.mock("../bindings", () => ({
   mcReadMapinfoSettings: () => Promise.reject(new Error("not mocked")),
+  mcReadVentMark: async () => ({
+    width: 1,
+    height: 1,
+    previewWidth: 1,
+    previewHeight: 1,
+    rgba: btoa("\x00\x00\x00\x00"),
+  }),
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => ({}),
   mcReadSkybox: async () => ({ dataUrl: null }),
@@ -79,7 +90,9 @@ vi.mock("../bindings", () => ({
   mcReadMapDoc: async () => ({ text: m.docText }),
   mcWriteMapDoc: async () => {},
   mcReadMetalLayout: async () => ({ spots: [] }),
-  mcInspectProject: async () => ({
+  mcInspectProject: async ({ opts }: { opts: { ground?: string } }) => ({
+    ...(m.grounds.push(opts.ground) && {}),
+    decompiled: m.decompiled,
     images: {},
     mapinfo: { entries: [], teams: [] },
     mirroredMetal: null,
@@ -256,6 +269,8 @@ afterEach(() => {
   m.missing = [];
   m.problems = null;
   m.broken = false;
+  m.decompiled = false;
+  m.grounds = [];
   m.size = { width: 1024, height: 1024 };
   m.heights = { heights: null, error: null };
   m.defs = null;
@@ -418,5 +433,42 @@ describe("the problems list", () => {
     m.defs = units(89);
     again();
     await gone();
+  });
+});
+
+describe("the threshold of an empty field", () => {
+  const compression = { ...GOOD, openSections: ["compression"] };
+  const threshold = () =>
+    screen.getByRole("spinbutton", { name: /Threshold/ }) as HTMLInputElement;
+  const inspected = () =>
+    waitFor(() => expect(m.grounds).toContain("/m/texture.png"), {
+      timeout: 3000,
+    });
+
+  it("is 0 for a decompiled map", async () => {
+    m.decompiled = true;
+    show(compression);
+    await waitFor(() => expect(threshold().placeholder).toBe("0"), {
+      timeout: 3000,
+    });
+    expect(threshold().value).toBe("");
+    expect(m.grounds).toContain("/m/texture.png");
+  });
+
+  it("is 0 for a map with a mark on its ground", async () => {
+    m.docText = JSON.stringify({
+      version: 1,
+      ventMark: "/m/vent.png",
+      features: [{ name: "GeoVent", x: 64, z: 64, rot: 0 }],
+    });
+    show(compression);
+    await waitFor(() => expect(threshold().placeholder).toBe("0"));
+  });
+
+  it("is that of mapcompile for any other", async () => {
+    show(compression);
+    await inspected();
+    await act(async () => {});
+    expect(threshold().placeholder).toBe("0.8");
   });
 });
