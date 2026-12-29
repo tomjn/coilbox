@@ -13,6 +13,9 @@ vi.mock("../../metalGrid", () => ({
   }),
 }));
 
+const layer = vi.hoisted(() => vi.fn((..._: unknown[]) => null));
+vi.mock("@/lib/useHeatmapLayer", () => ({ useHeatmapSceneLayer: layer }));
+
 function Chips({ typemap = "", vegmap = "" }) {
   const layers = useGroundMapSwitches({
     handle: null,
@@ -30,6 +33,14 @@ const chip = (name: string) => screen.getByRole("button", { name });
 afterEach(cleanup);
 
 describe("the Type map and Grass chips", () => {
+  it("lie on the water where the ground is under it (issue #7415)", () => {
+    render(<Chips />);
+    expect(layer.mock.calls.map(([, options]) => options)).toEqual([
+      { onWater: true },
+      { onWater: true },
+    ]);
+  });
+
   it("are off with no file", () => {
     render(<Chips />);
     expect(chip("Type map").getAttribute("aria-disabled")).toBe("true");

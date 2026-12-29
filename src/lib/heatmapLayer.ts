@@ -36,6 +36,7 @@ uniform sampler2D relief;
 uniform float reliefScale;
 uniform float reliefBias;
 uniform bool hasRelief;
+uniform float waterLevel;
 varying vec2 vHeatUv;
 #ifdef FINE_GRID
 ${FINE_GRID_VERTEX}
@@ -55,6 +56,7 @@ void main() {
   reliefAt = vHeatUv * reliefUv.xy + reliefUv.zw;
 #endif
   if ( hasRelief ) lifted.y += texture2D( relief, reliefAt ).x * reliefScale + reliefBias;
+  lifted.y = max( lifted.y, waterLevel );
   gl_Position = projectionMatrix * modelViewMatrix * vec4( lifted, 1.0 );
 }`;
 
@@ -73,6 +75,17 @@ void main() {
 #endif
   #include <colorspace_fragment>
 }`;
+
+/** Below any ground, so that nothing is lifted to it. */
+const NO_WATER = -1e9;
+
+export interface HeatmapLayerOptions {
+  /**
+   * Lie on the water where the ground is under it and the water is shown. The
+   * water covers what lies on its bed, however clear it is.
+   */
+  onWater?: boolean;
+}
 
 export interface HeatmapLayer {
   root: THREE.Group;
@@ -131,7 +144,10 @@ export function followRelief(
   };
 }
 
-export function createHeatmapLayer(handle: MapScene3D): HeatmapLayer {
+export function createHeatmapLayer(
+  handle: MapScene3D,
+  { onWater = false }: HeatmapLayerOptions = {},
+): HeatmapLayer {
   const root = new THREE.Group();
   root.name = HEATMAP_ROOT_NAME;
   handle.scene.add(root);
@@ -143,6 +159,7 @@ export function createHeatmapLayer(handle: MapScene3D): HeatmapLayer {
   const ownGeometry = terrain ? null : flatPlane(handle);
   const geometry = terrain ? terrain.geometry : ownGeometry;
   const { fineGrid } = handle;
+  const water = onWater ? handle.water : undefined;
 
   const material = new THREE.ShaderMaterial({
     vertexShader: VERTEX,
@@ -153,6 +170,7 @@ export function createHeatmapLayer(handle: MapScene3D): HeatmapLayer {
       reliefScale: { value: terrain?.material.displacementScale ?? 0 },
       reliefBias: { value: terrain?.material.displacementBias ?? 0 },
       hasRelief: { value: reliefMap !== null },
+      waterLevel: { value: NO_WATER },
       ...fineGrid?.uniforms,
       ...(fineGrid && {
         planeSize: {
@@ -176,6 +194,16 @@ export function createHeatmapLayer(handle: MapScene3D): HeatmapLayer {
     // The bounds of either grid are not where the shader puts it.
     if (fineGrid) mesh.frustumCulled = false;
     followRelief(mesh, material, terrain);
+    if (water) {
+      const follow = mesh.onBeforeRender;
+      mesh.onBeforeRender = (...args) => {
+        follow.apply(mesh, args);
+        material.uniforms.waterLevel.value = water.visible
+          ? water.position.y
+          : NO_WATER;
+        material.uniformsNeedUpdate = true;
+      };
+    }
     root.add(mesh);
     return mesh;
   };

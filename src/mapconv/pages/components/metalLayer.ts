@@ -72,6 +72,8 @@ export interface MetalLayer {
 
 export function createMetalLayer(deps: MetalLayerDeps): MetalLayer {
   const { handle } = deps;
+  // Not on the water, as other layers are. The discs and rings stand on the bed, and from the
+  // side the picture would lie apart from them.
   const heat = createHeatmapLayer(handle);
   const root = new THREE.Group();
   root.name = ROOT_NAME;

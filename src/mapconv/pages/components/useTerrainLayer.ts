@@ -42,7 +42,7 @@ export function useTerrainLayer(
   /** Whether `heights` is about to be replaced. */
   settling = false,
 ): string | null {
-  const layer = useHeatmapSceneLayer(handle);
+  const layer = useHeatmapSceneLayer(handle, { onWater: true });
   const [error, setError] = useState<string | null>(null);
   // How many drags are over. One that was given up leaves its last picture, and the heights
   // that would replace it do not change.

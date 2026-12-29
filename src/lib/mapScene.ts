@@ -44,6 +44,9 @@ export interface MapScene3D {
    * disposes it. Absent on the map-free grid, which is flat.
    */
   terrain?: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+  /** The sheet of water. It is hidden while the view shows none. Absent on the map-free
+   *  grid. */
+  water?: THREE.Object3D;
   /** The heights the terrain is displaced by, for what is stood on it. Absent
    *  until the preview has them. */
   ground?: FeatureGround;

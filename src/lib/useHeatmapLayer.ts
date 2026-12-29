@@ -12,25 +12,30 @@
 import { useEffect, useState } from "react";
 
 import type { HeatField } from "./heatField";
-import { createHeatmapLayer, type HeatmapLayer } from "./heatmapLayer";
+import {
+  createHeatmapLayer,
+  type HeatmapLayer,
+  type HeatmapLayerOptions,
+} from "./heatmapLayer";
 import type { HeatKind } from "./heatRamp";
 import type { MapScene3D } from "./mapScene";
 
 /** An empty heatmap layer on the scene, disposed with it. */
 export function useHeatmapSceneLayer(
   handle: MapScene3D | null,
+  { onWater }: HeatmapLayerOptions = {},
 ): HeatmapLayer | null {
   const [layer, setLayer] = useState<HeatmapLayer | null>(null);
   useEffect(() => {
     if (!handle) return;
-    const built = createHeatmapLayer(handle);
+    const built = createHeatmapLayer(handle, { onWater });
     setLayer(built);
     return () => {
       built.dispose();
       setLayer(null);
       handle.render();
     };
-  }, [handle]);
+  }, [handle, onWater]);
   return layer;
 }
 

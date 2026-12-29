@@ -192,6 +192,32 @@ describe("lying on the terrain", () => {
   });
 });
 
+describe("under water", () => {
+  const levelOf = (mesh: THREE.Mesh) => {
+    (mesh.onBeforeRender as () => void)();
+    return (mesh.material as THREE.ShaderMaterial).uniforms.waterLevel.value;
+  };
+
+  it("lies on the water that is shown, and on the bed without it", () => {
+    const { handle } = scene();
+    const water = new THREE.Mesh();
+    handle.water = water;
+    const { root } = createHeatmapLayer(handle, { onWater: true });
+    expect(levelOf(meshOf(root))).toBe(0);
+    water.position.y = -0.5;
+    expect(levelOf(meshOf(root))).toBe(-0.5);
+    water.visible = false;
+    expect(levelOf(meshOf(root))).toBeLessThan(-1e6);
+  });
+
+  it("stays on the bed for a layer that does not ask for the water", () => {
+    const { handle } = scene();
+    handle.water = new THREE.Mesh();
+    const { root } = createHeatmapLayer(handle);
+    expect(levelOf(meshOf(root))).toBeLessThan(-1e6);
+  });
+});
+
 describe("what is drawn", () => {
   it("draws nothing, and makes no texture, for no field or an empty one", () => {
     const { handle, render } = scene();
