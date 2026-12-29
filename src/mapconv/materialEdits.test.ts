@@ -50,7 +50,10 @@ describe("the materials in the document", () => {
     [{ picture: undefined }, "picture must be text"],
     [{ tileSize: 0 }, "tileSize must be above 0"],
     [{ angle: "30" }, "angle must be a number"],
-    [{ detail: "mud" }, "detail must be one of rock, pebbles, ground, shore"],
+    [
+      { detail: "mud" },
+      "detail must be one of rock, pebbles, ground, shore, none",
+    ],
   ])("are refused with %j", (over, why) => {
     const text = JSON.stringify({
       materials: { list: [{ ...CLAY, ...over }] },
@@ -141,7 +144,7 @@ it("coilbox's own are those of the contract", () => {
     ["rock", "rock"],
     ["snow", "ground"],
     ["seabed", "shore"],
-    ["metal", "rock"],
+    ["metal", "none"],
   ]);
   expect(addedMaterial("Clay", "a").id).toMatch(/^[0-9a-f-]{36}$/);
 });

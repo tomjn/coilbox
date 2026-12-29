@@ -4,14 +4,26 @@
  */
 import { cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { DetailTiles } from "../../bindings";
+import type { DetailTiles, GroundMaterials } from "../../bindings";
 import { defaultGroundDetail, type GroundDetail } from "../../groundDetail";
+import { emptyMapDoc } from "../../mapDoc";
+import {
+  builtInMaterial,
+  coverWith,
+  detailMaterials,
+} from "../../materialEdits";
 import { useGroundPreview } from "./useGroundPreview";
 
-const m = vi.hoisted(() => ({ asked: [] as { tiles?: unknown }[] }));
+const m = vi.hoisted(() => ({
+  asked: [] as { tiles?: unknown }[],
+  textures: [] as { materials?: GroundMaterials }[],
+}));
 
 vi.mock("../../bindings", () => ({
-  mcGroundTextures: async () => ({ layers: [], closeUp: null, foreign: [] }),
+  mcGroundTextures: async (args: { materials?: GroundMaterials }) => {
+    m.textures.push(args);
+    return { layers: [], closeUp: null, foreign: [] };
+  },
   mcImageInfo: async () => ({}),
   mcGroundWeights: async (args: { tiles?: unknown }) => {
     m.asked.push(args);
@@ -22,6 +34,7 @@ vi.mock("../../bindings", () => ({
 afterEach(() => {
   cleanup();
   m.asked = [];
+  m.textures = [];
 });
 
 const placed = (x: number): DetailTiles => ({
@@ -56,6 +69,28 @@ describe("useGroundPreview", () => {
     const moved = placed(256);
     rerender({ revision: "2", tiles: moved });
     expect(m.asked.map((a) => a.tiles)).toEqual([first, moved]);
+  });
+
+  it("asks for the textures again when another material covers the map", () => {
+    const covered = (kind: "grass" | "snow") => {
+      const material = builtInMaterial(kind, `.materials/${kind}.png`);
+      return detailMaterials(coverWith(emptyMapDoc(), material), "/m");
+    };
+    const { rerender } = renderHook(
+      (kind: "grass" | "snow") =>
+        useGroundPreview(defaultGroundDetail, {
+          ...{ heightmap: undefined, revision: "1", texture: "", outDir: "/m" },
+          ...{ minHeight: 0, maxHeight: 100, filesVersion: 0 },
+          materials: covered(kind),
+        }),
+      { initialProps: "grass" },
+    );
+    rerender("grass");
+    rerender("snow");
+    expect(m.textures.map((a) => a.materials?.cover)).toEqual([
+      "grass",
+      "snow",
+    ]);
   });
 
   it("asks with no tiles for a distribution of the author's", () => {

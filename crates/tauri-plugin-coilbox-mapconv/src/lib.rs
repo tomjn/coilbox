@@ -1903,13 +1903,14 @@ fn preview_url(picture: image::RgbaImage) -> Result<String, String> {
 /// preview (#6089), writing nothing into the map. Returns `{ layers, closeUp,
 /// foreign }`: each texture as `{ url }` or `{ error }`, the close up texture
 /// the same or null, and the splat textures of the map's own that
-/// `mc_write_splats` would refuse to replace.
+/// `mc_write_splats` would refuse to replace. `materials` are as it takes them.
 #[tauri::command]
 async fn mc_ground_textures<R: Runtime>(
     app: AppHandle<R>,
     out_dir: String,
     texture: Option<String>,
     choices: splat::Choices,
+    materials: Option<material_ground::GroundMaterials>,
 ) -> CliResult {
     let cache = match coilbox_portable::data_dir(&app) {
         Ok(d) => d.join(DNTS_CACHE_SUBDIR),
@@ -1920,7 +1921,8 @@ async fn mc_ground_textures<R: Runtime>(
             Ok(url) => json!({ "url": url }),
             Err(error) => json!({ "error": error }),
         };
-        let ground = splat::ground_for(texture.as_deref().filter(|t| !t.is_empty()).map(Path::new));
+        let texture = texture.as_deref().filter(|t| !t.is_empty());
+        let ground = splat::ground_for(texture.map(Path::new), materials.as_ref());
         let layers: Vec<_> = choices
             .layers
             .iter()

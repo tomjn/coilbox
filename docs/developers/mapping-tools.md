@@ -751,7 +751,11 @@ Select a material in the list to change it:
 
 - Tile size is how many elmos of ground the picture's width covers. One pixel of the ground picture is one elmo, so a picture 512 pixels wide is sharpest at 512.
 - Angle turns it clockwise, in degrees, as seen from above with north up.
-- Ground detail is the kind of detail that goes with it: rock, pebbles, ground or shore. It counts where the material covers the map, is painted, or is that of a ramp or path.
+- Ground detail is the kind of detail that goes with it: rock, pebbles, ground, shore or none. It counts wherever the material shows. Metal has none, so its plates stay plain.
+
+Shore has small stones, which suit a beach. A whole map of them would show that they repeat. So a material with Shore that covers the map gets Ground instead.
+
+The Ground detail is grass, sand or snow. Coilbox picks it by the colour of the material that covers the map, or of your ground picture without one.
 
 The first picture always starts at the north west corner of the map. If you add ground at the west or the north side, the pattern moves on your old ground.
 
