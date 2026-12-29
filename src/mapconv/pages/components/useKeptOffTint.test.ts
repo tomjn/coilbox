@@ -50,3 +50,25 @@ it("shows a stroke that is smaller than a pixel, and one at the last edge", () =
   picture.draw(squares, { x0: 5, z0: 5, x1: 6, z1: 6 });
   expect(at(picture, 1, 1)).toBe(0);
 });
+
+it("draws what a stroke has changed again once it ends, whether it was kept or not", () => {
+  const picture = new KeptOffPicture({ width: 8704, height: 8704 });
+  const before = new Map([
+    ["0,0", square(255)],
+    ["1,0", square(255)],
+  ]);
+  picture.draw(before);
+  const solid = picture.pixels.slice();
+  // The stroke writes to a square of its own, past the part that is drawn.
+  const own = square(255).fill(0, 0, 128 * 64);
+  const during = new Map([...before, ["0,0", own]]);
+  picture.draw(during, { x0: 0, z0: 0, x1: 128, z1: 32 });
+  expect([at(picture, 5, 5), at(picture, 5, 15)]).toEqual([0, 130]);
+  picture.draw(new Map([...before, ["0,0", own.slice()]]));
+  expect([at(picture, 5, 15), at(picture, 5, 30)]).toEqual([0, 130]);
+  picture.draw(during, { x0: 0, z0: 0, x1: 128, z1: 32 });
+  picture.draw(before);
+  expect(picture.pixels).toEqual(solid);
+  picture.draw(new Map());
+  expect(at(picture, 5, 5) + at(picture, 60, 5)).toBe(0);
+});

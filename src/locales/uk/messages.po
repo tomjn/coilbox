@@ -1770,6 +1770,12 @@ msgstr "{0, plural, one {остання # хвилина} few {останні # 
 msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once there is a rule the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once there is a rule the 3D view does not show them.}}"
 msgstr "{0, plural, one {Карта має власний Lua, що розміщує # об’єкт. Він лишається як є, а коли є правило, 3D-вигляд його не показує.} few {Карта має власний Lua, що розміщує # об’єкти. Вони лишаються як є, а коли є правило, 3D-вигляд їх не показує.} many {Карта має власний Lua, що розміщує # об’єктів. Вони лишаються як є, а коли є правило, 3D-вигляд їх не показує.} other {Карта має власний Lua, що розміщує # об’єкта. Вони лишаються як є, а коли є правило, 3D-вигляд їх не показує.}}"
 
+#. placeholder {0}: tool.authorsOwn
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
+msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once you place one here the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once you place one here the 3D view does not show them.}}"
+msgstr "{0, plural, one {Карта має власний Lua, що розміщує # об’єкт. Він лишається як є, а коли ви розмістите тут об’єкт, 3D-вигляд його не показує.} few {Карта має власний Lua, що розміщує # об’єкти. Вони лишаються як є, а коли ви розмістите тут об’єкт, 3D-вигляд їх не показує.} many {Карта має власний Lua, що розміщує # об’єктів. Вони лишаються як є, а коли ви розмістите тут об’єкт, 3D-вигляд їх не показує.} other {Карта має власний Lua, що розміщує # об’єкта. Вони лишаються як є, а коли ви розмістите тут об’єкт, 3D-вигляд їх не показує.}}"
+
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
 #, fuzzy
@@ -59947,7 +59953,7 @@ msgstr "Не вдалося згенерувати мапу для цього п
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "The map has {0} features. A match gets slow above {1}."
-msgstr "Кількість об’єктів на карті: {0}. Понад {1} матч сповільнюється."
+msgstr "Кількість об’єктів на карті: {0}. Понад {1} об’єктів матч сповільнюється."
 
 #: src/mapconv/problems.ts
 #, fuzzy
