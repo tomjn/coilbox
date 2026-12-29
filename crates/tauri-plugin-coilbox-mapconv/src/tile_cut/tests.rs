@@ -3,6 +3,7 @@ use std::fs;
 use image::{Luma, Rgb, RgbImage, Rgba, RgbaImage};
 
 use super::*;
+use crate::ground_paint::tests::{painted, square};
 use crate::heightmap::Words;
 use crate::ta_water::Shows;
 use crate::test_dir::temp_dir;
@@ -1222,7 +1223,7 @@ fn a_cut_tile_placed_back_gives_the_same_detail() {
         h: 129,
         elmos: vec![50.0; 129 * 129],
     };
-    let back = crate::splat::distribution(&map, Some(&placed)).unwrap();
+    let back = crate::splat::distribution(&map, crate::splat::tiled(&placed)).unwrap();
     for (x, z, pixel) in back.enumerate_pixels() {
         if (16..48).contains(&x) && (32..80).contains(&z) {
             assert_eq!(pixel, own.get_pixel(x, z), "{x}, {z}");
@@ -1285,4 +1286,41 @@ fn a_piece_has_the_cover_under_its_tiles() {
         .unwrap();
     let (_, second) = kept(&covered).unwrap();
     assert_ne!(first.ground.picture, second.ground.picture);
+}
+
+#[test]
+fn a_piece_has_the_paint_of_the_map_and_its_ground_detail() {
+    let folder = project();
+    std::fs::create_dir(folder.join(".materials")).unwrap();
+    RgbImage::from_pixel(8, 8, Rgb([200, 100, 50]))
+        .save(folder.join(".materials/m.png"))
+        .unwrap();
+    // The west half of the north west square.
+    let paint = square(1, |_, x, _| if x < 64 { 255 } else { 0 });
+    let strokes = painted(&folder, &["m"], &[("0,0", paint)]);
+    let materials = json!({ "folder": folder, "list": [{
+        "id": "m", "picture": ".materials/m.png", "tileSize": 8, "angle": 0, "detail": "rock",
+    }] });
+    let more = json!({ "strokes": strokes, "materials": materials });
+    let piece = |x: u32, more: &Value| cut(&folder, [x, 0, 256, 128], more.clone()).read();
+    let ground = piece(128, &more).unwrap().ground;
+    assert_eq!(ground.picture.get_pixel(100, 60).0, [200, 100, 50]);
+    let bare = piece(128, &json!({})).unwrap().ground;
+    assert_eq!(
+        ground.picture.get_pixel(200, 60),
+        bare.picture.get_pixel(200, 60)
+    );
+    assert_eq!(ground.words, bare.words);
+    assert!(bare.distribution.is_none());
+    let detail = ground.distribution.unwrap();
+    assert_eq!(detail.dimensions(), (32, 16));
+    assert_eq!(detail.get_pixel(10, 5).0, [255, 0, 0, 0]);
+    // One with no paint in it is as it was.
+    assert!(piece(512, &more).unwrap().ground.distribution.is_none());
+
+    let covered = json!({ "materials": {
+        "folder": folder, "list": materials["list"], "cover": "m",
+    } });
+    let detail = piece(512, &covered).unwrap().ground.distribution.unwrap();
+    assert!(detail.pixels().all(|pixel| pixel.0 == [255, 0, 0, 0]));
 }

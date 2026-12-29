@@ -115,15 +115,18 @@ export function usePaintToolState({
   const onRule = way === "keepOff" || way === "letIn";
   const kept = useMemo(() => rulesOffAs(rulesOff), [rulesOff]);
   const { brush, brushError, pictures } = materials;
+  // Erase and the rules lay no material down.
+  const ready = onRule || way === "erase" || !!brush;
   usePaintBrush({
-    ...view,
+    ...{ ...view, ready },
     ...{ radius, shape, strength: strength / 100 },
     painted: onRule ? kept : painted,
-    // Only with a picture to show the stroke with.
+    // A stroke can start while the picture of its material is copied, or the drag would turn
+    // the camera.
     active:
       active &&
       whyNot === null &&
-      (onRule ? rulesReady : paintReady && (way === "erase" || !!brush)),
+      (onRule ? rulesReady : paintReady && (ready || brushError === null)),
     material: onRule ? rule : way === "erase" ? null : material,
     ...(onRule && { alone: way === "keepOff" ? "add" : "take" }),
     onStroke: (moves) =>

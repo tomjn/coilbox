@@ -1,0 +1,256 @@
+{
+  "about": "Paint on the ground (#7360) and automatic ground (#7359), for the tests of both languages. An amount in bytes is 0 to 255, any other is 0 to 1.",
+  "strokes": {
+    "about": "`before` is how much of each material is at a value. `plane` is the one a stroke paints, or null for Erase, and `amount` how much of the stroke is there. `after` is what it leaves.",
+    "cases": [
+      {
+        "before": [0, 0, 0, 0],
+        "plane": 1,
+        "amount": 0.5,
+        "after": [0, 128, 0, 0]
+      },
+      {
+        "before": [0, 128, 0, 0],
+        "plane": 1,
+        "amount": 0.5,
+        "after": [0, 192, 0, 0]
+      },
+      {
+        "before": [100, 100, 55, 0],
+        "plane": 0,
+        "amount": 0.5,
+        "after": [177, 50, 28, 0]
+      },
+      {
+        "before": [100, 100, 55, 0],
+        "plane": 3,
+        "amount": 1,
+        "after": [0, 0, 0, 255]
+      },
+      {
+        "before": [1, 1, 1, 252],
+        "plane": 0,
+        "amount": 0.01,
+        "after": [4, 1, 1, 249]
+      },
+      {
+        "before": [100, 100, 55, 0],
+        "plane": null,
+        "amount": 0.5,
+        "after": [50, 50, 28, 0]
+      }
+    ]
+  },
+  "hardEdge": {
+    "about": "How much of a brush with a hard edge there is `away` elmos from its middle.",
+    "cases": [
+      { "radius": 64, "away": 0, "amount": 1.0 },
+      { "radius": 64, "away": 62, "amount": 1.0 },
+      { "radius": 64, "away": 63, "amount": 0.75 },
+      { "radius": 64, "away": 64, "amount": 0.5 },
+      { "radius": 64, "away": 65, "amount": 0.25 },
+      { "radius": 64, "away": 66, "amount": 0.0 },
+      { "radius": 64, "away": 90, "amount": 0.0 }
+    ]
+  },
+  "square": {
+    "about": "A square of paint. `values` has those that are not 0, each [plane, column, row, byte]. `name` is the SHA-256 of all its bytes.",
+    "planes": 3,
+    "values": [
+      [0, 0, 0, 255],
+      [0, 1, 0, 51],
+      [0, 127, 127, 200],
+      [2, 5, 3, 17],
+      [2, 0, 0, 0],
+      [2, 127, 0, 255]
+    ],
+    "name": "ce953a1ce5d0e30a0546295ff6a5928b97e2ce4e8ede89cb4b2230c6f926b08a"
+  },
+  "amounts": {
+    "about": "A map with sides of `side` elmos and one material. `values` has the values that are not 0, each [square, column, row, byte] with column and row in the square. `pixels` has the amount at pixels of the ground picture, each [column, row, amount].",
+    "side": 1024,
+    "values": [
+      ["0,0", 0, 0, 255],
+      ["0,0", 127, 5, 255],
+      ["1,0", 0, 5, 102],
+      ["1,1", 127, 127, 204],
+      ["0,0", 40, 127, 153],
+      ["0,1", 40, 0, 255]
+    ],
+    "pixels": [
+      [0, 0, 1.0],
+      [1, 1, 1.0],
+      [2, 0, 0.875],
+      [3, 3, 0.390625],
+      [5, 5, 0.015625],
+      [6, 0, 0.0],
+      [509, 21, 0.765625],
+      [511, 21, 0.678125],
+      [512, 22, 0.546875],
+      [513, 23, 0.296875],
+      [515, 20, 0.15625],
+      [1023, 1023, 0.8],
+      [1022, 1021, 0.7],
+      [1019, 1019, 0.1125],
+      [161, 510, 0.56875],
+      [162, 511, 0.65625],
+      [162, 512, 0.74375],
+      [163, 514, 0.546875],
+      [300, 300, 0.0]
+    ]
+  },
+  "colours": {
+    "about": "The `colour` of a pixel with paint on it. `under` is the ground there, and each of `layers` has the bytes of a material and its colour there.",
+    "cases": [
+      { "under": [100, 150, 200], "layers": [], "colour": [100, 150, 200] },
+      {
+        "under": [100, 150, 200],
+        "layers": [{ "amount": 255, "colour": [10, 20, 30] }],
+        "colour": [10, 20, 30]
+      },
+      {
+        "under": [100, 150, 200],
+        "layers": [{ "amount": 128, "colour": [10, 20, 30] }],
+        "colour": [55, 85, 115]
+      },
+      {
+        "under": [100, 150, 200],
+        "layers": [
+          { "amount": 100, "colour": [10, 20, 30] },
+          { "amount": 100, "colour": [250, 0, 60] }
+        ],
+        "colour": [124, 40, 78]
+      },
+      {
+        "under": [0, 255, 7],
+        "layers": [
+          { "amount": 155, "colour": [255, 0, 9] },
+          { "amount": 100, "colour": [1, 2, 250] }
+        ],
+        "colour": [155, 1, 104]
+      },
+      {
+        "under": [200, 10, 99],
+        "layers": [{ "amount": 1, "colour": [0, 255, 0] }],
+        "colour": [199, 11, 99]
+      }
+    ]
+  },
+  "detail": {
+    "about": "The ground detail of a pixel with paint on it: the `bytes` of rock, pebbles, ground and shore. `under` is what they are without the paint, from 0 to 1.",
+    "cases": [
+      {
+        "under": [0, 0, 1, 0],
+        "layers": [{ "amount": 255, "detail": "rock" }],
+        "bytes": [255, 0, 0, 0]
+      },
+      {
+        "under": [0, 0, 0, 1],
+        "layers": [{ "amount": 128, "detail": "rock" }],
+        "bytes": [128, 0, 0, 127]
+      },
+      {
+        "under": [0.1, 0.2, 0.3, 0.4],
+        "layers": [
+          { "amount": 100, "detail": "pebbles" },
+          { "amount": 55, "detail": "ground" }
+        ],
+        "bytes": [10, 120, 85, 40]
+      },
+      {
+        "under": [0.25, 0.25, 0.4, 0.1],
+        "layers": [
+          { "amount": 3, "detail": "shore" },
+          { "amount": 7, "detail": "shore" }
+        ],
+        "bytes": [61, 61, 98, 35]
+      },
+      {
+        "under": [0.7, 0, 0.3, 0],
+        "layers": [
+          { "amount": 200, "detail": "rock" },
+          { "amount": 55, "detail": "pebbles" }
+        ],
+        "bytes": [200, 55, 0, 0]
+      }
+    ]
+  },
+  "rules": {
+    "steps": {
+      "about": "Each is [a, b, x, step(a, b, x)].",
+      "cases": [
+        [0, 4, 1, 0.15625],
+        [35, 45, 40, 0.5],
+        [10, 10, 9.9, 0.0],
+        [10, 10, 10, 1.0],
+        [20, 10, 9, 0.0],
+        [20, 10, 10, 1.0]
+      ]
+    },
+    "angles": {
+      "about": "Each is [rise per elmo to the east, the same to the south, degrees].",
+      "cases": [
+        [0, 0, 0.0],
+        [1, 0, 45.0],
+        [0, -0.5, 26.565051],
+        [0.3, 0.4, 26.565051]
+      ]
+    },
+    "near": {
+      "about": "How close the waterline is, on a map where every row of samples has `heights`. `shares` is for the samples, and `bytes` for the values, two to each 8 elmos, in a row.",
+      "heights": [-6, -4, -2, 2, 4, 6, 8, 10, 12, 14, 16, 18],
+      "water": 16,
+      "land": 64,
+      "shares": [
+        0.0, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 0.95703125, 0.68359375, 0.31640625,
+        0.04296875, 0.0
+      ],
+      "bytes": [
+        32, 96, 159, 223, 255, 255, 255, 255, 255, 255, 255, 255, 252, 247, 227,
+        192, 151, 104, 63, 28, 8, 3
+      ]
+    },
+    "shore": {
+      "about": "How much of the shore's material there is. `near` is in bytes. The `height` and `steepest` beside the cases are the rule's own.",
+      "height": 12,
+      "steepest": 20,
+      "cases": [
+        { "near": 255, "height": 2, "angle": 0, "amount": 1.0 },
+        { "near": 255, "height": 10.5, "angle": 0, "amount": 0.5 },
+        { "near": 255, "height": 12, "angle": 0, "amount": 0.0 },
+        { "near": 255, "height": -30, "angle": 0, "amount": 1.0 },
+        { "near": 255, "height": 2, "angle": 17.5, "amount": 0.5 },
+        { "near": 255, "height": 2, "angle": 20, "amount": 0.0 },
+        { "near": 96, "height": 2, "angle": 0, "amount": 0.376470588 },
+        { "near": 96, "height": 10, "angle": 16, "amount": 0.249864924 },
+        { "near": 0, "height": 2, "angle": 0, "amount": 0.0 }
+      ]
+    },
+    "slopes": {
+      "about": "Each is [degrees, amount].",
+      "from": 35,
+      "to": 45,
+      "cases": [
+        [0, 0.0],
+        [35, 0.0],
+        [37.5, 0.15625],
+        [40, 0.5],
+        [42.5, 0.84375],
+        [45, 1.0],
+        [80, 1.0]
+      ]
+    },
+    "seaBed": {
+      "about": "Each is [height, amount].",
+      "cases": [
+        [5, 0.0],
+        [0, 0.0],
+        [-1, 0.15625],
+        [-2, 0.5],
+        [-3, 0.84375],
+        [-4, 1.0],
+        [-90, 1.0]
+      ]
+    }
+  }
+}
