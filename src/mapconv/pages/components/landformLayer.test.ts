@@ -50,12 +50,12 @@ function radii(away: number) {
   });
 }
 
-it("are 32 elmos close up, and 6 pixels from far away", () => {
+it("are 32 elmos close up, and 9 pixels from far away", () => {
   const close = radii(5);
   expect(close).toHaveLength(2);
   // Raised a little over the ground, they are a little nearer to the camera.
   const pixels = VIEW / (2 * Math.tan(Math.PI / 8) * 4.94);
   for (const radius of close)
     expect(radius).toBeCloseTo(32 * SCALE * pixels, 0);
-  for (const radius of radii(500)) expect(radius).toBeCloseTo(6, 1);
+  for (const radius of radii(500)) expect(radius).toBeCloseTo(9, 1);
 });
