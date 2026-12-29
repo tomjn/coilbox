@@ -10,7 +10,7 @@ const SECTION_GROUPS = [
   ["sky", "water"],
   ["gameplay", "terrainTypes", "mapOptions"],
   ["playability", "files", "other"],
-  ["texture", "groundDetail", "sources", "output", "compression"],
+  ["texture", "materials", "groundDetail", "sources", "output", "compression"],
 ] as const;
 
 export type SectionKey = (typeof SECTION_GROUPS)[number][number];

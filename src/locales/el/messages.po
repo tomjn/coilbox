@@ -12618,6 +12618,11 @@ msgstr "Προσθήκη στοιχείων σύνδεσης"
 msgid "Add lualibs/cob_vars.lua to the game"
 msgstr "Προσθήκη του lualibs/cob_vars.lua στο παιχνίδι"
 
+#: src/mapconv/pages/components/MaterialsSection.tsx
+#, fuzzy
+msgid "Add material"
+msgstr "Προσθήκη υλικού"
+
 #: src/campaign/pages/CampaignEditPage.tsx
 #, fuzzy
 msgid "Add mission from preset"
@@ -13948,6 +13953,7 @@ msgstr "και κάντε του ξανά remix για να πάρετε ένα 
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #, fuzzy
@@ -17469,6 +17475,7 @@ msgstr "Δεν μπορεί να βλάψει τη δική του μονάδα"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/OverlayFileQuestion.tsx
 #: src/mapconv/pages/components/OverlayKeyField.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
@@ -18881,6 +18888,7 @@ msgstr "Καθαρισμός διαμόρφωσης"
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
@@ -22283,6 +22291,11 @@ msgstr "Καλύπτει τον χάρτη με αυτό το πλακίδιο �
 msgid "Cover the map with this tile, under the tiles you placed."
 msgstr "Καλύπτει τον χάρτη με αυτό το πλακίδιο, κάτω από τα πλακίδια που τοποθετήσατε."
 
+#: src/mapconv/pages/components/MaterialsSection.tsx
+#, fuzzy
+msgid "Cover the whole map"
+msgstr "Κάλυψη ολόκληρου του χάρτη"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crash drag"
@@ -24969,6 +24982,12 @@ msgstr "Ρίχνει φωτοβολίδες"
 msgid "dry earth"
 msgstr "ξερό χώμα"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Dry grass"
+msgstr "Ξερό γρασίδι"
+
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #, fuzzy
 msgid "Duel"
@@ -25475,6 +25494,7 @@ msgstr "Ελλειψοειδές"
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
@@ -29512,6 +29532,12 @@ msgstr "Γραφικά"
 msgid "Grass"
 msgstr "Γρασίδι"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Grass"
+msgstr "Γρασίδι"
+
 #: src/content/unitFieldNotes.ts
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -29584,6 +29610,7 @@ msgstr "Μόνο πλέγμα"
 #: src/lego/pages/components/EnvironmentPicker.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Ground"
@@ -29601,6 +29628,7 @@ msgid "Ground colour"
 msgstr "Χρώμα εδάφους"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #, fuzzy
 msgid "Ground detail"
 msgstr "Λεπτομέρεια εδάφους"
@@ -31395,6 +31423,7 @@ msgstr "Εικόνα ή βίντεο"
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/usePatchToolState.ts
+#: src/mapconv/useMaterials.ts
 #, fuzzy
 msgid "Images"
 msgstr "Εικόνες"
@@ -36162,6 +36191,12 @@ msgstr "Η εύρεση αγώνα σας ζευγαρώνει με αντιπά
 msgid "Matchup"
 msgstr "Αναμέτρηση"
 
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
+#, fuzzy
+msgid "Materials"
+msgstr "Υλικά"
+
 #: src/lego/banking.ts
 #, fuzzy
 msgid "Max aileron"
@@ -36431,6 +36466,12 @@ msgstr "μέταλλο"
 #: src/play/pages/components/MapOverlay.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
+msgid "Metal"
+msgstr "Μέταλλο"
+
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
 msgid "Metal"
 msgstr "Μέταλλο"
 
@@ -40839,6 +40880,7 @@ msgstr "κανένα"
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/StatsSection.tsx
 #: src/mapconv/pages/components/MarkField.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
@@ -44524,6 +44566,7 @@ msgid "Payload"
 msgstr "Φορτίο"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #, fuzzy
 msgid "Pebbles"
 msgstr "Βότσαλα"
@@ -46405,6 +46448,11 @@ msgstr "Τοποθέτηση άλλου σύνθετου εξαρτήματος 
 #, fuzzy
 msgid "Put in another part of the same shape, colour and size"
 msgstr "Τοποθέτηση άλλου τμήματος με το ίδιο σχήμα, χρώμα και μέγεθος"
+
+#: src/mapconv/pages/components/MaterialsSection.tsx
+#, fuzzy
+msgid "Put in its place"
+msgstr "Αντικατάσταση με"
 
 #: src/scenario/pages/components/MissionHomeActions.tsx
 #, fuzzy
@@ -48298,6 +48346,7 @@ msgstr "Remix από"
 #: src/lego/pages/components/BuiltBySection.tsx
 #: src/lego/pages/components/ProportionsPanel.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/multiplayer/battle/MemberRow.tsx
 #: src/multiplayer/pages/HighlightsSettings.tsx
 #: src/operations/pages/components/OperationActions.tsx
@@ -49922,7 +49971,9 @@ msgstr "Περιπλάνηση"
 msgid "Rock"
 msgstr "Λίκνισμα"
 
+#: src/mapconv/materialText.ts
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #, fuzzy
 msgctxt "ground texture"
 msgid "Rock"
@@ -50354,6 +50405,12 @@ msgstr "Ίδιο όνομα και μέγεθος"
 #, fuzzy
 msgid "Same name, different sizes"
 msgstr "Ίδιο όνομα, διαφορετικά μεγέθη"
+
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Sand"
+msgstr "Άμμος"
 
 #: src/account/pages/SettingsSection.tsx
 #: src/conquest/mapEditor/FactionForm.tsx
@@ -51249,6 +51306,12 @@ msgstr "θάλασσα και άμμος"
 msgid "Sea level"
 msgstr "Στάθμη θάλασσας"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Seabed"
+msgstr "Βυθός"
+
 #: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #: src/multiplayer/pages/MatchmakingPage.tsx
@@ -51792,6 +51855,7 @@ msgstr "Επιλέξτε χάρτη"
 
 #: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/usePatchToolState.ts
+#: src/mapconv/useMaterials.ts
 #, fuzzy
 msgid "Select a picture"
 msgstr "Επιλογή εικόνας"
@@ -53110,6 +53174,7 @@ msgid "Shop"
 msgstr "Κατάστημα"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #, fuzzy
 msgid "Shore"
 msgstr "Ακτή"
@@ -54343,6 +54408,18 @@ msgstr "στιγμιότυπο"
 #, fuzzy
 msgid "Snapshot"
 msgstr "Στιγμιότυπο"
+
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Snow"
+msgstr "Χιόνι"
+
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Soil"
+msgstr "Χώμα"
 
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
@@ -60081,6 +60158,11 @@ msgstr "η εικόνα δεν έχει το σχήμα στο οποίο πλα
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "The picture of the material {name} cannot be read: {why}"
+msgstr "Η εικόνα του υλικού {name} δεν μπορεί να διαβαστεί: {why}"
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "The picture of the patch {name} cannot be read: {why}"
 msgstr "Η εικόνα του επιθέματος {name} δεν μπορεί να διαβαστεί: {why}"
 
@@ -63925,6 +64007,7 @@ msgid "Tile sets"
 msgstr "Σύνολα πλακιδίων"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #, fuzzy
 msgid "Tile size"
 msgstr "Μέγεθος πλακιδίου"

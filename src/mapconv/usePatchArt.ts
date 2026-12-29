@@ -5,11 +5,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { mapconvThumbUrl } from "@/lib/assetUrl";
-import { errorText } from "@/lib/helpers";
-import { mcReadPatch } from "./bindings";
 import type { MapPatch } from "./mapDoc";
 import { PatchCanvas } from "./patchArt";
+import { readPicture, useReadPictures } from "./useReadPictures";
 
 /** A patch that is not on the ground, and why. */
 export interface PatchFault {
@@ -21,18 +19,8 @@ export interface PatchFault {
 
 const NONE: MapPatch[] = [];
 
-async function loadPicture(
-  folder: string,
-  picture: string,
-): Promise<HTMLImageElement> {
-  const { file } = await mcReadPatch({ folder, picture });
-  const image = new Image();
-  // The canvas it is drawn on is read back.
-  image.crossOrigin = "anonymous";
-  image.src = mapconvThumbUrl(file);
-  await image.decode();
-  return image;
-}
+const loadPicture = async (folder: string, picture: string) =>
+  (await readPicture(folder, picture)).image;
 
 export function usePatchArt({
   folder,
@@ -59,31 +47,9 @@ export function usePatchArt({
   /** Draw these in place of the document's, for a drag, or those again with null. */
   show: (patches: readonly MapPatch[] | null) => void;
 } {
-  const of = `${folder}|${revision}`;
-  const [read, setRead] = useState<{
-    of: string;
-    pictures: ReadonlyMap<string, HTMLImageElement | string>;
-  }>({ of: "", pictures: new Map() });
-  const asked = useRef({ of: "", pictures: new Set<string>() });
-  useEffect(() => {
-    if (!folder) return;
-    if (asked.current.of !== of) asked.current = { of, pictures: new Set() };
-    for (const { picture } of patches) {
-      if (asked.current.pictures.has(picture)) continue;
-      asked.current.pictures.add(picture);
-      loadPicture(folder, picture)
-        .catch((e: unknown) => errorText(e))
-        .then((found) => {
-          if (asked.current.of !== of) return;
-          // The pictures of the last revision stay until there are new ones.
-          setRead((last) => ({
-            of,
-            pictures: new Map(last.pictures).set(picture, found),
-          }));
-        });
-    }
-  }, [folder, of, patches]);
-  const { pictures } = read;
+  const paths = useMemo(() => patches.map(({ picture }) => picture), [patches]);
+  const read = loadPicture;
+  const pictures = useReadPictures({ folder, paths, revision, read });
 
   const any = patches.length > 0 && worldWidth > 0 && worldHeight > 0;
   const [canvas, setCanvas] = useState<{

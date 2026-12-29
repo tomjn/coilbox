@@ -37,6 +37,7 @@ import {
   Square,
   Sun,
   Sunrise,
+  SwatchBook,
   TreePine,
   VectorSquare,
   Waves,
@@ -191,6 +192,7 @@ import {
 } from "../mapinfoForm";
 import { LOOKUP_PATHS, toSettingEdits } from "../mapinfoSettings";
 import { mapNameFromDir } from "../mapName";
+import { coverOf, groundMaterials } from "../materialEdits";
 import {
   copiesOfSpot,
   deleteSpot,
@@ -294,6 +296,7 @@ import { useImportFloor } from "../useImportFloor";
 import { useMakeSymmetric } from "../useMakeSymmetric";
 import { useMapDoc } from "../useMapDoc";
 import { useMapResize } from "../useMapResize";
+import { useMaterials } from "../useMaterials";
 import { MIRROR_SETTING, MirrorProvider } from "../useMirror";
 import { useMirrorPreview } from "../useMirrorPreview";
 import { useProblems } from "../useProblems";
@@ -337,6 +340,7 @@ import { MapPreview3D } from "./components/MapPreview3D";
 import { tooManyUnits } from "./components/MapSize";
 import { MapSizeSection } from "./components/MapSizeSection";
 import { MapToolRail } from "./components/MapToolRail";
+import { MaterialsSection } from "./components/MaterialsSection";
 import { MeasureToolProvider } from "./components/MeasureToolPanel";
 import { MetalTotal } from "./components/MetalTotal";
 import {
@@ -935,7 +939,8 @@ export default function CompilePage() {
     ground = placedGround(),
   ): Promise<string | null> {
     const opts = buildOpts();
-    const { ventMark, tiles, patches, tileLook, tileFeatures } = ground;
+    const { ventMark, tiles, patches, materials, tileLook, tileFeatures } =
+      ground;
     const paths = [
       ...SOURCE_KEYS.map((k) => opts[k]),
       ...MIP_KEYS.map((k) => opts[k]),
@@ -957,6 +962,9 @@ export default function CompilePage() {
           ),
         ),
       ),
+      ...(materials?.list ?? []).map(
+        ({ picture }) => `${docFolder}/${picture}`,
+      ),
     ].filter((p): p is string => !!p);
     try {
       const { stamps } = await mcFileStamps({ paths });
@@ -971,6 +979,7 @@ export default function CompilePage() {
         ventMark,
         tiles,
         patches,
+        materials,
         tileLook,
         tileFeatures,
         stamps,
@@ -1021,7 +1030,7 @@ export default function CompilePage() {
     return { folder: docFolder, picture, vents, marks };
   }
 
-  /** What Compile puts on the ground: the tiles, the patches, the marks, the look and the
+  /** What Compile puts on the ground: its cover, the tiles, the patches, the marks, the look and the
    *  names of the features. */
   function placedGround() {
     const tiles = placedTiles();
@@ -1032,6 +1041,7 @@ export default function CompilePage() {
     return {
       tiles: tiles && { ...tiles, paint },
       patches: placedPatches(),
+      materials: groundMaterials(mapDoc.doc, docFolder),
       ventMark: ventMark && { ...ventMark, ...(paint && { paint }) },
       tileLook,
       tileFeatures: placedNames(),
@@ -1061,6 +1071,7 @@ export default function CompilePage() {
         outDir,
         folder: docFolder,
         tiles: doc.tiles ?? [],
+        materials: groundMaterials(doc, docFolder),
         patches: patchesOf(doc),
         ...(strokesOf(doc) && { strokes: placedStrokes(doc) }),
         ...(doc.landforms && { landforms: doc.landforms }),
@@ -1206,6 +1217,7 @@ export default function CompilePage() {
           : undefined,
         tiles: ground.tiles,
         patches: ground.patches,
+        materials: ground.materials,
         tileLook: ground.tileLook,
         tileFeatures: ground.tileFeatures,
         outDir,
@@ -2078,6 +2090,7 @@ export default function CompilePage() {
   const metalFromSpots =
     mapDoc.ready && docFolder !== "" && metalImageOutput(mapDoc.doc);
   const { tiles } = mapDoc.doc;
+  const cover = coverOf(mapDoc.doc);
   const hasTiles = (tiles?.length ?? 0) > 0;
   const patchesRaise = hasPatchHeights(mapDoc.doc);
   const strokes = strokesOf(mapDoc.doc);
@@ -2861,6 +2874,23 @@ export default function CompilePage() {
     ready: mapDoc.ready,
     width: textureInfo?.width ?? 0,
     height: textureInfo?.height ?? 0,
+  });
+  // What the ground can be covered with, under the tiles and the patches.
+  const materials = useMaterials({
+    folder: docFolder,
+    ready: mapDoc.ready,
+    revision: `${pickId}|${filesVersion}`,
+    width: textureInfo?.width ?? 0,
+    height: textureInfo?.height ?? 0,
+    doc: mapDoc.doc,
+    change: changeDoc,
+    whyNot: !docFolder
+      ? t`Choose an output folder first.`
+      : !textureInfo
+        ? t`Needs the size of the ground picture, which has not been read.`
+        : !mapDoc.ready
+          ? t`The project's map file has not been read.`
+          : null,
   });
   // The author's own pictures on part of the ground, under the Patches tool.
   const patchTool = usePatchToolState({
@@ -3887,6 +3917,7 @@ export default function CompilePage() {
     heightmapError: heightSource.error,
     tileFaults: tileGround.faults,
     patchFaults: patchTool.faults,
+    materialFaults: materials.faults,
     strokeFaults: sculpted.damaged,
     joins: tileTool.joins,
     looks: lookMismatch,
@@ -4308,6 +4339,7 @@ export default function CompilePage() {
                             : patchTool.texture
                         }
                         seaFloor={seaFloor}
+                        materials={materials.shown}
                         liveHeights={patchTool.live}
                         everyHeight
                         texturePath={maintexture}
@@ -4807,6 +4839,18 @@ export default function CompilePage() {
                     </div>
                   </Section>
                   <Section
+                    title={t`Materials`}
+                    icon={SwatchBook}
+                    images={[cover && `${docFolder}/${cover.picture}`]}
+                    {...section("materials")}
+                  >
+                    <MaterialsSection
+                      doc={mapDoc.doc}
+                      materials={materials}
+                      disabled={running}
+                    />
+                  </Section>
+                  <Section
                     title={t`Ground detail`}
                     icon={Grid3x3}
                     {...section("groundDetail")}
@@ -4911,11 +4955,12 @@ export default function CompilePage() {
                         value={advanced}
                         onChange={changeAdvanced}
                         disabled={running}
-                        // Compile has the same default for a map with patches or a
-                        // painted sea floor.
+                        // Compile has the same default for a map with patches, a
+                        // painted sea floor or a cover.
                         hasTiles={
                           hasTiles ||
                           patchesOf(mapDoc.doc).length > 0 ||
+                          cover !== undefined ||
                           seaFloor !== null
                         }
                       />
