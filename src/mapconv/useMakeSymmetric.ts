@@ -91,8 +91,8 @@ export function useMakeSymmetric({
   const previewKey = `${key} ${everyHeight}`;
   const latest = useRef(key);
   latest.current = key;
-  const latestPreview = useRef(previewKey);
-  latestPreview.current = previewKey;
+  const latestEvery = useRef(everyHeight);
+  latestEvery.current = everyHeight;
   const ready =
     sides.length > 0 &&
     texture !== "" &&
@@ -115,29 +115,36 @@ export function useMakeSymmetric({
     setBusy("preview");
     setError(null);
     try {
-      const made = await mcMirrorPreview({
-        ...run,
-        texture,
-        heightmap,
-        textureMax: TEXTURE_MAX,
-        heightMax: everyHeight
-          ? Math.max(worldWidth, worldHeight) / SAMPLE + 1
-          : HEIGHT_MAX,
-        runId: crypto.randomUUID(),
-      });
-      const bytes = await (
-        await fetch(mapconvThumbUrl(made.heights))
-      ).arrayBuffer();
-      if (latestPreview.current !== previewKey) return;
-      setPreview({
-        key: previewKey,
-        textureSrc: mapconvThumbUrl(made.picture),
-        heightWords: {
-          width: made.width,
-          height: made.height,
-          words: new Uint16Array(bytes),
-        },
-      });
+      // The first stroke on a map can end while the preview is made, and then it needs every
+      // height after all.
+      for (let isDone = false; !isDone; ) {
+        const every = latestEvery.current;
+        const made = await mcMirrorPreview({
+          ...run,
+          texture,
+          heightmap,
+          textureMax: TEXTURE_MAX,
+          heightMax: every
+            ? Math.max(worldWidth, worldHeight) / SAMPLE + 1
+            : HEIGHT_MAX,
+          runId: crypto.randomUUID(),
+        });
+        const bytes = await (
+          await fetch(mapconvThumbUrl(made.heights))
+        ).arrayBuffer();
+        if (latest.current !== key) return;
+        isDone = latestEvery.current === every;
+        if (!isDone) continue;
+        setPreview({
+          key: `${key} ${every}`,
+          textureSrc: mapconvThumbUrl(made.picture),
+          heightWords: {
+            width: made.width,
+            height: made.height,
+            words: new Uint16Array(bytes),
+          },
+        });
+      }
     } catch (e) {
       setError(errorText(e));
     } finally {
