@@ -23,6 +23,7 @@ import {
   missingMarkPictures,
   type PointOverlay,
 } from "./mapDoc";
+import { materialName } from "./materialText";
 import type { UnfitSpot } from "./metalImage";
 import { keyProblem } from "./overlayEdits";
 import { isWaiting, whyLeft } from "./overlayFiles";
@@ -33,11 +34,13 @@ import { kindOf } from "./pointKinds";
 import { SQUARE } from "./strokeHeights";
 import type { Join } from "./tileFit";
 import type { LookMismatch } from "./tileLook";
+import type { MaterialFault } from "./useMaterials";
 import type { PatchFault } from "./usePatchArt";
 import type { TileFault } from "./useTileGround";
 
 export const PROBLEM_SECTIONS = [
   "texture",
+  "materials",
   "output",
   "sources",
   "terrain",
@@ -120,6 +123,8 @@ export interface ProblemInputs {
   tileFaults?: TileFault[];
   /** The patches whose pictures cannot be read. */
   patchFaults?: PatchFault[];
+  /** The ground materials that show on the map and cannot be read. */
+  materialFaults?: MaterialFault[];
   /** Why a square of what was sculpted cannot be read, by its key. */
   strokeFaults?: Record<string, string>;
   /** The joins of terrain tiles that do not fit, or only nearly do. */
@@ -677,6 +682,17 @@ function patchProblems({ doc, patchFaults, sources, texture }: ProblemInputs) {
   return out;
 }
 
+/** One error for each material whose picture cannot be read, which Compile stops for. */
+const materialProblems = ({ materialFaults = [] }: ProblemInputs): Problem[] =>
+  materialFaults.map(({ material, why }) => {
+    const name = materialName(material);
+    return {
+      level: "error",
+      text: t`The picture of the material ${name} cannot be read: ${why}`,
+      where: { section: "materials" },
+    };
+  });
+
 /** What to say of the squares of the sculpted ground that cannot be read, or null for none. */
 export function strokeFaultText(
   faults: Readonly<Record<string, string>>,
@@ -882,6 +898,7 @@ export function findProblems(inputs: ProblemInputs): Problem[] {
     ...featureNameProblems(inputs),
     ...unfitSpotProblems(inputs),
     ...tileProblems(inputs),
+    ...materialProblems(inputs),
     ...patchProblems(inputs),
     ...strokeProblems(inputs),
     ...lookProblems(inputs),
