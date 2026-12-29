@@ -6,7 +6,12 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { HeightRect, MapScene3D } from "@/lib/mapScene";
 import { useHeatmapSceneLayer } from "@/lib/useHeatmapLayer";
-import { PAINT_SQUARE, PAINT_STEP, type PaintSquares } from "../../groundPaint";
+import {
+  PAINT_SQUARE,
+  PAINT_STEP,
+  type PaintSquares,
+  partsOf,
+} from "../../groundPaint";
 
 /** The most pixels along a side of the tint. All of it is sent again while a stroke is made. */
 const MOST = 1024;
@@ -25,6 +30,9 @@ export class KeptOffPicture {
   /** The values that a pixel stands for, along a side. */
   private readonly step: number;
 
+  /** The squares as they are drawn, or null for one that a stroke has drawn a part of. */
+  private readonly drawn = new Map<string, Uint8Array | null>();
+
   /** The sides of the map in elmos. */
   constructor(map: { width: number; height: number }) {
     const [across, down] = [map.width, map.height].map((side) =>
@@ -39,17 +47,35 @@ export class KeptOffPicture {
       this.pixels.set(COLOUR, at);
   }
 
-  /** Draws a part of the squares, in values from the north west, or all of them. A pixel is as
-   *  solid as the most of what it stands for, so that a small stroke shows on a large map. */
+  /** Draws a part of the squares, in values from the north west, or all that have changed. */
   draw(squares: PaintSquares, rect?: HeightRect) {
+    const { drawn } = this;
+    if (rect) {
+      // A stroke goes on writing to its squares.
+      for (const { key } of partsOf(rect)) drawn.set(key, null);
+      this.drawPart(squares, rect);
+      return;
+    }
+    for (const key of new Set([...drawn.keys(), ...squares.keys()])) {
+      const square = squares.get(key);
+      if (drawn.get(key) === square) continue;
+      const [x0, z0] = key.split(",").map((at) => Number(at) * PAINT_SQUARE);
+      const [x1, z1] = [x0 + PAINT_SQUARE, z0 + PAINT_SQUARE];
+      this.drawPart(squares, { x0, z0, x1, z1 });
+      if (square) drawn.set(key, square);
+      else drawn.delete(key);
+    }
+  }
+
+  /** A pixel is as solid as the most of what it stands for, so that a small stroke shows on a
+   *  large map. */
+  private drawPart(squares: PaintSquares, rect: HeightRect) {
     const { step, across, down, width, height, pixels } = this;
     const from = (at: number) => Math.max(0, Math.floor(at / step));
     const to = (at: number, most: number) =>
       Math.min(most, Math.ceil(at / step));
-    const [x0, z0] = rect ? [from(rect.x0), from(rect.z0)] : [0, 0];
-    const [x1, z1] = rect
-      ? [to(rect.x1, width), to(rect.z1, height)]
-      : [width, height];
+    const [x0, z0] = [from(rect.x0), from(rect.z0)];
+    const [x1, z1] = [to(rect.x1, width), to(rect.z1, height)];
     const most = new Uint8Array(width);
     const [left, right] = [x0 * step, Math.min(across, x1 * step)];
     for (let z = z0; z < z1; z++) {

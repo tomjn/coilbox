@@ -80,6 +80,7 @@ export function useFeatureToolState({
     | "source"
     | "gameName"
     | "fromFiles"
+    | "authorsOwn"
     | "custom"
     | "customErrors"
     | "gameNames"
@@ -319,6 +320,7 @@ export function useFeatureToolState({
     gameName: files.gameName,
     source: files.source,
     offer: files.fromFiles,
+    authorsOwn: files.authorsOwn,
     mode,
     setMode: (next) => {
       setMode(next);

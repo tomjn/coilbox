@@ -254,6 +254,7 @@ import { hasPatchHeights, patchesOf, raisePatches } from "../patchEdits";
 import { type Heights, heightsOf } from "../playability";
 import { pointFeatures } from "../pointKinds";
 import {
+  effectiveStarts,
   featuresFaultText,
   groundFaultText,
   type Problem,
@@ -1248,7 +1249,7 @@ export default function CompilePage() {
           : null;
     if (gone !== null) {
       job.phase = "ends";
-      setRunError(gone);
+      if (!job.stopped) setRunError(gone);
       setRunning(false);
       filesChanged();
       return null;
@@ -2575,11 +2576,19 @@ export default function CompilePage() {
   const [groundAt, setGroundAt] = useState<((pos: StartPos) => number) | null>(
     null,
   );
+  // A field left blank keeps what the folder's mapinfo.lua already sets, and
+  // a new file gets the writer's default.
+  const [folderInfo, setFolderInfo] = useState<MapinfoRead | null>(null);
   const startRows = mapinfo.startRows;
   const starts = useMemo(() => (startRows ?? []).map(rowPoint), [startRows]);
+  const startsInInfo = folderInfo?.startPositions;
+  // A team that the form leaves empty starts where mapinfo.lua says.
   const placedStarts = useMemo(
-    () => starts.filter((s): s is StartPos => s !== null),
-    [starts],
+    () =>
+      effectiveStarts(startRows, startsInInfo ?? []).filter(
+        (s): s is StartPos => s !== null,
+      ),
+    [startRows, startsInInfo],
   );
   useStartPositionDrag({
     handle: sceneHandle,
@@ -2630,9 +2639,6 @@ export default function CompilePage() {
     () => (metal.grid ? findSpots(metal.grid) : []),
     [metal.grid],
   );
-  // A field left blank keeps what the folder's mapinfo.lua already sets, and
-  // a new file gets the writer's default.
-  const [folderInfo, setFolderInfo] = useState<MapinfoRead | null>(null);
   const [formFile, setFormFile] = useState<{
     read: boolean;
     error: string | null;
@@ -2691,6 +2697,12 @@ export default function CompilePage() {
       live = false;
     };
   }, [outDir, seedFrom, filesVersion]);
+  /** The starts that only mapinfo.lua has are not known yet. */
+  const readingStarts =
+    outDir !== "" &&
+    needsFileStarts(startRows) &&
+    !formFile.read &&
+    formFile.error === null;
   const fileRead = formFile.read && otherFile.read;
   const fileError = otherFile.error ?? formFile.error;
   // Nothing is said of the map's settings until the file has been read, or cannot be.
@@ -3333,6 +3345,7 @@ export default function CompilePage() {
       // Each says so in the same render as what it reads has changed.
       looking ||
       readingTexture ||
+      readingStarts ||
       !!heightSource.reading ||
       !!readHeights.reading ||
       tileGround.reading ||
@@ -3395,15 +3408,6 @@ export default function CompilePage() {
           groundWhyNot !== null && mapDoc.ready && !readingTexture
           ? t`Automatic features: ${groundWhyNot}`
           : offFault;
-  // What stands on the points of overlays counts also where the features are not written.
-  const featureCount =
-    allPlaced.length +
-    ruled.all.length -
-    (featuresFromDoc === false ? allFeatures.length : 0);
-  const manyFeatures =
-    featureCount > MANY_FEATURES
-      ? t`The map has ${formatNumber(featureCount)} features. A match gets slow above ${formatNumber(MANY_FEATURES)}.`
-      : null;
   const rulesOpen =
     settings.open && openSections.includes("autoFeatures") && mapDoc.ready;
   const features = useCompileFeatures({
@@ -3421,6 +3425,17 @@ export default function CompilePage() {
     filesVersion: filesVersion + library.brought,
     pointFeatures: onPoints,
   });
+  // What stands on the points of overlays and what the author's own Lua places are on the map
+  // however the project's features are written. A features file is only where they are not.
+  const featureCount =
+    (featuresFromDoc === false ? features.inFileCount : allFeatures.length) +
+    allPlaced.length -
+    mapDoc.doc.features.length +
+    features.authorsOwn;
+  const manyFeatures =
+    featureCount > MANY_FEATURES
+      ? t`The map has ${formatNumber(featureCount)} features. A match gets slow above ${formatNumber(MANY_FEATURES)}.`
+      : null;
   const featuresWhyNot = features.loading
     ? t`Reading the features…`
     : features.placed.length === 0

@@ -1770,6 +1770,12 @@ msgstr "{0, plural, one {die letzte # Minute} other {die letzten # Minuten}}"
 msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once there is a rule the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once there is a rule the 3D view does not show them.}}"
 msgstr "{0, plural, one {Die Karte hat eigenes Lua, das # Kartenobjekt setzt. Es bleibt, wie es ist, und sobald es eine Regel gibt, zeigt die 3D-Ansicht es nicht.} other {Die Karte hat eigenes Lua, das # Kartenobjekte setzt. Sie bleiben, wie sie sind, und sobald es eine Regel gibt, zeigt die 3D-Ansicht sie nicht.}}"
 
+#. placeholder {0}: tool.authorsOwn
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
+msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once you place one here the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once you place one here the 3D view does not show them.}}"
+msgstr "{0, plural, one {Die Karte hat eigenes Lua, das # Kartenobjekt setzt. Es bleibt, wie es ist, und sobald du hier eins setzt, zeigt die 3D-Ansicht es nicht.} other {Die Karte hat eigenes Lua, das # Kartenobjekte setzt. Sie bleiben, wie sie sind, und sobald du hier eins setzt, zeigt die 3D-Ansicht sie nicht.}}"
+
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
 #, fuzzy

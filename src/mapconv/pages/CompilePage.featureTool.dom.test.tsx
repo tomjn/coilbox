@@ -55,6 +55,7 @@ const m = vi.hoisted(() => ({
   open: vi.fn(),
   add: vi.fn(),
   fromFiles: [] as MapFeature[],
+  authorsOwn: 0,
   hook: vi.fn(),
   editing: null as null | Editing,
   brush: null as null | Brush,
@@ -154,6 +155,7 @@ vi.mock("../useCompileFeatures", () => ({
       set: null,
       unmodelled: [],
       fromFiles: m.fromFiles,
+      authorsOwn: m.authorsOwn,
       types: [type("rock"), type("GeoVent"), type("treetype0")],
       typesLoading: false,
       source: null,
@@ -314,6 +316,7 @@ afterEach(() => {
   m.editing = null;
   m.brush = null;
   m.fromFiles = [];
+  m.authorsOwn = 0;
   m.hook.mockReset();
   m.preview.mockReset();
   m.rings.mockReset();
@@ -390,6 +393,15 @@ describe("the offer to take the folder's features", () => {
     await setup({ doc: { features: [rock(1, 2)] } });
     chooseFeatures();
     await waitFor(() => expect(m.editing?.features).toHaveLength(1));
+    expect(panel().queryByRole("button", { name: /^Use the/ })).toBeNull();
+  });
+
+  it("leaves out what Lua of the author's own places, and says so", async () => {
+    m.authorsOwn = 2;
+    await setup();
+    chooseFeatures();
+    const why = /^The map has Lua of its own that places 2 features\./;
+    expect(panel().getByText(why)).toBeTruthy();
     expect(panel().queryByRole("button", { name: /^Use the/ })).toBeNull();
   });
 
