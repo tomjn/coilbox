@@ -8,7 +8,13 @@ import type {
   UnitModelResult,
 } from "@/content/bindings";
 import type { groundChoices } from "./groundDetail";
-import type { Landform, MapFeature, MapPatch, PlacedTile } from "./mapDoc";
+import type {
+  Landform,
+  MapFeature,
+  MapPatch,
+  Material,
+  PlacedTile,
+} from "./mapDoc";
 import type { PackageFormat } from "./publishName";
 import type { BlendWidth } from "./tileBlend";
 
@@ -382,6 +388,11 @@ export const mcCompile = defineCommand<
      * any has heights, so is `coilbox-patches-height.png`.
      */
     patches?: PlacedPatches;
+    /**
+     * With a cover, `coilbox-materials-ground.png`, the author's texture covered with that
+     * material, is written into `folder`. The tiles and the patches go over it.
+     */
+    materials?: GroundMaterials;
     /**
      * The look the map has for its tiles. With it, the files the look needs are
      * written beside the map. Without it, those of an earlier compile are removed.
@@ -1147,6 +1158,8 @@ export interface TileCut {
   area: { x: number; z: number; sizeX: number; sizeZ: number };
   /** The terrain tiles on the map, from the bottom to the top. */
   tiles: PlacedTile[];
+  /** What covers the author's ground under them. */
+  materials?: GroundMaterials;
   /** The patches over them, from the bottom to the top. */
   patches: MapPatch[];
   /** What was sculpted, over both. */
@@ -1794,6 +1807,52 @@ export const mcCleanPatches = defineCommand<
   { folder: string },
   { removed: string[] }
 >("coilbox-mapconv", "mc_clean_patches");
+
+/** The ground materials that coilbox comes with. */
+export type MaterialKind =
+  | "grass"
+  | "dryGrass"
+  | "soil"
+  | "sand"
+  | "rock"
+  | "snow"
+  | "seabed"
+  | "metal";
+
+/** The materials on a map, as `mcCompile` takes them. */
+export interface GroundMaterials {
+  /** The project's folder. */
+  folder: string;
+  list: Pick<Material, "id" | "picture" | "tileSize" | "angle">[];
+  /** The id of the one that covers the author's ground picture. */
+  cover?: string;
+}
+
+/** Small pictures of coilbox's own materials, under `coilbox://mapconvthumb/`. */
+export const mcBuiltInMaterials = defineCommand<
+  undefined,
+  { pictures: Record<MaterialKind, string> }
+>("coilbox-mapconv", "mc_built_in_materials");
+
+/** Copy a picture into `.materials/` in the project: the one at `source`, or one of coilbox's
+ *  own. Refused with more pixels than the ground picture, which is `width` by `height`.
+ *  Answers the path in the project and the picture's size. */
+export const mcAddMaterial = defineCommand<
+  {
+    folder: string;
+    source?: string;
+    builtIn?: MaterialKind;
+    width: number;
+    height: number;
+  },
+  { picture: string; width: number; height: number }
+>("coilbox-mapconv", "mc_add_material");
+
+/** Delete the pictures of `mcAddMaterial` that `coilbox-map.json` does not name. */
+export const mcCleanMaterials = defineCommand<
+  { folder: string },
+  { removed: string[] }
+>("coilbox-mapconv", "mc_clean_materials");
 
 /** The files over the whole map beside its ground picture and heightmap, by the fields of
  *  the page. */

@@ -201,6 +201,39 @@ export interface Strokes {
   [unknown: string]: unknown;
 }
 
+/** The kinds of ground detail, which are the four channels of Ground detail. */
+export const DETAILS = ["rock", "pebbles", "ground", "shore"] as const;
+export type Detail = (typeof DETAILS)[number];
+
+/** A picture that repeats over the ground. */
+export interface Material {
+  /** Unique in the list: the kind for one of coilbox's own, and else a UUID. */
+  id: string;
+  /** Which of coilbox's own it is, a `MaterialKind`. Absent for one the author added. */
+  builtIn?: string;
+  /** What the author sees it called. Absent for one of coilbox's own. */
+  name?: string;
+  /** The path of the copy in the project's folder, with forward slashes. */
+  picture: string;
+  /** How much ground the picture's width covers, in elmos. */
+  tileSize: number;
+  /** Degrees clockwise, seen from above with north up. */
+  angle: number;
+  detail: Detail;
+  /** Any field this version does not know. */
+  [unknown: string]: unknown;
+}
+
+export interface Materials {
+  /** Those that the map uses, and those that the author added or changed. */
+  list: Material[];
+  /** The id of the one that covers the author's ground. One that is not in the list counts
+   *  as none. */
+  cover?: string;
+  /** Any field this version does not know. */
+  [unknown: string]: unknown;
+}
+
 /** What ramps and paths have alike. Lengths are in elmos. */
 interface LandformBase {
   /** Unique in the document. */
@@ -283,6 +316,8 @@ export interface MapDoc {
   tiles?: PlacedTile[];
   /** The patches on the map, from the bottom to the top. All are over every tile. */
   patches?: MapPatch[];
+  /** What the ground can be covered with. Absent with none. */
+  materials?: Materials;
   /** Laid over the tiles and the patches. Absent with none. */
   strokes?: Strokes;
   /** The ramps and paths, from the bottom to the top. All are over the strokes. */
@@ -755,6 +790,30 @@ function landform(v: unknown, path: string): Landform {
   };
 }
 
+function material(v: unknown, path: string): Material {
+  const raw = record(v, path);
+  return {
+    ...raw,
+    id: text(raw.id, `${path}.id`),
+    ...texts(raw, path, "builtIn", "name"),
+    picture: text(raw.picture, `${path}.picture`),
+    ...lengths(raw, path, false, "tileSize"),
+    angle: number(raw.angle, `${path}.angle`),
+    detail:
+      DETAILS.find((detail) => detail === raw.detail) ??
+      fail(`${path}.detail`, `one of ${DETAILS.join(", ")}`),
+  };
+}
+
+function materials(v: unknown, path: string): Materials {
+  const raw = record(v, path);
+  return {
+    ...raw,
+    list: each(raw.list, `${path}.list`, material),
+    ...texts(raw, path, "cover"),
+  };
+}
+
 function tileBlend(v: unknown, path: string): BlendWidth {
   return (
     BLEND_WIDTHS.find((width) => width === v) ??
@@ -914,6 +973,9 @@ export function parseMapDoc(source: string | null): MapDocParse {
         ...(top.patches === undefined
           ? {}
           : { patches: each(top.patches, "patches", patch) }),
+        ...(top.materials === undefined
+          ? {}
+          : { materials: materials(top.materials, "materials") }),
         ...(top.strokes === undefined
           ? {}
           : { strokes: strokes(top.strokes, "strokes") }),
