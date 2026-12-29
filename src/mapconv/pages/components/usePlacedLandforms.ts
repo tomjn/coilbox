@@ -39,6 +39,9 @@ export interface PlacedLandformsOptions {
   /** The ground as it is now, and that of a drag. */
   heights: Heights | null;
   live: LiveHeights;
+  /** The document and the ground of the preview of Make symmetric, which the view shows in
+   *  place of these, or null without one. */
+  shown: { doc: MapDoc; heights: Heights | null } | null;
   /** Has the 3D view show these in place of the document's, or those again with null. */
   dragLandforms: (landforms: readonly Landform[] | null) => void;
   /** Turn the camera to a place, to show this many elmos round it. */
@@ -47,7 +50,7 @@ export interface PlacedLandformsOptions {
 
 export function usePlacedLandforms(opts: PlacedLandformsOptions) {
   const { handle, active, worldWidth, worldHeight, symmetry } = opts;
-  const { folder, doc, change, heights } = opts;
+  const { folder, doc, change, heights, shown } = opts;
   const map: MapSides = { width: worldWidth, height: worldHeight, symmetry };
   const [selected, setSelected] = useState<string | null>(null);
   // A selection from another project has no place here.
@@ -62,8 +65,8 @@ export function usePlacedLandforms(opts: PlacedLandformsOptions) {
   const layer = useRef<LandformLayer | null>(null);
   /** Draws the lines of `id` as `doc` has it, on the ground that the view shows. */
   const draw = (doc: MapDoc, id: string | null) => {
-    const { active, heights, live, map } = latest.current;
-    const ground = live.get() ?? heights;
+    const { active, heights, live, map, shown } = latest.current;
+    const ground = live.get() ?? shown?.heights ?? heights;
     const own = active && landformsOf(doc).find((one) => one.id === id);
     layer.current?.draw(
       own || null,
@@ -82,7 +85,7 @@ export function usePlacedLandforms(opts: PlacedLandformsOptions) {
   }, [handle, worldWidth, worldHeight]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: what `draw` reads are the triggers
   useEffect(() => {
-    draw(doc, selected);
+    draw(shown?.doc ?? doc, selected);
   }, [
     handle,
     worldWidth,
@@ -91,6 +94,8 @@ export function usePlacedLandforms(opts: PlacedLandformsOptions) {
     doc,
     selected,
     heights,
+    shown?.doc,
+    shown?.heights,
     symmetry,
   ]);
 
@@ -110,10 +115,10 @@ export function usePlacedLandforms(opts: PlacedLandformsOptions) {
     /** Shows a document that a drag would leave, with the fine grid round `near`, or the
      *  page's own again with null. */
     preview: (next: { doc: MapDoc; id: string; near: MapPoint } | null) => {
-      const { doc, selected, dragLandforms } = latest.current;
+      const { doc, shown, selected, dragLandforms } = latest.current;
       dragLandforms(next && landformsOf(next.doc));
       handle?.heights?.near(next?.near ?? null);
-      draw(next?.doc ?? doc, next?.id ?? selected);
+      draw(next?.doc ?? shown?.doc ?? doc, next?.id ?? selected);
     },
     edit: (id: string, by: (landform: Landform) => Landform) =>
       change(editLandform(latest.current.doc, id, map, by)),
