@@ -59542,6 +59542,11 @@ msgstr "无法构建此地图的陆地。{terrainError}"
 msgid "The last 32 pixels on the right and 128 at the bottom, which the original game never showed, are not kept either way."
 msgstr "两种方式都不会保留右侧最后 32 像素和底部最后 128 像素，原版游戏从不显示这些部分。"
 
+#: src/mapconv/useMapDoc.ts
+#, fuzzy
+msgid "The last change to the ground of a map was not kept"
+msgstr "对地图地面的最后一次更改未保存"
+
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #, fuzzy
 msgid "The last recording failed. Try again, then watch it with rewind?"

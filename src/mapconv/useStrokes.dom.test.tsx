@@ -128,7 +128,7 @@ function mount(start?: Squares) {
       );
       const named = useMemo(() => strokes && { heights: strokes }, [strokes]);
       const ground = useStrokes({
-        ...{ folder, ready: true, revision, samples, change },
+        ...{ folder, ready: true, revision, samples, change, leave: () => {} },
         strokes: named,
       });
       const undo = () => setSteps((all) => all.slice(0, -1));
@@ -383,7 +383,7 @@ function mountWithHistory(start: Strokes = {}) {
     };
     const ground = useStrokes({
       ...{ folder: "/m", ready: true, revision: "1" },
-      ...{ strokes, samples, change },
+      ...{ strokes, samples, change, leave: () => {} },
     });
     const history = useStepHistory(ground);
     return { ...ground, strokes, history, put: setStrokes };

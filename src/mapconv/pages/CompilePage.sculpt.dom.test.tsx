@@ -331,14 +331,27 @@ describe("a stroke", () => {
     expect(saved()?.strokes).toEqual({ heights: { "0,0": NAME } });
   });
 
-  it("does not hold the app open once the page has gone", async () => {
-    m.write.mockReturnValue(new Promise(() => {}));
+  it("is in the project's file after the page has gone", async () => {
+    let write = (_: object) => {};
+    m.write.mockReturnValue(
+      new Promise((resolve) => {
+        write = resolve;
+      }),
+    );
     await setup();
     await sculpt();
     await waitFor(() => expect(m.write).toHaveBeenCalled());
+    // The app was asked to close before that.
     const close = Promise.all([...m.closing].map((flush) => flush()));
     cleanup();
     await close;
+    expect(m.saved).toEqual([]);
+    expect(m.closing.size).toBe(1);
+    write({ heights: { "0,0": NAME } });
+    await waitFor(() =>
+      expect(saved()?.strokes).toEqual({ heights: { "0,0": NAME } }),
+    );
+    expect(m.closing.size).toBe(0);
   });
 
   it("goes when it cannot be written, and the panel says why", async () => {
@@ -775,6 +788,47 @@ describe("Weather the whole map", () => {
     fireEvent.click(button("Cancel"));
     expect(make().disabled).toBe(false);
     expect(side().disabled).toBe(false);
+  });
+
+  it("can be asked again after an error, and holds nothing else up", async () => {
+    let fail = (_: Error) => {};
+    m.weathers = new Promise((_, reject) => {
+      fail = reject;
+    });
+    // The page asks for it a moment later.
+    m.weathers.catch(() => {});
+    await withHill({ symmetry: "eastWest" });
+    fireEvent.click(screen.getAllByRole("button", { name: /^Symmetry/ })[0]);
+    const weather = () =>
+      panel().getByRole<HTMLButtonElement>("button", {
+        name: "Weather the whole map",
+      });
+    fireEvent.click(weather());
+    expect(weather().disabled).toBe(true);
+    await act(async () => fail(new Error("out of memory")));
+    expect((await panel().findByRole("alert")).textContent).toBe(
+      "out of memory",
+    );
+    expect(weather().disabled).toBe(false);
+    expect(button("Make symmetric").disabled).toBe(false);
+    m.weathers = null;
+    await ask();
+    expect(panel().queryByRole("alert")).toBeNull();
+  });
+
+  it("tries again by itself once the symmetry is another one", async () => {
+    m.weathers = Promise.reject(new Error("out of memory"));
+    m.weathers.catch(() => {});
+    await withHill({ symmetry: "eastWest" });
+    await panel().findByRole("alert");
+    expect(m.brush?.weathering).toBeNull();
+    m.weathers = null;
+    fireEvent.click(screen.getAllByRole("button", { name: /^Symmetry/ })[0]);
+    fireEvent.click(
+      screen.getByRole("switch", { name: "Mirror what I place" }),
+    );
+    await waitFor(() => expect(m.brush?.weathering).toBeTruthy());
+    expect(panel().queryByRole("alert")).toBeNull();
   });
 
   it("does less at a lower strength", async () => {
