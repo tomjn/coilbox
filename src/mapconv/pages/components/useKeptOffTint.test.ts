@@ -30,3 +30,23 @@ it("has a pixel for more of the ground on a large map", () => {
   expect([at(picture, 992, 480), at(picture, 991, 480)]).toEqual([130, 0]);
   expect(at(picture, 1023, 511)).toBe(130);
 });
+
+it("shows a stroke that is smaller than a pixel, and one at the last edge", () => {
+  // Three values along each side of a pixel, and one is left over at the edges.
+  const picture = new KeptOffPicture({ width: 8704, height: 8704 });
+  expect([picture.width, picture.height]).toEqual([726, 726]);
+  const [small, last] = [square(0), square(0)];
+  small[5 * 128 + 3] = 255;
+  last[PLANE - 1] = 255;
+  const squares = new Map([
+    ["0,0", small],
+    ["16,16", last],
+  ]);
+  picture.draw(squares);
+  expect([at(picture, 1, 1), at(picture, 725, 725)]).toEqual([130, 130]);
+  expect([at(picture, 0, 1), at(picture, 724, 725)]).toEqual([0, 0]);
+  // A part has whole pixels too.
+  small.fill(0);
+  picture.draw(squares, { x0: 5, z0: 5, x1: 6, z1: 6 });
+  expect(at(picture, 1, 1)).toBe(0);
+});
