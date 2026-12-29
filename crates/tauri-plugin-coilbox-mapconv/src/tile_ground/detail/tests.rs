@@ -195,8 +195,8 @@ fn rock_and_shore_meet_half_way_and_always_add_up() {
 fn a_plain_tile_blends_with_one_that_carries_detail_and_not_with_another_plain_one() {
     let folder = project();
     carry(&folder, "rock", (128, 128), |_, _| ROCK);
-    // The land's detail changes from west to east.
-    let map = land(|x, _| x as f64);
+    // A cliff just east of the join of the two plain tiles, at 32.
+    let map = land(|x, _| if x < 33 { 100.0 } else { 300.0 });
     let tiles = [
         ("rock", 0, 0, 0.0),
         ("flat", 128, 0, 0.0),
@@ -206,9 +206,38 @@ fn a_plain_tile_blends_with_one_that_carries_detail_and_not_with_another_plain_o
     let (west, east) = (after.get_pixel(15, 8), after.get_pixel(16, 8));
     assert!(apart(west, east) <= 6, "{west:?} {east:?}");
     assert!(east[0] > 100, "{east:?}");
+    let differs = apart(before.get_pixel(31, 8), before.get_pixel(32, 8));
+    assert!(differs > 200, "{differs}");
     for x in 24..128 {
         assert_eq!(after.get_pixel(x, 8), before.get_pixel(x, 8), "{x}");
     }
+}
+
+/// Rock only at its edge, so a join takes more rock from the ground inside than it has.
+#[test]
+fn a_channel_that_would_be_below_nothing_makes_the_others_no_larger() {
+    let folder = project();
+    const GROUND: [u8; 4] = [0, 0, 255, 0];
+    carry(&folder, "rim", (128, 128), |x, _| {
+        if x == 15 {
+            ROCK
+        } else {
+            GROUND
+        }
+    });
+    carry(&folder, "sand", (128, 128), |_, _| SHORE);
+    let tiles = [("rim", 0, 0, 0.0), ("sand", 128, 0, 0.0)];
+    let [_, after] = both(&hills(), &blended(&folder, &tiles, 64));
+    for x in 0..32 {
+        let pixel = after.get_pixel(x, 8).0;
+        let sum: u32 = pixel.iter().map(|&part| u32::from(part)).sum();
+        assert_eq!(sum, 255, "{x}: {pixel:?}");
+    }
+    let [rock, _, ground, shore] = after.get_pixel(14, 8).0;
+    assert!(
+        rock == 0 && ground < 200 && shore > 55,
+        "{rock} {ground} {shore}"
+    );
 }
 
 #[test]
