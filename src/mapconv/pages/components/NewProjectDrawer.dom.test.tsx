@@ -431,8 +431,8 @@ describe("NewProjectDrawer blank map", () => {
       folder: "/maps/Flat",
       texture: "/maps/Flat/texture.png",
       heightmap: "/maps/Flat/heightmap.png",
-      minHeight: 0,
-      maxHeight: 200,
+      minHeight: -300,
+      maxHeight: 500,
       mapinfo: { name: "Flat", version: "1.0" },
     });
   });
