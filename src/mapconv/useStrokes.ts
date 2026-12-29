@@ -20,6 +20,7 @@ import {
   type StrokeKind,
 } from "./bindings";
 import {
+  featuresOffAs,
   NO_PAINT,
   orderWith,
   type Painted,
@@ -45,19 +46,25 @@ const NONE: Squares = {};
 const NO_MOVES: StrokeMoves = new Map();
 const NO_ORDER: readonly string[] = [];
 
-const KINDS: readonly StrokeKind[] = ["heights", "paint", "rulesOff"];
+const KINDS = ["heights", "paint", "rulesOff", "featuresOff"] as const;
+/** Something for each kind. */
+const forKinds = <T>(make: (of: StrokeKind) => T): Record<StrokeKind, T> => ({
+  heights: make("heights"),
+  paint: make("paint"),
+  rulesOff: make("rulesOff"),
+  featuresOff: make("featuresOff"),
+});
 
 /** Squares of every kind in one list, by "kind column,row". */
 type All = Record<string, string>;
 const named = (of: string, key: string) => `${of} ${key}`;
-const allOf = ({
-  heights = NONE,
-  paint = NONE,
-  rulesOff = NONE,
-}: Strokes): All =>
+const allOf = (strokes: Strokes): All =>
   Object.fromEntries(
-    Object.entries({ heights, paint, rulesOff }).flatMap(([of, squares]) =>
-      Object.entries(squares).map(([key, name]) => [named(of, key), name]),
+    KINDS.flatMap((of) =>
+      Object.entries(strokes[of] ?? NONE).map(([key, name]) => [
+        named(of, key),
+        name,
+      ]),
     ),
   );
 /** Those of one kind, by their keys. */
@@ -80,9 +87,12 @@ interface Ground {
   paint: Painted;
   /** Where the rules are kept off. */
   rulesOff: PaintSquares;
+  /** Where the rules of Automatic features are. */
+  featuresOff: PaintSquares;
 }
 const BARE: Ground = {
-  ...{ heights: null, paint: NO_PAINT, rulesOff: NO_PAINT.squares },
+  ...{ heights: null, paint: NO_PAINT },
+  ...{ rulesOff: NO_PAINT.squares, featuresOff: NO_PAINT.squares },
 };
 
 /** What was read of the document's squares. */
@@ -107,6 +117,7 @@ export interface NewStrokes {
   /** The paint, and the material that the stroke laid down, or null for none. */
   painted?: { squares: Squares; order: string[]; material: Material | null };
   rulesOff?: Squares;
+  featuresOff?: Squares;
 }
 
 /** A stroke of paint, with its material as the project has it. */
@@ -140,6 +151,8 @@ interface Waiting {
   paint?: PaintLaid;
   /** Where it keeps a rule off, or lets it back in. */
   rules?: PaintMoves;
+  /** The same of the rules of Automatic features. */
+  features?: PaintMoves;
   /** Does it, where it is not a stroke. */
   step?: () => void;
 }
@@ -155,13 +168,15 @@ function withWaiting(
     waiting.map((one) => one.moves).filter((moves) => moves.size > 0),
     map,
   );
-  let { paint, rulesOff } = ground;
+  let { paint, rulesOff, featuresOff } = ground;
   for (const one of waiting) {
     if (one.paint) paint = withPaint(paint, one.paint.moves);
     if (one.rules)
       rulesOff = withPaint(rulesOffAs(rulesOff), one.rules).squares;
+    if (one.features)
+      featuresOff = withPaint(featuresOffAs(featuresOff), one.features).squares;
   }
-  return { heights, paint, rulesOff };
+  return { heights, paint, rulesOff, featuresOff };
 }
 
 /** What still waits once the stroke before it was not kept. The undo that was meant for that
@@ -202,6 +217,9 @@ export interface SculptedGround {
   rulesOff: PaintSquares;
   /** Whether the document's squares of that have been read. */
   rulesReady: boolean;
+  /** The same of the rules of Automatic features. */
+  featuresOff: PaintSquares;
+  featuresReady: boolean;
   /** Whether a stroke is being written, or something waits for one. */
   saving: boolean;
   /** Whether an undo waits, so that there will be something to redo. */
@@ -212,6 +230,8 @@ export interface SculptedGround {
   paintDamaged: Record<string, string>;
   /** Those of where the rules are kept off. */
   rulesDamaged: Record<string, string>;
+  /** And of the rules of Automatic features. */
+  featuresDamaged: Record<string, string>;
   /** Why the last stroke was not kept. */
   error: string | null;
   /** Adds a stroke, which can lay down paint too, and answers what `changes` is with it. That
@@ -271,9 +291,7 @@ async function writeSquares(
   folder: string,
   values: { [kind in StrokeKind]?: Values },
 ): Promise<Record<StrokeKind, Names>> {
-  const names: Record<StrokeKind, Names> = {
-    ...{ heights: {}, paint: {}, rulesOff: {} },
-  };
+  const names = forKinds((): Names => ({}));
   const texts: { [kind in StrokeKind]?: Squares } = {};
   for (const of of KINDS)
     for (const [key, square] of values[of] ?? []) {
@@ -285,11 +303,7 @@ async function writeSquares(
     }
   if (!KINDS.some((of) => hasAny(texts[of]))) return names;
   const written = await mcWriteStrokes({ folder, ...texts });
-  return {
-    heights: { ...names.heights, ...written.heights },
-    paint: { ...names.paint, ...written.paint },
-    rulesOff: { ...names.rulesOff, ...written.rulesOff },
-  };
+  return forKinds((of) => ({ ...names[of], ...written[of] }));
 }
 
 /** The most bytes of squares that are written at once where there can be many. Turning 64 MB
@@ -301,14 +315,9 @@ async function writeInParts(
   folder: string,
   values: { [kind in StrokeKind]?: Values },
 ): Promise<Record<StrokeKind, Names>> {
-  const names: Record<StrokeKind, Names> = {
-    ...{ heights: {}, paint: {}, rulesOff: {} },
-  };
-  const none = () => ({
-    heights: [] as [string, Uint8Array | Int32Array | null][],
-    paint: [] as [string, Uint8Array | Int32Array | null][],
-    rulesOff: [] as [string, Uint8Array | Int32Array | null][],
-  });
+  const names = forKinds((): Names => ({}));
+  const none = () =>
+    forKinds((): [string, Uint8Array | Int32Array | null][] => []);
   let batch = none();
   let bytes = 0;
   const write = async () => {
@@ -335,10 +344,7 @@ async function writeAll(
   changed: { [kind in StrokeKind]: Map<string, Uint8Array | Int32Array> },
 ): Promise<Remade> {
   const written = await writeInParts(folder, changed);
-  const [heights, paint, rulesOff] = KINDS.map((of) =>
-    renamed(kept[of], written[of]),
-  );
-  return { heights, paint, rulesOff };
+  return forKinds((of) => renamed(kept[of], written[of]));
 }
 
 /** `squares` with other names for some of them. Null takes one out. */
@@ -405,7 +411,10 @@ async function readHeld(
     });
   const heights = staleOf("heights");
   /** The squares of bytes with those that were read. */
-  const bytesOf = (of: "paint" | "rulesOff", before: PaintSquares) => {
+  const bytesOf = (
+    of: Exclude<StrokeKind, "heights">,
+    before: PaintSquares,
+  ) => {
     const read = staleOf(of);
     if (read.length === 0) return before;
     const squares = new Map(before);
@@ -441,6 +450,7 @@ async function readHeld(
           ? { order, squares }
           : NO_PAINT,
       rulesOff: bytesOf("rulesOff", ground.rulesOff),
+      featuresOff: bytesOf("featuresOff", ground.featuresOff),
     },
   };
 }
@@ -474,6 +484,7 @@ async function writeStroke(
     ]),
     paint: bytesOf(one.paint?.moves, ground.paint.squares),
     rulesOff: bytesOf(one.rules, ground.rulesOff),
+    featuresOff: bytesOf(one.features, ground.featuresOff),
   });
   return { names, ground };
 }
@@ -503,6 +514,9 @@ function strokesWith(
     ...(one.rules && {
       rulesOff: renamed(there.rulesOff ?? NONE, names.rulesOff),
     }),
+    ...(one.features && {
+      featuresOff: renamed(there.featuresOff ?? NONE, names.featuresOff),
+    }),
   };
 }
 
@@ -511,12 +525,9 @@ function heldWith(held: Held, { names, ground }: Written): Held {
   const written = KINDS.flatMap((of) =>
     Object.keys(names[of]).map((key) => named(of, key)),
   );
-  const [heights, paint, rulesOff] = KINDS.map((of) =>
-    renamed(only(of, held.names), names[of]),
-  );
   return {
     ...held,
-    names: allOf({ heights, paint, rulesOff }),
+    names: allOf(forKinds((of) => renamed(only(of, held.names), names[of]))),
     damaged: Object.fromEntries(
       Object.entries(held.damaged).filter(([name]) => !written.includes(name)),
     ),
@@ -723,7 +734,7 @@ export function useStrokes({
   }, [folder, ready, of, samples, revision, strokes, turn]);
 
   const wait = useCallback(
-    (stroke: Pick<Waiting, "moves" | "paint" | "rules">) => {
+    (stroke: Pick<Waiting, "moves" | "paint" | "rules" | "features">) => {
       if (!samples) return;
       const one: Waiting = { of, folder, samples, kind: "change", ...stroke };
       pending.current = [...pending.current, one];
@@ -745,7 +756,11 @@ export function useStrokes({
     [wait],
   );
   const keepOff = useCallback(
-    (rules: PaintMoves) => wait({ moves: NO_MOVES, rules }),
+    (off: PaintMoves) =>
+      wait({
+        moves: NO_MOVES,
+        ...(off.material === "features" ? { features: off } : { rules: off }),
+      }),
     [wait],
   );
   const inTurn = useCallback((kind: StepKind, step: () => void) => {
@@ -808,7 +823,7 @@ export function useStrokes({
     async (make: Remake) => {
       const { folder, of, isReady } = latest.current;
       // There is no document to change.
-      if (!isReady) return { heights: NONE, paint: NONE, rulesOff: NONE };
+      if (!isReady) return forKinds(() => NONE);
       for (;;) {
         await new Promise<void>((resolve) => {
           waiting.current.push(resolve);
@@ -816,22 +831,14 @@ export function useStrokes({
         });
         const { samples } = latest.current;
         const namesNow = (): Remade => {
-          const { heights, paint, rulesOff } = latest.current.strokes;
-          return {
-            heights: heights ?? NONE,
-            paint: paint ?? NONE,
-            rulesOff: rulesOff ?? NONE,
-          };
+          const { strokes } = latest.current;
+          return forKinds((of) => strokes[of] ?? NONE);
         };
         const names = namesNow();
         const isOpen = () => latest.current.isReady && latest.current.of === of;
         if (!isOpen() || !samples) return null;
         const { ground, damaged } = held.current;
-        const fault = groundFaultText({
-          heights: only("heights", damaged),
-          paint: only("paint", damaged),
-          rulesOff: only("rulesOff", damaged),
-        });
+        const fault = groundFaultText(forKinds((of) => only(of, damaged)));
         if (fault) throw new Error(fault);
         const { heights } = ground;
         const sculpted = heights
@@ -840,7 +847,7 @@ export function useStrokes({
               make.heights(heights, samples),
             )
           : { kept: NONE, changed: new Map<string, Int32Array>() };
-        const bytesOf = (kind: "paint" | "rulesOff") => {
+        const bytesOf = (kind: Exclude<StrokeKind, "heights">) => {
           const squares =
             kind === "paint" ? ground.paint.squares : ground[kind];
           const nameOf = new Map(
@@ -855,21 +862,16 @@ export function useStrokes({
           }
           return { kept, changed };
         };
-        const [paint, rulesOff] = [bytesOf("paint"), bytesOf("rulesOff")];
-        const all = { heights: sculpted, paint, rulesOff };
+        const all = {
+          ...{ heights: sculpted, paint: bytesOf("paint") },
+          rulesOff: bytesOf("rulesOff"),
+          featuresOff: bytesOf("featuresOff"),
+        };
         if (KINDS.some((kind) => all[kind].changed.size > 0)) await cleaned();
         const written = await writeAll(
           folder,
-          {
-            heights: sculpted.kept,
-            paint: paint.kept,
-            rulesOff: rulesOff.kept,
-          },
-          {
-            heights: sculpted.changed,
-            paint: paint.changed,
-            rulesOff: rulesOff.changed,
-          },
+          forKinds((of) => all[of].kept),
+          forKinds((of) => all[of].changed),
         );
         if (!isOpen()) return null;
         // A stroke or an undo meanwhile. A stroke is in `held` before the document is drawn.
@@ -892,7 +894,7 @@ export function useStrokes({
     !hasAny(strokes?.[of]) || (isRead && hasAny(only(of, held.current.names)));
   const ground = isRead ? shown.current : BARE;
   const faults = isRead ? held.current.damaged : NONE;
-  const [damaged, paintDamaged, rulesDamaged] = useMemo(
+  const [damaged, paintDamaged, rulesDamaged, featuresDamaged] = useMemo(
     () => KINDS.map((of) => only(of, faults)),
     [faults],
   );
@@ -903,9 +905,11 @@ export function useStrokes({
     paintReady: has("paint"),
     rulesOff: ground.rulesOff,
     rulesReady: has("rulesOff"),
+    featuresOff: ground.featuresOff,
+    featuresReady: has("featuresOff"),
     saving: isRead && pending.current.length > 0,
     undoing: isRead && pending.current.some((one) => one.kind === "undo"),
-    ...{ damaged, paintDamaged, rulesDamaged },
+    ...{ damaged, paintDamaged, rulesDamaged, featuresDamaged },
     error,
     ...{ add, paint, keepOff, clear, inTurn, settled, remake },
   };

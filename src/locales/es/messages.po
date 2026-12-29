@@ -2956,6 +2956,11 @@ msgstr "{count, plural, one {No se puede leer un cuadrado del terreno pintado: {
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "{count, plural, one {A square of where Automatic features are kept off cannot be read: {why}} other {# squares of where Automatic features are kept off cannot be read: {why}}}"
+msgstr "{count, plural, one {No se puede leer un cuadrado donde se excluyen los objetos automáticos: {why}} other {No se pueden leer # cuadrados donde se excluyen los objetos automáticos: {why}}}"
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "{count, plural, one {A square of where Automatic ground is kept off cannot be read: {why}} other {# squares of where Automatic ground is kept off cannot be read: {why}}}"
 msgstr "{count, plural, one {No se puede leer un cuadrado donde se excluye el terreno automático: {why}} other {No se pueden leer # cuadrados donde se excluye el terreno automático: {why}}}"
 
@@ -27266,6 +27271,7 @@ msgstr "Juegos destacados"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/ruleText.ts
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/scenario/pages/components/FeaturePicker.tsx
 #: src/scenario/pages/components/modes.tsx

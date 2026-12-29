@@ -9,7 +9,7 @@
 
 import { useEffect, useRef } from "react";
 
-import type { HeightRect } from "@/lib/mapScene";
+import type { HeightRect, MapScene3D } from "@/lib/mapScene";
 import { amountsOf, type PaintShape } from "../../brushShapes";
 import { brushPlaces, type Stamp } from "../../brushStamps";
 import {
@@ -45,6 +45,9 @@ export interface PaintBrush extends GroundBrush<PaintShape> {
   /** Set where `painted` is where the rules of Automatic ground are kept off, and `material`
    *  is one of the rules. */
   alone?: Alone;
+  /** Draws `painted` where that is not on the ground, as where the rules of Automatic features
+   *  are kept off. It has no part in the ground then. */
+  tint?: Pick<NonNullable<MapScene3D["paint"]>, "show" | "drop">;
   /** How much of it there is in the middle of the brush, from 0 to 1. */
   strength: number;
   onStroke: (moves: PaintMoves) => void;
@@ -115,13 +118,17 @@ export function usePaintBrush(opts: PaintBrush): void {
         add(stroke.stamp(places, radius, { amounts, angle }));
       },
       show: () => {
-        const { handle, ready } = latest.current;
+        const { handle, ready, tint } = latest.current;
         if (!ready) return;
+        const to = tint ?? handle?.paint;
         const of = alone ? "rulesOff" : "paint";
-        for (const rect of done) handle?.paint?.show(stroke.squares, rect, of);
+        for (const rect of done) to?.show(stroke.squares, rect, of);
         done = [];
       },
-      drop: () => latest.current.handle?.paint?.drop(),
+      drop: () => {
+        const { handle, tint } = latest.current;
+        (tint ?? handle?.paint)?.drop();
+      },
       end: () => {
         const moves = stroke.moves();
         if (!moves) return null;

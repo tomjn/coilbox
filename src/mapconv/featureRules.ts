@@ -14,6 +14,7 @@ import {
   FeaturePattern,
   type PatternMap,
 } from "./featurePattern";
+import type { PaintSquares } from "./groundPaint";
 import {
   acrossOf,
   edgeNoise,
@@ -25,7 +26,7 @@ import {
   visitRamp,
 } from "./landforms";
 import type { FeatureRule, Landform, MapFeature, MapPoint } from "./mapDoc";
-import { type GroundParts, shareOf } from "./materialsAt";
+import { amountAt, type GroundParts, shareOf } from "./materialsAt";
 import type { Heights } from "./playability";
 import {
   heightAt,
@@ -48,6 +49,8 @@ export interface FeatureJob {
   roads: readonly Landform[];
   metal: readonly MapPoint[];
   starts: readonly MapPoint[];
+  /** Where the author keeps the rules off, by how much. */
+  off: PaintSquares;
   /** What the author placed. */
   placed: readonly (MapPoint & Pick<MapFeature, "room">)[];
   symmetry: Symmetry;
@@ -233,7 +236,7 @@ function footOf(heights: Heights, distance: number, slope: number) {
 
 /** Answers how good the land at a place is for a rule, from 0 for not at all to 1. */
 function landFor(rule: FeatureRule, job: FeatureJob) {
-  const { ground, metal, starts } = job;
+  const { ground, metal, starts, off } = job;
   const { heights } = ground;
   const { slopeFrom, slopeTo, heightFrom = -Infinity, heightTo } = rule;
   const sides = sidesOfMap(heights);
@@ -258,7 +261,7 @@ function landFor(rule: FeatureRule, job: FeatureJob) {
       return 0;
     const slope = slopeDegreesAt(heights, p);
     if (slope < slopeFrom || slope > slopeTo) return 0;
-    let share = foot(p, height);
+    let share = foot(p, height) * (1 - amountAt(off, heights, p));
     if (share === 0 || isOnRoad(p)) return 0;
     if (slopeFrom > 0)
       share *= smooth(slopeFrom, slopeFrom + SLOPE_FADE, slope);

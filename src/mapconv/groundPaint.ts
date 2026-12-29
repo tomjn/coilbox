@@ -13,7 +13,7 @@
 import type { HeightRect } from "@/lib/mapScene";
 import { roundAmount } from "./brushShapes";
 import type { BrushPlace } from "./brushStamps";
-import { type MapDoc, type MapPoint, RULES } from "./mapDoc";
+import { type KeptRule, type MapDoc, type MapPoint, RULES } from "./mapDoc";
 import { castOf, type TurnedShape } from "./strokeHeights";
 
 /** The elmos between two values. */
@@ -41,6 +41,13 @@ export const rulesOffAs = (squares: PaintSquares): Painted => ({
   order: RULES,
   squares,
 });
+
+/** The same for the rules of Automatic features, which have one plane. */
+export const featuresOffAs = (squares: PaintSquares): Painted => ({
+  order: FEATURES_OFF,
+  squares,
+});
+const FEATURES_OFF: readonly KeptRule[] = ["features"];
 
 /** What a stroke lays down. */
 export interface PaintMoves {

@@ -207,6 +207,8 @@ export interface Strokes {
   paint?: Record<string, string>;
   /** Where the rules of Automatic ground are kept off. */
   rulesOff?: Record<string, string>;
+  /** Where the rules of Automatic features are kept off, all of them alike. */
+  featuresOff?: Record<string, string>;
   /** Any field this version does not know. */
   [unknown: string]: unknown;
 }
@@ -214,6 +216,8 @@ export interface Strokes {
 /** The rules of Automatic ground, in the order of their planes in `Strokes.rulesOff`. */
 export const RULES = ["slopes", "shore", "seaBed"] as const;
 export type RuleName = (typeof RULES)[number];
+/** What Keep a rule off works on: one of those, or all the rules of Automatic features. */
+export type KeptRule = RuleName | "features";
 
 /** A rule that lays a material on the ground by itself. */
 export interface GroundRule {
@@ -826,7 +830,7 @@ function squares(v: unknown, path: string): Record<string, string> {
 function strokes(v: unknown, path: string): Strokes {
   const raw = record(v, path);
   const read: Strokes = { ...raw };
-  for (const kind of ["heights", "paint", "rulesOff"] as const)
+  for (const kind of ["heights", "paint", "rulesOff", "featuresOff"] as const)
     if (raw[kind] !== undefined)
       read[kind] = squares(raw[kind], `${path}.${kind}`);
   if (raw.order !== undefined)

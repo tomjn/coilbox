@@ -2956,6 +2956,11 @@ msgstr "{count, plural, one {Не вдалося прочитати # квадр
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "{count, plural, one {A square of where Automatic features are kept off cannot be read: {why}} other {# squares of where Automatic features are kept off cannot be read: {why}}}"
+msgstr "{count, plural, one {Не вдалося прочитати # квадрат, де виключено автоматичні об’єкти: {why}} few {Не вдалося прочитати # квадрати, де виключено автоматичні об’єкти: {why}} many {Не вдалося прочитати # квадратів, де виключено автоматичні об’єкти: {why}} other {Не вдалося прочитати # квадрата, де виключено автоматичні об’єкти: {why}}}"
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "{count, plural, one {A square of where Automatic ground is kept off cannot be read: {why}} other {# squares of where Automatic ground is kept off cannot be read: {why}}}"
 msgstr "{count, plural, one {Не вдалося прочитати # квадрат, де виключено автоматичну землю: {why}} few {Не вдалося прочитати # квадрати, де виключено автоматичну землю: {why}} many {Не вдалося прочитати # квадратів, де виключено автоматичну землю: {why}} other {Не вдалося прочитати # квадрата, де виключено автоматичну землю: {why}}}"
 
@@ -27266,6 +27271,7 @@ msgstr "Рекомендовані ігри"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/ruleText.ts
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/scenario/pages/components/FeaturePicker.tsx
 #: src/scenario/pages/components/modes.tsx

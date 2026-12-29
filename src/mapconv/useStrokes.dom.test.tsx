@@ -7,7 +7,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { useCallback, useMemo, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Squares } from "./bindings";
+import type { Squares, StrokeKind } from "./bindings";
 import { type Painted, PLANE } from "./groundPaint";
 import type { Material, Strokes } from "./mapDoc";
 import { useStepHistory } from "./pages/components/useStepHistory";
@@ -46,13 +46,14 @@ const store = (of: string, text: string) => {
   if (name) m.files.set(name, values);
   return name;
 };
-type Asked = { heights?: Squares; paint?: Squares; rulesOff?: Squares };
+type Asked = Partial<Record<StrokeKind, Squares>>;
 const each = <T,>(
-  { heights, paint, rulesOff }: Asked,
+  { heights, paint, rulesOff, featuresOff }: Asked,
   make: (of: string, key: string, value: string) => T,
 ) =>
-  Object.entries({ heights, paint, rulesOff }).flatMap(([of, squares]) =>
-    Object.entries(squares ?? {}).map(([key, value]) => make(of, key, value)),
+  Object.entries({ heights, paint, rulesOff, featuresOff }).flatMap(
+    ([of, squares]) =>
+      Object.entries(squares ?? {}).map(([key, value]) => make(of, key, value)),
   );
 
 beforeEach(() => {
@@ -81,7 +82,7 @@ beforeEach(() => {
   });
   m.write.mockImplementation(async (asked: Asked) => {
     const names: Record<string, Record<string, string | null>> = {
-      ...{ heights: {}, paint: {}, rulesOff: {} },
+      ...{ heights: {}, paint: {}, rulesOff: {}, featuresOff: {} },
     };
     each(asked, (of, key, text) => {
       names[of][key] = store(of, text);
@@ -316,7 +317,9 @@ it("remakes nothing on a map that is not sculpted", async () => {
   const heights = vi.fn(twice.heights);
   const answer = remaking(now, { ...twice, heights });
   await waitFor(() =>
-    expect(answer.all).toEqual({ heights: {}, paint: {}, rulesOff: {} }),
+    expect(answer.all).toEqual({
+      ...{ heights: {}, paint: {}, rulesOff: {}, featuresOff: {} },
+    }),
   );
   expect(heights).not.toHaveBeenCalled();
   expect(m.write).not.toHaveBeenCalled();
@@ -371,11 +374,18 @@ function mountWithHistory(start: Strokes = {}) {
   const hook = renderHook(() => {
     const [strokes, setStrokes] = useState<Strokes>(start);
     const samples = useMemo(() => ({ width: 129, height: 129 }), []);
-    const change = ({ heights, painted }: NewStrokes) => {
+    const change = ({
+      heights,
+      painted,
+      rulesOff,
+      featuresOff,
+    }: NewStrokes) => {
       const next: Strokes = {
         ...strokes,
         ...(heights && { heights }),
         ...(painted && { paint: painted.squares, order: painted.order }),
+        ...(rulesOff && { rulesOff }),
+        ...(featuresOff && { featuresOff }),
       };
       const place = (to: Strokes) => () => setStrokes(to);
       place(next)();
@@ -643,6 +653,42 @@ describe("paint", () => {
   });
 });
 
+it("keeps the rules of Automatic features off apart from those of Automatic ground", async () => {
+  const { now } = mountWithHistory();
+  const amounts = (value: number) =>
+    new Map([["0,0", new Float32Array(PLANE).fill(value)]]);
+  act(() => {
+    now().keepOff({ material: "shore", alone: "add", amounts: amounts(1) });
+    now().keepOff({
+      material: "features",
+      alone: "add",
+      amounts: amounts(0.4),
+    });
+  });
+  const first = () => now().featuresOff.get("0,0");
+  expect([first()?.length, first()?.[0]]).toEqual([PLANE, 102]);
+  expect(now().rulesOff.get("0,0")?.length).toBe(2 * PLANE);
+  await idle(now);
+  expect(m.write).toHaveBeenCalledTimes(2);
+  const asked = m.write.mock.calls.map(([one]) => Object.keys(one));
+  expect(asked).toEqual([
+    ["folder", "rulesOff"],
+    ["folder", "featuresOff"],
+  ]);
+  expect(Object.keys(now().strokes)).toEqual(["rulesOff", "featuresOff"]);
+  act(() => now().history.undo());
+  await waitFor(() => expect(now().featuresOff.size).toBe(0));
+  expect(now().rulesOff.size).toBe(1);
+  // Let back in, there is no file.
+  act(() => now().history.redo());
+  await waitFor(() => expect(now().featuresOff.size).toBe(1));
+  act(() =>
+    now().keepOff({ material: "features", alone: "take", amounts: amounts(1) }),
+  );
+  await idle(now);
+  expect(now().strokes.featuresOff).toEqual({});
+});
+
 describe("paint and heights together", () => {
   /** The first value of a square, as {@link nameOf} has it, is `value`. */
   const bytes = (value: number, planes = 1) => {
@@ -687,9 +733,11 @@ describe("paint and heights together", () => {
     m.files.set("0=7", bytes(7));
     m.files.set("0=9", bytes(9));
     m.files.set("0=1", bytes(1, 3));
+    m.files.set("0=2", bytes(2));
     const { now } = mountWithHistory({
       ...{ heights: { "0,0": "0=5" }, order: ["sand"] },
       ...{ paint: { "0,0": "0=7", "1,1": "0=9" }, rulesOff: { "1,0": "0=1" } },
+      featuresOff: { "1,1": "0=2" },
     });
     await waitFor(() => expect(now().painted.squares.size).toBe(2));
     const move: Remake = {
@@ -711,6 +759,7 @@ describe("paint and heights together", () => {
         heights: { "0,0": "0=10" },
         paint: { "1,0": "0=7", "0,1": "0=200" },
         rulesOff: { "1,0": "0=1" },
+        featuresOff: { "1,1": "0=2" },
       }),
     );
     expect(m.write).toHaveBeenCalledTimes(1);

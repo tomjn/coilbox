@@ -63,7 +63,7 @@ interface Given extends Partial<Omit<FeatureJob, "ground">> {
 const job = (rules: FeatureRule[], heights = FLAT, more: Given = {}) =>
   ({
     ...{ rules, roads: [], metal: [], starts: [], placed: [] },
-    ...{ symmetry: "none", ...more },
+    ...{ symmetry: "none", off: NO_PAINT.squares, ...more },
     ground: {
       ...{ heights, rulesOff: NO_PAINT.squares, tiles: null, patches: [] },
       ...{ floorIsPainted: false, landforms: NO_PAINT, paint: NO_PAINT },
@@ -268,6 +268,24 @@ describe("where a rule places its features", () => {
     expect(Math.min(...all.map((at) => distance(at, start)))).toBeGreaterThan(
       255,
     );
+  });
+
+  it("is not where the rules are kept off, and in part where they are in part", () => {
+    const off = new Map([
+      ["1,1", new Uint8Array(PLANE).fill(255)],
+      ["2,1", new Uint8Array(PLANE).fill(128)],
+    ]);
+    const all = one([every()]);
+    const kept = one([every()], FLAT, { off });
+    const inside = (list: MapFeature[], column: number) =>
+      list.filter(({ x, z }) => x >> 9 === column && z >> 9 === 1).length;
+    expect(inside(kept, 1)).toBe(0);
+    expect(inside(kept, 2)).toBeGreaterThan(inside(all, 2) * 0.3);
+    expect(inside(kept, 2)).toBeLessThan(inside(all, 2) * 0.7);
+    for (const { x, z } of changed(all, kept))
+      expect([(x >> 9) - 1.5, z >> 9].map(Math.abs)).toEqual([0.5, 1]);
+    const both = one([every()], FLAT, { off, symmetry: "eastWest" });
+    expect(both.some(({ x, z }) => x >> 9 === 1 && z >> 9 === 1)).toBe(false);
   });
 
   it("is off ramps and paths, unless it need not be", () => {

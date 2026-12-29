@@ -6,14 +6,14 @@ import { useSetting } from "@picoframe/frame";
 import { useMemo } from "react";
 import { asShapeOf, PAINT_SHAPES, type PaintShape } from "../../brushShapes";
 import type { ShapeChoice } from "../../brushStamps";
-import { rulesOffAs } from "../../groundPaint";
+import { featuresOffAs, rulesOffAs } from "../../groundPaint";
 import { landformMaterials, onlyMaterials } from "../../landformPaint";
 import {
   type AutoGround,
+  type KeptRule,
   type Landform,
   type MapDoc,
   RULES,
-  type RuleName,
 } from "../../mapDoc";
 import { isMaterialKind, materialsOf } from "../../materialEdits";
 import { useChosenShape } from "../../useBrushShapes";
@@ -33,16 +33,28 @@ export const LEAST_RADIUS = 4;
 /** The setting that the brush is saved in, for every project. */
 export const BRUSH_SETTING = "mapconv.compile.paintBrush";
 
+/** What Keep a rule off can be used on. */
+export const KEPT_RULES: readonly KeptRule[] = [...RULES, "features"];
+
 /** What the author chose for the brush. */
 export interface PaintChoice {
   way: PaintWay;
   /** Null until one is chosen. */
   material: string | null;
-  rule: RuleName | null;
+  rule: KeptRule | null;
 }
 export const FIRST_CHOICE: PaintChoice = {
   ...{ way: "paint", material: null, rule: null },
 };
+
+/** Whether the brush keeps the rules of Automatic features off, or lets them back in, where
+ *  the map has one and `rules` are those that lay a material on its ground. */
+export const isOnFeatures = (
+  { way, rule }: PaintChoice,
+  rules: AutoGround | undefined,
+): boolean =>
+  (way === "keepOff" || way === "letIn") &&
+  (rule === "features" || !RULES.some((name) => rules?.[name].on));
 
 /** The material that the brush has: the chosen one, or the last that the map was painted with
  *  where that is not there. */
@@ -67,6 +79,8 @@ export function usePaintToolState({
   material,
   materials,
   rules,
+  hasFeatureRules,
+  tint,
   ground,
   whyNot,
   active,
@@ -83,6 +97,10 @@ export function usePaintToolState({
   materials: Pick<MaterialsState, "brush" | "brushError" | "pictures">;
   /** The rules that lay a material on the ground, or absent for none. */
   rules?: AutoGround;
+  /** Whether there is a rule of Automatic features. */
+  hasFeatureRules: boolean;
+  /** Shows where those are kept off. */
+  tint: PaintBrush["tint"];
   ground: Pick<
     SculptedGround,
     | "painted"
@@ -90,6 +108,8 @@ export function usePaintToolState({
     | "paint"
     | "rulesOff"
     | "rulesReady"
+    | "featuresOff"
+    | "featuresReady"
     | "keepOff"
     | "error"
   >;
@@ -114,14 +134,21 @@ export function usePaintToolState({
   );
   const { painted, paintReady, paint, error } = ground;
   const { rulesOff, rulesReady, keepOff } = ground;
-  const shown = RULES.filter((name) => rules?.[name].on);
+  const { featuresOff, featuresReady } = ground;
+  const shown = KEPT_RULES.filter((name) =>
+    name === "features" ? hasFeatureRules : rules?.[name].on,
+  );
   const [first] = shown;
   const rule = shown.find((name) => name === choice.rule) ?? first ?? RULES[0];
   // A rule that is off does not show, so there is nothing to keep off.
   const isPaint = choice.way === "paint" || choice.way === "erase";
   const way = isPaint || first ? choice.way : "paint";
   const onRule = way === "keepOff" || way === "letIn";
-  const kept = useMemo(() => rulesOffAs(rulesOff), [rulesOff]);
+  const onFeatures = onRule && rule === "features";
+  const kept = useMemo(
+    () => (onFeatures ? featuresOffAs(featuresOff) : rulesOffAs(rulesOff)),
+    [onFeatures, featuresOff, rulesOff],
+  );
   const { brush, brushError, pictures } = materials;
   // Erase and the rules lay no material down.
   const ready = onRule || way === "erase" || !!brush;
@@ -134,8 +161,13 @@ export function usePaintToolState({
     active:
       active &&
       whyNot === null &&
-      (onRule ? rulesReady : paintReady && (ready || brushError === null)),
+      (onFeatures
+        ? featuresReady
+        : onRule
+          ? rulesReady
+          : paintReady && (ready || brushError === null)),
     material: onRule ? rule : way === "erase" ? null : material,
+    ...(onFeatures && { tint }),
     ...(onRule && { alone: way === "keepOff" ? "add" : "take" }),
     onStroke: (moves) =>
       moves.alone

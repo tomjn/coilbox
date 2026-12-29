@@ -5,7 +5,12 @@ import cases from "../../shared/ground-materials.json";
 import { RULES_ON } from "./autoGround";
 import { NO_PAINT, PLANE } from "./groundPaint";
 import { type AutoGround, type MapPatch, OWN_GROUND } from "./mapDoc";
-import { type GroundParts, ruleAmounts, shareOf } from "./materialsAt";
+import {
+  amountAt,
+  type GroundParts,
+  ruleAmounts,
+  shareOf,
+} from "./materialsAt";
 import { heightsOf } from "./playability";
 import { shoreNear } from "./shore";
 import { NO_TILE } from "./tileGround";
@@ -157,6 +162,8 @@ describe("a place", () => {
     const ruled = parts({ heights, cover: "grass", rules: steep });
     expect(at(ruled, 1024, 1024)).toEqual({ rock: 1 });
     expect(at({ ...ruled, rulesOff }, 1024, 1024)).toEqual({ grass: 1 });
+    const corner = { x: 1024, z: 1024 };
+    expect(amountAt(paint.squares, heights, corner)).toBe(1);
   });
 
   it("has shares that add up, and to 1 where nothing is without a material", () => {

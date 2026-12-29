@@ -254,6 +254,7 @@ import { hasPatchHeights, patchesOf, raisePatches } from "../patchEdits";
 import { type Heights, heightsOf } from "../playability";
 import { pointFeatures } from "../pointKinds";
 import {
+  featuresFaultText,
   groundFaultText,
   type Problem,
   type ProblemPlace,
@@ -438,6 +439,7 @@ import { useExtractorChoice } from "./components/useExtractorChoice";
 import { useFeatureToolState } from "./components/useFeatureToolState";
 import { useGroundMapSwitches } from "./components/useGroundMapSwitches";
 import { useGroundPreview } from "./components/useGroundPreview";
+import { useKeptOffTint } from "./components/useKeptOffTint";
 import { useMeasureTool } from "./components/useMeasureTool";
 import { useMetalLayer } from "./components/useMetalLayer";
 import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
@@ -445,6 +447,7 @@ import { useNewMapView } from "./components/useNewMapView";
 import {
   brushMaterial,
   FIRST_CHOICE,
+  isOnFeatures,
   type PaintChoice,
   usePaintToolState,
 } from "./components/usePaintToolState";
@@ -855,8 +858,21 @@ export default function CompilePage() {
   }
 
   const runIdRef = useRef<string | null>(null);
-  /** Compiles that wait until the rules of Automatic features are worked out. */
-  const afterRules = useRef<(() => void)[]>([]);
+  /** The compile that has not begun yet. `go` ends its wait for the rules of Automatic
+   *  features, which only an open page works out. */
+  const waitingRun = useRef<{
+    forRules: boolean;
+    stopped: boolean;
+    go: () => void;
+  } | null>(null);
+  /** Answers whether there was one to stop. */
+  const stopWaitingRun = () => {
+    const wait = waitingRun.current;
+    if (!wait) return false;
+    wait.stopped = true;
+    wait.go();
+    return true;
+  };
   const logEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -1188,7 +1204,7 @@ export default function CompilePage() {
     };
   }
 
-  /** Compiles the map. Resolves to null when it failed. */
+  /** Compiles the map. Resolves to null when it failed or was stopped. */
   async function run(): Promise<Compiled | null> {
     setTest((s) => (s.state === "running" ? s : { state: "idle" }));
     setPublish((s) => (s.state === "running" ? s : { state: "idle" }));
@@ -1238,18 +1254,20 @@ export default function CompilePage() {
     runIdRef.current = runId;
     const onLog = new Channel<LogLine>();
     onLog.onmessage = (line) => setLogLines((prev) => [...prev, line]);
+    const wait = { forRules: hasRules, stopped: false, go: () => {} };
+    waitingRun.current = wait;
     // A picture changed since it was read is read again for the view and the checks.
     const changed = await refreshImages();
-    if (!hasRules) return build(runId, onLog);
-    if (changed) filesChanged();
+    if (hasRules && changed) filesChanged();
     // The rules make other features of it, and those are of a later render than this one.
-    await new Promise<void>((resolve) => {
-      afterRules.current.push(resolve);
-      setAsked((n) => n + 1);
-    });
-    if (folderNow.current === docFolder)
-      return latestBuild.current(runId, onLog);
-    // Another project was opened meanwhile.
+    if (hasRules && !wait.stopped)
+      await new Promise<void>((resolve) => {
+        wait.go = resolve;
+        setAsked((n) => n + 1);
+      });
+    waitingRun.current = null;
+    if (!wait.stopped)
+      return (hasRules ? latestBuild.current : build)(runId, onLog);
     setRunning(false);
     runIdRef.current = null;
     return null;
@@ -1942,6 +1960,8 @@ export default function CompilePage() {
   }
 
   async function cancel() {
+    // Rust knows of a run once it has begun.
+    if (stopWaitingRun()) return;
     if (runIdRef.current) {
       try {
         await mcCancel({ runId: runIdRef.current });
@@ -3102,6 +3122,14 @@ export default function CompilePage() {
     materials,
     whyNot: groundWhyNot,
   });
+  const keptOffTint = useKeptOffTint(
+    sceneHandle,
+    tool.id === "paint" && hasRules && isOnFeatures(paintChoice, rules)
+      ? sculpted.featuresOff
+      : null,
+    textureInfo?.width ?? 0,
+    textureInfo?.height ?? 0,
+  );
   const paintTool = usePaintToolState({
     handle: sceneHandle,
     active: tool.id === "paint" && mapDoc.ready,
@@ -3114,6 +3142,8 @@ export default function CompilePage() {
     material: paintMaterial,
     materials,
     rules,
+    hasFeatureRules: hasRules,
+    tint: keptOffTint,
     ground: sculpted,
     landforms: mapDoc.doc.landforms,
     whyNot: materials.whyNot,
@@ -3282,7 +3312,8 @@ export default function CompilePage() {
       patchTool.reading ||
       (savedSpots.length === 0 && metal.reading === true) ||
       (raised && raisedNow !== raisedStill) ||
-      !(sculpted.ready && sculpted.paintReady && sculpted.rulesReady) ||
+      !(sculpted.ready && sculpted.paintReady) ||
+      !(sculpted.rulesReady && sculpted.featuresReady) ||
       (groundWhyNot === null && !sourceHeights.heights && !sourceHeights.error),
     ground: {
       ...{ cover: coverOf(mapDoc.doc)?.id, rules, rulesOff, floorIsPainted },
@@ -3290,6 +3321,7 @@ export default function CompilePage() {
       ...{ landforms: ownLandformPaint.current, paint: painted },
     },
     roads: mapDoc.doc.landforms ?? NO_ROADS,
+    off: sculpted.featuresOff,
     metal: savedSpots.length > 0 ? savedSpots : metalSpots,
     starts: placedStarts,
     placed: allPlaced,
@@ -3300,8 +3332,16 @@ export default function CompilePage() {
   latestBuild.current = build;
   const [, setAsked] = useState(0);
   useEffect(() => {
-    if (!ruled.busy) for (const go of afterRules.current.splice(0)) go();
+    if (!ruled.busy) waitingRun.current?.go();
   });
+  // Nothing works them out once the page is left, which opening another project does as well.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the page is left
+  useEffect(
+    () => () => {
+      if (waitingRun.current?.forRules) stopWaitingRun();
+    },
+    [],
+  );
   // All that stands on the map. What edits features goes by those of the document alone.
   const allFeatures = useMemo(
     () => [...mapDoc.doc.features, ...ruled.all],
@@ -3310,6 +3350,10 @@ export default function CompilePage() {
   // Compile would write the features of the land before.
   const compileWaits = pageWaits || (featuresFromDoc !== false && ruled.busy);
   const canRun = compileWhyNot === undefined && !compileWaits;
+  // Without those squares the features would stand where the author wants none.
+  const offFault = hasRules
+    ? featuresFaultText(sculpted.featuresDamaged)
+    : null;
   /** Why the rules make nothing, though they should. */
   const ruledWhyNot = !hasRules
     ? null
@@ -3320,7 +3364,7 @@ export default function CompilePage() {
         : // Known only once the project has been read.
           groundWhyNot !== null && mapDoc.ready && !readingTexture
           ? t`Automatic features: ${groundWhyNot}`
-          : null;
+          : offFault;
   const rulesOpen =
     settings.open && openSections.includes("autoFeatures") && mapDoc.ready;
   const features = useCompileFeatures({
@@ -3385,6 +3429,7 @@ export default function CompilePage() {
       heights: sculpted.damaged,
       paint: sculpted.paintDamaged,
       rulesOff: sculpted.rulesDamaged,
+      featuresOff: sculpted.featuresDamaged,
     });
     if (fault) {
       make.setError(fault);
@@ -4299,6 +4344,7 @@ export default function CompilePage() {
     strokeFaults: sculpted.damaged,
     paintFaults: sculpted.paintDamaged,
     rulesFaults: sculpted.rulesDamaged,
+    featuresFaults: sculpted.featuresDamaged,
     joins: tileTool.joins,
     looks: lookMismatch,
     crossed,
@@ -4318,7 +4364,8 @@ export default function CompilePage() {
   // An error turns Package and Publish off. What is missing for a compile does not,
   // as a map compiled before can still be packaged.
   const found: Problem[] = [
-    ...(ruledWhyNot
+    // The list has bad squares by themselves.
+    ...(ruledWhyNot && ruledWhyNot !== offFault
       ? [
           {
             level: "error" as const,

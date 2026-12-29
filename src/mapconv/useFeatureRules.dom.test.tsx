@@ -28,6 +28,7 @@ const asked = {
     ...{ landforms: NO_PAINT, paint: NO_PAINT },
   },
   ...{ roads: [], metal: [], starts: [], placed: [] },
+  off: NO_PAINT.squares,
   symmetry: "none" as const,
 };
 

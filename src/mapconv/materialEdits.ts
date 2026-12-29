@@ -229,12 +229,19 @@ export function changeRule(
 }
 
 /** The document with other places where the rules are kept off. */
-export function withRulesOff(doc: MapDoc, squares: Squares): MapDoc {
+export const withRulesOff = (doc: MapDoc, squares: Squares): MapDoc =>
+  withKeptOff(doc, "rulesOff", squares);
+
+function withKeptOff(
+  doc: MapDoc,
+  of: "rulesOff" | "featuresOff",
+  squares: Squares,
+): MapDoc {
   const { strokes, ...rest } = doc;
-  const { rulesOff: _, ...others } = strokes ?? {};
+  const { [of]: _, ...others } = strokes ?? {};
   const next = {
     ...others,
-    ...(Object.keys(squares).length > 0 && { rulesOff: squares }),
+    ...(Object.keys(squares).length > 0 && { [of]: squares }),
   };
   return {
     ...rest,
@@ -245,19 +252,20 @@ export function withRulesOff(doc: MapDoc, squares: Squares): MapDoc {
 /** The document with what a stroke makes of its own strokes. */
 export function strokesOnto(
   doc: MapDoc,
-  { heights, painted, rulesOff }: NewStrokes,
+  { heights, painted, rulesOff, featuresOff }: NewStrokes,
 ): MapDoc {
   let next = doc;
   if (heights) next = withStrokes(next, heights);
   if (painted) next = paintWith(next, painted);
   if (rulesOff) next = withRulesOff(next, rulesOff);
+  if (featuresOff) next = withKeptOff(next, "featuresOff", featuresOff);
   return next;
 }
 
 /** The document with the squares that its own became, of the kinds that it had. */
 export function withRemade(
   doc: MapDoc,
-  { heights, paint, rulesOff }: Record<StrokeKind, Squares>,
+  { heights, paint, rulesOff, featuresOff }: Record<StrokeKind, Squares>,
 ): MapDoc {
   let next = withSculpting(doc, heights);
   if (isPainted(doc))
@@ -267,6 +275,8 @@ export function withRemade(
       material: null,
     });
   if (doc.strokes?.rulesOff) next = withRulesOff(next, rulesOff);
+  if (doc.strokes?.featuresOff)
+    next = withKeptOff(next, "featuresOff", featuresOff);
   return next;
 }
 
