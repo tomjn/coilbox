@@ -77,8 +77,12 @@ it("are 32 elmos close up, and 9 pixels from far away", () => {
 });
 
 it("are at the points of a path too, where the chosen one is larger", () => {
-  const whole = (all: number[]) => all.map(Math.round).sort((a, b) => a - b);
-  expect(whole(radii(500, PATH, { chosen: 1 }))).toEqual([9, 9, 14]);
+  const [a, b, c] = radii(500, PATH, { chosen: 1 });
+  expect(a).toBeCloseTo(9, 1);
+  expect(b).toBeCloseTo(13.5, 1);
+  expect(c).toBeCloseTo(9, 1);
   // The last one hangs on the pointer.
-  expect(whole(radii(500, PATH, { hanging: true }))).toEqual([9, 9, 9]);
+  const hanging = radii(500, PATH, { hanging: true });
+  expect(hanging).toHaveLength(3);
+  for (const radius of hanging) expect(radius).toBeCloseTo(9, 1);
 });
