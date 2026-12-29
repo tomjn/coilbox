@@ -222,7 +222,8 @@ const saved = (): MapDoc | undefined => {
   const text = m.saved.at(-1);
   return text ? JSON.parse(text) : undefined;
 };
-const isActive = () => waitFor(() => expect(m.brush?.active).toBe(true));
+const isActive = () =>
+  waitFor(() => expect(m.brush).toMatchObject({ active: true, ready: true }));
 /** A stroke on the first value of the map, with what the brush has. */
 const stroke = async (amount = 1) => {
   await isActive();
@@ -307,6 +308,22 @@ describe("a stroke", () => {
     await waitFor(() => expect(saved()?.strokes).toBeUndefined());
     expect(saved()?.materials).toBeUndefined();
     expect(shown()).toEqual([]);
+  });
+
+  it("can start while its material is copied, but not once that has failed", async () => {
+    let fail = (_: Error) => {};
+    m.add.mockImplementation(
+      () =>
+        new Promise((_, reject) => {
+          fail = reject;
+        }),
+    );
+    await setup();
+    await waitFor(() => expect(m.add).toHaveBeenCalled());
+    expect(m.brush).toMatchObject({ active: true, ready: false });
+    await act(async () => fail(new Error("the disk is full")));
+    expect(m.brush?.active).toBe(false);
+    expect(panel().getByText(/the disk is full/)).toBeTruthy();
   });
 
   it("with a second material gets the next plane, and Erase has none", async () => {

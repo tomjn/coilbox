@@ -13,9 +13,10 @@ use image::imageops::{self, FilterType};
 use image::{RgbImage, RgbaImage};
 
 use super::*;
+use crate::auto_ground::Rules;
 use crate::material_ground::GroundMaterials;
 use crate::patch_ground::Water;
-use crate::{sea_floor, splat, vent_mark};
+use crate::{sea_floor, splat, strokes, vent_mark};
 
 /// A piece of the map, in elmos. All four are multiples of [`GRID`].
 #[derive(Debug, Clone, Deserialize)]
@@ -72,7 +73,7 @@ pub(crate) struct Source<'a> {
     pub range: (f64, f64),
     pub noclamp: bool,
     pub placed: &'a Placed,
-    /// What covers the author's own ground.
+    /// What covers the author's own ground, and what it is painted with.
     pub materials: Option<&'a GroundMaterials>,
     pub painted: &'a Painted,
     /// For a tile with no sea, what Compile paints the tiles and the patches for. With it
@@ -84,6 +85,61 @@ pub(crate) struct Source<'a> {
     pub of_sea: BTreeSet<String>,
     /// The author's own splat distribution, which covers the whole map at any size.
     pub distribution: Option<&'a Path>,
+}
+
+/// Where the ground is painted, as the ground detail takes it.
+fn painted_with(placed: &Placed) -> Option<splat::Painted> {
+    let strokes = placed.patches.as_ref()?.painted()?;
+    Some(splat::Painted {
+        order: strokes.order.clone(),
+        squares: strokes.paint.clone(),
+    })
+}
+
+/// Whether any of these squares is in `area`.
+fn reaches(painted: &splat::Painted, area: &Area) -> bool {
+    let reaches = |square: usize, from: u32, length: u32| {
+        let start = square * strokes::ELMOS;
+        start < (from + length) as usize && start + strokes::ELMOS > from as usize
+    };
+    let mut squares = painted
+        .squares
+        .keys()
+        .filter_map(|key| strokes::place(key).ok());
+    squares.any(|(column, row)| {
+        reaches(column, area.x, area.size_x) && reaches(row, area.z, area.size_z)
+    })
+}
+
+/// Whether a rule of automatic ground lays anything on one of the pixels of ground detail in
+/// `area`, in the squares that are `bare`. `heights` are those of a whole map of `size`.
+fn rules_reach(
+    materials: Option<&GroundMaterials>,
+    heights: &[f64],
+    size: (u32, u32),
+    area: &Area,
+    bare: impl Fn(usize, usize) -> bool,
+) -> Result<bool, String> {
+    let sides = area.x..area.x + area.size_x;
+    let rules = materials.map(|all| Rules::new(all, heights, size, sides.clone()));
+    let Some(mut rules) = rules.transpose()?.flatten() else {
+        return Ok(false);
+    };
+    for z in (area.z..area.z + area.size_z).step_by(8) {
+        rules.reach(z..z + 8, &Cancel::default())?;
+        let line = rules.line(f64::from(z) + 4.0);
+        let mut places = sides.clone().step_by(8);
+        if places.any(|x| {
+            bare((x / GRID) as usize, (z / GRID) as usize)
+                && line
+                    .at(f64::from(x) + 4.0)
+                    .iter()
+                    .any(|&amount| amount > 0.0)
+        }) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 pub(crate) struct Piece {
@@ -148,8 +204,9 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
 
     let ground = Ground::new(crate::open_image(picture).map_err(unread)?);
     let mut ground = ground.part(&columns, &rows);
+    let elmos: Vec<f64> = words.iter().map(|&word| height_of(word, range)).collect();
     if let Some(materials) = source.materials {
-        materials.cover(&mut ground, cancel)?;
+        materials.lay(&mut ground, &elmos, cancel)?;
     }
     draw_tiles(
         &mut ground,
@@ -187,6 +244,7 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
         if matches!(source.painted, Painted::Tiles(_)) {
             let mut blank = Ground {
                 size: ground.size,
+                map: ground.map,
                 corner: ground.corner,
                 channels: 4,
                 pixels: vec![0; ground.size.0 as usize * ground.size.1 as usize * 4],
@@ -279,6 +337,8 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
     for tile in squares.filter_map(|(column, row)| owners.at(column, row)) {
         *covers.entry(tile).or_default() += 1;
     }
+    // Whether the author's own ground shows in it.
+    let bare = covers.values().sum::<usize>() < columns.len() * rows.len();
     let mut covers: Vec<(usize, usize)> = covers.into_iter().collect();
     covers.sort_by_key(|&(_, squares)| std::cmp::Reverse(squares));
 
@@ -286,6 +346,7 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
         .into_iter()
         .map(|(tile, _)| found[tile].tile.clone())
         .collect();
+    let painted_with = painted_with(placed);
     // That of the whole map, as Write ground detail and the engine have it.
     let detail = if let Some(own) = source.distribution {
         let own = crate::open_source(own)?.into_rgba8();
@@ -295,14 +356,27 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
             size.1 / 8,
             FilterType::Triangle,
         ))
-    } else if tiles.iter().any(|tile| tile.distribution.is_some()) {
+    } else if tiles.iter().any(|tile| tile.distribution.is_some())
+        || (bare && source.materials.is_some_and(GroundMaterials::has_cover))
+        || rules_reach(source.materials, &elmos, size, area, |column, row| {
+            owners.at(column, row).is_none()
+        })?
+        || painted_with
+            .as_ref()
+            .is_some_and(|painted| reaches(painted, area))
+    {
         let samples = land.samples();
         let map = splat::Heights {
             w: samples.0,
             h: samples.1,
-            elmos: words.iter().map(|&word| height_of(word, range)).collect(),
+            elmos,
         };
-        Some(splat::distribution(&map, Some(placed))?)
+        let over = splat::Over {
+            tiles: Some(placed),
+            materials: source.materials,
+            painted: painted_with.as_ref(),
+        };
+        Some(splat::distribution(&map, over)?)
     } else {
         None
     };
@@ -383,7 +457,7 @@ pub(super) fn draw_tiles(
 
 impl Ground {
     /// The part of the whole picture in these columns and rows of squares.
-    pub(super) fn part(&self, columns: &Range<usize>, rows: &Range<usize>) -> Self {
+    pub(crate) fn part(&self, columns: &Range<usize>, rows: &Range<usize>) -> Self {
         let line = self.size.0 as usize * self.channels;
         let across = columns.start * SQUARE * self.channels..columns.end * SQUARE * self.channels;
         let pixels = (rows.start * SQUARE..rows.end * SQUARE)
@@ -395,6 +469,7 @@ impl Ground {
                 (columns.len() * SQUARE) as u32,
                 (rows.len() * SQUARE) as u32,
             ),
+            map: self.map,
             corner: (columns.start, rows.start),
             channels: self.channels,
             pixels,

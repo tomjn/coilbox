@@ -56,7 +56,7 @@ function mount(change: Partial<PaintBrush> = {}) {
   const onStroke = vi.fn((_: PaintMoves) => {});
   const props: PaintBrush = {
     ...{ handle, active: true, worldWidth: WORLD, worldHeight: WORLD },
-    ...{ symmetry: "none", groundAt: null, painted: NO_PAINT },
+    ...{ symmetry: "none", groundAt: null, painted: NO_PAINT, ready: true },
     ...{ material: "sand", radius: 40, strength: 1, onStroke },
     shape: { shape: "disc", angle: 0, angleWay: "fixed" },
     ...change,
@@ -187,4 +187,55 @@ it("starts no stroke with a loaded shape that has not been read", () => {
   expect(controls.enabled).toBe(true);
   send("pointerup", 300, 300);
   expect(onStroke).not.toHaveBeenCalled();
+});
+
+it("keeps a stroke until its material can be laid down, and holds the camera still", () => {
+  const { send, controls, show, onStroke, hook, props, at } = mount({
+    ready: false,
+  });
+  send("pointerdown", 300, 300);
+  expect(controls.enabled).toBe(false);
+  frame();
+  send("pointerup", 300, 300);
+  expect(controls.enabled).toBe(true);
+  // The first is not laid down yet, so another would not have it on the ground.
+  send("pointerdown", 600, 600);
+  expect(controls.enabled).toBe(false);
+  frame();
+  send("pointerup", 600, 600);
+  expect(show).not.toHaveBeenCalled();
+  expect(onStroke).not.toHaveBeenCalled();
+  hook.rerender({ ...props, ready: true });
+  expect(at(300, 300)).toBe(255);
+  expect(at(600, 600)).toBe(0);
+  hook.rerender({ ...props, ready: true });
+  expect(onStroke).toHaveBeenCalledTimes(1);
+});
+
+it("shows all of a stroke once its material is there while it is made", () => {
+  const { send, show, hook, props, at } = mount({ ready: false });
+  send("pointerdown", 300, 300);
+  frame();
+  expect(show).not.toHaveBeenCalled();
+  hook.rerender({ ...props, ready: true });
+  frame();
+  expect(show).toHaveBeenCalledTimes(1);
+  send("pointerup", 300, 300);
+  expect(at(300, 300)).toBe(255);
+});
+
+it("gives up a stroke that waits when the ground, the material or the tool is another", () => {
+  for (const change of [
+    { painted: { ...NO_PAINT } },
+    { material: "rock" },
+    { active: false },
+  ]) {
+    const { send, onStroke, hook, props } = mount({ ready: false });
+    send("pointerdown", 300, 300);
+    send("pointerup", 300, 300);
+    hook.rerender({ ...props, ...change });
+    hook.rerender({ ...props, ready: true });
+    expect(onStroke).not.toHaveBeenCalled();
+    hook.unmount();
+  }
 });

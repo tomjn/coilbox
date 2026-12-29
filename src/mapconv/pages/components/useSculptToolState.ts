@@ -83,10 +83,13 @@ export function useSculptToolState({
       active &&
       whyNot === null &&
       sculpted.ready &&
-      // Only with a picture to show the paint with.
-      (!paint.on || (sculpted.paintReady && !!brush)),
+      // Also while the picture of the paint is copied, or a drag would turn the camera.
+      (!paint.on || (sculpted.paintReady && brushError === null)),
     paint: paint.on
-      ? { painted, material: paint.material, strength: strength / 100 }
+      ? {
+          ...{ painted, material: paint.material, strength: strength / 100 },
+          ready: !!brush,
+        }
       : null,
     heights: ground.heights,
     bare: ground.bare,

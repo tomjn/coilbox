@@ -341,7 +341,7 @@ describe("Paint as well", () => {
       expect(m.brush).toMatchObject({
         active: true,
         // The strength of the brush at first.
-        paint: { material: "rock", strength: 0.5 },
+        paint: { material: "rock", strength: 0.5, ready: true },
       }),
     );
     m.write.mockResolvedValue({
