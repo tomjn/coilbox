@@ -75,6 +75,7 @@ fn the_shared_cases_have_the_heights_they_should() {
             folder: folder.to_string_lossy().into_owned(),
             patches,
             paint: None,
+            strokes: None,
         };
         let size = (case.heights[0].len(), case.heights.len());
         let word = (case.ground - case.range.0) / (case.range.1 - case.range.0) * 65535.0;
@@ -324,7 +325,7 @@ fn heights_for_the_view_have_the_patches_with_and_without_tiles() {
         let source = folder.join("heightmap.png");
         let range = (0.0, 100.0);
         let (path, range) =
-            tile_ground::write_heights(&tiles, &source, (1024, 1024), range, true).unwrap();
+            tile_ground::write_heights(&tiles, Some(&source), (1024, 1024), range, true).unwrap();
         let words = image::open(path).unwrap().into_luma16();
         let height = height_of(words.get_pixel(48, 44)[0], range);
         assert!((height - 50.0).abs() < 0.01, "{height}");

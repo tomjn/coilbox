@@ -9,6 +9,7 @@ use image::{imageops, GrayImage};
 
 use crate::heightmap::Words;
 use crate::patch_ground::{Lie, Placed};
+use crate::strokes::Strokes;
 use crate::tile_ground::height_of;
 use crate::Cancel;
 
@@ -141,24 +142,54 @@ fn alpha_at(alpha: &GrayImage, (u, v): (f64, f64), size: (f64, f64)) -> f64 {
 }
 
 impl Placed {
-    /// Whether a patch has a heightmap.
+    /// Whether nothing is put on the ground.
+    pub fn is_empty(&self) -> bool {
+        self.patches.is_empty() && self.strokes().is_none()
+    }
+
+    /// The strokes, where any square is sculpted.
+    pub(crate) fn strokes(&self) -> Option<&Strokes> {
+        let strokes = self.strokes.as_ref();
+        strokes.filter(|strokes| !strokes.heights.is_empty())
+    }
+
+    /// Whether the heights change, by a patch with a heightmap or by a stroke.
     pub fn have_heights(&self) -> bool {
+        self.patches_have_heights() || self.strokes().is_some()
+    }
+
+    fn patches_have_heights(&self) -> bool {
         self.patches.iter().any(|patch| patch.heights.is_some())
     }
 
-    /// Puts the heights of the patches in `words`, those of a map with `columns` by `rows`
-    /// samples on `range`, and answers the range that they are on now. That is wider where a
-    /// patch goes higher or lower. Where it is not, the words outside the patches stay.
+    /// Puts the heights of the patches and then the strokes in `words`, those of a map with
+    /// `columns` by `rows` samples on `range`, and answers the range that they are on now.
+    /// That is wider where a patch goes higher or lower, and a stroke never makes it so.
+    /// Where it is not, the words outside the patches and the strokes stay.
     ///
     /// A patch with no heightmap changes nothing.
     pub fn raise(
+        &self,
+        words: Vec<u16>,
+        size: (usize, usize),
+        range: (f64, f64),
+        cancel: &Cancel,
+    ) -> Result<(Vec<u16>, (f64, f64)), String> {
+        let (mut words, range) = self.raise_by_patches(words, size, range, cancel)?;
+        if let Some(strokes) = self.strokes() {
+            strokes.lay(Path::new(&self.folder), &mut words, size, range, cancel)?;
+        }
+        Ok((words, range))
+    }
+
+    fn raise_by_patches(
         &self,
         mut words: Vec<u16>,
         (columns, rows): (usize, usize),
         range: (f64, f64),
         cancel: &Cancel,
     ) -> Result<(Vec<u16>, (f64, f64)), String> {
-        if !self.have_heights() {
+        if !self.patches_have_heights() {
             return Ok((words, range));
         }
         let folder = Path::new(&self.folder);
