@@ -821,7 +821,7 @@ After a change, Compile draws only the part of the map that changed, as a band f
 
 Cancel leaves the picture of the last compile as it was.
 
-Earlier versions of coilbox left a picture for each kind of thing: `coilbox-materials-ground.png`, `coilbox-tiles-ground.png`, `coilbox-sea-ground.png`, `coilbox-patches-ground.png` and `coilbox-texture.png`. Nothing uses them now. Coilbox deletes the first four when you next open the project, if it wrote them on this computer and they have not changed since. It deletes `coilbox-texture.png` when you next compile the map with marks on it. A file that your project uses always stays.
+Earlier versions of coilbox left a picture for each kind of thing: `coilbox-materials-ground.png`, `coilbox-tiles-ground.png`, `coilbox-sea-ground.png`, `coilbox-patches-ground.png` and `coilbox-texture.png`. Nothing uses them now. Coilbox deletes the first four when you next open the project, if it wrote them on this computer and they have not changed since. Earlier versions kept no record of `coilbox-texture.png`, so that one stays until you have compiled the map with marks on it and opened the project again. A file that any of your projects uses always stays.
 
 ## Decompile a map
 

@@ -263,15 +263,24 @@ pub(crate) fn apply(
         let prints = prints.then(|| mip_levels::prints(ground, cancel));
         prints.transpose()
     };
-    let (ground, author) = if again.is_empty() {
+    let kept = if again.is_empty() {
+        // Before the other is read, because two of a large map do not fit in memory.
         let author = if prints {
             print(&read(&source)?)?
         } else {
             None
         };
-        (read(&path)?, author)
+        let ground = read(&path);
+        cancel.check()?;
+        // A file that cannot be read is damaged, and all of it is drawn again.
+        ground.ok().map(|ground| (ground, author))
     } else {
-        let part = if again == all {
+        None
+    };
+    let (ground, author) = if let Some(kept) = kept {
+        kept
+    } else {
+        let part = if again.is_empty() || again == all {
             None
         } else {
             let part = redraw::Redraw {
