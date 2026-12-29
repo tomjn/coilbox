@@ -86,6 +86,10 @@ const mount = (storage = memoryStorage()) => {
     ...{ on: false, setOn: () => {}, material: "sand" },
     setMaterial: () => {},
   };
+  const madeOf = {
+    ...{ rulesOff: NO_PAINT.squares, floorIsPainted: false, patches: [] },
+    ...{ landforms: NO_PAINT, paint: NO_PAINT },
+  };
   const materials = { brush: null, brushError: null, pictures: new Map() };
   const map = { worldWidth: 1024, worldHeight: 1024, handle: null };
   return renderHook(
@@ -93,7 +97,7 @@ const mount = (storage = memoryStorage()) => {
       useSculptToolState({
         ...{ ground, sculpted, ...map, whyNot: null, flat: false },
         ...{ active: false, symmetry: "none", paint, materials },
-        tiles: null,
+        ...{ tiles: null, madeOf },
       }),
     {
       wrapper: ({ children }) => (

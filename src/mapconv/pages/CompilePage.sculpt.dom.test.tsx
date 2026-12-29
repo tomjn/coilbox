@@ -831,6 +831,20 @@ describe("Weather the whole map", () => {
     expect(panel().queryByRole("alert")).toBeNull();
   });
 
+  it("is off where all the land is metal, and says so", async () => {
+    const metal = {
+      ...{ id: "metal", builtIn: "metal", picture: ".materials/metal.png" },
+      ...{ tileSize: 512, angle: 0, detail: "rock" },
+    };
+    await withHill({ materials: { list: [metal], cover: "metal" } });
+    expect(await panel().findByText(/^All the land is metal/)).toBeTruthy();
+    const weather = panel().getByRole<HTMLButtonElement>("button", {
+      name: "Weather the whole map",
+    });
+    expect(weather.disabled).toBe(true);
+    expect(m.brush?.weathering).toBeNull();
+  });
+
   it("does less at a lower strength", async () => {
     await withHill();
     const before = words().slice();

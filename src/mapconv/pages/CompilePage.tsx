@@ -189,6 +189,7 @@ import {
   groundMarks,
   type Landform,
   type MapDoc,
+  type MapPatch,
   type MapPoint,
   type Material,
   type MetalSpot,
@@ -597,6 +598,7 @@ function numOr(s: string, fallback: number): number {
 }
 
 const NO_ROADS: Landform[] = [];
+const NO_PATCHES: MapPatch[] = [];
 
 /** Build a `.smf`/`.smt` from source images via the `mapcompile` sidecar. */
 export default function CompilePage() {
@@ -3140,24 +3142,6 @@ export default function CompilePage() {
               : authorMax <= authorMin
                 ? t`Needs a Max height above the Min height, under Terrain.`
                 : null;
-  const sculptTool = useSculptToolState({
-    handle: sceneHandle,
-    active: tool.id === "sculpt" && mapDoc.ready,
-    worldWidth: textureInfo?.width ?? 0,
-    worldHeight: textureInfo?.height ?? 0,
-    symmetry: mirrorOn ? symmetry : "none",
-    ground: patchTool,
-    sculpted,
-    landforms: mapDoc.doc.landforms,
-    tiles: tileGround.art?.owners ?? null,
-    flat: !advanced.heightmap.trim(),
-    paint: {
-      ...{ on: paintsAsWell, setOn: setPaintsAsWell, material: paintMaterial },
-      setMaterial: (material) => setPaintChoice({ ...paintChoice, material }),
-    },
-    materials,
-    whyNot: groundWhyNot,
-  });
   // Without a rule too, or an area that cannot be read could not be painted anew.
   const offersFeatures =
     hasRules || hasAny(mapDoc.doc.strokes?.featuresOff ?? {});
@@ -3252,9 +3236,6 @@ export default function CompilePage() {
     worldHeight: textureInfo?.height ?? 0,
     everyHeight,
   });
-  // Weather the whole map has a preview too. Only one of the two can be open.
-  const { weather } = sculptTool;
-  const previewing = make.preview !== null || weather.preview !== null;
   // Stretched to the full range as the compile will, unless no-clamp is set.
   const mirroredWords = make.preview?.heightWords;
   const mirroredView = useMemo(
@@ -3330,6 +3311,34 @@ export default function CompilePage() {
   // The preview of Make symmetric shows those of another document.
   const ownLandformPaint = useRef(landformPaint.painted);
   if (!mirroredDoc) ownLandformPaint.current = landformPaint.painted;
+  /** What the author's document has the ground made of, beside the tiles. */
+  const ownGround = {
+    ...{ cover: coverOf(mapDoc.doc)?.id, rules, rulesOff, floorIsPainted },
+    patches: mapDoc.doc.patches ?? NO_PATCHES,
+    ...{ landforms: ownLandformPaint.current, paint: painted },
+  };
+  const sculptTool = useSculptToolState({
+    handle: sceneHandle,
+    active: tool.id === "sculpt" && mapDoc.ready,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    symmetry: mirrorOn ? symmetry : "none",
+    ground: patchTool,
+    sculpted,
+    landforms: mapDoc.doc.landforms,
+    tiles: tileGround.art?.owners ?? null,
+    madeOf: ownGround,
+    flat: !advanced.heightmap.trim(),
+    paint: {
+      ...{ on: paintsAsWell, setOn: setPaintsAsWell, material: paintMaterial },
+      setMaterial: (material) => setPaintChoice({ ...paintChoice, material }),
+    },
+    materials,
+    whyNot: groundWhyNot,
+  });
+  // Weather the whole map has a preview too. Only one of the two can be open.
+  const { weather } = sculptTool;
+  const previewing = make.preview !== null || weather.preview !== null;
   const { features: ownFeatures, overlays: ownOverlays } = mapDoc.doc;
   // The game puts features on the points too.
   const allPlaced = useMemo(
@@ -3355,11 +3364,7 @@ export default function CompilePage() {
       !(sculpted.ready && sculpted.paintReady) ||
       !(sculpted.rulesReady && sculpted.featuresReady) ||
       (groundWhyNot === null && !sourceHeights.heights && !sourceHeights.error),
-    ground: {
-      ...{ cover: coverOf(mapDoc.doc)?.id, rules, rulesOff, floorIsPainted },
-      ...{ tiles: tileGround.art?.owners ?? null, patches: mapDoc.doc.patches },
-      ...{ landforms: ownLandformPaint.current, paint: painted },
-    },
+    ground: { ...ownGround, tiles: tileGround.art?.owners ?? null },
     roads: mapDoc.doc.landforms ?? NO_ROADS,
     off: sculpted.featuresOff,
     metal: savedSpots.length > 0 ? savedSpots : metalSpots,

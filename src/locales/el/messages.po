@@ -13433,6 +13433,11 @@ msgstr "Όλες οι ρυθμίσεις"
 msgid "All tags"
 msgstr "Όλες οι ετικέτες"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "All the land is metal or terrain tiles, which do not wear."
+msgstr "Όλη η ξηρά είναι μέταλλο ή πλακίδια εδάφους, που δεν διαβρώνονται."
+
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
 msgid "All types"

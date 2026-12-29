@@ -18,7 +18,7 @@ import {
   type TerrainJob,
   type TerrainPicture,
 } from "./terrainLayers";
-import { type WeatherJob, weathered } from "./weather";
+import { type Weathered, type WeatherJob, weather } from "./weather";
 
 /**
  * One job on a worker of its own, because a large map is seconds of
@@ -159,14 +159,14 @@ export function shoreOffThread(
   );
 }
 
-/** {@link weathered} off the main thread. */
+/** {@link weather} off the main thread. */
 export function weatherOffThread(
   job: WeatherJob,
   signal?: AbortSignal,
-): Promise<Int32Array> {
+): Promise<Weathered> {
   return offThread(
     job,
-    weathered,
+    weather,
     () =>
       new Worker(new URL("./weather.worker.ts", import.meta.url), {
         type: "module",

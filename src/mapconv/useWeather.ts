@@ -9,6 +9,7 @@ import { errorText } from "@/lib/helpers";
 import { HEIGHTS_DELAY_MS } from "./heightsDelay";
 import { layLandforms } from "./landforms";
 import type { Landform } from "./mapDoc";
+import { hasMetal, type LaidMaterials, METAL } from "./materialsAt";
 import { type Heights, heightsOf, sentHeights } from "./playability";
 import { weatherOffThread } from "./playabilityJobs";
 import {
@@ -19,6 +20,7 @@ import {
 } from "./strokeHeights";
 import type { Symmetry } from "./symmetry";
 import type { SquareOwners } from "./tileGround";
+import type { Weathered } from "./weather";
 
 /** How far each height moves, in 1/64 of an elmo, from the changes there were then. */
 export interface Weathering {
@@ -26,13 +28,24 @@ export interface Weathering {
   from: Int32Array | null;
 }
 
-interface Made extends Weathering {
+/** What the weathering goes by beside the heights. */
+interface Setting {
+  tiles: SquareOwners | null;
+  symmetry: Symmetry;
+  /** Undefined where nothing is metal. */
+  materials: LaidMaterials | undefined;
+}
+
+interface Made extends Weathering, Weathered, Setting {
   /** What it was worked out of. */
   bare: Heights;
   under: Heights;
-  tiles: SquareOwners | null;
-  symmetry: Symmetry;
 }
+
+const isSameSetting = (a: Setting, b: Setting) =>
+  a.tiles === b.tiles &&
+  a.symmetry === b.symmetry &&
+  a.materials === b.materials;
 
 /** Whether two grounds have the same heights. */
 const isSame = (a: Heights, b: Heights) =>
@@ -42,6 +55,23 @@ const isSame = (a: Heights, b: Heights) =>
     a.words.length === b.words.length &&
     a.words.every((word, at) => word === b.words[at]));
 
+/** The materials where some are metal, as the same object until something in them changes. */
+function useMetalGround(ground: LaidMaterials): LaidMaterials | undefined {
+  const { cover, rulesOff, floorIsPainted, patches, landforms, paint } = ground;
+  // Another list of materials makes new rules that say the same.
+  const last = useRef(ground.rules);
+  if (JSON.stringify(last.current) !== JSON.stringify(ground.rules))
+    last.current = ground.rules;
+  const rules = last.current;
+  return useMemo(() => {
+    const all = {
+      ...{ cover, rules, rulesOff, floorIsPainted },
+      ...{ patches, landforms, paint },
+    };
+    return hasMetal(all) ? all : undefined;
+  }, [cover, rules, rulesOff, floorIsPainted, patches, landforms, paint]);
+}
+
 export interface WeatherState {
   /** What the brush moves the ground towards, or null while that is worked out. */
   weathering: Weathering | null;
@@ -49,6 +79,8 @@ export interface WeatherState {
   busy: boolean;
   /** Why it could not be. */
   error: string | null;
+  /** Whether all of the land is metal or tiles, which do not wear. */
+  isHeld: boolean;
   /** Whether the preview is asked for, also before it is there. */
   asked: boolean;
   /** The ground with all of it weathered. */
@@ -56,30 +88,35 @@ export interface WeatherState {
   show: () => void;
   keep: () => void;
   cancel: () => void;
-  /** Says what the changes are after a stroke of Weather. */
-  onWeathered: (changes: Int32Array | null) => void;
+  /** Says what the changes are after a stroke of Weather, and which material it laid. */
+  onWeathered: (changes: Int32Array | null, laid?: string | null) => void;
 }
 
 export function useWeather({
   on,
-  ground: { bare, under },
+  heights: { bare, under },
   changes,
   landforms,
   tiles,
   symmetry,
+  materials: ground,
+  materialsReady,
   strength,
   add,
 }: {
   /** Whether Weather is chosen and the ground can be sculpted. */
   on: boolean;
   /** The ground without the ramps and paths, and without what was sculpted too. */
-  ground: { bare: Heights | null; under: Heights | null };
+  heights: { bare: Heights | null; under: Heights | null };
   changes: Int32Array | null;
   landforms: readonly Landform[];
   /** Which squares show a terrain tile, or null without tiles. */
   tiles: SquareOwners | null;
   /** What it is copied by. */
   symmetry: Symmetry;
+  materials: LaidMaterials;
+  /** Whether what the project has of paint has been read. */
+  materialsReady: boolean;
   /** How much of it the whole map gets, from 1 to 100. */
   strength: number;
   add: (moves: StrokeMoves) => void;
@@ -87,7 +124,7 @@ export function useWeather({
   const [made, setMade] = useState<Made | null>(null);
   /** Why it could not be worked out, and of what. */
   const [failed, setFailed] = useState<
-    (Pick<Made, "bare" | "tiles" | "symmetry"> & { why: string }) | null
+    (Setting & { bare: Heights; why: string }) | null
   >(null);
   /** The ground that the preview is asked for. */
   const [askedOf, setAskedOf] = useState<Heights | null>(null);
@@ -97,35 +134,37 @@ export function useWeather({
     changes: Int32Array | null;
   } | null>(null);
 
-  const isFor = made?.tiles === tiles && made?.symmetry === symmetry;
-  const isExact = made !== null && isFor && made.bare === bare;
+  const materials = useMetalGround(ground);
+  const setting = useMemo<Setting>(
+    () => ({ tiles, symmetry, materials }),
+    [tiles, symmetry, materials],
+  );
+  const isExact =
+    made !== null && isSameSetting(made, setting) && made.bare === bare;
   const error =
-    failed?.bare === bare &&
-    failed?.tiles === tiles &&
-    failed?.symmetry === symmetry
+    failed && failed.bare === bare && isSameSetting(failed, setting)
       ? failed.why
       : null;
 
   const latest = useRef({ changes, under });
   latest.current = { changes, under };
-  const needed = on && bare !== null && !isExact && error === null;
+  const needed =
+    on && materialsReady && bare !== null && !isExact && error === null;
   useEffect(() => {
     if (!needed || !bare) return;
     const abort = new AbortController();
     const timer = setTimeout(() => {
       const { changes: from, under } = latest.current;
       if (!under) return;
-      weatherOffThread(
-        { heights: sentHeights(bare), tiles, symmetry },
-        abort.signal,
-      )
-        .then((moves) => {
+      weatherOffThread({ heights: sentHeights(bare), ...setting }, abort.signal)
+        .then((result) => {
           if (abort.signal.aborted) return;
-          setMade({ moves, from, bare, under, tiles, symmetry });
+          setMade({ ...result, from, bare, under, ...setting });
+          if (result.isHeld) setAskedOf(null);
         })
         .catch((e: unknown) => {
           if (abort.signal.aborted) return;
-          setFailed({ bare, tiles, symmetry, why: errorText(e) });
+          setFailed({ bare, ...setting, why: errorText(e) });
           setAskedOf(null);
         });
     }, HEIGHTS_DELAY_MS);
@@ -133,19 +172,25 @@ export function useWeather({
       clearTimeout(timer);
       abort.abort();
     };
-  }, [needed, bare, tiles, symmetry]);
+  }, [needed, bare, setting]);
 
   // A large map takes seconds. The brush goes on towards the last one meanwhile, unless
   // something else changed the ground too.
-  const isFollowed = useMemo(
+  const isAfter =
+    made !== null && followed?.made === made && followed.changes === changes;
+  /** The setting as the last stroke left it, which can have laid paint too. */
+  const left = useRef<{ by: typeof followed; setting: Setting } | null>(null);
+  if (isAfter && left.current?.by !== followed)
+    left.current = { by: followed, setting };
+  const isSameGround = useMemo(
     () =>
-      made !== null &&
-      followed?.made === made &&
-      followed.changes === changes &&
-      under !== null &&
-      isSame(made.under, under),
-    [made, followed, changes, under],
+      isAfter && made !== null && under !== null && isSame(made.under, under),
+    [isAfter, made, under],
   );
+  const isFollowed =
+    isSameGround &&
+    left.current !== null &&
+    isSameSetting(left.current.setting, setting);
 
   useEffect(() => {
     if (!on) setAskedOf(null);
@@ -185,11 +230,14 @@ export function useWeather({
     setAskedOf(null);
     add(squares);
   };
-  const onWeathered = (after: Int32Array | null) => {
-    if (made) setFollowed({ made, changes: after });
+  const onWeathered = (after: Int32Array | null, laid?: string | null) => {
+    // The last result does not hold metal that is new.
+    const isMetal = METAL.some((kind) => kind === laid);
+    if (made) setFollowed(isMetal ? null : { made, changes: after });
   };
   return {
-    weathering: made && isFor && (isExact || isFollowed) ? made : null,
+    weathering: made && !made.isHeld && (isExact || isFollowed) ? made : null,
+    isHeld: isExact && made.isHeld,
     ...{ busy: needed, error, asked, preview },
     ...{ show, keep, cancel, onWeathered },
   };
