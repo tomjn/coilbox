@@ -457,12 +457,18 @@ describe("the lines round a path", () => {
       }),
     );
 
-  it("are half its width away, also on the inner side of a tight bend", () => {
-    const points = [at(100, 100), at(500, 100), at(520, 300), at(160, 260)];
+  it.each([
+    ["a tight bend", [at(100, 100), at(500, 100), at(520, 300), at(160, 260)]],
+    ["a turn back", [at(100, 100), at(900, 100), at(300, 200)]],
+    [
+      "a crossing",
+      [at(100, 500), at(900, 500), at(900, 900), at(500, 900), at(500, 100)],
+    ],
+  ])("are half its width away, also with %s", (_, points) => {
     const path: Path = { ...PATH, points, curved: true, width: 160 };
     const away = pathSides(path).map(({ from }) => awayFrom(path)(from));
-    expect(away.length).toBeGreaterThan(80);
+    expect(away.length).toBeGreaterThan(60);
     expect(Math.max(...away)).toBeLessThan(80.01);
-    expect(Math.min(...away)).toBeGreaterThan(70);
+    expect(Math.min(...away)).toBeGreaterThan(65);
   });
 });

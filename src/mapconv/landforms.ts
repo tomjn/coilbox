@@ -707,41 +707,56 @@ export function pathSides(path: Path): { from: MapPoint; to: MapPoint }[] {
     const { half, length } = spans[span];
     return half[0] + ((half[1] - half[0]) * (before + more)) / length;
   };
-  /** The place `out` beside the start or the end of a piece, square to both pieces there. */
-  const beside = (n: number, atEnd: boolean, out: number): MapPoint => {
-    const round = [pieces[atEnd ? n : n - 1], pieces[atEnd ? n + 1 : n]];
-    let [ux, uz] = [0, 0];
-    for (const piece of round) {
+  /** The way of the path at the start of each piece and at its end, one elmo long. */
+  const ways = Array.from({ length: pieces.length + 1 }, (_, n) => {
+    let [x, z] = [0, 0];
+    for (const piece of [pieces[n - 1], pieces[n]]) {
       if (!piece) continue;
-      ux += (piece.to.x - piece.from.x) / piece.length;
-      uz += (piece.to.z - piece.from.z) / piece.length;
+      x += (piece.to.x - piece.from.x) / piece.length;
+      z += (piece.to.z - piece.from.z) / piece.length;
     }
-    const long = Math.hypot(ux, uz) || 1;
-    const { x, z } = atEnd ? pieces[n].to : pieces[n].from;
-    return { x: x - (uz / long) * out, z: z + (ux / long) * out };
+    const long = Math.hypot(x, z) || 1;
+    return { x: x / long, z: z / long };
+  });
+  const beside = ({ x, z }: MapPoint, way: MapPoint, out: number) => ({
+    x: x - way.z * out,
+    z: z + way.x * out,
+  });
+  const longest = Math.max(...pieces.map(({ length }) => length));
+  const widest = Math.max(...spans.flatMap(({ half }) => half));
+  /** Whether a place is on the path, and not only at its side. */
+  const isInside = (at: MapPoint) => {
+    for (let n = 0; n < pieces.length; ) {
+      const piece = pieces[n];
+      const { from, to, length } = piece;
+      const dx = to.x - from.x;
+      const dz = to.z - from.z;
+      const px = at.x - from.x;
+      const pz = at.z - from.z;
+      const along = (px * dx + pz * dz) / (length * length);
+      const t = Math.min(1, Math.max(0, along));
+      const ox = px - dx * t;
+      const oz = pz - dz * t;
+      const away = Math.sqrt(ox * ox + oz * oz);
+      if (away < halfAt(piece, length * t) * 0.95) return true;
+      // The pieces after a far one are not near yet.
+      n += Math.max(1, Math.floor((away - widest) / longest));
+    }
+    return false;
   };
   const lines: { from: MapPoint; to: MapPoint }[] = [];
+  const add = (from: MapPoint, to: MapPoint) => {
+    // Where the path crosses itself, or on the inner side of a bend that is tighter than the
+    // path is wide, its sides would go over it.
+    const middle = { x: (from.x + to.x) / 2, z: (from.z + to.z) / 2 };
+    if (!isInside(middle)) lines.push({ from, to });
+  };
   for (const sign of [-1, 1])
-    for (const [n, piece] of pieces.entries()) {
-      const [first, last] = [halfAt(piece, 0), halfAt(piece, piece.length)];
-      const from = beside(n, false, sign * first);
-      const to = beside(n, true, sign * last);
-      const middle = { x: (from.x + to.x) / 2, z: (from.z + to.z) / 2 };
-      // On the inner side of a bend that is tighter than the path is wide, it would go
-      // over the path.
-      const half = Math.min(first, last);
-      const round = Math.ceil((Math.PI * half) / PIECE) + 1;
-      const isInside = pieces
-        .slice(Math.max(0, n - round), n + round + 1)
-        .some(({ from, to, length }) => {
-          const [dx, dz] = [to.x - from.x, to.z - from.z];
-          const [px, pz] = [middle.x - from.x, middle.z - from.z];
-          const along = (px * dx + pz * dz) / (length * length);
-          const t = Math.min(1, Math.max(0, along));
-          return Math.hypot(px - dx * t, pz - dz * t) < half * 0.95;
-        });
-      if (!isInside) lines.push({ from, to });
-    }
+    for (const [n, piece] of pieces.entries())
+      add(
+        beside(piece.from, ways[n], sign * halfAt(piece, 0)),
+        beside(piece.to, ways[n + 1], sign * halfAt(piece, piece.length)),
+      );
   const [first, last] = [pieces.at(0), pieces.at(-1)];
   if (!first || !last) return lines;
   for (const [{ x, z }, piece, half, turn] of [
@@ -756,8 +771,7 @@ export function pathSides(path: Path): { from: MapPoint; to: MapPoint }[] {
       const angle = ahead + turn + (Math.PI * k) / END_LINES;
       return { x: x + Math.cos(angle) * half, z: z + Math.sin(angle) * half };
     };
-    for (let k = 0; k < END_LINES; k++)
-      lines.push({ from: at(k), to: at(k + 1) });
+    for (let k = 0; k < END_LINES; k++) add(at(k), at(k + 1));
   }
   return lines;
 }
