@@ -575,6 +575,14 @@ pub(crate) fn origin(ground: &Ground) -> (u32, u32) {
 }
 
 impl Placed {
+    /// The pictures of the patches, and their heightmaps.
+    pub fn pictures(&self) -> impl Iterator<Item = PathBuf> + '_ {
+        let folder = Path::new(&self.folder);
+        let paths = self.patches.iter();
+        let paths = paths.flat_map(|patch| std::iter::once(&patch.picture).chain(&patch.heights));
+        paths.map(|path| folder.join(path))
+    }
+
     /// Refuses what cannot be drawn before anything is written, and any of `sources`, the
     /// author's ground picture and heightmap, that is the file that is written here.
     pub fn check(&self, sources: &[PathBuf]) -> Result<(), String> {

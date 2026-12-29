@@ -1463,6 +1463,13 @@ fn prepare(
     if let Some(patches) = &patches {
         patches.check(&sources)?;
     }
+    let all_sources: Vec<PathBuf> = {
+        let vent = vent_mark.iter().flat_map(vent_mark::Stamp::files);
+        let patches = patches.iter().flat_map(patch_ground::Placed::pictures);
+        let materials = materials.iter().flat_map(|all| all.files());
+        let own = opts.files().map(|path| cwd.join(path));
+        own.chain(vent).chain(patches).chain(materials).collect()
+    };
     if let Some(materials) = &materials {
         materials.check()?;
     }
@@ -1578,6 +1585,9 @@ fn prepare(
     ];
     let folder = folder.into_iter().flatten().next();
     let folder = folder.map_or(cwd, |folder| Path::new(folder));
+    if !layers.is_empty() {
+        ground_pass::check(folder, &all_sources)?;
+    }
     let prints = mip_levels::has_any(&opts, size);
     if has_marks {
         // Where it cannot be written, an old picture stays and nothing is wrong with the map.
@@ -3617,14 +3627,30 @@ async fn mc_resize_left(out_dir: PathBuf, folder: PathBuf) -> CliResult {
     blocking_json(move || resize::left(&out_dir, &folder)).await
 }
 
+/// Deletes the pictures of the ground that nothing uses, and answers the path of each file that
+/// is gone.
+fn clean_ground(
+    folder: &Path,
+    named: &[String],
+    written: &[String],
+) -> Result<Vec<String>, String> {
+    let old = old_ground::clean(folder, named)?;
+    let old = old
+        .iter()
+        .map(|name| folder.join(name).to_string_lossy().into_owned());
+    let mut removed = resize::clean(folder, named, written)?;
+    removed.extend(old);
+    Ok(removed)
+}
+
 /// `mc_clean_ground` deletes the pictures in the project's `.ground/` that neither
 /// `coilbox-map.json` nor any of `named` names, of those in `written`. Returns
-/// `{ removed }`. It deletes the ground pictures of earlier versions too.
+/// `{ removed }`. It deletes the ground pictures of earlier versions too, which are in
+/// `removed` with their records.
 #[tauri::command]
 async fn mc_clean_ground(folder: PathBuf, named: Vec<String>, written: Vec<String>) -> CliResult {
     blocking_json(move || {
-        old_ground::clean(&folder, &named)?;
-        resize::clean(&folder, &named, &written).map(|removed| json!({ "removed": removed }))
+        clean_ground(&folder, &named, &written).map(|removed| json!({ "removed": removed }))
     })
     .await
 }

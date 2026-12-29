@@ -185,7 +185,8 @@ pub(crate) struct Drawn {
     pub author: Option<Prints>,
 }
 
-/// Refuses the file that is written here as one of `sources`, the author's own.
+/// Refuses the file that is written here as one of `sources`, the author's own. Drawing the
+/// ground would write over it.
 pub(crate) fn check(folder: &Path, sources: &[PathBuf]) -> Result<(), String> {
     let ours = folder.join(GROUND_FILE);
     if sources
@@ -211,8 +212,8 @@ fn changed(now: &[String], last: &[String]) -> Range<usize> {
 }
 
 /// The options with the ground picture that has the `layers` on it, and that picture. With no
-/// layers nothing changes. `folder` is the project's. With `prints`, it answers what the
-/// author's ground was like too.
+/// layers nothing changes. `folder` is the project's, and [`check`] has been asked about what
+/// the map is compiled from. With `prints`, it answers what the author's ground was like too.
 ///
 /// # Errors
 ///
@@ -231,7 +232,6 @@ pub(crate) fn apply(
     }
     // `mapcompile` runs in `out_dir`, so a relative path starts there.
     let source = out_dir.join(&opts.maintexture);
-    check(folder, std::slice::from_ref(&source))?;
     coilbox_portable::refuse_read_only(folder)?;
     let unread =
         |path: &Path, e: image::ImageError| format!("could not read {}: {e}", path.display());
