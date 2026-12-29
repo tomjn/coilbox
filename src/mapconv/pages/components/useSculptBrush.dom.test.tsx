@@ -71,7 +71,8 @@ function mount(change: Partial<SculptBrush> = {}) {
   const props: SculptBrush = {
     ...{ handle, active: true, worldWidth: WORLD, worldHeight: WORLD },
     ...{ symmetry: "none", heights: ground, under: ground, changes: null },
-    ...{ radius: 80, speed: 64, onStroke, ...change },
+    ...{ radius: 80, speed: 64, way: "raise", passes: 30, levelHeight: null },
+    ...{ onStroke, onReached: vi.fn(), onPickHeight: vi.fn(), ...change },
   };
   const hook = renderHook((p: SculptBrush) => useSculptBrush(p), {
     initialProps: props,
@@ -113,7 +114,7 @@ describe("a press that is held", () => {
   });
 
   it("lowers it below 0 a second", () => {
-    const { send, moved } = mount({ speed: -64 });
+    const { send, moved } = mount({ way: "lower" });
     send("pointerdown", 512, 512);
     now += 100;
     send("pointerup", 512, 512);
@@ -219,4 +220,99 @@ it("gives the fine grid back when the pointer leaves the view", () => {
   send("pointermove", 512, 512);
   dom.dispatchEvent(pointer("pointerleave", 0, 0));
   expect(near).toHaveBeenLastCalledWith(null);
+});
+
+describe("Level", () => {
+  /** A press with Shift held, or not. */
+  const press = (dom: HTMLElement, type: string, shiftKey: boolean) =>
+    dom.dispatchEvent(pointer(type, pixel(512), pixel(512), shiftKey));
+
+  it("takes the height of the ground with Shift and a click, and makes no stroke", () => {
+    const { dom, controls, props, onStroke } = mount({ way: "level" });
+    press(dom, "pointerdown", true);
+    expect(controls.enabled).toBe(true);
+    frame(100);
+    press(dom, "pointerup", true);
+    expect(props.onPickHeight).toHaveBeenCalledWith(
+      expect.closeTo(0, 1) as number,
+    );
+    expect(onStroke).not.toHaveBeenCalled();
+  });
+
+  it("goes to the typed height", () => {
+    const { send, moved, props } = mount({ way: "level", levelHeight: 3 });
+    send("pointerdown", 512, 512);
+    for (let n = 0; n < 10; n++) frame(100);
+    send("pointerup", 512, 512);
+    expect(moved(512, 512)).toBeCloseTo(3, 1);
+    expect(props.onPickHeight).not.toHaveBeenCalled();
+  });
+
+  it("with no height yet takes that of the ground where the stroke starts", () => {
+    const { send, props, onStroke } = mount({ way: "level" });
+    send("pointerdown", 512, 512);
+    frame(100);
+    send("pointerup", 512, 512);
+    expect(props.onPickHeight).toHaveBeenCalledWith(
+      expect.closeTo(0, 1) as number,
+    );
+    // The ground is level there, so nothing moves.
+    expect(onStroke).not.toHaveBeenCalled();
+  });
+
+  it("shows on the ring that Shift is held", () => {
+    const { scene, send } = mount({ way: "level" });
+    const ring = () => {
+      const group = scene.getObjectByName("map-sculpt-brush");
+      const line = group?.children[0].children[0] as THREE.Object3D & {
+        geometry: THREE.BufferGeometry;
+      };
+      line.geometry.computeBoundingBox();
+      return line.geometry.boundingBox?.getSize(new THREE.Vector3()).x;
+    };
+    const shift = (type: string) =>
+      window.dispatchEvent(new KeyboardEvent(type, { key: "Shift" }));
+    send("pointermove", 512, 512);
+    const whole = ring() ?? 0;
+    shift("keydown");
+    expect(ring()).toBeLessThan(whole / 2);
+    shift("keyup");
+    expect(ring()).toBe(whole);
+  });
+});
+
+it("says which end of the range a stroke reached, also when it changed nothing", () => {
+  const ground = level(0);
+  const { send, props, onStroke } = mount({
+    way: "lower",
+    heights: ground,
+    under: ground,
+  });
+  send("pointerdown", 512, 512);
+  frame(100);
+  send("pointerup", 512, 512);
+  expect(onStroke).not.toHaveBeenCalled();
+  expect(props.onReached).toHaveBeenCalledWith("min");
+});
+
+it("smooths as fast at any rate of frames", () => {
+  const ground = level();
+  for (let z = 0; z < 129; z++)
+    for (let x = 0; x < 129; x++)
+      ground.words[z * 129 + x] = x < 64 ? 10000 : 55000;
+  const after = (frames: number) => {
+    const { send, moved } = mount({
+      way: "smooth",
+      radius: 200,
+      heights: ground,
+      under: ground,
+    });
+    send("pointerdown", 512, 512);
+    for (let n = 0; n < frames; n++) frame(480 / frames);
+    send("pointerup", 512, 512);
+    return moved(504, 512);
+  };
+  const slow = after(8);
+  expect(slow).toBeGreaterThan(10);
+  expect(after(48) / slow).toBeCloseTo(1, 1);
 });

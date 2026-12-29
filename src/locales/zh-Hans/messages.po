@@ -29950,6 +29950,7 @@ msgstr "高度"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/placement/TerrainControls.tsx
@@ -34100,6 +34101,12 @@ msgstr "正在让引擎查找"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
+msgid "Level"
+msgstr "平整"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
 msgid "Level"
 msgstr "平整"
 
@@ -54086,6 +54093,12 @@ msgstr "烟迹更新频率"
 msgid "Smooth"
 msgstr "平滑"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Smooth"
+msgstr "平滑"
+
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
@@ -60682,6 +60695,21 @@ msgstr "起始模板自带一个任务：一条开场无线电消息、一个目
 #, fuzzy
 msgid "The steepest ground the unit will climb. Clamped to 89."
 msgstr "单位能攀爬的最陡地面。钳制为 89。"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Max height. Terrain has the field."
+msgstr "笔画停在最大高度。该字段位于地形中。"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. Terrain has the field."
+msgstr "笔画停在最小高度。该字段位于地形中。"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
+msgstr "笔画停在最小高度。没有高度图时，降低只对抬高过的地面有效。最小高度字段位于地形中。"
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

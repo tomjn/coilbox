@@ -326,12 +326,36 @@ describe("what Compile is given", () => {
 });
 
 describe("the panel", () => {
+  it("has a height for Level, which can be taken from the ground", async () => {
+    await setup();
+    expect(panel().queryByRole("textbox", { name: "Height" })).toBeNull();
+    fireEvent.click(panel().getByText("Level"));
+    const field = panel().getByRole("textbox", { name: "Height" });
+    expect(m.brush?.levelHeight).toBeNull();
+    act(() => m.brush?.onPickHeight(12.3456));
+    expect(m.brush?.levelHeight).toBe(12.35);
+    expect((field as HTMLInputElement).value).toBe("12.35");
+    fireEvent.change(field, { target: { value: "-20" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(m.brush?.levelHeight).toBe(-20);
+  });
+
+  it("says which end of the range stopped a stroke, until one does not", async () => {
+    await setup();
+    act(() => m.brush?.onReached("max"));
+    expect(panel().getByRole("status").textContent).toContain("Max height");
+    act(() => m.brush?.onReached("min"));
+    expect(panel().getByRole("status").textContent).toContain("Min height");
+    act(() => m.brush?.onReached(null));
+    expect(panel().queryByRole("status")).toBeNull();
+  });
+
   it("gives the brush its way, its radius and its strength", async () => {
     await setup();
     const up = m.brush?.speed ?? 0;
     expect(up).toBeGreaterThan(0);
     fireEvent.click(panel().getByText("Lower"));
-    expect(m.brush?.speed).toBe(-up);
+    expect(m.brush).toMatchObject({ way: "lower", speed: up });
     const type = (label: string, text: string) => {
       const field = panel().getByRole("textbox", { name: label });
       fireEvent.change(field, { target: { value: text } });
@@ -340,11 +364,11 @@ describe("the panel", () => {
     type("Radius", "1200");
     type("Strength", "50");
     expect(m.brush?.radius).toBe(1200);
-    expect(m.brush?.speed).toBe(-600);
+    expect(m.brush).toMatchObject({ speed: 600, passes: 25 });
     type("Radius", "1");
     expect(m.brush?.radius).toBe(8);
     type("Strength", "400");
-    expect(m.brush?.speed).toBe(-8);
+    expect(m.brush?.speed).toBe(8);
   });
 
   it("takes all sculpting away as one step", async () => {

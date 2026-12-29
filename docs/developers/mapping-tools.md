@@ -141,14 +141,18 @@ Cut a tile takes the ground with its patches, as you see it.
 
 ### Sculpt
 
-The Sculpt tool changes the height of the ground with a round brush. It works on any map project, also on one with no heightmap. It needs a Min height and a Max height under Terrain, and the panel says which is missing.
+The Sculpt tool changes the height of the ground with a round brush. It can raise, lower, smooth and level it. It works on any map project, also on one with no heightmap. It needs a Min height and a Max height under Terrain, and the panel says which is missing.
 
-1. Select the Sculpt tool, and then Raise or Lower.
+1. Select the Sculpt tool, and then Raise, Lower, Smooth or Level.
 2. Set the Radius of the brush in elmos. The slider goes from 8 to 1,000, and you can type more.
-3. Set the Strength from 1 to 100. It is how fast the ground moves. At 100 the ground in the middle of the brush moves by the Radius each second.
+3. Set the Strength from 1 to 100. It is how fast the ground moves. For Raise, Lower and Level, at 100 the ground in the middle of the brush moves by the Radius each second. At 100 Smooth goes over the ground 50 times a second.
 4. Hold the left mouse button down on the ground, and drag to sculpt along a line. The ground keeps moving while you hold the button, also when the pointer is still.
 
-The ground moves most in the middle of the brush and not at all at its edge. It stops at Min height and Max height. To go further, change those under Terrain first. On a map with a heightmap that stretches the heightmap over the new range, so the ground that is there moves too. On a map with no heightmap the ground lies at Min height, so Lower works only on ground that you have raised.
+Smooth moves each height towards the mean of those round it, so it takes off spikes and softens cliffs.
+
+Level brings the ground to the height in the Height field. Type one, or hold Shift and click the ground to take its height. While Shift is held the ring closes in on the pointer. With the field empty, a stroke takes the height where it starts.
+
+The ground moves most in the middle of the brush and not at all at its edge. It stops at Min height and Max height. To go further, change those under Terrain first. On a map with a heightmap that stretches the heightmap over the new range, so the ground that is there moves too. On a map with no heightmap the ground lies at Min height, so Lower works only on ground that you have raised. When a stroke stops at either one, the panel says which.
 
 One stroke, from when you press the button until you let go, is one step for undo. Press Escape during a stroke to give it up. Clear sculpting takes away everything you sculpted, and undo brings it back.
 

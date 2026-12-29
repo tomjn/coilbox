@@ -29950,6 +29950,7 @@ msgstr "wysokość"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/placement/TerrainControls.tsx
@@ -34102,6 +34103,12 @@ msgstr "Silnik szuka tego sam"
 #, fuzzy
 msgid "Level"
 msgstr "Poziom"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Level"
+msgstr "Wyrównaj"
 
 #: src/conquest/pages/components/ThreatLevelSelect.tsx
 #, fuzzy
@@ -54086,6 +54093,12 @@ msgstr "Częstotliwość odświeżania smugi dymu"
 msgid "Smooth"
 msgstr "Wygładź"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Smooth"
+msgstr "Wygładź"
+
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
@@ -60682,6 +60695,21 @@ msgstr "Szablon startowy zawiera misję: otwierającą wiadomość radiową, cel
 #, fuzzy
 msgid "The steepest ground the unit will climb. Clamped to 89."
 msgstr "Najbardziej strome podłoże, na które wjedzie jednostka. Ograniczone do 89."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Max height. Terrain has the field."
+msgstr "Pociągnięcie zatrzymało się na Maks. wysokości. Pole jest w sekcji Teren."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. Terrain has the field."
+msgstr "Pociągnięcie zatrzymało się na Min. wysokości. Pole jest w sekcji Teren."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
+msgstr "Pociągnięcie zatrzymało się na Min. wysokości. Bez mapy wysokości Obniż działa tylko na gruncie, który został podniesiony. Pole Min. wysokość jest w sekcji Teren."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

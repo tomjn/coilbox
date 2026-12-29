@@ -29950,6 +29950,7 @@ msgstr "altezza"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/placement/TerrainControls.tsx
@@ -34100,6 +34101,12 @@ msgstr "Il motore lo sta cercando"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
+msgid "Level"
+msgstr "Livella"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
 msgid "Level"
 msgstr "Livella"
 
@@ -54086,6 +54093,12 @@ msgstr "Frequenza di aggiornamento della scia di fumo"
 msgid "Smooth"
 msgstr "Leviga"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Smooth"
+msgstr "Leviga"
+
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
@@ -60682,6 +60695,21 @@ msgstr "Il modello iniziale contiene una missione: un messaggio radio d’apertu
 #, fuzzy
 msgid "The steepest ground the unit will climb. Clamped to 89."
 msgstr "La pendenza più ripida che l’unità può salire. Limitata a 89."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Max height. Terrain has the field."
+msgstr "Il tratto si è fermato all'Altezza max. Il campo è in Terreno."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. Terrain has the field."
+msgstr "Il tratto si è fermato all'Altezza min. Il campo è in Terreno."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
+msgstr "Il tratto si è fermato all'Altezza min. Senza mappa delle altezze, Abbassa agisce solo sul terreno che è stato alzato. Il campo Altezza min è in Terreno."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

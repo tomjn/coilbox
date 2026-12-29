@@ -2885,6 +2885,7 @@ export default function CompilePage() {
     symmetry: mirrorOn ? symmetry : "none",
     ground: patchTool,
     sculpted,
+    flat: !advanced.heightmap.trim(),
     whyNot: !docFolder
       ? t`Choose an output folder first.`
       : !textureInfo

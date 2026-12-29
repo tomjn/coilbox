@@ -29950,6 +29950,7 @@ msgstr "hoogte"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/placement/TerrainControls.tsx
@@ -34100,6 +34101,12 @@ msgstr "De engine laat het zoeken"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
+msgid "Level"
+msgstr "Egaliseren"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
 msgid "Level"
 msgstr "Egaliseren"
 
@@ -54086,6 +54093,12 @@ msgstr "Bijwerksnelheid van het rookspoor"
 msgid "Smooth"
 msgstr "Gladstrijken"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Smooth"
+msgstr "Gladstrijken"
+
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
@@ -60682,6 +60695,21 @@ msgstr "Het startsjabloon bevat al een missie: een radiobericht aan het begin, e
 #, fuzzy
 msgid "The steepest ground the unit will climb. Clamped to 89."
 msgstr "De steilste grond die de eenheid beklimt. Begrensd tot 89."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Max height. Terrain has the field."
+msgstr "De streek stopte bij Max. hoogte. Het veld staat onder Terrein."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. Terrain has the field."
+msgstr "De streek stopte bij Min. hoogte. Het veld staat onder Terrein."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
+msgstr "De streek stopte bij Min. hoogte. Zonder hoogtekaart werkt Verlagen alleen op grond die is verhoogd. Het veld Min. hoogte staat onder Terrein."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

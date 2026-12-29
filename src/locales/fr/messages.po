@@ -29950,6 +29950,7 @@ msgstr "hauteur"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/placement/TerrainControls.tsx
@@ -34100,6 +34101,12 @@ msgstr "Le moteur le cherche"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
+msgid "Level"
+msgstr "Niveler"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
 msgid "Level"
 msgstr "Niveler"
 
@@ -54086,6 +54093,12 @@ msgstr "Fréquence de mise à jour de la traînée de fumée"
 msgid "Smooth"
 msgstr "Lisser"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Smooth"
+msgstr "Lisser"
+
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
@@ -60682,6 +60695,21 @@ msgstr "Le modèle de départ contient une mission : un message radio d’ouver
 #, fuzzy
 msgid "The steepest ground the unit will climb. Clamped to 89."
 msgstr "La pente la plus raide que l’unité peut gravir. Limitée à 89."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Max height. Terrain has the field."
+msgstr "Le trait s'est arrêté à la Hauteur max. Le champ est dans Terrain."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. Terrain has the field."
+msgstr "Le trait s'est arrêté à la Hauteur min. Le champ est dans Terrain."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
+msgstr "Le trait s'est arrêté à la Hauteur min. Sans carte de hauteur, Abaisser n'agit que sur un sol qui a été élevé. Le champ Hauteur min. est dans Terrain."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

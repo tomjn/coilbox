@@ -29950,6 +29950,7 @@ msgstr "висота"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/placement/TerrainControls.tsx
@@ -34102,6 +34103,12 @@ msgstr "Рушій шукає його"
 #, fuzzy
 msgid "Level"
 msgstr "Рівень"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Level"
+msgstr "Вирівняти"
 
 #: src/conquest/pages/components/ThreatLevelSelect.tsx
 #, fuzzy
@@ -54086,6 +54093,12 @@ msgstr "Частота оновлення димового сліду"
 msgid "Smooth"
 msgstr "Згладити"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Smooth"
+msgstr "Згладити"
+
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
@@ -60682,6 +60695,21 @@ msgstr "Стартовий шаблон містить місію: вступн�
 #, fuzzy
 msgid "The steepest ground the unit will climb. Clamped to 89."
 msgstr "Найкрутіший схил, на який підніметься юніт. Обмежується 89."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Max height. Terrain has the field."
+msgstr "Мазок зупинився на Макс. висоті. Поле є в розділі Рельєф."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. Terrain has the field."
+msgstr "Мазок зупинився на Мін. висоті. Поле є в розділі Рельєф."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
+msgstr "Мазок зупинився на Мін. висоті. Без карти висот опускання діє лише на піднятому ґрунті. Поле Мін. висота є в розділі Рельєф."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

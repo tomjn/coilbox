@@ -29950,6 +29950,7 @@ msgstr "高さ"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/placement/TerrainControls.tsx
@@ -34100,6 +34101,12 @@ msgstr "エンジンに探させています"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
+msgid "Level"
+msgstr "平らにする"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
 msgid "Level"
 msgstr "平らにする"
 
@@ -54086,6 +54093,12 @@ msgstr "煙の軌跡の更新頻度"
 msgid "Smooth"
 msgstr "なめらか"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Smooth"
+msgstr "なめらか"
+
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
@@ -60682,6 +60695,21 @@ msgstr "スターターテンプレートにはミッションが入っていま
 #, fuzzy
 msgid "The steepest ground the unit will climb. Clamped to 89."
 msgstr "ユニットが登れる最も急な地面。89 に制限されます。"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Max height. Terrain has the field."
+msgstr "ストロークは最大高さで止まりました。入力欄は地形にあります。"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. Terrain has the field."
+msgstr "ストロークは最小高さで止まりました。入力欄は地形にあります。"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
+msgstr "ストロークは最小高さで止まりました。ハイトマップがない場合、下げる操作は持ち上げた地面にのみ効きます。最小高さの入力欄は地形にあります。"
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

@@ -29950,6 +29950,7 @@ msgstr "Höhe"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/placement/TerrainControls.tsx
@@ -34100,6 +34101,12 @@ msgstr "Die Engine sucht sie"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
+msgid "Level"
+msgstr "Einebnen"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
 msgid "Level"
 msgstr "Einebnen"
 
@@ -54086,6 +54093,12 @@ msgstr "Aktualisierungsrate der Rauchspur"
 msgid "Smooth"
 msgstr "Glätten"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Smooth"
+msgstr "Glätten"
+
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
@@ -60682,6 +60695,21 @@ msgstr "Die Vorlage enthält eine Mission: eine Funknachricht zu Beginn, ein Zie
 #, fuzzy
 msgid "The steepest ground the unit will climb. Clamped to 89."
 msgstr "Der steilste Boden, den die Einheit erklimmt. Begrenzt auf 89."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Max height. Terrain has the field."
+msgstr "Der Strich endete bei Max. Höhe. Das Feld ist unter Gelände."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. Terrain has the field."
+msgstr "Der Strich endete bei Min. Höhe. Das Feld ist unter Gelände."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
+msgstr "Der Strich endete bei Min. Höhe. Ohne Höhenkarte wirkt Absenken nur auf angehobenem Boden. Das Feld Min. Höhe ist unter Gelände."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
