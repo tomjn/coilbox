@@ -126,6 +126,7 @@ export function useRampToolState({
           editRamp((ramp) => changedRamp(ramp, by, map)),
         );
     },
+    materials: placed.materials,
     canReorder: placed.canReorder,
     reorder: placed.reorder,
     remove: placed.remove,

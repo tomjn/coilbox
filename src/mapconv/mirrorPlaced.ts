@@ -17,6 +17,7 @@ import {
   withLandforms,
   withNames,
 } from "./landformEdits";
+import { withLandformMaterials } from "./landformPaint";
 import type {
   Landform,
   MapDoc,
@@ -309,7 +310,14 @@ function mirroredLandforms(
             !used.has(other.id) &&
             sameLandform(other, copy),
         );
-        if (known) return known;
+        if (known) {
+          const { material, sideMaterial } = copy;
+          const isAlike =
+            known.material === material && known.sideMaterial === sideMaterial;
+          return isAlike
+            ? known
+            : withLandformMaterials(known, { material, sideMaterial });
+        }
         const id = crypto.randomUUID();
         fresh.add(id);
         return { ...copy, group, id };

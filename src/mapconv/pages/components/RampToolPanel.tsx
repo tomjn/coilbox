@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { LandformList, namedLandforms } from "./LandformList";
+import { LandformMaterials } from "./LandformMaterials";
 import type { MapToolPanelProps } from "./mapTools";
 import { useRampTool } from "./rampToolContext";
 import { DeleteButton, PutDownButton } from "./ToolButtons";
@@ -79,6 +80,11 @@ export function RampToolPanel({ doc }: MapToolPanelProps) {
                 {length(t`Run in`, "runIn")}
                 {length(t`Run out`, "runOut")}
               </div>
+              <LandformMaterials
+                doc={doc}
+                landform={ramp}
+                state={tool.materials}
+              />
               {end(t({ message: "Start", context: "of a ramp" }), "from")}
               {end(t({ message: "End", context: "of a ramp" }), "to")}
             </>

@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { LandformList, namedLandforms } from "./LandformList";
+import { LandformMaterials } from "./LandformMaterials";
 import type { MapToolPanelProps } from "./mapTools";
 import { usePathTool } from "./pathToolContext";
 import { CHOSEN, DeleteButton, PutDownButton } from "./ToolButtons";
@@ -20,8 +21,8 @@ const WAY = cn(
   "data-[state=on]:text-foreground",
 );
 
-/** Those that the panel offers. */
-const MODES = ["change", "level", "follow"] as const;
+/** In the order of the panel. */
+const MODES = ["change", "level", "follow", "none"] as const;
 
 /**
  * The Path tool's panel (issue #7357): the ramps and paths with the top one first, what the
@@ -44,6 +45,7 @@ export function PathToolPanel({ doc }: MapToolPanelProps) {
     change: t`Raise or lower`,
     level: t`One height`,
     follow: t`Height of each point`,
+    none: t`None`,
   };
   const elmos = t`elmos`;
 
@@ -137,6 +139,11 @@ export function PathToolPanel({ doc }: MapToolPanelProps) {
                   }}
                 />
               </div>
+              <LandformMaterials
+                doc={doc}
+                landform={path}
+                state={tool.materials}
+              />
               <fieldset className="min-w-0">
                 <legend className="mb-1 text-xs text-muted-foreground">
                   <Trans>Rough edges</Trans>

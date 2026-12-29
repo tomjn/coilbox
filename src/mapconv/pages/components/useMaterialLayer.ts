@@ -1,7 +1,14 @@
-import { type DependencyList, useEffect, useRef, useState } from "react";
+import {
+  type DependencyList,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import * as THREE from "three";
 import type { MapScene3D } from "@/lib/mapScene";
-import { NO_PAINT, type PaintSquares } from "../../groundPaint";
+import { NO_PAINT, type Painted, type PaintSquares } from "../../groundPaint";
+import { underPaint } from "../../landformPaint";
 import {
   layerPixels,
   layerTexture,
@@ -86,7 +93,8 @@ function useKept<T extends { dispose: () => void }>(
 
 /**
  * Covers and paints the 3D view's ground as Compile does, and lays the rules of Automatic
- * ground on it. The shader draws them. The answer is
+ * ground on it. Ramps and paths have their materials under the paint. The shader draws them.
+ * The answer is
  * for the ground's picture under a cover, which shows at the edge of a terrain tile, where the
  * two are mixed, and tells the colour of the sea: the cover's mean colour, or null for the
  * author's.
@@ -95,6 +103,8 @@ export function useMaterialLayer(
   stage: MaterialStage | null,
   materials: ShownMaterials | null,
   painted: PaintSquares | null,
+  /** The materials of the ramps and paths. */
+  land: Painted | null,
   /** Where the rules are kept off, and how close the waterline is. */
   {
     rulesOff,
@@ -128,30 +138,39 @@ export function useMaterialLayer(
   const squares = painted ?? NO_PAINT.squares;
   const off = rulesOff ?? NO_PAINT.squares;
   const shore = near ?? null;
-  const now = { squares, off, shore };
+  const names = materials?.names;
+  const under = useMemo(
+    () => underPaint(land ?? NO_PAINT, names),
+    [land, names],
+  );
+  const now = { squares, under, names, off, shore };
   const latest = useRef(now);
   latest.current = now;
   useEffect(() => {
     if (!paint || !stage) return;
-    paint.lay(squares);
+    paint.lay(squares, under);
     paint.layRules(off, shore);
     stage.handle.render();
-  }, [stage, paint, squares, off, shore]);
+  }, [stage, paint, squares, under, off, shore]);
   // What the water mirrors is drawn six times over, so it waits for a stroke to end.
   // biome-ignore lint/correctness/useExhaustiveDependencies: they are the triggers
   useEffect(() => {
     if (!paint || !stage) return;
     const timer = setTimeout(() => stage.reflect(), REFLECT_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [stage, paint, squares, off, shore]);
+  }, [stage, paint, squares, under, off, shore]);
   useEffect(() => {
     if (!paint || !stage) return;
     const { handle } = stage;
     handle.paint = {
       show: (squares, rect, of = "paint") => paint.show(squares, rect, of),
+      under: (land) =>
+        paint.layUnder(
+          land ? underPaint(land, latest.current.names) : latest.current.under,
+        ),
       drop: () => {
-        const { squares, off, shore } = latest.current;
-        paint.lay(squares);
+        const { squares, under, off, shore } = latest.current;
+        paint.lay(squares, under);
         paint.layRules(off, shore);
       },
     };
@@ -198,9 +217,9 @@ export function useMaterialLayer(
 
   const over = materials && materials.cover >= 0 ? materials.cover : null;
   const picture = over === null ? null : (pictures?.[over] ?? null);
-  const under = useKept(
+  const mean = useKept(
     () => picture && plain(meanColour(layerPixels(picture.image))),
     [picture],
   );
-  return picture && under;
+  return picture && mean;
 }

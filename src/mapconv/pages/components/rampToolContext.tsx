@@ -4,8 +4,8 @@
  */
 
 import { createContext, useContext } from "react";
-
 import type { RampChange } from "../../landformEdits";
+import { type LandformMaterialsState, NO_MATERIALS } from "./LandformMaterials";
 
 export interface RampToolState {
   /** The id of the selected ramp or path, which the document may no longer have. */
@@ -20,6 +20,8 @@ export interface RampToolState {
   past: "min" | "max" | null;
   /** Change the selected ramp. */
   edit: (change: RampChange) => void;
+  /** What the selected one is made of. */
+  materials: LandformMaterialsState;
   /** Whether there is another over this one to move it past, or under it for -1. */
   canReorder: (id: string, by: 1 | -1) => boolean;
   reorder: (id: string, by: 1 | -1) => void;
@@ -33,6 +35,7 @@ const NONE: RampToolState = {
   whyNot: null,
   past: null,
   edit: () => {},
+  materials: NO_MATERIALS,
   canReorder: () => false,
   reorder: () => {},
   remove: () => {},

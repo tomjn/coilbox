@@ -7,6 +7,7 @@
  * The real preview is rendered, with the canvas hook swapped for one that runs
  * the scene build against a stand-in renderer, since there is no WebGL here.
  */
+
 import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
 import {
   act,
@@ -32,6 +33,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
 import { setViewsHeld } from "@/lib/viewHold";
+import type { Painted } from "../../groundPaint";
 import { createLiveHeights } from "../../liveHeights";
 import type { ShownMaterials } from "../../materialLayers";
 import { WATER_NAME } from "../../minimapRender";
@@ -813,6 +815,7 @@ it("covers the ground with a material, and turns it without a new texture", asyn
                 list: [{ tileSize: 256, angle }],
                 cover: 0,
                 planes: [],
+                names: [],
               }
         }
         minHeight={-20}
@@ -877,7 +880,7 @@ it("lays the rules, with where they are kept off and the shore in one layer afte
           pictures,
           list,
           cover: -1,
-          planes,
+          ...{ planes, names: planes.map(String) },
           ...(own && { rules: own }),
         }}
         minHeight={-20}
@@ -946,6 +949,9 @@ it("lays the rules, with where they are kept off and the shore in one layer afte
   vi.restoreAllMocks();
 });
 
+/** The materials of the planes of the paint. */
+const NAMES = ["a", "b", "c", "d", "e"];
+
 it("paints the ground, and writes only the squares that changed", async () => {
   vi.spyOn(TextureLoader.prototype, "loadAsync").mockImplementation(
     async () => new Texture<HTMLImageElement>(),
@@ -958,13 +964,18 @@ it("paints the ground, and writes only the squares that changed", async () => {
   const view = (
     squares: ReadonlyMap<string, Uint8Array>,
     planes: readonly number[],
+    landformPaint: Painted | null = null,
   ) => (
     <PersistentStoreProvider storage={memoryStorage()}>
       <MapPreview3D
         heightWords={HEIGHTS}
         textureSrc="ground"
-        materials={{ pictures, list, cover: -1, planes }}
+        materials={{
+          ...{ pictures, list, cover: -1, planes },
+          names: NAMES.slice(0, planes.length),
+        }}
         groundPaint={squares}
+        landformPaint={landformPaint}
         minHeight={-20}
         maxHeight={300}
         worldWidth={1024}
@@ -1007,6 +1018,41 @@ it("paints the ground, and writes only the squares that changed", async () => {
   expect(written()).toEqual([[200, 5, 0, 10, 4]]);
   handle()?.paint?.drop();
   expect(written()).toEqual([[128, 0, 0, 128, 128]]);
+
+  // A road goes under the paint, in the plane of its material.
+  const road = {
+    order: ["b"],
+    squares: new Map([["1,0", new Uint8Array(128 * 128).fill(255)]]),
+  };
+  const amounts = () => {
+    const [from] = gl.copy.mock.calls.at(-1) ?? [];
+    return from && [...from.image.data.slice(0, 4)];
+  };
+  rerender(view(next, [0, 0], road));
+  await waitFor(() => expect(gl.copy).toHaveBeenCalled());
+  expect(amounts()).toEqual([1, 254, 0, 0]);
+  expect(written()).toEqual([[128, 0, 0, 128, 128]]);
+  // While it is dragged, and put back after that.
+  handle()?.paint?.under({
+    ...road,
+    squares: new Map([["0,0", new Uint8Array(128 * 128).fill(9)]]),
+  });
+  expect(amounts()).toEqual([0, 9, 0, 0]);
+  expect(written()).toHaveLength(2);
+  handle()?.paint?.under(null);
+  expect(written()).toHaveLength(2);
+  // A stroke over it.
+  handle()?.paint?.show(new Map([["1,0", two]]), rect);
+  expect(amounts()).toEqual([2, 253, 0, 0]);
+  handle()?.paint?.drop();
+  written();
+  // Its material gets another plane once the paint has more.
+  rerender(view(next, [0, 0, 0], { ...road, order: ["c"] }));
+  await waitFor(() => expect(gl.copy).toHaveBeenCalled());
+  expect(amounts()).toEqual([1, 0, 254, 0]);
+  expect(written()).toHaveLength(1);
+  rerender(view(next, [0]));
+  await waitFor(() => expect(written()).toHaveLength(1));
 
   // A fifth material needs another layer, which gets all squares again. One whose picture
   // cannot be read has no layer to show.

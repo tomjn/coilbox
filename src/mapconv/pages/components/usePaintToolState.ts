@@ -4,12 +4,13 @@
 
 import { useSetting } from "@picoframe/frame";
 import { useMemo } from "react";
-
 import { asShapeOf, PAINT_SHAPES, type PaintShape } from "../../brushShapes";
 import type { ShapeChoice } from "../../brushStamps";
-import { MOST_PAINTED, rulesOffAs } from "../../groundPaint";
+import { rulesOffAs } from "../../groundPaint";
+import { landformMaterials, onlyMaterials } from "../../landformPaint";
 import {
   type AutoGround,
+  type Landform,
   type MapDoc,
   RULES,
   type RuleName,
@@ -42,11 +43,6 @@ export const FIRST_CHOICE: PaintChoice = {
   ...{ way: "paint", material: null, rule: null },
 };
 
-/** The ids that can be chosen where the map has as many materials as it can, or null for
- *  all. */
-export const onlyOf = (order: readonly string[]) =>
-  order.length >= MOST_PAINTED ? [...new Set(order)] : null;
-
 /** The material that the brush has: the chosen one, or the last that the map was painted with
  *  where that is not there. */
 export function brushMaterial(
@@ -56,7 +52,9 @@ export function brushMaterial(
 ): string {
   const isThere =
     material !== null &&
-    (onlyOf(order)?.includes(material) ??
+    (onlyMaterials(order, landformMaterials(doc.landforms))?.includes(
+      material,
+    ) ??
       (isMaterialKind(material) ||
         materialsOf(doc).some(({ id }) => id === material)));
   return isThere ? material : (order.at(-1) ?? "sand");
@@ -71,6 +69,7 @@ export function usePaintToolState({
   ground,
   whyNot,
   active,
+  landforms,
   ...view
 }: Pick<
   PaintBrush,
@@ -94,6 +93,8 @@ export function usePaintToolState({
     | "error"
   >;
   whyNot: string | null;
+  /** The ramps and paths, whose materials take room too. */
+  landforms?: readonly Landform[];
 }): PaintToolState {
   const [saved, setSaved] = useSetting<SavedPaintBrush>(
     BRUSH_SETTING,
@@ -145,7 +146,7 @@ export function usePaintToolState({
     setWay: (way) => setChoice({ ...choice, way }),
     setMaterial: (material) => setChoice({ ...choice, way: "paint", material }),
     setRule: (rule) => setChoice({ ...choice, rule }),
-    only: onlyOf(painted.order),
+    only: onlyMaterials(painted.order, landformMaterials(landforms)),
     setShape: (next) => setSaved({ ...saved, ...next }),
     setRadius: (n) =>
       setSaved({

@@ -36256,6 +36256,7 @@ msgid "Matchup"
 msgstr "对阵"
 
 #: src/mapconv/pages/components/AutoGroundSection.tsx
+#: src/mapconv/pages/components/LandformMaterials.tsx
 #, fuzzy
 msgid "Material"
 msgstr "材质"
@@ -40950,8 +40951,10 @@ msgstr "无"
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/StatsSection.tsx
+#: src/mapconv/pages/components/LandformMaterials.tsx
 #: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
@@ -53839,6 +53842,11 @@ msgstr "侧边图像（图片）"
 #, fuzzy
 msgid "side graphic video"
 msgstr "侧边图像（视频）"
+
+#: src/mapconv/pages/components/LandformMaterials.tsx
+#, fuzzy
+msgid "Side material"
+msgstr "侧面材质"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy

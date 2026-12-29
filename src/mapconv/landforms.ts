@@ -23,6 +23,19 @@ const distance = (a: MapPoint, b: MapPoint) => {
   return Math.sqrt(x * x + z * z);
 };
 
+/** Where the values of a map lie that landforms have a share in. */
+export interface Lattice {
+  /** The elmos between two of them, and from the edge of the map to the first. */
+  step: number;
+  first: number;
+  /** How many a square of the map has along a side. */
+  square: number;
+  /** How far past its share the flat middle of a landform counts for a value, in elmos. */
+  margin: number;
+}
+
+const HEIGHTS: Lattice = { step: STEP, first: 0, square: SQUARE, margin: 0 };
+
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
 /** The share that is left `d` past the middle, where it takes `w` to reach the ground. */
@@ -94,9 +107,9 @@ interface Span {
   height: [number, number];
 }
 
-/** How a sample lies beside the line of a piece: below 0 on its left as the path goes. */
+/** How a place lies beside the line of a piece: below 0 on its left as the path goes. */
 const crossOf = ({ from, to }: Piece, x: number, z: number) =>
-  (to.x - from.x) * (z * STEP - from.z) - (to.z - from.z) * (x * STEP - from.x);
+  (to.x - from.x) * (z - from.z) - (to.z - from.z) * (x - from.x);
 
 /** A turn between two pieces of a path up to this, for each elmo of their lengths, is rounding.
  *  On a map of 16,384 elmos that is about 1e-12. */
@@ -202,21 +215,24 @@ function cutPath(path: Path): Pieces {
   return { pieces, spans };
 }
 
-/** The samples of a map. */
-interface Grid {
+/** The samples of a map, or its values of another kind. */
+export interface Grid {
   width: number;
   height: number;
+  /** Absent for heights. */
+  lattice?: Lattice;
 }
 
 const samplesIn = (
   [x0, z0, x1, z1]: readonly [number, number, number, number],
   within: HeightRect,
+  { step, first }: Lattice,
 ): HeightRect | null => {
   const rect = {
-    x0: Math.max(within.x0, Math.ceil(x0 / STEP)),
-    z0: Math.max(within.z0, Math.ceil(z0 / STEP)),
-    x1: Math.min(within.x1, Math.floor(x1 / STEP) + 1),
-    z1: Math.min(within.z1, Math.floor(z1 / STEP) + 1),
+    x0: Math.max(within.x0, Math.ceil((x0 - first) / step)),
+    z0: Math.max(within.z0, Math.ceil((z0 - first) / step)),
+    x1: Math.min(within.x1, Math.floor((x1 - first) / step) + 1),
+    z1: Math.min(within.z1, Math.floor((z1 - first) / step) + 1),
   };
   return rect.x0 < rect.x1 && rect.z0 < rect.z1 ? rect : null;
 };
@@ -254,38 +270,53 @@ export function rampCorners(
   }));
 }
 
-/** Called with a sample, the share that a landform has in it, and the height it wants. */
-type Visit = (x: number, z: number, share: number, target: number) => void;
+/** Called with a sample, the share that a landform has in it, the height it wants, and how
+ *  far inside its flat middle the sample is, in elmos. */
+export type Visit = (
+  x: number,
+  z: number,
+  share: number,
+  target: number,
+  inside: number,
+) => void;
 
-function visitRamp(ramp: Ramp, rect: HeightRect, visit: Visit) {
+export function visitRamp(
+  ramp: Ramp,
+  rect: HeightRect,
+  visit: Visit,
+  lattice: Lattice = HEIGHTS,
+) {
+  const { step, first: edge, margin } = lattice;
   const { from, to, width, side, runIn, runOut } = ramp;
   const length = rampLength(ramp);
   const [ux, uz] = [(to.x - from.x) / length, (to.z - from.z) / length];
-  const out = width / 2 + side;
+  const half = width / 2;
+  const out = half + Math.max(side, margin);
   for (let z = rect.z0; z < rect.z1; z++) {
-    const pz = z * STEP - from.z;
+    const pz = z * step + edge - from.z;
     // The part of the row that the ramp and its sides cross, and a sample more each way. Most
     // of the box round a long slanted ramp is not on it.
     let [first, last] = [rect.x0, rect.x1];
     if (uz !== 0) {
       const ends = [pz * ux - out, pz * ux + out].map(
-        (across) => (from.x + across / uz) / STEP,
+        (across) => (from.x + across / uz - edge) / step,
       );
       first = Math.max(first, Math.floor(Math.min(...ends)) - 1);
       last = Math.min(last, Math.ceil(Math.max(...ends)) + 2);
     }
     for (let x = first; x < last; x++) {
-      const px = x * STEP - from.x;
+      const px = x * step + edge - from.x;
       const s = px * ux + pz * uz;
       const across = px * uz - pz * ux;
       const d = across < 0 ? -across : across;
       const share =
-        fall(d - width / 2, side) *
+        fall(d - half, side) *
         (s < 0 ? fall(-s, runIn) : fall(s - length, runOut));
-      if (share <= 0) continue;
+      const inside = Math.min(half - d, s, length - s);
+      if (share <= 0 && inside <= -margin) continue;
       const along = Math.min(length, Math.max(0, s));
       const rise = to.height - from.height;
-      visit(x, z, share, from.height + (rise * along) / length);
+      visit(x, z, share, from.height + (rise * along) / length, inside);
     }
   }
 }
@@ -300,27 +331,33 @@ function pastEnd(piece: Piece, next: Piece | undefined, reach: number): number {
   return Math.min(reach, (reach * turn) / (piece.length * next.length));
 }
 
+/** The most values that a square of any lattice has. */
+const MOST = 128 * 128;
+
 /** The nearest place on a path of each sample of a square: how far it is, squared, how far
  *  along its span and along the path, the span and how far beside it. */
-const near = new Float64Array(SQUARE * SQUARE);
-const inSpan = new Float64Array(SQUARE * SQUARE);
-const along = new Float64Array(SQUARE * SQUARE);
-const spanOf = new Int32Array(SQUARE * SQUARE);
-const beside = new Float64Array(SQUARE * SQUARE);
+const near = new Float64Array(MOST);
+const inSpan = new Float64Array(MOST);
+const along = new Float64Array(MOST);
+const spanOf = new Int32Array(MOST);
+const beside = new Float64Array(MOST);
 
 /** `numbers` are those of the pieces that reach `rect`, which is no larger than a square. */
-function visitPath(
+export function visitPath(
   path: Path,
   numbers: readonly number[],
   rect: HeightRect,
   groundAt: (x: number, z: number) => number,
   visit: Visit,
+  lattice: Lattice = HEIGHTS,
 ) {
+  const { step, first: rim, margin } = lattice;
+  const { mode, side, rough, amount, height, flip = false } = path;
   const { pieces, spans } = pathPieces(path);
   const across = rect.x1 - rect.x0;
   const count = across * (rect.z1 - rect.z0);
   near.fill(Infinity, 0, count);
-  const reach = pathReach(path);
+  const reach = pathReach(path) + margin;
   for (const n of numbers) {
     const piece = pieces[n];
     const { from, to, length, start, before, span } = piece;
@@ -334,11 +371,11 @@ function visitPath(
     const [least, most] = [first * length, last * length];
     const out = (reach + 1) * length;
     // The rows that reach the piece.
-    const over = reach + STEP;
-    const z0 = Math.ceil((Math.min(from.z, to.z) - over) / STEP);
-    const z1 = Math.floor((Math.max(from.z, to.z) + over) / STEP) + 1;
+    const over = reach + step;
+    const z0 = Math.ceil((Math.min(from.z, to.z) - over - rim) / step);
+    const z1 = Math.floor((Math.max(from.z, to.z) + over - rim) / step) + 1;
     for (let z = Math.max(rect.z0, z0); z < Math.min(rect.z1, z1); z++) {
-      const pz = z * STEP - from.z;
+      const pz = z * step + rim - from.z;
       // The part of the row that is on the piece, and in reach on both sides.
       let west = -Infinity;
       let east = Infinity;
@@ -356,10 +393,13 @@ function visitPath(
         west = Math.max(west, Math.min(a, b));
         east = Math.min(east, Math.max(a, b));
       } else if (aside < -out || aside > out) continue;
-      const x0 = Math.max(rect.x0, Math.ceil((from.x + west) / STEP));
-      const x1 = Math.min(rect.x1, Math.floor((from.x + east) / STEP) + 1);
+      const x0 = Math.max(rect.x0, Math.ceil((from.x + west - rim) / step));
+      const x1 = Math.min(
+        rect.x1,
+        Math.floor((from.x + east - rim) / step) + 1,
+      );
       for (let x = x0; x < x1; x++) {
-        const px = x * STEP - from.x;
+        const px = x * step + rim - from.x;
         const t = Math.min(1, Math.max(0, (px * dx + pz * dz) / squared));
         const ox = px - dx * t;
         const oz = pz - dz * t;
@@ -370,6 +410,8 @@ function visitPath(
         inSpan[at] = before + length * t;
         along[at] = start + length * t;
         spanOf[at] = span;
+        // Only a rough edge asks for the side.
+        if (rough.strength === 0) continue;
         const cross = dx * pz - dz * px;
         const d = Math.sqrt(away);
         // The number of the piece before the joint that is nearest.
@@ -381,13 +423,17 @@ function visitPath(
           const isLeft =
             joint === null
               ? cross < 0
-              : isLeftOfJoint(pieces[joint], pieces[joint + 1], x, z);
+              : isLeftOfJoint(
+                  pieces[joint],
+                  pieces[joint + 1],
+                  x * step + rim,
+                  z * step + rim,
+                );
           beside[at] = isLeft ? -d : d;
         }
       }
     }
   }
-  const { mode, side, rough, amount, height, flip = false } = path;
   const { strength } = rough;
   for (let at = 0; at < count; at++) {
     if (near[at] === Infinity) continue;
@@ -395,15 +441,17 @@ function visitPath(
     const part = inSpan[at] / span.length;
     const half = span.half[0] + (span.half[1] - span.half[0]) * part;
     const past = Math.sqrt(near[at]) - half;
-    if (past - strength >= side && past - strength > 0) continue;
+    if (past - strength >= Math.max(side, margin) && past - strength > 0)
+      continue;
     let edge = 0;
     // Far enough inside, the edge does not reach the sample wherever it goes.
-    if (strength > 0 && past + strength > 0) {
+    if (strength > 0 && past + strength > -margin) {
       const a = flip ? -beside[at] : beside[at];
       edge = strength * edgeNoise(along[at], a, rough);
     }
     const share = fall(past + edge, side);
-    if (share <= 0) continue;
+    const inside = -(past + edge);
+    if (share <= 0 && inside <= -margin) continue;
     const x = rect.x0 + (at % across);
     const z = rect.z0 + Math.floor(at / across);
     const target =
@@ -412,7 +460,7 @@ function visitPath(
         : mode === "level"
           ? height
           : span.height[0] + (span.height[1] - span.height[0]) * part;
-    visit(x, z, share, target);
+    visit(x, z, share, target, inside);
   }
 }
 
@@ -420,17 +468,22 @@ function visitPath(
  *  have the numbers of the pieces that reach them. */
 type Squares = ReadonlyMap<number, readonly number[]>;
 
-const acrossOf = ({ width }: Grid) => Math.ceil(width / SQUARE);
+const latticeOf = ({ lattice = HEIGHTS }: Grid) => lattice;
+
+/** How many squares a map has from west to east. */
+export const acrossOf = (grid: Grid) =>
+  Math.ceil(grid.width / latticeOf(grid).square);
 
 /** The samples of a square that are on the map. */
-function squareRect(square: number, grid: Grid): HeightRect {
+export function squareRect(square: number, grid: Grid): HeightRect {
   const across = acrossOf(grid);
-  const x0 = (square % across) * SQUARE;
-  const z0 = Math.floor(square / across) * SQUARE;
+  const { square: side } = latticeOf(grid);
+  const x0 = (square % across) * side;
+  const z0 = Math.floor(square / across) * side;
   return {
     ...{ x0, z0 },
-    x1: Math.min(grid.width, x0 + SQUARE),
-    z1: Math.min(grid.height, z0 + SQUARE),
+    x1: Math.min(grid.width, x0 + side),
+    z1: Math.min(grid.height, z0 + side),
   };
 }
 
@@ -441,6 +494,7 @@ function squaresNear(
   grid: Grid,
   found: (square: number) => void,
 ) {
+  const lattice = latticeOf(grid);
   const box = samplesIn(
     [
       Math.min(from.x, to.x) - reach,
@@ -449,14 +503,15 @@ function squaresNear(
       Math.max(from.z, to.z) + reach,
     ],
     { x0: 0, z0: 0, x1: grid.width, z1: grid.height },
+    lattice,
   );
   if (!box) return;
-  const side = SQUARE * STEP;
+  const side = lattice.square * lattice.step;
   const most = reach + (side / 2) * Math.SQRT2;
   const [dx, dz] = [to.x - from.x, to.z - from.z];
   const squared = dx * dx + dz * dz;
   const across = acrossOf(grid);
-  const of = (sample: number) => Math.floor(sample / SQUARE);
+  const of = (sample: number) => Math.floor(sample / lattice.square);
   for (let row = of(box.z0); row <= of(box.z1 - 1); row++)
     for (let column = of(box.x0); column <= of(box.x1 - 1); column++) {
       const px = (column + 0.5) * side - from.x;
@@ -470,10 +525,15 @@ function squaresNear(
     }
 }
 
-const reached = new WeakMap<Landform, Grid & { squares: Squares }>();
+type Reached = WeakMap<Landform, Grid & { squares: Squares }>;
+const reachedOf = new Map<Lattice, Reached>();
 
-function squaresOf(landform: Landform, grid: Grid): Squares {
+export function squaresOf(landform: Landform, grid: Grid): Squares {
   const { width, height } = grid;
+  const lattice = latticeOf(grid);
+  const { margin } = lattice;
+  const reached: Reached = reachedOf.get(lattice) ?? new WeakMap();
+  reachedOf.set(lattice, reached);
   const last = reached.get(landform);
   if (last?.width === width && last.height === height) return last.squares;
   const squares = new Map<number, number[]>();
@@ -486,13 +546,13 @@ function squaresOf(landform: Landform, grid: Grid): Squares {
       });
       squaresNear(
         { from: middle(a, d), to: middle(b, c) },
-        landform.width / 2 + landform.side,
+        landform.width / 2 + Math.max(landform.side, margin),
         grid,
         (square) => squares.set(square, []),
       );
     }
-  } else if (landform.mode !== "none") {
-    const reach = pathReach(landform);
+  } else if (lattice !== HEIGHTS || landform.mode !== "none") {
+    const reach = pathReach(landform) + margin;
     for (const [n, piece] of pathPieces(landform).pieces.entries())
       squaresNear(piece, reach, grid, (square) => {
         const numbers = squares.get(square);
@@ -506,10 +566,7 @@ function squaresOf(landform: Landform, grid: Grid): Squares {
 
 /** The landforms in the order they are laid: a group is as one, at the place of the first of
  *  its members. */
-function inOrder(landforms: readonly Landform[]): Landform[] {
-  const all = landforms.filter(
-    (one) => one.kind === "ramp" || one.mode !== "none",
-  );
+export function inOrder(all: readonly Landform[]): Landform[] {
   const first = new Map<string, number>();
   const places = all.map(({ group }, at) => {
     if (group === undefined) return at;
@@ -522,6 +579,13 @@ function inOrder(landforms: readonly Landform[]): Landform[] {
     .sort((a, b) => a.place - b.place)
     .map(({ landform }) => landform);
 }
+
+const changesHeights = (one: Landform) =>
+  one.kind === "ramp" || one.mode !== "none";
+
+/** Those that have a part in the heights. */
+const shaping = (landforms: readonly Landform[]) =>
+  inOrder(landforms.filter(changesHeights));
 
 const isEmpty = ({ x0, z0, x1, z1 }: HeightRect) => x0 >= x1 || z0 >= z1;
 
@@ -539,7 +603,7 @@ export function layLandforms(
   only?: ReadonlySet<number>,
 ): void {
   if (high <= low) return;
-  const all = inOrder(landforms).map((landform) => ({
+  const all = shaping(landforms).map((landform) => ({
     landform,
     squares: squaresOf(landform, grid),
   }));
@@ -787,7 +851,7 @@ export function kindOver(
   grid: Grid,
   is: (x: number, z: number) => boolean,
 ): Landform["kind"] | null {
-  for (const landform of inOrder(landforms).toReversed()) {
+  for (const landform of shaping(landforms).toReversed()) {
     let found = false;
     const visit: Visit = (x, z) => {
       found ||= is(x, z);
@@ -809,6 +873,8 @@ const sameOrder = (a: readonly Landform[], b: readonly Landform[]) =>
 
 /** Whether two paths differ in no more than their points. */
 const isSameButPoints = (a: Path, b: Path) =>
+  a.material === b.material &&
+  a.sideMaterial === b.sideMaterial &&
   a.mode === b.mode &&
   a.amount === b.amount &&
   a.height === b.height &&
@@ -878,47 +944,60 @@ function addChanged(
   }
 }
 
+/** Which squares of a map have to be worked out again as its landforms change. */
+export class ChangedSquares {
+  last: readonly Landform[] = [];
+  /** The squares whose rough edge is still that of an earlier update. */
+  readonly behind = new Set<number>();
+
+  constructor(private readonly grid: Grid) {}
+
+  /** The squares that these landforms change. Those in `behind` are not in it. */
+  to(landforms: readonly Landform[]): ReadonlySet<number> {
+    const { grid, last, behind } = this;
+    const changed = new Set<number>();
+    const squares = { changed, behind };
+    if (sameOrder(last, landforms)) {
+      for (const [n, landform] of landforms.entries())
+        if (last[n] !== landform) addChanged(squares, last[n], landform, grid);
+    } else
+      for (const landform of [...last, ...landforms])
+        addChanged(squares, landform, null, grid);
+    this.last = landforms;
+    return changed;
+  }
+}
+
 /** The heights of a map while its landforms are dragged. It works out only the squares where
  *  one of them has changed. */
 export class LandformHeights {
   private readonly words: Uint16Array;
-  private last: readonly Landform[] = [];
-  /** The squares whose rough edge is still that of an earlier update. */
-  private readonly behind = new Set<number>();
+  private readonly squares: ChangedSquares;
 
   /** `ground` is the map without its landforms. */
   constructor(private readonly ground: Heights) {
     this.words = ground.words.slice();
+    this.squares = new ChangedSquares(ground);
   }
 
   /** The heights with these landforms. The next call writes over them. Where `isBehind`, the
    *  rough edge of a path is not that of its new length yet, past what was dragged. */
   update(landforms: readonly Landform[]): Heights {
-    const { ground, last, behind } = this;
-    const changed = new Set<number>();
-    const squares = { changed, behind };
-    if (sameOrder(last, landforms)) {
-      for (const [n, landform] of landforms.entries())
-        if (last[n] !== landform)
-          addChanged(squares, last[n], landform, ground);
-    } else
-      for (const landform of [...last, ...landforms])
-        addChanged(squares, landform, null, ground);
-    this.last = landforms;
-    return this.lay(changed);
+    return this.lay(this.squares.to(landforms));
   }
 
   get isBehind(): boolean {
-    return this.behind.size > 0;
+    return this.squares.behind.size > 0;
   }
 
   /** The heights of the last update with nothing behind. */
   catchUp(): Heights {
-    return this.lay(new Set(this.behind));
+    return this.lay(new Set(this.squares.behind));
   }
 
   private lay(squares: ReadonlySet<number>): Heights {
-    const { ground, words, last, behind } = this;
+    const { ground, words } = this;
+    const { last, behind } = this.squares;
     const { width, height, minHeight: low, maxHeight: high } = ground;
     for (const square of squares) {
       behind.delete(square);

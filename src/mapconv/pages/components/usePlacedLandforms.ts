@@ -5,7 +5,6 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-
 import type { MapScene3D } from "@/lib/mapScene";
 import {
   deleteLandform,
@@ -13,14 +12,18 @@ import {
   heldMove,
   landformFollowers,
   landformsOf,
+  makeLandformOf,
   middleOf,
   reorderLandform,
 } from "../../landformEdits";
+import { landformMaterials, onlyMaterials } from "../../landformPaint";
 import type { LiveHeights } from "../../liveHeights";
 import type { Landform, MapDoc, MapPoint, Path } from "../../mapDoc";
 import type { MapSides } from "../../patchEdits";
 import type { Heights } from "../../playability";
 import { heightOn } from "../../strokeHeights";
+import type { MaterialsState } from "../../useMaterials";
+import type { LandformMaterialsState } from "./LandformMaterials";
 import {
   createLandformLayer,
   type LandformLayer,
@@ -48,6 +51,12 @@ export interface PlacedLandformsOptions {
   shown: { doc: MapDoc; heights: Heights | null } | null;
   /** Has the 3D view show these in place of the document's, or those again with null. */
   dragLandforms: (landforms: readonly Landform[] | null) => void;
+  materials: Pick<
+    MaterialsState,
+    "use" | "pictures" | "busy" | "whyNot" | "error"
+  >;
+  /** The materials that the ground is painted with, by their planes. */
+  order: readonly string[];
   /** Turn the camera to a place, to show this many elmos round it. */
   focusOn: (at: MapPoint, radius: number) => void;
 }
@@ -118,8 +127,32 @@ export function usePlacedLandforms(
     chosen,
   ]);
 
+  const { pictures, busy, whyNot, error, use } = opts.materials;
+  const materials: LandformMaterialsState = {
+    ...{ pictures, error, off: busy || whyNot !== null },
+    only: (part) => {
+      if (!one) return null;
+      // What the choice takes away makes room for another.
+      const isOwn = ({ id, group }: Landform) =>
+        id === one.id || (group !== undefined && group === one.group);
+      const rest = all.map((other) =>
+        isOwn(other) ? { ...other, [part]: undefined } : other,
+      );
+      return onlyMaterials(opts.order, landformMaterials(rest));
+    },
+    set: (part, id) => {
+      if (!one) return;
+      if (id === null)
+        change(makeLandformOf(latest.current.doc, one.id, map, part, null));
+      else
+        use(id, (doc, material) =>
+          makeLandformOf(doc, one.id, latest.current.map, part, material),
+        );
+    },
+  };
+
   return {
-    ...{ all, one, map, latest },
+    ...{ all, one, map, latest, materials },
     select: setSelected,
     /** Selects one and turns the camera to it. */
     pick: (id: string) => {

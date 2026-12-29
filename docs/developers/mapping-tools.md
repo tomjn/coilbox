@@ -213,11 +213,11 @@ Erase takes paint away with the same brush, and the ground under it shows again.
 
 One stroke is one step for undo. Press Escape during a stroke to give it up. With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetry), and by a Ring too.
 
-Paint lies over your ground picture, the cover from Materials, [Automatic ground](#automatic-ground), terrain tiles, a painted sea floor and patches. Marks at metal spots, vents and points stay on top. It stays where it is on the map when you move a tile or a patch under it. It goes with the ground when you use [Map size](#make-the-map-larger-or-smaller), also onto a copy of the map. On ground that you cut off it goes, and it does not come back if you add ground there later. [Make symmetric](#symmetry) copies the paint of the side you keep. One undo brings back all of it.
+Paint lies over your ground picture, the cover from Materials, [Automatic ground](#automatic-ground), terrain tiles, a painted sea floor, patches and the materials of ramps and paths. Marks at metal spots, vents and points stay on top. It stays where it is on the map when you move a tile or a patch under it. It goes with the ground when you use [Map size](#make-the-map-larger-or-smaller), also onto a copy of the map. On ground that you cut off it goes, and it does not come back if you add ground there later. [Make symmetric](#symmetry) copies the paint of the side you keep. One undo brings back all of it.
 
 Keep a rule off and Let it back in work on [Automatic ground](#keep-a-rule-off) with the same brush.
 
-If you change the Tile size, the Angle or the Ground detail of a material, all ground that is painted with it changes. A map can be painted with 16 materials. After that the list has only those.
+If you change the Tile size, the Angle or the Ground detail of a material, all ground that is painted with it changes. A map can be painted with 16 materials, and those of ramps and paths count too. After that the lists have only those.
 
 A hard edge is 4 elmos soft, because paint is kept for every 4 elmos. Coilbox keeps it in `.strokes/` in the project folder, which is not part of the map's package. Compile paints a copy of your ground picture, at one pixel for each elmo, and leaves your own as it is. It does not use your mip levels then. [Ground detail](#the-panel) follows the paint too, unless you brought a distribution of your own.
 
@@ -230,6 +230,8 @@ A ramp is an even slope from one point of the ground to another, such as a way u
 3. For exact values, type X, Z and Height for the Start and the End in the panel. Height is in elmos above the sea.
 
 Width is how wide the flat middle is. It has the slope that the stage shows, from end to end. Side slope width is how far beside the middle the ramp takes to reach the ground, and 0 makes a hard edge. Run in and Run out are the same before the start and after the end.
+
+Material is what the middle is made of, such as sand for a road. Side material is for the sides, the run in and the run out. Both are None at first, and the lists have the same [materials](#materials) as Paint. A material goes with the ramp when you change it, and the ground that the ramp leaves looks as it did before. A ramp over another ramp or a path covers the materials there too, also where its own is None. [Paint](#paint) lies over them, so you can paint on a ramp.
 
 To see whether a unit can use the ramp, turn on [Passable](#layers) and pick the kind of unit. The layer follows while you drag.
 
@@ -245,19 +247,22 @@ A path changes the ground along a line of points. Use one for a ridge, a river b
 
 1. Select the Path tool, and click the ground for each point. The stage shows where the next click goes. A drag still turns the view while you draw. Backspace takes the last point back.
 2. Press Enter, or click the last point again, to end the path. A double click adds a point and ends the path there. Escape ends it too.
-3. Say what the path does to the ground. A new path changes nothing until you do.
+3. Say what the path does to the ground. A new path leaves the height of the ground as it is until you do.
 
-There are three ways to set the height:
+There are four ways to set the height:
 
 - Raise or lower adds Raise by to the ground along the path. Type a number below 0 for a river bed.
 - One height brings the ground to the Height you type.
 - Height of each point goes evenly from the height of one point to that of the next, as a road does. The points start at the height of the ground. Click a point to type its height.
+- None leaves the height as it is. Use it with a Material for a track over open ground.
 
 Click a path to select it. Then drag a point to move it, or drag the path between its points to move all of it. Click the line to put a point in there, and press Delete to take the chosen point away. Without a chosen point, Delete removes the path. Add points carries on from the end. Each point you add is one step for undo.
 
 Curved takes the path through its points in a curve. With it off, the parts between the points are straight. Width is how wide the flat middle is, and Side slope width is how far beside it the path takes to reach the ground. A point can have a Width of its own. Empty that field to give it the path's again.
 
-Rough edges moves the edge of the flat middle in and out, so that it does not look drawn with a ruler. Strength is how far it moves at most, and Size is how long its bends are. The map gets the same edge each time you compile it. When you drag a point of a long path, the edge behind that point follows once the pointer stops.
+Material and Side material are what the flat middle and its sides are made of, as for a [ramp](#ramps).
+
+Rough edges moves the edge of the flat middle in and out, with its material, so that it does not look drawn with a ruler. Strength is how far it moves at most, and Size is how long its bends are. The map gets the same edge each time you compile it. When you drag a point of a long path, the edge behind that point follows once the pointer stops.
 
 While a path does not use the height of each point, a point you move takes the height of the ground at its new place. With Height of each point on, it keeps the height it has.
 
@@ -545,7 +550,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Ground detail chooses the small detail textures repeated over the ground up close, each with a tile size and strength. You can also bring your own detail distribution, normal map and specular map. Write ground detail turns them into the DDS files the engine reads. A terrain tile can carry its own distribution, which is then used where the tile shows, unless you brought one of your own.
 - Source maps is the type map, vegetation map, shine map and features file. A shine map says where the ground shines like metal: white shines most and black does not shine. Compile makes `maps/coilbox_shine.dds` from it and the ground picture, so bright plates shine more than rust and dark seams. A terrain tile on top shines only if its world is Metal and it is above the water. A patch shines where the ground under it does. Clear the field to have no shine. The 3D view does not show it.
 - Output is the output folder and the output name, which is the file name of the `.smf` and `.smt`. Another output folder changes only where the map is written. What you placed stays in the project's own folder, and Mapping projects opens the project with the folder you chose. If that folder has no `mapinfo.lua`, coilbox starts the new one from the one it wrote last, or from the project's own. Files that you added under Files stay in the old folder. If the folder belongs to another project too, or is not there, the panel says so. Coilbox does not compile into a chosen folder that is missing.
-- Compression tuning is the compression type, Threshold, Compare count and Blur the texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles, patches, a painted sea floor, a cover from Materials, a rule of Automatic ground or paint. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
+- Compression tuning is the compression type, Threshold, Compare count and Blur the texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles, patches, a painted sea floor, a cover from Materials, a rule of Automatic ground, paint, or a ramp or path with a material. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
 
 Select the question mark beside a field to read what it does. Many also have Learn more, which opens the matching page of the Spring mapping wiki, and name the option that the compiler has for the field.
 
@@ -564,13 +569,13 @@ Select a material in the list to change it:
 
 - Tile size is how many elmos of ground the picture's width covers. One pixel of the ground picture is one elmo, so a picture 512 pixels wide is sharpest at 512.
 - Angle turns it clockwise, in degrees, as seen from above with north up.
-- Ground detail is the kind of detail that goes with it: rock, pebbles, ground or shore. It counts where the material covers the map or is painted.
+- Ground detail is the kind of detail that goes with it: rock, pebbles, ground or shore. It counts where the material covers the map, is painted, or is that of a ramp or path.
 
 The first picture always starts at the north west corner of the map. If you add ground at the west or the north side, the pattern moves on your old ground.
 
-Add material takes a PNG, BMP, TGA, JPEG or TIFF. It works best with a picture made to repeat, because the edges of any other one show as lines. A picture with more pixels than the map's ground picture is refused. Remove takes one that you added out of the list. If it covers the map or is painted on it, coilbox asks which material goes in its place.
+Add material takes a PNG, BMP, TGA, JPEG or TIFF. It works best with a picture made to repeat, because the edges of any other one show as lines. A picture with more pixels than the map's ground picture is refused. Remove takes one that you added out of the list. If it covers the map, is painted on it or is that of a ramp or path, coilbox asks which material goes in its place.
 
-Coilbox keeps a copy of each material that you use, add or change in `.materials/` in the project folder, which is not part of the map's package. So you can move the project to another computer, and a later coilbox with another Sand does not change your map. A copy that you no longer use stays until you next open the project, so that undo works. If a copy that covers the map or is painted on it cannot be read, the problems list names it and Compile stops.
+Coilbox keeps a copy of each material that you use, add or change in `.materials/` in the project folder, which is not part of the map's package. So you can move the project to another computer, and a later coilbox with another Sand does not change your map. A copy that you no longer use stays until you next open the project, so that undo works. If a copy that shows on the map cannot be read, the problems list names it and Compile stops.
 
 Compile writes the covered ground to `coilbox-materials-ground.png` and leaves your own picture as it is. It does not use your mip levels on a covered map, because they show the ground without the cover.
 
@@ -599,7 +604,7 @@ Shore has four numbers:
 
 Sea bed fades in from the waterline and covers the ground fully from 4 elmos deep. It is off while Paint the sea floor is on, under Sky and light, because that covers the same ground. The section also says when the map has no ground under water.
 
-Where rules meet, Shore covers Sea bed, and Slopes covers both. All three lie on your ground picture or the cover from Materials. Terrain tiles, a painted sea floor, patches, paint and marks lie over them.
+Where rules meet, Shore covers Sea bed, and Slopes covers both. All three lie on your ground picture or the cover from Materials. Terrain tiles, a painted sea floor, patches, the materials of ramps and paths, paint and marks lie over them.
 
 The rules follow the land. When you sculpt, place a patch with heights, add a ramp or move the sea level, the 3D view shows the change. Rock and the sea bed follow a stroke of the Sculpt brush while you make it. Sand follows when the stroke has ended.
 

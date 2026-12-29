@@ -19,6 +19,7 @@ const shown = (tileSize: number): ShownMaterials => ({
   list: [{ tileSize, angle: 0 }],
   cover: 0,
   planes: [],
+  names: [],
 });
 
 /** The hook on a stage that notes what covers it, and which of those are freed. */
@@ -43,7 +44,15 @@ function setup(first: ShownMaterials) {
   const answers: (THREE.Texture | null)[] = [];
   const hook = renderHook(
     (materials: ShownMaterials | null) => {
-      const under = useMaterialLayer(stage, materials, null, {}, 512, 512);
+      const under = useMaterialLayer(
+        stage,
+        materials,
+        null,
+        null,
+        {},
+        512,
+        512,
+      );
       answers.push(under);
       return under;
     },

@@ -313,6 +313,18 @@ describe("ramps and paths", () => {
     ]);
   });
 
+  it("have the materials of the one that they are made from", () => {
+    const of = (one: Landform, material: string) => ({ ...one, material });
+    const [own, copy] = made(ramp("a", 100)).landforms as Landform[];
+    const { landforms = [] } = made(of(own, "sand"), of(copy, "snow"));
+    expect(landforms.map(({ id, material }) => [id, material])).toEqual([
+      [own.id, "sand"],
+      [copy.id, "sand"],
+    ]);
+    const plain = made(own, of(copy, "snow")).landforms ?? [];
+    expect(plain[1]).not.toHaveProperty("material");
+  });
+
   it("change nothing the second time, across the axis too", () => {
     const once = made(ramp("a", 100), ramp("b", 462), ramp("c", 420));
     expect(once.landforms).toHaveLength(6);

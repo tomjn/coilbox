@@ -20,6 +20,7 @@ import {
   PLANE,
   partsOf,
 } from "../../groundPaint";
+import { type UnderPaint, withUnder } from "../../landformPaint";
 
 /** The materials in one layer. */
 export const PLANES = 4;
@@ -52,12 +53,16 @@ function squareRect(key: string): HeightRect {
   return { x0, z0, x1: x0 + PAINT_SQUARE, z1: z0 + PAINT_SQUARE };
 }
 
+const NOTHING: UnderPaint = { squares: NO_PAINT.squares, planes: [] };
+
 export class PaintTexture {
   readonly texture: THREE.DataArrayTexture;
   private readonly width: number;
   private readonly height: number;
   private readonly paint: Part;
   private readonly rules: Part | null;
+  /** What the texture has of ramps and paths under the paint. */
+  private under = NOTHING;
   /** How close the waterline is, for every value of the map. */
   private near: Uint8Array | null = null;
   /** Holds what is written while it is sent. */
@@ -87,9 +92,21 @@ export class PaintTexture {
     this.texture.needsUpdate = true;
   }
 
-  /** Shows these squares, whatever {@link show} has put there since the last ones. */
-  lay(squares: PaintSquares) {
+  /** Shows these squares over those of the ramps and paths, whatever {@link show} has put
+   *  there since the last ones. */
+  lay(squares: PaintSquares, under: UnderPaint) {
+    const { squares: last, planes } = this.under;
+    const isMoved = planes.join() !== under.planes.join();
+    for (const key of new Set([...last.keys(), ...under.squares.keys()]))
+      if (isMoved || last.get(key) !== under.squares.get(key))
+        this.paint.drawn.add(key);
+    this.under = under;
     this.layPart(this.paint, squares);
+  }
+
+  /** Shows other ramps and paths under the paint that is there. */
+  layUnder(under: UnderPaint) {
+    this.lay(this.paint.held, under);
   }
 
   /** The same of where the rules are kept off, with how close the waterline is. That is
@@ -138,11 +155,8 @@ export class PaintTexture {
     }
   }
 
-  private write(
-    { first, count }: Part,
-    squares: PaintSquares,
-    rect: HeightRect,
-  ) {
+  private write(to: Part, squares: PaintSquares, rect: HeightRect) {
+    const { first, count } = to;
     const x0 = Math.max(0, rect.x0);
     const z0 = Math.max(0, rect.z0);
     const x1 = Math.min(this.width, rect.x1);
@@ -152,11 +166,18 @@ export class PaintTexture {
     const size = width * height * PLANES;
     if (this.part.length < size) this.part = new Uint8Array(size);
     const { part, near } = this;
-    const parts = [...partsOf({ x0, z0, x1, z1 })];
+    const { squares: laid, planes } = this.under;
+    const parts = [...partsOf({ x0, z0, x1, z1 })].map((own) => {
+      const square = squares.get(own.key);
+      const under = to === this.paint ? laid.get(own.key) : undefined;
+      return {
+        ...own,
+        square: under ? withUnder(square, under, planes, own) : square,
+      };
+    });
     for (let layer = 0; layer < count; layer++) {
       part.fill(0, 0, size);
-      for (const { key, x, z, at, ...own } of parts) {
-        const square = squares.get(key);
+      for (const { square, x, z, at, ...own } of parts) {
         if (!square) continue;
         for (let n = 0; n < PLANES; n++) {
           const plane = (layer * PLANES + n) * PLANE;

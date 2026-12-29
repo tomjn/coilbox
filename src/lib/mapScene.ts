@@ -73,6 +73,15 @@ export interface MapScene3D {
       rect: HeightRect,
       of?: "paint" | "rulesOff",
     ) => void;
+    /** Shows the materials of other ramps and paths under the paint, or those of the props
+     *  again with null. `order` has the ids of the materials by their plane in a square.
+     *  Draws no frame. */
+    under: (
+      land: {
+        order: readonly string[];
+        squares: ReadonlyMap<string, Uint8Array>;
+      } | null,
+    ) => void;
     /** Goes back to what the props have of both. Draws no frame. */
     drop: () => void;
   };

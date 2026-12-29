@@ -17,6 +17,8 @@ export interface ShownMaterials {
   /** That of the material in each plane of the paint, or -1 for one that cannot be shown. Empty
    *  where the ground is not painted. */
   planes: readonly number[];
+  /** The id of the material in each plane. Those of ramps and paths alone come last. */
+  names: readonly string[];
   /** The rules of Automatic ground, or absent where none is on. */
   rules?: ShownRules;
 }
