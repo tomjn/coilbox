@@ -7,7 +7,7 @@
 import type { HeightRect } from "@/lib/mapScene";
 import type { Landform, MapPoint, Path, Ramp } from "./mapDoc";
 import { type Heights, heightsOf } from "./playability";
-import { SQUARE, STEP } from "./strokeHeights";
+import { heightOn, SQUARE, STEP } from "./strokeHeights";
 
 /** The longest piece of a path, in elmos. */
 const PIECE = 16;
@@ -617,6 +617,60 @@ export function layLandforms(
   }
 }
 
+const scratch = new WeakMap<Heights, Uint16Array>();
+
+/** The height at a place of the map with some landforms, without laying them on all of it.
+ *  `ground` is the map without any. */
+export function heightUnder(
+  ground: Heights,
+  landforms: readonly Landform[],
+  at: MapPoint,
+): number {
+  const words = scratch.get(ground) ?? ground.words.slice();
+  scratch.set(ground, words);
+  const { width, height, minHeight: low, maxHeight: high } = ground;
+  // The four samples round the place, as `heightOn` has them.
+  const from = (n: number, side: number) =>
+    Math.max(0, Math.min(side - 2, Math.floor(n / STEP)));
+  const [x0, z0] = [from(at.x, width), from(at.z, height)];
+  const within = { x0, z0, x1: x0 + 2, z1: z0 + 2 };
+  layLandforms(words, ground, { low, high }, landforms, within);
+  const found = heightOn(words, ground, at);
+  for (const row of [z0 * width + x0, (z0 + 1) * width + x0])
+    words.set(ground.words.subarray(row, row + 2), row);
+  return found;
+}
+
+/** The nearest place on a path, what is there, and how far it is. Null for a path with fewer
+ *  than two places. */
+export function nearestOnPath(path: Path, at: MapPoint) {
+  const { pieces, spans } = pathPieces(path);
+  let best: { x: number; z: number; away: number; along: number } | null = null;
+  let on: Span | null = null;
+  for (const { from, to, length, before, span } of pieces) {
+    const [dx, dz] = [to.x - from.x, to.z - from.z];
+    const along =
+      ((at.x - from.x) * dx + (at.z - from.z) * dz) / (length * length);
+    const t = Math.min(1, Math.max(0, along));
+    const [x, z] = [from.x + dx * t, from.z + dz * t];
+    const away = Math.hypot(at.x - x, at.z - z);
+    if (best && away >= best.away) continue;
+    best = { x, z, away, along: before + length * t };
+    on = spans[span];
+  }
+  if (!best || !on) return null;
+  const { x, z, away, along } = best;
+  const part = along / on.length;
+  const between = ([a, b]: [number, number]) => a + (b - a) * part;
+  return {
+    ...{ x, z, away },
+    /** The number of the point after it. */
+    before: on.to,
+    half: between(on.half),
+    height: between(on.height),
+  };
+}
+
 /** Whether a place is on the flat middle of a landform. */
 export function isOnMiddle(landform: Landform, at: MapPoint): boolean {
   if (landform.kind === "ramp") {
@@ -629,18 +683,83 @@ export function isOnMiddle(landform: Landform, at: MapPoint): boolean {
     return s >= 0 && s <= length && Math.abs(px * uz - pz * ux) <= width / 2;
   }
   const { pieces, spans } = pathPieces(landform);
-  return pieces.some(({ from, to, length, start, span }) => {
+  return pieces.some(({ from, to, length, before, span }) => {
     const [dx, dz] = [to.x - from.x, to.z - from.z];
     const [px, pz] = [at.x - from.x, at.z - from.z];
     const along = (px * dx + pz * dz) / (length * length);
     const t = Math.min(1, Math.max(0, along));
-    const { half, ...on } = spans[span];
-    const part = (start + length * t - on.start) / on.length;
+    const { half, length: whole } = spans[span];
+    const part = (before + length * t) / whole;
     return (
       Math.hypot(px - dx * t, pz - dz * t) <=
       half[0] + (half[1] - half[0]) * part
     );
   });
+}
+
+/** How many lines the round end of a path is drawn with. */
+const END_LINES = 12;
+
+/** The lines round the flat middle of a path, for the view. */
+export function pathSides(path: Path): { from: MapPoint; to: MapPoint }[] {
+  const { pieces, spans } = pathPieces(path);
+  const halfAt = ({ span, before }: Piece, more: number) => {
+    const { half, length } = spans[span];
+    return half[0] + ((half[1] - half[0]) * (before + more)) / length;
+  };
+  /** The place `out` beside the start or the end of a piece, square to both pieces there. */
+  const beside = (n: number, atEnd: boolean, out: number): MapPoint => {
+    const round = [pieces[atEnd ? n : n - 1], pieces[atEnd ? n + 1 : n]];
+    let [ux, uz] = [0, 0];
+    for (const piece of round) {
+      if (!piece) continue;
+      ux += (piece.to.x - piece.from.x) / piece.length;
+      uz += (piece.to.z - piece.from.z) / piece.length;
+    }
+    const long = Math.hypot(ux, uz) || 1;
+    const { x, z } = atEnd ? pieces[n].to : pieces[n].from;
+    return { x: x - (uz / long) * out, z: z + (ux / long) * out };
+  };
+  const lines: { from: MapPoint; to: MapPoint }[] = [];
+  for (const sign of [-1, 1])
+    for (const [n, piece] of pieces.entries()) {
+      const [first, last] = [halfAt(piece, 0), halfAt(piece, piece.length)];
+      const from = beside(n, false, sign * first);
+      const to = beside(n, true, sign * last);
+      const middle = { x: (from.x + to.x) / 2, z: (from.z + to.z) / 2 };
+      // On the inner side of a bend that is tighter than the path is wide, it would go
+      // over the path.
+      const half = Math.min(first, last);
+      const round = Math.ceil((Math.PI * half) / PIECE) + 1;
+      const isInside = pieces
+        .slice(Math.max(0, n - round), n + round + 1)
+        .some(({ from, to, length }) => {
+          const [dx, dz] = [to.x - from.x, to.z - from.z];
+          const [px, pz] = [middle.x - from.x, middle.z - from.z];
+          const along = (px * dx + pz * dz) / (length * length);
+          const t = Math.min(1, Math.max(0, along));
+          return Math.hypot(px - dx * t, pz - dz * t) < half * 0.95;
+        });
+      if (!isInside) lines.push({ from, to });
+    }
+  const [first, last] = [pieces.at(0), pieces.at(-1)];
+  if (!first || !last) return lines;
+  for (const [{ x, z }, piece, half, turn] of [
+    [first.from, first, halfAt(first, 0), Math.PI / 2],
+    [last.to, last, halfAt(last, last.length), -Math.PI / 2],
+  ] as const) {
+    const ahead = Math.atan2(
+      piece.to.z - piece.from.z,
+      piece.to.x - piece.from.x,
+    );
+    const at = (k: number) => {
+      const angle = ahead + turn + (Math.PI * k) / END_LINES;
+      return { x: x + Math.cos(angle) * half, z: z + Math.sin(angle) * half };
+    };
+    for (let k = 0; k < END_LINES; k++)
+      lines.push({ from: at(k), to: at(k + 1) });
+  }
+  return lines;
 }
 
 /** The kind of the top landform with a share in a sample that `is` answers for, or null. */

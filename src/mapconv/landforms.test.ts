@@ -2,13 +2,16 @@ import { describe, expect, it } from "vitest";
 import {
   edgeNoise,
   fall,
+  heightUnder,
   LandformHeights,
   layLandforms,
   pathPieces,
+  pathSides,
   rampAngle,
 } from "./landforms";
-import type { Landform, Path, Ramp } from "./mapDoc";
+import type { Landform, MapPoint, Path, Ramp } from "./mapDoc";
 import { heightsOf } from "./playability";
+import { heightOn } from "./strokeHeights";
 
 const RAMP: Ramp = {
   id: "a",
@@ -421,5 +424,45 @@ describe("a drag", () => {
       return word !== (isIn ? whole : ground.words)[n];
     });
     expect(isWrong).toBe(false);
+  });
+
+  it("has the height under some of them, and leaves the map alone", () => {
+    const words = ground.words.slice();
+    const path = { ...other, points: [at(0, 1024), at(1024, 1024)] };
+    const [x, z] = [203, 101];
+    const laid = heightsOf({ ...grid, words: fresh([RAMP]) }, LOW, HIGH);
+    expect(heightUnder(ground, [RAMP], { x, z })).toBe(
+      heightOn(laid.words, laid, { x, z }),
+    );
+    // On the last corner of the map.
+    const corner = { x: 1024, z: 1024 };
+    const bare = heightOn(words, ground, corner);
+    expect(heightUnder(ground, [path], corner)).toBeCloseTo(bare + 40, 1);
+    expect(heightUnder(ground, [], corner)).toBe(bare);
+    expect(ground.words).toEqual(words);
+  });
+});
+
+describe("the lines round a path", () => {
+  const awayFrom = (path: Path) => (place: MapPoint) =>
+    Math.min(
+      ...pathPieces(path).pieces.map(({ from, to, length }) => {
+        const [dx, dz] = [to.x - from.x, to.z - from.z];
+        const [px, pz] = [place.x - from.x, place.z - from.z];
+        const t = Math.min(
+          1,
+          Math.max(0, (px * dx + pz * dz) / (length * length)),
+        );
+        return Math.hypot(px - dx * t, pz - dz * t);
+      }),
+    );
+
+  it("are half its width away, also on the inner side of a tight bend", () => {
+    const points = [at(100, 100), at(500, 100), at(520, 300), at(160, 260)];
+    const path: Path = { ...PATH, points, curved: true, width: 160 };
+    const away = pathSides(path).map(({ from }) => awayFrom(path)(from));
+    expect(away.length).toBeGreaterThan(80);
+    expect(Math.max(...away)).toBeLessThan(80.01);
+    expect(Math.min(...away)).toBeGreaterThan(70);
   });
 });

@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
   addLandform,
+  changedPoint,
   changedRamp,
   deleteLandform,
+  deletePoint,
   editLandform,
   landformAt,
   landformCopies,
   landformsOf,
   raiseLandforms,
   reorderLandform,
+  withPointOn,
 } from "./landformEdits";
 import { layLandforms } from "./landforms";
 import {
@@ -302,5 +305,64 @@ describe("in the file", () => {
     expect(parseMapDoc(JSON.stringify({ landforms: [one] }))).toEqual({
       error,
     });
+  });
+});
+
+describe("the points of a path", () => {
+  const line = (over: Partial<Path> = {}) =>
+    path("a", {
+      ...{ curved: false, mode: "follow" },
+      points: [
+        { x: 100, z: 100, height: 10 },
+        { x: 500, z: 100, height: 50 },
+        { x: 500, z: 500, height: 90, width: 88 },
+      ],
+      rough: { strength: 0, size: 64, seed: 1 },
+      ...over,
+    });
+
+  it("gets one between two others, and stays as it was", () => {
+    const own = line();
+    const made = withPointOn(own, { x: 300, z: 130 });
+    expect(made?.n).toBe(1);
+    expect(made?.path.points[1]).toEqual({ x: 300, z: 100, height: 30 });
+    // With the width that it has there, or it would be narrower between two wide points.
+    const wide = withPointOn(own, { x: 520, z: 300 });
+    expect(wide?.n).toBe(2);
+    expect(wide?.path.points[2]).toEqual({
+      ...{ x: 500, z: 300, height: 70, width: 68 },
+    });
+    if (!wide) throw new Error("no point");
+    const [before, after] = [own, wide.path].map((one) =>
+      wordsOf(withAll(one)),
+    );
+    const apart = before.map((word, n) => Math.abs(word - after[n]));
+    expect(Math.max(...apart)).toBeLessThanOrEqual(1);
+  });
+
+  it("counts a point that is on the one before it", () => {
+    const [first, ...rest] = line().points;
+    const own = line({ points: [first, first, ...rest] });
+    expect(withPointOn(own, { x: 300, z: 100 })?.n).toBe(2);
+    expect(
+      withPointOn(line({ points: [first, first] }), { x: 1, z: 1 }),
+    ).toBeNull();
+  });
+
+  it("are held to the map, and can have the width of the path again", () => {
+    const own = changedPoint(line(), 2, { x: 5000, width: undefined }, map());
+    expect(own.points[2]).toEqual({ x: SIDE, z: 500, height: 90 });
+    expect("width" in own.points[2]).toBe(false);
+  });
+
+  it("go one by one, and the path with the last but one", () => {
+    const sides = map("eastWest");
+    const doc = addLandform(emptyMapDoc(), line(), sides);
+    expect(ids(doc)).toHaveLength(2);
+    const two = deletePoint(doc, "a", 1, sides);
+    expect(
+      landformsOf(two).map((one) => one.kind === "path" && one.points.length),
+    ).toEqual([2, 2]);
+    expect(landformsOf(deletePoint(two, "a", 0, sides))).toEqual([]);
   });
 });
