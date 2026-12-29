@@ -11277,6 +11277,7 @@ msgstr ""
 msgid "and remix it again to get one that plays on {gameType}."
 msgstr ""
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
@@ -14648,6 +14649,11 @@ msgstr ""
 #: src/multiplayer/admin/tools.tsx
 #: src/multiplayer/chat/ConversationSidebar.tsx
 #: src/uberstress/pages/RunPage.tsx
+msgid "Channels"
+msgstr ""
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+msgctxt "shape of a brush"
 msgid "Channels"
 msgstr ""
 
@@ -18076,6 +18082,11 @@ msgstr ""
 msgid "Crater"
 msgstr ""
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+msgctxt "shape of a brush"
+msgid "Crater"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Crater diameter"
 msgstr ""
@@ -20254,6 +20265,11 @@ msgstr ""
 
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 msgid "Duel"
+msgstr ""
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+msgctxt "shape of a brush"
+msgid "Dunes"
 msgstr ""
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
@@ -22441,6 +22457,11 @@ msgstr ""
 msgid "Fixed"
 msgstr ""
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+msgctxt "angle of a brush"
+msgid "Fixed"
+msgstr ""
+
 #: src/startbox/mode.ts
 msgid "Fixed (map)"
 msgstr ""
@@ -22666,6 +22687,11 @@ msgstr ""
 
 #: src/general/pages/SettingsSection.tsx
 msgid "Follow system"
+msgstr ""
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+msgctxt "angle of a brush"
+msgid "Follow the drag"
 msgstr ""
 
 #: src/lego/pages/components/ViewportBar.tsx
@@ -25178,6 +25204,10 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
+msgstr ""
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+msgid "How the angle is chosen"
 msgstr ""
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
@@ -29499,6 +29529,11 @@ msgstr ""
 
 #: src/content/pages/components/MissionRuntimeSection.tsx
 msgid "Merge the runtime folders"
+msgstr ""
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+msgctxt "shape of a brush"
+msgid "Mesa"
 msgstr ""
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
@@ -37921,6 +37956,11 @@ msgstr ""
 msgid "Random"
 msgstr ""
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+msgctxt "angle of a brush"
+msgid "Random"
+msgstr ""
+
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "Random angle"
 msgstr ""
@@ -40394,6 +40434,11 @@ msgstr ""
 msgid "Ridge"
 msgstr ""
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+msgctxt "shape of a brush"
+msgid "Ridge"
+msgstr ""
+
 #: src/lego/connectors.ts
 msgid "right"
 msgstr ""
@@ -40480,6 +40525,11 @@ msgstr ""
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgctxt "ground texture"
+msgid "Rock"
+msgstr ""
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+msgctxt "shape of a brush"
 msgid "Rock"
 msgstr ""
 
@@ -40590,6 +40640,11 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "Roughly the same as a zero area of effect but without that value's side effects, and it also stops cratering."
+msgstr ""
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+msgctxt "shape of a brush"
+msgid "Round"
 msgstr ""
 
 #: src/lego/pages/components/SymmetryPopover.tsx
@@ -42762,6 +42817,7 @@ msgstr ""
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/PieceCollisionFields.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 msgid "Shape"
 msgstr ""
 
@@ -45930,6 +45986,11 @@ msgstr ""
 #: src/mapconv/ownTiles/names.ts
 msgctxt "tile set"
 msgid "Temperate"
+msgstr ""
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+msgctxt "shape of a brush"
+msgid "Terraces"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
