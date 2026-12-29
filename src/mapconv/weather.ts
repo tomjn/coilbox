@@ -374,43 +374,44 @@ const wetIn =
   (at: number) =>
     low + (words[at] / 65535) * (high - low) <= 0;
 
-/** 1 for each sample above the water where at least half of the ground is metal, or null
- *  without any. */
-function metalSamples({
+/** 1 for each sample on a square that shows a tile, and for each above the water where at least
+ *  half of the ground is metal. Null without any. */
+function solidSamples({
   heights,
   tiles,
   materials,
 }: WeatherJob): Uint8Array | null {
-  if (!materials || !hasMetal(materials)) return null;
+  const shareAt =
+    materials && hasMetal(materials)
+      ? shareOfMaterials({ ...materials, heights, tiles }, METAL)
+      : null;
+  if (!tiles && !shareAt) return null;
   const { width, height } = heights;
-  const shareAt = shareOfMaterials({ ...materials, heights, tiles }, METAL);
   const isWet = wetIn(heights);
-  const metal = new Uint8Array(width * height);
+  const solid = new Uint8Array(width * height);
   let any = false;
   for (let z = 0; z < height; z++)
     for (let x = 0; x < width; x++) {
       const at = z * width + x;
-      if (isWet(at) || shareAt(x * STEP, z * STEP) < 0.5) continue;
-      metal[at] = 1;
+      const isTiled = tiles !== null && sampleOwner(tiles, x, z) !== NO_TILE;
+      const isMetal = () =>
+        shareAt !== null && !isWet(at) && shareAt(x * STEP, z * STEP) >= 0.5;
+      if (!isTiled && !isMetal()) continue;
+      solid[at] = 1;
       any = true;
     }
-  return any ? metal : null;
+  return any ? solid : null;
 }
 
-/** 1 for each sample that is held: at the water or under it, beside such a one, on a square
- *  that shows a tile, or on metal. */
-function heldSamples(
-  { heights, tiles }: WeatherJob,
-  metal: Uint8Array | null,
-): Uint8Array {
+/** 1 for each sample that is held: at the water or under it, beside such a one, or `solid`. */
+function heldSamples(heights: Heights, solid: Uint8Array | null): Uint8Array {
   const { words, width, height, minHeight } = heights;
-  const held = metal?.slice() ?? new Uint8Array(words.length);
+  const held = solid?.slice() ?? new Uint8Array(words.length);
+  if (minHeight > 0) return held;
   const isWet = wetIn(heights);
   for (let z = 0; z < height; z++)
     for (let x = 0; x < width; x++) {
-      const at = z * width + x;
-      if (tiles && sampleOwner(tiles, x, z) !== NO_TILE) held[at] = 1;
-      if (minHeight > 0 || !isWet(at)) continue;
+      if (!isWet(z * width + x)) continue;
       for (let row = Math.max(0, z - 1); row <= z + 1 && row < height; row++)
         for (let to = Math.max(0, x - 1); to <= x + 1 && to < width; to++)
           held[row * width + to] = 1;
@@ -418,23 +419,15 @@ function heldSamples(
   return held;
 }
 
-/** Whether there is land and all of it is metal or tiles. */
-function isAllHeld(
-  { heights, tiles }: WeatherJob,
-  metal: Uint8Array | null,
-): boolean {
-  if (!tiles && !metal) return false;
-  const { width, height } = heights;
+/** Whether there is land and all of it is `solid`. */
+function isAllHeld(heights: Heights, solid: Uint8Array): boolean {
   const isWet = wetIn(heights);
   let any = false;
-  for (let z = 0; z < height; z++)
-    for (let x = 0; x < width; x++) {
-      const at = z * width + x;
-      if (isWet(at)) continue;
-      const isTiled = tiles !== null && sampleOwner(tiles, x, z) !== NO_TILE;
-      if (!metal?.[at] && !isTiled) return false;
-      any = true;
-    }
+  for (let at = 0; at < solid.length; at++) {
+    if (isWet(at)) continue;
+    if (!solid[at]) return false;
+    any = true;
+  }
   return any;
 }
 
@@ -623,16 +616,16 @@ function onEverySide(
 /** No share of it that counts is rounded away. */
 const MARK = 1 << 20;
 
-/** The held samples, and those that `rule` gives the moves of metal. Metal has none to give,
- *  so the moves round such a copy would end at a wall. */
-function withMetalCopies(
+/** The held samples, and those that `rule` gives the moves of solid ones. Those have none to
+ *  give, so the moves round such a copy would end at a wall. */
+function withSolidCopies(
   held: Uint8Array,
-  metal: Uint8Array,
+  solid: Uint8Array,
   map: Heights,
   rule: KeepRule,
 ): Uint8Array {
   const marks = onEverySide(
-    Int32Array.from(metal, (is) => is * MARK),
+    Int32Array.from(solid, (is) => is * MARK),
     map,
     rule,
   );
@@ -884,9 +877,9 @@ export function weather(job: WeatherJob): Weathered {
   const moves = new Int32Array(words.length);
   if (high <= low || width < 3 || height < 3) return { moves, isHeld: false };
   const heightOf = (word: number) => low + (word / 65535) * (high - low);
-  const metal = metalSamples(job);
-  if (isAllHeld(job, metal)) return { moves, isHeld: true };
-  const held = heldSamples(job, metal);
+  const solid = solidSamples(job);
+  if (solid && isAllHeld(map, solid)) return { moves, isHeld: true };
+  const held = heldSamples(map, solid);
   const before = Float32Array.from(words, heightOf);
   {
     const noise = bumps();
@@ -920,7 +913,7 @@ export function weather(job: WeatherJob): Weathered {
   }
   const rule = mostMoved(moves, map, symmetry);
   const made = rule ? onEverySide(moves, map, rule) : moves;
-  const stays = metal && rule ? withMetalCopies(held, metal, map, rule) : held;
+  const stays = solid && rule ? withSolidCopies(held, solid, map, rule) : held;
   const away = distanceFrom(stays, width, height, FADE);
   const fades = Float32Array.from({ length: (3 * FADE) / STEP + 1 }, (_, n) =>
     eased((n * STEP) / (3 * FADE)),

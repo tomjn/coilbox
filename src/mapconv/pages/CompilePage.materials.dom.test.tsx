@@ -294,6 +294,57 @@ describe("Cover the whole map", () => {
   });
 });
 
+describe("a material with cells", () => {
+  const PLATES: Material = { ...CLAY, id: "plates", name: "Plates", cells: 16 };
+  const other = { id: "other", name: "Other", picture: ".materials/o.png" };
+  const OTHER: Material = { ...PLATES, ...other };
+  /** The document covered with Plates, with Other on the slopes. */
+  const open = async (plates: Material, side = 2048) => {
+    m.read.mockImplementation(async (_: string, path: string) => ({
+      ...{ image: { src: path }, width: side, height: side },
+    }));
+    const rule = { on: false, material: "sand" };
+    m.doc = {
+      ...docWith({ list: [CLAY, plates, OTHER], cover: "other" }),
+      autoGround: {
+        slopes: { on: true, material: "plates", from: 35, to: 45 },
+        shore: { ...rule, land: 64, water: 16, height: 12, steepest: 20 },
+        seaBed: rule,
+      },
+    };
+    await setup();
+    await waitFor(() => expect(m.view.materials?.list).toHaveLength(2));
+    fireEvent.click(await screen.findByRole("button", { name: /problem/i }));
+    return m.view.materials?.list.map(({ cells }) => cells);
+  };
+
+  it("is drawn from them, and one more only repeats and is a problem", async () => {
+    // Plates comes first in the document, whatever each is used for.
+    expect(await open(PLATES)).toEqual([undefined, 16]);
+    expect(
+      await screen.findByText(
+        "The material Other has cells, and so does another one on the map. Only one can.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText(/The material Plates/)).toBeNull();
+  });
+
+  it("repeats where it has another number of cells, and the other is drawn", async () => {
+    expect(await open({ ...PLATES, cells: 8 })).toEqual([16, undefined]);
+    expect(
+      await screen.findByText(/The material Plates .* has 8 cells along/),
+    ).toBeTruthy();
+    expect(screen.queryByText(/The material Other/)).toBeNull();
+  });
+
+  it("repeats where its picture cannot be cut", async () => {
+    expect(await open(PLATES, 1000)).toEqual([undefined, undefined]);
+    expect(
+      await screen.findByText(/picture of the material Plates cannot be cut/),
+    ).toBeTruthy();
+  });
+});
+
 describe("the list", () => {
   it("has the small picture of one of coilbox's own, used or not", async () => {
     m.doc = docWith({ list: [SAND, CLAY], cover: "sand" });

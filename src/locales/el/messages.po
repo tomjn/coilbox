@@ -60177,6 +60177,16 @@ msgstr "Ο αγώνας εκτελείται ήδη"
 msgid "The match stats of the match on {mapName} were not sent"
 msgstr "Τα στατιστικά του αγώνα στον χάρτη {mapName} δεν στάλθηκαν"
 
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "The material {name} has cells, and so does another one on the map. Only one can."
+msgstr "Το υλικό {name} έχει κελιά, όπως και ένα άλλο στον χάρτη. Μόνο ένα μπορεί να έχει."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "The material {name} says that its picture has {cells} cells along each side. It can only have 16."
+msgstr "Το υλικό {name} δηλώνει ότι η εικόνα του έχει {cells} κελιά σε κάθε πλευρά. Μπορεί να έχει μόνο 16."
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "The maximum charge the shield can hold, reduced by incoming weapon damage."
@@ -60632,6 +60642,11 @@ msgstr "Η εικόνα περιορίζεται στους αγώνες όπο�
 #, fuzzy
 msgid "the picture is not the shape this unit's footprint frames to, which is a bug in coilbox rather than in the game."
 msgstr "η εικόνα δεν έχει το σχήμα στο οποίο πλαισιώνεται το αποτύπωμα αυτής της μονάδας, κάτι που είναι σφάλμα του coilbox και όχι του παιχνιδιού."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "The picture of the material {name} cannot be cut into 16 by 16 cells. It must be square, with sides that divide by 16."
+msgstr "Η εικόνα του υλικού {name} δεν μπορεί να κοπεί σε 16 επί 16 κελιά. Πρέπει να είναι τετράγωνη, με πλευρές που διαιρούνται με το 16."
 
 #: src/mapconv/problems.ts
 #, fuzzy

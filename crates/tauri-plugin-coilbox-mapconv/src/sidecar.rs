@@ -78,6 +78,25 @@ pub struct CompileOpts {
     pub shinemap: Option<String>,
 }
 
+impl CompileOpts {
+    /// Every file that the map is compiled from.
+    pub fn files(&self) -> impl Iterator<Item = &String> {
+        let others = [
+            &self.heightmap,
+            &self.metalmap,
+            &self.typemap,
+            &self.minimap,
+            &self.vegmap,
+            &self.shinemap,
+            &self.features,
+            &self.mip1,
+            &self.mip2,
+            &self.mip3,
+        ];
+        std::iter::once(&self.maintexture).chain(others.into_iter().flatten())
+    }
+}
+
 /// A `mapdecompile` request. `mapfile` is a filename, NOT a path: mapdecompile
 /// chdir's into `directory` and then opens `mapfile` relative to it.
 #[derive(Deserialize, Clone, Debug)]

@@ -286,7 +286,7 @@ Some ground keeps its shape:
 
 Weathering can close a way up a hill. After you select Keep, look at the [Passable](#layers) layer for each kind of unit that has to get up there, whatever it can climb. A unit that climbs more than 22.5 degrees may use ground that got too steep for it. One that climbs less can lose gentle ground too. To open the way again, add a [ramp](#ramps) or undo.
 
-With Mirror what I place on, every side gets the same gullies. On a map whose sides differ, they are those of the side that wears most, so they can run across a slope on the others. Metal on one side still keeps its shape there. If that is the side that wears most, the ground at the same place on the others keeps its shape too. Turn Mirror what I place off to weather such a map.
+With Mirror what I place on, every side gets the same gullies. On a map whose sides differ, they are those of the side that wears most, so they can run across a slope on the others. Metal or a terrain tile on one side still keeps its shape there. If that is the side that wears most, the ground at the same place on the others keeps its shape too. Turn Mirror what I place off to weather such a map.
 
 Where all the land is metal or terrain tiles, Weather the whole map is off, the panel says why and the brush does nothing.
 
@@ -771,6 +771,8 @@ Add material takes a PNG, BMP, TGA, JPEG or TIFF. It works best with a picture m
 
 Coilbox keeps a copy of each material that you use, add or change in `.materials/` in the project folder, which is not part of the map's package. So you can move the project to another computer, and a later coilbox with another Sand does not change your map. A copy that you no longer use stays until you next open the project, so that undo works. If a copy that shows on the map cannot be read, the problems list names it and Compile stops.
 
+The picture of a material can also be a grid of 16 by 16 cells, which has `"cells": 16` in `coilbox-map.json`. The map then shows one of the 256 cells at each place, so that the ground does not repeat. A row of the picture is a state, which says which corners of the cell are rusty, and the 16 cells of a row are its designs. The picture has to be square, with sides that divide by 16, and only one material on a map can have cells. If one cannot be used, the 3D view repeats its whole picture, the problems list says why and Compile stops. None of coilbox's own materials has cells yet.
+
 Compile writes the covered ground to `coilbox-ground.png`.
 
 ### Automatic ground
@@ -831,7 +833,7 @@ Each rule has these fields:
 - In groups is how much they gather. At 0 they are spread evenly, and at 100 there is bare land between the groups.
 - Slope from and Slope to are in degrees. Height from and Height to are in elmos above the water. Leave a height empty for no limit.
 - Near a cliff keeps the features at the foot of cliffs, up to this far from it. Leave it empty to have them everywhere. Slope of a cliff is how steep the ground has to be to count as one.
-- Keep off metal and Keep off starts are how far they stay from metal spots and start positions. A team with no place under Start positions counts where the map's `mapinfo.lua` has it.
+- Keep off metal and Keep off starts are how far they stay from metal spots and start positions. A team with no place under Start positions counts where the map's `mapinfo.lua` has it. If you removed every start position, the project says that the map has none, and `mapinfo.lua` does not count.
 - Keep off ramps and paths leaves the flat middle of each [ramp](#ramps) and [path](#paths) bare, with 16 elmos beside it.
 - Keep away from other features leaves room for what you placed and for the features of the other rules. The rule that is higher in the list goes first. Between two rules the larger Spacing counts.
 
@@ -873,7 +875,7 @@ After a change, Compile draws only the part of the map that changed, as a band f
 
 Cancel leaves the picture of the last compile as it was.
 
-Earlier versions of coilbox left a picture for each kind of thing: `coilbox-materials-ground.png`, `coilbox-tiles-ground.png`, `coilbox-sea-ground.png`, `coilbox-patches-ground.png` and `coilbox-texture.png`. Nothing uses them now. Coilbox deletes the first four when you next open the project, if it wrote them on this computer and they have not changed since. Earlier versions kept no record of `coilbox-texture.png`, so that one stays until you have compiled the map with marks on it and opened the project again. A file that any of your projects uses always stays.
+Earlier versions of coilbox left a picture for each kind of thing: `coilbox-materials-ground.png`, `coilbox-tiles-ground.png`, `coilbox-sea-ground.png`, `coilbox-patches-ground.png` and `coilbox-texture.png`. Nothing uses them now. Coilbox deletes the first four when you next open the project, if the record beside each one says that coilbox wrote it and it has not changed since. A project that you copied brings its records with it, so its pictures can go too. Earlier versions kept no record of `coilbox-texture.png`, so that one stays until you have compiled the map with marks on it and opened the project again. A file that any of your projects uses always stays.
 
 ## Decompile a map
 

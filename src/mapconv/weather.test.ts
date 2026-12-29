@@ -1,6 +1,8 @@
 import { beforeAll, describe, expect, test } from "vitest";
 import { RULES_ON } from "./autoGround";
 import { NO_PAINT, PAINT_SQUARE, type Painted, PLANE } from "./groundPaint";
+import { LandformPaint } from "./landformPaint";
+import type { Path } from "./mapDoc";
 import { type LaidMaterials, METAL, shareOf } from "./materialsAt";
 import { symmetryCopies } from "./placedCopies";
 import {
@@ -11,7 +13,7 @@ import {
 } from "./playability";
 import { layChanges } from "./strokeHeights";
 import { SYMMETRIES, type Symmetry } from "./symmetry";
-import { squareOwners } from "./tileGround";
+import { type SquareOwners, squareOwners } from "./tileGround";
 import { weather, weathered } from "./weather";
 
 const LOW = -100;
@@ -286,7 +288,7 @@ describe("with a symmetry", () => {
   });
 });
 
-describe("metal", () => {
+describe("metal and tiles", () => {
   const made = (more: Partial<LaidMaterials> = {}): LaidMaterials => ({
     ...{ rulesOff: NO_PAINT.squares, floorIsPainted: false, patches: [] },
     ...{ landforms: NO_PAINT, paint: NO_PAINT, ...more },
@@ -315,7 +317,8 @@ describe("metal", () => {
     heights: Heights,
     materials: LaidMaterials,
     symmetry: Symmetry = "none",
-  ) => weather({ heights, tiles: null, symmetry, materials });
+    tiles: SquareOwners | null = null,
+  ) => weather({ heights, tiles, symmetry, materials });
   /** The most that two samples beside each other move apart, in elmos, where `is` answers so
    *  for one of them alone, or for `every` two. */
   const wallAt = (
@@ -386,6 +389,31 @@ describe("metal", () => {
     expect(cut(moves) / cut(without)).toBeLessThan(1.2);
   });
 
+  test("a metal path keeps its shape, and the ground beside it wears", () => {
+    const path: Path = {
+      ...{ id: "p", kind: "path", curved: false, mode: "none" },
+      points: [
+        { x: 100, z: 400, height: 0 },
+        { x: 924, z: 400, height: 0 },
+      ],
+      ...{ amount: 0, height: 0, width: 128, side: 0, material: "metal" },
+      rough: { strength: 0, size: 64, seed: 1 },
+    };
+    const paths = new LandformPaint({ width: WORLD, height: WORLD });
+    const { moves } = on(map, made({ landforms: paths.update([path]) }));
+    /** The samples of the hill that are so far from the middle of the path, in elmos. */
+    const beside = (from: number, to: number) =>
+      [...moves.keys()].filter((at) => {
+        const away = Math.abs(Math.floor(at / SIDE) * 8 - 400);
+        return away >= from && away < to && Math.abs((at % SIDE) - 64) < 40;
+      });
+    const own = beside(0, 60);
+    expect(own.filter((at) => without[at] !== 0).length).toBeGreaterThan(500);
+    expect(own.filter((at) => moves[at] !== 0)).toEqual([]);
+    const least = Math.min(...beside(128, 200).map((at) => moves[at]));
+    expect(least).toBeLessThan(-10 * 64);
+  });
+
   test("a material that is not metal changes nothing", () => {
     const paint = painted((x) => x < 512, "an-own-picture");
     const materials = made({ cover: "rock", rules: RULES_ON, paint });
@@ -400,39 +428,51 @@ describe("metal", () => {
         [{ x: x * 8, z: z * 8 }].concat(
           copies.map((copy) => copy.at({ x: x * 8, z: z * 8 })),
         );
-      const isMetal = (x: number, z: number) =>
-        x * 8 > 240 && x * 8 < 400 && z * 8 < 330;
-      const paint = painted((x, z) => isMetal(x / 8, z / 8));
+      // As the samples have them. A sample shows the paint to the south east of it.
+      const metal = {
+        is: (x: number, z: number) => x >= 30 && x < 50 && z < 41,
+        materials: made({
+          paint: painted((x, z) => x > 240 && x < 400 && z < 328),
+        }),
+        tiles: null,
+      };
+      const tile = {
+        is: (x: number, z: number) => x >= 32 && x <= 48 && z <= 32,
+        materials: made(),
+        tiles: squareOwners(8, 8, [{ x: 256, z: 0, sizeX: 128, sizeZ: 256 }]),
+      };
 
       // The moves are those of the side that wears most.
       test.each([
-        ["the side whose moves are copied", 200, 60],
-        ["a side that gets a copy", 60, 200],
-      ])("%s", (_, own, others) => {
+        ["metal on the side whose moves are copied", metal, 200, 60],
+        ["metal on a side that gets a copy", metal, 60, 200],
+        ["a tile on the side whose moves are copied", tile, 200, 60],
+        ["a tile on a side that gets a copy", tile, 60, 200],
+      ])("%s", (_, { is, materials, tiles }, own, others) => {
         const cone = (high: number) => (p: { x: number; z: number }) =>
           hill(38, 30, 26, high)(p.x / 8, p.z / 8);
         const ground = mapOf((x, z) => {
           const [here, ...there] = places(x, z);
           return 100 + Math.max(cone(own)(here), ...there.map(cone(others)));
         });
-        const { moves } = on(ground, made({ paint }), symmetry);
+        const { moves } = on(ground, materials, symmetry, tiles);
         const plain = work(ground, { symmetry });
         let held = 0;
         for (let z = 0; z < SIDE; z++)
           for (let x = 0; x < SIDE; x++) {
-            if (!isMetal(x + 0.25, z + 0.25)) continue;
+            if (!is(x, z)) continue;
             expect(moves[z * SIDE + x]).toBe(0);
             if (plain[z * SIDE + x] !== 0) held++;
           }
         expect(held).toBeGreaterThan(100);
         expect(moves.some((move) => move !== 0)).toBe(true);
-        // Round the metal, and round each place that its moves are copied to.
+        // Round it, and round each place that its moves are copied to.
         const isCopied = (x: number, z: number) =>
-          places(x, z).some((p) => isMetal(p.x / 8, p.z / 8));
+          places(x, z).some((p) => is(p.x / 8, p.z / 8));
         // The ground may step there as it does between a ridge and a gully, and no more.
-        // A copy with no regard for the metal ends 15 elmos above the ground beside it.
+        // A copy with no regard for it ends 10 elmos and more above the ground beside it.
         const most = wallAt(plain, () => true, true);
-        expect(wallAt(moves, isMetal)).toBeLessThan(most);
+        expect(wallAt(moves, is)).toBeLessThan(most);
         expect(wallAt(moves, isCopied)).toBeLessThan(most);
       });
     },

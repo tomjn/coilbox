@@ -625,6 +625,25 @@ fn a_lobby_picture_does_not_replace_the_authors_heightmap() {
 /// and writes nothing.
 #[track_caller]
 fn refused(why: &[&str], change: impl FnOnce(&Path, &mut CompileOpts, &mut Placed)) {
+    let left = left_by_refused(why, change);
+    assert!(left.is_empty(), "{left:?} was written");
+}
+
+/// The same for a fault in the picture of a tile. The heights are written by then, which do
+/// not go by it.
+#[track_caller]
+fn picture_refused(why: &[&str], change: impl FnOnce(&Path, &mut CompileOpts, &mut Placed)) {
+    let mut left = left_by_refused(why, change);
+    left.retain(|name| ![HEIGHT_FILE, RECORD_FILE].contains(&name.as_str()));
+    assert!(left.is_empty(), "{left:?} was written");
+}
+
+/// The files of coilbox's that a compile leaves which stops with `why`.
+#[track_caller]
+fn left_by_refused(
+    why: &[&str],
+    change: impl FnOnce(&Path, &mut CompileOpts, &mut Placed),
+) -> Vec<String> {
     let folder = project();
     let mut placed = placed(&folder, &[("flat", 512, 0, 0.0), ("hill", 0, 0, 0.0)]);
     let mut given = opts();
@@ -633,12 +652,11 @@ fn refused(why: &[&str], change: impl FnOnce(&Path, &mut CompileOpts, &mut Place
     for part in why {
         assert!(error.contains(part), "{part:?} is not in {error:?}");
     }
-    let left: Vec<_> = fs::read_dir(&folder)
+    fs::read_dir(&folder)
         .unwrap()
         .map(|entry| entry.unwrap().file_name().into_string().unwrap())
-        .filter(|name| name.starts_with("coilbox-ground"))
-        .collect();
-    assert!(left.is_empty(), "{left:?} was written");
+        .filter(|name| name.starts_with("coilbox-"))
+        .collect()
 }
 
 /// Cuts a file short where its pixels are, so that its header still reads.
@@ -659,15 +677,25 @@ fn a_tile_whose_files_cannot_be_used_stops_the_compile_and_is_named() {
         &["\"valley\" of the set \"demo\"", "does not have it"],
         |_, _, placed| placed.tiles[1].tile = "valley".to_string(),
     );
-    for name in ["hill.png", "hill.height.png"] {
-        refused(&[HILL, name, "missing"], |folder, _, _| {
-            fs::remove_file(folder.join(".tiles/demo").join(name)).unwrap();
-        });
-        refused(&[HILL, name, "could not be read"], |folder, _, _| {
-            cut(&folder.join(".tiles/demo").join(name));
-        });
-    }
-    refused(&[HILL, "8 by 8 pixels"], |folder, _, _| {
+    let remove = |folder: &Path, name| {
+        fs::remove_file(folder.join(".tiles/demo").join(name)).unwrap();
+    };
+    let cut = |folder: &Path, name| cut(&folder.join(".tiles/demo").join(name));
+    let name = "hill.height.png";
+    refused(&[HILL, name, "missing"], |folder, _, _| {
+        remove(folder, name)
+    });
+    refused(&[HILL, name, "could not be read"], |folder, _, _| {
+        cut(folder, name)
+    });
+    let name = "hill.png";
+    picture_refused(&[HILL, name, "missing"], |folder, _, _| {
+        remove(folder, name)
+    });
+    picture_refused(&[HILL, name, "could not be read"], |folder, _, _| {
+        cut(folder, name)
+    });
+    picture_refused(&[HILL, "8 by 8 pixels"], |folder, _, _| {
         let path = folder.join(".tiles/demo/hill.png");
         RgbImage::new(8, 8).save(path).unwrap();
     });

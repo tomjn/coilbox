@@ -696,16 +696,28 @@ function patchProblems({ doc, patchFaults, sources, texture }: ProblemInputs) {
   return out;
 }
 
-/** One error for each material whose picture cannot be read, which Compile stops for. */
+/** One error for each material that cannot be used, which Compile stops for. */
 const materialProblems = ({ materialFaults = [] }: ProblemInputs): Problem[] =>
-  materialFaults.map(({ material, why }) => {
-    const name = materialName(material);
-    return {
-      level: "error",
-      text: t`The picture of the material ${name} cannot be read: ${why}`,
-      where: { section: "materials" },
-    };
-  });
+  materialFaults.map((fault) => ({
+    level: "error",
+    text: materialFaultText(fault),
+    where: { section: "materials" },
+  }));
+
+function materialFaultText(fault: MaterialFault): string {
+  const name = materialName(fault.material);
+  if ("why" in fault) {
+    const { why } = fault;
+    return t`The picture of the material ${name} cannot be read: ${why}`;
+  }
+  if (fault.cells === "count") {
+    const cells = String(fault.material.cells);
+    return t`The material ${name} says that its picture has ${cells} cells along each side. It can only have 16.`;
+  }
+  if (fault.cells === "picture")
+    return t`The picture of the material ${name} cannot be cut into 16 by 16 cells. It must be square, with sides that divide by 16.`;
+  return t`The material ${name} has cells, and so does another one on the map. Only one can.`;
+}
 
 /** What to say of the squares of the sculpted ground that cannot be read, or null for none. */
 function strokeFaultText(

@@ -60177,6 +60177,16 @@ msgstr "De wedstrijd is al bezig"
 msgid "The match stats of the match on {mapName} were not sent"
 msgstr "De statistieken van de wedstrijd op {mapName} zijn niet verstuurd"
 
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "The material {name} has cells, and so does another one on the map. Only one can."
+msgstr "Het materiaal {name} heeft cellen, en een ander op de kaart ook. Er mag er maar één cellen hebben."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "The material {name} says that its picture has {cells} cells along each side. It can only have 16."
+msgstr "Volgens het materiaal {name} heeft de afbeelding {cells} cellen langs elke zijde. Het kunnen er alleen 16 zijn."
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "The maximum charge the shield can hold, reduced by incoming weapon damage."
@@ -60632,6 +60642,11 @@ msgstr "De afbeelding is beperkt tot de wedstrijden waarin {position} is ingenom
 #, fuzzy
 msgid "the picture is not the shape this unit's footprint frames to, which is a bug in coilbox rather than in the game."
 msgstr "de afbeelding heeft niet de vorm waarin de voetafdruk van deze eenheid wordt ingekaderd, en dat is een fout in coilbox en niet in het spel."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "The picture of the material {name} cannot be cut into 16 by 16 cells. It must be square, with sides that divide by 16."
+msgstr "De afbeelding van het materiaal {name} kan niet in 16 bij 16 cellen worden gesneden. Ze moet vierkant zijn, met zijden die deelbaar zijn door 16."
 
 #: src/mapconv/problems.ts
 #, fuzzy

@@ -1,6 +1,15 @@
 import { Vector2 } from "three";
 import { describe, expect, it } from "vitest";
-import { materialLie } from "./materialShader";
+import {
+  CELLS_DEFINE,
+  COVER_CHUNK,
+  COVER_DEFINE,
+  COVER_UNIFORMS,
+  materialLie,
+  PAINT_CHUNK,
+  PAINT_DEFINE,
+  RULES_DEFINE,
+} from "./materialShader";
 
 const SQUARE = { width: 512, height: 512 };
 
@@ -38,5 +47,62 @@ describe("how a material lies", () => {
     // What is north in the picture is east on the map.
     expect(at(-1, 0, lie)).toEqual([0, 1 / 512]);
     expect(at(0, 1, lie)).toEqual([1 / 512, 0]);
+  });
+});
+
+/** The shader's own lines with these defined, with `materialAt` written out where it is a
+ *  macro. */
+function compiled(...defined: string[]): string {
+  const kept: boolean[] = [];
+  const lines: string[] = [];
+  let macro = "";
+  for (const line of (COVER_UNIFORMS + COVER_CHUNK + PAINT_CHUNK).split("\n")) {
+    const [, word, rest = ""] = /^#(\w+)\s*(.*)$/.exec(line) ?? [];
+    if (word === "ifdef") kept.push(defined.includes(rest));
+    else if (word === "if")
+      kept.push(defined.some((one) => rest.includes(`( ${one} )`)));
+    else if (word === "else") kept.push(!kept.pop());
+    else if (word === "endif") kept.pop();
+    else if (kept.includes(false)) continue;
+    else if (word === "define") macro = rest;
+    else lines.push(line.trim());
+  }
+  const code = lines.join(" ").replaceAll(/\s+/g, " ");
+  const [, names, body] = /^materialAt\((.*?)\) (.*)$/.exec(macro) ?? [];
+  if (!body) return code;
+  return code.replaceAll(/materialAt\( (.*?) \)/g, (_, given: string) => {
+    const values = given.split(", ");
+    return names
+      .split(",")
+      .reduce(
+        (text, name, n) =>
+          text.replaceAll(new RegExp(`\\b${name.trim()}\\b`, "g"), values[n]),
+        body,
+      );
+  });
+}
+
+describe("the shader of a map with no cells", () => {
+  const all = [COVER_DEFINE, RULES_DEFINE, PAINT_DEFINE];
+
+  it("reads each material as it did before there were any", () => {
+    const code = compiled(...all);
+    expect(code).not.toMatch(/cell|materialAt/i);
+    const reads = code.match(/textureGrad\( .*? \)\.rgb/g);
+    expect(reads).toEqual([
+      "textureGrad( materialMap, vec3( coverLie * groundPlace, coverLayer ), coverLie * groundStepX, coverLie * groundStepY ).rgb",
+      "textureGrad( materialMap, vec3( lie * groundPlace, ruleLayers[ n ] ), lie * groundStepX, lie * groundStepY ).rgb",
+      "textureGrad( materialMap, vec3( lie * groundPlace, paintLayers[ plane ] ), lie * groundStepX, lie * groundStepY ).rgb",
+    ]);
+  });
+
+  it("has nothing of materials on a map with none", () => {
+    expect(compiled(CELLS_DEFINE).trim()).toBe("");
+  });
+
+  it("reads no more textures with cells than without", () => {
+    const textures = (...defined: string[]) =>
+      compiled(...defined).match(/uniform sampler\w+ \w+/g);
+    expect(textures(...all, CELLS_DEFINE)).toEqual(textures(...all));
   });
 });

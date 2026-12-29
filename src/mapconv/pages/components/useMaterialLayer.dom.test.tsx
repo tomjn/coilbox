@@ -28,9 +28,13 @@ function setup(first: ShownMaterials) {
   const freed: THREE.Texture[] = [];
   /** What covered the ground when each of `freed` went. */
   const during: unknown[] = [];
-  const renderer = { capabilities: { getMaxAnisotropy: () => 1 } };
+  const renderer = {
+    capabilities: { getMaxAnisotropy: () => 1 },
+    initTexture: () => {},
+    copyTextureToTexture: () => {},
+  };
   const stage: MaterialStage = {
-    handle: { renderer } as unknown as MapScene3D,
+    handle: { renderer, render: () => {} } as unknown as MapScene3D,
     reflect: () => {},
     setMaterials: (cover) => {
       if (cover && !covers.some((last) => last?.map === cover.map))
@@ -85,4 +89,34 @@ it("shows the author's ground again without a cover, and frees the last one", as
   expect(hook.result.current).toBeNull();
   expect(freed).toEqual([last?.map]);
   expect(during).toEqual([null]);
+});
+
+it("gives the material with cells 16 layers after the others", async () => {
+  const picture = (side: number) => ({
+    ...{ image: { width: side, height: side } as HTMLImageElement },
+    ...{ width: side, height: side },
+  });
+  const plain = { tileSize: 512, angle: 0 };
+  const metal = { tileSize: 2048, angle: 0, cells: 16 };
+  const both: ShownMaterials = {
+    pictures: [picture(2048), picture(512), picture(256)],
+    list: [metal, plain, plain],
+    cover: 0,
+    planes: [1, 0, -1, 2],
+    names: ["sand", "metal", "gone", "rock"],
+    rules: { materials: [2, -1, 0], slopes: [35, 45], shore: [12, 20] },
+  };
+  const { covers, hook } = setup(shown(100));
+  expect(covers.at(-1)).toMatchObject({ cells: null, cover: { layer: 0 } });
+  await act(async () => hook.rerender(both));
+  const { map, cells, cover, paint, rules } = covers.at(-1) ?? {};
+  expect(map?.image).toMatchObject({ width: 512, height: 512, depth: 18 });
+  expect([cells, cover?.layer]).toEqual([2, 2]);
+  expect(paint?.materials).toEqual([0, 2, -1, 1]);
+  expect(rules?.materials).toEqual([1, -1, 2]);
+  // The same pictures, and nothing is cut any more.
+  const list = [plain, plain, plain];
+  await act(async () => hook.rerender({ ...both, list }));
+  expect(covers.at(-1)).toMatchObject({ cells: null, cover: { layer: 0 } });
+  expect(covers.at(-1)?.map.image.depth).toBe(3);
 });
