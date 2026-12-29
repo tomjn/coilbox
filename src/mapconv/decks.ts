@@ -580,8 +580,8 @@ function layPads(
 }
 
 /** Gives each cell of {@link NONE} the level of the nearest one that has any, and the lower of
- *  two that are as near. */
-function fill(cells: Int32Array, { across, down }: Grid) {
+ *  two that are as near, or the higher. */
+function fill(cells: Int32Array, { across, down }: Grid, pick = Math.min) {
   let ring = [...cells.keys()].filter((cell) => cells[cell] === NONE);
   while (ring.length > 0) {
     const found: [number, number][] = [];
@@ -594,7 +594,7 @@ function fill(cells: Int32Array, { across, down }: Grid) {
         cell < across * (down - 1) ? cells[cell + across] : NONE,
       ].filter((level) => level !== NONE);
       if (beside.length === 0) return true;
-      found.push([cell, Math.min(...beside)]);
+      found.push([cell, pick(...beside)]);
       return false;
     });
     if (found.length === 0) return;
@@ -699,6 +699,19 @@ function dropSmall(cells: Int32Array, held: Uint8Array, grid: Grid) {
         for (const cell of group) cells[cell] = NONE;
 }
 
+/** The cells that lie in a square of three by three at one level. The others are {@link NONE}. */
+function inFlatSquares(cells: Int32Array, grid: Grid): Int32Array {
+  const kept = new Int32Array(cells.length).fill(NONE);
+  for (let z = 1 - LEAST; z < grid.down; z++)
+    for (let x = 1 - LEAST; x < grid.across; x++) {
+      const square = squareAt(x, z, grid);
+      const level = cells[square[0]];
+      if (square.some((cell) => cells[cell] !== level)) continue;
+      for (const cell of square) kept[cell] = level;
+    }
+  return kept;
+}
+
 /**
  * Gives each cell that is in no flat square of three by three the level of the nearest one that
  * is. That takes out crumbs, slits and ledges that are too narrow to use. Decks run on under
@@ -711,23 +724,21 @@ function widened(
   pads: readonly Pad[],
   grid: Grid,
 ): Int32Array {
-  const { across, down } = grid;
-  let cells = first.slice();
+  let cells: Int32Array = first.slice();
   layPads(cells, pads, grid);
   // It ends after a few turns. A pad that breaks a deck can start it again for ever.
   for (let turn = 0; turn < 20; turn++) {
-    const kept = new Int32Array(cells.length).fill(NONE);
-    for (let z = 1 - LEAST; z < down; z++)
-      for (let x = 1 - LEAST; x < across; x++) {
-        const square = squareAt(x, z, grid);
-        const level = cells[square[0]];
-        if (square.some((cell) => cells[cell] !== level)) continue;
-        for (const cell of square) kept[cell] = level;
-      }
+    const kept = inFlatSquares(cells, grid);
     dropSmall(kept, held, grid);
     const shown = kept.map((level, cell) => (held[cell] ? NONE : level));
     if (shown.every((level) => level === NONE)) return cells;
-    fill(shown, grid);
+    const wide = shown.slice();
+    fill(wide, grid);
+    // What is still too narrow with the lower of two decks goes with the higher.
+    const isWide = inFlatSquares(wide, grid);
+    for (let cell = 0; cell < shown.length; cell++)
+      if (isWide[cell] !== NONE) shown[cell] = wide[cell];
+    fill(shown, grid, Math.max);
     for (let cell = 0; cell < kept.length; cell++)
       if (
         !held[cell] ||

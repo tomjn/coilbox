@@ -47,6 +47,8 @@ const PART = 14;
 /** A part along the cells that is only one long, and a slant that crosses only one. */
 const SHORT = 40;
 const SHORT_SLANT = 6;
+/** The cells of a part that is long enough. */
+const LONG = 2;
 /** A corner that is not cut. */
 const SQUARE = 120;
 
@@ -67,8 +69,8 @@ interface Side {
   first: number;
   /** 1 for each edge that goes `first`, and -1 for each that goes right. */
   steps: number[];
-  /** Whether the straight part before it, and after it, is one cell alone. */
-  isShort: [boolean, boolean];
+  /** How many cells the straight parts at its start and its end need to be long enough. */
+  needs: [number, number];
   high: number;
   low: number;
 }
@@ -162,7 +164,7 @@ function sidesOf(levels: Int32Array, across: number, down: number): Side[] {
       const half = Math.floor((length - 1) / 2);
       cuts.push({ to: from + half, from: from + length - half });
     });
-    const add = (from: number, to: number, isShort: [boolean, boolean]) => {
+    const add = (from: number, to: number, needs: [number, number]) => {
       const edges: Edge[] = [];
       for (let n = from; n < to; n++) edges.push(ring[n % ring.length]);
       const start = edges[0];
@@ -172,23 +174,24 @@ function sidesOf(levels: Int32Array, across: number, down: number): Side[] {
       sides.push({
         x: start.from % (across + 1),
         z: Math.floor(start.from / (across + 1)),
-        ...{ first, isShort, high: start.high, low: start.low },
+        ...{ first, needs, high: start.high, low: start.low },
         steps: edges.map(({ way }) => (way === first ? 1 : -1)),
       });
     };
-    const isOne = (cut: { to: number; from: number }) =>
-      cut.from - cut.to === 1;
+    /** The middle of a part is one cell, or two. */
+    const needOf = (cut: { to: number; from: number }) =>
+      LONG - (cut.from - cut.to);
     cuts.forEach((cut, n) => {
       const next = cuts[n + 1];
-      if (next) add(cut.from, next.to, [isOne(cut), isOne(next)]);
+      if (next) add(cut.from, next.to, [needOf(cut), needOf(next)]);
       else if (isClosed)
-        add(cut.from, cuts[0].to + ring.length, [isOne(cut), isOne(cuts[0])]);
-      else add(cut.from, ring.length, [isOne(cut), false]);
+        add(cut.from, cuts[0].to + ring.length, [needOf(cut), needOf(cuts[0])]);
+      else add(cut.from, ring.length, [needOf(cut), LONG]);
     });
     if (!isClosed)
       add(0, cuts[0]?.to ?? ring.length, [
-        false,
-        cuts[0] ? isOne(cuts[0]) : false,
+        LONG,
+        cuts[0] ? needOf(cuts[0]) : LONG,
       ]);
   }
   return sides;
@@ -202,12 +205,13 @@ interface Place {
   at: number;
   /** 1 along the first way, -1 along the one on its right, and 0 at a slant. */
   move: number;
-  isShort: boolean;
+  /** How many cells it still needs to be long enough. */
+  needs: number;
   before: Place | null;
 }
 
-const shortOf = ({ move, isShort }: Pick<Place, "move" | "isShort">) =>
-  isShort ? (move === 0 ? SHORT_SLANT : SHORT) : 0;
+const shortOf = ({ move, needs }: Pick<Place, "move" | "needs">) =>
+  needs > 0 ? (move === 0 ? SHORT_SLANT : SHORT) : 0;
 
 /**
  * The cheapest line from the start of a side to its end. Both are told by how far they are to
@@ -218,19 +222,19 @@ const shortOf = ({ move, isShort }: Pick<Place, "move" | "isShort">) =>
 function cheapest(
   own: readonly number[],
   room: readonly (readonly [number, number])[],
-  [isFirstShort, isLastShort]: readonly [boolean, boolean],
+  [atStart, atEnd]: readonly [number, number],
   isMirrored: boolean,
 ): number[] {
   const count = own.length - 1;
   const places: Map<number, Place>[] = own.map(() => new Map());
   const reach = (place: Place) => {
-    const { step, at, move, isShort } = place;
-    const key = (at - own[step]) * 6 + (move + 1) * 2 + (isShort ? 1 : 0);
+    const { step, at, move, needs } = place;
+    const key = ((at - own[step]) * 3 + move) * (LONG + 1) + needs;
     const other = places[step].get(key);
     if (!other || place.cost < other.cost) places[step].set(key, place);
   };
   reach({
-    ...{ cost: 0, step: 0, at: 0, move: own[1], isShort: isFirstShort },
+    ...{ cost: 0, step: 0, at: 0, move: own[1], needs: atStart },
     before: null,
   });
   for (let step = 0; step < count; step++)
@@ -254,8 +258,9 @@ function cheapest(
         }
         // One that is its own mirror image crosses its middle at a slant.
         if (isMirrored && move !== 0 && step + 1 === count / 2) cost += SQUARE;
+        const needs = Math.max(0, (isSame ? place.needs : LONG) - 1);
         reach({
-          ...{ cost, step: step + long, at, move, isShort: !isSame },
+          ...{ cost, step: step + long, at, move, needs },
           before: place,
         });
       }
@@ -265,9 +270,9 @@ function cheapest(
   for (const place of places[count].values()) {
     let { cost } = place;
     if (place.move !== last) {
-      cost += PART + shortOf(place) + (isLastShort ? SHORT : 0);
+      cost += PART + shortOf(place) + (atEnd > 0 ? SHORT : 0);
       if (place.move !== 0) cost += SQUARE;
-    }
+    } else if (LONG - place.needs < atEnd) cost += SHORT;
     if (cost < least) [least, best] = [cost, place];
   }
   const line = own.slice();
@@ -296,17 +301,17 @@ const alongOf = (steps: readonly number[]) => {
 
 /** The line of a side, the same one in a mirror. */
 function lineOf(
-  { steps, isShort }: Side,
+  { steps, needs }: Side,
   room: readonly (readonly [number, number])[],
 ): number[] {
   const own = alongOf(steps);
   const count = steps.length;
   const mirrored = mirrorOf(steps);
-  const way = order(steps, mirrored) || Number(isShort[1]) - Number(isShort[0]);
-  if (way < 0) return cheapest(own, room, isShort, false);
+  const way = order(steps, mirrored) || needs[1] - needs[0];
+  if (way < 0) return cheapest(own, room, needs, false);
   if (way > 0) {
     const back = room.slice().reverse();
-    const ends = [isShort[1], isShort[0]] as const;
+    const ends = [needs[1], needs[0]] as const;
     const line = cheapest(alongOf(mirrored), back, ends, false);
     return own.map((_, step) => line[count - step] + own[count]);
   }
@@ -314,7 +319,7 @@ function lineOf(
     const other = room[count - step];
     return [Math.min(down, other[0]), Math.min(up, other[1])] as const;
   });
-  const line = cheapest(own, both, isShort, true);
+  const line = cheapest(own, both, needs, true);
   return line.map((at, step) => (2 * step > count ? line[count - step] : at));
 }
 

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { mulberry32 } from "@/conquest/rng";
 import { ANGLES, type DecksJob, decks, FIRST_ANGLE, FIRST_STEP } from "./decks";
 import { NO_PAINT, PAINT_SQUARE } from "./groundPaint";
 import type { MapPoint } from "./mapDoc";
@@ -91,13 +92,15 @@ function isInSquare(
   height: number,
   column: number,
   row: number,
+  side = SIDE,
 ) {
-  const inside = (at: number) => Math.min(CELLS - 1, Math.max(0, at));
+  const last = (side - 1) / CELL - 1;
+  const inside = (at: number) => Math.min(last, Math.max(0, at));
   // Slopes from the decks beside it lie over part of a cell.
   const hasIt = (x: number, z: number) => {
-    const first = inside(z) * CELL * SIDE + inside(x) * CELL;
+    const first = inside(z) * CELL * side + inside(x) * CELL;
     for (let n = 0; n < CELL * CELL; n++) {
-      const at = first + Math.floor(n / CELL) * SIDE + (n % CELL);
+      const at = first + Math.floor(n / CELL) * side + (n % CELL);
       if (Math.abs(ground[at] - height) < NEAR) return true;
     }
     return false;
@@ -464,6 +467,51 @@ describe("the range of the map", () => {
     expect(Math.max(...ground) - Math.min(...ground)).toBeLessThan(NEAR);
   });
 });
+
+// Of the numbers up to 100 these five had such an inlet once.
+test.each([25, 43, 59, 67, 100])(
+  "a lake close to hills has no narrow inlets, %i",
+  (seed) => {
+    const side = 2 * SIDE - 1;
+    const random = mulberry32(seed);
+    const middle = [1500 + random() * 1000, 1500 + random() * 1000];
+    /** Hills and lakes, every second one long, at any angle. */
+    const shapes = [260, 380, 200, -240, -260, 300].map((high, n) => {
+      const [way, far] = [random() * 2 * Math.PI, 500 + random() * 1100];
+      const x = middle[0] + Math.cos(way) * far;
+      const z = middle[1] + Math.sin(way) * far;
+      const radius = 420 + random() * 450;
+      const lies = random() * 2 * Math.PI;
+      const [cos, sin] = [Math.cos(lies), Math.sin(lies)];
+      const half = n % 2 === 1 ? 700 : 0;
+      return (atX: number, atZ: number) => {
+        const along = (atX - x) * cos + (atZ - z) * sin;
+        const held = Math.min(half, Math.max(-half, along));
+        return hill(x + held * cos, z + held * sin, radius, high)(atX, atZ);
+      };
+    });
+    const map = mapOf((x, z) => {
+      const heights = shapes.map((shape) => shape(x, z));
+      const rough =
+        14 * Math.sin(x / 77 + z / 131) * Math.sin(z / 93 - x / 170);
+      return 60 + Math.max(0, ...heights) + Math.min(0, ...heights) + rough;
+    }, side);
+    const ground = elmos(built(map));
+    // None of these lakes has a deeper part in its floor.
+    const floor = ground.reduce((least, own) => Math.min(least, own));
+    const cells = (side - 1) / CELL;
+    for (let row = 0; row < cells; row++)
+      for (let column = 0; column < cells; column++) {
+        const at = (row * CELL + CELL / 2) * side + column * CELL + CELL / 2;
+        // An inlet one cell wide is under water in its middle and has no floor.
+        if (ground[at] < 0)
+          expect(
+            isInSquare(ground, floor, column, row, side),
+            `cell ${column},${row}`,
+          ).toBe(true);
+      }
+  },
+);
 
 test("a high deck keeps away from a lake", () => {
   const map = mapOf((x, z) => {
