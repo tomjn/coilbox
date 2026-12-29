@@ -60698,18 +60698,18 @@ msgstr "Το πιο απότομο έδαφος που θα ανέβει η μο
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Max height. Terrain has the field."
-msgstr "Η πινελιά σταμάτησε στο Μέγ. ύψος. Το πεδίο είναι στο Έδαφος."
+msgid "The stroke stopped at Max height, which is set under Terrain."
+msgstr "Η πινελιά σταμάτησε στο Μέγ. ύψος, που ορίζεται στο Έδαφος."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. Terrain has the field."
-msgstr "Η πινελιά σταμάτησε στο Ελάχ. ύψος. Το πεδίο είναι στο Έδαφος."
+msgid "The stroke stopped at Min height, which is set under Terrain."
+msgstr "Η πινελιά σταμάτησε στο Ελάχ. ύψος, που ορίζεται στο Έδαφος."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
-msgstr "Η πινελιά σταμάτησε στο Ελάχ. ύψος. Χωρίς χάρτη υψομέτρου, το χαμήλωμα λειτουργεί μόνο σε έδαφος που έχει ανυψωθεί. Το πεδίο Ελάχ. ύψος είναι στο Έδαφος."
+msgid "The stroke stopped at Min height, which is set under Terrain. With no heightmap, Lower only works on ground that was raised."
+msgstr "Η πινελιά σταμάτησε στο Ελάχ. ύψος, που ορίζεται στο Έδαφος. Χωρίς χάρτη υψομέτρου, το χαμήλωμα λειτουργεί μόνο σε έδαφος που έχει ανυψωθεί."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

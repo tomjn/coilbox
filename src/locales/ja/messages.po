@@ -60698,18 +60698,18 @@ msgstr "ユニットが登れる最も急な地面。89 に制限されます。
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Max height. Terrain has the field."
-msgstr "ストロークは最大高さで止まりました。入力欄は地形にあります。"
+msgid "The stroke stopped at Max height, which is set under Terrain."
+msgstr "ストロークは、地形で設定する最大高さで止まりました。"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. Terrain has the field."
-msgstr "ストロークは最小高さで止まりました。入力欄は地形にあります。"
+msgid "The stroke stopped at Min height, which is set under Terrain."
+msgstr "ストロークは、地形で設定する最小高さで止まりました。"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
-msgstr "ストロークは最小高さで止まりました。ハイトマップがない場合、下げる操作は持ち上げた地面にのみ効きます。最小高さの入力欄は地形にあります。"
+msgid "The stroke stopped at Min height, which is set under Terrain. With no heightmap, Lower only works on ground that was raised."
+msgstr "ストロークは、地形で設定する最小高さで止まりました。ハイトマップがない場合、下げる操作は持ち上げた地面にのみ効きます。"
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

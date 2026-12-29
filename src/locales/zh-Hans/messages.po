@@ -60698,18 +60698,18 @@ msgstr "单位能攀爬的最陡地面。钳制为 89。"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Max height. Terrain has the field."
-msgstr "笔画停在最大高度。该字段位于地形中。"
+msgid "The stroke stopped at Max height, which is set under Terrain."
+msgstr "笔画停在最大高度，该值在地形中设置。"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. Terrain has the field."
-msgstr "笔画停在最小高度。该字段位于地形中。"
+msgid "The stroke stopped at Min height, which is set under Terrain."
+msgstr "笔画停在最小高度，该值在地形中设置。"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
-msgstr "笔画停在最小高度。没有高度图时，降低只对抬高过的地面有效。最小高度字段位于地形中。"
+msgid "The stroke stopped at Min height, which is set under Terrain. With no heightmap, Lower only works on ground that was raised."
+msgstr "笔画停在最小高度，该值在地形中设置。没有高度图时，降低只对抬高过的地面有效。"
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

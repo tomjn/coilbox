@@ -60698,18 +60698,18 @@ msgstr "Найкрутіший схил, на який підніметься ю
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Max height. Terrain has the field."
-msgstr "Мазок зупинився на Макс. висоті. Поле є в розділі Рельєф."
+msgid "The stroke stopped at Max height, which is set under Terrain."
+msgstr "Мазок зупинився на Макс. висоті, яку задають у розділі Рельєф."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. Terrain has the field."
-msgstr "Мазок зупинився на Мін. висоті. Поле є в розділі Рельєф."
+msgid "The stroke stopped at Min height, which is set under Terrain."
+msgstr "Мазок зупинився на Мін. висоті, яку задають у розділі Рельєф."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
-msgstr "Мазок зупинився на Мін. висоті. Без карти висот опускання діє лише на піднятому ґрунті. Поле Мін. висота є в розділі Рельєф."
+msgid "The stroke stopped at Min height, which is set under Terrain. With no heightmap, Lower only works on ground that was raised."
+msgstr "Мазок зупинився на Мін. висоті, яку задають у розділі Рельєф. Без карти висот опускання діє лише на піднятому ґрунті."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

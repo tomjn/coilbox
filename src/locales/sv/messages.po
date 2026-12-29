@@ -60698,18 +60698,18 @@ msgstr "Den brantaste mark som enheten klättrar på. Begränsas till 89."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Max height. Terrain has the field."
-msgstr "Draget stannade vid Max. höjd. Fältet finns under Terräng."
+msgid "The stroke stopped at Max height, which is set under Terrain."
+msgstr "Draget stannade vid Max. höjd, som ställs in under Terräng."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. Terrain has the field."
-msgstr "Draget stannade vid Min. höjd. Fältet finns under Terräng."
+msgid "The stroke stopped at Min height, which is set under Terrain."
+msgstr "Draget stannade vid Min. höjd, som ställs in under Terräng."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
-msgstr "Draget stannade vid Min. höjd. Utan höjdkarta fungerar Sänk bara på mark som har höjts. Fältet Min. höjd finns under Terräng."
+msgid "The stroke stopped at Min height, which is set under Terrain. With no heightmap, Lower only works on ground that was raised."
+msgstr "Draget stannade vid Min. höjd, som ställs in under Terräng. Utan höjdkarta fungerar Sänk bara på mark som har höjts."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

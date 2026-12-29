@@ -60698,18 +60698,18 @@ msgstr "Najbardziej strome podłoże, na które wjedzie jednostka. Ograniczone d
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Max height. Terrain has the field."
-msgstr "Pociągnięcie zatrzymało się na Maks. wysokości. Pole jest w sekcji Teren."
+msgid "The stroke stopped at Max height, which is set under Terrain."
+msgstr "Pociągnięcie zatrzymało się na Maks. wysokości, którą ustawia się w sekcji Teren."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. Terrain has the field."
-msgstr "Pociągnięcie zatrzymało się na Min. wysokości. Pole jest w sekcji Teren."
+msgid "The stroke stopped at Min height, which is set under Terrain."
+msgstr "Pociągnięcie zatrzymało się na Min. wysokości, którą ustawia się w sekcji Teren."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
-msgstr "Pociągnięcie zatrzymało się na Min. wysokości. Bez mapy wysokości Obniż działa tylko na gruncie, który został podniesiony. Pole Min. wysokość jest w sekcji Teren."
+msgid "The stroke stopped at Min height, which is set under Terrain. With no heightmap, Lower only works on ground that was raised."
+msgstr "Pociągnięcie zatrzymało się na Min. wysokości, którą ustawia się w sekcji Teren. Bez mapy wysokości Obniż działa tylko na gruncie, który został podniesiony."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

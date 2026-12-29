@@ -60698,18 +60698,18 @@ msgstr "La pente la plus raide que l’unité peut gravir. Limitée à 89."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Max height. Terrain has the field."
-msgstr "Le trait s'est arrêté à la Hauteur max. Le champ est dans Terrain."
+msgid "The stroke stopped at Max height, which is set under Terrain."
+msgstr "Le trait s'est arrêté à la Hauteur max., qui se règle dans Terrain."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. Terrain has the field."
-msgstr "Le trait s'est arrêté à la Hauteur min. Le champ est dans Terrain."
+msgid "The stroke stopped at Min height, which is set under Terrain."
+msgstr "Le trait s'est arrêté à la Hauteur min., qui se règle dans Terrain."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
-msgstr "Le trait s'est arrêté à la Hauteur min. Sans carte de hauteur, Abaisser n'agit que sur un sol qui a été élevé. Le champ Hauteur min. est dans Terrain."
+msgid "The stroke stopped at Min height, which is set under Terrain. With no heightmap, Lower only works on ground that was raised."
+msgstr "Le trait s'est arrêté à la Hauteur min., qui se règle dans Terrain. Sans carte de hauteur, Abaisser n'agit que sur un sol qui a été élevé."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
