@@ -201,6 +201,62 @@ export interface Strokes {
   [unknown: string]: unknown;
 }
 
+/** What ramps and paths have alike. Lengths are in elmos. */
+interface LandformBase {
+  /** Unique in the document. */
+  id: string;
+  /** The same on a landform and the copies that a symmetry made of it. Absent for one on
+   *  its own. */
+  group?: string;
+  /** Of the flat middle, from side to side. More than 0. */
+  width: number;
+  /** How far past the middle, on each side, it takes to reach the ground. */
+  side: number;
+  /** Whether it is a mirrored copy, whose rough edges are mirrored too. */
+  flip?: boolean;
+  /** Any field this version does not know. */
+  [unknown: string]: unknown;
+}
+
+/** A place that a landform goes through. */
+export interface LandformPoint extends MapPoint {
+  /** In elmos above the water. */
+  height: number;
+}
+
+/** An even slope from one place to another. */
+export interface Ramp extends LandformBase {
+  kind: "ramp";
+  from: LandformPoint;
+  to: LandformPoint;
+  /** How far before `from` and after `to` it takes to reach the ground. */
+  runIn: number;
+  runOut: number;
+}
+
+/** What a path does to the ground: adds its `amount`, brings it to its `height`, goes from
+ *  the height of one point to that of the next, or leaves it. */
+export const PATH_MODES = ["change", "level", "follow", "none"] as const;
+
+/** A line through two or more places. */
+export interface Path extends LandformBase {
+  kind: "path";
+  curved: boolean;
+  mode: (typeof PATH_MODES)[number];
+  /** A `width` is in place of the path's own there. */
+  points: (LandformPoint & { width?: number })[];
+  amount: number;
+  height: number;
+  rough: {
+    /** How far the edge moves in or out at most, and how long its bends are. */
+    strength: number;
+    size: number;
+    seed: number;
+  };
+}
+
+export type Landform = Ramp | Path;
+
 export interface MapDoc {
   /** The file's format version. A file from a newer coilbox keeps its own. */
   version: number;
@@ -229,6 +285,8 @@ export interface MapDoc {
   patches?: MapPatch[];
   /** Laid over the tiles and the patches. Absent with none. */
   strokes?: Strokes;
+  /** The ramps and paths, from the bottom to the top. All are over the strokes. */
+  landforms?: Landform[];
   /** Absent until the author matches the map to a tile set. */
   tileLook?: TileLook;
   /** How far from a join of two tiles the ground is blended, in elmos, or 0 for not at
@@ -627,6 +685,76 @@ function strokes(v: unknown, path: string): Strokes {
   return { ...raw, heights };
 }
 
+/** The number fields `keys`, each of them more than 0, or 0 as well with `zero`. */
+function lengths<K extends string>(
+  raw: Record<string, unknown>,
+  path: string,
+  zero: boolean,
+  ...keys: K[]
+): { [key in K]: number } {
+  const read = keys.map((key): [K, number] => {
+    const n = number(raw[key], `${path}.${key}`);
+    if (n < 0 || (n === 0 && !zero))
+      fail(`${path}.${key}`, zero ? "0 or more" : "above 0");
+    return [key, n];
+  });
+  return Object.fromEntries(read) as { [key in K]: number };
+}
+
+function landformPoint(v: unknown, path: string): LandformPoint {
+  const raw = record(v, path);
+  return { ...point(raw, path), height: number(raw.height, `${path}.height`) };
+}
+
+function landform(v: unknown, path: string): Landform {
+  const raw = record(v, path);
+  const flag = (key: string) =>
+    typeof raw[key] === "boolean"
+      ? raw[key]
+      : fail(`${path}.${key}`, "true or false");
+  const base = {
+    ...raw,
+    id: text(raw.id, `${path}.id`),
+    ...texts(raw, path, "group"),
+    ...lengths(raw, path, false, "width"),
+    ...lengths(raw, path, true, "side"),
+    ...(raw.flip !== undefined && { flip: flag("flip") }),
+  };
+  if (raw.kind === "ramp")
+    return {
+      ...base,
+      kind: "ramp",
+      from: landformPoint(raw.from, `${path}.from`),
+      to: landformPoint(raw.to, `${path}.to`),
+      ...lengths(raw, path, true, "runIn", "runOut"),
+    };
+  if (raw.kind !== "path") fail(`${path}.kind`, "ramp or path");
+  const rough = record(raw.rough, `${path}.rough`);
+  return {
+    ...base,
+    kind: "path",
+    curved: flag("curved"),
+    mode:
+      PATH_MODES.find((mode) => mode === raw.mode) ??
+      fail(`${path}.mode`, `one of ${PATH_MODES.join(", ")}`),
+    points: each(raw.points, `${path}.points`, (one, at) => {
+      const from = record(one, at);
+      return {
+        ...landformPoint(from, at),
+        ...(from.width !== undefined && lengths(from, at, false, "width")),
+      };
+    }),
+    amount: number(raw.amount, `${path}.amount`),
+    height: number(raw.height, `${path}.height`),
+    rough: {
+      ...rough,
+      ...lengths(rough, `${path}.rough`, true, "strength"),
+      ...lengths(rough, `${path}.rough`, false, "size"),
+      seed: number(rough.seed, `${path}.rough.seed`),
+    },
+  };
+}
+
 function tileBlend(v: unknown, path: string): BlendWidth {
   return (
     BLEND_WIDTHS.find((width) => width === v) ??
@@ -789,6 +917,9 @@ export function parseMapDoc(source: string | null): MapDocParse {
         ...(top.strokes === undefined
           ? {}
           : { strokes: strokes(top.strokes, "strokes") }),
+        ...(top.landforms === undefined
+          ? {}
+          : { landforms: each(top.landforms, "landforms", landform) }),
         ...(top.tileLook === undefined
           ? {}
           : { tileLook: tileLook(top.tileLook, "tileLook") }),
