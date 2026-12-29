@@ -44,7 +44,7 @@ The hill rises for as long as you hold the button, and so does its copy. The hei
 
 The top is now flat at 260 elmos, 160 above the ground round it. An elmo is the engine's unit of length. Point at the hill and read its height at the bottom left.
 
-To give the cliffs gullies and soil at their foot, select Weather. The panel says Working out how the ground wears. Wait until that line is gone, because a press before it does nothing. Then hold the button on the hill for two seconds. The flat top stays flat. This step is optional, and the pictures in this guide are without it.
+To give the cliffs gullies and soil at their foot, select Weather. The panel says Working out how the ground wears. Wait until that line is gone, because a press before it does nothing. Then hold the button on the hill for two seconds. The flat top stays flat. This step is optional, and the pictures in this guide are without it. On a map of metal, [Decks](mapping-tools.md#decks) turns hills into platforms instead.
 
 To see the cliffs, select Look from above again, which tilts the view. With the Select tool on, drag to turn it. Before you go on, select Look from above once more.
 
