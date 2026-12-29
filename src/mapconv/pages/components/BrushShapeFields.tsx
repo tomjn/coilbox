@@ -1,0 +1,115 @@
+import { useLingui } from "@lingui/react/macro";
+import { useEffect, useRef } from "react";
+import { OptionSelect } from "@/components/OptionSelect";
+import {
+  amountsOf,
+  asShape,
+  SHAPE_SIDE,
+  SHAPES,
+  type ShapeName,
+} from "../../brushShapes";
+import { ANGLE_WAYS, type ShapeChoice } from "../../brushStamps";
+import { normalRot } from "../../symmetry";
+import { ToolField } from "./ToolField";
+
+/** As high as a `ToolField`. */
+const LOW = "data-[size=sm]:h-7 px-2 text-xs";
+const PICTURE = 48;
+
+/** A shape from above. The more it does at a place, the lighter that is. */
+function ShapePicture({ shape }: { shape: ShapeName }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const context = canvas.current?.getContext("2d");
+    if (!context) return;
+    const amounts = amountsOf(shape);
+    const image = context.createImageData(PICTURE, PICTURE);
+    const place = (n: number) =>
+      Math.round((n / (PICTURE - 1)) * (SHAPE_SIDE - 1));
+    for (let z = 0; z < PICTURE; z++)
+      for (let x = 0; x < PICTURE; x++) {
+        const grey = 255 * amounts[place(z) * SHAPE_SIDE + place(x)];
+        image.data.set([grey, grey, grey, 255], (z * PICTURE + x) * 4);
+      }
+    context.putImageData(image, 0, 0);
+  }, [shape]);
+  return (
+    <canvas
+      ref={canvas}
+      width={PICTURE}
+      height={PICTURE}
+      className="size-6 rounded-sm"
+    />
+  );
+}
+
+/** The shape of a brush and how it is turned (issue #7355). */
+export function BrushShapeFields({
+  value,
+  onChange,
+}: {
+  value: ShapeChoice;
+  onChange: (value: ShapeChoice) => void;
+}) {
+  const { t } = useLingui();
+  const names: Record<ShapeName, string> = {
+    round: t({ message: "Round", context: "shape of a brush" }),
+    mesa: t({ message: "Mesa", context: "shape of a brush" }),
+    crater: t({ message: "Crater", context: "shape of a brush" }),
+    ridge: t({ message: "Ridge", context: "shape of a brush" }),
+    terraces: t({ message: "Terraces", context: "shape of a brush" }),
+    dunes: t({ message: "Dunes", context: "shape of a brush" }),
+    channels: t({ message: "Channels", context: "shape of a brush" }),
+    rock: t({ message: "Rock", context: "shape of a brush" }),
+  };
+  const ways = {
+    fixed: t({ message: "Fixed", context: "angle of a brush" }),
+    random: t({ message: "Random", context: "angle of a brush" }),
+    follow: t({ message: "Follow the drag", context: "angle of a brush" }),
+  };
+  return (
+    <>
+      <OptionSelect
+        size="sm"
+        className="data-[size=sm]:h-9 px-2 text-xs"
+        ariaLabel={t`Shape`}
+        value={value.shape}
+        onValueChange={(shape) => onChange({ ...value, shape: asShape(shape) })}
+        options={SHAPES.map((shape) => ({
+          value: shape,
+          label: names[shape],
+          icon: <ShapePicture shape={shape} />,
+        }))}
+      />
+      {value.shape !== "round" && (
+        <div className="flex items-center gap-2">
+          <div className="flex w-36">
+            <ToolField
+              label={t`Angle`}
+              unit="°"
+              value={String(Math.round(value.angle * 100) / 100)}
+              onCommit={(angle) =>
+                onChange({ ...value, angle: normalRot(angle) })
+              }
+              disabled={value.angleWay !== "fixed"}
+            />
+          </div>
+          <OptionSelect
+            size="sm"
+            className={`min-w-0 flex-1 ${LOW}`}
+            ariaLabel={t`How the angle is chosen`}
+            value={value.angleWay}
+            onValueChange={(way) => {
+              const angleWay = ANGLE_WAYS.find((one) => one === way);
+              if (angleWay) onChange({ ...value, angleWay });
+            }}
+            options={ANGLE_WAYS.map((way) => ({
+              value: way,
+              label: ways[way],
+            }))}
+          />
+        </div>
+      )}
+    </>
+  );
+}
