@@ -36261,8 +36261,8 @@ msgid "Material"
 msgstr "Material"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/MaterialList.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
-#: src/mapconv/pages/components/PaintToolPanel.tsx
 #, fuzzy
 msgid "Materials"
 msgstr "Materialien"
@@ -44215,6 +44215,11 @@ msgstr "Seite {current} von {lastPage}"
 msgctxt "the ground"
 msgid "Paint"
 msgstr "Malen"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Paint as well"
+msgstr "Auch bemalen"
 
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
 #, fuzzy
@@ -58686,7 +58691,7 @@ msgstr "den Boden"
 msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
 msgstr "Das Bodendetail der Kachel {tile} aus {set} ist beschädigt. Löschen Sie sie oder platzieren Sie sie neu."
 
-#: src/mapconv/pages/components/PaintToolPanel.tsx
+#: src/mapconv/pages/components/MaterialList.tsx
 #, fuzzy
 msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
 msgstr "Der Boden ist mit {MOST_PAINTED} Materialien bemalt, mehr sind nicht möglich."

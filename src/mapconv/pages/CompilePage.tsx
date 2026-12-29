@@ -203,6 +203,7 @@ import {
   groundMaterials,
   paintedMaterials,
   paintWith,
+  withRemade,
   withRulesOff,
 } from "../materialEdits";
 import { materialName } from "../materialText";
@@ -230,13 +231,18 @@ import {
   whyLeft,
 } from "../overlayFiles";
 import { planOverlays, withoutUsedAnswers } from "../overlayPlan";
+import {
+  copiedPaint,
+  mirroredPaint as mirrorPaint,
+  movedPaint,
+} from "../paintEdits";
 import { hasPatchHeights, patchesOf, raisePatches } from "../patchEdits";
 import { type Heights, heightsOf } from "../playability";
 import { pointFeatures } from "../pointKinds";
 import {
+  groundFaultText,
   type Problem,
   type ProblemPlace,
-  strokeFaultText,
   unfitSpotText,
 } from "../problems";
 import { homeOf } from "../projectHome";
@@ -276,12 +282,7 @@ import { hasSea, seaFloorOf, withSeaFloor } from "../seaFloor";
 import { panoramaJpeg } from "../skyPanorama";
 import { compiledHeightGrid, useSourceHeights } from "../sourceHeights";
 import { START_HIGH, START_LOW, startHeights } from "../startHeights";
-import {
-  samplesOf,
-  strokesOf,
-  withSculpting,
-  withStrokes,
-} from "../strokeHeights";
+import { samplesOf, strokesOf, withStrokes } from "../strokeHeights";
 import { PREVIEW_SUN_DIR } from "../sunAngles";
 import { asSymmetry, effective } from "../symmetry";
 import { symmetryNote } from "../symmetryText";
@@ -2156,6 +2157,8 @@ export default function CompilePage() {
   });
   // What the Paint tool lays down.
   const [paintChoice, setPaintChoice] = useState<PaintChoice>(FIRST_CHOICE);
+  // Whether the Sculpt tool lays that material down too.
+  const [paintsAsWell, setPaintsAsWell] = useState(false);
   const paintMaterial = brushMaterial(
     paintChoice,
     mapDoc.doc,
@@ -2947,7 +2950,10 @@ export default function CompilePage() {
     doc: mapDoc.doc,
     order: sculpted.painted.order,
     rules,
-    brush: tool.id === "paint" ? paintMaterial : null,
+    brush:
+      tool.id === "paint" || (tool.id === "sculpt" && paintsAsWell)
+        ? paintMaterial
+        : null,
     change: changeDoc,
     whyNot: !docFolder
       ? t`Choose an output folder first.`
@@ -3020,6 +3026,11 @@ export default function CompilePage() {
     sculpted,
     landforms: mapDoc.doc.landforms,
     flat: !advanced.heightmap.trim(),
+    paint: {
+      ...{ on: paintsAsWell, setOn: setPaintsAsWell, material: paintMaterial },
+      setMaterial: (material) => setPaintChoice({ ...paintChoice, material }),
+    },
+    materials,
     whyNot: groundWhyNot,
   });
   const paintTool = usePaintToolState({
@@ -3045,11 +3056,6 @@ export default function CompilePage() {
     raised && !authorHeights.error
       ? { heights: raisedStill, error: null, words: raisedStill?.words }
       : authorHeights;
-  const shoreNear = useShore({
-    folder: docFolder,
-    heights: sourceHeights.heights,
-    shore: rules?.shore.on ? rules.shore : null,
-  });
   // Only asked for where the author is told so.
   const isDry = useMemo(
     () =>
@@ -3080,6 +3086,9 @@ export default function CompilePage() {
     // A tool that only looks at the ground asks for no file.
     settled: raised ? raisedStill : null,
   });
+  // Tiles, patches and strokes are laid on every height of the map, and the Shore rule finds
+  // the waterline in all of them.
+  const everyHeight = raised || rules?.shore.on === true;
   // Make symmetric: its preview on the view, then the `-sym` copies (#6103).
   const make = useMakeSymmetric({
     symmetry,
@@ -3101,7 +3110,7 @@ export default function CompilePage() {
     },
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
-    everyHeight: raised,
+    everyHeight,
   });
   // Stretched to the full range as the compile will, unless no-clamp is set.
   const mirroredWords = make.preview?.heightWords;
@@ -3110,12 +3119,11 @@ export default function CompilePage() {
       mirroredWords &&
       compiledHeightGrid(
         mirroredWords,
-        // Tiles, patches and strokes are laid on every height of the map.
-        raised ? drawnWidth / 8 + 1 : mirroredWords.width,
-        raised ? drawnHeight / 8 + 1 : mirroredWords.height,
+        everyHeight ? drawnWidth / 8 + 1 : mirroredWords.width,
+        everyHeight ? drawnHeight / 8 + 1 : mirroredWords.height,
         advanced.noclamp,
       ),
-    [mirroredWords, raised, drawnWidth, drawnHeight, advanced.noclamp],
+    [mirroredWords, everyHeight, drawnWidth, drawnHeight, advanced.noclamp],
   );
   const mirroredDoc = useMemo(
     () => (mirroredWords ? mirrorDoc(mapDoc.doc, make.rule, library) : null),
@@ -3123,13 +3131,13 @@ export default function CompilePage() {
   );
   const mirroredHeights = useMemo(
     () =>
-      raised &&
+      everyHeight &&
       mirroredView &&
       Number.isFinite(authorMin) &&
       Number.isFinite(authorMax)
         ? heightsOf(mirroredView, authorMin, authorMax)
         : null,
-    [raised, mirroredView, authorMin, authorMax],
+    [everyHeight, mirroredView, authorMin, authorMax],
   );
   const mirroredChanges = useMemo(
     () =>
@@ -3143,7 +3151,7 @@ export default function CompilePage() {
     revision: `${pickId}|${filesVersion}`,
     doc: mirroredDoc,
     library,
-    author: mirroredHeights,
+    author: raised ? mirroredHeights : null,
     sculpted: {
       ...{ on: strokes !== undefined, changes: mirroredChanges },
       ...{ ready: sculpted.ready, saving: sculpted.saving },
@@ -3152,6 +3160,23 @@ export default function CompilePage() {
     worldHeight: drawnHeight,
     seaColour: seaFloor?.colour,
     drawn: () => sceneHandle?.render(),
+  });
+  const { painted, rulesOff } = sculpted;
+  const mirroredPaint = useMemo(
+    () => mirroredWords && mirrorPaint(painted.squares, make.rule),
+    [mirroredWords, painted.squares, make.rule],
+  );
+  const mirroredRulesOff = useMemo(
+    () => mirroredWords && mirrorPaint(rulesOff, make.rule),
+    [mirroredWords, rulesOff, make.rule],
+  );
+  // The sand goes with the water of the ground that the view shows.
+  const shoreNear = useShore({
+    folder: docFolder,
+    heights: mirroredView
+      ? (mirroredGround.heights ?? mirroredHeights)
+      : sourceHeights.heights,
+    shore: rules?.shore.on ? rules.shore : null,
   });
   const onLandforms: Omit<Parameters<typeof useRampToolState>[0], "active"> = {
     handle: sceneHandle,
@@ -3182,7 +3207,11 @@ export default function CompilePage() {
   current.current = { doc: mapDoc.doc, mapinfo, advanced, library };
   async function keepMirrored() {
     // Before any copy is written.
-    const fault = strokeFaultText(sculpted.damaged);
+    const fault = groundFaultText({
+      heights: sculpted.damaged,
+      paint: sculpted.paintDamaged,
+      rulesOff: sculpted.rulesDamaged,
+    });
     if (fault) {
       make.setError(fault);
       return;
@@ -3190,10 +3219,13 @@ export default function CompilePage() {
     openedForRun.current = !outputOpen;
     setOutputOpen(true);
     const done = await make.write((rule, blend) =>
-      sculpted.remake((changes, map) => ({
-        changes: mirrorChanges(changes, map, rule, blend),
-        map,
-      })),
+      sculpted.remake({
+        heights: (changes, map) => ({
+          changes: mirrorChanges(changes, map, rule, blend),
+          map,
+        }),
+        bytes: (squares) => mirrorPaint(squares, rule),
+      }),
     );
     if (openedForRun.current) {
       openedForRun.current = false;
@@ -3223,7 +3255,7 @@ export default function CompilePage() {
     const beforeRows = info.startRows;
     const afterRows = beforeRows && mirrorStartRows(beforeRows, done.rule);
     const nextDoc = mapDoc.ready
-      ? withSculpting(mirrorDoc(doc, done.rule, library), done.own)
+      ? withRemade(mirrorDoc(doc, done.rule, library), done.own)
       : doc;
     const place = (
       to: typeof beforeFields,
@@ -3409,15 +3441,25 @@ export default function CompilePage() {
       // A row can have been emptied during the run.
       if (!inFile && needsFileStarts(current.current.mapinfo.startRows))
         inFile = await startsInFile();
-      const squares = await sculpted.remake((changes, map) => ({
-        ...{ map: samplesOf(resized.to), by: resized.by },
-        changes: extension
-          ? copiedChanges(changes, map, extension, size)
-          : movedChanges(changes, map, resized),
-      }));
+      const squares = await sculpted.remake({
+        heights: (changes, map) => ({
+          ...{ map: samplesOf(resized.to), by: resized.by },
+          changes: extension
+            ? copiedChanges(changes, map, extension, size)
+            : movedChanges(changes, map, resized),
+        }),
+        bytes: (all) =>
+          extension
+            ? copiedPaint(all, extension, size)
+            : movedPaint(all, resized),
+      });
       const { doc, mapinfo: info, advanced: fields } = current.current;
-      // The new ground does not start at the edge that a stroke has made since.
-      if (!squares || strokesOf(doc) !== strokes)
+      // The new ground does not start at the edge that a stroke has made or painted since.
+      if (
+        !squares ||
+        strokesOf(doc) !== strokes ||
+        doc.strokes?.paint !== mapDoc.doc.strokes?.paint
+      )
         throw new Error(mapWasChanged);
       for (const path of Object.values(grown.files)) invalidateImage(path);
       const rows = extension
@@ -3440,7 +3482,7 @@ export default function CompilePage() {
       const { doc: placed } = extension
         ? extendDoc(doc, extension, size, library)
         : resizeDoc(doc, resized, library);
-      const moved = withSculpting(placed, squares);
+      const moved = withRemade(placed, squares);
       placeSized(after);
       const docStep = mapDoc.change(
         endsSymmetry ? { ...moved, symmetry: "none" } : moved,
@@ -4447,8 +4489,8 @@ export default function CompilePage() {
                         }
                         seaFloor={seaFloor}
                         materials={materials.shown}
-                        groundPaint={sculpted.painted.squares}
-                        rulesOff={sculpted.rulesOff}
+                        groundPaint={mirroredPaint ?? painted.squares}
+                        rulesOff={mirroredRulesOff ?? rulesOff}
                         shoreNear={shoreNear}
                         liveHeights={patchTool.live}
                         everyHeight

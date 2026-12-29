@@ -10,12 +10,15 @@ import { asShape } from "../../brushShapes";
 import type { ShapeChoice } from "../../brushStamps";
 import { hidesGround } from "../../landforms";
 import type { Landform } from "../../mapDoc";
+import type { MaterialsState } from "../../useMaterials";
 import type { SculptedGround } from "../../useStrokes";
 import {
   FIRST_BRUSH,
+  type PaintAsWell,
   type SavedBrush,
   type SculptToolState,
 } from "./sculptToolContext";
+import { onlyOf } from "./usePaintToolState";
 import { type SculptBrush, useSculptBrush } from "./useSculptBrush";
 
 /** The smallest radius, in elmos, which is the space between two heights. */
@@ -32,6 +35,8 @@ export function useSculptToolState({
   flat,
   sculpted,
   landforms = NO_LANDFORMS,
+  paint,
+  materials,
   active,
   worldWidth,
   worldHeight,
@@ -45,6 +50,8 @@ export function useSculptToolState({
   flat: boolean;
   sculpted: SculptedGround;
   landforms?: readonly Landform[];
+  paint: Omit<PaintAsWell, "only" | "pictures">;
+  materials: Pick<MaterialsState, "brush" | "brushError" | "pictures">;
 }): SculptToolState {
   const [way, setWay] = useState<SculptToolState["way"]>("raise");
   const [saved, setSaved] = useSetting<SavedBrush>(BRUSH_SETTING, FIRST_BRUSH);
@@ -62,14 +69,26 @@ export function useSculptToolState({
   /** What was sculpted once the stroke that these two are about was over. */
   const [toldOf, setToldOf] = useState<Int32Array | null>(null);
   const range = `${ground.heights?.minHeight}:${ground.heights?.maxHeight}`;
-  const { changes, clear, error } = sculpted;
+  const { changes, clear, error, painted } = sculpted;
+  const { brush, brushError, pictures } = materials;
   // At the full strength the middle moves by the radius in a second, so that a brush of any
   // size makes a slope as fast.
   const speed = (radius * strength) / 100;
   useSculptBrush({
     ...view,
     ...{ worldWidth, worldHeight, changes, radius },
-    active: active && whyNot === null && sculpted.ready,
+    active:
+      active &&
+      whyNot === null &&
+      sculpted.ready &&
+      // Also while the picture of the paint is copied, or a drag would turn the camera.
+      (!paint.on || (sculpted.paintReady && brushError === null)),
+    paint: paint.on
+      ? {
+          ...{ painted, material: paint.material, strength: strength / 100 },
+          ready: !!brush,
+        }
+      : null,
     heights: ground.heights,
     bare: ground.bare,
     under: ground.under,
@@ -78,7 +97,13 @@ export function useSculptToolState({
     // At the full strength Smooth goes over the ground 50 times a second, which is less
     // than once a frame at 60 frames a second.
     passes: strength / 2,
-    onStroke: (moves) => setToldOf(sculpted.add(moves)),
+    onStroke: (moves, laid) =>
+      setToldOf(
+        sculpted.add(
+          moves,
+          laid ? { moves: laid, material: brush } : undefined,
+        ),
+      ),
     // The brush says this of every stroke, and first.
     onReached: (end) => {
       setHeld(end && { end, on: range });
@@ -92,7 +117,9 @@ export function useSculptToolState({
   // They go with their stroke when that is undone.
   const tells = toldOf === changes;
   return {
-    ...{ way, setWay, radius, strength, whyNot, error, flat },
+    ...{ way, setWay, radius, strength, whyNot, flat },
+    paint: { ...paint, only: onlyOf(painted.order), pictures },
+    error: (paint.on ? brushError : null) ?? error,
     ...{ levelHeight, setLevelHeight, shape },
     setShape: (next) => setSaved({ ...saved, ...next }),
     reached: tells && held?.on === range ? held.end : null,

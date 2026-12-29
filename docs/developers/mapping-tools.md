@@ -166,6 +166,8 @@ What you sculpt lies over the terrain tiles and the patches. If you move a tile 
 
 With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetry), and by a Ring too. Where the brush reaches over the axis the ground does not move faster. In a copy the shape of the brush is mirrored or turned as the ground there is.
 
+Paint as well lays a [material](#materials) on the ground that you sculpt, such as rock on a cliff as you raise it. Turn it on in the panel and select the material in the list below it. The Paint tool then has the same one selected. The material is there most in the middle of the brush, as much as the Strength says, and fades out to the edge. It does not grow while you hold the button, as the ground does. The heights and the paint of one stroke are one step for undo. Clear sculpting leaves the paint. Erase it with the [Paint](#paint) tool.
+
 The sculpting goes with the ground when you use [Map size](#make-the-map-larger-or-smaller), also onto a copy of the map. On ground that you cut off it goes, and it does not come back if you add ground there later. [Make symmetric](#symmetry) copies it with the heights of the side you keep. One undo brings back all of it.
 
 [Ramps](#ramps) and [paths](#paths) lie over what you sculpt. The panel says so when a stroke goes under one that sets the height of the ground. A path on Raise or lower does not, so the stroke still shows there.
@@ -211,7 +213,7 @@ Erase takes paint away with the same brush, and the ground under it shows again.
 
 One stroke is one step for undo. Press Escape during a stroke to give it up. With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetry), and by a Ring too.
 
-Paint lies over your ground picture, the cover from Materials, [Automatic ground](#automatic-ground), terrain tiles, a painted sea floor and patches. Marks at metal spots, vents and points stay on top. It stays where it is on the map when you move a tile or a patch under it. Map size, a copy of the map and Make symmetric do not take the paint along yet.
+Paint lies over your ground picture, the cover from Materials, [Automatic ground](#automatic-ground), terrain tiles, a painted sea floor and patches. Marks at metal spots, vents and points stay on top. It stays where it is on the map when you move a tile or a patch under it. It goes with the ground when you use [Map size](#make-the-map-larger-or-smaller), also onto a copy of the map. On ground that you cut off it goes, and it does not come back if you add ground there later. [Make symmetric](#symmetry) copies the paint of the side you keep. One undo brings back all of it.
 
 Keep a rule off and Let it back in work on [Automatic ground](#keep-a-rule-off) with the same brush.
 
@@ -609,11 +611,11 @@ Ground detail follows the materials of the rules. Compile writes the ground to `
 2. Choose the rule. Only those that are on can be chosen.
 3. Set the brush as for paint, and drag over the ground.
 
-Let it back in does the opposite. With a Strength below 100 the rule stays there in part. Each stroke is one step for undo, and Mirror what I place on copies it to the other side. The area belongs to its place on the map, and stays if you turn the rule off and on again. Map size, a copy of the map and Make symmetric do not take it along yet.
+Let it back in does the opposite. With a Strength below 100 the rule stays there in part. Each stroke is one step for undo, and Mirror what I place on copies it to the other side. The area belongs to its place on the map, and stays if you turn the rule off and on again. Map size, a copy of the map and Make symmetric take it along as they do the paint.
 
 ### Make the map larger or smaller
 
-Map size in the panel adds ground at any side of a map that you have already worked on, or cuts ground off. Everything on the map stays where it is on the ground: what you sculpted, ramps, paths, terrain tiles, patches, metal spots, points, start positions, start boxes, features and marks.
+Map size in the panel adds ground at any side of a map that you have already worked on, or cuts ground off. Everything on the map stays where it is on the ground: what you sculpted and painted, ramps, paths, terrain tiles, patches, metal spots, points, start positions, start boxes, features and marks.
 
 1. Open Map size.
 2. Under Map size units to add, type how much to add at West, East, North or South. One unit is 512 elmos. Type a minus to cut ground off, such as -2. The panel gives the new size, and the stage draws a line round it and colours the ground that goes red. If part of the new map is out of view, the view moves back to show all of it. Clear the numbers to get your own view back. The width and the height must each be an even number of units.
@@ -641,13 +643,13 @@ Terrain tiles do not grow. If you covered the map with Fill, use Fill again to c
 
 ### Extend the map with a copy of itself
 
-Map size can fill the new ground with the map that is already there. You can build one half or one quarter of a map and get the rest from it. A copy takes the ground, the heights, what you sculpted, ramps, paths, the metal, type and grass maps, terrain tiles, patches, metal spots, points, start positions, start boxes, features and marks. Each overlay is copied by itself. Your map stays as it is in one part of the new map.
+Map size can fill the new ground with the map that is already there. You can build one half or one quarter of a map and get the rest from it. A copy takes the ground, the heights, what you sculpted and painted, ramps, paths, the metal, type and grass maps, terrain tiles, patches, metal spots, points, start positions, start boxes, features and marks. Each overlay is copied by itself. Your map stays as it is in one part of the new map.
 
 1. Open Map size and set New ground to Copy of the map.
 2. Under West or east, choose the Side that a copy goes on, or No copy. Do the same under North or south. With a copy both ways the new map has four parts. The one in the corner lies the one copy's way after the other's.
 3. For each copy, choose How the copy lies. Mirrored has the same heights as your map where the two meet. Half turn and Repeated as it is can have other heights there, which makes a cliff. With no gap, the stage draws a line along the places where the heights differ. It is dotted and yellow where they are more than 4 elmos apart, and unbroken and pink where they are more than 16 apart. The panel counts those places, each 128 elmos long.
 4. For each copy, set the Gap between it and your map, in map size units. It is 0 or an even number. With 0 they lie side by side. With 2 or more, the ground in the gap slopes from one edge to the other, in height and in colour. Its metal, type and grass are those that the nearer edge has most of.
-5. Look at the copies on the stage. They show the ground, the heights, the sculpting, the water, the terrain tiles and the patches. Metal spots, points, start positions, features and marks are added when you select Apply. The ground of a gap is grey until then.
+5. Look at the copies on the stage. They show the ground, the heights, the sculpting, the paint, the water, the terrain tiles and the patches. Metal spots, points, start positions, features and marks are added when you select Apply. The ground of a gap is grey until then.
 6. Select Apply.
 
 One undo takes all of it back. As with other changes of size, your own files are not changed, and you have to compile the map again.
@@ -695,7 +697,7 @@ For 2 sides use Half turn, and for 4 sides on a square map use Quarter turn.
 
 Make symmetric copies one side of the map onto the other, or one quarter onto the other three. Choose the Side to keep and a Blend width to soften the join, and the stage shows a preview. Keep writes mirrored copies of the source images, with `-sym` in their names, and mirrors what you have placed. Cancel throws the preview away.
 
-The sculpted ground on the side you keep is copied to the others, and Blend width softens its join too. Terrain tiles, patches, ramps and paths go by their middle. One whose middle is on the side you keep stays and gets its copies, with the features that came with it. One on another side goes. A tile or a patch that reaches over the axis stays as it is, so the two sides can differ there. The preview shows the tiles, the patches, the ramps and the paths as they will be. The features, metal spots, points and start positions move when you select Keep. Each overlay is copied by itself. One undo takes all of it back.
+The sculpted ground on the side you keep is copied to the others, and Blend width softens its join too. The paint is copied as well, and the areas where you keep a rule of Automatic ground off. Blend width does not change those, so an edge in them stays as hard as it was. Terrain tiles, patches, ramps and paths go by their middle. One whose middle is on the side you keep stays and gets its copies, with the features that came with it. One on another side goes. A tile or a patch that reaches over the axis stays as it is, so the two sides can differ there. The preview shows the tiles, the patches, the ramps, the paths, the paint and Automatic ground as they will be. The features, metal spots, points and start positions move when you select Keep. Each overlay is copied by itself. One undo takes all of it back.
 
 ### The action bar
 

@@ -36261,8 +36261,8 @@ msgid "Material"
 msgstr "素材"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/MaterialList.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
-#: src/mapconv/pages/components/PaintToolPanel.tsx
 #, fuzzy
 msgid "Materials"
 msgstr "素材"
@@ -44215,6 +44215,11 @@ msgstr "{current} / {lastPage} ページ"
 msgctxt "the ground"
 msgid "Paint"
 msgstr "塗る"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Paint as well"
+msgstr "塗りも行う"
 
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
 #, fuzzy
@@ -58686,7 +58691,7 @@ msgstr "地面"
 msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
 msgstr "{set} のタイル {tile} の地面のディテールが破損しています。削除するか、配置し直してください。"
 
-#: src/mapconv/pages/components/PaintToolPanel.tsx
+#: src/mapconv/pages/components/MaterialList.tsx
 #, fuzzy
 msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
 msgstr "地面は {MOST_PAINTED} 種類の素材で塗られています。これが上限です。"

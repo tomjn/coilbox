@@ -36261,8 +36261,8 @@ msgid "Material"
 msgstr "材质"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/MaterialList.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
-#: src/mapconv/pages/components/PaintToolPanel.tsx
 #, fuzzy
 msgid "Materials"
 msgstr "材质"
@@ -44215,6 +44215,11 @@ msgstr "第 {current} / {lastPage} 页"
 msgctxt "the ground"
 msgid "Paint"
 msgstr "涂绘"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Paint as well"
+msgstr "同时绘制"
 
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
 #, fuzzy
@@ -58686,7 +58691,7 @@ msgstr "地面"
 msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
 msgstr "来自 {set} 的图块 {tile} 的地面细节已损坏。请将其删除或重新放置。"
 
-#: src/mapconv/pages/components/PaintToolPanel.tsx
+#: src/mapconv/pages/components/MaterialList.tsx
 #, fuzzy
 msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
 msgstr "地面已用 {MOST_PAINTED} 种材质涂绘，这是上限。"

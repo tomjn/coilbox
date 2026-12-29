@@ -29,7 +29,7 @@ import {
   withPaint,
 } from "./groundPaint";
 import type { Material, Strokes } from "./mapDoc";
-import { strokeFaultText } from "./problems";
+import { groundFaultText } from "./problems";
 import { newSquares, type Resculpted } from "./sculptedEdits";
 import {
   type Samples,
@@ -114,8 +114,16 @@ export interface PaintLaid {
   material: Material | null;
 }
 
-/** What becomes of the changes on a map. */
-export type Remake = (changes: Int32Array, map: Samples) => Resculpted;
+/** What becomes of the ground of a map. */
+export interface Remake {
+  /** Of how far each height is changed. */
+  heights: (changes: Int32Array, map: Samples) => Resculpted;
+  /** Of the squares of paint, and of those where the rules are kept off. One that stays as it
+   *  is has to be the same array, or it is written again. */
+  bytes: (squares: PaintSquares) => PaintSquares;
+}
+/** The names of the squares of every kind. */
+export type Remade = Record<StrokeKind, Squares>;
 
 type StepKind = "undo" | "redo" | "change";
 
@@ -202,9 +210,9 @@ export interface SculptedGround {
   rulesDamaged: Record<string, string>;
   /** Why the last stroke was not kept. */
   error: string | null;
-  /** Adds a stroke, and answers what `changes` is with it. That is another array once
-   *  something else is sculpted, as after an undo. */
-  add: (moves: StrokeMoves) => Int32Array | null;
+  /** Adds a stroke, which can lay down paint too, and answers what `changes` is with it. That
+   *  is another array once something else is sculpted, as after an undo. */
+  add: (moves: StrokeMoves, paint?: PaintLaid) => Int32Array | null;
   /** Adds a stroke of paint. */
   paint: (stroke: PaintLaid) => void;
   /** Adds a stroke that keeps a rule off or lets it back in. */
@@ -215,11 +223,11 @@ export interface SculptedGround {
    *  where none waits. */
   inTurn: (kind: StepKind, step: () => void) => void;
   /**
-   * Writes the squares of what `make` makes of all that is sculpted, once every stroke is
-   * in the document, and answers their names. The caller changes the document, and has to do
+   * Writes the squares of what `make` makes of all that is sculpted and painted, once every
+   * stroke is in the document, and answers their names. The caller changes the document, and has to do
    * that at once: a stroke that ends later would be lost. Null where another map is open now.
    */
-  remake: (make: Remake) => Promise<Squares | null>;
+  remake: (make: Remake) => Promise<Remade | null>;
 }
 
 /** The squares of `asked`, by their names in it, and why some cannot be read. */
@@ -276,6 +284,39 @@ async function writeSquares(
     paint: { ...names.paint, ...written.paint },
     rulesOff: { ...names.rulesOff, ...written.rulesOff },
   };
+}
+
+/** The most bytes of squares that are written at once where there can be many. Turning 64 MB
+ *  into text holds the page for a second. */
+const BATCH = 4 * 1024 * 1024;
+
+/** The names of squares of every kind, of which `changed` are written first. */
+async function writeAll(
+  folder: string,
+  kept: Remade,
+  changed: { [kind in StrokeKind]: Map<string, Uint8Array | Int32Array> },
+): Promise<Remade> {
+  const names = { ...kept };
+  const none = (): Record<StrokeKind, [string, Uint8Array | Int32Array][]> => ({
+    ...{ heights: [], paint: [], rulesOff: [] },
+  });
+  let batch = none();
+  let bytes = 0;
+  const write = async () => {
+    if (bytes === 0) return;
+    const written = await writeSquares(folder, batch);
+    for (const of of KINDS) names[of] = renamed(names[of], written[of]);
+    batch = none();
+    bytes = 0;
+  };
+  for (const of of KINDS)
+    for (const one of changed[of]) {
+      if (bytes + one[1].byteLength > BATCH) await write();
+      batch[of].push(one);
+      bytes += one[1].byteLength;
+    }
+  await write();
+  return names;
 }
 
 /** `squares` with other names for some of them. Null takes one out. */
@@ -554,8 +595,8 @@ export function useStrokes({
     [of, samples],
   );
   const add = useCallback(
-    (moves: StrokeMoves) => {
-      if (moves.size > 0) wait({ moves });
+    (moves: StrokeMoves, paint?: PaintLaid) => {
+      if (moves.size > 0 || paint) wait({ moves, paint });
       return shown.current.heights;
     },
     [wait],
@@ -586,40 +627,79 @@ export function useStrokes({
     async (make: Remake) => {
       const { folder, of, isReady } = latest.current;
       // There is no document to change.
-      if (!isReady) return NONE;
+      if (!isReady) return { heights: NONE, paint: NONE, rulesOff: NONE };
       for (;;) {
         await new Promise<void>((resolve) => {
           waiting.current.push(resolve);
           setTurn((n) => n + 1);
         });
         const { samples } = latest.current;
-        const names = latest.current.strokes.heights ?? NONE;
+        const namesNow = (): Remade => {
+          const { heights, paint, rulesOff } = latest.current.strokes;
+          return {
+            heights: heights ?? NONE,
+            paint: paint ?? NONE,
+            rulesOff: rulesOff ?? NONE,
+          };
+        };
+        const names = namesNow();
         const isOpen = () => latest.current.isReady && latest.current.of === of;
         if (!isOpen() || !samples) return null;
         const { ground, damaged } = held.current;
-        const values = ground.heights;
-        const fault = strokeFaultText(only("heights", damaged));
+        const fault = groundFaultText({
+          heights: only("heights", damaged),
+          paint: only("paint", damaged),
+          rulesOff: only("rulesOff", damaged),
+        });
         if (fault) throw new Error(fault);
-        if (!values) return NONE;
-        const { kept, changed } = newSquares(
-          { changes: values, map: samples, names },
-          make(values, samples),
+        const { heights } = ground;
+        const sculpted = heights
+          ? newSquares(
+              { changes: heights, map: samples, names: names.heights },
+              make.heights(heights, samples),
+            )
+          : { kept: NONE, changed: new Map<string, Int32Array>() };
+        const bytesOf = (kind: "paint" | "rulesOff") => {
+          const squares =
+            kind === "paint" ? ground.paint.squares : ground[kind];
+          const nameOf = new Map(
+            [...squares].map(([key, square]) => [square, names[kind][key]]),
+          );
+          const kept: Squares = {};
+          const changed = new Map<string, Uint8Array>();
+          for (const [key, square] of make.bytes(squares)) {
+            const name = nameOf.get(square);
+            if (name) kept[key] = name;
+            else changed.set(key, square);
+          }
+          return { kept, changed };
+        };
+        const [paint, rulesOff] = [bytesOf("paint"), bytesOf("rulesOff")];
+        const all = { heights: sculpted, paint, rulesOff };
+        if (KINDS.some((kind) => all[kind].changed.size > 0)) await cleaned();
+        const written = await writeAll(
+          folder,
+          {
+            heights: sculpted.kept,
+            paint: paint.kept,
+            rulesOff: rulesOff.kept,
+          },
+          {
+            heights: sculpted.changed,
+            paint: paint.changed,
+            rulesOff: rulesOff.changed,
+          },
         );
-        const written: Record<string, string | null> = {};
-        if (changed.size > 0) {
-          await cleaned();
-          const names = await writeSquares(folder, { heights: changed });
-          Object.assign(written, names.heights);
-        }
         if (!isOpen()) return null;
         // A stroke or an undo meanwhile. A stroke is in `held` before the document is drawn.
+        const now = namesNow();
         if (
           pending.current.length > 0 ||
-          held.current.ground.heights !== values ||
-          (latest.current.strokes.heights ?? NONE) !== names
+          held.current.ground !== ground ||
+          KINDS.some((kind) => now[kind] !== names[kind])
         )
           continue;
-        return renamed(kept, written);
+        return written;
       }
     },
     [cleaned],

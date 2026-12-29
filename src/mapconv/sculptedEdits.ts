@@ -6,7 +6,7 @@
 import type { Extension, MirrorKeep, Squares } from "./bindings";
 import { extended } from "./extendSides";
 import type { MapPoint } from "./mapDoc";
-import { type KeepRule, keptBy } from "./mirrorPlaced";
+import { type KeepRule, keptBy, keptOf } from "./mirrorPlaced";
 import { symmetryCopies } from "./placedCopies";
 import type { Resized } from "./resizePlaced";
 import {
@@ -165,8 +165,9 @@ export function mirroredChanges(
     if (done[at]) return;
     done[at] = 1;
     const p = { x: column * STEP, z: row * STEP };
-    const source = [p, ...placesOf(p)].find(isKept);
-    if (source && isOnMap(source)) next[at] = Math.round(keptValue(source));
+    const places = [p, ...placesOf(p)];
+    const source = places[keptOf(places, rule)];
+    if (isOnMap(source)) next[at] = Math.round(keptValue(source));
   };
   // Only what a change is on or goes to can get another, and most maps are changed in few
   // places.

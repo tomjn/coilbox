@@ -44,7 +44,7 @@ export const FIRST_CHOICE: PaintChoice = {
 
 /** The ids that can be chosen where the map has as many materials as it can, or null for
  *  all. */
-const onlyOf = (order: readonly string[]) =>
+export const onlyOf = (order: readonly string[]) =>
   order.length >= MOST_PAINTED ? [...new Set(order)] : null;
 
 /** The material that the brush has: the chosen one, or the last that the map was painted with

@@ -36261,8 +36261,8 @@ msgid "Material"
 msgstr "Матеріал"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/MaterialList.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
-#: src/mapconv/pages/components/PaintToolPanel.tsx
 #, fuzzy
 msgid "Materials"
 msgstr "Матеріали"
@@ -44215,6 +44215,11 @@ msgstr "Сторінка {current} з {lastPage}"
 msgctxt "the ground"
 msgid "Paint"
 msgstr "Фарбувати"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Paint as well"
+msgstr "Також малювати"
 
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
 #, fuzzy
@@ -58686,7 +58691,7 @@ msgstr "земля"
 msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
 msgstr "Деталізацію ґрунту плитки {tile} з набору {set} пошкоджено. Видаліть її або розмістіть знову."
 
-#: src/mapconv/pages/components/PaintToolPanel.tsx
+#: src/mapconv/pages/components/MaterialList.tsx
 #, fuzzy
 msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
 msgstr "Землю пофарбовано {MOST_PAINTED} матеріалами, більше не можна."

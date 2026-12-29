@@ -52,7 +52,7 @@ export interface PaintBrush extends GroundBrush<PaintShape> {
 const LEVEL = () => 0;
 
 /** A press that turns no camera and paints nothing. */
-const IDLE: BrushWork = {
+export const IDLE: BrushWork = {
   along: () => {},
   stamp: () => {},
   show: () => {},
