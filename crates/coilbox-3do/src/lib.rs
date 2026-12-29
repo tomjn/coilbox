@@ -19,7 +19,12 @@
 
 mod read;
 
-pub use read::{read, read_two_sided, Error};
+pub use read::{read, read_two_sided_within, read_within, Error, CORNER_BYTES};
+
+/// The bytes [`read`] lets one model hold, which is the size of the largest
+/// `.s3o` coilbox opens. The most in the installed games is 1,614,706 bytes,
+/// for Tech Annihilation's `armmygalo.3do`.
+pub const MAX_MODEL_BYTES: usize = 64 * 1024 * 1024;
 
 /// An object header: 13 `int32` fields.
 pub const OBJECT_SIZE: usize = 52;

@@ -150,6 +150,7 @@ import {
 } from "../drafts";
 import { seaPaint } from "../engineSea";
 import { extendDoc, extendStartRows } from "../extendPlaced";
+import { NO_FAULTS, placeKey } from "../extractorSpots";
 import { plainVents } from "../featureEdits";
 import { isFolderGone, useFolderGone } from "../folderGone";
 import {
@@ -319,6 +320,7 @@ import { tooManyUnits } from "./components/MapSize";
 import { MapSizeSection } from "./components/MapSizeSection";
 import { MapToolRail } from "./components/MapToolRail";
 import { MeasureToolProvider } from "./components/MeasureToolPanel";
+import { MetalTotal } from "./components/MetalTotal";
 import {
   useFolderDetailTexture,
   useFolderSplats,
@@ -371,6 +373,7 @@ import { TileToolProvider } from "./components/tileToolContext";
 import { escapeCloses, pressNow } from "./components/toolKeys";
 import { useBoxToolState } from "./components/useBoxToolState";
 import { useExtendPreview } from "./components/useExtendPreview";
+import { useExtractorChoice } from "./components/useExtractorChoice";
 import { useFeatureToolState } from "./components/useFeatureToolState";
 import { useGroundMapSwitches } from "./components/useGroundMapSwitches";
 import { useGroundPreview } from "./components/useGroundPreview";
@@ -2652,6 +2655,18 @@ export default function CompilePage() {
         : [],
     [metalToolOn, savedSpots, selected, mirrorRule],
   );
+  // What `useProblems` found last, which runs further down.
+  const [spotFaults, setSpotFaults] = useState(NO_FAULTS);
+  // Kept as text, so that an answer that changes nothing does not draw them again.
+  const crossedKey = JSON.stringify(
+    savedSpots.flatMap((spot, i) =>
+      spotFaults.has(placeKey(spot)) ? [i] : [],
+    ),
+  );
+  const crossedSpots = useMemo<number[]>(
+    () => JSON.parse(crossedKey),
+    [crossedKey],
+  );
   const metalLayer = useMetalLayer({
     handle: sceneHandle,
     worldWidth: textureInfo?.width ?? 0,
@@ -2662,6 +2677,7 @@ export default function CompilePage() {
     extractorRadius,
     selected: metalToolOn ? selected : null,
     copies: markedCopies,
+    crossed: markedSpots === savedSpots ? crossedSpots : undefined,
   });
   useSymmetryLayer({
     handle: sceneHandle,
@@ -3646,6 +3662,10 @@ export default function CompilePage() {
   if (!viewHeightsPending) viewHeights.current = sourceHeights.heights;
   const [measureGame, setMeasureGame] = useState("");
   const gameChoice = { name: measureGame, onChange: setMeasureGame };
+  const extractor = useExtractorChoice(
+    gameChoice,
+    tool.id === "metal" || openSections.includes("metal"),
+  );
   const terrainSwitches = useTerrainLayerSwitches({
     handle: sceneHandle,
     heights: sourceHeights.heights,
@@ -3678,7 +3698,7 @@ export default function CompilePage() {
       features.types,
     ],
   );
-  const problems = useProblems({
+  const { problems, spotFaults: foundFaults } = useProblems({
     form: {
       name: mapinfo.name,
       version: mapinfo.version,
@@ -3717,7 +3737,9 @@ export default function CompilePage() {
     seedFrom: seedFrom ?? null,
     version: filesVersion,
     game: gameChoice,
+    extractorRadius,
   });
+  useEffect(() => setSpotFaults(foundFaults), [foundFaults]);
   // An error turns Package and Publish off. What is missing for a compile does not,
   // as a map compiled before can still be packaged.
   const releaseBlocked = problems.some((p) => p.level === "error");
@@ -3975,6 +3997,7 @@ export default function CompilePage() {
           newMark,
           setNewMark,
           focusOn: focusOnSpot,
+          extractor,
         }}
       >
         <div className="@container flex h-full flex-col">
@@ -4362,6 +4385,7 @@ export default function CompilePage() {
                         onChange={setMapinfo}
                         disabled={running}
                       />
+                      <MetalTotal spots={mapDoc.doc.metalSpots} />
                       {(metalPath || metalFromSpots) && (
                         <PlayabilityPanel
                           part="metal"

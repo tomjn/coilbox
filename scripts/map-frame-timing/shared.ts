@@ -45,8 +45,8 @@ const testEmitter = (n: GalaxyDoc["nodes"][number]): ParticleEmitter => ({
 /**
  * The map for `skin`, `planet`, `seed`, `nodes` and `globe` in the query, with
  * the test emitters and fires that `emitters`, `burning` and `smouldering` ask
- * for. `run=1` shows it as a Warpath run at the capital, with chevrons along the
- * roads to its neighbours.
+ * for. `run=1` shows it as a Warpath run at the capital, or at the location
+ * `stand` names, with chevrons along the roads to its neighbours.
  */
 export function queryMap(q: URLSearchParams) {
   const skin = (q.get("skin") ?? "territories") as "territories" | "cities";
@@ -89,11 +89,15 @@ export function queryMap(q: URLSearchParams) {
   const locations = shownLocations(galaxy, capital);
   const burning = Number(q.get("burning") ?? 0);
   const smouldering = Number(q.get("smouldering") ?? 0);
+  const stand = q.get("stand") ?? capital?.id;
+  // A run holds the place it stands at, which is how the view finds it.
+  if (q.get("run") === "1" && stand)
+    owners[stand] = galaxy.playerFactionId ?? "player";
   const choiceIds = new Set(
     galaxy.links
-      .filter((link) => capital && link.includes(capital.id))
+      .filter((link) => link.some((id) => id === stand))
       .flat()
-      .filter((id) => id !== capital?.id),
+      .filter((id) => id !== stand),
   );
   return {
     /** Props of `GalaxyView`. */
@@ -175,12 +179,31 @@ export async function findSpots(
   };
 }
 
+/** A place to look at from anywhere, for what the poses do not show. */
+export interface Spot {
+  x: number;
+  z: number;
+  /** As in {@link POSES}. The view allows no more than 1.25 of tilt. */
+  dist: number;
+  polar: number;
+  /** Radians the camera stands round from due south of the place. */
+  turn?: number;
+}
+
 export function pose(name: PoseName, over?: "centre" | "capital") {
-  if (!controls || !spots) throw new Error("not ready");
-  const p = POSES[name];
-  const t = controls.target;
-  t.copy(spots[over ?? p.over]);
-  const off = new THREE.Vector3().setFromSphericalCoords(p.dist, p.polar, 0);
+  if (!spots) throw new Error("not ready");
+  const at = spots[over ?? POSES[name].over];
+  return look({ ...POSES[name], x: at.x, z: at.z }, at.y);
+}
+
+export function look(spot: Spot, y = 0) {
+  if (!controls) throw new Error("not ready");
+  const t = controls.target.set(spot.x, y, spot.z);
+  const off = new THREE.Vector3().setFromSphericalCoords(
+    spot.dist,
+    spot.polar,
+    spot.turn ?? 0,
+  );
   controls.object.position.copy(t).add(off);
   controls.update();
   // The controls clamp to their limits, so report where the camera ended up.

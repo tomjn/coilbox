@@ -19,7 +19,7 @@ import { createMetalLayer, type MetalLayer } from "./metalLayer";
 import { useSceneLayer } from "./useSceneLayer";
 import type { StartPos } from "./useStartPositionMarkers";
 
-const NO_COPIES: readonly number[] = [];
+const NONE: readonly number[] = [];
 
 export function useMetalLayer(opts: {
   handle: MapScene3D | null;
@@ -33,6 +33,8 @@ export function useMetalLayer(opts: {
   selected?: number | null;
   /** The indices of its mirrored copies. */
   copies?: readonly number[];
+  /** The indices of the spots that no extractor can be built on. */
+  crossed?: readonly number[];
 }): MetalLayer | null {
   const { handle, worldWidth, worldHeight, groundAt } = opts;
   const {
@@ -40,7 +42,8 @@ export function useMetalLayer(opts: {
     spots,
     extractorRadius,
     selected = null,
-    copies = NO_COPIES,
+    copies = NONE,
+    crossed = NONE,
   } = opts;
   const layer = useSceneLayer(createMetalLayer, {
     handle,
@@ -84,8 +87,17 @@ export function useMetalLayer(opts: {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `groundAt` is not read here, it is the signal that the ground the markers stand on has arrived
   useEffect(() => {
-    layer?.draw(grid, spots, extractorRadius, selected, copies);
+    layer?.draw(grid, spots, extractorRadius, selected, copies, crossed);
     look.current();
-  }, [layer, grid, spots, extractorRadius, selected, copies, groundAt]);
+  }, [
+    layer,
+    grid,
+    spots,
+    extractorRadius,
+    selected,
+    copies,
+    crossed,
+    groundAt,
+  ]);
   return layer;
 }

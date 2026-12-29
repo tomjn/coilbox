@@ -80,6 +80,12 @@ export const ROAD_MODE = {
 
 export type RoadMode = (typeof ROAD_MODE)[keyof typeof ROAD_MODE];
 
+/** What {@link groundVertex} hands to {@link GROUND_BODY}. */
+export const GROUND_VERTEX_HEAD = /* glsl */ `
+// The point from the camera in view space, and how much of that is up or down.
+varying vec4 vGroundSeen;
+`;
+
 export const GROUND_HEAD = /* glsl */ `
 uniform sampler2D uRoadDistance;
 uniform sampler2D uRoadMask;
@@ -93,7 +99,21 @@ uniform vec4 uGroundFrame;
 // tube, in place of a dirt track, a minor road and a surfaced main road.
 uniform vec3 uRoadTone[3];
 uniform float uRoadSealed;
+${GROUND_VERTEX_HEAD}`;
+
+/**
+ * Runs in the vertex shader once `mvPosition` and `vTerrainPos` are set.
+ * `bends` is for a material drawn through `globe/bend.ts`, where up differs
+ * from place to place.
+ */
+export function groundVertex(bends: boolean): string {
+  const up = bends
+    ? "globeBend(vTerrainPos + vec3(0.0, 1.0, 0.0)) - globeBend(vTerrainPos)"
+    : "vec3(0.0, 1.0, 0.0)";
+  return /* glsl */ `
+vGroundSeen = vec4(mvPosition.xyz, dot(mvPosition.xyz, mat3(viewMatrix) * (${up})));
 `;
+}
 
 /**
  * Runs before lighting, where `albedo` and `n` are the ground's colour and
@@ -112,6 +132,16 @@ vec4 gGlow = vec4(0.0);
   float gDist = onSheet && !gSea ? texture2D(uRoadDistance, gUv).r : 1.0;
   vec2 gp = vTerrainPos.xz;
   float gFoot = max(length(dFdx(gp)), length(dFdy(gp))) + 1e-5;
+  // On a slope seen nearly edge on, a pixel spans a long strip of ground whose
+  // length jumps from one triangle to the next. Along a road that length means
+  // nothing, so a pixel counts for no more than it would span on level ground,
+  // or than the distance to the road changes across it, so that a line running
+  // across the view still never gets thinner than a pixel.
+  vec3 gLine = normalize(vGroundSeen.xyz);
+  float gLevel = max(length(dFdx(gLine)), length(dFdy(gLine)))
+    * dot(vGroundSeen.xyz, vGroundSeen.xyz) / max(abs(vGroundSeen.w), 1e-4);
+  float gAcross = length(vec2(dFdx(gDist), dFdy(gDist))) * uRoadReach;
+  gFoot = min(gFoot, max(gLevel, gAcross));
   // The furthest from a road anything is drawn: the widest track, then its
   // glow or its worn verge.
   float gNeed = max(0.13, 0.75 * gFoot) + max(0.2, gFoot * 3.5);

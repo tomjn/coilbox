@@ -21,8 +21,10 @@ import {
   GROUND_BODY,
   GROUND_HEAD,
   GROUND_LIT,
+  GROUND_VERTEX_HEAD,
   type GroundShading,
   groundUniforms,
+  groundVertex,
 } from "./groundShader";
 import { SHADE_AMBIENT, SHORE_RANGE, TERRAIN_SUN } from "./terrain";
 
@@ -1442,20 +1444,21 @@ export function applyTerrainShader(
       shader.uniforms.uBakedLook = { value: bake.look };
       shader.uniforms.uBakeReady = bake.ready;
     }
+    // An eye is given only on a view that can bend (`terrainMesh.ts`).
     if (shading.eye) shader.uniforms.uTerrainEye = shading.eye;
     const bakeHead = bake ? BAKE_HEAD : "";
-    shader.vertexShader = `${VERTEX_HEAD}${bakeHead}${shader.vertexShader.replace(
+    const drawing = bake?.kind === "draw";
+    const ground = shading.ground && !drawing ? shading.ground : undefined;
+    shader.vertexShader = `${VERTEX_HEAD}${ground ? GROUND_VERTEX_HEAD : ""}${bakeHead}${shader.vertexShader.replace(
       "#include <project_vertex>",
-      `#include <project_vertex>\n${VERTEX_BODY}${bake?.kind === "draw" ? BAKE_VERTEX : ""}`,
+      `#include <project_vertex>\n${VERTEX_BODY}${ground ? groundVertex(!!shading.eye) : ""}${bake?.kind === "draw" ? BAKE_VERTEX : ""}`,
     )}`;
     // The picture holds the lit colour, with no roads, haze or glint, and
     // how much glint each pixel shows in its alpha.
-    const drawing = bake?.kind === "draw";
     const surface =
       bake?.kind === "read"
         ? BAKED.replace("GLINT_HERE", glint ? GLINT : "")
         : `${DETAIL.replace("FOOTPRINT_SCALE", drawing ? BAKE_FOOTPRINT_SCALE : "1.0")}${drawing ? "spec = 0.0;" : ""}`;
-    const ground = shading.ground && !drawing ? shading.ground : undefined;
     const body = FRAGMENT_BODY.replace("SURFACE_HERE", surface)
       .replace("GROUND_BODY_HERE", ground ? GROUND_BODY : "")
       .replace("GROUND_LIT_HERE", ground ? GROUND_LIT : "")

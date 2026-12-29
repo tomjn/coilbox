@@ -2,7 +2,8 @@ use std::collections::HashSet;
 use std::fmt;
 
 use crate::{
-    Model, Piece, PrimitiveType, Vertex, HEADER_SIZE, MAGIC, PIECE_SIZE, VERSION, VERTEX_SIZE,
+    Model, Piece, PrimitiveType, Vertex, HEADER_SIZE, MAGIC, MAX_MODEL_BYTES, PIECE_SIZE, VERSION,
+    VERTEX_SIZE,
 };
 
 /// Guards against a piece tree deep enough to blow the stack. Real models are a
@@ -49,24 +50,22 @@ impl fmt::Display for Error {
             }
             Self::TooDeep => write!(f, "piece tree deeper than {MAX_DEPTH} levels"),
             Self::Cycle(offset) => write!(f, "piece at offset {offset} is referenced twice"),
-            Self::TooLarge => write!(f, "the model is too large"),
+            Self::TooLarge => write!(f, "the model is larger than a unit can be"),
         }
     }
 }
 
 impl std::error::Error for Error {}
 
-/// Parse a `.s3o` file.
+/// Parse a `.s3o` file, which may hold up to [`MAX_MODEL_BYTES`].
 pub fn read(buf: &[u8]) -> Result<Model, Error> {
-    let mut left = usize::MAX;
+    let mut left = MAX_MODEL_BYTES;
     read_within(buf, &mut left)
 }
 
-/// [`read`] for a file from a stranger. What the model takes in memory is taken off `left`,
-/// and it is refused when that is not enough. Every piece can point at the same vertices, or
-/// the same name, so a small file can hold more than there is memory for.
-///
-/// One `left` can be for several models. A model that is refused has used some of it too.
+/// [`read`] with a limit of the caller's. The bytes the model holds are taken off
+/// `left`, and it is refused when that is not enough. One `left` can be for several models.
+/// A model that is refused has used some of it too.
 pub fn read_within(buf: &[u8], left: &mut usize) -> Result<Model, Error> {
     if buf.len() < HEADER_SIZE {
         return Err(Error::TooShort {

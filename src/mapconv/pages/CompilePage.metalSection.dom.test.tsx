@@ -14,6 +14,7 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { emptyMapDoc } from "../mapDoc";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 
@@ -23,6 +24,8 @@ const m = vi.hoisted(() => {
   bytes[9] = 100;
   return {
     bytes,
+    /** The project's document, as the file holds it. */
+    doc: null as string | null,
     metal: {
       grid: { bytes, width: 8, height: 8 },
       error: null,
@@ -63,7 +66,7 @@ vi.mock("../bindings", () => ({
   mcPackMap: async () => ({}),
   mcReadTeams: async () => ({ teams: [] }),
   mcWriteMapinfo: async () => ({}),
-  mcReadMapDoc: async () => ({ text: null }),
+  mcReadMapDoc: async () => ({ text: m.doc }),
   mcReadMetalLayout: async () => ({ spots: [] }),
   mcWriteMapDoc: async () => {},
   mcSmfHeights: async () => ({
@@ -154,11 +157,20 @@ vi.mock("@/content/config", () => {
     useScanTargetSelection: () => selection,
     useUnitsyncScan: () => scan,
     useUnitsyncGameHeaders: () => headers,
+    useUnitsyncUnitDataset: () => ({ dataset: null }),
   };
 });
 vi.mock("@/workshop/config", () => {
   const defs = {
-    units: { mex: { footprintx: 2, footprintz: 2, maxslope: 10 } },
+    units: {
+      mex: {
+        name: "Metal Extractor",
+        extractsmetal: 0.002,
+        footprintx: 2,
+        footprintz: 2,
+        maxslope: 10,
+      },
+    },
     moveDefs: [],
   };
   return {
@@ -192,6 +204,31 @@ configure({ asyncUtilTimeout: 15_000 });
 afterEach(cleanup);
 
 describe("the Compile page's Metal and Playability sections", () => {
+  it("totals the placed spots and what they earn", async () => {
+    m.doc = JSON.stringify({
+      ...emptyMapDoc(),
+      metalSpots: [
+        { x: 16, z: 32, metal: 1 },
+        { x: 48, z: 64, metal: 2.5 },
+      ],
+    });
+    render(
+      <PersistentStoreProvider storage={memoryStorage()}>
+        <MemoryRouter>
+          <CompilePage />
+        </MemoryRouter>
+      </PersistentStoreProvider>,
+    );
+    fireEvent.click(screen.getByRole("heading", { name: /^Metal/ }));
+    expect(await screen.findByText("3.5 metal in 2 spots")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "7 metal a second from all of them with Metal Extractor",
+      ),
+    ).toBeTruthy();
+    m.doc = null;
+  });
+
   it("keeps the building table out of Metal and in Playability", async () => {
     render(
       <PersistentStoreProvider storage={memoryStorage()}>

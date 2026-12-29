@@ -436,6 +436,11 @@ msgstr ""
 msgid "{0, plural, one {(and # more)} other {(and # more)}}"
 msgstr ""
 
+#. placeholder {0}: spots.length
+#: src/mapconv/pages/components/MetalTotal.tsx
+msgid "{0, plural, one {{amount} metal in # spot} other {{amount} metal in # spots}}"
+msgstr ""
+
 #. placeholder {0}: preview.length
 #. placeholder {0}: rangeRows.length
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
@@ -1561,6 +1566,12 @@ msgstr ""
 #. placeholder {0}: game.game
 #: src/widgets/pages/WidgetsPage.tsx
 msgid "{0} loads none of your widgets."
+msgstr ""
+
+#. placeholder {0}: amountText(incomeOf(total, chosen.extractsMetal))
+#. placeholder {1}: chosen.name
+#: src/mapconv/pages/components/MetalTotal.tsx
+msgid "{0} metal a second from all of them with {1}"
 msgstr ""
 
 #. placeholder {0}: index + 1
@@ -3462,6 +3473,11 @@ msgstr ""
 
 #: src/content/replaySideLabel.ts
 msgid "{ids} won"
+msgstr ""
+
+#. placeholder {0}: chosen.name
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "{income} metal a second with {0}"
 msgstr ""
 
 #: src/play/presetParts.ts
@@ -8890,6 +8906,10 @@ msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
 msgid "A search query"
+msgstr ""
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "a second"
 msgstr ""
 
 #: src/mapconv/overlayFiles.ts
@@ -17716,7 +17736,9 @@ msgstr ""
 msgid "Could not read the game's bitmaps, so effects are drawn as a plain round sprite: {reason}"
 msgstr ""
 
+#. placeholder {0}: choice.error
 #. placeholder {0}: defs.error
+#: src/mapconv/pages/components/ExtractorFields.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "Could not read the game's units: {0}"
 msgstr ""
@@ -21674,6 +21696,10 @@ msgstr ""
 msgid "Extraction depth"
 msgstr ""
 
+#: src/mapconv/pages/components/ExtractorFields.tsx
+msgid "Extractor"
+msgstr ""
+
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Extractor radius"
 msgstr ""
@@ -23415,6 +23441,10 @@ msgstr ""
 
 #: src/content/pages/KeybindsSection.tsx
 msgid "Game whose bindings to show"
+msgstr ""
+
+#: src/mapconv/pages/components/ExtractorFields.tsx
+msgid "Game whose extractors to use"
 msgstr ""
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -25752,12 +25782,17 @@ msgstr ""
 msgid "Includes all imported Lua, which can change any unit."
 msgstr ""
 
+#: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 msgid "Income"
 msgstr ""
 
 #: src/scenario/pages/components/StartConditions.tsx
 msgid "Income energy for {who}"
+msgstr ""
+
+#: src/mapconv/pages/components/ExtractorFields.tsx
+msgid "Income is before any bonus from the game."
 msgstr ""
 
 #: src/scenario/pages/components/StartConditions.tsx
@@ -31728,6 +31763,7 @@ msgstr ""
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
 #: src/lego/pages/components/UnitGamePicker.tsx
 #: src/lego/pages/ProjectsPage.tsx
+#: src/mapconv/pages/components/ExtractorFields.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #: src/play/pages/components/GameOptionsPanel.tsx
 #: src/scenario/pages/components/SetupPanel.tsx
@@ -38108,6 +38144,7 @@ msgid "Reading games"
 msgstr ""
 
 #: src/content/pages/KeybindsSection.tsx
+#: src/mapconv/pages/components/ExtractorFields.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "Reading games..."
 msgstr ""
@@ -38344,6 +38381,10 @@ msgstr ""
 #: src/content/pages/components/UnitPicker.tsx
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 msgid "Reading units"
+msgstr ""
+
+#: src/mapconv/pages/components/ExtractorFields.tsx
+msgid "Reading units..."
 msgstr ""
 
 #: src/hub/pages/ItemPage.tsx
@@ -44228,7 +44269,23 @@ msgid "Spot {number} at X {x}, Z {z} has too little room for {metal} metal. Move
 msgstr ""
 
 #: src/mapconv/problems.ts
+msgid "Spot {number} at X {x}, Z {z} has too little water for any metal extractor of {game}."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Spot {number} at X {x}, Z {z} is in water too deep for any metal extractor of {game}."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Spot {number} at X {x}, Z {z} is on ground too steep for any metal extractor of {game}."
+msgstr ""
+
+#: src/mapconv/problems.ts
 msgid "Spot {number} at X {x}, Z {z} is outside the map, so it cannot be written to the metal map."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Spot {number} at X {x}, Z {z} is too near the map's edge for any metal extractor of {game}."
 msgstr ""
 
 #: src/mapconv/pages/components/MetalFigures.tsx

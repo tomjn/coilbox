@@ -89,6 +89,10 @@ let bytes = coilbox_s3o::write(&model)?;
 
 `write` rejects content the engine would read as garbage: an index that addresses no vertex, an index count that is not a whole number of primitives, and a NUL inside a piece name.
 
+`read` refuses a model larger than 64 MiB, counted by what its pieces hold once they are read, with strips and quads counted as triangles. `read_within` takes the limit from the caller.
+
+To read every `.s3o` of a game, extract them to a folder and name it in `COILBOX_S3O_CORPUS`, then run `cargo test -p coilbox-s3o -- --ignored --nocapture`.
+
 ## Sources
 
 - [`rts/Rendering/Models/s3o.h`](https://github.com/beyond-all-reason/RecoilEngine/blob/master/rts/Rendering/Models/s3o.h), struct layout

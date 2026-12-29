@@ -305,11 +305,13 @@ fn read_model(path: &Path) -> Result<coilbox_s3o::Model, String> {
     parse_model(&bytes).map_err(|e| format!("could not read {}: {e}", path.display()))
 }
 
-/// The model in `bytes`, which can come from a stranger, so it may hold no more than a zip
-/// of a tile set may.
+/// What a model may hold, which is what a zip of a tile set may.
+pub(crate) fn most_bytes() -> usize {
+    usize::try_from(coilbox_unzip::MAX_UNPACKED_BYTES).unwrap_or(usize::MAX)
+}
+
 fn parse_model(bytes: &[u8]) -> Result<coilbox_s3o::Model, coilbox_s3o::Error> {
-    let mut left = usize::try_from(coilbox_unzip::MAX_UNPACKED_BYTES).unwrap_or(usize::MAX);
-    coilbox_s3o::read_within(bytes, &mut left)
+    coilbox_s3o::read_within(bytes, &mut most_bytes())
 }
 
 pub(crate) fn extension(name: &str) -> String {
@@ -606,7 +608,8 @@ fn read_3do(
 ) -> Result<Model, String> {
     let could_not = |e: &dyn std::fmt::Display| format!("could not read {}: {e}", path.display());
     let bytes = std::fs::read(path).map_err(|e| could_not(&e))?;
-    let model = coilbox_3do::read(&bytes).map_err(|e| could_not(&e))?;
+    let mut left = most_bytes();
+    let model = coilbox_3do::read_within(&bytes, &mut left).map_err(|e| could_not(&e))?;
     let tatex = folder_in(&folder_in(root, "unittextures"), "tatex");
     let held = |name: &str| find_in(&tatex, name).and_then(|p| std::fs::read(p).ok());
     let teamtex: HashSet<String> = held("teamtex.txt")

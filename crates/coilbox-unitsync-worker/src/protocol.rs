@@ -27,7 +27,7 @@
 
 use coilbox_assimp::Notes;
 use serde::{Deserialize, Serialize};
-use std::io::{self, BufRead, Write};
+use std::io::{self, BufRead, Read, Write};
 use std::path::PathBuf;
 
 /// The first argument of a worker that stays running.
@@ -194,14 +194,28 @@ pub fn read_reply(
     input: &mut impl BufRead,
     token: &str,
 ) -> io::Result<Option<(ReplyHead, Vec<u8>)>> {
-    read_reply_within(input, token, usize::MAX)
+    read_reply_with(input, token, usize::MAX, u64::MAX)
 }
 
-/// [`read_reply`] that refuses a reply longer than `most` bytes.
+/// The longest header line [`read_reply_within`] reads, with its newline. The
+/// longest a `--read-model` worker writes is under 40 bytes.
+const MAX_HEADER_BYTES: u64 = 1024;
+
+/// [`read_reply`] that refuses a reply longer than `most` bytes, or with a header
+/// longer than [`MAX_HEADER_BYTES`].
 pub fn read_reply_within(
     input: &mut impl BufRead,
     token: &str,
     most: usize,
+) -> io::Result<Option<(ReplyHead, Vec<u8>)>> {
+    read_reply_with(input, token, most, MAX_HEADER_BYTES)
+}
+
+fn read_reply_with(
+    input: &mut impl BufRead,
+    token: &str,
+    most: usize,
+    most_header: u64,
 ) -> io::Result<Option<(ReplyHead, Vec<u8>)>> {
     let prefix = format!("{MARKER} {token} ");
     loop {
@@ -217,7 +231,14 @@ pub fn read_reply_within(
             LineStart::Frame => {}
         }
         let mut header = Vec::new();
-        input.read_until(b'\n', &mut header)?;
+        let mut line = Read::take(&mut *input, most_header);
+        line.read_until(b'\n', &mut header)?;
+        if !header.ends_with(b"\n") && header.len() as u64 == most_header {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                format!("a reply's header is longer than {most_header} bytes"),
+            ));
+        }
         if header.pop() != Some(b'\n') {
             return Err(io::Error::new(
                 io::ErrorKind::UnexpectedEof,
@@ -434,6 +455,26 @@ mod tests {
         let wire = format!("\n{MARKER} {TOKEN} {{\"id\":1,\"code\":0,\"len\":{len}}}\n");
         let err = read_reply_within(&mut Cursor::new(wire), TOKEN, 11).unwrap_err();
         assert_eq!(err.kind(), io::ErrorKind::FileTooLarge);
+    }
+
+    #[test]
+    fn a_header_that_is_too_long_is_refused() {
+        let with_mounts = |count: usize| {
+            let sent = ReplyHead {
+                mount_ms: vec![7; count],
+                ..head(1)
+            };
+            (frame(TOKEN, &sent, b"answer"), sent)
+        };
+        let (short, _) = with_mounts(100);
+        assert!(read_reply_within(&mut Cursor::new(&short), TOKEN, 6).is_ok());
+        let (long, sent) = with_mounts(1000);
+        let err = read_reply_within(&mut Cursor::new(&long), TOKEN, 6).unwrap_err();
+        assert_eq!(err.kind(), io::ErrorKind::InvalidData);
+        assert!(err.to_string().contains("longer than 1024"), "{err}");
+        // A worker that keeps running can have mounted that many.
+        let (got, _) = read_reply(&mut Cursor::new(&long), TOKEN).unwrap().unwrap();
+        assert_eq!(got, sent);
     }
 
     #[test]

@@ -1,11 +1,19 @@
 use std::collections::{HashMap, HashSet};
 use std::fmt;
 
-use crate::{Model, Piece, Primitive, Texture, OBJECT_SIZE, PRIMITIVE_SIZE, SCALE, VERSION};
+use crate::{
+    Model, Piece, Primitive, Texture, MAX_MODEL_BYTES, OBJECT_SIZE, PRIMITIVE_SIZE, SCALE, VERSION,
+};
 
 /// Guards against a piece tree deep enough to blow the stack. Real models are a
 /// handful of levels, so anything past this is corrupt or hostile.
 const MAX_DEPTH: usize = 64;
+
+/// How many faces [`smooth_normals`] may look at for one model, counting a face
+/// once for each corner it is looked at for. The most in the installed games is
+/// 140,452, in Tech Annihilation's `armmygalo.3do`. This many took at most 0.18
+/// seconds in a release build on an arm64 Mac that was busy with other work.
+const MAX_SMOOTHING: usize = 1 << 26;
 
 /// Two faces count as one smooth surface when their normals agree by at least
 /// this much, about 63 degrees apart. From `S3DOPiece::CalcNormals`.
@@ -53,6 +61,9 @@ pub enum Error {
     /// The root has a sibling, which has no parent to be a child of. The engine
     /// dereferences a null parent here.
     RootHasSibling,
+    /// Its pieces hold more than the caller has room for, or there is more to
+    /// smooth than [`MAX_SMOOTHING`].
+    TooLarge,
 }
 
 impl fmt::Display for Error {
@@ -85,33 +96,46 @@ impl fmt::Display for Error {
             Self::TooDeep => write!(f, "piece tree deeper than {MAX_DEPTH} levels"),
             Self::Cycle(offset) => write!(f, "object at offset {offset} is referenced twice"),
             Self::RootHasSibling => write!(f, "the root object has a sibling and no parent"),
+            Self::TooLarge => write!(f, "the model is larger than a unit can be"),
         }
     }
 }
 
 impl std::error::Error for Error {}
 
-/// Parse a `.3do` file.
+/// Parse a `.3do` file, which may hold up to [`MAX_MODEL_BYTES`].
 pub fn read(buf: &[u8]) -> Result<Model, Error> {
-    read_with(buf, false)
+    let mut left = MAX_MODEL_BYTES;
+    read_within(buf, &mut left)
+}
+
+/// [`read`] with a limit of the caller's. The bytes the model holds are taken off
+/// `left`, and it is refused when that is not enough. One `left` can be for
+/// several models. A model that is refused has used some of it too.
+pub fn read_within(buf: &[u8], left: &mut usize) -> Result<Model, Error> {
+    read_with(buf, false, left)
 }
 
 /// Parse a `.3do` file as Total Annihilation draws it. A thin plate there is two
 /// faces on the same corners, one for each side, and [`read`] keeps only the
-/// last of them, as the engine does.
-pub fn read_two_sided(buf: &[u8]) -> Result<Model, Error> {
-    read_with(buf, true)
+/// last of them, as the engine does. `left` is as in [`read_within`].
+pub fn read_two_sided_within(buf: &[u8], left: &mut usize) -> Result<Model, Error> {
+    read_with(buf, true, left)
 }
 
 /// What is being read of a file's faces, across all of its pieces.
-struct Faces {
+struct Faces<'a> {
     /// Keep a face that has the corners of another and faces the other way.
     two_sided: bool,
     /// How many were dropped as base plates.
     base_plates: usize,
+    /// What is left of [`MAX_SMOOTHING`].
+    smoothing: usize,
+    /// Bytes the rest of the model may hold, its faces and everything else.
+    left: &'a mut usize,
 }
 
-fn read_with(buf: &[u8], two_sided: bool) -> Result<Model, Error> {
+fn read_with(buf: &[u8], two_sided: bool, left: &mut usize) -> Result<Model, Error> {
     if buf.len() < OBJECT_SIZE {
         return Err(Error::TooShort {
             need: OBJECT_SIZE,
@@ -123,6 +147,8 @@ fn read_with(buf: &[u8], two_sided: bool) -> Result<Model, Error> {
     let mut faces = Faces {
         two_sided,
         base_plates: 0,
+        smoothing: MAX_SMOOTHING,
+        left,
     };
     let (root, sibling) = read_object(buf, 0, 0, &mut seen, true, &mut faces)?;
     if sibling != 0 {
@@ -187,7 +213,8 @@ fn read_object(
     let sibling = link_at(buf, pos + 44)?;
     let child = link_at(buf, pos + 48)?;
 
-    let name = cstr_at(buf, name_offset)?.to_ascii_lowercase();
+    take(faces.left, size_of::<Piece>())?;
+    let name = cstr_at(buf, name_offset, faces.left)?.to_ascii_lowercase();
 
     // The offsets are only read when the matching count is above zero, as the
     // engine does, so a stale pointer on an empty piece is not an error.
@@ -196,6 +223,7 @@ fn read_object(
             buf,
             count_at(buf, pos + 36, "vertex array offset")?,
             num_vertices,
+            faces.left,
         )?
     } else {
         Vec::new()
@@ -213,7 +241,7 @@ fn read_object(
     } else {
         Vec::new()
     };
-    smooth_normals(&mut primitives, vertices.len());
+    smooth_normals(&mut primitives, vertices.len(), &mut faces.smoothing)?;
 
     let mut children = Vec::new();
     let mut at = child;
@@ -242,7 +270,31 @@ fn room_for<T>(count: usize, size: usize, buf: &[u8]) -> Vec<T> {
     Vec::with_capacity(count.min(buf.len() / size))
 }
 
-fn read_vertices(buf: &[u8], at: usize, count: usize) -> Result<Vec<[f32; 3]>, Error> {
+/// Take `size` bytes off what is `left` for each of `count` things of `each` bytes in the
+/// file at `offset`, or for as many as it has there where the count is a wrong one.
+fn take_each(
+    left: &mut usize,
+    size: usize,
+    buf: &[u8],
+    (count, each, offset): (usize, usize, usize),
+) -> Result<(), Error> {
+    let there = count.min(buf.len().saturating_sub(offset) / each);
+    take(left, there.saturating_mul(size))
+}
+
+/// Take `bytes` off what is `left`.
+fn take(left: &mut usize, bytes: usize) -> Result<(), Error> {
+    *left = left.checked_sub(bytes).ok_or(Error::TooLarge)?;
+    Ok(())
+}
+
+fn read_vertices(
+    buf: &[u8],
+    at: usize,
+    count: usize,
+    left: &mut usize,
+) -> Result<Vec<[f32; 3]>, Error> {
+    take_each(left, size_of::<[f32; 3]>(), buf, (count, 12, at))?;
     let mut out = room_for(count, 12, buf);
     for i in 0..count {
         let v = at + i * 12;
@@ -255,6 +307,11 @@ fn read_vertices(buf: &[u8], at: usize, count: usize) -> Result<Vec<[f32; 3]>, E
     Ok(out)
 }
 
+/// What [`read_within`] counts for a corner of a face: an index and a normal, the
+/// index again to find faces on the same corners, and the face's own number to
+/// smooth it.
+pub const CORNER_BYTES: usize = 28;
+
 /// Reads the faces the engine would draw. Three of its four load-time culls are
 /// here, each one a face it never renders, and each one noted with why.
 fn read_primitives(
@@ -266,6 +323,8 @@ fn read_primitives(
     piece: &str,
     faces: &mut Faces,
 ) -> Result<Vec<Primitive>, Error> {
+    let listed = (count, PRIMITIVE_SIZE, at);
+    take_each(faces.left, size_of::<Primitive>(), buf, listed)?;
     let mut out: Vec<Primitive> = room_for(count, PRIMITIVE_SIZE, buf);
     // Duplicate faces with different textures are how 3do models animate. The
     // engine draws only the last of a set, so the earlier one is replaced in
@@ -294,6 +353,7 @@ fn read_primitives(
             continue;
         }
 
+        take_each(faces.left, CORNER_BYTES, buf, (num_indices, 2, index_array))?;
         let mut indices = room_for(num_indices, 2, buf);
         for c in 0..num_indices {
             let index = u16_at(buf, index_array + c * 2)? as u32;
@@ -310,7 +370,7 @@ fn read_primitives(
         let texture = if texture_offset == 0 {
             Texture::Palette(palette)
         } else {
-            Texture::Name(cstr_at(buf, texture_offset)?.to_ascii_lowercase())
+            Texture::Name(cstr_at(buf, texture_offset, faces.left)?.to_ascii_lowercase())
         };
 
         // The engine negates the cross product of the first two edges, the
@@ -379,13 +439,21 @@ fn is_base_plate(primitive: &Primitive, vertices: &[[f32; 3]]) -> bool {
 
 /// Averages each corner's normal over the faces meeting there, skipping any
 /// that turn away too sharply. Without this a model looks faceted, and the
-/// file has no normals of its own for a consumer to fall back on.
-fn smooth_normals(primitives: &mut [Primitive], num_vertices: usize) {
+/// file has no normals of its own for a consumer to fall back on. How many faces
+/// that is to look at is taken off `most` first.
+fn smooth_normals(
+    primitives: &mut [Primitive],
+    num_vertices: usize,
+    most: &mut usize,
+) -> Result<(), Error> {
     let mut faces_at: Vec<Vec<usize>> = vec![Vec::new(); num_vertices];
     for (i, primitive) in primitives.iter().enumerate() {
         for &index in &primitive.indices {
             faces_at[index as usize].push(i);
         }
+    }
+    for &index in primitives.iter().flat_map(|p| &p.indices) {
+        take(most, faces_at[index as usize].len())?;
     }
 
     let face_normals: Vec<[f32; 3]> = primitives.iter().map(|p| p.normal).collect();
@@ -402,6 +470,7 @@ fn smooth_normals(primitives: &mut [Primitive], num_vertices: usize) {
         }
         primitive.vertex_normals = smoothed;
     }
+    Ok(())
 }
 
 /// Box around every piece that has geometry, in model space. `None` when the
@@ -428,7 +497,7 @@ fn bounds(piece: &Piece, parent: [f32; 3]) -> Option<([f32; 3], [f32; 3])> {
     extent
 }
 
-fn cstr_at(buf: &[u8], offset: usize) -> Result<String, Error> {
+fn cstr_at(buf: &[u8], offset: usize, left: &mut usize) -> Result<String, Error> {
     if offset >= buf.len() {
         return Err(Error::OutOfBounds {
             what: "string",
@@ -439,7 +508,13 @@ fn cstr_at(buf: &[u8], offset: usize) -> Result<String, Error> {
         .iter()
         .position(|&b| b == 0)
         .ok_or(Error::UnterminatedString(offset))?;
-    Ok(String::from_utf8_lossy(&buf[offset..offset + end]).into_owned())
+    let text = &buf[offset..offset + end];
+    // Before it is copied. What is no text becomes a character of three bytes.
+    for chunk in text.utf8_chunks() {
+        let wrong = if chunk.invalid().is_empty() { 0 } else { 3 };
+        take(left, chunk.valid().len() + wrong)?;
+    }
+    Ok(String::from_utf8_lossy(text).into_owned())
 }
 
 fn i32_at(buf: &[u8], offset: usize) -> Result<i32, Error> {
@@ -523,4 +598,39 @@ fn component_min(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
 
 fn component_max(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
     [a[0].max(b[0]), a[1].max(b[1]), a[2].max(b[2])]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Three faces meet at each of a cube's eight corners, and each of its six
+    /// faces has four.
+    #[test]
+    fn a_model_with_more_to_smooth_than_its_limit_is_refused() {
+        let sides = [
+            [0, 1, 3, 2],
+            [4, 6, 7, 5],
+            [0, 4, 5, 1],
+            [2, 3, 7, 6],
+            [0, 2, 6, 4],
+            [1, 5, 7, 3],
+        ];
+        let cube = sides.map(|corners| Primitive {
+            indices: corners.to_vec(),
+            texture: Texture::Palette(0),
+            normal: [0.0, 1.0, 0.0],
+            vertex_normals: Vec::new(),
+        });
+        let looks = 6 * 4 * 3;
+        let mut most = looks + 5;
+        let mut faces = cube.clone();
+        assert_eq!(smooth_normals(&mut faces, 8, &mut most), Ok(()));
+        assert_eq!(most, 5);
+        assert!(faces.iter().all(|face| face.vertex_normals.len() == 4));
+
+        most = looks - 1;
+        let refused = smooth_normals(&mut cube.clone(), 8, &mut most);
+        assert_eq!(refused, Err(Error::TooLarge));
+    }
 }

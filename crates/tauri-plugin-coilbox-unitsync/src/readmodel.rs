@@ -27,6 +27,9 @@ const READ_MODEL_TIMEOUT: Duration = Duration::from_secs(20);
 /// and as much as one of those again for whatever a library prints.
 const MOST_OUTPUT: u64 = 3 * MAX_MODEL_BYTES as u64;
 
+/// Characters of an error that are shown.
+const MOST_WORDS: usize = 1000;
+
 const STOPPED: &str = "the model stopped the reader";
 const TOO_LARGE: &str = "the model is larger than a unit can be";
 
@@ -118,11 +121,21 @@ fn ask(
 fn next_frame(output: &mut BufReader<Take<ChildStdout>>, token: &str) -> Result<Vec<u8>, String> {
     match protocol::read_reply_within(output, token, MAX_MODEL_BYTES) {
         Ok(Some((head, payload))) if head.code == 0 => Ok(payload),
-        Ok(Some((_, error))) => Err(String::from_utf8_lossy(&error).into_owned()),
+        Ok(Some((_, error))) => Err(words(&error)),
         Err(e) if e.kind() == ErrorKind::FileTooLarge => Err(TOO_LARGE.to_string()),
         Ok(None) | Err(_) if output.get_ref().limit() == 0 => Err(TOO_LARGE.to_string()),
         Ok(None) | Err(_) => Err(STOPPED.to_string()),
     }
+}
+
+/// The start of what the reader says is wrong, for the drawer to show.
+fn words(error: &[u8]) -> String {
+    // No character takes more than four bytes.
+    let start = &error[..error.len().min(4 * MOST_WORDS)];
+    String::from_utf8_lossy(start)
+        .chars()
+        .take(MOST_WORDS)
+        .collect()
 }
 
 #[cfg(all(test, unix))]
@@ -200,6 +213,16 @@ mod tests {
         let error = frame(1, 11, "not a model");
         let worker = StandIn::new(&format!("cat > /dev/null\n{error}\nexit 1"));
         assert_eq!(worker.asked(LONG), Err("not a model".to_string()));
+    }
+
+    #[test]
+    fn a_long_error_is_cut() {
+        for letter in ["a", "é", "🙂"] {
+            let long = letter.repeat(MOST_WORDS + 5);
+            let error = frame(1, long.len(), &long);
+            let worker = StandIn::new(&format!("cat > /dev/null\n{error}\nexit 1"));
+            assert_eq!(worker.asked(LONG), Err(letter.repeat(MOST_WORDS)));
+        }
     }
 
     #[test]

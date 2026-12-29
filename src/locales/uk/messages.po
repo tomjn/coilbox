@@ -541,6 +541,12 @@ msgstr "{ \"id\": \"…\" } або залиште порожнім"
 msgid "{0, plural, one {(and # more)} other {(and # more)}}"
 msgstr "{0, plural, one {(і ще #)} few {(і ще #)} many {(і ще #)} other {(і ще #)}}"
 
+#. placeholder {0}: spots.length
+#: src/mapconv/pages/components/MetalTotal.tsx
+#, fuzzy
+msgid "{0, plural, one {{amount} metal in # spot} other {{amount} metal in # spots}}"
+msgstr "{0, plural, one {{amount} металу в # точці} few {{amount} металу в # точках} many {{amount} металу в # точках} other {{amount} металу в # точках}}"
+
 #. placeholder {0}: preview.length
 #. placeholder {0}: rangeRows.length
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
@@ -1885,6 +1891,13 @@ msgstr "{0} зайвих копій"
 #, fuzzy
 msgid "{0} loads none of your widgets."
 msgstr "{0} не завантажує жодного з ваших віджетів."
+
+#. placeholder {0}: amountText(incomeOf(total, chosen.extractsMetal))
+#. placeholder {1}: chosen.name
+#: src/mapconv/pages/components/MetalTotal.tsx
+#, fuzzy
+msgid "{0} metal a second from all of them with {1}"
+msgstr "{0} металу за секунду з усіх разом із {1}"
 
 #. placeholder {0}: index + 1
 #. placeholder {1}: lines.length
@@ -4239,6 +4252,12 @@ msgstr "{icons, plural, one {Надіслано # іконку мапи.} few {�
 #, fuzzy
 msgid "{ids} won"
 msgstr "Перемога: {ids}"
+
+#. placeholder {0}: chosen.name
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
+msgid "{income} metal a second with {0}"
+msgstr "{income} металу за секунду з {0}"
 
 #: src/play/presetParts.ts
 #, fuzzy
@@ -10997,6 +11016,11 @@ msgstr "Рядок, що вже має фіксоване число, лишає
 #, fuzzy
 msgid "A search query"
 msgstr "Пошуковий запит"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
+msgid "a second"
+msgstr "за секунду"
 
 #: src/mapconv/overlayFiles.ts
 msgid "A second overlay with the key {key} was not written. Each overlay needs a key of its own."
@@ -21850,7 +21874,9 @@ msgstr "Не вдалося прочитати зображення гри, то
 msgid "Could not read the game's bitmaps, so effects are drawn as a plain round sprite: {reason}"
 msgstr "Не вдалося прочитати зображення гри, тому ефекти малюються простим круглим спрайтом: {reason}"
 
+#. placeholder {0}: choice.error
 #. placeholder {0}: defs.error
+#: src/mapconv/pages/components/ExtractorFields.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "Could not read the game's units: {0}"
@@ -26704,6 +26730,11 @@ msgstr "Розпакування…"
 msgid "Extraction depth"
 msgstr "Глибина видобування"
 
+#: src/mapconv/pages/components/ExtractorFields.tsx
+#, fuzzy
+msgid "Extractor"
+msgstr "Екстрактор"
+
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Extractor radius"
@@ -28854,6 +28885,11 @@ msgstr "Версія гри"
 #, fuzzy
 msgid "Game whose bindings to show"
 msgstr "Гра, сполучення клавіш якої показати"
+
+#: src/mapconv/pages/components/ExtractorFields.tsx
+#, fuzzy
+msgid "Game whose extractors to use"
+msgstr "Гра, чиї екстрактори використовуються"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -31733,6 +31769,7 @@ msgstr "Додати мій найкращий результат текстом
 msgid "Includes all imported Lua, which can change any unit."
 msgstr "Містить увесь імпортований Lua, який може змінити будь-який юніт."
 
+#: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Income"
@@ -31742,6 +31779,11 @@ msgstr "Дохід"
 #, fuzzy
 msgid "Income energy for {who}"
 msgstr "Дохід енергії для {who}"
+
+#: src/mapconv/pages/components/ExtractorFields.tsx
+#, fuzzy
+msgid "Income is before any bonus from the game."
+msgstr "Дохід вказано без будь-яких бонусів гри."
 
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -39094,6 +39136,7 @@ msgstr "немає гри"
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
 #: src/lego/pages/components/UnitGamePicker.tsx
 #: src/lego/pages/ProjectsPage.tsx
+#: src/mapconv/pages/components/ExtractorFields.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #: src/play/pages/components/GameOptionsPanel.tsx
 #: src/scenario/pages/components/SetupPanel.tsx
@@ -46967,6 +47010,7 @@ msgid "Reading games"
 msgstr "Читання ігор"
 
 #: src/content/pages/KeybindsSection.tsx
+#: src/mapconv/pages/components/ExtractorFields.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "Reading games..."
@@ -47259,6 +47303,11 @@ msgstr "Читання назв юнітів…"
 #, fuzzy
 msgid "Reading units"
 msgstr "Читання юнітів"
+
+#: src/mapconv/pages/components/ExtractorFields.tsx
+#, fuzzy
+msgid "Reading units..."
+msgstr "Читання одиниць..."
 
 #: src/hub/pages/ItemPage.tsx
 #, fuzzy
@@ -54495,8 +54544,28 @@ msgstr "Точка {number} на X {x}, Z {z} має замало місця д�
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "Spot {number} at X {x}, Z {z} has too little water for any metal extractor of {game}."
+msgstr "Точка {number} на X {x}, Z {z} має замало води для будь-якого екстрактора металу з {game}."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is in water too deep for any metal extractor of {game}."
+msgstr "Точка {number} на X {x}, Z {z} лежить у надто глибокій воді для будь-якого екстрактора металу з {game}."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is on ground too steep for any metal extractor of {game}."
+msgstr "Точка {number} на X {x}, Z {z} лежить на надто крутому схилі для будь-якого екстрактора металу з {game}."
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} is outside the map, so it cannot be written to the metal map."
 msgstr "Точка {number} на X {x}, Z {z} лежить поза мапою, тож її не можна записати на карту металу."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is too near the map's edge for any metal extractor of {game}."
+msgstr "Точка {number} на X {x}, Z {z} лежить надто близько до краю мапи для будь-якого екстрактора металу з {game}."
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy

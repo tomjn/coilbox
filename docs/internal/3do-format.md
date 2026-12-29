@@ -91,6 +91,8 @@ There is no writer and there will not be one. Editing a `.3do` ends in saving an
 
 Anything the engine would read past the end of its own arrays for is an error instead, because a viewer cannot tell a silently empty model from a working one.
 
+`read` refuses a model larger than 64 MiB, counted by what its pieces hold once they are read. `read_within` takes the limit from the caller.
+
 ### Testing against real models
 
 No `.3do` is checked in. Every installed game's models descend from Total Annihilation's, which are not ours to redistribute, so the tests synthesise files byte by byte and pin one real parse by its hash.
@@ -99,8 +101,8 @@ To run the corpus test, extract the models from the games and point `COILBOX_3DO
 
 ```sh
 mkdir -p /tmp/3do && cd /tmp/3do
-unzip -o -d ba ~/.spring/games/balanced_annihilation-v15.9.8.sdz '*.3do'
-COILBOX_3DO_CORPUS=/tmp/3do cargo test -p coilbox-3do
+unzip -o -d balanced_annihilation ~/.spring/games/balanced_annihilation-v15.9.8.sdz '*.3do'
+COILBOX_3DO_CORPUS=/tmp/3do cargo test -p coilbox-3do -- --ignored --nocapture
 ```
 
 Without the variable the test does nothing, so CI never needs the files.

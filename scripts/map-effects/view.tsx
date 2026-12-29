@@ -9,11 +9,13 @@ import { loadLocale } from "@/i18n";
 import { registeredCanvases } from "@/lib/renderStats";
 import {
   findSpots,
+  look,
   POSES,
   type PoseName,
   pose,
   queryMap,
   runChevrons,
+  type Spot,
   sleep,
   viewControls,
 } from "../map-frame-timing/shared";
@@ -103,10 +105,10 @@ async function open(focus: (nodeId: string) => void) {
 
 /**
  * Draws one moment twice, in full and from the saved picture of the still map,
- * and says how the two differ and what each took. See compare.mjs. All in one task, so no effect
- * moves between the draws.
+ * and says how the two differ and what each took. See compare.mjs. All in one
+ * task, so no effect moves between the draws.
  */
-function compare(name: PoseName) {
+function compare(at: PoseName | Spot) {
   const [view] = registeredCanvases();
   if (!view?.renderEffects) throw new Error("the view saves no picture");
   if (run && map) runChevrons(map);
@@ -123,7 +125,8 @@ function compare(name: PoseName) {
     gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
     return rgba;
   };
-  pose(name, over);
+  if (typeof at === "string") pose(at, over);
+  else look(at);
   const full = read(view.render);
   const fullCost = cost();
   const again = read(view.render);
