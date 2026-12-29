@@ -76,6 +76,7 @@ fn the_shared_cases_have_the_heights_they_should() {
             patches,
             paint: None,
             strokes: None,
+            materials: Vec::new(),
             landforms: Vec::new(),
         };
         let size = (case.heights[0].len(), case.heights.len());

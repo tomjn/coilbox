@@ -30,6 +30,7 @@ import {
   type GroundBrush,
   useGroundBrush,
 } from "./useGroundBrush";
+import { IDLE } from "./usePaintBrush";
 
 /** How far apart a round brush works within one frame, as a share of the radius. */
 const ROUND_SPACING = 0.25;
@@ -65,6 +66,8 @@ export interface SculptBrush extends GroundBrush<ShapeName> {
     material: string;
     /** How much of it there is in the middle of the brush, from 0 to 1. */
     strength: number;
+    /** Whether the material can be shown and laid down yet. No stroke starts before that. */
+    ready: boolean;
   } | null;
   onStroke: (moves: StrokeMoves, paint: PaintMoves | null) => void;
   /** The end of the range that held a stroke back, or null, once it is over. */
@@ -107,6 +110,7 @@ export function useSculptBrush(opts: SculptBrush): void {
       if (shiftKey || to === null) return null;
       target = to;
     }
+    if (paint && !paint.ready) return IDLE;
     const stroke = new Stroke(under, changes, bare.words);
     const map = { width: opts.worldWidth, height: opts.worldHeight };
     const paints =
