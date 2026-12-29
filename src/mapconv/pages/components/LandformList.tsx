@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { landformsOf } from "../../landformEdits";
+import { landformName, landformsOf } from "../../landformEdits";
 import type { Landform, MapDoc } from "../../mapDoc";
 import type { RampToolState } from "./rampToolContext";
 import { ListRow, ToolButton } from "./ToolButtons";
@@ -10,16 +10,11 @@ interface NamedLandform {
   name: string;
 }
 
-/** The ramps and paths, each with its name, which is its number from the bottom. */
-export function useNamedLandforms(doc: MapDoc): NamedLandform[] {
-  const { t } = useLingui();
-  return landformsOf(doc).map((landform, n) => {
-    const number = n + 1;
-    const name =
-      landform.kind === "ramp" ? t`Ramp ${number}` : t`Path ${number}`;
-    return { landform, name };
-  });
-}
+/** The ramps and paths, each with its name. */
+export const namedLandforms = (doc: MapDoc): NamedLandform[] =>
+  landformsOf(doc).map((landform, n) => ({
+    ...{ landform, name: landformName(landform, n) },
+  }));
 
 /** The ramps and paths with the top one first, in the panels of both tools. */
 export function LandformList({

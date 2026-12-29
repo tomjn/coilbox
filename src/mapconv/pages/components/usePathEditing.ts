@@ -25,6 +25,7 @@ import type { Heights } from "../../playability";
 import { heightOn } from "../../strokeHeights";
 import { LIFT_ELMOS } from "./boxLayer";
 import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
+import { END_ELMOS } from "./landformLayer";
 import { asPress, keyTaken, onEscape } from "./toolKeys";
 import { toSegment } from "./useBoxEditing";
 
@@ -126,14 +127,28 @@ export function usePathEditing(opts: PathEditing): void {
       };
     };
 
-    /** What is under the pointer: a point or the line of the selected path first, and then
-     *  the top path there. */
+    /** Which of these points the pointer is on or near, or null. */
+    const pointAt = (
+      event: PointerEvent,
+      points: readonly MapPoint[],
+    ): number | null => {
+      const here = { x: event.clientX, y: event.clientY };
+      const near = nearestWithin(points.map(screenOf), here, PICK_RADIUS_PX);
+      if (near !== null) return near;
+      // Close up its disc is larger than that.
+      const at = groundUnder(event, pointerOnGround);
+      const flat = ({ x, z }: MapPoint) => ({ x, y: z });
+      return at && nearestWithin(points.map(flat), flat(at), END_ELMOS);
+    };
+
+    /** What is under the pointer: a point or the line of the selected path first, then the
+     *  top path there, and then one with a point near it. */
     const partAt = (event: PointerEvent) => {
       const { paths, selected } = latest.current;
       const here = { x: event.clientX, y: event.clientY };
       const own = paths.find(({ id }) => id === selected);
       if (own) {
-        const n = nearestWithin(own.points.map(screenOf), here, PICK_RADIUS_PX);
+        const n = pointAt(event, own.points);
         if (n !== null) return { id: own.id, part: n };
         const { pieces } = pathPieces(own);
         const line = pieces.slice(0, 1).map(({ from }) => screenOf(from));
@@ -145,18 +160,16 @@ export function usePathEditing(opts: PathEditing): void {
         }
       }
       const at = groundUnder(event, pointerOnGround);
-      const under = at && landformAt(paths, at);
+      const under =
+        (at && landformAt(paths, at)) ??
+        paths.findLast((path) => pointAt(event, path.points) !== null);
       return under ? { id: under.id, part: "middle" as const } : null;
     };
 
     /** Whether the pointer is on the point that was added last. */
     const isOnLast = (event: PointerEvent) => {
       const { last } = latest.current;
-      const here = { x: event.clientX, y: event.clientY };
-      return (
-        last !== null &&
-        nearestWithin([screenOf(last)], here, PICK_RADIUS_PX) !== null
-      );
+      return last !== null && pointAt(event, [last]) !== null;
     };
 
     const onDown = (event: PointerEvent) => {
