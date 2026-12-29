@@ -2810,6 +2810,10 @@ export default function CompilePage() {
     worldHeight: textureInfo?.height ?? 0,
     groundAt,
     symmetry,
+    onTurn:
+      tool.id === SELECT_TOOL_ID && mapDoc.ready
+        ? (line) => changeDoc({ ...mapDoc.doc, symmetry: line })
+        : undefined,
   });
 
   // The author's Water choice for the 3D view. A blank Min height on a new map

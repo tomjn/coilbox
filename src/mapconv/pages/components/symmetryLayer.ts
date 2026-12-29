@@ -4,17 +4,19 @@
  * A mirror's axis is a dashed line over the ground, which follows the terrain
  * under it as the metal layer's rings do (`metalLayer.ts`). A half turn or a
  * quarter turn has no line, so it is a dashed ring at the map's centre. A symmetry in a
- * ring (issue #7371) has a line on each side of every slice, and a number in each. All
- * ignore depth, so an axis behind a ridge can still be found.
+ * ring (issue #7371) has a line on each side of every slice, and a number in each. A line at
+ * any angle (issue #7372) can have a handle at each end to turn it by. All ignore depth, so
+ * an axis behind a ridge can still be found.
  */
 
 import * as THREE from "three";
 
 import { labelPixelSize } from "@/lego/pages/components/labelSize";
 import type { MapScene3D } from "@/lib/mapScene";
-import { axisOf, type Symmetry, sliceMiddles } from "../../symmetry";
+import type { MapPoint } from "../../mapDoc";
+import { axisOf, isLine, type Symmetry, sliceMiddles } from "../../symmetry";
 import { elmoLabel, hideLabel } from "./markLabel";
-import { markLine, piecesOf } from "./markLine";
+import { AXIS, markDisc, markLine, piecesOf } from "./markLine";
 import type { StartPos } from "./useStartPositionMarkers";
 
 /** What the axis is drawn under, so it can be found as one thing. */
@@ -31,6 +33,9 @@ const SAMPLE_ELMOS = 32;
  *  across on an 8192 elmo map. */
 const CENTRE_FRACTION = 1 / 40;
 const RING_SEGMENTS = 48;
+
+/** The radius of a handle, as a fraction of the map's shorter side for the same reason. */
+const HANDLE_FRACTION = 1 / 80;
 
 /** Between the numbers of two slices, in pixels. */
 const NUMBER_GAP = 4;
@@ -84,10 +89,18 @@ export interface SymmetryLayerDeps {
   groundAt: (pos: StartPos) => number;
 }
 
+/** What a line is turned by, at one of its ends. */
+export interface LineHandle {
+  object: THREE.Object3D;
+  at: MapPoint;
+}
+
 export interface SymmetryLayer {
   /** Draw this kind's axis, replacing what was drawn before. `none` draws
-   *  nothing, which is how the layer is off. */
-  draw: (symmetry: Symmetry) => void;
+   *  nothing, which is how the layer is off. A line `turns` where it has handles. */
+  draw: (symmetry: Symmetry, turns?: boolean) => void;
+  /** Those that are drawn now. */
+  handles: () => readonly LineHandle[];
   dispose: () => void;
 }
 
@@ -100,10 +113,12 @@ export function createSymmetryLayer(deps: SymmetryLayerDeps): SymmetryLayer {
   handle.scene.add(root);
 
   let owned: (() => void)[] = [];
+  let handles: LineHandle[] = [];
   const clear = () => {
     root.clear();
     for (const free of owned) free();
     owned = [];
+    handles = [];
   };
 
   /** A line through these points, in the root's elmos. */
@@ -143,8 +158,22 @@ export function createSymmetryLayer(deps: SymmetryLayerDeps): SymmetryLayer {
     });
   };
 
+  const addHandles = (ends: readonly MapPoint[]) => {
+    const radius = Math.min(worldWidth, worldHeight) * HANDLE_FRACTION;
+    const { make, dispose } = markDisc(radius, AXIS, 24);
+    owned.push(dispose);
+    handles = ends.map((at) => {
+      const object = make();
+      object.name = "symmetry-handle";
+      object.position.set(...place(at.x, at.z));
+      root.add(object);
+      return { object, at };
+    });
+  };
+
   return {
-    draw: (symmetry) => {
+    handles: () => handles,
+    draw: (symmetry, turns = false) => {
       clear();
       const axis = axisOf(symmetry, worldWidth, worldHeight);
       for (const [from, to] of axis.lines) {
@@ -174,6 +203,7 @@ export function createSymmetryLayer(deps: SymmetryLayerDeps): SymmetryLayer {
         line(ring);
       }
       numbers(symmetry);
+      if (turns && isLine(symmetry)) addHandles(axis.lines.flat());
       handle.render();
     },
     dispose: () => {

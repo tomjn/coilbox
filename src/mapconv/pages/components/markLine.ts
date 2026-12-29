@@ -15,6 +15,7 @@ import type { MapScene3D } from "@/lib/mapScene";
 const EDGE = 0x111111;
 const WHITE = 0xffffff;
 const GREEN = 0x86efac;
+export const AXIS = 0x67e8f9;
 
 /** One of the lines on top of each other that make a mark. */
 interface Stroke {
@@ -60,7 +61,7 @@ const COPY_DASH = { length: 40, share: 0.6, pixels: 14 };
 /** The marks, each drawn over those before it. */
 export const MARKS = {
   axis: {
-    strokes: line(0x67e8f9, 2, 4, true),
+    strokes: line(AXIS, 2, 4, true),
     dash: { length: 107, share: 0.6, pixels: 24 },
   },
   newSize: { strokes: line(0xfacc15, 3, 6) },
