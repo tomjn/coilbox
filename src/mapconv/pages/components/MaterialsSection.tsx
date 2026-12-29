@@ -46,6 +46,7 @@ export function MaterialsSection({
     { value: "pebbles", label: t`Pebbles` },
     { value: "ground", label: t`Ground` },
     { value: "shore", label: t`Shore` },
+    { value: "none", label: t`None` },
   ];
 
   const option = (material: Material) => ({
