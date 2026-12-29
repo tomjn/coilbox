@@ -99,6 +99,7 @@ const IMPORTED: Inspection = {
   mirroredMetal: null,
   longFeatureNames: [],
   seaPaint: { light: [1, 1, 1], tint: [30, 5, 0], cover: 0.2 },
+  decompiled: false,
 };
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
