@@ -79,7 +79,11 @@ export function copiedChanges(
 
 /** How far inside the kept side a place is, from the middle of the map, as `Rule::inside` in
  *  `mirror.rs` has it. Below 0 outside it. */
-function inside({ symmetry, keep }: KeepSide, x: number, z: number): number {
+export function insideSide(
+  { symmetry, keep }: KeepSide,
+  x: number,
+  z: number,
+): number {
   if (symmetry === "quarterTurn" || symmetry === "bothMirrors")
     return Math.min(
       keep === "northEast" || keep === "southEast" ? x : -x,
@@ -242,7 +246,7 @@ export function mirroredChanges(
   const valueAt = ({ x, z }: MapPoint) =>
     changes[(z / STEP) * width + x / STEP];
   const weightOf = ({ x, z }: MapPoint) =>
-    shareOf(inside(rule, x - worldWidth / 2, z - worldHeight / 2), blend);
+    shareOf(insideSide(rule, x - worldWidth / 2, z - worldHeight / 2), blend);
 
   /** The value of a place on the kept side, which its copies get too. */
   const keptValue = (p: MapPoint): number => {

@@ -18,7 +18,8 @@ import { offsetOf, turnOf, UNTURNED } from "./tileTurn";
 export const STEP = 8;
 /** The samples along a side of the squares that the changes are kept in. */
 export const SQUARE = 64;
-const PER_ELMO = 64;
+/** A change is kept in so many parts of an elmo. */
+export const PER_ELMO = 64;
 /** More than rounding leaves over, in elmos. */
 const HELD_BY = 1e-6;
 
