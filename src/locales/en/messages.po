@@ -1219,6 +1219,11 @@ msgstr "{0, plural, one {# wreck} other {# wrecks}}"
 msgid "{0, plural, one {# zone} other {# zones}}"
 msgstr "{0, plural, one {# zone} other {# zones}}"
 
+#. placeholder {0}: faults.length
+#: src/mapconv/problems.ts
+msgid "{0, plural, one {A square of the sculpted ground cannot be read: {why}} other {# squares of the sculpted ground cannot be read: {why}}}"
+msgstr "{0, plural, one {A square of the sculpted ground cannot be read: {why}} other {# squares of the sculpted ground cannot be read: {why}}}"
+
 #. placeholder {0}: group.paletteModels.length
 #: src/content/pages/components/Convert3doDrawer.tsx
 msgid "{0, plural, one {across # model} other {across # models}}"
@@ -15267,6 +15272,10 @@ msgstr "Clear filters"
 msgid "Clear record"
 msgstr "Clear record"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "Clear sculpting"
+msgstr "Clear sculpting"
+
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
@@ -20626,6 +20635,7 @@ msgstr "Ellipsoid"
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "elmos"
 msgstr "elmos"
@@ -24639,6 +24649,10 @@ msgstr "Hold position"
 msgid "Hold Shift and drag to draw a box. Beside the map, each side's units in the box are counted with what they are worth in metal, as the match plays. A unit still being built counts for the part that is built, and a unit in a transport counts where its transport is. Escape clears the box."
 msgstr "Hold Shift and drag to draw a box. Beside the map, each side's units in the box are counted with what they are worth in metal, as the match plays. A unit still being built counts for the part that is built, and a unit in a transport counts where its transport is. Escape clears the box."
 
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Hold the button down on the ground to raise or lower it."
+msgstr "Hold the button down on the ground to raise or lower it."
+
 #: src/scenario/pages/components/ObjectivePanel.tsx
 msgid "Hold the landing pad for two minutes"
 msgstr "Hold the landing pad for two minutes"
@@ -28506,6 +28520,11 @@ msgstr "Low end must be between 0 and the height."
 msgid "Low values make cliffs look jagged."
 msgstr "Low values make cliffs look jagged."
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgctxt "the ground"
+msgid "Lower"
+msgstr "Lower"
+
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -30785,6 +30804,22 @@ msgstr "Needs a heightmap, a Min height and a Max height, under Terrain."
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Needs a heightmap, under Terrain."
 msgstr "Needs a heightmap, under Terrain."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Needs a Max height above the Min height, under Terrain."
+msgstr "Needs a Max height above the Min height, under Terrain."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Needs a Max height, under Terrain."
+msgstr "Needs a Max height, under Terrain."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Needs a Min height and a Max height, under Terrain."
+msgstr "Needs a Min height and a Max height, under Terrain."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Needs a Min height, under Terrain."
+msgstr "Needs a Min height, under Terrain."
 
 #: src/scenario/pages/components/registries.ts
 msgid "Needs a name"
@@ -37679,6 +37714,7 @@ msgid "Radar stealth"
 msgstr "Radar stealth"
 
 #: src/lego/pages/components/ShapeFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 msgid "Radius"
 msgstr "Radius"
 
@@ -37727,6 +37763,11 @@ msgid "Rainbow"
 msgstr "Rainbow"
 
 #: src/placement/TerrainControls.tsx
+msgid "Raise"
+msgstr "Raise"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgctxt "the ground"
 msgid "Raise"
 msgstr "Raise"
 
@@ -41376,6 +41417,10 @@ msgstr "Scrub the action"
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Scrub the script preview"
 msgstr "Scrub the script preview"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Sculpt"
+msgstr "Sculpt"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Sea"
@@ -45181,6 +45226,7 @@ msgstr "Stream messages"
 
 #: src/lego/pages/components/JoinedTo.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 msgid "Strength"
 msgstr "Strength"
 
@@ -54710,6 +54756,10 @@ msgstr "What shape to write the export as"
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 msgid "What the {scope} collection of {projectName} compiles to on top of {gameName}. Built from the project every time it is opened, so there is nothing here to save."
 msgstr "What the {scope} collection of {projectName} compiles to on top of {gameName}. Built from the project every time it is opened, so there is nothing here to save."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "What the brush does"
+msgstr "What the brush does"
 
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 msgid "What the compiler chose"

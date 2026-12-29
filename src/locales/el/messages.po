@@ -1474,6 +1474,12 @@ msgstr "{0, plural, one {# συντρίμμι} other {# συντρίμμια}}"
 msgid "{0, plural, one {# zone} other {# zones}}"
 msgstr "{0, plural, one {# ζώνη} other {# ζώνες}}"
 
+#. placeholder {0}: faults.length
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "{0, plural, one {A square of the sculpted ground cannot be read: {why}} other {# squares of the sculpted ground cannot be read: {why}}}"
+msgstr "{0, plural, one {Ένα τετράγωνο του διαμορφωμένου εδάφους δεν μπορεί να διαβαστεί: {why}} other {# τετράγωνα του διαμορφωμένου εδάφους δεν μπορούν να διαβαστούν: {why}}}"
+
 #. placeholder {0}: group.paletteModels.length
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -18838,6 +18844,11 @@ msgstr "Καθαρισμός φίλτρων"
 msgid "Clear record"
 msgstr "Διαγραφή ιστορικού"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Clear sculpting"
+msgstr "Καθαρισμός διαμόρφωσης"
+
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
@@ -25409,6 +25420,7 @@ msgstr "Ελλειψοειδές"
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "elmos"
@@ -30359,6 +30371,11 @@ msgstr "Κράτηση θέσης"
 msgid "Hold Shift and drag to draw a box. Beside the map, each side's units in the box are counted with what they are worth in metal, as the match plays. A unit still being built counts for the part that is built, and a unit in a transport counts where its transport is. Escape clears the box."
 msgstr "Κρατήστε το Shift και σύρετε για να σχεδιάσετε ένα πλαίσιο. Δίπλα στον χάρτη μετριούνται οι μονάδες κάθε πλευράς μέσα στο πλαίσιο και η αξία τους σε μέταλλο, όσο παίζει ο αγώνας. Μια μονάδα που κατασκευάζεται ακόμη μετρά κατά το μέρος που έχει κατασκευαστεί, και μια μονάδα μέσα σε μεταφορικό μετρά εκεί που βρίσκεται το μεταφορικό. Το Escape καθαρίζει το πλαίσιο."
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Hold the button down on the ground to raise or lower it."
+msgstr "Κράτησε πατημένο το κουμπί πάνω στο έδαφος για να το ανυψώσεις ή να το χαμηλώσεις."
+
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #, fuzzy
 msgid "Hold the landing pad for two minutes"
@@ -35128,6 +35145,12 @@ msgstr "Το κάτω άκρο πρέπει να είναι μεταξύ 0 κα�
 msgid "Low values make cliffs look jagged."
 msgstr "Με χαμηλές τιμές οι γκρεμοί φαίνονται οδοντωτοί."
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Lower"
+msgstr "Χαμήλωμα"
+
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -37925,6 +37948,26 @@ msgstr "Χρειάζεται χάρτη ύψους, Ελάχ. ύψος και Μ
 #, fuzzy
 msgid "Needs a heightmap, under Terrain."
 msgstr "Χρειάζεται χάρτη ύψους, στο Έδαφος."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Max height above the Min height, under Terrain."
+msgstr "Χρειάζεται Μέγ. ύψος πάνω από το Ελάχ. ύψος, στο Έδαφος."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Max height, under Terrain."
+msgstr "Χρειάζεται Μέγ. ύψος, στο Έδαφος."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Min height and a Max height, under Terrain."
+msgstr "Χρειάζεται Ελάχ. ύψος και Μέγ. ύψος, στο Έδαφος."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Min height, under Terrain."
+msgstr "Χρειάζεται Ελάχ. ύψος, στο Έδαφος."
 
 #: src/scenario/pages/components/registries.ts
 #, fuzzy
@@ -46436,6 +46479,7 @@ msgid "Radar stealth"
 msgstr "Αορατότητα στο ραντάρ"
 
 #: src/lego/pages/components/ShapeFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Radius"
 msgstr "Ακτίνα"
@@ -46497,6 +46541,12 @@ msgstr "Ουράνιο τόξο"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
+msgid "Raise"
+msgstr "Ανύψωση"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
 msgid "Raise"
 msgstr "Ανύψωση"
 
@@ -50978,6 +51028,11 @@ msgstr "Σύρσιμο της δράσης"
 #, fuzzy
 msgid "Scrub the script preview"
 msgstr "Μετακίνηση στην προεπισκόπηση του script"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Sculpt"
+msgstr "Διαμόρφωση"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
@@ -55671,6 +55726,7 @@ msgstr "Μηνύματα ροής"
 
 #: src/lego/pages/components/JoinedTo.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Strength"
 msgstr "Αντοχή"
@@ -67448,6 +67504,11 @@ msgstr "Σε ποια μορφή να γραφτεί η εξαγωγή"
 #, fuzzy
 msgid "What the {scope} collection of {projectName} compiles to on top of {gameName}. Built from the project every time it is opened, so there is nothing here to save."
 msgstr "Σε τι μεταγλωττίζεται η συλλογή {scope} του {projectName} πάνω στο {gameName}. Δημιουργείται από το έργο κάθε φορά που ανοίγει, οπότε δεν υπάρχει τίποτα εδώ για αποθήκευση."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "What the brush does"
+msgstr "Τι κάνει το πινέλο"
 
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 #, fuzzy

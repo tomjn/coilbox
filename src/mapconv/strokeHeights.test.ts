@@ -36,7 +36,7 @@ const changesOf = (stroke: Stroke, map: Heights) =>
   new Int32Array(map.width * map.height);
 
 describe("a change on a word", () => {
-  // The table of the contract. `strokes.rs` has the same cases.
+  // Those of `shared/strokes.json`, which `strokes.rs` is tested with.
   it.each([
     [13107, 3200, -100, 400, 19661],
     [13107, -960, -100, 400, 11141],

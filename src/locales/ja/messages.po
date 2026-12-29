@@ -1474,6 +1474,12 @@ msgstr "{0, plural, other {# 個の残骸}}"
 msgid "{0, plural, one {# zone} other {# zones}}"
 msgstr "{0, plural, other {# 個のゾーン}}"
 
+#. placeholder {0}: faults.length
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "{0, plural, one {A square of the sculpted ground cannot be read: {why}} other {# squares of the sculpted ground cannot be read: {why}}}"
+msgstr "{0, plural, other {造形した地面のうち # 区画を読み取れません: {why}}}"
+
 #. placeholder {0}: group.paletteModels.length
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -18838,6 +18844,11 @@ msgstr "フィルターをクリア"
 msgid "Clear record"
 msgstr "記録を消去"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Clear sculpting"
+msgstr "造形をすべて消去"
+
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
@@ -25409,6 +25420,7 @@ msgstr "楕円体"
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "elmos"
@@ -30359,6 +30371,11 @@ msgstr "その場で待機"
 msgid "Hold Shift and drag to draw a box. Beside the map, each side's units in the box are counted with what they are worth in metal, as the match plays. A unit still being built counts for the part that is built, and a unit in a transport counts where its transport is. Escape clears the box."
 msgstr "Shift を押しながらドラッグすると枠を描けます。マップの横に、枠の中の各陣営のユニット数とそのメタル価値が、試合の再生に合わせて表示されます。建設中のユニットは建設済みの割合だけ数え、輸送ユニットの中のユニットは輸送ユニットの位置で数えます。Escape で枠を消去します。"
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Hold the button down on the ground to raise or lower it."
+msgstr "地面の上でボタンを押し続けると、地面が上がるか下がります。"
+
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #, fuzzy
 msgid "Hold the landing pad for two minutes"
@@ -35128,6 +35145,12 @@ msgstr "下端は 0 から高さまでの値にしてください。"
 msgid "Low values make cliffs look jagged."
 msgstr "低い値では崖がギザギザに見えます。"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Lower"
+msgstr "下げる"
+
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -37925,6 +37948,26 @@ msgstr "「地形」のハイトマップ、最小高さ、最大高さが必要
 #, fuzzy
 msgid "Needs a heightmap, under Terrain."
 msgstr "「地形」のハイトマップが必要です。"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Max height above the Min height, under Terrain."
+msgstr "「地形」の最大高さを最小高さより大きくする必要があります。"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Max height, under Terrain."
+msgstr "「地形」の最大高さが必要です。"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Min height and a Max height, under Terrain."
+msgstr "「地形」の最小高さと最大高さが必要です。"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Min height, under Terrain."
+msgstr "「地形」の最小高さが必要です。"
 
 #: src/scenario/pages/components/registries.ts
 #, fuzzy
@@ -46436,6 +46479,7 @@ msgid "Radar stealth"
 msgstr "レーダーステルス"
 
 #: src/lego/pages/components/ShapeFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Radius"
 msgstr "半径"
@@ -46497,6 +46541,12 @@ msgstr "レインボー"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
+msgid "Raise"
+msgstr "上げる"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
 msgid "Raise"
 msgstr "上げる"
 
@@ -50978,6 +51028,11 @@ msgstr "アクションをスクラブ"
 #, fuzzy
 msgid "Scrub the script preview"
 msgstr "スクリプトのプレビューをシーク"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Sculpt"
+msgstr "造形"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
@@ -55671,6 +55726,7 @@ msgstr "ストリームメッセージ"
 
 #: src/lego/pages/components/JoinedTo.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Strength"
 msgstr "強度"
@@ -67448,6 +67504,11 @@ msgstr "エクスポートの形式"
 #, fuzzy
 msgid "What the {scope} collection of {projectName} compiles to on top of {gameName}. Built from the project every time it is opened, so there is nothing here to save."
 msgstr "{projectName} の {scope} コレクションが {gameName} の上でコンパイルされた結果。開くたびにプロジェクトから作成されるため、ここで保存するものはありません。"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "What the brush does"
+msgstr "ブラシの動作"
 
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 #, fuzzy

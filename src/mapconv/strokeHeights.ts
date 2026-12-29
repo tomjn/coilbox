@@ -1,7 +1,7 @@
 /**
  * The ground as the author shapes it with a brush (issue #7354). A stroke is kept as how far
  * it moved each height, in 1/64 of an elmo, over the tiles and the patches. `strokes.rs`
- * gives Compile the same words, and `shared/strokes.json` tests both.
+ * gives Compile the same words, by the cases of `shared/strokes.json`.
  *
  * On the page, all changes of a map are in one `Int32Array` with a value for each sample.
  */

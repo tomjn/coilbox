@@ -1474,6 +1474,12 @@ msgstr "{0, plural, one {# Wrack} other {# Wracks}}"
 msgid "{0, plural, one {# zone} other {# zones}}"
 msgstr "{0, plural, one {# Zone} other {# Zonen}}"
 
+#. placeholder {0}: faults.length
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "{0, plural, one {A square of the sculpted ground cannot be read: {why}} other {# squares of the sculpted ground cannot be read: {why}}}"
+msgstr "{0, plural, one {Ein Quadrat des geformten Bodens kann nicht gelesen werden: {why}} other {# Quadrate des geformten Bodens können nicht gelesen werden: {why}}}"
+
 #. placeholder {0}: group.paletteModels.length
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -18838,6 +18844,11 @@ msgstr "Filter zurücksetzen"
 msgid "Clear record"
 msgstr "Bilanz löschen"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Clear sculpting"
+msgstr "Geformtes entfernen"
+
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
@@ -25409,6 +25420,7 @@ msgstr "Ellipsoid"
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "elmos"
@@ -30359,6 +30371,11 @@ msgstr "Position halten"
 msgid "Hold Shift and drag to draw a box. Beside the map, each side's units in the box are counted with what they are worth in metal, as the match plays. A unit still being built counts for the part that is built, and a unit in a transport counts where its transport is. Escape clears the box."
 msgstr "Halten Sie Shift und ziehen Sie, um einen Rahmen zu zeichnen. Neben der Karte werden die Einheiten jeder Seite im Rahmen mit ihrem Metallwert gezählt, während die Partie läuft. Eine Einheit im Bau zählt mit dem Teil, der fertig ist, und eine Einheit in einem Transporter zählt dort, wo ihr Transporter ist. Escape entfernt den Rahmen."
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Hold the button down on the ground to raise or lower it."
+msgstr "Halte die Taste auf dem Boden gedrückt, um ihn anzuheben oder abzusenken."
+
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #, fuzzy
 msgid "Hold the landing pad for two minutes"
@@ -35128,6 +35145,12 @@ msgstr "Das untere Ende muss zwischen 0 und der Höhe liegen."
 msgid "Low values make cliffs look jagged."
 msgstr "Niedrige Werte lassen Klippen gezackt aussehen."
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Lower"
+msgstr "Absenken"
+
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -37925,6 +37948,26 @@ msgstr "Braucht unter „Gelände“ eine Höhenkarte, „Min. Höhe“ und „M
 #, fuzzy
 msgid "Needs a heightmap, under Terrain."
 msgstr "Braucht unter „Gelände“ eine Höhenkarte."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Max height above the Min height, under Terrain."
+msgstr "Braucht unter „Gelände“ eine „Max. Höhe“, die über „Min. Höhe“ liegt."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Max height, under Terrain."
+msgstr "Braucht unter „Gelände“ „Max. Höhe“."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Min height and a Max height, under Terrain."
+msgstr "Braucht unter „Gelände“ „Min. Höhe“ und „Max. Höhe“."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Min height, under Terrain."
+msgstr "Braucht unter „Gelände“ „Min. Höhe“."
 
 #: src/scenario/pages/components/registries.ts
 #, fuzzy
@@ -46436,6 +46479,7 @@ msgid "Radar stealth"
 msgstr "Radartarnung"
 
 #: src/lego/pages/components/ShapeFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Radius"
 msgstr "Radius"
@@ -46497,6 +46541,12 @@ msgstr "Regenbogen"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
+msgid "Raise"
+msgstr "Anheben"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
 msgid "Raise"
 msgstr "Anheben"
 
@@ -50978,6 +51028,11 @@ msgstr "Durch die Aktion scrubben"
 #, fuzzy
 msgid "Scrub the script preview"
 msgstr "Skriptvorschau durchlaufen"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Sculpt"
+msgstr "Formen"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
@@ -55671,6 +55726,7 @@ msgstr "Stream-Nachrichten"
 
 #: src/lego/pages/components/JoinedTo.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Strength"
 msgstr "Stärke"
@@ -67448,6 +67504,11 @@ msgstr "In welcher Form der Export geschrieben wird"
 #, fuzzy
 msgid "What the {scope} collection of {projectName} compiles to on top of {gameName}. Built from the project every time it is opened, so there is nothing here to save."
 msgstr "Was die Sammlung {scope} von {projectName} auf Basis von {gameName} kompiliert. Wird bei jedem Öffnen aus dem Projekt erstellt, also gibt es hier nichts zu speichern."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "What the brush does"
+msgstr "Was der Pinsel tut"
 
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 #, fuzzy

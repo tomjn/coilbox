@@ -280,6 +280,22 @@ describe("a stroke", () => {
   });
 });
 
+it("goes with the sea level, which writes the two heights alone", async () => {
+  m.doc = { strokes: { heights: { "0,0": NAME } } };
+  m.read.mockResolvedValue({ file: "", keys: [], damaged: {} });
+  await setup();
+  const [terrain] = screen.getAllByRole("button", { name: /^Terrain/ });
+  fireEvent.click(terrain);
+  const sea = await screen.findByRole("slider", { name: "Sea level" });
+  // Of level ground at 50, the control goes no further from it than an elmo.
+  sea.focus();
+  fireEvent.keyDown(sea, { key: "ArrowRight" });
+  await waitFor(() =>
+    expect(m.view).toMatchObject({ minHeight: -49, maxHeight: 51 }),
+  );
+  expect(m.saved).toEqual([]);
+});
+
 describe("what Compile is given", () => {
   const compile = async () => {
     m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });

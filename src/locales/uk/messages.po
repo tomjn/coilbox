@@ -1474,6 +1474,12 @@ msgstr "{0, plural, one {# уламок} few {# уламки} many {# уламк
 msgid "{0, plural, one {# zone} other {# zones}}"
 msgstr "{0, plural, one {# зона} few {# зони} many {# зон} other {# зони}}"
 
+#. placeholder {0}: faults.length
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "{0, plural, one {A square of the sculpted ground cannot be read: {why}} other {# squares of the sculpted ground cannot be read: {why}}}"
+msgstr "{0, plural, one {Не вдалося прочитати # квадрат виліпленої землі: {why}} few {Не вдалося прочитати # квадрати виліпленої землі: {why}} many {Не вдалося прочитати # квадратів виліпленої землі: {why}} other {Не вдалося прочитати # квадрата виліпленої землі: {why}}}"
+
 #. placeholder {0}: group.paletteModels.length
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -18838,6 +18844,11 @@ msgstr "Скинути фільтри"
 msgid "Clear record"
 msgstr "Очистити рахунок"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Clear sculpting"
+msgstr "Очистити ліплення"
+
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
@@ -25409,6 +25420,7 @@ msgstr "Еліпсоїд"
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "elmos"
@@ -30359,6 +30371,11 @@ msgstr "Утримувати позицію"
 msgid "Hold Shift and drag to draw a box. Beside the map, each side's units in the box are counted with what they are worth in metal, as the match plays. A unit still being built counts for the part that is built, and a unit in a transport counts where its transport is. Escape clears the box."
 msgstr "Утримуйте Shift і перетягніть, щоб намалювати рамку. Поруч із мапою видно, скільки юнітів кожної сторони в рамці і скільки вони варті в металі, поки триває матч. Юніт, що ще будується, рахується на збудовану частину, а юніт у транспорті – там, де його транспорт. Escape прибирає рамку."
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Hold the button down on the ground to raise or lower it."
+msgstr "Утримуйте кнопку на землі, щоб підняти або опустити її."
+
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #, fuzzy
 msgid "Hold the landing pad for two minutes"
@@ -35128,6 +35145,12 @@ msgstr "Нижній край має бути між 0 і висотою."
 msgid "Low values make cliffs look jagged."
 msgstr "За низьких значень урвища виглядають зубчастими."
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Lower"
+msgstr "Опустити"
+
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -37925,6 +37948,26 @@ msgstr "Потрібні карта висот, «Мін. висота» і «М
 #, fuzzy
 msgid "Needs a heightmap, under Terrain."
 msgstr "Потрібна карта висот у розділі «Рельєф»."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Max height above the Min height, under Terrain."
+msgstr "Потрібна «Макс. висота», більша за «Мін. висота», у розділі «Рельєф»."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Max height, under Terrain."
+msgstr "Потрібна «Макс. висота» в розділі «Рельєф»."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Min height and a Max height, under Terrain."
+msgstr "Потрібні «Мін. висота» і «Макс. висота» в розділі «Рельєф»."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Needs a Min height, under Terrain."
+msgstr "Потрібна «Мін. висота» в розділі «Рельєф»."
 
 #: src/scenario/pages/components/registries.ts
 #, fuzzy
@@ -46436,6 +46479,7 @@ msgid "Radar stealth"
 msgstr "Непомітність для радара"
 
 #: src/lego/pages/components/ShapeFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Radius"
 msgstr "Радіус"
@@ -46497,6 +46541,12 @@ msgstr "Веселка"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
+msgid "Raise"
+msgstr "Підняти"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
 msgid "Raise"
 msgstr "Підняти"
 
@@ -50978,6 +51028,11 @@ msgstr "Прокрутити дію"
 #, fuzzy
 msgid "Scrub the script preview"
 msgstr "Перемотувати перегляд скрипту"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Sculpt"
+msgstr "Ліплення"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
@@ -55671,6 +55726,7 @@ msgstr "Потокові повідомлення"
 
 #: src/lego/pages/components/JoinedTo.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Strength"
 msgstr "Сила"
@@ -67448,6 +67504,11 @@ msgstr "У якій формі записати експорт"
 #, fuzzy
 msgid "What the {scope} collection of {projectName} compiles to on top of {gameName}. Built from the project every time it is opened, so there is nothing here to save."
 msgstr "У що компілюється колекція {scope} проєкту {projectName} поверх {gameName}. Будується з проєкту щоразу, коли його відкривають, тож тут нічого зберігати."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "What the brush does"
+msgstr "Що робить пензель"
 
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 #, fuzzy
