@@ -254,8 +254,15 @@ fn a_ramp_goes_over_a_stroke() {
         .flat_map(|_| (30 * 64_i32).to_le_bytes())
         .collect();
     let text = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, values);
-    let written = crate::strokes::write(&folder, &[("0,0".to_string(), text)].into()).unwrap();
-    let name = written["0,0"].clone().unwrap();
+    let written = crate::strokes::write(
+        &folder,
+        &crate::strokes::Groups {
+            heights: [("0,0".to_string(), text)].into(),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let name = written.heights["0,0"].clone().unwrap();
     let ramp = json!([{
         "id": "r", "kind": "ramp",
         "from": { "x": 0, "z": 0, "height": 0 }, "to": { "x": 256, "z": 0, "height": 100 },

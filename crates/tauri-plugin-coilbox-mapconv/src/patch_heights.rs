@@ -145,7 +145,18 @@ fn alpha_at(alpha: &GrayImage, (u, v): (f64, f64), size: (f64, f64)) -> f64 {
 impl Placed {
     /// Whether nothing is put on the ground.
     pub fn is_empty(&self) -> bool {
-        self.patches.is_empty() && self.strokes().is_none() && self.landforms().is_none()
+        !self.has_art() && self.strokes().is_none() && self.landforms().is_none()
+    }
+
+    /// Whether the ground picture changes, by a patch or by paint.
+    pub(crate) fn has_art(&self) -> bool {
+        !self.patches.is_empty() || self.painted().is_some()
+    }
+
+    /// The strokes, where any square is painted.
+    pub(crate) fn painted(&self) -> Option<&Strokes> {
+        let strokes = self.strokes.as_ref();
+        strokes.filter(|strokes| !strokes.paint.is_empty())
     }
 
     /// The strokes, where any square is sculpted.

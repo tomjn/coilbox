@@ -1,8 +1,9 @@
-//! The heights that the author sculpted with a brush, which a project keeps in `.strokes/`
-//! (issue #7354). The map is cut in squares, and each square that is changed is a file that
-//! is named by its values. Only this reads and writes them.
+//! What the author made with a brush, which a project keeps in `.strokes/`: the heights they
+//! sculpted (issue #7354), the paint they laid on the ground (#7360) and where they keep the
+//! rules of automatic ground off (#7359). The map is cut in squares, and each square that is
+//! changed is a file that is named by its values. Only this reads and writes them.
 //!
-//! `shared/strokes.json` tests the rule for both languages.
+//! `shared/strokes.json` and `shared/ground-materials.json` test the rules for both languages.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
@@ -37,23 +38,84 @@ const BYTES: usize = SAMPLES * 4;
 /// The steps of a change in an elmo.
 const PER_ELMO: f64 = 64.0;
 
+/// The amounts along a side of a square of paint, one for each 4 elmos.
+pub(crate) const PAINT_SIDE: usize = 128;
+
+/// The elmos along a side of a square of any kind.
+pub(crate) const ELMOS: usize = 512;
+
+/// The amounts of one material in a square of paint, which are a plane of it.
+pub(crate) const PLANE: usize = PAINT_SIDE * PAINT_SIDE;
+
+/// The most materials that a map is painted with.
+const MOST_PAINTED: usize = 16;
+
+/// The rules of automatic ground: slopes, shore and sea bed.
+const RULES: usize = 3;
+
 /// Squares by their key, "column,row".
 pub type Squares = BTreeMap<String, String>;
 
 /// The strokes of a project, as `coilbox-map.json` has them.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct Strokes {
-    /// The name of the file of each square that is changed.
+    /// The name of the file of each square that is sculpted.
     #[serde(default)]
     pub heights: Squares,
+    /// The id of the material of each plane of a square of paint.
+    #[serde(default)]
+    pub order: Vec<String>,
+    /// The name of the file of each square that is painted.
+    #[serde(default)]
+    pub paint: Squares,
+}
+
+/// What a square holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Kind {
+    Heights,
+    Paint,
+    RulesOff,
+}
+
+impl Kind {
+    /// The most planes of bytes that a square of it has.
+    fn most_planes(self) -> usize {
+        match self {
+            Self::Heights => 0,
+            Self::Paint => MOST_PAINTED,
+            Self::RulesOff => RULES,
+        }
+    }
+}
+
+/// Squares of each kind, by their keys.
+#[derive(Debug, Clone, Default)]
+pub struct Groups {
+    pub heights: Squares,
+    pub paint: Squares,
+    pub rules_off: Squares,
+}
+
+impl Groups {
+    fn all(&self) -> impl Iterator<Item = (Kind, &String, &String)> {
+        [
+            (Kind::Heights, &self.heights),
+            (Kind::Paint, &self.paint),
+            (Kind::RulesOff, &self.rules_off),
+        ]
+        .into_iter()
+        .flat_map(|(of, squares)| squares.iter().map(move |(key, text)| (of, key, text)))
+    }
 }
 
 /// The column and row of the square with this key.
-fn place(key: &str) -> Result<(usize, usize), String> {
+pub(crate) fn place(key: &str) -> Result<(usize, usize), String> {
     let whole = |part: &str| part.parse::<u32>().ok().filter(|n| n.to_string() == part);
     key.split_once(',')
         .and_then(|(column, row)| Some((whole(column)? as usize, whole(row)? as usize)))
-        .ok_or_else(|| format!("\"{key}\" is not a square of sculpted heights."))
+        .ok_or_else(|| format!("\"{key}\" is not a square of the map."))
 }
 
 /// Whether `name` is one that a square can have.
@@ -152,83 +214,216 @@ fn decode(path: &Path) -> Result<Vec<i32>, String> {
     Ok(unplanes(&pixels))
 }
 
-/// The values of the square with this `name` in the project in `folder`.
+/// The file of a square of paint or of rules that are off, whose planes are under each other.
+/// Paint is level over large parts, so each byte is stored as how far it is from the one to
+/// its west.
+fn encode_planes(bytes: &[u8]) -> Result<Vec<u8>, String> {
+    let mut file = Vec::new();
+    let rows = (bytes.len() / PAINT_SIDE) as u32;
+    let mut encoder = png::Encoder::new(&mut file, PAINT_SIDE as u32, rows);
+    encoder.set_color(png::ColorType::Grayscale);
+    encoder.set_depth(png::BitDepth::Eight);
+    encoder.set_filter(png::Filter::Sub);
+    let mut writer = encoder.write_header().map_err(|e| e.to_string())?;
+    writer.write_image_data(bytes).map_err(|e| e.to_string())?;
+    writer.finish().map_err(|e| e.to_string())?;
+    Ok(file)
+}
+
+/// The bytes in the file at `path`, which its header is checked to be the size of before
+/// anything of that size is made.
+fn decode_planes(of: Kind, path: &Path) -> Result<Vec<u8>, String> {
+    let file = File::open(path).map_err(|e| e.to_string())?;
+    let decoder = png::Decoder::new(BufReader::new(file));
+    let mut reader = decoder.read_info().map_err(|e| e.to_string())?;
+    let info = reader.info();
+    let rows = info.height as usize;
+    let most = of.most_planes() * PAINT_SIDE;
+    if info.width as usize != PAINT_SIDE
+        || !rows.is_multiple_of(PAINT_SIDE)
+        || !(PAINT_SIDE..=most).contains(&rows)
+        || info.color_type != png::ColorType::Grayscale
+        || info.bit_depth != png::BitDepth::Eight
+    {
+        return Err("it is not a square of paint".to_string());
+    }
+    let mut bytes = vec![0; rows * PAINT_SIDE];
+    reader.next_frame(&mut bytes).map_err(|e| e.to_string())?;
+    Ok(bytes)
+}
+
+/// The bytes of the square with this `name` in the project in `folder`, whose file `decode`
+/// reads.
 ///
 /// # Errors
 ///
 /// Refuses a name that is not one, a link that leaves the project, and a file that does not
 /// hold what its name says.
-pub fn read(folder: &Path, name: &str) -> Result<Vec<i32>, String> {
+fn read_named(
+    folder: &Path,
+    name: &str,
+    decode: impl FnOnce(&Path) -> Result<Vec<u8>, String>,
+) -> Result<Vec<u8>, String> {
     if !is_hash(name) {
-        return Err(format!("\"{name}\" is not the name of a file of heights."));
+        return Err(format!("\"{name}\" is not the name of a file of strokes."));
     }
     let path = format!("{FOLDER}/{}", file_name(name));
     let could_not = |e: String| format!("could not read {path}: {e}");
     let file = inside(folder, &path).map_err(|_| could_not("it is not there".to_string()))?;
-    let values = decode(&file).map_err(could_not)?;
-    if name_of(&bytes_of(&values)) != name {
+    let bytes = decode(&file).map_err(could_not)?;
+    if name_of(&bytes) != name {
         return Err(could_not("it is damaged".to_string()));
     }
-    Ok(values)
+    Ok(bytes)
 }
 
-/// Writes the file of a square with these values, and answers its name.
-fn write_square(folder: &Path, values: &[i32]) -> Result<String, String> {
-    let name = name_of(&bytes_of(values));
+/// The values of the square of heights with this `name` in the project in `folder`.
+///
+/// # Errors
+///
+/// As [`read_named`].
+pub fn read(folder: &Path, name: &str) -> Result<Vec<i32>, String> {
+    read_bytes(folder, Kind::Heights, name).map(|bytes| values_of(&bytes))
+}
+
+/// The bytes of the square of this kind with this `name` in the project in `folder`.
+///
+/// # Errors
+///
+/// As [`read_named`]. Paint that adds up to more than all of a place is refused too.
+pub(crate) fn read_bytes(folder: &Path, of: Kind, name: &str) -> Result<Vec<u8>, String> {
+    if of == Kind::Heights {
+        return read_named(folder, name, |file| Ok(bytes_of(&decode(file)?)));
+    }
+    let bytes = read_named(folder, name, |file| decode_planes(of, file))?;
+    if of == Kind::Paint && !fits(&bytes) {
+        return Err(format!(
+            "{} has too much paint in one place.",
+            file_name(name)
+        ));
+    }
+    Ok(bytes)
+}
+
+/// The heights in the bytes of a square of them.
+fn values_of(bytes: &[u8]) -> Vec<i32> {
+    let values = bytes.as_chunks::<4>().0.iter();
+    values.map(|&value| i32::from_le_bytes(value)).collect()
+}
+
+/// Whether the planes at each place add up to no more than 255.
+fn fits(bytes: &[u8]) -> bool {
+    let mut sums = vec![0u16; PLANE];
+    for plane in bytes.as_chunks::<PLANE>().0 {
+        for (sum, &amount) in sums.iter_mut().zip(plane) {
+            *sum += u16::from(amount);
+        }
+    }
+    sums.iter().all(|&sum| sum <= 255)
+}
+
+/// Writes the file of a square with these bytes, and answers its name.
+fn write_square(folder: &Path, of: Kind, bytes: &[u8]) -> Result<String, String> {
+    let name = name_of(bytes);
     let path = folder.join(FOLDER).join(file_name(&name));
     // One that is there with other values is written again.
-    if project_files::is_link(&path) || read(folder, &name).is_err() {
-        project_files::write(archive_root(folder), &path, encode(values)?)?;
+    if project_files::is_link(&path) || read_bytes(folder, of, &name).is_err() {
+        let file = match of {
+            Kind::Heights => encode(&values_of(bytes))?,
+            Kind::Paint | Kind::RulesOff => encode_planes(bytes)?,
+        };
+        project_files::write(archive_root(folder), &path, file)?;
     }
     Ok(name)
 }
 
-/// Writes squares of the project in `folder` and answers their names, by key. `heights` has
-/// the values of each as base64 of 32 bit numbers, low byte first. A square with no change
-/// has no file.
+/// The bytes of a square that the page sends as base64, without the empty planes at its end.
+/// One with nothing in it is `None`.
+fn sent(of: Kind, key: &str, text: &str) -> Result<Option<Vec<u8>>, String> {
+    place(key)?;
+    let bytes = base64::engine::general_purpose::STANDARD.decode(text).ok();
+    if of == Kind::Heights {
+        let bytes = bytes.filter(|bytes| bytes.len() == BYTES);
+        let bytes =
+            bytes.ok_or_else(|| format!("Square {key} does not have {SAMPLES} heights."))?;
+        return Ok(bytes.iter().any(|&byte| byte != 0).then_some(bytes));
+    }
+    let most = of.most_planes();
+    let mut bytes = bytes
+        .filter(|bytes| bytes.len().is_multiple_of(PLANE) && bytes.len() <= most * PLANE)
+        .ok_or_else(|| format!("Square {key} does not have 1 to {most} times {PLANE} amounts."))?;
+    if of == Kind::Paint && !fits(&bytes) {
+        return Err(format!("Square {key} has too much paint in one place."));
+    }
+    let end = bytes.iter().rposition(|&byte| byte != 0);
+    bytes.truncate(end.map_or(0, |last| (last / PLANE + 1) * PLANE));
+    Ok((!bytes.is_empty()).then_some(bytes))
+}
+
+/// The name of each square that was written, by its key, or `None` for one with nothing in it.
+type Names = BTreeMap<String, Option<String>>;
+
+/// The names of the squares that were written.
+#[derive(Debug, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Written {
+    pub heights: Names,
+    pub paint: Names,
+    pub rules_off: Names,
+}
+
+/// Writes squares of the project in `folder` and answers their names. `groups` has the values
+/// of each as base64: heights as 32 bit numbers, low byte first, and the others as one plane
+/// of bytes after another. A square with nothing in it has no file.
 ///
 /// # Errors
 ///
 /// Writes nothing where a square is not one.
-pub fn write(folder: &Path, heights: &Squares) -> Result<BTreeMap<String, Option<String>>, String> {
-    let squares = heights
-        .iter()
-        .map(|(key, text)| {
-            place(key)?;
-            let bytes = base64::engine::general_purpose::STANDARD
-                .decode(text)
-                .ok()
-                .filter(|bytes| bytes.len() == BYTES)
-                .ok_or_else(|| format!("Square {key} does not have {SAMPLES} heights."))?;
-            let values: Vec<i32> = bytes
-                .as_chunks::<4>()
-                .0
-                .iter()
-                .map(|&value| i32::from_le_bytes(value))
-                .collect();
-            Ok((key, values))
-        })
+pub fn write(folder: &Path, groups: &Groups) -> Result<Written, String> {
+    let squares = groups
+        .all()
+        .map(|(of, key, text)| Ok((of, key, sent(of, key, text)?)))
         .collect::<Result<Vec<_>, String>>()?;
     coilbox_portable::refuse_read_only(folder)?;
-    squares
-        .into_iter()
-        .map(|(key, values)| {
-            let changed = values.iter().any(|&value| value != 0);
-            let name = changed.then(|| write_square(folder, &values)).transpose()?;
-            Ok((key.clone(), name))
-        })
-        .collect()
+    let mut written = Written::default();
+    for (of, key, bytes) in squares {
+        let bytes = bytes.as_deref();
+        let name = bytes.map(|bytes| write_square(folder, of, bytes));
+        let names = match of {
+            Kind::Heights => &mut written.heights,
+            Kind::Paint => &mut written.paint,
+            Kind::RulesOff => &mut written.rules_off,
+        };
+        names.insert(key.clone(), name.transpose()?);
+    }
+    Ok(written)
 }
 
 /// The squares that were read.
 #[derive(Debug, Serialize)]
 pub struct Read {
-    /// The name in the thumbnail cache of the values of the squares in `keys`, one after
-    /// another, each a 32 bit number, low byte first.
+    /// The name in the thumbnail cache of the bytes of `squares`, one after another, as
+    /// [`write`] takes them.
     pub file: String,
-    pub keys: Vec<String>,
-    /// Why each square that cannot be read cannot, by key.
-    pub damaged: BTreeMap<String, String>,
+    pub squares: Vec<ReadSquare>,
+    pub damaged: Vec<Damaged>,
+}
+
+/// A square in the file of a [`Read`].
+#[derive(Debug, PartialEq, Eq, Serialize)]
+pub struct ReadSquare {
+    pub of: Kind,
+    pub key: String,
+    /// How many bytes of the file it has.
+    pub bytes: usize,
+}
+
+/// A square that cannot be read, and why.
+#[derive(Debug, Serialize)]
+pub struct Damaged {
+    pub of: Kind,
+    pub key: String,
+    pub why: String,
 }
 
 /// Reads squares of the project in `folder` by their names, into one file in `cache`.
@@ -240,19 +435,22 @@ pub struct Read {
     clippy::disallowed_methods,
     reason = "the cache is coilbox's own folder"
 )]
-pub fn read_to_cache(folder: &Path, heights: &Squares, cache: &Path) -> Result<Read, String> {
+pub fn read_to_cache(folder: &Path, names: &Groups, cache: &Path) -> Result<Read, String> {
     let mut bytes = Vec::new();
-    let mut keys = Vec::new();
-    let mut damaged = BTreeMap::new();
-    for (key, name) in heights {
-        match place(key).and_then(|_| read(folder, name)) {
-            Ok(values) => {
-                bytes.extend(bytes_of(&values));
-                keys.push(key.clone());
+    let mut squares = Vec::new();
+    let mut damaged = Vec::new();
+    for (of, key, name) in names.all() {
+        let key = key.clone();
+        match place(&key).and_then(|_| read_bytes(folder, of, name)) {
+            Ok(own) => {
+                squares.push(ReadSquare {
+                    of,
+                    key,
+                    bytes: own.len(),
+                });
+                bytes.extend(own);
             }
-            Err(why) => {
-                damaged.insert(key.clone(), why);
-            }
+            Err(why) => damaged.push(Damaged { of, key, why }),
         }
     }
     let file = format!("{}-strokes.bin", name_of(&bytes));
@@ -268,7 +466,7 @@ pub fn read_to_cache(folder: &Path, heights: &Squares, cache: &Path) -> Result<R
     }
     Ok(Read {
         file,
-        keys,
+        squares,
         damaged,
     })
 }
@@ -332,27 +530,29 @@ pub(crate) fn level_heightmap(folder: &Path, size: (u32, u32)) -> Result<PathBuf
     Ok(path)
 }
 
+/// The files of `squares` in the project in `folder`.
+pub(crate) fn files<'a>(
+    squares: &'a Squares,
+    folder: &'a Path,
+) -> impl Iterator<Item = PathBuf> + 'a {
+    let names = squares.values().filter(|name| is_hash(name));
+    names.map(|name| folder.join(FOLDER).join(file_name(name)))
+}
+
 impl Strokes {
     /// Refuses a key that is not a square, and a name that must not become a path.
     pub(crate) fn check(&self) -> Result<(), String> {
-        for (key, name) in &self.heights {
-            place(key)?;
-            if !is_hash(name) {
-                return Err(format!(
-                    "Sculpted square {key}: \"{name}\" is not the name of a file of heights."
-                ));
+        for (what, squares) in [("Sculpted", &self.heights), ("Painted", &self.paint)] {
+            for (key, name) in squares {
+                place(key)?;
+                if !is_hash(name) {
+                    return Err(format!(
+                        "{what} square {key}: \"{name}\" is not the name of a file of strokes."
+                    ));
+                }
             }
         }
         Ok(())
-    }
-
-    /// The files of the squares in the project in `folder`.
-    pub(crate) fn files<'a>(&'a self, folder: &'a Path) -> impl Iterator<Item = PathBuf> + 'a {
-        let squares = folder.join(FOLDER);
-        self.heights
-            .values()
-            .filter(|name| is_hash(name))
-            .map(move |name| squares.join(file_name(name)))
     }
 
     /// Changes `words`, those of a map with `columns` by `rows` samples on `range`, by the

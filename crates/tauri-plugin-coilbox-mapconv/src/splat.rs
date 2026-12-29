@@ -41,10 +41,14 @@ use image::{Rgba, RgbaImage};
 use serde::{Deserialize, Serialize};
 
 use crate::archive::archive_root;
+use crate::ground_paint::{self, Amounts};
 use crate::luapatch::{apply, Key, Mode, Val};
+use crate::material_ground::GroundMaterials;
 use crate::project_files::{self, Aside};
 use crate::smf;
-use crate::tile_ground::{lay_details, Placed};
+use crate::strokes::Squares;
+use crate::tile_ground::{self, lay_details, Placed};
+use crate::Cancel;
 
 /// The distribution's channels, in the order the engine pairs them with
 /// `splatDetailNormalTex1` to `4`.
@@ -722,28 +726,130 @@ pub(crate) fn quantise(w: [f64; 4], total: u32) -> [u8; 4] {
     out
 }
 
-/// The distribution of a map: what the shape of its land gives, and over that what the
-/// `tiles` on it carry of their own. Each step changes the picture of the whole map.
+/// Where the ground is painted with materials.
+#[derive(Clone, Debug, Deserialize)]
+pub struct Painted {
+    /// The id of the material of each plane of a square.
+    pub order: Vec<String>,
+    pub squares: Squares,
+}
+
+/// What lies on the land with ground detail of its own.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Over<'a> {
+    pub tiles: Option<&'a Placed>,
+    /// The cover, and the materials that the ground is painted with.
+    pub materials: Option<&'a GroundMaterials>,
+    pub painted: Option<&'a Painted>,
+}
+
+/// These tiles and nothing else.
+#[cfg(test)]
+pub(crate) fn tiled(tiles: &Placed) -> Over<'_> {
+    Over {
+        tiles: Some(tiles),
+        ..Over::default()
+    }
+}
+
+/// The elmos to a pixel of a distribution, along each side.
+const PIXEL: u32 = 8;
+
+/// The distribution of a map: what the shape of its land gives, or the kind of the material
+/// that covers it, then what the tiles on it carry of their own, and then the kinds of the
+/// materials that it is painted with. There is one pixel per heightmap square. Red is rock,
+/// green pebbles, blue ground and alpha shore.
 ///
 /// # Errors
 ///
-/// Names a tile that cannot be used.
-pub fn distribution(map: &Heights, tiles: Option<&Placed>) -> Result<RgbaImage, String> {
-    let mut picture = of_land(map);
+/// Names a tile or a painted square that cannot be used.
+pub fn distribution(map: &Heights, over: Over) -> Result<RgbaImage, String> {
+    let (w, h) = (map.w as u32 - 1, map.h as u32 - 1);
+    let cover = over.materials.and_then(GroundMaterials::cover_detail);
+    let tiles = over.tiles.filter(|tiles| !tiles.tiles.is_empty());
+    // The cover lies under the tiles, so one with no distribution shows that of the land.
+    let tiled = match (cover, tiles) {
+        (Some(_), Some(tiles)) => tile_ground::squares(tiles, (w * PIXEL, h * PIXEL), |_| true)?,
+        _ => Vec::new(),
+    };
+    let side = tile_ground::SQUARE as u32 / PIXEL;
+    let is_tiled = |x: u32, y: u32| {
+        let square = y / side * (w / side) + x / side;
+        tiled.get(square as usize).is_some_and(|&tiled| tiled)
+    };
+    let ground = |x: u32, y: u32| match cover {
+        Some(cover) if !is_tiled(x, y) => cover.weights(),
+        _ => weights(map, f64::from(x) + 0.5, f64::from(y) + 0.5),
+    };
+    let mut picture = RgbaImage::from_fn(w, h, |x, y| Rgba(quantise(ground(x, y), 255)));
     if let Some(tiles) = tiles {
         lay_details(tiles, &mut picture)?;
+    }
+    if let Some((materials, painted)) = over.materials.zip(over.painted) {
+        lay_paint(&mut picture, materials, painted, ground)?;
     }
     Ok(picture)
 }
 
-/// One pixel per heightmap square. Red is rock, green pebbles, blue ground and
-/// alpha shore.
-fn of_land(map: &Heights) -> RgbaImage {
-    let (w, h) = (map.w as u32 - 1, map.h as u32 - 1);
-    RgbaImage::from_fn(w, h, |x, y| {
-        let weights = weights(map, f64::from(x) + 0.5, f64::from(y) + 0.5);
-        Rgba(quantise(weights, 255))
-    })
+/// Mixes the kinds of the materials that the ground is painted with into `picture`, that of
+/// the whole map. `ground` is what it has without the tiles, before that was rounded.
+fn lay_paint(
+    picture: &mut RgbaImage,
+    materials: &GroundMaterials,
+    painted: &Painted,
+    ground: impl Fn(u32, u32) -> [f64; 4],
+) -> Result<(), String> {
+    let (w, h) = picture.dimensions();
+    let listed = ground_paint::listed(&painted.order, &materials.list);
+    let (planes, kinds): (Vec<usize>, Vec<[f64; 4]>) = listed
+        .filter_map(|(plane, material)| Some((plane, material.detail?.weights())))
+        .unzip();
+    let size = (w * PIXEL, h * PIXEL);
+    let folder = Path::new(&materials.folder);
+    let mut amounts = Amounts::new(folder, &painted.squares, planes, size, 0..size.0)?;
+    let middle = |at: u32| f64::from(at * PIXEL) + f64::from(PIXEL) / 2.0;
+    for y in 0..h {
+        if !amounts.reach(y * PIXEL..(y + 1) * PIXEL, &Cancel::default())? {
+            continue;
+        }
+        let line = amounts.line(middle(y));
+        for x in 0..w {
+            let Some(shares) = line.at(middle(x)) else {
+                continue;
+            };
+            let pixel = picture.get_pixel_mut(x, y);
+            // One that no tile changed is rounded once, with the paint on it.
+            let ground = ground(x, y);
+            let under = if pixel.0 == quantise(ground, 255) {
+                ground
+            } else {
+                pixel.0.map(|part| f64::from(part) / 255.0)
+            };
+            pixel.0 = with_paint(under, shares.zip(kinds.iter().copied()));
+        }
+    }
+    Ok(())
+}
+
+/// The channels of ground that has `under` with this much of each kind of detail on it.
+fn with_paint(under: [f64; 4], layers: impl Iterator<Item = (f64, [f64; 4])>) -> [u8; 4] {
+    let (mut sum, mut mixed) = (0.0, [0.0; 4]);
+    for (share, kind) in layers {
+        sum += share;
+        for (all, part) in mixed.iter_mut().zip(kind) {
+            *all += part * share;
+        }
+    }
+    for (all, part) in mixed.iter_mut().zip(under) {
+        *all += part * (1.0 - sum).max(0.0);
+    }
+    // A tile's own channels can add up to less than all.
+    let whole: f64 = mixed.iter().sum();
+    if whole <= 0.0 {
+        return [0; 4];
+    }
+    let total = (whole.min(1.0) * 255.0).round() as u32;
+    quantise(mixed.map(|part| part / whole), total)
 }
 
 // ---------------------------------------------------------------------------
@@ -1199,15 +1305,15 @@ fn splat_edits(
 /// name it in `<dir>/mapinfo.lua`. `texture` is the diffuse texture the ground
 /// type is picked from, grass when there is none or it cannot be read. `cache`
 /// holds the DNTS textures between runs. `progress` hears of each of the
-/// author's images before it is converted. `tiles` are those that the map was compiled with,
-/// for the ground detail of their own. The author's own distribution replaces all of that.
+/// author's images before it is converted. `over` is what the map was compiled with that has
+/// ground detail of its own. The author's own distribution replaces all of that.
 pub fn write_splats(
     dir: &Path,
     suffix: &str,
     texture: Option<&Path>,
     cache: &Path,
     choices: &Choices,
-    tiles: Option<&Placed>,
+    over: Over,
     progress: &dyn Fn(Converting),
 ) -> Result<SplatsWritten, String> {
     if let Some(l) = choices.layers.iter().find(|l| {
@@ -1346,9 +1452,13 @@ pub fn write_splats(
     }
 
     // Generated only for what the author has not given.
-    let tiles = tiles.filter(|_| !has(OwnImage::Distribution));
+    let over = if has(OwnImage::Distribution) {
+        Over::default()
+    } else {
+        over
+    };
     let dist = (!has(OwnImage::Distribution) || !has(OwnImage::DetailNormals))
-        .then(|| distribution(&map, tiles))
+        .then(|| distribution(&map, over))
         .transpose()?;
     let maps = crate::archive::maps_dir(dir);
     // Also when there is nothing to write, because textures are deleted from it below.
@@ -1522,7 +1632,7 @@ mod tests {
             let cliff = if x > 40.0 { 300.0 } else { 0.0 };
             -40.0 + 2.0 * y + 30.0 * (x / 5.0).sin() + cliff
         });
-        let img = distribution(&m, None).unwrap();
+        let img = distribution(&m, Over::default()).unwrap();
         assert_eq!((img.width(), img.height()), (64, 64));
         for p in img.pixels() {
             let sum: u32 = p.0.iter().map(|&c| u32::from(c)).sum();
@@ -1539,7 +1649,7 @@ mod tests {
             x if x < 40.0 => 200.0 - (x - 20.0) * SQUARE,
             _ => 5.0,
         });
-        let img = distribution(&m, None).unwrap();
+        let img = distribution(&m, Over::default()).unwrap();
         let at = |x: u32| img.get_pixel(x, 16).0;
         assert!(at(30)[0] > 200, "slope {:?}", at(30));
         assert!(at(55)[3] > 200, "shore {:?}", at(55));
@@ -1893,7 +2003,7 @@ mod tests {
                 None,
                 &cache,
                 &Choices::default(),
-                None,
+                Over::default(),
                 &|_| {},
             );
             let w = w.unwrap();
@@ -1926,7 +2036,7 @@ mod tests {
             None,
             &cache,
             &Choices::default(),
-            None,
+            Over::default(),
             &|_| {},
         )
         .unwrap();
@@ -1963,7 +2073,7 @@ mod tests {
                 None,
                 &cache,
                 &Choices::default(),
-                None,
+                Over::default(),
                 &|_| {}
             )
             .unwrap()
@@ -1983,7 +2093,7 @@ mod tests {
             None,
             &dir.join("cache"),
             choices,
-            None,
+            Over::default(),
             &|_| {},
         )
     }
@@ -2110,6 +2220,33 @@ mod tests {
     }
 
     #[test]
+    fn the_shared_details_are_mixed_and_rounded_once() {
+        #[derive(Deserialize)]
+        struct Layer {
+            amount: u8,
+            detail: crate::material_ground::Detail,
+        }
+        #[derive(Deserialize)]
+        struct Case {
+            under: [f64; 4],
+            layers: Vec<Layer>,
+            bytes: [u8; 4],
+        }
+        const CASES: &str = include_str!("../../../shared/ground-materials.json");
+        let all: serde_json::Value = serde_json::from_str(CASES).unwrap();
+        let cases: Vec<Case> = serde_json::from_value(all["detail"]["cases"].clone()).unwrap();
+        for case in cases {
+            let layers = case.layers.iter();
+            let layers = layers.map(|one| (f64::from(one.amount) / 255.0, one.detail.weights()));
+            assert_eq!(with_paint(case.under, layers), case.bytes);
+        }
+        // What a tile carries can add up to less than all, and stays that much less.
+        assert_eq!(with_paint([0.0; 4], std::iter::empty()), [0; 4]);
+        let half = (0.5, crate::material_ground::Detail::Rock.weights());
+        assert_eq!(with_paint([0.0; 4], [half].into_iter()), [128, 0, 0, 0]);
+    }
+
+    #[test]
     fn the_tiles_detail_is_written_unless_the_author_has_a_distribution() {
         use crate::tile_ground::tests::{carry, placed, project};
         let folder = project();
@@ -2117,24 +2254,24 @@ mod tests {
         let tiles = placed(&folder, &[("rock", 0, 0, 0.0)]);
         let (dir, own) = compiled("tile-detail");
         write_smf(&dir, "mymap", 128, |x, _| (x * 90) as u16);
-        let run = |choices: &Choices, tiles| {
+        let run = |choices: &Choices, over| {
             write_splats(
                 &dir,
                 "mymap",
                 None,
                 &dir.join("cache"),
                 choices,
-                tiles,
+                over,
                 &|_| {},
             )
             .unwrap();
             let read = |name: &str| std::fs::read(dir.join("maps").join(name)).ok();
             [DISTRIBUTION, OWN_DISTRIBUTION, DETAIL_NORMALS].map(read)
         };
-        let bare = run(&Choices::default(), None);
-        let tiled = run(&Choices::default(), Some(&tiles));
-        assert!(tiled[2] != bare[2]);
-        let picture = image::load_from_memory(tiled[0].as_ref().unwrap()).unwrap();
+        let bare = run(&Choices::default(), Over::default());
+        let with = run(&Choices::default(), tiled(&tiles));
+        assert!(with[2] != bare[2]);
+        let picture = image::load_from_memory(with[0].as_ref().unwrap()).unwrap();
         assert_eq!(picture.to_rgba8().get_pixel(31, 31).0, [255, 0, 0, 0]);
         assert_ne!(picture.to_rgba8().get_pixel(32, 31).0, [255, 0, 0, 0]);
 
@@ -2142,7 +2279,7 @@ mod tests {
             distribution: halves(&own, "dist.png", 32, 32, TOP, BOTTOM),
             ..Choices::default()
         };
-        assert!(run(&choices, Some(&tiles)) == run(&choices, None));
+        assert!(run(&choices, tiled(&tiles)) == run(&choices, Over::default()));
     }
 
     /// A picture whose top half is `top` and bottom half `bottom`, saved in
@@ -2188,7 +2325,7 @@ mod tests {
             None,
             &dir.join("cache"),
             &choices,
-            None,
+            Over::default(),
             &|c| {
                 seen.borrow_mut().push((c.image, c.index, c.total));
             },

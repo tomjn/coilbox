@@ -40,15 +40,51 @@ pub struct Material {
     pub tile_size: f64,
     /// Degrees clockwise, seen from above with north up.
     pub angle: f64,
+    /// What the author sees it called. No file depends on it.
+    #[serde(default, skip_serializing)]
+    pub name: Option<String>,
+    /// The kind of ground detail that goes with it, for what makes that.
+    #[serde(default, skip_serializing)]
+    pub detail: Option<Detail>,
+}
+
+/// A kind of ground detail, in the order of the channels of a splat distribution.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Detail {
+    Rock,
+    Pebbles,
+    Ground,
+    Shore,
+}
+
+impl Detail {
+    /// The channels of ground that has nothing else, from 0 to 1.
+    pub(crate) fn weights(self) -> [f64; 4] {
+        match self {
+            Self::Rock => [1.0, 0.0, 0.0, 0.0],
+            Self::Pebbles => [0.0, 1.0, 0.0, 0.0],
+            Self::Ground => [0.0, 0.0, 1.0, 0.0],
+            Self::Shore => [0.0, 0.0, 0.0, 1.0],
+        }
+    }
 }
 
 impl Material {
     /// How an error names it.
     fn fail(&self, why: impl std::fmt::Display) -> String {
-        format!("Ground material \"{}\": {why}", self.id)
+        let name = self.name.as_ref().unwrap_or(&self.id);
+        format!("Ground material \"{name}\": {why}")
     }
 
-    fn check(&self) -> Result<(), String> {
+    /// The path of its picture in the project in `folder`, and the stamp of that.
+    pub(crate) fn stamp(&self, folder: &Path) -> Result<(PathBuf, String), String> {
+        let file = inside(folder, &self.picture).map_err(|e| self.fail(e))?;
+        let stamp = stamp(&file).map_err(|e| self.fail(e))?;
+        Ok((file, stamp))
+    }
+
+    pub(crate) fn check(&self) -> Result<(), String> {
         if self.tile_size.is_finite() && self.tile_size > 0.0 && self.angle.is_finite() {
             Ok(())
         } else {
@@ -218,6 +254,16 @@ impl GroundMaterials {
         self.list.iter().find(|material| material.id == *cover)
     }
 
+    /// Whether a material covers the author's ground.
+    pub(crate) fn has_cover(&self) -> bool {
+        self.covering().is_some()
+    }
+
+    /// The kind of ground detail of the cover.
+    pub(crate) fn cover_detail(&self) -> Option<Detail> {
+        self.covering()?.detail
+    }
+
     /// The paths of the pictures.
     pub fn files(&self) -> impl Iterator<Item = PathBuf> + '_ {
         let pictures = self.list.iter().map(|material| &material.picture);
@@ -289,11 +335,11 @@ pub fn apply(
 
     static WRITING: Mutex<()> = Mutex::new(());
     let _guard = WRITING.lock().unwrap_or_else(PoisonError::into_inner);
-    let picture = inside(folder, &cover.picture).map_err(|e| cover.fail(e))?;
+    let (_, picture) = cover.stamp(folder)?;
     let made_from = serde_json::to_string(&MadeFrom {
         version: VERSION,
         source: &source,
-        stamps: [stamp(&source)?, stamp(&picture).map_err(|e| cover.fail(e))?],
+        stamps: [stamp(&source)?, picture],
         cover,
     })
     .map_err(|e| e.to_string())?;
