@@ -4,7 +4,9 @@ use image::{Rgb, RgbImage, Rgba, RgbaImage};
 use serde_json::{json, Value};
 
 use super::*;
-use crate::mip_levels;
+use crate::ground_pass::GROUND_FILE;
+use crate::mip_levels::{self, tests::nothing};
+use crate::sidecar::CompileOpts;
 use crate::test_dir::temp_dir;
 use crate::tile_ground::tests as tiles;
 use crate::{prepare, Made};
@@ -37,13 +39,19 @@ fn materials(folder: &Path, tile_size: f64, angle: f64) -> GroundMaterials {
 }
 
 fn run(folder: &Path, materials: &GroundMaterials) -> Result<CompileOpts, String> {
-    apply(
-        tiles::opts(),
-        Some(materials),
-        (None, None),
-        folder,
-        &Cancel::default(),
-    )
+    run_with(tiles::opts(), folder, materials)
+}
+
+fn run_with(
+    opts: CompileOpts,
+    folder: &Path,
+    materials: &GroundMaterials,
+) -> Result<CompileOpts, String> {
+    let made = Made {
+        materials: Some(materials.clone()),
+        ..nothing()
+    };
+    prepare(opts, made, folder, &Cancel::default())
 }
 
 fn covered(picture: &RgbImage, tile_size: f64, angle: f64) -> RgbImage {
@@ -124,11 +132,11 @@ fn a_part_of_the_map_has_the_same_ground_as_the_whole() {
         map: (SIDE, SIDE),
         corner: (3, 5),
         channels: 3,
-        pixels: vec![0; 256 * 128 * 3],
+        pixels: vec![0; 256 * 128 * 3].into(),
     };
     let materials = materials(&folder, 77.0, 30.0);
     materials.lay(&mut part, &[], &Cancel::default()).unwrap();
-    let part = RgbImage::from_raw(256, 128, part.pixels).unwrap();
+    let part = RgbImage::from_raw(256, 128, part.pixels.into_vec()).unwrap();
     is(&part, |x, y| *whole.get_pixel(x + 3 * 128, y + 5 * 128));
 }
 
@@ -227,16 +235,7 @@ fn a_cover_keeps_the_authors_threshold() {
     let folder = project(&picture(64, 64));
     let materials = materials(&folder, 64.0, 0.0);
     let mut opts = tiles::opts();
-    let run = |opts| {
-        apply(
-            opts,
-            Some(&materials),
-            (None, None),
-            &folder,
-            &Cancel::default(),
-        )
-        .unwrap()
-    };
+    let run = |opts| run_with(opts, &folder, &materials).unwrap();
     assert_eq!(run(opts.clone()).th, Some(0.0));
     opts.th = Some(0.7);
     assert_eq!(run(opts).th, Some(0.7));

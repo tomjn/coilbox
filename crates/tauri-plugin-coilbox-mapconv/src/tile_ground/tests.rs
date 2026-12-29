@@ -4,9 +4,25 @@ use image::{Luma, Rgb, RgbImage, Rgba, RgbaImage};
 use serde_json::{json, Value};
 
 use super::*;
+use crate::ground_pass::GROUND_FILE;
+use crate::mip_levels::tests::nothing;
 use crate::test_dir::temp_dir;
 use crate::tile_set::TileSet;
 use crate::{minimap, prepare, vent_mark, Made};
+
+/// What a compile with nothing else on the ground answers.
+fn apply(
+    opts: CompileOpts,
+    placed: Option<&Placed>,
+    folder: &Path,
+    cancel: &Cancel,
+) -> Result<CompileOpts, String> {
+    let made = Made {
+        tiles: placed.cloned(),
+        ..nothing()
+    };
+    prepare(opts, made, folder, cancel)
+}
 
 /// The side of the test map in pixels, and in height samples.
 const SIDE: u32 = 1024;
@@ -195,7 +211,6 @@ fn a_tile_is_where_it_was_placed_and_the_authors_ground_is_elsewhere() {
         }
     }
     assert_eq!(before, sources());
-    assert!(!folder.join("coilbox-tiles-ground.partial").exists());
 }
 
 #[test]
@@ -621,7 +636,7 @@ fn refused(why: &[&str], change: impl FnOnce(&Path, &mut CompileOpts, &mut Place
     let left: Vec<_> = fs::read_dir(&folder)
         .unwrap()
         .map(|entry| entry.unwrap().file_name().into_string().unwrap())
-        .filter(|name| name.starts_with("coilbox-"))
+        .filter(|name| name.starts_with("coilbox-ground"))
         .collect();
     assert!(left.is_empty(), "{left:?} was written");
 }
@@ -814,13 +829,7 @@ fn the_files_are_written_again_only_when_something_changed() {
 fn a_link_where_a_file_is_written_is_replaced_and_not_followed() {
     let folder = project();
     let theirs = temp_dir("tile-ground-link").join("theirs.txt");
-    let names = [
-        "coilbox-tiles-ground.partial",
-        "coilbox-tiles-height.partial",
-        GROUND_FILE,
-        HEIGHT_FILE,
-        RECORD_FILE,
-    ];
+    let names = [GROUND_FILE, HEIGHT_FILE, RECORD_FILE];
     fs::write(&theirs, "not yours").unwrap();
     for name in names {
         std::os::unix::fs::symlink(&theirs, folder.join(name)).unwrap();

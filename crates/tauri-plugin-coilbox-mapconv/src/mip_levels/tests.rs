@@ -79,7 +79,7 @@ pub(crate) fn follow_the_ground(folder: &Path, opts: &CompileOpts, out: &Compile
     assert!(kept > 0 && kept < across * down, "{kept} squares are kept");
 }
 
-fn nothing() -> Made {
+pub(crate) fn nothing() -> Made {
     Made {
         metal_image: None,
         vent_mark: None,

@@ -1,8 +1,9 @@
 //! The ground picture as Compile draws on it, before it is compiled.
 
+use std::ops::{Deref, DerefMut, Range};
 use std::path::Path;
 
-use image::DynamicImage;
+use image::{imageops, DynamicImage, ImageBuffer, Rgb, RgbImage, Rgba};
 
 use crate::project::write_png_with;
 use crate::tile_ground::SQUARE;
@@ -11,8 +12,49 @@ use crate::Cancel;
 /// Under this alpha `mapcompile` makes a pixel clear.
 pub(crate) const SOLID: u8 = 128;
 
+/// The bytes of a picture, or of some of its rows while the rest is elsewhere.
+pub(crate) enum Pixels<'a> {
+    Own(Vec<u8>),
+    Lent(&'a mut [u8]),
+}
+
+impl Pixels<'_> {
+    pub fn into_vec(self) -> Vec<u8> {
+        match self {
+            Self::Own(pixels) => pixels,
+            Self::Lent(pixels) => pixels.to_vec(),
+        }
+    }
+}
+
+impl From<Vec<u8>> for Pixels<'_> {
+    fn from(pixels: Vec<u8>) -> Self {
+        Self::Own(pixels)
+    }
+}
+
+impl Deref for Pixels<'_> {
+    type Target = [u8];
+
+    fn deref(&self) -> &[u8] {
+        match self {
+            Self::Own(pixels) => pixels,
+            Self::Lent(pixels) => pixels,
+        }
+    }
+}
+
+impl DerefMut for Pixels<'_> {
+    fn deref_mut(&mut self) -> &mut [u8] {
+        match self {
+            Self::Own(pixels) => pixels,
+            Self::Lent(pixels) => pixels,
+        }
+    }
+}
+
 /// The ground picture, for tiles and patches to be drawn on.
-pub(crate) struct Ground {
+pub(crate) struct Ground<'a> {
     pub size: (u32, u32),
     /// The size of the whole map's picture, which this can be a part of.
     pub map: (u32, u32),
@@ -20,10 +62,10 @@ pub(crate) struct Ground {
     pub corner: (usize, usize),
     /// 4 where the author's picture can have holes, and otherwise 3.
     pub channels: usize,
-    pub pixels: Vec<u8>,
+    pub pixels: Pixels<'a>,
 }
 
-impl Ground {
+impl Ground<'_> {
     pub fn new(picture: DynamicImage) -> Self {
         let size = (picture.width(), picture.height());
         let (channels, pixels) = if picture.color().has_alpha() {
@@ -43,7 +85,22 @@ impl Ground {
             map: size,
             corner: (0, 0),
             channels,
-            pixels,
+            pixels: pixels.into(),
+        }
+    }
+
+    /// These rows of squares of the map, to be drawn on in place. A picture of the whole map
+    /// has them, and the last of them can have less than its height.
+    pub fn band(&mut self, rows: Range<usize>) -> Ground<'_> {
+        let end = (rows.end * SQUARE).min(self.size.1 as usize);
+        let first = rows.start * SQUARE;
+        let line = self.size.0 as usize * self.channels;
+        Ground {
+            size: (self.size.0, (end - first) as u32),
+            map: self.map,
+            corner: (0, rows.start),
+            channels: self.channels,
+            pixels: Pixels::Lent(&mut self.pixels[first * line..end * line]),
         }
     }
 
@@ -59,6 +116,20 @@ impl Ground {
                 out[..3].copy_from_slice(pixel);
                 out[3..].fill(255);
             }
+        }
+    }
+
+    /// The whole picture at a smaller size, without its holes.
+    pub fn thumbnail(&self, width: u32, height: u32) -> RgbImage {
+        let (across, down) = self.size;
+        let wrong = "there are pixels for its size";
+        if self.channels == 4 {
+            let picture = ImageBuffer::<Rgba<u8>, _>::from_raw(across, down, &*self.pixels);
+            let small = imageops::thumbnail(&picture.expect(wrong), width, height);
+            DynamicImage::from(small).into_rgb8()
+        } else {
+            let picture = ImageBuffer::<Rgb<u8>, _>::from_raw(across, down, &*self.pixels);
+            imageops::thumbnail(&picture.expect(wrong), width, height)
         }
     }
 

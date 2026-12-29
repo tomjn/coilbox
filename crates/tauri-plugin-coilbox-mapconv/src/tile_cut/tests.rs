@@ -5,6 +5,7 @@ use image::{Luma, Rgb, RgbImage, Rgba, RgbaImage};
 use super::*;
 use crate::ground_paint::tests::{painted, square};
 use crate::heightmap::Words;
+use crate::mip_levels::tests::nothing;
 use crate::ta_water::Shows;
 use crate::test_dir::temp_dir;
 use crate::tile_ground::tests::{add, carry, give_sea, project};
@@ -80,7 +81,11 @@ fn compile(folder: &Path, range: (f64, f64), tiles: Value, more: Value) -> Compi
     placed.as_object_mut().unwrap().extend(fields);
     let placed: Placed = serde_json::from_value(placed).unwrap();
     let opts = serde_json::from_value(opts(range)).unwrap();
-    let out = tile_ground::apply(opts, Some(&placed), folder, &Cancel::default()).unwrap();
+    let made = Made {
+        tiles: Some(placed),
+        ..nothing()
+    };
+    let out = prepare(opts, made, folder, &Cancel::default()).unwrap();
     Compiled {
         ground: image::open(&out.maintexture).unwrap().into_rgb8(),
         words: image::open(out.heightmap.unwrap()).unwrap().into_luma16(),
@@ -799,8 +804,12 @@ fn a_piece_with_patches_is_what_compile_makes_there() {
         serde_json::from_value(json!({ "folder": folder, "patches": patches })).unwrap();
     let cancel = Cancel::default();
     let out = serde_json::from_value(opts((0.0, 100.0))).unwrap();
-    let out = tile_ground::apply(out, Some(&placed(json!({}))), &folder, &cancel).unwrap();
-    let out = patch_ground::apply(out, Some(&stage), &folder, &cancel).unwrap();
+    let made = Made {
+        tiles: Some(placed(json!({}))),
+        patches: Some(stage),
+        ..nothing()
+    };
+    let out = prepare(out, made, &folder, &cancel).unwrap();
     let ground = image::open(&out.maintexture).unwrap().into_rgb8();
     let words = image::open(out.heightmap.unwrap()).unwrap().into_luma16();
 
@@ -915,8 +924,12 @@ fn a_cut_with_no_sea_is_the_ground_that_compile_makes_and_no_water_changes_it() 
     let stage = json!({ "folder": folder, "patches": patches, "paint": paint() });
     let stage: patch_ground::Placed = serde_json::from_value(stage).unwrap();
     let out = serde_json::from_value(opts(range)).unwrap();
-    let out = tile_ground::apply(out, Some(&placed), &folder, &cancel).unwrap();
-    let out = patch_ground::apply(out, Some(&stage), &folder, &cancel).unwrap();
+    let made = Made {
+        tiles: Some(placed),
+        patches: Some(stage),
+        ..nothing()
+    };
+    let out = prepare(out, made, &folder, &cancel).unwrap();
     let made = image::open(&out.maintexture).unwrap().into_rgb8();
     let part = |of: &RgbImage, x: u32, wide: u32| {
         image::imageops::crop_imm(of, x, 0, wide, 128).to_image()
@@ -1267,10 +1280,11 @@ fn a_piece_has_the_cover_under_its_tiles() {
     let piece = covered.read().unwrap().ground.picture;
 
     let opts = serde_json::from_value(opts((0.0, 100.0))).unwrap();
-    let all = serde_json::from_value(materials).unwrap();
-    let out =
-        crate::material_ground::apply(opts, Some(&all), (None, None), &folder, &Cancel::default())
-            .unwrap();
+    let made = Made {
+        materials: Some(serde_json::from_value(materials).unwrap()),
+        ..nothing()
+    };
+    let out = prepare(opts, made, &folder, &Cancel::default()).unwrap();
     let whole = image::open(out.maintexture).unwrap().into_rgb8();
     for (x, y, pixel) in piece.enumerate_pixels() {
         let want = if x < 128 {
@@ -1399,13 +1413,15 @@ fn a_piece_has_the_automatic_ground_of_the_map_where_that_reaches() {
     assert_eq!(steep.words, bare.words);
 
     let opts = serde_json::from_value(opts((0.0, 100.0))).unwrap();
-    let all: GroundMaterials = serde_json::from_value(materials.clone()).unwrap();
     let raised: patch_ground::Placed =
         serde_json::from_value(json!({ "folder": folder, "patches": [], "landforms": ramp }))
             .unwrap();
-    let placed = (None, Some(&raised));
-    let cancel = Cancel::default();
-    let out = crate::material_ground::apply(opts, Some(&all), placed, &folder, &cancel).unwrap();
+    let made = Made {
+        materials: Some(serde_json::from_value(materials.clone()).unwrap()),
+        patches: Some(raised),
+        ..nothing()
+    };
+    let out = prepare(opts, made, &folder, &Cancel::default()).unwrap();
     let whole = image::open(out.maintexture).unwrap().into_rgb8();
     for (x, y, pixel) in steep.picture.enumerate_pixels() {
         assert_eq!(pixel, whole.get_pixel(x + 256, y + 384), "{x}, {y}");

@@ -4,11 +4,11 @@
 //! too, for a camera that is far away. A square that nothing was drawn on keeps the author's
 //! own, and one that changed gets what `mapcompile` would make of it.
 
-use std::fs::File;
-use std::io::BufReader;
 use std::path::Path;
+use std::thread;
 
 use image::{imageops::FilterType, DynamicImage, RgbImage, RgbaImage};
+use sha2::{Digest, Sha256};
 
 use crate::archive::archive_root;
 use crate::ground_picture::{Ground, SOLID};
@@ -46,56 +46,88 @@ fn halve(above: &[u8], side: usize) -> Vec<u8> {
     below
 }
 
-/// The squares of the picture at `drawn` that are not as in the `author`'s, by their place in
-/// the rows from the north west, with their smaller pictures. The drawn picture is read by the
-/// row, because two pictures of a large map do not fit in memory.
-fn changed(author: &Ground, drawn: &Path, cancel: &Cancel) -> Result<Vec<(usize, Levels)>, String> {
-    let fail = |e: &dyn std::fmt::Display| format!("could not read {}: {e}", drawn.display());
-    let file = File::open(drawn).map_err(|e| fail(&e))?;
-    let decoder = png::Decoder::new(BufReader::new(file));
-    let mut reader = decoder.read_info().map_err(|e| fail(&e))?;
-    let info = reader.info();
-    let channels = info.color_type.samples();
-    if (info.width, info.height) != author.size || info.bit_depth != png::BitDepth::Eight {
-        return Err(fail(&"it is not the picture that Compile wrote"));
-    }
-    let width = author.size.0 as usize;
-    let mut found = Vec::new();
-    let mut band = Vec::with_capacity(SQUARE * width * channels);
-    for row in 0..author.size.1 as usize / SQUARE {
-        cancel.check()?;
-        band.clear();
-        for _ in 0..SQUARE {
-            let line = reader.next_row().map_err(|e| fail(&e))?;
-            band.extend_from_slice(line.ok_or_else(|| fail(&"it ends early"))?.data());
-        }
-        let above = &author.pixels[row * SQUARE * width * author.channels..];
-        // Without a hole in the author's there is none, whatever the alpha says.
-        let pixel = |from: &[u8], channels: usize, at: usize| {
-            let pixel = &from[at * channels..][..channels];
-            let solid = author.channels == 3 || channels == 3 || pixel[3] >= SOLID;
-            solid.then(|| [pixel[0], pixel[1], pixel[2]])
-        };
-        for column in 0..width / SQUARE {
-            let places =
-                (0..SQUARE * SQUARE).map(|at| at / SQUARE * width + column * SQUARE + at % SQUARE);
-            let same = |at| pixel(&band, channels, at) == pixel(above, author.channels, at);
-            if places.clone().all(same) {
-                continue;
+/// A hash of each square of a ground picture, row by row from the north west. Two pictures of a
+/// large map do not fit in memory, so the author's own is known by these once it is drawn on.
+pub(crate) type Prints = Vec<[u8; 32]>;
+
+/// The pixels of a square of the ground, four bytes each, and all 0 for a hole.
+fn square(ground: &Ground, at: usize) -> Vec<u8> {
+    let width = ground.size.0 as usize;
+    let across = width / SQUARE;
+    let first = at / across * SQUARE * width + at % across * SQUARE;
+    let mut square = Vec::with_capacity(SQUARE * SQUARE * 4);
+    for line in 0..SQUARE {
+        let from = (first + line * width) * ground.channels;
+        let line = &ground.pixels[from..from + SQUARE * ground.channels];
+        for pixel in line.chunks_exact(ground.channels) {
+            // Without a hole in the author's there is none, and then there is no alpha.
+            if pixel.get(3).is_none_or(|&alpha| alpha >= SOLID) {
+                square.extend([pixel[0], pixel[1], pixel[2], 255]);
+            } else {
+                square.extend([0; 4]);
             }
-            let square: Vec<u8> = places
-                .flat_map(|at| match pixel(&band, channels, at) {
-                    Some([red, green, blue]) => [red, green, blue, 255],
-                    None => [0; 4],
-                })
-                .collect();
-            let half = halve(&square, SQUARE);
+        }
+    }
+    square
+}
+
+/// The hashes of the squares of `ground`, which is a whole map.
+///
+/// # Errors
+///
+/// Stops when the run is cancelled.
+pub(crate) fn prints(ground: &Ground, cancel: &Cancel) -> Result<Prints, String> {
+    let across = ground.size.0 as usize / SQUARE;
+    let mut prints = vec![[0; 32]; across * (ground.size.1 as usize / SQUARE)];
+    let cores = thread::available_parallelism().map_or(1, usize::from);
+    let share = prints.len().div_ceil(cores).max(1);
+    thread::scope(|scope| {
+        for (n, prints) in prints.chunks_mut(share).enumerate() {
+            scope.spawn(move || {
+                for (at, print) in prints.iter_mut().enumerate() {
+                    if at % across == 0 && cancel.check().is_err() {
+                        return;
+                    }
+                    *print = Sha256::digest(square(ground, n * share + at)).into();
+                }
+            });
+        }
+    });
+    cancel.check()?;
+    Ok(prints)
+}
+
+/// The squares of the ground that are not as in the author's, by their place in the rows from
+/// the north west, with their smaller pictures.
+pub(crate) enum Changed {
+    Some(Vec<(usize, Levels)>),
+    /// Nothing of the author's is left.
+    All,
+}
+
+impl Changed {
+    /// Compares `drawn` with what [`prints`] answered for the `author`'s.
+    ///
+    /// # Errors
+    ///
+    /// Stops when the run is cancelled.
+    pub fn new(author: &Prints, drawn: &Ground, cancel: &Cancel) -> Result<Self, String> {
+        let now = prints(drawn, cancel)?;
+        let changed = (0..now.len()).filter(|&at| now[at] != author[at]);
+        let changed: Vec<usize> = changed.collect();
+        if changed.len() == now.len() {
+            return Ok(Self::All);
+        }
+        let mut squares = Vec::with_capacity(changed.len());
+        for at in changed {
+            cancel.check()?;
+            let half = halve(&square(drawn, at), SQUARE);
             let quarter = halve(&half, SQUARE / 2);
             let eighth = halve(&quarter, SQUARE / 4);
-            found.push((row * width / SQUARE + column, [half, quarter, eighth]));
+            squares.push((at, [half, quarter, eighth]));
         }
+        Ok(Self::Some(squares))
     }
-    Ok(found)
 }
 
 /// The author's picture at `source`, at `size`, with the changed squares put in. `level` is 0
@@ -112,10 +144,9 @@ fn follow(
         picture = picture.resize_exact(size.0, size.1, FilterType::Triangle);
     }
     let Ground {
-        channels,
-        mut pixels,
-        ..
+        channels, pixels, ..
     } = Ground::new(picture);
+    let mut pixels = pixels.into_vec();
     let side = SQUARE >> (level + 1);
     let width = size.0 as usize;
     let across = width / side;
@@ -134,50 +165,42 @@ fn follow(
     written.ok_or_else(|| format!("{} is the wrong size", source.display()))
 }
 
-/// The options with smaller pictures that show what was drawn on the ground. `author` is the
-/// main texture from before that. The files of the author are kept: these are copies in
-/// `out_dir`. Where every square changed there is nothing of the author's left, and
-/// `mapcompile` makes the same pictures itself, as it does of a level that the author has not.
+/// Whether the author has smaller pictures of a ground of `size` to put the changes in.
+pub(crate) fn has_any(opts: &CompileOpts, size: (u32, u32)) -> bool {
+    let mips = [&opts.mip1, &opts.mip2, &opts.mip3];
+    // `mapcompile` says why it will not take a picture of another size.
+    let is_whole = |side: u32| side % SQUARE as u32 == 0;
+    mips.iter().any(|mip| mip.is_some()) && is_whole(size.0) && is_whole(size.1)
+}
+
+/// The options with smaller pictures that show what was drawn on a ground of `size`. The files
+/// of the author are kept: these are copies in `out_dir`. Where every square changed there is
+/// nothing of the author's left, and `mapcompile` makes the same pictures itself, as it does of
+/// a level that the author has not.
 ///
 /// # Errors
 ///
 /// Says which picture cannot be read or written, and stops when the run is cancelled.
 pub fn apply(
     mut opts: CompileOpts,
-    author: &str,
+    changed: &Changed,
+    size: (u32, u32),
     out_dir: &Path,
     cancel: &Cancel,
 ) -> Result<CompileOpts, String> {
     let mips = [&mut opts.mip1, &mut opts.mip2, &mut opts.mip3];
-    if opts.maintexture == author || mips.iter().all(|mip| mip.is_none()) {
-        return Ok(opts);
-    }
-    // `mapcompile` runs in `out_dir`, so a relative path starts there.
-    let source = out_dir.join(author);
-    let picture = crate::open_image(&source)
-        .map_err(|e| format!("could not read {}: {e}", source.display()))?;
-    let author = Ground::new(picture);
-    let size = author.size;
-    // `mapcompile` says why it will not take a picture of such a size.
-    if [size.0, size.1]
-        .iter()
-        .any(|side| side % SQUARE as u32 != 0)
-    {
-        return Ok(opts);
-    }
-    let changed = changed(&author, &out_dir.join(&opts.maintexture), cancel)?;
-    drop(author);
-    let squares = (size.0 as usize / SQUARE) * (size.1 as usize / SQUARE);
     for (level, mip) in mips.into_iter().enumerate() {
         cancel.check()?;
-        if changed.len() == squares {
+        let Changed::Some(changed) = changed else {
             *mip = None;
-        }
+            continue;
+        };
         let Some(source) = mip.as_deref() else {
             continue;
         };
         let size = (size.0 >> (level + 1), size.1 >> (level + 1));
-        let picture = follow(&out_dir.join(source), size, level, &changed)?;
+        // `mapcompile` runs in `out_dir`, so a relative path starts there.
+        let picture = follow(&out_dir.join(source), size, level, changed)?;
         let path = out_dir.join(format!("coilbox-mip{}.png", level + 1));
         project_files::save_picture(archive_root(out_dir), &path, picture)?;
         *mip = Some(path.to_string_lossy().into_owned());

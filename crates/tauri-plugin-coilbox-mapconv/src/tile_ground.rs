@@ -1,6 +1,7 @@
 //! The heightmap and the ground picture of a map with terrain tiles placed on it
-//! (issue #6445). Compile reads these two files in place of the author's own, which
-//! are the ground under the tiles and are never changed.
+//! (issue #6445). Compile reads the heightmap that is written here in place of the author's
+//! own, and the tiles are a layer of `ground_pass.rs`. The author's files are the ground under
+//! the tiles and are never changed.
 //!
 //! Tiles sit on a grid of 128 elmos, and so do their sides, so each square of the
 //! grid shows one thing: the last tile in the list that covers it, or the author's
@@ -17,12 +18,11 @@ use coilbox_portable::valid_id;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::ground_pass::{stamp, Keys, Layer, MapHeights};
 use crate::ground_picture::{Ground, SOLID};
 use crate::heightmap::{self, Words};
-use crate::landforms::Landform;
 use crate::sea_floor::SeaFloor;
 use crate::sidecar::CompileOpts;
-use crate::strokes::Squares;
 use crate::ta_water::{slope_light, Paint, Shows};
 use crate::tile_blend::{self, Amounts, Colours, Edge, Heights, Keep, Near};
 use crate::tile_set::{self, OwnSet, Part, Tile, GRID};
@@ -36,15 +36,15 @@ pub const HEIGHT_FILE: &str = "coilbox-tiles-height.png";
 /// left alone, because `mapcompile` reads that after [`apply`] is done.
 pub const VIEW_FILE: &str = "coilbox-tiles-view.png";
 
-/// The ground picture that Compile reads when there are tiles.
-pub const GROUND_FILE: &str = "coilbox-tiles-ground.png";
+/// What [`HEIGHT_FILE`] was made from, beside it, so an unchanged project does not write it
+/// again.
+pub(crate) const RECORD_FILE: &str = "coilbox-tiles-height.json";
 
-/// What the two were made from, beside them, so an unchanged project does not write
-/// them again.
-pub(crate) const RECORD_FILE: &str = "coilbox-tiles.json";
+/// Raise this when the same project would give another heightmap than before.
+const VERSION: u32 = 1;
 
-/// Raise this when the same project would give other files than before.
-const VERSION: u32 = 5;
+/// The light on a slope is from samples less than this many elmos from a square.
+pub(crate) const SLOPE_REACH: f64 = 24.0;
 
 /// The pixels of a side of a square.
 pub(crate) const SQUARE: usize = GRID as usize;
@@ -168,19 +168,6 @@ impl Placed {
                 tile_blend::WIDTHS
             ))
         }
-    }
-
-    /// The patches, where their heights change what the ground of the tiles is painted for.
-    fn painted_over(&self) -> Option<&patch_ground::Placed> {
-        let patches = self.patches.as_ref()?;
-        (self.paint.is_some() && patches.have_heights()).then_some(patches)
-    }
-
-    /// The floor to paint, with its heights in `words` on `range`.
-    fn floor(&self, land: &Land, words: &[u16], range: (f64, f64)) -> Option<Floor<'_>> {
-        let paint = self.paint.as_ref()?;
-        let floor = Floor::new(paint, land.owners.columns(), words, range);
-        Some(floor.with_sea(self.sea_floor.as_ref()))
     }
 
     /// The heights of the ground with its tiles, `words` on `range`, with those of the
@@ -909,28 +896,81 @@ fn find<'a>(
         .collect()
 }
 
-/// What the two files are made from. Any change to it makes them again.
+/// The tiles as a layer on the ground.
+pub(crate) struct Tiled<'a> {
+    pub placed: &'a Placed,
+    /// The heights with the tiles, before the patches, as the 3D view's joins have.
+    pub under: &'a MapHeights,
+    /// Those of the finished map, which the ground is painted for.
+    pub finished: &'a MapHeights,
+}
+
+impl Layer for Tiled<'_> {
+    fn key(&self, keys: &mut Keys) -> Result<(), String> {
+        let placed = self.placed;
+        let sets = read_sets(Path::new(&placed.folder), &placed.tiles)?;
+        keys.all(&("tiles", placed.blend, &placed.paint, &placed.sea_floor))?;
+        // A square is blended with those round it.
+        let beside = SQUARE as f64;
+        for found in find(&placed.tiles, &sets)? {
+            let stamp = stamp(&found.set.folder.join(&found.tile.picture))?;
+            let north = found.cover.corner.1 as f64 * beside;
+            let south = north + f64::from(found.cover.size.1) * beside;
+            let what = (found.placed, found.tile, stamp);
+            keys.between(north - beside, south + beside, &what)?;
+        }
+        if placed.paint.is_some() {
+            keys.heights(self.finished, SLOPE_REACH)?;
+            if placed.sea_floor.is_some() {
+                keys.heights(self.under, beside + SLOPE_REACH)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn draw(&self, ground: &mut Ground, cancel: &Cancel) -> Result<(), String> {
+        let placed = self.placed;
+        let sets = read_sets(Path::new(&placed.folder), &placed.tiles)?;
+        let found = find(&placed.tiles, &sets)?;
+        let land = Land::new(&found, ground.map)?;
+        let floor = |heights: &'_ MapHeights| {
+            let paint = placed.paint.as_ref()?;
+            let floor = Floor::new(paint, land.owners.columns(), &heights.words, heights.range);
+            Some(floor.with_sea(placed.sea_floor.as_ref()))
+        };
+        // Only the joins on a painted floor go by these.
+        let under = placed.sea_floor.as_ref().and_then(|_| floor(self.under));
+        let first = ground.corner.1;
+        let rows = first..first + (ground.size.1 as usize).div_ceil(SQUARE);
+        cut::draw_tiles(
+            ground,
+            (&found, &land),
+            (&(0..land.owners.across), &rows),
+            placed.blend,
+            floor(self.finished).as_ref(),
+            under.as_ref(),
+            true,
+            cancel,
+        )
+        // One raised inside a tile's picture has the tile's name in front of it.
+        .map_err(|e| cancel.check().err().unwrap_or(e))
+    }
+}
+
+/// What the heightmap is made from. Any change to it makes it again.
 #[derive(Serialize)]
 struct MadeFrom<'a> {
     version: u32,
-    /// The author's ground picture and heightmap.
-    sources: &'a [PathBuf; 2],
+    /// The author's heightmap.
+    source: &'a Path,
+    /// The size of the ground picture.
+    size: (u32, u32),
     /// Every file read, with its stamp.
     files: BTreeMap<PathBuf, String>,
     tiles: &'a [PlacedTile],
-    paint: Option<&'a Paint>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    sea_floor: Option<&'a SeaFloor>,
     blend: u32,
     range: (f64, f64),
     noclamp: bool,
-    /// Those with heights change the depth that the ground is painted for.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    patches: Option<&'a [patch_ground::Patch]>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    strokes: Option<&'a Squares>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    landforms: Option<Vec<&'a Landform>>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -939,30 +979,27 @@ struct Record {
     made_from: String,
     /// The heights that the words 0 and 65535 of the heightmap stand for.
     range: (f64, f64),
-    /// The stamps of the two files, so one changed since is written again.
-    written: [String; 2],
+    /// The stamp of the file, so one changed since is written again.
+    written: String,
 }
 
-fn stamp(path: &Path) -> Result<String, String> {
-    crate::file_stamp(path).ok_or_else(|| format!("could not read {}", path.display()))
-}
-
-/// The options with the two files in place of the author's own. `opts` has the
-/// heightmap that `heightmap::apply` answered. With no tiles nothing changes.
+/// The options with the heightmap that has the tiles in place of the author's own, and its
+/// heights. `opts` has the heightmap that `heightmap::apply` answered, and `size` is that of
+/// the ground picture. With no tiles nothing changes.
 ///
 /// # Errors
 ///
 /// Stops at a tile that is missing or damaged, and names it, because a map with land
-/// missing looks finished. Stops too when the run is cancelled. The two files are then as
-/// they were.
-pub fn apply(
+/// missing looks finished. Stops too when the run is cancelled. The file is then as it was.
+pub(crate) fn apply(
     mut opts: CompileOpts,
     placed: Option<&Placed>,
+    size: (u32, u32),
     out_dir: &Path,
     cancel: &Cancel,
-) -> Result<CompileOpts, String> {
+) -> Result<(CompileOpts, Option<MapHeights>), String> {
     let Some(placed) = placed.filter(|placed| !placed.tiles.is_empty()) else {
-        return Ok(opts);
+        return Ok((opts, None));
     };
     placed.check()?;
     if let Some(paint) = &placed.paint {
@@ -975,45 +1012,33 @@ pub fn apply(
         opts.maxh.ok_or_else(|| need("Max height"))?,
     );
     // `mapcompile` runs in `out_dir`, so a relative path starts there.
-    let sources = [out_dir.join(&opts.maintexture), out_dir.join(source)];
+    let source = out_dir.join(source);
     let folder = Path::new(&placed.folder);
     coilbox_portable::refuse_read_only(folder)?;
-    let paths = [GROUND_FILE, HEIGHT_FILE].map(|name| folder.join(name));
-    for source in &sources {
-        refuse_written(source, folder)?;
-    }
+    let path = folder.join(HEIGHT_FILE);
+    refuse_written(&source, folder)?;
 
     let _guard = one_at_a_time();
     let sets = read_sets(folder, &placed.tiles)?;
     let found = find(&placed.tiles, &sets)?;
     let mut files = BTreeMap::new();
     let read = found.iter().flat_map(|found| {
-        let names = [tile_set::SET_FILE, &found.tile.heights, &found.tile.picture];
+        let names = [tile_set::SET_FILE, &found.tile.heights];
         names.map(|name| found.set.folder.join(name))
     });
-    for path in sources.iter().cloned().chain(read) {
+    for path in std::iter::once(source.clone()).chain(read) {
         let stamp = stamp(&path)?;
         files.insert(path, stamp);
     }
-    let over = placed.painted_over();
-    if let Some(patches) = over {
-        patches.stamp_files(&mut files)?;
-    }
     let made_from = serde_json::to_string(&MadeFrom {
         version: VERSION,
-        sources: &sources,
+        source: &source,
+        size,
         files,
         tiles: &placed.tiles,
-        paint: placed.paint.as_ref(),
-        sea_floor: placed.sea_floor.as_ref(),
         blend: placed.blend,
         range,
         noclamp: opts.noclamp,
-        patches: over.map(|patches| patches.patches.as_slice()),
-        strokes: over
-            .and_then(patch_ground::Placed::strokes)
-            .map(|strokes| &strokes.heights),
-        landforms: over.and_then(patch_ground::Placed::shaping),
     })
     .map_err(|e| e.to_string())?;
 
@@ -1022,45 +1047,34 @@ pub fn apply(
         .ok()
         .and_then(|bytes| serde_json::from_slice(&bytes).ok());
     let same = |last: &Record| {
-        let mut written = paths.iter().zip(&last.written);
-        last.made_from == made_from
-            && written.all(|(path, stamp)| crate::file_stamp(path).as_ref() == Some(stamp))
+        last.made_from == made_from && crate::file_stamp(&path).as_ref() == Some(&last.written)
     };
-    let range = if let Some(last) = last.filter(same) {
-        last.range
+    let (words, range) = if let Some(last) = last.filter(same) {
+        (heightmap::read(&path, size)?.into_raw(), last.range)
     } else {
-        let range = write(
-            placed,
-            &found,
-            &sources,
-            range,
-            opts.noclamp,
-            &paths,
-            cancel,
-        )
-        // One raised inside a tile's picture has the tile's name in front of it.
-        .map_err(|e| cancel.check().err().unwrap_or(e))?;
+        let land = Land::new(&found, size)?;
+        let (words, range) = land
+            .heights(placed, &found, &source, range, opts.noclamp, cancel)
+            // One raised inside a tile's heights has the tile's name in front of it.
+            .map_err(|e| cancel.check().err().unwrap_or(e))?;
+        cancel.check()?;
+        land.save_heights(&path, &words)?;
         let record = Record {
             made_from,
             range,
-            written: [stamp(&paths[0])?, stamp(&paths[1])?],
+            written: stamp(&path)?,
         };
         let json = serde_json::to_vec(&record).map_err(|e| e.to_string())?;
         coilbox_portable::write_replacing(&record_path, &json)
             .map_err(|e| format!("could not write {}: {e}", record_path.display()))?;
-        range
+        (words, range)
     };
 
-    let [ground, heights] = paths.map(|path| path.to_string_lossy().into_owned());
-    opts.maintexture = ground;
-    opts.heightmap = Some(heights);
+    opts.heightmap = Some(path.to_string_lossy().into_owned());
     (opts.minh, opts.maxh) = (Some(range.0), Some(range.1));
     // The author's heights are stretched already.
     opts.noclamp = true;
-    // At its own threshold `mapcompile` draws one square of the ground in place of
-    // another that is close to it, which shows as blocks on dark tiles.
-    opts.th = opts.th.or(Some(0.0));
-    Ok(opts)
+    Ok((opts, Some(MapHeights::new(words, range, size))))
 }
 
 /// Writes the heightmap alone, after a change to the tiles, for what reads the heights
@@ -1130,7 +1144,7 @@ pub fn squares(
 /// Refuses a file that is written here as the author's own, or the tiles would be put on
 /// ground that has them.
 fn refuse_written(source: &Path, folder: &Path) -> Result<(), String> {
-    for name in [GROUND_FILE, HEIGHT_FILE, VIEW_FILE] {
+    for name in [HEIGHT_FILE, VIEW_FILE] {
         if heightmap::same_file(source, &folder.join(name)) {
             return Err(format!(
                 "{name} is where the ground with its tiles is written. Choose your own file."
@@ -1217,75 +1231,6 @@ impl<'a> Land<'a> {
         let (columns, rows) = self.samples();
         tile_set::write_heights(path, (columns as u32, rows as u32), words)
     }
-}
-
-/// Writes the ground picture and the heightmap to `paths`, and answers the heights
-/// that 0 and 65535 stand for.
-fn write(
-    placed: &Placed,
-    found: &[Found],
-    [picture, heightmap]: &[PathBuf; 2],
-    range: (f64, f64),
-    noclamp: bool,
-    paths: &[PathBuf; 2],
-    cancel: &Cancel,
-) -> Result<(f64, f64), String> {
-    let size = heightmap::dimensions(picture)
-        .map_err(|e| format!("could not read {}: {e}", picture.display()))?;
-    let land = Land::new(found, size)?;
-    let (words, range) = land.heights(placed, found, heightmap, range, noclamp, cancel)?;
-
-    let raised = placed
-        .painted_over()
-        .map(|patches| patches.raise(words.clone(), land.samples(), range, cancel))
-        .transpose()?;
-    let under = placed.floor(&land, &words, range);
-    let over = raised
-        .as_ref()
-        .and_then(|(words, range)| placed.floor(&land, words, *range));
-    let floor = over.as_ref().or(under.as_ref());
-
-    let mut ground = Ground::new(
-        crate::open_image(picture)
-            .map_err(|e| format!("could not read {}: {e}", picture.display()))?,
-    );
-    // A square is blended with those round it, so the edges of all come first.
-    let mut joins = Joins::new(placed.blend, &land.owners);
-    let named = |shown: &[Shown], e: String| found[shown[0].placed].placed.fail(e);
-    let mut palettes = Vec::new();
-    for shown in land.shown.values() {
-        let palette = look_at(
-            found,
-            shown,
-            &land.owners,
-            &mut joins,
-            under.as_ref(),
-            cancel,
-        );
-        palettes.push(palette.map_err(|e| named(shown, e))?);
-    }
-    let change = |square: &Shown, picture: &mut [u8]| {
-        joins.blend(&land.owners, square, picture);
-        if let Some(floor) = floor {
-            floor.paint(square, &found[square.placed], picture);
-        }
-    };
-    for (shown, palette) in land.shown.values().zip(palettes) {
-        draw(&mut ground, found, shown, palette, change, cancel).map_err(|e| named(shown, e))?;
-    }
-
-    let partial = paths.each_ref().map(|path| path.with_extension("partial"));
-    ground
-        .write(&partial[0], cancel)
-        .and_then(|()| land.save_heights(&partial[1], &words))
-        .and_then(|()| put(&partial[0], &paths[0]))
-        .and_then(|()| put(&partial[1], &paths[1]))
-        .inspect_err(|_| {
-            for path in &partial {
-                let _ = std::fs::remove_file(path);
-            }
-        })?;
-    Ok(range)
 }
 
 /// Puts the heights of the tiles in `words`, the author's own, with their joins blended over

@@ -15,6 +15,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::archive::archive_root;
+use crate::ground_pass::Keys;
 use crate::resize::texts_in;
 use crate::vent_mark::inside;
 use crate::{heightmap, map_doc, project_files, tile_set, Cancel};
@@ -139,6 +140,23 @@ pub(crate) fn place(key: &str) -> Result<(usize, usize), String> {
     key.split_once(',')
         .and_then(|(column, row)| Some((whole(column)? as usize, whole(row)? as usize)))
         .ok_or_else(|| format!("\"{key}\" is not a square of the map."))
+}
+
+/// Counts these squares of paint or of rules kept off for the rows of the ground that they
+/// reach. The name of a square's file stands for what is in it.
+pub(crate) fn key(squares: &Squares, keys: &mut Keys) -> Result<(), String> {
+    for square in squares {
+        key_row(place(square.0)?.1, &square, keys)?;
+    }
+    Ok(())
+}
+
+/// Counts `what` for the rows of the ground that a square in this row reaches.
+pub(crate) fn key_row(row: usize, what: &impl Serialize, keys: &mut Keys) -> Result<(), String> {
+    // A pixel at the edge of a square is between its amounts and those of the next one.
+    const BESIDE: f64 = 4.0;
+    let north = (row * ELMOS) as f64;
+    keys.between(north - BESIDE, north + ELMOS as f64 + BESIDE, what)
 }
 
 /// Whether `name` is one that a square can have.

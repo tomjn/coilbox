@@ -3,7 +3,8 @@ use serde::Deserialize;
 use serde_json::json;
 
 use super::*;
-use crate::patch_ground::{self, GROUND_FILE, HEIGHT_FILE};
+use crate::ground_pass::GROUND_FILE;
+use crate::patch_ground::{self, HEIGHT_FILE};
 use crate::sidecar::CompileOpts;
 use crate::test_dir::temp_dir;
 use crate::tile_ground::{self, height_of, tests as tiles};

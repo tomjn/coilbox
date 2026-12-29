@@ -17,6 +17,7 @@ mod feature_import;
 mod features;
 mod files;
 mod ground_paint;
+mod ground_pass;
 mod ground_picture;
 mod heightmap;
 mod inspect;
@@ -41,6 +42,7 @@ mod minimap;
 mod mip_holes;
 mod mip_levels;
 mod mirror;
+mod old_ground;
 mod overlays;
 mod patch_files;
 mod patch_ground;
@@ -108,6 +110,7 @@ mod vent_mark;
 
 use base64::Engine as _;
 use decompile::Take;
+use ground_pass::{Layer, MapHeights};
 use image::{GenericImageView, ImageReader};
 use picoframe_core::CliResult;
 use project_files::{FolderAside, Running};
@@ -1390,6 +1393,41 @@ fn level_ground(opts: &CompileOpts, folder: &str, cwd: &Path) -> Result<String, 
     Ok(path.to_string_lossy().into_owned())
 }
 
+/// The author's own heights of a map with a ground picture of `size`, or `None` where they are
+/// not known. Without a heightmap the ground is `level` at Min height, as `mapcompile` has it. A
+/// heightmap that will not read is an error where it `must`, and is otherwise left for
+/// `mapcompile` to say why.
+fn bare_heights(
+    opts: &CompileOpts,
+    size: (u32, u32),
+    level: bool,
+    must: bool,
+    cwd: &Path,
+) -> Result<Option<MapHeights>, String> {
+    let range = match (opts.minh, opts.maxh) {
+        (Some(low), Some(high)) => (low, high),
+        (low, _) if level => {
+            let missing = if low.is_none() { "Min" } else { "Max" };
+            return Err(format!(
+                "Automatic ground needs a {missing} height, and there is none."
+            ));
+        }
+        _ => return Ok(None),
+    };
+    let samples = ground_pass::samples(size);
+    let words = match &opts.heightmap {
+        // `mapcompile` runs in `cwd`, so a relative path starts there.
+        Some(path) => match heightmap::read(&cwd.join(path), size) {
+            Ok(words) => tile_ground::compiled(&words, samples, opts.noclamp),
+            Err(e) if must => return Err(e),
+            Err(_) => return Ok(None),
+        },
+        None if level => vec![0; samples.0 * samples.1],
+        None => return Ok(None),
+    };
+    Ok(Some(MapHeights::new(words, range, size)))
+}
+
 /// Writes the files of `made` and answers the options that name them. `mapcompile`
 /// runs in `cwd`, so a relative path starts there.
 fn prepare(
@@ -1418,8 +1456,6 @@ fn prepare(
         make_output(Path::new(folder))?;
     }
     project::check_picture(&cwd.join(&opts.maintexture))?;
-    let sea_floor = look.as_ref().and_then(|look| look.sea_floor.as_ref());
-    let author_ground = opts.maintexture.clone();
     // Before the options name other files than the author's own.
     let heightmap = opts.heightmap.iter();
     let sources = std::iter::once(&opts.maintexture).chain(heightmap);
@@ -1428,10 +1464,11 @@ fn prepare(
         patches.check(&sources)?;
     }
     if let Some(materials) = &materials {
-        materials.check(&sources)?;
+        materials.check()?;
     }
-    if let Some((look, sea)) = look.as_ref().zip(sea_floor) {
-        sea.check(Path::new(&look.folder), &sources)?;
+    let sea_floor = look.as_ref().and_then(|look| look.sea_floor.as_ref());
+    if let Some(sea) = sea_floor {
+        sea.paint.check()?;
     }
     minimap::check_lobby_pictures(&opts, cwd)?;
     let mut opts = metal_image::apply(opts, metal_image, cwd)?;
@@ -1451,44 +1488,122 @@ fn prepare(
             opts.heightmap = Some(level_ground(&opts, &patches.folder, cwd)?);
         }
     }
-    // Under all that goes on the ground.
-    if has_rules {
-        // The rules go by the heights of the finished map.
+    let source = cwd.join(&opts.maintexture);
+    let size = heightmap::dimensions(&source)
+        .map_err(|e| format!("could not read {}: {e}", source.display()))?;
+    if has_rules || tiles.is_some() || patches.is_some() || look.is_some() {
+        // All of these go by the converted heights, which also say what is under water.
         opts = heightmap::apply(opts, height_convert.take(), cwd)?;
         cancel.check()?;
     }
-    let on_it = (tiles.as_ref(), patches.as_ref());
-    opts = material_ground::apply(opts, materials.as_ref(), on_it, cwd, cancel)?;
-    if tiles.is_some() || patches.is_some() || look.is_some() {
-        // The tiles go on the converted heights, which also say what is under water.
-        opts = heightmap::apply(opts, height_convert.take(), cwd)?;
-        cancel.check()?;
-        let tiles = tiles.as_ref().map(|tiles| tile_ground::Placed {
-            patches: patches.clone(),
-            sea_floor: sea_floor.cloned(),
-            ..tiles.clone()
-        });
-        opts = tile_ground::apply(opts, tiles.as_ref(), cwd, cancel)?;
-        if let Some(look) = &look {
-            let folder = Path::new(&look.folder);
-            let (tiles, patches) = (tiles.as_ref(), patches.as_ref());
-            opts = sea_floor::apply(opts, folder, sea_floor, tiles, patches, cwd, cancel)?;
+    let tiles = tiles.map(|tiles| tile_ground::Placed {
+        sea_floor: sea_floor.cloned(),
+        ..tiles
+    });
+    let (mut opts, tiled) = tile_ground::apply(opts, tiles.as_ref(), size, cwd, cancel)?;
+    // Only heights that something goes by are read.
+    let patches_go_by = patches
+        .as_ref()
+        .is_some_and(|patches| patches.have_heights() || patches.paint.is_some());
+    let under = match tiled {
+        Some(tiled) => Some(tiled),
+        None if has_rules || sea_floor.is_some() || patches_go_by => {
+            let must = has_rules || patches.as_ref().is_some_and(|all| all.have_heights());
+            bare_heights(&opts, size, has_rules, must, cwd)?
         }
-        opts = patch_ground::apply(opts, patches.as_ref(), cwd, cancel)?;
+        None => None,
+    };
+    let raised;
+    (opts, raised) =
+        patch_ground::apply(opts, patches.as_ref(), under.as_ref(), size, cwd, cancel)?;
+    let finished = raised.as_ref().or(under.as_ref());
+    // Level ground that has no heightmap is for the rules alone.
+    let known = finished.filter(|_| opts.heightmap.is_some());
+    if tiles.is_some() || patches.is_some() || look.is_some() {
         opts = tile_look::apply_types(opts, look.as_ref(), tiles.as_ref(), cwd)?;
         cancel.check()?;
     }
     ta_glow::write(archive::archive_root(cwd), vent_mark.as_ref())?;
     tile_look::write(archive::archive_root(cwd), look.as_ref())?;
-    // After the tiles and the patches, so that the marks are on them.
-    let opts = vent_mark::apply(opts, vent_mark, cwd)?;
+
+    // From the bottom to the top.
+    let mut layers: Vec<Box<dyn Layer + '_>> = Vec::new();
+    if let Some(materials) = materials.as_ref().filter(|all| all.laid().next().is_some()) {
+        let heights = finished.filter(|_| has_rules);
+        layers.push(Box::new(material_ground::Covered { materials, heights }));
+    }
+    if let Some(((placed, under), finished)) = tiles.as_ref().zip(under.as_ref()).zip(finished) {
+        layers.push(Box::new(tile_ground::Tiled {
+            placed,
+            under,
+            finished,
+        }));
+    }
+    // `mapcompile` says why it will not take a picture of another size.
+    let is_whole = |side: u32| side % tile_ground::SQUARE as u32 == 0;
+    let heights = known.filter(|_| is_whole(size.0) && is_whole(size.1));
+    if let Some((sea, heights)) = sea_floor.zip(heights) {
+        let squares =
+            size.0 as usize / tile_ground::SQUARE * (size.1 as usize / tile_ground::SQUARE);
+        let tiled = match &tiles {
+            Some(tiles) => tile_ground::squares(tiles, size, |_| true)?,
+            None => vec![false; squares],
+        };
+        layers.push(Box::new(sea_floor::PaintedFloor {
+            sea,
+            tiled,
+            heights,
+        }));
+    }
+    if let Some(placed) = patches.as_ref().filter(|placed| placed.has_art()) {
+        layers.push(Box::new(patch_ground::Laid {
+            placed,
+            heights: known,
+        }));
+    }
+    let of_marks = vent_mark.as_ref().map(|marks| marks.folder.clone());
+    if let Some(wanted) = vent_mark {
+        if let Some(marked) = vent_mark::Marked::read(wanted, &opts, cwd, size)? {
+            layers.push(Box::new(marked));
+        }
+    }
+    // All of them are the project's folder.
+    let folder = [
+        tiles.as_ref().map(|tiles| &tiles.folder),
+        patches.as_ref().map(|patches| &patches.folder),
+        materials.as_ref().map(|materials| &materials.folder),
+        look.as_ref().map(|look| &look.folder),
+        of_marks.as_ref(),
+    ];
+    let folder = folder.into_iter().flatten().next();
+    let folder = folder.map_or(cwd, |folder| Path::new(folder));
+    let prints = mip_levels::has_any(&opts, size);
+    let (opts, drawn) = ground_pass::apply(opts, &layers, folder, prints, cwd, cancel)?;
+    drop(layers);
+    let opts = match drawn {
+        Some(ground_pass::Drawn { ground, author }) => {
+            let changed = author.map(|author| mip_levels::Changed::new(&author, &ground, cancel));
+            let changed = changed.transpose()?;
+            let holes = || mip_holes::holes(&ground);
+            let holes = mip_holes::has_mips(&opts).then(holes).flatten();
+            let opts = minimap::apply(opts, Some(&ground), cwd)?;
+            // The ground of a large map does not fit in memory beside its smaller pictures.
+            drop(ground);
+            let opts = match changed {
+                Some(changed) => mip_levels::apply(opts, &changed, size, cwd, cancel)?,
+                None => opts,
+            };
+            cancel.check()?;
+            mip_holes::apply(opts, holes, cwd)?
+        }
+        None => {
+            let holes = || mip_holes::read(&cwd.join(&opts.maintexture));
+            let holes = mip_holes::has_mips(&opts).then(holes).flatten();
+            let opts = mip_holes::apply(opts, holes, cwd)?;
+            minimap::apply(opts, None, cwd)?
+        }
+    };
     cancel.check()?;
-    // After the vent marks, the last that is drawn on the ground.
-    let opts = mip_levels::apply(opts, &author_ground, cwd, cancel)?;
-    cancel.check()?;
-    let opts = mip_holes::apply(opts, cwd)?;
-    cancel.check()?;
-    let opts = minimap::apply(opts, cwd)?;
     minimap::check_lobby_pictures(&opts, cwd)?;
     // After the check above, which is about the author's own files.
     let opts = heightmap::apply(opts, height_convert, cwd)?;
@@ -3499,10 +3614,11 @@ async fn mc_resize_left(out_dir: PathBuf, folder: PathBuf) -> CliResult {
 
 /// `mc_clean_ground` deletes the pictures in the project's `.ground/` that neither
 /// `coilbox-map.json` nor any of `named` names, of those in `written`. Returns
-/// `{ removed }`.
+/// `{ removed }`. It deletes the ground pictures of earlier versions too.
 #[tauri::command]
 async fn mc_clean_ground(folder: PathBuf, named: Vec<String>, written: Vec<String>) -> CliResult {
     blocking_json(move || {
+        old_ground::clean(&folder, &named)?;
         resize::clean(&folder, &named, &written).map(|removed| json!({ "removed": removed }))
     })
     .await
@@ -4986,7 +5102,10 @@ mod tests {
             "outSuffix": "rt",
         }))
         .unwrap();
-        let args = build_compile_args(&mip_holes::apply(opts, &fourth).unwrap());
+        let args = build_compile_args(&{
+            let holes = mip_holes::read(&src.join("texture.png"));
+            mip_holes::apply(opts, holes, &fourth).unwrap()
+        });
         let args: Vec<&str> = args.iter().map(String::as_str).collect();
         run(&compile, &fourth, &args);
         for dir in [&first, &third, &fourth] {
@@ -5254,7 +5373,7 @@ mod tests {
             "outSuffix": "m",
         }))
         .unwrap();
-        let args = build_compile_args(&minimap::apply(opts, &out).unwrap());
+        let args = build_compile_args(&minimap::apply(opts, None, &out).unwrap());
         run(
             &compile,
             &out,

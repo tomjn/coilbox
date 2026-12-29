@@ -1,11 +1,14 @@
 use std::fs;
+use std::path::Path;
 
 use image::{DynamicImage, GrayImage, ImageBuffer, Luma, Rgb, RgbImage, Rgba, RgbaImage};
 use serde_json::{json, Value};
 
 use super::*;
+use crate::ground_pass::{GROUND_FILE, RECORD_FILE};
 use crate::heightmap::Words;
 use crate::mip_levels;
+use crate::sidecar::CompileOpts;
 use crate::ta_water::tests::drawn_in;
 use crate::ta_water::Water;
 use crate::tile_ground::height_of;
@@ -406,9 +409,13 @@ fn without_known_heights_nothing_is_painted() {
     ] {
         let mut given = opts();
         change(&mut given);
-        let cancel = Cancel::default();
-        let sea = lava();
-        let out = apply(given, &folder, Some(&sea), None, None, &folder, &cancel).unwrap();
+        let look = json!({ "folder": folder, "planet": "lava", "ownGround": true,
+                           "seaFloor": lava() });
+        let made = Made {
+            look: Some(serde_json::from_value(look).unwrap()),
+            ..mip_levels::tests::nothing()
+        };
+        let out = prepare(given, made, &folder, &Cancel::default()).unwrap();
         assert_eq!(out.maintexture, "texture.png");
     }
     assert!(!folder.join(GROUND_FILE).exists());

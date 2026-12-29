@@ -2923,6 +2923,7 @@ pub(crate) mod tests {
                     };
                     crate::vent_mark::stamp(
                         &mut ours,
+                        (0, 0),
                         &pictures[&mark.picture],
                         at,
                         arts.blend(),
@@ -3014,9 +3015,13 @@ pub(crate) mod tests {
         }))
         .unwrap();
         crate::ta_glow::write(&made.folder, Some(&wanted)).unwrap();
-        crate::vent_mark::apply(opts, Some(wanted), &made.folder).unwrap();
+        let marks = crate::Made {
+            vent_mark: Some(wanted),
+            ..crate::mip_levels::tests::nothing()
+        };
+        crate::prepare(opts, marks, &made.folder, &crate::Cancel::default()).unwrap();
         assert_eq!(author, std::fs::read(&made.texture).unwrap());
-        let stamped = made.folder.join(crate::vent_mark::WRITTEN_FILE);
+        let stamped = made.folder.join(crate::ground_pass::GROUND_FILE);
         let stamped = image::open(stamped).unwrap().into_rgb8();
 
         let mut map = Map::read(&read(&files, path).unwrap()).unwrap();
