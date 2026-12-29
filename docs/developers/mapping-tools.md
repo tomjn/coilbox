@@ -579,6 +579,11 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Start positions is where each team starts, in elmos.
 - Look gives the map its ground, sky and water in one step, such as a desert or a snow field. See [Look](#look).
 - Sky and light, Water, Gameplay and Terrain types are the `mapinfo.lua` settings of the same names. Gameplay holds wind, gravity, tides and whether the ground can be dug into.
+- The water on the stage is worked out as the engine does it, so a lake that is black in a game is black there too.
+  - Base colour, Minimum colour and the three absorptions are the light on the ground under water. Your ground is multiplied by them, so dark ground stays dark. The light starts at Base colour, loses the absorption for each elmo of depth, and stops at Minimum colour. It comes in over the first 10 elmos from the shore.
+  - With no Base colour and no Minimum colour, ground deeper than 10 elmos is black, and only the surface shows. The engine does the same.
+  - Water colour and Water opacity are the surface. It covers 10% to 20% of what is under it while the opacity is 1 or less, and it mirrors the sky, more so from a low camera.
+  - A game also has clouds that drift in the water, waves and foam. The stage draws the ground above water brighter than a game does, so on the stage a lake looks darker beside its shore.
 - World in Sky and light gives the map the sky, fog, clouds, sun colour and water of a world of Total Annihilation, or of a kingdom of TA: Kingdoms. Barathrum is the lava world and Core Prime the metal one. A map you import from one of these games gets the same sky and fog. Picking a world is one step of undo, and you can change any of its settings afterwards. None takes the world out again and brings your own settings back. It takes out what Match map did too.
   - Your ground stays as it is. The light on it, its detail textures and its picture do not change.
   - The water is the average of the game's own maps. In those games the sea is painted on the sea floor, and the water only tints it a little. So on your own ground you would see your own sea floor through it. Paint the sea floor covers that.
