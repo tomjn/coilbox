@@ -2922,8 +2922,9 @@ msgid "{count, plural, one {# zone} other {# zones}}"
 msgstr "{count, plural, one {# зона} few {# зони} many {# зон} other {# зони}}"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "{count, plural, one {A square of the painted ground cannot be read: {why}} other {# squares of the painted ground cannot be read: {why}}}"
-msgstr ""
+msgstr "{count, plural, one {Не вдалося прочитати # квадрат пофарбованої землі: {why}} few {Не вдалося прочитати # квадрати пофарбованої землі: {why}} many {Не вдалося прочитати # квадратів пофарбованої землі: {why}} other {Не вдалося прочитати # квадрата пофарбованої землі: {why}}}"
 
 #: src/blueprint/OffGridNote.tsx
 #, fuzzy
@@ -24046,9 +24047,10 @@ msgid "Disarms a trigger until something enables it again."
 msgstr "Деактивує тригер, доки щось знову його не ввімкне."
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
 msgctxt "shape of a brush"
 msgid "Disc"
-msgstr ""
+msgstr "Диск"
 
 #: src/widgets/pages/WidgetSettings.tsx
 #, fuzzy
@@ -24718,8 +24720,9 @@ msgid "drag one of its points to move it"
 msgstr "перетягніть одну з її точок, щоб перемістити її"
 
 #: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
 msgid "Drag over the ground to paint it with a material."
-msgstr ""
+msgstr "Проведіть по землі, щоб пофарбувати її матеріалом."
 
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
@@ -26101,9 +26104,10 @@ msgid "Equivalent buildings"
 msgstr "Відповідні будівлі"
 
 #: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
 msgctxt "the paint on the ground"
 msgid "Erase"
-msgstr ""
+msgstr "Стерти"
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
@@ -44150,9 +44154,10 @@ msgstr "Сторінка {current} з {lastPage}"
 
 #: src/mapconv/pages/components/mapTools.tsx
 #: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
 msgctxt "the ground"
 msgid "Paint"
-msgstr ""
+msgstr "Фарбувати"
 
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
 #, fuzzy
@@ -58592,8 +58597,9 @@ msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or 
 msgstr "Деталізацію ґрунту плитки {tile} з набору {set} пошкоджено. Видаліть її або розмістіть знову."
 
 #: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
 msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
-msgstr ""
+msgstr "Землю пофарбовано {MOST_PAINTED} матеріалами, більше не можна."
 
 #: src/mapconv/groundSize.ts
 #, fuzzy

@@ -2922,8 +2922,9 @@ msgid "{count, plural, one {# zone} other {# zones}}"
 msgstr "{count, plural, one {# strefa} few {# strefy} many {# stref} other {# strefy}}"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "{count, plural, one {A square of the painted ground cannot be read: {why}} other {# squares of the painted ground cannot be read: {why}}}"
-msgstr ""
+msgstr "{count, plural, one {Nie można odczytać kwadratu pomalowanego terenu: {why}} few {Nie można odczytać # kwadratów pomalowanego terenu: {why}} many {Nie można odczytać # kwadratów pomalowanego terenu: {why}} other {Nie można odczytać # kwadratu pomalowanego terenu: {why}}}"
 
 #: src/blueprint/OffGridNote.tsx
 #, fuzzy
@@ -24046,9 +24047,10 @@ msgid "Disarms a trigger until something enables it again."
 msgstr "Rozbraja wyzwalacz, dopóki coś go ponownie nie włączy."
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
 msgctxt "shape of a brush"
 msgid "Disc"
-msgstr ""
+msgstr "Dysk"
 
 #: src/widgets/pages/WidgetSettings.tsx
 #, fuzzy
@@ -24718,8 +24720,9 @@ msgid "drag one of its points to move it"
 msgstr "przeciągnij jeden z punktów, aby go przesunąć"
 
 #: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
 msgid "Drag over the ground to paint it with a material."
-msgstr ""
+msgstr "Przeciągnij po terenie, aby pomalować go materiałem."
 
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
@@ -26101,9 +26104,10 @@ msgid "Equivalent buildings"
 msgstr "Równoważne budynki"
 
 #: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
 msgctxt "the paint on the ground"
 msgid "Erase"
-msgstr ""
+msgstr "Wymaż"
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
@@ -44150,9 +44154,10 @@ msgstr "Strona {current} z {lastPage}"
 
 #: src/mapconv/pages/components/mapTools.tsx
 #: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
 msgctxt "the ground"
 msgid "Paint"
-msgstr ""
+msgstr "Maluj"
 
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
 #, fuzzy
@@ -58592,8 +58597,9 @@ msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or 
 msgstr "Szczegóły gruntu kafelka {tile} z zestawu {set} są uszkodzone. Usuń go lub umieść ponownie."
 
 #: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
 msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
-msgstr ""
+msgstr "Teren jest pomalowany {MOST_PAINTED} materiałami i więcej mieć nie może."
 
 #: src/mapconv/groundSize.ts
 #, fuzzy

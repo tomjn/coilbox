@@ -2922,8 +2922,9 @@ msgid "{count, plural, one {# zone} other {# zones}}"
 msgstr "{count, plural, other {# 個のゾーン}}"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "{count, plural, one {A square of the painted ground cannot be read: {why}} other {# squares of the painted ground cannot be read: {why}}}"
-msgstr ""
+msgstr "{count, plural, other {塗った地面のうち # 区画を読み取れません: {why}}}"
 
 #: src/blueprint/OffGridNote.tsx
 #, fuzzy
@@ -24046,9 +24047,10 @@ msgid "Disarms a trigger until something enables it again."
 msgstr "何かが再び有効にするまで、トリガーを無効にします。"
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
 msgctxt "shape of a brush"
 msgid "Disc"
-msgstr ""
+msgstr "円盤"
 
 #: src/widgets/pages/WidgetSettings.tsx
 #, fuzzy
@@ -24718,8 +24720,9 @@ msgid "drag one of its points to move it"
 msgstr "ポイントをドラッグで移動"
 
 #: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
 msgid "Drag over the ground to paint it with a material."
-msgstr ""
+msgstr "地面の上をドラッグして素材で塗ります。"
 
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
@@ -26101,9 +26104,10 @@ msgid "Equivalent buildings"
 msgstr "同等の建物"
 
 #: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
 msgctxt "the paint on the ground"
 msgid "Erase"
-msgstr ""
+msgstr "消す"
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
@@ -44150,9 +44154,10 @@ msgstr "{current} / {lastPage} ページ"
 
 #: src/mapconv/pages/components/mapTools.tsx
 #: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
 msgctxt "the ground"
 msgid "Paint"
-msgstr ""
+msgstr "塗る"
 
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
 #, fuzzy
@@ -58592,8 +58597,9 @@ msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or 
 msgstr "{set} のタイル {tile} の地面のディテールが破損しています。削除するか、配置し直してください。"
 
 #: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
 msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
-msgstr ""
+msgstr "地面は {MOST_PAINTED} 種類の素材で塗られています。これが上限です。"
 
 #: src/mapconv/groundSize.ts
 #, fuzzy

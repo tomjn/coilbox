@@ -2922,8 +2922,9 @@ msgid "{count, plural, one {# zone} other {# zones}}"
 msgstr "{count, plural, one {# ζώνη} other {# ζώνες}}"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "{count, plural, one {A square of the painted ground cannot be read: {why}} other {# squares of the painted ground cannot be read: {why}}}"
-msgstr ""
+msgstr "{count, plural, one {Ένα τετράγωνο του βαμμένου εδάφους δεν μπορεί να διαβαστεί: {why}} other {# τετράγωνα του βαμμένου εδάφους δεν μπορούν να διαβαστούν: {why}}}"
 
 #: src/blueprint/OffGridNote.tsx
 #, fuzzy
@@ -24046,9 +24047,10 @@ msgid "Disarms a trigger until something enables it again."
 msgstr "Αφοπλίζει ένα έναυσμα μέχρι να το ενεργοποιήσει ξανά κάτι."
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
 msgctxt "shape of a brush"
 msgid "Disc"
-msgstr ""
+msgstr "Δίσκος"
 
 #: src/widgets/pages/WidgetSettings.tsx
 #, fuzzy
@@ -24718,8 +24720,9 @@ msgid "drag one of its points to move it"
 msgstr "σύρετε ένα από τα σημεία της για να τη μετακινήσετε"
 
 #: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
 msgid "Drag over the ground to paint it with a material."
-msgstr ""
+msgstr "Σύρετε πάνω στο έδαφος για να το βάψετε με ένα υλικό."
 
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
@@ -26101,9 +26104,10 @@ msgid "Equivalent buildings"
 msgstr "Αντίστοιχα κτίρια"
 
 #: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
 msgctxt "the paint on the ground"
 msgid "Erase"
-msgstr ""
+msgstr "Σβήσιμο"
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
@@ -44150,9 +44154,10 @@ msgstr "Σελίδα {current} από {lastPage}"
 
 #: src/mapconv/pages/components/mapTools.tsx
 #: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
 msgctxt "the ground"
 msgid "Paint"
-msgstr ""
+msgstr "Βάψιμο"
 
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
 #, fuzzy
@@ -58592,8 +58597,9 @@ msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or 
 msgstr "Η λεπτομέρεια εδάφους του πλακιδίου {tile} από το {set} είναι κατεστραμμένη. Διαγράψτε το ή τοποθετήστε το ξανά."
 
 #: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
 msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
-msgstr ""
+msgstr "Το έδαφος είναι βαμμένο με {MOST_PAINTED} υλικά, που είναι τα περισσότερα που μπορεί να έχει."
 
 #: src/mapconv/groundSize.ts
 #, fuzzy

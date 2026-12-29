@@ -2922,8 +2922,9 @@ msgid "{count, plural, one {# zone} other {# zones}}"
 msgstr "{count, plural, one {# zona} other {# zonas}}"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "{count, plural, one {A square of the painted ground cannot be read: {why}} other {# squares of the painted ground cannot be read: {why}}}"
-msgstr ""
+msgstr "{count, plural, one {No se puede leer un cuadrado del terreno pintado: {why}} other {No se pueden leer # cuadrados del terreno pintado: {why}}}"
 
 #: src/blueprint/OffGridNote.tsx
 #, fuzzy
@@ -24046,9 +24047,10 @@ msgid "Disarms a trigger until something enables it again."
 msgstr "Desactiva un disparador hasta que algo vuelva a activarlo."
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
 msgctxt "shape of a brush"
 msgid "Disc"
-msgstr ""
+msgstr "Disco"
 
 #: src/widgets/pages/WidgetSettings.tsx
 #, fuzzy
@@ -24718,8 +24720,9 @@ msgid "drag one of its points to move it"
 msgstr "arrastra uno de sus puntos para moverlo"
 
 #: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
 msgid "Drag over the ground to paint it with a material."
-msgstr ""
+msgstr "Arrastra sobre el terreno para pintarlo con un material."
 
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
@@ -26101,9 +26104,10 @@ msgid "Equivalent buildings"
 msgstr "Edificios equivalentes"
 
 #: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
 msgctxt "the paint on the ground"
 msgid "Erase"
-msgstr ""
+msgstr "Borrar"
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
@@ -44150,9 +44154,10 @@ msgstr "Página {current} de {lastPage}"
 
 #: src/mapconv/pages/components/mapTools.tsx
 #: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
 msgctxt "the ground"
 msgid "Paint"
-msgstr ""
+msgstr "Pintar"
 
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
 #, fuzzy
@@ -58592,8 +58597,9 @@ msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or 
 msgstr "El detalle del suelo de la tesela {tile} de {set} está dañado. Elimínala o vuelve a colocarla."
 
 #: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
 msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
-msgstr ""
+msgstr "El terreno está pintado con {MOST_PAINTED} materiales, que es el máximo que puede tener."
 
 #: src/mapconv/groundSize.ts
 #, fuzzy
