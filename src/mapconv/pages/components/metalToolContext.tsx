@@ -9,6 +9,7 @@
 import { createContext, useContext } from "react";
 
 import type { MapPoint, MetalSpot } from "../../mapDoc";
+import type { ExtractorChoice } from "./useExtractorChoice";
 
 export interface MetalToolState {
   /** The index in the document's `metalSpots` of the selected spot. */
@@ -38,6 +39,8 @@ export interface MetalToolState {
   setNewMark: (name: string | null) => void;
   /** Turn the camera to the spot at this index. */
   focusOn: (index: number) => void;
+  /** The extractor incomes are shown for, and the choices of it. */
+  extractor: ExtractorChoice | null;
 }
 
 const NONE: MetalToolState = {
@@ -56,6 +59,7 @@ const NONE: MetalToolState = {
   newMark: null,
   setNewMark: () => {},
   focusOn: () => {},
+  extractor: null,
 };
 
 const Context = createContext<MetalToolState>(NONE);

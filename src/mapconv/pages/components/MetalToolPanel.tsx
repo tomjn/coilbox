@@ -3,6 +3,7 @@ import { Button } from "@picoframe/frame";
 import { useId, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { amountFor, incomeOf } from "../../extractors";
 import {
   type MapPoint,
   type MetalSpot,
@@ -25,6 +26,7 @@ import {
 } from "../../metalEdits";
 import { useMirror } from "../../useMirror";
 import { parseNumber as parse } from "./CommitField";
+import { ExtractorFields } from "./ExtractorFields";
 import { MarkField } from "./MarkField";
 import type { MapToolPanelProps } from "./mapTools";
 import { useMetalTool } from "./metalToolContext";
@@ -60,6 +62,7 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
     newMark,
     setNewMark,
     focusOn,
+    extractor,
   } = useMetalTool();
   const { symmetry, worldWidth, worldHeight, mirror } = useMirror();
   const rule: MirrorRule = { symmetry, worldWidth, worldHeight, on: mirror };
@@ -125,6 +128,24 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
       }}
       invalid={askedForAmount > 0 && !spot && amount.trim() === ""}
       focusSignal={askedForAmount}
+    />
+  );
+  const chosen = extractor?.chosen;
+  // The selected spot's, or the next one's when its amount is typed.
+  const metal = spot ? spot.metal : parse(amount);
+  const income =
+    chosen && metal !== null
+      ? amountText(incomeOf(metal, chosen.extractsMetal))
+      : "";
+  const incomeField = chosen && (
+    <ToolField
+      label={t`Income`}
+      unit={t`a second`}
+      value={income}
+      onCommit={(n) => commitAmount(amountFor(n, chosen.extractsMetal))}
+      onEmpty={() => {
+        if (!spot) setAmount("");
+      }}
     />
   );
   const marks = spot ? spot.marks : marksOf(doc, newMark);
@@ -204,7 +225,15 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
           <div className="flex flex-wrap gap-1">
             <PlaceFields at={spot} onMove={moveTo} />
             {amountField}
+            {incomeField}
           </div>
+          {chosen && (
+            <p className="break-words text-xs">
+              <Trans>
+                {income} metal a second with {chosen.name}
+              </Trans>
+            </p>
+          )}
           {markField}
           <div className="flex items-center gap-1.5">
             {distance !== null && (
@@ -228,10 +257,14 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
       ) : (
         <>
           {/* For the next spot. */}
-          <div className="flex">{amountField}</div>
+          <div className="flex flex-wrap gap-1">
+            {amountField}
+            {incomeField}
+          </div>
           {markField}
         </>
       )}
+      {extractor && <ExtractorFields choice={extractor} />}
       {spots.length > 1 && (
         <div className="flex gap-1.5">
           <ToolField

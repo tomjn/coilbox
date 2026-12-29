@@ -541,6 +541,12 @@ msgstr "{ \"id\": \"…\" }, ή αφήστε το κενό"
 msgid "{0, plural, one {(and # more)} other {(and # more)}}"
 msgstr "{0, plural, one {(και # ακόμη)} other {(και # ακόμη)}}"
 
+#. placeholder {0}: spots.length
+#: src/mapconv/pages/components/MetalTotal.tsx
+#, fuzzy
+msgid "{0, plural, one {{amount} metal in # spot} other {{amount} metal in # spots}}"
+msgstr "{0, plural, one {{amount} μέταλλο σε # σημείο} other {{amount} μέταλλο σε # σημεία}}"
+
 #. placeholder {0}: preview.length
 #. placeholder {0}: rangeRows.length
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
@@ -1885,6 +1891,13 @@ msgstr "{0} σε επιπλέον αντίγραφα"
 #, fuzzy
 msgid "{0} loads none of your widgets."
 msgstr "Το {0} δεν φορτώνει κανένα από τα widgets σας."
+
+#. placeholder {0}: amountText(incomeOf(total, chosen.extractsMetal))
+#. placeholder {1}: chosen.name
+#: src/mapconv/pages/components/MetalTotal.tsx
+#, fuzzy
+msgid "{0} metal a second from all of them with {1}"
+msgstr "{0} μέταλλο το δευτερόλεπτο από όλα μαζί με {1}"
 
 #. placeholder {0}: index + 1
 #. placeholder {1}: lines.length
@@ -4239,6 +4252,12 @@ msgstr "{icons, plural, one {Στάλθηκε ένα εικονίδιο χάρτ
 #, fuzzy
 msgid "{ids} won"
 msgstr "Νίκησαν: {ids}"
+
+#. placeholder {0}: chosen.name
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
+msgid "{income} metal a second with {0}"
+msgstr "{income} μέταλλο το δευτερόλεπτο με {0}"
 
 #: src/play/presetParts.ts
 #, fuzzy
@@ -10997,6 +11016,11 @@ msgstr "Μια γραμμή που έχει ήδη σταθερό αριθμό �
 #, fuzzy
 msgid "A search query"
 msgstr "Ένα ερώτημα αναζήτησης"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
+msgid "a second"
+msgstr "το δευτερόλεπτο"
 
 #: src/mapconv/overlayFiles.ts
 msgid "A second overlay with the key {key} was not written. Each overlay needs a key of its own."
@@ -21850,7 +21874,9 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση των bitmaps του �
 msgid "Could not read the game's bitmaps, so effects are drawn as a plain round sprite: {reason}"
 msgstr "Δεν ήταν δυνατή η ανάγνωση των bitmaps του παιχνιδιού, οπότε τα εφέ σχεδιάζονται ως απλό στρογγυλό sprite: {reason}"
 
+#. placeholder {0}: choice.error
 #. placeholder {0}: defs.error
+#: src/mapconv/pages/components/ExtractorFields.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "Could not read the game's units: {0}"
@@ -26704,6 +26730,11 @@ msgstr "Αποσυμπίεση…"
 msgid "Extraction depth"
 msgstr "Βάθος εξόρυξης"
 
+#: src/mapconv/pages/components/ExtractorFields.tsx
+#, fuzzy
+msgid "Extractor"
+msgstr "Εξορύκτης"
+
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Extractor radius"
@@ -28854,6 +28885,11 @@ msgstr "Έκδοση παιχνιδιού"
 #, fuzzy
 msgid "Game whose bindings to show"
 msgstr "Παιχνίδι του οποίου οι αντιστοιχίσεις θα εμφανιστούν"
+
+#: src/mapconv/pages/components/ExtractorFields.tsx
+#, fuzzy
+msgid "Game whose extractors to use"
+msgstr "Παιχνίδι του οποίου οι εξορύκτες χρησιμοποιούνται"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -31733,6 +31769,7 @@ msgstr "Συμπερίληψη του καλύτερου αποτελέσματ�
 msgid "Includes all imported Lua, which can change any unit."
 msgstr "Περιλαμβάνει όλη την εισηγμένη Lua, που μπορεί να αλλάξει οποιαδήποτε μονάδα."
 
+#: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Income"
@@ -31742,6 +31779,11 @@ msgstr "Έσοδα"
 #, fuzzy
 msgid "Income energy for {who}"
 msgstr "Έσοδα ενέργειας για {who}"
+
+#: src/mapconv/pages/components/ExtractorFields.tsx
+#, fuzzy
+msgid "Income is before any bonus from the game."
+msgstr "Τα έσοδα είναι πριν από οποιοδήποτε μπόνους του παιχνιδιού."
 
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -39094,6 +39136,7 @@ msgstr "χωρίς παιχνίδι"
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
 #: src/lego/pages/components/UnitGamePicker.tsx
 #: src/lego/pages/ProjectsPage.tsx
+#: src/mapconv/pages/components/ExtractorFields.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #: src/play/pages/components/GameOptionsPanel.tsx
 #: src/scenario/pages/components/SetupPanel.tsx
@@ -46967,6 +47010,7 @@ msgid "Reading games"
 msgstr "Ανάγνωση παιχνιδιών"
 
 #: src/content/pages/KeybindsSection.tsx
+#: src/mapconv/pages/components/ExtractorFields.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "Reading games..."
@@ -47259,6 +47303,11 @@ msgstr "Ανάγνωση ονομάτων μονάδων…"
 #, fuzzy
 msgid "Reading units"
 msgstr "Ανάγνωση μονάδων"
+
+#: src/mapconv/pages/components/ExtractorFields.tsx
+#, fuzzy
+msgid "Reading units..."
+msgstr "Ανάγνωση μονάδων..."
 
 #: src/hub/pages/ItemPage.tsx
 #, fuzzy
