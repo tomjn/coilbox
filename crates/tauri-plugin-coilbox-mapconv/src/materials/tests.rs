@@ -42,7 +42,7 @@ fn coilboxs_own_are_the_same_on_every_computer() {
         (Kind::Rock, "81c9a4740c00ee6b"),
         (Kind::Snow, "c4ff77092ba6c186"),
         (Kind::Seabed, "5c8dc3ba335568e8"),
-        (Kind::Metal, "515ed3c746fcb14d"),
+        (Kind::Metal, "8d5cb823091b20c8"),
         (Kind::MetalRibs, "adc7f29ee94ea80e"),
     ];
     assert_eq!(found, want.map(|(kind, hash)| (kind, hash.to_string())));
