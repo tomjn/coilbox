@@ -10,6 +10,7 @@ import {
   type LucideIcon,
   MapPin,
   MousePointer2,
+  Paintbrush,
   Pickaxe,
   Ruler,
   Shovel,
@@ -25,6 +26,7 @@ import { BoxToolPanel } from "./BoxToolPanel";
 import { FeatureToolPanel } from "./FeatureToolPanel";
 import { MeasureToolPanel } from "./MeasureToolPanel";
 import { MetalToolPanel } from "./MetalToolPanel";
+import { PaintToolPanel } from "./PaintToolPanel";
 import { PatchToolPanel } from "./PatchToolPanel";
 import { PathToolPanel } from "./PathToolPanel";
 import { PointToolPanel } from "./PointToolPanel";
@@ -71,7 +73,7 @@ export const TOOL_GROUPS = [
 export interface MapTool {
   id: string;
   group: (typeof TOOL_GROUPS)[number]["id"];
-  /** The letter that picks the tool. G is kept for a tool that changes the ground. */
+  /** The letter that picks the tool. */
   hotkey: string;
   label: string;
   /** What the tool does, in one line, for the rail's tooltip. */
@@ -139,6 +141,20 @@ const sculptTool: MapTool = {
   },
   icon: Shovel,
   panel: SculptToolPanel,
+};
+
+const paintTool: MapTool = {
+  id: "paint",
+  group: "ground",
+  hotkey: "G",
+  get label() {
+    return t({ message: "Paint", context: "the ground" });
+  },
+  get what() {
+    return t`Drag over the ground to paint it with a material.`;
+  },
+  icon: Paintbrush,
+  panel: PaintToolPanel,
 };
 
 const rampTool: MapTool = {
@@ -261,6 +277,7 @@ export const MAP_TOOLS: MapTool[] = [
   tilesTool,
   patchesTool,
   sculptTool,
+  paintTool,
   rampTool,
   pathTool,
   metalTool,

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { mapconvThumbUrl } from "../../../lib/assetUrl";
 import {
+  type DetailMaterials,
   type DetailTiles,
   mcGroundTextures,
   mcGroundWeights,
@@ -61,6 +62,7 @@ export function useGroundPreview(
     outDir,
     filesVersion,
     tiles,
+    materials,
   }: {
     heightmap: string | undefined;
     /** Moves when the heightmap file is rewritten. */
@@ -73,6 +75,8 @@ export function useGroundPreview(
     filesVersion: number;
     /** What the heightmap was made with, when it has terrain tiles. */
     tiles?: DetailTiles;
+    /** What the ground is covered and painted with. */
+    materials?: DetailMaterials;
   },
 ) {
   // Only what picks a file, so typing a tile size reads nothing again.
@@ -116,13 +120,20 @@ export function useGroundPreview(
 
   const on = !!ground;
   const ownDistribution = ground?.distribution.file ?? "";
-  // The author's own distribution replaces what the tiles carry.
+  // The author's own distribution replaces what the tiles and the materials carry.
   const detail = !ownDistribution && tiles?.tiles.length ? tiles : undefined;
   const folder = detail?.folder;
   const placed = detail?.tiles;
   const blend = detail?.blend;
+  const own = ownDistribution ? undefined : materials;
+  // Another tile size does not change them.
+  const kinds = JSON.stringify([
+    own?.materials?.cover,
+    own?.materials?.list.map(({ id, detail }) => [id, detail]),
+    own?.painted,
+  ]);
   const [weights, setWeights] = useState<Weights | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` reads a rewritten heightmap again
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` reads a rewritten heightmap again, and `kinds` is what is read of the materials
   useEffect(() => {
     setWeights(null);
     if (!on || !heightmap) return;
@@ -136,6 +147,7 @@ export function useGroundPreview(
         blend !== undefined && {
           tiles: { folder, tiles: placed, blend },
         }),
+      ...own,
     })
       .then((w) => {
         if (live) setWeights(w);
@@ -144,7 +156,10 @@ export function useGroundPreview(
     return () => {
       live = false;
     };
-  }, [on, heightmap, revision, minHeight, maxHeight, folder, placed, blend]);
+  }, [
+    ...[on, heightmap, revision, minHeight, maxHeight],
+    ...[folder, placed, blend, kinds],
+  ]);
 
   const ownNormals = ground?.detailNormals.file ?? "";
   const ownDistributionSrc = usePicture(ownDistribution, filesVersion);

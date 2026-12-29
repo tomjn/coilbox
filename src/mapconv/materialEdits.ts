@@ -6,7 +6,13 @@
  * own that is neither leaves it again.
  */
 
-import type { GroundMaterials, MaterialKind } from "./bindings";
+import type {
+  DetailMaterials,
+  GroundMaterials,
+  MaterialKind,
+  Squares,
+} from "./bindings";
+import { isPainted } from "./groundPaint";
 import type { Detail, MapDoc, Material } from "./mapDoc";
 import { normalRot } from "./symmetry";
 
@@ -50,10 +56,20 @@ export const materialsOf = (doc: MapDoc): Material[] =>
 export const coverOf = (doc: MapDoc): Material | undefined =>
   materialsOf(doc).find(({ id }) => id === doc.materials?.cover);
 
+/** The materials that the ground is painted with. One counts from its first stroke until there
+ *  is no paint at all, because its plane is kept that long. */
+export function paintedMaterials(doc: MapDoc): Material[] {
+  const order = isPainted(doc) ? (doc.strokes?.order ?? []) : [];
+  const list = materialsOf(doc);
+  return [...new Set(order)].flatMap(
+    (name) => list.find(({ id }) => id === name) ?? [],
+  );
+}
+
 /** The materials that show on the map. */
 export function usedMaterials(doc: MapDoc): Material[] {
   const cover = coverOf(doc);
-  return cover ? [cover] : [];
+  return [...new Set([...(cover ? [cover] : []), ...paintedMaterials(doc)])];
 }
 
 /** Whether it is one of coilbox's own that the author changed nothing about. */
@@ -105,6 +121,34 @@ export const coverWith = (doc: MapDoc, material: Material | null): MapDoc =>
     material?.id,
   );
 
+/** The document with other squares of paint. `material` is what a stroke laid down, which the
+ *  list gets where it has none with that id. */
+export function paintWith(
+  doc: MapDoc,
+  {
+    squares,
+    order,
+    material,
+  }: { squares: Squares; order: string[]; material: Material | null },
+): MapDoc {
+  const { strokes, ...rest } = doc;
+  const { paint: _, order: __, ...others } = strokes ?? {};
+  const next = {
+    ...others,
+    ...(Object.keys(squares).length > 0 && { order, paint: squares }),
+  };
+  const list = materialsOf(doc);
+  const isNew = material && !list.some(({ id }) => id === material.id);
+  return withMaterials(
+    {
+      ...rest,
+      ...(Object.keys(next).length > 0 && { strokes: next }),
+    } as MapDoc,
+    isNew ? [...list, material] : list,
+    doc.materials?.cover,
+  );
+}
+
 export type MaterialChange = Partial<
   Pick<Material, "tileSize" | "angle" | "detail">
 >;
@@ -119,7 +163,8 @@ export function changeMaterial(
   return addMaterial(doc, { ...next, angle: normalRot(next.angle) });
 }
 
-/** Takes a material out of the list. Wherever the map uses it, `instead` takes its place. */
+/** Takes a material out of the list. Wherever the map uses it, `instead` takes its place. In
+ *  the paint it takes the plane too, so no square is written again. */
 export function removeMaterial(
   doc: MapDoc,
   id: string,
@@ -127,25 +172,60 @@ export function removeMaterial(
 ): MapDoc {
   const list = instead ? listWith(doc, instead) : materialsOf(doc);
   const cover = doc.materials?.cover;
+  const { strokes } = doc;
+  const order = strokes?.order;
+  const repainted =
+    instead && order?.includes(id)
+      ? {
+          ...doc,
+          strokes: {
+            ...strokes,
+            order: order.map((one) => (one === id ? instead.id : one)),
+          },
+        }
+      : doc;
   return withMaterials(
-    doc,
+    repainted,
     list.filter((one) => one.id !== id),
     cover === id ? instead?.id : cover,
   );
 }
 
-/** What Compile and the tile cutter are given, or undefined for a map that none covers. */
-export function groundMaterials(
+/** What Compile covers the author's ground with, or undefined for a map that none covers. */
+export function coverMaterials(
   doc: MapDoc,
   folder: string,
 ): GroundMaterials | undefined {
   const cover = coverOf(doc);
   if (!folder || !cover) return undefined;
+  const { id, picture, tileSize, angle } = cover;
+  return { folder, list: [{ id, picture, tileSize, angle }], cover: id };
+}
+
+/** All materials that show on the map, with their kinds of ground detail, or undefined for
+ *  none. */
+export function groundMaterials(
+  doc: MapDoc,
+  folder: string,
+): GroundMaterials | undefined {
+  const list = usedMaterials(doc);
+  const cover = coverOf(doc)?.id;
+  if (!folder || list.length === 0) return undefined;
   return {
     folder,
-    list: usedMaterials(doc).map(({ id, picture, tileSize, angle }) => ({
-      ...{ id, picture, tileSize, angle },
+    list: list.map(({ id, picture, tileSize, angle, detail }) => ({
+      ...{ id, picture, tileSize, angle, detail },
     })),
-    cover: cover.id,
+    ...(cover !== undefined && { cover }),
+  };
+}
+
+/** What the ground detail of the map is made from. Empty for a map with no material. */
+export function detailMaterials(doc: MapDoc, folder: string): DetailMaterials {
+  const materials = groundMaterials(doc, folder);
+  const { order = [], paint: squares = {} } = doc.strokes ?? {};
+  return {
+    ...(materials && { materials }),
+    ...(folder && isPainted(doc) && { painted: { order, squares } }),
   };
 }

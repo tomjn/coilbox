@@ -63,6 +63,14 @@ export interface MapScene3D {
      *  goes back to that with null. It moves in the next frame, and this draws none. */
     near: (at: { x: number; z: number } | null) => void;
   };
+  /** The paint on the ground. Absent where the view has none and no brush to put it there. */
+  paint?: {
+    /** Shows a part of these squares, in values of 4 elmos from the north west. New paint
+     *  through the preview's props replaces it. Draws no frame. */
+    show: (squares: ReadonlyMap<string, Uint8Array>, rect: HeightRect) => void;
+    /** Goes back to the paint of the props. Draws no frame. */
+    drop: () => void;
+  };
   /** Have the sea past the map begin round another area, for a map drawn larger than it is.
    *  The fog and the wheel go by that area too. In scene units, by its middle. Null is the
    *  map itself. */

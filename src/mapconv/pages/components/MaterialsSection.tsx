@@ -1,61 +1,20 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
-import { ImageOff, ImagePlus, Loader2, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
-import { mapconvThumbUrl } from "@/lib/assetUrl";
-import { errorText } from "@/lib/helpers";
-import { type MaterialKind, mcBuiltInMaterials } from "../../bindings";
 import type { Detail, MapDoc, Material } from "../../mapDoc";
-import {
-  builtInMaterial,
-  coverOf,
-  isMaterialKind,
-  MATERIAL_KINDS,
-  materialsOf,
-  usedMaterials,
-} from "../../materialEdits";
+import { coverOf, isMaterialKind, usedMaterials } from "../../materialEdits";
 import { materialName } from "../../materialText";
 import type { MaterialsState } from "../../useMaterials";
+import { allMaterials, useMaterialThumbs } from "./materialThumbs";
 import { ListRow, PutDownButton } from "./ToolButtons";
 import { ToolField } from "./ToolField";
 import { ToolPart } from "./ToolPart";
 
 /** Not the id of a material, which is a word or a UUID. */
 const NONE = "-";
-
-/** Every material there is: coilbox's own, and then those that the author added. */
-function allMaterials(doc: MapDoc): Material[] {
-  const list = materialsOf(doc);
-  return [
-    ...MATERIAL_KINDS.map(
-      (kind) => list.find(({ id }) => id === kind) ?? builtInMaterial(kind, ""),
-    ),
-    ...list.filter(({ id }) => !isMaterialKind(id)),
-  ];
-}
-
-/** The small pictures of coilbox's own materials, read while the section is open. */
-function useBuiltInPictures() {
-  const [read, setRead] = useState<{
-    pictures?: Record<MaterialKind, string>;
-    error?: string;
-  }>({});
-  useEffect(() => {
-    let live = true;
-    Promise.resolve()
-      .then(() => mcBuiltInMaterials(undefined))
-      .then(
-        ({ pictures }) => live && setRead({ pictures }),
-        (e: unknown) => live && setRead({ error: errorText(e) }),
-      );
-    return () => {
-      live = false;
-    };
-  }, []);
-  return read;
-}
 
 /**
  * The materials that the ground can be covered with (issue #7358): the one that covers all
@@ -71,11 +30,11 @@ export function MaterialsSection({
   disabled?: boolean;
 }) {
   const { t } = useLingui();
-  const builtIn = useBuiltInPictures();
   const [opened, setOpened] = useState<string | null>(null);
   /** What takes the place of the opened one, while that is asked. */
   const [instead, setInstead] = useState<string | null>(null);
   const { pictures, whyNot, busy } = materials;
+  const { thumb, error } = useMaterialThumbs(pictures);
   const off = disabled || busy || whyNot !== null;
 
   const all = allMaterials(doc);
@@ -89,28 +48,6 @@ export function MaterialsSection({
     { value: "shore", label: t`Shore` },
   ];
 
-  const sourceOf = ({ id, picture }: Material) => {
-    const read = pictures.get(picture);
-    if (typeof read === "object") return read.image.src;
-    // Not in the project yet, so it is as coilbox has it.
-    if (picture === "" && isMaterialKind(id) && builtIn.pictures)
-      return mapconvThumbUrl(builtIn.pictures[id]);
-    return null;
-  };
-  const thumb = (material: Material) => {
-    const src = sourceOf(material);
-    return src ? (
-      <img
-        src={src}
-        alt=""
-        className="size-6 shrink-0 rounded-sm border border-border object-cover"
-      />
-    ) : (
-      <span className="flex size-6 shrink-0 items-center justify-center rounded-sm border border-border text-muted-foreground">
-        <ImageOff size={13} />
-      </span>
-    );
-  };
   const option = (material: Material) => ({
     value: material.id,
     label: materialName(material),
@@ -136,9 +73,7 @@ export function MaterialsSection({
         />
       </Field>
       {whyNot && <p className="text-sm text-muted-foreground">{whyNot}</p>}
-      {builtIn.error && (
-        <p className="break-words text-sm text-destructive">{builtIn.error}</p>
-      )}
+      {error && <p className="break-words text-sm text-destructive">{error}</p>}
       {materials.error && (
         <p role="alert" className="break-words text-sm text-destructive">
           {materials.error}

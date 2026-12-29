@@ -603,7 +603,7 @@ describe("the textures the ground's shader reads", () => {
     // three adds the ground's picture, its light table and the heights that lift the
     // ground. Paint takes the last of the 16.
     expect(shader.fragmentShader.match(/^uniform sampler/gm)?.length).toBe(
-      16 - 3 - 1,
+      16 - 3,
     );
 
     const drawn = () => {
@@ -807,7 +807,12 @@ it("covers the ground with a material, and turns it without a new texture", asyn
         materials={
           angle === null
             ? null
-            : { pictures, list: [{ tileSize: 256, angle }], cover: 0 }
+            : {
+                pictures,
+                list: [{ tileSize: 256, angle }],
+                cover: 0,
+                planes: [],
+              }
         }
         minHeight={-20}
         maxHeight={300}

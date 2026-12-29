@@ -1,0 +1,113 @@
+/**
+ * The Paint tool's brush on the Compile page's 3D preview (issue #7360). A stroke lays down one
+ * material, or takes paint away. How much there is of it at a place does not hang on how slow
+ * the hand is, so it does not grow while the pointer is still.
+ *
+ * The page and the document do not hear of a stroke until the pointer is let go. Until then
+ * the brush has squares of its own, which it draws on the view.
+ */
+
+import { useRef } from "react";
+
+import type { HeightRect } from "@/lib/mapScene";
+import { amountsOf, type PaintShape } from "../../brushShapes";
+import { brushPlaces, type Stamp } from "../../brushStamps";
+import { type Painted, type PaintMoves, PaintStroke } from "../../groundPaint";
+import type { MapPoint } from "../../mapDoc";
+import { symmetryCopies } from "../../placedCopies";
+import { addRect } from "../../strokeHeights";
+import { isLeftOut, type Symmetry } from "../../symmetry";
+import {
+  type BrushWork,
+  brushPlace,
+  type GroundBrush,
+  useGroundBrush,
+} from "./useGroundBrush";
+
+export interface PaintBrush extends GroundBrush<PaintShape> {
+  /** What a stroke is copied by. */
+  symmetry: Symmetry;
+  /** How high the 3D view's ground is, or null while it is not known, which counts as 0. */
+  groundAt: ((at: MapPoint) => number) | null;
+  /** The paint now. */
+  painted: Painted;
+  /** The id of the material that it lays down, or null to take paint away. */
+  material: string | null;
+  /** How much of it there is in the middle of the brush, from 0 to 1. */
+  strength: number;
+  onStroke: (moves: PaintMoves) => void;
+}
+
+const LEVEL = () => 0;
+
+export function usePaintBrush(opts: PaintBrush): void {
+  const latest = useRef(opts);
+  latest.current = opts;
+
+  const start = (): BrushWork => {
+    const { painted, material, strength, worldWidth, worldHeight } = opts;
+    const map = { width: worldWidth, height: worldHeight };
+    const stroke = new PaintStroke(painted, material, strength, map);
+    /** The parts that were painted since they were last drawn. */
+    let done: HeightRect[] = [];
+    const add = (rects: HeightRect[]) => {
+      for (const rect of rects) addRect(done, rect);
+    };
+    /** The last stamp, which is asked for again at every frame while the pointer is near. */
+    let last: Stamp | null = null;
+    /** Whether a round brush has painted yet. */
+    let begun = false;
+    return {
+      along: (from, to) => {
+        // The pointer is still.
+        if (from === to && begun) return;
+        begun = true;
+        const { radius, shape, symmetry } = latest.current;
+        const [a, b] = [brushPlace(from), brushPlace(to)];
+        const isOff = (at: MapPoint) =>
+          isLeftOut(at, symmetry, worldWidth, worldHeight);
+        const copies = symmetryCopies(symmetry, worldWidth, worldHeight)
+          .map(({ at }) => [at(a), at(b)] as const)
+          .filter(([a, b]) => !isOff(a) || !isOff(b));
+        const lines = [[a, b] as const, ...copies];
+        const hard = shape.shape === "disc";
+        add(stroke.along(lines, radius, hard));
+      },
+      stamp: ({ at, angle }) => {
+        const { radius, shape, symmetry } = latest.current;
+        if (last?.at === at && last.angle === angle) return;
+        last = { at, angle };
+        const amounts = amountsOf(shape.shape);
+        const places = brushPlaces(
+          brushPlace(at),
+          symmetry,
+          worldWidth,
+          worldHeight,
+        );
+        add(stroke.stamp(places, radius, { amounts, angle }));
+      },
+      show: () => {
+        const { handle } = latest.current;
+        for (const rect of done) handle?.paint?.show(stroke.squares, rect);
+        done = [];
+      },
+      drop: () => latest.current.handle?.paint?.drop(),
+      end: () => {
+        const moves = stroke.moves();
+        return moves && (() => latest.current.onStroke(moves));
+      },
+    };
+  };
+
+  const { painted, groundAt } = opts;
+  useGroundBrush({
+    ...opts,
+    name: "map-paint-brush",
+    on: painted,
+    ground: groundAt,
+    heightAt: groundAt ?? LEVEL,
+    picks: false,
+    canStart: () => true,
+    start,
+  });
+}
