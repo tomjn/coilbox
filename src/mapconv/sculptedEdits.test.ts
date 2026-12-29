@@ -386,21 +386,29 @@ describe("the changes made symmetric in a ring", () => {
     expect(at(after, map, 174, 65)).toBe(at(before, map, 174, 65));
   });
 
-  it("have nothing of the other slices, also at the lines between them", () => {
-    const map = samplesOf(2, 2);
-    const rule = sliceOf(3, 1, map);
-    const isKept = (p: MapPoint) => keptSide(p, rule);
-    const before = fill(map, (x, z) =>
-      isKept({ x: x * 8, z: z * 8 }) ? 700 : -300,
-    );
-    const after = mirroredChanges(before, map, rule);
-    // Ground whose source is outside the map keeps what it has.
-    const wanted = fill(map, (x, z) =>
-      placesOf({ x: x * 8, z: z * 8 }, 3, map).some(isKept) ? 700 : -300,
-    );
-    expect(after).toEqual(wanted);
-    expect(wanted).toContain(-300);
-  });
+  // Of 255 slices, one is narrower than a sample out to a long way from the middle.
+  it.each([
+    [3, 1],
+    [16, 15],
+    [255, 100],
+  ])(
+    "have nothing of the other slices of %i, also at the lines",
+    (sides, slice) => {
+      const map = samplesOf(2, 2);
+      const rule = sliceOf(sides, slice, map);
+      const isKept = (p: MapPoint) => keptSide(p, rule);
+      const before = fill(map, (x, z) =>
+        isKept({ x: x * 8, z: z * 8 }) ? 700 : -300,
+      );
+      const after = mirroredChanges(before, map, rule);
+      // Ground whose source is outside the map keeps what it has.
+      const wanted = fill(map, (x, z) =>
+        placesOf({ x: x * 8, z: z * 8 }, sides, map).some(isKept) ? 700 : -300,
+      );
+      expect(after).toEqual(wanted);
+      expect(wanted).toContain(-300);
+    },
+  );
 
   it("are those of a quarter turn with four slices", () => {
     const map = { width: 33, height: 33 };

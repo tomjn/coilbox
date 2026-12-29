@@ -42,12 +42,13 @@ use serde::{Deserialize, Serialize};
 
 use crate::archive::archive_root;
 use crate::auto_ground::{RuleLine, Rules};
-use crate::ground_paint::{self, Amounts};
+use crate::ground_paint::Layers;
+use crate::landforms::Landform;
 use crate::luapatch::{apply, Key, Mode, Val};
 use crate::material_ground::{Detail, GroundMaterials};
 use crate::project_files::{self, Aside};
 use crate::smf;
-use crate::strokes::{Kind, Squares};
+use crate::strokes::Squares;
 use crate::tile_ground::{self, lay_details, Placed};
 use crate::Cancel;
 
@@ -740,9 +741,11 @@ pub struct Painted {
 pub struct Over<'a> {
     pub tiles: Option<&'a Placed>,
     /// The cover, the rules of automatic ground, and the materials that the ground is painted
-    /// with.
+    /// with and that ramps and paths are made of.
     pub materials: Option<&'a GroundMaterials>,
     pub painted: Option<&'a Painted>,
+    /// The ramps and paths, whose materials are under the paint.
+    pub landforms: &'a [Landform],
 }
 
 /// These tiles and nothing else.
@@ -833,13 +836,14 @@ fn middle(at: u32) -> f64 {
 }
 
 /// The distribution of a map: what the shape of its land gives, or the kind of the material
-/// that covers it, with those of the rules of automatic ground on it, then what the tiles on it carry of their own, and then the kinds of the
-/// materials that it is painted with. There is one pixel per heightmap square. Red is rock,
-/// green pebbles, blue ground and alpha shore.
+/// that covers it, with those of the rules of automatic ground on it, then what the tiles on
+/// it carry of their own, and then the kinds of the materials of ramps and paths and of those
+/// that it is painted with. There is one pixel per heightmap square. Red is rock, green
+/// pebbles, blue ground and alpha shore.
 ///
 /// # Errors
 ///
-/// Names a tile or a painted square that cannot be used.
+/// Names a tile, a painted square, or a ramp or path that cannot be used.
 pub fn distribution(map: &Heights, over: Over) -> Result<RgbaImage, String> {
     let (w, h) = (map.w as u32 - 1, map.h as u32 - 1);
     let tiles = over.tiles.filter(|tiles| !tiles.tiles.is_empty());
@@ -856,31 +860,41 @@ pub fn distribution(map: &Heights, over: Over) -> Result<RgbaImage, String> {
     if let Some(tiles) = tiles {
         lay_details(tiles, &mut picture)?;
     }
-    if let Some((materials, painted)) = over.materials.zip(over.painted) {
-        lay_paint(&mut picture, materials, painted, &mut bare)?;
+    if let Some(materials) = over.materials {
+        let painted = over.painted.filter(|painted| !painted.squares.is_empty());
+        let layers = Layers {
+            order: painted.map_or(&[], |painted| &painted.order),
+            paint: painted.map(|painted| &painted.squares),
+            landforms: over.landforms,
+        };
+        lay_paint(&mut picture, materials, layers, &mut bare)?;
     }
     Ok(picture)
 }
 
-/// Mixes the kinds of the materials that the ground is painted with into `picture`, that of
-/// the whole map. `bare` is what it has without the tiles, before that was rounded.
+/// Mixes the kinds of the materials that lie on the ground over all else into `picture`, that
+/// of the whole map. `bare` is what it has without the tiles, before that was rounded.
 fn lay_paint(
     picture: &mut RgbaImage,
     materials: &GroundMaterials,
-    painted: &Painted,
+    layers: Layers,
     bare: &mut Bare,
 ) -> Result<(), String> {
     let (w, h) = picture.dimensions();
-    let listed = ground_paint::listed(&painted.order, &materials.list);
-    let (planes, kinds): (Vec<usize>, Vec<[f64; 4]>) = listed
+    let used = layers.materials(&materials.list).into_iter();
+    let (planes, kinds): (Vec<usize>, Vec<[f64; 4]>) = used
         .filter_map(|(plane, material)| Some((plane, material.detail?.weights())))
         .unzip();
+    if planes.is_empty() {
+        return Ok(());
+    }
     let size = (w * PIXEL, h * PIXEL);
     let folder = Path::new(&materials.folder);
-    let squares = (Kind::Paint, &painted.squares);
-    let mut amounts = Amounts::new(folder, squares, planes, size, 0..size.0)?;
+    let cancel = Cancel::default();
+    let wanted = (materials.list.as_slice(), planes);
+    let mut amounts = layers.amounts(folder, wanted, size, 0..size.0, &cancel)?;
     for y in 0..h {
-        if !amounts.reach(y * PIXEL..(y + 1) * PIXEL, &Cancel::default())? {
+        if !amounts.reach(y * PIXEL..(y + 1) * PIXEL, &cancel)? {
             continue;
         }
         bare.reach(y)?;

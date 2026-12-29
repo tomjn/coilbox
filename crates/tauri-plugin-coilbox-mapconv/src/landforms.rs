@@ -10,8 +10,35 @@ use serde::{Deserialize, Serialize};
 use crate::splat::{hash, smooth};
 use crate::Cancel;
 
-/// The elmos between two height samples.
-const STEP: f64 = 8.0;
+pub(crate) mod materials;
+
+/// Where the values of a map lie that ramps and paths have a share in.
+#[derive(Clone, Copy)]
+struct Lattice {
+    /// The elmos between two of them.
+    step: f64,
+    /// The elmos from the edge of the map to the first.
+    first: f64,
+    /// How far past the share of a landform its flat middle counts for a value, in elmos.
+    margin: f64,
+    /// Whether a path that leaves the ground as it is has a part in them.
+    all: bool,
+}
+
+impl Lattice {
+    /// Where a value is, in elmos.
+    fn at(self, n: usize) -> f64 {
+        n as f64 * self.step + self.first
+    }
+}
+
+/// The height samples.
+const HEIGHTS: Lattice = Lattice {
+    step: 8.0,
+    first: 0.0,
+    margin: 0.0,
+    all: false,
+};
 
 /// The longest piece of a path, in elmos.
 const PIECE: f64 = 16.0;
@@ -103,6 +130,12 @@ pub struct Landform {
     /// Whether it is a mirrored copy, whose rough edges are mirrored too.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     flip: bool,
+    /// The id of the material of the flat middle. No height depends on it.
+    #[serde(default, skip_serializing)]
+    material: Option<String>,
+    /// That of the sides.
+    #[serde(default, rename = "sideMaterial", skip_serializing)]
+    side_material: Option<String>,
     #[serde(flatten)]
     shape: Shape,
 }
@@ -133,8 +166,8 @@ impl Landform {
         format!("{kind} {}", n + 1)
     }
 
-    /// Whether it is a path that leaves the ground, which is passed over.
-    fn leaves_ground(&self) -> bool {
+    /// Whether it is a path that leaves the ground, which has no part in the heights.
+    pub(crate) fn leaves_ground(&self) -> bool {
         matches!(
             self.shape,
             Shape::Path {
@@ -142,6 +175,11 @@ impl Landform {
                 ..
             }
         )
+    }
+
+    /// The ids of its material and of that of its sides.
+    pub(crate) fn made_of(&self) -> [Option<&str>; 2] {
+        [self.material.as_deref(), self.side_material.as_deref()]
     }
 
     fn is_usable(&self) -> bool {
@@ -340,9 +378,10 @@ struct Rect {
 
 impl Rect {
     /// The samples of `within` that lie in the box from `low` to `high`, in elmos.
-    fn of(low: Place, high: Place, within: Rect) -> Option<Rect> {
-        let first = |at: f64, least: usize| ((at / STEP).ceil().max(0.0) as usize).max(least);
-        let end = |at: f64, most: usize| (((at / STEP).floor() + 1.0).max(0.0) as usize).min(most);
+    fn of(low: Place, high: Place, within: Rect, lattice: Lattice) -> Option<Rect> {
+        let on = |at: f64| (at - lattice.first) / lattice.step;
+        let first = |at: f64, least: usize| (on(at).ceil().max(0.0) as usize).max(least);
+        let end = |at: f64, most: usize| ((on(at).floor() + 1.0).max(0.0) as usize).min(most);
         let rect = Rect {
             x0: first(low.0, within.x0),
             z0: first(low.1, within.z0),
@@ -359,6 +398,17 @@ impl Rect {
             x1: self.x1.max(other.x1),
             z1: self.z1.max(other.z1),
         }
+    }
+
+    /// The samples that are in both.
+    fn meet(self, other: Rect) -> Option<Rect> {
+        let rect = Rect {
+            x0: self.x0.max(other.x0),
+            z0: self.z0.max(other.z0),
+            x1: self.x1.min(other.x1),
+            z1: self.z1.min(other.z1),
+        };
+        (rect.x0 < rect.x1 && rect.z0 < rect.z1).then_some(rect)
     }
 
     fn len(&self) -> usize {
@@ -385,6 +435,14 @@ struct Laid<'a> {
     /// Those of a path.
     pieces: Vec<Piece>,
     spans: Vec<Span>,
+}
+
+/// What a landform has at a sample.
+struct Found {
+    share: f64,
+    target: Target,
+    /// How far inside the flat middle the sample is, in elmos.
+    inside: f64,
 }
 
 /// The height that a landform wants at a sample.
@@ -456,20 +514,21 @@ fn path_reach(width: f64, side: f64, points: &[Point], rough: Rough) -> f64 {
 }
 
 /// The box round the piece, `reach` wider on each side.
-fn piece_box(piece: &Piece, reach: f64, within: Rect) -> Option<Rect> {
+fn piece_box(piece: &Piece, reach: f64, within: Rect, lattice: Lattice) -> Option<Rect> {
     let (from, to) = (piece.from, piece.to);
     Rect::of(
         (from.0.min(to.0) - reach, from.1.min(to.1) - reach),
         (from.0.max(to.0) + reach, from.1.max(to.1) + reach),
         within,
+        lattice,
     )
 }
 
 /// Where in the list a landform is laid: a group is as one, at the place of the first of its
 /// members, also of one that does not reach the map.
-fn place(landforms: &[Landform], one: &Landform) -> Option<usize> {
+fn place(landforms: &[Landform], one: &Landform, lattice: Lattice) -> Option<usize> {
     landforms.iter().position(|other| match one.group {
-        Some(_) => other.group == one.group && !other.leaves_ground(),
+        Some(_) => other.group == one.group && (lattice.all || !other.leaves_ground()),
         None => std::ptr::eq(other, one),
     })
 }
@@ -479,6 +538,7 @@ fn place(landforms: &[Landform], one: &Landform) -> Option<usize> {
 fn reaching<'a>(
     landforms: &'a [Landform],
     map: Rect,
+    lattice: Lattice,
     cancel: &Cancel,
 ) -> Result<Vec<Laid<'a>>, String> {
     let mut laid = Vec::new();
@@ -486,6 +546,9 @@ fn reaching<'a>(
     let mut looks: u64 = 0;
     for (n, landform) in landforms.iter().enumerate() {
         cancel.check()?;
+        if landform.leaves_ground() && !lattice.all {
+            continue;
+        }
         let too_large = || format!("{} is too large to work out.", landform.name(n));
         let mut pieces = Vec::new();
         let mut spans = Vec::new();
@@ -503,8 +566,9 @@ fn reaching<'a>(
                 let rect = (length > 0.0)
                     .then(|| {
                         let (ux, uz) = ((to.x - from.x) / length, (to.z - from.z) / length);
-                        let out = landform.width / 2.0 + landform.side;
-                        let (first, last) = (-run_in, length + run_out);
+                        let margin = lattice.margin;
+                        let out = landform.width / 2.0 + landform.side.max(margin);
+                        let (first, last) = (-run_in.max(margin), length + run_out.max(margin));
                         let corners = [(first, -out), (last, -out), (last, out), (first, out)]
                             .map(|(s, d)| (from.x + ux * s - uz * d, from.z + uz * s + ux * d));
                         let low = corners
@@ -517,15 +581,12 @@ fn reaching<'a>(
                             .fold((f64::NEG_INFINITY, f64::NEG_INFINITY), |high, at| {
                                 (high.0.max(at.0), high.1.max(at.1))
                             });
-                        Rect::of(low, high, map)
+                        Rect::of(low, high, map, lattice)
                     })
                     .flatten();
                 looks = looks.saturating_add(rect.map_or(0, |rect| rect.len() as u64));
                 rect
             }
-            Shape::Path {
-                mode: Mode::None, ..
-            } => None,
             Shape::Path {
                 curved,
                 points,
@@ -544,9 +605,10 @@ fn reaching<'a>(
                 }
                 (pieces, spans) = cut(&points, landform.width, *curved);
                 let reach = path_reach(landform.width, landform.side, &points, *rough);
+                let reach = reach + lattice.margin;
                 let mut all: Option<Rect> = None;
                 for piece in &pieces {
-                    let Some(part) = piece_box(piece, reach, map) else {
+                    let Some(part) = piece_box(piece, reach, map, lattice) else {
                         continue;
                     };
                     looks = looks.saturating_add(part.len() as u64);
@@ -571,13 +633,18 @@ fn reaching<'a>(
 }
 
 impl Laid<'_> {
-    /// Calls `visit` with each sample that the landform has a share in, its share and the
-    /// height it wants there.
+    /// Calls `visit` with each sample of `rect` that the landform has a share in, or that is
+    /// no further from its flat middle than the margin of the lattice. `pieces` are the
+    /// numbers of those of a path that reach the rect, from its start.
     fn cover(
         &self,
+        rect: Rect,
+        pieces: impl Iterator<Item = usize>,
+        lattice: Lattice,
         cancel: &Cancel,
-        mut visit: impl FnMut((usize, usize), f64, Target),
+        mut visit: impl FnMut((usize, usize), Found),
     ) -> Result<(), String> {
+        let counts = |share: f64, inside: f64| share > 0.0 || inside > -lattice.margin;
         let Landform {
             width,
             side,
@@ -595,8 +662,8 @@ impl Laid<'_> {
                 let length = distance((from.x, from.z), (to.x, to.z));
                 let (ux, uz) = ((to.x - from.x) / length, (to.z - from.z) / length);
                 let rise = to.height - from.height;
-                for (_, (x, z)) in self.rect.samples() {
-                    let (px, pz) = (x as f64 * STEP - from.x, z as f64 * STEP - from.z);
+                for (_, (x, z)) in rect.samples() {
+                    let (px, pz) = (lattice.at(x) - from.x, lattice.at(z) - from.z);
                     let s = px * ux + pz * uz;
                     let d = (px * uz - pz * ux).abs();
                     let ends = if s < 0.0 {
@@ -605,9 +672,16 @@ impl Laid<'_> {
                         fall(s - length, *run_out)
                     };
                     let share = fall(d - width / 2.0, side) * ends;
-                    if share > 0.0 {
+                    let inside = (width / 2.0 - d).min(s).min(length - s);
+                    if counts(share, inside) {
                         let height = from.height + rise * s.clamp(0.0, length) / length;
-                        visit((x, z), share, Target::At(height));
+                        let target = Target::At(height);
+                        let found = Found {
+                            share,
+                            target,
+                            inside,
+                        };
+                        visit((x, z), found);
                     }
                 }
             }
@@ -619,8 +693,9 @@ impl Laid<'_> {
                 rough,
                 ..
             } => {
-                let near = self.nearest(path_reach(width, side, points, *rough), cancel)?;
-                for (at, sample) in self.rect.samples() {
+                let reach = path_reach(width, side, points, *rough) + lattice.margin;
+                let near = self.nearest(rect, pieces, reach, lattice, cancel)?;
+                for (at, sample) in rect.samples() {
                     let near = near[at];
                     if near.away == f64::INFINITY {
                         continue;
@@ -643,16 +718,21 @@ impl Laid<'_> {
                     } else {
                         0.0
                     };
-                    let share = fall(d + edge - between(span.half), side);
-                    if share > 0.0 {
+                    let past = d + edge - between(span.half);
+                    let (share, inside) = (fall(past, side), -past);
+                    if counts(share, inside) {
                         let target = match mode {
                             Mode::Change => Target::Over(*amount),
                             Mode::Level => Target::At(*height),
                             Mode::Follow => Target::At(between(span.height)),
-                            // [`reaching`] leaves it out.
-                            Mode::None => continue,
+                            Mode::None => Target::Over(0.0),
                         };
-                        visit(sample, share, target);
+                        let found = Found {
+                            share,
+                            target,
+                            inside,
+                        };
+                        visit(sample, found);
                     }
                 }
             }
@@ -660,13 +740,22 @@ impl Laid<'_> {
         Ok(())
     }
 
-    /// The nearest place of the path to each sample of the rect. It goes by pieces and not
-    /// by samples, because a long path has over a thousand and each is near only a few.
-    fn nearest(&self, reach: f64, cancel: &Cancel) -> Result<Vec<Near>, String> {
-        let mut near = vec![NOWHERE; self.rect.len()];
-        for (n, piece) in self.pieces.iter().enumerate() {
+    /// The nearest place on these pieces of the path to each sample of the rect. It goes by
+    /// pieces and not by samples, because a long path has over a thousand and each is near
+    /// only a few.
+    fn nearest(
+        &self,
+        rect: Rect,
+        pieces: impl Iterator<Item = usize>,
+        reach: f64,
+        lattice: Lattice,
+        cancel: &Cancel,
+    ) -> Result<Vec<Near>, String> {
+        let mut near = vec![NOWHERE; rect.len()];
+        for n in pieces {
+            let piece = &self.pieces[n];
             cancel.check()?;
-            let Some(part) = piece_box(piece, reach, self.rect) else {
+            let Some(part) = piece_box(piece, reach, rect, lattice) else {
                 continue;
             };
             let (from, to, length) = (piece.from, piece.to, piece.length);
@@ -677,7 +766,8 @@ impl Laid<'_> {
             let after = self.pieces.get(n + 1);
             for z in part.z0..part.z1 {
                 for x in part.x0..part.x1 {
-                    let (px, pz) = (x as f64 * STEP - from.0, z as f64 * STEP - from.1);
+                    let place = (lattice.at(x), lattice.at(z));
+                    let (px, pz) = (place.0 - from.0, place.1 - from.1);
                     let t = if squared > 0.0 {
                         ((px * dx + pz * dz) / squared).clamp(0.0, 1.0)
                     } else {
@@ -685,7 +775,7 @@ impl Laid<'_> {
                     };
                     let (ox, oz) = (px - dx * t, pz - dz * t);
                     let away = ox * ox + oz * oz;
-                    let held = &mut near[self.rect.index(x, z)];
+                    let held = &mut near[rect.index(x, z)];
                     // Where two are as near, the first stays.
                     if away < held.away {
                         let at_end = (n == 0 && t == 0.0) || (last && t == 1.0);
@@ -696,13 +786,13 @@ impl Laid<'_> {
                         } else {
                             None
                         };
-                        let at = (x as f64 * STEP, z as f64 * STEP);
                         *held = Near {
                             away,
                             along: piece.start + length * t,
                             span: piece.span,
-                            cross: joint
-                                .map_or(dx * pz - dz * px, |(one, two)| joint_cross(one, two, at)),
+                            cross: joint.map_or(dx * pz - dz * px, |(one, two)| {
+                                joint_cross(one, two, place)
+                            }),
                             end: if at_end { length } else { 0.0 },
                         };
                     }
@@ -737,8 +827,8 @@ pub(crate) fn lay(
         x1: columns,
         z1: rows,
     };
-    let mut laid = reaching(landforms, map, cancel)?;
-    laid.sort_by_cached_key(|one| place(landforms, one.landform));
+    let mut laid = reaching(landforms, map, HEIGHTS, cancel)?;
+    laid.sort_by_cached_key(|one| place(landforms, one.landform, HEIGHTS));
     if laid.is_empty() {
         return Ok(());
     }
@@ -767,10 +857,12 @@ pub(crate) fn lay(
             done[member] = true;
         }
         if let [only] = members[..] {
-            laid[only].cover(cancel, |(x, z), share, target| {
+            let one = &laid[only];
+            let pieces = 0..one.pieces.len();
+            one.cover(one.rect, pieces, HEIGHTS, cancel, |(x, z), found| {
                 let at = z * columns + x;
                 let g = so_far(&ground, words, at);
-                ground[at] = g + (target.over(g) - g) * share;
+                ground[at] = g + (found.target.over(g) - g) * found.share;
             })?;
             continue;
         }
@@ -780,12 +872,14 @@ pub(crate) fn lay(
         // The largest share of each sample, and the targets put together by their shares.
         let mut together = vec![(0.0_f64, 0.0_f64, 0.0_f64); rect.len()];
         for &member in &members {
-            laid[member].cover(cancel, |(x, z), share, target| {
+            let one = &laid[member];
+            let pieces = 0..one.pieces.len();
+            one.cover(one.rect, pieces, HEIGHTS, cancel, |(x, z), found| {
                 let g = so_far(&ground, words, z * columns + x);
                 let (most, sum, total) = &mut together[rect.index(x, z)];
-                *most = most.max(share);
-                *sum += share * target.over(g);
-                *total += share;
+                *most = most.max(found.share);
+                *sum += found.share * found.target.over(g);
+                *total += found.share;
             })?;
         }
         for (held, (x, z)) in rect.samples() {
