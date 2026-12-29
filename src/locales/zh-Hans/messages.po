@@ -6796,6 +6796,11 @@ msgstr "{path} 无法运行：{reason}"
 msgid "{pathName} · point {pointNumber}"
 msgstr "{pathName} · 点 {pointNumber}"
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "{pathName}, point {number}"
+msgstr "{pathName}，点 {number}"
+
 #: src/content/replayEventLayers.ts
 #, fuzzy
 msgid "{peak, plural, one {# death in one spot in this window} other {# deaths in one spot in this window}}"
@@ -12652,6 +12657,11 @@ msgstr ""
 #, fuzzy
 msgid "Add picture"
 msgstr "添加图片"
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "Add points"
+msgstr "添加点"
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #, fuzzy
@@ -18866,6 +18876,7 @@ msgstr "清除塑形"
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -18956,6 +18967,11 @@ msgstr "点击第一个点"
 #, fuzzy
 msgid "Click the ground to add points."
 msgstr "点击地面添加点。"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Click the ground to draw a path, and press Enter to end it. Drag a point to move it, or click the line to put one in."
+msgstr "点击地面绘制路径，按 Enter 键结束。拖动点可移动它，点击线条可插入点。"
 
 #: src/mapconv/pages/components/mapTools.tsx
 #, fuzzy
@@ -22603,6 +22619,11 @@ msgstr "当前：{currentEmail}"
 msgid "Cursor at {spot}, ground height {ground}."
 msgstr "光标位于 {spot}，地面高度 {ground}。"
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "Curved"
+msgstr "弯曲"
+
 #: src/lego/pivot.ts
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battles/zerokBattle.ts
@@ -25437,6 +25458,7 @@ msgstr "椭球体"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
@@ -29975,6 +29997,7 @@ msgstr "高度"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
@@ -30020,6 +30043,11 @@ msgstr "高度必须大于 0。"
 #, fuzzy
 msgid "Height must be an even number, 2 or more."
 msgstr "高度必须是不小于 2 的偶数。"
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "Height of each point"
+msgstr "每个点的高度"
 
 #: src/conquest/mapEditor/MapSettings.tsx
 #, fuzzy
@@ -37148,14 +37176,14 @@ msgstr "下移 {missionTitle}"
 msgid "Move {missionTitle} up"
 msgstr "上移 {missionTitle}"
 
+#: src/mapconv/pages/components/LandformList.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
-#: src/mapconv/pages/components/RampToolPanel.tsx
 #, fuzzy
 msgid "Move {name} down"
 msgstr "下移 {name}"
 
+#: src/mapconv/pages/components/LandformList.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
-#: src/mapconv/pages/components/RampToolPanel.tsx
 #, fuzzy
 msgid "Move {name} up"
 msgstr "上移 {name}"
@@ -38408,6 +38436,11 @@ msgstr "新建作战行动"
 #, fuzzy
 msgid "New password"
 msgstr "新密码"
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "New path"
+msgstr "新路径"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #, fuzzy
@@ -42594,6 +42627,11 @@ msgstr "目前只有一场对局：{onlyDate} 的 {onlyValue}。至少需要两�
 msgid "One grey texture blended over the whole ground. The engine draws it only when it is not drawing the four detail textures above."
 msgstr "混合到整个地面上的一张灰色纹理。引擎只在不绘制上方四种细节纹理时才绘制它。"
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "One height"
+msgstr "统一高度"
+
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
 #, fuzzy
 msgid "One line for a single payload, or several for a whole set of slots."
@@ -44373,7 +44411,12 @@ msgstr "贴片需要地面图的大小，但尚未读取。"
 msgid "Patches, the top one first"
 msgstr "贴片，最上层的在最前"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Path"
+msgstr "路径"
+
+#: src/mapconv/pages/components/LandformList.tsx
 #, fuzzy
 msgid "Path {number}"
 msgstr "路径 {number}"
@@ -45553,6 +45596,11 @@ msgstr "PNG 图片"
 msgid "Point {0}"
 msgstr ""
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "Point {number}"
+msgstr "点 {number}"
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "Point at a unit to name it. Click one to keep it named and see its card beside the map, with its health, how long it has been alive and what its weapons aim at. With an analysed replay the card also has its kills and the metal they cost. After the unit dies the card says when and what killed it, and a cross marks where. Click the ground or press Escape to let it go. With a box drawn, Escape clears the box first."
@@ -46600,6 +46648,7 @@ msgctxt "the ground"
 msgid "Raise"
 msgstr "升高"
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "Raise by"
@@ -46609,6 +46658,11 @@ msgstr "抬高"
 #, fuzzy
 msgid "Raise or level"
 msgstr "抬高或平整"
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "Raise or lower"
+msgstr "抬高或降低"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
@@ -46654,7 +46708,7 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "斜坡"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/LandformList.tsx
 #, fuzzy
 msgid "Ramp {number}"
 msgstr "坡道 {number}"
@@ -46664,7 +46718,7 @@ msgstr "坡道 {number}"
 msgid "ramping up"
 msgstr "加压中"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/LandformList.tsx
 #, fuzzy
 msgid "Ramps and paths, the top one first"
 msgstr "坡道和路径，最上层的在最前"
@@ -49944,6 +49998,11 @@ msgstr "旋翼"
 #, fuzzy
 msgid "Rotors spin while flying"
 msgstr "飞行时旋翼旋转"
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "Rough edges"
+msgstr "粗糙边缘"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -53544,6 +53603,7 @@ msgstr "侧边图像（视频）"
 msgid "Side panel"
 msgstr "侧面板"
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #, fuzzy
 msgid "Side slope width"
@@ -53796,6 +53856,7 @@ msgstr "六条腿"
 #: src/lego/pages/components/ImportResult.tsx
 #: src/lego/pages/components/MeasureReadout.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -55622,6 +55683,7 @@ msgid "Stop {eventLabel}"
 msgstr "停止 {eventLabel}"
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #, fuzzy
 msgid "Stop adding"
 msgstr "停止添加"
@@ -55818,6 +55880,7 @@ msgstr "流消息"
 
 #: src/lego/pages/components/JoinedTo.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Strength"
@@ -59916,6 +59979,16 @@ msgstr "面板行 <0>{line}</0> 需要一个高度，例如 <1>{line} 320</1>，
 #, fuzzy
 msgid "The patch {name} is far larger than the map."
 msgstr "贴片 {name} 远大于地图。"
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "The path stops at Max height, which is set under Terrain."
+msgstr "路径停在最大高度，该值在地形中设置。"
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "The path stops at Min height, which is set under Terrain."
+msgstr "路径停在最小高度，该值在地形中设置。"
 
 #: src/content/mapImage.ts
 #: src/lego/projects.ts
@@ -67682,6 +67755,11 @@ msgstr "引擎启动后任务运行时播放的内容：生成、区域、触发
 msgid "What the mission runtime reads, compiled from this document. It is written into the game as <0>{path}</0> when the mission is played."
 msgstr "任务运行时读取的内容，由此文档编译而成。游玩任务时，它会以 <0>{path}</0> 写入游戏。"
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "What the path does to the ground"
+msgstr "路径对地面的作用"
+
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #, fuzzy
 msgid "What the project is for"
@@ -68357,6 +68435,7 @@ msgstr "宽度"
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -69163,6 +69242,7 @@ msgstr "x"
 #: src/conquest/mapEditor/ModelPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PlaceFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -69965,6 +70045,7 @@ msgstr "z"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PlaceFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx

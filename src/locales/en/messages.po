@@ -5520,6 +5520,10 @@ msgstr "{path} would not run: {reason}"
 msgid "{pathName} · point {pointNumber}"
 msgstr "{pathName} · point {pointNumber}"
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
+msgid "{pathName}, point {number}"
+msgstr "{pathName}, point {number}"
+
 #: src/content/replayEventLayers.ts
 msgid "{peak, plural, one {# death in one spot in this window} other {# deaths in one spot in this window}}"
 msgstr "{peak, plural, one {# death in one spot in this window} other {# deaths in one spot in this window}}"
@@ -10231,6 +10235,10 @@ msgstr "Add overlay"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 msgid "Add picture"
 msgstr "Add picture"
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+msgid "Add points"
+msgstr "Add points"
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 msgid "Add private note"
@@ -15291,6 +15299,7 @@ msgstr "Clear sculpting"
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -15365,6 +15374,10 @@ msgstr "Click the first point"
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Click the ground to add points."
 msgstr "Click the ground to add points."
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Click the ground to draw a path, and press Enter to end it. Drag a point to move it, or click the line to put one in."
+msgstr "Click the ground to draw a path, and press Enter to end it. Drag a point to move it, or click the line to put one in."
 
 #: src/mapconv/pages/components/mapTools.tsx
 msgid "Click the ground to place a metal spot. Drag a spot to move it."
@@ -18330,6 +18343,10 @@ msgstr "Currently: {currentEmail}"
 msgid "Cursor at {spot}, ground height {ground}."
 msgstr "Cursor at {spot}, ground height {ground}."
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
+msgid "Curved"
+msgstr "Curved"
+
 #: src/lego/pivot.ts
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battles/zerokBattle.ts
@@ -20649,6 +20666,7 @@ msgstr "Ellipsoid"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
@@ -24331,6 +24349,7 @@ msgstr "height"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
@@ -24368,6 +24387,10 @@ msgstr "Height must be above 0."
 #: src/mapconv/newProjectChecks.ts
 msgid "Height must be an even number, 2 or more."
 msgstr "Height must be an even number, 2 or more."
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+msgid "Height of each point"
+msgstr "Height of each point"
 
 #: src/conquest/mapEditor/MapSettings.tsx
 msgid "Height scale"
@@ -30155,13 +30178,13 @@ msgstr "Move {missionTitle} down"
 msgid "Move {missionTitle} up"
 msgstr "Move {missionTitle} up"
 
+#: src/mapconv/pages/components/LandformList.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
-#: src/mapconv/pages/components/RampToolPanel.tsx
 msgid "Move {name} down"
 msgstr "Move {name} down"
 
+#: src/mapconv/pages/components/LandformList.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
-#: src/mapconv/pages/components/RampToolPanel.tsx
 msgid "Move {name} up"
 msgstr "Move {name} up"
 
@@ -31177,6 +31200,10 @@ msgstr "New operation"
 #: src/account/pages/SettingsSection.tsx
 msgid "New password"
 msgstr "New password"
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+msgid "New path"
+msgstr "New path"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 msgid "New playthrough"
@@ -34560,6 +34587,10 @@ msgstr "One game so far: {onlyValue} on {onlyDate}. A line needs at least two ga
 msgid "One grey texture blended over the whole ground. The engine draws it only when it is not drawing the four detail textures above."
 msgstr "One grey texture blended over the whole ground. The engine draws it only when it is not drawing the four detail textures above."
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
+msgid "One height"
+msgstr "One height"
+
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
 msgid "One line for a single payload, or several for a whole set of slots."
 msgstr "One line for a single payload, or several for a whole set of slots."
@@ -36003,7 +36034,11 @@ msgstr "Patches need the size of the ground picture, which has not been read."
 msgid "Patches, the top one first"
 msgstr "Patches, the top one first"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Path"
+msgstr "Path"
+
+#: src/mapconv/pages/components/LandformList.tsx
 msgid "Path {number}"
 msgstr "Path {number}"
 
@@ -36963,6 +36998,10 @@ msgstr "PNG image"
 msgid "Point {0}"
 msgstr "Point {0}"
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
+msgid "Point {number}"
+msgstr "Point {number}"
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "Point at a unit to name it. Click one to keep it named and see its card beside the map, with its health, how long it has been alive and what its weapons aim at. With an analysed replay the card also has its kills and the metal they cost. After the unit dies the card says when and what killed it, and a cross marks where. Click the ground or press Escape to let it go. With a box drawn, Escape clears the box first."
 msgstr "Point at a unit to name it. Click one to keep it named and see its card beside the map, with its health, how long it has been alive and what its weapons aim at. With an analysed replay the card also has its kills and the metal they cost. After the unit dies the card says when and what killed it, and a cross marks where. Click the ground or press Escape to let it go. With a box drawn, Escape clears the box first."
@@ -37813,6 +37852,7 @@ msgctxt "the ground"
 msgid "Raise"
 msgstr "Raise"
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Raise by"
 msgstr "Raise by"
@@ -37820,6 +37860,10 @@ msgstr "Raise by"
 #: src/placement/TerrainControls.tsx
 msgid "Raise or level"
 msgstr "Raise or level"
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+msgid "Raise or lower"
+msgstr "Raise or lower"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Raise or lower this tile to meet the tiles beside it."
@@ -37857,7 +37901,7 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "Ramp"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/LandformList.tsx
 msgid "Ramp {number}"
 msgstr "Ramp {number}"
 
@@ -37865,7 +37909,7 @@ msgstr "Ramp {number}"
 msgid "ramping up"
 msgstr "ramping up"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/LandformList.tsx
 msgid "Ramps and paths, the top one first"
 msgstr "Ramps and paths, the top one first"
 
@@ -40540,6 +40584,10 @@ msgstr "Rotor"
 #: src/lego/animPresets.ts
 msgid "Rotors spin while flying"
 msgstr "Rotors spin while flying"
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+msgid "Rough edges"
+msgstr "Rough edges"
 
 #: src/content/unitFieldNotes.ts
 msgid "Roughly the same as a zero area of effect but without that value's side effects, and it also stops cratering."
@@ -43460,6 +43508,7 @@ msgstr "side graphic video"
 msgid "Side panel"
 msgstr "Side panel"
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 msgid "Side slope width"
 msgstr "Side slope width"
@@ -43667,6 +43716,7 @@ msgstr "Six legs"
 #: src/lego/pages/components/ImportResult.tsx
 #: src/lego/pages/components/MeasureReadout.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #: src/workshop/explosionGenerators.ts
 msgid "Size"
@@ -45145,6 +45195,7 @@ msgid "Stop {eventLabel}"
 msgstr "Stop {eventLabel}"
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 msgid "Stop adding"
 msgstr "Stop adding"
 
@@ -45302,6 +45353,7 @@ msgstr "Stream messages"
 
 #: src/lego/pages/components/JoinedTo.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 msgid "Strength"
 msgstr "Strength"
@@ -48611,6 +48663,14 @@ msgstr "The panel line <0>{line}</0> needs a height, such as <1>{line} 320</1>, 
 #: src/mapconv/problems.ts
 msgid "The patch {name} is far larger than the map."
 msgstr "The patch {name} is far larger than the map."
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+msgid "The path stops at Max height, which is set under Terrain."
+msgstr "The path stops at Max height, which is set under Terrain."
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+msgid "The path stops at Min height, which is set under Terrain."
+msgstr "The path stops at Min height, which is set under Terrain."
 
 #: src/content/mapImage.ts
 #: src/lego/projects.ts
@@ -54901,6 +54961,10 @@ msgstr "What the mission runtime plays once the engine is up: spawns, zones, tri
 msgid "What the mission runtime reads, compiled from this document. It is written into the game as <0>{path}</0> when the mission is played."
 msgstr "What the mission runtime reads, compiled from this document. It is written into the game as <0>{path}</0> when the mission is played."
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
+msgid "What the path does to the ground"
+msgstr "What the path does to the ground"
+
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 msgid "What the project is for"
 msgstr "What the project is for"
@@ -55446,6 +55510,7 @@ msgstr "width"
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 msgid "Width"
@@ -56101,6 +56166,7 @@ msgstr "x"
 #: src/conquest/mapEditor/ModelPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PlaceFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -56750,6 +56816,7 @@ msgstr "z"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PlaceFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
