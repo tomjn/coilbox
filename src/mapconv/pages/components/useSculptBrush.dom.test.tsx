@@ -214,7 +214,9 @@ describe("a stroke that is given up", () => {
 });
 
 describe("Paint as well", () => {
-  const paint = { painted: NO_PAINT, material: "rock", strength: 0.5 };
+  const paint = {
+    ...{ painted: NO_PAINT, material: "rock", strength: 0.5, ready: true },
+  };
   /** How much of the paint there is in the middle of a value. */
   const laid = (moves: PaintMoves | null, x: number, z: number) => {
     const [column, row] = [Math.floor(x / 4), Math.floor(z / 4)];
@@ -242,6 +244,24 @@ describe("Paint as well", () => {
     expect(laid(moves, 200, 304)).toBeLessThanOrEqual(0.5);
     expect(laid(moves, 823, 304)).toBe(laid(moves, 200, 304));
     expect(laid(moves, 200, 392)).toBe(0);
+  });
+
+  it("turns no camera and starts no stroke while its material is copied", () => {
+    const { send, controls, show, onStroke, hook, props } = mount({
+      paint: { ...paint, ready: false },
+    });
+    send("pointerdown", 200, 304);
+    expect(controls.enabled).toBe(false);
+    frame(100);
+    send("pointerup", 200, 304);
+    expect(controls.enabled).toBe(true);
+    expect(show).not.toHaveBeenCalled();
+    expect(onStroke).not.toHaveBeenCalled();
+    hook.rerender({ ...props, paint });
+    send("pointerdown", 200, 304);
+    frame(100);
+    send("pointerup", 200, 304);
+    expect(onStroke).toHaveBeenCalledTimes(1);
   });
 
   it("is a stroke where the ground does not move, and goes on Escape", () => {

@@ -14,6 +14,8 @@ pub(crate) const SOLID: u8 = 128;
 /// The ground picture, for tiles and patches to be drawn on.
 pub(crate) struct Ground {
     pub size: (u32, u32),
+    /// The size of the whole map's picture, which this can be a part of.
+    pub map: (u32, u32),
     /// The column and row of the map's square that is in its north west corner.
     pub corner: (usize, usize),
     /// 4 where the author's picture can have holes, and otherwise 3.
@@ -38,6 +40,7 @@ impl Ground {
         };
         Self {
             size,
+            map: size,
             corner: (0, 0),
             channels,
             pixels,
