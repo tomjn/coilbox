@@ -20,6 +20,8 @@ import { alongGround, type GroundLines } from "./useTileLayer";
 export const LANDFORM_ROOT_NAME = "map-landforms";
 /** How large the disc at an end of a ramp is, in elmos. */
 export const END_ELMOS = 32;
+/** The fewest pixels that its radius has, however far away it is. */
+const LEAST_END_PX = 6;
 const WHITE = 0xffffff;
 
 /** The angle of a ramp as it is shown. */
@@ -33,6 +35,22 @@ function linesOf(landform: Landform): GroundLines["lines"] {
     ...corners.map((from, n) => ({ from, to: corners[(n + 1) % 4] })),
     { from: landform.from, to: landform.to },
   ];
+}
+
+/** Has a disc of `radius` elmos drawn larger where it would have fewer than
+ *  {@link LEAST_END_PX}. */
+function keepInSight(disc: THREE.Object3D, radius: number, elmo: number) {
+  const [at, viewport] = [new THREE.Vector3(), new THREE.Vector4()];
+  disc.onBeforeRender = (renderer, _, camera) => {
+    if (!(camera instanceof THREE.PerspectiveCamera)) return;
+    at.setFromMatrixPosition(disc.matrixWorld);
+    const away = -at.applyMatrix4(camera.matrixWorldInverse).z;
+    const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * away;
+    const { w: height } = renderer.getViewport(viewport);
+    const pixels = (radius * elmo * height) / (2 * half);
+    disc.scale.setScalar(Math.max(1, LEAST_END_PX / pixels));
+    disc.updateMatrixWorld();
+  };
 }
 
 export interface LandformLayer {
@@ -61,6 +79,7 @@ export function createLandformLayer(
   };
   const ends = markDisc(END_ELMOS, WHITE, 16);
   const discs = [ends.make(), ends.make()];
+  for (const disc of discs) keepInSight(disc, END_ELMOS, handle.scale);
   const middle = new THREE.Group();
   root.add(lines.copy.object, lines.selected.object, ...discs, middle);
   const labels = createMarkLabels(handle, "map-landform-angle");
