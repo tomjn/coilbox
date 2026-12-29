@@ -141,7 +141,7 @@ uniform sampler2D tileSeas;${SEA_FLOOR_UNIFORMS}`;
  * {@link tileSeaTexel}, with the north in its first row.
  */
 export const TILE_FLOOR_CHUNK = `
-  float seaDepth = -( seaFloor.x + texture2D( reliefMap, vMapUv ).x * seaFloor.y );
+  float seaDepth = -( seaFloor.x + texture2D( reliefMap, vMapUv * reliefUv.xy + reliefUv.zw ).x * seaFloor.y );
   vec3 floorLight = mix( vec3( 1.0 ), seaLight, clamp( seaDepth / ${LIGHT_DEPTH}.0, 0.0, 1.0 ) );
   float floorCover = mix( ${COVER_STEP}, seaCover, clamp( seaDepth / ${SURFACE_DEPTH}, 0.0, 1.0 ) );
   if ( seaOn > 0.5 && seaDepth > 0.0 ) {
@@ -199,7 +199,7 @@ export const PAINTED_SEA_CHUNK = `
  */
 export const PAINTED_SEA_NORMAL_CHUNK = `
 float seaFade = seaOn > 0.5
-  ? clamp( -( seaFloor.x + texture2D( reliefMap, vMapUv ).x * seaFloor.y ) / ${LIGHT_DEPTH}.0, 0.0, 1.0 )
+  ? clamp( -( seaFloor.x + texture2D( reliefMap, vMapUv * reliefUv.xy + reliefUv.zw ).x * seaFloor.y ) / ${LIGHT_DEPTH}.0, 0.0, 1.0 )
   : 0.0;
 normal = normalize( mix( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz, seaFade ) );
 `;

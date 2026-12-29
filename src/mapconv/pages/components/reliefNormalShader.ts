@@ -4,19 +4,20 @@
  * it comes from the relief on every map, so hills and cliffs take light and
  * shade from the sun. Detail normals, when the map has them, mix into it.
  * three does not recompute the normal of a displaced plane, so without this
- * the ground would stay flat to the light.
+ * the ground would stay flat to the light. `reliefUv` is as in `fineGrid.ts`.
  */
 export const GROUND_NORMAL_CHUNK = `
 // World axes here are the engine's: +x east, +y up, +z south.
 vec3 ground = vec3( 0.0, 1.0, 0.0 );
 if ( reliefOn > 0.5 ) {
+  vec2 at = vMapUv * reliefUv.xy + reliefUv.zw;
   vec2 du = vec2( reliefTexel.x, 0.0 );
   vec2 dv = vec2( 0.0, reliefTexel.y );
-  float dx = ( texture2D( reliefMap, vMapUv + du ).x - texture2D( reliefMap, vMapUv - du ).x )
-    * reliefScale / ( 2.0 * reliefTexel.x * planeSize.x );
+  float dx = ( texture2D( reliefMap, at + du ).x - texture2D( reliefMap, at - du ).x )
+    * reliefScale * reliefUv.x / ( 2.0 * reliefTexel.x * planeSize.x );
   // The map's v runs north, against +z.
-  float dz = -( texture2D( reliefMap, vMapUv + dv ).x - texture2D( reliefMap, vMapUv - dv ).x )
-    * reliefScale / ( 2.0 * reliefTexel.y * planeSize.y );
+  float dz = -( texture2D( reliefMap, at + dv ).x - texture2D( reliefMap, at - dv ).x )
+    * reliefScale * reliefUv.y / ( 2.0 * reliefTexel.y * planeSize.y );
   ground = normalize( vec3( -dx, 1.0, -dz ) );
 }
 if ( dntsOn > 0.5 || blendOn > 0.5 ) {
