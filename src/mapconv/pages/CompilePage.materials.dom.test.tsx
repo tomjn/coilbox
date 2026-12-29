@@ -291,6 +291,17 @@ describe("Cover the whole map", () => {
 });
 
 describe("the list", () => {
+  it("has the small picture of one of coilbox's own, used or not", async () => {
+    m.doc = docWith({ list: [SAND, CLAY], cover: "sand" });
+    await setup();
+    await waitFor(() => expect(m.view.materials).toBeTruthy());
+    const source = (name: string) =>
+      row(name).querySelector("img")?.getAttribute("src");
+    expect(source("Rock")).toContain("rock.png");
+    expect(source("Sand")).toBe(source("Rock")?.replace("rock", "sand"));
+    expect(source("Red clay")).toBe(CLAY.picture);
+  });
+
   it("adds a picture, which is opened, once the unnamed ones are deleted", async () => {
     let end = () => {};
     m.clean.mockImplementationOnce(
@@ -380,10 +391,10 @@ describe("Compile", () => {
   it("is given the cover, and looks whether its picture has changed", async () => {
     m.doc = docWith({ list: [SAND, CLAY], cover: "clay" });
     await setup();
-    const { id, picture, tileSize, angle } = CLAY;
+    const { id, name, picture, tileSize, angle } = CLAY;
     expect(await compile()).toEqual({
       folder: "/m",
-      list: [{ id, picture, tileSize, angle }],
+      list: [{ id, name, picture, tileSize, angle }],
       cover: "clay",
     });
     expect(m.stamped).toContain("/m/.materials/clay.png");

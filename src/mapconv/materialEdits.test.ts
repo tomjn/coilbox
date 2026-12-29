@@ -87,9 +87,17 @@ describe("a cover", () => {
     const doc = coverWith(addMaterial(EMPTY, CLAY), SAND);
     expect(groundMaterials(doc, "/m")).toEqual({
       folder: "/m",
-      list: [{ id: "sand", picture: SAND.picture, tileSize: 512, angle: 0 }],
+      list: [
+        {
+          ...{ id: "sand", name: "Sand", picture: SAND.picture },
+          ...{ tileSize: 512, angle: 0 },
+        },
+      ],
       cover: "sand",
     });
+    expect(groundMaterials(coverWith(doc, CLAY), "/m")?.list).toEqual([
+      expect.objectContaining({ id: "clay", name: CLAY.name }),
+    ]);
     expect(groundMaterials(EMPTY, "/m")).toBeUndefined();
     expect(groundMaterials(doc, "")).toBeUndefined();
   });

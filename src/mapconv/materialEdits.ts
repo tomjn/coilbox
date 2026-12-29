@@ -8,6 +8,7 @@
 
 import type { GroundMaterials, MaterialKind } from "./bindings";
 import type { Detail, MapDoc, Material } from "./mapDoc";
+import { materialName } from "./materialText";
 import { normalRot } from "./symmetry";
 
 /** Elmos that a new material's picture covers. One of coilbox's own has a pixel for each. */
@@ -143,9 +144,10 @@ export function groundMaterials(
   if (!folder || !cover) return undefined;
   return {
     folder,
-    list: usedMaterials(doc).map(({ id, picture, tileSize, angle }) => ({
-      ...{ id, picture, tileSize, angle },
-    })),
+    list: usedMaterials(doc).map((material) => {
+      const { id, picture, tileSize, angle } = material;
+      return { id, name: materialName(material), picture, tileSize, angle };
+    }),
     cover: cover.id,
   };
 }
