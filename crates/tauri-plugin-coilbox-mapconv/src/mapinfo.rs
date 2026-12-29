@@ -59,9 +59,9 @@ pub struct MapAppearance {
     pub water_absorb: Option<[f32; 3]>,
     pub water_base_color: Option<[f32; 3]>,
     pub water_min_color: Option<[f32; 3]>,
-    /// `water.forceRendering`: when `false`, the map wants no water plane even where
-    /// terrain dips below the sea plane (the space-map "no water" signal, alongside
-    /// `voidWater`).
+    /// `water.forceRendering`: when `true`, the engine draws the water also where no
+    /// ground lies below the sea. `false` is its default, and only `voidWater` takes
+    /// the water away.
     pub force_rendering: Option<bool>,
     pub sky_color: Option<[f32; 3]>,
     pub fog_color: Option<[f32; 3]>,

@@ -34,6 +34,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
 import { setViewsHeld } from "@/lib/viewHold";
+import type { MapAppearance } from "../../bindings";
 import type { Painted } from "../../groundPaint";
 import { createLiveHeights } from "../../liveHeights";
 import type { ShownMaterials } from "../../materialLayers";
@@ -484,6 +485,55 @@ describe("the water of a map with no ground under the sea", () => {
     ) as Mesh;
     if (level) expect(water.position.y).toBe(0);
     else expect(water.position.y).toBeLessThan(0);
+  });
+});
+
+describe("whether a map starts with water", () => {
+  const optional = { forceRendering: false } as MapAppearance;
+  const none = { voidWater: true } as MapAppearance;
+  // Whether the view starts with it, and whether the minimap gets it.
+  it.each([
+    ["ground under the sea", { appearance: optional }, true, true],
+    ["dry ground", { appearance: optional, minHeight: 0 }, false, false],
+    ["voidWater", { appearance: none }, false, false],
+    [
+      "a wireframe",
+      { appearance: optional, forceWireframe: true },
+      false,
+      true,
+    ],
+    [
+      "water that is off",
+      { appearance: optional, initialWater: false },
+      false,
+      true,
+    ],
+    ["water that is on", { appearance: none, initialWater: true }, true, false],
+  ])("%s", async (_, props, inView, inMinimap) => {
+    let scene: MapScene3D | null = null;
+    render(
+      <PersistentStoreProvider storage={memoryStorage()}>
+        <MapPreview3D
+          heightWords={HEIGHTS}
+          minHeight={-20}
+          maxHeight={300}
+          worldWidth={512}
+          worldHeight={512}
+          showSky={false}
+          showClouds={false}
+          onScene={(h) => {
+            scene = h;
+          }}
+          {...props}
+        />
+      </PersistentStoreProvider>,
+    );
+    await waitFor(() => expect(scene).not.toBeNull());
+    const water = (scene as unknown as MapScene3D).scene.getObjectByName(
+      WATER_NAME,
+    ) as Mesh;
+    await waitFor(() => expect(water.visible).toBe(inView));
+    expect(water.userData.onMap).toBe(inMinimap);
   });
 });
 
