@@ -7,6 +7,7 @@ import {
   Activity,
   AlertCircle,
   Archive,
+  Blend,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -75,6 +76,7 @@ import { cn } from "@/lib/utils";
 import { focusCamera, focusDistance, worldToScene } from "@/placement/scene";
 import { describeExit } from "@/play/crash";
 import { useUndoRedoKeys } from "@/workshop/history";
+import { hasWet, workingRules } from "../autoGround";
 import {
   type CompileOpts,
   type CompressionType,
@@ -201,6 +203,8 @@ import {
   groundMaterials,
   paintedMaterials,
   paintWith,
+  withRemade,
+  withRulesOff,
 } from "../materialEdits";
 import { materialName } from "../materialText";
 import {
@@ -227,13 +231,18 @@ import {
   whyLeft,
 } from "../overlayFiles";
 import { planOverlays, withoutUsedAnswers } from "../overlayPlan";
+import {
+  copiedPaint,
+  mirroredPaint as mirrorPaint,
+  movedPaint,
+} from "../paintEdits";
 import { hasPatchHeights, patchesOf, raisePatches } from "../patchEdits";
 import { type Heights, heightsOf } from "../playability";
 import { pointFeatures } from "../pointKinds";
 import {
+  groundFaultText,
   type Problem,
   type ProblemPlace,
-  strokeFaultText,
   unfitSpotText,
 } from "../problems";
 import { homeOf } from "../projectHome";
@@ -273,12 +282,7 @@ import { hasSea, seaFloorOf, withSeaFloor } from "../seaFloor";
 import { panoramaJpeg } from "../skyPanorama";
 import { compiledHeightGrid, useSourceHeights } from "../sourceHeights";
 import { START_HIGH, START_LOW, startHeights } from "../startHeights";
-import {
-  samplesOf,
-  strokesOf,
-  withSculpting,
-  withStrokes,
-} from "../strokeHeights";
+import { samplesOf, strokesOf, withStrokes } from "../strokeHeights";
 import { PREVIEW_SUN_DIR } from "../sunAngles";
 import { asSymmetry, effective } from "../symmetry";
 import { symmetryNote } from "../symmetryText";
@@ -311,6 +315,7 @@ import { MIRROR_SETTING, MirrorProvider } from "../useMirror";
 import { useMirrorPreview } from "../useMirrorPreview";
 import { useProblems } from "../useProblems";
 import { useProjectTiles } from "../useProjectTiles";
+import { useShore } from "../useShore";
 import { useStrokes } from "../useStrokes";
 import { useTileGround, useTileHeightFile } from "../useTileGround";
 import { shownWorld, type World, worldOf } from "../worlds";
@@ -326,6 +331,7 @@ import {
   SourceMapsOptions,
   useImageFilters,
 } from "./components/AdvancedOptions";
+import { AutoGroundSection } from "./components/AutoGroundSection";
 import { BarLabel, BarTip } from "./components/BarTip";
 import { BoxToolProvider } from "./components/boxToolContext";
 import { FeatureGameButton } from "./components/FeatureGameButton";
@@ -1051,7 +1057,7 @@ export default function CompilePage() {
     return { folder: docFolder, picture, vents, marks };
   }
 
-  /** What Compile puts on the ground: its cover, the tiles, the patches, the marks, the look and the
+  /** What Compile puts on the ground: its cover, the rules over that, the tiles, the patches, the marks, the look and the
    *  names of the features. */
   function placedGround() {
     const tiles = placedTiles();
@@ -1062,7 +1068,7 @@ export default function CompilePage() {
     return {
       tiles: tiles && { ...tiles, paint },
       patches: placedPatches(),
-      materials: coverMaterials(mapDoc.doc, docFolder),
+      materials: coverMaterials(mapDoc.doc, docFolder, rules),
       ventMark: ventMark && { ...ventMark, ...(paint && { paint }) },
       tileLook,
       tileFeatures: placedNames(),
@@ -1092,7 +1098,7 @@ export default function CompilePage() {
         outDir,
         folder: docFolder,
         tiles: doc.tiles ?? [],
-        materials: groundMaterials(doc, docFolder),
+        materials: groundMaterials(doc, docFolder, rules),
         patches: patchesOf(doc),
         strokes: placedStrokes(doc),
         ...(doc.landforms && { landforms: doc.landforms }),
@@ -1267,7 +1273,7 @@ export default function CompilePage() {
           tiles: ground.tiles.tiles,
           blend: ground.tiles.blend,
         },
-        detail: detailMaterials(mapDoc.doc, docFolder),
+        detail: detailMaterials(mapDoc.doc, docFolder, rules),
         at: new Date(),
       };
       setResult(compiled);
@@ -2141,14 +2147,18 @@ export default function CompilePage() {
     revision: `${pickId}|${filesVersion}`,
     strokes: mapDoc.doc.strokes,
     samples,
-    change: ({ heights, painted }) => {
-      const { doc } = mapDoc;
-      const sculpted = heights ? withStrokes(doc, heights) : doc;
-      changeDoc(painted ? paintWith(sculpted, painted) : sculpted);
+    change: ({ heights, painted, rulesOff }) => {
+      let { doc } = mapDoc;
+      if (heights) doc = withStrokes(doc, heights);
+      if (painted) doc = paintWith(doc, painted);
+      if (rulesOff) doc = withRulesOff(doc, rulesOff);
+      changeDoc(doc);
     },
   });
   // What the Paint tool lays down.
   const [paintChoice, setPaintChoice] = useState<PaintChoice>(FIRST_CHOICE);
+  // Whether the Sculpt tool lays that material down too.
+  const [paintsAsWell, setPaintsAsWell] = useState(false);
   const paintMaterial = brushMaterial(
     paintChoice,
     mapDoc.doc,
@@ -2915,6 +2925,21 @@ export default function CompilePage() {
     width: textureInfo?.width ?? 0,
     height: textureInfo?.height ?? 0,
   });
+  // The rules that show on the ground. They cannot be worked out without its heights.
+  const { autoGround, materials: ownMaterials } = mapDoc.doc;
+  const floorIsPainted = seaFloor !== null;
+  const needsHeights =
+    !Number.isFinite(authorMin) || !Number.isFinite(authorMax);
+  const rules = useMemo(
+    () =>
+      needsHeights
+        ? undefined
+        : workingRules(
+            { autoGround, materials: ownMaterials } as MapDoc,
+            floorIsPainted,
+          ),
+    [autoGround, ownMaterials, floorIsPainted, needsHeights],
+  );
   // What the ground can be covered with, under the tiles and the patches.
   const materials = useMaterials({
     folder: docFolder,
@@ -2924,7 +2949,11 @@ export default function CompilePage() {
     height: textureInfo?.height ?? 0,
     doc: mapDoc.doc,
     order: sculpted.painted.order,
-    brush: tool.id === "paint" ? paintMaterial : null,
+    rules,
+    brush:
+      tool.id === "paint" || (tool.id === "sculpt" && paintsAsWell)
+        ? paintMaterial
+        : null,
     change: changeDoc,
     whyNot: !docFolder
       ? t`Choose an output folder first.`
@@ -2997,6 +3026,11 @@ export default function CompilePage() {
     sculpted,
     landforms: mapDoc.doc.landforms,
     flat: !advanced.heightmap.trim(),
+    paint: {
+      ...{ on: paintsAsWell, setOn: setPaintsAsWell, material: paintMaterial },
+      setMaterial: (material) => setPaintChoice({ ...paintChoice, material }),
+    },
+    materials,
     whyNot: groundWhyNot,
   });
   const paintTool = usePaintToolState({
@@ -3010,6 +3044,7 @@ export default function CompilePage() {
     setChoice: setPaintChoice,
     material: paintMaterial,
     materials,
+    rules,
     ground: sculpted,
     whyNot: materials.whyNot,
   });
@@ -3021,6 +3056,14 @@ export default function CompilePage() {
     raised && !authorHeights.error
       ? { heights: raisedStill, error: null, words: raisedStill?.words }
       : authorHeights;
+  // Only asked for where the author is told so.
+  const isDry = useMemo(
+    () =>
+      autoGround?.seaBed.on === true &&
+      sourceHeights.heights !== null &&
+      !hasWet(sourceHeights.heights),
+    [autoGround?.seaBed.on, sourceHeights.heights],
+  );
   // The Sea level control is given words and a range of the same ground. With words from
   // before it sat still, its limits are wrong, and a key press jumps to one.
   const seaWords =
@@ -3040,8 +3083,12 @@ export default function CompilePage() {
     strokes,
     landforms: mapDoc.doc.landforms,
     level: flat !== null,
-    settled: raisedStill,
+    // A tool that only looks at the ground asks for no file.
+    settled: raised ? raisedStill : null,
   });
+  // Tiles, patches and strokes are laid on every height of the map, and the Shore rule finds
+  // the waterline in all of them.
+  const everyHeight = raised || rules?.shore.on === true;
   // Make symmetric: its preview on the view, then the `-sym` copies (#6103).
   const make = useMakeSymmetric({
     symmetry,
@@ -3063,7 +3110,7 @@ export default function CompilePage() {
     },
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
-    everyHeight: raised,
+    everyHeight,
   });
   // Stretched to the full range as the compile will, unless no-clamp is set.
   const mirroredWords = make.preview?.heightWords;
@@ -3072,12 +3119,11 @@ export default function CompilePage() {
       mirroredWords &&
       compiledHeightGrid(
         mirroredWords,
-        // Tiles, patches and strokes are laid on every height of the map.
-        raised ? drawnWidth / 8 + 1 : mirroredWords.width,
-        raised ? drawnHeight / 8 + 1 : mirroredWords.height,
+        everyHeight ? drawnWidth / 8 + 1 : mirroredWords.width,
+        everyHeight ? drawnHeight / 8 + 1 : mirroredWords.height,
         advanced.noclamp,
       ),
-    [mirroredWords, raised, drawnWidth, drawnHeight, advanced.noclamp],
+    [mirroredWords, everyHeight, drawnWidth, drawnHeight, advanced.noclamp],
   );
   const mirroredDoc = useMemo(
     () => (mirroredWords ? mirrorDoc(mapDoc.doc, make.rule, library) : null),
@@ -3085,13 +3131,13 @@ export default function CompilePage() {
   );
   const mirroredHeights = useMemo(
     () =>
-      raised &&
+      everyHeight &&
       mirroredView &&
       Number.isFinite(authorMin) &&
       Number.isFinite(authorMax)
         ? heightsOf(mirroredView, authorMin, authorMax)
         : null,
-    [raised, mirroredView, authorMin, authorMax],
+    [everyHeight, mirroredView, authorMin, authorMax],
   );
   const mirroredChanges = useMemo(
     () =>
@@ -3105,7 +3151,7 @@ export default function CompilePage() {
     revision: `${pickId}|${filesVersion}`,
     doc: mirroredDoc,
     library,
-    author: mirroredHeights,
+    author: raised ? mirroredHeights : null,
     sculpted: {
       ...{ on: strokes !== undefined, changes: mirroredChanges },
       ...{ ready: sculpted.ready, saving: sculpted.saving },
@@ -3114,6 +3160,23 @@ export default function CompilePage() {
     worldHeight: drawnHeight,
     seaColour: seaFloor?.colour,
     drawn: () => sceneHandle?.render(),
+  });
+  const { painted, rulesOff } = sculpted;
+  const mirroredPaint = useMemo(
+    () => mirroredWords && mirrorPaint(painted.squares, make.rule),
+    [mirroredWords, painted.squares, make.rule],
+  );
+  const mirroredRulesOff = useMemo(
+    () => mirroredWords && mirrorPaint(rulesOff, make.rule),
+    [mirroredWords, rulesOff, make.rule],
+  );
+  // The sand goes with the water of the ground that the view shows.
+  const shoreNear = useShore({
+    folder: docFolder,
+    heights: mirroredView
+      ? (mirroredGround.heights ?? mirroredHeights)
+      : sourceHeights.heights,
+    shore: rules?.shore.on ? rules.shore : null,
   });
   const onLandforms: Omit<Parameters<typeof useRampToolState>[0], "active"> = {
     handle: sceneHandle,
@@ -3144,7 +3207,11 @@ export default function CompilePage() {
   current.current = { doc: mapDoc.doc, mapinfo, advanced, library };
   async function keepMirrored() {
     // Before any copy is written.
-    const fault = strokeFaultText(sculpted.damaged);
+    const fault = groundFaultText({
+      heights: sculpted.damaged,
+      paint: sculpted.paintDamaged,
+      rulesOff: sculpted.rulesDamaged,
+    });
     if (fault) {
       make.setError(fault);
       return;
@@ -3152,10 +3219,13 @@ export default function CompilePage() {
     openedForRun.current = !outputOpen;
     setOutputOpen(true);
     const done = await make.write((rule, blend) =>
-      sculpted.remake((changes, map) => ({
-        changes: mirrorChanges(changes, map, rule, blend),
-        map,
-      })),
+      sculpted.remake({
+        heights: (changes, map) => ({
+          changes: mirrorChanges(changes, map, rule, blend),
+          map,
+        }),
+        bytes: (squares) => mirrorPaint(squares, rule),
+      }),
     );
     if (openedForRun.current) {
       openedForRun.current = false;
@@ -3185,7 +3255,7 @@ export default function CompilePage() {
     const beforeRows = info.startRows;
     const afterRows = beforeRows && mirrorStartRows(beforeRows, done.rule);
     const nextDoc = mapDoc.ready
-      ? withSculpting(mirrorDoc(doc, done.rule, library), done.own)
+      ? withRemade(mirrorDoc(doc, done.rule, library), done.own)
       : doc;
     const place = (
       to: typeof beforeFields,
@@ -3371,15 +3441,25 @@ export default function CompilePage() {
       // A row can have been emptied during the run.
       if (!inFile && needsFileStarts(current.current.mapinfo.startRows))
         inFile = await startsInFile();
-      const squares = await sculpted.remake((changes, map) => ({
-        ...{ map: samplesOf(resized.to), by: resized.by },
-        changes: extension
-          ? copiedChanges(changes, map, extension, size)
-          : movedChanges(changes, map, resized),
-      }));
+      const squares = await sculpted.remake({
+        heights: (changes, map) => ({
+          ...{ map: samplesOf(resized.to), by: resized.by },
+          changes: extension
+            ? copiedChanges(changes, map, extension, size)
+            : movedChanges(changes, map, resized),
+        }),
+        bytes: (all) =>
+          extension
+            ? copiedPaint(all, extension, size)
+            : movedPaint(all, resized),
+      });
       const { doc, mapinfo: info, advanced: fields } = current.current;
-      // The new ground does not start at the edge that a stroke has made since.
-      if (!squares || strokesOf(doc) !== strokes)
+      // The new ground does not start at the edge that a stroke has made or painted since.
+      if (
+        !squares ||
+        strokesOf(doc) !== strokes ||
+        doc.strokes?.paint !== mapDoc.doc.strokes?.paint
+      )
         throw new Error(mapWasChanged);
       for (const path of Object.values(grown.files)) invalidateImage(path);
       const rows = extension
@@ -3402,7 +3482,7 @@ export default function CompilePage() {
       const { doc: placed } = extension
         ? extendDoc(doc, extension, size, library)
         : resizeDoc(doc, resized, library);
-      const moved = withSculpting(placed, squares);
+      const moved = withRemade(placed, squares);
       placeSized(after);
       const docStep = mapDoc.change(
         endsSymmetry ? { ...moved, symmetry: "none" } : moved,
@@ -3497,8 +3577,9 @@ export default function CompilePage() {
       detailMaterials(
         { strokes: allStrokes, materials: allMaterials } as MapDoc,
         docFolder,
+        rules,
       ),
-    [allStrokes, allMaterials, docFolder],
+    [allStrokes, allMaterials, docFolder, rules],
   );
   const groundPreview = useGroundPreview(groundDetail, {
     heightmap: raised ? tileFile?.path : heightSource.path,
@@ -3986,6 +4067,7 @@ export default function CompilePage() {
     materialFaults: materials.faults,
     strokeFaults: sculpted.damaged,
     paintFaults: sculpted.paintDamaged,
+    rulesFaults: sculpted.rulesDamaged,
     joins: tileTool.joins,
     looks: lookMismatch,
     crossed,
@@ -4407,7 +4489,9 @@ export default function CompilePage() {
                         }
                         seaFloor={seaFloor}
                         materials={materials.shown}
-                        groundPaint={sculpted.painted.squares}
+                        groundPaint={mirroredPaint ?? painted.squares}
+                        rulesOff={mirroredRulesOff ?? rulesOff}
+                        shoreNear={shoreNear}
                         liveHeights={patchTool.live}
                         everyHeight
                         texturePath={maintexture}
@@ -4921,6 +5005,20 @@ export default function CompilePage() {
                     />
                   </Section>
                   <Section
+                    title={t`Automatic ground`}
+                    icon={Blend}
+                    {...section("autoGround")}
+                  >
+                    <AutoGroundSection
+                      doc={mapDoc.doc}
+                      materials={materials}
+                      floorIsPainted={floorIsPainted}
+                      isDry={isDry}
+                      needsHeights={needsHeights}
+                      disabled={running}
+                    />
+                  </Section>
+                  <Section
                     title={t`Ground detail`}
                     icon={Grid3x3}
                     {...section("groundDetail")}
@@ -5026,11 +5124,12 @@ export default function CompilePage() {
                         onChange={changeAdvanced}
                         disabled={running}
                         // Compile has the same default for a map with patches, a
-                        // painted sea floor, a cover or paint.
+                        // painted sea floor, a cover, a rule or paint.
                         hasTiles={
                           hasTiles ||
                           patchesOf(mapDoc.doc).length > 0 ||
                           cover !== undefined ||
+                          rules !== undefined ||
                           isPainted(mapDoc.doc) ||
                           seaFloor !== null
                         }

@@ -40,7 +40,7 @@ const m = vi.hoisted(() => ({
   outlined: false,
   featuresFile: [] as { name: string; x: number; z: number; rot: number }[],
   /** The squares of `.strokes/`, by their names. */
-  strokes: new Map<string, Int32Array>(),
+  strokes: new Map<string, Int32Array | Uint8Array>(),
   writeStrokes: vi.fn(),
   storage: null as { get: (key: string) => string | null } | null,
 }));
@@ -104,13 +104,19 @@ vi.mock("../bindings", () => ({
   },
   mcCleanGround: m.clean,
   mcCleanStrokes: async () => ({ removed: [] }),
-  mcReadStrokes: async ({ heights }: { heights: Record<string, string> }) => ({
-    file: Object.values(heights).join(" "),
-    squares: Object.keys(heights).map((key) => ({
-      ...{ of: "heights", key, bytes: 16384 },
-    })),
-    damaged: [],
-  }),
+  mcReadStrokes: async ({
+    folder: _,
+    ...asked
+  }: Record<string, Record<string, string>>) => {
+    const all = Object.entries(asked).flatMap(([of, squares]) =>
+      Object.entries(squares).map(([key, name]) => ({ of, key, name })),
+    );
+    return {
+      file: all.map(({ name }) => name).join(" "),
+      squares: all.map(({ of, key }) => ({ of, key, bytes: 16384 })),
+      damaged: [],
+    };
+  },
   mcWriteStrokes: m.writeStrokes,
   mcCancel: m.cancel,
 }));
@@ -1106,5 +1112,111 @@ describe("what is sculpted", () => {
     expect(await screen.findByText("the disk is full")).toBeTruthy();
     expect(m.view.worldWidth).toBe(1024);
     expect(m.writes).toEqual([]);
+  });
+});
+
+describe("what is painted", () => {
+  const [A, B, C] = ["a", "b", "c"].map((letter) => letter.repeat(64));
+  const SAND = {
+    ...{ id: "sand", builtIn: "sand", picture: ".materials/sand.png" },
+    ...{ tileSize: 512, angle: 0, detail: "shore" },
+  };
+  const square = (at: number, value: number) => {
+    const all = new Uint8Array(128 * 128);
+    all[at] = value;
+    return all;
+  };
+  beforeEach(() => {
+    m.doc = {
+      materials: { list: [SAND] },
+      strokes: {
+        ...{ order: ["sand"], paint: { "0,0": A, "1,1": B } },
+        rulesOff: { "1,0": C },
+      },
+    };
+    m.strokes.set(A, square(3, 100));
+    m.strokes.set(B, square(5, 200));
+    m.strokes.set(C, square(7, 50));
+    vi.stubGlobal("fetch", async (url: string) => {
+      const names = decodeURIComponent(url).match(/[a-z]{64}/g) ?? [];
+      const all = new Uint8Array(names.length * 16384);
+      names.forEach((name, n) => {
+        all.set((m.strokes.get(name) as Uint8Array) ?? [], n * 16384);
+      });
+      return { arrayBuffer: async () => all.buffer };
+    });
+    m.writeStrokes.mockReset();
+    m.writeStrokes.mockRejectedValue(new Error("nothing has to be written"));
+  });
+
+  it("moves in the same step with nothing written, and does not come back once it is cut off", async () => {
+    await open();
+    await grow();
+    await waitFor(() => expect(m.view.worldWidth).toBe(2048));
+    await waitFor(() =>
+      expect(saved().strokes).toEqual({
+        ...{ order: ["sand"], paint: { "2,0": A, "3,1": B } },
+        rulesOff: { "3,0": C },
+      }),
+    );
+    const texture = "/m/.ground/coilbox-ground-1024x1024.png";
+    const files = { ...GROWN.files, texture };
+    m.resize.mockResolvedValue({ ...GROWN, files, width: 1024 });
+    await waitFor(() => expect(field("East").disabled).toBe(false));
+    type("East", "-2");
+    await waitFor(() => expect(apply().disabled).toBe(false));
+    fireEvent.click(apply());
+    await waitFor(() => expect(m.view.worldWidth).toBe(1024));
+    await waitFor(() => expect(saved().strokes).toBeUndefined());
+    // It was in the project only for the paint.
+    expect(saved().materials).toBeUndefined();
+
+    m.resize.mockResolvedValue(GROWN);
+    await grow();
+    await waitFor(() => expect(m.view.worldWidth).toBe(2048));
+    expect(saved().strokes).toBeUndefined();
+
+    for (const width of [1024, 2048, 1024]) {
+      fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+      await waitFor(() => expect(m.view.worldWidth).toBe(width));
+    }
+    await waitFor(() => expect(saved()).toMatchObject(m.doc));
+    expect(m.writeStrokes).not.toHaveBeenCalled();
+  });
+
+  it("is on a copy of the map too", async () => {
+    m.writeStrokes.mockImplementation(
+      async (asked: Record<string, Record<string, string>>) =>
+        Object.fromEntries(
+          ["heights", "paint", "rulesOff"].map((of) => [
+            of,
+            Object.fromEntries(
+              Object.entries(asked[of] ?? {}).map(([key, text]) => {
+                const bytes = Uint8Array.from(atob(text), (c) =>
+                  c.charCodeAt(0),
+                );
+                const at = bytes.findIndex((value) => value !== 0);
+                return [key, `${of} ${at}: ${bytes[at]}`];
+              }),
+            ),
+          ]),
+        ),
+    );
+    await open();
+    await choose("New ground", "Copy of the map");
+    await waitFor(() => expect(apply().disabled).toBe(false));
+    fireEvent.click(apply());
+    // Mirrored in the middle of the new map, to the last value but as many.
+    await waitFor(() =>
+      expect(saved().strokes).toEqual({
+        order: ["sand"],
+        paint: {
+          ...{ "0,0": A, "1,1": B },
+          ...{ "3,0": "paint 124: 100", "2,1": "paint 122: 200" },
+        },
+        rulesOff: { "1,0": C, "2,0": "rulesOff 120: 50" },
+      }),
+    );
+    expect(m.writeStrokes).toHaveBeenCalledTimes(1);
   });
 });

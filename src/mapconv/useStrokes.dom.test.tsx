@@ -12,7 +12,12 @@ import { type Painted, PLANE } from "./groundPaint";
 import type { Material, Strokes } from "./mapDoc";
 import { useStepHistory } from "./pages/components/useStepHistory";
 import type { StrokeMoves } from "./strokeHeights";
-import { type NewStrokes, type Remake, useStrokes } from "./useStrokes";
+import {
+  type NewStrokes,
+  type Remade,
+  type Remake,
+  useStrokes,
+} from "./useStrokes";
 
 const m = vi.hoisted(() => ({
   /** The files, by their names. */
@@ -36,17 +41,17 @@ const nameOf = (values: Int32Array | Uint8Array) => {
 };
 const store = (of: string, text: string) => {
   const bytes = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
-  const values = of === "paint" ? bytes : new Int32Array(bytes.buffer);
+  const values = of === "heights" ? new Int32Array(bytes.buffer) : bytes;
   const name = nameOf(values);
   if (name) m.files.set(name, values);
   return name;
 };
-type Asked = { heights?: Squares; paint?: Squares };
+type Asked = { heights?: Squares; paint?: Squares; rulesOff?: Squares };
 const each = <T,>(
-  { heights, paint }: Asked,
+  { heights, paint, rulesOff }: Asked,
   make: (of: string, key: string, value: string) => T,
 ) =>
-  Object.entries({ heights, paint }).flatMap(([of, squares]) =>
+  Object.entries({ heights, paint, rulesOff }).flatMap(([of, squares]) =>
     Object.entries(squares ?? {}).map(([key, value]) => make(of, key, value)),
   );
 
@@ -270,19 +275,25 @@ it("says which squares cannot be read, and tries again once the files have chang
 });
 
 /** Every change twice as large. */
-const twice: Remake = (changes, map) => ({
-  changes: changes.map((value) => 2 * value),
-  map,
-});
+const twice: Remake = {
+  heights: (changes, map) => ({
+    changes: changes.map((value) => 2 * value),
+    map,
+  }),
+  bytes: (squares) => squares,
+};
 /** Starts to remake what is sculpted. A render waits for the end of an `act`, so what this
  *  answers has to be waited for outside one. */
 const remaking = (now: () => ReturnType<typeof useStrokes>, make = twice) => {
-  const answer: { names?: Squares | null; why?: string } = {};
+  const answer: { names?: Squares | null; all?: Remade; why?: string } = {};
   act(() => {
     now()
       .remake(make)
       .then(
-        (names) => Object.assign(answer, { names }),
+        (all) => {
+          answer.names = all?.heights ?? null;
+          if (all) answer.all = all;
+        },
         (e: Error) => Object.assign(answer, { why: e.message }),
       );
   });
@@ -293,7 +304,7 @@ it("remakes what is sculpted without changing the document", async () => {
   const { now } = mount({ "0,0": "0=5", "1,1": "0=3" });
   const answer = remaking(now);
   await waitFor(() =>
-    expect(answer).toEqual({ names: { "0,0": "0=10", "1,1": "0=6" } }),
+    expect(answer.names).toEqual({ "0,0": "0=10", "1,1": "0=6" }),
   );
   expect(now().strokes).toEqual({ "0,0": "0=5", "1,1": "0=3" });
   expect(now().steps).toBe(1);
@@ -302,10 +313,12 @@ it("remakes what is sculpted without changing the document", async () => {
 
 it("remakes nothing on a map that is not sculpted", async () => {
   const { now } = mount();
-  const make = vi.fn(twice);
-  const answer = remaking(now, make);
-  await waitFor(() => expect(answer).toEqual({ names: {} }));
-  expect(make).not.toHaveBeenCalled();
+  const heights = vi.fn(twice.heights);
+  const answer = remaking(now, { ...twice, heights });
+  await waitFor(() =>
+    expect(answer.all).toEqual({ heights: {}, paint: {}, rulesOff: {} }),
+  );
+  expect(heights).not.toHaveBeenCalled();
   expect(m.write).not.toHaveBeenCalled();
 });
 
@@ -315,7 +328,7 @@ it("remakes a stroke too that is still being written", async () => {
   act(() => now().add(moves({ "0,0": 3, "1,0": 1 })));
   const answer = remaking(now);
   await waitFor(() =>
-    expect(answer).toEqual({ names: { "0,0": "0=16", "1,0": "0=2" } }),
+    expect(answer.names).toEqual({ "0,0": "0=16", "1,0": "0=2" }),
   );
   expect(now().strokes).toEqual({ "0,0": "0=8", "1,0": "0=1" });
 });
@@ -329,7 +342,7 @@ it("remakes it again for a stroke that ends while the squares are written", asyn
   act(() => now().add(moves({ "0,1": 4 })));
   await act(async () => done());
   await waitFor(() =>
-    expect(answer).toEqual({ names: { "0,0": "0=10", "0,1": "0=8" } }),
+    expect(answer.names).toEqual({ "0,0": "0=10", "0,1": "0=8" }),
   );
   expect(now().strokes).toEqual({ "0,0": "0=5", "0,1": "0=4" });
 });
@@ -492,7 +505,7 @@ it("remakes what an undo leaves that waits for a stroke", async () => {
     now().history.undo();
   });
   const answer = remaking(now);
-  await waitFor(() => expect(answer).toEqual({ names: { "0,0": "0=6" } }));
+  await waitFor(() => expect(answer.names).toEqual({ "0,0": "0=6" }));
   await settles(3);
 });
 
@@ -627,5 +640,104 @@ describe("paint", () => {
       order: ["sand"],
       paint: { "1,0": file([20]) },
     });
+  });
+});
+
+describe("paint and heights together", () => {
+  /** The first value of a square, as {@link nameOf} has it, is `value`. */
+  const bytes = (value: number, planes = 1) => {
+    const one = new Uint8Array(planes * PLANE);
+    one[0] = value;
+    return one;
+  };
+  const amounts = (value: number) => {
+    const all = new Float32Array(PLANE);
+    all[0] = value;
+    return new Map([["0,0", all]]);
+  };
+
+  it("are one write and one step where one stroke makes both", async () => {
+    const { now, settles } = mountWithHistory();
+    act(() => {
+      now().add(moves({ "0,0": 3 }), {
+        moves: { material: "sand", amounts: amounts(1) },
+        material: null,
+      });
+    });
+    // Both show at once.
+    expect(now().changes?.[0]).toBe(3);
+    expect(now().painted.squares.get("0,0")?.[0]).toBe(255);
+    await settles(3);
+    expect(m.write).toHaveBeenCalledTimes(1);
+    expect(Object.keys(m.write.mock.calls[0][0])).toEqual([
+      ...["folder", "heights", "paint"],
+    ]);
+    expect(now().strokes).toEqual({
+      ...{ heights: { "0,0": "0=3" }, paint: { "0,0": "0=255" } },
+      order: ["sand"],
+    });
+    act(() => now().history.undo());
+    await settles(0);
+    await waitFor(() => expect(now().painted.squares.size).toBe(0));
+    expect(now().history.canUndo).toBe(false);
+  });
+
+  it("are remade together, and what stays the same array keeps its file", async () => {
+    m.files.set("0=5", square({ 0: 5 }));
+    m.files.set("0=7", bytes(7));
+    m.files.set("0=9", bytes(9));
+    m.files.set("0=1", bytes(1, 3));
+    const { now } = mountWithHistory({
+      ...{ heights: { "0,0": "0=5" }, order: ["sand"] },
+      ...{ paint: { "0,0": "0=7", "1,1": "0=9" }, rulesOff: { "1,0": "0=1" } },
+    });
+    await waitFor(() => expect(now().painted.squares.size).toBe(2));
+    const move: Remake = {
+      heights: twice.heights,
+      // The first goes to another place, and a new one comes beside it.
+      bytes: (squares: ReadonlyMap<string, Uint8Array>) => {
+        const own = squares.get("0,0");
+        return own
+          ? new Map([
+              ["1,0", own],
+              ["0,1", bytes(200)],
+            ])
+          : squares;
+      },
+    };
+    const answer = remaking(now, move);
+    await waitFor(() =>
+      expect(answer.all).toEqual({
+        heights: { "0,0": "0=10" },
+        paint: { "1,0": "0=7", "0,1": "0=200" },
+        rulesOff: { "1,0": "0=1" },
+      }),
+    );
+    expect(m.write).toHaveBeenCalledTimes(1);
+    const [written] = m.write.mock.calls[0];
+    expect(Object.keys(written.paint)).toEqual(["0,1"]);
+    expect(written.rulesOff).toBeUndefined();
+  });
+
+  it("are written in more than one part where there is much", async () => {
+    m.files.set("0=7", bytes(7));
+    const { now } = mountWithHistory({
+      ...{ paint: { "0,0": "0=7" }, order: ["sand"] },
+    });
+    await waitFor(() => expect(now().painted.squares.size).toBe(1));
+    // Six megabytes, and four go at once.
+    const all = Array.from({ length: 24 }, (_, n) => `${n},1`);
+    const answer = remaking(now, {
+      ...twice,
+      bytes: (squares) =>
+        squares.size > 0
+          ? new Map(all.map((key, n) => [key, bytes(n + 1, 16)]))
+          : squares,
+    });
+    await waitFor(() => expect(answer.all).toBeDefined());
+    expect(answer.all?.paint).toEqual(
+      Object.fromEntries(all.map((key, n) => [key, `0=${n + 1}`])),
+    );
+    expect(m.write).toHaveBeenCalledTimes(2);
   });
 });

@@ -130,6 +130,8 @@ export interface ProblemInputs {
   strokeFaults?: Record<string, string>;
   /** The same of what was painted. */
   paintFaults?: Record<string, string>;
+  /** And of where the rules of Automatic ground are kept off. */
+  rulesFaults?: Record<string, string>;
   /** The joins of terrain tiles that do not fit, or only nearly do. */
   joins?: Join[];
   /** The worlds of terrain tiles that the map's settings do not suit. */
@@ -697,7 +699,7 @@ const materialProblems = ({ materialFaults = [] }: ProblemInputs): Problem[] =>
   });
 
 /** What to say of the squares of the sculpted ground that cannot be read, or null for none. */
-export function strokeFaultText(
+function strokeFaultText(
   faults: Readonly<Record<string, string>>,
 ): string | null {
   const [why, ...others] = Object.values(faults);
@@ -708,29 +710,57 @@ export function strokeFaultText(
   });
 }
 
-/** One error for all that cannot be read of what was sculpted, and one for the paint, at the
- *  first of it. Compile stops for them. */
+/** The same of the squares of paint. */
+function paintFaultText(
+  faults: Readonly<Record<string, string>>,
+): string | null {
+  const [why, ...others] = Object.values(faults);
+  if (why === undefined) return null;
+  const count = others.length + 1;
+  return plural(count, {
+    one: `A square of the painted ground cannot be read: ${why}`,
+    other: `# squares of the painted ground cannot be read: ${why}`,
+  });
+}
+
+/** And of those where the rules are kept off. */
+function rulesFaultText(
+  faults: Readonly<Record<string, string>>,
+): string | null {
+  const [why, ...others] = Object.values(faults);
+  if (why === undefined) return null;
+  const count = others.length + 1;
+  return plural(count, {
+    one: `A square of where Automatic ground is kept off cannot be read: ${why}`,
+    other: `# squares of where Automatic ground is kept off cannot be read: ${why}`,
+  });
+}
+
+/** What to say of the first kind of squares that has any that cannot be read, or null. */
+export const groundFaultText = (faults: {
+  heights: Readonly<Record<string, string>>;
+  paint: Readonly<Record<string, string>>;
+  rulesOff: Readonly<Record<string, string>>;
+}): string | null =>
+  strokeFaultText(faults.heights) ??
+  paintFaultText(faults.paint) ??
+  rulesFaultText(faults.rulesOff);
+
+/** One error for all that cannot be read of what was sculpted, one for the paint, and one for
+ *  where the rules are kept off, at the first of it. Compile stops for them. */
 function strokeProblems({
   strokeFaults = {},
   paintFaults = {},
+  rulesFaults = {},
 }: ProblemInputs): Problem[] {
-  const paintText = (why: string, count: number) =>
-    plural(count, {
-      one: `A square of the painted ground cannot be read: ${why}`,
-      other: `# squares of the painted ground cannot be read: ${why}`,
-    });
-  const [painted, ...others] = Object.values(paintFaults);
   const found = [
     [strokeFaultText(strokeFaults), "sculpt", strokeFaults],
-    [
-      painted === undefined ? null : paintText(painted, others.length + 1),
-      "paint",
-      paintFaults,
-    ],
+    [paintFaultText(paintFaults), "paint", paintFaults],
+    [rulesFaultText(rulesFaults), "paint", rulesFaults],
   ] as const;
   return found.flatMap(([text, tool, faults]): Problem[] => {
     if (text === null) return [];
-    // Both kinds of squares are as large.
+    // The squares of each kind are as large.
     const [key] = Object.keys(faults);
     const [x, z] = key.split(",").map((at) => (Number(at) + 0.5) * SQUARE * 8);
     return [{ level: "error", text, where: { tool, at: { x, z } } }];

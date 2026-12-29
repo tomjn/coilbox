@@ -2405,6 +2405,10 @@ msgstr "{count, plural, one {# zone} other {# zones}}"
 msgid "{count, plural, one {A square of the painted ground cannot be read: {why}} other {# squares of the painted ground cannot be read: {why}}}"
 msgstr "{count, plural, one {A square of the painted ground cannot be read: {why}} other {# squares of the painted ground cannot be read: {why}}}"
 
+#: src/mapconv/problems.ts
+msgid "{count, plural, one {A square of where Automatic ground is kept off cannot be read: {why}} other {# squares of where Automatic ground is kept off cannot be read: {why}}}"
+msgstr "{count, plural, one {A square of where Automatic ground is kept off cannot be read: {why}} other {# squares of where Automatic ground is kept off cannot be read: {why}}}"
+
 #: src/blueprint/OffGridNote.tsx
 msgid "{count, plural, one {Building {places} is saved off the build grid. It is drawn where the engine will build it.} other {Buildings {places} are saved off the build grid. They are drawn where the engine will build them.}}"
 msgstr "{count, plural, one {Building {places} is saved off the build grid. It is drawn where the engine will build it.} other {Buildings {places} are saved off the build grid. They are drawn where the engine will build them.}}"
@@ -12122,6 +12126,10 @@ msgstr "Automatic ({picked})"
 msgid "Automatic backup"
 msgstr "Automatic backup"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Automatic ground"
+msgstr "Automatic ground"
+
 #: src/campaign/pages/components/MediaPlayer.tsx
 msgid "Autoplay"
 msgstr "Autoplay"
@@ -18024,6 +18032,10 @@ msgstr "Couldn't save the map's metal spots, vents and features."
 msgid "Couldn't split the piece"
 msgstr "Couldn't split the piece"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Couldn't turn on Automatic ground for the map."
+msgstr "Couldn't turn on Automatic ground for the map."
+
 #: src/lego/pages/components/SymmetryPopover.tsx
 #: src/uberstress/pages/HistoryPage.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
@@ -20704,6 +20716,7 @@ msgstr "Ellipsoid"
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/AutoGroundSection.tsx
 #: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
@@ -23295,6 +23308,10 @@ msgctxt "complete"
 msgid "Full"
 msgstr "Full"
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+msgid "Full at"
+msgstr "Full at"
+
 #: src/conquest/setup/useConquestSetup.tsx
 msgid "Full frontier (default)"
 msgstr "Full frontier (default)"
@@ -24011,6 +24028,10 @@ msgstr "Gravity override"
 #: src/i18n/frameStrings.ts
 msgid "Gray"
 msgstr "Gray"
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+msgid "Greatest height"
+msgstr "Greatest height"
 
 #: src/i18n/frameStrings.ts
 #: src/mapconv/pages/components/ImageScatterFields.tsx
@@ -26203,6 +26224,10 @@ msgstr "Interface size"
 msgid "Internal name"
 msgstr "Internal name"
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+msgid "Into the water"
+msgstr "Into the water"
+
 #: src/campaign/media.ts
 msgid "intro cutscene"
 msgstr "intro cutscene"
@@ -26890,6 +26915,10 @@ msgstr "Keep"
 #: src/content/index.ts
 msgid "Keep a copy of your whole engine config, and put it back."
 msgstr "Keep a copy of your whole engine config, and put it back."
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+msgid "Keep a rule off"
+msgstr "Keep a rule off"
 
 #: src/lego/moduleFileIo.ts
 msgid "Keep both"
@@ -27770,6 +27799,10 @@ msgstr "Length must be above 0."
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 msgid "Let go of all of it (Esc)"
 msgstr "Let go of all of it (Esc)"
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+msgid "Let it back in"
+msgstr "Let it back in"
 
 #: src/multiplayer/battles/HostZerokBattlePopover.tsx
 msgid "Let the server pick"
@@ -29396,9 +29429,13 @@ msgstr "Matchmaking pairs you up and starts the accept countdown."
 msgid "Matchup"
 msgstr "Matchup"
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+msgid "Material"
+msgstr "Material"
+
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/MaterialList.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
-#: src/mapconv/pages/components/PaintToolPanel.tsx
 msgid "Materials"
 msgstr "Materials"
 
@@ -30957,6 +30994,7 @@ msgid "Needs a Max height, under Terrain."
 msgstr "Needs a Max height, under Terrain."
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/AutoGroundSection.tsx
 msgid "Needs a Min height and a Max height, under Terrain."
 msgstr "Needs a Min height and a Max height, under Terrain."
 
@@ -34377,6 +34415,10 @@ msgstr "Off by default, so a file the game already has under that name is left a
 msgid "Off unless you turn it on. When it is on, Coilbox reads the game and map files on this computer, makes pictures of the units and maps inside them, and sends those pictures to the hub under your account, with your name on them. It can also send what it measured about a map, such as its size, its height range and where players start."
 msgstr "Off unless you turn it on. When it is on, Coilbox reads the game and map files on this computer, makes pictures of the units and maps inside them, and sends those pictures to the hub under your account, with your name on them. It can also send what it measured about a map, such as its size, its height range and where players start."
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+msgid "Off while Paint the sea floor is on, under Sky and light."
+msgstr "Off while Paint the sea floor is on, under Sky and light."
+
 #: src/content/unitFieldNotes.ts
 msgid "Off, a unit can fire out of the transport carrying it (its firebase) without exploding early. Useful for marines shooting from inside a bunker."
 msgstr "Off, a unit can fire out of the transport carrying it (its firebase) without exploding early. Useful for marines shooting from inside a bunker."
@@ -34559,6 +34601,10 @@ msgstr "on ground too steep for it, in amber"
 #: src/content/pages/ReplaysPage.tsx
 msgid "On hub"
 msgstr "On hub"
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+msgid "On land"
+msgstr "On land"
 
 #: src/lego/banking.ts
 msgid "on or off"
@@ -35832,6 +35878,10 @@ msgstr "Page {current} of {lastPage}"
 msgctxt "the ground"
 msgid "Paint"
 msgstr "Paint"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "Paint as well"
+msgstr "Paint as well"
 
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
 msgid "Paint the sea floor"
@@ -40742,6 +40792,10 @@ msgstr "Rudder"
 msgid "Rudder follows turns"
 msgstr "Rudder follows turns"
 
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+msgid "Rule"
+msgstr "Rule"
+
 #: src/workshop/pages/components/CollectionsPanel.tsx
 msgid "Rule (optional)"
 msgstr "Rule (optional)"
@@ -41669,6 +41723,11 @@ msgstr "Sea"
 #: src/mapconv/worlds.ts
 msgid "sea and sand"
 msgstr "sea and sand"
+
+#: src/mapconv/pages/components/ruleText.ts
+msgctxt "rule for the ground"
+msgid "Sea bed"
+msgstr "Sea bed"
 
 #: src/mapconv/pages/components/SeaLevelControl.tsx
 msgid "Sea level"
@@ -43193,6 +43252,11 @@ msgstr "Shop"
 msgid "Shore"
 msgstr "Shore"
 
+#: src/mapconv/pages/components/ruleText.ts
+msgctxt "rule for the ground"
+msgid "Shore"
+msgstr "Shore"
+
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Short name"
@@ -44067,6 +44131,11 @@ msgstr "Slope, straight"
 #: src/mapconv/ownTiles/names.ts
 msgid "Slope, two opposite corners"
 msgstr "Slope, two opposite corners"
+
+#: src/mapconv/pages/components/ruleText.ts
+msgctxt "rule for the ground"
+msgid "Slopes"
+msgstr "Slopes"
 
 #: src/content/replayMapView/timelineKeys.ts
 msgid "Slower"
@@ -45165,6 +45234,10 @@ msgstr "Starts a distribution profile from how Coilbox is set up now. It is writ
 msgid "Starts a paused game again, in single player only."
 msgstr "Starts a paused game again, in single player only."
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+msgid "Starts at"
+msgstr "Starts at"
+
 #: src/scenario/pages/components/triggers.ts
 msgid "starts at {value}"
 msgstr "starts at {value}"
@@ -45258,6 +45331,10 @@ msgstr "Stays upright"
 #: src/uberstress/pages/RunPage.tsx
 msgid "steady load"
 msgstr "steady load"
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+msgid "Steepest ground"
+msgstr "Steepest ground"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
@@ -47556,7 +47633,7 @@ msgstr "the ground"
 msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
 msgstr "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
 
-#: src/mapconv/pages/components/PaintToolPanel.tsx
+#: src/mapconv/pages/components/MaterialList.tsx
 msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
 msgstr "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
 
@@ -48313,6 +48390,10 @@ msgstr "The map has its own keys for stepping through what is placed, moving it,
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The map has lava, so it needs a heightmap, a Min height and a Max height to be compiled."
 msgstr "The map has lava, so it needs a heightmap, a Min height and a Max height to be compiled."
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+msgid "The map has no ground under water."
+msgstr "The map has no ground under water."
 
 #: src/runlite/mapRun.ts
 msgid "The map has no location \"{id}\"."

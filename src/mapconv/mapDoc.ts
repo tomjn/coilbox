@@ -208,6 +208,38 @@ export interface Strokes {
   [unknown: string]: unknown;
 }
 
+/** The rules of Automatic ground, in the order of their planes in `Strokes.rulesOff`. */
+export const RULES = ["slopes", "shore", "seaBed"] as const;
+export type RuleName = (typeof RULES)[number];
+
+/** A rule that lays a material on the ground by itself. */
+export interface GroundRule {
+  on: boolean;
+  /** The id of the material. The rule does nothing where that is not in the list. */
+  material?: string;
+  /** Any field this version does not know. */
+  [unknown: string]: unknown;
+}
+
+/** The rules over the ground picture or its cover. Shore goes over Sea bed, and Slopes over
+ *  both. */
+export interface AutoGround {
+  /** From the angle where the material starts to the one where it covers fully, in degrees. */
+  slopes: GroundRule & { from: number; to: number };
+  shore: GroundRule & {
+    /** How far it reaches from the waterline on either side, in elmos along the ground. */
+    land: number;
+    water: number;
+    /** The greatest height above the water, in elmos. */
+    height: number;
+    /** The steepest ground that it covers, in degrees. */
+    steepest: number;
+  };
+  seaBed: GroundRule;
+  /** Any field this version does not know. */
+  [unknown: string]: unknown;
+}
+
 /** The kinds of ground detail, which are the four channels of Ground detail. */
 export const DETAILS = ["rock", "pebbles", "ground", "shore"] as const;
 export type Detail = (typeof DETAILS)[number];
@@ -327,6 +359,8 @@ export interface MapDoc {
   patches?: MapPatch[];
   /** What the ground can be covered with. Absent with none. */
   materials?: Materials;
+  /** Absent until the author turns a rule on, and all are off then. */
+  autoGround?: AutoGround;
   /** Laid over the tiles and the patches. Absent with none. */
   strokes?: Strokes;
   /** The ramps and paths, from the bottom to the top. All are over the strokes. */
@@ -832,6 +866,27 @@ function materials(v: unknown, path: string): Materials {
   };
 }
 
+function autoGround(v: unknown, path: string): AutoGround {
+  const raw = record(v, path);
+  const rule = <K extends string>(name: RuleName, ...keys: K[]) => {
+    const at = `${path}.${name}`;
+    const own = record(raw[name], at);
+    if (typeof own.on !== "boolean") fail(`${at}.on`, "true or false");
+    return {
+      ...own,
+      on: own.on === true,
+      ...texts(own, at, "material"),
+      ...lengths(own, at, true, ...keys),
+    };
+  };
+  return {
+    ...raw,
+    slopes: rule("slopes", "from", "to"),
+    shore: rule("shore", "land", "water", "height", "steepest"),
+    seaBed: rule("seaBed"),
+  };
+}
+
 function tileBlend(v: unknown, path: string): BlendWidth {
   return (
     BLEND_WIDTHS.find((width) => width === v) ??
@@ -994,6 +1049,9 @@ export function parseMapDoc(source: string | null): MapDocParse {
         ...(top.materials === undefined
           ? {}
           : { materials: materials(top.materials, "materials") }),
+        ...(top.autoGround === undefined
+          ? {}
+          : { autoGround: autoGround(top.autoGround, "autoGround") }),
         ...(top.strokes === undefined
           ? {}
           : { strokes: strokes(top.strokes, "strokes") }),

@@ -1,9 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
+import { CheckField } from "@/components/Field";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { SHAPES } from "../../brushShapes";
 import { strokesOf } from "../../strokeHeights";
 import { BrushShapeFields, BrushSizeFields } from "./BrushShapeFields";
+import { MaterialList } from "./MaterialList";
 import type { MapToolPanelProps } from "./mapTools";
 import { useSculptTool } from "./sculptToolContext";
 import { TOGGLE } from "./ToolButtons";
@@ -60,6 +62,18 @@ export function SculptToolPanel({ doc }: MapToolPanelProps) {
             onEmpty={() => tool.setLevelHeight(null)}
           />
         </div>
+      )}
+      <CheckField
+        label={t`Paint as well`}
+        checked={tool.paint.on}
+        onChange={tool.paint.setOn}
+      />
+      {tool.paint.on && (
+        <MaterialList
+          doc={doc}
+          tool={tool.paint}
+          chosen={tool.paint.material}
+        />
       )}
       {tool.reached && (
         <p role="status" className="text-xs text-muted-foreground">

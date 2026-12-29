@@ -44,7 +44,7 @@ If either side is more than 64 map size units, New project warns you that the ma
 Under Start from, choose one of these. Generated land is chosen the first time, and the one you chose last after that.
 
 - Image files starts from a ground picture you already have. Pick it under Texture. Each side must be a multiple of 1024 pixels, and New project says which size is nearest if yours is not. Pick a Heightmap too if you have one. Without one the ground is flat until you pick one under Terrain.
-- Blank map starts from flat ground of one colour. Type the Width and Height in map size units as even numbers, the Ground colour and the Ground height above the sea. Its Min height is 400 elmos below the ground and its Max height is 400 above it, so you can dig and raise it with the [Sculpt](#sculpt) tool.
+- Blank map starts from flat ground of one colour. Type the Width and Height in map size units as even numbers, the Ground colour and the Ground height above the sea. Its Min height is 400 elmos below the ground and its Max height is 400 above it, so you can dig and raise it with the [Sculpt](#sculpt) tool. [Automatic ground](#automatic-ground) is on, so the ground you shape gets rock, sand and a sea bed by itself.
 - Generated land makes hills, valleys and sea for you, with a preview beside the form. Choose the Planet, the Land layout, a Seed, and how high the Highest ground and how deep the Deepest sea are.
 - Total Annihilation or TA: Kingdoms map starts from a map in your own copy of either game. See [Turn a Total Annihilation map into a Recoil map](import-ta-map.md) for the steps, and for what comes across and what does not.
 
@@ -166,6 +166,8 @@ What you sculpt lies over the terrain tiles and the patches. If you move a tile 
 
 With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetry), and by a Ring too. Where the brush reaches over the axis the ground does not move faster. In a copy the shape of the brush is mirrored or turned as the ground there is.
 
+Paint as well lays a [material](#materials) on the ground that you sculpt, such as rock on a cliff as you raise it. Turn it on in the panel and select the material in the list below it. The Paint tool then has the same one selected. The material is there most in the middle of the brush, as much as the Strength says, and fades out to the edge. It does not grow while you hold the button, as the ground does. The heights and the paint of one stroke are one step for undo. Clear sculpting leaves the paint. Erase it with the [Paint](#paint) tool.
+
 The sculpting goes with the ground when you use [Map size](#make-the-map-larger-or-smaller), also onto a copy of the map. On ground that you cut off it goes, and it does not come back if you add ground there later. [Make symmetric](#symmetry) copies it with the heights of the side you keep. One undo brings back all of it.
 
 [Ramps](#ramps) and [paths](#paths) lie over what you sculpt. The panel says so when a stroke goes under one that sets the height of the ground. A path on Raise or lower does not, so the stroke still shows there.
@@ -211,7 +213,9 @@ Erase takes paint away with the same brush, and the ground under it shows again.
 
 One stroke is one step for undo. Press Escape during a stroke to give it up. With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetry), and by a Ring too.
 
-Paint lies over your ground picture, the cover from Materials, terrain tiles, a painted sea floor and patches. Marks at metal spots, vents and points stay on top. It stays where it is on the map when you move a tile or a patch under it. Map size, a copy of the map and Make symmetric do not take the paint along yet.
+Paint lies over your ground picture, the cover from Materials, [Automatic ground](#automatic-ground), terrain tiles, a painted sea floor and patches. Marks at metal spots, vents and points stay on top. It stays where it is on the map when you move a tile or a patch under it. It goes with the ground when you use [Map size](#make-the-map-larger-or-smaller), also onto a copy of the map. On ground that you cut off it goes, and it does not come back if you add ground there later. [Make symmetric](#symmetry) copies the paint of the side you keep. One undo brings back all of it.
+
+Keep a rule off and Let it back in work on [Automatic ground](#keep-a-rule-off) with the same brush.
 
 If you change the Tile size, the Angle or the Ground detail of a material, all ground that is painted with it changes. A map can be painted with 16 materials. After that the list has only those.
 
@@ -537,10 +541,11 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Other settings lists every other `mapinfo.lua` setting, so you can change one without editing the file.
 - Ground texture is the main texture, the minimap and the mip levels. Make from the 3D view makes a 1024 pixel minimap from the stage, With features or without.
 - Materials covers the map with a picture that repeats, such as grass or sand. See [Materials](#materials).
+- Automatic ground puts rock on slopes, sand at the shore and a sea bed under water. See [Automatic ground](#automatic-ground).
 - Ground detail chooses the small detail textures repeated over the ground up close, each with a tile size and strength. You can also bring your own detail distribution, normal map and specular map. Write ground detail turns them into the DDS files the engine reads. A terrain tile can carry its own distribution, which is then used where the tile shows, unless you brought one of your own.
 - Source maps is the type map, vegetation map, shine map and features file. A shine map says where the ground shines like metal: white shines most and black does not shine. Compile makes `maps/coilbox_shine.dds` from it and the ground picture, so bright plates shine more than rust and dark seams. A terrain tile on top shines only if its world is Metal and it is above the water. A patch shines where the ground under it does. Clear the field to have no shine. The 3D view does not show it.
 - Output is the output folder and the output name, which is the file name of the `.smf` and `.smt`. Another output folder changes only where the map is written. What you placed stays in the project's own folder, and Mapping projects opens the project with the folder you chose. If that folder has no `mapinfo.lua`, coilbox starts the new one from the one it wrote last, or from the project's own. Files that you added under Files stay in the old folder. If the folder belongs to another project too, or is not there, the panel says so. Coilbox does not compile into a chosen folder that is missing.
-- Compression tuning is the compression type, Threshold, Compare count and Blur the texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles, patches, a painted sea floor, a cover from Materials or paint. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
+- Compression tuning is the compression type, Threshold, Compare count and Blur the texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles, patches, a painted sea floor, a cover from Materials, a rule of Automatic ground or paint. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
 
 Select the question mark beside a field to read what it does. Many also have Learn more, which opens the matching page of the Spring mapping wiki, and name the option that the compiler has for the field.
 
@@ -553,7 +558,7 @@ To cover the ground with one:
 1. Open Materials in the panel.
 2. Choose a material under Cover the whole map. The 3D view shows it at once.
 
-The cover stays until you choose another one or None. It goes over your ground picture and under everything else: terrain tiles, a painted sea floor, patches and marks. A part of your picture that is clear, so that the map has a hole there, stays a hole.
+The cover stays until you choose another one or None. It goes over your ground picture and under everything else: [Automatic ground](#automatic-ground), terrain tiles, a painted sea floor, patches and marks. A part of your picture that is clear, so that the map has a hole there, stays a hole.
 
 Select a material in the list to change it:
 
@@ -569,9 +574,48 @@ Coilbox keeps a copy of each material that you use, add or change in `.materials
 
 Compile writes the covered ground to `coilbox-materials-ground.png` and leaves your own picture as it is. It does not use your mip levels on a covered map, because they show the ground without the cover.
 
+### Automatic ground
+
+Automatic ground lays materials by the shape of the land. It has three rules, under Automatic ground in the panel. Each has a switch, a material and its own numbers, but for Sea bed, which has no numbers.
+
+| Rule | Where it lays its material | Material at first |
+|---|---|---|
+| Slopes | On steep ground | Rock |
+| Shore | On both sides of the waterline | Sand |
+| Sea bed | Under water | Seabed |
+
+All three are on in a new Blank map. They are off in any other project until you turn them on. The rules need a Min height and a Max height under Terrain, because they go by the height above the water.
+
+Slopes has two angles, from 0 for level ground to 90:
+
+- Starts at is where the material begins to show. It is 30 at first.
+- Full at is where nothing else shows. It is 40 at first. The further the two are apart, the softer the edge.
+
+Shore has four numbers:
+
+- On land and Into the water are how far it reaches from the waterline along the ground, in elmos. It fades out over the second half of that. Both are 64 at first.
+- Greatest height is how far above the water it goes, in elmos. It is 16 at first.
+- Steepest ground is the angle where it stops. It is 32 at first, so a cliff at the sea has no sand.
+
+Sea bed fades in from the waterline and covers the ground fully from 4 elmos deep. It is off while Paint the sea floor is on, under Sky and light, because that covers the same ground. The section also says when the map has no ground under water.
+
+Where rules meet, Shore covers Sea bed, and Slopes covers both. All three lie on your ground picture or the cover from Materials. Terrain tiles, a painted sea floor, patches, paint and marks lie over them.
+
+The rules follow the land. When you sculpt, place a patch with heights, add a ramp or move the sea level, the 3D view shows the change. Rock and the sea bed follow a stroke of the Sculpt brush while you make it. Sand follows when the stroke has ended.
+
+Ground detail follows the materials of the rules. Compile writes the ground to `coilbox-materials-ground.png`, as it does for a cover, and does not use your mip levels then.
+
+#### Keep a rule off
+
+1. Select the [Paint](#paint) tool, and then Keep a rule off.
+2. Choose the rule. Only those that are on can be chosen.
+3. Set the brush as for paint, and drag over the ground.
+
+Let it back in does the opposite. With a Strength below 100 the rule stays there in part. Each stroke is one step for undo, and Mirror what I place on copies it to the other side. The area belongs to its place on the map, and stays if you turn the rule off and on again. Map size, a copy of the map and Make symmetric take it along as they do the paint.
+
 ### Make the map larger or smaller
 
-Map size in the panel adds ground at any side of a map that you have already worked on, or cuts ground off. Everything on the map stays where it is on the ground: what you sculpted, ramps, paths, terrain tiles, patches, metal spots, points, start positions, start boxes, features and marks.
+Map size in the panel adds ground at any side of a map that you have already worked on, or cuts ground off. Everything on the map stays where it is on the ground: what you sculpted and painted, ramps, paths, terrain tiles, patches, metal spots, points, start positions, start boxes, features and marks.
 
 1. Open Map size.
 2. Under Map size units to add, type how much to add at West, East, North or South. One unit is 512 elmos. Type a minus to cut ground off, such as -2. The panel gives the new size, and the stage draws a line round it and colours the ground that goes red. If part of the new map is out of view, the view moves back to show all of it. Clear the numbers to get your own view back. The width and the height must each be an even number of units.
@@ -599,13 +643,13 @@ Terrain tiles do not grow. If you covered the map with Fill, use Fill again to c
 
 ### Extend the map with a copy of itself
 
-Map size can fill the new ground with the map that is already there. You can build one half or one quarter of a map and get the rest from it. A copy takes the ground, the heights, what you sculpted, ramps, paths, the metal, type and grass maps, terrain tiles, patches, metal spots, points, start positions, start boxes, features and marks. Each overlay is copied by itself. Your map stays as it is in one part of the new map.
+Map size can fill the new ground with the map that is already there. You can build one half or one quarter of a map and get the rest from it. A copy takes the ground, the heights, what you sculpted and painted, ramps, paths, the metal, type and grass maps, terrain tiles, patches, metal spots, points, start positions, start boxes, features and marks. Each overlay is copied by itself. Your map stays as it is in one part of the new map.
 
 1. Open Map size and set New ground to Copy of the map.
 2. Under West or east, choose the Side that a copy goes on, or No copy. Do the same under North or south. With a copy both ways the new map has four parts. The one in the corner lies the one copy's way after the other's.
 3. For each copy, choose How the copy lies. Mirrored has the same heights as your map where the two meet. Half turn and Repeated as it is can have other heights there, which makes a cliff. With no gap, the stage draws a line along the places where the heights differ. It is dotted and yellow where they are more than 4 elmos apart, and unbroken and pink where they are more than 16 apart. The panel counts those places, each 128 elmos long.
 4. For each copy, set the Gap between it and your map, in map size units. It is 0 or an even number. With 0 they lie side by side. With 2 or more, the ground in the gap slopes from one edge to the other, in height and in colour. Its metal, type and grass are those that the nearer edge has most of.
-5. Look at the copies on the stage. They show the ground, the heights, the sculpting, the water, the terrain tiles and the patches. Metal spots, points, start positions, features and marks are added when you select Apply. The ground of a gap is grey until then.
+5. Look at the copies on the stage. They show the ground, the heights, the sculpting, the paint, the water, the terrain tiles and the patches. Metal spots, points, start positions, features and marks are added when you select Apply. The ground of a gap is grey until then.
 6. Select Apply.
 
 One undo takes all of it back. As with other changes of size, your own files are not changed, and you have to compile the map again.
@@ -653,7 +697,7 @@ For 2 sides use Half turn, and for 4 sides on a square map use Quarter turn.
 
 Make symmetric copies one side of the map onto the other, or one quarter onto the other three. Choose the Side to keep and a Blend width to soften the join, and the stage shows a preview. Keep writes mirrored copies of the source images, with `-sym` in their names, and mirrors what you have placed. Cancel throws the preview away.
 
-The sculpted ground on the side you keep is copied to the others, and Blend width softens its join too. Terrain tiles, patches, ramps and paths go by their middle. One whose middle is on the side you keep stays and gets its copies, with the features that came with it. One on another side goes. A tile or a patch that reaches over the axis stays as it is, so the two sides can differ there. The preview shows the tiles, the patches, the ramps and the paths as they will be. The features, metal spots, points and start positions move when you select Keep. Each overlay is copied by itself. One undo takes all of it back.
+The sculpted ground on the side you keep is copied to the others, and Blend width softens its join too. The paint is copied as well, and the areas where you keep a rule of Automatic ground off. Blend width does not change those, so an edge in them stays as hard as it was. Terrain tiles, patches, ramps and paths go by their middle. One whose middle is on the side you keep stays and gets its copies, with the features that came with it. One on another side goes. A tile or a patch that reaches over the axis stays as it is, so the two sides can differ there. The preview shows the tiles, the patches, the ramps, the paths, the paint and Automatic ground as they will be. The features, metal spots, points and start positions move when you select Keep. Each overlay is copied by itself. One undo takes all of it back.
 
 ### The action bar
 

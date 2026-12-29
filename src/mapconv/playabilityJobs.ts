@@ -6,6 +6,7 @@ import {
   type PlayabilityJob,
   type ReachJob,
 } from "./playability";
+import { type ShoreJob, shoreNear } from "./shore";
 import {
   paintTerrain,
   type TerrainJob,
@@ -113,6 +114,22 @@ export function reachOffThread(
     cutOffStarts,
     () =>
       new Worker(new URL("./reach.worker.ts", import.meta.url), {
+        type: "module",
+      }),
+    signal,
+  );
+}
+
+/** {@link shoreNear} off the main thread. */
+export function shoreOffThread(
+  job: ShoreJob,
+  signal?: AbortSignal,
+): Promise<Uint8Array> {
+  return offThread(
+    job,
+    shoreNear,
+    () =>
+      new Worker(new URL("./shore.worker.ts", import.meta.url), {
         type: "module",
       }),
     signal,

@@ -2926,6 +2926,11 @@ msgstr "{count, plural, one {# zona} other {# zonas}}"
 msgid "{count, plural, one {A square of the painted ground cannot be read: {why}} other {# squares of the painted ground cannot be read: {why}}}"
 msgstr "{count, plural, one {No se puede leer un cuadrado del terreno pintado: {why}} other {No se pueden leer # cuadrados del terreno pintado: {why}}}"
 
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "{count, plural, one {A square of where Automatic ground is kept off cannot be read: {why}} other {# squares of where Automatic ground is kept off cannot be read: {why}}}"
+msgstr "{count, plural, one {No se puede leer un cuadrado donde se excluye el terreno automático: {why}} other {No se pueden leer # cuadrados donde se excluye el terreno automático: {why}}}"
+
 #: src/blueprint/OffGridNote.tsx
 #, fuzzy
 msgid "{count, plural, one {Building {places} is saved off the build grid. It is drawn where the engine will build it.} other {Buildings {places} are saved off the build grid. They are drawn where the engine will build them.}}"
@@ -14985,6 +14990,11 @@ msgstr ""
 msgid "Automatic backup"
 msgstr "Copia de seguridad automática"
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Automatic ground"
+msgstr "Terreno automático"
+
 #: src/campaign/pages/components/MediaPlayer.tsx
 #, fuzzy
 msgid "Autoplay"
@@ -22224,6 +22234,11 @@ msgstr "No se pudieron guardar los puntos de metal, respiraderos y objetos del m
 msgid "Couldn't split the piece"
 msgstr ""
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Couldn't turn on Automatic ground for the map."
+msgstr "No se pudo activar el terreno automático en el mapa."
+
 #: src/lego/pages/components/SymmetryPopover.tsx
 #: src/uberstress/pages/HistoryPage.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
@@ -25505,6 +25520,7 @@ msgstr "Elipsoide"
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/AutoGroundSection.tsx
 #: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
@@ -28704,6 +28720,11 @@ msgctxt "complete"
 msgid "Full"
 msgstr "Completo"
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Full at"
+msgstr "Completo a"
+
 #: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Full frontier (default)"
@@ -29581,6 +29602,11 @@ msgstr "Sustitución de la gravedad"
 #, fuzzy
 msgid "Gray"
 msgstr "Gris"
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Greatest height"
+msgstr "Altura máxima"
 
 #: src/i18n/frameStrings.ts
 #: src/mapconv/pages/components/ImageScatterFields.tsx
@@ -32276,6 +32302,11 @@ msgstr "Tamaño de la interfaz"
 msgid "Internal name"
 msgstr "Nombre interno"
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Into the water"
+msgstr "Hacia el agua"
+
 #: src/campaign/media.ts
 #, fuzzy
 msgid "intro cutscene"
@@ -33127,6 +33158,11 @@ msgstr "Conservar"
 #, fuzzy
 msgid "Keep a copy of your whole engine config, and put it back."
 msgstr "Guarda una copia de toda la configuración del motor y restáurala."
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Keep a rule off"
+msgstr "Excluir una regla"
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy
@@ -34213,6 +34249,11 @@ msgstr "La longitud debe ser mayor que 0."
 #, fuzzy
 msgid "Let go of all of it (Esc)"
 msgstr "Soltarlo todo (Esc)"
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Let it back in"
+msgstr "Volver a permitirla"
 
 #: src/multiplayer/battles/HostZerokBattlePopover.tsx
 #, fuzzy
@@ -36214,9 +36255,14 @@ msgstr "El emparejamiento te asigna una partida e inicia la cuenta atrás para a
 msgid "Matchup"
 msgstr "Enfrentamiento"
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Material"
+msgstr "Material"
+
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/MaterialList.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
-#: src/mapconv/pages/components/PaintToolPanel.tsx
 #, fuzzy
 msgid "Materials"
 msgstr "Materiales"
@@ -38130,6 +38176,7 @@ msgid "Needs a Max height, under Terrain."
 msgstr "Necesita una Altura máxima, en Terreno."
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/AutoGroundSection.tsx
 #, fuzzy
 msgid "Needs a Min height and a Max height, under Terrain."
 msgstr "Necesita una Altura mínima y una Altura máxima, en Terreno."
@@ -42362,6 +42409,11 @@ msgstr "Desactivado por defecto, así que un archivo que el juego ya tenga con e
 msgid "Off unless you turn it on. When it is on, Coilbox reads the game and map files on this computer, makes pictures of the units and maps inside them, and sends those pictures to the hub under your account, with your name on them. It can also send what it measured about a map, such as its size, its height range and where players start."
 msgstr "Desactivado salvo que lo actives. Cuando está activado, Coilbox lee los archivos de juegos y mapas de este equipo, crea imágenes de las unidades y los mapas que contienen y envía esas imágenes al hub con tu cuenta y tu nombre. También puede enviar lo que midió de un mapa, como su tamaño, su rango de alturas y dónde empiezan los jugadores."
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Off while Paint the sea floor is on, under Sky and light."
+msgstr "Desactivado mientras «Pintar el fondo marino» esté activado, en «Cielo y luz»."
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Off, a unit can fire out of the transport carrying it (its firebase) without exploding early. Useful for marines shooting from inside a bunker."
@@ -42587,6 +42639,11 @@ msgstr "en un terreno demasiado empinado para ella, en ámbar"
 #, fuzzy
 msgid "On hub"
 msgstr "En el hub"
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "On land"
+msgstr "En tierra"
 
 #: src/lego/banking.ts
 #, fuzzy
@@ -44158,6 +44215,11 @@ msgstr "Página {current} de {lastPage}"
 msgctxt "the ground"
 msgid "Paint"
 msgstr "Pintar"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Paint as well"
+msgstr "Pintar también"
 
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
 #, fuzzy
@@ -50187,6 +50249,11 @@ msgstr "Timón"
 msgid "Rudder follows turns"
 msgstr "El timón sigue los giros"
 
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Rule"
+msgstr "Regla"
+
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #, fuzzy
 msgid "Rule (optional)"
@@ -51331,6 +51398,12 @@ msgstr "Mar"
 #, fuzzy
 msgid "sea and sand"
 msgstr "mar y arena"
+
+#: src/mapconv/pages/components/ruleText.ts
+#, fuzzy
+msgctxt "rule for the ground"
+msgid "Sea bed"
+msgstr "Fondo marino"
 
 #: src/mapconv/pages/components/SeaLevelControl.tsx
 #, fuzzy
@@ -53210,6 +53283,12 @@ msgstr "Tienda"
 msgid "Shore"
 msgstr "Orilla"
 
+#: src/mapconv/pages/components/ruleText.ts
+#, fuzzy
+msgctxt "rule for the ground"
+msgid "Shore"
+msgstr "Orilla"
+
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -54282,6 +54361,12 @@ msgstr "Ladera, recta"
 #, fuzzy
 msgid "Slope, two opposite corners"
 msgstr "Ladera, dos esquinas opuestas"
+
+#: src/mapconv/pages/components/ruleText.ts
+#, fuzzy
+msgctxt "rule for the ground"
+msgid "Slopes"
+msgstr "Pendientes"
 
 #: src/content/replayMapView/timelineKeys.ts
 #, fuzzy
@@ -55637,6 +55722,11 @@ msgstr "Crea un perfil de distribución a partir de cómo está configurado Coil
 msgid "Starts a paused game again, in single player only."
 msgstr "Reanuda una partida en pausa, solo en un jugador."
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Starts at"
+msgstr "Empieza a"
+
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
 msgid "starts at {value}"
@@ -55753,6 +55843,11 @@ msgstr "Se mantiene vertical"
 #, fuzzy
 msgid "steady load"
 msgstr "carga constante"
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Steepest ground"
+msgstr "Terreno más empinado"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
@@ -58596,7 +58691,7 @@ msgstr "el suelo"
 msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
 msgstr "El detalle del suelo de la tesela {tile} de {set} está dañado. Elimínala o vuelve a colocarla."
 
-#: src/mapconv/pages/components/PaintToolPanel.tsx
+#: src/mapconv/pages/components/MaterialList.tsx
 #, fuzzy
 msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
 msgstr "El terreno está pintado con {MOST_PAINTED} materiales, que es el máximo que puede tener."
@@ -59538,6 +59633,11 @@ msgstr "El mapa tiene sus propias teclas para recorrer lo colocado, moverlo, gir
 #, fuzzy
 msgid "The map has lava, so it needs a heightmap, a Min height and a Max height to be compiled."
 msgstr "El mapa tiene lava, así que necesita un mapa de alturas, una Altura mínima y una Altura máxima para compilarse."
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "The map has no ground under water."
+msgstr "El mapa no tiene terreno bajo el agua."
 
 #: src/runlite/mapRun.ts
 #, fuzzy

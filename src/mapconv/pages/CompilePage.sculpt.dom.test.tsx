@@ -27,7 +27,9 @@ import {
   it,
   vi,
 } from "vitest";
+import { type PaintMoves, PLANE } from "../groundPaint";
 import type { HeightWords } from "../heightGrid";
+import { HEIGHTS_DELAY_MS } from "../heightsDelay";
 import type { Landform, MapDoc, Ramp } from "../mapDoc";
 import { Stroke } from "../strokeHeights";
 import CompilePage from "./CompilePage";
@@ -83,6 +85,13 @@ vi.mock("../bindings", () => ({
   mcCleanStrokes: async () => ({ removed: [] }),
   mcReadStrokes: m.read,
   mcWriteStrokes: m.write,
+  mcAddMaterial: async ({ builtIn }: { builtIn: string }) => ({
+    ...{ picture: `.materials/${builtIn}.png`, width: 512, height: 512 },
+  }),
+  mcCleanMaterials: async () => ({ removed: [] }),
+  mcBuiltInMaterials: async () => ({
+    pictures: new Proxy({}, { get: (_, kind) => `${String(kind)}.png` }),
+  }),
   mcMirrorPreview: async () => ({
     ...{ picture: "p.png", heights: "mirror-hf.bin" },
     ...{ width: 129, height: 129 },
@@ -120,6 +129,12 @@ vi.mock("../sourceHeights", async (original) => {
   const read = { heights: null, error: null, words };
   return { ...(await original<object>()), useSourceHeights: () => read };
 });
+vi.mock("../useReadPictures", async (original) => ({
+  ...(await original<object>()),
+  readPicture: async (_: string, path: string) => ({
+    ...{ image: { src: path }, width: 512, height: 512 },
+  }),
+}));
 vi.mock("@/downloads/config", () => ({
   useWriteRoot: () => ({ path: "/spring/maps" }),
 }));
@@ -216,6 +231,8 @@ const RAMP: Ramp = {
 const sculpt = async (
   /** What the brush says of the stroke, as it does before it hands it over. */
   says: { reached?: "min" | "max"; covered?: Landform["kind"] } = {},
+  /** What it paints as well. */
+  laid: PaintMoves | null = null,
 ) => {
   await waitFor(() => expect(m.brush?.active).toBe(true));
   await act(async () => {
@@ -225,7 +242,7 @@ const sculpt = async (
     stroke.stamp([{ x: 160, z: 160 }], 80, 20);
     m.brush?.onReached(says.reached ?? null);
     m.brush?.onCovered(says.covered ?? null);
-    onStroke(stroke.moves());
+    onStroke(stroke.moves(), laid);
   });
 };
 /** The height that the 3D view shows where {@link sculpt} works. */
@@ -311,6 +328,51 @@ it("goes with the sea level, which writes the two heights alone", async () => {
     expect(m.view).toMatchObject({ minHeight: -49, maxHeight: 51 }),
   );
   expect(m.saved).toEqual([]);
+});
+
+describe("Paint as well", () => {
+  it("lays down the chosen material in the same write and the same step", async () => {
+    await setup();
+    expect(m.brush?.paint).toBeNull();
+    fireEvent.click(panel().getByRole("checkbox", { name: "Paint as well" }));
+    fireEvent.click(await panel().findByRole("button", { name: "Rock" }));
+    await waitFor(() =>
+      expect(m.brush).toMatchObject({
+        active: true,
+        // The strength of the brush at first.
+        paint: { material: "rock", strength: 0.5, ready: true },
+      }),
+    );
+    m.write.mockResolvedValue({
+      ...{ heights: { "0,0": NAME }, paint: { "0,0": OTHER }, rulesOff: {} },
+    });
+    const amounts = new Float32Array(PLANE).fill(0.5);
+    await sculpt(
+      {},
+      { material: "rock", amounts: new Map([["0,0", amounts]]) },
+    );
+    await waitFor(() =>
+      expect(saved()).toMatchObject({
+        materials: { list: [{ id: "rock" }] },
+        strokes: {
+          ...{ heights: { "0,0": NAME }, paint: { "0,0": OTHER } },
+          order: ["rock"],
+        },
+      }),
+    );
+    expect(m.write).toHaveBeenCalledTimes(1);
+    expect(Object.keys(m.write.mock.calls[0][0])).toEqual([
+      ...["folder", "heights", "paint"],
+    ]);
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(saved()?.strokes).toBeUndefined());
+    expect(saved()?.materials).toBeUndefined();
+    expect(button("Undo")).toHaveProperty("disabled", true);
+    // The Paint tool has the same material.
+    fireEvent.click(button("Paint"));
+    const rock = await panel().findByRole("button", { name: "Rock" });
+    expect(rock.getAttribute("aria-pressed")).toBe("true");
+  });
 });
 
 describe("Make symmetric", () => {
@@ -432,6 +494,9 @@ describe("what Compile is given", () => {
   it("is what it was for a project that is not sculpted, also with the tool on", async () => {
     await setup();
     expect(await compile()).toBeUndefined();
+    // A file of heights would be asked for once the ground that the brush has sat still.
+    await waitFor(() => expect(m.brush?.heights).toBeTruthy());
+    await act(() => new Promise((done) => setTimeout(done, HEIGHTS_DELAY_MS)));
     expect(m.heightFile).not.toHaveBeenCalled();
     expect(m.read).not.toHaveBeenCalled();
   });

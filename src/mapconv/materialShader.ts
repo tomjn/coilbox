@@ -24,23 +24,54 @@ export const COVER_DEFINE = "GROUND_COVER";
 /** Defined for a map with paint, as the number of layers that has. Each has four materials. */
 export const PAINT_DEFINE = "GROUND_PAINT";
 
+/** Defined for a map where a rule of Automatic ground is on. */
+export const RULES_DEFINE = "GROUND_RULES";
+
+const ANY = [COVER_DEFINE, PAINT_DEFINE, RULES_DEFINE]
+  .map((name) => `defined( ${name} )`)
+  .join(" || ");
+
+/**
+ * The rules read the height of the ground from `reliefMap`, so they follow a stroke of the
+ * Sculpt brush. `rulesPlane` is the layer of `paintMap` that has where each rule is kept off
+ * and, in the last channel, how close the waterline is. `ruleLayers` has the materials of
+ * Slopes, Shore and Sea bed, and one that is off is below 0.
+ */
 export const COVER_UNIFORMS = `
-#if defined( ${COVER_DEFINE} ) || defined( ${PAINT_DEFINE} )
+#if ${ANY}
 uniform sampler2DArray materialMap;
+#endif
+#if defined( ${PAINT_DEFINE} ) || defined( ${RULES_DEFINE} )
+uniform sampler2DArray paintMap;
+#endif
+#ifdef ${RULES_DEFINE}
+uniform float rulesPlane;
+uniform vec3 ruleLayers;
+uniform mat2 ruleLies[ 3 ];
+uniform vec2 ruleSlopes;
+uniform vec2 ruleShore;
+float ruleStep( float a, float b, float x ) {
+  if ( b <= a ) return x >= b ? 1.0 : 0.0;
+  float t = clamp( ( x - a ) / ( b - a ), 0.0, 1.0 );
+  return t * t * ( 3.0 - 2.0 * t );
+}
+float ruleHeight( vec2 place ) {
+  vec2 at = vec2( place.x, mapWorld.y - place.y ) / mapWorld;
+  return seaFloor.x + texture2D( reliefMap, at * reliefUv.xy + reliefUv.zw ).x * seaFloor.y;
+}
 #endif
 #ifdef ${COVER_DEFINE}
 uniform float coverLayer;
 uniform mat2 coverLie;
 #endif
 #ifdef ${PAINT_DEFINE}
-uniform sampler2DArray paintMap;
 uniform float paintLayers[ ${PAINT_DEFINE} * 4 ];
 uniform mat2 paintLies[ ${PAINT_DEFINE} * 4 ];
 #endif`;
 
 /**
- * Makes `raw`, the colour of the ground's picture, that of the material that covers it,
- * wherever the map shows no terrain tile. It comes before `TILE_FLOOR_CHUNK`, as Compile
+ * Makes `raw`, the colour of the ground's picture, that of the material that covers it, and
+ * lays the rules of Automatic ground over that by the contract of issue #7359, wherever the map shows no terrain tile. It comes before `TILE_FLOOR_CHUNK`, as Compile
  * covers the picture before all that goes on it. Each layer of `materialMap` is a material
  * with its north in the first row.
  *
@@ -48,7 +79,7 @@ uniform mat2 paintLies[ ${PAINT_DEFINE} * 4 ];
  * again. They are an elmo long at least, which is a pixel of the compiled ground.
  */
 export const COVER_CHUNK = `
-#if defined( ${COVER_DEFINE} ) || defined( ${PAINT_DEFINE} )
+#if ${ANY}
   vec2 groundPlace = vec2( vMapUv.x, 1.0 - vMapUv.y ) * mapWorld;
   vec2 groundStepX = dFdx( groundPlace );
   vec2 groundStepY = dFdy( groundPlace );
@@ -59,6 +90,31 @@ export const COVER_CHUNK = `
     groundStepY /= min( 1.0, max( length( groundStepY ), 1e-6 ) );
     raw = textureGrad( materialMap, vec3( coverLie * groundPlace, coverLayer ),
       coverLie * groundStepX, coverLie * groundStepY ).rgb;
+  }
+#endif
+#ifdef ${RULES_DEFINE}
+  if ( texture2D( tileSeas, vec2( vMapUv.x, 1.0 - vMapUv.y ) ).x < 0.5 ) {
+    groundStepX /= min( 1.0, max( length( groundStepX ), 1e-6 ) );
+    groundStepY /= min( 1.0, max( length( groundStepY ), 1e-6 ) );
+    vec4 rulesOff = texture( paintMap, vec3( vMapUv.x, 1.0 - vMapUv.y, rulesPlane ) );
+    float ruleAt = ruleHeight( groundPlace );
+    vec2 ruleRise = vec2(
+      ruleHeight( groundPlace + vec2( 8.0, 0.0 ) ) - ruleHeight( groundPlace - vec2( 8.0, 0.0 ) ),
+      ruleHeight( groundPlace + vec2( 0.0, 8.0 ) ) - ruleHeight( groundPlace - vec2( 0.0, 8.0 ) )
+    ) / 16.0;
+    float ruleAngle = degrees( atan( length( ruleRise ) ) );
+    vec3 ruleAmounts = vec3(
+      ruleStep( ruleSlopes.x, ruleSlopes.y, ruleAngle ),
+      rulesOff.a * ( 1.0 - ruleStep( ruleShore.x * 0.75, ruleShore.x, ruleAt ) )
+        * ( 1.0 - ruleStep( ruleShore.y - 5.0, ruleShore.y, ruleAngle ) ),
+      ruleStep( 0.0, 4.0, - ruleAt )
+    ) * ( 1.0 - rulesOff.rgb );
+    for ( int n = 2; n >= 0; n -- ) {
+      if ( ruleLayers[ n ] < 0.0 || ruleAmounts[ n ] <= 0.0 ) continue;
+      mat2 lie = ruleLies[ n ];
+      raw = mix( raw, textureGrad( materialMap, vec3( lie * groundPlace, ruleLayers[ n ] ),
+        lie * groundStepX, lie * groundStepY ).rgb, ruleAmounts[ n ] );
+    }
   }
 #endif`;
 

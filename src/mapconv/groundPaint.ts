@@ -13,7 +13,7 @@
 import type { HeightRect } from "@/lib/mapScene";
 import { roundAmount } from "./brushShapes";
 import type { BrushPlace } from "./brushStamps";
-import type { MapDoc, MapPoint } from "./mapDoc";
+import { type MapDoc, type MapPoint, RULES } from "./mapDoc";
 import { castOf, type TurnedShape } from "./strokeHeights";
 
 /** The elmos between two values. */
@@ -36,6 +36,12 @@ export interface Painted {
 
 export const NO_PAINT: Painted = { order: [], squares: new Map() };
 
+/** Where the rules of Automatic ground are kept off, as if that were painted with them. */
+export const rulesOffAs = (squares: PaintSquares): Painted => ({
+  order: RULES,
+  squares,
+});
+
 /** What a stroke lays down. */
 export interface PaintMoves {
   /** The id of its material, or null to take paint away. */
@@ -43,7 +49,12 @@ export interface PaintMoves {
   /** How much of the stroke there is at each value of the squares that it changes, from 0
    *  to 1. */
   amounts: ReadonlyMap<string, Float32Array>;
+  /** Set for a stroke that leaves the other planes as they are. */
+  alone?: Alone;
 }
+
+/** Whether a stroke adds to its own plane or takes from it, with no part in the others. */
+export type Alone = "add" | "take";
 
 /** Whether the document has paint. */
 export const isPainted = ({ strokes }: MapDoc): boolean =>
@@ -60,8 +71,8 @@ const rounded = (value: number) => Math.floor(value + 0.5);
 
 /**
  * Works out `to`, `count` values from `first`, from `from`, which can have fewer planes. In
- * plane `plane` the stroke lays its material, over what the others have. With null it takes
- * all away.
+ * plane `plane` the stroke lays its material, over what the others have, or `alone`. With null
+ * it takes all away.
  */
 function lay(
   from: Uint8Array | undefined,
@@ -70,12 +81,24 @@ function lay(
   plane: number | null,
   first: number,
   count: number,
+  alone?: Alone,
 ) {
   const planes = to.length / PLANE;
   const had = from ? from.length / PLANE : 0;
   for (let at = first; at < first + count; at++) {
     const amount = amounts[at];
     if (amount === 0) continue;
+    if (alone && plane !== null) {
+      if (plane >= planes) continue;
+      const at0 = plane * PLANE + at;
+      const before = plane < had ? (from as Uint8Array)[at0] : 0;
+      to[at0] = rounded(
+        alone === "add"
+          ? before + (255 - before) * amount
+          : before * (1 - amount),
+      );
+      continue;
+    }
     let others = 0;
     for (let n = 0; n < had; n++) {
       if (n === plane) continue;
@@ -106,7 +129,7 @@ function copyFor(square: Uint8Array | undefined, plane: number | null) {
 }
 
 /** A square without the empty planes at its end. */
-function trimmed(square: Uint8Array): Uint8Array {
+export function trimmed(square: Uint8Array): Uint8Array {
   let end = square.length;
   while (end > 0 && square[end - 1] === 0) end--;
   const length = Math.ceil(end / PLANE) * PLANE;
@@ -115,14 +138,14 @@ function trimmed(square: Uint8Array): Uint8Array {
 
 /** The paint with a stroke on it. */
 export function withPaint(paint: Painted, moves: PaintMoves): Painted {
-  const { material, amounts } = moves;
+  const { material, amounts, alone } = moves;
   const order = orderWith(paint.order, material);
   const plane = material === null ? null : order.indexOf(material);
   const squares = new Map(paint.squares);
   for (const [key, own] of amounts) {
     const before = paint.squares.get(key);
     const next = copyFor(before, plane);
-    lay(before, next, own, plane, 0, PLANE);
+    lay(before, next, own, plane, 0, PLANE, alone);
     const kept = trimmed(next);
     if (kept.length > 0) squares.set(key, kept);
     else squares.delete(key);
@@ -173,6 +196,7 @@ export class PaintStroke {
     private readonly strength: number,
     /** In elmos. */
     map: { width: number; height: number },
+    private readonly alone?: Alone,
   ) {
     this.squares = new Map(before.squares);
     this.plane =
@@ -229,11 +253,11 @@ export class PaintStroke {
     });
   }
 
-  /** Paints one stamp of a shape, with its copies. */
+  /** Paints one stamp of a shape, or of a round brush, with its copies. */
   stamp(
     places: readonly BrushPlace[],
     radius: number,
-    shape: TurnedShape,
+    shape?: TurnedShape,
   ): HeightRect[] {
     return places.flatMap((place) => {
       const { x, z } = place;
@@ -256,7 +280,10 @@ export class PaintStroke {
           ?.some((value, at) => value !== (before?.[at] ?? 0));
       }),
     );
-    return amounts.size > 0 ? { material: this.material, amounts } : null;
+    const { material, alone } = this;
+    return amounts.size > 0
+      ? { material, amounts, ...(alone && { alone }) }
+      : null;
   }
 
   /** Raises the amount of each value of the rectangle to `share`, which is given its middle in
@@ -267,14 +294,14 @@ export class PaintStroke {
     share: (x: number, z: number) => number,
   ): HeightRect[] {
     if (x0 >= x1 || z0 >= z1) return [];
-    const { before, plane, strength } = this;
+    const { before, plane, strength, alone } = this;
     const most = Math.fround(strength);
     /** What was painted of the rectangle. */
     const rect: HeightRect = { x0: x1, z0: z1, x1: x0, z1: z0 };
     for (const part of partsOf({ x0, z0, x1, z1 })) {
       const own = before.squares.get(part.key);
       // Nothing to take away.
-      if (plane === null && !own) continue;
+      if ((plane === null || alone === "take") && !own) continue;
       let amounts = this.amounts.get(part.key);
       let square = this.squares.get(part.key);
       if (!amounts || !square) {
@@ -300,7 +327,7 @@ export class PaintStroke {
         }
         if (from < 0) continue;
         // Those between that did not change come out as they are.
-        lay(own, square, amounts, plane, first + from, to - from);
+        lay(own, square, amounts, plane, first + from, to - from, alone);
         rect.x0 = Math.min(rect.x0, part.x + from);
         rect.z0 = Math.min(rect.z0, part.z + row);
         rect.x1 = Math.max(rect.x1, part.x + to);

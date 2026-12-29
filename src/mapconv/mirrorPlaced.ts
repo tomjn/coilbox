@@ -128,6 +128,15 @@ export function keptBy(rule: KeepRule): (p: MapPoint) => boolean {
     );
 }
 
+/** The number of the one that is kept, of a place and all its copies. The first of those that
+ *  are the same place. */
+export function keptOf(places: readonly MapPoint[], rule: KeepRule): number {
+  let kept = 0;
+  for (let n = 1; n < places.length; n++)
+    if (!outranks(places[kept], [places[n]], rule)) kept = n;
+  return kept;
+}
+
 /** Whether `p` is the member of its own orbit that is kept. */
 export const keptSide = (p: MapPoint, rule: KeepRule): boolean =>
   keptBy(rule)(p);
