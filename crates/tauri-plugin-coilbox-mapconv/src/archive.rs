@@ -972,10 +972,9 @@ mod tests {
         .unwrap();
         let packed = pack_map(&maps, "MyMap", Format::Sdz).unwrap();
         assert!(packed.files.contains(&"mapconfig/b.lua".to_string()));
-        assert!(!packed
-            .files
+        assert!(!packed.files.iter().any(|f| ["tile", "hill", "coilbox-"]
             .iter()
-            .any(|f| ["tile", "hill", "sea"].iter().any(|part| f.contains(part))));
+            .any(|part| f.contains(part))));
     }
 
     /// A recompiled map is compiled into the decompiled map's `maps/` folder, so

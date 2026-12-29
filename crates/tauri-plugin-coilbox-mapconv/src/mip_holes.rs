@@ -27,7 +27,12 @@ fn halve(mask: &GrayImage) -> GrayImage {
 /// The holes of the ground picture at `texture`, or `None` when it has none.
 pub(crate) fn read(texture: &Path) -> Option<GrayImage> {
     // A format only `mapcompile` can read is left for it to read.
-    holes(&Ground::new(crate::open_image(texture).ok()?))
+    let picture = crate::open_image(texture).ok()?;
+    // A `Ground` would be a copy of one that has other than 8 bits of each colour.
+    let can_have_holes = picture.color().has_alpha();
+    can_have_holes
+        .then(|| holes(&Ground::new(picture)))
+        .flatten()
 }
 
 /// The holes of a ground picture, or `None` when it has none. A texture clear everywhere has an
@@ -127,10 +132,12 @@ mod tests {
     fn a_texture_without_holes_leaves_the_mips_alone() {
         let dir = tempfile::tempdir().unwrap();
         let dir = dir.path();
-        for alpha in [255, 0] {
-            RgbaImage::from_pixel(64, 64, Rgba([9, 9, 9, alpha]))
-                .save(dir.join("texture.png"))
-                .unwrap();
+        let clear = |alpha| RgbaImage::from_pixel(64, 64, Rgba([9, 9, 9, alpha])).into();
+        // The last has no alpha, and more than 8 bits.
+        let deep = image::ImageBuffer::from_pixel(64, 64, image::Luma([900u16]));
+        let grounds: [image::DynamicImage; 3] = [clear(255), clear(0), deep.into()];
+        for ground in grounds {
+            ground.save(dir.join("texture.png")).unwrap();
             let out = run(opts(), dir).unwrap();
             assert_eq!(out.mip2.as_deref(), Some("far.png"));
         }
