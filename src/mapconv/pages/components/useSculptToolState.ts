@@ -37,7 +37,7 @@ export function useSculptToolState({
 }): SculptToolState {
   const [way, setWay] = useState<SculptToolState["way"]>("raise");
   const [radius, setRadius] = useState(128);
-  const [strength, setStrength] = useState(30);
+  const [strength, setStrength] = useState(50);
   const [levelHeight, setLevelHeight] = useState<number | null>(null);
   // With the range it was on, so that it goes once the author changes that.
   const [held, setHeld] = useState<{ end: "min" | "max"; on: string } | null>(
