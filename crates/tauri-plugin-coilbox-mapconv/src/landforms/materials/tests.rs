@@ -210,7 +210,7 @@ fn the_ground_is_made_again_for_another_material_and_for_a_path_that_moves() {
     assert_eq!(plain.get_pixel(100, 650), own.get_pixel(100, 650));
 
     // It is not written again for no change.
-    let stamp = || crate::file_stamp(&folder.join(GROUND_FILE));
+    let stamp = || crate::file_stamp(folder.join(GROUND_FILE));
     let before = stamp();
     run(json!([other]));
     assert_eq!(stamp(), before);

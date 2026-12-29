@@ -223,14 +223,14 @@ fn lay(values: &mut [u8], amounts: &[f64], plane: Option<usize>) {
 /// after the first `planes` of that. What the paint leaves of a place goes to them.
 pub(crate) fn below(mut paint: Vec<u8>, planes: usize, under: &[u8]) -> Vec<u8> {
     let mut bare = vec![255_u8; PLANE];
-    for plane in paint.chunks_exact(PLANE) {
+    for plane in paint.as_chunks::<PLANE>().0 {
         for (left, &amount) in bare.iter_mut().zip(plane) {
             *left = left.saturating_sub(amount);
         }
     }
     let mut left = bare.clone();
     paint.resize(planes * PLANE, 0);
-    for plane in under.chunks_exact(PLANE) {
+    for plane in under.as_chunks::<PLANE>().0 {
         for ((&amount, &bare), left) in plane.iter().zip(&bare).zip(&mut left) {
             let share = f64::from(amount) * f64::from(bare) / 255.0;
             let shown = ((share + 0.5).floor() as u8).min(*left);
