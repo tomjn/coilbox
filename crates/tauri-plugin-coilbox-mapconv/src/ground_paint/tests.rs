@@ -140,7 +140,14 @@ fn the_shared_amounts_are_between_the_values_round_a_pixel() {
     let squares: Vec<(&str, Vec<u8>)> = squares.into_iter().collect();
     let held = painted(&folder, &["sand"], &squares);
     let size = (map.side, map.side);
-    let mut amounts = Amounts::new(&folder, &held.paint, vec![0], size, 0..map.side).unwrap();
+    let mut amounts = Amounts::new(
+        &folder,
+        (Kind::Paint, &held.paint),
+        vec![0],
+        size,
+        0..map.side,
+    )
+    .unwrap();
     for (x, y, want) in map.pixels {
         assert!(amounts.reach(y..y + 1, &Cancel::default()).unwrap());
         let line = amounts.line(f64::from(y) + 0.5);

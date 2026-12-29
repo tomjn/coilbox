@@ -8,6 +8,7 @@
 #![cfg_attr(test, allow(clippy::disallowed_methods))]
 
 mod archive;
+mod auto_ground;
 mod custom_features;
 mod decompile;
 mod edit_copy;
@@ -1433,6 +1434,7 @@ fn prepare(
     let mut opts = metal_image::apply(opts, metal_image, cwd)?;
     let tiles = tiles.filter(|placed| !placed.tiles.is_empty());
     let patches = patches.filter(|placed| !placed.is_empty());
+    let has_rules = materials.as_ref().is_some_and(|all| all.has_rules());
     // Sculpted ground with no heightmap of its own starts level at Min height. This goes
     // before the tiles, which need a heightmap.
     let worked_out = |p: &&patch_ground::Placed| p.strokes().is_some() || p.landforms().is_some();
@@ -1442,7 +1444,13 @@ fn prepare(
         }
     }
     // Under all that goes on the ground.
-    opts = material_ground::apply(opts, materials.as_ref(), cwd, cancel)?;
+    if has_rules {
+        // The rules go by the heights of the finished map.
+        opts = heightmap::apply(opts, height_convert.take(), cwd)?;
+        cancel.check()?;
+    }
+    let on_it = (tiles.as_ref(), patches.as_ref());
+    opts = material_ground::apply(opts, materials.as_ref(), on_it, cwd, cancel)?;
     if tiles.is_some() || patches.is_some() || look.is_some() {
         // The tiles go on the converted heights, which also say what is under water.
         opts = heightmap::apply(opts, height_convert.take(), cwd)?;
