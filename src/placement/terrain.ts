@@ -219,8 +219,11 @@ export function flatGround(): Ground {
   };
 }
 
+/** A field to read from, on any kind of list. */
+type Sampled = Omit<HeightField, "samples"> & { samples: ArrayLike<number> };
+
 /** A sample by pixel, clamped to the field so an edge position still reads. */
-function sampleAt(field: HeightField, col: number, row: number): number {
+function sampleAt(field: Sampled, col: number, row: number): number {
   const c = Math.min(field.width - 1, Math.max(0, col));
   const r = Math.min(field.height - 1, Math.max(0, row));
   return field.samples[r * field.width + c];
@@ -235,7 +238,7 @@ function sampleAt(field: HeightField, col: number, row: number): number {
  * pair the preview scales its displacement by.
  */
 export function groundHeight(
-  field: HeightField,
+  field: Sampled,
   worldX: number,
   worldZ: number,
   worldWidth: number,

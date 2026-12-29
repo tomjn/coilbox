@@ -99,7 +99,7 @@ import { PREVIEW_SUN_DIR } from "../../sunAngles";
 import { NO_TILE } from "../../tileGround";
 import type { GroundArt } from "../../useTileGround";
 import { cameraFloor } from "./cameraFloor";
-import { GroundReadout } from "./GroundReadout";
+import { createShownGround, GroundReadout } from "./GroundReadout";
 import { HeightTexture, reliefTexture } from "./heightTexture";
 import {
   type ColourSplats,
@@ -2154,6 +2154,7 @@ uniform vec4 reliefUv;`,
             planeWidth: planeW,
             planeDepth: planeH,
             terrain,
+            water: waterMesh,
             fineGrid,
             cover,
             sun,
@@ -2276,6 +2277,7 @@ uniform vec4 reliefUv;`,
   rangeRef.current = { min: reliefMin, max: reliefMax };
   const gridRef = useRef(grid);
   gridRef.current = grid;
+  const [shownGround] = useState(createShownGround);
   // New words of the same size are written into the texture that is there, so that the
   // view and what stands in it stay as they are (issue #6445).
   const gridSize = grid && `${grid.width}x${grid.height}`;
@@ -2297,6 +2299,20 @@ uniform vec4 reliefUv;`,
             worldHeight,
           }
         : undefined;
+      shownGround.changed();
+    },
+    [worldWidth, worldHeight, shownGround],
+  );
+  /** Reads the ground as it is drawn, also in a stroke or a drag. */
+  const shownHeightAt = useCallback(
+    (at: { x: number; z: number }) => {
+      const { every, field, range } = laidRef.current ?? {};
+      if (!range) return null;
+      if (every) return every.heightAt(at, worldWidth, worldHeight, range);
+      const { min, max } = range;
+      return field
+        ? groundHeight(field, at.x, at.z, worldWidth, worldHeight, min, max)
+        : null;
     },
     [worldWidth, worldHeight],
   );
@@ -2332,7 +2348,10 @@ uniform vec4 reliefUv;`,
       own = every;
       stage.handle.heights = {
         ...all,
-        show: (words, rect) => every.show(words, rect),
+        show: (words, rect) => {
+          every.show(words, rect);
+          shownGround.changed();
+        },
         near: stage.near,
       };
       lay(every.texture, every.field(), every);
@@ -2355,7 +2374,7 @@ uniform vec4 reliefUv;`,
       stage.near(null);
       own?.dispose();
     };
-  }, [stage, gridSize, pictured, layRelief]);
+  }, [stage, gridSize, pictured, layRelief, shownGround]);
   // New words or a new range moves the ground and water at once. What stands on the ground
   // is built again only once the range sits still, so a drag stays smooth.
   useEffect(() => {
@@ -2790,7 +2809,8 @@ uniform vec4 reliefUv;`,
           {mapTools && reliefOn && (
             <GroundReadout
               handle={stage.handle}
-              groundAt={groundReader}
+              heightAt={shownHeightAt}
+              ground={shownGround}
               worldWidth={worldWidth}
               worldHeight={worldHeight}
               minHeight={minHeight}

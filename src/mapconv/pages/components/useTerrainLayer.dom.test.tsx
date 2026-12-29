@@ -9,12 +9,18 @@ import { useTerrainLayer } from "./useTerrainLayer";
 
 const m = vi.hoisted(() => ({
   draw: vi.fn(),
+  options: undefined as unknown,
   /** The jobs that are not done yet. */
   jobs: [] as { word: number; done: () => Promise<void> }[],
 }));
 vi.mock("@/lib/useHeatmapLayer", () => {
   const layer = { drawPixels: m.draw };
-  return { useHeatmapSceneLayer: () => layer };
+  return {
+    useHeatmapSceneLayer: (_: unknown, options: unknown) => {
+      m.options = options;
+      return layer;
+    },
+  };
 });
 vi.mock("../../playabilityJobs", () => ({
   paintOffThread: ({ heights }: { heights: Heights }) =>
@@ -89,4 +95,9 @@ it("keeps the last picture of a drag until the ground it left has sat still", as
   await finish();
   expect(drawn().at(-1)).toBe(10);
   expect(drawn()).not.toContain(undefined);
+});
+
+it("lies on the water where the ground is under it (issue #7415)", () => {
+  mount();
+  expect(m.options).toEqual({ onWater: true });
 });

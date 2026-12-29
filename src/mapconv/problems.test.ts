@@ -19,6 +19,7 @@ const facts = (over: Partial<Inspection> = {}): Inspection => ({
   mirroredMetal: null,
   longFeatureNames: [],
   seaPaint: null,
+  decompiled: false,
   ...over,
 });
 

@@ -519,18 +519,46 @@ fn the_authors_mips_are_copied_only_for_tiles() {
 }
 
 #[test]
-fn only_a_map_with_tiles_keeps_each_square_of_its_ground() {
+fn a_map_with_tiles_or_a_mark_keeps_each_square_of_its_ground() {
     let folder = project();
-    let threshold = |given: Option<f64>, tiles: &[(&str, i32, i32, f64)]| {
+    RgbImage::new(8, 8).save(folder.join("mark.png")).unwrap();
+    let mark = || {
+        let marks = [json!({ "picture": "mark.png", "x": 64, "z": 64 })];
+        let stamp = json!({ "folder": folder, "vents": [], "marks": marks });
+        serde_json::from_value::<vent_mark::Stamp>(stamp).unwrap()
+    };
+    let threshold = |given: Option<f64>, tiles: &[(&str, i32, i32, f64)], marked: bool| {
         let mut opts = opts();
         opts.th = given;
-        let made = made(&folder, tiles);
+        let mut made = made(&folder, tiles);
+        made.vent_mark = marked.then(mark);
         prepare(opts, made, &folder, &Cancel::default()).unwrap().th
     };
     let tiles = [("flat", 0, 0, 0.0)];
-    assert_eq!(threshold(None, &tiles), Some(0.0));
-    assert_eq!(threshold(Some(0.5), &tiles), Some(0.5));
-    assert_eq!(threshold(None, &[]), None);
+    for (tiles, marked) in [(&tiles[..], false), (&[], true)] {
+        assert_eq!(threshold(None, tiles, marked), Some(0.0));
+        assert_eq!(threshold(Some(0.5), tiles, marked), Some(0.5));
+    }
+    assert_eq!(threshold(None, &[], false), None);
+}
+
+#[test]
+fn a_decompiled_map_keeps_each_square_of_its_ground() {
+    let folder = project();
+    let threshold = |given: Option<f64>| {
+        let mut opts = opts();
+        opts.th = given;
+        let made = made(&folder, &[]);
+        prepare(opts, made, &folder, &Cancel::default()).unwrap().th
+    };
+    assert_eq!(threshold(None), None);
+    std::fs::write(
+        folder.join("Makefile"),
+        "m.smf: texture.png\n\tspringMapConvNG -t texture.png -th 0.8\n",
+    )
+    .unwrap();
+    assert_eq!(threshold(None), Some(0.0));
+    assert_eq!(threshold(Some(0.5)), Some(0.5));
 }
 
 #[test]

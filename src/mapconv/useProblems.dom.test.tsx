@@ -73,6 +73,7 @@ const setup = (
         unfitSpots: [],
         featuresInSmf: false,
         featuresFile: "",
+        ground: "",
         heights: p.heights,
         outDir: "",
         outSuffix: "",
