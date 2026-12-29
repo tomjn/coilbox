@@ -50195,6 +50195,12 @@ msgstr "Επανεγγραφή…"
 msgid "RGB colour, with the team-colour mask packed into its alpha. This is <0>{colourName}</0>, what the unit is painted with."
 msgstr "Χρώμα RGB, με τη μάσκα χρώματος ομάδας στο κανάλι alpha. Αυτό είναι το <0>{colourName}</0>, με το οποίο βάφεται η μονάδα."
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Ribbed metal"
+msgstr "Ραβδωτό μέταλλο"
+
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Ridge"

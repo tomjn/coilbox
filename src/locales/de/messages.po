@@ -50195,6 +50195,12 @@ msgstr "Wird umgeschrieben…"
 msgid "RGB colour, with the team-colour mask packed into its alpha. This is <0>{colourName}</0>, what the unit is painted with."
 msgstr "RGB-Farbe, mit der Teamfarbmaske im Alphakanal. Das ist <0>{colourName}</0>, womit die Einheit bemalt wird."
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Ribbed metal"
+msgstr "Geripptes Metall"
+
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Ridge"

@@ -294,15 +294,90 @@ describe("Cover the whole map", () => {
   });
 });
 
+describe("a Metal from before", () => {
+  const FORMER: Material = {
+    ...{ id: "metal", builtIn: "metal", picture: ".materials/old.png" },
+    ...{ tileSize: 512, angle: 0, detail: "rock" },
+  };
+  const TODAY: Material = {
+    ...{ ...FORMER, picture: ".materials/metal.png", detail: "none" },
+    ...{ tileSize: 2048, cells: 16 },
+  };
+  const metals = () => saved()?.list.filter(({ id }) => id === "metal");
+  const pickLook = async () => {
+    const look = await screen.findByRole("radio", { name: "Metal" });
+    await waitFor(() => expect(look).toHaveProperty("disabled", false));
+    fireEvent.click(look);
+  };
+  beforeEach(() =>
+    m.read.mockImplementation(async (_: string, path: string) => ({
+      ...{ image: { src: path }, width: 2048, height: 2048 },
+    })),
+  );
+
+  it("stays as it is until the look is picked, which one Undo takes back", async () => {
+    m.doc = docWith({ list: [CLAY, FORMER], cover: "metal" });
+    await setup();
+    await waitFor(() =>
+      expect(m.view.materials?.list).toEqual([{ tileSize: 512, angle: 0 }]),
+    );
+    expect(m.add).not.toHaveBeenCalled();
+    expect(row("Metal").querySelector("img")?.getAttribute("src")).toBe(
+      FORMER.picture,
+    );
+    await pickLook();
+    await waitFor(() => expect(metals()).toEqual([TODAY]));
+    expect(m.add.mock.calls.map(([{ builtIn }]) => builtIn)).toEqual([
+      ...["metal", "metalRibs"],
+    ]);
+    await waitFor(() =>
+      expect(m.view.materials?.list).toContainEqual({
+        ...{ tileSize: 2048, angle: 0, cells: 16 },
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    await waitFor(() =>
+      expect(saved()).toEqual({ list: [CLAY, FORMER], cover: "metal" }),
+    );
+  });
+
+  it("that leaves the map comes back as the one of today", async () => {
+    m.doc = docWith({ list: [CLAY, FORMER], cover: "metal" });
+    await setup();
+    choose("Cover the whole map", "Red clay");
+    await waitFor(() => expect(saved()?.cover).toBe("clay"));
+    // Nothing uses it, so it left the list.
+    expect(metals()).toEqual([]);
+    choose("Cover the whole map", "Metal");
+    await waitFor(() => expect(metals()).toEqual([TODAY]));
+  });
+
+  it("that the author turned comes back turned, with the picture of today", async () => {
+    m.doc = docWith({ list: [CLAY, { ...FORMER, angle: 30 }] });
+    await setup();
+    fireEvent.click(row("Metal"));
+    expect(section().getByLabelText<HTMLInputElement>("Tile size").value).toBe(
+      "2048",
+    );
+    expect(section().getAllByRole("button", { name: "Metal" })).toHaveLength(1);
+    choose("Cover the whole map", "Metal");
+    await waitFor(() => expect(metals()).toEqual([{ ...TODAY, angle: 30 }]));
+  });
+});
+
 describe("a material with cells", () => {
-  const PLATES: Material = { ...CLAY, id: "plates", name: "Plates", cells: 16 };
+  const PLATES: Material = {
+    ...{ ...CLAY, id: "plates", name: "Plates", cells: 16 },
+    picture: ".materials/plates.png",
+  };
   const other = { id: "other", name: "Other", picture: ".materials/o.png" };
   const OTHER: Material = { ...PLATES, ...other };
   /** The document covered with Plates, with Other on the slopes. */
   const open = async (plates: Material, side = 2048) => {
-    m.read.mockImplementation(async (_: string, path: string) => ({
-      ...{ image: { src: path }, width: side, height: side },
-    }));
+    m.read.mockImplementation(async (_: string, path: string) => {
+      const own = path === PLATES.picture ? side : 2048;
+      return { image: { src: path }, width: own, height: own };
+    });
     const rule = { on: false, material: "sand" };
     m.doc = {
       ...docWith({ list: [CLAY, plates, OTHER], cover: "other" }),
@@ -338,10 +413,11 @@ describe("a material with cells", () => {
   });
 
   it("repeats where its picture cannot be cut", async () => {
-    expect(await open(PLATES, 1000)).toEqual([undefined, undefined]);
+    expect(await open(PLATES, 1000)).toEqual([16, undefined]);
     expect(
       await screen.findByText(/picture of the material Plates cannot be cut/),
     ).toBeTruthy();
+    expect(screen.queryByText(/The material Other/)).toBeNull();
   });
 });
 

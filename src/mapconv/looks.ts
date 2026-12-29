@@ -17,7 +17,13 @@ import {
   type RuleName,
   type TileLook,
 } from "./mapDoc";
-import { changeRule, coverOf, coverWith, materialsOf } from "./materialEdits";
+import {
+  changeRule,
+  coverOf,
+  coverWith,
+  materialsOf,
+  withRenewed,
+} from "./materialEdits";
 import { lookInEffect, lookSettings, type PageInfo } from "./tileLook";
 
 export interface Look {
@@ -67,7 +73,7 @@ export const LOOKS: readonly Look[] = [
     name: msg({ message: "Metal", context: "look of a map" }),
     planet: "coilbox metal",
     cover: "metal",
-    rules: { slopes: "metal", shore: "metal", seaBed: "metal" },
+    rules: { slopes: "metalRibs", shore: "metal", seaBed: "metalRibs" },
   },
 ];
 
@@ -97,13 +103,18 @@ export const kindsOf = ({ cover, rules }: Look): MaterialKind[] => [
  * which are on. What differs from the ground of the last Look is the author's and stays. With
  * no last Look all of it is set. The numbers of the rules stay.
  *
- * `copies` has the materials of the Look, for those that the list has not.
+ * `copies` has the materials of the Look, for those that the list has not. A copy of the Metal
+ * that coilbox had before gets the new picture everywhere on the map.
  */
 export function withGroundLook(
-  doc: MapDoc,
+  before: MapDoc,
   look: Look,
   copies: ReadonlyMap<string, Material>,
 ): MapDoc {
+  const doc = kindsOf(look).reduce(
+    (next, kind) => withRenewed(next, copies.get(kind)),
+    before,
+  );
   const last = lookCalled(doc.groundLook);
   const material = (kind: MaterialKind) =>
     materialsOf(doc).find(({ id }) => id === kind) ?? copies.get(kind);

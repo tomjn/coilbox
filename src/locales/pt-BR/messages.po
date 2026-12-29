@@ -50195,6 +50195,12 @@ msgstr "Regravando…"
 msgid "RGB colour, with the team-colour mask packed into its alpha. This is <0>{colourName}</0>, what the unit is painted with."
 msgstr "Cor RGB, com a máscara de cor da equipe guardada no canal alfa. Esta é a <0>{colourName}</0>, com que a unidade é pintada."
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Ribbed metal"
+msgstr "Metal canelado"
+
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Ridge"

@@ -1882,14 +1882,18 @@ export type MaterialKind =
   | "rock"
   | "snow"
   | "seabed"
-  | "metal";
+  | "metal"
+  | "metalRibs";
 
 /** The materials on a map, as `mcCompile` takes them. */
 export interface GroundMaterials {
   /** The project's folder. */
   folder: string;
   /** `name` is what the author sees it called, for the errors. */
-  list: (Pick<Material, "id" | "name" | "picture" | "tileSize" | "angle"> & {
+  list: (Pick<
+    Material,
+    "id" | "name" | "picture" | "tileSize" | "angle" | "cells"
+  > & {
     /** Where the ground detail follows the materials. */
     detail?: Detail;
   })[];

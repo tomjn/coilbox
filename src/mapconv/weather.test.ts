@@ -341,6 +341,13 @@ describe("metal and tiles", () => {
     return most;
   };
 
+  test("both of coilbox's own hold the land", () => {
+    expect(METAL).toEqual(["metal", "metalRibs"]);
+    const { moves, isHeld } = on(map, made({ cover: "metalRibs" }));
+    expect(isHeld).toBe(true);
+    expect(moves.some((move) => move !== 0)).toBe(false);
+  });
+
   test("as the cover it holds all of the land", () => {
     const { moves, isHeld } = on(map, made({ cover: "metal" }));
     expect(isHeld).toBe(true);

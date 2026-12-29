@@ -50195,6 +50195,12 @@ msgstr "Przepisywanie…"
 msgid "RGB colour, with the team-colour mask packed into its alpha. This is <0>{colourName}</0>, what the unit is painted with."
 msgstr "Kolor RGB z maską koloru drużyny zapisaną w kanale alfa. To jest <0>{colourName}</0>, czyli kolor, którym jednostka jest pomalowana."
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Ribbed metal"
+msgstr "Żebrowany metal"
+
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Ridge"

@@ -50195,6 +50195,12 @@ msgstr "重写中…"
 msgid "RGB colour, with the team-colour mask packed into its alpha. This is <0>{colourName}</0>, what the unit is painted with."
 msgstr "RGB 颜色，队伍颜色遮罩存放在其 alpha 通道中。这是 <0>{colourName}</0>，即单位涂装所用的颜色。"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Ribbed metal"
+msgstr "棱纹金属"
+
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Ridge"

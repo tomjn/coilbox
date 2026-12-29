@@ -30,9 +30,12 @@ import {
   changeRule,
   coverOf,
   coverWith,
+  isFormerMetal,
   isMaterialKind,
+  listedMaterial,
   type MaterialChange,
   materialsOf,
+  newMaterial,
   removeMaterial,
   usedMaterials,
 } from "./materialEdits";
@@ -69,16 +72,19 @@ export interface MaterialsState {
   error: string | null;
   /** Asks for a picture and puts it in the list. Answers its id, or null for none. */
   add: () => Promise<string | null>;
-  /** These take the id of a material in the list or the kind of one of coilbox's own. */
+  /** These take the id of a material in the list or the kind of one of coilbox's own. A Metal
+   *  from before that is not on the map comes back as the one of today. One that is on the map
+   *  stays as it is, so that a stroke does not change ground elsewhere. A Look changes it. */
   cover: (id: string | null) => void;
   change: (id: string, by: MaterialChange) => void;
   /** Changes a rule of Automatic ground. One that is on has a material of the project. */
   rule: (name: RuleName, by: Partial<AutoGround[RuleName]>) => void;
   /** Changes the document with a material, which `next` puts to use. */
   use: (id: string, next: (doc: MapDoc, material: Material) => MapDoc) => void;
-  /** Copies those of coilbox's own that the project has not. When it has them all, `then` gets
-   *  the copies by kind and the document as it is by then. If one cannot be copied nothing is
-   *  done, and `copyError` says why. */
+  /** Copies those of coilbox's own that the project has not, and the Metal of today for a
+   *  project with the one from before. When it has them all, `then` gets the copies by kind and
+   *  the document as it is by then. If one cannot be copied nothing is done, and `copyError`
+   *  says why. */
   withKinds: (
     kinds: readonly MaterialKind[],
     then: (copies: ReadonlyMap<string, Material>, doc: MapDoc) => void,
@@ -162,7 +168,7 @@ export function useMaterials({
   const [copies, setCopies] = useState<Copies>({ folder, made: new Map() });
   const known = copies.folder === folder ? copies.made : NO_COPIES;
   const find = (id: string): Material | undefined =>
-    materials?.list.find((one) => one.id === id) ?? known.get(id);
+    listedMaterial(doc, id) ?? known.get(id);
   const own = brush === null ? undefined : find(brush);
   const paths = useMemo(
     () => [
@@ -329,7 +335,7 @@ export function useMaterials({
     copy({ builtIn: brush }).then(
       (picture) => {
         if (!live) return;
-        const made = builtInMaterial(brush, picture);
+        const made = newMaterial(latest.current.doc, brush, picture);
         setCopies((last) => ({
           folder,
           made: new Map(last.folder === folder ? last.made : []).set(
@@ -353,18 +359,17 @@ export function useMaterials({
     id: string,
     next: (doc: MapDoc, material: Material) => MapDoc,
   ) => {
-    const listed = (doc: MapDoc) =>
-      materialsOf(doc).find((one) => one.id === id);
-    const material = listed(doc);
+    const material = listedMaterial(doc, id);
     if (material) {
       setError(null);
       change(next(doc, material));
     } else if (isMaterialKind(id))
       void run(async () => {
-        const first = builtInMaterial(id, await copy({ builtIn: id }));
+        const picture = await copy({ builtIn: id });
         return {
           value: null,
-          next: (doc) => next(doc, listed(doc) ?? first),
+          next: (doc) =>
+            next(doc, listedMaterial(doc, id) ?? newMaterial(doc, id, picture)),
         };
       });
   };
@@ -374,7 +379,9 @@ export function useMaterials({
     const made = new Map(
       kinds.flatMap((kind) => {
         const own = materialsOf(doc).find(({ id }) => id === kind);
-        return own ? [[kind as string, own] as const] : [];
+        return own && !isFormerMetal(own)
+          ? [[kind as string, own] as const]
+          : [];
       }),
     );
     if (made.size === kinds.length) {

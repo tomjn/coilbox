@@ -114,7 +114,7 @@ describe("the ground of a Look", () => {
     const next = give(doc, "snow", "metal");
     expect(groundOf(next)).toEqual({
       cover: "metal",
-      rules: ["metal", "grass", "metal"],
+      rules: ["metalRibs", "grass", "metalRibs"],
       on: [true, true, false],
     });
   });
@@ -126,6 +126,32 @@ describe("the ground of a Look", () => {
     expect(groundOf(give(strange, "desert"))).toEqual(
       groundIn(called("desert")),
     );
+  });
+
+  it("brings the Metal of today for one from before, wherever it is", () => {
+    const former = {
+      ...{ id: "metal", builtIn: "metal", picture: ".materials/old.png" },
+      ...{ tileSize: 512, angle: 0, detail: "rock" as const },
+    };
+    const painted = (material: typeof former): MapDoc => ({
+      ...coverWith(emptyMapDoc(), material),
+      strokes: { paint: { "0,0": "a" }, order: ["metal"] },
+      groundLook: "metal",
+    });
+    const metalIn = (doc: MapDoc) =>
+      doc.materials?.list.filter(({ id }) => id === "metal");
+    expect(metalIn(give(painted(former), "metal"))).toEqual([own("metal")]);
+    const changed = { ...former, tileSize: 256, angle: 30 };
+    const next = give(painted(changed), "metal");
+    expect(metalIn(next)).toEqual([
+      { ...own("metal"), tileSize: 1024, angle: 30 },
+    ]);
+    // The author's own cover stays, and Metal is in the paint alone.
+    const covered = coverWith(painted(former), own("grass"));
+    expect(metalIn(give(covered, "metal"))).toEqual([own("metal")]);
+    expect(coverOf(give(covered, "metal"))?.id).toBe("grass");
+    // A Look with no metal in it leaves what is painted.
+    expect(metalIn(give(painted(former), "desert"))).toEqual([former]);
   });
 
   it("leaves everything else as it is", () => {

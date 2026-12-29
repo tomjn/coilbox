@@ -13,17 +13,21 @@ import {
   addMaterial,
   builtInMaterial,
   changeMaterial,
+  changeRule,
   coverMaterials,
   coverOf,
   coverWith,
   detailMaterials,
   laidMaterials,
+  listedMaterial,
   MATERIAL_KINDS,
   materialsOf,
+  newMaterial,
   paintedMaterials,
   paintWith,
   removeMaterial,
   usedMaterials,
+  withListed,
 } from "./materialEdits";
 
 const EMPTY = emptyMapDoc();
@@ -145,8 +149,97 @@ it("coilbox's own are those of the contract", () => {
     ["snow", "ground"],
     ["seabed", "shore"],
     ["metal", "none"],
+    ["metalRibs", "none"],
   ]);
   expect(addedMaterial("Clay", "a").id).toMatch(/^[0-9a-f-]{36}$/);
+});
+
+describe("a Metal from before its picture had cells", () => {
+  /** As 1.43.0 made it, which had Rock, and as coilbox made it after that. */
+  const FORMER: Material = {
+    ...{ id: "metal", builtIn: "metal", picture: ".materials/old.png" },
+    ...{ tileSize: 512, angle: 0, detail: "rock" },
+  };
+  const BARE: Material = { ...FORMER, detail: "none" };
+  const TODAY = builtInMaterial("metal", ".materials/new.png");
+  const listed = (material: Material): MapDoc => ({
+    ...EMPTY,
+    materials: { list: [material] },
+  });
+  const squares = { "0,0": "a".repeat(64) };
+
+  it("is as coilbox makes it today, but for its cells and what goes with them", () => {
+    expect(TODAY).toEqual({
+      ...{ ...BARE, picture: ".materials/new.png" },
+      ...{ tileSize: 2048, cells: 16 },
+    });
+  });
+
+  it("leaves the list when nothing uses it, but for one that the author changed", () => {
+    for (const own of [FORMER, BARE, TODAY]) {
+      const doc = coverWith(EMPTY, own);
+      expect(materialsOf(doc)).toEqual([own]);
+      expect(coverWith(doc, null)).toEqual(EMPTY);
+      const turned = coverWith(EMPTY, { ...own, angle: 30 });
+      expect(ids(coverWith(turned, null))).toEqual(["metal"]);
+    }
+    const gravel: Material = { ...FORMER, detail: "pebbles" };
+    expect(ids(addMaterial(EMPTY, gravel))).toEqual(["metal"]);
+  });
+
+  it("is the map's own as long as it is on the map, and none after", () => {
+    const turned = { ...FORMER, angle: 30 };
+    expect(listedMaterial(coverWith(EMPTY, turned), "metal")).toEqual(turned);
+    expect(listedMaterial(listed(turned), "metal")).toBeUndefined();
+    expect(listedMaterial(listed(TODAY), "metal")).toEqual(TODAY);
+    expect(listedMaterial(listed(CLAY), "clay")).toEqual(CLAY);
+  });
+
+  it("gives the new one its angle, its detail and the size of its plates", () => {
+    const fresh = (material: Material) =>
+      newMaterial(listed(material), "metal", ".materials/new.png");
+    expect(fresh(FORMER)).toEqual(TODAY);
+    expect(fresh(BARE)).toEqual(TODAY);
+    const own: Material = {
+      ...{ ...FORMER, tileSize: 256, angle: 30, detail: "pebbles" },
+    };
+    expect(fresh(own)).toEqual({
+      ...{ ...TODAY, tileSize: 1024, angle: 30, detail: "pebbles" },
+    });
+    expect(fresh({ ...TODAY, angle: 5 })).toEqual(TODAY);
+  });
+
+  it("goes for the new one in every way to put a material on the map", () => {
+    const doc = listed({ ...FORMER, angle: 30 });
+    const own = newMaterial(doc, "metal", ".materials/new.png");
+    const painted = paintWith(doc, {
+      ...{ squares, order: ["metal"], material: own },
+    });
+    for (const next of [
+      coverWith(doc, own),
+      changeRule(doc, "slopes", { on: true }, own),
+      changeMaterial(doc, own, {}),
+      painted,
+      withListed(doc, own),
+    ])
+      expect(materialsOf(next)).toEqual([own]);
+  });
+
+  it("stays under a stroke of its own", () => {
+    const doc = coverWith(EMPTY, FORMER);
+    const stroke = { squares, order: ["metal"], material: FORMER };
+    expect(materialsOf(paintWith(doc, stroke))).toEqual([FORMER]);
+  });
+
+  it("is given to Compile without cells, and the one of today with them", () => {
+    const sent = (material: Material) =>
+      coverMaterials(coverWith(EMPTY, material), "/m")?.list[0];
+    expect(sent(FORMER)).not.toHaveProperty("cells");
+    expect(sent(TODAY)).toMatchObject({ tileSize: 2048, cells: 16 });
+    const [detail] =
+      detailMaterials(coverWith(EMPTY, TODAY), "/m").materials?.list ?? [];
+    expect(detail).toMatchObject({ detail: "none", cells: 16 });
+  });
 });
 
 describe("the materials of ramps and paths", () => {
