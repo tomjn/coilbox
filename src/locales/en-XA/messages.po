@@ -29429,6 +29429,7 @@ msgid "Matchup"
 msgstr ""
 
 #: src/mapconv/pages/components/AutoGroundSection.tsx
+#: src/mapconv/pages/components/LandformMaterials.tsx
 msgid "Material"
 msgstr ""
 
@@ -33234,8 +33235,10 @@ msgstr ""
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/StatsSection.tsx
+#: src/mapconv/pages/components/LandformMaterials.tsx
 #: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
@@ -43703,6 +43706,10 @@ msgstr ""
 
 #: src/campaign/pages/components/missionEditorGroups.ts
 msgid "side graphic video"
+msgstr ""
+
+#: src/mapconv/pages/components/LandformMaterials.tsx
+msgid "Side material"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
