@@ -26,7 +26,7 @@ const distance = (a: MapPoint, b: MapPoint) => {
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
 /** The share that is left `d` past the middle, where it takes `w` to reach the ground. */
-export function fall(d: number, w: number): number {
+function fall(d: number, w: number): number {
   if (d <= 0) return 1;
   if (w <= 0 || d >= w) return 0;
   return 1 - smooth(d / w);
