@@ -44090,6 +44090,10 @@ msgstr "Slate"
 msgid "Slaved to weapon"
 msgstr "Slaved to weapon"
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+msgid "Slice to keep"
+msgstr "Slice to keep"
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 msgid "Slide {proportionLabel}"
 msgstr "Slide {proportionLabel}"
@@ -46200,6 +46204,10 @@ msgstr "Terrain sections"
 #: src/mapconv/pages/components/SymmetrySection.tsx
 msgid "Terrain tiles get no copies."
 msgstr "Terrain tiles get no copies."
+
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+msgid "Terrain tiles stay as they are."
+msgstr "Terrain tiles stay as they are."
 
 #: src/placement/TerrainControls.tsx
 msgid "Terrain tools"

@@ -54309,6 +54309,11 @@ msgstr "Σχιστόλιθος"
 msgid "Slaved to weapon"
 msgstr "Εξαρτημένο από όπλο"
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Slice to keep"
+msgstr "Τομέας που θα μείνει"
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Slide {proportionLabel}"
@@ -56915,6 +56920,11 @@ msgstr "Τμήματα εδάφους"
 #, fuzzy
 msgid "Terrain tiles get no copies."
 msgstr "Τα πλακίδια εδάφους δεν αποκτούν αντίγραφα."
+
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Terrain tiles stay as they are."
+msgstr "Τα πλακίδια εδάφους μένουν όπως είναι."
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy

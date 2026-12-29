@@ -54309,6 +54309,11 @@ msgstr "Łupek"
 msgid "Slaved to weapon"
 msgstr "Podrzędna wobec broni"
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Slice to keep"
+msgstr "Wycinek do zachowania"
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Slide {proportionLabel}"
@@ -56915,6 +56920,11 @@ msgstr "Sekcje terenu"
 #, fuzzy
 msgid "Terrain tiles get no copies."
 msgstr "Kafelki terenu nie mają kopii."
+
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Terrain tiles stay as they are."
+msgstr "Kafelki terenu pozostają bez zmian."
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy

@@ -54309,6 +54309,11 @@ msgstr "Skiffer"
 msgid "Slaved to weapon"
 msgstr "Slavad till vapen"
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Slice to keep"
+msgstr "Sektor att behålla"
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Slide {proportionLabel}"
@@ -56915,6 +56920,11 @@ msgstr "Terrängdelar"
 #, fuzzy
 msgid "Terrain tiles get no copies."
 msgstr "Terrängplattor får inga kopior."
+
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Terrain tiles stay as they are."
+msgstr "Terrängplattorna förblir som de är."
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy

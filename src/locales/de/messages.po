@@ -54309,6 +54309,11 @@ msgstr "Schiefer"
 msgid "Slaved to weapon"
 msgstr "An Waffe gekoppelt"
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Slice to keep"
+msgstr "Abschnitt, der bleibt"
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Slide {proportionLabel}"
@@ -56915,6 +56920,11 @@ msgstr "Geländeabschnitte"
 #, fuzzy
 msgid "Terrain tiles get no copies."
 msgstr "Geländekacheln erhalten keine Kopien."
+
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Terrain tiles stay as they are."
+msgstr "Geländekacheln bleiben, wie sie sind."
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy

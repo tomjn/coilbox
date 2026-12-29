@@ -54309,6 +54309,11 @@ msgstr "石板灰"
 msgid "Slaved to weapon"
 msgstr "从属于武器"
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Slice to keep"
+msgstr "保留的扇区"
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Slide {proportionLabel}"
@@ -56915,6 +56920,11 @@ msgstr "地形区块"
 #, fuzzy
 msgid "Terrain tiles get no copies."
 msgstr "地形图块没有副本。"
+
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Terrain tiles stay as they are."
+msgstr "地形图块保持原样。"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
