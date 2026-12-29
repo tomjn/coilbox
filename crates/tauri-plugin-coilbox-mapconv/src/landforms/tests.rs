@@ -360,14 +360,20 @@ fn ground_added_beside_an_edge_gets_a_path_that_crosses_it_once() {
     let (folder, _) = project();
     // Across the east edge of the map, 1024 elmos along.
     let across = json!([path(&[(900.0, 80.0), (1200.0, 80.0)], "change", 30.0)]);
-    let grown = |landforms: &Value| {
-        let map: crate::resize::Map = serde_json::from_value(json!({
+    let map_with = |landforms: &Value| -> crate::resize::Map {
+        serde_json::from_value(json!({
             "folder": folder, "texture": folder.join("texture.png"),
             "heightmap": folder.join("heightmap.png"), "minHeight": -200, "maxHeight": 200,
             "noclamp": true,
             "patches": { "folder": folder, "patches": [], "landforms": landforms },
         }))
-        .unwrap();
+        .unwrap()
+    };
+    // Its height is suggested from the ground that it starts from.
+    let suggested = |landforms| crate::resize::suggest(&map_with(landforms)).unwrap();
+    assert_eq!(suggested(&across), suggested(&json!([])));
+    let grown = |landforms: &Value| {
+        let map = map_with(landforms);
         let change = serde_json::from_value(json!({
             "add": { "west": 0, "east": 2, "north": 0, "south": 0 },
             "ground": {
