@@ -3,13 +3,14 @@
  * slopes between them and corners cut at 45 degrees. The answer is how far each height moves.
  *
  * It works on cells as large as the plates of Metal. Each cell gets the nearest level, a level
- * that has no room for three by three cells goes to one beside it, and the slopes run outwards
- * and down from the edge of each deck.
+ * that has no room for three by three cells goes to one beside it, `deckOutlines.ts` makes the
+ * edges straight, and the slopes run outwards and down from the edge of each deck.
  *
  * Mirrored ground gives mirrored moves to the last bit: levels are whole numbers, and a height
  * is worked out of whole samples from the edge of a cell.
  */
 
+import { CORNERS, type DeckCells, LEAST, straightened } from "./deckOutlines";
 import type { MapPoint, Ramp } from "./mapDoc";
 import {
   hasMetal,
@@ -28,8 +29,8 @@ import { insideRule, keepRules } from "./weather";
 const CELL = 128;
 /** The same in samples. */
 const SIDE = CELL / STEP;
-/** The cells along a side of the smallest deck. */
-const LEAST = 3;
+/** The cells of the smallest deck on land. One of three by three alone reads as a crumb. */
+const LEAST_CELLS = 12;
 
 /** What the author can set, and what it is at first: the numbers of Total Annihilation's metal
  *  maps, where decks are 116 apart and slopes 57 degrees. */
@@ -117,7 +118,8 @@ const rectOf = (cell: number, { across }: Grid): Rect => {
   return { x0, z0, x1: x0 + SIDE, z1: z0 + SIDE };
 };
 
-/** 1 for each cell that stays, because some of it shows a tile or is not metal. */
+/** 1 for each cell that stays, because some of it shows a tile or is not metal, or because there
+ *  is no room for a deck beside such ones. */
 function heldCells(job: DecksJob, grid: Grid): Uint8Array {
   const { heights, tiles, materials } = job;
   const held = new Uint8Array(grid.across * grid.down);
@@ -133,7 +135,25 @@ function heldCells(job: DecksJob, grid: Grid): Uint8Array {
         break search;
       }
   }
-  return held;
+  const { across, down } = grid;
+  const kept = held.slice().fill(1);
+  for (let z = 0; z <= down - LEAST; z++)
+    for (let x = 0; x <= across - LEAST; x++) {
+      const square = squareAt(x, z, grid);
+      if (square.some((cell) => held[cell])) continue;
+      for (const cell of square) kept[cell] = 0;
+    }
+  return kept;
+}
+
+/** The cells of the smallest flat square from one on. Past the edge the map goes on as it
+ *  ends. */
+function squareAt(x: number, z: number, { across, down }: Grid): number[] {
+  const cells: number[] = [];
+  for (let row = z; row < z + LEAST; row++)
+    for (let to = x; to < x + LEAST; to++)
+      cells.push(clamp(row, 0, down - 1) * across + clamp(to, 0, across - 1));
+  return cells;
 }
 
 /** The levels that a map has, by a number that is below 0 for basins. */
@@ -141,15 +161,19 @@ interface Levels {
   heightOf: (level: number) => number;
   /** The level nearest to a height, of those on its own side of the water. */
   nearest: (height: number, isWet: boolean) => number;
+  /** The highest level that is not over a height. */
+  under: (height: number) => number;
+  /** How much of a cell is under water for it to be part of a basin. */
+  wetShare: number;
   /** How much a slope falls with each sample, straight and along a diagonal. */
   straight: number;
   slant: number;
 }
 
 /**
- * The dry level that most of the ground is nearest to stays as high as it is, and the others
- * are whole steps from it. None is close to the water, or the shore would run where the ground
- * happens to dip under it: land is a quarter of a step above it, and a basin half a step below.
+ * The deck that most of the dry ground is on stays as high as it is, and the others are whole
+ * steps from it. None is close to the water, or the shore would run where the ground happens to
+ * dip under it: land is a quarter of a step above it, and a basin half a step below.
  */
 function levelsOf(
   { heights, step, angle }: DecksJob,
@@ -191,61 +215,77 @@ function levelsOf(
   const straight = step / run;
   // A word is not as fine as a height, so what is just under a step counts as one.
   const over = common - Math.floor((common + 0.5) / step) * step;
-  const first = Math.min(high, Math.max(step / 4, over));
+  const lift = Math.max(0, Math.ceil((step / 4 - 0.5 - over) / straight));
+  const first = Math.min(high, over + lift * straight);
   // The slope from the lowest deck to the basin is whole samples wide too.
   const deep =
     Math.ceil((first + step / 2 - 0.5) / straight) * straight - first;
-  const least = Math.max(0, Math.ceil((low - first - 0.5) / step));
-  const most = Math.max(least, Math.floor((high - first + 0.5) / step));
+  const least = Math.max(0, Math.ceil((low - over - 0.5) / step));
+  const most = Math.max(least, Math.floor((high - over + 0.5) / step));
   const deepest = Math.min(-1, -1 - Math.floor((-low - deep + 0.5) / step));
+  const heightAt = (level: number) => {
+    if (level < 0) return step * (level + 1) - deep;
+    return level === 0 ? first : over + step * level;
+  };
   return {
-    heightOf: (level) =>
-      level < 0 ? step * (level + 1) - deep : first + step * level,
+    heightOf: heightAt,
+    under: (height) => {
+      let level = most;
+      while (level > deepest && heightAt(level) > height) level--;
+      return level;
+    },
     nearest: (height, isWet) =>
       isWet
         ? Math.max(
             deepest,
             -1 - Math.max(0, Math.round((-height - deep) / step)),
           )
-        : clamp(Math.round((height - first) / step), least, most),
+        : clamp(Math.round((height - over) / step), least, most),
+    // The shore is on the slope, that far into the cells of the basin.
+    wetShare: clamp(0.5 - first / straight / SIDE, 0.1, 0.5),
     straight,
     slant: step / Math.round(run * Math.SQRT2),
   };
 }
 
-/** The four corners of a cell, clockwise from the north west: the ways to the cells there. */
-const CORNERS = [
-  [-1, -1],
-  [1, -1],
-  [1, 1],
-  [-1, 1],
-] as const;
+/** How much of a cell is on a level or above it. */
+const NOT_ON = 0;
+const HALF_ON = 1;
+const ALL_ON = 2;
+
+/** The part of a surface that one cell makes. */
+interface Piece {
+  level: number;
+  column: number;
+  row: number;
+}
 
 /** The ground of a map as decks, before it meets what is held. */
 class Surface {
-  readonly lowest: number;
+  private readonly lowest: number;
   private readonly highest: number;
 
   constructor(
-    private readonly cells: Int32Array,
+    private readonly cells: DeckCells,
     private readonly levels: Levels,
-    private readonly grid: Grid,
+    private readonly width: number,
   ) {
-    this.lowest = cells.reduce((least, level) => Math.min(least, level));
-    this.highest = cells.reduce((most, level) => Math.max(most, level));
+    this.lowest = cells.low.reduce((least, level) => Math.min(least, level));
+    this.highest = cells.high.reduce((most, level) => Math.max(most, level));
   }
 
-  /** Whether a cell is on a level or above it. Past the edge the map goes on as it ends. */
-  private isOn(level: number, column: number, row: number): boolean {
-    const { across, down } = this.grid;
+  /** Past the edge the map goes on as it ends. */
+  private shareOn(level: number, column: number, row: number): number {
+    const { across, down, high, low } = this.cells;
     const at = clamp(row, 0, down - 1) * across + clamp(column, 0, across - 1);
-    return this.cells[at] >= level;
+    if (low[at] >= level) return ALL_ON;
+    return high[at] >= level ? HALF_ON : NOT_ON;
   }
 
   /** Writes the heights of a part of the map. */
   lay(into: Float64Array, rect: Rect) {
-    const { levels, lowest, highest } = this;
-    const { width, across, down } = this.grid;
+    const { levels, lowest, highest, width } = this;
+    const { across, down } = this.cells;
     const ground = levels.heightOf(lowest);
     for (let z = rect.z0; z <= rect.z1; z++)
       into.fill(ground, z * width + rect.x0, z * width + rect.x1 + 1);
@@ -261,86 +301,60 @@ class Surface {
           let column = from(rect.x0);
           column <= to(rect.x1, across);
           column++
-        )
-          this.layCell(into, rect, { level, column, row, reach });
+        ) {
+          const share = this.shareOn(level, column, row);
+          if (share === NOT_ON) continue;
+          const piece = { level, column, row };
+          if (share === ALL_ON && this.isInside(piece))
+            this.layFlat(into, rect, piece);
+          else this.layPiece(into, rect, piece, reach, share);
+        }
     }
   }
 
-  private layCell(
-    into: Float64Array,
-    rect: Rect,
-    cell: { level: number; column: number; row: number; reach: number },
-  ) {
-    const { level, column, row } = cell;
-    const is = (x: number, z: number) => this.isOn(level, column + x, row + z);
-    if (is(0, 0)) {
-      let isInside = true;
-      for (let z = -1; z <= 1 && isInside; z++)
-        isInside = is(-1, z) && is(0, z) && is(1, z);
-      if (isInside) {
-        this.layFlat(into, rect, cell);
-        return;
-      }
-      const cut = CORNERS.map(
-        ([x, z]) =>
-          !is(x, 0) &&
-          !is(0, z) &&
-          !is(x, z) &&
-          // Where the edge turns back after one cell, that corner is filled instead.
-          !is(x, -z) &&
-          !is(-x, z),
-      );
-      this.layPiece(into, rect, cell, cut);
-      return;
-    }
-    CORNERS.forEach(([x, z], corner) => {
-      if (!is(x, 0) || !is(0, z) || !is(x, z)) return;
-      const across = (corner + 2) % 4;
-      this.layPiece(
-        into,
-        rect,
-        cell,
-        CORNERS.map((_, n) => n === across),
-      );
-    });
+  private isInside({ level, column, row }: Piece): boolean {
+    for (let z = row - 1; z <= row + 1; z++)
+      for (let x = column - 1; x <= column + 1; x++)
+        if (this.shareOn(level, x, z) !== ALL_ON) return false;
+    return true;
   }
 
   private layFlat(
     into: Float64Array,
     rect: Rect,
-    { level, column, row }: { level: number; column: number; row: number },
+    { level, column, row }: Piece,
   ) {
     const height = this.levels.heightOf(level);
-    const { width } = this.grid;
     const x0 = Math.max(rect.x0, column * SIDE);
     const x1 = Math.min(rect.x1, (column + 1) * SIDE);
     const z1 = Math.min(rect.z1, (row + 1) * SIDE);
     if (x0 > x1) return;
     for (let z = Math.max(rect.z0, row * SIDE); z <= z1; z++)
-      into.fill(height, z * width + x0, z * width + x1 + 1);
+      into.fill(height, z * this.width + x0, z * this.width + x1 + 1);
   }
 
-  /** A cell without the corners that are cut off, and the slopes that fall away from it. */
+  /** A cell or half of one, and the slopes that fall away from it. */
   private layPiece(
     into: Float64Array,
     rect: Rect,
-    {
-      level,
-      column,
-      row,
-      reach,
-    }: { level: number; column: number; row: number; reach: number },
-    cut: readonly boolean[],
+    { level, column, row }: Piece,
+    reach: number,
+    share: number,
   ) {
     const { straight, slant } = this.levels;
     const height = this.levels.heightOf(level);
     const [x0, z0] = [column * SIDE, row * SIDE];
     const [x1, z1] = [x0 + SIDE, z0 + SIDE];
+    const own = this.cells.corner[row * this.cells.across + column];
+    /** Where the corner across from the half that is on is cut off. */
+    const cut = CORNERS.map((_, corner) =>
+      share === HALF_ON && corner === (own + 2) % 4 ? SIDE : 0,
+    );
     // How far along each diagonal the cell goes.
-    const northWest = -x0 - z0 - (cut[0] ? SIDE : 0);
-    const northEast = x1 - z0 - (cut[1] ? SIDE : 0);
-    const southEast = x1 + z1 - (cut[2] ? SIDE : 0);
-    const southWest = z1 - x0 - (cut[3] ? SIDE : 0);
+    const northWest = -x0 - z0 - cut[0];
+    const northEast = x1 - z0 - cut[1];
+    const southEast = x1 + z1 - cut[2];
+    const southWest = z1 - x0 - cut[3];
     const west = Math.max(rect.x0, x0 - reach);
     const east = Math.min(rect.x1, x1 + reach);
     const south = Math.min(rect.z1, z1 + reach);
@@ -353,53 +367,160 @@ class Surface {
           x + z - southEast,
           z - x - southWest,
         );
-        const own = height - Math.max(beside * straight, past * slant);
-        const at = z * this.grid.width + x;
-        if (own > into[at]) into[at] = own;
+        const at = z * this.width + x;
+        const here = height - Math.max(beside * straight, past * slant);
+        if (here > into[at]) into[at] = here;
       }
   }
 }
 
-/** Has the ground meet that of the held cells at the angle of the slopes, in place. */
+/** Holds the ground between what falls away from the held samples and what rises from them, by
+ *  `fall` with each sample. Where two of those are too far apart in height it goes between. */
+function bankTo(
+  ground: Float64Array,
+  before: Float64Array,
+  still: Uint8Array,
+  width: number,
+  fall: number,
+) {
+  const least = before.map((own, at) =>
+    still[at] ? own : Number.NEGATIVE_INFINITY,
+  );
+  const most = before.map((own, at) =>
+    still[at] ? own : Number.POSITIVE_INFINITY,
+  );
+  const last = ground.length - 1;
+  for (const way of [-1, 1])
+    for (let n = 0; n <= last; n++) {
+      const at = way < 0 ? n : last - n;
+      if (still[at]) continue;
+      const near = (to: number) => {
+        if (least[to] - fall > least[at]) least[at] = least[to] - fall;
+        if (most[to] + fall < most[at]) most[at] = most[to] + fall;
+      };
+      const x = at % width;
+      const [isWest, isEast] = [x > 0, x < width - 1];
+      if (way < 0 ? isWest : isEast) near(at + way);
+      const row = at + way * width;
+      if (row < 0 || row > last) continue;
+      near(row);
+      if (isWest) near(row - 1);
+      if (isEast) near(row + 1);
+    }
+  for (let at = 0; at <= last; at++)
+    ground[at] =
+      least[at] < most[at]
+        ? clamp(ground[at], least[at], most[at])
+        : (least[at] + most[at]) / 2;
+}
+
+/** The cells beside one, corners too, that are on the map. */
+function besides(cell: number, { across, down }: Grid): number[] {
+  const [x, z] = [cell % across, Math.floor(cell / across)];
+  const cells: number[] = [];
+  for (let row = Math.max(0, z - 1); row <= Math.min(down - 1, z + 1); row++)
+    for (let to = Math.max(0, x - 1); to <= Math.min(across - 1, x + 1); to++)
+      if (row !== z || to !== x) cells.push(row * across + to);
+  return cells;
+}
+
+/** How wide the slope is from a deck to the ground that is held, in samples. That is the most
+ *  that stays within the cells beside it where it runs at 45 degrees. */
+const BANK = Math.floor(SIDE * Math.SQRT1_2);
+
+/** A held cell, or the half of a free one that is held with the three round its corner, so that
+ *  a stair of held cells has a straight edge. */
+interface HeldPart extends Rect {
+  /** The way to that corner, or null for all of the cell. */
+  corner: readonly [number, number] | null;
+}
+
+function heldParts(held: Uint8Array, grid: Grid): HeldPart[] {
+  const { across, down } = grid;
+  const is = (x: number, z: number) =>
+    x >= 0 && z >= 0 && x < across && z < down && held[z * across + x] === 1;
+  const parts: HeldPart[] = [];
+  held.forEach((own, cell) => {
+    const rect = rectOf(cell, grid);
+    if (own) {
+      parts.push({ ...rect, corner: null });
+      return;
+    }
+    const [x, z] = [cell % across, Math.floor(cell / across)];
+    for (const corner of CORNERS) {
+      const [east, south] = corner;
+      if (is(x + east, z) && is(x, z + south) && is(x + east, z + south))
+        parts.push({ ...rect, corner });
+    }
+  });
+  return parts;
+}
+
+/** How far a sample is from a part, and how high the ground is where it is nearest. */
+function toPart(
+  { x0, z0, x1, z1, corner }: HeldPart,
+  x: number,
+  z: number,
+  heightAt: (x: number, z: number) => number,
+): { away: number; height: number } {
+  const [toX, toZ] = [clamp(x, x0, x1), clamp(z, z0, z1)];
+  const [far, side] = [Math.abs(x - toX), Math.abs(z - toZ)];
+  const away = Math.max(far, side, (far + side) * Math.SQRT1_2);
+  if (!corner) return { away, height: heightAt(toX, toZ) };
+  const [east, south] = corner;
+  // How far it is past the line across the cell, in steps along both sides.
+  const past =
+    (east < 0 ? x - x0 : x1 - x) + (south < 0 ? z - z0 : z1 - z) - SIDE;
+  if (past <= 0) return { away, height: heightAt(toX, toZ) };
+  const [less, more] = [Math.floor(past / 2), Math.ceil(past / 2)];
+  const back = (alongX: number, alongZ: number) =>
+    heightAt(
+      clamp(x + east * alongX, x0, x1),
+      clamp(z + south * alongZ, z0, z1),
+    );
+  return {
+    away: Math.max(away, past * Math.SQRT1_2),
+    height: (back(less, more) + back(more, less)) / 2,
+  };
+}
+
+/** Has the ground come to that of the held cells: straight, over {@link BANK}, and over more
+ *  where that would be steeper than a slope. */
 function meetHeld(
   ground: Float64Array,
   before: Float64Array,
   held: Uint8Array,
   grid: Grid,
-  fall: number,
+  steepest: number,
 ) {
   const { width, height } = grid;
-  const least = new Float64Array(ground.length).fill(Number.NEGATIVE_INFINITY);
-  const most = new Float64Array(ground.length).fill(Number.POSITIVE_INFINITY);
-  held.forEach((is, cell) => {
-    if (!is) return;
-    const { x0, z0, x1, z1 } = rectOf(cell, grid);
-    for (let z = z0; z <= z1; z++)
-      for (let x = x0; x <= x1; x++) {
+  const heightAt = (x: number, z: number) => before[z * width + x];
+  const still = new Uint8Array(ground.length);
+  /** What the heights of the parts come to by their shares, the shares, and the nearest. */
+  const sums = new Float64Array(ground.length);
+  const shares = new Float64Array(ground.length);
+  const nearest = new Float64Array(ground.length).fill(BANK);
+  for (const part of heldParts(held, grid)) {
+    const south = Math.min(height - 1, part.z1 + BANK);
+    const east = Math.min(width - 1, part.x1 + BANK);
+    for (let z = Math.max(0, part.z0 - BANK); z <= south; z++)
+      for (let x = Math.max(0, part.x0 - BANK); x <= east; x++) {
         const at = z * width + x;
-        least[at] = most[at] = before[at];
+        if (still[at]) continue;
+        const { away, height: own } = toPart(part, x, z, heightAt);
+        if (away === 0) still[at] = 1;
+        if (away === 0 || away >= BANK) continue;
+        const share = (BANK - away) / away;
+        sums[at] += share * own;
+        shares[at] += share;
+        nearest[at] = Math.min(nearest[at], away);
       }
-  });
-  const near = (at: number, to: number) => {
-    if (least[to] - fall > least[at]) least[at] = least[to] - fall;
-    if (most[to] + fall < most[at]) most[at] = most[to] + fall;
-  };
-  for (const way of [-1, 1])
-    for (let n = 0; n < ground.length; n++) {
-      const at = way < 0 ? n : ground.length - 1 - n;
-      const x = at % width;
-      const row = at + way * width;
-      const isRow = row >= 0 && row < width * height;
-      const isWest = x > 0;
-      const isEast = x < width - 1;
-      if (way < 0 ? isWest : isEast) near(at, at + way);
-      if (!isRow) continue;
-      near(at, row);
-      if (isWest) near(at, row - 1);
-      if (isEast) near(at, row + 1);
-    }
+  }
   for (let at = 0; at < ground.length; at++)
-    ground[at] = clamp(ground[at], least[at], most[at]);
+    if (!still[at] && shares[at] > 0)
+      ground[at] +=
+        (sums[at] / shares[at] - ground[at]) * (1 - nearest[at] / BANK);
+  bankTo(ground, before, still, width, steepest);
 }
 
 /** Has the levels of the side whose ground moves most on every side. */
@@ -454,15 +575,15 @@ interface Pad {
   wide: number;
 }
 
-const NONE = Number.MIN_SAFE_INTEGER;
+const NONE = -(2 ** 31);
 
-/** Gives each cell of a pad its level. The lower of two wins, whichever comes first. */
+/** Gives each cell of a pad its level. The lower of two wins, whichever comes first. Answers
+ *  which cells those are. */
 function layPads(
   cells: Int32Array,
   pads: readonly Pad[],
-  settled: Uint8Array,
   { across, down }: Grid,
-) {
+): Uint8Array {
   const own = new Map<number, number>();
   for (const { place, level, wide } of pads) {
     // A place on the line between two cells is in both.
@@ -472,61 +593,146 @@ function layPads(
     for (let row = from(place.z); row <= to(place.z, down); row++)
       for (let x = from(place.x); x <= to(place.x, across); x++) {
         const cell = row * across + x;
-        if (!settled[cell])
-          own.set(cell, Math.min(own.get(cell) ?? level, level));
+        own.set(cell, Math.min(own.get(cell) ?? level, level));
       }
   }
-  for (const [cell, level] of own) cells[cell] = level;
+  const isPad = new Uint8Array(cells.length);
+  for (const [cell, level] of own) {
+    cells[cell] = level;
+    isPad[cell] = 1;
+  }
+  return isPad;
+}
+
+/** Gives each cell of {@link NONE} the level of the nearest one that has any, and the lower of
+ *  two that are as near. */
+function fill(cells: Int32Array, { across, down }: Grid) {
+  let ring = [...cells.keys()].filter((cell) => cells[cell] === NONE);
+  while (ring.length > 0) {
+    const found: [number, number][] = [];
+    ring = ring.filter((cell) => {
+      const x = cell % across;
+      const beside = [
+        x > 0 ? cells[cell - 1] : NONE,
+        x < across - 1 ? cells[cell + 1] : NONE,
+        cell >= across ? cells[cell - across] : NONE,
+        cell < across * (down - 1) ? cells[cell + across] : NONE,
+      ].filter((level) => level !== NONE);
+      if (beside.length === 0) return true;
+      found.push([cell, Math.min(...beside)]);
+      return false;
+    });
+    if (found.length === 0) return;
+    for (const [cell, level] of found) cells[cell] = level;
+  }
+}
+
+/** The cells that are joined to one another, by a side, in groups. */
+function groupsOf(isIn: (cell: number) => boolean, { across, down }: Grid) {
+  const seen = new Uint8Array(across * down);
+  const groups: number[][] = [];
+  for (let first = 0; first < seen.length; first++) {
+    if (seen[first] || !isIn(first)) continue;
+    const group = [first];
+    seen[first] = 1;
+    for (const cell of group) {
+      const x = cell % across;
+      const beside = [
+        x > 0 ? cell - 1 : -1,
+        x < across - 1 ? cell + 1 : -1,
+        cell - across,
+        cell < across * (down - 1) ? cell + across : -1,
+      ];
+      for (const to of beside) {
+        if (to < 0 || seen[to] || !isIn(to)) continue;
+        seen[to] = 1;
+        group.push(to);
+      }
+    }
+    groups.push(group);
+  }
+  return groups;
+}
+
+/** Only the cells of a set that lie in a square of three by three of it. */
+function inSquares(set: Uint8Array, grid: Grid): Uint8Array {
+  const kept = new Uint8Array(set.length);
+  for (let z = 1 - LEAST; z < grid.down; z++)
+    for (let x = 1 - LEAST; x < grid.across; x++) {
+      const square = squareAt(x, z, grid);
+      if (square.every((cell) => set[cell]))
+        for (const cell of square) kept[cell] = 1;
+    }
+  return kept;
+}
+
+/**
+ * Has the ground go down by a level where it is too narrow for a deck, and up where it is a
+ * slit. So a ridge that is narrow at its top becomes a lower one, and does not go.
+ */
+function nested(cells: Int32Array, grid: Grid): Int32Array {
+  const lowest = cells.reduce((least, level) => Math.min(least, level));
+  const highest = cells.reduce((most, level) => Math.max(most, level));
+  const next = new Int32Array(cells.length).fill(lowest);
+  for (let level = lowest + 1; level <= highest; level++) {
+    const above = inSquares(
+      Uint8Array.from(cells, (own) => (own >= level ? 1 : 0)),
+      grid,
+    );
+    if (level > 0)
+      for (const group of groupsOf((cell) => above[cell] === 1, grid))
+        if (group.length < LEAST_CELLS)
+          for (const cell of group) above[cell] = 0;
+    const below = inSquares(
+      above.map((is) => 1 - is),
+      grid,
+    );
+    // Each of these is part of the one before, so the last that has a cell is its level.
+    below.forEach((is, cell) => {
+      if (!is) next[cell] = level;
+    });
+  }
+  return next;
+}
+
+/** Takes out the decks on land that have less than {@link LEAST_CELLS} cells. */
+function dropSmall(cells: Int32Array, grid: Grid) {
+  const levels = new Set(cells.filter((level) => level >= 0));
+  for (const level of levels)
+    for (const group of groupsOf((cell) => cells[cell] === level, grid))
+      if (group.length < LEAST_CELLS)
+        for (const cell of group) cells[cell] = NONE;
 }
 
 /**
  * Gives each cell that is in no flat square of three by three the level of the nearest one that
- * is, and the lower of two that are as near. That takes out crumbs, slits and ledges that are
- * too narrow to use. The settled ones stay.
+ * is. That takes out crumbs, slits and ledges that are too narrow to use. A held cell goes with
+ * what is beside it, so that no edge follows the border of other ground.
  */
 function widened(
   first: Int32Array,
-  settled: Uint8Array,
+  held: Uint8Array,
   pads: readonly Pad[],
   grid: Grid,
 ): Int32Array {
   const { across, down } = grid;
-  let cells = first;
+  let cells = first.slice();
+  layPads(cells, pads, grid);
   // It ends after a few turns. A pad that breaks a deck can start it again for ever.
   for (let turn = 0; turn < 20; turn++) {
-    const at = (x: number, z: number) =>
-      cells[clamp(z, 0, down - 1) * across + clamp(x, 0, across - 1)];
-    const kept = cells.map((level, cell) => (settled[cell] ? level : NONE));
+    const kept = new Int32Array(cells.length).fill(NONE);
     for (let z = 1 - LEAST; z < down; z++)
       for (let x = 1 - LEAST; x < across; x++) {
-        const level = at(x, z);
-        let isFlat = true;
-        for (let n = 0; n < LEAST * LEAST && isFlat; n++)
-          isFlat = at(x + (n % LEAST), z + Math.floor(n / LEAST)) === level;
-        if (!isFlat) continue;
-        for (let row = Math.max(0, z); row < Math.min(down, z + LEAST); row++)
-          for (let to = Math.max(0, x); to < Math.min(across, x + LEAST); to++)
-            kept[row * across + to] = level;
+        const square = squareAt(x, z, grid);
+        const level = cells[square[0]];
+        if (square.some((cell) => held[cell] || cells[cell] !== level))
+          continue;
+        for (const cell of square) kept[cell] = level;
       }
+    dropSmall(kept, grid);
     if (kept.every((level) => level === NONE)) return cells;
-    let ring = [...kept.keys()].filter((cell) => kept[cell] === NONE);
-    while (ring.length > 0) {
-      const found: [number, number][] = [];
-      ring = ring.filter((cell) => {
-        const x = cell % across;
-        const beside = [
-          x > 0 ? kept[cell - 1] : NONE,
-          x < across - 1 ? kept[cell + 1] : NONE,
-          cell >= across ? kept[cell - across] : NONE,
-          cell < across * (down - 1) ? kept[cell + across] : NONE,
-        ].filter((level) => level !== NONE);
-        if (beside.length === 0) return true;
-        found.push([cell, Math.min(...beside)]);
-        return false;
-      });
-      for (const [cell, level] of found) kept[cell] = level;
-    }
-    layPads(kept, pads, settled, grid);
+    fill(kept, grid);
+    layPads(kept, pads, grid);
     const isSame = kept.every((level, cell) => level === cells[cell]);
     cells = kept;
     if (isSame) break;
@@ -540,7 +746,7 @@ const elmosOf = ({ words, minHeight: low, maxHeight: high }: Heights) =>
 
 /** Works out how the ground of a map becomes decks. */
 export function decks(job: DecksJob): Decks {
-  const { heights: map, symmetry, ramps } = job;
+  const { heights: map, symmetry, ramps, step } = job;
   const { width, height, minHeight: low, maxHeight: high } = map;
   const none = { sloped: 0, rampsOff: 0, isDrier: false };
   const moves = new Int32Array(map.words.length);
@@ -567,54 +773,61 @@ export function decks(job: DecksJob): Decks {
   ]);
 
   /** The levels of `cells` as ground. */
-  const laid = (cells: Int32Array, before: Float64Array) => {
+  const laid = (cells: DeckCells, before: Float64Array) => {
     const ground = new Float64Array(before.length);
-    new Surface(cells, levels, grid).lay(ground, whole);
+    new Surface(cells, levels, width).lay(ground, whole);
     if (isAnyHeld) meetHeld(ground, before, held, grid, levels.straight);
     for (let at = 0; at < ground.length; at++)
       ground[at] = clamp(ground[at], low, high);
     return ground;
   };
 
-  /** Finds the cells that are decks already, with those round them, and sets their levels. */
-  const settledCells = (cells: Int32Array, before: Float64Array) => {
-    const settled = new Uint8Array(cells.length);
-    let isAny = false;
-    const found = cells.map((_, cell) => {
-      const { x0, z0, x1, z1 } = rectOf(cell, grid);
-      const corners = [z0, z1].flatMap((z) => [
-        before[z * width + x0],
-        before[z * width + x1],
-      ]);
-      const least = Math.min(...corners);
-      let level = levels.nearest(least, least <= 0);
-      if (levels.heightOf(level) > least + same) level--;
-      if (corners.every((own) => Math.abs(own - levels.heightOf(level)) < same))
-        isAny = true;
-      return level;
+  /** The held cells and those beside them. */
+  const isBeside = held.map((is, cell) =>
+    is || besides(cell, grid).some((other) => held[other]) ? 1 : 0,
+  );
+  /** Has the decks run on as they are under what is held and where they come to it. What is
+   *  there now cannot be told from the ground, so it goes by the cells further off. */
+  const runOn = ({ high, low, corner }: DeckCells) => {
+    if (!isAnyHeld) return;
+    isBeside.forEach((is, cell) => {
+      if (is) [low[cell], corner[cell]] = [NONE, -1];
     });
-    if (!isAny) return settled;
-    const ground = laid(found, before);
-    const fits = held.map((_, cell) => {
-      const { x0, z0, x1, z1 } = rectOf(cell, grid);
-      for (let z = z0; z <= z1; z++)
-        for (let at = z * width + x0; at <= z * width + x1; at++)
-          if (Math.abs(ground[at] - before[at]) > same) return 0;
-      return 1;
+    fill(low, grid);
+    isBeside.forEach((is, cell) => {
+      if (is) high[cell] = low[cell];
     });
+  };
+
+  /** Whether the ground is decks already. Doing it again would move some edges by a cell. */
+  const isDecks = (before: Float64Array) => {
     const { across, down } = grid;
-    fits.forEach((_, cell) => {
-      const [x, z] = [cell % across, Math.floor(cell / across)];
-      for (let row = z - 1; row <= z + 1; row++)
-        for (let to = x - 1; to <= x + 1; to++)
-          if (
-            !fits[clamp(row, 0, down - 1) * across + clamp(to, 0, across - 1)]
-          )
-            return;
-      settled[cell] = 1;
-      cells[cell] = found[cell];
+    const cells: DeckCells = {
+      ...{ across, down },
+      high: new Int32Array(held.length).fill(NONE),
+      low: new Int32Array(held.length).fill(NONE),
+      corner: new Int8Array(held.length).fill(-1),
+    };
+    held.forEach((_, cell) => {
+      if (isBeside[cell]) return;
+      const { x0, z0, x1, z1 } = rectOf(cell, grid);
+      const levelAt = (column: number, line: number) =>
+        levels.under(before[line * width + column] + same);
+      const own = CORNERS.map(([east, south]) =>
+        levelAt(east < 0 ? x0 : x1, south < 0 ? z0 : z1),
+      );
+      const least = own.indexOf(Math.min(...own));
+      const most = Math.min(
+        levelAt((x0 + x1) / 2, (z0 + z1) / 2),
+        ...own.filter((_, corner) => corner !== least),
+      );
+      cells.low[cell] = own[least];
+      cells.high[cell] = Math.max(own[least], most);
+      if (most > own[least]) cells.corner[cell] = (least + 2) % 4;
     });
-    return settled;
+    runOn(cells);
+    const ground = laid(cells, before);
+    return ground.every((height, at) => Math.abs(height - before[at]) <= same);
   };
 
   /** The heights round a place, with nothing but those written. */
@@ -651,22 +864,22 @@ export function decks(job: DecksJob): Decks {
         }
       const count = (SIDE + 1) * (SIDE + 1);
       means[cell] = sum / 1024 / count;
-      return levels.nearest(means[cell], 2 * wet > count);
+      return levels.nearest(means[cell], wet > levels.wetShare * count);
     });
-    const settled = settledCells(cells, before);
     onEverySide(
       cells,
       (cell) => Math.abs(levels.heightOf(cells[cell]) - means[cell]),
       symmetry,
       grid,
     );
+    const without = widened(nested(cells, grid), held, [], grid);
     const levelAt = ({ x, z }: MapPoint) => {
       let least = Number.POSITIVE_INFINITY;
       for (const row of [Math.ceil(z / CELL) - 1, Math.floor(z / CELL)])
         for (const column of [Math.ceil(x / CELL) - 1, Math.floor(x / CELL)])
           least = Math.min(
             least,
-            cells[
+            without[
               clamp(row, 0, grid.down - 1) * grid.across +
                 clamp(column, 0, grid.across - 1)
             ],
@@ -677,22 +890,23 @@ export function decks(job: DecksJob): Decks {
       ...{ place, level: levelAt(place), wide: 1 },
     }));
     for (let turn = 0; ; turn++) {
-      const first = cells.slice();
-      layPads(first, pads, settled, grid);
-      const next = widened(first, settled, pads, grid);
-      const surface = new Surface(next, levels, grid);
+      const next = widened(without, held, pads, grid);
+      const isPad = layPads(next, pads, grid);
+      const outlined = straightened(next, isPad, grid.across, grid.down);
+      runOn(outlined);
+      const surface = new Surface(outlined, levels, width);
       const steep = pads.filter(({ place }) => {
         surface.lay(near, roundOf(place));
         return !isFlatIn(near, place);
       });
-      if (steep.length === 0 || turn === WIDER) return laid(next, before);
+      if (steep.length === 0 || turn === WIDER) return laid(outlined, before);
       for (const pad of steep) pad.wide++;
     }
   };
 
   const before = elmosOf(map);
   let ground = before;
-  for (let turn = 0; turn < TURNS; turn++) {
+  for (let turn = 0; turn < TURNS && !isDecks(ground); turn++) {
     const next = made(ground);
     if (next.every((own, at) => Math.abs(own - ground[at]) <= same)) break;
     for (let at = 0; at < moves.length; at++)
