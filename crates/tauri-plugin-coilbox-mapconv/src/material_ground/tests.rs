@@ -114,6 +114,7 @@ fn a_part_of_the_map_has_the_same_ground_as_the_whole() {
     let folder = project(&picture(50, 30));
     let mut part = Ground {
         size: (256, 128),
+        map: (SIDE, SIDE),
         corner: (3, 5),
         channels: 3,
         pixels: vec![0; 256 * 128 * 3],
