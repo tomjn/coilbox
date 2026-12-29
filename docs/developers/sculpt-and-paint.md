@@ -76,7 +76,7 @@ To see where units can go, select Passable above the stage. Then select the arro
 
 Select Passable again to turn it off.
 
-![The Passable layer on. The cliffs of the hill are coloured, with a clear gap where the ramp goes up, and the panel shows the ramp's Start and End.](/screenshots/sculpt-and-paint/04-ramp.jpg)
+![The Passable layer on. The lake and the cliffs of the hill are coloured, with a clear gap where the ramp goes up, and the panel shows the ramp's Start and End.](/screenshots/sculpt-and-paint/04-ramp.jpg)
 
 ## 6. Lay a road across the lake
 
