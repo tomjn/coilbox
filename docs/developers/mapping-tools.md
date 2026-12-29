@@ -44,7 +44,7 @@ If either side is more than 64 map size units, New project warns you that the ma
 Under Start from, choose one of these. Generated land is chosen the first time, and the one you chose last after that.
 
 - Image files starts from a ground picture you already have. Pick it under Texture. Each side must be a multiple of 1024 pixels, and New project says which size is nearest if yours is not. Pick a Heightmap too if you have one. Without one the ground is flat until you pick one under Terrain.
-- Blank map starts from flat ground of one colour. Type the Width and Height in map size units as even numbers, the Ground colour and the Ground height above the sea. Its Min height is 400 elmos below the ground and its Max height is 400 above it, so you can dig and raise it with the [Sculpt](#sculpt) tool. [Automatic ground](#automatic-ground) is on, so the ground you shape gets rock, sand and a sea bed by itself.
+- Blank map starts from flat ground of one colour. Type the Width and Height in map size units as even numbers, the Ground colour and the Ground height above the sea. Its Min height is 400 elmos below the ground and its Max height is 400 above it, so you can dig and raise it with the [Sculpt](#sculpt) tool. [Automatic ground](#automatic-ground) is on, so the ground you shape gets rock, sand and a sea bed by itself. Choose a [Look](#look) to start with grass, sand, snow or metal and a sky to match.
 - Generated land makes hills, valleys and sea for you, with a preview beside the form. Choose the Planet, the Land layout, a Seed, and how high the Highest ground and how deep the Deepest sea are.
 - Total Annihilation or TA: Kingdoms map starts from a map in your own copy of either game. See [Turn a Total Annihilation map into a Recoil map](import-ta-map.md) for the steps, and for what comes across and what does not.
 
@@ -572,6 +572,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Terrain is the heightmap, Min height and Max height, the Sea level slider and Terrain hardness. Moving the slider changes both heights at once and says how much of the map is under water. It is there once the map has a heightmap. A raw `.raw` or `.r16` heightmap, or one larger than the map needs, is shrunk. Shrink with then shows under it, to choose how.
 - Metal is the metal map, Maximum metal, Extractor radius and Show metal automatically. Under them are the map's metal figures: how many spots, which are closer together than the extractor radius, and how far each start is from its nearest spots.
 - Start positions is where each team starts, in elmos.
+- Look gives the map its ground, sky and water in one step, such as a desert or a snow field. See [Look](#look).
 - Sky and light, Water, Gameplay and Terrain types are the `mapinfo.lua` settings of the same names. Gameplay holds wind, gravity, tides and whether the ground can be dug into.
 - World in Sky and light gives the map the sky, fog, clouds, sun colour and water of a world of Total Annihilation, or of a kingdom of TA: Kingdoms. Barathrum is the lava world and Core Prime the metal one. A map you import from one of these games gets the same sky and fog. Picking a world is one step of undo, and you can change any of its settings afterwards. None takes the world out again and brings your own settings back. It takes out what Match map did too.
   - Your ground stays as it is. The light on it, its detail textures and its picture do not change.
@@ -709,6 +710,28 @@ The panel tells you about these before you select Apply:
 With a gap of 0, a metal spot, point, feature, mark or start position on the edge itself is not doubled. What is off the map is not copied.
 
 Where two tiles that do not fit meet at the old edge, the ground there can change. Compile blends a join between tiles, but not where it touches ground without a tile, and the new ground is that. It changes only as far from the old edge as joins are blended. The same happens at the new edge when you cut the map along such a join, because one of the two tiles is gone.
+
+### Look
+
+A look sets the ground, the sky, the fog, the sun and the water of the map in one step. Choose one when you start a Blank map, or open Look in the panel for a map that you have.
+
+| Look | Cover | Slopes | Shore | Sea bed | Sky and water |
+|---|---|---|---|---|---|
+| Plain | None | Rock | Sand | Sea bed | Your own |
+| Temperate | Grass | Rock | Soil | Sea bed | Blue sky and blue water |
+| Desert | Sand | Rock | Sand | Sea bed | Pale sky, a low warm sun and green water |
+| Snow | Snow | Rock | Rock | Sea bed | Cold light and dark water |
+| Metal | Metal | Metal | Metal | Metal | Nearly black sky and dark water |
+
+You can change any part afterwards in its own section: [Materials](#materials), [Automatic ground](#automatic-ground), Sky and light, and Water. No look is marked as chosen once the map differs from it.
+
+- Picking a look is one step of undo.
+- What you painted, sculpted and placed stays. So do your terrain tiles and patches.
+- The first look you pick replaces the cover and the materials of Automatic ground that you had, and turns its three rules on. The numbers of the rules stay.
+- Another look replaces what the last look or World set. If you have changed a part since then, such as the cover or the fog colour, that part stays as you have it. A rule that you turned off stays off.
+- Plain takes the look's sky and water out and brings your own back.
+- A look and a World in Sky and light set the same sky, fog and water, so the one you pick last counts. A World leaves the ground of a look alone.
+- The water of a look does no damage, and there is no water past the edge of the map. The sea floor under it is your own ground, so Paint the sea floor is not there.
 
 ### Materials
 

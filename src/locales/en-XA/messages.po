@@ -18004,6 +18004,10 @@ msgstr ""
 msgid "Couldn't copy to the clipboard"
 msgstr ""
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Couldn't give the map its look."
+msgstr ""
+
 #: src/multiplayer/store.tsx
 msgid "Couldn't join {channel}"
 msgstr ""
@@ -19348,6 +19352,11 @@ msgid "desert"
 msgstr ""
 
 #: src/conquest/planets.ts
+msgid "Desert"
+msgstr ""
+
+#: src/mapconv/looks.ts
+msgctxt "look of a map"
 msgid "Desert"
 msgstr ""
 
@@ -28544,6 +28553,12 @@ msgstr ""
 msgid "Longest time without a kill"
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/LookPicker.tsx
+msgctxt "of a map"
+msgid "Look"
+msgstr ""
+
 #: src/mapconv/pages/components/TestPlayButton.tsx
 msgid "Look around alone"
 msgstr ""
@@ -29716,6 +29731,11 @@ msgstr ""
 
 #: src/mapconv/materialText.ts
 msgctxt "ground texture"
+msgid "Metal"
+msgstr ""
+
+#: src/mapconv/looks.ts
+msgctxt "look of a map"
 msgid "Metal"
 msgstr ""
 
@@ -36785,6 +36805,11 @@ msgstr ""
 
 #: src/content/keyboardLayout.ts
 #: src/lego/environment.ts
+msgid "Plain"
+msgstr ""
+
+#: src/mapconv/looks.ts
+msgctxt "look of a map"
 msgid "Plain"
 msgstr ""
 
@@ -44365,6 +44390,11 @@ msgctxt "ground texture"
 msgid "Snow"
 msgstr ""
 
+#: src/mapconv/looks.ts
+msgctxt "look of a map"
+msgid "Snow"
+msgstr ""
+
 #: src/mapconv/materialText.ts
 msgctxt "ground texture"
 msgid "Soil"
@@ -46256,6 +46286,11 @@ msgid "Tells one of the mission's units to build something, at a point or into a
 msgstr ""
 
 #: src/conquest/planets.ts
+msgid "Temperate"
+msgstr ""
+
+#: src/mapconv/looks.ts
+msgctxt "look of a map"
 msgid "Temperate"
 msgstr ""
 

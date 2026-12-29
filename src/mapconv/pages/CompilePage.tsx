@@ -30,6 +30,7 @@ import {
   Mountain,
   Package,
   PackageCheck,
+  Palette,
   Pickaxe,
   Play,
   Scaling,
@@ -174,10 +175,19 @@ import { landformsOf, raiseLandforms } from "../landformEdits";
 import { landformMaterials } from "../landformPaint";
 import { type LayerId, useCompileLayers } from "../layers";
 import {
+  kindsOf,
+  type Look,
+  lookOfSky,
+  shownLook,
+  skyOf,
+  withGroundLook,
+} from "../looks";
+import {
   featuresOutput,
   groundMarks,
   type MapDoc,
   type MapPoint,
+  type Material,
   type MetalSpot,
   marksOf,
   metalImageOutput,
@@ -341,6 +351,7 @@ import { FeatureToolProvider } from "./components/featureToolContext";
 import { GroundDetailSection } from "./components/GroundDetailSection";
 import { FieldHelp, WIKI } from "./components/Help";
 import { LayerSwitches } from "./components/LayerSwitches";
+import { LookPicker } from "./components/LookPicker";
 import { MakeSymmetricFields } from "./components/MakeSymmetricFields";
 import {
   GameplayOptions,
@@ -563,7 +574,7 @@ function numOr(s: string, fallback: number): number {
 
 /** Build a `.smf`/`.smt` from source images via the `mapcompile` sidecar. */
 export default function CompilePage() {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const TEXTURE_FILTERS = useImageFilters();
   const [cfg, setCfg] = useMapconvConfig();
   const [draft, setDraft] = useCompileDraft();
@@ -3788,12 +3799,39 @@ export default function CompilePage() {
     const next = ownGround ? { ...given, ownGround } : given;
     giveLook(withFloor(next, false), false);
   }
+  /** Gives the map the ground, sky and water of a Look, over the ones that a Look or a world
+   *  gave it before. One step for undo. `doc` is the document as it is by now. */
+  function setLook(
+    look: Look,
+    copies: ReadonlyMap<string, Material>,
+    doc: MapDoc,
+  ) {
+    const last = doc.tileLook;
+    const sky = skyOf(look);
+    giveLook(
+      sky && withFloor(sky, false),
+      !!last && !last.ownGround,
+      withGroundLook(doc, look, copies),
+    );
+  }
+  // Its materials are copied first, and the page has moved on by then.
+  const setLookNow = useRef(setLook);
+  setLookNow.current = setLook;
+  const pickLook = (look: Look) =>
+    materials.withKinds(kindsOf(look), (copies, doc) =>
+      setLookNow.current(look, copies, doc),
+    );
   function paintSeaFloor(on: boolean) {
     const { doc } = mapDoc;
     if (doc.tileLook)
       changeTiles({ ...doc, tileLook: { ...doc.tileLook, seaFloor: on } });
   }
-  function giveLook(tileLook: TileLook | undefined, onGround: boolean) {
+  function giveLook(
+    tileLook: TileLook | undefined,
+    onGround: boolean,
+    /** The document that gets the look. */
+    now = mapDoc.doc,
+  ) {
     const writes = infoWrites.current;
     const lastGiven = givenLook;
     const change = changeLook(
@@ -3815,7 +3853,7 @@ export default function CompilePage() {
     let { put, before } = first;
     let ground = change.detail && { ...change.detail, from: groundDetail };
     let turns = true;
-    const { tileLook: _last, ...others } = mapDoc.doc;
+    const { tileLook: _last, ...others } = now;
     const { doc, adds, addType, removeType } = withDeadlyType(
       tileLook ? { ...others, tileLook } : others,
       importPainted,
@@ -3866,6 +3904,17 @@ export default function CompilePage() {
     : fileError === null
       ? t`The map's mapinfo.lua has not been read.`
       : t`The map's mapinfo.lua cannot be read: ${fileError}`;
+  // When no world and no Look can be picked, and why.
+  const lookOff =
+    running ||
+    resizing ||
+    !docFolder ||
+    !mapDoc.ready ||
+    unread !== null ||
+    importUnread;
+  const lookProblem = !docFolder
+    ? t`Choose an output folder first.`
+    : fileError && unread;
   // Placing, moving and removing terrain tiles under the Tiles tool.
   const tileTool = useTileToolState({
     // A tile that is placed while the map gets larger could land at its old place.
@@ -3910,14 +3959,12 @@ export default function CompilePage() {
   const lookMismatch = useMemo(
     () =>
       fileKnown
-        ? lookMismatches(
-            mapDoc.doc,
-            pageInfo,
-            tileTool.looks,
-            (planet) => worldOf(planet)?.name,
-          )
+        ? lookMismatches(mapDoc.doc, pageInfo, tileTool.looks, (planet) => {
+            const own = lookOfSky(planet);
+            return own ? i18n._(own.name) : worldOf(planet)?.name;
+          })
         : [],
-    [fileKnown, mapDoc.doc, pageInfo, tileTool.looks],
+    [fileKnown, mapDoc.doc, pageInfo, tileTool.looks, i18n],
   );
   // Lava or cloud that units can cross, since its terrain type was removed or changed.
   const deadly = fileRead ? deadlyType(mapDoc.doc, seaOf) : null;
@@ -4874,6 +4921,22 @@ export default function CompilePage() {
                     />
                   </Section>
                   <Section
+                    title={t({ message: "Look", context: "of a map" })}
+                    icon={Palette}
+                    {...section("look")}
+                  >
+                    <LookPicker
+                      quiet
+                      look={shownLook(mapDoc.doc, pageInfo)}
+                      onPick={pickLook}
+                      disabled={
+                        lookOff || materials.busy || materials.whyNot !== null
+                      }
+                      problem={lookProblem ?? materials.whyNot}
+                      error={materials.copyError}
+                    />
+                  </Section>
+                  <Section
                     title={t`Sky and light`}
                     icon={Sun}
                     colours={sectionColours(mapinfo, "sky")}
@@ -4887,19 +4950,8 @@ export default function CompilePage() {
                             : null
                         }
                         onPick={pickWorld}
-                        disabled={
-                          running ||
-                          resizing ||
-                          !docFolder ||
-                          !mapDoc.ready ||
-                          unread !== null ||
-                          importUnread
-                        }
-                        problem={
-                          !docFolder
-                            ? t`Choose an output folder first.`
-                            : fileError && unread
-                        }
+                        disabled={lookOff}
+                        problem={lookProblem}
                       />
                       <SeaFloorSwitch
                         tileLook={tileLook}

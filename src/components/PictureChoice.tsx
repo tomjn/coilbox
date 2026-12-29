@@ -37,6 +37,8 @@ export function PictureChoice<V extends string>({
   columns,
   compact,
   quietLegend,
+  hideLegend,
+  disabled,
 }: {
   legend: string;
   /** Said beside the legend, such as the chosen planet's name. */
@@ -51,6 +53,10 @@ export function PictureChoice<V extends string>({
   compact?: boolean;
   /** The smaller, grey legend the warpath's other fields have. */
   quietLegend?: boolean;
+  /** Leaves the legend to a screen reader, under a heading that says the same. */
+  hideLegend?: boolean;
+  /** Nothing can be chosen for now. No tile gets a lock. */
+  disabled?: boolean;
 }) {
   const id = useId();
   const noteId = (v: string) => `${id}-note-${v}`;
@@ -60,7 +66,12 @@ export function PictureChoice<V extends string>({
   );
   return (
     <div className="@container flex flex-col gap-1.5 text-sm">
-      <div className="flex items-baseline justify-between gap-2">
+      <div
+        className={cn(
+          "flex items-baseline justify-between gap-2",
+          hideLegend && "sr-only",
+        )}
+      >
         <span
           id={id}
           className={cn(
@@ -77,6 +88,7 @@ export function PictureChoice<V extends string>({
       <RadioGroup
         aria-labelledby={id}
         value={value}
+        disabled={disabled}
         onValueChange={(v) => onValueChange(v as V)}
         className={cn(
           // WebKit keeps an auto row at the old height of a wide tile when the
@@ -149,7 +161,7 @@ function PictureTile<V extends string>({
         // A compact tile's note is under the row. Another tile's own note is
         // in its label, so it is already in its name.
         aria-describedby={description && compact ? noteId : undefined}
-        className="absolute inset-0 aspect-auto size-full rounded-md border-0 opacity-0 shadow-none"
+        className="absolute inset-0 aspect-auto size-full rounded-md border-0 opacity-0 shadow-none disabled:opacity-0"
       />
       {picture && (
         <span aria-hidden className="flex items-center justify-center">

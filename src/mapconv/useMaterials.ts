@@ -75,6 +75,15 @@ export interface MaterialsState {
   rule: (name: RuleName, by: Partial<AutoGround[RuleName]>) => void;
   /** Changes the document with a material, which `next` puts to use. */
   use: (id: string, next: (doc: MapDoc, material: Material) => MapDoc) => void;
+  /** Copies those of coilbox's own that the project has not. When it has them all, `then` gets
+   *  the copies by kind and the document as it is by then. If one cannot be copied nothing is
+   *  done, and `copyError` says why. */
+  withKinds: (
+    kinds: readonly MaterialKind[],
+    then: (copies: ReadonlyMap<string, Material>, doc: MapDoc) => void,
+  ) => void;
+  /** Why the last {@link withKinds} did nothing. */
+  copyError: string | null;
   /** Wherever the map uses it, `instead` takes its place. */
   remove: (id: string, instead?: string) => void;
 }
@@ -221,9 +230,13 @@ export function useMaterials({
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
   // An error from another project has no place here.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder is the trigger
-  useEffect(() => setError(null), [folder]);
+  useEffect(() => {
+    setError(null);
+    setCopyError(null);
+  }, [folder]);
   const latest = useRef({ folder, doc, change });
   latest.current = { folder, doc, change };
   // Set again by the effect, because React runs it twice while developing.
@@ -235,26 +248,38 @@ export function useMaterials({
     };
   }, []);
 
-  /** Does `work`, which may copy a picture, and gives the document as it is by then what
-   *  that makes of it. */
-  async function run<T>(
-    work: () => Promise<{ value: T; next: (doc: MapDoc) => MapDoc } | null>,
+  /** Does `work`, which may copy a picture, and then `done` with what the page has by then. */
+  async function working<T>(
+    work: () => Promise<T>,
+    done: (made: T, now: typeof latest.current) => void,
+    fail: (why: string | null) => void,
   ): Promise<T | null> {
-    setError(null);
+    fail(null);
     setBusy(true);
     try {
       const made = await work();
       const { current } = latest;
       // Another project was opened meanwhile, or the page was left.
-      if (!made || isGone.current || current.folder !== folder) return null;
-      current.change(made.next(current.doc));
-      return made.value;
+      if (isGone.current || current.folder !== folder) return null;
+      done(made, current);
+      return made;
     } catch (e) {
-      setError(errorText(e));
+      fail(errorText(e));
       return null;
     } finally {
       setBusy(false);
     }
+  }
+  /** Does `work` and gives the document as it is by then what that makes of it. */
+  async function run<T>(
+    work: () => Promise<{ value: T; next: (doc: MapDoc) => MapDoc } | null>,
+  ): Promise<T | null> {
+    const made = await working(
+      work,
+      (made, { doc, change }) => made && change(made.next(doc)),
+      setError,
+    );
+    return made?.value ?? null;
   }
   const copy = async (from: { source: string } | { builtIn: MaterialKind }) => {
     await cleaned();
@@ -311,8 +336,35 @@ export function useMaterials({
       });
   };
 
+  const withKinds: MaterialsState["withKinds"] = (kinds, then) => {
+    // With those that the project has, which can leave the document before the others are made.
+    const made = new Map(
+      kinds.flatMap((kind) => {
+        const own = materialsOf(doc).find(({ id }) => id === kind);
+        return own ? [[kind as string, own] as const] : [];
+      }),
+    );
+    if (made.size === kinds.length) {
+      setCopyError(null);
+      then(made, doc);
+      return;
+    }
+    void working(
+      async () => {
+        for (const kind of kinds)
+          if (!made.has(kind))
+            made.set(
+              kind,
+              builtInMaterial(kind, await copy({ builtIn: kind })),
+            );
+      },
+      (_, now) => then(made, now.doc),
+      setCopyError,
+    );
+  };
+
   return {
-    ...{ pictures, faults, shown, whyNot, busy, error },
+    ...{ pictures, faults, shown, whyNot, busy, error, copyError, withKinds },
     brush: typeof ownPicture === "object" ? (own ?? null) : null,
     brushError:
       brushError ?? (typeof ownPicture === "string" ? ownPicture : null),

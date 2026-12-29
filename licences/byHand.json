@@ -847,7 +847,8 @@
     "src-tauri/icons/",
     "src-tauri/coilbox.icon/",
     "shared/sea-floor/",
-    "src/conquest/pages/components/styleTiles/"
+    "src/conquest/pages/components/styleTiles/",
+    "src/mapconv/pages/components/looks/"
   ],
   "toConfirm": [
     {

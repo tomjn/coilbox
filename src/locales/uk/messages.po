@@ -22202,6 +22202,11 @@ msgstr "Не вдалося скопіювати посилання"
 msgid "Couldn't copy to the clipboard"
 msgstr "Не вдалося скопіювати в буфер обміну"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Couldn't give the map its look."
+msgstr "Не вдалося надати карті вигляд."
+
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "Couldn't join {channel}"
@@ -23850,6 +23855,12 @@ msgstr "пустеля"
 #, fuzzy
 msgid "Desert"
 msgstr "Пустельна"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
+msgid "Desert"
+msgstr "Пустельний"
 
 #: src/notify/NotificationsSettings.tsx
 #, fuzzy
@@ -35169,6 +35180,13 @@ msgstr "Найбільша довжина"
 msgid "Longest time without a kill"
 msgstr "Найдовше без знищень"
 
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/LookPicker.tsx
+#, fuzzy
+msgctxt "of a map"
+msgid "Look"
+msgstr "Вигляд"
+
 #: src/mapconv/pages/components/TestPlayButton.tsx
 #, fuzzy
 msgid "Look around alone"
@@ -36606,6 +36624,12 @@ msgstr "Метал"
 #: src/mapconv/materialText.ts
 #, fuzzy
 msgctxt "ground texture"
+msgid "Metal"
+msgstr "Метал"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
 msgid "Metal"
 msgstr "Метал"
 
@@ -45334,6 +45358,12 @@ msgstr "Розміщення копіює це в сценарій, тож те,
 #: src/content/keyboardLayout.ts
 #: src/lego/environment.ts
 #, fuzzy
+msgid "Plain"
+msgstr "Простий"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
 msgid "Plain"
 msgstr "Простий"
 
@@ -54649,6 +54679,12 @@ msgctxt "ground texture"
 msgid "Snow"
 msgstr "Сніг"
 
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
+msgid "Snow"
+msgstr "Сніг"
+
 #: src/mapconv/materialText.ts
 #, fuzzy
 msgctxt "ground texture"
@@ -56987,6 +57023,12 @@ msgstr "Наказує одному з юнітів місії збудуват�
 #, fuzzy
 msgid "Temperate"
 msgstr "Помірна"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
+msgid "Temperate"
+msgstr "Помірний"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy

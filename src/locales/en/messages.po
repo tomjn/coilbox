@@ -18005,6 +18005,10 @@ msgstr "Couldn't copy the link"
 msgid "Couldn't copy to the clipboard"
 msgstr "Couldn't copy to the clipboard"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Couldn't give the map its look."
+msgstr "Couldn't give the map its look."
+
 #: src/multiplayer/store.tsx
 msgid "Couldn't join {channel}"
 msgstr "Couldn't join {channel}"
@@ -19349,6 +19353,11 @@ msgid "desert"
 msgstr "desert"
 
 #: src/conquest/planets.ts
+msgid "Desert"
+msgstr "Desert"
+
+#: src/mapconv/looks.ts
+msgctxt "look of a map"
 msgid "Desert"
 msgstr "Desert"
 
@@ -28545,6 +28554,12 @@ msgstr "Longest length"
 msgid "Longest time without a kill"
 msgstr "Longest time without a kill"
 
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/LookPicker.tsx
+msgctxt "of a map"
+msgid "Look"
+msgstr "Look"
+
 #: src/mapconv/pages/components/TestPlayButton.tsx
 msgid "Look around alone"
 msgstr "Look around alone"
@@ -29717,6 +29732,11 @@ msgstr "Metal"
 
 #: src/mapconv/materialText.ts
 msgctxt "ground texture"
+msgid "Metal"
+msgstr "Metal"
+
+#: src/mapconv/looks.ts
+msgctxt "look of a map"
 msgid "Metal"
 msgstr "Metal"
 
@@ -36786,6 +36806,11 @@ msgstr "Placing this copies it into the scenario, so what you share carries the 
 
 #: src/content/keyboardLayout.ts
 #: src/lego/environment.ts
+msgid "Plain"
+msgstr "Plain"
+
+#: src/mapconv/looks.ts
+msgctxt "look of a map"
 msgid "Plain"
 msgstr "Plain"
 
@@ -44366,6 +44391,11 @@ msgctxt "ground texture"
 msgid "Snow"
 msgstr "Snow"
 
+#: src/mapconv/looks.ts
+msgctxt "look of a map"
+msgid "Snow"
+msgstr "Snow"
+
 #: src/mapconv/materialText.ts
 msgctxt "ground texture"
 msgid "Soil"
@@ -46257,6 +46287,11 @@ msgid "Tells one of the mission's units to build something, at a point or into a
 msgstr "Tells one of the mission's units to build something, at a point or into a factory queue."
 
 #: src/conquest/planets.ts
+msgid "Temperate"
+msgstr "Temperate"
+
+#: src/mapconv/looks.ts
+msgctxt "look of a map"
 msgid "Temperate"
 msgstr "Temperate"
 

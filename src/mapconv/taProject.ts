@@ -255,7 +255,7 @@ const hex = (colour: number[]) =>
  * highlights, caustics, reflection, foam, and bending what is under it by the
  * slopes of its normal map.
  */
-const NO_WATER_EFFECTS: OtherEdit[] = [
+export const NO_WATER_EFFECTS: OtherEdit[] = [
   ...[
     "ambientFactor",
     "diffuseFactor",

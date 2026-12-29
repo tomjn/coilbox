@@ -7,7 +7,7 @@
 const SECTION_GROUPS = [
   ["mapinfo", "symmetry", "size"],
   ["terrain", "metal", "starts"],
-  ["sky", "water"],
+  ["look", "sky", "water"],
   ["gameplay", "terrainTypes", "mapOptions"],
   ["playability", "files", "other"],
   [

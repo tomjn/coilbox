@@ -6,6 +6,7 @@
 
 import type { MapinfoRead } from "./bindings";
 import type { GroundDetail } from "./groundDetail";
+import { lookSky } from "./lookSkies";
 import type { TileLook } from "./mapDoc";
 import {
   COLOUR_DEFAULTS,
@@ -186,6 +187,32 @@ function changePatch(
   };
 }
 
+/** `next` without the settings that `last` set and the map has other values for by now. */
+function withoutChanged(
+  next: LookPatch,
+  last: LookPatch,
+  page: PageInfo,
+): LookPatch {
+  const has = inEffect(last, page);
+  // The sea's colours can be in a field and in the Other settings.
+  const idOf = (key: string) =>
+    IN_BOTH.find((one) => one.key === key)?.id ?? key;
+  const changed = new Set([
+    ...Object.keys(last.fields)
+      .filter((key) => !(key in has.fields))
+      .map(idOf),
+    ...last.other
+      .filter((edit) => !has.other.includes(edit))
+      .map((edit) => settingId(edit.path)),
+  ]);
+  return {
+    fields: Object.fromEntries(
+      Object.entries(next.fields).filter(([key]) => !changed.has(idOf(key))),
+    ),
+    other: next.other.filter((edit) => !changed.has(settingId(edit.path))),
+  };
+}
+
 export interface LookChange {
   put: LookPatch;
   /** Whether that changes anything. */
@@ -197,7 +224,9 @@ export interface LookChange {
 
 /**
  * The step from the look `last` to `next`, or to none. With `ground` it is about the
- * ground too. `given` is what was kept of `last`, or null for nothing.
+ * ground too. `given` is what was kept of `last`, or null for nothing. One of coilbox's own
+ * Looks only takes out what `last` did to the ground, and leaves what the author has changed
+ * since `last`.
  *
  * Without that, the settings of a map whose sea floor an import `painted` stay as they
  * are. An import's own light and sky are the same as a look's, and its water is what the
@@ -228,7 +257,15 @@ export function changeLook(
     } else if (old && !painted) base = takenOut(base, groundPatch(old), file);
   }
 
-  const patch = settings && lookPatch(settings, ground);
+  // Its light on the ground is part of its sky.
+  const setsGround = ground && !!settings && !lookSky(settings.planet);
+  const all = settings && lookPatch(settings, ground);
+  const patch =
+    all && old && lookSky(settings.planet)
+      ? withoutChanged(all, lookPatch(old, !last?.ownGround), {
+          ...{ draft, ground: detail, file },
+        })
+      : all;
   const to = patch ? withLook(base, patch) : base;
   const part = (put: LookPatch): Part => ({
     put,
@@ -236,7 +273,7 @@ export function changeLook(
     written: false,
   });
   const only = changePatch(draft, to, null);
-  const detailTo = settings ? undefined : own;
+  const detailTo = setsGround ? undefined : own;
   return {
     put: changePatch(draft, to, patch),
     changes:
@@ -250,10 +287,17 @@ export function changeLook(
       next && settings
         ? {
             tileLook: next,
-            sky: part(lookPatch(settings, false)),
-            ground: ground
+            // Of a Look that is all of it, but for what it left.
+            sky: part(
+              patch && lookSky(settings.planet)
+                ? patch
+                : lookPatch(settings, false),
+            ),
+            ground: setsGround
               ? { ...part(groundPatch(settings)), detail: own }
-              : (known?.ground ?? null),
+              : ground
+                ? null
+                : (known?.ground ?? null),
           }
         : null,
   };

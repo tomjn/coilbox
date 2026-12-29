@@ -22202,6 +22202,11 @@ msgstr "Kan de link niet kopiëren"
 msgid "Couldn't copy to the clipboard"
 msgstr "Kan niet naar het klembord kopiëren"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Couldn't give the map its look."
+msgstr "Kan de kaart het uiterlijk niet geven."
+
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "Couldn't join {channel}"
@@ -23848,6 +23853,12 @@ msgstr "woestijn"
 
 #: src/conquest/planets.ts
 #, fuzzy
+msgid "Desert"
+msgstr "Woestijn"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
 msgid "Desert"
 msgstr "Woestijn"
 
@@ -35169,6 +35180,13 @@ msgstr "Maximale lengte"
 msgid "Longest time without a kill"
 msgstr "Langste tijd zonder vernietiging"
 
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/LookPicker.tsx
+#, fuzzy
+msgctxt "of a map"
+msgid "Look"
+msgstr "Uiterlijk"
+
 #: src/mapconv/pages/components/TestPlayButton.tsx
 #, fuzzy
 msgid "Look around alone"
@@ -36606,6 +36624,12 @@ msgstr "Metaal"
 #: src/mapconv/materialText.ts
 #, fuzzy
 msgctxt "ground texture"
+msgid "Metal"
+msgstr "Metaal"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
 msgid "Metal"
 msgstr "Metaal"
 
@@ -45336,6 +45360,12 @@ msgstr "Door dit te plaatsen wordt het in het scenario gekopieerd, zodat wat je 
 #, fuzzy
 msgid "Plain"
 msgstr "Gewoon"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
+msgid "Plain"
+msgstr "Eenvoudig"
 
 #: src/lego/pages/components/GuidesPopover.tsx
 #, fuzzy
@@ -54649,6 +54679,12 @@ msgctxt "ground texture"
 msgid "Snow"
 msgstr "Sneeuw"
 
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
+msgid "Snow"
+msgstr "Sneeuw"
+
 #: src/mapconv/materialText.ts
 #, fuzzy
 msgctxt "ground texture"
@@ -56985,6 +57021,12 @@ msgstr "Laat een van de eenheden van de missie iets bouwen, op een punt of in de
 
 #: src/conquest/planets.ts
 #, fuzzy
+msgid "Temperate"
+msgstr "Gematigd"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
 msgid "Temperate"
 msgstr "Gematigd"
 
