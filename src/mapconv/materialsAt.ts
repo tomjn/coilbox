@@ -47,7 +47,7 @@ export interface GroundParts {
 
 /** Coilbox's own materials that are metal, by their ids, which are their kinds. A picture that
  *  the author added is not known to be metal. */
-export const METAL: readonly MaterialKind[] = ["metal"];
+export const METAL: readonly MaterialKind[] = ["metal", "metalRibs"];
 
 /** The materials of a ground, without its heights and tiles. */
 export type LaidMaterials = Omit<GroundParts, "heights" | "tiles">;

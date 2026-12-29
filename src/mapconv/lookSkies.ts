@@ -112,13 +112,13 @@ export const LOOK_SKIES = {
     groundDiffuseColor: "#c0ccdf",
     groundSpecularColor: "#1a1a1a",
     groundShadowDensity: "0.8",
-    // Chosen in a game, which multiplies the plates under the water by these. They are dark
-    // already, so darker water than this is black there.
+    // Chosen in a game, which multiplies the ribbed metal under the water by these. It is
+    // dark already, so darker water than this is nearly black there.
     waterSurfaceColor: "#146661",
     waterSurfaceAlpha: "0.6",
     waterAbsorb: ["0.001", "0.003", "0.003"],
-    waterBaseColor: "#268582",
-    waterMinColor: "#1a6663",
+    waterBaseColor: "#3dd5d0",
+    waterMinColor: "#2aa39e",
     ...SAFE_WATER,
   },
 } satisfies Record<string, LookSky>;

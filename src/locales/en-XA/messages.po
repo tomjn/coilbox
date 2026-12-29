@@ -40750,6 +40750,11 @@ msgstr ""
 msgid "RGB colour, with the team-colour mask packed into its alpha. This is <0>{colourName}</0>, what the unit is painted with."
 msgstr ""
 
+#: src/mapconv/materialText.ts
+msgctxt "ground texture"
+msgid "Ribbed metal"
+msgstr ""
+
 #: src/mapconv/ownTiles/names.ts
 msgid "Ridge"
 msgstr ""

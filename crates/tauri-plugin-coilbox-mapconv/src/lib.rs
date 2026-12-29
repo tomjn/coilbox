@@ -34,6 +34,7 @@ mod mapinfo;
 mod mapinfo_read;
 mod mapinfo_settings;
 mod mapinfo_write;
+mod material_cells;
 mod material_ground;
 mod materials;
 mod metal_image;
@@ -1473,6 +1474,9 @@ fn prepare(
     if let Some(materials) = &materials {
         materials.check()?;
     }
+    let laid = materials.iter().flat_map(|all| all.laid());
+    let painted = patches.iter().flat_map(|patches| patches.painted_with());
+    material_ground::check_cells(laid.chain(painted))?;
     let sea_floor = look.as_ref().and_then(|look| look.sea_floor.as_ref());
     if let Some(sea) = sea_floor {
         sea.paint.check()?;

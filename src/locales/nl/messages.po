@@ -50195,6 +50195,12 @@ msgstr "Herschrijven…"
 msgid "RGB colour, with the team-colour mask packed into its alpha. This is <0>{colourName}</0>, what the unit is painted with."
 msgstr "RGB-kleur, met het teamkleurmasker in het alfakanaal. Dit is <0>{colourName}</0>, waarmee de eenheid geverfd is."
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Ribbed metal"
+msgstr "Geribbeld metaal"
+
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Ridge"

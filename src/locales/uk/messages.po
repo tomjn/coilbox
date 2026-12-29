@@ -50195,6 +50195,12 @@ msgstr "Переписування…"
 msgid "RGB colour, with the team-colour mask packed into its alpha. This is <0>{colourName}</0>, what the unit is painted with."
 msgstr "Колір RGB із маскою кольору команди в альфа-каналі. Це <0>{colourName}</0>, яким фарбується юніт."
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Ribbed metal"
+msgstr "Ребристий метал"
+
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Ridge"

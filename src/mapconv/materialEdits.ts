@@ -24,13 +24,17 @@ import {
   RULES,
   type RuleName,
 } from "./mapDoc";
+import { CELLS } from "./materialCells";
 import { materialName } from "./materialText";
 import { withSculpting, withStrokes } from "./strokeHeights";
 import { normalRot } from "./symmetry";
 import type { NewStrokes } from "./useStrokes";
 
-/** Elmos that a new material's picture covers. One of coilbox's own has a pixel for each. */
-export const MATERIAL_SIZE = 512;
+/** Elmos that a new material's picture covers. */
+const MATERIAL_SIZE = 512;
+/** Those that the picture of Metal covers, which is larger because it has cells. Each of
+ *  coilbox's own has a pixel for each elmo. */
+const METAL_SIZE = 2048;
 
 /** Coilbox's own, in the order they are shown, each with its kind of ground detail. */
 const BUILT_IN: Record<MaterialKind, Detail> = {
@@ -42,6 +46,7 @@ const BUILT_IN: Record<MaterialKind, Detail> = {
   snow: "ground",
   seabed: "shore",
   metal: "none",
+  metalRibs: "none",
 };
 export const MATERIAL_KINDS = Object.keys(BUILT_IN) as MaterialKind[];
 
@@ -54,7 +59,23 @@ export const builtInMaterial = (
   picture: string,
 ): Material => ({
   ...{ id: kind, builtIn: kind, picture },
-  ...{ tileSize: MATERIAL_SIZE, angle: 0, detail: BUILT_IN[kind] },
+  ...{ tileSize: kind === "metal" ? METAL_SIZE : MATERIAL_SIZE, angle: 0 },
+  detail: BUILT_IN[kind],
+  ...(kind === "metal" && { cells: CELLS }),
+});
+
+/** Whether it is a copy of the Metal that coilbox had before its picture had cells (#7452). */
+export const isFormerMetal = ({ id, builtIn, cells }: Material): boolean =>
+  id === "metal" && builtIn === "metal" && cells === undefined;
+
+/** A copy of the Metal from before with the picture of `first`, the one of today. The author's
+ *  own angle and detail stay, and so does how large the plates are, by a size that the author
+ *  changed. The detail was Rock at first. */
+const renewed = (former: Material, first: Material): Material => ({
+  ...former,
+  ...{ picture: first.picture, cells: first.cells },
+  tileSize: (former.tileSize * METAL_SIZE) / MATERIAL_SIZE,
+  detail: former.detail === "rock" ? first.detail : former.detail,
 });
 
 export const addedMaterial = (name: string, picture: string): Material => ({
@@ -64,6 +85,43 @@ export const addedMaterial = (name: string, picture: string): Material => ({
 
 export const materialsOf = (doc: MapDoc): Material[] =>
   doc.materials?.list ?? [];
+
+/** The material with this id that the document has. A Metal from before that is not on the map
+ *  counts as none, so that who puts Metal on the map again gets the one of today. */
+export function listedMaterial(doc: MapDoc, id: string): Material | undefined {
+  const own = materialsOf(doc).find((one) => one.id === id);
+  return own && isFormerMetal(own) && !isMaterialUsed(doc, id)
+    ? undefined
+    : own;
+}
+
+/** One of coilbox's own for a document that has not got it. `picture` is the project's copy. */
+export function newMaterial(
+  doc: MapDoc,
+  kind: MaterialKind,
+  picture: string,
+): Material {
+  const first = builtInMaterial(kind, picture);
+  const own = materialsOf(doc).find(({ id }) => id === kind);
+  return own && isFormerMetal(own) ? renewed(own, first) : first;
+}
+
+/** The document with the picture of `first` in place of a Metal from before, on the map too. */
+export const withRenewed = (
+  doc: MapDoc,
+  first: Material | undefined,
+): MapDoc => {
+  const own = materialsOf(doc).find(({ id }) => id === first?.id);
+  return first && own && isFormerMetal(own)
+    ? {
+        ...doc,
+        materials: {
+          ...doc.materials,
+          list: listWith(doc, renewed(own, first)),
+        },
+      }
+    : doc;
+};
 
 /** The material that covers the author's ground. */
 export const coverOf = (doc: MapDoc): Material | undefined =>
@@ -106,7 +164,15 @@ export function usedMaterials(doc: MapDoc): Material[] {
 /** Whether it is one of coilbox's own that the author changed nothing about. */
 function isAsAtFirst(material: Material): boolean {
   if (!isMaterialKind(material.id)) return false;
-  const first = builtInMaterial(material.id, material.picture);
+  const now = builtInMaterial(material.id, material.picture);
+  const { cells: _, ...rest } = now;
+  const first: Record<string, unknown> = isFormerMetal(material)
+    ? {
+        ...{ ...rest, tileSize: MATERIAL_SIZE },
+        // It was Rock at first and None after.
+        detail: material.detail === "rock" ? "rock" : now.detail,
+      }
+    : now;
   const keys = new Set([...Object.keys(first), ...Object.keys(material)]);
   return [...keys].every((key) => first[key] === material[key]);
 }
@@ -158,10 +224,19 @@ const listWith = (doc: MapDoc, material: Material): Material[] => {
     : [...list, material];
 };
 
+/** Whether the list has a material with the id of this one, and not as a Metal from before in
+ *  place of the one of today. */
+const isListed = (doc: MapDoc, material: Material): boolean =>
+  materialsOf(doc).some(
+    (one) =>
+      one.id === material.id &&
+      (!isFormerMetal(one) || isFormerMetal(material)),
+  );
+
 /** The document with the material in the list where it has none with that id. The next change
  *  has to use it. */
 export const withListed = (doc: MapDoc, material: Material): MapDoc =>
-  materialsOf(doc).some(({ id }) => id === material.id)
+  isListed(doc, material)
     ? doc
     : {
         ...doc,
@@ -196,14 +271,13 @@ export function paintWith(
     ...others,
     ...(Object.keys(squares).length > 0 && { order, paint: squares }),
   };
-  const list = materialsOf(doc);
-  const isNew = material && !list.some(({ id }) => id === material.id);
+  const isNew = material && !isListed(doc, material);
   return withMaterials(
     {
       ...rest,
       ...(Object.keys(next).length > 0 && { strokes: next }),
     } as MapDoc,
-    isNew ? [...list, material] : list,
+    isNew ? listWith(doc, material) : materialsOf(doc),
     doc.materials?.cover,
   );
 }
@@ -371,8 +445,11 @@ export function removeMaterial(
 
 /** A material as Compile takes it, with what the author sees it called. */
 const sent = (material: Material) => {
-  const { id, picture, tileSize, angle } = material;
-  return { id, name: materialName(material), picture, tileSize, angle };
+  const { id, picture, tileSize, angle, cells } = material;
+  return {
+    ...{ id, name: materialName(material), picture, tileSize, angle },
+    ...(cells !== undefined && { cells }),
+  };
 };
 
 /** What Compile lays on the author's ground: its cover and the rules, each with the materials

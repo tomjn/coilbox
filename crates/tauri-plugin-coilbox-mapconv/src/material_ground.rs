@@ -7,13 +7,14 @@
 use std::path::{Path, PathBuf};
 use std::thread;
 
-use image::RgbImage;
+use image::{imageops, RgbImage};
 use serde::{Deserialize, Serialize};
 
 use crate::auto_ground::{AutoGround, Rules};
 use crate::ground_pass::{stamp, Keys, Layer, MapHeights};
 use crate::ground_picture::{Ground, SOLID};
 use crate::heightmap;
+use crate::material_cells::{cell_at, CELLS};
 use crate::patch_ground::{origin, sin_cos};
 use crate::project::TOO_MANY_PIXELS;
 use crate::strokes::{self, Kind, Squares};
@@ -39,6 +40,10 @@ pub struct Material {
     pub tile_size: f64,
     /// Degrees clockwise, seen from above with north up.
     pub angle: f64,
+    /// How many cells its picture has along each side, or none for a picture that repeats. The
+    /// project's file can have any number, and only 16 can be drawn.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cells: Option<f64>,
     /// What the author sees it called. No file depends on it.
     #[serde(default, skip_serializing)]
     pub name: Option<String>,
@@ -86,10 +91,14 @@ impl Material {
     }
 
     pub(crate) fn check(&self) -> Result<(), String> {
-        if self.tile_size.is_finite() && self.tile_size > 0.0 && self.angle.is_finite() {
-            Ok(())
-        } else {
-            Err(self.fail("its size or angle cannot be used."))
+        if !(self.tile_size.is_finite() && self.tile_size > 0.0 && self.angle.is_finite()) {
+            return Err(self.fail("its size or angle cannot be used."));
+        }
+        match self.cells {
+            Some(cells) if cells != f64::from(CELLS) => Err(self.fail(format_args!(
+                "it has {cells} cells along each side of its picture, and can only have {CELLS}."
+            ))),
+            _ => Ok(()),
         }
     }
 
@@ -105,12 +114,33 @@ impl Material {
                 self.picture
             )));
         }
+        if self.cells.is_some() && !(width == height && width.is_multiple_of(CELLS)) {
+            return Err(self.fail(format_args!(
+                "{} is {width} × {height}px, and cannot be cut into {CELLS} by {CELLS} cells. \
+                 It must be square, with sides that divide by {CELLS}.",
+                self.picture
+            )));
+        }
         let picture = crate::open_source(&file).map_err(|e| self.fail(e))?;
         Ok(Pattern::new(
             picture.into_rgb8(),
             self.tile_size,
             self.angle,
+            self.cells.is_some(),
         ))
+    }
+}
+
+/// Refuses a second material with cells among those on a map, because the 3D view can only
+/// draw one.
+pub(crate) fn check_cells<'a>(all: impl Iterator<Item = &'a Material>) -> Result<(), String> {
+    let mut with_cells = all.filter(|material| material.cells.is_some());
+    let first = with_cells.next().map(|material| &material.id);
+    match with_cells.find(|material| Some(&material.id) != first) {
+        Some(second) => {
+            Err(second.fail("another material on the map has cells too, and only one can."))
+        }
+        None => Ok(()),
     }
 }
 
@@ -120,24 +150,35 @@ pub(crate) struct Pattern {
     pixels: RgbImage,
     /// The elmos that it covers before it is turned.
     size: (f64, f64),
+    /// Whether it is a grid of cells, one of which shows at each place, and does not repeat.
+    has_cells: bool,
     sin: f64,
     cos: f64,
 }
 
 impl Pattern {
-    fn new(pixels: RgbImage, tile_size: f64, angle: f64) -> Self {
+    fn new(pixels: RgbImage, tile_size: f64, angle: f64, has_cells: bool) -> Self {
         let (width, height) = pixels.dimensions();
         let size = (tile_size, tile_size * f64::from(height) / f64::from(width));
         let side = |pixels: u32, elmos: f64| f64::from(pixels).min(elmos.ceil()) as u32;
         let small = (side(width, size.0), side(height, size.1));
         let (sin, cos) = sin_cos(angle);
         Self {
-            pixels: if small == (width, height) {
+            pixels: if has_cells {
+                let own = width / CELLS;
+                let small = side(own, tile_size / f64::from(CELLS));
+                if small == own {
+                    pixels
+                } else {
+                    smaller_cells(&pixels, small)
+                }
+            } else if small == (width, height) {
                 pixels
             } else {
                 mean(&pixels, small)
             },
             size,
+            has_cells,
             sin,
             cos,
         }
@@ -146,16 +187,24 @@ impl Pattern {
     /// The colour of the ground at a pixel of the whole map.
     pub fn at(&self, x: u32, y: u32) -> [f64; 3] {
         let (x, z) = (f64::from(x) + 0.5, f64::from(y) + 0.5);
-        let (width, height) = self.pixels.dimensions();
+        let across = x * self.cos + z * self.sin;
+        let down = z * self.cos - x * self.sin;
         // The pixels on both sides of the place, and how far it is from the first.
-        let along = |elmos: f64, size: f64, pixels: u32| {
-            let at = (elmos / size).rem_euclid(1.0) * f64::from(pixels) - 0.5;
-            let first = at.floor();
-            let on = |at: f64| (at as i64).rem_euclid(i64::from(pixels)) as u32;
-            (on(first), on(first + 1.0), at - first)
+        let ((west, east, across), (north, south, down)) = if self.has_cells {
+            self.in_cell(across, down)
+        } else {
+            let (width, height) = self.pixels.dimensions();
+            let along = |elmos: f64, size: f64, pixels: u32| {
+                let at = (elmos / size).rem_euclid(1.0) * f64::from(pixels) - 0.5;
+                let first = at.floor();
+                let on = |at: f64| (at as i64).rem_euclid(i64::from(pixels)) as u32;
+                (on(first), on(first + 1.0), at - first)
+            };
+            (
+                along(across, self.size.0, width),
+                along(down, self.size.1, height),
+            )
         };
-        let (west, east, across) = along(x * self.cos + z * self.sin, self.size.0, width);
-        let (north, south, down) = along(z * self.cos - x * self.sin, self.size.1, height);
         let pixel = |x, y| self.pixels.get_pixel(x, y).0.map(f64::from);
         let mix = |a: [f64; 3], b: [f64; 3], share: f64| -> [f64; 3] {
             std::array::from_fn(|n| a[n] + (b[n] - a[n]) * share)
@@ -166,6 +215,48 @@ impl Pattern {
             down,
         )
     }
+
+    /// The columns and rows of pixels round a place in the cell that shows there, held to the
+    /// inside of that cell. The place is in elmos as the material lies.
+    fn in_cell(&self, across: f64, down: f64) -> (Beside, Beside) {
+        let cells = f64::from(CELLS);
+        // Whole numbers here are the sides of cells, as `materialCells.ts` has it.
+        let (across, down) = (across * cells / self.size.0, down * cells / self.size.0);
+        let (column, row) = (across.floor(), down.floor());
+        let cell = cell_at(column as i32, row as i32);
+        let side = self.pixels.width() / CELLS;
+        let along = |part: f64, cell: u32| {
+            let at = part * f64::from(side) - 0.5;
+            let first = at.floor();
+            let on = |at: f64| cell * side + at.clamp(0.0, f64::from(side - 1)) as u32;
+            (on(first), on(first + 1.0), at - first)
+        };
+        (
+            along(across - column, cell % CELLS),
+            along(down - row, cell / CELLS),
+        )
+    }
+}
+
+/// The pixels on both sides of a place, and how far it is from the first.
+type Beside = (u32, u32, f64);
+
+/// A grid of cells with `side` pixels along each, made smaller one at a time, so that none has
+/// a colour of the one beside it in the picture.
+fn smaller_cells(picture: &RgbImage, side: u32) -> RgbImage {
+    let own = picture.width() / CELLS;
+    let mut small = RgbImage::new(side * CELLS, side * CELLS);
+    for (column, row) in (0..CELLS * CELLS).map(|n| (n % CELLS, n / CELLS)) {
+        let cell = imageops::crop_imm(picture, column * own, row * own, own, own).to_image();
+        let cell = mean(&cell, (side, side));
+        imageops::replace(
+            &mut small,
+            &cell,
+            (column * side).into(),
+            (row * side).into(),
+        );
+    }
+    small
 }
 
 /// `picture` at a smaller size, each pixel the mean of those it stands for. One that is on the

@@ -1,4 +1,4 @@
-//! The pictures of ground materials (issue #7358): the eight that coilbox comes with, and the
+//! The pictures of ground materials (issue #7358): the nine that coilbox comes with, and the
 //! copies that a project keeps in `.materials/`. A project has a copy of coilbox's own too, so
 //! that a later coilbox with another Sand does not change its map.
 
@@ -18,7 +18,7 @@ mod paint;
 pub const FOLDER: &str = ".materials";
 
 /// Raise this when a small picture would be another than before.
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 
 /// The side of a small picture. It is a piece at full size, because all of a picture that has
 /// nothing in it that stands out is one colour from afar.
@@ -36,10 +36,11 @@ pub enum Kind {
     Snow,
     Seabed,
     Metal,
+    MetalRibs,
 }
 
 impl Kind {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 9] = [
         Self::Grass,
         Self::DryGrass,
         Self::Soil,
@@ -48,6 +49,7 @@ impl Kind {
         Self::Snow,
         Self::Seabed,
         Self::Metal,
+        Self::MetalRibs,
     ];
 
     /// Its picture, the same on every computer.
@@ -61,8 +63,12 @@ impl Kind {
             Self::Snow => paint::snow(),
             Self::Seabed => paint::seabed(),
             Self::Metal => paint::metal(),
+            Self::MetalRibs => paint::metal_ribs(),
         };
-        let side = paint::SIDE as u32;
+        let side = match self {
+            Self::Metal => paint::METAL_SIDE,
+            _ => paint::SIDE,
+        } as u32;
         RgbImage::from_raw(side, side, bytes).expect("there are bytes for each pixel")
     }
 
@@ -83,9 +89,14 @@ impl Kind {
         }
         std::fs::create_dir_all(cache)
             .map_err(|e| format!("could not create {}: {e}", cache.display()))?;
-        // From the middle of a plate, so that Metal shows where plates meet.
+        let (left, top) = match self {
+            // One whole cell with no rust, and of those one with plates of several tones.
+            Self::Metal => (9 * SMALL, 0),
+            // From the middle of a panel, so that Ribbed metal shows where panels meet.
+            _ => (SMALL / 2, SMALL / 2),
+        };
         let mut picture = self.picture();
-        let piece = imageops::crop(&mut picture, SMALL / 2, SMALL / 2, SMALL, SMALL).to_image();
+        let piece = imageops::crop(&mut picture, left, top, SMALL, SMALL).to_image();
         coilbox_portable::write_replacing(&written, &png(&piece)?)
             .map_err(|e| format!("could not write {}: {e}", written.display()))
     }

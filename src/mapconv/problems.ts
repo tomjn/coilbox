@@ -125,7 +125,8 @@ export interface ProblemInputs {
   tileFaults?: TileFault[];
   /** The patches whose pictures cannot be read. */
   patchFaults?: PatchFault[];
-  /** The ground materials that show on the map and cannot be read. */
+  /** The ground materials that show on the map and cannot be used: the picture cannot be read
+   *  or cannot be cut into its cells, or another material has cells too. */
   materialFaults?: MaterialFault[];
   /** Why a square of what was sculpted cannot be read, by its key. */
   strokeFaults?: Record<string, string>;

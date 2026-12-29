@@ -280,7 +280,7 @@ The same ground always gets the same gullies.
 Some ground keeps its shape:
 
 - Ground under water stays as it is, and the waterline does not move.
-- Metal does not wear. It counts where at least half of the ground shows the Metal material, whether from the cover, a rule of [Automatic ground](#automatic-ground), a ramp, a path or paint. A picture of your own always wears, whatever it shows.
+- Metal does not wear. It counts where at least half of the ground shows Metal or Ribbed metal, whether from the cover, a rule of [Automatic ground](#automatic-ground), a ramp, a path or paint. A picture of your own always wears, whatever it shows.
 - Terrain tiles keep their own heights, and ramps and paths stay on top.
 - Ground of up to 22.5 degrees never gets steeper than that, which a hovercraft with the engine's default `maxSlope` of 15 can climb. Steeper ground can get steeper still. The flat top of a cliff stays flat.
 
@@ -732,7 +732,7 @@ A look sets the ground, the sky, the fog, the sun and the water of the map in on
 | Temperate | Grass | Rock | Soil | Sea bed | Blue sky and blue water |
 | Desert | Sand | Rock | Sand | Sea bed | Pale sky, a low warm sun and green water |
 | Snow | Snow | Rock | Rock | Sea bed | Cold light and dark water |
-| Metal | Metal | Metal | Metal | Metal | Nearly black sky and dark water |
+| Metal | Metal | Ribbed metal | Metal | Ribbed metal | Nearly black sky and dark water |
 
 You can change any part afterwards in its own section: [Materials](#materials), [Automatic ground](#automatic-ground), Sky and light, and Water. No look is marked as chosen once the map differs from it.
 
@@ -742,11 +742,14 @@ You can change any part afterwards in its own section: [Materials](#materials), 
 - Another look replaces what the last look or World set. If you have changed a part since then, such as the cover or the fog colour, that part stays as you have it. A rule that you turned off stays off.
 - Plain takes the look's sky and water out and brings your own back.
 - A look and a World in Sky and light set the same sky, fog and water, so the one you pick last counts. A World leaves the ground of a look alone.
+- A map made with an earlier coilbox has the old Metal, which was one small pattern. Pick the Metal look to get the plates of today, also where you painted Metal. The angle and the ground detail that you set stay, and so does how large you made the plates.
 - The water of a look does no damage, and there is no water past the edge of the map. The sea floor under it is your own ground, so Paint the sea floor is not there.
 
 ### Materials
 
-A material is a small picture that repeats over the ground. Coilbox has eight: Grass, Dry grass, Soil, Sand, Rock, Snow, Sea bed and Metal. You can add pictures of your own.
+A material is a small picture that repeats over the ground. Coilbox has nine: Grass, Dry grass, Soil, Sand, Rock, Snow, Sea bed, Metal and Ribbed metal. You can add pictures of your own.
+
+Metal is a floor of plates of many sizes, with patches of rust that run on over several of them. It does not repeat, however large the map is. Ribbed metal is darker, and suits slopes. Neither wears under [Weather](#weather).
 
 To cover the ground with one:
 
@@ -757,9 +760,9 @@ The cover stays until you choose another one or None. It goes over your ground p
 
 Select a material in the list to change it:
 
-- Tile size is how many elmos of ground the picture's width covers. One pixel of the ground picture is one elmo, so a picture 512 pixels wide is sharpest at 512.
+- Tile size is how many elmos of ground the picture's width covers. One pixel of the ground picture is one elmo, so a picture 512 pixels wide is sharpest at 512. The picture of Metal is 2048 pixels wide.
 - Angle turns it clockwise, in degrees, as seen from above with north up.
-- Ground detail is the kind of detail that goes with it: rock, pebbles, ground, shore or none. It counts wherever the material shows. Metal has none, so its plates stay plain.
+- Ground detail is the kind of detail that goes with it: rock, pebbles, ground, shore or none. It counts wherever the material shows. Metal and Ribbed metal have none, so their plates stay plain.
 
 Shore has small stones, which suit a beach. A whole map of them would show that they repeat. So a material with Shore that covers the map gets Ground instead.
 
@@ -769,9 +772,9 @@ The first picture always starts at the north west corner of the map. If you add 
 
 Add material takes a PNG, BMP, TGA, JPEG or TIFF. It works best with a picture made to repeat, because the edges of any other one show as lines. A picture with more pixels than the map's ground picture is refused. Remove takes one that you added out of the list. If it covers the map, is painted on it or is that of a ramp or path, coilbox asks which material goes in its place.
 
-Coilbox keeps a copy of each material that you use, add or change in `.materials/` in the project folder, which is not part of the map's package. So you can move the project to another computer, and a later coilbox with another Sand does not change your map. A copy that you no longer use stays until you next open the project, so that undo works. If a copy that shows on the map cannot be read, the problems list names it and Compile stops.
+Coilbox keeps a copy of each material that you use, add or change in `.materials/` in the project folder, which is not part of the map's package. So you can move the project to another computer, and a later coilbox with another Sand does not change your map. An old Metal that is on the map stays until you pick the Metal look. If it is not on the map, choosing Metal brings the one of today. A copy that you no longer use stays until you next open the project, so that undo works. If a copy that shows on the map cannot be read, the problems list names it and Compile stops.
 
-The picture of a material can also be a grid of 16 by 16 cells, which has `"cells": 16` in `coilbox-map.json`. The map then shows one of the 256 cells at each place, so that the ground does not repeat. A row of the picture is a state, which says which corners of the cell are rusty, and the 16 cells of a row are its designs. The picture has to be square, with sides that divide by 16, and only one material on a map can have cells. If one cannot be used, the 3D view repeats its whole picture, the problems list says why and Compile stops. None of coilbox's own materials has cells yet.
+The picture of a material can also be a grid of 16 by 16 cells, which has `"cells": 16` in `coilbox-map.json`. The map then shows one of the 256 cells at each place, so that the ground does not repeat. A row of the picture is a state, which says which corners of the cell are rusty, and the 16 cells of a row are its designs. The picture has to be square, with sides that divide by 16, and only one material on a map can have cells. If one cannot be used, the 3D view repeats its whole picture, the problems list says why and Compile stops. Of coilbox's own, Metal has cells.
 
 Compile writes the covered ground to `coilbox-ground.png`.
 

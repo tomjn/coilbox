@@ -50195,6 +50195,12 @@ msgstr "書き直し中…"
 msgid "RGB colour, with the team-colour mask packed into its alpha. This is <0>{colourName}</0>, what the unit is painted with."
 msgstr "チームカラーのマスクをアルファに格納した RGB カラー。これがユニットの塗装に使われる <0>{colourName}</0> です。"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Ribbed metal"
+msgstr "リブ付き金属"
+
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Ridge"

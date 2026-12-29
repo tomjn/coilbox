@@ -619,7 +619,7 @@ impl Placed {
     }
 
     /// The materials that lie on the patches.
-    fn painted_with(&self) -> Vec<&Material> {
+    pub(crate) fn painted_with(&self) -> Vec<&Material> {
         let materials = self.layers().materials(&self.materials);
         materials
             .into_iter()

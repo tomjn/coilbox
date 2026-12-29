@@ -7,10 +7,12 @@ import { errorText } from "@/lib/helpers";
 import { type MaterialKind, mcBuiltInMaterials } from "../../bindings";
 import type { MapDoc, Material } from "../../mapDoc";
 import {
-  builtInMaterial,
+  isFormerMetal,
   isMaterialKind,
+  listedMaterial,
   MATERIAL_KINDS,
   materialsOf,
+  newMaterial,
 } from "../../materialEdits";
 import type { MaterialsState } from "../../useMaterials";
 
@@ -19,7 +21,7 @@ export function allMaterials(doc: MapDoc): Material[] {
   const list = materialsOf(doc);
   return [
     ...MATERIAL_KINDS.map(
-      (kind) => list.find(({ id }) => id === kind) ?? builtInMaterial(kind, ""),
+      (kind) => listedMaterial(doc, kind) ?? newMaterial(doc, kind, ""),
     ),
     ...list.filter(({ id }) => !isMaterialKind(id)),
   ];
@@ -49,11 +51,13 @@ function useBuiltInPictures() {
 /** Draws the small picture of a material. `error` is why coilbox's own cannot be read. */
 export function useMaterialThumbs(pictures: MaterialsState["pictures"]) {
   const builtIn = useBuiltInPictures();
-  const sourceOf = ({ id, picture }: Material) => {
+  const sourceOf = (material: Material) => {
+    const { id, picture } = material;
     const read = pictures.get(picture);
     if (typeof read === "string") return null;
-    // The whole picture made this small is one flat colour.
-    if (isMaterialKind(id) && builtIn.pictures)
+    // The whole picture made this small is one flat colour. That of a Metal from before is
+    // still what the map shows.
+    if (isMaterialKind(id) && !isFormerMetal(material) && builtIn.pictures)
       return mapconvThumbUrl(builtIn.pictures[id]);
     return read?.image.src ?? null;
   };
