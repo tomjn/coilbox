@@ -8,7 +8,7 @@ use std::fs::File;
 use std::io::BufReader;
 use std::ops::Range;
 use std::path::Path;
-use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::mpsc::{channel, sync_channel, Receiver, Sender, SyncSender};
 use std::thread;
 
 use super::Layer;
@@ -73,28 +73,30 @@ fn copy<'a>(
 }
 
 impl Redraw<'_> {
-    /// Reads the author's rows that are drawn again into `band`, and sends it on. Answers what
-    /// all of the author's ground is like where that is wanted.
+    /// Reads the author's rows that are drawn again into `band`, and sends it on. Where it is
+    /// wanted what all of the author's ground is like, that goes to `seen`, a line of the smaller
+    /// squares of `mip_levels.rs` at a time.
     fn read_author<'a>(
         &self,
         mut reader: Reader,
         band: &'a mut [u8],
         channels: usize,
         done: &Sender<&'a mut [u8]>,
+        seen: &SyncSender<Vec<u8>>,
         cancel: &Cancel,
-    ) -> Option<Prints> {
+    ) -> Option<()> {
         let own = reader.info().color_type.samples();
         let line = self.size.0 as usize * channels;
         let first = self.again.start * SQUARE;
         let end = first + band.len() / line;
-        let mut band = Some(band);
-        let mut prints = Prints::new();
-        let mut held = Vec::new();
         let last = if self.prints {
             self.size.1 as usize
         } else {
             end
         };
+        let squares = line * mip_levels::SQUARE;
+        let mut band = Some(band);
+        let mut held = Vec::new();
         for y in 0..last {
             let read = next(&mut reader, cancel)?;
             let from = held.len();
@@ -110,14 +112,14 @@ impl Redraw<'_> {
             if y + 1 == end {
                 done.send(band.take()?).ok()?;
             }
-            if !self.prints || held.len() == line * mip_levels::SQUARE {
-                if self.prints {
-                    prints.extend(mip_levels::prints_of(&held, channels));
-                }
+            if !self.prints {
                 held.clear();
+            } else if held.len() == squares {
+                seen.send(std::mem::replace(&mut held, Vec::with_capacity(squares)))
+                    .ok()?;
             }
         }
-        Some(prints)
+        Some(())
     }
 
     /// Draws the `layers` on the rows, writes the picture and answers it, with what the author's
@@ -167,8 +169,15 @@ impl Redraw<'_> {
                 }
                 copy(&mut old, south, line, &south_done, cancel)
             });
-            let reading =
-                scope.spawn(move || self.read_author(author, band, channels, &band_read, cancel));
+            // A few at a time, or they could fill the memory.
+            let (seen, to_print) = sync_channel::<Vec<u8>>(4);
+            let printing = scope.spawn(move || {
+                let prints = to_print.iter();
+                let prints = prints.flat_map(|rows| mip_levels::prints_of(&rows, channels));
+                prints.collect::<Prints>()
+            });
+            let reading = scope
+                .spawn(move || self.read_author(author, band, channels, &band_read, &seen, cancel));
             let drawing = scope.spawn(move || {
                 // Without it the author's ground could not be read, which `reading` answers.
                 let Ok(band) = to_draw.recv() else {
@@ -196,7 +205,10 @@ impl Redraw<'_> {
                 written,
                 drawing.join().expect(joined),
                 copying.join().expect(joined),
-                reading.join().expect(joined),
+                reading
+                    .join()
+                    .expect(joined)
+                    .and(printing.join().expect(joined).into()),
             )
         });
         let put = |prints| {
