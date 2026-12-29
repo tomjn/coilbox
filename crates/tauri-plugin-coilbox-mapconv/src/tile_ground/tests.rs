@@ -62,6 +62,24 @@ pub(crate) fn add(
     .unwrap();
 }
 
+/// Adds a level tile that carries the distribution `detail`.
+pub(crate) fn carry(
+    project: &Path,
+    id: &str,
+    size: (u32, u32),
+    detail: impl Fn(u32, u32) -> [u8; 4],
+) {
+    add(project, id, size, (20.0, 20.0), |x, y| art(3, x, y));
+    let folder = project.join(".tiles/demo");
+    let file = format!("{id}.distribution.png");
+    RgbaImage::from_fn(size.0 / 8, size.1 / 8, |x, y| Rgba(detail(x, y)))
+        .save(folder.join(&file))
+        .unwrap();
+    let mut set = tile_set::read(&folder).unwrap();
+    set.tiles.last_mut().unwrap().distribution = Some(file);
+    tile_set::write(&folder, &set).unwrap();
+}
+
 /// A project with ground from 0 to 100 elmos and two tiles: `hill`, 256 square and from
 /// 10 to 50 high, and `flat`, 128 square at 20.
 pub(crate) fn project() -> PathBuf {
