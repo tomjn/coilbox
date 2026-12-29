@@ -819,7 +819,7 @@ Each rule has these fields:
 - In groups is how much they gather. At 0 they are spread evenly, and at 100 there is bare land between the groups.
 - Slope from and Slope to are in degrees. Height from and Height to are in elmos above the water. Leave a height empty for no limit.
 - Near a cliff keeps the features at the foot of cliffs, up to this far from it. Leave it empty to have them everywhere. Slope of a cliff is how steep the ground has to be to count as one.
-- Keep off metal and Keep off starts are how far they stay from metal spots and start positions.
+- Keep off metal and Keep off starts are how far they stay from metal spots and start positions. A team with no place under Start positions counts where the map's `mapinfo.lua` has it.
 - Keep off ramps and paths leaves the flat middle of each [ramp](#ramps) and [path](#paths) bare, with 16 elmos beside it.
 - Keep away from other features leaves room for what you placed and for the features of the other rules. The rule that is higher in the list goes first. Between two rules the larger Spacing counts.
 

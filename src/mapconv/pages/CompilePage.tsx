@@ -254,6 +254,7 @@ import { hasPatchHeights, patchesOf, raisePatches } from "../patchEdits";
 import { type Heights, heightsOf } from "../playability";
 import { pointFeatures } from "../pointKinds";
 import {
+  effectiveStarts,
   featuresFaultText,
   groundFaultText,
   type Problem,
@@ -2573,11 +2574,19 @@ export default function CompilePage() {
   const [groundAt, setGroundAt] = useState<((pos: StartPos) => number) | null>(
     null,
   );
+  // A field left blank keeps what the folder's mapinfo.lua already sets, and
+  // a new file gets the writer's default.
+  const [folderInfo, setFolderInfo] = useState<MapinfoRead | null>(null);
   const startRows = mapinfo.startRows;
   const starts = useMemo(() => (startRows ?? []).map(rowPoint), [startRows]);
+  const startsInInfo = folderInfo?.startPositions;
+  // A team that the form leaves empty starts where mapinfo.lua says.
   const placedStarts = useMemo(
-    () => starts.filter((s): s is StartPos => s !== null),
-    [starts],
+    () =>
+      effectiveStarts(startRows, startsInInfo ?? []).filter(
+        (s): s is StartPos => s !== null,
+      ),
+    [startRows, startsInInfo],
   );
   useStartPositionDrag({
     handle: sceneHandle,
@@ -2628,9 +2637,6 @@ export default function CompilePage() {
     () => (metal.grid ? findSpots(metal.grid) : []),
     [metal.grid],
   );
-  // A field left blank keeps what the folder's mapinfo.lua already sets, and
-  // a new file gets the writer's default.
-  const [folderInfo, setFolderInfo] = useState<MapinfoRead | null>(null);
   const [formFile, setFormFile] = useState<{
     read: boolean;
     error: string | null;
@@ -2689,6 +2695,12 @@ export default function CompilePage() {
       live = false;
     };
   }, [outDir, seedFrom, filesVersion]);
+  /** The starts that only mapinfo.lua has are not known yet. */
+  const readingStarts =
+    outDir !== "" &&
+    needsFileStarts(startRows) &&
+    !formFile.read &&
+    formFile.error === null;
   const fileRead = formFile.read && otherFile.read;
   const fileError = otherFile.error ?? formFile.error;
   // Nothing is said of the map's settings until the file has been read, or cannot be.
@@ -3331,6 +3343,7 @@ export default function CompilePage() {
       // Each says so in the same render as what it reads has changed.
       looking ||
       readingTexture ||
+      readingStarts ||
       !!heightSource.reading ||
       !!readHeights.reading ||
       tileGround.reading ||

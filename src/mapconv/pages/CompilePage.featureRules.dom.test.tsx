@@ -52,6 +52,11 @@ const m = vi.hoisted(() => ({
   /** What Test play and Publish run. */
   stages: {} as { compile: () => Promise<unknown> },
   cancel: vi.fn(),
+  /** What the map's own mapinfo.lua sets. */
+  info: {} as { form: object | null; hold?: Promise<void> },
+  starts: [] as object[],
+  /** The rows of the form, or null where they were never filled in. */
+  startRows: [] as null | { x: string; z: string }[],
   /** Holds up the file of the features. */
   writing: null as null | Promise<void>,
   /** What the page has of the land, which a test can change while the page is open. */
@@ -90,7 +95,10 @@ vi.mock("../bindings", () => ({
   mcInspectProject: () => Promise.reject(new Error("not mocked")),
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => ({}),
-  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadMapinfoForm: async () => {
+    await m.info.hold;
+    return { form: m.info.form };
+  },
   mcReadMapinfoSettings: async () => ({ settings: [] }),
   mcFileStamps: async () => ({ stamps: [] }),
   mcCompile: m.compile,
@@ -205,6 +213,7 @@ vi.mock("../playabilityJobs", async (original) => {
       ...asked: Parameters<typeof real.featuresOffThread>
     ): Promise<MadeFeatures> => {
       m.placed = [...asked[0].placed];
+      m.starts = [...asked[0].starts];
       await m.hold;
       if (m.fail) throw new Error(m.fail);
       return real.featuresOffThread(...asked);
@@ -279,7 +288,7 @@ beforeEach(() => {
   m.files = {
     ...{ placed: [], errors: [], loading: false, games: [], gameName: "" },
     ...{ chooseGame: () => {}, set: null, unmodelled: [], fromFiles: [] },
-    ...{ forRules: [], authorsOwn: 0 },
+    authorsOwn: 0,
     ...{ types: [{ name: "fir" }, { name: "rock" }, { name: "geovent" }] },
     ...{ typesLoading: false, source: null, custom: [], inFeaturesFile: [] },
     ...{ customErrors: [], gameNames: [] },
@@ -287,6 +296,8 @@ beforeEach(() => {
   m.land = { ...level(50), error: null };
   m.others = { metal: false, tiles: false, patches: false };
   m.size = null;
+  m.info = { form: null };
+  m.startRows = [];
   m.look.mockReset();
   m.look.mockResolvedValue(false);
   m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
@@ -315,7 +326,7 @@ async function setup(advanced: object = {}, sections = ["texture"]) {
       ...{ heightmap: "/m/heightmap.png", minh: "-50", maxh: "50" },
       ...{ features: "/m/own.txt", ...advanced },
     },
-    mapinfo: { startRows: [] },
+    mapinfo: { startRows: m.startRows },
   };
   render(
     <PersistentStoreProvider storage={memoryStorage()}>
@@ -354,7 +365,7 @@ describe("the section", () => {
     const files = [own, { ...own, x: 100 }, { ...own, x: 200 }];
     m.files = {
       ...m.files,
-      ...{ fromFiles: files, forRules: files.slice(0, 1), authorsOwn: 2 },
+      ...{ fromFiles: files.slice(0, 1), authorsOwn: 2 },
     };
     await setup();
     expect(section().getByText(/Lua of its own that places 2/)).toBeTruthy();
@@ -395,7 +406,7 @@ describe("the section", () => {
 
   it("takes the features of the project's files with the first rule, in one step", async () => {
     const files = [own, { ...own, x: 100 }];
-    m.files = { ...m.files, fromFiles: files, forRules: files };
+    m.files = { ...m.files, fromFiles: files };
     await setup();
     await press("Add rocks");
     await waitFor(() => expect(doc().features).toEqual(files));
@@ -868,6 +879,51 @@ describe("Compile", () => {
     await setup();
     await waitFor(() => expect(m.placed).toHaveLength(2));
     expect(m.placed[1]).toMatchObject({ x: 100, z: 200 });
+  });
+
+  it("keeps the rules off the starts that only mapinfo.lua has", async () => {
+    await withRule();
+    const near = () =>
+      shown().filter(({ x, z }) => Math.hypot(x - 512, z - 512) < 256);
+    await setup();
+    await waitFor(() => expect(shown().length).toBeGreaterThan(5));
+    expect(near()).not.toEqual([]);
+    cleanup();
+    m.startRows = null;
+    let read = () => {};
+    const hold = new Promise<void>((resolve) => {
+      read = resolve;
+    });
+    m.info = { form: { startPositions: [null, { x: 512, z: 512 }] }, hold };
+    await setup();
+    // Not before the file has been read.
+    expect(isOff()).toBe(true);
+    await act(async () => read());
+    await waitFor(() => expect(isOff()).toBe(false));
+    expect(m.starts).toEqual([{ x: 512, z: 512 }]);
+    expect(shown().length).toBeGreaterThan(5);
+    expect(near()).toEqual([]);
+    cleanup();
+    // A row of the form counts before the file, and an empty one does not.
+    m.info = {
+      form: {
+        startPositions: [
+          { x: 512, z: 512 },
+          { x: 900, z: 900 },
+        ],
+      },
+    };
+    m.startRows = [
+      { x: "100", z: "100" },
+      { x: "", z: "" },
+    ];
+    await setup();
+    await waitFor(() =>
+      expect(m.starts).toEqual([
+        { x: 100, z: 100 },
+        { x: 900, z: 900 },
+      ]),
+    );
   });
 
   it("gets what it did before in a project with no rule", async () => {
