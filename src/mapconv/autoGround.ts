@@ -21,11 +21,13 @@ export const FIRST_MATERIAL: Record<RuleName, MaterialKind> = {
   seaBed: "seabed",
 };
 
+/** Tried on a hill across the water and a coast from 10 to 75 degrees steep: most of the
+ *  coast has sand or rock, and there is little bare ground between them. */
 const rulesAt = (on: boolean): AutoGround => ({
-  slopes: { on, material: FIRST_MATERIAL.slopes, from: 35, to: 45 },
+  slopes: { on, material: FIRST_MATERIAL.slopes, from: 30, to: 40 },
   shore: {
     ...{ on, material: FIRST_MATERIAL.shore },
-    ...{ land: 64, water: 64, height: 12, steepest: 20 },
+    ...{ land: 64, water: 64, height: 16, steepest: 32 },
   },
   seaBed: { on, material: FIRST_MATERIAL.seaBed },
 });

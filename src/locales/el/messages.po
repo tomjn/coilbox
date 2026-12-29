@@ -2926,6 +2926,11 @@ msgstr "{count, plural, one {# ζώνη} other {# ζώνες}}"
 msgid "{count, plural, one {A square of the painted ground cannot be read: {why}} other {# squares of the painted ground cannot be read: {why}}}"
 msgstr "{count, plural, one {Ένα τετράγωνο του βαμμένου εδάφους δεν μπορεί να διαβαστεί: {why}} other {# τετράγωνα του βαμμένου εδάφους δεν μπορούν να διαβαστούν: {why}}}"
 
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "{count, plural, one {A square of where Automatic ground is kept off cannot be read: {why}} other {# squares of where Automatic ground is kept off cannot be read: {why}}}"
+msgstr "{count, plural, one {Ένα τετράγωνο όπου αποκλείεται το αυτόματο έδαφος δεν μπορεί να διαβαστεί: {why}} other {# τετράγωνα όπου αποκλείεται το αυτόματο έδαφος δεν μπορούν να διαβαστούν: {why}}}"
+
 #: src/blueprint/OffGridNote.tsx
 #, fuzzy
 msgid "{count, plural, one {Building {places} is saved off the build grid. It is drawn where the engine will build it.} other {Buildings {places} are saved off the build grid. They are drawn where the engine will build them.}}"
@@ -14985,6 +14990,11 @@ msgstr ""
 msgid "Automatic backup"
 msgstr "Αυτόματο αντίγραφο ασφαλείας"
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Automatic ground"
+msgstr "Αυτόματο έδαφος"
+
 #: src/campaign/pages/components/MediaPlayer.tsx
 #, fuzzy
 msgid "Autoplay"
@@ -22224,6 +22234,11 @@ msgstr "Δεν ήταν δυνατή η αποθήκευση των σημείω
 msgid "Couldn't split the piece"
 msgstr ""
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Couldn't turn on Automatic ground for the map."
+msgstr "Δεν ήταν δυνατή η ενεργοποίηση του αυτόματου εδάφους για τον χάρτη."
+
 #: src/lego/pages/components/SymmetryPopover.tsx
 #: src/uberstress/pages/HistoryPage.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
@@ -25505,6 +25520,7 @@ msgstr "Ελλειψοειδές"
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/AutoGroundSection.tsx
 #: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
@@ -28704,6 +28720,11 @@ msgctxt "complete"
 msgid "Full"
 msgstr "Πλήρες"
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Full at"
+msgstr "Πλήρες στις"
+
 #: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Full frontier (default)"
@@ -29581,6 +29602,11 @@ msgstr "Παράκαμψη βαρύτητας"
 #, fuzzy
 msgid "Gray"
 msgstr "Γκρι"
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Greatest height"
+msgstr "Μέγιστο ύψος"
 
 #: src/i18n/frameStrings.ts
 #: src/mapconv/pages/components/ImageScatterFields.tsx
@@ -32276,6 +32302,11 @@ msgstr "Μέγεθος διεπαφής"
 msgid "Internal name"
 msgstr "Εσωτερικό όνομα"
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Into the water"
+msgstr "Μέσα στο νερό"
+
 #: src/campaign/media.ts
 #, fuzzy
 msgid "intro cutscene"
@@ -33127,6 +33158,11 @@ msgstr "Διατήρηση"
 #, fuzzy
 msgid "Keep a copy of your whole engine config, and put it back."
 msgstr "Κρατήστε ένα αντίγραφο ολόκληρης της ρύθμισης της μηχανής σας και επαναφέρετέ το."
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Keep a rule off"
+msgstr "Αποκλεισμός κανόνα"
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy
@@ -34213,6 +34249,11 @@ msgstr "Το μήκος πρέπει να είναι μεγαλύτερο από
 #, fuzzy
 msgid "Let go of all of it (Esc)"
 msgstr "Αποεπιλογή όλων (Esc)"
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Let it back in"
+msgstr "Επαναφορά κανόνα"
 
 #: src/multiplayer/battles/HostZerokBattlePopover.tsx
 #, fuzzy
@@ -36214,6 +36255,11 @@ msgstr "Η εύρεση αγώνα σας ζευγαρώνει με αντιπά
 msgid "Matchup"
 msgstr "Αναμέτρηση"
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Material"
+msgstr "Υλικό"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PaintToolPanel.tsx
@@ -38130,6 +38176,7 @@ msgid "Needs a Max height, under Terrain."
 msgstr "Χρειάζεται Μέγ. ύψος, στο Έδαφος."
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/AutoGroundSection.tsx
 #, fuzzy
 msgid "Needs a Min height and a Max height, under Terrain."
 msgstr "Χρειάζεται Ελάχ. ύψος και Μέγ. ύψος, στο Έδαφος."
@@ -42362,6 +42409,11 @@ msgstr "Ανενεργό από προεπιλογή, ώστε ένα αρχεί
 msgid "Off unless you turn it on. When it is on, Coilbox reads the game and map files on this computer, makes pictures of the units and maps inside them, and sends those pictures to the hub under your account, with your name on them. It can also send what it measured about a map, such as its size, its height range and where players start."
 msgstr "Ανενεργό εκτός αν το ενεργοποιήσετε. Όταν είναι ενεργό, το Coilbox διαβάζει τα αρχεία παιχνιδιών και χαρτών σε αυτόν τον υπολογιστή, δημιουργεί εικόνες των μονάδων και των χαρτών που περιέχουν και στέλνει αυτές τις εικόνες στο hub με τον λογαριασμό σας, με το όνομά σας πάνω τους. Μπορεί επίσης να στείλει ό,τι μέτρησε για έναν χάρτη, όπως το μέγεθός του, το εύρος υψομέτρου και πού ξεκινούν οι παίκτες."
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Off while Paint the sea floor is on, under Sky and light."
+msgstr "Ανενεργό όσο είναι ενεργό το «Βάψιμο του βυθού», στο «Ουρανός και φως»."
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Off, a unit can fire out of the transport carrying it (its firebase) without exploding early. Useful for marines shooting from inside a bunker."
@@ -42587,6 +42639,11 @@ msgstr "σε έδαφος υπερβολικά απότομο για αυτό, �
 #, fuzzy
 msgid "On hub"
 msgstr "Στο hub"
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "On land"
+msgstr "Στην ξηρά"
 
 #: src/lego/banking.ts
 #, fuzzy
@@ -50187,6 +50244,11 @@ msgstr "Πηδάλιο διεύθυνσης"
 msgid "Rudder follows turns"
 msgstr "Το πηδάλιο ακολουθεί τις στροφές"
 
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Rule"
+msgstr "Κανόνας"
+
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #, fuzzy
 msgid "Rule (optional)"
@@ -51331,6 +51393,12 @@ msgstr "Θάλασσα"
 #, fuzzy
 msgid "sea and sand"
 msgstr "θάλασσα και άμμος"
+
+#: src/mapconv/pages/components/ruleText.ts
+#, fuzzy
+msgctxt "rule for the ground"
+msgid "Sea bed"
+msgstr "Βυθός"
 
 #: src/mapconv/pages/components/SeaLevelControl.tsx
 #, fuzzy
@@ -53210,6 +53278,12 @@ msgstr "Κατάστημα"
 msgid "Shore"
 msgstr "Ακτή"
 
+#: src/mapconv/pages/components/ruleText.ts
+#, fuzzy
+msgctxt "rule for the ground"
+msgid "Shore"
+msgstr "Ακτή"
+
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -54282,6 +54356,12 @@ msgstr "Πλαγιά, ευθεία"
 #, fuzzy
 msgid "Slope, two opposite corners"
 msgstr "Πλαγιά, δύο απέναντι γωνίες"
+
+#: src/mapconv/pages/components/ruleText.ts
+#, fuzzy
+msgctxt "rule for the ground"
+msgid "Slopes"
+msgstr "Πλαγιές"
 
 #: src/content/replayMapView/timelineKeys.ts
 #, fuzzy
@@ -55637,6 +55717,11 @@ msgstr "Ξεκινά ένα προφίλ διανομής από τον τρόπ
 msgid "Starts a paused game again, in single player only."
 msgstr "Ξεκινά ξανά ένα παιχνίδι σε παύση, μόνο σε παιχνίδι ενός παίκτη."
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Starts at"
+msgstr "Ξεκινά στις"
+
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
 msgid "starts at {value}"
@@ -55753,6 +55838,11 @@ msgstr "Μένει όρθιο"
 #, fuzzy
 msgid "steady load"
 msgstr "σταθερός φόρτος"
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Steepest ground"
+msgstr "Πιο απότομο έδαφος"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
@@ -59538,6 +59628,11 @@ msgstr "Ο χάρτης έχει δικά του πλήκτρα για μετά�
 #, fuzzy
 msgid "The map has lava, so it needs a heightmap, a Min height and a Max height to be compiled."
 msgstr "Ο χάρτης έχει λάβα, οπότε χρειάζεται χάρτη ύψους, Ελάχ. ύψος και Μέγ. ύψος για να μεταγλωττιστεί."
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "The map has no ground under water."
+msgstr "Ο χάρτης δεν έχει έδαφος κάτω από το νερό."
 
 #: src/runlite/mapRun.ts
 #, fuzzy

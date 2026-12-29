@@ -2926,6 +2926,11 @@ msgstr "{count, plural, one {# zon} other {# zoner}}"
 msgid "{count, plural, one {A square of the painted ground cannot be read: {why}} other {# squares of the painted ground cannot be read: {why}}}"
 msgstr "{count, plural, one {En ruta av den målade marken kan inte läsas: {why}} other {# rutor av den målade marken kan inte läsas: {why}}}"
 
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "{count, plural, one {A square of where Automatic ground is kept off cannot be read: {why}} other {# squares of where Automatic ground is kept off cannot be read: {why}}}"
+msgstr "{count, plural, one {En ruta där automatisk mark hålls undan kan inte läsas: {why}} other {# rutor där automatisk mark hålls undan kan inte läsas: {why}}}"
+
 #: src/blueprint/OffGridNote.tsx
 #, fuzzy
 msgid "{count, plural, one {Building {places} is saved off the build grid. It is drawn where the engine will build it.} other {Buildings {places} are saved off the build grid. They are drawn where the engine will build them.}}"
@@ -14985,6 +14990,11 @@ msgstr ""
 msgid "Automatic backup"
 msgstr "Automatisk säkerhetskopia"
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Automatic ground"
+msgstr "Automatisk mark"
+
 #: src/campaign/pages/components/MediaPlayer.tsx
 #, fuzzy
 msgid "Autoplay"
@@ -22224,6 +22234,11 @@ msgstr "Kunde inte spara kartans metallplatser, geotermiska källor och kartobje
 msgid "Couldn't split the piece"
 msgstr ""
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Couldn't turn on Automatic ground for the map."
+msgstr "Det gick inte att slå på automatisk mark för kartan."
+
 #: src/lego/pages/components/SymmetryPopover.tsx
 #: src/uberstress/pages/HistoryPage.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
@@ -25505,6 +25520,7 @@ msgstr "Ellipsoid"
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/AutoGroundSection.tsx
 #: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
@@ -28704,6 +28720,11 @@ msgctxt "complete"
 msgid "Full"
 msgstr "Fullständig"
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Full at"
+msgstr "Full vid"
+
 #: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Full frontier (default)"
@@ -29581,6 +29602,11 @@ msgstr "Åsidosätt gravitation"
 #, fuzzy
 msgid "Gray"
 msgstr "Grå"
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Greatest height"
+msgstr "Största höjd"
 
 #: src/i18n/frameStrings.ts
 #: src/mapconv/pages/components/ImageScatterFields.tsx
@@ -32276,6 +32302,11 @@ msgstr "Gränssnittets storlek"
 msgid "Internal name"
 msgstr "Internt namn"
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Into the water"
+msgstr "Ut i vattnet"
+
 #: src/campaign/media.ts
 #, fuzzy
 msgid "intro cutscene"
@@ -33127,6 +33158,11 @@ msgstr "Behåll"
 #, fuzzy
 msgid "Keep a copy of your whole engine config, and put it back."
 msgstr "Spara en kopia av hela motorkonfigurationen och återställ den."
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Keep a rule off"
+msgstr "Håll undan en regel"
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy
@@ -34213,6 +34249,11 @@ msgstr "Längden måste vara över 0."
 #, fuzzy
 msgid "Let go of all of it (Esc)"
 msgstr "Släpp alltihop (Esc)"
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Let it back in"
+msgstr "Släpp in den igen"
 
 #: src/multiplayer/battles/HostZerokBattlePopover.tsx
 #, fuzzy
@@ -36214,6 +36255,11 @@ msgstr "Matchmaking parar ihop dig med andra och startar nedräkningen för att 
 msgid "Matchup"
 msgstr "Inbördes möte"
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Material"
+msgstr "Material"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PaintToolPanel.tsx
@@ -38130,6 +38176,7 @@ msgid "Needs a Max height, under Terrain."
 msgstr "Behöver en Max. höjd, under Terräng."
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/AutoGroundSection.tsx
 #, fuzzy
 msgid "Needs a Min height and a Max height, under Terrain."
 msgstr "Behöver en Min. höjd och en Max. höjd, under Terräng."
@@ -42362,6 +42409,11 @@ msgstr "Av som standard, så en fil som spelet redan har med det namnet lämnas 
 msgid "Off unless you turn it on. When it is on, Coilbox reads the game and map files on this computer, makes pictures of the units and maps inside them, and sends those pictures to the hub under your account, with your name on them. It can also send what it measured about a map, such as its size, its height range and where players start."
 msgstr "Av tills du slår på det. När det är på läser Coilbox spel- och kartfilerna på den här datorn, gör bilder av enheterna och kartorna i dem, och skickar bilderna till hubben under ditt konto, med ditt namn på. Den kan också skicka det den har mätt om en karta, till exempel dess storlek, höjdintervall och var spelarna startar."
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Off while Paint the sea floor is on, under Sky and light."
+msgstr "Av så länge ”Måla havsbotten” är på, under ”Himmel och ljus”."
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Off, a unit can fire out of the transport carrying it (its firebase) without exploding early. Useful for marines shooting from inside a bunker."
@@ -42587,6 +42639,11 @@ msgstr "på för brant mark, i gulorange"
 #, fuzzy
 msgid "On hub"
 msgstr "På hubben"
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "On land"
+msgstr "På land"
 
 #: src/lego/banking.ts
 #, fuzzy
@@ -50187,6 +50244,11 @@ msgstr "Roder"
 msgid "Rudder follows turns"
 msgstr "Rodret följer svängar"
 
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Rule"
+msgstr "Regel"
+
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #, fuzzy
 msgid "Rule (optional)"
@@ -51331,6 +51393,12 @@ msgstr "Hav"
 #, fuzzy
 msgid "sea and sand"
 msgstr "hav och sand"
+
+#: src/mapconv/pages/components/ruleText.ts
+#, fuzzy
+msgctxt "rule for the ground"
+msgid "Sea bed"
+msgstr "Havsbotten"
 
 #: src/mapconv/pages/components/SeaLevelControl.tsx
 #, fuzzy
@@ -53210,6 +53278,12 @@ msgstr "Butik"
 msgid "Shore"
 msgstr "Strand"
 
+#: src/mapconv/pages/components/ruleText.ts
+#, fuzzy
+msgctxt "rule for the ground"
+msgid "Shore"
+msgstr "Strand"
+
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -54282,6 +54356,12 @@ msgstr "Sluttning, rak"
 #, fuzzy
 msgid "Slope, two opposite corners"
 msgstr "Sluttning, två motsatta hörn"
+
+#: src/mapconv/pages/components/ruleText.ts
+#, fuzzy
+msgctxt "rule for the ground"
+msgid "Slopes"
+msgstr "Sluttningar"
 
 #: src/content/replayMapView/timelineKeys.ts
 #, fuzzy
@@ -55637,6 +55717,11 @@ msgstr "Skapar en distributionsprofil utifrån hur Coilbox är inställt nu. Den
 msgid "Starts a paused game again, in single player only."
 msgstr "Startar ett pausat spel igen, bara i enspelarläge."
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Starts at"
+msgstr "Börjar vid"
+
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
 msgid "starts at {value}"
@@ -55753,6 +55838,11 @@ msgstr "Håller sig upprätt"
 #, fuzzy
 msgid "steady load"
 msgstr "jämn belastning"
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Steepest ground"
+msgstr "Brantaste mark"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
@@ -59538,6 +59628,11 @@ msgstr "Kartan har egna tangenter för att stega genom det som är placerat, fly
 #, fuzzy
 msgid "The map has lava, so it needs a heightmap, a Min height and a Max height to be compiled."
 msgstr "Kartan har lava, så den behöver en höjdkarta, en Min. höjd och en Max. höjd för att kunna kompileras."
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "The map has no ground under water."
+msgstr "Kartan har ingen mark under vatten."
 
 #: src/runlite/mapRun.ts
 #, fuzzy

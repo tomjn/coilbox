@@ -280,7 +280,7 @@ describe("a rule", () => {
     expect(saved()?.materials).toEqual({ list: [ROCK] });
     await waitFor(() =>
       expect(m.view.materials?.rules).toEqual({
-        ...{ materials: [0, -1, -1], slopes: [35, 45], shore: [12, 20] },
+        ...{ materials: [0, -1, -1], slopes: [30, 40], shore: [16, 32] },
       }),
     );
     // Nothing works out the shore for the other rules.
@@ -299,7 +299,7 @@ describe("a rule", () => {
     fireEvent.keyDown(field, { key: "Enter" });
     await waitFor(() => expect(saved()?.autoGround?.slopes.from).toBe(90));
     await waitFor(() =>
-      expect(m.view.materials?.rules?.slopes).toEqual([90, 45]),
+      expect(m.view.materials?.rules?.slopes).toEqual([90, 40]),
     );
     fireEvent.click(rule("Slopes").getByRole("combobox", { name: "Material" }));
     fireEvent.click(screen.getByRole("option", { name: "Snow" }));
