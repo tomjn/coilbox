@@ -160,7 +160,7 @@ What you sculpt lies over the terrain tiles and the patches. If you move a tile 
 
 With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetry), and by a Ring too. Where the brush reaches over the axis the ground does not move faster.
 
-Map size and Make symmetric do not take the sculpting with them yet. If you add or cut ground at the west or the north, the sculpting stays as far from the new corner as it was from the old one. Use both before you sculpt.
+The sculpting goes with the ground when you use [Map size](#make-the-map-larger-or-smaller), also onto a copy of the map. On ground that you cut off it goes, and it does not come back if you add ground there later. [Make symmetric](#symmetry) copies it with the heights of the side you keep. One undo brings back all of it.
 
 Coilbox keeps the sculpting in `.strokes/` in the project folder, which is not part of the map's package. Compile puts it in the map, and leaves your own heightmap as it is.
 
@@ -448,7 +448,7 @@ Select the question mark beside a field to read what it does. Many also have Lea
 
 ### Make the map larger or smaller
 
-Map size in the panel adds ground at any side of a map that you have already worked on, or cuts ground off. Everything on the map stays where it is on the ground: terrain tiles, patches, metal spots, points, start positions, start boxes, features and marks.
+Map size in the panel adds ground at any side of a map that you have already worked on, or cuts ground off. Everything on the map stays where it is on the ground: what you sculpted, terrain tiles, patches, metal spots, points, start positions, start boxes, features and marks.
 
 1. Open Map size.
 2. Under Map size units to add, type how much to add at West, East, North or South. One unit is 512 elmos. Type a minus to cut ground off, such as -2. The panel gives the new size, and the stage draws a line round it and colours the ground that goes red. If part of the new map is out of view, the view moves back to show all of it. Clear the numbers to get your own view back. The width and the height must each be an even number of units.
@@ -476,13 +476,13 @@ Terrain tiles do not grow. If you covered the map with Fill, use Fill again to c
 
 ### Extend the map with a copy of itself
 
-Map size can fill the new ground with the map that is already there. You can build one half or one quarter of a map and get the rest from it. A copy takes the ground, the heights, the metal, type and grass maps, terrain tiles, patches, metal spots, points, start positions, start boxes, features and marks. Each overlay is copied by itself. Your map stays as it is in one part of the new map.
+Map size can fill the new ground with the map that is already there. You can build one half or one quarter of a map and get the rest from it. A copy takes the ground, the heights, what you sculpted, the metal, type and grass maps, terrain tiles, patches, metal spots, points, start positions, start boxes, features and marks. Each overlay is copied by itself. Your map stays as it is in one part of the new map.
 
 1. Open Map size and set New ground to Copy of the map.
 2. Under West or east, choose the Side that a copy goes on, or No copy. Do the same under North or south. With a copy both ways the new map has four parts. The one in the corner lies the one copy's way after the other's.
 3. For each copy, choose How the copy lies. Mirrored has the same heights as your map where the two meet. Half turn and Repeated as it is can have other heights there, which makes a cliff. With no gap, the stage draws a line along the places where the heights differ. It is dotted and yellow where they are more than 4 elmos apart, and unbroken and pink where they are more than 16 apart. The panel counts those places, each 128 elmos long.
 4. For each copy, set the Gap between it and your map, in map size units. It is 0 or an even number. With 0 they lie side by side. With 2 or more, the ground in the gap slopes from one edge to the other, in height and in colour. Its metal, type and grass are those that the nearer edge has most of.
-5. Look at the copies on the stage. They show the ground, the heights, the water, the terrain tiles and the patches. Metal spots, points, start positions, features and marks are added when you select Apply. The ground of a gap is grey until then.
+5. Look at the copies on the stage. They show the ground, the heights, the sculpting, the water, the terrain tiles and the patches. Metal spots, points, start positions, features and marks are added when you select Apply. The ground of a gap is grey until then.
 6. Select Apply.
 
 One undo takes all of it back. As with other changes of size, your own files are not changed, and you have to compile the map again.
@@ -530,7 +530,7 @@ For 2 sides use Half turn, and for 4 sides on a square map use Quarter turn.
 
 Make symmetric copies one side of the map onto the other, or one quarter onto the other three. Choose the Side to keep and a Blend width to soften the join, and the stage shows a preview. Keep writes mirrored copies of the source images, with `-sym` in their names, and mirrors what you have placed. Cancel throws the preview away.
 
-Terrain tiles and patches go by their middle. One whose middle is on the side you keep stays and gets its copies, with the features that came with it. One on another side goes. One that reaches over the axis stays as it is, so the two sides can differ there. The preview shows the tiles and the patches as they will be. The features, metal spots, points and start positions move when you select Keep. Each overlay is copied by itself. One undo takes all of it back.
+The sculpted ground on the side you keep is copied to the others, and Blend width softens its join too. Terrain tiles and patches go by their middle. One whose middle is on the side you keep stays and gets its copies, with the features that came with it. One on another side goes. One that reaches over the axis stays as it is, so the two sides can differ there. The preview shows the tiles and the patches as they will be. The features, metal spots, points and start positions move when you select Keep. Each overlay is copied by itself. One undo takes all of it back.
 
 ### The action bar
 

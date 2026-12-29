@@ -1219,7 +1219,7 @@ msgstr "{0, plural, one {# wreck} other {# wrecks}}"
 msgid "{0, plural, one {# zone} other {# zones}}"
 msgstr "{0, plural, one {# zone} other {# zones}}"
 
-#. placeholder {0}: faults.length
+#. placeholder {0}: others.length + 1
 #: src/mapconv/problems.ts
 msgid "{0, plural, one {A square of the sculpted ground cannot be read: {why}} other {# squares of the sculpted ground cannot be read: {why}}}"
 msgstr "{0, plural, one {A square of the sculpted ground cannot be read: {why}} other {# squares of the sculpted ground cannot be read: {why}}}"

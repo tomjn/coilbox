@@ -677,20 +677,29 @@ function patchProblems({ doc, patchFaults, sources, texture }: ProblemInputs) {
   return out;
 }
 
+/** What to say of the squares of the sculpted ground that cannot be read, or null for none. */
+export function strokeFaultText(
+  faults: Readonly<Record<string, string>>,
+): string | null {
+  const [why, ...others] = Object.values(faults);
+  if (why === undefined) return null;
+  return plural(others.length + 1, {
+    one: `A square of the sculpted ground cannot be read: ${why}`,
+    other: `# squares of the sculpted ground cannot be read: ${why}`,
+  });
+}
+
 /** One error for all that cannot be read of what was sculpted, at the first of it. Compile
  *  stops for it. */
-function strokeProblems({ strokeFaults }: ProblemInputs): Problem[] {
-  const faults = Object.entries(strokeFaults ?? {});
-  if (faults.length === 0) return [];
-  const [[key, why]] = faults;
+function strokeProblems({ strokeFaults = {} }: ProblemInputs): Problem[] {
+  const text = strokeFaultText(strokeFaults);
+  if (text === null) return [];
+  const [key] = Object.keys(strokeFaults);
   const [x, z] = key.split(",").map((at) => (Number(at) + 0.5) * SQUARE * 8);
   return [
     {
       level: "error",
-      text: plural(faults.length, {
-        one: `A square of the sculpted ground cannot be read: ${why}`,
-        other: `# squares of the sculpted ground cannot be read: ${why}`,
-      }),
+      text,
       where: { tool: "sculpt", at: { x, z } },
     },
   ];

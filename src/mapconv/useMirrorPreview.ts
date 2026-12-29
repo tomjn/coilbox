@@ -1,7 +1,7 @@
 /**
- * The ground of a map's Make symmetric preview with its tiles and patches, as Keep would
- * leave them (issue #6643). Only the 3D view has it. What measures the map and what is
- * written to files go by the map as it is.
+ * The ground of a map's Make symmetric preview with its tiles, its patches and what was
+ * sculpted, as Keep would leave them (issue #6643). Only the 3D view has it. What measures
+ * the map and what is written to files go by the map as it is.
  */
 
 import type { Texture } from "three";
@@ -10,7 +10,7 @@ import type { Heights } from "./playability";
 import type { JoinFloor } from "./seaFloor";
 import { DEFAULT_BLEND } from "./tileBlend";
 import { usePatchArt } from "./usePatchArt";
-import { usePatchHeights } from "./usePatchHeights";
+import { type Sculpted, usePatchHeights } from "./usePatchHeights";
 import type { ProjectTiles } from "./useProjectTiles";
 import { type GroundArt, useTileGround } from "./useTileGround";
 
@@ -22,6 +22,7 @@ export function useMirrorPreview({
   doc,
   library,
   author,
+  sculpted,
   worldWidth,
   worldHeight,
   seaColour,
@@ -35,6 +36,8 @@ export function useMirrorPreview({
   library: ProjectTiles;
   /** The author's own ground once it is mirrored. */
   author: Heights | null;
+  /** What was sculpted, once it is mirrored. */
+  sculpted: Sculpted;
   worldWidth: number;
   worldHeight: number;
   /** As {@link useTileGround} has it. */
@@ -42,7 +45,7 @@ export function useMirrorPreview({
   /** Called when the patches are drawn again. */
   drawn: () => void;
 }): {
-  /** Null where no tile or patch changes the ground. */
+  /** Null where nothing but the author's own files makes the ground. */
   heights: Heights | null;
   art: GroundArt | null;
   patches: Texture | null;
@@ -72,6 +75,7 @@ export function useMirrorPreview({
     patches,
     pictures: art.pictures,
     ground: doc?.tiles?.length ? ground.heights : author,
+    sculpted,
   });
   return {
     heights: raised.heights ?? ground.heights,

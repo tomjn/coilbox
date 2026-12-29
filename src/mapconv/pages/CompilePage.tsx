@@ -217,7 +217,12 @@ import { planOverlays, withoutUsedAnswers } from "../overlayPlan";
 import { hasPatchHeights, patchesOf, raisePatches } from "../patchEdits";
 import { type Heights, heightsOf } from "../playability";
 import { pointFeatures } from "../pointKinds";
-import { type Problem, type ProblemPlace, unfitSpotText } from "../problems";
+import {
+  type Problem,
+  type ProblemPlace,
+  strokeFaultText,
+  unfitSpotText,
+} from "../problems";
 import { homeOf } from "../projectHome";
 import { useProjectMapinfo } from "../projectMapinfo";
 import { useMapProjects } from "../projects";
@@ -246,11 +251,21 @@ import {
   resizedBy,
   resizeStartRows,
 } from "../resizePlaced";
+import {
+  copiedChanges,
+  mirroredChanges as mirrorChanges,
+  movedChanges,
+} from "../sculptedEdits";
 import { hasSea, seaFloorOf, withSeaFloor } from "../seaFloor";
 import { panoramaJpeg } from "../skyPanorama";
 import { compiledHeightGrid, useSourceHeights } from "../sourceHeights";
 import { START_HIGH, START_LOW, startHeights } from "../startHeights";
-import { strokesOf, withStrokes } from "../strokeHeights";
+import {
+  samplesOf,
+  strokesOf,
+  withSculpting,
+  withStrokes,
+} from "../strokeHeights";
 import { PREVIEW_SUN_DIR } from "../sunAngles";
 import { asSymmetry, effective } from "../symmetry";
 import { symmetryNote } from "../symmetryText";
@@ -2063,11 +2078,7 @@ export default function CompilePage() {
   const laysHeights = raised || tool.id === "sculpt";
   // What the author sculpted, over the patches.
   const samples = useMemo(
-    () =>
-      textureInfo && {
-        width: Math.floor(textureInfo.width / 8) + 1,
-        height: Math.floor(textureInfo.height / 8) + 1,
-      },
+    () => textureInfo && samplesOf(textureInfo),
     [textureInfo],
   );
   const sculpted = useStrokes({
@@ -2984,12 +2995,23 @@ export default function CompilePage() {
         : null,
     [raised, mirroredView, authorMin, authorMax],
   );
+  const mirroredChanges = useMemo(
+    () =>
+      mirroredWords && samples && sculpted.changes
+        ? mirrorChanges(sculpted.changes, samples, make.rule, make.blendWidth)
+        : null,
+    [mirroredWords, samples, sculpted.changes, make.rule, make.blendWidth],
+  );
   const mirroredGround = useMirrorPreview({
     folder: docFolder,
     revision: `${pickId}|${filesVersion}`,
     doc: mirroredDoc,
     library,
     author: mirroredHeights,
+    sculpted: {
+      ...{ on: strokes !== undefined, changes: mirroredChanges },
+      ...{ ready: sculpted.ready, saving: sculpted.saving },
+    },
     worldWidth: drawnWidth,
     worldHeight: drawnHeight,
     seaColour: seaFloor?.colour,
@@ -2999,14 +3021,25 @@ export default function CompilePage() {
   const current = useRef({ doc: mapDoc.doc, mapinfo, advanced, library });
   current.current = { doc: mapDoc.doc, mapinfo, advanced, library };
   async function keepMirrored() {
+    // Before any copy is written.
+    const fault = strokeFaultText(sculpted.damaged);
+    if (fault) {
+      make.setError(fault);
+      return;
+    }
     openedForRun.current = !outputOpen;
     setOutputOpen(true);
-    const done = await make.write();
+    const done = await make.write((rule, blend) =>
+      sculpted.remake((changes, map) => ({
+        changes: mirrorChanges(changes, map, rule, blend),
+        map,
+      })),
+    );
     if (openedForRun.current) {
       openedForRun.current = false;
       setOutputOpen(false);
     }
-    if (!done) return;
+    if (!done?.own) return;
     const { doc, mapinfo: info, advanced: fields, library } = current.current;
     const copy = (path: string) => done.copies.get(path.trim()) ?? path;
     const heightmap =
@@ -3029,7 +3062,9 @@ export default function CompilePage() {
     };
     const beforeRows = info.startRows;
     const afterRows = beforeRows && mirrorStartRows(beforeRows, done.rule);
-    const nextDoc = mapDoc.ready ? mirrorDoc(doc, done.rule, library) : doc;
+    const nextDoc = mapDoc.ready
+      ? withSculpting(mirrorDoc(doc, done.rule, library), done.own)
+      : doc;
     const place = (
       to: typeof beforeFields,
       startRows: MapinfoDraft["startRows"],
@@ -3063,7 +3098,9 @@ export default function CompilePage() {
   });
   const sizeShown = settings.open && openSections.includes("size");
   const resize = useMapResize({
+    // The new ground starts at the edge as it is sculpted, so a stroke has to be written first.
     map:
+      !sculpted.saving &&
       docFolder &&
       maintexture &&
       advanced.heightmap.trim() &&
@@ -3204,17 +3241,25 @@ export default function CompilePage() {
       let inFile = needsFileStarts(mapinfo.startRows)
         ? await startsInFile()
         : null;
-      const done = await resize.write(
-        t`The map was changed while the files were written, so it has its old size. Select Apply again.`,
-      );
+      const mapWasChanged = t`The map was changed while the files were written, so it has its old size. Select Apply again.`;
+      const done = await resize.write(mapWasChanged);
       if (!done) return;
       const { grown, added, endsSymmetry, extension } = done;
-      for (const path of Object.values(grown.files)) invalidateImage(path);
       const resized = resizedBy(size, added);
       // A row can have been emptied during the run.
       if (!inFile && needsFileStarts(current.current.mapinfo.startRows))
         inFile = await startsInFile();
+      const squares = await sculpted.remake((changes, map) => ({
+        ...{ map: samplesOf(resized.to), by: resized.by },
+        changes: extension
+          ? copiedChanges(changes, map, extension, size)
+          : movedChanges(changes, map, resized),
+      }));
       const { doc, mapinfo: info, advanced: fields } = current.current;
+      // The new ground does not start at the edge that a stroke has made since.
+      if (!squares || strokesOf(doc) !== strokes)
+        throw new Error(mapWasChanged);
+      for (const path of Object.values(grown.files)) invalidateImage(path);
       const rows = extension
         ? extendStartRows(info.startRows, inFile ?? [], extension, size)
         : resizeStartRows(info.startRows, inFile ?? [], resized).rows;
@@ -3232,9 +3277,10 @@ export default function CompilePage() {
           after: rows,
         },
       );
-      const { doc: moved } = extension
+      const { doc: placed } = extension
         ? extendDoc(doc, extension, size, library)
         : resizeDoc(doc, resized, library);
+      const moved = withSculpting(placed, squares);
       placeSized(after);
       const docStep = mapDoc.change(
         endsSymmetry ? { ...moved, symmetry: "none" } : moved,

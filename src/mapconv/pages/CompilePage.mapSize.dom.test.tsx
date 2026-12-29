@@ -39,6 +39,9 @@ const m = vi.hoisted(() => ({
   form: null as unknown,
   outlined: false,
   featuresFile: [] as { name: string; x: number; z: number; rot: number }[],
+  /** The squares of `.strokes/`, by their names. */
+  strokes: new Map<string, Int32Array>(),
+  writeStrokes: vi.fn(),
   storage: null as { get: (key: string) => string | null } | null,
 }));
 
@@ -100,6 +103,12 @@ vi.mock("../bindings", () => ({
     return m.left;
   },
   mcCleanGround: m.clean,
+  mcCleanStrokes: async () => ({ removed: [] }),
+  mcReadStrokes: async ({ heights }: { heights: Record<string, string> }) => ({
+    file: Object.values(heights).join(" "),
+    ...{ keys: Object.keys(heights), damaged: {} },
+  }),
+  mcWriteStrokes: m.writeStrokes,
   mcCancel: m.cancel,
 }));
 vi.mock("@tauri-apps/api/core", () => ({
@@ -292,6 +301,8 @@ afterEach(() => {
   m.form = null;
   m.featuresFile = [];
   vi.resetAllMocks();
+  vi.unstubAllGlobals();
+  m.strokes.clear();
 });
 
 const saved = () => JSON.parse(m.writes[m.writes.length - 1].text);
@@ -320,6 +331,11 @@ async function open() {
   );
   fireEvent.click(await screen.findByRole("button", { name: "Map size" }));
   await waitFor(() => expect(field("West").disabled).toBe(false));
+}
+
+async function choose(name: string, option: string) {
+  fireEvent.click(screen.getByRole("combobox", { name }));
+  fireEvent.click(await screen.findByRole("option", { name: option }));
 }
 
 async function grow() {
@@ -815,11 +831,6 @@ describe("Map size", () => {
   });
 
   describe("with a copy of the map as the new ground", () => {
-    async function choose(name: string, option: string) {
-      fireEvent.click(screen.getByRole("combobox", { name }));
-      fireEvent.click(await screen.findByRole("option", { name: option }));
-    }
-
     const typeGap = (value: string) =>
       fireEvent.change(screen.getByRole("spinbutton", { name: /^Gap/ }), {
         target: { value },
@@ -979,5 +990,118 @@ describe("Map size", () => {
       await choose("How the copy lies", "Repeated as it is");
       expect(screen.queryByText(light)).toBeNull();
     });
+  });
+});
+
+describe("what is sculpted", () => {
+  const A = "a".repeat(64);
+  const B = "b".repeat(64);
+  const square = (values: Record<number, number>) => {
+    const all = new Int32Array(64 * 64);
+    for (const [at, value] of Object.entries(values)) all[Number(at)] = value;
+    return all;
+  };
+  /** One sample in the middle of the map and one on its east edge, by the names of their
+   *  squares. */
+  beforeEach(() => {
+    m.doc = { strokes: { heights: { "1,0": A, "2,1": B }, more: 1 } };
+    m.strokes.set(A, square({ 5: 100 }));
+    m.strokes.set(B, square({ 64: -7 }));
+    vi.stubGlobal("fetch", async (url: string) => {
+      const names = decodeURIComponent(url).match(/[a-z]{64}/g) ?? [];
+      const all = new Int32Array(names.length * 4096);
+      names.forEach((name, n) => {
+        all.set(m.strokes.get(name) ?? square({}), n * 4096);
+      });
+      return { arrayBuffer: async () => all.buffer };
+    });
+    let written = 0;
+    m.writeStrokes.mockImplementation(
+      async ({ heights }: { heights: Record<string, string> }) => ({
+        heights: Object.fromEntries(
+          Object.entries(heights).map(([key, text]) => {
+            const bytes = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+            const name = "cdefgh"[written++].repeat(64);
+            m.strokes.set(name, new Int32Array(bytes.buffer));
+            return [key, name];
+          }),
+        ),
+      }),
+    );
+  });
+  /** The changed samples of the map as it was last saved, by their places. */
+  const sculpted = () => {
+    const { heights = {} } = saved().strokes ?? {};
+    return Object.entries<string>(heights)
+      .flatMap(([key, name]) => {
+        const [column, row] = key.split(",").map(Number);
+        return [...(m.strokes.get(name) ?? [])].flatMap((value, at) =>
+          value === 0
+            ? []
+            : [
+                `${column * 64 + (at % 64)},${row * 64 + Math.floor(at / 64)}: ${value}`,
+              ],
+        );
+      })
+      .sort();
+  };
+
+  it("moves with the ground in the same step, and back", async () => {
+    await open();
+    await grow();
+    await waitFor(() => expect(m.view.worldWidth).toBe(2048));
+    await waitFor(() =>
+      expect(sculpted()).toEqual(["197,0: 100", "256,65: -7"]),
+    );
+    // The one inside the map has its file already.
+    expect(saved().strokes).toMatchObject({ heights: { "3,0": A }, more: 1 });
+    expect(m.writeStrokes).toHaveBeenCalledTimes(1);
+    expect(Object.keys(m.writeStrokes.mock.calls[0][0].heights)).toEqual([
+      "4,1",
+    ]);
+
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(m.view.worldWidth).toBe(1024));
+    await waitFor(() => expect(saved()).toMatchObject(m.doc));
+  });
+
+  it("goes with ground that is cut off", async () => {
+    await open();
+    await grow();
+    await waitFor(() => expect(m.view.worldWidth).toBe(2048));
+    const texture = "/m/.ground/coilbox-ground-1024x1024.png";
+    const files = { ...GROWN.files, texture };
+    m.resize.mockResolvedValue({ ...GROWN, files, width: 1024 });
+    await waitFor(() => expect(field("East").disabled).toBe(false));
+    // All of the old map but for its west edge, with nothing on it.
+    type("East", "-2");
+    await waitFor(() => expect(apply().disabled).toBe(false));
+    fireEvent.click(apply());
+    await waitFor(() => expect(m.view.worldWidth).toBe(1024));
+    await waitFor(() => expect(saved().strokes).toEqual({ more: 1 }));
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await waitFor(() =>
+      expect(sculpted()).toEqual(["197,0: 100", "256,65: -7"]),
+    );
+  });
+
+  it("is on a copy of the map too", async () => {
+    await open();
+    await choose("New ground", "Copy of the map");
+    await waitFor(() => expect(apply().disabled).toBe(false));
+    fireEvent.click(apply());
+    // Mirrored at sample 128, which the two share.
+    await waitFor(() =>
+      expect(sculpted()).toEqual(["128,65: -7", "187,0: 100", "69,0: 100"]),
+    );
+  });
+
+  it("leaves the map at its old size when it cannot be written", async () => {
+    m.writeStrokes.mockRejectedValue(new Error("the disk is full"));
+    await open();
+    await grow();
+    expect(await screen.findByText("the disk is full")).toBeTruthy();
+    expect(m.view.worldWidth).toBe(1024);
+    expect(m.writes).toEqual([]);
   });
 });

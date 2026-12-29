@@ -16,6 +16,8 @@ import {
   mcWriteStrokes,
   type Squares,
 } from "./bindings";
+import { strokeFaultText } from "./problems";
+import { newSquares, type Resculpted } from "./sculptedEdits";
 import {
   type Samples,
   SQUARE,
@@ -45,6 +47,9 @@ const nothing = (of: string, revision: string): Held => ({
   ...{ of, revision, names: {}, damaged: {}, values: null },
 });
 
+/** What becomes of the changes on a map. */
+export type Remake = (changes: Int32Array, map: Samples) => Resculpted;
+
 export interface SculptedGround {
   /** How far each height is changed, with the strokes that are not written yet. Null for
    *  not at all. */
@@ -60,6 +65,12 @@ export interface SculptedGround {
   add: (moves: StrokeMoves) => void;
   /** Takes everything away. */
   clear: () => void;
+  /**
+   * Writes the squares of what `make` makes of all that is sculpted, once every stroke is
+   * in the document, and answers their names. The caller changes the document, and has to do
+   * that at once: a stroke that ends later would be lost. Null where another map is open now.
+   */
+  remake: (make: Remake) => Promise<Squares | null>;
 }
 
 async function readSquares(folder: string, heights: Squares) {
@@ -73,6 +84,19 @@ async function readSquares(folder: string, heights: Squares) {
     new Int32Array(bytes, n * SQUARE_BYTES, SQUARE * SQUARE),
   ]);
   return { squares, damaged };
+}
+
+async function writeSquares(
+  folder: string,
+  squares: Iterable<[string, Int32Array]>,
+) {
+  const heights = Object.fromEntries(
+    Array.from(squares, ([key, { buffer }]) => [
+      key,
+      toBase64(new Uint8Array(buffer)),
+    ]),
+  );
+  return (await mcWriteStrokes({ folder, heights })).heights;
 }
 
 export function useStrokes({
@@ -97,7 +121,15 @@ export function useStrokes({
   change: (heights: Squares) => void;
 }): SculptedGround {
   const of = samples ? `${folder}|${samples.width}x${samples.height}` : "";
-  const now = { folder, of, revision, strokes: strokes ?? NONE, change };
+  const isReady = ready && folder !== "";
+  const now = {
+    folder,
+    of,
+    isReady,
+    samples,
+    strokes: strokes ?? NONE,
+    change,
+  };
   const latest = useRef(now);
   latest.current = now;
   const held = useRef<Held>(nothing("", ""));
@@ -105,6 +137,8 @@ export function useStrokes({
   /** What `held` has with the strokes in `pending`. */
   const shown = useRef<Int32Array | null>(null);
   const busy = useRef(false);
+  /** Those who wait until there is nothing left to do. */
+  const waiting = useRef<(() => void)[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [turn, setTurn] = useState(0);
 
@@ -125,7 +159,14 @@ export function useStrokes({
   // Does the next thing there is to do, and is run again when that is over.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `turn` says that something ended or was added
   useEffect(() => {
-    if (busy.current || !folder || !ready || !samples) return;
+    if (busy.current) return;
+    const goOn = () => {
+      for (const one of waiting.current.splice(0)) one();
+    };
+    if (!folder || !ready || !samples) {
+      goOn();
+      return;
+    }
     if (held.current.of !== of) {
       held.current = nothing(of, revision);
       pending.current = pending.current.filter((one) => one.of === of);
@@ -195,15 +236,13 @@ export function useStrokes({
       const [one] = pending.current;
       const values = withMoves(held.current.values, [one.moves], samples);
       const keys = [...one.moves.keys()];
-      const heights = Object.fromEntries(
-        keys.map((key) => [
-          key,
-          toBase64(new Uint8Array(squareOf(values, key, samples).buffer)),
-        ]),
-      );
+      const squares = keys.map((key): [string, Int32Array] => [
+        key,
+        squareOf(values, key, samples),
+      ]);
       try {
         await cleaned.current?.done;
-        const written = await mcWriteStrokes({ folder, heights });
+        const written = await writeSquares(folder, squares);
         // Taken away meanwhile.
         if (!isOpen() || pending.current[0] !== one) return;
         const there = latest.current.strokes;
@@ -212,7 +251,7 @@ export function useStrokes({
         const named = (squares: Squares) => {
           const next = { ...squares };
           for (const key of keys) {
-            const name = written.heights[key];
+            const name = written[key];
             if (name) next[key] = name;
             else delete next[key];
           }
@@ -239,6 +278,7 @@ export function useStrokes({
 
     if (stale.length > 0) run(read);
     else if (pending.current.length > 0) run(write);
+    else goOn();
   }, [folder, ready, of, samples, revision, strokes, turn]);
 
   const add = useCallback(
@@ -258,6 +298,45 @@ export function useStrokes({
     setTurn((n) => n + 1);
     latest.current.change(NONE);
   }, []);
+  const remake = useCallback(async (make: Remake) => {
+    const { folder, of, isReady } = latest.current;
+    // There is no document to change.
+    if (!isReady) return NONE;
+    for (;;) {
+      await new Promise<void>((resolve) => {
+        waiting.current.push(resolve);
+        setTurn((n) => n + 1);
+      });
+      const { samples, strokes } = latest.current;
+      const isOpen = () => latest.current.isReady && latest.current.of === of;
+      if (!isOpen() || !samples) return null;
+      const { values, damaged } = held.current;
+      const fault = strokeFaultText(damaged);
+      if (fault) throw new Error(fault);
+      if (!values) return NONE;
+      const { kept, changed } = newSquares(
+        { changes: values, map: samples, names: strokes },
+        make(values, samples),
+      );
+      const written: Record<string, string | null> = {};
+      if (changed.size > 0) {
+        await cleaned.current?.done;
+        Object.assign(written, await writeSquares(folder, changed));
+      }
+      if (!isOpen()) return null;
+      // A stroke or an undo meanwhile. A stroke is in `held` before the document is drawn.
+      if (
+        pending.current.length > 0 ||
+        held.current.values !== values ||
+        latest.current.strokes !== strokes
+      )
+        continue;
+      const names = Object.entries(written).flatMap(([key, name]) =>
+        name ? [[key, name]] : [],
+      );
+      return { ...kept, ...Object.fromEntries(names) };
+    }
+  }, []);
 
   const isRead = held.current.of === of;
   return {
@@ -266,7 +345,6 @@ export function useStrokes({
     saving: isRead && pending.current.length > 0,
     damaged: isRead ? held.current.damaged : NONE,
     error,
-    add,
-    clear,
+    ...{ add, clear, remake },
   };
 }

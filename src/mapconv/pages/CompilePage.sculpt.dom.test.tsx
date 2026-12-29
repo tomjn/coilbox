@@ -48,6 +48,7 @@ const m = vi.hoisted(() => ({
     minHeight?: number;
     maxHeight?: number;
   },
+  images: vi.fn(),
   heightFile: vi.fn(async (_: { tiles: object }) => ({
     path: "/m/coilbox-tiles-view.png",
     minHeight: 0,
@@ -82,6 +83,11 @@ vi.mock("../bindings", () => ({
   mcCleanStrokes: async () => ({ removed: [] }),
   mcReadStrokes: m.read,
   mcWriteStrokes: m.write,
+  mcMirrorPreview: async () => ({
+    ...{ picture: "p.png", heights: "mirror-hf.bin" },
+    ...{ width: 129, height: 129 },
+  }),
+  mcMirrorImages: m.images,
 }));
 vi.mock("@tauri-apps/api/core", () => ({
   Channel: class {
@@ -229,6 +235,7 @@ afterEach(() => {
   m.compile.mockReset();
   m.write.mockReset();
   m.read.mockReset();
+  m.images.mockReset();
   m.heightFile.mockClear();
   vi.unstubAllGlobals();
 });
@@ -294,6 +301,99 @@ it("goes with the sea level, which writes the two heights alone", async () => {
     expect(m.view).toMatchObject({ minHeight: -49, maxHeight: 51 }),
   );
   expect(m.saved).toEqual([]);
+});
+
+describe("Make symmetric", () => {
+  /** The names of a hill of 20 elmos at sample 20 of row 20, and a hole of 10 at 104. */
+  const FAR = "c".repeat(64);
+  const start = async () => {
+    m.doc = {
+      symmetry: "eastWest",
+      strokes: { heights: { "0,0": NAME, "1,0": FAR } },
+    };
+    const values = new Int32Array(2 * 4096);
+    values[20 * 64 + 20] = 20 * 64;
+    values[4096 + 20 * 64 + 40] = -10 * 64;
+    m.read.mockImplementation(async ({ heights }) => ({
+      ...{ file: "strokes.bin", damaged: {} },
+      keys: Object.keys(heights),
+    }));
+    const preview = new Uint16Array(129 * 129).fill(32768);
+    vi.stubGlobal("fetch", async (url: string) => ({
+      arrayBuffer: async () =>
+        url.includes("mirror-hf") ? preview.buffer : values.buffer,
+    }));
+    await setup({ noclamp: true });
+    await waitFor(() => expect(shownThere()).toBeCloseTo(70, 1));
+    fireEvent.click(button("Symmetry"));
+    const make = await screen.findByRole("button", { name: "Make symmetric" });
+    await waitFor(() => expect(make).toHaveProperty("disabled", false));
+    fireEvent.click(make);
+    await screen.findByRole("button", { name: "Keep" });
+  };
+  /** The height that the 3D view shows at a sample of row 20. */
+  const shownAt = (column: number) => {
+    const { heightWords, minHeight = 0, maxHeight = 0 } = m.view;
+    const word = heightWords?.words[20 * 129 + column] ?? Number.NaN;
+    return minHeight + (word / 65535) * (maxHeight - minHeight);
+  };
+
+  it("shows the sculpting of the kept side on both, before anything is written", async () => {
+    await start();
+    await waitFor(() => expect(shownAt(108)).toBeCloseTo(70, 1));
+    expect(shownAt(20)).toBeCloseTo(70, 1);
+    expect(shownAt(104)).toBeCloseTo(50, 1);
+    expect(m.write).not.toHaveBeenCalled();
+    fireEvent.click(button("Cancel"));
+    await waitFor(() => expect(shownAt(104)).toBeCloseTo(40, 1));
+    expect(shownAt(108)).toBeCloseTo(50, 1);
+  });
+
+  it("writes the squares of the other side and names them in the same step", async () => {
+    m.images.mockResolvedValue({ files: ["/m/t-sym.png", "/m/h-sym.png"] });
+    await start();
+    m.write.mockResolvedValue({ heights: { "1,0": OTHER } });
+    fireEvent.click(button("Keep"));
+    await waitFor(() =>
+      expect(saved()?.strokes).toEqual({
+        heights: { "0,0": NAME, "1,0": OTHER },
+      }),
+    );
+    expect(m.write).toHaveBeenCalledTimes(1);
+    const written = m.write.mock.calls[0][0].heights;
+    expect(Object.keys(written)).toEqual(["1,0"]);
+    const bytes = Uint8Array.from(atob(written["1,0"]), (c) => c.charCodeAt(0));
+    const values = [...new Int32Array(bytes.buffer).entries()];
+    expect(values.filter(([, value]) => value !== 0)).toEqual([
+      [20 * 64 + 44, 20 * 64],
+    ]);
+    fireEvent.click(button("Undo"));
+    await waitFor(() =>
+      expect(saved()?.strokes).toEqual({
+        heights: { "0,0": NAME, "1,0": FAR },
+      }),
+    );
+  });
+
+  it("writes nothing where a square cannot be read", async () => {
+    await start();
+    cleanup();
+    m.read.mockResolvedValue({
+      ...{ file: "", keys: [] },
+      damaged: { "0,0": "it is not a PNG" },
+    });
+    await setup();
+    fireEvent.click(button("Symmetry"));
+    const make = await screen.findByRole("button", { name: "Make symmetric" });
+    await waitFor(() => expect(make).toHaveProperty("disabled", false));
+    fireEvent.click(make);
+    fireEvent.click(await screen.findByRole("button", { name: "Keep" }));
+    expect(
+      (await screen.findAllByText(/sculpted ground cannot be read/)).length,
+    ).toBeGreaterThan(0);
+    expect(m.images).not.toHaveBeenCalled();
+    expect(m.saved).toEqual([]);
+  });
 });
 
 describe("what Compile is given", () => {
