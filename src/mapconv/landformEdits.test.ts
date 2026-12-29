@@ -320,7 +320,7 @@ it("moves a group past a group", () => {
   expect(ids(reorderLandform(up, "a", -1))).toEqual(ids(start));
 });
 
-it("raises what has a height of its own", () => {
+it("raises every height of a ramp or a path, whatever the path does", () => {
   const doc = withAll(
     ramp("a"),
     path("b"),
@@ -329,11 +329,12 @@ it("raises what has a height of its own", () => {
   );
   const [a, b, c, d] = landformsOf(raiseLandforms(doc, 10));
   expect(a).toMatchObject({ from: { height: 30 }, to: { height: 100 } });
-  expect(b).toEqual(path("b"));
-  expect(c).toMatchObject({ height: 14, points: path("c").points });
-  expect((d as Path).points.map(({ height }) => height)).toEqual([15, 19, 13]);
-  const changes = withAll(path("b"));
-  expect(raiseLandforms(changes, 10)).toBe(changes);
+  for (const one of [b, c, d] as Path[]) {
+    expect(one.points.map(({ height }) => height)).toEqual([15, 19, 13]);
+    expect(one).toMatchObject({ height: 14, amount: 30 });
+  }
+  const none = emptyMapDoc();
+  expect(raiseLandforms(none, 10)).toBe(none);
 });
 
 it("finds the top one at a place", () => {

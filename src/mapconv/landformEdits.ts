@@ -411,30 +411,21 @@ export function heldMove(
   });
 }
 
-/** Whether a change of sea level has to raise a landform. */
-const hasHeights = (one: Landform) =>
-  one.kind === "ramp" || one.mode === "level" || one.mode === "follow";
-
-export const hasLandformHeights = (doc: MapDoc): boolean =>
-  landformsOf(doc).some(hasHeights);
-
-/** The document with the heights of its landforms raised, for a change of sea level. */
+/** The document with the heights of its landforms raised, for a change of sea level. A path
+ *  has them also while it does not use them, and it can later. */
 export function raiseLandforms(doc: MapDoc, by: number): MapDoc {
-  if (!hasLandformHeights(doc)) return doc;
+  if (landformsOf(doc).length === 0) return doc;
   const up = <T extends { height: number }>(at: T): T => ({
     ...at,
     height: at.height + by,
   });
   return withLandforms(
     doc,
-    landformsOf(doc).map((one) => {
-      if (one.kind === "ramp")
-        return { ...one, from: up(one.from), to: up(one.to) };
-      if (one.mode === "level") return up(one);
-      return one.mode === "follow"
-        ? { ...one, points: one.points.map(up) }
-        : one;
-    }),
+    landformsOf(doc).map((one) =>
+      one.kind === "ramp"
+        ? { ...one, from: up(one.from), to: up(one.to) }
+        : { ...up(one), points: one.points.map(up) },
+    ),
   );
 }
 

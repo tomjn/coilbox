@@ -167,7 +167,7 @@ With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetr
 
 The sculpting goes with the ground when you use [Map size](#make-the-map-larger-or-smaller), also onto a copy of the map. On ground that you cut off it goes, and it does not come back if you add ground there later. [Make symmetric](#symmetry) copies it with the heights of the side you keep. One undo brings back all of it.
 
-[Ramps](#ramps) and [paths](#paths) lie over what you sculpt. The panel says so when a stroke goes under one.
+[Ramps](#ramps) and [paths](#paths) lie over what you sculpt. The panel says so when a stroke goes under one that sets the height of the ground. A path on Raise or lower does not, so the stroke still shows there.
 
 Coilbox keeps the sculpting in `.strokes/` in the project folder, which is not part of the map's package. Compile puts it in the map, and leaves your own heightmap as it is.
 
@@ -552,7 +552,7 @@ Map size in the panel adds ground at any side of a map that you have already wor
 
 1. Open Map size.
 2. Under Map size units to add, type how much to add at West, East, North or South. One unit is 512 elmos. Type a minus to cut ground off, such as -2. The panel gives the new size, and the stage draws a line round it and colours the ground that goes red. If part of the new map is out of view, the view moves back to show all of it. Clear the numbers to get your own view back. The width and the height must each be an even number of units.
-3. If you add ground, set its Ground height and Ground colour, or leave them as they are. They start as the height and colour along the side you add to. If you add to more than one side, Other ground at each side gives each its own.
+3. If you add ground, set its Ground height and Ground colour, or leave them as they are. They start as the height and colour along the side you add to. The height leaves out patches, ramps and paths, because those reach onto the new ground themselves. If you add to more than one side, Other ground at each side gives each its own.
 4. If you add ground, set the Width of the slope. The new ground starts at the height of the old edge and reaches its own height over this distance. The old ground does not change.
 5. Select Apply.
 

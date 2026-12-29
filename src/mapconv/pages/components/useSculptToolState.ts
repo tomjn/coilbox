@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 
 import { asShape } from "../../brushShapes";
 import type { ShapeChoice } from "../../brushStamps";
+import { hidesGround } from "../../landforms";
 import type { Landform } from "../../mapDoc";
 import type { SculptedGround } from "../../useStrokes";
 import {
@@ -95,9 +96,11 @@ export function useSculptToolState({
     ...{ levelHeight, setLevelHeight, shape },
     setShape: (next) => setSaved({ ...saved, ...next }),
     reached: tells && held?.on === range ? held.end : null,
-    // It is over nothing once it is deleted.
+    // It hides nothing once it is deleted, or set to raise the ground.
     covered:
-      tells && landforms.some(({ kind }) => kind === covered) ? covered : null,
+      tells && landforms.some((one) => one.kind === covered && hidesGround(one))
+        ? covered
+        : null,
     clear: () => {
       setHeld(null);
       setCovered(null);
