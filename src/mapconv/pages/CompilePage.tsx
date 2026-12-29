@@ -2687,6 +2687,19 @@ export default function CompilePage() {
     // The Points tool works on what the Points layer shows.
     if (id === "points") setLayer("points", true);
   }
+  // The tool the author last chose, to scroll to its settings once they are drawn.
+  const [pickedTool, setPickedTool] = useState<{ id: string } | null>(null);
+  function pickTool(id: string) {
+    chooseTool(id);
+    setPickedTool({ id });
+  }
+  // The focus stays where it is, for the keys of the tools.
+  useEffect(() => {
+    if (!pickedTool) return;
+    // Not there for Select, which has no settings.
+    const at = document.getElementById("compile-tool");
+    at?.scrollIntoView?.({ block: "start" });
+  }, [pickedTool]);
   const metalWhyNot =
     !metalFromSpots && !metalPath
       ? t`Choose a metal map to see where the metal is.`
@@ -4176,7 +4189,7 @@ export default function CompilePage() {
     at?.focus({ preventScroll: true });
   }, [shown]);
 
-  useToolHotkeys(MAP_TOOLS, chooseTool);
+  useToolHotkeys(MAP_TOOLS, pickTool);
 
   const toolOn = tool.id !== SELECT_TOOL_ID;
   // biome-ignore lint/correctness/useExhaustiveDependencies: toolPutDown only sets state
@@ -4418,7 +4431,7 @@ export default function CompilePage() {
                 <MapToolRail
                   tools={MAP_TOOLS}
                   toolId={tool.id}
-                  onToolChange={chooseTool}
+                  onToolChange={pickTool}
                   history={history}
                 />
               </div>
@@ -4601,7 +4614,8 @@ export default function CompilePage() {
                       // Show in the problems list puts the focus here.
                       tabIndex={-1}
                       className={cn(
-                        "rounded-md border border-border bg-card p-3 outline-none",
+                        // Scrolled to, it keeps the panel's space above it.
+                        "scroll-mt-2 rounded-md border border-border bg-card p-3 outline-none",
                         // The heading of the next section shows under it.
                         tool.fills && "flex min-h-[calc(100%-2.5rem)] flex-col",
                       )}
