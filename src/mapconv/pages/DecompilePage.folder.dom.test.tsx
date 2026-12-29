@@ -18,6 +18,8 @@ const m = vi.hoisted(() => ({
   upsert: vi.fn(),
   listMaps: vi.fn(),
   setDraft: () => {},
+  /** What else the draft holds. */
+  draft: {} as Record<string, unknown>,
 }));
 
 vi.mock("../bindings", () => ({
@@ -46,6 +48,7 @@ vi.mock("../drafts", () => ({
       result: null,
       take: "noTexture",
       outputFolder: "/out",
+      ...m.draft,
     },
     m.setDraft,
   ],
@@ -86,6 +89,7 @@ async function start() {
 const summary = () => screen.getByRole("status").textContent;
 
 beforeEach(() => {
+  m.draft = {};
   m.decompile.mockReset();
   m.listMaps.mockReset().mockResolvedValue(FOLDER);
   m.cancel.mockClear();
@@ -160,5 +164,28 @@ describe("Decompiling a folder of maps", () => {
     expect(m.decompile).toHaveBeenCalledTimes(1);
     // The map in progress is left to finish.
     expect(m.cancel).not.toHaveBeenCalled();
+  });
+});
+
+describe("Extract mip levels", () => {
+  const box = () =>
+    screen.getByRole("checkbox", { name: "Extract mip levels" });
+  const asked = async () => {
+    await start();
+    await waitFor(() => expect(m.decompile).toHaveBeenCalled());
+    return m.decompile.mock.calls[0][0].mips;
+  };
+
+  it("is ticked at first, also with a draft from before that", async () => {
+    m.decompile.mockResolvedValue(written("a"));
+    m.draft = { take: "everything", mips: false };
+    expect(await asked()).toBe(true);
+    expect(box().getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("stays as the author left it", async () => {
+    m.decompile.mockResolvedValue(written("a"));
+    m.draft = { take: "everything", extractMips: false };
+    expect(await asked()).toBe(false);
   });
 });

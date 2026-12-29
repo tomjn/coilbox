@@ -101,8 +101,11 @@ export interface DecompileResult {
 export interface DecompileDraft {
   inputPath: string;
   result: DecompileResult | null;
-  /** The Extract mip levels box. Absent in drafts saved before it existed. */
-  mips?: boolean;
+  /**
+   * The Extract mip levels box. Drafts from before it was ticked at first have it as
+   * `mips`, which is not read, because they hold false where nobody chose it (issue #7419).
+   */
+  extractMips?: boolean;
   /** The Take choice. Absent means everything. */
   take?: DecompileTake;
   /** Where a folder of maps is decompiled into. */

@@ -8,6 +8,7 @@ use serde_json::{json, Value};
 use super::*;
 use crate::ground_paint::tests::{painted, square};
 use crate::material_ground::{GROUND_FILE, RECORD_FILE};
+use crate::mip_levels;
 use crate::patch_ground;
 use crate::sidecar::CompileOpts;
 use crate::splat;
@@ -555,4 +556,16 @@ fn ground_detail_follows_the_rules_but_for_a_tile_and_under_paint() {
         rock > 100 && bare > 100 && mixed > 100,
         "{rock} {bare} {mixed}"
     );
+}
+
+#[test]
+fn the_smaller_pictures_change_only_under_the_rules() {
+    let folder = project();
+    let opts = mip_levels::tests::given(&folder, opts());
+    let out = run_with(&folder, opts.clone(), made(materials(&folder)));
+    mip_levels::tests::follow_the_ground(&folder, &opts, &out);
+}
+
+fn run_with(folder: &Path, opts: CompileOpts, made: Made) -> CompileOpts {
+    prepare(opts, made, folder, &Cancel::default()).unwrap()
 }

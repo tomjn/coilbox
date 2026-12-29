@@ -39,6 +39,7 @@ mod metal_image;
 mod metal_layout;
 mod minimap;
 mod mip_holes;
+mod mip_levels;
 mod mirror;
 mod overlays;
 mod patch_files;
@@ -1418,6 +1419,7 @@ fn prepare(
     }
     project::check_picture(&cwd.join(&opts.maintexture))?;
     let sea_floor = look.as_ref().and_then(|look| look.sea_floor.as_ref());
+    let author_ground = opts.maintexture.clone();
     // Before the options name other files than the author's own.
     let heightmap = opts.heightmap.iter();
     let sources = std::iter::once(&opts.maintexture).chain(heightmap);
@@ -1481,7 +1483,9 @@ fn prepare(
     // After the tiles and the patches, so that the marks are on them.
     let opts = vent_mark::apply(opts, vent_mark, cwd)?;
     cancel.check()?;
-    // After the vent marks, which write a new main texture.
+    // After the vent marks, the last that is drawn on the ground.
+    let opts = mip_levels::apply(opts, &author_ground, cwd, cancel)?;
+    cancel.check()?;
     let opts = mip_holes::apply(opts, cwd)?;
     cancel.check()?;
     let opts = minimap::apply(opts, cwd)?;

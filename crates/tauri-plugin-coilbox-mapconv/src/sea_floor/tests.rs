@@ -5,6 +5,7 @@ use serde_json::{json, Value};
 
 use super::*;
 use crate::heightmap::Words;
+use crate::mip_levels;
 use crate::ta_water::tests::drawn_in;
 use crate::ta_water::Water;
 use crate::tile_ground::height_of;
@@ -676,4 +677,24 @@ fn a_join_does_not_make_the_lava_of_a_tile_muddy() {
         assert_eq!(on.ground.get_pixel(x, 576), off.ground.get_pixel(x, 576));
     }
     assert_eq!(on.ground.get_pixel(639, 576)[0], 100);
+}
+
+#[test]
+fn the_smaller_pictures_change_only_under_the_sea() {
+    let folder = project();
+    let mut opts = mip_levels::tests::given(&folder, opts());
+    (opts.minh, opts.maxh) = (Some(RANGE.0), Some(RANGE.1));
+    let look = json!({ "folder": folder, "planet": "lava", "water": { "lava": false },
+                       "ownGround": true, "seaFloor": lava() });
+    let made = Made {
+        materials: None,
+        metal_image: None,
+        vent_mark: None,
+        height_convert: None,
+        tiles: None,
+        patches: None,
+        look: Some(serde_json::from_value(look).unwrap()),
+    };
+    let out = prepare(opts.clone(), made, &folder, &Cancel::default()).unwrap();
+    mip_levels::tests::follow_the_ground(&folder, &opts, &out);
 }

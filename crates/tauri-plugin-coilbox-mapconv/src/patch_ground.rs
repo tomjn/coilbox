@@ -879,10 +879,8 @@ pub fn apply(
     }
     if let Some(path) = &targets.ground {
         opts.maintexture = path.to_string_lossy().into_owned();
-        // As with tiles: smaller pictures of the author's ground would show it from far
-        // away in place of the patches and the paint, and at its own threshold `mapcompile`
-        // draws one dark square in place of another.
-        (opts.mip1, opts.mip2, opts.mip3) = (None, None, None);
+        // As with tiles: at its own threshold `mapcompile` draws one dark square in place of
+        // another.
         opts.th = opts.th.or(Some(0.0));
     }
     Ok(opts)

@@ -493,7 +493,7 @@ fn a_mark_is_stamped_on_the_tile() {
 }
 
 #[test]
-fn the_authors_mips_are_used_only_without_tiles() {
+fn the_authors_mips_are_copied_only_for_tiles() {
     let folder = project();
     RgbImage::new(512, 512)
         .save(folder.join("mip1.png"))
@@ -515,7 +515,7 @@ fn the_authors_mips_are_used_only_without_tiles() {
         &Cancel::default(),
     )
     .unwrap();
-    assert_eq!((with.mip1, with.mip2, with.mip3), (None, None, None));
+    assert_ne!(with.mip1.as_deref(), Some("mip1.png"));
 }
 
 #[test]

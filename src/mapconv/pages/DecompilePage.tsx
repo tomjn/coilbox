@@ -95,7 +95,7 @@ export default function DecompilePage() {
   const [inputPath, setInputPath] = useState(
     () => seededInput ?? draft.inputPath,
   );
-  const [mips, setMips] = useState(() => draft.mips ?? false);
+  const [mips, setMips] = useState(() => draft.extractMips ?? true);
   const [take, setTake] = useState<DecompileTake>(
     () => draft.take ?? "everything",
   );
@@ -233,7 +233,8 @@ export default function DecompilePage() {
   // Transient run state (logs, running, probe) is intentionally not persisted.
   useEffect(() => {
     const id = setTimeout(
-      () => setDraft({ inputPath, result, mips, take, outputFolder }),
+      () =>
+        setDraft({ inputPath, result, extractMips: mips, take, outputFolder }),
       400,
     );
     return () => clearTimeout(id);

@@ -455,12 +455,10 @@ fn a_part_of_the_map_has_the_same_paint_as_the_whole() {
 fn paint_alone_writes_the_ground_and_no_heights() {
     let folder = project();
     let held = painted(&folder, &["sand"], &[("0,0", square(1, |_, _, _| 200))]);
-    let mut opts = tiles::opts();
-    opts.mip1 = Some("mip1.png".to_string());
-    let out = apply(&placed(&folder, held), opts).unwrap();
+    let out = apply(&placed(&folder, held), tiles::opts()).unwrap();
     assert_eq!(Path::new(&out.maintexture), folder.join(GROUND_FILE));
     assert_eq!(out.heightmap, tiles::opts().heightmap);
-    assert_eq!((out.mip1, out.th), (None, Some(0.0)));
+    assert_eq!(out.th, Some(0.0));
     assert!(!folder.join(HEIGHT_FILE).exists());
 
     // It needs no heights at all.
