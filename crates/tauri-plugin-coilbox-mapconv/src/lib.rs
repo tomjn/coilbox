@@ -1433,6 +1433,11 @@ fn prepare(
     }
     minimap::check_lobby_pictures(&opts, cwd)?;
     let mut opts = metal_image::apply(opts, metal_image, cwd)?;
+    if opts.th.is_none() && decompile::is_decompiled(&cwd.join(&opts.maintexture), cwd) {
+        // At its own threshold `mapcompile` draws one square of the author's ground in place
+        // of another.
+        opts.th = Some(0.0);
+    }
     let tiles = tiles.filter(|placed| !placed.tiles.is_empty());
     let patches = patches.filter(|placed| !placed.is_empty());
     let has_rules = materials.as_ref().is_some_and(|all| all.has_rules());

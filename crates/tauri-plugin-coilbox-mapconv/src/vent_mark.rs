@@ -456,6 +456,8 @@ pub fn apply(
     };
     let path = write(&wanted, &opts, out_dir)?;
     opts.maintexture = path.to_string_lossy().into_owned();
+    // As with tiles: every square is kept, those with a mark among them.
+    opts.th = opts.th.or(Some(0.0));
     Ok(opts)
 }
 

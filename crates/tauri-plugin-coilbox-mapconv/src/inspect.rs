@@ -12,7 +12,7 @@ use serde_json::Value;
 
 use crate::mapinfo_write::{seed_mapinfo, teams_in, StartPos};
 use crate::ta_water::Paint;
-use crate::{features, smf, ta_marks, vent_mark};
+use crate::{decompile, features, smf, ta_marks, vent_mark};
 
 #[derive(Debug, Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
@@ -27,6 +27,8 @@ pub struct InspectOpts {
     pub metalmap: String,
     /// The features file the compile will take, empty for none.
     pub features_file: String,
+    /// The ground picture, empty for none.
+    pub ground: String,
     /// The project's folder, which a relative features file is under.
     pub folder: String,
 }
@@ -62,6 +64,8 @@ pub struct Inspection {
     pub long_feature_names: Vec<String>,
     /// What the sea floor of an imported map is painted for.
     pub sea_paint: Option<Paint>,
+    /// Whether the map was decompiled, so that Compile keeps every square of its ground.
+    pub decompiled: bool,
 }
 
 pub fn inspect(opts: &InspectOpts) -> Inspection {
@@ -79,6 +83,8 @@ pub fn inspect(opts: &InspectOpts) -> Inspection {
         mirrored_metal: mirrored_metal(Path::new(&opts.metalmap)),
         long_feature_names: long_feature_names(&opts.folder, &opts.features_file),
         sea_paint: sea_paint(Path::new(&opts.folder)),
+        decompiled: !opts.ground.is_empty()
+            && decompile::is_decompiled(Path::new(&opts.ground), Path::new(&opts.out_dir)),
     }
 }
 

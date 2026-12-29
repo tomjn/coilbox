@@ -1,7 +1,7 @@
 //! What the Decompile page takes out of a map without `mapdecompile`, which
 //! always writes the ground picture, and the maps a folder holds (issue #6094).
 
-use crate::{archive, project_files, sidecar, smf, Cancel};
+use crate::{archive, project_files, resize, sidecar, smf, Cancel};
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 
@@ -54,6 +54,24 @@ fn is_one_map(dir: &Path) -> bool {
     [dir, root]
         .iter()
         .any(|d| has_extension(d, &["sdd"]) || d.join("mapinfo.lua").is_file())
+}
+
+/// Whether the map that is compiled from `ground` into `out_dir` was decompiled.
+///
+/// `mapdecompile` writes a `Makefile` beside the ground picture, and every version of it has.
+/// So it is there in a project from before coilbox looked for it, and goes with a folder that
+/// is moved. What coilbox keeps of a project says less: the first compile writes over its
+/// kind, and a folder that is only added counts as decompiled.
+pub fn is_decompiled(ground: &Path, out_dir: &Path) -> bool {
+    let beside = ground.parent().map(|folder| match folder.parent() {
+        // Map size keeps its pictures in a folder in the project's.
+        Some(project) if folder.ends_with(resize::FOLDER) => project,
+        _ => folder,
+    });
+    beside.into_iter().chain([out_dir]).any(|folder| {
+        std::fs::read_to_string(folder.join("Makefile"))
+            .is_ok_and(|text| text.contains("springMapConvNG -t texture.png"))
+    })
 }
 
 /// The `.smf`, `.sdz` and `.sd7` files directly inside `folder`, sorted. Empty
@@ -185,4 +203,35 @@ pub fn write_layers(
     )?;
     cancel.check()?;
     write_features(directory, &smf_path)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_dir::temp_dir;
+
+    #[test]
+    fn a_decompiled_ground_is_known_by_the_makefile_beside_it() {
+        let dir = temp_dir("came-from-decompile");
+        let (map, other) = (dir.join("map"), dir.join("other"));
+        for folder in [&map.join(resize::FOLDER), &other] {
+            std::fs::create_dir_all(folder).unwrap();
+        }
+        let ground = map.join("texture.png");
+        assert!(!is_decompiled(&ground, &map));
+        std::fs::write(map.join("Makefile"), "all:\n\tcc main.c\n").unwrap();
+        assert!(!is_decompiled(&ground, &map));
+
+        // As every version of `mapdecompile` writes it.
+        let text = "a.smf: texture.png\n\tspringMapConvNG -t texture.png -h heightmap.png\n";
+        std::fs::write(map.join("Makefile"), text).unwrap();
+        assert!(is_decompiled(&ground, &other));
+        // The picture that Map size wrote, and one from somewhere else.
+        assert!(is_decompiled(
+            &map.join(resize::FOLDER).join("ground.png"),
+            &other
+        ));
+        assert!(is_decompiled(&other.join("texture.png"), &map));
+        assert!(!is_decompiled(&other.join("texture.png"), &other));
+    }
 }

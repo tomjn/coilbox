@@ -502,11 +502,11 @@ export function CompressionOptions({
   value,
   onChange,
   disabled,
-  hasTiles,
-}: Props & { hasTiles: boolean }) {
+  keepsSquares,
+}: Props & { keepsSquares: boolean }) {
   const { t } = useLingui();
-  // What Compile uses for an empty field, set for tiles in tile_ground.rs.
-  const threshold = hasTiles ? "0" : "0.8";
+  // What Compile uses for an empty field.
+  const threshold = keepsSquares ? "0" : "0.8";
   const set = (p: Partial<AdvancedCompileOpts>) => onChange({ ...value, ...p });
   return (
     <div className="space-y-4">
