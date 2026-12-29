@@ -67906,6 +67906,22 @@ msgstr "Armas del juego"
 msgid "Weapons this project owns. Copy one out of {gameName}, change it here, then equip it into any unit's slot on that unit's Weapons tab."
 msgstr "Armas propias de este proyecto. Copia una de {gameName}, cámbiala aquí y luego equípala en la ranura de cualquier unidad desde su pestaña Armas."
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Weather"
+msgstr "Erosionar"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Weather preview"
+msgstr "Vista previa de la erosión"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Weather the whole map"
+msgstr "Erosionar todo el mapa"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Weaves while circling"
@@ -68764,6 +68780,11 @@ msgstr "Quien compartió esto no escribió ninguna descripción."
 msgid "Whole"
 msgstr "Entero"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Whole map"
+msgstr "Todo el mapa"
+
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/pages/components/ReplayBuildOrders.tsx
 #: src/content/pages/components/ReplayHeatWindow.tsx
@@ -69261,6 +69282,11 @@ msgstr "Se vuelve a calcular a partir del valor del juego cada vez que cambia el
 #, fuzzy
 msgid "Worked out from what moved"
 msgstr "Deducido de lo que se movió"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Working out how the ground wears"
+msgstr "Calculando la erosión del terreno"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/LivingValueChart.tsx

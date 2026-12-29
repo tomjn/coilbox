@@ -10,9 +10,11 @@ import type { ShapeChoice } from "../../brushStamps";
 import { landformMaterials, onlyMaterials } from "../../landformPaint";
 import { hidesGround } from "../../landforms";
 import type { Landform } from "../../mapDoc";
+import type { SquareOwners } from "../../tileGround";
 import { useChosenShape } from "../../useBrushShapes";
 import type { MaterialsState } from "../../useMaterials";
 import type { SculptedGround } from "../../useStrokes";
+import { useWeather } from "../../useWeather";
 import {
   FIRST_BRUSH,
   type PaintAsWell,
@@ -35,6 +37,7 @@ export function useSculptToolState({
   flat,
   sculpted,
   landforms = NO_LANDFORMS,
+  tiles,
   paint,
   materials,
   active,
@@ -50,6 +53,8 @@ export function useSculptToolState({
   flat: boolean;
   sculpted: SculptedGround;
   landforms?: readonly Landform[];
+  /** Which squares show a terrain tile, or null without tiles. */
+  tiles: SquareOwners | null;
   paint: Omit<PaintAsWell, "only" | "pictures">;
   materials: Pick<MaterialsState, "brush" | "brushError" | "pictures">;
 }): SculptToolState {
@@ -76,13 +81,20 @@ export function useSculptToolState({
   // At the full strength the middle moves by the radius in a second, so that a brush of any
   // size makes a slope as fast.
   const speed = (radius * strength) / 100;
+  const isOpen = active && whyNot === null && sculpted.ready;
+  const [wholeStrength, setWholeStrength] = useState(100);
+  const { weathering, onWeathered, ...weather } = useWeather({
+    on: isOpen && way === "weather",
+    ...{ ground, changes, landforms, tiles },
+    ...{ symmetry: view.symmetry, strength: wholeStrength, add: sculpted.add },
+  });
   useSculptBrush({
     ...view,
     ...{ worldWidth, worldHeight, changes, radius },
     active:
-      active &&
-      whyNot === null &&
-      sculpted.ready &&
+      isOpen &&
+      // The view shows other ground than the brush would work on.
+      weather.preview === null &&
       // Also while the picture of the paint is copied, or a drag would turn the camera.
       (!paint.on || (sculpted.paintReady && brushError === null)),
     paint: paint.on
@@ -95,17 +107,20 @@ export function useSculptToolState({
     bare: ground.bare,
     under: ground.under,
     landforms,
-    ...{ way, shape, speed, levelHeight },
+    ...{ way, shape, speed, levelHeight, weathering },
+    // At the full strength the ground is weathered in a second.
+    wear: strength / 100,
     // At the full strength Smooth goes over the ground 50 times a second, which is less
     // than once a frame at 60 frames a second.
     passes: strength / 2,
-    onStroke: (moves, laid) =>
-      setToldOf(
-        sculpted.add(
-          moves,
-          laid ? { moves: laid, material: brush } : undefined,
-        ),
-      ),
+    onStroke: (moves, laid) => {
+      const after = sculpted.add(
+        moves,
+        laid ? { moves: laid, material: brush } : undefined,
+      );
+      setToldOf(after);
+      if (way === "weather") onWeathered(after);
+    },
     // The brush says this of every stroke, and first.
     onReached: (end) => {
       setHeld(end && { end, on: range });
@@ -126,6 +141,11 @@ export function useSculptToolState({
     },
     error: (paint.on ? brushError : null) ?? error,
     ...{ levelHeight, setLevelHeight, shape },
+    weather: {
+      ...weather,
+      strength: wholeStrength,
+      setStrength: (n) => setWholeStrength(Math.min(100, Math.max(1, n))),
+    },
     setShape: (next) => setSaved({ ...saved, ...next }),
     reached: tells && held?.on === range ? held.end : null,
     // It hides nothing once it is deleted, or set to raise the ground.

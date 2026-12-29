@@ -67906,6 +67906,22 @@ msgstr "Waffen im Spiel"
 msgid "Weapons this project owns. Copy one out of {gameName}, change it here, then equip it into any unit's slot on that unit's Weapons tab."
 msgstr "Waffen, die diesem Projekt gehören. Kopieren Sie eine aus {gameName}, ändern Sie sie hier und rüsten Sie sie dann im Waffen-Tab einer Einheit in einen beliebigen Platz."
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Weather"
+msgstr "Verwittern"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Weather preview"
+msgstr "Verwitterungsvorschau"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Weather the whole map"
+msgstr "Ganze Karte verwittern"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Weaves while circling"
@@ -68764,6 +68780,11 @@ msgstr "Die teilende Person hat keine Beschreibung geschrieben."
 msgid "Whole"
 msgstr "Ganz"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Whole map"
+msgstr "Ganze Karte"
+
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/pages/components/ReplayBuildOrders.tsx
 #: src/content/pages/components/ReplayHeatWindow.tsx
@@ -69261,6 +69282,11 @@ msgstr "Wird bei jeder Änderung des Spiels aus dessen Wert neu berechnet. Eine 
 #, fuzzy
 msgid "Worked out from what moved"
 msgstr "Aus dem Bewegten ermittelt"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Working out how the ground wears"
+msgstr "Verwitterung des Geländes wird berechnet"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/LivingValueChart.tsx

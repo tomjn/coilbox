@@ -638,3 +638,108 @@ it("lists what cannot be read of the strokes", async () => {
     ),
   ).toBeTruthy();
 });
+
+describe("Weather the whole map", () => {
+  /** A steep hill in the north west, which has been written. */
+  const withHill = async (doc: object = {}) => {
+    m.doc = { ...doc };
+    await setup();
+    await waitFor(() => expect(m.brush?.active).toBe(true));
+    await act(async () => {
+      const { under, bare, changes, onStroke } = m.brush as SculptBrush;
+      if (!bare || !under) throw new Error("no ground");
+      const stroke = new Stroke(under, changes, bare.words);
+      stroke.stamp([{ x: 256, z: 256 }], 100, 45);
+      onStroke(stroke.moves(), null);
+    });
+    await waitFor(() => expect(saved()?.strokes?.heights).toBeTruthy());
+    fireEvent.click(panel().getByRole("radio", { name: "Weather" }));
+  };
+  const ask = async () => {
+    fireEvent.click(
+      panel().getByRole("button", { name: "Weather the whole map" }),
+    );
+    await screen.findByText("Weather preview");
+  };
+  const words = () => m.view.heightWords?.words as Uint16Array;
+
+  it("shows a preview that writes nothing, and Cancel leaves no trace", async () => {
+    await withHill();
+    const before = words().slice();
+    const writes = m.write.mock.calls.length;
+    await ask();
+    expect(words()).not.toEqual(before);
+    expect(m.brush?.active).toBe(false);
+    expect(screen.queryByRole("button", { name: "Compile" })).toBeNull();
+    fireEvent.click(button("Cancel"));
+    expect(words()).toEqual(before);
+    expect(m.brush?.active).toBe(true);
+    expect(button("Compile")).toBeTruthy();
+    expect(m.write).toHaveBeenCalledTimes(writes);
+  });
+
+  it("is kept as it was shown, as one step", async () => {
+    await withHill();
+    const before = words().slice();
+    m.write.mockResolvedValue({ heights: { "0,0": OTHER } });
+    await ask();
+    const shown = words().slice();
+    fireEvent.click(button("Keep"));
+    expect(screen.queryByText("Weather preview")).toBeNull();
+    expect(words()).toEqual(shown);
+    await waitFor(() => expect(saved()?.strokes?.heights?.["0,0"]).toBe(OTHER));
+    // The square of the hill is read again.
+    m.read.mockResolvedValue({ file: "", squares: [], damaged: [] });
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(saved()?.strokes?.heights?.["0,0"]).toBe(NAME));
+    expect(before).not.toEqual(shown);
+  });
+
+  it("does less at a lower strength", async () => {
+    await withHill();
+    const before = words().slice();
+    await ask();
+    const far = () =>
+      words().reduce((sum, word, at) => sum + Math.abs(word - before[at]), 0);
+    const whole = far();
+    const field = within(panel().getByRole("group", { name: "Whole map" }));
+    const strength = field.getByRole("textbox", { name: "Strength" });
+    fireEvent.change(strength, { target: { value: "50" } });
+    fireEvent.keyDown(strength, { key: "Enter" });
+    fireEvent.blur(strength);
+    expect(far() / whole).toBeCloseTo(0.5, 1);
+  });
+
+  it("leaves a ramp on top as it is", async () => {
+    await withHill({
+      landforms: [
+        {
+          ...RAMP,
+          from: { x: 160, z: 256, height: 50 },
+          to: { x: 360, z: 256, height: 90 },
+        },
+      ],
+    });
+    const before = words().slice();
+    await ask();
+    const along = Array.from({ length: 21 }, (_, n) => 32 * 129 + 22 + n);
+    expect(along.map((at) => words()[at])).toEqual(
+      along.map((at) => before[at]),
+    );
+    expect(words()).not.toEqual(before);
+  });
+
+  it("goes when the ground changes, and when another way is chosen", async () => {
+    await withHill();
+    await ask();
+    fireEvent.click(panel().getByRole("radio", { name: "Raise" }));
+    expect(screen.queryByText("Weather preview")).toBeNull();
+    fireEvent.click(panel().getByRole("radio", { name: "Weather" }));
+    expect(screen.queryByText("Weather preview")).toBeNull();
+    await ask();
+    fireEvent.click(button("Undo"));
+    await waitFor(() =>
+      expect(screen.queryByText("Weather preview")).toBeNull(),
+    );
+  });
+});

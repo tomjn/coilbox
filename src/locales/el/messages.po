@@ -67906,6 +67906,22 @@ msgstr "Όπλα στο παιχνίδι"
 msgid "Weapons this project owns. Copy one out of {gameName}, change it here, then equip it into any unit's slot on that unit's Weapons tab."
 msgstr "Όπλα που ανήκουν σε αυτό το έργο. Αντιγράψτε ένα από το {gameName}, αλλάξτε το εδώ και μετά εξοπλίστε το σε θέση οποιασδήποτε μονάδας στην καρτέλα Όπλα εκείνης της μονάδας."
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Weather"
+msgstr "Διάβρωση"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Weather preview"
+msgstr "Προεπισκόπηση διάβρωσης"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Weather the whole map"
+msgstr "Διάβρωση όλου του χάρτη"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Weaves while circling"
@@ -68764,6 +68780,11 @@ msgstr "Όποιος το κοινοποίησε δεν έγραψε περιγ�
 msgid "Whole"
 msgstr "Ολόκληρο"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Whole map"
+msgstr "Όλος ο χάρτης"
+
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/pages/components/ReplayBuildOrders.tsx
 #: src/content/pages/components/ReplayHeatWindow.tsx
@@ -69261,6 +69282,11 @@ msgstr "Υπολογίζεται ξανά από την τιμή του παιχ
 #, fuzzy
 msgid "Worked out from what moved"
 msgstr "Υπολογίστηκε από ό,τι κινήθηκε"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Working out how the ground wears"
+msgstr "Υπολογισμός της διάβρωσης του εδάφους"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/LivingValueChart.tsx

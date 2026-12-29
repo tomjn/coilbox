@@ -93,6 +93,7 @@ const mount = (storage = memoryStorage()) => {
       useSculptToolState({
         ...{ ground, sculpted, ...map, whyNot: null, flat: false },
         ...{ active: false, symmetry: "none", paint, materials },
+        tiles: null,
       }),
     {
       wrapper: ({ children }) => (

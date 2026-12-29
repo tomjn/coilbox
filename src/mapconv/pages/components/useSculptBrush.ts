@@ -19,11 +19,13 @@ import type { Heights } from "../../playability";
 import {
   addRect,
   heightOn,
+  PER_ELMO,
   SQUARE,
   Stroke,
   type StrokeMoves,
 } from "../../strokeHeights";
 import type { Symmetry } from "../../symmetry";
+import type { Weathering } from "../../useWeather";
 import {
   type BrushWork,
   brushPlace,
@@ -35,7 +37,7 @@ import {
 /** How far apart a round brush works within one frame, as a share of the radius. */
 const ROUND_SPACING = 0.25;
 
-export type SculptWay = "raise" | "lower" | "smooth" | "level";
+export type SculptWay = "raise" | "lower" | "smooth" | "level" | "weather";
 
 export interface SculptBrush extends GroundBrush<ShapeName> {
   /** What a stroke is copied by. */
@@ -56,6 +58,11 @@ export interface SculptBrush extends GroundBrush<ShapeName> {
   speed: number;
   /** How often Smooth goes over the ground in a second. */
   passes: number;
+  /** What Weather moves the ground towards, or null while that is not known. No stroke of it
+   *  starts before that. */
+  weathering: Weathering | null;
+  /** How much of its weathering the middle of the brush gets in a second, where 1 is all. */
+  wear: number;
   /** The height that Level goes to, or null for the one where the stroke starts. */
   levelHeight: number | null;
   /** What a stroke lays down as well, or null for nothing. */
@@ -111,6 +118,15 @@ export function useSculptBrush(opts: SculptBrush): void {
       target = to;
     }
     if (paint && !paint.ready) return IDLE;
+    const { weathering } = opts;
+    if (way === "weather" && !weathering) return IDLE;
+    /** How far a sample still has to go, in elmos. */
+    const toWear = (at: number) => {
+      if (!weathering) return 0;
+      const { moves, from } = weathering;
+      const before = (from?.[at] ?? 0) - (changes?.[at] ?? 0);
+      return (moves[at] + before) / PER_ELMO;
+    };
     const stroke = new Stroke(under, changes, bare.words);
     const map = { width: opts.worldWidth, height: opts.worldHeight };
     const paints =
@@ -129,7 +145,8 @@ export function useSculptBrush(opts: SculptBrush): void {
 
     /** Works on the ground at one place and its copies. */
     const press = (place: MapPoint, time: number, angle: number) => {
-      const { radius, way, speed, passes, symmetry, shape } = latest.current;
+      const { radius, way, speed, passes, wear, symmetry, shape } =
+        latest.current;
       const { worldWidth, worldHeight } = latest.current;
       const places = brushPlaces(
         brushPlace(place),
@@ -146,7 +163,14 @@ export function useSculptBrush(opts: SculptBrush): void {
           ? stroke.smooth(places, radius, passes * time, turned)
           : way === "level"
             ? stroke.level(places, radius, target, by, turned)
-            : stroke.stamp(places, radius, way === "raise" ? by : -by, turned);
+            : way === "weather"
+              ? stroke.weather(places, radius, toWear, wear * time, turned)
+              : stroke.stamp(
+                  places,
+                  radius,
+                  way === "raise" ? by : -by,
+                  turned,
+                );
       for (const rect of rects) addRect(moved, rect);
       const [{ x, z }] = places;
       const stamp = `${x},${z},${angle},${radius}`;

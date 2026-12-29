@@ -1,17 +1,63 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
+import { Loader2 } from "lucide-react";
 import { CheckField } from "@/components/Field";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { SHAPES } from "../../brushShapes";
 import { strokesOf } from "../../strokeHeights";
-import { BrushShapeFields, BrushSizeFields } from "./BrushShapeFields";
+import {
+  BrushShapeFields,
+  BrushSizeFields,
+  StrengthField,
+} from "./BrushShapeFields";
 import { MaterialList } from "./MaterialList";
 import type { MapToolPanelProps } from "./mapTools";
 import { useSculptTool } from "./sculptToolContext";
 import { TOGGLE } from "./ToolButtons";
 import { ToolField } from "./ToolField";
 
-const WAYS = ["raise", "lower", "smooth", "level"] as const;
+const WAYS = ["raise", "lower", "smooth", "level", "weather"] as const;
+
+/** Weather the whole map at once (issue #7425), with a strength of its own. Keep and Cancel
+ *  are in the action bar. */
+function WeatherWholeMap() {
+  const { t } = useLingui();
+  const { weather, weatherOff, whyNot } = useSculptTool();
+  const { asked, preview, strength, setStrength } = weather;
+  const isWaiting = asked && !preview;
+  return (
+    <fieldset
+      aria-label={t`Whole map`}
+      className="space-y-2 rounded-md border border-border p-2"
+    >
+      <StrengthField strength={strength} setStrength={setStrength} />
+      <Button
+        size="sm"
+        variant="outline"
+        className="h-7 px-2"
+        disabled={weatherOff || whyNot !== null || asked}
+        onClick={weather.show}
+      >
+        {isWaiting && <Loader2 className="motion-safe:animate-spin" />}
+        <Trans>Weather the whole map</Trans>
+      </Button>
+      {weather.busy && !isWaiting && (
+        <p
+          role="status"
+          className="flex items-center gap-1.5 text-xs text-muted-foreground"
+        >
+          <Loader2 size={12} className="motion-safe:animate-spin" />
+          <Trans>Working out how the ground wears</Trans>
+        </p>
+      )}
+      {weather.error && (
+        <p role="alert" className="break-words text-xs text-destructive">
+          {weather.error}
+        </p>
+      )}
+    </fieldset>
+  );
+}
 
 /** The Sculpt tool's panel (issue #7354): what the brush does, its shape, its size and
  *  its strength. */
@@ -24,6 +70,7 @@ export function SculptToolPanel({ doc }: MapToolPanelProps) {
     lower: t({ message: "Lower", context: "the ground" }),
     smooth: t({ message: "Smooth", context: "the ground" }),
     level: t({ message: "Level", context: "the ground" }),
+    weather: t({ message: "Weather", context: "the ground" }),
   };
   return (
     <div className="space-y-2">
@@ -63,6 +110,7 @@ export function SculptToolPanel({ doc }: MapToolPanelProps) {
           />
         </div>
       )}
+      {tool.way === "weather" && <WeatherWholeMap />}
       <CheckField
         label={t`Paint as well`}
         checked={tool.paint.on}

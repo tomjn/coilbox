@@ -220,6 +220,37 @@ export function BrushShapeFields<Shape extends PaintShape>({
   );
 }
 
+/** A strength from 1 to 100. */
+export function StrengthField({
+  strength,
+  setStrength,
+}: {
+  strength: number;
+  setStrength: (strength: number) => void;
+}) {
+  const { t } = useLingui();
+  return (
+    <div className="flex items-center gap-2">
+      <Slider
+        thumbLabel={t`Strength`}
+        className="min-w-0 flex-1 py-1"
+        min={1}
+        max={100}
+        step={1}
+        value={[strength]}
+        onValueChange={([strength]) => setStrength(strength)}
+      />
+      <div className="flex w-36">
+        <ToolField
+          label={t`Strength`}
+          value={String(strength)}
+          onCommit={setStrength}
+        />
+      </div>
+    </div>
+  );
+}
+
 /** How large and how strong a brush is. */
 export function BrushSizeFields({
   radius,
@@ -254,24 +285,7 @@ export function BrushSizeFields({
           />
         </div>
       </div>
-      <div className="flex items-center gap-2">
-        <Slider
-          thumbLabel={t`Strength`}
-          className="min-w-0 flex-1 py-1"
-          min={1}
-          max={100}
-          step={1}
-          value={[strength]}
-          onValueChange={([strength]) => setStrength(strength)}
-        />
-        <div className="flex w-36">
-          <ToolField
-            label={t`Strength`}
-            value={String(strength)}
-            onCommit={setStrength}
-          />
-        </div>
-      </div>
+      <StrengthField strength={strength} setStrength={setStrength} />
     </>
   );
 }

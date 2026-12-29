@@ -3053,6 +3053,7 @@ export default function CompilePage() {
     ground: patchTool,
     sculpted,
     landforms: mapDoc.doc.landforms,
+    tiles: tileGround.art?.owners ?? null,
     flat: !advanced.heightmap.trim(),
     paint: {
       ...{ on: paintsAsWell, setOn: setPaintsAsWell, material: paintMaterial },
@@ -3142,6 +3143,9 @@ export default function CompilePage() {
     worldHeight: textureInfo?.height ?? 0,
     everyHeight,
   });
+  // Weather the whole map has a preview too. Only one of the two can be open.
+  const { weather } = sculptTool;
+  const previewing = make.preview !== null || weather.preview !== null;
   // Stretched to the full range as the compile will, unless no-clamp is set.
   const mirroredWords = make.preview?.heightWords;
   const mirroredView = useMemo(
@@ -4545,7 +4549,9 @@ export default function CompilePage() {
                         heightWords={
                           mirroredView
                             ? (mirroredGround.heights ?? mirroredView)
-                            : (raisedNow ?? viewHeights.current)
+                            : (weather.preview ??
+                              raisedNow ??
+                              viewHeights.current)
                         }
                         groundArt={
                           mirroredDoc ? mirroredGround.art : tileGround.art
@@ -4664,7 +4670,15 @@ export default function CompilePage() {
                               <SunToolProvider value={sunTool}>
                                 <TileToolProvider value={tileTool}>
                                   <PatchToolProvider value={patchTool.tool}>
-                                    <SculptToolProvider value={sculptTool}>
+                                    <SculptToolProvider
+                                      value={{
+                                        ...sculptTool,
+                                        // The other preview shows other ground.
+                                        weatherOff:
+                                          make.preview !== null ||
+                                          make.busy !== null,
+                                      }}
+                                    >
                                       <PaintToolProvider value={paintTool}>
                                         <RampToolProvider value={rampTool}>
                                           <PathToolProvider value={pathTool}>
@@ -4720,7 +4734,12 @@ export default function CompilePage() {
                             ? undefined
                             : t`Needs a heightmap, under Terrain.`
                         }
-                        disabled={!mapDoc.ready || running || writing}
+                        disabled={
+                          !mapDoc.ready ||
+                          running ||
+                          writing ||
+                          weather.preview !== null
+                        }
                       />
                     </SymmetrySection>
                   </Section>
@@ -4749,7 +4768,7 @@ export default function CompilePage() {
                         packaging ||
                         testing ||
                         publishing ||
-                        make.preview !== null ||
+                        previewing ||
                         make.busy !== null
                       }
                       onApply={() => void applySize()}
@@ -5544,8 +5563,23 @@ export default function CompilePage() {
                 </Button>
               </>
             )}
+            {weather.preview && (
+              <>
+                <span className="min-w-0 truncate text-xs text-muted-foreground">
+                  <Trans>Weather preview</Trans>
+                </span>
+                <BarTip tip={t`Keep`}>
+                  <Button size="sm" onClick={weather.keep}>
+                    <Trans>Keep</Trans>
+                  </Button>
+                </BarTip>
+                <Button size="sm" variant="outline" onClick={weather.cancel}>
+                  <Trans>Cancel</Trans>
+                </Button>
+              </>
+            )}
             {/* A preview takes the place of what builds the map, which would
-                build it unmirrored, so the bar stays one row (issue #6197). */}
+                build it without that, so the bar stays one row (issue #6197). */}
             {running ? (
               <BarTip tip={t`Cancel`}>
                 <Button size="sm" variant="outline" onClick={cancel}>
@@ -5556,7 +5590,7 @@ export default function CompilePage() {
                 </Button>
               </BarTip>
             ) : (
-              !make.preview && (
+              !previewing && (
                 <BarTip tip={compileOff ?? t`Compile`}>
                   {/* Not `disabled`, which a keyboard cannot reach to hear why. */}
                   <Button
@@ -5581,7 +5615,7 @@ export default function CompilePage() {
               )
             )}
             {/* Hidden, not removed, so each keeps what it was told. */}
-            <div className="contents" hidden={!!make.preview}>
+            <div className="contents" hidden={previewing}>
               <Popover open={writeMenuOpen} onOpenChange={setWriteMenuOpen}>
                 <BarTip tip={(!result && compileWhyNot) || t`Write`}>
                   <PopoverTrigger asChild>
@@ -5730,7 +5764,7 @@ export default function CompilePage() {
             <div
               className="contents"
               hidden={
-                !!make.preview &&
+                previewing &&
                 test.state !== "running" &&
                 publish.state !== "running"
               }
@@ -5935,7 +5969,7 @@ export default function CompilePage() {
                 )}
               </Popover>
             </div>
-            <div className="contents" hidden={!!make.preview}>
+            <div className="contents" hidden={previewing}>
               <TestPlayButton
                 stages={stages}
                 state={test}
