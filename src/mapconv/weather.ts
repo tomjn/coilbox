@@ -25,6 +25,7 @@ import {
 import { symmetryCopies } from "./placedCopies";
 import { type Heights, maxSlopeValue } from "./playability";
 import { insideSide, mirroredChanges, shareOf } from "./sculptedEdits";
+import { addCells, halved, settle } from "./settle";
 import { PER_ELMO, STEP } from "./strokeHeights";
 import { isLine, isRing, ringSides, type Symmetry } from "./symmetry";
 import { NO_TILE, type SquareOwners, sampleOwner } from "./tileGround";
@@ -756,35 +757,6 @@ function keepGentle(
   }
 }
 
-/** Every second value each way of `from`, as a mean weighted 1, 2, 1, so that the first and
- *  the last stay on the edges. */
-function halved(from: Float32Array, width: number, height: number) {
-  const across = (width + 1) >> 1;
-  const down = (height + 1) >> 1;
-  const next = new Float32Array(across * down);
-  for (let z = 0; z < down; z++)
-    for (let x = 0; x < across; x++) {
-      const at = 2 * z * width + 2 * x;
-      const west = x > 0 ? -1 : 0;
-      const east = 2 * x < width - 1 ? 1 : 0;
-      const north = z > 0 ? -width : 0;
-      const south = 2 * z < height - 1 ? width : 0;
-      next[z * across + x] =
-        (4 * from[at] +
-          2 *
-            (from[at + west] +
-              from[at + east] +
-              from[at + north] +
-              from[at + south]) +
-          from[at + north + west] +
-          from[at + north + east] +
-          from[at + south + west] +
-          from[at + south + east]) /
-        16;
-    }
-  return { heights: next, width: across, height: down };
-}
-
 /** How far the valleys moved each cell of 8 elmos, added to `heights`, in those cells. */
 function addValleys(
   heights: Float32Array,
@@ -794,7 +766,7 @@ function addValleys(
   hump: Ground["hump"],
 ) {
   const ground = halved(heights, width, height);
-  const { heights: cells, width: across, height: down } = ground;
+  const { heights: cells, width: across } = ground;
   const stillCells = new Uint8Array(cells.length);
   for (let at = 0; at < cells.length; at++) {
     // Such a cell is twice as wide.
@@ -814,20 +786,7 @@ function addValleys(
   );
   for (let at = 0; at < cells.length; at++)
     cells[at] = 2 * (cells[at] - before[at]);
-  for (let z = 0; z < height; z++) {
-    const north = (z >> 1) * across;
-    const south = Math.min(down - 1, (z + 1) >> 1) * across;
-    for (let x = 0; x < width; x++) {
-      const west = x >> 1;
-      const east = Math.min(across - 1, (x + 1) >> 1);
-      heights[z * width + x] +=
-        (cells[north + west] +
-          cells[north + east] +
-          cells[south + west] +
-          cells[south + east]) /
-        4;
-    }
-  }
+  addCells(heights, cells, { width, height });
 }
 
 /** How far weathering moves each height of the map, in 1/64 of an elmo. */
@@ -856,6 +815,7 @@ export function weathered(job: WeatherJob): Int32Array {
     wear(ground, noise, GULLY_ROUNDS, 0);
     for (let at = 0; at < cells.length; at++) cells[at] *= STEP;
     shave(before, cells, still, map);
+    settle(before, cells, still, map);
     for (let at = 0; at < moves.length; at++) {
       let move = (cells[at] - before[at]) * PER_ELMO;
       if (banks && move !== 0) {

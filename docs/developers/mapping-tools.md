@@ -270,9 +270,9 @@ Coilbox keeps what you sculpt and paint in `.strokes/` in the project folder, wh
 
 #### Weather
 
-Weather makes smooth hills look natural. Rain cuts gullies into the slopes and carries the soil down, and the soil settles at the foot. Raise a few rough hills first, then weather them.
+Weather makes smooth hills look natural. Rain cuts gullies into the slopes and carries the soil down. The soil comes to rest at the foot, as low aprons where the gullies come out. Raise a few rough hills first, then weather them.
 
-- With the brush, hold the mouse button down on a hill. The ground stops at its natural depth, however long you hold the button. Press again to wear it further.
+- With the brush, hold the mouse button down on a hill. The ground stops at its natural depth, however long you hold the button. Press again to wear it further. A brush as large as the hill is enough, because the soil runs on past the edge of the brush.
 - To do the whole map at once, set the Strength above Weather the whole map and select it. The 3D view shows a preview, and you can still change the Strength. Select Keep or Cancel in the bar at the bottom. Keep is one step for undo. Choosing another tool drops the preview, and so does any change of the ground.
 
 The same ground always gets the same gullies.
@@ -281,9 +281,9 @@ Some ground keeps its shape:
 
 - Ground under water stays as it is, and the waterline does not move.
 - Terrain tiles keep their own heights, and ramps and paths stay on top.
-- Ground of up to 22.5 degrees never gets steeper than that, which a hovercraft with the engine's default `maxSlope` of 15 can climb. The flat top of a cliff stays flat.
+- Ground of up to 22.5 degrees never gets steeper than that, which a hovercraft with the engine's default `maxSlope` of 15 can climb. Steeper ground can get steeper still. The flat top of a cliff stays flat.
 
-If a unit of your game climbs less than 22.5 degrees, look at the [Passable](#layers) layer after you select Keep.
+Weathering can close a way up a hill. After you select Keep, look at the [Passable](#layers) layer for each kind of unit that has to get up there, whatever it can climb. A unit that climbs more than 22.5 degrees may use ground that got too steep for it. One that climbs less can lose gentle ground too. To open the way again, add a [ramp](#ramps) or undo.
 
 With Mirror what I place on, every side gets the same gullies. On a map whose sides differ, they are those of the side that wears most, so they can run across a slope on the others. Turn Mirror what I place off to weather such a map.
 
