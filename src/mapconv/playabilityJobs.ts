@@ -8,6 +8,11 @@ import {
 } from "./playability";
 import { type ShoreJob, shoreNear } from "./shore";
 import {
+  type CompareJob,
+  type Comparison,
+  compareStarts,
+} from "./startComparison";
+import {
   paintTerrain,
   type TerrainJob,
   type TerrainPicture,
@@ -114,6 +119,22 @@ export function reachOffThread(
     cutOffStarts,
     () =>
       new Worker(new URL("./reach.worker.ts", import.meta.url), {
+        type: "module",
+      }),
+    signal,
+  );
+}
+
+/** {@link compareStarts} off the main thread. */
+export function compareOffThread(
+  job: CompareJob,
+  signal?: AbortSignal,
+): Promise<Comparison> {
+  return offThread(
+    job,
+    compareStarts,
+    () =>
+      new Worker(new URL("./startComparison.worker.ts", import.meta.url), {
         type: "module",
       }),
     signal,
