@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import shared from "../../shared/strokes.json";
+import { amountsOf, SHAPES } from "./brushShapes";
+import { brushPlaces } from "./brushStamps";
 import {
   emptyMapDoc,
   type MapPoint,
@@ -431,4 +433,114 @@ describe("Smooth and Level with what I place mirrored", () => {
       }
     },
   );
+});
+
+describe("Round", () => {
+  it("is as high as the nearest of the places makes it", () => {
+    const ground = level(129);
+    const at = { x: 500.3125, z: 470.6875 };
+    const places = [at, ...mirrored(at, ringOf(5), 1024, 1024)];
+    const stroke = new Stroke(ground, null, ground.words);
+    stroke.stamp(places, 100.3, 40);
+    const expected = Int32Array.from({ length: 129 * 129 }, (_, n) => {
+      const away = Math.min(
+        ...places.map(
+          ({ x, z }) =>
+            ((n % 129) * 8 - x) ** 2 + (Math.floor(n / 129) * 8 - z) ** 2,
+        ),
+      );
+      const share = Math.max(0, 1 - away / (100.3 * 100.3));
+      return Math.round(share * share * 40 * 64);
+    });
+    expect(changesOf(stroke, ground)).toEqual(expected);
+  });
+});
+
+describe("a shape", () => {
+  const SIDE = 129;
+  const WORLD = 1024;
+  const at = { x: 512, z: 512 };
+  const stamped = (
+    from: MapPoint,
+    angle: number,
+    symmetry: Symmetry = "none",
+    name: (typeof SHAPES)[number] = "rock",
+  ) => {
+    const ground = level(SIDE);
+    const stroke = new Stroke(ground, null, ground.words);
+    const places = brushPlaces(from, symmetry, WORLD, WORLD);
+    stroke.stamp(places, 200, 60, { amounts: amountsOf(name), angle });
+    return changesOf(stroke, ground);
+  };
+
+  it("is turned clockwise, sample by sample", () => {
+    const [still, turned] = [stamped(at, 0), stamped(at, 90)];
+    let most = 0;
+    for (let z = 0; z < SIDE; z++)
+      for (let x = 0; x < SIDE; x++) {
+        // East goes to south.
+        expect(turned[x * SIDE + (SIDE - 1 - z)]).toBe(still[z * SIDE + x]);
+        most = Math.max(most, still[z * SIDE + x]);
+      }
+    expect(most).toBeGreaterThan(50 * 64);
+  });
+
+  it("keeps its corners at an angle", () => {
+    const ground = level(SIDE);
+    const stroke = new Stroke(ground, null, ground.words);
+    const amounts = new Float32Array(256 * 256).fill(1);
+    stroke.stamp([at], 200, 60, { amounts, angle: 45 });
+    const all = changesOf(stroke, ground);
+    // 1.41 radiuses east of the middle, and half that both ways.
+    expect(all[64 * SIDE + 64 + 35]).toBe(60 * 64);
+    expect(all[(64 + 20) * SIDE + 64 + 20]).toBe(0);
+  });
+
+  const kinds = SYMMETRIES.filter((kind) => kind !== "none");
+  it.each(kinds)("is copied exactly by %s, also over the axis", (symmetry) => {
+    for (const from of [at, { x: 470.0625, z: 430.5 }, { x: 200, z: 300 }]) {
+      const all = stamped(from, 33, symmetry);
+      let wrong = 0;
+      for (let z = 0; z < SIDE; z++)
+        for (let x = 0; x < SIDE; x++)
+          for (const copy of mirrored(
+            { x: x * 8, z: z * 8 },
+            symmetry,
+            WORLD,
+            WORLD,
+          ))
+            if (all[(copy.z / 8) * SIDE + copy.x / 8] !== all[z * SIDE + x])
+              wrong++;
+      expect(wrong).toBe(0);
+    }
+  });
+
+  it("is never higher over an axis than by itself", () => {
+    const all = stamped({ x: 480, z: 500 }, 20, "eastWest", "crater");
+    expect(Math.max(...all)).toBeLessThanOrEqual(60 * 64);
+  });
+
+  it.each(SHAPES)("of %s ends at the height of Level", (name) => {
+    const ground = level(SIDE, -20);
+    const stroke = new Stroke(ground, null, ground.words);
+    const shape = { amounts: amountsOf(name), angle: 40 };
+    for (let n = 0; n < 60; n++) {
+      stroke.level([at], 200, 30, 5, shape);
+      const highest = Math.max(...stroke.words);
+      expect(highest).toBeLessThanOrEqual(Math.ceil((130 / 200) * 65535));
+    }
+    const after = heightsAfter(ground, stroke);
+    expect(Math.max(...after)).toBeCloseTo(30, 1);
+  });
+
+  it("smooths only where it is", () => {
+    const ground = level(SIDE);
+    ground.words[64 * SIDE + 64] = 65535;
+    ground.words[64 * SIDE + 100] = 65535;
+    const stroke = new Stroke(ground, null, ground.words);
+    stroke.smooth([at], 200, 2, { amounts: amountsOf("mesa"), angle: 0 });
+    const after = heightsAfter(ground, stroke);
+    expect(after[64 * SIDE + 64]).toBeLessThan(60);
+    expect(after[64 * SIDE + 100]).toBeCloseTo(100, 1);
+  });
 });

@@ -8,8 +8,11 @@
 
 import type { HeightRect } from "@/lib/mapScene";
 import type { Squares } from "./bindings";
+import { amountAt, roundAmount } from "./brushShapes";
+import type { BrushPlace } from "./brushStamps";
 import type { MapDoc, MapPoint } from "./mapDoc";
 import type { Heights } from "./playability";
+import { offsetOf, turnOf, UNTURNED } from "./tileTurn";
 
 /** The elmos between two height samples. */
 export const STEP = 8;
@@ -167,6 +170,48 @@ export function addRect(rects: HeightRect[], rect: HeightRect) {
   rects.push(all);
 }
 
+/** A shape of the brush, turned clockwise by so many degrees. */
+export interface TurnedShape {
+  /** As `amountsOf` gives them. */
+  amounts: Float32Array;
+  angle: number;
+}
+
+/** How far a shape reaches from its middle along the map, and what it has of its full amount
+ *  at an offset from there, in elmos. */
+function castOf(
+  { way = UNTURNED }: BrushPlace,
+  radius: number,
+  shape?: TurnedShape,
+) {
+  if (!shape) {
+    const within = radius * radius;
+    const amount = (dx: number, dz: number) => {
+      const away = dx * dx + dz * dz;
+      return away < within ? roundAmount(away / within) : 0;
+    };
+    return { reach: radius, amount };
+  }
+  // The way of the copy is undone first, so that each copy looks up the very same place.
+  const [x, z] = [offsetOf({ x: 1, z: 0 }, way), offsetOf({ x: 0, z: 1 }, way)];
+  const { cos, sin } = turnOf(shape.angle);
+  const lies = turnOf(
+    (way.mirror ? -shape.angle : shape.angle) + 90 * way.turn,
+  );
+  const amount = (dx: number, dz: number) => {
+    const u = dx * x.x + dz * x.z;
+    const v = dx * z.x + dz * z.z;
+    return amountAt(
+      shape.amounts,
+      (u * cos + v * sin) / radius,
+      (v * cos - u * sin) / radius,
+    );
+  };
+  // A square that is turned reaches further with its corners.
+  const reach = radius * (Math.abs(lies.cos) + Math.abs(lies.sin));
+  return { reach, amount };
+}
+
 /** One stroke of the brush, from when it is pressed until it is let go. */
 export class Stroke {
   /** The heights of the whole map as the stroke leaves them. */
@@ -175,6 +220,8 @@ export class Stroke {
   private readonly moved: Float32Array;
   private readonly squares = new Set<number>();
   private readonly acrossSquares: number;
+  /** The share of each sample while {@link over} runs, and 0 at all other times. */
+  private readonly shares: Float64Array;
   /** The end of the range that held the ground back, or null. */
   reached: "min" | "max" | null = null;
 
@@ -186,17 +233,23 @@ export class Stroke {
   ) {
     this.words = words.slice();
     this.moved = new Float32Array(words.length);
+    this.shares = new Float64Array(words.length);
     this.acrossSquares = Math.ceil(under.width / SQUARE);
   }
 
   /**
    * Moves the ground by `by` elmos in the middle of each place, and by less towards `radius`.
-   * Where the places reach over each other only the nearest one counts, or the ground at the
-   * axis of a symmetry would move twice as fast. Answers the rectangle of each that is on
-   * the map.
+   * A shape says how much less at each place. Where the places reach over each other only the
+   * one with the largest share counts, or the ground at the axis of a symmetry would move
+   * twice as fast. Answers the rectangle of each that is on the map.
    */
-  stamp(places: readonly MapPoint[], radius: number, by: number): HeightRect[] {
-    return this.over(places, radius, (_, share) => share * by);
+  stamp(
+    places: readonly BrushPlace[],
+    radius: number,
+    by: number,
+    shape?: TurnedShape,
+  ): HeightRect[] {
+    return this.over(places, radius, shape, (_, share) => share * by);
   }
 
   /**
@@ -205,15 +258,16 @@ export class Stroke {
    * of one at most, each from the heights that the last one left.
    */
   smooth(
-    places: readonly MapPoint[],
+    places: readonly BrushPlace[],
     radius: number,
     passes: number,
+    shape?: TurnedShape,
   ): HeightRect[] {
     const { width, height } = this.under;
     const steps = Math.ceil(passes);
     let rects: HeightRect[] = [];
     for (let step = 0; step < steps; step++)
-      rects = this.over(places, radius, (at, share) => {
+      rects = this.over(places, radius, shape, (at, share) => {
         const column = at % width;
         const west = column > 0 ? 1 : 0;
         const east = column < width - 1 ? 1 : 0;
@@ -238,12 +292,13 @@ export class Stroke {
 
   /** Moves each height towards `to`, by `by` elmos at most in the middle of the brush. */
   level(
-    places: readonly MapPoint[],
+    places: readonly BrushPlace[],
     radius: number,
     to: number,
     by: number,
+    shape?: TurnedShape,
   ): HeightRect[] {
-    return this.over(places, radius, (at, share) => {
+    return this.over(places, radius, shape, (at, share) => {
       const most = share * by;
       return Math.min(most, Math.max(-most, to - this.heightAt(at)));
     });
@@ -252,53 +307,40 @@ export class Stroke {
   /** Moves each sample under the places by what `by` answers for it. All are answered before
    *  any is moved. */
   private over(
-    places: readonly MapPoint[],
+    places: readonly BrushPlace[],
     radius: number,
+    shape: TurnedShape | undefined,
     by: (at: number, share: number) => number,
   ): HeightRect[] {
     const { width, height, minHeight: low, maxHeight: high } = this.under;
     if (high <= low) return [];
+    const { shares } = this;
     const rects: HeightRect[] = [];
     const samples: number[] = [];
-    const moves: number[] = [];
-    const within = radius * radius;
-    for (const [n, { x, z }] of places.entries()) {
-      const x0 = Math.max(0, Math.ceil((x - radius) / STEP));
-      const x1 = Math.min(width, Math.floor((x + radius) / STEP) + 1);
-      const z0 = Math.max(0, Math.ceil((z - radius) / STEP));
-      const z1 = Math.min(height, Math.floor((z + radius) / STEP) + 1);
+    for (const place of places) {
+      const { x, z } = place;
+      const { reach, amount } = castOf(place, radius, shape);
+      const x0 = Math.max(0, Math.ceil((x - reach) / STEP));
+      const x1 = Math.min(width, Math.floor((x + reach) / STEP) + 1);
+      const z0 = Math.max(0, Math.ceil((z - reach) / STEP));
+      const z1 = Math.min(height, Math.floor((z + reach) / STEP) + 1);
       if (x0 >= x1 || z0 >= z1) continue;
-      const near = places.flatMap((other, m) =>
-        m !== n && Math.hypot(other.x - x, other.z - z) < 2 * radius
-          ? [{ ...other, first: m < n }]
-          : [],
-      );
       for (let row = z0; row < z1; row++)
         for (let column = x0; column < x1; column++) {
-          const dx = column * STEP - x;
-          const dz = row * STEP - z;
-          const away = dx * dx + dz * dz;
-          if (away >= within) continue;
-          let nearest = true;
-          for (const other of near) {
-            const ox = column * STEP - other.x;
-            const oz = row * STEP - other.z;
-            const there = ox * ox + oz * oz;
-            if (there < away || (there === away && other.first)) {
-              nearest = false;
-              break;
-            }
-          }
-          if (!nearest) continue;
-          const share = 1 - away / within;
+          const share = amount(column * STEP - x, row * STEP - z);
           const at = row * width + column;
-          samples.push(at);
-          moves.push(by(at, share * share));
+          if (share <= shares[at]) continue;
+          if (shares[at] === 0) samples.push(at);
+          shares[at] = share;
         }
       rects.push({ x0, z0, x1, z1 });
       this.touch({ x0, z0, x1, z1 });
     }
-    for (let n = 0; n < samples.length; n++) this.move(samples[n], moves[n]);
+    const moves = samples.map((at) => by(at, shares[at]));
+    for (let n = 0; n < samples.length; n++) {
+      shares[samples[n]] = 0;
+      this.move(samples[n], moves[n]);
+    }
     return rects;
   }
 
