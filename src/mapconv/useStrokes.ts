@@ -779,13 +779,16 @@ export function useStrokes({
   useEffect(() => {
     if (!folder) return;
     return () => {
-      // The size of the map may not be known now, as after another texture was picked.
-      const left = pending.current.filter((one) => one.folder === folder);
-      if (left.length === 0) return;
-      const { leave } = last.current;
-      const { of, samples } = left[0];
+      const all = pending.current.filter((one) => one.folder === folder);
+      const { leave, ...page } = last.current;
+      // The size of the map may not be known now, as after another texture was picked. The
+      // last stroke has the latest one then.
+      const { of, samples } = page.samples ? page : (all.at(-1) ?? page);
+      // Those of another size are dropped, as while the page is open.
+      const left = all.filter((one) => one.of === of);
       // What is being written stops at this, and is written again.
       pending.current = pending.current.filter((one) => one.folder !== folder);
+      if (left.length === 0 || !samples) return;
       const own = held.current.of === of ? held.current : nothing(of, "");
       const idle = Promise.allSettled([cleaned(), flight.current]);
       leave(folder, async (doc) => {

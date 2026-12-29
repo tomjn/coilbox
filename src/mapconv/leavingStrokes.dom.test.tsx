@@ -105,14 +105,21 @@ const holdWrites = () => {
   };
 };
 
+interface Props {
+  folder: string;
+  sized: boolean;
+  /** How many samples a side of the map has. */
+  side?: number;
+}
+
 /** The page of a project, as far as the ground goes. */
 async function open(folder: string) {
   const hook = renderHook(
-    ({ folder, sized }: { folder: string; sized: boolean }) => {
+    ({ folder, sized, side = 129 }: Props) => {
       const doc = useMapDoc(folder);
       const samples = useMemo(
-        () => (sized ? { width: 129, height: 129 } : null),
-        [sized],
+        () => (sized ? { width: side, height: side } : null),
+        [sized, side],
       );
       const ground = useStrokes({
         ...{ folder, ready: doc.ready, revision: "1", samples },
@@ -122,7 +129,7 @@ async function open(folder: string) {
       });
       return { doc, ground };
     },
-    { initialProps: { folder, sized: true } },
+    { initialProps: { folder, sized: true } as Props },
   );
   const now = () => hook.result.current;
   const isOpen = () =>
@@ -195,6 +202,25 @@ it("is kept where the size of the map is not known as the page is left", async (
   go();
   await waitFor(() => expect(inFile("/a")).toEqual({ "0,0": 6, "1,0": 3 }));
 });
+
+it.each([true, false])(
+  "is dropped where the map has another size since, as the open page does (size known: %s)",
+  async (sized) => {
+    const page = await open("/a");
+    await page.isOpen();
+    const go = holdWrites();
+    page.add("0,0", 5);
+    await act(async () => {});
+    page.rerender({ folder: "/a", sized: true, side: 257 });
+    page.add("3,3", 3);
+    await act(async () => {});
+    page.rerender({ folder: "/a", sized, side: 257 });
+    page.unmount();
+    go();
+    await waitFor(() => expect(inFile("/a")).toEqual({ "3,3": 3 }));
+    expect(m.notify).not.toHaveBeenCalled();
+  },
+);
 
 it("goes into its own project where the page opens another one", async () => {
   m.docs.set("/b", JSON.stringify({ symmetry: "eastWest" }));
