@@ -12618,6 +12618,11 @@ msgstr "Aanmeldgegevens toevoegen"
 msgid "Add lualibs/cob_vars.lua to the game"
 msgstr "lualibs/cob_vars.lua aan het spel toevoegen"
 
+#: src/mapconv/pages/components/MaterialsSection.tsx
+#, fuzzy
+msgid "Add material"
+msgstr "Materiaal toevoegen"
+
 #: src/campaign/pages/CampaignEditPage.tsx
 #, fuzzy
 msgid "Add mission from preset"
@@ -13947,6 +13952,7 @@ msgid "and remix it again to get one that plays on {gameType}."
 msgstr "en remix hem opnieuw om er een te krijgen die op {gameType} speelt."
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #, fuzzy
@@ -17468,6 +17474,7 @@ msgstr "Kan eigen eenheid niet beschadigen"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/OverlayFileQuestion.tsx
 #: src/mapconv/pages/components/OverlayKeyField.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
@@ -18874,6 +18881,7 @@ msgstr "Boetseerwerk wissen"
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
@@ -22276,6 +22284,11 @@ msgstr "Bedek de kaart met deze tegel en andere zoals deze, onder de tegels die 
 msgid "Cover the map with this tile, under the tiles you placed."
 msgstr "Bedek de kaart met deze tegel, onder de tegels die je hebt geplaatst."
 
+#: src/mapconv/pages/components/MaterialsSection.tsx
+#, fuzzy
+msgid "Cover the whole map"
+msgstr "De hele kaart bedekken"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crash drag"
@@ -24956,6 +24969,12 @@ msgstr "Werpt lokfakkels af"
 msgid "dry earth"
 msgstr "droge aarde"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Dry grass"
+msgstr "Droog gras"
+
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #, fuzzy
 msgid "Duel"
@@ -25456,6 +25475,7 @@ msgstr "Ellipsoïde"
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
@@ -29481,6 +29501,12 @@ msgstr "Grafisch"
 msgid "Grass"
 msgstr "Gras"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Grass"
+msgstr "Gras"
+
 #: src/content/unitFieldNotes.ts
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -29553,6 +29579,7 @@ msgstr "Alleen raster"
 #: src/lego/pages/components/EnvironmentPicker.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Ground"
@@ -29570,6 +29597,7 @@ msgid "Ground colour"
 msgstr "Grondkleur"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #, fuzzy
 msgid "Ground detail"
 msgstr "Gronddetail"
@@ -31359,6 +31387,7 @@ msgstr "Afbeelding of video"
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/usePatchToolState.ts
+#: src/mapconv/useMaterials.ts
 #, fuzzy
 msgid "Images"
 msgstr "Afbeeldingen"
@@ -36126,6 +36155,12 @@ msgstr "Matchmaking koppelt je aan anderen en start het aftellen om te acceptere
 msgid "Matchup"
 msgstr "Confrontatie"
 
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
+#, fuzzy
+msgid "Materials"
+msgstr "Materialen"
+
 #: src/lego/banking.ts
 #, fuzzy
 msgid "Max aileron"
@@ -36389,6 +36424,12 @@ msgstr "metaal"
 #: src/play/pages/components/MapOverlay.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
+msgid "Metal"
+msgstr "Metaal"
+
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
 msgid "Metal"
 msgstr "Metaal"
 
@@ -40797,6 +40838,7 @@ msgstr "geen"
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/StatsSection.tsx
 #: src/mapconv/pages/components/MarkField.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
@@ -44482,6 +44524,7 @@ msgid "Payload"
 msgstr "Payload"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #, fuzzy
 msgid "Pebbles"
 msgstr "Kiezels"
@@ -46363,6 +46406,11 @@ msgstr "Zet een ander samengesteld onderdeel van dezelfde categorie in"
 #, fuzzy
 msgid "Put in another part of the same shape, colour and size"
 msgstr "Zet een ander onderdeel van dezelfde vorm, kleur en grootte in"
+
+#: src/mapconv/pages/components/MaterialsSection.tsx
+#, fuzzy
+msgid "Put in its place"
+msgstr "In de plaats zetten"
 
 #: src/scenario/pages/components/MissionHomeActions.tsx
 #, fuzzy
@@ -48250,6 +48298,7 @@ msgstr "Geremixt van"
 #: src/lego/pages/components/BuiltBySection.tsx
 #: src/lego/pages/components/ProportionsPanel.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/multiplayer/battle/MemberRow.tsx
 #: src/multiplayer/pages/HighlightsSettings.tsx
 #: src/operations/pages/components/OperationActions.tsx
@@ -49868,7 +49917,9 @@ msgstr "Vrij rondzwerven"
 msgid "Rock"
 msgstr "Wiegen"
 
+#: src/mapconv/materialText.ts
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #, fuzzy
 msgctxt "ground texture"
 msgid "Rock"
@@ -50288,6 +50339,12 @@ msgstr "Dezelfde naam en grootte"
 #, fuzzy
 msgid "Same name, different sizes"
 msgstr "Dezelfde naam, verschillende groottes"
+
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Sand"
+msgstr "Zand"
 
 #: src/account/pages/SettingsSection.tsx
 #: src/conquest/mapEditor/FactionForm.tsx
@@ -51183,6 +51240,12 @@ msgstr "zee en zand"
 msgid "Sea level"
 msgstr "Zeeniveau"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Seabed"
+msgstr "Zeebodem"
+
 #: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #: src/multiplayer/pages/MatchmakingPage.tsx
@@ -51726,6 +51789,7 @@ msgstr "Kies een kaart"
 
 #: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/usePatchToolState.ts
+#: src/mapconv/useMaterials.ts
 #, fuzzy
 msgid "Select a picture"
 msgstr "Kies een afbeelding"
@@ -53043,6 +53107,7 @@ msgid "Shop"
 msgstr "Winkel"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #, fuzzy
 msgid "Shore"
 msgstr "Oever"
@@ -54276,6 +54341,18 @@ msgstr "snapshot"
 #, fuzzy
 msgid "Snapshot"
 msgstr "Snapshot"
+
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Snow"
+msgstr "Sneeuw"
+
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Soil"
+msgstr "Aarde"
 
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
@@ -60008,6 +60085,11 @@ msgstr "de afbeelding heeft niet de vorm waarin de voetafdruk van deze eenheid w
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "The picture of the material {name} cannot be read: {why}"
+msgstr "De afbeelding van het materiaal {name} kan niet gelezen worden: {why}"
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "The picture of the patch {name} cannot be read: {why}"
 msgstr "De afbeelding van de patch {name} kan niet gelezen worden: {why}"
 
@@ -63852,6 +63934,7 @@ msgid "Tile sets"
 msgstr "Tegelsets"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #, fuzzy
 msgid "Tile size"
 msgstr "Tegelgrootte"

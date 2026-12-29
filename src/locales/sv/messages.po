@@ -12618,6 +12618,11 @@ msgstr "Lägg till inloggning"
 msgid "Add lualibs/cob_vars.lua to the game"
 msgstr "Lägg till lualibs/cob_vars.lua i spelet"
 
+#: src/mapconv/pages/components/MaterialsSection.tsx
+#, fuzzy
+msgid "Add material"
+msgstr "Lägg till material"
+
 #: src/campaign/pages/CampaignEditPage.tsx
 #, fuzzy
 msgid "Add mission from preset"
@@ -13947,6 +13952,7 @@ msgid "and remix it again to get one that plays on {gameType}."
 msgstr "och remixa den igen för att få en som spelas på {gameType}."
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #, fuzzy
@@ -17468,6 +17474,7 @@ msgstr "Kan inte skada sin egen enhet"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/OverlayFileQuestion.tsx
 #: src/mapconv/pages/components/OverlayKeyField.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
@@ -18874,6 +18881,7 @@ msgstr "Rensa formning"
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
@@ -22276,6 +22284,11 @@ msgstr "Täck kartan med den här plattan och de andra som liknar den, under pla
 msgid "Cover the map with this tile, under the tiles you placed."
 msgstr "Täck kartan med den här plattan, under plattorna du har placerat."
 
+#: src/mapconv/pages/components/MaterialsSection.tsx
+#, fuzzy
+msgid "Cover the whole map"
+msgstr "Täck hela kartan"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crash drag"
@@ -24956,6 +24969,12 @@ msgstr "Släpper facklor"
 msgid "dry earth"
 msgstr "torr jord"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Dry grass"
+msgstr "Torrt gräs"
+
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #, fuzzy
 msgid "Duel"
@@ -25456,6 +25475,7 @@ msgstr "Ellipsoid"
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
@@ -29481,6 +29501,12 @@ msgstr "Grafik"
 msgid "Grass"
 msgstr "Gräs"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Grass"
+msgstr "Gräs"
+
 #: src/content/unitFieldNotes.ts
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -29553,6 +29579,7 @@ msgstr "Bara rutnät"
 #: src/lego/pages/components/EnvironmentPicker.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Ground"
@@ -29570,6 +29597,7 @@ msgid "Ground colour"
 msgstr "Markfärg"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #, fuzzy
 msgid "Ground detail"
 msgstr "Markdetaljer"
@@ -31359,6 +31387,7 @@ msgstr "Bild eller video"
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/usePatchToolState.ts
+#: src/mapconv/useMaterials.ts
 #, fuzzy
 msgid "Images"
 msgstr "Bilder"
@@ -36126,6 +36155,12 @@ msgstr "Matchmaking parar ihop dig med andra och startar nedräkningen för att 
 msgid "Matchup"
 msgstr "Inbördes möte"
 
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
+#, fuzzy
+msgid "Materials"
+msgstr "Material"
+
 #: src/lego/banking.ts
 #, fuzzy
 msgid "Max aileron"
@@ -36389,6 +36424,12 @@ msgstr "metall"
 #: src/play/pages/components/MapOverlay.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
+msgid "Metal"
+msgstr "Metall"
+
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
 msgid "Metal"
 msgstr "Metall"
 
@@ -40797,6 +40838,7 @@ msgstr "ingen"
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/StatsSection.tsx
 #: src/mapconv/pages/components/MarkField.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
@@ -44482,6 +44524,7 @@ msgid "Payload"
 msgstr "Nyttolast"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #, fuzzy
 msgid "Pebbles"
 msgstr "Småsten"
@@ -46363,6 +46406,11 @@ msgstr "Byt mot en annan sammansatt komponent i samma kategori"
 #, fuzzy
 msgid "Put in another part of the same shape, colour and size"
 msgstr "Byt mot en annan del med samma form, färg och storlek"
+
+#: src/mapconv/pages/components/MaterialsSection.tsx
+#, fuzzy
+msgid "Put in its place"
+msgstr "Sätt i dess ställe"
 
 #: src/scenario/pages/components/MissionHomeActions.tsx
 #, fuzzy
@@ -48250,6 +48298,7 @@ msgstr "Remixad från"
 #: src/lego/pages/components/BuiltBySection.tsx
 #: src/lego/pages/components/ProportionsPanel.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/multiplayer/battle/MemberRow.tsx
 #: src/multiplayer/pages/HighlightsSettings.tsx
 #: src/operations/pages/components/OperationActions.tsx
@@ -49868,7 +49917,9 @@ msgstr "Ströva"
 msgid "Rock"
 msgstr "Gunga"
 
+#: src/mapconv/materialText.ts
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #, fuzzy
 msgctxt "ground texture"
 msgid "Rock"
@@ -50288,6 +50339,12 @@ msgstr "Samma namn och storlek"
 #, fuzzy
 msgid "Same name, different sizes"
 msgstr "Samma namn, olika storlekar"
+
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Sand"
+msgstr "Sand"
 
 #: src/account/pages/SettingsSection.tsx
 #: src/conquest/mapEditor/FactionForm.tsx
@@ -51183,6 +51240,12 @@ msgstr "hav och sand"
 msgid "Sea level"
 msgstr "Havsnivå"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Seabed"
+msgstr "Havsbotten"
+
 #: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #: src/multiplayer/pages/MatchmakingPage.tsx
@@ -51726,6 +51789,7 @@ msgstr "Välj en karta"
 
 #: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/usePatchToolState.ts
+#: src/mapconv/useMaterials.ts
 #, fuzzy
 msgid "Select a picture"
 msgstr "Välj en bild"
@@ -53043,6 +53107,7 @@ msgid "Shop"
 msgstr "Butik"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #, fuzzy
 msgid "Shore"
 msgstr "Strand"
@@ -54276,6 +54341,18 @@ msgstr "ögonblicksbild"
 #, fuzzy
 msgid "Snapshot"
 msgstr "Ögonblicksbild"
+
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Snow"
+msgstr "Snö"
+
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Soil"
+msgstr "Jord"
 
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
@@ -60008,6 +60085,11 @@ msgstr "bilden har inte den form som enhetens fotavtryck ramar in till, vilket �
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "The picture of the material {name} cannot be read: {why}"
+msgstr "Bilden för materialet {name} kan inte läsas: {why}"
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "The picture of the patch {name} cannot be read: {why}"
 msgstr "Bilden för lappen {name} kan inte läsas: {why}"
 
@@ -63852,6 +63934,7 @@ msgid "Tile sets"
 msgstr "Plattuppsättningar"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/MaterialsSection.tsx
 #, fuzzy
 msgid "Tile size"
 msgstr "Plattstorlek"
