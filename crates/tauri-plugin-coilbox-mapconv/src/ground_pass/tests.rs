@@ -169,6 +169,113 @@ fn a_part_that_is_drawn_again_is_as_in_a_ground_that_is_all_drawn() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// Leaves only one kind of thing on the ground, because each counts the heights itself, and what
+/// one leaves out would not show where another counts it.
+fn alone(folder: &Path, layer: &str) -> Scene {
+    let mut scene = Scene::new(folder);
+    for mip in ["mip1", "mip2", "mip3"] {
+        scene.opts[mip] = Value::Null;
+    }
+    scene.opts["noclamp"] = json!(true);
+    // These raise the ground, and only what lies on it is wanted.
+    for field in ["heights", "low", "high"] {
+        scene.patches["patches"][0][field] = Value::Null;
+    }
+    scene.patches["landforms"] = json!([]);
+    let floor = scene.look.clone();
+    let all = [
+        ("rules", &mut scene.materials),
+        ("tiles", &mut scene.tiles),
+        ("sea floor", &mut scene.look),
+        ("patches", &mut scene.patches),
+        ("marks", &mut scene.marks),
+    ];
+    for (name, one) in all {
+        if !layer.starts_with(name) {
+            *one = Value::Null;
+        }
+    }
+    if layer == "tiles on a painted floor" {
+        scene.look = floor;
+    }
+    scene
+}
+
+/// Ground a little under the water, with a line of samples across the map that is over it.
+fn ridge(folder: &Path, line: Option<u32>) {
+    use image::Luma;
+    crate::heightmap::Words::from_fn(scene::SIZE.0 / 8 + 1, scene::SIZE.1 / 8 + 1, |x, z| {
+        Luma([if Some(z) == line {
+            40_000
+        } else {
+            20_000 + (x * 40 + z * 13) as u16
+        }])
+    })
+    .save(folder.join("heightmap.png"))
+    .unwrap();
+}
+
+#[test]
+fn heights_that_change_beside_a_row_reach_each_layer_in_it() {
+    let folder = scene::project(false);
+    let layers = [
+        "rules",
+        "tiles",
+        "tiles on a painted floor",
+        "sea floor",
+        "patches",
+        "marks",
+    ];
+    let mut wrong = Vec::new();
+    for layer in layers {
+        let mut scene = alone(&folder, layer);
+        // On the side between two rows of squares, for what lies on both.
+        if layer.starts_with("tiles") {
+            scene.tiles["tiles"] = json!([
+                { "id": "a", "set": "demo", "tile": "bay", "x": 256, "z": 896, "height": 30 },
+                { "id": "b", "set": "demo", "tile": "flat", "x": 256, "z": 768, "height": 0 },
+                { "id": "c", "set": "demo", "tile": "flat", "x": 384, "z": 1024, "height": 0 },
+            ]);
+        }
+        if layer == "marks" {
+            scene.marks["marks"][0]["z"] = json!(1024);
+        }
+        // The sample 128 is on that side. The others are up to 6 samples from it.
+        for line in [122, 125, 127, 128, 129, 131, 134] {
+            ridge(&folder, None);
+            scene.given(&folder);
+            ridge(&folder, Some(line));
+            let (drawn, difference) = as_a_new_one(&folder, &scene);
+            if let Some(difference) = difference {
+                wrong.push(format!("{layer} at {line}: {difference}"));
+            }
+            if drawn.is_empty() || drawn.len() == rows(&folder).len() {
+                wrong.push(format!("{layer} at {line}: {drawn:?} was drawn"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
+fn a_tile_that_moves_changes_the_joins_of_the_rows_beside_it() {
+    let folder = scene::project(false);
+    let mut scene = alone(&folder, "tiles");
+    let tiles = |x: u32| {
+        json!([
+            { "id": "a", "set": "demo", "tile": "hill", "x": 256, "z": 512, "height": 5 },
+            { "id": "b", "set": "demo", "tile": "flat", "x": x, "z": 768, "height": 0 },
+            { "id": "c", "set": "demo", "tile": "hill", "x": 256, "z": 896, "height": 5 },
+        ])
+    };
+    scene.tiles["paint"] = Value::Null;
+    scene.tiles["tiles"] = tiles(256);
+    scene.given(&folder);
+    scene.tiles["tiles"] = tiles(384);
+    let (drawn, difference) = as_a_new_one(&folder, &scene);
+    assert_eq!((drawn, difference), (5..8, None));
+}
+
 /// One change after another, so that what a part leaves behind is drawn on again.
 #[test]
 fn a_ground_with_holes_stays_right_through_many_changes() {
