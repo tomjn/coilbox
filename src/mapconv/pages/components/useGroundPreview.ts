@@ -87,7 +87,9 @@ export function useGroundPreview(
       ])
     : "";
   const [textures, setTextures] = useState<Textures | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `picked` is the part of `ground` that is read, and `filesVersion` asks the output folder again
+  const { cover, list = [] } = materials?.materials ?? {};
+  const covering = list.find(({ id }) => id === cover)?.picture;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `picked` is the part of `ground` that is read, `covering` that of the materials, and `filesVersion` asks the output folder again
   useEffect(() => {
     if (!ground) {
       setTextures(null);
@@ -106,6 +108,7 @@ export function useGroundPreview(
           strength: "",
         })),
       }),
+      ...(covering !== undefined && { materials: materials?.materials }),
     })
       .then((t) => {
         if (live) setTextures(t);
@@ -116,7 +119,7 @@ export function useGroundPreview(
     return () => {
       live = false;
     };
-  }, [picked, texture, outDir, filesVersion]);
+  }, [picked, texture, outDir, filesVersion, covering]);
 
   const on = !!ground;
   const ownDistribution = ground?.distribution.file ?? "";

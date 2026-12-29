@@ -79,7 +79,7 @@ pub const DNTS_SIZE: u32 = 512;
 
 /// Bumped whenever a texture's recipe changes, so a cache made by an older
 /// build is not reused.
-const DNTS_VERSION: u32 = 1;
+const DNTS_VERSION: u32 = 2;
 
 /// Elmos between heightmap vertices.
 const SQUARE: f64 = 8.0;
@@ -278,10 +278,13 @@ impl Source {
 }
 
 /// The ground type for a map with the diffuse texture at `texture`, grass when
-/// there is none or it cannot be read.
-pub fn ground_for(texture: Option<&Path>) -> Dnts {
-    texture
-        .and_then(|t| mean_colour(t).ok())
+/// there is none or it cannot be read. A material that covers the map is asked first, because
+/// the texture is the author's own ground, which lies under it.
+pub fn ground_for(texture: Option<&Path>, materials: Option<&GroundMaterials>) -> Dnts {
+    materials
+        .and_then(GroundMaterials::cover_picture)
+        .and_then(|cover| mean_colour(&cover).ok())
+        .or_else(|| mean_colour(texture?).ok())
         .map_or(Dnts::Grass, pick_ground)
 }
 
@@ -393,13 +396,18 @@ pub(crate) fn smoothstep(a: f64, b: f64, x: f64) -> f64 {
 
 /// Value noise in 0 to 1 with `period` cells across 0 to 1.
 pub(crate) fn value(u: f64, v: f64, period: i64, seed: u32) -> f64 {
-    let (x, y) = (u * period as f64, v * period as f64);
+    stretched(u, v, (period, period), seed)
+}
+
+/// [`value`] with another number of cells along each side.
+fn stretched(u: f64, v: f64, (across, down): (i64, i64), seed: u32) -> f64 {
+    let (x, y) = (u * across as f64, v * down as f64);
     let (x0, y0) = (x.floor(), y.floor());
     let (fx, fy) = (smooth(x - x0), smooth(y - y0));
     let at = |i: i64, j: i64| {
         unit(hash(
-            (x0 as i64 + i).rem_euclid(period),
-            (y0 as i64 + j).rem_euclid(period),
+            (x0 as i64 + i).rem_euclid(across),
+            (y0 as i64 + j).rem_euclid(down),
             seed,
         ))
     };
@@ -515,23 +523,18 @@ fn surface(kind: Dnts, u: f64, v: f64) -> (f64, f64) {
             (h, b)
         }
         Dnts::Sand => {
-            let warp = fbm(u, v, 3, 3, 41) - 0.5;
-            let phase = (u * 14.0 + 1.6 * warp).rem_euclid(1.0);
-            // Ripples are steeper on their lee side.
-            let ripple = if phase < 0.7 {
-                phase / 0.7
-            } else {
-                (1.0 - phase) / 0.3
-            };
-            let grain = fbm(u, v, 32, 2, 42);
-            let h = 0.6 * ripple + 0.15 * grain;
-            let b = 0.5 + 0.06 * (ripple - 0.5) + 0.08 * (grain - 0.5);
+            // Faint, short ripples that lie across the wind. Stronger ones are seen to repeat.
+            let ripple = stretched(u, v, (31, 17), 41);
+            let grain = fbm(u, v, 37, 3, 42);
+            let h = 0.2 * ripple + 0.5 * grain;
+            let b = 0.5 + 0.04 * (ripple - 0.5) + 0.08 * (grain - 0.5);
             (h, b)
         }
         Dnts::Snow => {
-            let drift = fbm(u, v, 3, 4, 51);
-            let crust = fbm(u, v, 16, 2, 52);
-            (0.5 * drift + 0.08 * crust, 0.6 + 0.05 * (drift - 0.5))
+            let crust = stretched(u, v, (11, 15), 51);
+            let grain = fbm(u, v, 24, 3, 52);
+            let h = 0.6 * crust + 0.3 * grain;
+            (h, 0.5 + 0.04 * (crust - 0.5) + 0.04 * (grain - 0.5))
         }
         Dnts::Shore => {
             let warp = fbm(u, v, 4, 3, 61) - 0.5;
@@ -553,8 +556,28 @@ fn strength(kind: Dnts) -> f64 {
         Dnts::Pebbles => 10.0,
         Dnts::Grass => 6.0,
         Dnts::Sand => 4.0,
-        Dnts::Snow => 9.0,
+        Dnts::Snow => 5.0,
         Dnts::Shore => 5.0,
+    }
+}
+
+/// Takes the shapes larger than about an eighth of the tile out of `values`, an `n` by `n` tile
+/// that repeats. They are what the eye finds again in each tile of a wide plain.
+fn evened(values: &mut [f64], n: usize) {
+    let half = n / 24;
+    let mean = values.iter().sum::<f64>() / values.len() as f64;
+    let mut wide = values.to_vec();
+    // Three means along each side are close to a smooth blur.
+    for step in [1, 1, 1, n, n, n] {
+        let from = wide.clone();
+        for (at, to) in wide.iter_mut().enumerate() {
+            let (line, place) = (at - at / step % n * step, at / step % n);
+            let near = (place + n - half..=place + n + half).map(|one| from[line + one % n * step]);
+            *to = near.sum::<f64>() / (2 * half + 1) as f64;
+        }
+    }
+    for (value, wide) in values.iter_mut().zip(wide) {
+        *value += mean - wide;
     }
 }
 
@@ -584,6 +607,11 @@ pub fn dnts(kind: Dnts, size: u32) -> RgbaImage {
             height[y * n + x] = h;
             bright[y * n + x] = b;
         }
+    }
+    // These cover whole maps.
+    if matches!(kind, Dnts::Grass | Dnts::Sand | Dnts::Snow) {
+        evened(&mut height, n);
+        evened(&mut bright, n);
     }
     // Slopes are per tile so a smaller test tile has the same look.
     let k = strength(kind) * n as f64 / f64::from(DNTS_SIZE);
@@ -789,7 +817,7 @@ impl<'a> Bare<'a> {
             map,
             cover: cover.map(Detail::weights),
             rules,
-            kinds: ruling.map(|material| Some(material?.detail?.weights())),
+            kinds: ruling.map(|material| Some(over.materials?.detail_of(material?)?.weights())),
             tiled,
         })
     }
@@ -854,7 +882,7 @@ pub fn distribution(map: &Heights, over: Over) -> Result<RgbaImage, String> {
         let line = bare.line(y);
         for x in 0..w {
             let channels = bare.at(line.as_ref(), x, y);
-            picture.put_pixel(x, y, Rgba(quantise(channels, 255)));
+            picture.put_pixel(x, y, Rgba(bytes(channels)));
         }
     }
     if let Some(tiles) = tiles {
@@ -883,7 +911,7 @@ fn lay_paint(
     let (w, h) = picture.dimensions();
     let used = layers.materials(&materials.list).into_iter();
     let (planes, kinds): (Vec<usize>, Vec<[f64; 4]>) = used
-        .filter_map(|(plane, material)| Some((plane, material.detail?.weights())))
+        .filter_map(|(plane, material)| Some((plane, materials.detail_of(material)?.weights())))
         .unzip();
     if planes.is_empty() {
         return Ok(());
@@ -907,7 +935,7 @@ fn lay_paint(
             let pixel = picture.get_pixel_mut(x, y);
             // One that no tile changed is rounded once, with the paint on it.
             let ground = bare.at(rules.as_ref(), x, y);
-            let under = if pixel.0 == quantise(ground, 255) {
+            let under = if pixel.0 == bytes(ground) {
                 ground
             } else {
                 pixel.0.map(|part| f64::from(part) / 255.0)
@@ -930,13 +958,18 @@ fn with_paint(under: [f64; 4], layers: impl Iterator<Item = (f64, [f64; 4])>) ->
     for (all, part) in mixed.iter_mut().zip(under) {
         *all += part * (1.0 - sum).max(0.0);
     }
-    // A tile's own channels can add up to less than all.
-    let whole: f64 = mixed.iter().sum();
+    bytes(mixed)
+}
+
+/// Channels as bytes. Those of a tile and of a material with no detail can add up to less than
+/// all, and stay that much less.
+fn bytes(channels: [f64; 4]) -> [u8; 4] {
+    let whole: f64 = channels.iter().sum();
     if whole <= 0.0 {
         return [0; 4];
     }
     let total = (whole.min(1.0) * 255.0).round() as u32;
-    quantise(mixed.map(|part| part / whole), total)
+    quantise(channels.map(|part| part / whole), total)
 }
 
 // ---------------------------------------------------------------------------
@@ -1441,7 +1474,7 @@ pub fn write_splats(
         ));
     }
     let map = read_heights(&smf_path)?;
-    let ground = ground_for(texture);
+    let ground = ground_for(texture, over.materials);
 
     // The four names, and where each file that goes under one comes from. An
     // author's file is checked before anything is written.
@@ -1697,6 +1730,43 @@ mod tests {
         }
     }
 
+    /// The strongest wave in the light on `kind` that is at least a sixth of the tile long, under
+    /// a low sun from the west or the north, in steps of 1/255.
+    fn strongest_wide_wave(kind: Dnts) -> f64 {
+        let n = 128;
+        let img = dnts(kind, n);
+        let lit = |x, y, side: usize| {
+            let part = |c| f64::from(img.get_pixel(x, y)[c]) / 127.5 - 1.0;
+            0.5 * (0.7 * part(side) + 0.7 * part(2)) + part(3)
+        };
+        let tau = std::f64::consts::TAU / f64::from(n);
+        let mut most = 0.0f64;
+        for side in [0, 1] {
+            for (kx, ky) in (0..=6).flat_map(|kx| (-6..=6).map(move |ky| (kx, ky))) {
+                if (kx, ky) == (0, 0) {
+                    continue;
+                }
+                let (mut re, mut im) = (0.0, 0.0);
+                for (x, y) in (0..n).flat_map(|y| (0..n).map(move |x| (x, y))) {
+                    let at = tau * f64::from(kx * x as i32 + ky * y as i32);
+                    re += lit(x, y, side) * at.cos();
+                    im += lit(x, y, side) * at.sin();
+                }
+                most = most.max(2.0 * re.hypot(im) / f64::from(n * n));
+            }
+        }
+        most * 255.0
+    }
+
+    #[test]
+    fn the_ground_of_a_whole_map_has_no_shape_that_shows_the_tiles() {
+        for kind in [Dnts::Grass, Dnts::Sand, Dnts::Snow] {
+            // A step of 1 is the smallest change of colour on a screen.
+            let wave = strongest_wide_wave(kind);
+            assert!(wave < 1.0, "{kind:?} {wave}");
+        }
+    }
+
     /// A map `w` by `h` squares whose heights come from `f(x, y)` in squares.
     fn map(w: usize, h: usize, f: impl Fn(f64, f64) -> f64) -> Heights {
         let mut elmos = Vec::new();
@@ -1765,6 +1835,47 @@ mod tests {
         assert_eq!(pick_ground([0.6, 0.5, 0.3]), Dnts::Sand);
         assert_eq!(pick_ground([0.85, 0.87, 0.9]), Dnts::Snow);
         assert_eq!(pick_ground([0.4, 0.4, 0.42]), Dnts::Sand);
+    }
+
+    #[test]
+    fn the_ground_suits_the_material_that_covers_the_map() {
+        use crate::materials::{add_built_in, Kind};
+        let dir = temp_dir("splat-cover-ground");
+        let grey = dir.join("texture.png");
+        RgbaImage::from_pixel(8, 8, Rgba([90, 90, 90, 255]))
+            .save(&grey)
+            .unwrap();
+        let ground = |kind| {
+            let picture = add_built_in(&dir, kind).unwrap().picture;
+            let all = serde_json::json!({
+                "folder": dir,
+                "cover": "own",
+                "list": [{ "id": "own", "picture": picture, "tileSize": 512, "angle": 0 }],
+            });
+            let all = serde_json::from_value(all).unwrap();
+            ground_for(Some(&grey), Some(&all))
+        };
+        assert_eq!(ground(Kind::Grass), Dnts::Grass);
+        assert_eq!(ground(Kind::Sand), Dnts::Sand);
+        assert_eq!(ground(Kind::Snow), Dnts::Snow);
+        assert_eq!(ground_for(Some(&grey), None), Dnts::Sand);
+    }
+
+    #[test]
+    fn a_cover_with_no_detail_leaves_the_ground_bare() {
+        let m = map(16, 16, |x, _| x * SQUARE);
+        let all = serde_json::json!({
+            "folder": "", "cover": "own",
+            "list": [{ "id": "own", "picture": "own.png", "tileSize": 512, "angle": 0,
+                       "detail": "none" }],
+        });
+        let all: GroundMaterials = serde_json::from_value(all).unwrap();
+        let over = Over {
+            materials: Some(&all),
+            ..Over::default()
+        };
+        let img = distribution(&m, over).unwrap();
+        assert!(img.pixels().all(|pixel| pixel.0 == [0; 4]));
     }
 
     /// `CDDSImage::flip_blocks_dxtc5` on one 16 byte DXT5 block, written out the
@@ -2331,6 +2442,11 @@ mod tests {
         assert_eq!(with_paint([0.0; 4], std::iter::empty()), [0; 4]);
         let half = (0.5, crate::material_ground::Detail::Rock.weights());
         assert_eq!(with_paint([0.0; 4], [half].into_iter()), [128, 0, 0, 0]);
+        // One with no detail takes away what is under it.
+        let plates = |share| (share, crate::material_ground::Detail::None.weights());
+        let under = [0.0, 0.0, 1.0, 0.0];
+        assert_eq!(with_paint(under, [plates(1.0)].into_iter()), [0; 4]);
+        assert_eq!(with_paint(under, [plates(0.5)].into_iter()), [0, 0, 128, 0]);
     }
 
     #[test]
