@@ -13,6 +13,7 @@ use image::imageops::{self, FilterType};
 use image::{RgbImage, RgbaImage};
 
 use super::*;
+use crate::auto_ground::Rules;
 use crate::material_ground::GroundMaterials;
 use crate::patch_ground::Water;
 use crate::{sea_floor, splat, strokes, vent_mark};
@@ -110,6 +111,37 @@ fn reaches(painted: &splat::Painted, area: &Area) -> bool {
     })
 }
 
+/// Whether a rule of automatic ground lays anything on one of the pixels of ground detail in
+/// `area`, in the squares that are `bare`. `heights` are those of a whole map of `size`.
+fn rules_reach(
+    materials: Option<&GroundMaterials>,
+    heights: &[f64],
+    size: (u32, u32),
+    area: &Area,
+    bare: impl Fn(usize, usize) -> bool,
+) -> Result<bool, String> {
+    let sides = area.x..area.x + area.size_x;
+    let rules = materials.map(|all| Rules::new(all, heights, size, sides.clone()));
+    let Some(mut rules) = rules.transpose()?.flatten() else {
+        return Ok(false);
+    };
+    for z in (area.z..area.z + area.size_z).step_by(8) {
+        rules.reach(z..z + 8, &Cancel::default())?;
+        let line = rules.line(f64::from(z) + 4.0);
+        let mut places = sides.clone().step_by(8);
+        if places.any(|x| {
+            bare((x / GRID) as usize, (z / GRID) as usize)
+                && line
+                    .at(f64::from(x) + 4.0)
+                    .iter()
+                    .any(|&amount| amount > 0.0)
+        }) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
 pub(crate) struct Piece {
     pub words: Vec<u16>,
     /// The heights above the water that 0 and 65535 stand for, the lower one first.
@@ -172,8 +204,9 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
 
     let ground = Ground::new(crate::open_image(picture).map_err(unread)?);
     let mut ground = ground.part(&columns, &rows);
+    let elmos: Vec<f64> = words.iter().map(|&word| height_of(word, range)).collect();
     if let Some(materials) = source.materials {
-        materials.cover(&mut ground, cancel)?;
+        materials.lay(&mut ground, &elmos, cancel)?;
     }
     draw_tiles(
         &mut ground,
@@ -325,6 +358,9 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
         ))
     } else if tiles.iter().any(|tile| tile.distribution.is_some())
         || (bare && source.materials.is_some_and(GroundMaterials::has_cover))
+        || rules_reach(source.materials, &elmos, size, area, |column, row| {
+            owners.at(column, row).is_none()
+        })?
         || painted_with
             .as_ref()
             .is_some_and(|painted| reaches(painted, area))
@@ -333,7 +369,7 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
         let map = splat::Heights {
             w: samples.0,
             h: samples.1,
-            elmos: words.iter().map(|&word| height_of(word, range)).collect(),
+            elmos,
         };
         let over = splat::Over {
             tiles: Some(placed),

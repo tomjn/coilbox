@@ -41,12 +41,13 @@ use image::{Rgba, RgbaImage};
 use serde::{Deserialize, Serialize};
 
 use crate::archive::archive_root;
+use crate::auto_ground::{RuleLine, Rules};
 use crate::ground_paint::{self, Amounts};
 use crate::luapatch::{apply, Key, Mode, Val};
-use crate::material_ground::GroundMaterials;
+use crate::material_ground::{Detail, GroundMaterials};
 use crate::project_files::{self, Aside};
 use crate::smf;
-use crate::strokes::Squares;
+use crate::strokes::{Kind, Squares};
 use crate::tile_ground::{self, lay_details, Placed};
 use crate::Cancel;
 
@@ -738,7 +739,8 @@ pub struct Painted {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Over<'a> {
     pub tiles: Option<&'a Placed>,
-    /// The cover, and the materials that the ground is painted with.
+    /// The cover, the rules of automatic ground, and the materials that the ground is painted
+    /// with.
     pub materials: Option<&'a GroundMaterials>,
     pub painted: Option<&'a Painted>,
 }
@@ -755,8 +757,83 @@ pub(crate) fn tiled(tiles: &Placed) -> Over<'_> {
 /// The elmos to a pixel of a distribution, along each side.
 const PIXEL: u32 = 8;
 
+/// The ground detail of the author's ground, before anything is placed on it.
+struct Bare<'a> {
+    map: &'a Heights,
+    cover: Option<[f64; 4]>,
+    rules: Option<Rules<'a>>,
+    /// The kinds of the materials of the rules.
+    kinds: [Option<[f64; 4]>; 3],
+    /// Which squares of the map show a tile, row by row, or nothing where none counts.
+    tiled: Vec<bool>,
+}
+
+impl<'a> Bare<'a> {
+    fn new(map: &'a Heights, over: Over<'a>, tiles: Option<&Placed>) -> Result<Self, String> {
+        let size = ((map.w as u32 - 1) * PIXEL, (map.h as u32 - 1) * PIXEL);
+        let cover = over.materials.and_then(GroundMaterials::cover_detail);
+        let rules = over.materials;
+        let rules = rules.map(|all| Rules::new(all, &map.elmos, size, 0..size.0));
+        let rules = rules.transpose()?.flatten();
+        // The cover and the rules lie under the tiles, so one with no distribution shows that
+        // of the land.
+        let tiled = match tiles.filter(|_| cover.is_some() || rules.is_some()) {
+            Some(tiles) => tile_ground::squares(tiles, size, |_| true)?,
+            None => Vec::new(),
+        };
+        let ruling = over.materials.map_or([None; 3], GroundMaterials::ruling);
+        Ok(Self {
+            map,
+            cover: cover.map(Detail::weights),
+            rules,
+            kinds: ruling.map(|material| Some(material?.detail?.weights())),
+            tiled,
+        })
+    }
+
+    /// Reads what is needed for a row of pixels.
+    fn reach(&mut self, y: u32) -> Result<(), String> {
+        match &mut self.rules {
+            Some(rules) => rules.reach(y * PIXEL..(y + 1) * PIXEL, &Cancel::default()),
+            None => Ok(()),
+        }
+    }
+
+    /// The rules along a row of pixels, which [`Bare::reach`] was last given.
+    fn line(&self, y: u32) -> Option<RuleLine<'_>> {
+        self.rules.as_ref().map(|rules| rules.line(middle(y)))
+    }
+
+    /// The channels of a pixel, before they are rounded. `line` is that of its row.
+    fn at(&self, line: Option<&RuleLine>, x: u32, y: u32) -> [f64; 4] {
+        let side = tile_ground::SQUARE as u32 / PIXEL;
+        let square = y / side * ((self.map.w as u32 - 1) / side) + x / side;
+        let land = || weights(self.map, f64::from(x) + 0.5, f64::from(y) + 0.5);
+        if self.tiled.get(square as usize) == Some(&true) {
+            return land();
+        }
+        let mut channels = self.cover.unwrap_or_else(land);
+        if let Some(line) = line {
+            // Each lies over the one after it.
+            for (amount, kind) in line.at(middle(x)).into_iter().zip(self.kinds).rev() {
+                if let Some(kind) = kind.filter(|_| amount > 0.0) {
+                    for (under, own) in channels.iter_mut().zip(kind) {
+                        *under += (own - *under) * amount;
+                    }
+                }
+            }
+        }
+        channels
+    }
+}
+
+/// How many elmos the middle of a pixel of a distribution is from the side of the map.
+fn middle(at: u32) -> f64 {
+    f64::from(at * PIXEL) + f64::from(PIXEL) / 2.0
+}
+
 /// The distribution of a map: what the shape of its land gives, or the kind of the material
-/// that covers it, then what the tiles on it carry of their own, and then the kinds of the
+/// that covers it, with those of the rules of automatic ground on it, then what the tiles on it carry of their own, and then the kinds of the
 /// materials that it is painted with. There is one pixel per heightmap square. Red is rock,
 /// green pebbles, blue ground and alpha shore.
 ///
@@ -765,39 +842,33 @@ const PIXEL: u32 = 8;
 /// Names a tile or a painted square that cannot be used.
 pub fn distribution(map: &Heights, over: Over) -> Result<RgbaImage, String> {
     let (w, h) = (map.w as u32 - 1, map.h as u32 - 1);
-    let cover = over.materials.and_then(GroundMaterials::cover_detail);
     let tiles = over.tiles.filter(|tiles| !tiles.tiles.is_empty());
-    // The cover lies under the tiles, so one with no distribution shows that of the land.
-    let tiled = match (cover, tiles) {
-        (Some(_), Some(tiles)) => tile_ground::squares(tiles, (w * PIXEL, h * PIXEL), |_| true)?,
-        _ => Vec::new(),
-    };
-    let side = tile_ground::SQUARE as u32 / PIXEL;
-    let is_tiled = |x: u32, y: u32| {
-        let square = y / side * (w / side) + x / side;
-        tiled.get(square as usize).is_some_and(|&tiled| tiled)
-    };
-    let ground = |x: u32, y: u32| match cover {
-        Some(cover) if !is_tiled(x, y) => cover.weights(),
-        _ => weights(map, f64::from(x) + 0.5, f64::from(y) + 0.5),
-    };
-    let mut picture = RgbaImage::from_fn(w, h, |x, y| Rgba(quantise(ground(x, y), 255)));
+    let mut bare = Bare::new(map, over, tiles)?;
+    let mut picture = RgbaImage::new(w, h);
+    for y in 0..h {
+        bare.reach(y)?;
+        let line = bare.line(y);
+        for x in 0..w {
+            let channels = bare.at(line.as_ref(), x, y);
+            picture.put_pixel(x, y, Rgba(quantise(channels, 255)));
+        }
+    }
     if let Some(tiles) = tiles {
         lay_details(tiles, &mut picture)?;
     }
     if let Some((materials, painted)) = over.materials.zip(over.painted) {
-        lay_paint(&mut picture, materials, painted, ground)?;
+        lay_paint(&mut picture, materials, painted, &mut bare)?;
     }
     Ok(picture)
 }
 
 /// Mixes the kinds of the materials that the ground is painted with into `picture`, that of
-/// the whole map. `ground` is what it has without the tiles, before that was rounded.
+/// the whole map. `bare` is what it has without the tiles, before that was rounded.
 fn lay_paint(
     picture: &mut RgbaImage,
     materials: &GroundMaterials,
     painted: &Painted,
-    ground: impl Fn(u32, u32) -> [f64; 4],
+    bare: &mut Bare,
 ) -> Result<(), String> {
     let (w, h) = picture.dimensions();
     let listed = ground_paint::listed(&painted.order, &materials.list);
@@ -806,12 +877,14 @@ fn lay_paint(
         .unzip();
     let size = (w * PIXEL, h * PIXEL);
     let folder = Path::new(&materials.folder);
-    let mut amounts = Amounts::new(folder, &painted.squares, planes, size, 0..size.0)?;
-    let middle = |at: u32| f64::from(at * PIXEL) + f64::from(PIXEL) / 2.0;
+    let squares = (Kind::Paint, &painted.squares);
+    let mut amounts = Amounts::new(folder, squares, planes, size, 0..size.0)?;
     for y in 0..h {
         if !amounts.reach(y * PIXEL..(y + 1) * PIXEL, &Cancel::default())? {
             continue;
         }
+        bare.reach(y)?;
+        let rules = bare.line(y);
         let line = amounts.line(middle(y));
         for x in 0..w {
             let Some(shares) = line.at(middle(x)) else {
@@ -819,7 +892,7 @@ fn lay_paint(
             };
             let pixel = picture.get_pixel_mut(x, y);
             // One that no tile changed is rounded once, with the paint on it.
-            let ground = ground(x, y);
+            let ground = bare.at(rules.as_ref(), x, y);
             let under = if pixel.0 == quantise(ground, 255) {
                 ground
             } else {

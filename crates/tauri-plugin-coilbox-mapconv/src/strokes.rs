@@ -88,6 +88,29 @@ impl Kind {
             Self::RulesOff => RULES,
         }
     }
+
+    /// How an error names a square of it.
+    pub(crate) fn square(self, key: &str) -> String {
+        match self {
+            Self::Heights => format!("Sculpted square {key}"),
+            Self::Paint => format!("Painted square {key}"),
+            Self::RulesOff => format!("Square {key} of the rules that are kept off"),
+        }
+    }
+
+    /// Refuses a key that is not a square, and a name that must not become a path.
+    pub(crate) fn check(self, squares: &Squares) -> Result<(), String> {
+        for (key, name) in squares {
+            place(key)?;
+            if !is_hash(name) {
+                return Err(format!(
+                    "{}: \"{name}\" is not the name of a file of strokes.",
+                    self.square(key)
+                ));
+            }
+        }
+        Ok(())
+    }
 }
 
 /// Squares of each kind, by their keys.
@@ -127,7 +150,8 @@ fn file_name(name: &str) -> String {
     format!("coilbox-{name}.png")
 }
 
-fn name_of(bytes: &[u8]) -> String {
+/// The SHA-256 of these bytes, as text.
+pub(crate) fn name_of(bytes: &[u8]) -> String {
     let digest = Sha256::digest(bytes);
     digest.iter().map(|byte| format!("{byte:02x}")).collect()
 }
@@ -542,17 +566,8 @@ pub(crate) fn files<'a>(
 impl Strokes {
     /// Refuses a key that is not a square, and a name that must not become a path.
     pub(crate) fn check(&self) -> Result<(), String> {
-        for (what, squares) in [("Sculpted", &self.heights), ("Painted", &self.paint)] {
-            for (key, name) in squares {
-                place(key)?;
-                if !is_hash(name) {
-                    return Err(format!(
-                        "{what} square {key}: \"{name}\" is not the name of a file of strokes."
-                    ));
-                }
-            }
-        }
-        Ok(())
+        Kind::Heights.check(&self.heights)?;
+        Kind::Paint.check(&self.paint)
     }
 
     /// Changes `words`, those of a map with `columns` by `rows` samples on `range`, by the
@@ -577,7 +592,8 @@ impl Strokes {
             if west >= columns || north >= rows {
                 continue;
             }
-            let values = read(folder, name).map_err(|e| format!("Sculpted square {key}: {e}"))?;
+            let values =
+                read(folder, name).map_err(|e| format!("{}: {e}", Kind::Heights.square(key)))?;
             for z in 0..SIDE.min(rows - north) {
                 for x in 0..SIDE.min(columns - west) {
                     let word = &mut words[(north + z) * columns + west + x];

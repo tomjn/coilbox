@@ -24,7 +24,7 @@ const STRIP: u32 = strokes::ELMOS as u32;
 
 /// The amounts on both sides of a place, out of `count`, and how far it is from the first. It
 /// is held at the edge of the map.
-fn along(elmos: f64, count: usize) -> (usize, usize, f64) {
+pub(crate) fn along(elmos: f64, count: usize) -> (usize, usize, f64) {
     let last = count - 1;
     let at = (elmos / STEP - 0.5).clamp(0.0, last as f64);
     let first = at as usize;
@@ -38,10 +38,12 @@ fn squares(elmos: &Range<u32>, count: usize) -> Range<usize> {
     first / PAINT_SIDE..last / PAINT_SIDE + 1
 }
 
-/// How much of each material there is on a part of the map. It holds the squares of a few rows
+/// How much there is of each plane on a part of the map, of paint or of rules kept off. It holds the squares of a few rows
 /// at a time, because all of those of a large map take more memory than is needed.
 pub(crate) struct Amounts<'a> {
     folder: &'a Path,
+    /// What the squares hold.
+    of: Kind,
     /// The planes that are read.
     planes: Vec<usize>,
     /// The amounts across and down the map.
@@ -63,7 +65,7 @@ impl<'a> Amounts<'a> {
     /// Refuses a key that is not a square.
     pub fn new(
         folder: &'a Path,
-        paint: &'a Squares,
+        (of, squares_of): (Kind, &'a Squares),
         planes: Vec<usize>,
         size: (u32, u32),
         sides: Range<u32>,
@@ -72,7 +74,7 @@ impl<'a> Amounts<'a> {
         let count = (count(size.0), count(size.1));
         let columns = squares(&sides, count.0);
         let mut names = BTreeMap::new();
-        for (key, name) in paint {
+        for (key, name) in squares_of {
             let (column, row) = strokes::place(key)?;
             if columns.contains(&column) && row < count.1.div_ceil(PAINT_SIDE) {
                 names.insert((row, column), name.as_str());
@@ -80,6 +82,7 @@ impl<'a> Amounts<'a> {
         }
         Ok(Self {
             folder,
+            of,
             planes,
             count,
             columns,
@@ -89,7 +92,7 @@ impl<'a> Amounts<'a> {
     }
 
     /// Reads the squares for these elmos from north to south, and lets go of those before
-    /// them. Answers whether there is any paint.
+    /// them. Answers whether there are any.
     ///
     /// # Errors
     ///
@@ -105,8 +108,8 @@ impl<'a> Amounts<'a> {
                 continue;
             }
             cancel.check()?;
-            let bytes = strokes::read_bytes(self.folder, Kind::Paint, name)
-                .map_err(|e| format!("Painted square {column},{row}: {e}"))?;
+            let bytes = strokes::read_bytes(self.folder, self.of, name)
+                .map_err(|e| format!("{}: {e}", self.of.square(&format!("{column},{row}"))))?;
             self.held.insert((row, column), bytes);
         }
         Ok(!self.held.is_empty())
@@ -202,7 +205,13 @@ pub(crate) fn draw(
     let (width, height) = ground.size;
     let (planes, used): (Vec<usize>, Vec<&Material>) = listed(&strokes.order, list).unzip();
     let sides = left..left + width;
-    let mut amounts = Amounts::new(folder, &strokes.paint, planes, ground.map, sides)?;
+    let mut amounts = Amounts::new(
+        folder,
+        (Kind::Paint, &strokes.paint),
+        planes,
+        ground.map,
+        sides,
+    )?;
     // Two planes can have one material, and its picture is read once.
     let mut patterns: BTreeMap<&str, Pattern> = BTreeMap::new();
     let channels = ground.channels;

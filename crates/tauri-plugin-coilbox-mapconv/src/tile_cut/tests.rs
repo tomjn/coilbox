@@ -1268,7 +1268,9 @@ fn a_piece_has_the_cover_under_its_tiles() {
 
     let opts = serde_json::from_value(opts((0.0, 100.0))).unwrap();
     let all = serde_json::from_value(materials).unwrap();
-    let out = crate::material_ground::apply(opts, Some(&all), &folder, &Cancel::default()).unwrap();
+    let out =
+        crate::material_ground::apply(opts, Some(&all), (None, None), &folder, &Cancel::default())
+            .unwrap();
     let whole = image::open(out.maintexture).unwrap().into_rgb8();
     for (x, y, pixel) in piece.enumerate_pixels() {
         let want = if x < 128 {
@@ -1323,4 +1325,77 @@ fn a_piece_has_the_paint_of_the_map_and_its_ground_detail() {
     } });
     let detail = piece(512, &covered).unwrap().ground.distribution.unwrap();
     assert!(detail.pixels().all(|pixel| pixel.0 == [255, 0, 0, 0]));
+}
+
+#[test]
+fn a_piece_has_the_automatic_ground_of_the_map_where_that_reaches() {
+    let folder = project();
+    std::fs::create_dir(folder.join(".materials")).unwrap();
+    RgbImage::from_pixel(8, 8, Rgb([200, 100, 50]))
+        .save(folder.join(".materials/m.png"))
+        .unwrap();
+    // A ramp of 45 degrees to the east, from 256 to 320, in the middle of a level map.
+    let ramp = json!([{
+        "kind": "ramp", "width": 128, "side": 0, "runIn": 0, "runOut": 0,
+        "from": { "x": 256, "z": 512, "height": 20 },
+        "to": { "x": 320, "z": 512, "height": 84 },
+    }]);
+    image::ImageBuffer::<image::Luma<u16>, Vec<u16>>::from_pixel(129, 129, image::Luma([13107]))
+        .save(folder.join("heightmap.png"))
+        .unwrap();
+    let rule = json!({ "on": false });
+    let materials = json!({
+        "folder": folder,
+        "list": [{ "id": "m", "picture": ".materials/m.png", "tileSize": 8, "angle": 0,
+                   "detail": "rock" }],
+        "rules": {
+            "slopes": { "on": true, "material": "m", "from": 30, "to": 40 },
+            "shore": { "on": false, "land": 0, "water": 0, "height": 0, "steepest": 0 },
+            "seaBed": rule,
+        },
+    });
+    let tiles =
+        json!([{ "id": "t", "set": "demo", "tile": "flat", "x": 256, "z": 512, "height": 20 }]);
+    let piece = |area, materials: &Value, tiles: &Value| {
+        let more = json!({ "materials": materials, "landforms": ramp, "tiles": tiles });
+        cut(&folder, area, more)
+    };
+    let none = json!([]);
+    let area = [256, 384, 256, 256];
+    let steep = piece(area, &materials, &none).read().unwrap().ground;
+    let bare = piece(area, &Value::Null, &none).read().unwrap().ground;
+    assert_eq!(steep.words, bare.words);
+
+    let opts = serde_json::from_value(opts((0.0, 100.0))).unwrap();
+    let all: GroundMaterials = serde_json::from_value(materials.clone()).unwrap();
+    let raised: patch_ground::Placed =
+        serde_json::from_value(json!({ "folder": folder, "patches": [], "landforms": ramp }))
+            .unwrap();
+    let placed = (None, Some(&raised));
+    let cancel = Cancel::default();
+    let out = crate::material_ground::apply(opts, Some(&all), placed, &folder, &cancel).unwrap();
+    let whole = image::open(out.maintexture).unwrap().into_rgb8();
+    for (x, y, pixel) in steep.picture.enumerate_pixels() {
+        assert_eq!(pixel, whole.get_pixel(x + 256, y + 384), "{x}, {y}");
+    }
+    assert_eq!(steep.picture.get_pixel(30, 128).0, [200, 100, 50]);
+    let detail = steep.distribution.unwrap();
+    assert_eq!(detail.get_pixel(3, 16).0, [255, 0, 0, 0]);
+
+    // On level ground, and where a tile covers the slope, there is nothing of the rules.
+    let level = piece([640, 0, 128, 128], &materials, &none).read().unwrap();
+    assert!(level.ground.distribution.is_none());
+    let tiled = piece([256, 512, 128, 128], &materials, &tiles).read();
+    assert!(tiled.unwrap().ground.distribution.is_none());
+
+    // It is another piece once a square of rules that are kept off changes.
+    let with = |name: &str| {
+        let mut materials = materials.clone();
+        materials["rulesOff"] = json!({ "0,0": name.repeat(64) });
+        piece(area, &materials, &none)
+    };
+    assert_eq!(
+        with("0").stamps().len(),
+        piece(area, &materials, &none).stamps().len() + 1
+    );
 }
