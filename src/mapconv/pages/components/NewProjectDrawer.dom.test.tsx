@@ -7,6 +7,7 @@ import {
   screen,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { RULES_ON } from "../../autoGround";
 import type { TaScenery } from "../../bindings";
 import type { MapProject } from "../../projects";
 import { NewProjectDrawer } from "./NewProjectDrawer";
@@ -24,6 +25,10 @@ const create = vi.fn(
     heightmap: "/maps/Flat/heightmap.png",
   }),
 );
+
+const added = vi.fn(async ({ builtIn }: { builtIn?: string }) => ({
+  picture: `.materials/${builtIn}.png`,
+}));
 
 const fromImages = vi.fn(async (args: unknown) => ({
   folder: "/maps/Painted",
@@ -215,6 +220,7 @@ vi.mock("../../bindings", () => ({
   mcCanMakeProject: async () => ({ can: true }),
   mcWriteMapDoc: (args: Parameters<typeof written>[0]) => written(args),
   mcCreateGeneratedProject: (args: unknown) => generated(args),
+  mcAddMaterial: (args: Parameters<typeof added>[0]) => added(args),
   mcCreateBlankProject: (args: Parameters<typeof create>[0]) => create(args),
 }));
 vi.mock("../../config", async () => {
@@ -271,6 +277,7 @@ beforeEach(() => {
   m.config = { lastOutDir: "/maps", rememberDirs: true, startFrom };
   m.written = [];
   m.setConfig.mockClear();
+  for (const mock of [added, written, notified]) mock.mockClear();
   builds.length = 0;
 });
 afterEach(cleanup);
@@ -435,6 +442,39 @@ describe("NewProjectDrawer blank map", () => {
       maxHeight: 500,
       mapinfo: { name: "Flat", version: "1.0" },
     });
+  });
+
+  it("has Automatic ground on, with its materials in the project", async () => {
+    const onCreated = openBlank();
+    await vi.waitFor(() => expect(m.picker).toBe("/maps"));
+    fireEvent.change(mapName(), { target: { value: "Flat" } });
+    fireEvent.click(createButton());
+    await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
+    expect(added.mock.calls.map(([asked]) => asked)).toEqual(
+      ["rock", "sand", "seabed"].map((builtIn) => ({
+        ...{ folder: "/maps/Flat", builtIn, width: 4096, height: 4096 },
+      })),
+    );
+    const { folder, text } = written.mock.calls[0][0];
+    expect(folder).toBe("/maps/Flat");
+    const { autoGround, materials } = JSON.parse(text);
+    expect(autoGround).toEqual(RULES_ON);
+    expect(materials.list.map(({ id }: { id: string }) => id)).toEqual([
+      ...["rock", "sand", "seabed"],
+    ]);
+  });
+
+  it("still opens where that cannot be written, and says so", async () => {
+    added.mockRejectedValueOnce(new Error("The disk is full."));
+    const onCreated = openBlank();
+    await vi.waitFor(() => expect(m.picker).toBe("/maps"));
+    fireEvent.change(mapName(), { target: { value: "Flat" } });
+    fireEvent.click(createButton());
+    await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
+    expect(written).not.toHaveBeenCalled();
+    expect(notified).toHaveBeenCalledWith(
+      expect.objectContaining({ body: "The disk is full.", level: "error" }),
+    );
   });
 
   it("remembers the folder the project was made in", async () => {

@@ -14,7 +14,9 @@ import { channels } from "@/lib/teamColor";
 import { useOpenAnnihilation } from "@/multiplayer/openAnnihilation";
 import { notify } from "@/notify/notify";
 import { playOaGameFolder } from "@/play/bindings";
+import { FIRST_MATERIAL, RULES_ON } from "../../autoGround";
 import {
+  mcAddMaterial,
   mcCreateBlankProject,
   mcCreateGeneratedProject,
   mcCreateProject,
@@ -31,8 +33,14 @@ import { mapSamples } from "../../generatedLand";
 import { buildLandOffThread } from "../../generatedLandJobs";
 import { tooLargeText, tooLargeToCompile } from "../../groundSize";
 import { isRawHeightmap } from "../../heightSource";
-import { serializeMapDoc } from "../../mapDoc";
+import {
+  emptyMapDoc,
+  type Material,
+  RULES,
+  serializeMapDoc,
+} from "../../mapDoc";
 import type { MapinfoDraft } from "../../mapinfoForm";
+import { builtInMaterial } from "../../materialEdits";
 import { toDoFirst, wholeSides, wrongSidesText } from "../../newProjectChecks";
 import { suggestedLocation } from "../../newProjectLocation";
 import { useWrittenFolders } from "../../projectMapinfo";
@@ -426,6 +434,30 @@ export function NewProjectDrawer({
       ...units,
       colour: channels(colour),
     });
+    try {
+      const list: Material[] = [];
+      for (const kind of RULES.map((name) => FIRST_MATERIAL[name])) {
+        const { picture } = await mcAddMaterial({
+          ...{ folder: made.folder, builtIn: kind },
+          ...{ width: units.width * 512, height: units.height * 512 },
+        });
+        list.push(builtInMaterial(kind, picture));
+      }
+      await mcWriteMapDoc({
+        folder: made.folder,
+        text: serializeMapDoc({
+          ...emptyMapDoc(),
+          ...{ materials: { list }, autoGround: RULES_ON },
+        }),
+      });
+    } catch (err) {
+      // The project is made, so it still opens.
+      void notify({
+        title: t`Couldn't turn on Automatic ground for the map.`,
+        body: errorText(err),
+        level: "error",
+      });
+    }
     // The level heightmap sits halfway up, so the ground is at the height asked for, with
     // room to sculpt it both ways.
     return {
