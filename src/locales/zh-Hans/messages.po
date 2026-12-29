@@ -1121,6 +1121,12 @@ msgstr "{0, plural, other {有 # 个贴片超出边缘，并同时位于新地�
 msgid "{0, plural, one {# patch} other {# patches}}"
 msgstr "{0, plural, other {# 个贴片}}"
 
+#. placeholder {0}: lost.paths
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# path} other {# paths}}"
+msgstr "{0, plural, other {# 条路径}}"
+
 #. placeholder {0}: made.unreadMarks
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #, fuzzy
@@ -1181,6 +1187,12 @@ msgstr "{0, plural, other {`home` 中有 # 个问题}}"
 #, fuzzy
 msgid "{0, plural, one {# projectile} other {# projectiles}}"
 msgstr "{0, plural, other {# 发弹体}}"
+
+#. placeholder {0}: lost.ramps
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# ramp} other {# ramps}}"
+msgstr "{0, plural, other {# 个坡道}}"
 
 #. placeholder {0}: family.refights
 #: src/content/pages/components/MapAggregate.tsx
@@ -18855,6 +18867,7 @@ msgstr "清除塑形"
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "Clear selection"
@@ -24623,6 +24636,11 @@ msgstr "在任意位置拖动即可绘制区域（也可以画在另一个区域
 msgid "Drag caused by the wings. Clamped to 0 up to 1."
 msgstr "机翼产生的阻力。限制在 0 到 1 之间。"
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Drag from the bottom to the top to make a ramp. Drag an end or the middle of a ramp to move it."
+msgstr "从底部拖到顶部可创建坡道。拖动坡道的一端或中间可移动它。"
+
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
 msgid "drag it to move it"
@@ -25419,6 +25437,7 @@ msgstr "椭球体"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -25532,6 +25551,12 @@ msgstr "请在路由器中启用 UPnP 或 NAT-PMP，或手动转发 <0/>。"
 #, fuzzy
 msgid "Enable UPnP or NAT-PMP in your router, or forward <0/> to <1>{lan}</1>."
 msgstr "请在路由器中启用 UPnP 或 NAT-PMP，或将 <0/> 转发到 <1>{lan}</1>。"
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgctxt "of a ramp"
+msgid "End"
+msgstr "终点"
 
 #: src/play/EndGameButton.tsx
 #: src/play/pages/SkirmishPage.tsx
@@ -29950,6 +29975,7 @@ msgstr "高度"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -37123,11 +37149,13 @@ msgid "Move {missionTitle} up"
 msgstr "上移 {missionTitle}"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #, fuzzy
 msgid "Move {name} down"
 msgstr "下移 {name}"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #, fuzzy
 msgid "Move {name} up"
 msgstr "上移 {name}"
@@ -44055,6 +44083,16 @@ msgstr "游戏名称的一部分。"
 msgid "Part of the map's name."
 msgstr "地图名称的一部分。"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Part of the stroke is under a path, which lies over it."
+msgstr "笔画的一部分位于覆盖其上的路径之下。"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Part of the stroke is under a ramp, which keeps its own heights."
+msgstr "笔画的一部分位于坡道之下，坡道保持自己的高度。"
+
 #: src/lego/pages/components/ScanSkeletons.tsx
 #, fuzzy
 msgid "Partial"
@@ -44334,6 +44372,11 @@ msgstr "贴片需要地面图的大小，但尚未读取。"
 #, fuzzy
 msgid "Patches, the top one first"
 msgstr "贴片，最上层的在最前"
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Path {number}"
+msgstr "路径 {number}"
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -46592,6 +46635,11 @@ msgstr "抬高墙"
 msgid "Raising the version changes the name the engine knows the map by. A lobby still open on the old version will not find the new one until it is chosen again."
 msgstr "提高版本会更改引擎识别此地图的名称。仍在使用旧版本的房间在重新选择地图之前找不到新版本。"
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Ramp"
+msgstr "坡道"
+
 #: src/uberstress/pages/components/ReportDetail.tsx
 #: src/uberstress/pages/RunPage.tsx
 #: src/uberstress/pages/SettingsSection.tsx
@@ -46606,10 +46654,20 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "斜坡"
 
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Ramp {number}"
+msgstr "坡道 {number}"
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "ramping up"
 msgstr "加压中"
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Ramps and paths, the top one first"
+msgstr "坡道和路径，最上层的在最前"
 
 #: src/hub/preview.ts
 #: src/lego/pages/components/GenerateDrawer.tsx
@@ -49968,6 +50026,11 @@ msgstr "运行引擎压力测试并比较结果。"
 msgid "Run history"
 msgstr "运行历史"
 
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Run in"
+msgstr "起点过渡长度"
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Run load test"
@@ -49977,6 +50040,11 @@ msgstr "运行负载测试"
 #, fuzzy
 msgid "Run Lua through {archiveName} via unitsync."
 msgstr "通过 unitsync 在 {archiveName} 中运行 Lua。"
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Run out"
+msgstr "终点过渡长度"
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -53476,6 +53544,11 @@ msgstr "侧边图像（视频）"
 msgid "Side panel"
 msgstr "侧面板"
 
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Side slope width"
+msgstr "侧坡宽度"
+
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
 #, fuzzy
 msgid "Side to keep"
@@ -54879,6 +54952,12 @@ msgstr "星图"
 #, fuzzy
 msgid "Start"
 msgstr "开始"
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgctxt "of a ramp"
+msgid "Start"
+msgstr "起点"
 
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
@@ -60046,6 +60125,16 @@ msgstr "省份图像 \"{provincesFile}\" 为 {provincesWidth} × {provincesHeigh
 #, fuzzy
 msgid "The province image has the colour {color} at pixel {x}, {y} (counted from the top left), but {MANIFEST_FILE} lists no province with that colour. Add a province for it, or repaint the area."
 msgstr "省份图像在像素 {x}, {y}（从左上角起算）处的颜色为 {color}，但 {MANIFEST_FILE} 中没有该颜色的省。请为它添加一个省，或重新绘制该区域。"
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "The ramp stops at Max height, which is set under Terrain."
+msgstr "坡道停在最大高度，该值在地形中设置。"
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "The ramp stops at Min height, which is set under Terrain."
+msgstr "坡道停在最小高度，该值在地形中设置。"
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -68268,6 +68357,7 @@ msgstr "宽度"
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Width"
@@ -69074,6 +69164,7 @@ msgstr "x"
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PlaceFields.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "X"
@@ -69875,6 +69966,7 @@ msgstr "z"
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PlaceFields.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "Z"

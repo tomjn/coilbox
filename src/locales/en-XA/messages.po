@@ -921,6 +921,11 @@ msgstr ""
 msgid "{0, plural, one {# patch} other {# patches}}"
 msgstr ""
 
+#. placeholder {0}: lost.paths
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# path} other {# paths}}"
+msgstr ""
+
 #. placeholder {0}: made.unreadMarks
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "{0, plural, one {# picture of a metal spot or vent couldn't be read and was left out.} other {# pictures of metal spots and vents couldn't be read and were left out.}}"
@@ -971,6 +976,11 @@ msgstr ""
 #. placeholder {0}: counts.projectiles
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "{0, plural, one {# projectile} other {# projectiles}}"
+msgstr ""
+
+#. placeholder {0}: lost.ramps
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# ramp} other {# ramps}}"
 msgstr ""
 
 #. placeholder {0}: family.refights
@@ -15281,6 +15291,7 @@ msgstr ""
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Clear selection"
 msgstr ""
@@ -19983,6 +19994,10 @@ msgstr ""
 msgid "Drag caused by the wings. Clamped to 0 up to 1."
 msgstr ""
 
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Drag from the bottom to the top to make a ramp. Drag an end or the middle of a ramp to move it."
+msgstr ""
+
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 msgid "drag it to move it"
 msgstr ""
@@ -20633,6 +20648,7 @@ msgstr ""
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -20724,6 +20740,11 @@ msgstr ""
 
 #: src/direct/ReachablePorts.tsx
 msgid "Enable UPnP or NAT-PMP in your router, or forward <0/> to <1>{lan}</1>."
+msgstr ""
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+msgctxt "of a ramp"
+msgid "End"
 msgstr ""
 
 #: src/play/EndGameButton.tsx
@@ -24309,6 +24330,7 @@ msgstr ""
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -30133,10 +30155,12 @@ msgid "Move {missionTitle} up"
 msgstr ""
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 msgid "Move {name} down"
 msgstr ""
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 msgid "Move {name} up"
 msgstr ""
 
@@ -35743,6 +35767,14 @@ msgstr ""
 msgid "Part of the map's name."
 msgstr ""
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "Part of the stroke is under a path, which lies over it."
+msgstr ""
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "Part of the stroke is under a ramp, which keeps its own heights."
+msgstr ""
+
 #: src/lego/pages/components/ScanSkeletons.tsx
 msgid "Partial"
 msgstr ""
@@ -35968,6 +36000,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 msgid "Patches, the top one first"
+msgstr ""
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+msgid "Path {number}"
 msgstr ""
 
 #: src/uberstress/pages/RunPage.tsx
@@ -37804,6 +37840,10 @@ msgstr ""
 msgid "Raising the version changes the name the engine knows the map by. A lobby still open on the old version will not find the new one until it is chosen again."
 msgstr ""
 
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Ramp"
+msgstr ""
+
 #: src/uberstress/pages/components/ReportDetail.tsx
 #: src/uberstress/pages/RunPage.tsx
 #: src/uberstress/pages/SettingsSection.tsx
@@ -37816,8 +37856,16 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr ""
 
+#: src/mapconv/pages/components/RampToolPanel.tsx
+msgid "Ramp {number}"
+msgstr ""
+
 #: src/uberstress/pages/RunPage.tsx
 msgid "ramping up"
+msgstr ""
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+msgid "Ramps and paths, the top one first"
 msgstr ""
 
 #: src/hub/preview.ts
@@ -40557,12 +40605,20 @@ msgstr ""
 msgid "Run history"
 msgstr ""
 
+#: src/mapconv/pages/components/RampToolPanel.tsx
+msgid "Run in"
+msgstr ""
+
 #: src/uberstress/pages/RunPage.tsx
 msgid "Run load test"
 msgstr ""
 
 #: src/content/pages/ArchiveDetailPage.tsx
 msgid "Run Lua through {archiveName} via unitsync."
+msgstr ""
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+msgid "Run out"
 msgstr ""
 
 #: src/uberstress/pages/RunPage.tsx
@@ -43403,6 +43459,10 @@ msgstr ""
 msgid "Side panel"
 msgstr ""
 
+#: src/mapconv/pages/components/RampToolPanel.tsx
+msgid "Side slope width"
+msgstr ""
+
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
 msgid "Side to keep"
 msgstr ""
@@ -44539,6 +44599,11 @@ msgstr ""
 #: src/lego/pages/components/NewUnitPopover.tsx
 #: src/multiplayer/battle/startButtonLabel.ts
 #: src/operations/pages/components/OperationActions.tsx
+msgid "Start"
+msgstr ""
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+msgctxt "of a ramp"
 msgid "Start"
 msgstr ""
 
@@ -48718,6 +48783,14 @@ msgstr ""
 
 #: src/conquest/handmade/read.ts
 msgid "The province image has the colour {color} at pixel {x}, {y} (counted from the top left), but {MANIFEST_FILE} lists no province with that colour. Add a province for it, or repaint the area."
+msgstr ""
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+msgid "The ramp stops at Max height, which is set under Terrain."
+msgstr ""
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+msgid "The ramp stops at Min height, which is set under Terrain."
 msgstr ""
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
@@ -55372,6 +55445,7 @@ msgstr ""
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 msgid "Width"
 msgstr ""
@@ -56027,6 +56101,7 @@ msgstr ""
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PlaceFields.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "X"
 msgstr ""
@@ -56675,6 +56750,7 @@ msgstr ""
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PlaceFields.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Z"
 msgstr ""
