@@ -1,6 +1,15 @@
 import type * as THREE from "three";
 import type { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import type { FineGrid } from "./fineGrid";
 import type { FeatureGround } from "./mapFeatures/featuresLayer";
+
+/** Samples from `x0`, `z0` to just before `x1`, `z1`, from the north west. */
+export interface HeightRect {
+  x0: number;
+  z0: number;
+  x1: number;
+  z1: number;
+}
 
 /**
  * A built scene, handed to a view that has its own content to put on the map.
@@ -38,6 +47,22 @@ export interface MapScene3D {
   /** The heights the terrain is displaced by, for what is stood on it. Absent
    *  until the preview has them. */
   ground?: FeatureGround;
+  /** What a layer that lies on the terrain needs beside it where the preview can draw every
+   *  height (`fineGrid.ts`). The preview owns it. */
+  fineGrid?: FineGrid;
+  /** Every height of the ground that is drawn. Absent where the view does not draw them
+   *  all. */
+  heights?: {
+    width: number;
+    height: number;
+    /** Shows part of `words`, which has every height of the map from the north west, on the
+     *  range that is drawn now. New heights through the preview's props replace it. Draws no
+     *  frame. */
+    show: (words: Uint16Array, rect: HeightRect) => void;
+    /** Lays the fine grid round a place in elmos in place of what the camera looks at, or
+     *  goes back to that with null. It moves in the next frame, and this draws none. */
+    near: (at: { x: number; z: number } | null) => void;
+  };
   /** Have the sea past the map begin round another area, for a map drawn larger than it is.
    *  The fog and the wheel go by that area too. In scene units, by its middle. Null is the
    *  map itself. */

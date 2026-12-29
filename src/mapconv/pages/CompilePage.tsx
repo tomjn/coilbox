@@ -4145,6 +4145,7 @@ export default function CompilePage() {
                         }
                         seaFloor={seaFloor}
                         liveHeights={patchTool.live}
+                        everyHeight
                         texturePath={maintexture}
                         textureSrc={make.preview?.textureSrc}
                         minHeight={shownRange.minHeight}

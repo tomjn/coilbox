@@ -10,7 +10,8 @@
  * second mesh over the same plane, lifted by the same texture with the same
  * scale and bias. The two surfaces are the same surface, so the field stays
  * registered to the ground however the camera moves, and a polygon offset
- * decides which of the two is in front.
+ * decides which of the two is in front. A terrain with a fine grid (`fineGrid.ts`)
+ * has a third and a fourth like them.
  *
  * Where a field's cell lands is decided by the terrain's own UVs: `u` runs
  * west to east and `v` runs south to north. `paintHeatField` is asked for its
@@ -22,6 +23,7 @@
 
 import * as THREE from "three";
 
+import { FINE_GRID_FRAGMENT, FINE_GRID_VERTEX } from "./fineGrid";
 import type { HeatField } from "./heatField";
 import { type HeatPaintOptions, paintHeatField } from "./heatRamp";
 import type { MapScene3D } from "./mapScene";
@@ -35,18 +37,40 @@ uniform float reliefScale;
 uniform float reliefBias;
 uniform bool hasRelief;
 varying vec2 vHeatUv;
+#ifdef FINE_GRID
+${FINE_GRID_VERTEX}
+uniform vec2 planeSize;
+varying float vFine;
+#endif
 void main() {
   vHeatUv = uv;
   vec3 lifted = position;
-  if ( hasRelief ) lifted.y += texture2D( relief, uv ).x * reliefScale + reliefBias;
+  vec2 reliefAt = uv;
+#ifdef FINE_GRID
+  vFine = fineGrid;
+  if ( fineGrid > 0.5 ) {
+    vHeatUv = onFineGrid( mix( fineRect.xy, fineRect.zw, uv ) );
+    lifted.xz = vec2( vHeatUv.x - 0.5, 0.5 - vHeatUv.y ) * planeSize;
+  }
+  reliefAt = vHeatUv * reliefUv.xy + reliefUv.zw;
+#endif
+  if ( hasRelief ) lifted.y += texture2D( relief, reliefAt ).x * reliefScale + reliefBias;
   gl_Position = projectionMatrix * modelViewMatrix * vec4( lifted, 1.0 );
 }`;
 
 const FRAGMENT = /* glsl */ `
 uniform sampler2D heat;
 varying vec2 vHeatUv;
+#ifdef FINE_GRID
+${FINE_GRID_FRAGMENT}
+varying float vFine;
+#endif
 void main() {
   gl_FragColor = texture2D( heat, vHeatUv );
+#ifdef FINE_GRID
+  float shown = outsideFineGrid( vHeatUv );
+  if ( vFine < 0.5 ) gl_FragColor.a *= shown;
+#endif
   #include <colorspace_fragment>
 }`;
 
@@ -118,6 +142,7 @@ export function createHeatmapLayer(handle: MapScene3D): HeatmapLayer {
   // this layer's to free.
   const ownGeometry = terrain ? null : flatPlane(handle);
   const geometry = terrain ? terrain.geometry : ownGeometry;
+  const { fineGrid } = handle;
 
   const material = new THREE.ShaderMaterial({
     vertexShader: VERTEX,
@@ -128,7 +153,14 @@ export function createHeatmapLayer(handle: MapScene3D): HeatmapLayer {
       reliefScale: { value: terrain?.material.displacementScale ?? 0 },
       reliefBias: { value: terrain?.material.displacementBias ?? 0 },
       hasRelief: { value: reliefMap !== null },
+      ...fineGrid?.uniforms,
+      ...(fineGrid && {
+        planeSize: {
+          value: new THREE.Vector2(handle.planeWidth, handle.planeDepth),
+        },
+      }),
     },
+    defines: fineGrid ? { FINE_GRID: "" } : {},
     transparent: true,
     depthWrite: false,
     // Drawn on the terrain's own surface, so without this the two would fight
@@ -137,11 +169,21 @@ export function createHeatmapLayer(handle: MapScene3D): HeatmapLayer {
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
   });
-  const mesh = new THREE.Mesh(geometry as THREE.BufferGeometry, material);
-  mesh.renderOrder = 2;
-  mesh.visible = false;
-  followRelief(mesh, material, terrain);
-  root.add(mesh);
+  const drape = (on: THREE.BufferGeometry) => {
+    const mesh = new THREE.Mesh(on, material);
+    mesh.renderOrder = 2;
+    mesh.visible = false;
+    // The bounds of either grid are not where the shader puts it.
+    if (fineGrid) mesh.frustumCulled = false;
+    followRelief(mesh, material, terrain);
+    root.add(mesh);
+    return mesh;
+  };
+  const meshes = [drape(geometry as THREE.BufferGeometry)];
+  if (fineGrid?.mesh) meshes.push(drape(fineGrid.mesh.geometry));
+  const show = (on: boolean) => {
+    for (const mesh of meshes) mesh.visible = on;
+  };
 
   let texture: THREE.DataTexture | null = null;
   const dropTexture = () => {
@@ -157,7 +199,7 @@ export function createHeatmapLayer(handle: MapScene3D): HeatmapLayer {
   ) => {
     dropTexture();
     if (!rgba) {
-      mesh.visible = false;
+      show(false);
       handle.render();
       return;
     }
@@ -176,7 +218,7 @@ export function createHeatmapLayer(handle: MapScene3D): HeatmapLayer {
     texture.generateMipmaps = false;
     texture.needsUpdate = true;
     material.uniforms.heat.value = texture;
-    mesh.visible = true;
+    show(true);
     handle.render();
   };
 

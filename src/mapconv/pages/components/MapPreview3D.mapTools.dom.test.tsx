@@ -37,6 +37,7 @@ import { WATER_NAME } from "../../minimapRender";
 import { heightsOf } from "../../playability";
 import { MapPreview3D } from "./MapPreview3D";
 
+const gl = vi.hoisted(() => ({ filtersFloats: false, copy: vi.fn() }));
 vi.mock("../../imageCache", () => ({
   getImageInfo: async () => {
     throw new Error("broken");
@@ -58,8 +59,9 @@ vi.mock("@/lib/useCanvas3D", () => ({
         {
           domElement,
           coordinateSystem: WebGLCoordinateSystem,
-          extensions: { has: () => false },
+          extensions: { has: () => gl.filtersFloats },
           capabilities: { maxTextureSize: 4096 },
+          copyTextureToTexture: gl.copy,
         } as Record<string | symbol, unknown>,
         {
           get: (target, key) => (key in target ? target[key] : () => {}),
@@ -315,7 +317,7 @@ function missingUniforms() {
         fragmentShader: ShaderLib.standard.fragmentShader,
       } as unknown as WebGLProgramParametersWithUniforms;
       material.onBeforeCompile(shader, {} as WebGLRenderer);
-      programs.set(key, shader.fragmentShader);
+      programs.set(key, `${shader.vertexShader}\n${shader.fragmentShader}`);
       uniforms = shader.uniforms;
     }
     const read = [
@@ -630,5 +632,162 @@ describe("the textures the ground's shader reads", () => {
       await act(async () => {});
       await waitFor(() => expect(drawn()).toEqual(expected));
     }
+  });
+});
+
+describe("the ground with every height", () => {
+  afterEach(() => {
+    gl.filtersFloats = false;
+    gl.copy.mockClear();
+    vi.restoreAllMocks();
+  });
+
+  const SIDE = 1025;
+  const WORLD = (SIDE - 1) * 8;
+  const wordsOf = (change: [number, number][] = []) => {
+    const words = Uint16Array.from(
+      { length: SIDE * SIDE },
+      (_, n) => n % 60000,
+    );
+    for (const [at, word] of change) words[at] = word;
+    return heightsOf({ words, width: SIDE, height: SIDE }, 0, 100);
+  };
+  const OWN = wordsOf();
+  type Ground = NonNullable<MapScene3D["terrain"]>;
+
+  async function shown(props: Partial<Parameters<typeof MapPreview3D>[0]>) {
+    let scene: MapScene3D | null = null;
+    const view = (more: typeof props = {}) => (
+      <PersistentStoreProvider storage={memoryStorage()}>
+        <MapPreview3D
+          everyHeight
+          heightWords={OWN}
+          minHeight={0}
+          maxHeight={100}
+          worldWidth={WORLD}
+          worldHeight={WORLD}
+          showSky={false}
+          showClouds={false}
+          stillWater
+          onScene={(h) => {
+            scene = h;
+          }}
+          {...props}
+          {...more}
+        />
+      </PersistentStoreProvider>
+    );
+    const { rerender } = render(view());
+    await waitFor(() => expect(scene).not.toBeNull());
+    const handle = scene as unknown as MapScene3D;
+    const image = () =>
+      (handle.terrain as Ground).material.displacementMap?.image as {
+        data: Float32Array;
+        width: number;
+        height: number;
+      };
+    return {
+      handle,
+      image,
+      rerender: (more: typeof props) => rerender(view(more)),
+    };
+  }
+  /** Where the texture has a sample of the words, which start at the north. */
+  const turned = (at: number) =>
+    (SIDE - 1 - Math.floor(at / SIDE)) * SIDE + (at % SIDE);
+  const sameAs = (data: Float32Array, { words }: { words: Uint16Array }) =>
+    words.every((word, at) => data[turned(at)] === word / 65536);
+
+  it("has all of them in its texture, with a fine grid on the coarse one", async () => {
+    gl.filtersFloats = true;
+    const { handle, image } = await shown({});
+    expect(image()).toMatchObject({ width: SIDE, height: SIDE });
+    expect(sameAs(image().data, OWN)).toBe(true);
+    expect(handle.heights).toMatchObject({ width: SIDE, height: SIDE });
+    expect(handle.ground?.field.samples[SIDE + 3]).toBe((SIDE + 3) / 65536);
+    const mesh = handle.fineGrid?.mesh;
+    expect(mesh?.parent).toBe(handle.terrain);
+    expect(mesh?.material).toBe(handle.terrain?.material);
+    handle.render();
+    const rect = () => handle.fineGrid?.uniforms.fineRect.value.toArray();
+    expect([mesh?.visible, rect()]).toEqual([true, [0.25, 0.25, 0.75, 0.75]]);
+    handle.heights?.near({ x: 0, z: 0 });
+    handle.render();
+    expect(rect()).toEqual([0, 0.5, 0.5, 1]);
+    handle.heights?.near(null);
+    handle.controls.target.set(50, 0, 50);
+    handle.render();
+    expect(rect()).toEqual([0.5, 0, 1, 0.5]);
+  });
+
+  it("has no fine grid and no hole for it in the wireframe", async () => {
+    gl.filtersFloats = true;
+    const { handle } = await shown({});
+    handle.render();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Wireframe" }));
+    const { mesh, uniforms } = handle.fineGrid ?? {};
+    expect(mesh?.visible).toBe(false);
+    expect(uniforms?.fineRect.value.toArray()).toEqual([0, 0, 0, 0]);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Wireframe" }));
+    expect(mesh?.visible).toBe(true);
+  });
+
+  it("uploads what a drag changes, and brings the old heights back after it", async () => {
+    gl.filtersFloats = true;
+    const live = createLiveHeights();
+    const { image } = await shown({ liveHeights: live });
+    const [a, b] = [5 * SIDE + 7, 9 * SIDE + 4];
+    const dragged = wordsOf([
+      [a, 1],
+      [b, 2],
+    ]);
+    act(() => live.set(dragged));
+    expect(sameAs(image().data, dragged)).toBe(true);
+    const [, , rect] = gl.copy.mock.calls[0];
+    expect([rect.min.toArray(), rect.max.toArray()]).toEqual([
+      [4, SIDE - 10],
+      [8, SIDE - 5],
+    ]);
+    act(() => live.set(null));
+    expect(sameAs(image().data, OWN)).toBe(true);
+    expect(gl.copy).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows a stroke until new heights come, whichever they are", async () => {
+    gl.filtersFloats = true;
+    const { handle, image, rerender } = await shown({});
+    const stroke = wordsOf([[3, 9]]);
+    handle.heights?.show(stroke.words, { x0: 0, z0: 0, x1: 8, z1: 8 });
+    expect(sameAs(image().data, stroke)).toBe(true);
+    // The words of before, as after an undo.
+    const undone = wordsOf();
+    rerender({ heightWords: undone });
+    expect(sameAs(image().data, undone)).toBe(true);
+  });
+
+  it("gives its shader each uniform that it reads", async () => {
+    gl.filtersFloats = true;
+    vi.spyOn(TextureLoader.prototype, "loadAsync").mockImplementation(
+      async () => new Texture(),
+    );
+    const { handle } = await shown({ textureSrc: "data:ground" });
+    const material = handle.terrain?.material as MeshStandardMaterial;
+    const missing = missingUniforms();
+    await waitFor(() => expect(material.map).not.toBeNull());
+    expect(missing(material)).toEqual([]);
+  });
+
+  it.each([
+    ["the page does not ask", { everyHeight: false }, true],
+    ["the graphics card reads no place between two heights", {}, false],
+    ["it is a wireframe", { forceWireframe: true }, true],
+    ["the heights are not one for each 8 elmos", { worldWidth: 4096 }, true],
+  ])("is drawn as before where %s", async (_, props, filters) => {
+    gl.filtersFloats = filters;
+    const { handle, image } = await shown(props);
+    expect(image()).toMatchObject({ width: 513, height: 513 });
+    expect(handle.heights).toBeUndefined();
+    handle.render();
+    expect(handle.fineGrid?.mesh?.visible ?? false).toBe(false);
   });
 });

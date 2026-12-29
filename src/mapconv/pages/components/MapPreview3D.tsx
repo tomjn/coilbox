@@ -29,6 +29,16 @@ import {
 } from "@/components/ui/tooltip";
 import type { SplatChannels } from "@/content/bindings";
 import {
+  COARSE,
+  FINE_GRID_FRAGMENT,
+  FINE_GRID_VERTEX,
+  type FineGrid,
+  fineRectAt,
+  fineSide,
+  flagGrid,
+  reliefUvOf,
+} from "@/lib/fineGrid";
+import {
   createFeaturesLayer,
   type FeatureGround,
   type FeaturesLayer,
@@ -80,6 +90,7 @@ import { NO_TILE } from "../../tileGround";
 import type { GroundArt } from "../../useTileGround";
 import { cameraFloor } from "./cameraFloor";
 import { GroundReadout } from "./GroundReadout";
+import { HeightTexture, reliefTexture } from "./heightTexture";
 import {
   type ColourSplats,
   detailTiling,
@@ -278,7 +289,7 @@ function generatedSkyTexture(appearance?: MapAppearance | null): THREE.Texture {
 const HEIGHT_MAX = 1024;
 const TEXTURE_MAX = 2048;
 /** Plane subdivisions. ~524k tris, still cheap. */
-const SEGMENTS = 512;
+const SEGMENTS = COARSE;
 /** Samples a height grid is decimated to on each axis before it becomes a
  * texture. The mesh has this many vertices a side, so horizontal detail past it
  * cannot be drawn, and a 2049 sample grid held at full resolution in floats
@@ -288,6 +299,10 @@ const GRID_MAX = SEGMENTS + 1;
  * merge into a solid fill, so a visible mesh grid needs a low subdivision. Relief
  * still comes from the per-vertex `displacementMap`, just sampled more coarsely. */
 const WIRE_SEGMENTS = 70;
+/** Where the fine grid is while there is none, and a height texture's place on the map where
+ *  it is stretched over all of it (`fineGrid.ts`). */
+const NO_RECT = [0, 0, 0, 0] as const;
+const WHOLE_TEXTURE = [1, 1, 0, 0] as const;
 /** Horizontal extent the longer map side is normalised to, keeping scene
  * coordinates friendly regardless of true map size. Height is scaled by the
  * same factor, so vertical proportions stay physically correct. */
@@ -322,8 +337,19 @@ type Stage = {
   /** Lift the ground by a height texture whose 0 and 1 are `min` and `max`
    *  in engine heights, or lay it flat again with null. */
   setRelief: (
-    relief: { tex: THREE.Texture; min: number; max: number } | null,
+    relief: {
+      tex: THREE.Texture;
+      min: number;
+      max: number;
+      /** Whether the texture has every height, as `everyHeight` says. */
+      every: boolean;
+    } | null,
   ) => void;
+  /** The heights across and down for this stage to draw all of them, or null where it
+   *  cannot. */
+  everyHeight: { width: number; height: number } | null;
+  /** As `MapScene3D.heights.near`. */
+  near: (at: { x: number; z: number } | null) => void;
   /** Lift the ground by the texture it has, which has been written again, with its 0
    *  and 1 now `min` and `max`. What the water mirrors stays until `reflect`. */
   moveRelief: (min: number, max: number) => void;
@@ -414,20 +440,9 @@ function heightWordsTexture(
   { data, width, height }: DecimatedHeights,
   renderer: THREE.WebGLRenderer,
 ): THREE.DataTexture {
-  const tex = new THREE.DataTexture(
-    data,
-    width,
-    height,
-    THREE.RedFormat,
-    THREE.FloatType,
-  );
-  tex.wrapS = THREE.ClampToEdgeWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.generateMipmaps = false;
   const smooth = renderer.extensions.has("OES_texture_float_linear");
-  tex.minFilter = smooth ? THREE.LinearFilter : THREE.NearestFilter;
-  tex.magFilter = smooth ? THREE.LinearFilter : THREE.NearestFilter;
-  tex.colorSpace = THREE.NoColorSpace;
+  const filter = smooth ? THREE.LinearFilter : THREE.NearestFilter;
+  const tex = reliefTexture(data, width, height, filter);
   tex.needsUpdate = true;
   return tex;
 }
@@ -621,6 +636,7 @@ export function MapPreview3D({
   heightSrc,
   heightWords: ownWords,
   liveHeights,
+  everyHeight = false,
   heightRange,
   textureSrc,
   groundArt = null,
@@ -707,6 +723,9 @@ export function MapPreview3D({
   /** Heights to show in place of `heightWords` and its range during a drag, which render
    *  this view alone. */
   liveHeights?: LiveHeights;
+  /** Draw every height of `heightWords`, and not one for each square of a grid of 512 by 512.
+   *  Heights that are not one for each 8 elmos of the map are drawn as without it. */
+  everyHeight?: boolean;
   /**
    * What the height texture's 0 and 1 stand for in engine world units, when
    * that is not the map's own `minHeight` and `maxHeight`.
@@ -1046,6 +1065,37 @@ export function MapPreview3D({
         geo.rotateX(-Math.PI / 2); // lie flat in XZ; displacement then runs along +Y
         disposables.push(geo);
 
+        // The second, fine grid that a map drawn with every height has (`fineGrid.ts`).
+        const [across, down] = [worldWidth, worldHeight].map((side) =>
+          everyHeight &&
+          !forceWireframe &&
+          // Places between two heights are read from the texture.
+          renderer.extensions.has("OES_texture_float_linear") &&
+          side / 8 < renderer.capabilities.maxTextureSize
+            ? fineSide(side / 8)
+            : null,
+        );
+        const reliefUv = { value: new THREE.Vector4(1, 1, 0, 0) };
+        const fineGrid: FineGrid | undefined =
+          across && down
+            ? {
+                uniforms: {
+                  reliefUv,
+                  fineRect: { value: new THREE.Vector4() },
+                  squares: {
+                    value: new THREE.Vector2(across.squares, down.squares),
+                  },
+                  coarseStep: {
+                    value: new THREE.Vector2(
+                      across.coarseStep,
+                      down.coarseStep,
+                    ),
+                  },
+                },
+              }
+            : undefined;
+        if (fineGrid) flagGrid(geo, 0);
+
         // `voidWater` maps (asteroid/space) render nothing below the sea plane: the
         // engine shows the skybox through it. Emulate that by clipping the terrain at
         // world y = 0 (keep y >= 0), so submerged geometry is discarded rather than
@@ -1158,6 +1208,7 @@ export function MapPreview3D({
           shader.uniforms.reliefOn = reliefOn;
           shader.uniforms.reliefTexel = reliefTexel;
           shader.uniforms.reliefScale = reliefScale;
+          shader.uniforms.reliefUv = reliefUv;
           shader.uniforms.seaOn = seaOn;
           shader.uniforms.seaFloor = seaFloor;
           shader.uniforms.tileSeas = tileSeas;
@@ -1173,6 +1224,50 @@ export function MapPreview3D({
           shader.uniforms.planeSize = {
             value: new THREE.Vector2(planeW, planeH),
           };
+          if (fineGrid) {
+            Object.assign(shader.uniforms, fineGrid.uniforms);
+            shader.vertexShader = shader.vertexShader
+              .replace(
+                "#include <common>",
+                `#include <common>${FINE_GRID_VERTEX}
+uniform vec2 planeSize;
+varying vec3 vGround;`,
+              )
+              .replace(
+                "#include <uv_vertex>",
+                `#include <uv_vertex>
+vGround = vec3( uv, fineGrid );
+if ( fineGrid > 0.5 ) vGround.xy = onFineGrid( mix( fineRect.xy, fineRect.zw, uv ) );
+#ifdef USE_MAP
+vMapUv = ( mapTransform * vec3( vGround.xy, 1 ) ).xy;
+#endif`,
+              )
+              .replace(
+                "#include <begin_vertex>",
+                `#include <begin_vertex>
+if ( fineGrid > 0.5 ) transformed.xz = vec2( vGround.x - 0.5, 0.5 - vGround.y ) * planeSize;`,
+              )
+              .replace(
+                "#include <displacementmap_vertex>",
+                `#ifdef USE_DISPLACEMENTMAP
+transformed.y += texture2D( displacementMap, vGround.xy * reliefUv.xy + reliefUv.zw ).x * displacementScale + displacementBias;
+#endif`,
+              );
+            // The coarse grid goes on under the fine one for a pixel, or its smoothed edge
+            // would let what is behind the ground through.
+            shader.fragmentShader = shader.fragmentShader
+              .replace(
+                "#include <common>",
+                `#include <common>${FINE_GRID_FRAGMENT}
+varying vec3 vGround;`,
+              )
+              .replace(
+                "void main() {",
+                `void main() {
+vec2 groundPixel = fwidth( vGround.xy );
+if ( vGround.z < 0.5 && insideFineGrid( vGround.xy, groundPixel ) ) discard;`,
+              );
+          }
           if (!shader.map) return;
           shader.fragmentShader = shader.fragmentShader
             .replace(
@@ -1191,6 +1286,7 @@ uniform sampler2D reliefMap;
 uniform float reliefOn;
 uniform vec2 reliefTexel;
 uniform float reliefScale;
+uniform vec4 reliefUv;
 uniform vec2 planeSize;
 uniform sampler2D detailMap;
 uniform vec2 detailRepeat;
@@ -1242,10 +1338,32 @@ float dntsMix = 0.0;
               `#include <normal_fragment_maps>${GROUND_NORMAL_CHUNK}${PAINTED_SEA_NORMAL_CHUNK}`,
             );
         };
+        // A renderer keeps its programs by this and is used by one view after another.
+        const programKey = material.customProgramCacheKey();
+        if (fineGrid)
+          material.customProgramCacheKey = () => `every height ${programKey}`;
         disposables.push(material);
         materialRef.current = material;
         const terrain = new THREE.Mesh(geo, material);
         scene.add(terrain);
+        if (fineGrid) terrain.frustumCulled = false;
+        if (fineGrid && across && down) {
+          if (across.coarseStep > 1 || down.coarseStep > 1) {
+            const fineGeo = new THREE.PlaneGeometry(
+              planeW,
+              planeH,
+              across.length,
+              down.length,
+            );
+            fineGeo.rotateX(-Math.PI / 2);
+            flagGrid(fineGeo, 1);
+            disposables.push(fineGeo);
+            fineGrid.mesh = new THREE.Mesh(fineGeo, material);
+            fineGrid.mesh.frustumCulled = false;
+            fineGrid.mesh.visible = false;
+            terrain.add(fineGrid.mesh);
+          }
+        }
 
         // Translucent water plane at world height 0 (== scene y 0). Subdivided so
         // the animation loop below can ripple its surface.
@@ -1304,6 +1422,7 @@ float dntsMix = 0.0;
             shader.uniforms.wMin = { value: min };
             shader.uniforms.wHeightScale = wHeightScale;
             shader.uniforms.wHeightBias = wHeightBias;
+            shader.uniforms.reliefUv = reliefUv;
             shader.uniforms.wPlane = {
               value: new THREE.Vector2(planeW, planeH),
             };
@@ -1329,14 +1448,15 @@ uniform vec3 wSurface;
 uniform float wSurfaceMix;
 uniform float wHeightScale;
 uniform float wHeightBias;
-uniform vec2 wPlane;`,
+uniform vec2 wPlane;
+uniform vec4 reliefUv;`,
               )
               .replace(
                 "#include <map_fragment>",
                 `#include <map_fragment>
 {
   vec2 wuv = vec2( 0.5 + vWaterPos.x / wPlane.x, 0.5 - vWaterPos.z / wPlane.y );
-  float nh = texture2D( wHeightTex, wuv ).x;
+  float nh = texture2D( wHeightTex, wuv * reliefUv.xy + reliefUv.zw ).x;
   float depth = max( 0.0, -( nh * wHeightScale + wHeightBias ) );
   diffuseColor.rgb = mix( mix( wMin, wBase, exp( -wAbsorb * depth ) ), wSurface, wSurfaceMix );
 }`,
@@ -1356,6 +1476,9 @@ uniform vec2 wPlane;`,
         terrain.onBeforeRender = () => {
           seaOn.value = painted && waterMesh.visible ? 1 : 0;
         };
+        // The material takes what this sets from whichever of the two is drawn first.
+        if (fineGrid?.mesh)
+          fineGrid.mesh.onBeforeRender = terrain.onBeforeRender;
         // The sea past the edge of the map, shown and hidden with the water. Its
         // colour is on the scale of the sea it meets, which is the picture's own
         // on a painted floor and linear on the sheet. Without a sky the canvas is
@@ -1581,6 +1704,22 @@ uniform vec2 wPlane;`,
         // under the map. Never below the water plane at y 0. Raised with the relief.
         let camFloor = BASE * 0.02;
         const holdAboveFloor = cameraFloor();
+        let everyOn = false;
+        /** From 0 to 1 across and down the map, or null for what the camera looks at. */
+        let nearTo: { x: number; z: number } | null = null;
+        const near: Stage["near"] = (at) => {
+          nearTo = at && { x: at.x / worldWidth, z: at.z / worldHeight };
+        };
+        const placeFineGrid = () => {
+          if (!controls || !fineGrid?.mesh || !across || !down) return;
+          // The wires of a fine grid would run together to a solid sheet.
+          const on = everyOn && !material.wireframe;
+          fineGrid.mesh.visible = on;
+          const { x, z } = controls.target;
+          const at = nearTo ?? { x: x / planeW + 0.5, z: z / planeH + 0.5 };
+          const rect = on ? fineRectAt(across, down, at) : NO_RECT;
+          fineGrid.uniforms.fineRect.value.fromArray(rect);
+        };
         const render = () => {
           // A view that puts its own content on the map asks for a frame when
           // that content changes, including as it goes away. On unmount its
@@ -1590,6 +1729,7 @@ uniform vec2 wPlane;`,
           // texture that already has it (issue #1740).
           if (cancelled) return;
           if (controls) holdAboveFloor(camera, controls.target, camFloor);
+          placeFineGrid();
           renderer.render(scene, camera);
         };
         renderRef.current = render;
@@ -1741,6 +1881,13 @@ uniform vec2 wPlane;`,
           reliefMap.value = relief?.tex ?? null;
           reliefOn.value = relief ? 1 : 0;
           reliefLive = !!relief;
+          everyOn = !!relief?.every;
+          reliefUv.value.fromArray(
+            everyOn && across && down
+              ? reliefUvOf(across.squares, down.squares)
+              : WHOLE_TEXTURE,
+          );
+          placeFineGrid();
           setRange(relief?.min ?? 0, relief?.max ?? 0);
           const size = relief?.tex.image as
             | { width?: number; height?: number }
@@ -1911,9 +2058,15 @@ uniform vec2 wPlane;`,
             planeWidth: planeW,
             planeDepth: planeH,
             terrain,
+            fineGrid,
             cover,
             sun,
           },
+          everyHeight:
+            across && down
+              ? { width: across.squares + 1, height: down.squares + 1 }
+              : null,
+          near,
           setRelief,
           moveRelief,
           reflect,
@@ -1971,6 +2124,7 @@ uniform vec2 wPlane;`,
       worldHeight,
       appSig,
       forceWireframe,
+      everyHeight,
       showSky,
       interactive,
       enableZoom,
@@ -2004,6 +2158,8 @@ uniform vec2 wPlane;`,
   const laidRef = useRef<{
     stage: Stage;
     tex: THREE.Texture;
+    /** What the texture belongs to where it has every height. */
+    every: HeightTexture | null;
     field: HeightField | null;
     /** The words the texture was made from. */
     grid: HeightWords | null;
@@ -2024,7 +2180,8 @@ uniform vec2 wPlane;`,
       const { min, max } = rangeRef.current;
       laid.range = rangeRef.current;
       if (moved) laid.stage.moveRelief(min, max);
-      else laid.stage.setRelief({ tex: laid.tex, min, max });
+      else
+        laid.stage.setRelief({ tex: laid.tex, min, max, every: !!laid.every });
       laid.stage.handle.ground = laid.field
         ? {
             field: laid.field,
@@ -2053,16 +2210,31 @@ uniform vec2 wPlane;`,
   useEffect(() => {
     const grid = gridRef.current;
     if (!stage || (!gridSize && !pictured)) return;
-    let own: THREE.Texture | undefined;
-    const lay = (tex: THREE.Texture, field: HeightField | null) => {
-      laidRef.current = { stage, tex, field, grid };
+    let own: { dispose(): void } | undefined;
+    const lay = (
+      tex: THREE.Texture,
+      field: HeightField | null,
+      every: HeightTexture | null = null,
+    ) => {
+      laidRef.current = { stage, tex, every, field, grid };
       layRelief();
       setGround(field ? { stage, field, ...rangeRef.current } : null);
     };
-    if (grid) {
+    const all = stage.everyHeight;
+    if (grid && all?.width === grid.width && all.height === grid.height) {
+      const every = new HeightTexture(grid, stage.handle.renderer);
+      own = every;
+      stage.handle.heights = {
+        ...all,
+        show: (words, rect) => every.show(words, rect),
+        near: stage.near,
+      };
+      lay(every.texture, every.field(), every);
+    } else if (grid) {
       const decimated = decimateHeights(grid, GRID_MAX);
-      own = heightWordsTexture(decimated, stage.handle.renderer);
-      lay(own, {
+      const tex = heightWordsTexture(decimated, stage.handle.renderer);
+      own = tex;
+      lay(tex, {
         width: decimated.width,
         height: decimated.height,
         samples: northUpSamples(decimated),
@@ -2073,6 +2245,8 @@ uniform vec2 wPlane;`,
       setGround((on) => (on?.stage === stage ? null : on));
       stage.setRelief(null);
       stage.handle.ground = undefined;
+      stage.handle.heights = undefined;
+      stage.near(null);
       own?.dispose();
     };
   }, [stage, gridSize, pictured, layRelief]);
@@ -2082,7 +2256,11 @@ uniform vec2 wPlane;`,
     const laid = laidRef.current;
     if (!laid) return;
     const moved = !!grid && laid.grid !== grid;
-    if (moved) {
+    if (moved && laid.every) {
+      laid.every.lay(grid.words);
+      laid.grid = grid;
+      laid.field = laid.every.field();
+    } else if (moved) {
       const next = decimateHeights(grid, GRID_MAX);
       const { image } = laid.tex as THREE.DataTexture;
       (image.data as Float32Array).set(next.data);

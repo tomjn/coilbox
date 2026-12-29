@@ -90,6 +90,21 @@ describe("the copies on the stage", () => {
     expect(handle.cover).toHaveBeenLastCalledWith(null);
   });
 
+  it("have the fine grid of the terrain at its place in each copy", () => {
+    const { handle, scene, terrain } = stage();
+    const mesh = new THREE.Mesh<
+      THREE.BufferGeometry,
+      THREE.MeshStandardMaterial
+    >(new THREE.PlaneGeometry(1, 1), terrain.material);
+    handle.fineGrid = { mesh } as MapScene3D["fineGrid"];
+    draw(handle, east("mirrored"));
+    const copies = scene.getObjectByName(COPIES_NAME) as THREE.Group;
+    const [ground, fine] = copies.children as THREE.Mesh[];
+    expect(fine.geometry).toBe(mesh.geometry);
+    expect(fine.matrix).toEqual(ground.matrix);
+    expect([fine.position.x, fine.scale.x]).toEqual([100, -1]);
+  });
+
   it("have ground in the gap that goes from one edge to the other", () => {
     const { handle, scene } = stage();
     expect(draw(handle, east("repeated", 2)).result.current).toBe(0);
