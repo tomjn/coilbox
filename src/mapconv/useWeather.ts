@@ -85,9 +85,10 @@ export function useWeather({
   add: (moves: StrokeMoves) => void;
 }): WeatherState {
   const [made, setMade] = useState<Made | null>(null);
-  const [failed, setFailed] = useState<{ of: Heights; why: string } | null>(
-    null,
-  );
+  /** Why it could not be worked out, and of what. */
+  const [failed, setFailed] = useState<
+    (Pick<Made, "bare" | "tiles" | "symmetry"> & { why: string }) | null
+  >(null);
   /** The ground that the preview is asked for. */
   const [askedOf, setAskedOf] = useState<Heights | null>(null);
   /** The changes that strokes of Weather alone made of those it was worked out of. */
@@ -98,7 +99,12 @@ export function useWeather({
 
   const isFor = made?.tiles === tiles && made?.symmetry === symmetry;
   const isExact = made !== null && isFor && made.bare === bare;
-  const error = failed && failed.of === bare ? failed.why : null;
+  const error =
+    failed?.bare === bare &&
+    failed?.tiles === tiles &&
+    failed?.symmetry === symmetry
+      ? failed.why
+      : null;
 
   const latest = useRef({ changes, under });
   latest.current = { changes, under };
@@ -118,7 +124,9 @@ export function useWeather({
           setMade({ moves, from, bare, under, tiles, symmetry });
         })
         .catch((e: unknown) => {
-          if (!abort.signal.aborted) setFailed({ of: bare, why: errorText(e) });
+          if (abort.signal.aborted) return;
+          setFailed({ bare, tiles, symmetry, why: errorText(e) });
+          setAskedOf(null);
         });
     }, HEIGHTS_DELAY_MS);
     return () => {
