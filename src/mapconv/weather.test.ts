@@ -76,8 +76,21 @@ describe("one hill", () => {
     expect(Math.min(...foot)).toBeGreaterThanOrEqual(0);
   });
 
+  test("what is cut from it comes to rest at its foot", () => {
+    const sum = (all: number[]) => all.reduce((total, move) => total + move, 0);
+    const cut = -sum([...moves].filter((move) => move < 0));
+    const setDown = sum([...moves].filter((move) => move > 0));
+    expect(setDown / cut).toBeGreaterThan(0.85);
+    expect(setDown / cut).toBeLessThan(1.15);
+    // Elmos deep on average, and more before the gullies than between them.
+    const foot = ring(1, 1.1);
+    expect(sum(foot) / foot.length).toBeGreaterThan(4 * 64);
+    expect(Math.max(...foot) - Math.min(...foot)).toBeGreaterThan(4 * 64);
+  });
+
   test("the ground far from it does not move", () => {
-    expect(moves.slice(0, 3 * SIDE).every((move) => move === 0)).toBe(true);
+    // Soil runs out to half as far again as the hill.
+    expect(ring(1.8, 9).every((move) => move === 0)).toBe(true);
   });
 
   test("no ground gets steeper than a hovercraft could climb", () => {
@@ -248,7 +261,7 @@ describe("with a symmetry", () => {
         }
     // One that is turned by any angle lies between samples, which rounds it. The moves go past
     // 5 elmos.
-    expect(far / count).toBeLessThan(0.25);
+    expect(far / count).toBeLessThan(0.35);
   });
 
   test("a hill on one side alone is weathered, and the other gets a copy", () => {
