@@ -44458,7 +44458,7 @@ msgstr "Lappar, den översta först"
 msgid "Path"
 msgstr "Väg"
 
-#: src/mapconv/pages/components/LandformList.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Path {number}"
 msgstr "Väg {number}"
@@ -46750,7 +46750,7 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "Ramp"
 
-#: src/mapconv/pages/components/LandformList.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Ramp {number}"
 msgstr "Ramp {number}"

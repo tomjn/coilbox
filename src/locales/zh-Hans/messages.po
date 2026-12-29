@@ -44458,7 +44458,7 @@ msgstr "贴片，最上层的在最前"
 msgid "Path"
 msgstr "路径"
 
-#: src/mapconv/pages/components/LandformList.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Path {number}"
 msgstr "路径 {number}"
@@ -46750,7 +46750,7 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "斜坡"
 
-#: src/mapconv/pages/components/LandformList.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Ramp {number}"
 msgstr "坡道 {number}"

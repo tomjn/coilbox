@@ -19,9 +19,13 @@ import type { MapPoint, Ramp } from "../../mapDoc";
 import { nudgeFor } from "../../metalEdits";
 import type { Heights } from "../../playability";
 import { heightOn } from "../../strokeHeights";
-import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
+import { LIFT_ELMOS } from "./boxLayer";
+import { onScreen, pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
 import { END_ELMOS } from "./landformLayer";
 import { asPress, keyTaken, onEscape } from "./toolKeys";
+
+/** How near, in pixels, a press has to be to pick an end, as for a start box. */
+const PICK_RADIUS_PX = 14;
 
 /** What of a ramp a press is on. */
 export type RampPart = "from" | "to" | "middle";
@@ -32,30 +36,64 @@ export type RampDrag =
   | { make: { from: MapPoint; to: MapPoint; ground: Heights } }
   | { id: string; part: RampPart; by: MapPoint };
 
-/** What is at a place: an end of the selected ramp first, and then the top ramp there. */
+/** Whether a place is on the middle third of a ramp, which is not for its ends however short
+ *  it is. */
+function isBetweenEnds(ramp: Ramp, at: MapPoint): boolean {
+  const { from, to } = ramp;
+  const [dx, dz] = [to.x - from.x, to.z - from.z];
+  const along = (at.x - from.x) * dx + (at.z - from.z) * dz;
+  const share = along / (dx * dx + dz * dz);
+  return isOnMiddle(ramp, at) && share > 1 / 3 && share < 2 / 3;
+}
+
+/**
+ * What a press is on: an end of the selected ramp first, then the top ramp under it, and then
+ * the nearest end of another. `at` is its place on the ground, or null beside the map, and
+ * `pixelsTo` how far a place is from it on the screen.
+ */
 export function rampPartAt(
   ramps: readonly Ramp[],
   selected: string | null,
-  at: MapPoint,
+  at: MapPoint | null,
+  pixelsTo: (place: MapPoint) => number,
 ): { id: string; part: RampPart } | null {
-  const endAt = ({ from, to }: Ramp): RampPart | null => {
-    // The ends of a short ramp leave room between them for its middle.
-    const reach = Math.min(
-      END_ELMOS,
-      Math.hypot(to.x - from.x, to.z - from.z) / 3,
-    );
-    const away = (end: MapPoint) => Math.hypot(at.x - end.x, at.z - end.z);
-    if (away(to) <= reach) return "to";
-    return away(from) <= reach ? "from" : null;
+  /** The nearer end, and how far that is. */
+  const endOf = (ramp: Ramp, awayFrom: (place: MapPoint) => number) => {
+    if (at && isBetweenEnds(ramp, at))
+      return { part: "to", away: Infinity } as const;
+    const [from, to] = [awayFrom(ramp.from), awayFrom(ramp.to)];
+    return to <= from
+      ? ({ part: "to", away: to } as const)
+      : ({ part: "from", away: from } as const);
   };
+  const elmosTo = (place: MapPoint) =>
+    at ? Math.hypot(at.x - place.x, at.z - place.z) : Infinity;
+  const endNear = (ramp: Ramp) => {
+    const { part, away } = endOf(ramp, pixelsTo);
+    return away <= PICK_RADIUS_PX ? part : null;
+  };
+  const onRamp = (ramp: Ramp): RampPart | null => {
+    const { part, away } = endOf(ramp, elmosTo);
+    if (away <= END_ELMOS) return part;
+    return at && isOnMiddle(ramp, at) ? (endNear(ramp) ?? "middle") : null;
+  };
+
   const own = ramps.find(({ id }) => id === selected);
-  for (const ramp of [...(own ? [own] : []), ...ramps.toReversed()]) {
-    const end = endAt(ramp);
-    if (end) return { id: ramp.id, part: end };
-    if (ramp !== own && isOnMiddle(ramp, at))
-      return { id: ramp.id, part: "middle" };
+  if (own) {
+    const part = endNear(own) ?? onRamp(own);
+    if (part && part !== "middle") return { id: own.id, part };
   }
-  return own && isOnMiddle(own, at) ? { id: own.id, part: "middle" } : null;
+  const others = ramps.filter((ramp) => ramp !== own).toReversed();
+  for (const ramp of [...others, ...(own ? [own] : [])]) {
+    const part = onRamp(ramp);
+    if (part) return { id: ramp.id, part };
+  }
+  const [nearest] = others
+    .map((ramp) => ({ id: ramp.id, ...endOf(ramp, pixelsTo) }))
+    .sort((a, b) => a.away - b.away);
+  return nearest && nearest.away <= PICK_RADIUS_PX
+    ? { id: nearest.id, part: nearest.part }
+    : null;
 }
 
 export interface RampEditing {
@@ -112,15 +150,29 @@ export function useRampEditing(opts: RampEditing): void {
         )
       );
     };
-    const partAt = (at: MapPoint) =>
-      rampPartAt(latest.current.ramps, latest.current.selected, at);
+    const partAt = (event: PointerEvent) => {
+      const { worldWidth: w, worldHeight: h, heights } = latest.current;
+      const { ramps, selected } = latest.current;
+      if (!heights) return null;
+      const at = groundUnder(event, pointerOnGround);
+      return rampPartAt(ramps, selected, at, (place) => {
+        const height = heightOn(heights.words, heights, place) + LIFT_ELMOS;
+        const on = onScreen(place, height, handle, w, h);
+        return on
+          ? Math.hypot(on.x - event.clientX, on.y - event.clientY)
+          : Infinity;
+      });
+    };
 
     const onDown = (event: PointerEvent) => {
       if (event.button !== 0 || event.defaultPrevented || press) return;
       const { heights } = latest.current;
-      const from = groundUnder(event, pointerOnGround);
+      const on = partAt(event);
+      const from = groundUnder(
+        event,
+        on ? pointerOnGroundOrEdge : pointerOnGround,
+      );
       if (!heights || !from) return;
-      const on = partAt(from);
       press = {
         pointer: event.pointerId,
         at: { x: event.clientX, y: event.clientY },
@@ -142,8 +194,7 @@ export function useRampEditing(opts: RampEditing): void {
       if (!press) {
         // The camera is being panned with another button.
         if (event.buttons !== 0) return;
-        const at = groundUnder(event, pointerOnGround);
-        dom.style.cursor = at && partAt(at) ? "grab" : "";
+        dom.style.cursor = partAt(event) ? "grab" : "";
         return;
       }
       const { at: began, from, on, ground } = press;

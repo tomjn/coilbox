@@ -261,6 +261,7 @@ describe("drawing", () => {
     await waitFor(() => expect(savedPaths()[0]?.points).toHaveLength(3));
     expect(savedPaths()[0]).toMatchObject({
       ...{ kind: "path", curved: true, mode: "change", amount: 0 },
+      ...{ name: "Path 1", width: 160, side: 64 },
       points: [
         { x: 160, z: 160, height: 50 },
         { x: 360, z: 160, height: 50 },

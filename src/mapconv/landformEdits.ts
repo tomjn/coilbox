@@ -7,6 +7,7 @@
  * The members of a group follow each other in the list.
  */
 
+import { t } from "@lingui/core/macro";
 import { isOnMiddle, nearestOnPath } from "./landforms";
 import type {
   Landform,
@@ -25,6 +26,34 @@ import { isLeftOut } from "./symmetry";
 const ALIKE = 0.01;
 
 export const landformsOf = (doc: MapDoc): Landform[] => doc.landforms ?? [];
+
+const nameOf = (kind: Landform["kind"], number: number) =>
+  kind === "ramp" ? t`Ramp ${number}` : t`Path ${number}`;
+
+/** What a landform is called: its own name, or the place in the list of one without. */
+export const landformName = ({ name, kind }: Landform, place: number) =>
+  name ?? nameOf(kind, place + 1);
+
+/** The landforms with names for those that `isNew` says are new. Each gets the lowest number
+ *  that no other of its kind is shown with. */
+export function withNames(
+  landforms: readonly Landform[],
+  isNew: (landform: Landform) => boolean,
+): Landform[] {
+  const used = { ramp: new Set<number>(), path: new Set<number>() };
+  for (const [place, one] of landforms.entries()) {
+    // The word before it can be of another language.
+    const number = /\d+/.exec(landformName(one, place));
+    if (number && !isNew(one)) used[one.kind].add(Number(number[0]));
+  }
+  return landforms.map((one) => {
+    if (!isNew(one)) return one;
+    let number = 1;
+    while (used[one.kind].has(number)) number++;
+    used[one.kind].add(number);
+    return { ...one, name: nameOf(one.kind, number) };
+  });
+}
 
 /** The document with these landforms. A group with one member left is none. */
 export function withLandforms(
@@ -156,7 +185,8 @@ export function landformFollowers(
   return all.filter((one) => ids.includes(one.id));
 }
 
-/** The landform and its copies side by side, where `known` has the ids of some of them. */
+/** The landform and its copies side by side, where `known` has the ids of some of them. Those
+ *  keep their names. */
 function withCopies(
   all: readonly Landform[],
   landform: Landform,
@@ -170,8 +200,12 @@ function withCopies(
   const made = copies.flatMap((copy, n) => {
     if (!copy) return [];
     const id = (some ? known[n] : spare.shift()) ?? `${landform.id}-${n + 1}`;
-    const free = known.includes(id) || all.every((one) => one.id !== id);
-    return [{ ...copy, id: free ? id : crypto.randomUUID() }];
+    const was = all.find((one) => one.id === id);
+    if (was && !known.includes(id))
+      return [{ ...copy, id: crypto.randomUUID() }];
+    const { name: _, ...rest } = copy;
+    const named = was?.name !== undefined && { name: was.name };
+    return [{ ...rest, id, ...named } as Landform];
   });
   return [landform, ...made];
 }
@@ -214,11 +248,11 @@ export function editLandform(
   });
   const at = list.findIndex((one) => one.id === id) + 1;
   const added = made.filter((one) => !placed.has(one.id));
-  return withLandforms(doc, [
-    ...list.slice(0, at),
-    ...added,
-    ...list.slice(at),
-  ]);
+  const every = [...list.slice(0, at), ...added, ...list.slice(at)];
+  return withLandforms(
+    doc,
+    withNames(every, (one) => added.includes(one)),
+  );
 }
 
 /** The document with a new landform and its copies on top. */
@@ -230,7 +264,11 @@ export function addLandform(
   const all = landformsOf(doc);
   const group = crypto.randomUUID();
   const own = hasCopies(map) ? { ...landform, group } : landform;
-  return withLandforms(doc, [...all, ...withCopies(all, own, map, [])]);
+  const made = withCopies(all, own, map, []);
+  return withLandforms(
+    doc,
+    withNames([...all, ...made], (one) => made.includes(one)),
+  );
 }
 
 export function deleteLandform(doc: MapDoc, id: string, map: MapSides): MapDoc {

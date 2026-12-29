@@ -206,7 +206,7 @@ Width is how wide the flat middle is. It has the slope that the stage shows, fro
 
 To see whether a unit can use the ramp, turn on [Passable](#layers) and pick the kind of unit. The layer follows while you drag.
 
-A ramp stays a ramp, so you can change it at any time. When you move or delete one, the ground that it no longer covers goes back to what it was. Ramps lie over the terrain tiles, the patches and what you sculpted. The panel lists them with the top one first, and the arrows beside a ramp move it up or down.
+A ramp stays a ramp, so you can change it at any time. When you move or delete one, the ground that it no longer covers goes back to what it was. Ramps lie over the terrain tiles, the patches and what you sculpted. The panel lists them with the top one first, and the arrows beside a ramp move it up or down. Each ramp and each copy gets a name with a number when it is made, and keeps it when you move it in the list.
 
 A ramp stops at Min height and Max height, and the panel says when it does. The Sea level slider moves the heights of ramps with the rest of the map.
 

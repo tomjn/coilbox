@@ -205,6 +205,8 @@ export interface Strokes {
 interface LandformBase {
   /** Unique in the document. */
   id: string;
+  /** Given when it is made. Absent for one from before they had names. */
+  name?: string;
   /** The same on a landform and the copies that a symmetry made of it. Absent for one on
    *  its own. */
   group?: string;
@@ -715,7 +717,7 @@ function landform(v: unknown, path: string): Landform {
   const base = {
     ...raw,
     id: text(raw.id, `${path}.id`),
-    ...texts(raw, path, "group"),
+    ...texts(raw, path, "name", "group"),
     ...lengths(raw, path, false, "width"),
     ...lengths(raw, path, true, "side"),
     ...(raw.flip !== undefined && { flip: flag("flip") }),

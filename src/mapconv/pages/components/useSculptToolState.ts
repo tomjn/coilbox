@@ -58,6 +58,8 @@ export function useSculptToolState({
     null,
   );
   const [covered, setCovered] = useState<Landform["kind"] | null>(null);
+  /** What was sculpted once the stroke that these two are about was over. */
+  const [toldOf, setToldOf] = useState<Int32Array | null>(null);
   const range = `${ground.heights?.minHeight}:${ground.heights?.maxHeight}`;
   const { changes, clear, error } = sculpted;
   // At the full strength the middle moves by the radius in a second, so that a brush of any
@@ -75,20 +77,27 @@ export function useSculptToolState({
     // At the full strength Smooth goes over the ground 50 times a second, which is less
     // than once a frame at 60 frames a second.
     passes: strength / 2,
-    onStroke: sculpted.add,
-    onReached: (end) => setHeld(end && { end, on: range }),
+    onStroke: (moves) => setToldOf(sculpted.add(moves)),
+    // The brush says this of every stroke, and first.
+    onReached: (end) => {
+      setHeld(end && { end, on: range });
+      setToldOf(changes);
+    },
     onCovered: setCovered,
     onPickHeight: (height) => setLevelHeight(Math.round(height * 100) / 100),
   });
   // One of this radius covers the map from any place on it.
   const largest = Math.max(LEAST_RADIUS, Math.hypot(worldWidth, worldHeight));
+  // They go with their stroke when that is undone.
+  const tells = toldOf === changes;
   return {
     ...{ way, setWay, radius, strength, whyNot, error, flat },
     ...{ levelHeight, setLevelHeight, shape },
     setShape: (next) => setSaved({ ...saved, ...next }),
-    reached: held?.on === range ? held.end : null,
+    reached: tells && held?.on === range ? held.end : null,
     // It is over nothing once it is deleted.
-    covered: landforms.some(({ kind }) => kind === covered) ? covered : null,
+    covered:
+      tells && landforms.some(({ kind }) => kind === covered) ? covered : null,
     clear: () => {
       setHeld(null);
       setCovered(null);

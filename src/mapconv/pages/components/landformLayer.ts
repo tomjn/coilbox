@@ -20,6 +20,9 @@ import { alongGround, type GroundLines } from "./useTileLayer";
 export const LANDFORM_ROOT_NAME = "map-landforms";
 /** How large the disc at an end of a ramp is, in elmos. */
 export const END_ELMOS = 32;
+/** The fewest pixels that its radius has, however far away it is. With fewer it is lost
+ *  between the lines of a ramp. */
+const LEAST_END_PX = 9;
 const WHITE = 0xffffff;
 const GREEN = 0x86efac;
 /** The chosen point is larger, as the chosen corner of a start box is. */
@@ -45,6 +48,22 @@ export interface PathMarks {
   chosen?: number | null;
   /** The last point is where a click would put it. */
   hanging?: boolean;
+}
+
+/** Has a disc of {@link END_ELMOS} drawn larger where it would have fewer pixels than
+ *  {@link LEAST_END_PX}. `scale` is its own scale. */
+function keepInSight(disc: THREE.Object3D, elmo: number, scale = () => 1) {
+  const [at, viewport] = [new THREE.Vector3(), new THREE.Vector4()];
+  disc.onBeforeRender = (renderer, _, camera) => {
+    if (!(camera instanceof THREE.PerspectiveCamera)) return;
+    at.setFromMatrixPosition(disc.matrixWorld);
+    const away = -at.applyMatrix4(camera.matrixWorldInverse).z;
+    const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * away;
+    const { w: height } = renderer.getViewport(viewport);
+    const pixels = (END_ELMOS * elmo * height) / (2 * half);
+    disc.scale.setScalar(scale() * Math.max(1, LEAST_END_PX / pixels));
+    disc.updateMatrixWorld();
+  };
 }
 
 export interface LandformLayer {
@@ -77,6 +96,8 @@ export function createLandformLayer(
   const discs: THREE.Mesh[] = [];
   const next = markDisc(END_ELMOS, GREEN, 16);
   const nextDisc = next.make();
+  keepInSight(nextDisc, handle.scale);
+  let chosenDisc: THREE.Mesh | null = null;
   const middle = new THREE.Group();
   root.add(...Object.values(lines).map(({ object }) => object));
   root.add(nextDisc, middle);
@@ -119,14 +140,16 @@ export function createLandformLayer(
       const down = hanging ? points.slice(0, -1) : points;
       while (discs.length < down.length) {
         const disc = ends.make();
+        const scale = () => (disc === chosenDisc ? CHOSEN_SCALE : 1);
+        keepInSight(disc, handle.scale, scale);
         discs.push(disc);
         root.add(disc);
       }
+      chosenDisc = (path && chosen !== null && discs[chosen]) || null;
       for (const [n, disc] of discs.entries()) {
         disc.visible = n < down.length;
         if (!disc.visible) continue;
         disc.position.set(...place(down[n]));
-        disc.scale.setScalar(path && n === chosen ? CHOSEN_SCALE : 1);
       }
       const last = points.at(-1);
       nextDisc.visible = hanging && last !== undefined;

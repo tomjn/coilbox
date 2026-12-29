@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { LandformList, useNamedLandforms } from "./LandformList";
+import { LandformList, namedLandforms } from "./LandformList";
 import type { MapToolPanelProps } from "./mapTools";
 import { useRampTool } from "./rampToolContext";
 import { DeleteButton, PutDownButton } from "./ToolButtons";
@@ -15,7 +15,7 @@ const round = (n: number) => String(Math.round(n * 100) / 100);
 export function RampToolPanel({ doc }: MapToolPanelProps) {
   const { t } = useLingui();
   const tool = useRampTool();
-  const landforms = useNamedLandforms(doc);
+  const landforms = namedLandforms(doc);
   const chosen = landforms.find(
     ({ landform }) => landform.id === tool.selected,
   );

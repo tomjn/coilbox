@@ -702,9 +702,20 @@ pub fn apply(
         } else {
             "A patch with heights"
         };
-        return Err(format!(
-            "{what} needs a Heightmap, a Min height and a Max height."
-        ));
+        let missing = [
+            ("a Heightmap", opts.heightmap.is_none()),
+            ("a Min height", opts.minh.is_none()),
+            ("a Max height", opts.maxh.is_none()),
+        ];
+        let missing: Vec<&str> = missing
+            .into_iter()
+            .filter_map(|(name, is_missing)| is_missing.then_some(name))
+            .collect();
+        let missing = match missing.as_slice() {
+            [first @ .., last] if !first.is_empty() => format!("{} and {last}", first.join(", ")),
+            all => all.concat(),
+        };
+        return Err(format!("{what} needs {missing}."));
     }
     // Without all of these it is not known what is under water, and `mapcompile` says what
     // is missing.
