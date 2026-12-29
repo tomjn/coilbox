@@ -6,6 +6,7 @@
  * own that is neither leaves it again.
  */
 
+import { ruleMaterials, rulesOf } from "./autoGround";
 import type {
   DetailMaterials,
   GroundMaterials,
@@ -13,7 +14,14 @@ import type {
   Squares,
 } from "./bindings";
 import { isPainted } from "./groundPaint";
-import type { Detail, MapDoc, Material } from "./mapDoc";
+import {
+  type AutoGround,
+  type Detail,
+  type MapDoc,
+  type Material,
+  RULES,
+  type RuleName,
+} from "./mapDoc";
 import { normalRot } from "./symmetry";
 
 /** Elmos that a new material's picture covers. One of coilbox's own has a pixel for each. */
@@ -69,7 +77,13 @@ export function paintedMaterials(doc: MapDoc): Material[] {
 /** The materials that show on the map. */
 export function usedMaterials(doc: MapDoc): Material[] {
   const cover = coverOf(doc);
-  return [...new Set([...(cover ? [cover] : []), ...paintedMaterials(doc)])];
+  return [
+    ...new Set([
+      ...(cover ? [cover] : []),
+      ...ruleMaterials(doc),
+      ...paintedMaterials(doc),
+    ]),
+  ];
 }
 
 /** Whether it is one of coilbox's own that the author changed nothing about. */
@@ -149,6 +163,40 @@ export function paintWith(
   );
 }
 
+/** Changes a rule of Automatic ground. `material` is one that the list may not have yet. */
+export function changeRule(
+  doc: MapDoc,
+  name: RuleName,
+  change: Partial<AutoGround[RuleName]>,
+  material?: Material,
+): MapDoc {
+  const rules = rulesOf(doc);
+  const rule = {
+    ...rules[name],
+    ...change,
+    ...(material && { material: material.id }),
+  };
+  return withMaterials(
+    { ...doc, autoGround: { ...rules, [name]: rule } },
+    material ? listWith(doc, material) : materialsOf(doc),
+    doc.materials?.cover,
+  );
+}
+
+/** The document with other places where the rules are kept off. */
+export function withRulesOff(doc: MapDoc, squares: Squares): MapDoc {
+  const { strokes, ...rest } = doc;
+  const { rulesOff: _, ...others } = strokes ?? {};
+  const next = {
+    ...others,
+    ...(Object.keys(squares).length > 0 && { rulesOff: squares }),
+  };
+  return {
+    ...rest,
+    ...(Object.keys(next).length > 0 && { strokes: next }),
+  } as MapDoc;
+}
+
 export type MaterialChange = Partial<
   Pick<Material, "tileSize" | "angle" | "detail">
 >;
@@ -174,16 +222,32 @@ export function removeMaterial(
   const cover = doc.materials?.cover;
   const { strokes } = doc;
   const order = strokes?.order;
+  const { autoGround } = doc;
+  const ruled =
+    instead && autoGround
+      ? {
+          ...doc,
+          autoGround: Object.fromEntries(
+            Object.entries(autoGround).map(([name, rule]) => [
+              name,
+              RULES.includes(name as RuleName) &&
+              autoGround[name as RuleName].material === id
+                ? { ...autoGround[name as RuleName], material: instead.id }
+                : rule,
+            ]),
+          ) as unknown as AutoGround,
+        }
+      : doc;
   const repainted =
     instead && order?.includes(id)
       ? {
-          ...doc,
+          ...ruled,
           strokes: {
             ...strokes,
             order: order.map((one) => (one === id ? instead.id : one)),
           },
         }
-      : doc;
+      : ruled;
   return withMaterials(
     repainted,
     list.filter((one) => one.id !== id),
@@ -191,38 +255,71 @@ export function removeMaterial(
   );
 }
 
-/** What Compile covers the author's ground with, or undefined for a map that none covers. */
+/** What Compile lays on the author's ground: its cover and the rules, each with the materials
+ *  they name. Undefined for a map with neither. `rules` are those of `workingRules`. */
 export function coverMaterials(
   doc: MapDoc,
   folder: string,
+  rules?: AutoGround,
 ): GroundMaterials | undefined {
   const cover = coverOf(doc);
-  if (!folder || !cover) return undefined;
-  const { id, picture, tileSize, angle } = cover;
-  return { folder, list: [{ id, picture, tileSize, angle }], cover: id };
+  if (!folder || (!cover && !rules)) return undefined;
+  const list = new Set([
+    ...(cover ? [cover] : []),
+    ...(rules ? ruleMaterials(doc, rules) : []),
+  ]);
+  return {
+    folder,
+    list: [...list].map(({ id, picture, tileSize, angle }) => ({
+      ...{ id, picture, tileSize, angle },
+    })),
+    ...(cover && { cover: cover.id }),
+    ...rulesFor(doc, rules),
+  };
+}
+
+/** The rules and where they are kept off. */
+function rulesFor({ strokes }: MapDoc, rules: AutoGround | undefined) {
+  const rulesOff = strokes?.rulesOff ?? {};
+  return (
+    rules && {
+      rules,
+      ...(Object.keys(rulesOff).length > 0 && { rulesOff }),
+    }
+  );
 }
 
 /** All materials that show on the map, with their kinds of ground detail, or undefined for
- *  none. */
+ *  none. `rules` are those of `workingRules`. */
 export function groundMaterials(
   doc: MapDoc,
   folder: string,
+  rules?: AutoGround,
 ): GroundMaterials | undefined {
-  const list = usedMaterials(doc);
-  const cover = coverOf(doc)?.id;
-  if (!folder || list.length === 0) return undefined;
+  const cover = coverOf(doc);
+  const list = new Set([
+    ...(cover ? [cover] : []),
+    ...(rules ? ruleMaterials(doc, rules) : []),
+    ...paintedMaterials(doc),
+  ]);
+  if (!folder || list.size === 0) return undefined;
   return {
     folder,
-    list: list.map(({ id, picture, tileSize, angle, detail }) => ({
+    list: [...list].map(({ id, picture, tileSize, angle, detail }) => ({
       ...{ id, picture, tileSize, angle, detail },
     })),
-    ...(cover !== undefined && { cover }),
+    ...(cover && { cover: cover.id }),
+    ...rulesFor(doc, rules),
   };
 }
 
 /** What the ground detail of the map is made from. Empty for a map with no material. */
-export function detailMaterials(doc: MapDoc, folder: string): DetailMaterials {
-  const materials = groundMaterials(doc, folder);
+export function detailMaterials(
+  doc: MapDoc,
+  folder: string,
+  rules?: AutoGround,
+): DetailMaterials {
+  const materials = groundMaterials(doc, folder, rules);
   const { order = [], paint: squares = {} } = doc.strokes ?? {};
   return {
     ...(materials && { materials }),
