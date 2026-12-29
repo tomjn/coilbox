@@ -10,6 +10,7 @@ import type { MapScene3D } from "@/lib/mapScene";
 import { NO_PAINT, type Painted, type PaintSquares } from "../../groundPaint";
 import { underPaint } from "../../landformPaint";
 import {
+  cellPixels,
   layerPixels,
   layerTexture,
   meanColour,
@@ -25,8 +26,10 @@ const REFLECT_DELAY_MS = 300;
 
 /** How the ground's shader takes the materials. */
 export interface StageMaterials {
-  /** All of them, one to a layer. */
+  /** All of them, one to a layer but for the one that has cells. */
   map: THREE.DataArrayTexture;
+  /** The first of the 16 layers of the material that has cells, or null for none. */
+  cells: number | null;
   /** The one that covers the author's ground, or null for none. */
   cover: { layer: number; lie: THREE.Matrix2 } | null;
   /** How much paint there is, and what the rules read. Null with neither. */
@@ -118,14 +121,22 @@ export function useMaterialLayer(
   const pictures = materials?.pictures;
   const layers = Math.ceil((materials?.planes.length ?? 0) / PLANES);
   const hasRules = materials?.rules !== undefined;
+  const celled =
+    materials?.list.findIndex(({ cells }) => cells !== undefined) ?? -1;
   const made = useKept(() => {
     if (!pictures || !renderer) return null;
+    // The one with cells comes last, and the others keep their order.
     const map = layerTexture(
-      pictures.map(({ image }) => layerPixels(image)),
+      [
+        ...pictures
+          .filter((_, n) => n !== celled)
+          .map(({ image }) => layerPixels(image)),
+        ...(celled < 0 ? [] : [cellPixels(pictures[celled].image).pixels]),
+      ],
       renderer.capabilities.getMaxAnisotropy(),
     );
-    return { map, pictures, dispose: () => map.dispose() };
-  }, [pictures, renderer]);
+    return { ...{ map, pictures, celled }, dispose: () => map.dispose() };
+  }, [pictures, celled, renderer]);
   const paint = useKept(
     () =>
       renderer && (layers > 0 || hasRules) && width > 0 && height > 0
@@ -186,22 +197,32 @@ export function useMaterialLayer(
       return;
     }
     // Until the new pictures are ready the ground stays as it is.
-    if (made?.pictures !== materials.pictures) return;
+    if (made?.pictures !== materials.pictures || made.celled !== celled) return;
     const { list, cover, planes, rules } = materials;
     const lieOf = (n: number) => materialLie(list[n], made.pictures[n]);
     const liesOf = (all: readonly number[]) =>
       all.flatMap((n) => (n < 0 ? [0, 0, 0, 0] : lieOf(n).elements));
+    /** The layer of a material in `map`, or -1 for none. */
+    const layerOf = (n: number) => {
+      if (celled < 0 || n < celled) return n;
+      return n === celled ? list.length - 1 : n - 1;
+    };
     const own = Array.from(
       { length: (paint?.layers ?? 0) * PLANES },
       (_, n) => planes[n] ?? -1,
     );
     stage.setMaterials({
       map: made.map,
-      cover: cover < 0 ? null : { layer: cover, lie: lieOf(cover) },
+      cells: celled < 0 ? null : list.length - 1,
+      cover: cover < 0 ? null : { layer: layerOf(cover), lie: lieOf(cover) },
       amounts: paint?.texture ?? null,
       paint:
         paint && paint.layers > 0
-          ? { layers: paint.layers, materials: own, lies: liesOf(own) }
+          ? {
+              layers: paint.layers,
+              materials: own.map(layerOf),
+              lies: liesOf(own),
+            }
           : null,
       // The texture of before can still be there, which has no layer for them.
       rules:
@@ -209,17 +230,23 @@ export function useMaterialLayer(
           ? {
               ...{ plane: paint.layers, slopes: rules.slopes },
               ...{ shore: rules.shore, lies: liesOf(rules.materials) },
-              materials: [...rules.materials],
+              materials: rules.materials.map(layerOf),
             }
           : null,
     });
-  }, [stage, made, materials, paint]);
+  }, [stage, made, materials, celled, paint]);
 
   const over = materials && materials.cover >= 0 ? materials.cover : null;
   const picture = over === null ? null : (pictures?.[over] ?? null);
   const mean = useKept(
-    () => picture && plain(meanColour(layerPixels(picture.image))),
-    [picture],
+    () =>
+      picture &&
+      plain(
+        over === celled
+          ? cellPixels(picture.image).mean
+          : meanColour(layerPixels(picture.image)),
+      ),
+    [picture, over === celled],
   );
   return picture && mean;
 }

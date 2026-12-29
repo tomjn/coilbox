@@ -60177,6 +60177,16 @@ msgstr "Матч уже йде"
 msgid "The match stats of the match on {mapName} were not sent"
 msgstr "Статистику матчу на мапі {mapName} не надіслано"
 
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "The material {name} has cells, and so does another one on the map. Only one can."
+msgstr "Матеріал {name} має клітинки, і ще один на карті теж. Їх може мати лише один."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "The material {name} says that its picture has {cells} cells along each side. It can only have 16."
+msgstr "Матеріал {name} вказує, що його зображення має стільки клітинок уздовж кожної сторони: {cells}. Їх може бути лише 16."
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "The maximum charge the shield can hold, reduced by incoming weapon damage."
@@ -60632,6 +60642,11 @@ msgstr "Зображення обмежене матчами, де було за
 #, fuzzy
 msgid "the picture is not the shape this unit's footprint frames to, which is a bug in coilbox rather than in the game."
 msgstr "зображення не має форми, у яку вписується контур цього юніта, – це помилка coilbox, а не гри."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "The picture of the material {name} cannot be cut into 16 by 16 cells. It must be square, with sides that divide by 16."
+msgstr "Зображення матеріалу {name} не можна розрізати на 16 на 16 клітинок. Воно має бути квадратним, зі сторонами, що діляться на 16."
 
 #: src/mapconv/problems.ts
 #, fuzzy

@@ -60177,6 +60177,16 @@ msgstr "La partie est déjà en cours"
 msgid "The match stats of the match on {mapName} were not sent"
 msgstr "Les statistiques de la partie sur {mapName} n’ont pas été envoyées"
 
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "The material {name} has cells, and so does another one on the map. Only one can."
+msgstr "Le matériau {name} a des cellules, et un autre sur la carte aussi. Un seul peut en avoir."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "The material {name} says that its picture has {cells} cells along each side. It can only have 16."
+msgstr "Le matériau {name} indique que son image a {cells} cellules de chaque côté. Elle ne peut en avoir que 16."
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "The maximum charge the shield can hold, reduced by incoming weapon damage."
@@ -60632,6 +60642,11 @@ msgstr "L’image se limite aux parties où {position} a été prise, et à ce q
 #, fuzzy
 msgid "the picture is not the shape this unit's footprint frames to, which is a bug in coilbox rather than in the game."
 msgstr "l’image n’a pas la forme que donne le cadrage de l’emprise de cette unité, ce qui est un bug de coilbox et non du jeu."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "The picture of the material {name} cannot be cut into 16 by 16 cells. It must be square, with sides that divide by 16."
+msgstr "L’image du matériau {name} ne peut pas être découpée en 16 cellules sur 16. Elle doit être carrée, avec des côtés divisibles par 16."
 
 #: src/mapconv/problems.ts
 #, fuzzy

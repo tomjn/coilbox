@@ -21,6 +21,7 @@ import {
   RULES,
   type RuleName,
 } from "./mapDoc";
+import { type CellFault, cellFault } from "./materialCells";
 import {
   addedMaterial,
   addMaterial,
@@ -43,16 +44,16 @@ import {
   useReadPictures,
 } from "./useReadPictures";
 
-/** A material on the ground whose picture cannot be read. */
-export interface MaterialFault {
-  material: Material;
-  why: string;
-}
+/** A material on the ground whose picture cannot be read, or cannot be cut into its cells. */
+export type MaterialFault = { material: Material } & (
+  | { why: string }
+  | { cells: CellFault }
+);
 
 export interface MaterialsState {
   /** The pictures of the document's list, by path: one that is read, or why it cannot be. */
   pictures: ReadonlyMap<string, ReadPicture | string>;
-  /** Those that show on the map and cannot be read. Compile stops for them. */
+  /** Those that show on the map and cannot be used. Compile stops for them. */
   faults: MaterialFault[];
   /** What the 3D view shows. */
   shown: ShownMaterials | null;
@@ -94,6 +95,21 @@ interface Copies {
   made: ReadonlyMap<string, Material>;
 }
 const NO_COPIES: Copies["made"] = new Map();
+
+/** The material that the 3D view draws from its cells, of those that show. It draws one at
+ *  most, the first in the document's order, and any other as a picture that repeats. */
+const cellsOf = (
+  shown: readonly Material[],
+  pictures: MaterialsState["pictures"],
+): Material | undefined =>
+  shown.find((one) => {
+    const picture = pictures.get(one.picture);
+    return (
+      one.cells !== undefined &&
+      typeof picture === "object" &&
+      cellFault(one, picture) === null
+    );
+  });
 
 /** The last list for as long as the next ones have the same in them. */
 function useSame<T>(list: readonly T[]): readonly T[] {
@@ -183,8 +199,18 @@ export function useMaterials({
     read.filter((one): one is ReadPicture => typeof one === "object"),
   );
   const numberOf = (id: string) => readable.findIndex((one) => one.id === id);
+  // In the document's order, as the faults are, and not by what each is used for.
+  const celled = cellsOf(
+    [...(materials?.list ?? []), ...(own ? [own] : [])].filter((one) =>
+      readable.includes(one),
+    ),
+    pictures,
+  );
   const rest = JSON.stringify({
-    list: readable.map(({ tileSize, angle }) => ({ tileSize, angle })),
+    list: readable.map((one) => ({
+      ...{ tileSize: one.tileSize, angle: one.angle },
+      ...(one === celled && { cells: one.cells }),
+    })),
     cover: cover ? numberOf(cover.id) : -1,
     planes: planes.map(numberOf),
     names: planes,
@@ -217,16 +243,23 @@ export function useMaterials({
     last.current = { folder, shown: now };
   const { shown } = last.current;
 
-  const faults = useMemo(
-    () =>
-      usedMaterials({
-        ...{ materials, strokes, autoGround, landforms },
-      } as MapDoc).flatMap((material) => {
-        const why = pictures.get(material.picture);
-        return typeof why === "string" ? [{ material, why }] : [];
-      }),
-    [materials, strokes, autoGround, landforms, pictures],
-  );
+  const faults = useMemo(() => {
+    const used = usedMaterials({
+      ...{ materials, strokes, autoGround, landforms },
+    } as MapDoc);
+    const celled = cellsOf(
+      (materials?.list ?? []).filter((one) => used.includes(one)),
+      pictures,
+    );
+    return used.flatMap((material): MaterialFault[] => {
+      const picture = pictures.get(material.picture);
+      if (typeof picture === "string") return [{ material, why: picture }];
+      if (!picture || material.cells === undefined) return [];
+      const cells =
+        cellFault(material, picture) ?? (material === celled ? null : "second");
+      return cells ? [{ material, cells }] : [];
+    });
+  }, [materials, strokes, autoGround, landforms, pictures]);
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
