@@ -658,6 +658,10 @@ describe("ramps and paths", () => {
     const { landforms = [] } = next;
     expect(landforms.map(({ group }) => group)).toEqual(["a", "a", "r", "r"]);
     expect([landforms[1].id, landforms[3].id]).toEqual(["a", "r"]);
+    // The two that were there have none, and are in places 2 and 4.
+    expect(landforms.map(({ name }) => name)).toEqual([
+      ...["Ramp 1", undefined, "Path 1", undefined],
+    ]);
     const { words, columns } = wordsOf(landforms);
     let most = 0;
     for (let at = 0; at < words.length; at++) {

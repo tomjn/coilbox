@@ -28,7 +28,7 @@ import {
   vi,
 } from "vitest";
 import type { HeightWords } from "../heightGrid";
-import type { MapDoc } from "../mapDoc";
+import type { Landform, MapDoc, Ramp } from "../mapDoc";
 import { Stroke } from "../strokeHeights";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
@@ -207,14 +207,24 @@ const saved = (): MapDoc | undefined => {
 };
 const NAME = "a".repeat(64);
 const OTHER = "b".repeat(64);
+const RAMP: Ramp = {
+  ...{ id: "a", kind: "ramp", width: 128, side: 0, runIn: 0, runOut: 0 },
+  from: { x: 160, z: 160, height: 50 },
+  to: { x: 360, z: 160, height: 90 },
+};
 /** Raises the ground in the north west by 20 elmos. */
-const sculpt = async () => {
+const sculpt = async (
+  /** What the brush says of the stroke, as it does before it hands it over. */
+  says: { reached?: "min" | "max"; covered?: Landform["kind"] } = {},
+) => {
   await waitFor(() => expect(m.brush?.active).toBe(true));
   await act(async () => {
     const { heights, under, changes, onStroke } = m.brush as SculptBrush;
     if (!heights || !under) throw new Error("no ground");
     const stroke = new Stroke(under, changes, heights.words);
     stroke.stamp([{ x: 160, z: 160 }], 80, 20);
+    m.brush?.onReached(says.reached ?? null);
+    m.brush?.onCovered(says.covered ?? null);
     onStroke(stroke.moves());
   });
 };
@@ -448,6 +458,36 @@ describe("the panel", () => {
     expect(panel().getByRole("status").textContent).toContain("Min height");
     act(() => m.brush?.onReached(null));
     expect(panel().queryByRole("status")).toBeNull();
+  });
+
+  it("drops what it says of a stroke when that is undone, and not with a later step", async () => {
+    m.doc = { landforms: [RAMP] };
+    await setup();
+    await sculpt({ reached: "max", covered: "ramp" });
+    await waitFor(() => expect(saved()?.strokes).toBeTruthy());
+    const notes = () => panel().queryAllByRole("status");
+    expect(notes()).toHaveLength(2);
+    fireEvent.click(button("Ramp"));
+    fireEvent.click(await panel().findByRole("button", { name: "Ramp 1" }));
+    fireEvent.click(panel().getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(saved()?.landforms).toBeUndefined());
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(saved()?.landforms).toBeTruthy());
+    fireEvent.click(button("Sculpt"));
+    await waitFor(() => expect(notes()).toHaveLength(2));
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(notes()).toEqual([]));
+    await waitFor(() => expect(saved()?.strokes).toBeUndefined());
+  });
+
+  it("drops what it says of a stroke that changed nothing with the one before", async () => {
+    await setup();
+    await sculpt();
+    await waitFor(() => expect(saved()?.strokes).toBeTruthy());
+    act(() => m.brush?.onReached("max"));
+    expect(panel().getByRole("status")).toBeTruthy();
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(panel().queryByRole("status")).toBeNull());
   });
 
   it("gives the brush its way, its radius and its strength", async () => {

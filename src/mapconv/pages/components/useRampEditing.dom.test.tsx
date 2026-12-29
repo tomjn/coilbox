@@ -73,14 +73,83 @@ const key = (name: string) => {
 
 it("finds the ends of the selected ramp first, and then the top one", () => {
   const ramps = [ramp("a", 300), ramp("b", 340)];
+  // Close up, where a pixel is less than an elmo.
   const at = (x: number, z: number, selected: string | null = null) =>
-    rampPartAt(ramps, selected, { x, z });
+    rampPartAt(
+      ramps,
+      selected,
+      { x, z },
+      (end) => 2 * Math.hypot(end.x - x, end.z - z),
+    );
   expect(at(200, 320)).toEqual({ id: "b", part: "from" });
   expect(at(200, 320, "a")).toEqual({ id: "a", part: "from" });
   expect(at(600, 275)).toEqual({ id: "a", part: "to" });
   expect(at(400, 320, "a")).toEqual({ id: "b", part: "middle" });
   expect(at(400, 250)).toEqual({ id: "a", part: "middle" });
   expect(at(400, 500)).toBeNull();
+});
+
+describe("from far away, where the map has 100 pixels", () => {
+  /** Drags from this many pixels beside a place, and answers what that did. */
+  const press = (
+    x: number,
+    z: number,
+    ramps: Ramp[] = [ramp("a", 300)],
+    end = { x: 600, z: 300 },
+  ) => {
+    const { dom } = mount({ ramps });
+    const at = [pixel(end.x) + x, pixel(end.z) + z] as const;
+    dom.dispatchEvent(pointer("pointerdown", ...at));
+    dom.dispatchEvent(pointer("pointermove", at[0] + 10, at[1]));
+    dom.dispatchEvent(pointer("pointerup", at[0] + 10, at[1]));
+    return calls.onDrop.mock.lastCall?.[0];
+  };
+
+  it.each([
+    [2, 0],
+    [13, 0],
+    [0, 13],
+    [-8, 0],
+  ])("takes an end from %d by %d pixels away", (x, z) => {
+    expect(press(x, z)).toMatchObject({ id: "a", part: "to" });
+  });
+
+  it("draws a ramp past that", () => {
+    expect(press(16, 0)).toHaveProperty("make");
+  });
+
+  it("takes the end at the edge of the map from beside it", () => {
+    const to = { x: WORLD, z: 300, height: 0 };
+    expect(press(5, 0, [{ ...ramp("a", 300), to }], to)).toMatchObject({
+      part: "to",
+    });
+  });
+
+  it("leaves room for the middle of a short ramp", () => {
+    const short = { ...ramp("a", 300), from: { x: 500, z: 300, height: 0 } };
+    expect(press(-6, 0, [short])).toMatchObject({ part: "middle" });
+    expect(press(-1, 0, [short])).toMatchObject({ part: "to" });
+  });
+
+  it("takes the nearest end, and a ramp under the pointer before that", () => {
+    const beside = {
+      ...ramp("b", 300),
+      from: { x: 720, z: 300, height: 0 },
+      to: { x: 1000, z: 300, height: 0 },
+    };
+    const ramps = [ramp("a", 300), beside];
+    expect(press(4, 0, ramps)).toMatchObject({ id: "a", part: "to" });
+    expect(press(9, 0, ramps)).toMatchObject({ id: "b", part: "from" });
+    const crossing = {
+      ...ramp("c", 300),
+      from: { x: 400, z: 400, height: 0 },
+      to: { x: 800, z: 400, height: 0 },
+    };
+    // On the middle of `c`, and 9 pixels from the end of `a`.
+    expect(press(0, 9, [crossing, ramp("a", 300)])).toMatchObject({
+      ...{ id: "c", part: "middle" },
+    });
+  });
 });
 
 describe("a drag", () => {

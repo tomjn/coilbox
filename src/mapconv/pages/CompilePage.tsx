@@ -2919,29 +2919,6 @@ export default function CompilePage() {
               : authorMax <= authorMin
                 ? t`Needs a Max height above the Min height, under Terrain.`
                 : null;
-  const onLandforms: Omit<Parameters<typeof useRampToolState>[0], "active"> = {
-    handle: sceneHandle,
-    worldWidth: textureInfo?.width ?? 0,
-    worldHeight: textureInfo?.height ?? 0,
-    symmetry: mirrorOn ? symmetry : "none",
-    folder: docFolder,
-    doc: mapDoc.doc,
-    change: changeDoc,
-    heights: patchTool.heights,
-    live: patchTool.live,
-    dragLandforms: patchTool.dragLandforms,
-    focusOn,
-    whyNot: groundWhyNot,
-  };
-  const rampTool = useRampToolState({
-    ...onLandforms,
-    active: tool.id === "ramp" && mapDoc.ready,
-  });
-  const pathTool = usePathToolState({
-    ...onLandforms,
-    active: tool.id === "path" && mapDoc.ready,
-    bare: patchTool.bare,
-  });
   const sculptTool = useSculptToolState({
     handle: sceneHandle,
     active: tool.id === "sculpt" && mapDoc.ready,
@@ -3055,6 +3032,30 @@ export default function CompilePage() {
     worldHeight: drawnHeight,
     seaColour: seaFloor?.colour,
     drawn: () => sceneHandle?.render(),
+  });
+  const onLandforms: Omit<Parameters<typeof useRampToolState>[0], "active"> = {
+    handle: sceneHandle,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    symmetry: mirrorOn ? symmetry : "none",
+    folder: docFolder,
+    doc: mapDoc.doc,
+    change: changeDoc,
+    heights: patchTool.heights,
+    live: patchTool.live,
+    shown: mirroredDoc && { doc: mirroredDoc, heights: mirroredGround.heights },
+    dragLandforms: patchTool.dragLandforms,
+    focusOn,
+    whyNot: groundWhyNot,
+  };
+  const rampTool = useRampToolState({
+    ...onLandforms,
+    active: tool.id === "ramp" && mapDoc.ready,
+  });
+  const pathTool = usePathToolState({
+    ...onLandforms,
+    active: tool.id === "path" && mapDoc.ready,
+    bare: patchTool.bare,
   });
   // The run takes a while, so what it replaces is read when it ends.
   const current = useRef({ doc: mapDoc.doc, mapinfo, advanced, library });

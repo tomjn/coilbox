@@ -4,7 +4,7 @@ import { useId } from "react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { LandformList, useNamedLandforms } from "./LandformList";
+import { LandformList, namedLandforms } from "./LandformList";
 import type { MapToolPanelProps } from "./mapTools";
 import { usePathTool } from "./pathToolContext";
 import { CHOSEN, DeleteButton, PutDownButton } from "./ToolButtons";
@@ -31,7 +31,7 @@ export function PathToolPanel({ doc }: MapToolPanelProps) {
   const { t } = useLingui();
   const id = useId();
   const tool = usePathTool();
-  const landforms = useNamedLandforms(doc);
+  const landforms = namedLandforms(doc);
   const chosen = landforms.find(
     ({ landform }) => landform.id === tool.selected,
   );

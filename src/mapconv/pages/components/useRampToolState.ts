@@ -21,9 +21,8 @@ import {
 } from "./usePlacedLandforms";
 import { type RampDrag, useRampEditing } from "./useRampEditing";
 
-/** What a new ramp starts with, in elmos: about a large tank wide, with as much again to
- *  reach the ground at the sides and the ends. */
-export const NEW_RAMP = { width: 128, side: 64, runIn: 64, runOut: 64 };
+/** What a new ramp starts with, in elmos. A large tank does not always get up one of 128. */
+export const NEW_RAMP = { width: 160, side: 64, runIn: 64, runOut: 64 };
 
 const rounded = (n: number) => Math.round(n * 100) / 100;
 

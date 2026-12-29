@@ -44416,7 +44416,7 @@ msgstr "Patches, de bovenste eerst"
 msgid "Path"
 msgstr "Pad"
 
-#: src/mapconv/pages/components/LandformList.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Path {number}"
 msgstr "Pad {number}"
@@ -46708,7 +46708,7 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "Helling"
 
-#: src/mapconv/pages/components/LandformList.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Ramp {number}"
 msgstr "Helling {number}"

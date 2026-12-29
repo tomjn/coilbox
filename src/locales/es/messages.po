@@ -44416,7 +44416,7 @@ msgstr "Parches, el de encima primero"
 msgid "Path"
 msgstr "Camino"
 
-#: src/mapconv/pages/components/LandformList.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Path {number}"
 msgstr "Camino {number}"
@@ -46708,7 +46708,7 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "Rampa"
 
-#: src/mapconv/pages/components/LandformList.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Ramp {number}"
 msgstr "Rampa {number}"

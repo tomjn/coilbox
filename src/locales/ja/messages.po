@@ -44416,7 +44416,7 @@ msgstr "パッチ（上にあるものから順）"
 msgid "Path"
 msgstr "パス"
 
-#: src/mapconv/pages/components/LandformList.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Path {number}"
 msgstr "パス {number}"
@@ -46708,7 +46708,7 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "スロープ"
 
-#: src/mapconv/pages/components/LandformList.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Ramp {number}"
 msgstr "スロープ {number}"
