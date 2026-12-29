@@ -1474,7 +1474,7 @@ msgstr "{0, plural, one {# vrak} other {# vrak}}"
 msgid "{0, plural, one {# zone} other {# zones}}"
 msgstr "{0, plural, one {# sone} other {# soner}}"
 
-#. placeholder {0}: faults.length
+#. placeholder {0}: others.length + 1
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "{0, plural, one {A square of the sculpted ground cannot be read: {why}} other {# squares of the sculpted ground cannot be read: {why}}}"
@@ -60698,18 +60698,18 @@ msgstr "Den bratteste grunnen enheten klatrer. Begrenses til 89."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Max height. Terrain has the field."
-msgstr "Strøket stoppet ved Maks høyde. Feltet er under Terreng."
+msgid "The stroke stopped at Max height, which is set under Terrain."
+msgstr "Strøket stoppet ved Maks høyde, som angis under Terreng."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. Terrain has the field."
-msgstr "Strøket stoppet ved Min. høyde. Feltet er under Terreng."
+msgid "The stroke stopped at Min height, which is set under Terrain."
+msgstr "Strøket stoppet ved Min. høyde, som angis under Terreng."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
-msgstr "Strøket stoppet ved Min. høyde. Uten høydekart virker Senk bare på bakke som er hevet. Feltet Min. høyde er under Terreng."
+msgid "The stroke stopped at Min height, which is set under Terrain. With no heightmap, Lower only works on ground that was raised."
+msgstr "Strøket stoppet ved Min. høyde, som angis under Terreng. Uten høydekart virker Senk bare på bakke som er hevet."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

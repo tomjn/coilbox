@@ -1474,7 +1474,7 @@ msgstr "{0, plural, one {# συντρίμμι} other {# συντρίμμια}}"
 msgid "{0, plural, one {# zone} other {# zones}}"
 msgstr "{0, plural, one {# ζώνη} other {# ζώνες}}"
 
-#. placeholder {0}: faults.length
+#. placeholder {0}: others.length + 1
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "{0, plural, one {A square of the sculpted ground cannot be read: {why}} other {# squares of the sculpted ground cannot be read: {why}}}"
@@ -60698,18 +60698,18 @@ msgstr "Το πιο απότομο έδαφος που θα ανέβει η μο
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Max height. Terrain has the field."
-msgstr "Η πινελιά σταμάτησε στο Μέγ. ύψος. Το πεδίο είναι στο Έδαφος."
+msgid "The stroke stopped at Max height, which is set under Terrain."
+msgstr "Η πινελιά σταμάτησε στο Μέγ. ύψος, που ορίζεται στο Έδαφος."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. Terrain has the field."
-msgstr "Η πινελιά σταμάτησε στο Ελάχ. ύψος. Το πεδίο είναι στο Έδαφος."
+msgid "The stroke stopped at Min height, which is set under Terrain."
+msgstr "Η πινελιά σταμάτησε στο Ελάχ. ύψος, που ορίζεται στο Έδαφος."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
-msgstr "Η πινελιά σταμάτησε στο Ελάχ. ύψος. Χωρίς χάρτη υψομέτρου, το χαμήλωμα λειτουργεί μόνο σε έδαφος που έχει ανυψωθεί. Το πεδίο Ελάχ. ύψος είναι στο Έδαφος."
+msgid "The stroke stopped at Min height, which is set under Terrain. With no heightmap, Lower only works on ground that was raised."
+msgstr "Η πινελιά σταμάτησε στο Ελάχ. ύψος, που ορίζεται στο Έδαφος. Χωρίς χάρτη υψομέτρου, το χαμήλωμα λειτουργεί μόνο σε έδαφος που έχει ανυψωθεί."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

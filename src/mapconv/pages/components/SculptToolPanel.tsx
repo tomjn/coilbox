@@ -99,16 +99,16 @@ export function SculptToolPanel({ doc }: MapToolPanelProps) {
         <p role="status" className="text-xs text-muted-foreground">
           {tool.reached === "max" ? (
             <Trans>
-              The stroke stopped at Max height. Terrain has the field.
+              The stroke stopped at Max height, which is set under Terrain.
             </Trans>
           ) : tool.flat ? (
             <Trans>
-              The stroke stopped at Min height. With no heightmap, Lower works
-              only on ground that was raised. Terrain has the Min height field.
+              The stroke stopped at Min height, which is set under Terrain. With
+              no heightmap, Lower only works on ground that was raised.
             </Trans>
           ) : (
             <Trans>
-              The stroke stopped at Min height. Terrain has the field.
+              The stroke stopped at Min height, which is set under Terrain.
             </Trans>
           )}
         </p>

@@ -1474,7 +1474,7 @@ msgstr "{0, plural, one {# Wrack} other {# Wracks}}"
 msgid "{0, plural, one {# zone} other {# zones}}"
 msgstr "{0, plural, one {# Zone} other {# Zonen}}"
 
-#. placeholder {0}: faults.length
+#. placeholder {0}: others.length + 1
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "{0, plural, one {A square of the sculpted ground cannot be read: {why}} other {# squares of the sculpted ground cannot be read: {why}}}"
@@ -60698,18 +60698,18 @@ msgstr "Der steilste Boden, den die Einheit erklimmt. Begrenzt auf 89."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Max height. Terrain has the field."
-msgstr "Der Strich endete bei Max. Höhe. Das Feld ist unter Gelände."
+msgid "The stroke stopped at Max height, which is set under Terrain."
+msgstr "Der Strich endete bei Max. Höhe, die unter Gelände eingestellt wird."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. Terrain has the field."
-msgstr "Der Strich endete bei Min. Höhe. Das Feld ist unter Gelände."
+msgid "The stroke stopped at Min height, which is set under Terrain."
+msgstr "Der Strich endete bei Min. Höhe, die unter Gelände eingestellt wird."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
-msgstr "Der Strich endete bei Min. Höhe. Ohne Höhenkarte wirkt Absenken nur auf angehobenem Boden. Das Feld Min. Höhe ist unter Gelände."
+msgid "The stroke stopped at Min height, which is set under Terrain. With no heightmap, Lower only works on ground that was raised."
+msgstr "Der Strich endete bei Min. Höhe, die unter Gelände eingestellt wird. Ohne Höhenkarte wirkt Absenken nur auf angehobenem Boden."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

@@ -1219,7 +1219,7 @@ msgstr "{0, plural, one {# wreck} other {# wrecks}}"
 msgid "{0, plural, one {# zone} other {# zones}}"
 msgstr "{0, plural, one {# zone} other {# zones}}"
 
-#. placeholder {0}: faults.length
+#. placeholder {0}: others.length + 1
 #: src/mapconv/problems.ts
 msgid "{0, plural, one {A square of the sculpted ground cannot be read: {why}} other {# squares of the sculpted ground cannot be read: {why}}}"
 msgstr "{0, plural, one {A square of the sculpted ground cannot be read: {why}} other {# squares of the sculpted ground cannot be read: {why}}}"
@@ -49244,16 +49244,16 @@ msgid "The steepest ground the unit will climb. Clamped to 89."
 msgstr "The steepest ground the unit will climb. Clamped to 89."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
-msgid "The stroke stopped at Max height. Terrain has the field."
-msgstr "The stroke stopped at Max height. Terrain has the field."
+msgid "The stroke stopped at Max height, which is set under Terrain."
+msgstr "The stroke stopped at Max height, which is set under Terrain."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
-msgid "The stroke stopped at Min height. Terrain has the field."
-msgstr "The stroke stopped at Min height. Terrain has the field."
+msgid "The stroke stopped at Min height, which is set under Terrain."
+msgstr "The stroke stopped at Min height, which is set under Terrain."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
-msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
-msgstr "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
+msgid "The stroke stopped at Min height, which is set under Terrain. With no heightmap, Lower only works on ground that was raised."
+msgstr "The stroke stopped at Min height, which is set under Terrain. With no heightmap, Lower only works on ground that was raised."
 
 #: src/conquest/handmade/read.ts
 msgid "The surround file \"{file}\" could not be opened as an image."

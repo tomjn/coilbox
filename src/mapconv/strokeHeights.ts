@@ -12,7 +12,7 @@ import type { MapDoc, MapPoint } from "./mapDoc";
 import type { Heights } from "./playability";
 
 /** The elmos between two height samples. */
-const STEP = 8;
+export const STEP = 8;
 /** The samples along a side of the squares that the changes are kept in. */
 export const SQUARE = 64;
 const PER_ELMO = 64;
@@ -36,6 +36,10 @@ export function withStrokes(doc: MapDoc, heights: Squares): MapDoc {
     ? { ...doc, strokes: next }
     : (others as MapDoc);
 }
+
+/** The document with the squares that its own became, or itself where it had none. */
+export const withSculpting = (doc: MapDoc, heights: Squares): MapDoc =>
+  strokesOf(doc) ? withStrokes(doc, heights) : doc;
 
 const wordAt = (height: number, low: number, high: number) =>
   Math.floor(((height - low) / (high - low)) * 65535 + 0.5);
@@ -70,6 +74,12 @@ export interface Samples {
   width: number;
   height: number;
 }
+
+/** The samples of a map of so many elmos. */
+export const samplesOf = (map: { width: number; height: number }): Samples => ({
+  width: Math.floor(map.width / STEP) + 1,
+  height: Math.floor(map.height / STEP) + 1,
+});
 
 /** Calls `each` with the place on the map and in the square of each of its samples that are
  *  on the map. */

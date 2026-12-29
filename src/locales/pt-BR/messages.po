@@ -1474,7 +1474,7 @@ msgstr "{0, plural, one {# destroço} other {# destroços}}"
 msgid "{0, plural, one {# zone} other {# zones}}"
 msgstr "{0, plural, one {# zona} other {# zonas}}"
 
-#. placeholder {0}: faults.length
+#. placeholder {0}: others.length + 1
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "{0, plural, one {A square of the sculpted ground cannot be read: {why}} other {# squares of the sculpted ground cannot be read: {why}}}"
@@ -60698,18 +60698,18 @@ msgstr "O terreno mais íngreme que a unidade sobe. Limitado a 89."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Max height. Terrain has the field."
-msgstr "O traço parou na Altura máxima. O campo está em Terreno."
+msgid "The stroke stopped at Max height, which is set under Terrain."
+msgstr "O traço parou na Altura máxima, que é definida em Terreno."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. Terrain has the field."
-msgstr "O traço parou na Altura mínima. O campo está em Terreno."
+msgid "The stroke stopped at Min height, which is set under Terrain."
+msgstr "O traço parou na Altura mínima, que é definida em Terreno."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
-msgstr "O traço parou na Altura mínima. Sem mapa de altura, Baixar só funciona em terreno que foi elevado. O campo Altura mínima está em Terreno."
+msgid "The stroke stopped at Min height, which is set under Terrain. With no heightmap, Lower only works on ground that was raised."
+msgstr "O traço parou na Altura mínima, que é definida em Terreno. Sem mapa de altura, Baixar só funciona em terreno que foi elevado."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

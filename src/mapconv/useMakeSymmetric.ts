@@ -38,10 +38,12 @@ export interface SymmetrySources {
   features: string;
 }
 
-export interface Mirrored {
+export interface Mirrored<T> {
   /** Each source path and the copy written for it. */
   copies: Map<string, string>;
   rule: KeepRule;
+  /** What was written of the project's own. */
+  own: T;
 }
 
 export function useMakeSymmetric({
@@ -143,9 +145,11 @@ export function useMakeSymmetric({
     }
   }
 
-  /** Write the copies. Null when the run failed or was cancelled, or when the
-   *  form moved on while it ran. */
-  async function write(): Promise<Mirrored | null> {
+  /** Write the copies, and then what `writeOwn` writes. Null when the run failed or was
+   *  cancelled, or when the form moved on while it ran. */
+  async function write<T>(
+    writeOwn: (rule: KeepRule, blend: number) => Promise<T>,
+  ): Promise<Mirrored<T> | null> {
     if (!ready || busy) return null;
     setBusy("write");
     setError(null);
@@ -169,10 +173,12 @@ export function useMakeSymmetric({
         onProgress,
       });
       if (latest.current !== key) return null;
+      const own = await writeOwn(rule, width);
+      if (latest.current !== key) return null;
       setPreview(null);
       return {
         copies: new Map(list.map((s, i) => [s.path, files[i]])),
-        rule,
+        ...{ rule, own },
       };
     } catch (e) {
       const text = errorText(e);
@@ -191,10 +197,13 @@ export function useMakeSymmetric({
     setKeep,
     blend,
     setBlend,
+    /** `blend` in elmos. */
+    blendWidth: width,
     ready,
     busy,
     progress,
     error,
+    setError,
     preview: preview?.key === previewKey ? preview : null,
     show,
     write,

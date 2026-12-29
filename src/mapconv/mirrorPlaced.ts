@@ -92,30 +92,37 @@ const SIDE: Record<MirrorKeep, (a: number, b: number) => number> = {
 function outranks(
   p: MapPoint,
   others: readonly MapPoint[],
-  rule: KeepRule,
+  { keep, worldWidth, worldHeight }: KeepRule,
 ): boolean {
-  const rank = (q: MapPoint) => {
-    const a = q.x - rule.worldWidth / 2;
-    const b = q.z - rule.worldHeight / 2;
-    return [SIDE[rule.keep](a, b), -b, -a];
-  };
-  const mine = rank(p);
-  return others.every((one) => {
-    const other = rank(one);
-    const at = other.findIndex((v, i) => v !== mine[i]);
-    return at < 0 || other[at] < mine[at];
+  const side = SIDE[keep];
+  const a = p.x - worldWidth / 2;
+  const b = p.z - worldHeight / 2;
+  const mine = side(a, b);
+  return others.every(({ x, z }) => {
+    const c = x - worldWidth / 2;
+    const d = z - worldHeight / 2;
+    const other = side(c, d);
+    // Level ones go by the north, and then by the west.
+    if (other !== mine) return other < mine;
+    return d !== b ? d > b : c >= a;
   });
+}
+
+/** {@link keptSide} for many places. */
+export function keptBy(rule: KeepRule): (p: MapPoint) => boolean {
+  const { symmetry, worldWidth, worldHeight } = rule;
+  const folds = copyFolds(symmetry, worldWidth, worldHeight);
+  return (p) =>
+    outranks(
+      p,
+      folds.map((fold) => fold(p)),
+      rule,
+    );
 }
 
 /** Whether `p` is the member of its own orbit that is kept. */
 export const keptSide = (p: MapPoint, rule: KeepRule): boolean =>
-  outranks(
-    p,
-    copyFolds(rule.symmetry, rule.worldWidth, rule.worldHeight).map((fold) =>
-      fold(p),
-    ),
-    rule,
-  );
+  keptBy(rule)(p);
 
 interface Copied<T> {
   thing: T;

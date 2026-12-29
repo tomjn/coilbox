@@ -1474,7 +1474,7 @@ msgstr "{0, plural, one {# relitto} other {# relitti}}"
 msgid "{0, plural, one {# zone} other {# zones}}"
 msgstr "{0, plural, one {# zona} other {# zone}}"
 
-#. placeholder {0}: faults.length
+#. placeholder {0}: others.length + 1
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "{0, plural, one {A square of the sculpted ground cannot be read: {why}} other {# squares of the sculpted ground cannot be read: {why}}}"
@@ -60698,18 +60698,18 @@ msgstr "La pendenza più ripida che l’unità può salire. Limitata a 89."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Max height. Terrain has the field."
-msgstr "Il tratto si è fermato all'Altezza max. Il campo è in Terreno."
+msgid "The stroke stopped at Max height, which is set under Terrain."
+msgstr "Il tratto si è fermato all'Altezza max, che si imposta in Terreno."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. Terrain has the field."
-msgstr "Il tratto si è fermato all'Altezza min. Il campo è in Terreno."
+msgid "The stroke stopped at Min height, which is set under Terrain."
+msgstr "Il tratto si è fermato all'Altezza min, che si imposta in Terreno."
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
-msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
-msgstr "Il tratto si è fermato all'Altezza min. Senza mappa delle altezze, Abbassa agisce solo sul terreno che è stato alzato. Il campo Altezza min è in Terreno."
+msgid "The stroke stopped at Min height, which is set under Terrain. With no heightmap, Lower only works on ground that was raised."
+msgstr "Il tratto si è fermato all'Altezza min, che si imposta in Terreno. Senza mappa delle altezze, Abbassa agisce solo sul terreno che è stato alzato."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

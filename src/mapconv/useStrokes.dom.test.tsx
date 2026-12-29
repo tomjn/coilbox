@@ -9,7 +9,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Squares } from "./bindings";
 import { useStepHistory } from "./pages/components/useStepHistory";
 import type { StrokeMoves } from "./strokeHeights";
-import { useStrokes } from "./useStrokes";
+import { type Remake, useStrokes } from "./useStrokes";
 
 const m = vi.hoisted(() => ({
   /** The files, by their names. */
@@ -249,6 +249,90 @@ it("says which squares cannot be read, and tries again once the files have chang
   expect(m.read).toHaveBeenCalledTimes(2);
 });
 
+/** Every change twice as large. */
+const twice: Remake = (changes, map) => ({
+  changes: changes.map((value) => 2 * value),
+  map,
+});
+/** Starts to remake what is sculpted. A render waits for the end of an `act`, so what this
+ *  answers has to be waited for outside one. */
+const remaking = (now: () => ReturnType<typeof useStrokes>, make = twice) => {
+  const answer: { names?: Squares | null; why?: string } = {};
+  act(() => {
+    now()
+      .remake(make)
+      .then(
+        (names) => Object.assign(answer, { names }),
+        (e: Error) => Object.assign(answer, { why: e.message }),
+      );
+  });
+  return answer;
+};
+
+it("remakes what is sculpted without changing the document", async () => {
+  const { now } = mount({ "0,0": "0=5", "1,1": "0=3" });
+  const answer = remaking(now);
+  await waitFor(() =>
+    expect(answer).toEqual({ names: { "0,0": "0=10", "1,1": "0=6" } }),
+  );
+  expect(now().strokes).toEqual({ "0,0": "0=5", "1,1": "0=3" });
+  expect(now().steps).toBe(1);
+  expect(m.write).toHaveBeenCalledTimes(1);
+});
+
+it("remakes nothing on a map that is not sculpted", async () => {
+  const { now } = mount();
+  const make = vi.fn(twice);
+  const answer = remaking(now, make);
+  await waitFor(() => expect(answer).toEqual({ names: {} }));
+  expect(make).not.toHaveBeenCalled();
+  expect(m.write).not.toHaveBeenCalled();
+});
+
+it("remakes a stroke too that is still being written", async () => {
+  const { now } = mount({ "0,0": "0=5" });
+  await waitFor(() => expect(now().ready).toBe(true));
+  act(() => now().add(moves({ "0,0": 3, "1,0": 1 })));
+  const answer = remaking(now);
+  await waitFor(() =>
+    expect(answer).toEqual({ names: { "0,0": "0=16", "1,0": "0=2" } }),
+  );
+  expect(now().strokes).toEqual({ "0,0": "0=8", "1,0": "0=1" });
+});
+
+it("remakes it again for a stroke that ends while the squares are written", async () => {
+  const { now } = mount({ "0,0": "0=5" });
+  await waitFor(() => expect(now().ready).toBe(true));
+  const done = holdWrite();
+  const answer = remaking(now);
+  await waitFor(() => expect(m.write).toHaveBeenCalledTimes(1));
+  act(() => now().add(moves({ "0,1": 4 })));
+  await act(async () => done());
+  await waitFor(() =>
+    expect(answer).toEqual({ names: { "0,0": "0=10", "0,1": "0=8" } }),
+  );
+  expect(now().strokes).toEqual({ "0,0": "0=5", "0,1": "0=4" });
+});
+
+it("remakes nothing where a square cannot be read, and says so", async () => {
+  m.damaged = { "0,0": "it is not a PNG" };
+  const { now } = mount({ "0,0": "0=5", "1,0": "0=2" });
+  const answer = remaking(now);
+  await waitFor(() => expect(answer.why).toContain("it is not a PNG"));
+  expect(m.write).not.toHaveBeenCalled();
+});
+
+it("answers null where another project was opened meanwhile", async () => {
+  const { now, rerender } = mount({ "0,0": "0=5" });
+  await waitFor(() => expect(now().ready).toBe(true));
+  const done = holdWrite();
+  const answer = remaking(now);
+  await waitFor(() => expect(m.write).toHaveBeenCalled());
+  rerender({ folder: "/n", revision: "1" });
+  await act(async () => done());
+  await waitFor(() => expect(answer).toEqual({ names: null }));
+});
+
 /** The same with the page's history, which undo and redo go through. */
 function mountWithHistory() {
   const hook = renderHook(() => {
@@ -369,5 +453,18 @@ it("takes away a stroke that is still to be written, and undo brings it back", a
   });
   await settles(0);
   act(() => now().history.undo());
+  await settles(3);
+});
+
+it("remakes what an undo leaves that waits for a stroke", async () => {
+  const { now, stroke, settles } = mountWithHistory();
+  act(() => stroke(3));
+  await settles(3);
+  act(() => {
+    stroke(10);
+    now().history.undo();
+  });
+  const answer = remaking(now);
+  await waitFor(() => expect(answer).toEqual({ names: { "0,0": "0=6" } }));
   await settles(3);
 });
