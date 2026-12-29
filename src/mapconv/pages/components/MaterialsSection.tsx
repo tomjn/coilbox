@@ -135,10 +135,9 @@ export function MaterialsSection({
           options={[{ value: NONE, label: t`None` }, ...all.map(option)]}
         />
       </Field>
-      {(whyNot ?? builtIn.error) && (
-        <p className="break-words text-sm text-muted-foreground">
-          {whyNot ?? builtIn.error}
-        </p>
+      {whyNot && <p className="text-sm text-muted-foreground">{whyNot}</p>}
+      {builtIn.error && (
+        <p className="break-words text-sm text-destructive">{builtIn.error}</p>
       )}
       {materials.error && (
         <p role="alert" className="break-words text-sm text-destructive">
