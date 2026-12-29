@@ -850,3 +850,88 @@ it("covers the ground with a material, and turns it without a new texture", asyn
   );
   vi.restoreAllMocks();
 });
+
+it("paints the ground, and writes only the squares that changed", async () => {
+  vi.spyOn(TextureLoader.prototype, "loadAsync").mockImplementation(
+    async () => new Texture<HTMLImageElement>(),
+  );
+  gl.copy.mockClear();
+  const image = { width: 512, height: 512 } as HTMLImageElement;
+  const pictures = [{ image, width: 512, height: 512 }];
+  const list = [{ tileSize: 256, angle: 0 }];
+  let scene: MapScene3D | null = null;
+  const view = (
+    squares: ReadonlyMap<string, Uint8Array>,
+    planes: readonly number[],
+  ) => (
+    <PersistentStoreProvider storage={memoryStorage()}>
+      <MapPreview3D
+        heightWords={HEIGHTS}
+        textureSrc="ground"
+        materials={{ pictures, list, cover: -1, planes }}
+        groundPaint={squares}
+        minHeight={-20}
+        maxHeight={300}
+        worldWidth={1024}
+        worldHeight={1024}
+        showSky={false}
+        showClouds={false}
+        stillWater
+        onScene={(h) => {
+          scene = h;
+        }}
+      />
+    </PersistentStoreProvider>
+  );
+  const handle = () => scene as MapScene3D | null;
+  const ground = () => handle()?.terrain?.material as MeshStandardMaterial;
+  /** The corner and the layer of each part that was written since the last time. */
+  const written = () => {
+    const calls = gl.copy.mock.calls.map(([from, , , to]) => [
+      ...to.toArray(),
+      ...[from.image.width, from.image.height],
+    ]);
+    gl.copy.mockClear();
+    return calls;
+  };
+  const [one, two] = [1, 2].map((n) => new Uint8Array(128 * 128).fill(n));
+  const { rerender } = render(view(new Map([["1,0", one]]), [0]));
+  await waitFor(() => expect(ground()?.defines?.GROUND_PAINT).toBe(1));
+  expect(ground().defines).not.toHaveProperty("GROUND_COVER");
+  expect(written()).toEqual([[128, 0, 0, 128, 128]]);
+  const next = new Map([
+    ["1,0", one],
+    ["0,1", two],
+  ]);
+  rerender(view(next, [0]));
+  await waitFor(() => expect(written()).toEqual([[0, 128, 0, 128, 128]]));
+
+  // What a stroke drew is put back when it is given up.
+  const rect = { x0: 200, z0: 5, x1: 210, z1: 9 };
+  handle()?.paint?.show(new Map([["1,0", two]]), rect);
+  expect(written()).toEqual([[200, 5, 0, 10, 4]]);
+  handle()?.paint?.drop();
+  expect(written()).toEqual([[128, 0, 0, 128, 128]]);
+
+  // A fifth material needs another layer, which gets all squares again. One whose picture
+  // cannot be read has no layer to show.
+  rerender(view(next, [0, 0, 0, 0, -1]));
+  await waitFor(() => expect(ground().defines?.GROUND_PAINT).toBe(2));
+  expect(written()).toHaveLength(4);
+  const shader = {
+    map: true,
+    uniforms: {},
+    vertexShader: "",
+    fragmentShader: "",
+  } as unknown as WebGLProgramParametersWithUniforms;
+  ground().onBeforeCompile(shader, {} as WebGLRenderer);
+  expect(shader.uniforms.paintLayers.value).toEqual([
+    0, 0, 0, 0, -1, -1, -1, -1,
+  ]);
+  expect(shader.uniforms.paintLies.value).toHaveLength(32);
+  rerender(view(new Map(), []));
+  await waitFor(() =>
+    expect(ground().defines).not.toHaveProperty("GROUND_PAINT"),
+  );
+  vi.restoreAllMocks();
+});

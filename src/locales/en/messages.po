@@ -2401,6 +2401,10 @@ msgstr "{count, plural, one {# version} other {# versions}}"
 msgid "{count, plural, one {# zone} other {# zones}}"
 msgstr "{count, plural, one {# zone} other {# zones}}"
 
+#: src/mapconv/problems.ts
+msgid "{count, plural, one {A square of the painted ground cannot be read: {why}} other {# squares of the painted ground cannot be read: {why}}}"
+msgstr "{count, plural, one {A square of the painted ground cannot be read: {why}} other {# squares of the painted ground cannot be read: {why}}}"
+
 #: src/blueprint/OffGridNote.tsx
 msgid "{count, plural, one {Building {places} is saved off the build grid. It is drawn where the engine will build it.} other {Buildings {places} are saved off the build grid. They are drawn where the engine will build them.}}"
 msgstr "{count, plural, one {Building {places} is saved off the build grid. It is drawn where the engine will build it.} other {Buildings {places} are saved off the build grid. They are drawn where the engine will build them.}}"
@@ -19507,6 +19511,11 @@ msgstr "disarmed"
 msgid "Disarms a trigger until something enables it again."
 msgstr "Disarms a trigger until something enables it again."
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+msgctxt "shape of a brush"
+msgid "Disc"
+msgstr "Disc"
+
 #: src/widgets/pages/WidgetSettings.tsx
 msgid "Discard changes"
 msgstr "Discard changes"
@@ -20053,6 +20062,10 @@ msgstr "Drag on the map to draw ally {activeLetter}'s box. Drag a box to move it
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 msgid "drag one of its points to move it"
 msgstr "drag one of its points to move it"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Drag over the ground to paint it with a material."
+msgstr "Drag over the ground to paint it with a material."
 
 #: src/placement/BlueprintEditor.tsx
 msgid "Drag the change to move it, or a corner to reshape it. Click a side to add a corner, right click a corner to remove it."
@@ -20691,6 +20704,7 @@ msgstr "Ellipsoid"
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
@@ -21178,6 +21192,11 @@ msgstr "Equipped {weapon} in {unit}'s weapon slot {slot}, in {file}."
 #: src/blueprint/pages/components/EquivalentsPanel.tsx
 msgid "Equivalent buildings"
 msgstr "Equivalent buildings"
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+msgctxt "the paint on the ground"
+msgid "Erase"
+msgstr "Erase"
 
 #: src/uberstress/pages/HistoryPage.tsx
 msgid "Err"
@@ -29379,6 +29398,7 @@ msgstr "Matchup"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
+#: src/mapconv/pages/components/PaintToolPanel.tsx
 msgid "Materials"
 msgstr "Materials"
 
@@ -35807,6 +35827,12 @@ msgstr "Pad, {0} by {1}"
 msgid "Page {current} of {lastPage}"
 msgstr "Page {current} of {lastPage}"
 
+#: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+msgctxt "the ground"
+msgid "Paint"
+msgstr "Paint"
+
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
 msgid "Paint the sea floor"
 msgstr "Paint the sea floor"
@@ -37871,7 +37897,7 @@ msgid "Radar stealth"
 msgstr "Radar stealth"
 
 #: src/lego/pages/components/ShapeFields.tsx
-#: src/mapconv/pages/components/SculptToolPanel.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 msgid "Radius"
 msgstr "Radius"
 
@@ -45474,9 +45500,9 @@ msgid "Stream messages"
 msgstr "Stream messages"
 
 #: src/lego/pages/components/JoinedTo.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
-#: src/mapconv/pages/components/SculptToolPanel.tsx
 msgid "Strength"
 msgstr "Strength"
 
@@ -47529,6 +47555,10 @@ msgstr "the ground"
 #: src/mapconv/useProjectTiles.ts
 msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
 msgstr "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
+msgstr "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
 
 #: src/mapconv/groundSize.ts
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -55053,6 +55083,7 @@ msgstr "What shape to write the export as"
 msgid "What the {scope} collection of {projectName} compiles to on top of {gameName}. Built from the project every time it is opened, so there is nothing here to save."
 msgstr "What the {scope} collection of {projectName} compiles to on top of {gameName}. Built from the project every time it is opened, so there is nothing here to save."
 
+#: src/mapconv/pages/components/PaintToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 msgid "What the brush does"
 msgstr "What the brush does"

@@ -185,7 +185,7 @@ export class PaintStroke {
 
   /**
    * Paints with a round brush along lines, as if it were put down everywhere on them. A hard
-   * one has its full amount up to its edge. Answers the rectangle of values of each line.
+   * one has its full amount up to its edge. Answers the rectangle of values that each line painted.
    */
   along(
     lines: readonly (readonly [MapPoint, MapPoint])[],
@@ -260,7 +260,7 @@ export class PaintStroke {
   }
 
   /** Raises the amount of each value of the rectangle to `share`, which is given its middle in
-   *  elmos, and paints those that got more. */
+   *  elmos, and paints those that got more. Answers what of it was painted. */
   private over(
     [x0, x1]: [number, number],
     [z0, z1]: [number, number],
@@ -268,6 +268,9 @@ export class PaintStroke {
   ): HeightRect[] {
     if (x0 >= x1 || z0 >= z1) return [];
     const { before, plane, strength } = this;
+    const most = Math.fround(strength);
+    /** What was painted of the rectangle. */
+    let changed: HeightRect | null = null;
     for (const part of partsOf({ x0, z0, x1, z1 })) {
       const own = before.squares.get(part.key);
       // Nothing to take away.
@@ -283,16 +286,29 @@ export class PaintStroke {
       for (let row = 0; row < part.height; row++) {
         const first = part.at + row * PAINT_SQUARE;
         const z = (part.z + row + 0.5) * PAINT_STEP;
+        let [from, to] = [-1, 0];
         for (let column = 0; column < part.width; column++) {
+          const had = amounts[first + column];
+          if (had >= most) continue;
           const amount = Math.fround(
             strength * share((part.x + column + 0.5) * PAINT_STEP, z),
           );
-          if (amount <= amounts[first + column]) continue;
+          if (amount <= had) continue;
           amounts[first + column] = amount;
-          lay(own, square, amounts, plane, first + column, 1);
+          if (from < 0) from = column;
+          to = column + 1;
         }
+        if (from < 0) continue;
+        // Those between that did not change come out as they are.
+        lay(own, square, amounts, plane, first + from, to - from);
+        changed = {
+          x0: Math.min(changed?.x0 ?? x1, part.x + from),
+          z0: Math.min(changed?.z0 ?? z1, part.z + row),
+          x1: Math.max(changed?.x1 ?? x0, part.x + to),
+          z1: Math.max(changed?.z1 ?? z0, part.z + row + 1),
+        };
       }
     }
-    return [{ x0, z0, x1, z1 }];
+    return changed ? [changed] : [];
   }
 }

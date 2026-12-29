@@ -52,11 +52,11 @@ export const COVER_CHUNK = `
   vec2 groundPlace = vec2( vMapUv.x, 1.0 - vMapUv.y ) * mapWorld;
   vec2 groundStepX = dFdx( groundPlace );
   vec2 groundStepY = dFdy( groundPlace );
-  groundStepX /= min( 1.0, max( length( groundStepX ), 1e-6 ) );
-  groundStepY /= min( 1.0, max( length( groundStepY ), 1e-6 ) );
 #endif
 #ifdef ${COVER_DEFINE}
   if ( texture2D( tileSeas, vec2( vMapUv.x, 1.0 - vMapUv.y ) ).x < 0.5 ) {
+    groundStepX /= min( 1.0, max( length( groundStepX ), 1e-6 ) );
+    groundStepY /= min( 1.0, max( length( groundStepY ), 1e-6 ) );
     raw = textureGrad( materialMap, vec3( coverLie * groundPlace, coverLayer ),
       coverLie * groundStepX, coverLie * groundStepY ).rgb;
   }
@@ -70,6 +70,8 @@ export const COVER_CHUNK = `
  */
 export const PAINT_CHUNK = `
 #ifdef ${PAINT_DEFINE}
+  groundStepX /= min( 1.0, max( length( groundStepX ), 1e-6 ) );
+  groundStepY /= min( 1.0, max( length( groundStepY ), 1e-6 ) );
   vec3 paintSum = vec3( 0.0 );
   float paintAll = 0.0;
   for ( int layer = 0; layer < ${PAINT_DEFINE}; layer ++ ) {
