@@ -79,7 +79,8 @@ export function SculptToolPanel({ doc }: MapToolPanelProps) {
         variant="outline"
         size="sm"
         spacing={1}
-        className="w-full"
+        // The names do not fit on one row in every language.
+        className="w-full flex-wrap"
         aria-label={t`What the brush does`}
         value={tool.way}
         onValueChange={(value) => {
@@ -88,7 +89,11 @@ export function SculptToolPanel({ doc }: MapToolPanelProps) {
         }}
       >
         {WAYS.map((way) => (
-          <ToggleGroupItem key={way} value={way} className={TOGGLE}>
+          <ToggleGroupItem
+            key={way}
+            value={way}
+            className={cn(TOGGLE, "min-w-fit px-2")}
+          >
             {names[way]}
           </ToggleGroupItem>
         ))}

@@ -166,7 +166,13 @@ function wear(ground: Ground, noise: Float32Array, rounds: number, head = 0) {
   const flow = new Float32Array(count);
   const load = new Float32Array(count);
   const change = new Float32Array(count);
-  const routed = new Float32Array(count);
+  /** How high the bumps are that the water runs round, but the soil does not see. */
+  const bump = new Float32Array(count);
+  for (let at = 0; at < count; at++) {
+    const x = (at % width) & (NOISE_SIDE - 1);
+    const z = Math.floor(at / width) & (NOISE_SIDE - 1);
+    bump[at] = noise[z * NOISE_SIDE + x];
+  }
   const starts = new Uint32Array(BUCKETS + 1);
   const steps = [-1, 1, -width, width];
   steps.push(-width - 1, width + 1, -width + 1, width - 1);
@@ -190,18 +196,9 @@ function wear(ground: Ground, noise: Float32Array, rounds: number, head = 0) {
     let low = Number.POSITIVE_INFINITY;
     let high = Number.NEGATIVE_INFINITY;
     let cells = 0;
-    if (round === 0)
-      for (let at = 0; at < count; at++) {
-        const x = at % width;
-        const z = (at - x) / width;
-        const bump =
-          noise[(z & (NOISE_SIDE - 1)) * NOISE_SIDE + (x & (NOISE_SIDE - 1))];
-        routed[at] = bump;
-      }
-    // `routed` holds the bumps between the rounds.
     eachRow((from, to) => {
       for (let at = from; at < to; at++) {
-        const level = heights[at] + routed[at];
+        const level = heights[at] + bump[at];
         if (level < low) low = level;
         if (level > high) high = level;
         flow[at] = 1;
@@ -213,24 +210,25 @@ function wear(ground: Ground, noise: Float32Array, rounds: number, head = 0) {
     // From the highest to the lowest, by how high they are to within a bucket.
     const scale = (BUCKETS - 1) / Math.max(1e-6, high - low);
     const bucketOf = (at: number) =>
-      Math.floor((high - heights[at] - routed[at]) * scale + 1e-3);
+      Math.min(
+        BUCKETS - 1,
+        Math.max(0, Math.floor((high - heights[at] - bump[at]) * scale)),
+      );
     starts.fill(0);
     eachRow((from, to) => {
-      for (let at = from; at < to; at++)
-        starts[Math.min(BUCKETS - 1, Math.max(0, bucketOf(at))) + 1]++;
+      for (let at = from; at < to; at++) starts[bucketOf(at) + 1]++;
     });
     for (let n = 0; n < BUCKETS; n++) starts[n + 1] += starts[n];
     const order = new Uint32Array(cells);
     eachRow((from, to) => {
-      for (let at = from; at < to; at++)
-        order[starts[Math.min(BUCKETS - 1, Math.max(0, bucketOf(at)))]++] = at;
+      for (let at = from; at < to; at++) order[starts[bucketOf(at)]++] = at;
     });
     for (let n = 0; n < cells; n++) {
       const at = order[n];
       // What reaches the water or a tile is gone.
       if (still[at]) continue;
       const own = heights[at];
-      const level = own + routed[at];
+      const level = own + bump[at];
       let sum = 0;
       let slope = 0;
       let drop = 0;
@@ -242,7 +240,7 @@ function wear(ground: Ground, noise: Float32Array, rounds: number, head = 0) {
           slope = fall * far;
           drop = fall;
         }
-        const run = (level - heights[to] - routed[to]) * far;
+        const run = (level - heights[to] - bump[to]) * far;
         shares[way] = run > 0 ? run * run * run : 0;
         sum += shares[way];
       }

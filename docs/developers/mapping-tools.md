@@ -238,12 +238,12 @@ A picture with more pixels than the map's ground picture is refused, because no 
 
 ### Sculpt
 
-The Sculpt tool changes the height of the ground with a brush, which is round or has another shape. It can raise, lower, smooth and level it. It works on any map project, also on one with no heightmap. It needs a Min height and a Max height under Terrain, and the panel says which is missing.
+The Sculpt tool changes the height of the ground with a brush, which is round or has another shape. It can raise, lower, smooth, level and weather it. It works on any map project, also on one with no heightmap. It needs a Min height and a Max height under Terrain, and the panel says which is missing.
 
-1. Select the Sculpt tool, and then Raise, Lower, Smooth or Level.
+1. Select the Sculpt tool, and then Raise, Lower, Smooth, Level or Weather.
 2. Choose the [shape of the brush](#brush-shapes).
 3. Set the Radius of the brush in elmos. The slider goes from 8 to 1,000, and you can type more.
-4. Set the Strength from 1 to 100. It is how fast the ground moves. For Raise, Lower and Level, at 100 the ground in the middle of the brush moves by the Radius each second. At 100 Smooth goes over the ground 50 times a second.
+4. Set the Strength from 1 to 100. It is how fast the ground moves. For Raise, Lower and Level, at 100 the ground in the middle of the brush moves by the Radius each second. At 100 Smooth goes over the ground 50 times a second, and Weather does all it will do in one second.
 5. Hold the left mouse button down on the ground, and drag to sculpt along a line. The ground keeps moving while you hold the button, also when the pointer is still.
 
 Coilbox keeps the shape, the angle, the Radius and the Strength for your next project.
@@ -251,6 +251,8 @@ Coilbox keeps the shape, the angle, the Radius and the Strength for your next pr
 Smooth moves each height towards the mean of those round it, so it takes off spikes and softens cliffs.
 
 Level brings the ground to the height in the Height field. Type one, or hold Shift and click the ground to take its height. While Shift is held the ring closes in on the pointer. With the field empty, a stroke takes the height where it starts.
+
+[Weather](#weather) wears the ground as rain does.
 
 The ground moves most in the middle of the brush and not at all at its edge. It stops at Min height and Max height. To go further, change those under Terrain first. On a map with a heightmap that stretches the heightmap over the new range, so the ground that is there moves too. On a map with no heightmap the ground lies at Min height, so Lower works only on ground that you have raised. When a stroke stops at either one, the panel says which.
 
@@ -266,6 +268,27 @@ Paint as well lays a [material](#materials) on the ground that you sculpt, such 
 
 Coilbox keeps what you sculpt and paint in `.strokes/` in the project folder, which is not part of the map's package.
 
+#### Weather
+
+Weather makes smooth hills look natural. Rain cuts gullies into the slopes and carries the soil down, and the soil settles at the foot. Raise a few rough hills first, then weather them.
+
+- With the brush, hold the mouse button down on a hill. The ground stops at its natural depth, however long you hold the button. Press again to wear it further.
+- To do the whole map at once, set the Strength above Weather the whole map and select it. The 3D view shows a preview, and you can still change the Strength. Select Keep or Cancel in the bar at the bottom. Keep is one step for undo. Choosing another tool drops the preview, and so does any change of the ground.
+
+The same ground always gets the same gullies.
+
+Some ground keeps its shape:
+
+- Ground under water stays as it is, and the waterline does not move.
+- Terrain tiles keep their own heights, and ramps and paths stay on top.
+- Ground of up to 22.5 degrees never gets steeper than that, which a hovercraft with the engine's default `maxSlope` of 15 can climb. The flat top of a cliff stays flat.
+
+If a unit of your game climbs less than 22.5 degrees, look at the [Passable](#layers) layer after you select Keep.
+
+With Mirror what I place on, every side gets the same gullies. On a map whose sides differ, they are those of the side that wears most, so they can run across a slope on the others. Turn Mirror what I place off to weather such a map.
+
+Coilbox works out the weathering each time the ground changes, and a stroke starts only once that is done. The panel shows when it is at work. A 32 by 32 map can take half a minute if all of it is rough. More strokes of Weather do not have to wait for that.
+
 #### Brush shapes
 
 A shape says how far the ground moves at each place under the brush. The list shows each one from above. The ground moves furthest where the picture is white, and not at all where it is black.
@@ -279,7 +302,7 @@ A shape says how far the ground moves at each place under the brush. The list sh
 - Channels is raised land with stream beds cut into it.
 - Rock is broken into blocks with cracks between them.
 
-They look like this with Raise. Lower turns them upside down. Smooth and Level work fastest where the shape is highest.
+They look like this with Raise. Lower turns them upside down. Smooth, Level and Weather work fastest where the shape is highest.
 
 Every shape but Round has an Angle, clockwise in degrees. The list beside it says where the angle comes from:
 
