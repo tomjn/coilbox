@@ -433,7 +433,7 @@ describe("a map with paint", () => {
     expect(asked.patches).toEqual({
       ...{ folder: "/m", patches: [], paint: undefined },
       strokes: { order: ["clay", "rock"], paint: { "0,0": NAMES[3] } },
-      materials: [CLAY, ROCK],
+      materials: [CLAY, { ...ROCK, name: "Rock" }],
     });
     expect(m.stamped).toContain("/m/.materials/clay.png");
   });

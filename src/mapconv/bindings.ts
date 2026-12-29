@@ -1842,7 +1842,8 @@ export type MaterialKind =
 export interface GroundMaterials {
   /** The project's folder. */
   folder: string;
-  list: (Pick<Material, "id" | "picture" | "tileSize" | "angle"> & {
+  /** `name` is what the author sees it called, for the errors. */
+  list: (Pick<Material, "id" | "name" | "picture" | "tileSize" | "angle"> & {
     /** Where the ground detail follows the materials. */
     detail?: Detail;
   })[];

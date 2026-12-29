@@ -10,7 +10,6 @@ import {
 } from "../../materialLayers";
 import { materialLie } from "../../materialShader";
 import { PaintTexture, PLANES } from "./paintTexture";
-import { useTextures } from "./useTextures";
 
 /** The side of the picture of a cover's mean colour. No map has more squares than that. */
 const MEAN = 256;
@@ -199,8 +198,9 @@ export function useMaterialLayer(
 
   const over = materials && materials.cover >= 0 ? materials.cover : null;
   const picture = over === null ? null : (pictures?.[over] ?? null);
-  return useTextures(
-    (keep) => picture && keep(plain(meanColour(layerPixels(picture.image)))),
+  const under = useKept(
+    () => picture && plain(meanColour(layerPixels(picture.image))),
     [picture],
   );
+  return picture && under;
 }

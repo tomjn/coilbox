@@ -119,7 +119,7 @@ describe("what Compile and ground detail are given", () => {
       ...{ folder: "/m", cover: "sand", rulesOff: off },
       rules: { ...RULES_ON, seaBed: { ...RULES_ON.seaBed, on: false } },
       list: [SAND, ROCK].map(({ id, picture }) => ({
-        id,
+        ...{ id, name: id === "sand" ? "Sand" : "Rock" },
         picture,
         tileSize: 512,
         angle: 0,
