@@ -12,6 +12,7 @@ import {
   MousePointer2,
   Pickaxe,
   Ruler,
+  Shovel,
   Sun,
   TreePine,
   VectorSquare,
@@ -24,6 +25,7 @@ import { MeasureToolPanel } from "./MeasureToolPanel";
 import { MetalToolPanel } from "./MetalToolPanel";
 import { PatchToolPanel } from "./PatchToolPanel";
 import { PointToolPanel } from "./PointToolPanel";
+import { SculptToolPanel } from "./SculptToolPanel";
 import { SunToolPanel } from "./SunToolPanel";
 import { TileToolPanel } from "./TileToolPanel";
 
@@ -65,7 +67,7 @@ export const TOOL_GROUPS = [
 export interface MapTool {
   id: string;
   group: (typeof TOOL_GROUPS)[number]["id"];
-  /** The letter that picks the tool. S, G, A and C are kept for tools that change the
+  /** The letter that picks the tool. G, A and C are kept for tools that change the
    *  ground. */
   hotkey: string;
   label: string;
@@ -120,6 +122,20 @@ const patchesTool: MapTool = {
   },
   icon: ImagePlus,
   panel: PatchToolPanel,
+};
+
+const sculptTool: MapTool = {
+  id: "sculpt",
+  group: "ground",
+  hotkey: "S",
+  get label() {
+    return t`Sculpt`;
+  },
+  get what() {
+    return t`Hold the button down on the ground to raise or lower it.`;
+  },
+  icon: Shovel,
+  panel: SculptToolPanel,
 };
 
 const metalTool: MapTool = {
@@ -213,6 +229,7 @@ export const MAP_TOOLS: MapTool[] = [
   selectTool,
   tilesTool,
   patchesTool,
+  sculptTool,
   metalTool,
   pointsTool,
   featuresTool,

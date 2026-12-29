@@ -30,6 +30,7 @@ import { planOverlays, unusedFiles } from "./overlayPlan";
 import { largestSide, patchesOf } from "./patchEdits";
 import type { CutOff, Heights } from "./playability";
 import { kindOf } from "./pointKinds";
+import { SQUARE } from "./strokeHeights";
 import type { Join } from "./tileFit";
 import type { LookMismatch } from "./tileLook";
 import type { PatchFault } from "./usePatchArt";
@@ -54,7 +55,14 @@ export interface ProblemPlace {
   /** The panel section to open. */
   section?: ProblemSection;
   /** The map tool to pick up. */
-  tool?: "metal" | "features" | "startBoxes" | "tiles" | "patches" | "points";
+  tool?:
+    | "metal"
+    | "features"
+    | "startBoxes"
+    | "tiles"
+    | "patches"
+    | "sculpt"
+    | "points";
   /** The point overlay to select, by its place in the list. */
   overlay?: number;
   /** The point of that overlay to select and turn the camera to. */
@@ -112,6 +120,8 @@ export interface ProblemInputs {
   tileFaults?: TileFault[];
   /** The patches whose pictures cannot be read. */
   patchFaults?: PatchFault[];
+  /** Why a square of what was sculpted cannot be read, by its key. */
+  strokeFaults?: Record<string, string>;
   /** The joins of terrain tiles that do not fit, or only nearly do. */
   joins?: Join[];
   /** The worlds of terrain tiles that the map's settings do not suit. */
@@ -667,6 +677,25 @@ function patchProblems({ doc, patchFaults, sources, texture }: ProblemInputs) {
   return out;
 }
 
+/** One error for all that cannot be read of what was sculpted, at the first of it. Compile
+ *  stops for it. */
+function strokeProblems({ strokeFaults }: ProblemInputs): Problem[] {
+  const faults = Object.entries(strokeFaults ?? {});
+  if (faults.length === 0) return [];
+  const [[key, why]] = faults;
+  const [x, z] = key.split(",").map((at) => (Number(at) + 0.5) * SQUARE * 8);
+  return [
+    {
+      level: "error",
+      text: plural(faults.length, {
+        one: `A square of the sculpted ground cannot be read: ${why}`,
+        other: `# squares of the sculpted ground cannot be read: ${why}`,
+      }),
+      where: { tool: "sculpt", at: { x, z } },
+    },
+  ];
+}
+
 /** Where the map's settings are not those that its ground was painted for. */
 function lookProblems({
   doc,
@@ -845,6 +874,7 @@ export function findProblems(inputs: ProblemInputs): Problem[] {
     ...unfitSpotProblems(inputs),
     ...tileProblems(inputs),
     ...patchProblems(inputs),
+    ...strokeProblems(inputs),
     ...lookProblems(inputs),
     ...sizeProblems(inputs),
     ...settingProblems(inputs),

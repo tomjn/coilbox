@@ -42,6 +42,7 @@ export function useProblems({
   heightmapError,
   tileFaults,
   patchFaults,
+  strokeFaults,
   joins,
   looks,
   crossed,
@@ -68,6 +69,7 @@ export function useProblems({
   | "heightmapError"
   | "tileFaults"
   | "patchFaults"
+  | "strokeFaults"
   | "joins"
   | "looks"
   | "crossed"
@@ -266,6 +268,7 @@ export function useProblems({
           heightmapError,
           tileFaults,
           patchFaults,
+          strokeFaults,
           joins,
           looks,
           crossed,
@@ -293,6 +296,7 @@ export function useProblems({
     heightmapError,
     tileFaults,
     patchFaults,
+    strokeFaults,
     joins,
     looks,
     crossed,

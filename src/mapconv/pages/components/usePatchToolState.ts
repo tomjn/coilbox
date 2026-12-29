@@ -29,7 +29,7 @@ import {
 import type { Heights } from "../../playability";
 import type { Symmetry } from "../../symmetry";
 import { usePatchArt } from "../../usePatchArt";
-import { usePatchHeights } from "../../usePatchHeights";
+import { type Sculpted, usePatchHeights } from "../../usePatchHeights";
 import type { PatchToolState } from "./patchToolContext";
 import type { ProjectPictures } from "./projectPictures";
 import { usePatchEditing } from "./usePatchEditing";
@@ -68,6 +68,7 @@ export function usePatchToolState({
   whyNot,
   noHeights,
   ground,
+  sculpted,
   range,
   focusOn,
   addPicture,
@@ -94,6 +95,8 @@ export function usePatchToolState({
   noHeights: string | null;
   /** The heights without patches, or null while they are not known. */
   ground: Heights | null;
+  /** What was sculpted over the patches. */
+  sculpted: Sculpted;
   /** The map's Min height and Max height, which a new heightmap starts with. */
   range: { minHeight: number; maxHeight: number };
   /** Turn the camera to a place, to show this many elmos round it. */
@@ -129,6 +132,7 @@ export function usePatchToolState({
     patches: patches ?? NO_PATCHES,
     pictures: art.pictures,
     ground,
+    sculpted,
   });
   const faults = useMemo(
     () => [...art.faults, ...relief.faults],
@@ -304,6 +308,8 @@ export function usePatchToolState({
     reorder: (id, by) => change(reorderPatch(doc, id, by, map)),
     remove,
   };
-  const { heights, settled, live } = relief;
-  return { tool, texture: art.texture, heights, settled, live, faults };
+  const { heights, under, settled, live } = relief;
+  return {
+    ...{ tool, texture: art.texture, heights, under, settled, live, faults },
+  };
 }

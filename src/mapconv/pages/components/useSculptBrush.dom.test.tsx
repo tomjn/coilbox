@@ -1,0 +1,222 @@
+// @vitest-environment happy-dom
+/**
+ * The Sculpt tool's brush on the 3D view (issue #7354). The camera looks straight down at a
+ * map of 1024 by 1024, as `gestures.testhelper.ts` has it. Frames are run by hand.
+ */
+import { renderHook } from "@testing-library/react";
+import * as THREE from "three";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { MapScene3D } from "@/lib/mapScene";
+import { heightsOf } from "../../playability";
+import type { StrokeMoves } from "../../strokeHeights";
+import { withMoves } from "../../strokeHeights";
+import {
+  pixel,
+  pointer,
+  SCALE,
+  topDownView,
+  WORLD,
+} from "./gestures.testhelper";
+import { type SculptBrush, useSculptBrush } from "./useSculptBrush";
+
+let now = 0;
+let next: FrameRequestCallback | null = null;
+/** Runs a frame this many milliseconds after the last one. */
+const frame = (after: number) => {
+  now += after;
+  const run = next;
+  next = null;
+  run?.(now);
+};
+
+beforeEach(() => {
+  now = 1000;
+  next = null;
+  vi.spyOn(performance, "now").mockImplementation(() => now);
+  vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) => {
+    next = run;
+    return 1;
+  });
+  vi.stubGlobal("cancelAnimationFrame", () => {
+    next = null;
+  });
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  document.body.innerHTML = "";
+});
+
+const level = (word = 32768) =>
+  heightsOf(
+    { words: new Uint16Array(129 * 129).fill(word), width: 129, height: 129 },
+    -100,
+    100,
+  );
+
+function mount(change: Partial<SculptBrush> = {}) {
+  const { dom, camera } = topDownView();
+  const controls = { enabled: true };
+  const scene = new THREE.Scene();
+  const show = vi.fn();
+  const near = vi.fn();
+  const render = vi.fn();
+  const handle = {
+    renderer: { domElement: dom, getSize: (v: THREE.Vector2) => v.set(1, 1) },
+    ...{ camera, controls, scene, scale: SCALE, render },
+    heights: { width: 129, height: 129, show, near },
+  } as unknown as MapScene3D;
+  const ground = level();
+  const onStroke = vi.fn((_: StrokeMoves) => {});
+  const props: SculptBrush = {
+    ...{ handle, active: true, worldWidth: WORLD, worldHeight: WORLD },
+    ...{ symmetry: "none", heights: ground, under: ground, changes: null },
+    ...{ radius: 80, speed: 64, onStroke, ...change },
+  };
+  const hook = renderHook((p: SculptBrush) => useSculptBrush(p), {
+    initialProps: props,
+  });
+  const send = (type: string, x: number, z: number) =>
+    dom.dispatchEvent(pointer(type, pixel(x), pixel(z)));
+  /** How far the one stroke moved a sample, in elmos. */
+  const moved = (x: number, z: number) => {
+    expect(onStroke).toHaveBeenCalledTimes(1);
+    const all = withMoves(null, [onStroke.mock.calls[0][0]], ground);
+    return (all?.[(z / 8) * 129 + x / 8] ?? 0) / 64;
+  };
+  return {
+    ...{ hook, props, dom, controls, show, near, render, onStroke, ground },
+    ...{ send, moved, scene },
+  };
+}
+
+describe("a press that is held", () => {
+  it("raises the ground for as long as it is held, and keeps it as one stroke", () => {
+    const { send, controls, moved, show, onStroke, near } = mount();
+    send("pointerdown", 512, 512);
+    expect(controls.enabled).toBe(false);
+    frame(50);
+    frame(50);
+    expect(onStroke).not.toHaveBeenCalled();
+    expect(show).toHaveBeenCalledTimes(2);
+    expect(near).toHaveBeenLastCalledWith({
+      x: expect.closeTo(512, -1),
+      z: expect.closeTo(512, -1),
+    });
+    now += 25;
+    send("pointerup", 512, 512);
+    // 64 elmos a second for an eighth of one.
+    expect(moved(512, 512)).toBe(8);
+    expect(moved(512, 592)).toBe(0);
+    expect(controls.enabled).toBe(true);
+    expect(next).toBeNull();
+  });
+
+  it("lowers it below 0 a second", () => {
+    const { send, moved } = mount({ speed: -64 });
+    send("pointerdown", 512, 512);
+    now += 100;
+    send("pointerup", 512, 512);
+    expect(moved(512, 512)).toBeCloseTo(-6.4, 1);
+  });
+
+  it("does not make a spike of a pause of the page", () => {
+    const { send, moved } = mount();
+    send("pointerdown", 512, 512);
+    frame(5000);
+    send("pointerup", 512, 512);
+    expect(moved(512, 512)).toBeCloseTo(6.4, 1);
+  });
+
+  it("leaves no gap where the pointer went far in one frame", () => {
+    const { send, moved } = mount({ radius: 40 });
+    send("pointerdown", 200, 512);
+    frame(10);
+    send("pointermove", 800, 512);
+    frame(100);
+    send("pointerup", 800, 512);
+    const along = [240, 320, 400, 480, 560, 640, 720];
+    const heights = along.map((x) => moved(x, 512));
+    expect(Math.min(...heights)).toBeGreaterThan(0);
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(0.05);
+  });
+
+  it("does the same on the other side of a symmetry", () => {
+    const { send, moved, show } = mount({ symmetry: "eastWest" });
+    send("pointerdown", 200, 304);
+    frame(100);
+    // The two are far apart, so each is drawn by itself.
+    expect(show).toHaveBeenCalledTimes(2);
+    send("pointerup", 200, 304);
+    expect(moved(200, 304)).toBeGreaterThan(6);
+    expect(moved(824, 304)).toBe(moved(200, 304));
+  });
+});
+
+describe("a stroke that is given up", () => {
+  const start = () => {
+    const all = mount();
+    all.send("pointerdown", 512, 512);
+    frame(100);
+    all.show.mockClear();
+    return all;
+  };
+
+  it("puts the ground back on Escape, which the page does not hear", () => {
+    const { show, ground, onStroke, controls, send } = start();
+    const page = vi.fn();
+    window.addEventListener("keydown", page);
+    const pressEscape = () =>
+      document.body.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+      );
+    pressEscape();
+    expect(page).not.toHaveBeenCalled();
+    expect(show).toHaveBeenCalledTimes(1);
+    expect(show.mock.calls[0][0]).toBe(ground.words);
+    expect(controls.enabled).toBe(true);
+    send("pointerup", 512, 512);
+    expect(onStroke).not.toHaveBeenCalled();
+    // With no stroke it is the page's, which leaves the tool.
+    pressEscape();
+    expect(page).toHaveBeenCalledTimes(1);
+    window.removeEventListener("keydown", page);
+  });
+
+  it("ends when other ground comes in", () => {
+    const { hook, props, show, send, onStroke } = start();
+    const other = level(40000);
+    hook.rerender({ ...props, heights: other, under: other });
+    expect(show.mock.calls[0][0]).toBe(other.words);
+    send("pointerup", 512, 512);
+    expect(onStroke).not.toHaveBeenCalled();
+  });
+
+  it("ends with the tool, which gives the view back", () => {
+    const { hook, props, near, onStroke, scene, controls } = start();
+    hook.rerender({ ...props, active: false });
+    expect(near).toHaveBeenLastCalledWith(null);
+    expect(scene.getObjectByName("map-sculpt-brush")).toBeUndefined();
+    expect(controls.enabled).toBe(true);
+    expect(onStroke).not.toHaveBeenCalled();
+  });
+});
+
+it("starts nothing with a press that something else took", () => {
+  const { dom, send, onStroke, controls } = mount();
+  dom.addEventListener("pointerdown", (e) => e.preventDefault(), {
+    capture: true,
+  });
+  send("pointerdown", 512, 512);
+  expect(controls.enabled).toBe(true);
+  frame(100);
+  send("pointerup", 512, 512);
+  expect(onStroke).not.toHaveBeenCalled();
+});
+
+it("gives the fine grid back when the pointer leaves the view", () => {
+  const { send, near, dom } = mount();
+  send("pointermove", 512, 512);
+  dom.dispatchEvent(pointer("pointerleave", 0, 0));
+  expect(near).toHaveBeenLastCalledWith(null);
+});
