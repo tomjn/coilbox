@@ -1,5 +1,6 @@
 //! The copies of the pictures of patches that a project keeps in `.patches/` (issue #6655).
-//! A copy is named by what is in it, so a picture that is added twice is there once.
+//! A copy is named by what is in it, so a picture that is added twice is there once. The
+//! pictures of ground materials are kept in the same way (`materials.rs`).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -63,6 +64,29 @@ pub struct Added {
 ///
 /// Refuses a picture with more pixels than the ground, because no more than that can show.
 pub fn add(folder: &Path, source: &Path, ground: (u32, u32)) -> Result<Added, String> {
+    let (extension, read) = readable(source, ground)?;
+    let (width, height) = (read.width(), read.height());
+    drop(read);
+    let bytes =
+        std::fs::read(source).map_err(|e| format!("could not read {}: {e}", source.display()))?;
+    let picture = keep(folder, FOLDER, &bytes, &extension)?;
+    Ok(Added {
+        picture,
+        width,
+        height,
+    })
+}
+
+/// The picture at `source` and the extension of its name, for a map whose ground picture has
+/// `ground` pixels.
+///
+/// # Errors
+///
+/// As [`add`].
+pub(crate) fn readable(
+    source: &Path,
+    ground: (u32, u32),
+) -> Result<(String, image::DynamicImage), String> {
     let could_not = |e: &dyn std::fmt::Display| format!("could not read {}: {e}", source.display());
     let extension = source
         .extension()
@@ -78,20 +102,27 @@ pub fn add(folder: &Path, source: &Path, ground: (u32, u32)) -> Result<Added, St
         ));
     }
     // One that is damaged further in would stop Compile.
-    crate::open_source(source)?;
-    coilbox_portable::refuse_read_only(folder)?;
+    Ok((extension, crate::open_source(source)?))
+}
 
-    let bytes = std::fs::read(source).map_err(|e| could_not(&e))?;
-    let digest = Sha256::digest(&bytes);
+/// Puts the picture that is `bytes` in the folder `copies` of the project, and answers its
+/// path in the project with forward slashes.
+pub(crate) fn keep(
+    folder: &Path,
+    copies: &str,
+    bytes: &[u8],
+    extension: &str,
+) -> Result<String, String> {
+    coilbox_portable::refuse_read_only(folder)?;
+    let digest = Sha256::digest(bytes);
     let hash: String = digest.iter().map(|byte| format!("{byte:02x}")).collect();
-    let copies = folder.join(FOLDER);
     let mut n = 1;
     // A copy that was changed since is a patch's own, and stays as it is.
     let name = loop {
-        let name = file_name(&hash, n, &extension);
-        let path = copies.join(&name);
+        let name = file_name(&hash, n, extension);
+        let path = folder.join(copies).join(&name);
         if path.symlink_metadata().is_err() {
-            project_files::write(archive_root(folder), &path, &bytes)?;
+            project_files::write(archive_root(folder), &path, bytes)?;
             break name;
         }
         if !project_files::is_link(&path) && std::fs::read(&path).is_ok_and(|have| have == bytes) {
@@ -99,11 +130,7 @@ pub fn add(folder: &Path, source: &Path, ground: (u32, u32)) -> Result<Added, St
         }
         n += 1;
     };
-    Ok(Added {
-        picture: format!("{FOLDER}/{name}"),
-        width,
-        height,
-    })
+    Ok(format!("{copies}/{name}"))
 }
 
 /// A picture for the 3D view.
@@ -206,15 +233,15 @@ pub fn heights(folder: &Path, path: &str, cache: &Path) -> Result<Heights, Strin
     })
 }
 
-/// Deletes the copies in the project's `.patches/` that coilbox wrote and
+/// Deletes those in the folder `copies` of the project that coilbox wrote and
 /// `coilbox-map.json` does not name, and answers their names. This is for when a project is
 /// opened, because undo needs them until then.
 ///
 /// # Errors
 ///
 /// Deletes nothing where the document cannot be read.
-pub fn clean(folder: &Path) -> Result<Vec<String>, String> {
-    let copies = folder.join(FOLDER);
+pub fn clean(folder: &Path, copies: &str) -> Result<Vec<String>, String> {
+    let copies = folder.join(copies);
     if project_files::is_link(&copies) || !copies.is_dir() {
         return Ok(Vec::new());
     }
