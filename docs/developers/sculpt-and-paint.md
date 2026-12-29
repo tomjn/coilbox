@@ -72,9 +72,9 @@ The hill has cliffs all round, so nothing on the ground can get up yet.
 5. Under End, type 1000 in X, 1300 in Z and 260 in Height.
 6. Choose Soil in Material. Leave Side material at None.
 
-To see where units can go, select Passable above the stage. Then select the arrow beside it and pick a tank. You need a game installed for that, and the list has the names that game uses, such as MTANK3 in Beyond All Reason. The cliffs are coloured and the ramp is not. The lake is coloured too, but the water hides it until you turn off Water at the top right of the stage.
+To see where units can go, select Passable above the stage. Then select the arrow beside it and pick a tank. You need a game installed for that, and the list has the names that game uses, such as MTANK3 in Beyond All Reason. The cliffs are coloured and the ramp is not. The lake is coloured too, because it is too deep for a tank.
 
-Select Passable again to turn it off, and turn Water back on.
+Select Passable again to turn it off.
 
 ![The Passable layer on. The cliffs of the hill are coloured, with a clear gap where the ramp goes up, and the panel shows the ramp's Start and End.](/screenshots/sculpt-and-paint/04-ramp.jpg)
 
