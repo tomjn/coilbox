@@ -93,6 +93,26 @@ describe("useGroundPreview", () => {
     ]);
   });
 
+  it("asks for the textures again for a cover with the same path in another project", () => {
+    const material = builtInMaterial("grass", ".materials/grass.png");
+    const doc = coverWith(emptyMapDoc(), material);
+    const { rerender } = renderHook(
+      (folder: string) =>
+        useGroundPreview(defaultGroundDetail, {
+          ...{ heightmap: undefined, revision: "1", texture: "", outDir: "/m" },
+          ...{ minHeight: 0, maxHeight: 100, filesVersion: 0 },
+          materials: detailMaterials(doc, folder),
+        }),
+      { initialProps: "/one" },
+    );
+    rerender("/one");
+    rerender("/two");
+    expect(m.textures.map((a) => a.materials?.folder)).toEqual([
+      "/one",
+      "/two",
+    ]);
+  });
+
   it("asks with no tiles for a distribution of the author's", () => {
     show(
       {
