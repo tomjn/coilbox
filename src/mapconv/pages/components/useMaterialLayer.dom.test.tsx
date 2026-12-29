@@ -43,7 +43,7 @@ function setup(first: ShownMaterials) {
   const answers: (THREE.Texture | null)[] = [];
   const hook = renderHook(
     (materials: ShownMaterials | null) => {
-      const under = useMaterialLayer(stage, materials, null, 512, 512);
+      const under = useMaterialLayer(stage, materials, null, {}, 512, 512);
       answers.push(under);
       return under;
     },

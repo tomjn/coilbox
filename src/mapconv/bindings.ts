@@ -9,6 +9,7 @@ import type {
 } from "@/content/bindings";
 import type { groundChoices } from "./groundDetail";
 import type {
+  AutoGround,
   Detail,
   Landform,
   MapFeature,
@@ -391,8 +392,8 @@ export const mcCompile = defineCommand<
      */
     patches?: PlacedPatches;
     /**
-     * With a cover, `coilbox-materials-ground.png`, the author's texture covered with that
-     * material, is written into `folder`. The tiles and the patches go over it.
+     * With a cover or rules, `coilbox-materials-ground.png`, the author's texture with those
+     * materials on it, is written into `folder`. The tiles and the patches go over it.
      */
     materials?: GroundMaterials;
     /**
@@ -1848,6 +1849,10 @@ export interface GroundMaterials {
   })[];
   /** The id of the one that covers the author's ground picture. */
   cover?: string;
+  /** The rules of Automatic ground over it. Only those that do something are on. */
+  rules?: AutoGround;
+  /** The squares where the rules are kept off, by the names of their files. */
+  rulesOff?: Squares;
 }
 
 /** Small pictures of coilbox's own materials, under `coilbox://mapconvthumb/`. */

@@ -7,6 +7,7 @@ import { createContext, useContext } from "react";
 
 import type { PaintShape } from "../../brushShapes";
 import type { ShapeChoice } from "../../brushStamps";
+import type { RuleName } from "../../mapDoc";
 import type { MaterialsState } from "../../useMaterials";
 
 /** What is kept of the brush between projects. */
@@ -25,10 +26,18 @@ export const FIRST_PAINT_BRUSH: SavedPaintBrush = {
   strength: 100,
 };
 
+/** What the brush does: lay a material down, take paint away, or keep a rule of Automatic
+ *  ground off and let it back in. */
+export type PaintWay = "paint" | "erase" | "keepOff" | "letIn";
+
 export interface PaintToolState {
-  /** Whether the brush takes paint away. */
-  erases: boolean;
-  setErases: (erases: boolean) => void;
+  way: PaintWay;
+  setWay: (way: PaintWay) => void;
+  /** The rule that it keeps off or lets in. */
+  rule: RuleName;
+  setRule: (rule: RuleName) => void;
+  /** The rules that can be chosen, which are those that show on the ground. */
+  rules: readonly RuleName[];
   /** The id of the material that the brush lays down. */
   material: string;
   setMaterial: (id: string) => void;
@@ -48,8 +57,11 @@ export interface PaintToolState {
 }
 
 const NONE: PaintToolState = {
-  erases: false,
-  setErases: () => {},
+  way: "paint",
+  setWay: () => {},
+  rule: "slopes",
+  setRule: () => {},
+  rules: [],
   material: "",
   setMaterial: () => {},
   only: null,

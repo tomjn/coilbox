@@ -130,6 +130,8 @@ export function useGroundPreview(
   const kinds = JSON.stringify([
     own?.materials?.cover,
     own?.materials?.list.map(({ id, detail }) => [id, detail]),
+    own?.materials?.rules,
+    own?.materials?.rulesOff,
     own?.painted,
   ]);
   const [weights, setWeights] = useState<Weights | null>(null);

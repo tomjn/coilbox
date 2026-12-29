@@ -17,6 +17,17 @@ export interface ShownMaterials {
   /** That of the material in each plane of the paint, or -1 for one that cannot be shown. Empty
    *  where the ground is not painted. */
   planes: readonly number[];
+  /** The rules of Automatic ground, or absent where none is on. */
+  rules?: ShownRules;
+}
+
+export interface ShownRules {
+  /** The number in the list of the material of each of `RULES`, or -1 for one that is off. */
+  materials: readonly number[];
+  /** The angles where Slopes starts and where it covers fully, in degrees. */
+  slopes: readonly [number, number];
+  /** The greatest height and the steepest ground of Shore, in elmos and in degrees. */
+  shore: readonly [number, number];
 }
 
 /**

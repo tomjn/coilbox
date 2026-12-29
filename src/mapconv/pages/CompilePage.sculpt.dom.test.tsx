@@ -28,6 +28,7 @@ import {
   vi,
 } from "vitest";
 import type { HeightWords } from "../heightGrid";
+import { HEIGHTS_DELAY_MS } from "../heightsDelay";
 import type { Landform, MapDoc, Ramp } from "../mapDoc";
 import { Stroke } from "../strokeHeights";
 import CompilePage from "./CompilePage";
@@ -432,6 +433,9 @@ describe("what Compile is given", () => {
   it("is what it was for a project that is not sculpted, also with the tool on", async () => {
     await setup();
     expect(await compile()).toBeUndefined();
+    // A file of heights would be asked for once the ground that the brush has sat still.
+    await waitFor(() => expect(m.brush?.heights).toBeTruthy());
+    await act(() => new Promise((done) => setTimeout(done, HEIGHTS_DELAY_MS)));
     expect(m.heightFile).not.toHaveBeenCalled();
     expect(m.read).not.toHaveBeenCalled();
   });

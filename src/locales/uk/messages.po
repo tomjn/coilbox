@@ -2926,6 +2926,11 @@ msgstr "{count, plural, one {# зона} few {# зони} many {# зон} other 
 msgid "{count, plural, one {A square of the painted ground cannot be read: {why}} other {# squares of the painted ground cannot be read: {why}}}"
 msgstr "{count, plural, one {Не вдалося прочитати # квадрат пофарбованої землі: {why}} few {Не вдалося прочитати # квадрати пофарбованої землі: {why}} many {Не вдалося прочитати # квадратів пофарбованої землі: {why}} other {Не вдалося прочитати # квадрата пофарбованої землі: {why}}}"
 
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "{count, plural, one {A square of where Automatic ground is kept off cannot be read: {why}} other {# squares of where Automatic ground is kept off cannot be read: {why}}}"
+msgstr "{count, plural, one {Не вдалося прочитати # квадрат, де виключено автоматичну землю: {why}} few {Не вдалося прочитати # квадрати, де виключено автоматичну землю: {why}} many {Не вдалося прочитати # квадратів, де виключено автоматичну землю: {why}} other {Не вдалося прочитати # квадрата, де виключено автоматичну землю: {why}}}"
+
 #: src/blueprint/OffGridNote.tsx
 #, fuzzy
 msgid "{count, plural, one {Building {places} is saved off the build grid. It is drawn where the engine will build it.} other {Buildings {places} are saved off the build grid. They are drawn where the engine will build them.}}"
@@ -14985,6 +14990,11 @@ msgstr ""
 msgid "Automatic backup"
 msgstr "Автоматична резервна копія"
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Automatic ground"
+msgstr "Автоматична земля"
+
 #: src/campaign/pages/components/MediaPlayer.tsx
 #, fuzzy
 msgid "Autoplay"
@@ -22224,6 +22234,11 @@ msgstr "Не вдалося зберегти точки металу, гейзе
 msgid "Couldn't split the piece"
 msgstr ""
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Couldn't turn on Automatic ground for the map."
+msgstr "Не вдалося ввімкнути автоматичну землю для карти."
+
 #: src/lego/pages/components/SymmetryPopover.tsx
 #: src/uberstress/pages/HistoryPage.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
@@ -25505,6 +25520,7 @@ msgstr "Еліпсоїд"
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/AutoGroundSection.tsx
 #: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
@@ -28704,6 +28720,11 @@ msgctxt "complete"
 msgid "Full"
 msgstr "Повністю"
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Full at"
+msgstr "Повністю від"
+
 #: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Full frontier (default)"
@@ -29581,6 +29602,11 @@ msgstr "Перевизначення гравітації"
 #, fuzzy
 msgid "Gray"
 msgstr "Сірий"
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Greatest height"
+msgstr "Найбільша висота"
 
 #: src/i18n/frameStrings.ts
 #: src/mapconv/pages/components/ImageScatterFields.tsx
@@ -32276,6 +32302,11 @@ msgstr "Розмір інтерфейсу"
 msgid "Internal name"
 msgstr "Внутрішня назва"
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Into the water"
+msgstr "Углиб води"
+
 #: src/campaign/media.ts
 #, fuzzy
 msgid "intro cutscene"
@@ -33127,6 +33158,11 @@ msgstr "Залишити"
 #, fuzzy
 msgid "Keep a copy of your whole engine config, and put it back."
 msgstr "Збережіть копію всієї конфігурації рушія і відновіть її."
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Keep a rule off"
+msgstr "Виключити правило"
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy
@@ -34213,6 +34249,11 @@ msgstr "Довжина має бути більшою за 0."
 #, fuzzy
 msgid "Let go of all of it (Esc)"
 msgstr "Відпустити все (Esc)"
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Let it back in"
+msgstr "Повернути правило"
 
 #: src/multiplayer/battles/HostZerokBattlePopover.tsx
 #, fuzzy
@@ -36214,6 +36255,11 @@ msgstr "Підбір гравців знаходить вам пару й зап
 msgid "Matchup"
 msgstr "Протистояння"
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Material"
+msgstr "Матеріал"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PaintToolPanel.tsx
@@ -38130,6 +38176,7 @@ msgid "Needs a Max height, under Terrain."
 msgstr "Потрібна «Макс. висота» в розділі «Рельєф»."
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/AutoGroundSection.tsx
 #, fuzzy
 msgid "Needs a Min height and a Max height, under Terrain."
 msgstr "Потрібні «Мін. висота» і «Макс. висота» в розділі «Рельєф»."
@@ -42362,6 +42409,11 @@ msgstr "Вимкнено за замовчуванням, тож файл, як�
 msgid "Off unless you turn it on. When it is on, Coilbox reads the game and map files on this computer, makes pictures of the units and maps inside them, and sends those pictures to the hub under your account, with your name on them. It can also send what it measured about a map, such as its size, its height range and where players start."
 msgstr "Вимкнено, доки ви не ввімкнете. Коли ввімкнено, Coilbox читає файли ігор і мап на цьому комп’ютері, створює зображення юнітів і мап із них і надсилає ці зображення в хаб від вашого облікового запису з вашим іменем. Також він може надсилати те, що виміряв на мапі, наприклад її розмір, діапазон висот і стартові позиції гравців."
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Off while Paint the sea floor is on, under Sky and light."
+msgstr "Вимкнено, поки ввімкнено «Малювати морське дно» в розділі «Небо та світло»."
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Off, a unit can fire out of the transport carrying it (its firebase) without exploding early. Useful for marines shooting from inside a bunker."
@@ -42587,6 +42639,11 @@ msgstr "на надто крутому для нього схилі, буршт�
 #, fuzzy
 msgid "On hub"
 msgstr "У хабі"
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "On land"
+msgstr "На суші"
 
 #: src/lego/banking.ts
 #, fuzzy
@@ -50187,6 +50244,11 @@ msgstr "Руль напрямку"
 msgid "Rudder follows turns"
 msgstr "Руль напрямку йде за поворотами"
 
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Rule"
+msgstr "Правило"
+
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #, fuzzy
 msgid "Rule (optional)"
@@ -51331,6 +51393,12 @@ msgstr "Море"
 #, fuzzy
 msgid "sea and sand"
 msgstr "море й пісок"
+
+#: src/mapconv/pages/components/ruleText.ts
+#, fuzzy
+msgctxt "rule for the ground"
+msgid "Sea bed"
+msgstr "Морське дно"
 
 #: src/mapconv/pages/components/SeaLevelControl.tsx
 #, fuzzy
@@ -53210,6 +53278,12 @@ msgstr "Крамниця"
 msgid "Shore"
 msgstr "Берег"
 
+#: src/mapconv/pages/components/ruleText.ts
+#, fuzzy
+msgctxt "rule for the ground"
+msgid "Shore"
+msgstr "Берег"
+
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -54282,6 +54356,12 @@ msgstr "Схил, прямий"
 #, fuzzy
 msgid "Slope, two opposite corners"
 msgstr "Схил, два протилежні кути"
+
+#: src/mapconv/pages/components/ruleText.ts
+#, fuzzy
+msgctxt "rule for the ground"
+msgid "Slopes"
+msgstr "Схили"
 
 #: src/content/replayMapView/timelineKeys.ts
 #, fuzzy
@@ -55637,6 +55717,11 @@ msgstr "Створює профіль дистрибуції з поточних
 msgid "Starts a paused game again, in single player only."
 msgstr "Знімає гру з паузи, лише в одиночній грі."
 
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Starts at"
+msgstr "Починається від"
+
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
 msgid "starts at {value}"
@@ -55753,6 +55838,11 @@ msgstr "Залишається вертикальним"
 #, fuzzy
 msgid "steady load"
 msgstr "стале навантаження"
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "Steepest ground"
+msgstr "Найкрутіша земля"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
@@ -59538,6 +59628,11 @@ msgstr "Мапа має власні клавіші, щоб перебирати
 #, fuzzy
 msgid "The map has lava, so it needs a heightmap, a Min height and a Max height to be compiled."
 msgstr "Мапа має лаву, тож для компіляції їй потрібні карта висот, «Мін. висота» і «Макс. висота»."
+
+#: src/mapconv/pages/components/AutoGroundSection.tsx
+#, fuzzy
+msgid "The map has no ground under water."
+msgstr "На карті немає землі під водою."
 
 #: src/runlite/mapRun.ts
 #, fuzzy

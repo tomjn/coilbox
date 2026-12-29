@@ -66,9 +66,14 @@ export interface MapScene3D {
   /** The paint on the ground. Absent where the view has none and no brush to put it there. */
   paint?: {
     /** Shows a part of these squares, in values of 4 elmos from the north west. New paint
-     *  through the preview's props replaces it. Draws no frame. */
-    show: (squares: ReadonlyMap<string, Uint8Array>, rect: HeightRect) => void;
-    /** Goes back to the paint of the props. Draws no frame. */
+     *  through the preview's props replaces it. `rulesOff` is for squares of where the rules
+     *  of Automatic ground are kept off, and those of paint stay. Draws no frame. */
+    show: (
+      squares: ReadonlyMap<string, Uint8Array>,
+      rect: HeightRect,
+      of?: "paint" | "rulesOff",
+    ) => void;
+    /** Goes back to what the props have of both. Draws no frame. */
     drop: () => void;
   };
   /** Have the sea past the map begin round another area, for a map drawn larger than it is.

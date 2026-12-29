@@ -33,6 +33,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
 import { setViewsHeld } from "@/lib/viewHold";
 import { createLiveHeights } from "../../liveHeights";
+import type { ShownMaterials } from "../../materialLayers";
 import { WATER_NAME } from "../../minimapRender";
 import { heightsOf } from "../../playability";
 import { MapPreview3D } from "./MapPreview3D";
@@ -848,6 +849,100 @@ it("covers the ground with a material, and turns it without a new texture", asyn
   await waitFor(() =>
     expect(ground().defines).not.toHaveProperty("GROUND_COVER"),
   );
+  vi.restoreAllMocks();
+});
+
+it("lays the rules, with where they are kept off and the shore in one layer after the paint", async () => {
+  vi.spyOn(TextureLoader.prototype, "loadAsync").mockImplementation(
+    async () => new Texture<HTMLImageElement>(),
+  );
+  gl.copy.mockClear();
+  const image = { width: 512, height: 512 } as HTMLImageElement;
+  const pictures = [{ image, width: 512, height: 512 }];
+  const list = [{ tileSize: 256, angle: 0 }];
+  const rules: ShownMaterials["rules"] = {
+    ...{ materials: [0, -1, 0], slopes: [35, 45], shore: [12, 20] },
+  };
+  let scene: MapScene3D | null = null;
+  const view = (
+    more: Partial<Parameters<typeof MapPreview3D>[0]>,
+    planes: number[] = [],
+    own: ShownMaterials["rules"] | null = rules,
+  ) => (
+    <PersistentStoreProvider storage={memoryStorage()}>
+      <MapPreview3D
+        heightWords={HEIGHTS}
+        textureSrc="ground"
+        materials={{
+          pictures,
+          list,
+          cover: -1,
+          planes,
+          ...(own && { rules: own }),
+        }}
+        minHeight={-20}
+        maxHeight={300}
+        worldWidth={1024}
+        worldHeight={1024}
+        showSky={false}
+        showClouds={false}
+        stillWater
+        onScene={(h) => {
+          scene = h;
+        }}
+        {...more}
+      />
+    </PersistentStoreProvider>
+  );
+  const handle = () => scene as MapScene3D | null;
+  const ground = () => handle()?.terrain?.material as MeshStandardMaterial;
+  /** The corner and the layer of each part that was written, and its first value. The same
+   *  array holds the next part. */
+  const parts: unknown[][] = [];
+  gl.copy.mockImplementation((from, _, __, to) => {
+    const { width, height, data } = from.image;
+    parts.push([...to.toArray(), width, height, [...data.slice(0, 4)]]);
+  });
+  const written = () => parts.splice(0);
+  const near = new Uint8Array(256 * 256);
+  near[130] = 9;
+  near[128 * 256] = 7;
+  const { rerender } = render(view({ shoreNear: near }));
+  await waitFor(() => expect(ground()?.defines).toHaveProperty("GROUND_RULES"));
+  expect(ground().defines).not.toHaveProperty("GROUND_PAINT");
+  // Only the squares with a shore. The first value of the second is not at it.
+  expect(written()).toEqual([
+    [128, 0, 0, 128, 128, [0, 0, 0, 0]],
+    [0, 128, 0, 128, 128, [0, 0, 0, 7]],
+  ]);
+  const missing = missingUniforms();
+  await waitFor(() => expect(ground().map).not.toBeNull());
+  expect(missing(ground())).toEqual([]);
+
+  const rulesOff = new Map([["0,1", new Uint8Array(128 * 128).fill(200)]]);
+  rerender(view({ shoreNear: near, rulesOff }));
+  await waitFor(() =>
+    expect(written()).toEqual([[0, 128, 0, 128, 128, [200, 0, 0, 7]]]),
+  );
+  // A stroke of the brush leaves the shore, and is put back when it is given up.
+  const rect = { x0: 130, z0: 0, x1: 132, z1: 1 };
+  handle()?.paint?.show(new Map(), rect, "rulesOff");
+  expect(written()).toEqual([[130, 0, 0, 2, 1, [0, 0, 0, 9]]]);
+  handle()?.paint?.drop();
+  expect(written()).toHaveLength(1);
+
+  // Paint has the first layers.
+  rerender(view({ shoreNear: near, rulesOff }, [0]));
+  await waitFor(() => expect(ground().defines?.GROUND_PAINT).toBe(1));
+  expect(written().map(([x, z, layer]) => [x, z, layer])).toEqual([
+    [0, 128, 1],
+    [128, 0, 1],
+  ]);
+  rerender(view({}, [0], null));
+  await waitFor(() =>
+    expect(ground().defines).not.toHaveProperty("GROUND_RULES"),
+  );
+  gl.copy.mockReset();
   vi.restoreAllMocks();
 });
 

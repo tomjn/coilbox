@@ -7,6 +7,7 @@ import {
   Activity,
   AlertCircle,
   Archive,
+  Blend,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -75,6 +76,7 @@ import { cn } from "@/lib/utils";
 import { focusCamera, focusDistance, worldToScene } from "@/placement/scene";
 import { describeExit } from "@/play/crash";
 import { useUndoRedoKeys } from "@/workshop/history";
+import { hasWet, workingRules } from "../autoGround";
 import {
   type CompileOpts,
   type CompressionType,
@@ -201,6 +203,7 @@ import {
   groundMaterials,
   paintedMaterials,
   paintWith,
+  withRulesOff,
 } from "../materialEdits";
 import { materialName } from "../materialText";
 import {
@@ -311,6 +314,7 @@ import { MIRROR_SETTING, MirrorProvider } from "../useMirror";
 import { useMirrorPreview } from "../useMirrorPreview";
 import { useProblems } from "../useProblems";
 import { useProjectTiles } from "../useProjectTiles";
+import { useShore } from "../useShore";
 import { useStrokes } from "../useStrokes";
 import { useTileGround, useTileHeightFile } from "../useTileGround";
 import { shownWorld, type World, worldOf } from "../worlds";
@@ -326,6 +330,7 @@ import {
   SourceMapsOptions,
   useImageFilters,
 } from "./components/AdvancedOptions";
+import { AutoGroundSection } from "./components/AutoGroundSection";
 import { BarLabel, BarTip } from "./components/BarTip";
 import { BoxToolProvider } from "./components/boxToolContext";
 import { FeatureGameButton } from "./components/FeatureGameButton";
@@ -1051,7 +1056,7 @@ export default function CompilePage() {
     return { folder: docFolder, picture, vents, marks };
   }
 
-  /** What Compile puts on the ground: its cover, the tiles, the patches, the marks, the look and the
+  /** What Compile puts on the ground: its cover, the rules over that, the tiles, the patches, the marks, the look and the
    *  names of the features. */
   function placedGround() {
     const tiles = placedTiles();
@@ -1062,7 +1067,7 @@ export default function CompilePage() {
     return {
       tiles: tiles && { ...tiles, paint },
       patches: placedPatches(),
-      materials: coverMaterials(mapDoc.doc, docFolder),
+      materials: coverMaterials(mapDoc.doc, docFolder, rules),
       ventMark: ventMark && { ...ventMark, ...(paint && { paint }) },
       tileLook,
       tileFeatures: placedNames(),
@@ -1092,7 +1097,7 @@ export default function CompilePage() {
         outDir,
         folder: docFolder,
         tiles: doc.tiles ?? [],
-        materials: groundMaterials(doc, docFolder),
+        materials: groundMaterials(doc, docFolder, rules),
         patches: patchesOf(doc),
         strokes: placedStrokes(doc),
         ...(doc.landforms && { landforms: doc.landforms }),
@@ -1267,7 +1272,7 @@ export default function CompilePage() {
           tiles: ground.tiles.tiles,
           blend: ground.tiles.blend,
         },
-        detail: detailMaterials(mapDoc.doc, docFolder),
+        detail: detailMaterials(mapDoc.doc, docFolder, rules),
         at: new Date(),
       };
       setResult(compiled);
@@ -2141,10 +2146,12 @@ export default function CompilePage() {
     revision: `${pickId}|${filesVersion}`,
     strokes: mapDoc.doc.strokes,
     samples,
-    change: ({ heights, painted }) => {
-      const { doc } = mapDoc;
-      const sculpted = heights ? withStrokes(doc, heights) : doc;
-      changeDoc(painted ? paintWith(sculpted, painted) : sculpted);
+    change: ({ heights, painted, rulesOff }) => {
+      let { doc } = mapDoc;
+      if (heights) doc = withStrokes(doc, heights);
+      if (painted) doc = paintWith(doc, painted);
+      if (rulesOff) doc = withRulesOff(doc, rulesOff);
+      changeDoc(doc);
     },
   });
   // What the Paint tool lays down.
@@ -2915,6 +2922,21 @@ export default function CompilePage() {
     width: textureInfo?.width ?? 0,
     height: textureInfo?.height ?? 0,
   });
+  // The rules that show on the ground. They cannot be worked out without its heights.
+  const { autoGround, materials: ownMaterials } = mapDoc.doc;
+  const floorIsPainted = seaFloor !== null;
+  const needsHeights =
+    !Number.isFinite(authorMin) || !Number.isFinite(authorMax);
+  const rules = useMemo(
+    () =>
+      needsHeights
+        ? undefined
+        : workingRules(
+            { autoGround, materials: ownMaterials } as MapDoc,
+            floorIsPainted,
+          ),
+    [autoGround, ownMaterials, floorIsPainted, needsHeights],
+  );
   // What the ground can be covered with, under the tiles and the patches.
   const materials = useMaterials({
     folder: docFolder,
@@ -2924,6 +2946,7 @@ export default function CompilePage() {
     height: textureInfo?.height ?? 0,
     doc: mapDoc.doc,
     order: sculpted.painted.order,
+    rules,
     brush: tool.id === "paint" ? paintMaterial : null,
     change: changeDoc,
     whyNot: !docFolder
@@ -3010,6 +3033,7 @@ export default function CompilePage() {
     setChoice: setPaintChoice,
     material: paintMaterial,
     materials,
+    rules,
     ground: sculpted,
     whyNot: materials.whyNot,
   });
@@ -3021,6 +3045,19 @@ export default function CompilePage() {
     raised && !authorHeights.error
       ? { heights: raisedStill, error: null, words: raisedStill?.words }
       : authorHeights;
+  const shoreNear = useShore({
+    folder: docFolder,
+    heights: sourceHeights.heights,
+    shore: rules?.shore.on ? rules.shore : null,
+  });
+  // Only asked for where the author is told so.
+  const isDry = useMemo(
+    () =>
+      autoGround?.seaBed.on === true &&
+      sourceHeights.heights !== null &&
+      !hasWet(sourceHeights.heights),
+    [autoGround?.seaBed.on, sourceHeights.heights],
+  );
   // The Sea level control is given words and a range of the same ground. With words from
   // before it sat still, its limits are wrong, and a key press jumps to one.
   const seaWords =
@@ -3040,7 +3077,8 @@ export default function CompilePage() {
     strokes,
     landforms: mapDoc.doc.landforms,
     level: flat !== null,
-    settled: raisedStill,
+    // A tool that only looks at the ground asks for no file.
+    settled: raised ? raisedStill : null,
   });
   // Make symmetric: its preview on the view, then the `-sym` copies (#6103).
   const make = useMakeSymmetric({
@@ -3497,8 +3535,9 @@ export default function CompilePage() {
       detailMaterials(
         { strokes: allStrokes, materials: allMaterials } as MapDoc,
         docFolder,
+        rules,
       ),
-    [allStrokes, allMaterials, docFolder],
+    [allStrokes, allMaterials, docFolder, rules],
   );
   const groundPreview = useGroundPreview(groundDetail, {
     heightmap: raised ? tileFile?.path : heightSource.path,
@@ -3986,6 +4025,7 @@ export default function CompilePage() {
     materialFaults: materials.faults,
     strokeFaults: sculpted.damaged,
     paintFaults: sculpted.paintDamaged,
+    rulesFaults: sculpted.rulesDamaged,
     joins: tileTool.joins,
     looks: lookMismatch,
     crossed,
@@ -4408,6 +4448,8 @@ export default function CompilePage() {
                         seaFloor={seaFloor}
                         materials={materials.shown}
                         groundPaint={sculpted.painted.squares}
+                        rulesOff={sculpted.rulesOff}
+                        shoreNear={shoreNear}
                         liveHeights={patchTool.live}
                         everyHeight
                         texturePath={maintexture}
@@ -4921,6 +4963,20 @@ export default function CompilePage() {
                     />
                   </Section>
                   <Section
+                    title={t`Automatic ground`}
+                    icon={Blend}
+                    {...section("autoGround")}
+                  >
+                    <AutoGroundSection
+                      doc={mapDoc.doc}
+                      materials={materials}
+                      floorIsPainted={floorIsPainted}
+                      isDry={isDry}
+                      needsHeights={needsHeights}
+                      disabled={running}
+                    />
+                  </Section>
+                  <Section
                     title={t`Ground detail`}
                     icon={Grid3x3}
                     {...section("groundDetail")}
@@ -5026,11 +5082,12 @@ export default function CompilePage() {
                         onChange={changeAdvanced}
                         disabled={running}
                         // Compile has the same default for a map with patches, a
-                        // painted sea floor, a cover or paint.
+                        // painted sea floor, a cover, a rule or paint.
                         hasTiles={
                           hasTiles ||
                           patchesOf(mapDoc.doc).length > 0 ||
                           cover !== undefined ||
+                          rules !== undefined ||
                           isPainted(mapDoc.doc) ||
                           seaFloor !== null
                         }

@@ -1,6 +1,6 @@
 /**
  * What the author sculpted (issue #7354) and painted (#7360) on the map that is open: the
- * squares the document names, read from the project's `.strokes/`, and the strokes that are
+ * squares the document names, and where the rules of Automatic ground are kept off (#7359), read from the project's `.strokes/`, and the strokes that are
  * still to be written.
  *
  * A stroke shows at once. Its squares are written first and the document changes after, so
@@ -24,6 +24,8 @@ import {
   orderWith,
   type Painted,
   type PaintMoves,
+  type PaintSquares,
+  rulesOffAs,
   withPaint,
 } from "./groundPaint";
 import type { Material, Strokes } from "./mapDoc";
@@ -42,21 +44,23 @@ const NONE: Squares = {};
 const NO_MOVES: StrokeMoves = new Map();
 const NO_ORDER: readonly string[] = [];
 
-/** The kinds of squares that are read here. */
-type Kind = Exclude<StrokeKind, "rulesOff">;
-const KINDS: readonly Kind[] = ["heights", "paint"];
+const KINDS: readonly StrokeKind[] = ["heights", "paint", "rulesOff"];
 
 /** Squares of every kind in one list, by "kind column,row". */
 type All = Record<string, string>;
 const named = (of: string, key: string) => `${of} ${key}`;
-const allOf = ({ heights = NONE, paint = NONE }: Strokes): All =>
+const allOf = ({
+  heights = NONE,
+  paint = NONE,
+  rulesOff = NONE,
+}: Strokes): All =>
   Object.fromEntries(
-    Object.entries({ heights, paint }).flatMap(([of, squares]) =>
+    Object.entries({ heights, paint, rulesOff }).flatMap(([of, squares]) =>
       Object.entries(squares).map(([key, name]) => [named(of, key), name]),
     ),
   );
 /** Those of one kind, by their keys. */
-const only = (of: Kind, all: Readonly<Record<string, string>>): Squares =>
+const only = (of: StrokeKind, all: Readonly<Record<string, string>>): Squares =>
   Object.fromEntries(
     Object.entries(all).flatMap(([one, value]) => {
       const [kind, key] = one.split(" ");
@@ -73,8 +77,12 @@ interface Ground {
   /** How far each height is changed. Null while none is. */
   heights: Int32Array | null;
   paint: Painted;
+  /** Where the rules are kept off. */
+  rulesOff: PaintSquares;
 }
-const BARE: Ground = { heights: null, paint: NO_PAINT };
+const BARE: Ground = {
+  ...{ heights: null, paint: NO_PAINT, rulesOff: NO_PAINT.squares },
+};
 
 /** What was read of the document's squares. */
 interface Held {
@@ -97,6 +105,7 @@ export interface NewStrokes {
   heights?: Squares;
   /** The paint, and the material that the stroke laid down, or null for none. */
   painted?: { squares: Squares; order: string[]; material: Material | null };
+  rulesOff?: Squares;
 }
 
 /** A stroke of paint, with its material as the project has it. */
@@ -117,6 +126,8 @@ interface Waiting {
   moves: StrokeMoves;
   /** What it paints. */
   paint?: PaintLaid;
+  /** Where it keeps a rule off, or lets it back in. */
+  rules?: PaintMoves;
   /** Does it, where it is not a stroke. */
   step?: () => void;
 }
@@ -132,10 +143,13 @@ function withWaiting(
     waiting.map((one) => one.moves).filter((moves) => moves.size > 0),
     map,
   );
-  let { paint } = ground;
-  for (const one of waiting)
+  let { paint, rulesOff } = ground;
+  for (const one of waiting) {
     if (one.paint) paint = withPaint(paint, one.paint.moves);
-  return { heights, paint };
+    if (one.rules)
+      rulesOff = withPaint(rulesOffAs(rulesOff), one.rules).squares;
+  }
+  return { heights, paint, rulesOff };
 }
 
 /** What still waits once the stroke before it was not kept. The undo that was meant for that
@@ -172,6 +186,10 @@ export interface SculptedGround {
   painted: Painted;
   /** Whether the document's squares of paint have been read. */
   paintReady: boolean;
+  /** Where the rules are kept off, with the strokes that are not written yet. */
+  rulesOff: PaintSquares;
+  /** Whether the document's squares of that have been read. */
+  rulesReady: boolean;
   /** Whether a stroke is being written, or something waits for one. */
   saving: boolean;
   /** Whether an undo waits, so that there will be something to redo. */
@@ -180,6 +198,8 @@ export interface SculptedGround {
   damaged: Record<string, string>;
   /** Those of paint. */
   paintDamaged: Record<string, string>;
+  /** Those of where the rules are kept off. */
+  rulesDamaged: Record<string, string>;
   /** Why the last stroke was not kept. */
   error: string | null;
   /** Adds a stroke, and answers what `changes` is with it. That is another array once
@@ -187,6 +207,8 @@ export interface SculptedGround {
   add: (moves: StrokeMoves) => Int32Array | null;
   /** Adds a stroke of paint. */
   paint: (stroke: PaintLaid) => void;
+  /** Adds a stroke that keeps a rule off or lets it back in. */
+  keepOff: (moves: PaintMoves) => void;
   /** Takes away all that was sculpted. */
   clear: () => void;
   /** Runs `step` once every stroke made before it is in the document, which is at once
@@ -233,26 +255,26 @@ type Names = Record<string, string | null>;
 /** Writes squares and answers their names, where one with nothing in it has none. */
 async function writeSquares(
   folder: string,
-  { heights = [], paint = [] }: { [kind in Kind]?: Values },
-): Promise<Record<Kind, Names>> {
-  const names: Record<Kind, Names> = { heights: {}, paint: {} };
-  const texts: { [kind in Kind]?: Squares } = {};
-  for (const [of, squares] of [
-    ["heights", heights],
-    ["paint", paint],
-  ] as const)
-    for (const [key, square] of squares) {
+  values: { [kind in StrokeKind]?: Values },
+): Promise<Record<StrokeKind, Names>> {
+  const names: Record<StrokeKind, Names> = {
+    ...{ heights: {}, paint: {}, rulesOff: {} },
+  };
+  const texts: { [kind in StrokeKind]?: Squares } = {};
+  for (const of of KINDS)
+    for (const [key, square] of values[of] ?? []) {
       names[of][key] = null;
       if (!square) continue;
       const { buffer, byteOffset, byteLength } = square;
       const text = toBase64(new Uint8Array(buffer, byteOffset, byteLength));
       texts[of] = { ...texts[of], [key]: text };
     }
-  if (!hasAny(texts.heights) && !hasAny(texts.paint)) return names;
+  if (!KINDS.some((of) => hasAny(texts[of]))) return names;
   const written = await mcWriteStrokes({ folder, ...texts });
   return {
     heights: { ...names.heights, ...written.heights },
     paint: { ...names.paint, ...written.paint },
+    rulesOff: { ...names.rulesOff, ...written.rulesOff },
   };
 }
 
@@ -383,19 +405,25 @@ export function useStrokes({
         ([one]) => one in want && !stale.includes(one),
       );
       const { ground } = held.current;
-      const staleOf = (of: Kind) =>
+      const staleOf = (of: StrokeKind) =>
         stale.flatMap((one): [string, ArrayBuffer | undefined][] => {
           const [kind, key] = one.split(" ");
           return kind === of ? [[key, found.read.get(one)]] : [];
         });
       const heights = staleOf("heights");
-      const squares = new Map(ground.paint.squares);
-      const paint = staleOf("paint");
-      for (const [key, bytes] of paint) {
-        if (bytes) squares.set(key, new Uint8Array(bytes));
-        else squares.delete(key);
-      }
-      const isSame = paint.length === 0 && !otherOrder;
+      /** The squares of bytes with those that were read. */
+      const bytesOf = (of: "paint" | "rulesOff", before: PaintSquares) => {
+        const read = staleOf(of);
+        if (read.length === 0) return before;
+        const squares = new Map(before);
+        for (const [key, bytes] of read) {
+          if (bytes) squares.set(key, new Uint8Array(bytes));
+          else squares.delete(key);
+        }
+        return squares;
+      };
+      const squares = bytesOf("paint", ground.paint.squares);
+      const isSame = squares === ground.paint.squares && !otherOrder;
       held.current = {
         of,
         revision,
@@ -419,6 +447,7 @@ export function useStrokes({
             : hasAny(strokes?.paint)
               ? { order, squares }
               : NO_PAINT,
+          rulesOff: bytesOf("rulesOff", ground.rulesOff),
         },
       };
       show();
@@ -430,9 +459,10 @@ export function useStrokes({
       const after = withWaiting(before, [one], samples);
       const keys = [...one.moves.keys()];
       const painted = [...(one.paint?.moves.amounts.keys() ?? [])];
+      const kept = [...(one.rules?.amounts.keys() ?? [])];
       try {
         await cleaned();
-        const { heights, paint } = await writeSquares(folder, {
+        const { heights, paint, rulesOff } = await writeSquares(folder, {
           heights: keys.map((key) => [
             key,
             squareOf(after.heights, key, samples),
@@ -441,6 +471,7 @@ export function useStrokes({
             key,
             after.paint.squares.get(key) ?? null,
           ]),
+          rulesOff: kept.map((key) => [key, after.rulesOff.get(key) ?? null]),
         });
         // Taken away meanwhile.
         if (!isOpen() || pending.current[0] !== one) return;
@@ -451,6 +482,9 @@ export function useStrokes({
             (key) => there.heights?.[key] !== strokes?.heights?.[key],
           ) ||
           painted.some((key) => there.paint?.[key] !== strokes?.paint?.[key]) ||
+          kept.some(
+            (key) => there.rulesOff?.[key] !== strokes?.rulesOff?.[key],
+          ) ||
           (one.paint && !sameOrder(there.order ?? NO_ORDER, order))
         )
           return;
@@ -469,17 +503,22 @@ export function useStrokes({
               material: one.paint.material,
             },
           }),
+          ...(one.rules && {
+            rulesOff: renamed(there.rulesOff ?? NONE, rulesOff),
+          }),
         };
         const own = held.current;
         const written = [
           ...keys.map((key) => named("heights", key)),
           ...painted.map((key) => named("paint", key)),
+          ...kept.map((key) => named("rulesOff", key)),
         ];
         held.current = {
           ...own,
           names: allOf({
             heights: renamed(only("heights", own.names), heights),
             paint: renamed(only("paint", own.names), paint),
+            rulesOff: renamed(only("rulesOff", own.names), rulesOff),
           }),
           damaged: Object.fromEntries(
             Object.entries(own.damaged).filter(
@@ -504,7 +543,7 @@ export function useStrokes({
   }, [folder, ready, of, samples, revision, strokes, turn]);
 
   const wait = useCallback(
-    (stroke: Pick<Waiting, "moves" | "paint">) => {
+    (stroke: Pick<Waiting, "moves" | "paint" | "rules">) => {
       if (!samples) return;
       const one: Waiting = { of, kind: "change", ...stroke };
       pending.current = [...pending.current, one];
@@ -523,6 +562,10 @@ export function useStrokes({
   );
   const paint = useCallback(
     (stroke: PaintLaid) => wait({ moves: NO_MOVES, paint: stroke }),
+    [wait],
+  );
+  const keepOff = useCallback(
+    (rules: PaintMoves) => wait({ moves: NO_MOVES, rules }),
     [wait],
   );
   const inTurn = useCallback((kind: StepKind, step: () => void) => {
@@ -584,12 +627,12 @@ export function useStrokes({
 
   const isRead = held.current.of === of;
   /** Whether what the document has of a kind has been read. */
-  const has = (of: Kind) =>
+  const has = (of: StrokeKind) =>
     !hasAny(strokes?.[of]) || (isRead && hasAny(only(of, held.current.names)));
   const ground = isRead ? shown.current : BARE;
   const faults = isRead ? held.current.damaged : NONE;
-  const [damaged, paintDamaged] = useMemo(
-    () => [only("heights", faults), only("paint", faults)],
+  const [damaged, paintDamaged, rulesDamaged] = useMemo(
+    () => KINDS.map((of) => only(of, faults)),
     [faults],
   );
   return {
@@ -597,10 +640,12 @@ export function useStrokes({
     ready: has("heights"),
     painted: ground.paint,
     paintReady: has("paint"),
+    rulesOff: ground.rulesOff,
+    rulesReady: has("rulesOff"),
     saving: isRead && pending.current.length > 0,
     undoing: isRead && pending.current.some((one) => one.kind === "undo"),
-    ...{ damaged, paintDamaged },
+    ...{ damaged, paintDamaged, rulesDamaged },
     error,
-    ...{ add, paint, clear, inTurn, remake },
+    ...{ add, paint, keepOff, clear, inTurn, remake },
   };
 }

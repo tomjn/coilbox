@@ -44,7 +44,7 @@ If either side is more than 64 map size units, New project warns you that the ma
 Under Start from, choose one of these. Generated land is chosen the first time, and the one you chose last after that.
 
 - Image files starts from a ground picture you already have. Pick it under Texture. Each side must be a multiple of 1024 pixels, and New project says which size is nearest if yours is not. Pick a Heightmap too if you have one. Without one the ground is flat until you pick one under Terrain.
-- Blank map starts from flat ground of one colour. Type the Width and Height in map size units as even numbers, the Ground colour and the Ground height above the sea. Its Min height is 400 elmos below the ground and its Max height is 400 above it, so you can dig and raise it with the [Sculpt](#sculpt) tool.
+- Blank map starts from flat ground of one colour. Type the Width and Height in map size units as even numbers, the Ground colour and the Ground height above the sea. Its Min height is 400 elmos below the ground and its Max height is 400 above it, so you can dig and raise it with the [Sculpt](#sculpt) tool. [Automatic ground](#automatic-ground) is on, so the ground you shape gets rock, sand and a sea bed by itself.
 - Generated land makes hills, valleys and sea for you, with a preview beside the form. Choose the Planet, the Land layout, a Seed, and how high the Highest ground and how deep the Deepest sea are.
 - Total Annihilation or TA: Kingdoms map starts from a map in your own copy of either game. See [Turn a Total Annihilation map into a Recoil map](import-ta-map.md) for the steps, and for what comes across and what does not.
 
@@ -211,7 +211,9 @@ Erase takes paint away with the same brush, and the ground under it shows again.
 
 One stroke is one step for undo. Press Escape during a stroke to give it up. With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetry), and by a Ring too.
 
-Paint lies over your ground picture, the cover from Materials, terrain tiles, a painted sea floor and patches. Marks at metal spots, vents and points stay on top. It stays where it is on the map when you move a tile or a patch under it. Map size, a copy of the map and Make symmetric do not take the paint along yet.
+Paint lies over your ground picture, the cover from Materials, [Automatic ground](#automatic-ground), terrain tiles, a painted sea floor and patches. Marks at metal spots, vents and points stay on top. It stays where it is on the map when you move a tile or a patch under it. Map size, a copy of the map and Make symmetric do not take the paint along yet.
+
+Keep a rule off and Let it back in work on [Automatic ground](#keep-a-rule-off) with the same brush.
 
 If you change the Tile size, the Angle or the Ground detail of a material, all ground that is painted with it changes. A map can be painted with 16 materials. After that the list has only those.
 
@@ -537,10 +539,11 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Other settings lists every other `mapinfo.lua` setting, so you can change one without editing the file.
 - Ground texture is the main texture, the minimap and the mip levels. Make from the 3D view makes a 1024 pixel minimap from the stage, With features or without.
 - Materials covers the map with a picture that repeats, such as grass or sand. See [Materials](#materials).
+- Automatic ground puts rock on slopes, sand at the shore and a sea bed under water. See [Automatic ground](#automatic-ground).
 - Ground detail chooses the small detail textures repeated over the ground up close, each with a tile size and strength. You can also bring your own detail distribution, normal map and specular map. Write ground detail turns them into the DDS files the engine reads. A terrain tile can carry its own distribution, which is then used where the tile shows, unless you brought one of your own.
 - Source maps is the type map, vegetation map, shine map and features file. A shine map says where the ground shines like metal: white shines most and black does not shine. Compile makes `maps/coilbox_shine.dds` from it and the ground picture, so bright plates shine more than rust and dark seams. A terrain tile on top shines only if its world is Metal and it is above the water. A patch shines where the ground under it does. Clear the field to have no shine. The 3D view does not show it.
 - Output is the output folder and the output name, which is the file name of the `.smf` and `.smt`. Another output folder changes only where the map is written. What you placed stays in the project's own folder, and Mapping projects opens the project with the folder you chose. If that folder has no `mapinfo.lua`, coilbox starts the new one from the one it wrote last, or from the project's own. Files that you added under Files stay in the old folder. If the folder belongs to another project too, or is not there, the panel says so. Coilbox does not compile into a chosen folder that is missing.
-- Compression tuning is the compression type, Threshold, Compare count and Blur the texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles, patches, a painted sea floor, a cover from Materials or paint. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
+- Compression tuning is the compression type, Threshold, Compare count and Blur the texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles, patches, a painted sea floor, a cover from Materials, a rule of Automatic ground or paint. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
 
 Select the question mark beside a field to read what it does. Many also have Learn more, which opens the matching page of the Spring mapping wiki, and name the option that the compiler has for the field.
 
@@ -553,7 +556,7 @@ To cover the ground with one:
 1. Open Materials in the panel.
 2. Choose a material under Cover the whole map. The 3D view shows it at once.
 
-The cover stays until you choose another one or None. It goes over your ground picture and under everything else: terrain tiles, a painted sea floor, patches and marks. A part of your picture that is clear, so that the map has a hole there, stays a hole.
+The cover stays until you choose another one or None. It goes over your ground picture and under everything else: [Automatic ground](#automatic-ground), terrain tiles, a painted sea floor, patches and marks. A part of your picture that is clear, so that the map has a hole there, stays a hole.
 
 Select a material in the list to change it:
 
@@ -568,6 +571,45 @@ Add material takes a PNG, BMP, TGA, JPEG or TIFF. It works best with a picture m
 Coilbox keeps a copy of each material that you use, add or change in `.materials/` in the project folder, which is not part of the map's package. So you can move the project to another computer, and a later coilbox with another Sand does not change your map. A copy that you no longer use stays until you next open the project, so that undo works. If a copy that covers the map or is painted on it cannot be read, the problems list names it and Compile stops.
 
 Compile writes the covered ground to `coilbox-materials-ground.png` and leaves your own picture as it is. It does not use your mip levels on a covered map, because they show the ground without the cover.
+
+### Automatic ground
+
+Automatic ground lays materials by the shape of the land. It has three rules, under Automatic ground in the panel. Each has a switch, a material and its own numbers, but for Sea bed, which has no numbers.
+
+| Rule | Where it lays its material | Material at first |
+|---|---|---|
+| Slopes | On steep ground | Rock |
+| Shore | On both sides of the waterline | Sand |
+| Sea bed | Under water | Seabed |
+
+All three are on in a new Blank map. They are off in any other project until you turn them on. The rules need a Min height and a Max height under Terrain, because they go by the height above the water.
+
+Slopes has two angles, from 0 for level ground to 90:
+
+- Starts at is where the material begins to show. It is 30 at first.
+- Full at is where nothing else shows. It is 40 at first. The further the two are apart, the softer the edge.
+
+Shore has four numbers:
+
+- On land and Into the water are how far it reaches from the waterline along the ground, in elmos. It fades out over the second half of that. Both are 64 at first.
+- Greatest height is how far above the water it goes, in elmos. It is 16 at first.
+- Steepest ground is the angle where it stops. It is 32 at first, so a cliff at the sea has no sand.
+
+Sea bed fades in from the waterline and covers the ground fully from 4 elmos deep. It is off while Paint the sea floor is on, under Sky and light, because that covers the same ground. The section also says when the map has no ground under water.
+
+Where rules meet, Shore covers Sea bed, and Slopes covers both. All three lie on your ground picture or the cover from Materials. Terrain tiles, a painted sea floor, patches, paint and marks lie over them.
+
+The rules follow the land. When you sculpt, place a patch with heights, add a ramp or move the sea level, the 3D view shows the change. Rock and the sea bed follow a stroke of the Sculpt brush while you make it. Sand follows when the stroke has ended.
+
+Ground detail follows the materials of the rules. Compile writes the ground to `coilbox-materials-ground.png`, as it does for a cover, and does not use your mip levels then.
+
+#### Keep a rule off
+
+1. Select the [Paint](#paint) tool, and then Keep a rule off.
+2. Choose the rule. Only those that are on can be chosen.
+3. Set the brush as for paint, and drag over the ground.
+
+Let it back in does the opposite. With a Strength below 100 the rule stays there in part. Each stroke is one step for undo, and Mirror what I place on copies it to the other side. The area belongs to its place on the map, and stays if you turn the rule off and on again. Map size, a copy of the map and Make symmetric do not take it along yet.
 
 ### Make the map larger or smaller
 
