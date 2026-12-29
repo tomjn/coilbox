@@ -379,6 +379,37 @@ describe("the tool rail", () => {
     expect(screen.queryByText("Stamp tool panel")).toBeNull();
   });
 
+  it("shows the settings of a tool that is chosen, and leaves the focus (issue #7417)", () => {
+    const scrolled: [string, unknown][] = [];
+    const real = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element, how) {
+      if (this.id.startsWith("compile-")) scrolled.push([this.id, how]);
+    };
+    try {
+      setup();
+      const top = ["compile-tool", { block: "start" }];
+      expect(scrolled).toEqual([]);
+      const stamp = button(/^Stamp$/);
+      stamp.focus();
+      fireEvent.click(stamp);
+      expect(scrolled).toEqual([top]);
+      expect(document.activeElement).toBe(stamp);
+      // Something changed in the panel.
+      fireEvent.click(panel().getByRole("heading", { name: "Map options" }));
+      expect(scrolled).toEqual([top]);
+      fireEvent.click(button(/^Select$/));
+      expect(scrolled).toEqual([top]);
+      fireEvent.keyDown(document.body, { key: "M" });
+      expect(document.querySelector("#compile-tool h2")?.textContent).toBe(
+        "Metal",
+      );
+      expect(scrolled).toEqual([top, top]);
+      expect(document.activeElement).toBe(stamp);
+    } finally {
+      Element.prototype.scrollIntoView = real;
+    }
+  });
+
   it("undoes and redoes a dragged start position", async () => {
     setup();
     fireEvent.click(panel().getByRole("heading", { name: "Start positions" }));
