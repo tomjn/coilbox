@@ -30,6 +30,7 @@ mod mapinfo;
 mod mapinfo_read;
 mod mapinfo_settings;
 mod mapinfo_write;
+mod materials;
 mod metal_image;
 mod metal_layout;
 mod minimap;
@@ -3499,8 +3500,52 @@ async fn mc_read_patch_heights<R: Runtime>(
 /// `coilbox-map.json` does not name. Returns `{ removed }`.
 #[tauri::command]
 async fn mc_clean_patches(folder: PathBuf) -> CliResult {
-    blocking_json(move || patch_files::clean(&folder).map(|removed| json!({ "removed": removed })))
-        .await
+    blocking_json(move || {
+        patch_files::clean(&folder, patch_files::FOLDER)
+            .map(|removed| json!({ "removed": removed }))
+    })
+    .await
+}
+
+/// `mc_built_in_materials` draws small pictures of coilbox's own ground materials. Returns
+/// `{ pictures }`, the name of each under the thumbnail cache by its kind.
+#[tauri::command]
+async fn mc_built_in_materials<R: Runtime>(app: AppHandle<R>) -> CliResult {
+    let cache = thumb_cache_dir(&app);
+    blocking_json(move || {
+        let cache = cache.ok_or("no cache directory to write the pictures to")?;
+        materials::small(&cache).map(|pictures| json!({ "pictures": pictures }))
+    })
+    .await
+}
+
+/// `mc_add_material` puts a picture in the project's `.materials/`, for a map whose ground
+/// picture is `width` by `height`. It is the one at `source`, or coilbox's own of the kind
+/// `built_in`. Returns `patch_files::Added`.
+#[tauri::command]
+async fn mc_add_material(
+    folder: PathBuf,
+    source: Option<PathBuf>,
+    built_in: Option<materials::Kind>,
+    width: u32,
+    height: u32,
+) -> CliResult {
+    blocking_json(move || match (source, built_in) {
+        (Some(source), None) => materials::add(&folder, &source, (width, height)),
+        (None, Some(kind)) => materials::add_built_in(&folder, kind),
+        _ => Err("A material is a picture or one of coilbox's own.".into()),
+    })
+    .await
+}
+
+/// `mc_clean_materials` deletes the pictures in the project's `.materials/` that
+/// `coilbox-map.json` does not name. Returns `{ removed }`.
+#[tauri::command]
+async fn mc_clean_materials(folder: PathBuf) -> CliResult {
+    blocking_json(move || {
+        patch_files::clean(&folder, materials::FOLDER).map(|removed| json!({ "removed": removed }))
+    })
+    .await
 }
 
 /// `mc_write_strokes` writes squares of sculpted heights into the project's `.strokes/`.
@@ -3723,6 +3768,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_read_patch,
             mc_read_patch_heights,
             mc_clean_patches,
+            mc_built_in_materials,
+            mc_add_material,
+            mc_clean_materials,
             mc_write_strokes,
             mc_read_strokes,
             mc_clean_strokes,
