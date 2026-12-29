@@ -92,6 +92,9 @@ export function usePathEditing(opts: PathEditing): void {
     let press: {
       pointer: number;
       at: ScreenPoint;
+      /** What a click is worked out from, so that a hand that is not steady does not move
+       *  it. */
+      down: PointerEvent;
       /** What it is on, or null for the ground, where a drag turns the view. */
       on: { id: string; part: PathPart; from: MapPoint } | null;
       travelled: boolean;
@@ -181,6 +184,7 @@ export function usePathEditing(opts: PathEditing): void {
       press = {
         pointer: event.pointerId,
         at: { x: event.clientX, y: event.clientY },
+        down: event,
         on: part && from && { ...part, from },
         ...{ travelled: false, ground: heights },
       };
@@ -196,6 +200,8 @@ export function usePathEditing(opts: PathEditing): void {
      *  it, as the start positions' drag does, means it was not for the tool. */
     const onDownTaken = (event: PointerEvent) => {
       if (event.defaultPrevented) press = null;
+      // The camera has seen the press, and waits until this is no click.
+      else if (press) handle.controls.enabled = false;
     };
 
     const onMove = (event: PointerEvent) => {
@@ -211,9 +217,12 @@ export function usePathEditing(opts: PathEditing): void {
         } else dom.style.cursor = partAt(event) ? "grab" : "crosshair";
         return;
       }
-      if (!isClick(press.at, { x: event.clientX, y: event.clientY }))
+      const { on } = press;
+      if (!isClick(press.at, { x: event.clientX, y: event.clientY })) {
         press.travelled = true;
-      const { on, travelled } = press;
+        if (!on) handle.controls.enabled = true;
+      }
+      const { travelled } = press;
       if (!travelled || !on) return;
       dom.style.cursor = "grabbing";
       const to = groundUnder(event, pointerOnGroundOrEdge);
@@ -249,7 +258,7 @@ export function usePathEditing(opts: PathEditing): void {
 
     const onUp = (event: PointerEvent) => {
       if (!press || event.button !== 0) return;
-      const { on, travelled } = press;
+      const { on, travelled, down } = press;
       release();
       if (drag) {
         const done = drag;
@@ -257,7 +266,7 @@ export function usePathEditing(opts: PathEditing): void {
         dom.style.cursor = "grab";
         latest.current.onDrag(null);
         latest.current.onDrop(done);
-      } else if (!travelled) click(event, on ? on.part : null);
+      } else if (!travelled) click(down, on ? on.part : null);
     };
 
     const stop = () => {
@@ -279,7 +288,7 @@ export function usePathEditing(opts: PathEditing): void {
           return true;
         }
         // Letting go of the button is no click any more.
-        press = null;
+        release();
         return latest.current.onEscape();
       });
       if (press || keyTaken(event.target)) return;

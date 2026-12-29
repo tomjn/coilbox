@@ -125,6 +125,7 @@ export function useBoxEditing(opts: BoxEditing): void {
     let press: {
       pointer: number;
       at: ScreenPoint;
+      down: PointerEvent;
       /** What a drag from here does. Null turns the view. */
       drag:
         | { kind: "move"; handle: BoxHandle; to: MapPoint | null }
@@ -220,6 +221,7 @@ export function useBoxEditing(opts: BoxEditing): void {
       press = {
         pointer: event.pointerId,
         at: here,
+        down: event,
         drag: null,
         travelled: false,
       };
@@ -246,7 +248,12 @@ export function useBoxEditing(opts: BoxEditing): void {
      *  taken it, as the start positions' drag does, means it was not for the
      *  tool. */
     const onDownTaken = (event: PointerEvent) => {
-      if (!event.defaultPrevented || press?.drag?.kind === "move") return;
+      if (!event.defaultPrevented) {
+        // The camera has seen the press, and waits until this is no click.
+        if (press) handle.controls.enabled = false;
+        return;
+      }
+      if (press?.drag?.kind === "move") return;
       press = null;
       handle.controls.enabled = true;
     };
@@ -258,8 +265,11 @@ export function useBoxEditing(opts: BoxEditing): void {
           !latest.current.drawing && handleAt(here) ? "grab" : "crosshair";
         return;
       }
-      if (!isClick(press.at, here)) press.travelled = true;
       const { drag } = press;
+      if (!isClick(press.at, here)) {
+        press.travelled = true;
+        if (!drag) handle.controls.enabled = true;
+      }
       if (!press.travelled || !drag) return;
       const to = groundPoint(event);
       if (!to) return;
@@ -311,8 +321,7 @@ export function useBoxEditing(opts: BoxEditing): void {
       press = null;
       if (!begun) return;
       release(event.pointerId);
-      const here = { x: event.clientX, y: event.clientY };
-      const { drag, travelled } = begun;
+      const { drag, travelled, at, down } = begun;
       if (drag?.kind === "move") {
         dom.style.cursor = "grab";
         latest.current.onPreview(null);
@@ -326,7 +335,7 @@ export function useBoxEditing(opts: BoxEditing): void {
         if (corners) latest.current.onRectangle(corners);
         return;
       }
-      if (event.button === 0) click(event, here);
+      if (event.button === 0) click(down, at);
     };
 
     const stop = () => {
@@ -343,6 +352,7 @@ export function useBoxEditing(opts: BoxEditing): void {
         if (!press?.drag) {
           // Letting go of the button is no click any more.
           press = null;
+          handle.controls.enabled = true;
           return latest.current.onEscape();
         }
         stop();

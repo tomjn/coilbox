@@ -262,6 +262,7 @@ describe("drawing", () => {
     expect(savedPaths()[0]).toMatchObject({
       ...{ kind: "path", curved: true, mode: "change", amount: 0 },
       ...{ name: "Path 1", width: 160, side: 64 },
+      rough: { strength: 0, size: 160 },
       points: [
         { x: 160, z: 160, height: 50 },
         { x: 360, z: 160, height: 50 },
@@ -397,6 +398,23 @@ describe("a point", () => {
       expect(savedPaths()[0].points[1]).toEqual({ x: 360, z: 300, height: 80 }),
     );
   });
+});
+
+it("goes with the sea level while it raises the ground", async () => {
+  await open(path());
+  const [terrain] = screen.getAllByRole("button", { name: /^Terrain/ });
+  fireEvent.click(terrain);
+  const sea = await screen.findByRole("slider", { name: "Sea level" });
+  sea.focus();
+  fireEvent.keyDown(sea, { key: "ArrowRight" });
+  await waitFor(() => expect(saved()?.landforms).toBeTruthy());
+  const by = m.view.minHeight ?? 0;
+  expect(by).not.toBe(0);
+  const heights = savedPaths()[0].points.map(({ height }) => height);
+  expect(heights).toEqual([50 + by, 50 + by, 50 + by]);
+  expect(savedPaths()[0].amount).toBe(path().amount);
+  fireEvent.click(button("Undo"));
+  await waitFor(() => expect(savedPaths()).toEqual([path()]));
 });
 
 it("has the numbers of the path in the panel", async () => {

@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
 import { layLandforms } from "../../landforms";
-import type { Ramp } from "../../mapDoc";
+import type { Path, Ramp } from "../../mapDoc";
 import { heightsOf } from "../../playability";
 import type { StrokeMoves } from "../../strokeHeights";
 import { heightOn, withMoves } from "../../strokeHeights";
@@ -405,6 +405,24 @@ describe("a stroke on a ramp", () => {
     send("pointerup", 512, 512);
     expect(moved(512, 512)).toBeGreaterThan(6);
     expect(props.onCovered).toHaveBeenCalledWith("ramp");
+  });
+
+  it.each([
+    ["change", null],
+    ["level", "path"],
+    ["follow", "path"],
+    ["none", null],
+  ] as const)("says of a path that is on %s: %s", (mode, said) => {
+    const over: Path = {
+      ...{ id: "p", kind: "path", curved: false, mode, width: 64, side: 0 },
+      points: [ramp.from, ramp.to],
+      ...{ amount: 20, height: 30, rough: { strength: 0, size: 64, seed: 1 } },
+    };
+    const { send, props } = mount({ ...withRamp(), landforms: [over] });
+    send("pointerdown", 512, 512);
+    frame(100);
+    send("pointerup", 512, 512);
+    expect(props.onCovered).toHaveBeenCalledWith(said);
   });
 
   it("says nothing of a ramp that is elsewhere", () => {

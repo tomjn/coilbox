@@ -38,7 +38,7 @@ export const NEW_PATH = {
   ...{ curved: true, mode: "change", amount: 0, height: 0 },
   ...{ width: 160, side: 64 },
 } as const satisfies Partial<Path>;
-const NEW_ROUGH = { strength: 0, size: 64 };
+const NEW_ROUGH = { strength: 0, size: 160 };
 /** How many rough edges there are to get one of. */
 const SEEDS = 65536;
 
