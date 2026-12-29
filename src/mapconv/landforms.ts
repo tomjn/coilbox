@@ -6,6 +6,7 @@
 
 import type { HeightRect } from "@/lib/mapScene";
 import type { Landform, MapPoint, Path, Ramp } from "./mapDoc";
+import { type Heights, heightsOf } from "./playability";
 import { addRect, STEP } from "./strokeHeights";
 
 /** The longest piece of a path, in elmos. */
@@ -181,7 +182,7 @@ const samplesIn = (
 };
 
 /** How far from the middle of a path its share can reach. */
-const pathReach = ({ width, side, rough, points }: Path) =>
+export const pathReach = ({ width, side, rough, points }: Path) =>
   Math.max(width, ...points.map((point) => point.width ?? width)) / 2 +
   side +
   rough.strength;
@@ -269,13 +270,13 @@ function visitPath(
   const across = rect.x1 - rect.x0;
   const count = across * (rect.z1 - rect.z0);
   // The nearest place of each sample: how far it is, squared, how far along the path, the
-  // span and the side of it.
+  // span and how far beside it.
   const near = new Float64Array(count).fill(Infinity);
   const along = new Float64Array(count);
   const spanOf = new Int32Array(count);
-  const left = new Uint8Array(count);
+  const beside = new Float64Array(count);
   const reach = pathReach(path);
-  for (const { from, to, length, start, span } of pieces) {
+  for (const [n, { from, to, length, start, span }] of pieces.entries()) {
     const box = samplesIn(
       [
         Math.min(from.x, to.x) - reach,
@@ -302,7 +303,12 @@ function visitPath(
         near[at] = away;
         along[at] = start + length * t;
         spanOf[at] = span;
-        left[at] = dx * pz - dz * px < 0 ? 1 : 0;
+        const cross = dx * pz - dz * px;
+        // Round an end of the path it goes evenly through 0, or the edge would step there.
+        const isEnd =
+          (n === 0 && t === 0) || (n === pieces.length - 1 && t === 1);
+        const d = Math.sqrt(away);
+        beside[at] = isEnd ? cross / length : cross < 0 ? -d : d;
       }
   }
   const { mode, side, rough, amount, height, flip = false } = path;
@@ -313,7 +319,7 @@ function visitPath(
     const span = spans[spanOf[at]];
     const part = (s - span.start) / span.length;
     const half = span.half[0] + (span.half[1] - span.half[0]) * part;
-    const a = (left[at] === 1) !== flip ? -d : d;
+    const a = flip ? -beside[at] : beside[at];
     const edge =
       rough.strength > 0 ? rough.strength * edgeNoise(s, a, rough) : 0;
     const share = fall(d + edge - half, side);
@@ -330,6 +336,25 @@ function visitPath(
   }
 }
 
+/** The landforms in the order they are laid: a group is as one, at the place of the first of
+ *  its members. */
+function inOrder(landforms: readonly Landform[]): Landform[] {
+  const all = landforms.filter(
+    (one) => one.kind === "ramp" || one.mode !== "none",
+  );
+  const first = new Map<string, number>();
+  const places = all.map(({ group }, at) => {
+    if (group === undefined) return at;
+    const place = first.get(group) ?? at;
+    first.set(group, place);
+    return place;
+  });
+  return all
+    .map((landform, at) => ({ landform, place: places[at] }))
+    .sort((a, b) => a.place - b.place)
+    .map(({ landform }) => landform);
+}
+
 /**
  * Lays landforms on the heights of a map in place, the first at the bottom, on the range
  * from `low` to `high`. With `within`, only its samples are read and written, and they get
@@ -344,7 +369,7 @@ export function layLandforms(
 ): HeightRect[] {
   const parts: HeightRect[] = [];
   if (high <= low) return parts;
-  const on = landforms.flatMap((landform) => {
+  const on = inOrder(landforms).flatMap((landform) => {
     const all = landformRect(landform, grid);
     const rect = all && {
       x0: Math.max(all.x0, within.x0),
@@ -427,4 +452,96 @@ export function layLandforms(
       }
   }
   return parts;
+}
+
+/** Whether a place is on the flat middle of a landform. */
+export function isOnMiddle(landform: Landform, at: MapPoint): boolean {
+  if (landform.kind === "ramp") {
+    const { from, to, width } = landform;
+    const length = distance(from, to);
+    if (length === 0) return false;
+    const [ux, uz] = [(to.x - from.x) / length, (to.z - from.z) / length];
+    const [px, pz] = [at.x - from.x, at.z - from.z];
+    const s = px * ux + pz * uz;
+    return s >= 0 && s <= length && Math.abs(px * uz - pz * ux) <= width / 2;
+  }
+  const { pieces, spans } = pathPieces(landform);
+  return pieces.some(({ from, to, length, start, span }) => {
+    const [dx, dz] = [to.x - from.x, to.z - from.z];
+    const [px, pz] = [at.x - from.x, at.z - from.z];
+    const along = (px * dx + pz * dz) / (length * length);
+    const t = Math.min(1, Math.max(0, along));
+    const { half, ...on } = spans[span];
+    const part = (start + length * t - on.start) / on.length;
+    return (
+      Math.hypot(px - dx * t, pz - dz * t) <=
+      half[0] + (half[1] - half[0]) * part
+    );
+  });
+}
+
+/** The kind of the top landform with a share in a sample that `is` answers for, or null. */
+export function kindOver(
+  landforms: readonly Landform[],
+  grid: Grid,
+  is: (x: number, z: number) => boolean,
+): Landform["kind"] | null {
+  for (const landform of inOrder(landforms).toReversed()) {
+    const rect = landformRect(landform, grid);
+    if (!rect) continue;
+    let found = false;
+    const visit: Visit = (x, z) => {
+      found ||= is(x, z);
+    };
+    if (landform.kind === "ramp") visitRamp(landform, rect, visit);
+    else visitPath(landform, rect, () => 0, visit);
+    if (found) return landform.kind;
+  }
+  return null;
+}
+
+/** Whether two lists have the same landforms in the same places, whatever their numbers. */
+const sameOrder = (a: readonly Landform[], b: readonly Landform[]) =>
+  a.length === b.length &&
+  a.every((one, n) => one.id === b[n].id && one.group === b[n].group);
+
+/** The heights of a map while its landforms are dragged. It works out only the ground that
+ *  one of them covered or covers now. */
+export class LandformHeights {
+  private readonly words: Uint16Array;
+  private last: readonly Landform[] = [];
+
+  /** `ground` is the map without its landforms. */
+  constructor(private readonly ground: Heights) {
+    this.words = ground.words.slice();
+  }
+
+  /** The heights with these landforms. The next call writes over them. */
+  update(landforms: readonly Landform[]): Heights {
+    const { ground, words, last } = this;
+    const { width, height, minHeight: low, maxHeight: high } = ground;
+    const same = sameOrder(last, landforms);
+    const parts: HeightRect[] = [];
+    for (const [list, other] of [
+      [last, landforms],
+      [landforms, last],
+    ])
+      for (const [n, landform] of list.entries()) {
+        if (same && other[n] === landform) continue;
+        const rect = landformRect(landform, ground);
+        if (rect) addRect(parts, rect);
+      }
+    for (const part of parts) {
+      for (let z = part.z0; z < part.z1; z++) {
+        const row = z * width;
+        words.set(
+          ground.words.subarray(row + part.x0, row + part.x1),
+          row + part.x0,
+        );
+      }
+      layLandforms(words, ground, { low, high }, landforms, part);
+    }
+    this.last = landforms;
+    return heightsOf({ words, width, height }, low, high);
+  }
 }

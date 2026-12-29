@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import type { Extension, ExtensionWay, TileInfo } from "./bindings";
 import { extendDoc, extendStartRows } from "./extendPlaced";
 import { EXTENSION_WAYS, extended } from "./extendSides";
+import { layLandforms } from "./landforms";
 import {
   emptyMapDoc,
+  type Landform,
   type MapDoc,
   type MapPatch,
   type MapPoint,
@@ -622,5 +624,62 @@ describe("the points of overlays on an extended map", () => {
         [1048, 300],
       ],
     ]);
+  });
+});
+
+describe("ramps and paths", () => {
+  const ramp = (id: string, over: object = {}): Landform => ({
+    ...{ id, kind: "ramp", width: 100, side: 50, runIn: 20, runOut: 40 },
+    from: { x: 300, z: 700, height: 5 },
+    to: { x: 1000, z: 900, height: 80 },
+    ...over,
+  });
+  const river: Landform = {
+    ...{ id: "r", kind: "path", curved: true, mode: "change", amount: 20 },
+    points: [
+      { x: 100, z: 1500, height: 0 },
+      { x: 600, z: 1400, height: 0 },
+      { x: 1024, z: 1600, height: 0 },
+    ],
+    ...{ height: 0, width: 80, side: 60 },
+    rough: { strength: 30, size: 128, seed: 4 },
+  };
+  /** The words of level ground of a map of so many elmos with them on it. */
+  const wordsOf = (landforms: Landform[] = [], width = 2048) => {
+    const grid = { width: width / 8 + 1, height: 257 };
+    const words = new Uint16Array(grid.width * grid.height).fill(20000);
+    layLandforms(words, grid, { low: 0, high: 200 }, landforms);
+    return { words, columns: grid.width };
+  };
+
+  it("are the image of the map on a mirrored copy, and meet at the join", () => {
+    const doc = { ...emptyMapDoc(), landforms: [ramp("a"), river] };
+    const { doc: next } = extend(doc, east("mirrored", 0));
+    const { landforms = [] } = next;
+    expect(landforms.map(({ group }) => group)).toEqual(["a", "a", "r", "r"]);
+    expect([landforms[1].id, landforms[3].id]).toEqual(["a", "r"]);
+    const { words, columns } = wordsOf(landforms);
+    let most = 0;
+    for (let at = 0; at < words.length; at++) {
+      const column = at % columns;
+      const other = at - column + columns - 1 - column;
+      most = Math.max(most, Math.abs(words[at] - words[other]));
+    }
+    expect(most).toBeLessThanOrEqual(1);
+    // The river is not twice as high where it meets its copy.
+    const middle = words[200 * columns + 128];
+    expect((middle / 65535) * 200).toBeCloseTo((20000 / 65535) * 200 + 20, 1);
+  });
+
+  it("keep the groups of the map apart where the new map has no symmetry", () => {
+    const group = "g";
+    const landforms = [ramp("a", { group }), ramp("b", { group }), ramp("c")];
+    const doc = { ...emptyMapDoc(), landforms };
+    const { doc: next } = extend(doc, east("repeated", 0));
+    const groups = next.landforms?.map((one) => one.group) ?? [];
+    expect(groups.slice(2)).toEqual(["g", "g", undefined, undefined]);
+    expect(groups[0]).toBe(groups[1]);
+    expect(groups[0]).not.toBe("g");
+    expect(new Set(next.landforms?.map(({ id }) => id)).size).toBe(6);
   });
 });

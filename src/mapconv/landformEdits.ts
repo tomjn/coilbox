@@ -1,0 +1,332 @@
+/**
+ * Changes to the ramps and paths of a map (issues #7356 and #7357). Each answers a whole
+ * document, so that each is one step for undo.
+ *
+ * Where the map has a symmetry, a new landform gets its copies, and a change to one makes the
+ * others again from it. They are found by their `group`, which `landforms.ts` lays as one.
+ * The members of a group follow each other in the list.
+ */
+
+import { isOnMiddle } from "./landforms";
+import type { Landform, MapDoc, MapPoint, Ramp } from "./mapDoc";
+import type { MapSides } from "./patchEdits";
+import { type PlacedCopy, symmetryCopies } from "./placedCopies";
+import { isLeftOut } from "./symmetry";
+
+/** Closer than this, in elmos, two landforms are at the same place. A copy adds up fractions
+ *  in another order than its original does. */
+const ALIKE = 0.01;
+
+export const landformsOf = (doc: MapDoc): Landform[] => doc.landforms ?? [];
+
+/** The document with these landforms. A group with one member left is none. */
+export function withLandforms(
+  doc: MapDoc,
+  landforms: readonly Landform[],
+): MapDoc {
+  const { landforms: _, ...rest } = doc;
+  if (landforms.length === 0) return rest as MapDoc;
+  const count = (group: string) =>
+    landforms.filter((one) => one.group === group).length;
+  return {
+    ...doc,
+    landforms: landforms.map((one) => {
+      if (one.group === undefined || count(one.group) > 1) return one;
+      const { group: _, ...alone } = one;
+      return alone as Landform;
+    }),
+  };
+}
+
+/** The landform with each of its points put through `to`. */
+export const withPoints = (
+  landform: Landform,
+  to: <T extends MapPoint>(at: T) => T,
+): Landform =>
+  landform.kind === "ramp"
+    ? { ...landform, from: to(landform.from), to: to(landform.to) }
+    : { ...landform, points: landform.points.map(to) };
+
+const placesOf = (landform: Landform) =>
+  landform.kind === "ramp" ? [landform.from, landform.to] : landform.points;
+
+/** The place that says which side of a map a landform is on. */
+export function middleOf(landform: Landform): MapPoint {
+  const places = placesOf(landform);
+  const mean = (axis: "x" | "z") =>
+    places.reduce((sum, at) => sum + at[axis], 0) / Math.max(1, places.length);
+  return { x: mean("x"), z: mean("z") };
+}
+
+export const movedLandform = (landform: Landform, by: MapPoint): Landform =>
+  withPoints(landform, (at) => ({ ...at, x: at.x + by.x, z: at.z + by.z }));
+
+/** A landform as a copy of the map has it. Its heights stay. */
+export function foldedLandform(
+  landform: Landform,
+  { at, way }: PlacedCopy,
+): Landform {
+  const { flip = false, ...rest } = withPoints(landform, (place) => ({
+    ...place,
+    ...at({ x: place.x, z: place.z }),
+  }));
+  return {
+    ...rest,
+    ...(flip !== way.mirror && { flip: true }),
+  } as Landform;
+}
+
+/** Whether two landforms do the same to the same ground, with their ends either way round. */
+export function sameLandform(a: Landform, b: Landform): boolean {
+  if (a.kind !== b.kind) return false;
+  const [ours, theirs] = [placesOf(a), placesOf(b)];
+  if (ours.length !== theirs.length) return false;
+  const near = (a: number, b: number) => Math.abs(a - b) < ALIKE;
+  const alike = (others: typeof theirs) =>
+    ours.every(
+      (at, n) =>
+        near(at.x, others[n].x) &&
+        near(at.z, others[n].z) &&
+        near(at.height, others[n].height),
+    );
+  return alike(theirs) || alike(theirs.toReversed());
+}
+
+/** A landform as each copy of the map has it, in the order of `symmetryCopies` and all with
+ *  its own id. Null for one that is there already, or whose middle is outside the map. */
+export function landformCopies(
+  landform: Landform,
+  { symmetry = "none", width, height }: MapSides,
+): (Landform | null)[] {
+  const made = [landform];
+  return symmetryCopies(symmetry, width, height).map((copy) => {
+    const one = foldedLandform(landform, copy);
+    if (isLeftOut(middleOf(one), symmetry, width, height)) return null;
+    if (made.some((other) => sameLandform(other, one))) return null;
+    made.push(one);
+    return one;
+  });
+}
+
+const hasCopies = ({ symmetry = "none", width, height }: MapSides) =>
+  symmetryCopies(symmetry, width, height).length > 0;
+
+/**
+ * The ids of the group's others that change with a landform, in the order of its copies. An
+ * extended map can have more of them than it has copies now, and those stay as they are. If
+ * none is where a copy would be, as after another symmetry was chosen, all of them do.
+ */
+function followersOf(
+  landforms: readonly Landform[],
+  landform: Landform,
+  map: MapSides,
+): (string | null)[] {
+  const { group, id } = landform;
+  if (group === undefined || !hasCopies(map)) return [];
+  const others = landforms.filter(
+    (one) => one.group === group && one.id !== id,
+  );
+  const taken = new Set<string>();
+  const found = landformCopies(landform, map).map((copy) => {
+    const there =
+      copy &&
+      others.find((one) => !taken.has(one.id) && sameLandform(one, copy));
+    if (there) taken.add(there.id);
+    return there ? there.id : null;
+  });
+  return taken.size > 0 ? found : others.map((one) => one.id);
+}
+
+/** The landforms that change with one. */
+export function landformFollowers(
+  doc: MapDoc,
+  id: string,
+  map: MapSides,
+): Landform[] {
+  const all = landformsOf(doc);
+  const own = all.find((one) => one.id === id);
+  const ids = own ? followersOf(all, own, map) : [];
+  return all.filter((one) => ids.includes(one.id));
+}
+
+/** The landform and its copies side by side, where `known` has the ids of some of them. */
+function withCopies(
+  all: readonly Landform[],
+  landform: Landform,
+  map: MapSides,
+  known: readonly (string | null)[],
+): Landform[] {
+  const copies = landformCopies(landform, map);
+  const some = copies.some((copy, n) => copy !== null && known[n]);
+  // Those of another symmetry are not in the order of the copies.
+  const spare = some ? [] : known.filter((id) => id !== null);
+  const made = copies.flatMap((copy, n) => {
+    if (!copy) return [];
+    const id = (some ? known[n] : spare.shift()) ?? `${landform.id}-${n + 1}`;
+    const free = known.includes(id) || all.every((one) => one.id !== id);
+    return [{ ...copy, id: free ? id : crypto.randomUUID() }];
+  });
+  return [landform, ...made];
+}
+
+/**
+ * The document with one of its landforms changed, and its copies made again from it. With no
+ * symmetry it goes out of its group. One that was put down without copies stays alone, but
+ * one that was its own copy on the axis gets them once it leaves that.
+ */
+export function editLandform(
+  doc: MapDoc,
+  id: string,
+  map: MapSides,
+  change: (landform: Landform) => Landform,
+): MapDoc {
+  const all = landformsOf(doc);
+  const own = all.find((one) => one.id === id);
+  if (!own) return doc;
+  const next = change(own);
+  const alone = (landform: Landform) => {
+    const { group: _, ...rest } = landform;
+    return withLandforms(
+      doc,
+      all.map((one) => (one.id === id ? (rest as Landform) : one)),
+    );
+  };
+  if (!hasCopies(map)) return alone(next);
+  const onAxis = landformCopies(own, map).every((copy) => copy === null);
+  if (own.group === undefined && !onAxis) return alone(next);
+  const known = followersOf(all, own, map);
+  const group = own.group ?? crypto.randomUUID();
+  const made = withCopies(all, { ...next, group }, map, known);
+  const placed = new Set<string>();
+  const list = all.flatMap((one) => {
+    if (one.id !== id && !known.includes(one.id)) return [one];
+    const again = made.find((other) => other.id === one.id);
+    if (!again) return [];
+    placed.add(one.id);
+    return [again];
+  });
+  const at = list.findIndex((one) => one.id === id) + 1;
+  const added = made.filter((one) => !placed.has(one.id));
+  return withLandforms(doc, [
+    ...list.slice(0, at),
+    ...added,
+    ...list.slice(at),
+  ]);
+}
+
+/** The document with a new landform and its copies on top. */
+export function addLandform(
+  doc: MapDoc,
+  landform: Landform,
+  map: MapSides,
+): MapDoc {
+  const all = landformsOf(doc);
+  const group = crypto.randomUUID();
+  const own = hasCopies(map) ? { ...landform, group } : landform;
+  return withLandforms(doc, [...all, ...withCopies(all, own, map, [])]);
+}
+
+export function deleteLandform(doc: MapDoc, id: string, map: MapSides): MapDoc {
+  const gone = [id, ...landformFollowers(doc, id, map).map((one) => one.id)];
+  return withLandforms(
+    doc,
+    landformsOf(doc).filter((one) => !gone.includes(one.id)),
+  );
+}
+
+/** The document with a landform past the next one up, or down for -1. Groups are laid as one,
+ *  so all of its group goes past all of the other's. It is `doc` itself where there is no
+ *  such landform. */
+export function reorderLandform(doc: MapDoc, id: string, by: 1 | -1): MapDoc {
+  const all = landformsOf(doc);
+  const from = all.findIndex((one) => one.id === id);
+  if (from < 0) return doc;
+  const together = (a: Landform, b: Landform) =>
+    a.id === b.id || (a.group !== undefined && a.group === b.group);
+  const isOwn = (one: Landform) => together(one, all[from]);
+  const past =
+    by > 0
+      ? all.slice(from + 1).find((one) => !isOwn(one))
+      : all.slice(0, from).findLast((one) => !isOwn(one));
+  if (!past) return doc;
+  const rest = all.filter((one) => !isOwn(one));
+  const isPast = (one: Landform) => together(one, past);
+  const to = by > 0 ? rest.findLastIndex(isPast) + 1 : rest.findIndex(isPast);
+  return withLandforms(doc, [
+    ...rest.slice(0, to),
+    ...all.filter(isOwn),
+    ...rest.slice(to),
+  ]);
+}
+
+const held = (at: number, side: number) => Math.min(side, Math.max(0, at));
+
+/** What can be changed about a ramp. */
+export type RampChange = Partial<
+  Pick<Ramp, "from" | "to" | "width" | "side" | "runIn" | "runOut">
+>;
+
+/** The ramp with a change. An end that is moved is held to the map. */
+export function changedRamp(
+  ramp: Ramp,
+  { from, to, ...change }: RampChange,
+  { width, height }: MapSides,
+): Ramp {
+  const end = (was: Ramp["from"], now: Ramp["from"] = was) => ({
+    ...now,
+    x: now.x === was.x ? was.x : held(now.x, width),
+    z: now.z === was.z ? was.z : held(now.z, height),
+  });
+  return {
+    ...ramp,
+    ...change,
+    from: end(ramp.from, from),
+    to: end(ramp.to, to),
+  };
+}
+
+/** The landform moved, with its middle held to the map so that it cannot be lost. */
+export function heldMove(
+  landform: Landform,
+  by: MapPoint,
+  { width, height }: MapSides,
+): Landform {
+  const { x, z } = middleOf(landform);
+  return movedLandform(landform, {
+    x: held(x + by.x, width) - x,
+    z: held(z + by.z, height) - z,
+  });
+}
+
+/** Whether a change of sea level has to raise a landform. */
+const hasHeights = (one: Landform) =>
+  one.kind === "ramp" || one.mode === "level" || one.mode === "follow";
+
+export const hasLandformHeights = (doc: MapDoc): boolean =>
+  landformsOf(doc).some(hasHeights);
+
+/** The document with the heights of its landforms raised, for a change of sea level. */
+export function raiseLandforms(doc: MapDoc, by: number): MapDoc {
+  if (!hasLandformHeights(doc)) return doc;
+  const up = <T extends { height: number }>(at: T): T => ({
+    ...at,
+    height: at.height + by,
+  });
+  return withLandforms(
+    doc,
+    landformsOf(doc).map((one) => {
+      if (one.kind === "ramp")
+        return { ...one, from: up(one.from), to: up(one.to) };
+      if (one.mode === "level") return up(one);
+      return one.mode === "follow"
+        ? { ...one, points: one.points.map(up) }
+        : one;
+    }),
+  );
+}
+
+/** The top landform with its flat middle at a place on the map. */
+export const landformAt = <T extends Landform>(
+  landforms: readonly T[],
+  at: MapPoint,
+): T | undefined => landforms.findLast((one) => isOnMiddle(one, at));

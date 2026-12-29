@@ -231,7 +231,7 @@ describe("the ground with patches and strokes", () => {
     for (const x of [64, 100, 128, 90]) {
       const patches = [patch("a", x), patch("b", 110)];
       const under = new PatchHeights(ground).update(patches);
-      const both = engine.both(patches);
+      const both = engine.stages(patches);
       expect(both.under).toEqual(under);
       expect(both.under.words).toEqual(under.words);
       expect(both.heights.words).toEqual(

@@ -7,13 +7,15 @@
 import type { Extension } from "./bindings";
 import { near, sameShape, sideNames } from "./boxEdits";
 import { type ExtendedCopy, extended, extendedSymmetry } from "./extendSides";
-import type { MapDoc, MapPoint, StartBox } from "./mapDoc";
+import { foldedLandform, landformsOf, withLandforms } from "./landformEdits";
+import type { Landform, MapDoc, MapPoint, StartBox } from "./mapDoc";
 import type { MapinfoDraft } from "./mapinfoForm";
 import { middle } from "./mirrorPlaced";
 import { foldedPatch } from "./patchEdits";
 import { copiedArea, copiedPoint, copiedThing } from "./placedCopies";
 import {
   isOn,
+  landformShowsOn,
   type Resized,
   resizeDoc,
   resizeStartRows,
@@ -153,9 +155,10 @@ export function extendDoc(
   }).length;
 
   const tileOf = new Map(tiles.map((tile) => [tile.id, tile]));
-  const next: MapDoc = {
+  const symmetry = extendedSymmetry(extension);
+  const extendedDoc: MapDoc = {
     ...moved,
-    symmetry: extendedSymmetry(extension),
+    symmetry,
     metalSpots: withCopies(moved.metalSpots, copiedThing),
     features: withCopies(
       moved.features,
@@ -186,10 +189,56 @@ export function extendDoc(
       })),
     }),
     startBoxes: withCopiedBoxes(moved.startBoxes),
+    landforms: withCopiedLandforms(landformsOf(moved)),
     ...(patches.length > 0 && {
       patches: [...stacked(patchLayers), ...patches],
     }),
   };
+
+  const next = withLandforms(extendedDoc, landformsOf(extendedDoc));
+
+  /** Each landform with its copies right under it, as the members of a group have to follow
+   *  each other. With a symmetry the copies are of its group, and that joins them where they
+   *  meet. Without one, each part of the map has groups of its own. */
+  function withCopiedLandforms(all: readonly Landform[]): Landform[] {
+    const groups = new Map<string, string>();
+    const groupIn = (key: string) => {
+      const known = groups.get(key) ?? crypto.randomUUID();
+      groups.set(key, known);
+      return known;
+    };
+    // Those of one group go together, and before them all that is copied of them.
+    const units: Landform[][] = [];
+    for (const one of all) {
+      const unit = units.find(
+        ([first]) => one.group !== undefined && first.group === one.group,
+      );
+      if (unit) unit.push(one);
+      else units.push([one]);
+    }
+    return units.flatMap((unit) => {
+      const shown = unit.filter((one) => landformShowsOn(one, own));
+      const isOne = symmetry !== "none";
+      const group =
+        unit[0].group ?? (isOne && shown.length > 0 ? unit[0].id : undefined);
+      const copied = copies.map((copy, nth) =>
+        shown.map((one): Landform => {
+          const { group: _, ...rest } = foldedLandform(one, copy);
+          const its =
+            group === undefined || isOne ? group : groupIn(`${nth} ${group}`);
+          return {
+            ...rest,
+            id: crypto.randomUUID(),
+            ...(its !== undefined && { group: its }),
+          } as Landform;
+        }),
+      );
+      return [
+        ...stacked(copied),
+        ...unit.map((one) => (group === undefined ? one : { ...one, group })),
+      ];
+    });
+  }
 
   function withCopiedBoxes(boxes: readonly StartBox[]): StartBox[] {
     const all = [...boxes];
