@@ -24,6 +24,7 @@ import {
   RULES,
   type RuleName,
 } from "./mapDoc";
+import { materialName } from "./materialText";
 import { withSculpting } from "./strokeHeights";
 import { normalRot } from "./symmetry";
 
@@ -322,6 +323,12 @@ export function removeMaterial(
   );
 }
 
+/** A material as Compile takes it, with what the author sees it called. */
+const sent = (material: Material) => {
+  const { id, picture, tileSize, angle } = material;
+  return { id, name: materialName(material), picture, tileSize, angle };
+};
+
 /** What Compile lays on the author's ground: its cover and the rules, each with the materials
  *  they name. Undefined for a map with neither. `rules` are those of `workingRules`. */
 export function coverMaterials(
@@ -337,9 +344,7 @@ export function coverMaterials(
   ]);
   return {
     folder,
-    list: [...list].map(({ id, picture, tileSize, angle }) => ({
-      ...{ id, picture, tileSize, angle },
-    })),
+    list: [...list].map(sent),
     ...(cover && { cover: cover.id }),
     ...rulesFor(doc, rules),
   };
@@ -372,9 +377,7 @@ export function groundMaterials(
   if (!folder || list.size === 0) return undefined;
   return {
     folder,
-    list: [...list].map(({ id, picture, tileSize, angle, detail }) => ({
-      ...{ id, picture, tileSize, angle, detail },
-    })),
+    list: [...list].map((one) => ({ ...sent(one), detail: one.detail })),
     ...(cover && { cover: cover.id }),
     ...rulesFor(doc, rules),
   };

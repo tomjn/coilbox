@@ -370,8 +370,9 @@ describe("what Compile and ground detail are given", () => {
     const asked = await compile();
     expect(asked.materials).toEqual({
       ...{ folder: "/m", rules: RULES_ON, rulesOff },
-      list: [ROCK, SAND, SEABED].map(({ id, picture }) => ({
-        ...{ id, picture, tileSize: 512, angle: 0 },
+      list: [ROCK, SAND, SEABED].map(({ id, picture }, n) => ({
+        ...{ id, name: ["Rock", "Sand", "Seabed"][n] },
+        ...{ picture, tileSize: 512, angle: 0 },
       })),
     });
     expect(asked.patches).toBeUndefined();
