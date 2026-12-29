@@ -262,15 +262,20 @@ impl Given {
 #[test]
 fn a_map_is_as_it_was_with_a_stage_for_each_thing() {
     let cases: [(&str, bool, fn(&mut Scene), &str); 10] = [
-        ("all", false, |_| (), ""),
-        ("all with holes", true, |_| (), ""),
+        ("all", false, |_| (), "deb14ef6150781a9"),
+        ("all with holes", true, |_| (), "1974751adf17b320"),
         (
             "cover",
             false,
             |all| all.materials["cover"] = json!("grass"),
-            "",
+            "8501d0c79a242996",
         ),
-        ("no sea floor", false, |all| all.look = Value::Null, ""),
+        (
+            "no sea floor",
+            false,
+            |all| all.look = Value::Null,
+            "d18f6016dbdeb965",
+        ),
         (
             "no smaller pictures",
             false,
@@ -279,7 +284,7 @@ fn a_map_is_as_it_was_with_a_stage_for_each_thing() {
                     all.opts[mip] = Value::Null;
                 }
             },
-            "",
+            "559514dac0fafe6a",
         ),
         (
             "marks alone",
@@ -294,7 +299,7 @@ fn a_map_is_as_it_was_with_a_stage_for_each_thing() {
                     *one = Value::Null;
                 }
             },
-            "",
+            "0614e4b764164d5d",
         ),
         (
             "patches alone",
@@ -309,7 +314,7 @@ fn a_map_is_as_it_was_with_a_stage_for_each_thing() {
                     *one = Value::Null;
                 }
             },
-            "",
+            "b3ebdb7f38ea6200",
         ),
         (
             "tiles alone",
@@ -324,7 +329,7 @@ fn a_map_is_as_it_was_with_a_stage_for_each_thing() {
                     *one = Value::Null;
                 }
             },
-            "",
+            "877f320fb9b6099e",
         ),
         (
             "sea floor alone",
@@ -339,7 +344,7 @@ fn a_map_is_as_it_was_with_a_stage_for_each_thing() {
                     *one = Value::Null;
                 }
             },
-            "",
+            "3d4e10b594a28214",
         ),
         (
             "rules alone",
@@ -354,7 +359,7 @@ fn a_map_is_as_it_was_with_a_stage_for_each_thing() {
                     *one = Value::Null;
                 }
             },
-            "",
+            "0068a45ba532060c",
         ),
     ];
     let mut wrong = Vec::new();

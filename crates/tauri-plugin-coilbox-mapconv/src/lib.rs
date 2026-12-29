@@ -1562,10 +1562,11 @@ fn prepare(
         }));
     }
     let of_marks = vent_mark.as_ref().map(|marks| marks.folder.clone());
-    if let Some(wanted) = vent_mark {
-        if let Some(marked) = vent_mark::Marked::read(wanted, &opts, cwd, size)? {
-            layers.push(Box::new(marked));
-        }
+    let marked = vent_mark.map(|wanted| vent_mark::Marked::read(wanted, &opts, cwd, size));
+    let marked = marked.transpose()?.flatten();
+    let has_marks = marked.is_some();
+    if let Some(marked) = marked {
+        layers.push(Box::new(marked));
     }
     // All of them are the project's folder.
     let folder = [
@@ -1578,8 +1579,13 @@ fn prepare(
     let folder = folder.into_iter().flatten().next();
     let folder = folder.map_or(cwd, |folder| Path::new(folder));
     let prints = mip_levels::has_any(&opts, size);
+    let own_files = build_compile_args(&opts);
     let (opts, drawn) = ground_pass::apply(opts, &layers, folder, prints, cwd, cancel)?;
     drop(layers);
+    if has_marks {
+        // Where it cannot be removed, there is a file more and nothing is wrong with the map.
+        let _ = old_ground::clean_marked(folder, &own_files);
+    }
     let opts = match drawn {
         Some(ground_pass::Drawn { ground, author }) => {
             let changed = author.map(|author| mip_levels::Changed::new(&author, &ground, cancel));

@@ -61,9 +61,11 @@ describe("the pictures of a larger map", () => {
   it("are left in a project that was copied from another computer", async () => {
     // The first time it has no kept form. The page then fills one from texture.png.
     await open("/copy");
+    expect(clean).not.toHaveBeenCalled();
     keepForm("/copy", "/copy/texture.png");
     await open("/copy");
-    expect(clean).not.toHaveBeenCalled();
+    // Rust deletes only what is written here.
+    expect(clean.mock.lastCall?.[0].written).toEqual([]);
   });
 
   it("are not those of a copy beside the original", async () => {
@@ -80,7 +82,7 @@ describe("the pictures of a larger map", () => {
       keepForm("/m", NEW);
       storage.set(WRITTEN, damaged);
       await open("/m");
-      expect(clean).not.toHaveBeenCalled();
+      expect(clean.mock.lastCall?.[0].written).toEqual([]);
       noteWritten([NEW]);
       expect(written()).toEqual([NEW]);
     },
