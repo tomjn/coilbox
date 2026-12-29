@@ -216,7 +216,7 @@ function sizeProblems({
     const maxHeight = sources.maxh;
     out.push({
       level: "warning",
-      text: t`Min height (${minHeight}) is at or above max height (${maxHeight}) — the terrain will be flat or inverted. Set min below max.`,
+      text: t`Min height (${minHeight}) is at or above max height (${maxHeight}). The terrain will be flat or inverted. Set min below max.`,
       where: { section: "terrain" },
     });
   }
@@ -248,7 +248,7 @@ function sizeProblems({
   if (textureWidth % 1024 !== 0 || textureHeight % 1024 !== 0) {
     out.push({
       level: "warning",
-      text: t`Texture is ${textureWidth} × ${textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it.`,
+      text: t`Texture is ${textureWidth} × ${textureHeight}px. Each side must be a multiple of 1024. mapcompile will likely reject it.`,
       where: { section: "texture" },
       learnMore: "sizes",
     });

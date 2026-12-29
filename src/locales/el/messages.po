@@ -36726,7 +36726,7 @@ msgstr "Ελάχ. ύψος"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Min height ({minHeight}) is at or above max height ({maxHeight}) — the terrain will be flat or inverted. Set min below max."
+msgid "Min height ({minHeight}) is at or above max height ({maxHeight}). The terrain will be flat or inverted. Set min below max."
 msgstr "Το ελάχιστο ύψος ({minHeight}) είναι ίσο ή μεγαλύτερο από το μέγιστο ύψος ({maxHeight}) — το έδαφος θα είναι επίπεδο ή ανεστραμμένο. Ορίστε το ελάχιστο κάτω από το μέγιστο."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -57066,7 +57066,7 @@ msgstr "Υφή {0}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
+msgid "Texture is {textureWidth} × {textureHeight}px. Each side must be a multiple of 1024. mapcompile will likely reject it."
 msgstr "Η υφή είναι {textureWidth} × {textureHeight}px — κάθε πλευρά πρέπει να είναι πολλαπλάσιο του 1024. Το mapcompile πιθανότατα θα την απορρίψει."
 
 #: src/lego/pages/components/ExportDrawer.tsx

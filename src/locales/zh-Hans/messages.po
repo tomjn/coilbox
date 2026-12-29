@@ -36726,7 +36726,7 @@ msgstr "最小高度"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Min height ({minHeight}) is at or above max height ({maxHeight}) — the terrain will be flat or inverted. Set min below max."
+msgid "Min height ({minHeight}) is at or above max height ({maxHeight}). The terrain will be flat or inverted. Set min below max."
 msgstr "最小高度（{minHeight}）大于或等于最大高度（{maxHeight}），地形会变平或倒置。请将最小值设得低于最大值。"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -57066,7 +57066,7 @@ msgstr "纹理 {0}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
+msgid "Texture is {textureWidth} × {textureHeight}px. Each side must be a multiple of 1024. mapcompile will likely reject it."
 msgstr "纹理为 {textureWidth} × {textureHeight}px，每边都必须是 1024 的倍数。mapcompile 可能会拒绝它。"
 
 #: src/lego/pages/components/ExportDrawer.tsx

@@ -36726,7 +36726,7 @@ msgstr "Min. hoogte"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Min height ({minHeight}) is at or above max height ({maxHeight}) — the terrain will be flat or inverted. Set min below max."
+msgid "Min height ({minHeight}) is at or above max height ({maxHeight}). The terrain will be flat or inverted. Set min below max."
 msgstr "Min. hoogte ({minHeight}) is gelijk aan of hoger dan max. hoogte ({maxHeight}). Het terrein wordt vlak of omgekeerd. Zet min. onder max."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -57066,7 +57066,7 @@ msgstr "Textuur {0}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
+msgid "Texture is {textureWidth} × {textureHeight}px. Each side must be a multiple of 1024. mapcompile will likely reject it."
 msgstr "De textuur is {textureWidth} × {textureHeight} px. Elke zijde moet een veelvoud van 1024 zijn. mapcompile weigert hem waarschijnlijk."
 
 #: src/lego/pages/components/ExportDrawer.tsx

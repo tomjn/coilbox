@@ -36726,7 +36726,7 @@ msgstr "Min. høyde"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Min height ({minHeight}) is at or above max height ({maxHeight}) — the terrain will be flat or inverted. Set min below max."
+msgid "Min height ({minHeight}) is at or above max height ({maxHeight}). The terrain will be flat or inverted. Set min below max."
 msgstr "Min. høyde ({minHeight}) er lik eller over maks høyde ({maxHeight}) – terrenget blir flatt eller invertert. Sett min. under maks."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -57066,7 +57066,7 @@ msgstr "Tekstur {0}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
+msgid "Texture is {textureWidth} × {textureHeight}px. Each side must be a multiple of 1024. mapcompile will likely reject it."
 msgstr "Teksturen er {textureWidth} × {textureHeight} px – hver side må være et multiplum av 1024. mapcompile vil trolig avvise den."
 
 #: src/lego/pages/components/ExportDrawer.tsx
