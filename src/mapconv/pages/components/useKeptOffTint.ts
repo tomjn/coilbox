@@ -19,6 +19,9 @@ export class KeptOffPicture {
   readonly pixels: Uint8ClampedArray;
   readonly width: number;
   readonly height: number;
+  /** The values along the sides of the map. */
+  private readonly across: number;
+  private readonly down: number;
   /** The values that a pixel stands for, along a side. */
   private readonly step: number;
 
@@ -27,6 +30,7 @@ export class KeptOffPicture {
     const [across, down] = [map.width, map.height].map((side) =>
       Math.ceil(side / PAINT_STEP),
     );
+    [this.across, this.down] = [across, down];
     this.step = Math.max(1, Math.ceil(Math.max(across, down) / MOST));
     this.width = Math.ceil(across / this.step);
     this.height = Math.ceil(down / this.step);
@@ -35,9 +39,10 @@ export class KeptOffPicture {
       this.pixels.set(COLOUR, at);
   }
 
-  /** Draws a part of the squares, in values from the north west, or all of them. */
+  /** Draws a part of the squares, in values from the north west, or all of them. A pixel is as
+   *  solid as the most of what it stands for, so that a small stroke shows on a large map. */
   draw(squares: PaintSquares, rect?: HeightRect) {
-    const { step, width, height, pixels } = this;
+    const { step, across, down, width, height, pixels } = this;
     const from = (at: number) => Math.max(0, Math.floor(at / step));
     const to = (at: number, most: number) =>
       Math.min(most, Math.ceil(at / step));
@@ -45,23 +50,30 @@ export class KeptOffPicture {
     const [x1, z1] = rect
       ? [to(rect.x1, width), to(rect.z1, height)]
       : [width, height];
-    const middle = Math.floor(step / 2);
+    const most = new Uint8Array(width);
+    const [left, right] = [x0 * step, Math.min(across, x1 * step)];
     for (let z = z0; z < z1; z++) {
-      const row = z * step + middle;
-      const line = (row % PAINT_SQUARE) * PAINT_SQUARE;
-      const across = `,${Math.floor(row / PAINT_SQUARE)}`;
-      let square: Uint8Array | undefined;
-      let of = -1;
-      for (let x = x0; x < x1; x++) {
-        const column = x * step + middle;
-        const next = Math.floor(column / PAINT_SQUARE);
-        if (next !== of) {
-          of = next;
-          square = squares.get(next + across);
+      most.fill(0);
+      const last = Math.min(down, (z + 1) * step);
+      for (let row = z * step; row < last; row++) {
+        const line = (row % PAINT_SQUARE) * PAINT_SQUARE;
+        const of = `,${Math.floor(row / PAINT_SQUARE)}`;
+        for (let from = left; from < right; ) {
+          const west = from - (from % PAINT_SQUARE);
+          const to = Math.min(right, west + PAINT_SQUARE);
+          const square = squares.get(west / PAINT_SQUARE + of);
+          if (square)
+            for (let column = from; column < to; column++) {
+              const x = Math.floor(column / step);
+              const amount = square[line + column - west];
+              if (amount > most[x]) most[x] = amount;
+            }
+          from = to;
         }
-        const amount = square?.[line + (column % PAINT_SQUARE)] ?? 0;
-        pixels[((height - 1 - z) * width + x) * 4 + 3] = (amount * SOLID) / 255;
       }
+      const at = (height - 1 - z) * width;
+      for (let x = x0; x < x1; x++)
+        pixels[(at + x) * 4 + 3] = (most[x] * SOLID) / 255;
     }
   }
 }

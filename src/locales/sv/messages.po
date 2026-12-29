@@ -59942,6 +59942,13 @@ msgstr "Kartmapparna kunde inte läsas. {failure}"
 msgid "The map for this warpath could not be generated."
 msgstr "Kartan för den här Krigsstigen-räden kunde inte genereras."
 
+#. placeholder {0}: formatNumber(featureCount)
+#. placeholder {1}: formatNumber(MANY_FEATURES)
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The map has {0} features. A match gets slow above {1}."
+msgstr "Kartan har {0} kartobjekt. Över {1} blir en match långsam."
+
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "The map has fewer than two start positions."

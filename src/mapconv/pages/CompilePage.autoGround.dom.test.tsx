@@ -540,7 +540,13 @@ describe("Make symmetric", () => {
     expect(Object.keys(asked)).toEqual([
       ...["folder", "paint", "rulesOff", "featuresOff"],
     ]);
-    expect(Object.keys(asked.paint)).toEqual(["1,0"]);
+    const first = ({ "1,0": text, ...others }: Record<string, string>) => {
+      expect(others).toEqual({});
+      return Uint8Array.from(atob(text), (c) => c.charCodeAt(0))[127];
+    };
+    expect([asked.paint, asked.rulesOff, asked.featuresOff].map(first)).toEqual(
+      [100, 200, 50],
+    );
     fireEvent.click(button("Undo"));
     await waitFor(() =>
       expect(saved()?.strokes).toEqual({

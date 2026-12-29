@@ -48643,6 +48643,12 @@ msgstr ""
 msgid "The map for this warpath could not be generated."
 msgstr ""
 
+#. placeholder {0}: formatNumber(featureCount)
+#. placeholder {1}: formatNumber(MANY_FEATURES)
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map has {0} features. A match gets slow above {1}."
+msgstr ""
+
 #: src/mapconv/problems.ts
 msgid "The map has fewer than two start positions."
 msgstr ""

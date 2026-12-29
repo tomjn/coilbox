@@ -158,7 +158,7 @@ import { seaPaint } from "../engineSea";
 import { extendDoc, extendStartRows } from "../extendPlaced";
 import { NO_FAULTS, placeKey } from "../extractorSpots";
 import { plainVents } from "../featureEdits";
-import { MOST_FEATURES } from "../featureRules";
+import { MANY_FEATURES, MOST_FEATURES } from "../featureRules";
 import { isFolderGone, useFolderGone } from "../folderGone";
 import {
   defaultGroundDetail,
@@ -301,7 +301,7 @@ import { samplesOf, strokesOf } from "../strokeHeights";
 import { PREVIEW_SUN_DIR } from "../sunAngles";
 import { asSymmetry, effective } from "../symmetry";
 import { symmetryNote } from "../symmetryText";
-import type { TestStepId } from "../testPlay";
+import { TestPlayStopped, type TestStepId } from "../testPlay";
 import { DEFAULT_BLEND } from "../tileBlend";
 import { type CutMap, deadlyKind } from "../tileCut";
 import { raiseTiles, withAuthorsFeatures, withTiles } from "../tileEdits";
@@ -333,7 +333,7 @@ import { useMirrorPreview } from "../useMirrorPreview";
 import { useProblems } from "../useProblems";
 import { useProjectTiles } from "../useProjectTiles";
 import { useShore } from "../useShore";
-import { useStrokes } from "../useStrokes";
+import { hasAny, useStrokes } from "../useStrokes";
 import { useTileGround, useTileHeightFile } from "../useTileGround";
 import { shownWorld, type World, worldOf } from "../worlds";
 import {
@@ -574,6 +574,19 @@ const TEST_STEP_NAME = {
   scan: msg`Scan`,
   launch: msg`Start the match`,
 } as const satisfies Record<TestStepId, unknown>;
+
+/** A compile. */
+interface Run {
+  id: string;
+  /** Whether it writes what the rules of Automatic features make. */
+  forRules: boolean;
+  /** Rust knows of it only while it is `in Rust`, and Cancel has no effect after that. */
+  phase: "waits" | "begins" | "in Rust" | "ends";
+  /** Cancel was pressed, or the page was left. */
+  stopped: boolean;
+  /** Ends its wait for the rules, which only an open page works out. */
+  go: () => void;
+}
 
 /** Parse a numeric form string, falling back when empty/invalid. */
 function numOr(s: string, fallback: number): number {
@@ -857,22 +870,8 @@ export default function CompilePage() {
     history.push({ undo: () => place(from), redo: () => place(next) });
   }
 
-  const runIdRef = useRef<string | null>(null);
-  /** The compile that has not begun yet. `go` ends its wait for the rules of Automatic
-   *  features, which only an open page works out. */
-  const waitingRun = useRef<{
-    forRules: boolean;
-    stopped: boolean;
-    go: () => void;
-  } | null>(null);
-  /** Answers whether there was one to stop. */
-  const stopWaitingRun = () => {
-    const wait = waitingRun.current;
-    if (!wait) return false;
-    wait.stopped = true;
-    wait.go();
-    return true;
-  };
+  /** The compile that was started last. */
+  const lastRun = useRef<Run | null>(null);
   const logEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -1231,6 +1230,11 @@ export default function CompilePage() {
     setLayoutFileError(null);
     clearPackage();
     setLogLines([]);
+    const job: Run = {
+      ...{ id: crypto.randomUUID(), forRules: writesRules },
+      ...{ phase: "waits", stopped: false, go: () => {} },
+    };
+    lastRun.current = job;
     // A compile makes a folder that is not there, which would be a new one in place of the
     // author's drive.
     // What was placed is in the project's own folder.
@@ -1242,6 +1246,7 @@ export default function CompilePage() {
           ? goneText
           : null;
     if (gone !== null) {
+      job.phase = "ends";
       setRunError(gone);
       setRunning(false);
       filesChanged();
@@ -1250,32 +1255,38 @@ export default function CompilePage() {
     // Saved now, so that the overlays are still written if the author leaves the page
     // during a first compile. If this fails, the write says so.
     if (hasOverlays) void mapDoc.keepProjectId().catch(() => {});
-    const runId = crypto.randomUUID();
-    runIdRef.current = runId;
     const onLog = new Channel<LogLine>();
     onLog.onmessage = (line) => setLogLines((prev) => [...prev, line]);
-    const wait = { forRules: hasRules, stopped: false, go: () => {} };
-    waitingRun.current = wait;
     // A picture changed since it was read is read again for the view and the checks.
     const changed = await refreshImages();
-    if (hasRules && changed) filesChanged();
-    // The rules make other features of it, and those are of a later render than this one.
-    if (hasRules && !wait.stopped)
+    if (writesRules && !job.stopped) {
+      if (changed) filesChanged();
+      // The rules make other features of it, and those are of a later render than this one.
       await new Promise<void>((resolve) => {
-        wait.go = resolve;
+        job.go = resolve;
         setAsked((n) => n + 1);
       });
-    waitingRun.current = null;
-    if (!wait.stopped)
-      return (hasRules ? latestBuild.current : build)(runId, onLog);
+    }
+    if (!job.stopped) {
+      job.phase = "begins";
+      return (writesRules ? latestBuild.current : build)(job, onLog);
+    }
+    job.phase = "ends";
     setRunning(false);
-    runIdRef.current = null;
     return null;
+  }
+
+  /** The same for Test play and Publish, which end without a failure where the author
+   *  stopped it. */
+  async function compileForSteps(): Promise<Compiled | null> {
+    const made = await run();
+    if (!made && lastRun.current?.stopped) throw new TestPlayStopped();
+    return made;
   }
 
   /** Compiles what this render has. */
   async function build(
-    runId: string,
+    job: Run,
     onLog: Channel<LogLine>,
   ): Promise<Compiled | null> {
     try {
@@ -1302,6 +1313,8 @@ export default function CompilePage() {
             : undefined;
         compileOpts = { ...opts, features: written };
       }
+      if (job.stopped) return null;
+      job.phase = "in Rust";
       const res = await mcCompile({
         opts: compileOpts,
         metalImage,
@@ -1315,9 +1328,10 @@ export default function CompilePage() {
         tileLook: ground.tileLook,
         tileFeatures: ground.tileFeatures,
         outDir,
-        runId,
+        runId: job.id,
         onLog,
       });
+      job.phase = "ends";
       // The rows are filled before the result shows, so Write mapinfo.lua is
       // never pressed while they still describe an earlier folder.
       await loadTeams(outDir);
@@ -1366,11 +1380,12 @@ export default function CompilePage() {
       }
       return compiled;
     } catch (e) {
-      setRunError(errorText(e));
+      // What Rust says of a run that was stopped is no news to who stopped it.
+      if (!job.stopped || job.phase === "ends") setRunError(errorText(e));
       return null;
     } finally {
+      job.phase = "ends";
       setRunning(false);
-      runIdRef.current = null;
       filesChanged();
     }
   }
@@ -1960,14 +1975,19 @@ export default function CompilePage() {
   }
 
   async function cancel() {
-    // Rust knows of a run once it has begun.
-    if (stopWaitingRun()) return;
-    if (runIdRef.current) {
+    const job = lastRun.current;
+    if (!job || job.phase === "ends") return;
+    job.stopped = true;
+    job.go();
+    // It can get there before the compile does, and is then asked again.
+    while (job.phase === "in Rust") {
       try {
-        await mcCancel({ runId: runIdRef.current });
+        if ((await mcCancel({ runId: job.id })).cancelled) return;
       } catch {
         // the run promise settles with its own error
+        return;
       }
+      await new Promise((resolve) => setTimeout(resolve));
     }
   }
 
@@ -2410,6 +2430,8 @@ export default function CompilePage() {
   // for the Source maps section's features file.
   const featuresFromDoc =
     featureWay === "smf" || featureWay === "lua" ? featureWay : false;
+  /** Whether what the rules of Automatic features make goes into the map. */
+  const writesRules = hasRules && featuresFromDoc !== false;
   // Whether coilbox's files in the output folder are this project's. In a folder chosen since
   // the last compile they can be another project's, so only a compile takes those away.
   const wroteHere =
@@ -3122,9 +3144,12 @@ export default function CompilePage() {
     materials,
     whyNot: groundWhyNot,
   });
+  // Without a rule too, or an area that cannot be read could not be painted anew.
+  const offersFeatures =
+    hasRules || hasAny(mapDoc.doc.strokes?.featuresOff ?? {});
   const keptOffTint = useKeptOffTint(
     sceneHandle,
-    tool.id === "paint" && hasRules && isOnFeatures(paintChoice, rules)
+    tool.id === "paint" && offersFeatures && isOnFeatures(paintChoice, rules)
       ? sculpted.featuresOff
       : null,
     textureInfo?.width ?? 0,
@@ -3142,7 +3167,7 @@ export default function CompilePage() {
     material: paintMaterial,
     materials,
     rules,
-    hasFeatureRules: hasRules,
+    hasFeatureRules: offersFeatures,
     tint: keptOffTint,
     ground: sculpted,
     landforms: mapDoc.doc.landforms,
@@ -3332,13 +3357,16 @@ export default function CompilePage() {
   latestBuild.current = build;
   const [, setAsked] = useState(0);
   useEffect(() => {
-    if (!ruled.busy) waitingRun.current?.go();
+    if (!ruled.busy) lastRun.current?.go();
   });
   // Nothing works them out once the page is left, which opening another project does as well.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only when the page is left
   useEffect(
     () => () => {
-      if (waitingRun.current?.forRules) stopWaitingRun();
+      const job = lastRun.current;
+      if (!job?.forRules || job.phase !== "waits") return;
+      job.stopped = true;
+      job.go();
     },
     [],
   );
@@ -3365,6 +3393,15 @@ export default function CompilePage() {
           groundWhyNot !== null && mapDoc.ready && !readingTexture
           ? t`Automatic features: ${groundWhyNot}`
           : offFault;
+  // What stands on the points of overlays counts also where the features are not written.
+  const featureCount =
+    allPlaced.length +
+    ruled.all.length -
+    (featuresFromDoc === false ? allFeatures.length : 0);
+  const manyFeatures =
+    featureCount > MANY_FEATURES
+      ? t`The map has ${formatNumber(featureCount)} features. A match gets slow above ${formatNumber(MANY_FEATURES)}.`
+      : null;
   const rulesOpen =
     settings.open && openSections.includes("autoFeatures") && mapDoc.ready;
   const features = useCompileFeatures({
@@ -4345,6 +4382,7 @@ export default function CompilePage() {
     paintFaults: sculpted.paintDamaged,
     rulesFaults: sculpted.rulesDamaged,
     featuresFaults: sculpted.featuresDamaged,
+    featuresFaultsStop: writesRules,
     joins: tileTool.joins,
     looks: lookMismatch,
     crossed,
@@ -4368,9 +4406,21 @@ export default function CompilePage() {
     ...(ruledWhyNot && ruledWhyNot !== offFault
       ? [
           {
-            level: "error" as const,
+            // The map is whole without them where they are not written.
+            level: writesRules ? ("error" as const) : ("warning" as const),
             text: ruledWhyNot,
             where: { section: "autoFeatures" as const },
+          },
+        ]
+      : []),
+    ...(manyFeatures
+      ? [
+          {
+            level: "warning" as const,
+            text: manyFeatures,
+            where: hasRules
+              ? { section: "autoFeatures" as const }
+              : { tool: "features" as const },
           },
         ]
       : []),
@@ -4593,7 +4643,7 @@ export default function CompilePage() {
   /** What Test play and Publish both run. */
   const stages = {
     upToDate,
-    compile: run,
+    compile: compileForSteps,
     write: writeForTest,
     pack: packForTest,
     install: installForTest,
@@ -5349,6 +5399,7 @@ export default function CompilePage() {
                       map={{ width: textureWidth, height: textureHeight }}
                       whyNot={groundWhyNot}
                       fault={groundWhyNot === null ? ruledWhyNot : null}
+                      warning={manyFeatures}
                       disabled={running}
                     />
                   </Section>

@@ -47,6 +47,7 @@ export function FeatureRulesSection({
   map,
   whyNot,
   fault,
+  warning,
   disabled = false,
 }: {
   doc: MapDoc;
@@ -68,6 +69,8 @@ export function FeatureRulesSection({
   whyNot: string | null;
   /** Why the rules make nothing. */
   fault: string | null;
+  /** What there is to say of how many features the map has. */
+  warning: string | null;
   disabled?: boolean;
 }) {
   const { t } = useLingui();
@@ -141,6 +144,11 @@ export function FeatureRulesSection({
             )}
           </p>
         </>
+      )}
+      {warning && (
+        <p className="px-2 text-xs text-amber-600 dark:text-amber-400">
+          {warning}
+        </p>
       )}
       {rule && (
         <ToolPart
