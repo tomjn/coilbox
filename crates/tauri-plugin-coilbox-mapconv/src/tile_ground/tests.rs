@@ -493,32 +493,6 @@ fn a_mark_is_stamped_on_the_tile() {
 }
 
 #[test]
-fn the_authors_mips_are_used_only_without_tiles() {
-    let folder = project();
-    RgbImage::new(512, 512)
-        .save(folder.join("mip1.png"))
-        .unwrap();
-    let mut given = opts();
-    given.mip1 = Some("mip1.png".to_string());
-    let without = prepare(
-        given.clone(),
-        made(&folder, &[]),
-        &folder,
-        &Cancel::default(),
-    )
-    .unwrap();
-    assert_eq!(without.mip1.as_deref(), Some("mip1.png"));
-    let with = prepare(
-        given,
-        made(&folder, &[("flat", 0, 0, 0.0)]),
-        &folder,
-        &Cancel::default(),
-    )
-    .unwrap();
-    assert_eq!((with.mip1, with.mip2, with.mip3), (None, None, None));
-}
-
-#[test]
 fn only_a_map_with_tiles_keeps_each_square_of_its_ground() {
     let folder = project();
     let threshold = |given: Option<f64>, tiles: &[(&str, i32, i32, f64)]| {

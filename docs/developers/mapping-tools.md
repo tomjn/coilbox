@@ -146,7 +146,7 @@ The height of the ground has an order too:
 
 So sculpting does not show under a ramp. If you move a tile or a patch, what you sculpted and painted stays where it is on the map.
 
-Compile puts all of this into copies, whose names start with `coilbox-`, and leaves your own ground picture and heightmap as they are. If any of the parts 2 to 8 is on the map, Compile does not use your mip levels, because they show the ground without it.
+Compile puts all of this into copies, whose names start with `coilbox-`, and leaves your own ground picture and heightmap as they are. If you gave mip levels, Compile puts parts 2 to 9 into copies of those too. Each square of 32 by 32 pixels with nothing on it keeps your own.
 
 ### Tiles
 
@@ -758,7 +758,7 @@ Decompiling takes a map apart into its images, so you can change a map or see ho
 2. Choose the map. Select Browse to pick a `.smf`, `.sdz` or `.sd7` file, or drag the file onto the window. For a map that is a `.sdd` folder, select Pick a .sdd folder….
 3. Select Decompile.
 
-Take chooses what to write: Everything, Everything but the ground picture, or The minimap only. With Everything, Extract mip levels also writes `mip1.png`, `mip2.png` and `mip3.png`, the ground texture at half, quarter and eighth size as the map holds it. Tick it for a map that looks different from a distance than up close.
+Take chooses what to write: Everything, Everything but the ground picture, or The minimap only. With Everything, Extract mip levels also writes `mip1.png`, `mip2.png` and `mip3.png`, the ground texture at half, quarter and eighth size as the map holds it. It is ticked at first, so that a map you compile again still looks the same from far away. On Tumult, which is 14 by 14, the three take 25 MB beside a `texture.png` of 69 MB. A map that you decompiled without them has to be decompiled again to get them.
 
 The images go into the folder that holds the map's `.smf`:
 

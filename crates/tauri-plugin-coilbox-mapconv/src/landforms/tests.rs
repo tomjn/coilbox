@@ -6,6 +6,7 @@ use image::{ImageBuffer, Luma};
 use serde_json::{json, Value};
 
 use super::*;
+use crate::mip_levels;
 use crate::patch_ground::{self, HEIGHT_FILE};
 use crate::sidecar::CompileOpts;
 use crate::tile_ground::{height_of, tests as tiles};
@@ -415,4 +416,22 @@ fn ground_added_beside_an_edge_gets_a_path_that_crosses_it_once() {
             30.0,
         );
     }
+}
+
+#[test]
+fn the_smaller_pictures_change_only_under_a_path_with_a_material() {
+    let (folder, opts) = project();
+    let opts = mip_levels::tests::given(&folder, opts);
+    std::fs::create_dir(folder.join(".materials")).unwrap();
+    image::RgbImage::from_pixel(8, 8, image::Rgb([200, 10, 10]))
+        .save(folder.join(".materials/sand.png"))
+        .unwrap();
+    let mut road = path(&[(100.0, 300.0), (600.0, 700.0)], "change", 0.0);
+    road["material"] = json!("sand");
+    let mut made = made(&folder, json!([road]));
+    let materials = json!([{ "id": "sand", "picture": ".materials/sand.png", "tileSize": 8,
+                             "angle": 0, "detail": "shore" }]);
+    made.patches.as_mut().unwrap().materials = serde_json::from_value(materials).unwrap();
+    let out = run(&folder, opts.clone(), made).unwrap();
+    mip_levels::tests::follow_the_ground(&folder, &opts, &out);
 }

@@ -532,9 +532,8 @@ pub fn apply(
             .map_err(|e| format!("could not write {}: {e}", record_path.display()))?;
     }
     opts.maintexture = path.to_string_lossy().into_owned();
-    // As with tiles: smaller pictures of the author's ground would show it from far away, and
-    // at its own threshold `mapcompile` draws one square of a dark ground in place of another.
-    (opts.mip1, opts.mip2, opts.mip3) = (None, None, None);
+    // As with tiles: at its own threshold `mapcompile` draws one square of a dark ground in
+    // place of another.
     opts.th = opts.th.or(Some(0.0));
     Ok(opts)
 }

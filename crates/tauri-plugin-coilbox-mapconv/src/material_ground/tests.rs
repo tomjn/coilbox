@@ -4,6 +4,7 @@ use image::{Rgb, RgbImage, Rgba, RgbaImage};
 use serde_json::{json, Value};
 
 use super::*;
+use crate::mip_levels;
 use crate::test_dir::temp_dir;
 use crate::tile_ground::tests as tiles;
 use crate::{prepare, Made};
@@ -222,11 +223,10 @@ fn a_map_without_a_cover_is_as_before() {
 }
 
 #[test]
-fn a_cover_drops_the_smaller_pictures_and_keeps_the_authors_threshold() {
+fn a_cover_keeps_the_authors_threshold() {
     let folder = project(&picture(64, 64));
     let materials = materials(&folder, 64.0, 0.0);
     let mut opts = tiles::opts();
-    opts.mip2 = Some("half.png".into());
     let run = |opts| {
         apply(
             opts,
@@ -237,8 +237,7 @@ fn a_cover_drops_the_smaller_pictures_and_keeps_the_authors_threshold() {
         )
         .unwrap()
     };
-    let out = run(opts.clone());
-    assert_eq!((out.mip2, out.th), (None, Some(0.0)));
+    assert_eq!(run(opts.clone()).th, Some(0.0));
     opts.th = Some(0.7);
     assert_eq!(run(opts).th, Some(0.7));
 }
@@ -298,4 +297,13 @@ fn the_file_that_is_written_is_refused_as_the_authors_own() {
     let made = made(|made| made.materials = Some(materials));
     let error = prepare(opts, made, &folder, &Cancel::default()).unwrap_err();
     assert!(error.contains(GROUND_FILE), "{error}");
+}
+
+#[test]
+fn the_smaller_pictures_of_a_covered_map_are_left_to_mapcompile() {
+    let folder = project(&picture(64, 64));
+    let opts = mip_levels::tests::given(&folder, tiles::opts());
+    let made = made(|made| made.materials = Some(materials(&folder, 64.0, 0.0)));
+    let out = prepare(opts, made, &folder, &Cancel::default()).unwrap();
+    assert_eq!((out.mip1, out.mip2, out.mip3), (None, None, None));
 }

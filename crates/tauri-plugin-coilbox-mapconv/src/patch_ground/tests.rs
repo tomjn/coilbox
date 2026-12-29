@@ -110,10 +110,9 @@ fn a_patch_does_not_turn_no_clamp_on() {
     let folder = project();
     let mut opts = tiles::opts();
     opts.noclamp = false;
-    opts.mip1 = Some("mip1.png".to_string());
     let out = try_run(opts, &placed(&folder, &[patch(json!({}))])).unwrap();
     assert!(!out.noclamp);
-    assert_eq!((out.mip1, out.th), (None, Some(0.0)));
+    assert_eq!(out.th, Some(0.0));
 }
 
 #[test]
