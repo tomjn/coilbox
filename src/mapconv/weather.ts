@@ -115,6 +115,8 @@ interface Ground {
   height: number;
   /** 1 for a cell that does not move. */
   still: Uint8Array;
+  /** What is added to the bumps by the water, in cells. Null for nothing. */
+  hump: ((x: number, z: number) => number) | null;
 }
 
 /** The blocks that slope and can move, and those beside them, which soil can run onto. */
@@ -157,10 +159,28 @@ function sloping({ heights, width, height, still }: Ground): number[] {
   return blocks;
 }
 
+/** Each sample on the edge of a map, with the one inside it. */
+function edgesOf(width: number, height: number): [number, number][] {
+  const inside = (at: number, count: number) =>
+    Math.min(count - 2, Math.max(1, at));
+  const pairs: [number, number][] = [];
+  const add = (x: number, z: number) =>
+    pairs.push([z * width + x, inside(z, height) * width + inside(x, width)]);
+  for (let x = 0; x < width; x++) {
+    add(x, 0);
+    add(x, height - 1);
+  }
+  for (let z = 1; z < height - 1; z++) {
+    add(0, z);
+    add(width - 1, z);
+  }
+  return pairs;
+}
+
 /** Wears `ground` down in place. Water cuts once the square root of the cells that drain
  *  through one is past `head`. */
 function wear(ground: Ground, noise: Float32Array, rounds: number, head = 0) {
-  const { heights, width, height, still } = ground;
+  const { heights, width, height, still, hump } = ground;
   const count = heights.length;
   const across = Math.ceil(width / BLOCK);
   const flow = new Float32Array(count);
@@ -169,14 +189,20 @@ function wear(ground: Ground, noise: Float32Array, rounds: number, head = 0) {
   /** How high the bumps are that the water runs round, but the soil does not see. */
   const bump = new Float32Array(count);
   for (let at = 0; at < count; at++) {
-    const x = (at % width) & (NOISE_SIDE - 1);
-    const z = Math.floor(at / width) & (NOISE_SIDE - 1);
-    bump[at] = noise[z * NOISE_SIDE + x];
+    const x = at % width;
+    const z = (at - x) / width;
+    const side = NOISE_SIDE - 1;
+    bump[at] = noise[(z & side) * NOISE_SIDE + (x & side)];
+    if (hump) bump[at] += hump(x, z);
   }
   const starts = new Uint32Array(BUCKETS + 1);
   const steps = [-1, 1, -width, width];
   steps.push(-width - 1, width + 1, -width + 1, width - 1);
   const shares = new Float64Array(8);
+  // Water runs off the edge, which has nothing beyond it to be worn by. It goes with the
+  // ground inside it, or it would be left as a wall.
+  const edges = edgesOf(width, height).filter(([edge]) => !still[edge]);
+  const insides = edges.map(([, inside]) => heights[inside]);
 
   for (let round = 0; round < rounds; round++) {
     const blocks = sloping(ground);
@@ -293,11 +319,25 @@ function wear(ground: Ground, noise: Float32Array, rounds: number, head = 0) {
         change[at] = 0;
       }
     });
+    edges.forEach(([edge, inside], n) => {
+      heights[edge] += heights[inside] - insides[n];
+      insides[n] = heights[inside];
+    });
   }
 }
 
 /** How far from ground that is held still the moves are whole again, in elmos. */
 const FADE = 64;
+/** How far a bank reaches from the water, in elmos. On a bank as short and even as that of a
+ *  lake made with one stroke, the grooves came out side by side, 80 elmos apart. */
+const BANK = 400;
+/** How far apart the humps are that lead the water of a bank together, in samples, and how
+ *  high they are in cells. With 3 the grooves stay nearly even. */
+const HUMP = 5;
+const HUMP_HEIGHT = 6;
+/** How much less a bank wears by the water. The strip where it does is wide in one place and
+ *  narrow in the next, so that only some grooves reach the shore. */
+const CALM = 0.8;
 /** How wide the join is where a side meets its copy, in elmos to each way. */
 const JOIN = 96;
 /** What it is kept to, 22 degrees, so that rounding to a word does not take it past. */
@@ -331,13 +371,18 @@ function heldSamples({ heights, tiles }: WeatherJob): Uint8Array {
   return held;
 }
 
-/** What is left of a move at each sample, from 0 where it is held to 1 at {@link FADE}. */
-function fadeFrom(held: Uint8Array, width: number, height: number) {
+/** How far each sample is from the marked ones, in thirds of a step and `reach` elmos at
+ *  most. */
+function distanceFrom(
+  marked: Uint8Array,
+  width: number,
+  height: number,
+  reach: number,
+): Uint8Array {
   // Three for a step along a side and four for one across a corner.
-  const most = (3 * FADE) / STEP;
-  const away = new Uint8Array(held.length).fill(most);
+  const away = new Uint8Array(marked.length).fill((3 * reach) / STEP);
   const near = (at: number, x: number, row: number, along: number) => {
-    let least = held[at] ? 0 : away[at];
+    let least = marked[at] ? 0 : away[at];
     if (x > 0) least = Math.min(least, away[at + row - 1] + 4);
     if (x < width - 1) least = Math.min(least, away[at + row + 1] + 4);
     least = Math.min(least, away[at + row] + 3);
@@ -352,11 +397,55 @@ function fadeFrom(held: Uint8Array, width: number, height: number) {
   for (let z = height - 1; z >= 0; z--)
     for (let x = width - 1; x >= 0; x--)
       near(z * width + x, x, z < height - 1 ? width : 0, 1);
-  const shares = Float32Array.from({ length: most + 1 }, (_, n) => {
-    const t = n / most;
-    return t * t * (3 - 2 * t);
-  });
-  return (at: number) => shares[away[at]];
+  return away;
+}
+
+/** From 0 to 1, level at both ends. */
+const eased = (share: number) => {
+  const t = Math.min(1, Math.max(0, share));
+  return t * t * (3 - 2 * t);
+};
+
+/** What sets the banks of water apart from other slopes. */
+interface Banks {
+  /** How far a sample is from the water, from 0 to 1 at {@link BANK}. */
+  away: (at: number) => number;
+  /** A hump of the ground as the water sees it, from about -1 to 1. */
+  humpAt: (x: number, z: number) => number;
+}
+
+/** Null on a map without water. */
+function banksOf(
+  { words, width, height, minHeight: low, maxHeight: high }: Heights,
+  noise: Float32Array,
+): Banks | null {
+  if (low > 0) return null;
+  const wet = new Uint8Array(words.length);
+  let any = false;
+  for (let at = 0; at < wet.length; at++)
+    if (low + (words[at] / 65535) * (high - low) <= 0) {
+      wet[at] = 1;
+      any = true;
+    }
+  if (!any) return null;
+  const away = distanceFrom(wet, width, height, BANK);
+  const side = NOISE_SIDE - 1;
+  const bumpAt = (x: number, z: number) =>
+    noise[(z & side) * NOISE_SIDE + (x & side)];
+  const humpAt = (x: number, z: number) => {
+    const [u, v] = [x / HUMP, z / HUMP];
+    const [west, north] = [Math.floor(u), Math.floor(v)];
+    const [a, b] = [eased(u - west), eased(v - north)];
+    const top = bumpAt(west, north) * (1 - a) + bumpAt(west + 1, north) * a;
+    const below =
+      bumpAt(west, north + 1) * (1 - a) + bumpAt(west + 1, north + 1) * a;
+    return 2 * (top * (1 - b) + below * b);
+  };
+  const most = (3 * BANK) / STEP;
+  return {
+    away: (at) => away[at] / most,
+    humpAt,
+  };
 }
 
 /** How far a place is inside the side that is kept, in elmos. */
@@ -702,6 +791,7 @@ function addValleys(
   still: Uint8Array,
   { width, height }: Heights,
   noise: Float32Array,
+  hump: Ground["hump"],
 ) {
   const ground = halved(heights, width, height);
   const { heights: cells, width: across, height: down } = ground;
@@ -713,7 +803,15 @@ function addValleys(
     stillCells[at] = still[2 * ((at - x) / across) * width + 2 * x];
   }
   const before = cells.slice();
-  wear({ ...ground, still: stillCells }, noise, VALLEY_ROUNDS, VALLEY_HEAD);
+  wear(
+    {
+      ...{ ...ground, still: stillCells },
+      hump: hump && ((x, z) => hump(2 * x, 2 * z) / 2),
+    },
+    noise,
+    VALLEY_ROUNDS,
+    VALLEY_HEAD,
+  );
   for (let at = 0; at < cells.length; at++)
     cells[at] = 2 * (cells[at] - before[at]);
   for (let z = 0; z < height; z++) {
@@ -746,23 +844,42 @@ export function weathered(job: WeatherJob): Int32Array {
     const cells = before.map((value) => value / STEP);
     const still = held.slice();
     holdRims(before, still, map);
-    addValleys(cells, still, map, noise);
-    const ground = { heights: cells, width, height, still };
+    const banks = banksOf(map, noise);
+    const hump =
+      banks &&
+      ((x: number, z: number) => {
+        const near = 1 - eased(banks.away(z * width + x));
+        return near > 0 ? HUMP_HEIGHT * near * banks.humpAt(x, z) : 0;
+      });
+    addValleys(cells, still, map, noise, hump);
+    const ground = { heights: cells, width, height, still, hump };
     wear(ground, noise, GULLY_ROUNDS, 0);
     for (let at = 0; at < cells.length; at++) cells[at] *= STEP;
     shave(before, cells, still, map);
-    for (let at = 0; at < moves.length; at++)
-      moves[at] = Math.round((cells[at] - before[at]) * PER_ELMO);
+    for (let at = 0; at < moves.length; at++) {
+      let move = (cells[at] - before[at]) * PER_ELMO;
+      if (banks && move !== 0) {
+        const x = at % width;
+        const wide = 0.45 + 0.55 * banks.humpAt(x, (at - x) / width);
+        move *= 1 - CALM * (1 - eased(banks.away(at) / Math.max(0.01, wide)));
+      }
+      moves[at] = Math.round(move);
+    }
+    for (const [edge, inside] of edgesOf(width, height))
+      if (!held[edge]) moves[edge] = moves[inside];
   }
   const rule = mostMoved(moves, map, symmetry);
   const made = rule ? onEverySide(moves, map, rule) : moves;
-  const fade = fadeFrom(held, width, height);
+  const away = distanceFrom(held, width, height, FADE);
+  const fades = Float32Array.from({ length: (3 * FADE) / STEP + 1 }, (_, n) =>
+    eased((n * STEP) / (3 * FADE)),
+  );
   // The lowest that land can be without the waterline moving.
   const shore =
     low > 0 ? low : heightOf(Math.floor((-low / (high - low)) * 65535) + 1);
   for (let at = 0; at < made.length; at++) {
     if (made[at] === 0) continue;
-    const move = Math.round(made[at] * fade(at));
+    const move = Math.round(made[at] * fades[away[at]]);
     const least = Math.ceil((shore - before[at]) * PER_ELMO);
     const most = Math.floor((high - before[at]) * PER_ELMO);
     made[at] = Math.min(Math.max(0, most), Math.max(Math.min(0, least), move));

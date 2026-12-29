@@ -117,6 +117,49 @@ test("the water and its shore stay where they are", () => {
   expect(cut).toBeGreaterThan(100);
 });
 
+test("the grooves of an even bank are not all alike", () => {
+  const side = 257;
+  const lake = hill(128, 128, 100, 260);
+  const map = mapOf((x, z) => 100 - Math.min(190, lake(x, z)), side);
+  const moves = work(map);
+  // The bank by the water, in 24 parts of the way round.
+  const parts = Array.from({ length: 24 }, () => [] as number[]);
+  for (let z = 0; z < side; z++)
+    for (let x = 0; x < side; x++) {
+      const height = heightOf(map.words[z * side + x]);
+      if (height < 15 || height > 30) continue;
+      const round = Math.atan2(z - 128, x - 128) / (2 * Math.PI) + 0.5;
+      parts[Math.floor(round * 24) % 24].push(moves[z * side + x]);
+    }
+  const rough = parts
+    .map((part) => Math.max(...part) - Math.min(...part))
+    .sort((a, b) => a - b);
+  // A quarter of the parts are at least twice as rough as another quarter.
+  expect(rough[18]).toBeGreaterThan(2 * rough[6]);
+});
+
+test.each([
+  ["west edge", 0, 64],
+  ["south edge", 64, SIDE - 1],
+  ["corner", SIDE - 1, 0],
+])("a hill at the %s has no wall along it", (_, atX, atZ) => {
+  const map = mapOf((x, z) => 12.5 + hill(atX, atZ, 40, 200)(x, z));
+  const moves = work(map);
+  const inner = (at: number) => Math.min(SIDE - 2, Math.max(1, at));
+  let cut = 0;
+  let most = 0;
+  for (let at = 0; at < moves.length; at++) {
+    const x = at % SIDE;
+    const z = (at - x) / SIDE;
+    const beside = inner(z) * SIDE + inner(x);
+    if (beside === at) continue;
+    cut = Math.min(cut, moves[at]);
+    most = Math.max(most, Math.abs(moves[at] - moves[beside]));
+  }
+  expect(cut).toBeLessThan(-8 * 64);
+  expect(most).toBeLessThan(2 * 64);
+});
+
 test("a square with a tile keeps its heights, with its edges", () => {
   const map = mapOf((x, z) => 100 + hill(64, 64, 50, 250)(x, z));
   // The squares are 16 samples wide.
@@ -171,12 +214,15 @@ describe("with a symmetry", () => {
       [{ x: x * 8, z: z * 8 }].concat(
         copies.map((copy) => copy.at({ x: x * 8, z: z * 8 })),
       );
-    // One hill on each side, and one that lies over the join.
+    // One hill on each side, one that lies over the join, and some at the edges.
     const map = mapOf((x, z) =>
       Math.round(
         100 +
           Math.max(...places(x, z).map((p) => cone(p.x / 8, p.z / 8))) +
-          hill(64, 64, 25, 120)(x, z),
+          hill(64, 64, 25, 120)(x, z) +
+          Math.max(
+            ...places(x, z).map((p) => hill(0, 90, 20, 90)(p.x / 8, p.z / 8)),
+          ),
       ),
     );
     const moves = work(map, { symmetry });
