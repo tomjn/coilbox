@@ -144,16 +144,7 @@ export function useGroundPreview(
     return () => {
       live = false;
     };
-  }, [
-    on,
-    heightmap,
-    revision,
-    minHeight,
-    maxHeight,
-    folder,
-    placed,
-    blend,
-  ]);
+  }, [on, heightmap, revision, minHeight, maxHeight, folder, placed, blend]);
 
   const ownNormals = ground?.detailNormals.file ?? "";
   const ownDistributionSrc = usePicture(ownDistribution, filesVersion);

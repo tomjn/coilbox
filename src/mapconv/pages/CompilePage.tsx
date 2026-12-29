@@ -77,8 +77,8 @@ import { useUndoRedoKeys } from "@/workshop/history";
 import {
   type CompileOpts,
   type CompressionType,
-  type FeaturePlacerResult,
   type DetailTiles,
+  type FeaturePlacerResult,
   type GroundConverting,
   type LogLine,
   type MapAppearance,
