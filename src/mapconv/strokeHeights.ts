@@ -16,6 +16,8 @@ const STEP = 8;
 /** The samples along a side of the squares that the changes are kept in. */
 export const SQUARE = 64;
 const PER_ELMO = 64;
+/** More than rounding leaves over, in elmos. */
+const HELD_BY = 1e-6;
 
 export const strokesOf = (doc: MapDoc): Squares | undefined => {
   const heights = doc.strokes?.heights;
@@ -163,6 +165,8 @@ export class Stroke {
   private readonly moved: Float32Array;
   private readonly squares = new Set<number>();
   private readonly acrossSquares: number;
+  /** The end of the range that held the ground back, or null. */
+  reached: "min" | "max" | null = null;
 
   /** `under` is the ground without any strokes, and `words` that ground with `changes`. */
   constructor(
@@ -182,9 +186,71 @@ export class Stroke {
    * the map.
    */
   stamp(places: readonly MapPoint[], radius: number, by: number): HeightRect[] {
+    return this.over(places, radius, (_, share) => share * by);
+  }
+
+  /**
+   * Moves each height towards the mean of those round it, weighted 1, 2, 1 each way. One pass
+   * goes all the way to the mean in the middle of the brush. More than one is done as steps
+   * of one at most, each from the heights that the last one left.
+   */
+  smooth(
+    places: readonly MapPoint[],
+    radius: number,
+    passes: number,
+  ): HeightRect[] {
+    const { width, height } = this.under;
+    const steps = Math.ceil(passes);
+    let rects: HeightRect[] = [];
+    for (let step = 0; step < steps; step++)
+      rects = this.over(places, radius, (at, share) => {
+        const column = at % width;
+        const west = column > 0 ? 1 : 0;
+        const east = column < width - 1 ? 1 : 0;
+        // A sample past the edge is taken to be as high as the one on it.
+        const north = at >= width ? width : 0;
+        const south = at < width * (height - 1) ? width : 0;
+        const here = this.heightAt(at);
+        const from = (other: number) => this.heightAt(other) - here;
+        // Added in pairs, so that a mirrored sample gets the very same number.
+        const sides =
+          from(at - west) +
+          from(at + east) +
+          (from(at - north) + from(at + south));
+        const corners =
+          from(at - north - west) +
+          from(at + south + east) +
+          (from(at - north + east) + from(at + south - west));
+        return ((2 * sides + corners) / 16) * share * (passes / steps);
+      });
+    return rects;
+  }
+
+  /** Moves each height towards `to`, by `by` elmos at most in the middle of the brush. */
+  level(
+    places: readonly MapPoint[],
+    radius: number,
+    to: number,
+    by: number,
+  ): HeightRect[] {
+    return this.over(places, radius, (at, share) => {
+      const most = share * by;
+      return Math.min(most, Math.max(-most, to - this.heightAt(at)));
+    });
+  }
+
+  /** Moves each sample under the places by what `by` answers for it. All are answered before
+   *  any is moved. */
+  private over(
+    places: readonly MapPoint[],
+    radius: number,
+    by: (at: number, share: number) => number,
+  ): HeightRect[] {
     const { width, height, minHeight: low, maxHeight: high } = this.under;
     if (high <= low) return [];
     const rects: HeightRect[] = [];
+    const samples: number[] = [];
+    const moves: number[] = [];
     const within = radius * radius;
     for (const [n, { x, z }] of places.entries()) {
       const x0 = Math.max(0, Math.ceil((x - radius) / STEP));
@@ -215,11 +281,14 @@ export class Stroke {
           }
           if (!nearest) continue;
           const share = 1 - away / within;
-          this.move(row * width + column, share * share * by, low, high);
+          const at = row * width + column;
+          samples.push(at);
+          moves.push(by(at, share * share));
         }
       rects.push({ x0, z0, x1, z1 });
       this.touch({ x0, z0, x1, z1 });
     }
+    for (let n = 0; n < samples.length; n++) this.move(samples[n], moves[n]);
     return rects;
   }
 
@@ -241,21 +310,36 @@ export class Stroke {
     return found;
   }
 
-  private move(at: number, by: number, low: number, high: number) {
-    const under = low + (this.under.words[at] / 65535) * (high - low);
+  /** A change in elmos that keeps the ground of a sample in the range. */
+  private held(at: number, change: number) {
+    const { words, minHeight: low, maxHeight: high } = this.under;
+    const under = low + (words[at] / 65535) * (high - low);
+    return Math.min(high - under, Math.max(low - under, change));
+  }
+
+  /** How far a sample is changed now, in elmos. Held, or a change that reaches past the range
+   *  would have to be worked off first. */
+  private changeAt(at: number) {
     const before = (this.changes?.[at] ?? 0) / PER_ELMO;
-    const held = (change: number) =>
-      under + change < low
-        ? low - under
-        : under + change > high
-          ? high - under
-          : change;
-    // Held before the step too, or a change that reaches past the range would have to be
-    // worked off first.
-    const change = held(held(before + this.moved[at]) + by);
-    this.moved[at] = change - before;
-    const height = Math.min(high, Math.max(low, under + change));
-    this.words[at] = wordAt(height, low, high);
+    return this.held(at, before + this.moved[at]);
+  }
+
+  private heightAt(at: number) {
+    const { words, minHeight: low, maxHeight: high } = this.under;
+    return low + (words[at] / 65535) * (high - low) + this.changeAt(at);
+  }
+
+  private move(at: number, by: number) {
+    // Or a change that reaches past the range would be cut with nothing moved.
+    if (by === 0) return;
+    const { words, minHeight: low, maxHeight: high } = this.under;
+    const wanted = this.changeAt(at) + by;
+    const change = this.held(at, wanted);
+    if (Math.abs(wanted - change) > HELD_BY)
+      this.reached = by > 0 ? "max" : "min";
+    this.moved[at] = change - (this.changes?.[at] ?? 0) / PER_ELMO;
+    const height = low + (words[at] / 65535) * (high - low) + change;
+    this.words[at] = wordAt(Math.min(high, Math.max(low, height)), low, high);
   }
 
   private touch({ x0, z0, x1, z1 }: HeightRect) {
