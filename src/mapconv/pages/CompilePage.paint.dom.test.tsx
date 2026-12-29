@@ -77,6 +77,7 @@ vi.mock("../bindings", () => ({
   mcReadMetalLayout: async () => ({ spots: [] }),
   mcPackageList: async () => ({ files: [], missing: [] }),
   mcListTileSets: async () => ({ sets: [] }),
+  mcListBrushShapes: async () => ({ shapes: [] }),
   mcProjectTiles: async () => ({ sets: [] }),
   mcGroundTextures: async () => ({ layers: [], closeUp: null, foreign: [] }),
   mcGroundWeights: m.weights,

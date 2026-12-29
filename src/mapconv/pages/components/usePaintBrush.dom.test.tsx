@@ -178,6 +178,18 @@ it("is given up with Escape, and when other paint comes in", () => {
   expect(onStroke).not.toHaveBeenCalled();
 });
 
+it("holds the camera still, and paints nothing, with a loaded shape that has not been read", () => {
+  const { send, controls, onStroke } = mount({
+    shape: { shape: "e".repeat(32), angle: 0, angleWay: "fixed" },
+  });
+  send("pointerdown", 300, 300);
+  frame();
+  expect(controls.enabled).toBe(false);
+  send("pointerup", 300, 300);
+  expect(controls.enabled).toBe(true);
+  expect(onStroke).not.toHaveBeenCalled();
+});
+
 it("keeps a stroke until its material can be laid down, and holds the camera still", () => {
   const { send, controls, show, onStroke, hook, props, at } = mount({
     ready: false,

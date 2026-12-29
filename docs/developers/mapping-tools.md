@@ -197,6 +197,8 @@ Every shape but Round has an Angle, clockwise in degrees. The list beside it say
 
 A round brush works along the whole drag. Any other shape is put down as stamps, half a radius apart, so that it stays sharp. A stamp grows for as long as you hold the pointer near it.
 
+Add shape loads a shape of your own from a PNG. White is full strength, and black and transparent do nothing. The picture keeps its proportions. A shape whose white reaches the edge of its picture has a hard edge there. The shape joins the list for Sculpt and Paint in every project. Remove takes the selected one out of the list. A project keeps the strokes and not the shape, so it opens and compiles the same on a computer without it.
+
 ### Paint
 
 The Paint tool lays a [material](#materials) on part of the ground with a brush, such as a sand path or snow on a hill. It works on any map project, also on one with no heightmap.

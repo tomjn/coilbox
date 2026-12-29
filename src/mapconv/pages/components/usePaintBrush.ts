@@ -26,6 +26,7 @@ import {
   type BrushWork,
   brushPlace,
   type GroundBrush,
+  IDLE,
   useGroundBrush,
 } from "./useGroundBrush";
 
@@ -50,15 +51,6 @@ export interface PaintBrush extends GroundBrush<PaintShape> {
 }
 
 const LEVEL = () => 0;
-
-/** A press that turns no camera and paints nothing. */
-export const IDLE: BrushWork = {
-  along: () => {},
-  stamp: () => {},
-  show: () => {},
-  drop: () => {},
-  end: () => null,
-};
 
 export function usePaintBrush(opts: PaintBrush): void {
   const latest = useRef(opts);

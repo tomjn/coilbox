@@ -10,6 +10,7 @@ import type { ShapeChoice } from "../../brushStamps";
 import { landformMaterials, onlyMaterials } from "../../landformPaint";
 import { hidesGround } from "../../landforms";
 import type { Landform } from "../../mapDoc";
+import { useChosenShape } from "../../useBrushShapes";
 import type { MaterialsState } from "../../useMaterials";
 import type { SculptedGround } from "../../useStrokes";
 import {
@@ -55,9 +56,11 @@ export function useSculptToolState({
   const [way, setWay] = useState<SculptToolState["way"]>("raise");
   const [saved, setSaved] = useSetting<SavedBrush>(BRUSH_SETTING, FIRST_BRUSH);
   const { radius, strength, angle, angleWay } = saved;
+  const { list, read } = useChosenShape(saved.shape);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the ring is drawn anew once it is read
   const shape = useMemo<ShapeChoice>(
-    () => ({ shape: asShape(saved.shape), angle, angleWay }),
-    [saved.shape, angle, angleWay],
+    () => ({ shape: asShape(saved.shape, list), angle, angleWay }),
+    [saved.shape, angle, angleWay, list, read],
   );
   const [levelHeight, setLevelHeight] = useState<number | null>(null);
   // With the range it was on, so that it goes once the author changes that.

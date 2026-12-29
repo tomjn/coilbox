@@ -9,15 +9,33 @@ import {
   renderHook,
   screen,
 } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SHAPES } from "../../brushShapes";
 import type { ShapeChoice } from "../../brushStamps";
 import { NO_PAINT } from "../../groundPaint";
+import { forgetBrushShapes } from "../../useBrushShapes";
 import { BrushShapeFields } from "./BrushShapeFields";
 import { useSculptToolState } from "./useSculptToolState";
 
 vi.mock("./useSculptBrush", () => ({ useSculptBrush: () => {} }));
+const commands = vi.hoisted(() => ({
+  mcListBrushShapes: vi.fn(),
+  mcAddBrushShape: vi.fn(),
+  mcRemoveBrushShape: vi.fn(),
+  open: vi.fn(),
+}));
+vi.mock("../../bindings", () => commands);
+vi.mock("@tauri-apps/plugin-dialog", () => ({ open: commands.open }));
+vi.mock("@/lib/assetUrl", () => ({ mapconvThumbUrl: (file: string) => file }));
 
+const ID = "a".repeat(32);
+const mine = { id: ID, name: "Mine", file: "mine.png" };
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  forgetBrushShapes();
+  commands.mcListBrushShapes.mockResolvedValue({ shapes: [] });
+});
 afterEach(cleanup);
 
 const show = (value: ShapeChoice) => {
@@ -105,4 +123,77 @@ it("is Round where the shape that was kept is not known", () => {
   act(() => first.result.current.setShape(mine));
   first.unmount();
   expect(mount(storage).result.current.shape.shape).toBe("round");
+});
+
+const press = (name: string) =>
+  act(async () => {
+    fireEvent.click(screen.getByRole("button", { name }));
+  });
+
+it("adds a picture as a shape, which is then selected", async () => {
+  const onChange = show({ shape: "round", angle: 30, angleWay: "fixed" });
+  commands.open.mockResolvedValue("/pictures/Mine.png");
+  commands.mcAddBrushShape.mockResolvedValue(mine);
+  commands.mcListBrushShapes.mockResolvedValue({ shapes: [mine] });
+  await press("Add shape");
+  expect(commands.mcAddBrushShape).toHaveBeenCalledWith({
+    source: "/pictures/Mine.png",
+  });
+  expect(onChange).toHaveBeenCalledWith({
+    shape: ID,
+    angle: 30,
+    angleWay: "fixed",
+  });
+  fireEvent.keyDown(screen.getByRole("combobox", { name: "Shape" }), {
+    key: "Enter",
+  });
+  const options = screen.getAllByRole("option");
+  expect(options).toHaveLength(9);
+  expect(options[8].textContent).toBe("Mine");
+});
+
+it("says why a picture cannot be added", async () => {
+  const onChange = show({ shape: "round", angle: 0, angleWay: "fixed" });
+  commands.open.mockResolvedValue("/pictures/black.png");
+  commands.mcAddBrushShape.mockRejectedValue(
+    new Error("The picture is all black."),
+  );
+  await press("Add shape");
+  expect(screen.getByRole("alert").textContent).toContain("all black");
+  expect(onChange).not.toHaveBeenCalled();
+});
+
+it("removes a loaded shape and goes back to the first", async () => {
+  commands.mcListBrushShapes.mockResolvedValue({ shapes: [mine] });
+  commands.mcRemoveBrushShape.mockResolvedValue({});
+  const onChange = show({ shape: ID, angle: 0, angleWay: "fixed" });
+  await press("Remove");
+  expect(commands.mcRemoveBrushShape).toHaveBeenCalledWith({ id: ID });
+  expect(onChange).toHaveBeenCalledWith({
+    shape: "round",
+    angle: 0,
+    angleWay: "fixed",
+  });
+});
+
+it("has nothing to remove of coilbox's own", () => {
+  show({ shape: "rock", angle: 0, angleWay: "fixed" });
+  expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();
+});
+
+it("keeps a loaded shape while the list is not there", async () => {
+  let answer = (_: unknown) => {};
+  commands.mcListBrushShapes.mockReturnValue(
+    new Promise((resolve) => {
+      answer = resolve;
+    }),
+  );
+  const storage = memoryStorage();
+  const first = mount(storage);
+  act(() =>
+    first.result.current.setShape({ shape: ID, angle: 0, angleWay: "fixed" }),
+  );
+  expect(first.result.current.shape.shape).toBe(ID);
+  await act(async () => answer({ shapes: [] }));
+  expect(first.result.current.shape.shape).toBe("round");
 });

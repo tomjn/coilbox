@@ -486,15 +486,41 @@ describe("a shape", () => {
     expect(most).toBeGreaterThan(50 * 64);
   });
 
-  it("keeps its corners at an angle", () => {
+  it("reaches right into its corners with a picture white to its edges", () => {
+    const amounts = new Float32Array(256 * 256).fill(1);
+    const white = (angle: number) => {
+      const ground = level(SIDE);
+      const stroke = new Stroke(ground, null, ground.words);
+      const [rect] = stroke.stamp([at], 200, 60, { amounts, angle });
+      return { all: changesOf(stroke, ground), rect };
+    };
+    const { all: still, rect } = white(0);
+    // The radius is 25 samples.
+    expect(still[(64 + 25) * SIDE + 64 + 25]).toBe(60 * 64);
+    expect(still[64 * SIDE + 64 + 26]).toBe(0);
+    expect(rect).toEqual({ x0: 39, z0: 39, x1: 90, z1: 90 });
+    const { all: turned, rect: wider } = white(45);
+    expect(turned[64 * SIDE + 64 + 35]).toBe(60 * 64);
+    expect(turned[(64 + 20) * SIDE + 64 + 20]).toBe(0);
+    expect(wider).toEqual({ x0: 29, z0: 29, x1: 100, z1: 100 });
+  });
+
+  it("is the mirror image in a mirrored copy of a picture with one corner", () => {
+    // White in its north east quarter.
+    const amounts = new Float32Array(256 * 256).map((_, n) =>
+      n % 256 >= 128 && n < 128 * 256 ? 1 : 0,
+    );
     const ground = level(SIDE);
     const stroke = new Stroke(ground, null, ground.words);
-    const amounts = new Float32Array(256 * 256).fill(1);
-    stroke.stamp([at], 200, 60, { amounts, angle: 45 });
+    const places = brushPlaces({ x: 200, z: 500 }, "eastWest", WORLD, WORLD);
+    stroke.stamp(places, 200, 60, { amounts, angle: 0 });
     const all = changesOf(stroke, ground);
-    // 1.41 radiuses east of the middle, and half that both ways.
-    expect(all[64 * SIDE + 64 + 35]).toBe(60 * 64);
-    expect(all[(64 + 20) * SIDE + 64 + 20]).toBe(0);
+    const row = (500 / 8 - 12.5) * SIDE;
+    expect(all[row + 25 + 12]).toBe(60 * 64);
+    expect(all[row + 25 - 12]).toBe(0);
+    // The copy has it on its west.
+    expect(all[row + (SIDE - 1) - 25 - 12]).toBe(60 * 64);
+    expect(all[row + (SIDE - 1) - 25 + 12]).toBe(0);
   });
 
   const kinds = SYMMETRIES.filter((kind) => kind !== "none");

@@ -1103,6 +1103,33 @@ export const mcRemoveTileSet = defineCommand<{ id: string }, object>(
   "mc_remove_tile_set",
 );
 
+/** A shape of a brush that the author loaded from a picture (issue #7355). */
+export interface BrushShape {
+  /** Made from what the picture holds. */
+  id: string;
+  name: string;
+  /** A grey PNG of 256 by 256 in the thumbnail cache, for `mapconvThumbUrl`. */
+  file: string;
+}
+
+/** The loaded shapes, which are there for every project, in the order of their names. */
+export const mcListBrushShapes = defineCommand<
+  undefined,
+  { shapes: BrushShape[] }
+>("coilbox-mapconv", "mc_list_brush_shapes");
+
+/** Keep a PNG as a shape. One that is kept already answers as it is. */
+export const mcAddBrushShape = defineCommand<{ source: string }, BrushShape>(
+  "coilbox-mapconv",
+  "mc_add_brush_shape",
+);
+
+/** Remove a loaded shape. A project keeps only its strokes, so none needs it. */
+export const mcRemoveBrushShape = defineCommand<{ id: string }, object>(
+  "coilbox-mapconv",
+  "mc_remove_brush_shape",
+);
+
 /** The files of a tile. */
 export type TilePart = "heights" | "picture" | "distribution";
 
