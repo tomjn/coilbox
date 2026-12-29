@@ -208,7 +208,8 @@ fn the_name_goes_from_a_mapinfo_with_an_error_after_it() {
 
 /// A project of 1024 pixels square with the materials `metal`, which shines, and `sand`, and
 /// sand painted from 512 to 768 elmos from the west, down to 512 from the north. `change` gets
-/// what [`apply`] is given.
+/// what [`apply`] is given, with both materials in both lists. The page sends in each only those
+/// that are used there, and so does this.
 fn laid_ground(
     change: impl FnOnce(&mut serde_json::Value, &mut serde_json::Value, &mut serde_json::Value),
 ) -> Option<RgbaImage> {
@@ -231,12 +232,20 @@ fn laid_ground(
     });
     change(&mut opts, &mut materials, &mut patches);
     let opts = serde_json::from_value(opts).unwrap();
-    let materials: GroundMaterials = serde_json::from_value(materials).unwrap();
-    let patches: patch_ground::Placed = serde_json::from_value(patches).unwrap();
+    let mut materials: GroundMaterials = serde_json::from_value(materials).unwrap();
+    let laid: Vec<String> = materials.laid().map(|one| one.id.clone()).collect();
+    materials.list.retain(|one| laid.contains(&one.id));
+    let mut patches: patch_ground::Placed = serde_json::from_value(patches).unwrap();
+    let used: Vec<String> = patches
+        .painted_with()
+        .iter()
+        .map(|one| one.id.clone())
+        .collect();
+    patches.materials.retain(|one| used.contains(&one.id));
     let over = Over {
         tiles: None,
         patches: Some(&patches),
-        materials: Some(&materials),
+        materials: (!laid.is_empty()).then_some(&materials),
     };
     apply(&opts, over, &dir.join("maps"), &Cancel::default()).unwrap();
     named(&dir).map(|_| texture(&dir))
@@ -363,4 +372,46 @@ fn a_material_covers_what_the_shine_map_says() {
     })
     .unwrap();
     assert!(at(&made, 100, 100) && !at(&made, 900, 100));
+}
+
+/// The document of a ramp from 100 to 400 elmos at 800 from the north, which `material` covers.
+fn ramp(material: &str) -> serde_json::Value {
+    json!([{
+        "id": "r", "kind": "ramp", "width": 100, "side": 32, "runIn": 0, "runOut": 0,
+        "material": material, "sideMaterial": material,
+        "from": { "x": 100, "z": 800, "height": 50 }, "to": { "x": 400, "z": 800, "height": 50 },
+    }])
+}
+
+#[test]
+fn metal_painted_where_no_material_covers_the_map_shines() {
+    let made = laid_ground(|_, materials, patches| {
+        materials.as_object_mut().unwrap().remove("cover");
+        patches["strokes"]["order"] = json!(["metal"]);
+    })
+    .unwrap();
+    assert!(at(&made, 600, 100) && !at(&made, 100, 100));
+}
+
+#[test]
+fn a_ramp_of_sand_on_metal_does_not_shine() {
+    let made = laid_ground(|_, _, patches| {
+        patches["landforms"] = ramp("sand");
+        patches["strokes"]["paint"] = json!({});
+    })
+    .unwrap();
+    assert!(!at(&made, 250, 800) && at(&made, 250, 600) && at(&made, 600, 100));
+}
+
+#[test]
+fn a_ramp_of_metal_shines_on_sand_and_on_the_authors_ground() {
+    for cover in [Some("sand"), None] {
+        let made = laid_ground(|_, materials, patches| {
+            materials["cover"] = json!(cover);
+            patches["landforms"] = ramp("metal");
+            patches["strokes"]["paint"] = json!({});
+        })
+        .unwrap();
+        assert!(at(&made, 250, 800) && !at(&made, 250, 600), "{cover:?}");
+    }
 }

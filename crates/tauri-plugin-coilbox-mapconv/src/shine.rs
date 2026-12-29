@@ -9,10 +9,11 @@ use image::imageops::FilterType;
 use image::{GrayImage, Luma, Rgb, RgbImage, Rgba, RgbaImage};
 
 use crate::archive::{archive_root, maps_dir};
-use crate::material_ground::GroundMaterials;
+use crate::material_ground::{GroundMaterials, Material};
 use crate::patch_ground::{self, Lie};
 use crate::patch_heights::alpha_at;
 use crate::sidecar::CompileOpts;
+use crate::strokes::Squares;
 use crate::tile_ground::{self, Placed};
 use crate::tile_look::{hash, is_as_written};
 use crate::{heightmap, mapinfo_write, project_files, splat, ta_tiles, Cancel};
@@ -101,15 +102,43 @@ fn texel(Rgb(ground): Rgb<u8>, kinds: [(&Gleam, f32); 2]) -> Rgba<u8> {
 #[derive(Clone, Copy, Default)]
 pub struct Over<'a> {
     pub tiles: Option<&'a Placed>,
+    /// These have the materials of paint, ramps and paths.
     pub patches: Option<&'a patch_ground::Placed>,
+    /// The cover and the rules, with their materials and no others.
     pub materials: Option<&'a GroundMaterials>,
 }
 
 impl Over<'_> {
+    /// The materials of the cover and the rules, and those of paint, ramps and paths.
+    fn all_materials(&self) -> impl Iterator<Item = &Material> {
+        let laid = self.materials.into_iter().flat_map(|all| &all.list);
+        laid.chain(self.patches.into_iter().flat_map(|all| &all.materials))
+    }
+
     /// Whether a material on the map shines.
     fn has_shine(&self) -> bool {
-        let materials = self.materials.into_iter().flat_map(|all| &all.list);
-        materials.into_iter().any(|material| material.shine)
+        self.all_materials().any(|material| material.shine)
+    }
+
+    /// The cover and the rules with all materials in one list, each once. `None` is for a map
+    /// with none.
+    fn with_all(&self) -> Option<GroundMaterials> {
+        let mut list: Vec<Material> = Vec::new();
+        for material in self.all_materials() {
+            if list.iter().all(|one| one.id != material.id) {
+                list.push(material.clone());
+            }
+        }
+        let laid = self.materials;
+        let folder = laid.map(|all| &all.folder);
+        let folder = folder.or(self.patches.map(|all| &all.folder))?;
+        Some(GroundMaterials {
+            folder: folder.clone(),
+            list,
+            cover: laid.and_then(|all| all.cover.clone()),
+            rules: laid.and_then(|all| all.rules.clone()),
+            rules_off: laid.map_or_else(Squares::default, |all| all.rules_off.clone()),
+        })
     }
 
     /// Whether anything but tiles lies on the ground.
@@ -237,9 +266,10 @@ fn laid(
         order: strokes.order.clone(),
         squares: strokes.paint.clone(),
     });
+    let materials = over.with_all();
     let ground = splat::Over {
         tiles: over.tiles,
-        materials: over.materials,
+        materials: materials.as_ref(),
         painted: painted.as_ref(),
         landforms: over.patches.map_or(&[], |patches| &patches.landforms),
     };

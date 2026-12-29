@@ -927,7 +927,12 @@ function material(v: unknown, path: string): Material {
       DETAILS.find((detail) => detail === raw.detail) ??
       fail(`${path}.detail`, `one of ${DETAILS.join(", ")}`),
     ...numbers(raw, path, "cells"),
-    ...(raw.shine !== undefined && { shine: raw.shine === true }),
+    ...(raw.shine !== undefined && {
+      shine:
+        typeof raw.shine === "boolean"
+          ? raw.shine
+          : fail(`${path}.shine`, "true or false"),
+    }),
   };
 }
 
