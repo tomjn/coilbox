@@ -1764,6 +1764,12 @@ msgstr "{0, plural, one {die erste # Minute} other {die ersten # Minuten}}"
 msgid "{0, plural, one {the last # minute} other {the last # minutes}}"
 msgstr "{0, plural, one {die letzte # Minute} other {die letzten # Minuten}}"
 
+#. placeholder {0}: files.authorsOwn
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once there is a rule the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once there is a rule the 3D view does not show them.}}"
+msgstr "{0, plural, one {Die Karte hat eigenes Lua, das # Kartenobjekt setzt. Es bleibt, wie es ist, und sobald es eine Regel gibt, zeigt die 3D-Ansicht es nicht.} other {Die Karte hat eigenes Lua, das # Kartenobjekte setzt. Sie bleiben, wie sie sind, und sobald es eine Regel gibt, zeigt die 3D-Ansicht sie nicht.}}"
+
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
 #, fuzzy
@@ -12849,7 +12855,7 @@ msgstr "Bäume hinzufügen"
 #: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "Add trees starts with the numbers for a forest, and Add rocks with those for boulders at the foot of a cliff. You can change all of them. The first rule takes the features of a features file into the project."
-msgstr "Bäume hinzufügen beginnt mit den Werten für einen Wald, Felsen hinzufügen mit denen für Felsbrocken am Fuß einer Klippe. Du kannst alle ändern. Die erste Regel übernimmt die Kartenobjekte einer Objektdatei ins Projekt."
+msgstr "„Bäume hinzufügen“ beginnt mit den Werten für einen Wald, „Felsen hinzufügen“ mit denen für Felsbrocken am Fuß einer Klippe. Du kannst alle ändern. Die erste Regel übernimmt die Kartenobjekte einer Objektdatei ins Projekt."
 
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/workshop/pages/components/CloneActions.tsx
@@ -15051,8 +15057,8 @@ msgstr "Automatische Kartenobjekte"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "Automatic features: {ruleProblem}"
-msgstr "Automatische Kartenobjekte: {ruleProblem}"
+msgid "Automatic features: {groundWhyNot}"
+msgstr "Automatische Kartenobjekte: {groundWhyNot}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -33340,7 +33346,7 @@ msgstr "Nicht auf Metall"
 #: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "Keep off ramps and paths"
-msgstr "Nicht auf Rampen und Wege"
+msgstr "Nicht auf Rampen und Wegen"
 
 #: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx

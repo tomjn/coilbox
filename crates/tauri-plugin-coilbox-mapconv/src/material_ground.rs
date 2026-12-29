@@ -1,40 +1,32 @@
 //! Covers the author's ground with a picture that repeats (issue #7358), and lays the rules of
-//! automatic ground on it (#7359). Compile reads [`GROUND_FILE`] in place of their ground
-//! picture, and all else goes on it: the terrain tiles, the painted sea floor, the patches and
-//! the marks.
+//! automatic ground on it (#7359). It is the first layer of `ground_pass.rs`, and all else goes
+//! on it: the terrain tiles, the painted sea floor, the patches and the marks.
 //!
 //! `src/mapconv/materialShader.ts` has the same rule for the 3D view.
 
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, PoisonError};
 use std::thread;
 
 use image::RgbImage;
 use serde::{Deserialize, Serialize};
 
 use crate::auto_ground::{AutoGround, Rules};
+use crate::ground_pass::{stamp, Keys, Layer, MapHeights};
 use crate::ground_picture::{Ground, SOLID};
 use crate::heightmap;
-use crate::patch_ground::{self, origin, sin_cos, stamp};
+use crate::patch_ground::{origin, sin_cos};
 use crate::project::TOO_MANY_PIXELS;
-use crate::sidecar::CompileOpts;
 use crate::strokes::{self, Kind, Squares};
-use crate::tile_ground::{self, compiled, seen};
+use crate::tile_ground::height_of;
 use crate::vent_mark::inside;
 use crate::Cancel;
 
-/// The ground picture that Compile reads when a material covers the ground or a rule is on, in
-/// the project's folder.
-pub const GROUND_FILE: &str = "coilbox-materials-ground.png";
-
-/// What it was made from, so an unchanged project does not write it again.
-pub(crate) const RECORD_FILE: &str = "coilbox-materials.json";
-
-/// Raise this when the same project would give another file than before.
-const VERSION: u32 = 1;
-
 /// The rows of pixels that are drawn before the next squares are read. A square is as high.
 const STRIP: u32 = strokes::ELMOS as u32;
+
+/// The samples that a pixel's slope and its place on the waterline are worked out from are
+/// less than this many elmos away.
+const BESIDE: f64 = 32.0;
 
 /// A material, as `coilbox-map.json` has it.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -268,7 +260,7 @@ impl GroundMaterials {
     }
 
     /// Those that lie on the author's ground, the cover first.
-    fn laid(&self) -> impl Iterator<Item = &Material> {
+    pub(crate) fn laid(&self) -> impl Iterator<Item = &Material> {
         self.covering()
             .into_iter()
             .chain(self.ruling().into_iter().flatten())
@@ -292,18 +284,8 @@ impl GroundMaterials {
         pictures.chain(strokes::files(&self.rules_off, folder))
     }
 
-    /// Refuses what cannot be drawn before anything is written, and any of `sources`, the
-    /// author's ground picture and heightmap, that is the file that is written here.
-    pub fn check(&self, sources: &[PathBuf]) -> Result<(), String> {
-        let ours = Path::new(&self.folder).join(GROUND_FILE);
-        if sources
-            .iter()
-            .any(|source| heightmap::same_file(source, &ours))
-        {
-            return Err(format!(
-                "{GROUND_FILE} is where the ground with its material is written. Choose your own file."
-            ));
-        }
+    /// Refuses what cannot be drawn before anything is written.
+    pub fn check(&self) -> Result<(), String> {
         Kind::RulesOff.check(&self.rules_off)?;
         self.laid().try_for_each(Material::check)
     }
@@ -388,154 +370,44 @@ impl GroundMaterials {
     }
 }
 
-/// What the file is made from. Any change to it makes it again.
-#[derive(Serialize)]
-struct MadeFrom<'a> {
-    version: u32,
-    source: &'a Path,
-    /// The stamps of the author's picture and of the materials'.
-    stamps: Vec<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    cover: Option<&'a Material>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    rules: Option<RulesFrom<'a>>,
+/// The cover and the rules as the first layer on the ground.
+pub(crate) struct Covered<'a> {
+    pub materials: &'a GroundMaterials,
+    /// Those of the finished map, which the rules go by. A cover alone needs none.
+    pub heights: Option<&'a MapHeights>,
 }
 
-/// What the rules are made from.
-#[derive(Serialize)]
-struct RulesFrom<'a> {
-    rules: &'a AutoGround,
-    materials: [Option<&'a Material>; 3],
-    /// The squares where they are kept off. A file is named by what is in it.
-    off: &'a Squares,
-    /// The SHA-256 of the heights of the finished map, which stands for all that shapes them.
-    heights: String,
-}
-
-#[derive(Deserialize, Serialize)]
-struct Record {
-    /// [`MadeFrom`] as text, because a number can change when JSON is read back.
-    made_from: String,
-    /// The stamp of the file, so that one changed since is written again.
-    written: String,
-}
-
-/// How far each sample of a map with a ground picture of `size` is above the water once the
-/// `tiles` and the `patches`, with what goes on those, are on it. Without a heightmap the
-/// ground is level at Min height, as `mapcompile` has it.
-fn finished_heights(
-    opts: &CompileOpts,
-    folder: &str,
-    (tiles, patches): (Option<&tile_ground::Placed>, Option<&patch_ground::Placed>),
-    size: (u32, u32),
-    out_dir: &Path,
-    cancel: &Cancel,
-) -> Result<Vec<f64>, String> {
-    let need = |what: &str| format!("Automatic ground needs a {what}, and there is none.");
-    let range = (
-        opts.minh.ok_or_else(|| need("Min height"))?,
-        opts.maxh.ok_or_else(|| need("Max height"))?,
-    );
-    let samples = (size.0 as usize / 8 + 1, size.1 as usize / 8 + 1);
-    let words = match &opts.heightmap {
-        // `mapcompile` runs in `out_dir`, so a relative path starts there.
-        Some(path) => {
-            let words = heightmap::read(&out_dir.join(path), size)?;
-            compiled(&words, samples, opts.noclamp)
-        }
-        None => vec![0; samples.0 * samples.1],
-    };
-    let placed = tile_ground::Placed {
-        folder: folder.to_string(),
-        tiles: tiles.map_or_else(Vec::new, |tiles| tiles.tiles.clone()),
-        paint: None,
-        sea_floor: None,
-        blend: tiles.map_or(0, |tiles| tiles.blend),
-        patches: patches.cloned(),
-    };
-    seen::heights(&placed, words, size, range, cancel)
-}
-
-/// The options with the author's ground picture covered, and with the rules of automatic
-/// ground on it. `opts` has the heightmap that `heightmap::apply` answered, and the tiles and
-/// the patches are those that go on the ground afterwards. Without a cover or a rule nothing
-/// changes.
-///
-/// # Errors
-///
-/// Stops at a material whose picture is missing or damaged, and names it. Stops too when the
-/// run is cancelled, and where the heights of the map cannot be worked out for the rules.
-pub fn apply(
-    mut opts: CompileOpts,
-    materials: Option<&GroundMaterials>,
-    placed: (Option<&tile_ground::Placed>, Option<&patch_ground::Placed>),
-    out_dir: &Path,
-    cancel: &Cancel,
-) -> Result<CompileOpts, String> {
-    let Some(materials) = materials.filter(|all| all.laid().next().is_some()) else {
-        return Ok(opts);
-    };
-    // `mapcompile` runs in `out_dir`, so a relative path starts there.
-    let source = out_dir.join(&opts.maintexture);
-    materials.check(std::slice::from_ref(&source))?;
-    let folder = Path::new(&materials.folder);
-    coilbox_portable::refuse_read_only(folder)?;
-    let unread = |e: image::ImageError| format!("could not read {}: {e}", source.display());
-    let heights = if materials.has_rules() {
-        let size = heightmap::dimensions(&source).map_err(unread)?;
-        finished_heights(&opts, &materials.folder, placed, size, out_dir, cancel)?
-    } else {
-        Vec::new()
-    };
-
-    static WRITING: Mutex<()> = Mutex::new(());
-    let _guard = WRITING.lock().unwrap_or_else(PoisonError::into_inner);
-    let mut stamps = vec![stamp(&source)?];
-    for material in materials.laid() {
-        stamps.push(material.stamp(folder)?.1);
-    }
-    let rules = materials.rules.as_ref().filter(|_| materials.has_rules());
-    let made_from = serde_json::to_string(&MadeFrom {
-        version: VERSION,
-        source: &source,
-        stamps,
-        cover: materials.covering(),
-        rules: rules.map(|rules| {
-            let heights = heights.iter().flat_map(|height| height.to_le_bytes());
-            RulesFrom {
-                rules,
-                materials: materials.ruling(),
-                off: &materials.rules_off,
-                heights: strokes::name_of(&heights.collect::<Vec<u8>>()),
-            }
-        }),
-    })
-    .map_err(|e| e.to_string())?;
-    let path = folder.join(GROUND_FILE);
-    let record_path = folder.join(RECORD_FILE);
-    let last: Option<Record> = std::fs::read(&record_path)
-        .ok()
-        .and_then(|bytes| serde_json::from_slice(&bytes).ok());
-    let is_same = last.is_some_and(|last| {
-        last.made_from == made_from && crate::file_stamp(&path).as_ref() == Some(&last.written)
-    });
-    if !is_same {
-        let mut ground = Ground::new(crate::open_image(&source).map_err(unread)?);
-        materials.lay(&mut ground, &heights, cancel)?;
-        ground.write(&path, cancel)?;
-        let record = Record {
-            made_from,
-            written: stamp(&path)?,
+impl Layer for Covered<'_> {
+    fn key(&self, keys: &mut Keys) -> Result<(), String> {
+        let Self { materials, heights } = self;
+        let folder = Path::new(&materials.folder);
+        let of = |material: Option<&Material>| {
+            let stamp = material
+                .map(|material| material.stamp(folder))
+                .transpose()?;
+            Ok::<_, String>(serde_json::json!([material, stamp.map(|(_, stamp)| stamp)]))
         };
-        let json = serde_json::to_vec(&record).map_err(|e| e.to_string())?;
-        coilbox_portable::write_replacing(&record_path, &json)
-            .map_err(|e| format!("could not write {}: {e}", record_path.display()))?;
+        keys.all(&("materials", of(materials.covering())?))?;
+        let Some((rules, heights)) = materials.rules.as_ref().zip(*heights) else {
+            return Ok(());
+        };
+        let ruling = materials.ruling().map(of);
+        let ruling = ruling.into_iter().collect::<Result<Vec<_>, _>>()?;
+        keys.all(&(rules, ruling))?;
+        strokes::key(&materials.rules_off, keys)?;
+        // A waterline this far away still counts.
+        let shore = rules.shore.land.max(rules.shore.water).max(0.0);
+        keys.heights(heights, shore + BESIDE)
     }
-    opts.maintexture = path.to_string_lossy().into_owned();
-    // As with tiles: at its own threshold `mapcompile` draws one square of a dark ground in
-    // place of another.
-    opts.th = opts.th.or(Some(0.0));
-    Ok(opts)
+
+    fn draw(&self, ground: &mut Ground, cancel: &Cancel) -> Result<(), String> {
+        let elmos = |heights: &MapHeights| -> Vec<f64> {
+            let words = heights.words.iter();
+            words.map(|&word| height_of(word, heights.range)).collect()
+        };
+        let heights = self.heights.map(elmos).unwrap_or_default();
+        self.materials.lay(ground, &heights, cancel)
+    }
 }
 
 #[cfg(test)]

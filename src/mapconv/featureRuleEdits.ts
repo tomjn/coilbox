@@ -121,6 +121,19 @@ export const removeFeatureRule = (doc: MapDoc, id: string): MapDoc =>
     rulesIn(doc).filter((rule) => rule.id !== id),
   );
 
+/** The rules with another name for one of the map's own features. */
+export function renameInRules(doc: MapDoc, from: string, to: string): MapDoc {
+  const isIt = (name: string) => name.toLowerCase() === from.toLowerCase();
+  if (!rulesIn(doc).some(({ types }) => types.some(isIt))) return doc;
+  return withRules(
+    doc,
+    rulesIn(doc).map((rule) => ({
+      ...rule,
+      types: rule.types.map((name) => (isIt(name) ? to : name)),
+    })),
+  );
+}
+
 /** Makes the features of a rule the author's own, and takes the rule away. */
 export function takeOverRule(
   doc: MapDoc,

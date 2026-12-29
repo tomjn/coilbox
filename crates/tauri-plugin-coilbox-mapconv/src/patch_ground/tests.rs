@@ -4,6 +4,8 @@ use image::{imageops, Rgb, RgbImage};
 use serde_json::{json, Value};
 
 use super::*;
+use crate::ground_pass::{GROUND_FILE, RECORD_FILE};
+use crate::mip_levels::tests::nothing;
 use crate::project::tests::png_header;
 use crate::test_dir::temp_dir;
 use crate::tile_ground::tests as tiles;
@@ -47,8 +49,15 @@ fn placed(folder: &Path, patches: &[Patch]) -> Placed {
 }
 
 fn try_run(opts: CompileOpts, placed: &Placed) -> Result<CompileOpts, String> {
-    let folder = Path::new(&placed.folder);
-    apply(opts, Some(placed), folder, &Cancel::default())
+    run_with(opts, placed, &Cancel::default())
+}
+
+fn run_with(opts: CompileOpts, placed: &Placed, cancel: &Cancel) -> Result<CompileOpts, String> {
+    let made = Made {
+        patches: Some(placed.clone()),
+        ..nothing()
+    };
+    prepare(opts, made, Path::new(&placed.folder), cancel)
 }
 
 fn run(folder: &Path, patches: &[Patch]) -> RgbImage {
@@ -275,7 +284,7 @@ fn a_patch_far_larger_than_the_map_shows_the_part_that_is_on_it() {
 }
 
 #[test]
-fn a_patch_covers_a_tile_and_does_not_write_the_tiles_again() {
+fn a_patch_covers_a_tile_and_does_not_write_its_heights_again() {
     let folder = project();
     let run = |x: u32| {
         let patches = placed(&folder, &[patch(json!({ "x": x }))]);
@@ -289,7 +298,7 @@ fn a_patch_covers_a_tile_and_does_not_write_the_tiles_again() {
     let first = run(220);
     assert_eq!(first.get_pixel(220, 312).0, [120, 120, 90]);
     assert_eq!(first.get_pixel(140, 270)[0], 202);
-    let stamp = || crate::file_stamp(folder.join(crate::tile_ground::GROUND_FILE)).unwrap();
+    let stamp = || crate::file_stamp(folder.join(crate::tile_ground::HEIGHT_FILE)).unwrap();
     let before = stamp();
     let moved = run(180);
     assert_eq!(moved.get_pixel(180, 312).0, [120, 120, 90]);
@@ -461,6 +470,7 @@ fn the_file_is_written_again_only_for_a_change() {
     let mut painted = first.clone();
     painted.paint = Some(paint());
     assert!(written(&painted));
+    assert!(!written(&painted));
     // One that something else changed is put right.
     fs::write(&path, "no picture").unwrap();
     assert!(written(&painted));
@@ -475,7 +485,7 @@ fn a_cancelled_run_leaves_the_file_as_it_was() {
     let cancel = Cancel::default();
     cancel.0.store(true, std::sync::atomic::Ordering::SeqCst);
     let turned = placed(&folder, &[patch(json!({ "angle": 10 }))]);
-    assert!(apply(tiles::opts(), Some(&turned), &folder, &cancel).is_err());
+    assert!(run_with(tiles::opts(), &turned, &cancel).is_err());
     assert!(fs::read(folder.join(GROUND_FILE)).unwrap() == before);
 }
 

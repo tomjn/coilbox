@@ -250,6 +250,7 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
         placed.blend,
         floor.as_ref().filter(|_| put.is_some()),
         under.as_ref(),
+        false,
         cancel,
     )?;
     if let Some(floor) = floor.as_ref().filter(|_| sea_floor.is_some()) {
@@ -282,7 +283,7 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
                 map: ground.map,
                 corner: ground.corner,
                 channels: 4,
-                pixels: vec![0; ground.size.0 as usize * ground.size.1 as usize * 4],
+                pixels: vec![0; ground.size.0 as usize * ground.size.1 as usize * 4].into(),
             };
             patches.draw(&mut blank, None, cancel)?;
             art = Some(blank);
@@ -444,10 +445,11 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
     })
 }
 
-/// Draws the tiles that show in a part of the map as Compile does, but for the last step,
-/// which fits their colours to the blocks of a compiled map. That is made for the whole
-/// picture once a tile is placed. `under` is the floor without the patches, for the joins of
-/// tiles whose bare floor is painted.
+/// Draws the tiles that show in a part of the map. `under` is the floor without the patches, for
+/// the joins of tiles whose bare floor is painted. Compile has the colours of a tile from a game
+/// with a palette fitted to the blocks of a compiled map, which is what `fit` is for. A piece
+/// that is cut out goes without, because it is fitted once it is placed.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn draw_tiles(
     ground: &mut Ground,
     (found, land): (&[Found], &Land),
@@ -455,29 +457,34 @@ pub(super) fn draw_tiles(
     blend: u32,
     floor: Option<&Floor>,
     under: Option<&Floor>,
+    fit: bool,
     cancel: &Cancel,
 ) -> Result<(), String> {
-    // Those that show in the part, or no more than `off` squares from it.
-    let within = |off: usize| -> Vec<Vec<Shown>> {
+    // Those that show in the part, or no more than `off` squares from it, each list with the
+    // number of its picture.
+    let within = |off: usize| -> Vec<(usize, Vec<Shown>)> {
         let near = |of: &Range<usize>, at: usize| at + off >= of.start && at < of.end + off;
         land.shown
             .values()
-            .map(|shown| {
+            .enumerate()
+            .map(|(n, shown)| {
                 let here = shown
                     .iter()
                     .filter(|shown| near(columns, shown.on_map.0) && near(rows, shown.on_map.1));
-                here.cloned().collect::<Vec<_>>()
+                (n, here.cloned().collect::<Vec<_>>())
             })
-            .filter(|shown| !shown.is_empty())
+            .filter(|(_, shown)| !shown.is_empty())
             .collect()
     };
     let named = |shown: &[Shown], e: String| found[shown[0].placed].placed.fail(e);
     let mut joins = Joins::new(blend, &land.owners);
-    if blend > 0 {
+    let mut palettes = vec![false; land.shown.len()];
+    if blend > 0 || fit {
         // A square is blended with those round it.
-        for shown in within(1) {
-            look_at(found, &shown, &land.owners, &mut joins, under, cancel)
+        for (n, shown) in within(1) {
+            let palette = look_at(found, &shown, &land.owners, &mut joins, under, cancel)
                 .map_err(|e| named(&shown, e))?;
+            palettes[n] = fit && palette;
         }
     }
     let change = |square: &Shown, picture: &mut [u8]| {
@@ -486,22 +493,22 @@ pub(super) fn draw_tiles(
             floor.paint(square, &found[square.placed], picture);
         }
     };
-    for shown in within(0) {
-        draw(ground, found, &shown, false, change, cancel).map_err(|e| named(&shown, e))?;
+    for (n, shown) in within(0) {
+        draw(ground, found, &shown, palettes[n], change, cancel).map_err(|e| named(&shown, e))?;
     }
     Ok(())
 }
 
-impl Ground {
+impl Ground<'_> {
     /// The part of the whole picture in these columns and rows of squares.
-    pub(crate) fn part(&self, columns: &Range<usize>, rows: &Range<usize>) -> Self {
+    pub(crate) fn part(&self, columns: &Range<usize>, rows: &Range<usize>) -> Ground<'static> {
         let line = self.size.0 as usize * self.channels;
         let across = columns.start * SQUARE * self.channels..columns.end * SQUARE * self.channels;
-        let pixels = (rows.start * SQUARE..rows.end * SQUARE)
+        let pixels: Vec<u8> = (rows.start * SQUARE..rows.end * SQUARE)
             .flat_map(|y| &self.pixels[y * line..][across.clone()])
             .copied()
             .collect();
-        Self {
+        Ground {
             size: (
                 (columns.len() * SQUARE) as u32,
                 (rows.len() * SQUARE) as u32,
@@ -509,13 +516,13 @@ impl Ground {
             map: self.map,
             corner: (columns.start, rows.start),
             channels: self.channels,
-            pixels,
+            pixels: pixels.into(),
         }
     }
 
     fn into_rgb(self) -> RgbImage {
         let pixels = if self.channels == 3 {
-            self.pixels
+            self.pixels.into_vec()
         } else {
             let colours = self.pixels.chunks_exact(self.channels);
             colours.flat_map(|pixel| &pixel[..3]).copied().collect()

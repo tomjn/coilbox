@@ -261,12 +261,13 @@ function landFor(rule: FeatureRule, job: FeatureJob) {
       return 0;
     const slope = slopeDegreesAt(heights, p);
     if (slope < slopeFrom || slope > slopeTo) return 0;
-    let share = foot(p, height) * (1 - amountAt(off, p.x, p.z));
+    let share = foot(p, height) * (1 - amountAt(off, heights, p));
     if (share === 0 || isOnRoad(p)) return 0;
     if (slopeFrom > 0)
       share *= smooth(slopeFrom, slopeFrom + SLOPE_FADE, slope);
-    if (slopeTo < 90) share *= 1 - smooth(slopeTo - SLOPE_FADE, slopeTo, slope);
-    if (heightTo !== undefined)
+    if (slopeTo > 0 && slopeTo < 90)
+      share *= 1 - smooth(slopeTo - SLOPE_FADE, slopeTo, slope);
+    if (heightTo !== undefined && heightTo > low)
       share *=
         1 - smooth(low + (heightTo - low) * HEIGHT_FADE, heightTo, height);
     if (

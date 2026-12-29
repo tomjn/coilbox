@@ -1764,6 +1764,12 @@ msgstr "{0, plural, one {pierwsza # minuta} few {pierwsze # minuty} many {pierws
 msgid "{0, plural, one {the last # minute} other {the last # minutes}}"
 msgstr "{0, plural, one {ostatnia # minuta} few {ostatnie # minuty} many {ostatnie # minut} other {ostatnie # minuty}}"
 
+#. placeholder {0}: files.authorsOwn
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once there is a rule the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once there is a rule the 3D view does not show them.}}"
+msgstr "{0, plural, one {Mapa ma własny skrypt Lua, który umieszcza # obiekt. Zostaje on bez zmian, a gdy istnieje reguła, widok 3D go nie pokazuje.} few {Mapa ma własny skrypt Lua, który umieszcza # obiekty. Zostają one bez zmian, a gdy istnieje reguła, widok 3D ich nie pokazuje.} many {Mapa ma własny skrypt Lua, który umieszcza # obiektów. Zostają one bez zmian, a gdy istnieje reguła, widok 3D ich nie pokazuje.} other {Mapa ma własny skrypt Lua, który umieszcza # obiektu. Zostają one bez zmian, a gdy istnieje reguła, widok 3D ich nie pokazuje.}}"
+
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
 #, fuzzy
@@ -12849,7 +12855,7 @@ msgstr "Dodaj drzewa"
 #: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "Add trees starts with the numbers for a forest, and Add rocks with those for boulders at the foot of a cliff. You can change all of them. The first rule takes the features of a features file into the project."
-msgstr "Dodaj drzewa zaczyna od wartości dla lasu, a Dodaj skały od wartości dla głazów u stóp klifu. Wszystkie możesz zmienić. Pierwsza reguła przenosi do projektu obiekty z pliku obiektów."
+msgstr "Przycisk „Dodaj drzewa” zaczyna od wartości dla lasu, a przycisk „Dodaj skały” od wartości dla głazów u stóp klifu. Wszystkie możesz zmienić. Pierwsza reguła przenosi do projektu obiekty z pliku obiektów."
 
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/workshop/pages/components/CloneActions.tsx
@@ -15051,8 +15057,8 @@ msgstr "Automatyczne obiekty"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "Automatic features: {ruleProblem}"
-msgstr "Automatyczne obiekty: {ruleProblem}"
+msgid "Automatic features: {groundWhyNot}"
+msgstr "Automatyczne obiekty: {groundWhyNot}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

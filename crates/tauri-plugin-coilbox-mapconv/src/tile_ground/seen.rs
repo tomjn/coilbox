@@ -115,6 +115,7 @@ fn along_sides<T>(
             placed.blend,
             floor.as_ref(),
             None,
+            false,
             cancel,
         )?;
         if let Some(patches) = patches {
@@ -135,7 +136,7 @@ fn along_sides<T>(
     ])
 }
 
-impl Ground {
+impl Ground<'_> {
     /// The mean of the pixels in these columns and rows, without those that are holes unless
     /// all are.
     fn mean(&self, area: [Range<usize>; 2]) -> [u8; 3] {

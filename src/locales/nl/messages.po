@@ -1764,6 +1764,12 @@ msgstr "{0, plural, one {de eerste # minuut} other {de eerste # minuten}}"
 msgid "{0, plural, one {the last # minute} other {the last # minutes}}"
 msgstr "{0, plural, one {de laatste # minuut} other {de laatste # minuten}}"
 
+#. placeholder {0}: files.authorsOwn
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once there is a rule the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once there is a rule the 3D view does not show them.}}"
+msgstr "{0, plural, one {De kaart heeft eigen Lua die # kaartobject plaatst. Dat blijft zoals het is, en zodra er een regel is, toont de 3D-weergave het niet.} other {De kaart heeft eigen Lua die # kaartobjecten plaatst. Die blijven zoals ze zijn, en zodra er een regel is, toont de 3D-weergave ze niet.}}"
+
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
 #, fuzzy
@@ -15051,8 +15057,8 @@ msgstr "Automatische kaartobjecten"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "Automatic features: {ruleProblem}"
-msgstr "Automatische kaartobjecten: {ruleProblem}"
+msgid "Automatic features: {groundWhyNot}"
+msgstr "Automatische kaartobjecten: {groundWhyNot}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

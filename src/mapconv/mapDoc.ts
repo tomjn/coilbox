@@ -741,7 +741,8 @@ function feature(v: unknown, path: string): MapFeature {
     rot: number(raw.rot, `${path}.rot`),
     ...marks(raw, path),
     ...(raw.tile === undefined ? {} : { tile: text(raw.tile, `${path}.tile`) }),
-    ...numbers(raw, path, "tileFeature", "room"),
+    ...numbers(raw, path, "tileFeature"),
+    ...(raw.room === undefined ? {} : lengths(raw, path, true, "room")),
   };
 }
 

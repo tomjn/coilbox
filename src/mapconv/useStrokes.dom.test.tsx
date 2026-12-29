@@ -374,11 +374,18 @@ function mountWithHistory(start: Strokes = {}) {
   const hook = renderHook(() => {
     const [strokes, setStrokes] = useState<Strokes>(start);
     const samples = useMemo(() => ({ width: 129, height: 129 }), []);
-    const change = ({ heights, painted }: NewStrokes) => {
+    const change = ({
+      heights,
+      painted,
+      rulesOff,
+      featuresOff,
+    }: NewStrokes) => {
       const next: Strokes = {
         ...strokes,
         ...(heights && { heights }),
         ...(painted && { paint: painted.squares, order: painted.order }),
+        ...(rulesOff && { rulesOff }),
+        ...(featuresOff && { featuresOff }),
       };
       const place = (to: Strokes) => () => setStrokes(to);
       place(next)();

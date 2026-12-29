@@ -234,7 +234,7 @@ The panel lists the patches with the top one first. The arrows beside a patch mo
 
 On a map imported from Total Annihilation the picture on the sea floor is painted for the map's water. Coilbox paints a patch for it too, so it looks like your picture on both sides of the shore. A very bright picture in deep water comes out darker, because the floor cannot be brighter than white. Where a patch with a heightmap raises or lowers a painted sea floor, your own ground keeps the paint of its old depth. You can see that where the patch fades out.
 
-A picture with more pixels than the map's ground picture is refused, because no more than that can show. Coilbox keeps a copy of each picture in `.patches/` in the project folder, which is not part of the map's package. If you delete a patch, its copy stays until you next open the project, so that undo works. Compile writes the ground with the patches to `coilbox-patches-ground.png`.
+A picture with more pixels than the map's ground picture is refused, because no more than that can show. Coilbox keeps a copy of each picture in `.patches/` in the project folder, which is not part of the map's package. If you delete a patch, its copy stays until you next open the project, so that undo works. Compile writes the ground with the patches to `coilbox-ground.png`.
 
 ### Sculpt
 
@@ -401,7 +401,7 @@ Coilbox also checks that players of that game can build on each spot you placed.
 
 If the map already has metal, from its metal map or from a `mapconfig/map_metal_layout.lua`, the panel offers to use those spots. Nothing changes until you select the offer.
 
-Mark on the ground is the picture drawn on the ground at the selected spot, and at the next one you place. The list holds the pictures in the project. Add picture adds one of your own, and a map imported from Total Annihilation brings its own with it. The picture moves with its spot, and the stage shows it as you will see it in the game. Compile stamps the pictures onto a copy of your texture, `coilbox-texture.png`, so your own file does not change. Use for all spots gives every metal spot the mark that is chosen there, or takes the marks off them all when None is chosen. It is off when every spot has that mark already, and when the selected spot has several pictures.
+Mark on the ground is the picture drawn on the ground at the selected spot, and at the next one you place. The list holds the pictures in the project. Add picture adds one of your own, and a map imported from Total Annihilation brings its own with it. The picture moves with its spot, and the stage shows it as you will see it in the game. Compile stamps the pictures onto a copy of your texture, `coilbox-ground.png`, so your own file does not change. Use for all spots gives every metal spot the mark that is chosen there, or takes the marks off them all when None is chosen. It is off when every spot has that mark already, and when the selected spot has several pictures.
 
 Under Write the spots as:
 
@@ -589,7 +589,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
   - It covers the floor of terrain tiles too, but not a sea that is in a tile's own picture. Patches stay on top.
   - Turn it on for an imported lava map and pick Gelidus to make the lava into an icy sea.
   - Steep floor comes out darker, because the engine shades it. Coilbox does not change your heights to prevent that.
-  - Compile writes the painted ground to `coilbox-sea-ground.png` in the project's folder. It needs the heightmap, Min height and Max height to know what is under water, and paints nothing without them.
+  - Compile writes the painted ground to `coilbox-ground.png` in the project's folder. It needs the heightmap, Min height and Max height to know what is under water, and paints nothing without them.
   - If you change Water so that its floor cannot be painted, such as a Water opacity of 1 or less, nothing is painted and you cannot turn it on or off.
 - No fog in Sky and light puts the fog further off than the engine draws. Turn it off to get your own fog back. Once you have left the page, you get the fog in `mapinfo.lua`, or the engine's own if that has none. Fog colour still counts with no fog, because the engine mixes it into the sky and into the sea past the map's edge.
 - Map options are the settings a host can change before a match, written to `mapoptions.lua`.
@@ -759,7 +759,7 @@ Add material takes a PNG, BMP, TGA, JPEG or TIFF. It works best with a picture m
 
 Coilbox keeps a copy of each material that you use, add or change in `.materials/` in the project folder, which is not part of the map's package. So you can move the project to another computer, and a later coilbox with another Sand does not change your map. A copy that you no longer use stays until you next open the project, so that undo works. If a copy that shows on the map cannot be read, the problems list names it and Compile stops.
 
-Compile writes the covered ground to `coilbox-materials-ground.png`.
+Compile writes the covered ground to `coilbox-ground.png`.
 
 ### Automatic ground
 
@@ -790,7 +790,7 @@ Where rules meet, Shore covers Sea bed, and Slopes covers both. The rules show o
 
 The rules follow the land. When you sculpt, place a patch with heights, add a ramp or move the sea level, the 3D view shows the change. Rock and the sea bed follow a stroke of the Sculpt brush while you make it. Sand follows when the stroke has ended.
 
-Ground detail follows the materials of the rules. Compile writes the ground to `coilbox-materials-ground.png`, as it does for a cover.
+Ground detail follows the materials of the rules. Compile writes the ground to `coilbox-ground.png`, as it does for a cover.
 
 #### Keep a rule off
 
@@ -808,11 +808,11 @@ Automatic features places trees, rocks and other features by rules, such as a fo
 2. Select Add trees or Add rocks. Trees start with the numbers for a forest on what covers your map, and rocks with those for boulders below cliffs. You can change any of them, so it does not matter which you start with.
 3. Select Pick a feature, and pick one or more. They are those of the game that the [Features](#features) tool uses, and those you added to the map. Vents are not in the list, because players build on them.
 
-The 3D view shows the features once they are worked out, with the Features layer on. The list has how many each rule makes, and under it is how many there are in all. Compile waits until they are worked out, and writes them as it does those you placed.
+The 3D view shows the features once they are worked out, with the Features layer on. The list has how many each rule makes, and under it is how many there are in all. When the features go into the map, Compile waits until these are worked out and writes them with those you placed. Do not write them leaves both out.
 
 Each rule has these fields:
 
-- Only on is the ground that it grows on: your ground picture, or any material that is on the map. With none ticked it grows on any ground. Where a material fades out, the features thin out with it. Terrain tiles and patches are of no material, so a rule with a material leaves them bare.
+- Only on is the ground that it grows on: your ground picture, or any material that is on the map. With none ticked it grows on any ground. Where a material fades out, the features thin out with it. Terrain tiles and patches have no material of their own, so a rule with a material leaves them bare, except where you painted that material over them.
 - Density is how many there are, in percent of all that have room. Spacing is the least distance between two of them.
 - In groups is how much they gather. At 0 they are spread evenly, and at 100 there is bare land between the groups.
 - Slope from and Slope to are in degrees. Height from and Height to are in elmos above the water. Leave a height empty for no limit.
@@ -821,17 +821,17 @@ Each rule has these fields:
 - Keep off ramps and paths leaves the flat middle of each [ramp](#ramps) and [path](#paths) bare, with 16 elmos beside it.
 - Keep away from other features leaves room for what you placed and for the features of the other rules. The rule that is higher in the list goes first. Between two rules the larger Spacing counts.
 
-A change of the map does not move the features elsewhere. If you raise a hill, features go or come on the ground that changed, and for rocks near a cliff as far round it as Near a cliff says. All others stay in their place. [Map size](#make-the-map-larger-or-smaller) takes them along with the ground.
+A change of the map does not move the features elsewhere. If you raise a hill, features go or come on the ground that changed, and for rocks near a cliff as far round it as Near a cliff says. Next to those, features of the rules further down the list can go or come too, if they keep away from other features. All others stay in their place. [Map size](#make-the-map-larger-or-smaller) takes them along with the ground. If the map loses its symmetry with that, or gets another one from a copy of itself, the features on the other sides change, so select Make them mine first if you want to keep them.
 
 With a [symmetry](#symmetry) all sides get the same features, whether Mirror what I place is on or off. A place is left out on every side if it is no good on one of them.
 
 You cannot select or move the features of a rule. Select Make them mine to turn them into ordinary ones. That takes the rule away and leaves the other rules as they are. Undo brings the rule back.
 
-Features that you place by hand are never moved. If your project has its features in a features file or in Lua, the first rule takes them into the project in the same step. Lines of the file that cannot be read are listed before that, because they are not on the map from then on.
+Features that you place by hand are never moved. If your project has a features file, the first rule takes its features into the project in the same step. A list for a feature placer that you wrote yourself stays as it is, and so do its features. The panel says how many there are, because the 3D view does not show them once there is a rule. Lines of the file that cannot be read are listed before that, because they are not on the map from then on.
 
-A new rule for trees has a larger Spacing on a map above 16 by 16, so that it does not make too many. The engine has room for 32,000 features on a map, and the wrecks of a match are among them. If the rules would go over that they make none, the list of problems says so, and Compile stops until you raise a Spacing or lower a Density.
+A new rule for trees has a larger Spacing on a map above 16 by 16, so that it does not make too many. The engine has room for 32,000 features on a map. Those you placed, those on the points of overlays and the wrecks of a match all count. If the rules would go over that they make none, and the list of problems says so. Compile then stops until you raise a Spacing or lower a Density, unless you chose Do not write them.
 
-The rules need a Min height and a Max height under Terrain.
+The rules need a Min height and a Max height under Terrain. Without them Compile stops and says so.
 
 ### The action bar
 
@@ -848,6 +848,16 @@ The action bar runs the steps that turn the project into a map players can use. 
 - Test play does every step it needs, compile, write, package and install, then starts a match on the map. The arrow beside it picks the Game, the AI to play Against, or Look around alone.
 
 Coilbox keeps what you filled in when you leave the page or close coilbox.
+
+#### The ground picture that Compile makes
+
+With anything on the ground, Compile draws it all on one copy of your texture, `coilbox-ground.png` in the project folder, and compiles that. From the bottom to the top these are the cover and the rules of Automatic ground, terrain tiles, the painted sea floor, patches, ramps and paths, paint, and marks.
+
+After a change, Compile draws only the part of the map that changed, as a band from its west side to its east side. If you change two things, the band goes from the northernmost to the southernmost. Moving a patch, a tile, a mark or a stroke of paint is such a change. A new texture, another cover, another rule or a new height range changes all of the ground, so all of it is drawn again. Compile also draws all of it if you delete or edit `coilbox-ground.png`.
+
+Cancel leaves the picture of the last compile as it was.
+
+Earlier versions of coilbox left a picture for each kind of thing: `coilbox-materials-ground.png`, `coilbox-tiles-ground.png`, `coilbox-sea-ground.png`, `coilbox-patches-ground.png` and `coilbox-texture.png`. Nothing uses them now. Coilbox deletes the first four when you next open the project, if it wrote them on this computer and they have not changed since. Earlier versions kept no record of `coilbox-texture.png`, so that one stays until you have compiled the map with marks on it and opened the project again. A file that any of your projects uses always stays.
 
 ## Decompile a map
 

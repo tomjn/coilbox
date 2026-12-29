@@ -5,6 +5,7 @@ import {
   changeFeatureRule,
   newRule,
   removeFeatureRule,
+  renameInRules,
   takeOverRule,
 } from "./featureRuleEdits";
 import {
@@ -56,11 +57,17 @@ describe("the document", () => {
     [{ spacing: 0 }, "spacing must be above 0"],
     [{ density: -1 }, "density must be 0 or more"],
     [{ heightTo: "high" }, "heightTo must be a number"],
-    [{ avoidRoads: undefined }, "avoidRoads must be true or false"],
+    [{ avoidRoads: null }, "avoidRoads must be true or false"],
     [{ origin: { x: 1 } }, "origin.z must be a number"],
   ])("is refused with %j in a rule", (over, why) => {
     const text = JSON.stringify({ featureRules: [{ ...RULE, ...over }] });
     expect(parseMapDoc(text)).toEqual({ error: `featureRules[0].${why}` });
+  });
+
+  it("is refused with a room below 0 for a feature", () => {
+    const text = JSON.stringify({ features: [{ ...tree(3), room: -1 }] });
+    const error = "features[0].room must be 0 or more";
+    expect(parseMapDoc(text)).toEqual({ error });
   });
 
   it("goes in the map file with a rule alone", () => {
@@ -149,4 +156,20 @@ it("moves the pattern with the ground when the size of the map changes", () => {
   };
   const { doc } = resizeDoc(WITH, resized, world as never);
   expect(doc.featureRules?.[0].origin).toEqual({ x: 1024, z: -1024 });
+});
+
+it("follows a new name of one of the map's own features", () => {
+  const two = changeFeatureRule(WITH, RULE.id, { types: ["My_Rock", "fir"] });
+  const next = renameInRules(two, "my_rock", "boulder");
+  expect(next.featureRules?.[0].types).toEqual(["boulder", "fir"]);
+  expect(renameInRules(WITH, "my_rock", "boulder")).toBe(WITH);
+});
+
+it("keeps one of coilbox's own that only a rule grows on in the list", () => {
+  const clay = addedMaterial("Clay", ".materials/clay.png");
+  const rule = { ...RULE, materials: [clay.id] };
+  const doc = addFeatureRule(addMaterial(EMPTY, clay), rule, []);
+  const next = removeMaterial(doc, clay.id, GRASS);
+  expect(next.featureRules?.[0].materials).toEqual(["grass"]);
+  expect(next.materials?.list).toEqual([GRASS]);
 });

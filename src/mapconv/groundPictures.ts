@@ -113,14 +113,15 @@ export function useCleanGround({
     const done = () => {
       if (live) setCleaned(folder);
     };
-    if (!named || !written?.length) {
+    if (!named) {
       done();
       return;
     }
     const all = new Set(named);
     textsIn(latest.current, all);
     // They stay until the next time where this fails.
-    mcCleanGround({ folder, named: [...all], written })
+    // The ground pictures of earlier versions of coilbox go too, which need no list.
+    mcCleanGround({ folder, named: [...all], written: written ?? [] })
       .then(({ removed }) => forgetWritten(removed))
       .then(done, done);
     return () => {

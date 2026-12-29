@@ -355,10 +355,10 @@ export const mcCompile = defineCommand<
       cells: [number, number][];
     };
     /**
-     * The marks on the ground. With any, `coilbox-texture.png`, a copy of the
-     * texture with `picture` stamped at each of `vents` and each of `marks`
-     * stamped in order, is written into `folder` and compiled in place of
-     * `opts.maintexture`. A mark's picture is a path inside `folder`.
+     * The marks on the ground: `picture` at each of `vents`, and then each of
+     * `marks` in order. A mark's picture is a path inside `folder`. With these or
+     * anything else on the ground, `coilbox-ground.png`, the texture with all of it
+     * on, is written into `folder` and compiled in place of `opts.maintexture`.
      */
     ventMark?: {
       folder: string;
@@ -375,8 +375,8 @@ export const mcCompile = defineCommand<
     heightConvert?: { folder: string; filter: HeightFilter };
     /**
      * The terrain tiles, from the bottom to the top. With any,
-     * `coilbox-tiles-height.png` and `coilbox-tiles-ground.png` are written into
-     * `folder` and compiled in place of the author's heightmap and texture.
+     * `coilbox-tiles-height.png` is written into `folder` and compiled in place of
+     * the author's heightmap.
      */
     tiles?: {
       folder: string;
@@ -386,14 +386,13 @@ export const mcCompile = defineCommand<
       blend: BlendWidth;
     };
     /**
-     * The patches, from the bottom to the top. With any, `coilbox-patches-ground.png`, the
-     * ground with its tiles and these over them, is written into `folder` and compiled. If
-     * any has heights, so is `coilbox-patches-height.png`.
+     * The patches, from the bottom to the top, which go over the tiles. If any has heights,
+     * `coilbox-patches-height.png` is written into `folder` and compiled.
      */
     patches?: PlacedPatches;
     /**
-     * With a cover or rules, `coilbox-materials-ground.png`, the author's texture with those
-     * materials on it, is written into `folder`. The tiles and the patches go over it.
+     * The cover and the rules, which go on the author's texture. The tiles and the patches
+     * go over them.
      */
     materials?: GroundMaterials;
     /**
@@ -409,8 +408,7 @@ export const mcCompile = defineCommand<
       uncrossable: number | null;
       /** Whether the ground keeps the author's own detail texture. */
       ownGround?: boolean;
-      /** With it, `coilbox-sea-ground.png`, the ground with this sea floor, is written into
-       *  `folder` and compiled. */
+      /** What the ground under water is painted as. */
       seaFloor?: SeaFloor;
     };
     /**
@@ -2020,7 +2018,8 @@ export const mcResizeLeft = defineCommand<
  * Delete the pictures of `mcResizeImages` in the project's `.ground/` that neither
  * `coilbox-map.json` nor any text in `named` names. Only files in `written`, the full paths
  * of those that were written here, are deleted, and `removed` has them as they are written
- * there. Deletes nothing where the document cannot be read.
+ * there. Deletes the ground pictures of earlier versions of coilbox too, where nothing names
+ * them. Deletes nothing where the document cannot be read.
  */
 export const mcCleanGround = defineCommand<
   { folder: string; named: string[]; written: string[] },

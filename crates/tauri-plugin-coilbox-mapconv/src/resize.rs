@@ -1131,26 +1131,7 @@ pub fn clean(folder: &Path, named: &[String], written: &[String]) -> Result<Vec<
     }
     own.sort();
 
-    let mut texts: BTreeSet<String> = named.iter().cloned().collect();
-    if let Some(text) = map_doc::read(folder)? {
-        let doc = serde_json::from_str(&text)
-            .map_err(|e| format!("could not read {}: {e}", map_doc::FILE_NAME))?;
-        texts_in(&doc, &mut texts);
-    }
-    let (mut paths, mut names) = (HashSet::new(), HashSet::new());
-    for text in &texts {
-        let path = folder.join(text.trim());
-        match std::fs::canonicalize(&path) {
-            Ok(real) => {
-                paths.insert(real);
-            }
-            // It can be this file by a way that is not read here.
-            Err(_) => {
-                let name = text.trim().rsplit(['/', '\\']).next().unwrap_or_default();
-                names.insert(name.to_lowercase());
-            }
-        }
-    }
+    let named = Named::read(folder, named)?;
     let written: HashMap<PathBuf, &String> = written
         .iter()
         .filter_map(|path| Some((std::fs::canonicalize(path).ok()?, path)))
@@ -1162,13 +1143,58 @@ pub fn clean(folder: &Path, named: &[String], written: &[String]) -> Result<Vec<
         let Some(&as_written) = written.get(&real) else {
             continue;
         };
-        if paths.contains(&real) || names.contains(&name.to_lowercase()) {
+        if named.has(&path) {
             continue;
         }
         project_files::remove(archive_root(folder), &path)?;
         removed.push(as_written.clone());
     }
     Ok(removed)
+}
+
+/// The files that a project names.
+pub(crate) struct Named {
+    paths: HashSet<PathBuf>,
+    /// The file names of those that are not where their text says, in small letters.
+    names: HashSet<String>,
+}
+
+impl Named {
+    /// Those that `coilbox-map.json` in `folder` names, and any text in `named`.
+    ///
+    /// # Errors
+    ///
+    /// Says why the project cannot be read.
+    pub fn read(folder: &Path, named: &[String]) -> Result<Self, String> {
+        let mut texts: BTreeSet<String> = named.iter().cloned().collect();
+        if let Some(text) = map_doc::read(folder)? {
+            let doc = serde_json::from_str(&text)
+                .map_err(|e| format!("could not read {}: {e}", map_doc::FILE_NAME))?;
+            texts_in(&doc, &mut texts);
+        }
+        let (mut paths, mut names) = (HashSet::new(), HashSet::new());
+        for text in &texts {
+            let path = folder.join(text.trim());
+            match std::fs::canonicalize(&path) {
+                Ok(real) => {
+                    paths.insert(real);
+                }
+                // It can be this file by a way that is not read here.
+                Err(_) => {
+                    let name = text.trim().rsplit(['/', '\\']).next().unwrap_or_default();
+                    names.insert(name.to_lowercase());
+                }
+            }
+        }
+        Ok(Self { paths, names })
+    }
+
+    /// Whether the file at `path` can be one of them. One that cannot be looked at can.
+    pub fn has(&self, path: &Path) -> bool {
+        let name = path.file_name().unwrap_or_default().to_string_lossy();
+        self.names.contains(&name.to_lowercase())
+            || std::fs::canonicalize(path).map_or(true, |real| self.paths.contains(&real))
+    }
 }
 
 /// Every text in `value`, keys too.

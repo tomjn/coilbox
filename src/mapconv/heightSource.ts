@@ -24,6 +24,8 @@ export interface HeightSource {
   raw: boolean;
   /** The image holds 8 bits a channel, so its ground shows steps. */
   eightBit: boolean;
+  /** The file is still being looked at, or converted. */
+  reading?: boolean;
 }
 
 const NONE: HeightSource = {
@@ -105,7 +107,9 @@ export function useHeightSource(
   const width = texture?.width ?? 0;
   const height = texture?.height ?? 0;
   const key = JSON.stringify([path, width, height, filter, folder]);
+  const looked = `${key}|${version}`;
   const [read, setRead] = useState<{
+    looked: string;
     key: string;
     path: string;
     value: HeightSource;
@@ -114,7 +118,6 @@ export function useHeightSource(
   const notify = useRef(onWritten);
   notify.current = onWritten;
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: version is the trigger to look again
   useEffect(() => {
     if (!path) return;
     let cancelled = false;
@@ -128,16 +131,23 @@ export function useHeightSource(
         written.current = value.revision;
         notify.current();
       }
-      if (!cancelled) setRead({ key, path, value });
+      if (!cancelled) setRead({ looked, key, path, value });
     });
     return () => {
       cancelled = true;
     };
-  }, [key, path, width, height, filter, folder, version]);
+  }, [looked, key, path, width, height, filter, folder]);
 
-  if (!path || !read || read.path !== path) return NONE;
-  if (read.key === key) return read.value;
+  if (!path) return NONE;
+  if (!read || read.path !== path) return { ...NONE, reading: true };
+  if (read.key === key)
+    return read.looked === looked
+      ? read.value
+      : { ...read.value, reading: true };
   // What is known of the file stays while it is converted again, so the filter
   // choice does not come and go.
-  return { ...read.value, path: undefined, revision: "", error: null };
+  return {
+    ...{ ...read.value, path: undefined, revision: "", error: null },
+    reading: true,
+  };
 }

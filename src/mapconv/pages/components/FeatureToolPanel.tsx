@@ -16,6 +16,7 @@ import {
   setAngle,
   typeCounts,
 } from "../../featureEdits";
+import { renameInRules } from "../../featureRuleEdits";
 import {
   type FeaturesOutput,
   featuresOutput,
@@ -363,8 +364,13 @@ function OwnFeatures({ doc, change }: MapToolPanelProps) {
               const features = doc.features.map((f) =>
                 f.name.toLowerCase() === editing ? { ...f, name } : f,
               );
-              // The kinds of the overlays follow it too.
-              change(renameKindFeature({ ...doc, features }, editing, name));
+              // The kinds of the overlays and the rules follow it too.
+              const renamed = renameInRules(
+                { ...doc, features },
+                editing,
+                name,
+              );
+              change(renameKindFeature(renamed, editing, name));
             }
             tool.choose(name);
             filesChanged();

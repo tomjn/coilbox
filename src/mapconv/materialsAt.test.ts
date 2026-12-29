@@ -5,7 +5,12 @@ import cases from "../../shared/ground-materials.json";
 import { RULES_ON } from "./autoGround";
 import { NO_PAINT, PLANE } from "./groundPaint";
 import { type AutoGround, type MapPatch, OWN_GROUND } from "./mapDoc";
-import { type GroundParts, ruleAmounts, shareOf } from "./materialsAt";
+import {
+  amountAt,
+  type GroundParts,
+  ruleAmounts,
+  shareOf,
+} from "./materialsAt";
 import { heightsOf } from "./playability";
 import { shoreNear } from "./shore";
 import { NO_TILE } from "./tileGround";
@@ -140,6 +145,25 @@ describe("a place", () => {
       ...{ rock: 0.2, sand: 0.68 },
     });
     expect(at({ ...ground, paint }, 600, 100)).toEqual({});
+  });
+
+  it("has what is painted up to the last edge on that edge", () => {
+    const paint = {
+      ...{ order: ["sand"], squares: new Map([["1,1", square(255)]]) },
+    };
+    expect(at(parts({ paint }), 1024, 1024)).toEqual({ sand: 1 });
+    expect(at(parts({ landforms: paint }), 1024, 700)).toEqual({ sand: 1 });
+    const heights = land((x) => (x - 512) * 0.2);
+    const steep = {
+      ...RULES_ON,
+      slopes: { ...RULES_ON.slopes, from: 1, to: 5 },
+    };
+    const rulesOff = new Map([["1,1", square(255, 0, 0)]]);
+    const ruled = parts({ heights, cover: "grass", rules: steep });
+    expect(at(ruled, 1024, 1024)).toEqual({ rock: 1 });
+    expect(at({ ...ruled, rulesOff }, 1024, 1024)).toEqual({ grass: 1 });
+    const corner = { x: 1024, z: 1024 };
+    expect(amountAt(paint.squares, heights, corner)).toBe(1);
   });
 
   it("has shares that add up, and to 1 where nothing is without a material", () => {

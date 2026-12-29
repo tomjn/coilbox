@@ -18,9 +18,10 @@ import {
   type MapPoint,
   OWN_GROUND,
 } from "./mapDoc";
+import { keptBy } from "./mirrorPlaced";
 import { type Heights, heightsOf } from "./playability";
 import { heightAt, slopeDegreesAt } from "./scatter";
-import { mirrored, type Symmetry } from "./symmetry";
+import { isLine, mirrored, type Symmetry } from "./symmetry";
 
 /** The sides of the test map, 4 by 4 units. */
 const SIDE = 2048;
@@ -104,7 +105,10 @@ describe("what a rule makes", () => {
     );
     for (const { x, z, rot } of first)
       expect([x, z, rot].every(Number.isInteger)).toBe(true);
-    const other = one([usual("trees", { materials: [], seed: 8 })]);
+    const other = one(
+      [usual("trees", { materials: [], seed: 8 })],
+      land(bumps),
+    );
     expect(changed(first, other).length).toBeGreaterThan(first.length);
   });
 
@@ -197,6 +201,12 @@ describe("where a rule places its features", () => {
     expect(Math.min(...some)).toBeGreaterThanOrEqual(10);
     expect(Math.max(...some)).toBeLessThanOrEqual(20);
     expect(Math.max(...slopes({}))).toBeGreaterThan(20);
+  });
+
+  it("is all of the level ground where the greatest slope is 0", () => {
+    const all = one([every()]);
+    expect(all.length).toBeGreaterThan(500);
+    expect(one([every({ slopeTo: 0 })])).toEqual(all);
   });
 
   it("is between the least and the greatest height above the water", () => {
@@ -455,6 +465,40 @@ describe("a map with a symmetry", () => {
         expect(isThere || !inside).toBe(true);
       }
   });
+
+  it.each(["ring3", "ring5", "line22.5"] as const)(
+    "leaves no hole for a copy that is off the map with %s",
+    (symmetry) => {
+      const map = { ...MAP, symmetry };
+      const world = { worldWidth: SIDE, worldHeight: SIDE };
+      const isKept = keptBy(
+        isLine(symmetry)
+          ? { ...world, symmetry, side: 0 }
+          : { ...world, symmetry, slice: 0 },
+      );
+      const isOn = ({ x, z }: MapPoint) =>
+        x >= 0 && z >= 0 && x <= SIDE && z <= SIDE;
+      const rule = every({ spacing: 48 });
+      const all = one([rule], FLAT, { symmetry });
+      const pattern = new FeaturePattern(rule, map);
+      let looked = 0;
+      for (let row = pattern.rows[0]; row < pattern.rows[1]; row += 1)
+        for (let c = pattern.columns[0]; c < pattern.columns[1]; c += 1) {
+          const at = pattern.placeOf(c, row);
+          const places = [at, ...mirrored(at, symmetry, SIDE, SIDE)].filter(
+            isOn,
+          );
+          if (!isKept(at) || places.length === 0) continue;
+          // Its own copies can be what is too near.
+          if (places.length > 1 && closest(places) < 50) continue;
+          looked += 1;
+          expect(
+            places.some((one) => all.some((o) => distance(o, one) < 51)),
+          ).toBe(true);
+        }
+      expect(looked).toBeGreaterThan(500);
+    },
+  );
 
   it("has none where the land under one of its copies is not right", () => {
     const heights = land((x, z) => (x > 1024 && z < 1024 ? -50 : 100));

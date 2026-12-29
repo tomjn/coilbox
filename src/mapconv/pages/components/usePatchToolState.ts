@@ -313,5 +313,7 @@ export function usePatchToolState({
   return {
     ...{ tool, texture: art.texture, faults },
     ...{ heights, bare, under, settled, live, dragLandforms },
+    // The heights go by the picture too, which says where a patch is clear.
+    reading: art.reading || relief.reading,
   };
 }

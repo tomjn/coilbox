@@ -16,13 +16,14 @@ export function TypeList({
   loading,
   source,
   modal,
+  disabled,
   types,
   onChange,
   label,
   removeLabel,
 }: Pick<
   ComponentProps<typeof FeaturePickerButton>,
-  "features" | "units" | "loading" | "source" | "modal"
+  "features" | "units" | "loading" | "source" | "modal" | "disabled"
 > & {
   types: string[];
   onChange: (types: string[]) => void;
@@ -46,6 +47,7 @@ export function TypeList({
         loading={loading}
         source={source}
         modal={modal}
+        disabled={disabled}
         className="w-full"
       />
       {types.length > 0 && (
@@ -59,6 +61,7 @@ export function TypeList({
                 size="sm"
                 variant="secondary"
                 className="gap-1 font-normal"
+                disabled={disabled}
                 title={remove(name)}
                 aria-label={remove(name)}
                 onClick={() => onChange(types.filter((n) => n !== name))}

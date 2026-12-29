@@ -1764,6 +1764,12 @@ msgstr "{0, plural, one {перша # хвилина} few {перші # хвил
 msgid "{0, plural, one {the last # minute} other {the last # minutes}}"
 msgstr "{0, plural, one {остання # хвилина} few {останні # хвилини} many {останні # хвилин} other {останні # хвилини}}"
 
+#. placeholder {0}: files.authorsOwn
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once there is a rule the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once there is a rule the 3D view does not show them.}}"
+msgstr "{0, plural, one {Карта має власний Lua, що розміщує # об’єкт. Він лишається як є, а коли є правило, 3D-вигляд його не показує.} few {Карта має власний Lua, що розміщує # об’єкти. Вони лишаються як є, а коли є правило, 3D-вигляд їх не показує.} many {Карта має власний Lua, що розміщує # об’єктів. Вони лишаються як є, а коли є правило, 3D-вигляд їх не показує.} other {Карта має власний Lua, що розміщує # об’єкта. Вони лишаються як є, а коли є правило, 3D-вигляд їх не показує.}}"
+
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
 #, fuzzy
@@ -11070,7 +11076,7 @@ msgstr "Рядок, що вже має фіксоване число, лишає
 #: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "A rule places features by the shape of the land and its materials, and follows both when they change. What you place yourself is never moved."
-msgstr "Правило розміщує об’єкти за формою землі та її матеріалами й змінюється разом із ними. Те, що ви розмістили самі, ніколи не переміщується."
+msgstr "Правило розміщує об’єкти за формою землі та її матеріалами й стежить за ними, коли вони змінюються. Те, що ви розмістили самі, ніколи не переміщується."
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
@@ -12849,7 +12855,7 @@ msgstr "Додати дерева"
 #: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "Add trees starts with the numbers for a forest, and Add rocks with those for boulders at the foot of a cliff. You can change all of them. The first rule takes the features of a features file into the project."
-msgstr "Додати дерева починає зі значень для лісу, а Додати каміння — для валунів біля підніжжя скелі. Усі їх можна змінити. Перше правило переносить у проєкт об’єкти з файлу об’єктів."
+msgstr "Кнопка «Додати дерева» починає зі значень для лісу, а кнопка «Додати каміння» — для валунів біля підніжжя скелі. Усі їх можна змінити. Перше правило переносить у проєкт об’єкти з файлу об’єктів."
 
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/workshop/pages/components/CloneActions.tsx
@@ -15051,8 +15057,8 @@ msgstr "Автоматичні об’єкти"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "Automatic features: {ruleProblem}"
-msgstr "Автоматичні об’єкти: {ruleProblem}"
+msgid "Automatic features: {groundWhyNot}"
+msgstr "Автоматичні об’єкти: {groundWhyNot}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -33340,7 +33346,7 @@ msgstr "Оминати метал"
 #: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "Keep off ramps and paths"
-msgstr "Оминати схили й шляхи"
+msgstr "Оминати рампи й шляхи"
 
 #: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx

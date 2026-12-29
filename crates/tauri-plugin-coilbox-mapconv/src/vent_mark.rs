@@ -8,22 +8,21 @@
 //! (`ta_water.rs`), so a mark there is painted for it too (#6538).
 
 use std::collections::{BTreeSet, HashMap};
+use std::ops::DerefMut;
 use std::path::{Component, Path, PathBuf};
 
-use image::{imageops, DynamicImage, ImageBuffer, Pixel, RgbImage, RgbaImage};
+use image::{imageops, DynamicImage, ImageBuffer, Pixel, Rgb, RgbImage, Rgba, RgbaImage};
 use serde::{Deserialize, Serialize};
 
-use crate::archive::archive_root;
+use crate::ground_pass::{Keys, Layer};
+use crate::ground_picture::Ground;
 use crate::heightmap::{self, Words};
-use crate::project_files;
+use crate::patch_ground::origin;
 use crate::sidecar::CompileOpts;
 use crate::ta_blend::Blend;
 use crate::ta_marks::{self, SeaMarks};
 use crate::ta_water::{Paint, Shows};
-
-/// The stamped texture Compile writes, in the project's folder. The author's
-/// own texture is never touched.
-pub const WRITTEN_FILE: &str = "coilbox-texture.png";
+use crate::tile_ground::SLOPE_REACH;
 
 /// The longest side of the picture sent to the 3D view. A vent mark is far
 /// smaller, so only a picture that is probably the wrong file is scaled down.
@@ -48,7 +47,7 @@ pub struct Mark {
 /// What Compile stamps.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Stamp {
-    /// The project's folder, which the stamped texture is written to.
+    /// The project's folder.
     pub folder: String,
     /// The path of the picture for `vents`.
     pub picture: Option<String>,
@@ -259,7 +258,7 @@ impl Sea {
 }
 
 /// The water over a mark: its paint, what the mark's picture shows, and how deep
-/// a pixel of the texture is, `None` for one on land.
+/// a pixel of the map is, `None` for one on land.
 pub(crate) struct Water<'a> {
     paint: &'a Paint,
     shows: Shows,
@@ -267,18 +266,22 @@ pub(crate) struct Water<'a> {
 }
 
 /// Blend `picture` onto `texture` with its centre on `at`, leaving out what
-/// falls outside. Only the colour changes, so a hole in the texture stays one.
+/// falls outside. The first pixel of the texture is the map's at `origin`.
+/// Only the colour changes, so a hole in the texture stays one.
 /// With a `blend`, what is half see-through is mixed as Total Annihilation does.
 /// What is under `water` is painted for it, and mixed with the ground as it is
 /// seen there.
 pub(crate) fn stamp<P: Pixel<Subpixel = u8>>(
-    texture: &mut ImageBuffer<P, Vec<u8>>,
+    texture: &mut ImageBuffer<P, impl DerefMut<Target = [u8]>>,
+    origin: (u32, u32),
     picture: &RgbaImage,
     at: Vent,
     blend: Option<&Blend>,
     water: Option<&Water>,
 ) {
+    // Worked out on the map. From the corner of a part, a half could be rounded the other way.
     let (left, top) = corner(picture.dimensions(), at);
+    let (left, top) = (left - i64::from(origin.0), top - i64::from(origin.1));
     for (px, py, over) in picture.enumerate_pixels() {
         let alpha = u16::from(over[3]);
         let (Ok(x), Ok(y)) = (
@@ -291,7 +294,8 @@ pub(crate) fn stamp<P: Pixel<Subpixel = u8>>(
             continue;
         }
         let under = texture.get_pixel_mut(x, y).channels_mut();
-        let sunk = water.and_then(|water| Some((water, (water.depth)(x, y)?)));
+        let sunk =
+            water.and_then(|water| Some((water, (water.depth)(x + origin.0, y + origin.1)?)));
         let mut ground = [under[0], under[1], under[2]];
         if let Some((water, depth)) = sunk {
             ground = water.paint.shown(water.shows, depth, ground);
@@ -329,10 +333,7 @@ pub(crate) fn stamp_piece(
         return Ok(());
     }
     let blend = read_blend(folder)?;
-    let depth = |x: u32, y: u32| {
-        let (x, y) = (x + origin.0, y + origin.1);
-        sea.filter(|_| painted(x, y))?.depth(x, y)
-    };
+    let depth = |x: u32, y: u32| sea.filter(|_| painted(x, y))?.depth(x, y);
     let mut pictures: HashMap<&str, RgbaImage> = HashMap::new();
     for mark in marks {
         if !pictures.contains_key(mark.picture.as_str()) {
@@ -340,22 +341,19 @@ pub(crate) fn stamp_piece(
             pictures.insert(&mark.picture, picture);
         }
         let picture = &pictures[mark.picture.as_str()];
-        // The first pixel is worked out on the map, as Compile does. From the corner of the
-        // piece, a half could be rounded the other way.
-        let (left, top) = corner(picture.dimensions(), mark.at);
-        let middle = |first: i64, size: u32, origin: u32| {
-            (first - i64::from(origin)) as f64 + f64::from(size) / 2.0
-        };
-        let at = Vent {
-            x: middle(left, picture.width(), origin.0),
-            z: middle(top, picture.height(), origin.1),
-        };
         let water = sea.map(|sea| Water {
             paint: &sea.paint,
             shows: sea.shows(&mark.picture),
             depth: &depth,
         });
-        stamp(piece, picture, at, blend.as_ref(), water.as_ref());
+        stamp(
+            piece,
+            origin,
+            picture,
+            mark.at,
+            blend.as_ref(),
+            water.as_ref(),
+        );
     }
     Ok(())
 }
@@ -370,100 +368,150 @@ fn read_blend(folder: &Path) -> Result<Option<Blend>, String> {
     Blend::read(&inside(folder, &path)?).map(Some)
 }
 
-/// Write [`WRITTEN_FILE`] from `source` and answer its path. The texture is
-/// read and written once however many marks there are.
-fn write(wanted: &Stamp, opts: &CompileOpts, out_dir: &Path) -> Result<PathBuf, String> {
-    // `mapcompile` runs in `out_dir`, so a relative path starts there.
-    let source = &out_dir.join(&opts.maintexture);
-    let folder = Path::new(&wanted.folder);
-    coilbox_portable::refuse_read_only(folder)?;
-    if let Some(paint) = &wanted.paint {
-        paint.check()?;
-    }
-    let path = folder.join(WRITTEN_FILE);
-    let same = |p: &Path| std::fs::canonicalize(p).ok();
-    if same(&path).is_some_and(|p| Some(p) == same(source)) {
-        return Err(format!(
-            "the main texture is {WRITTEN_FILE}, which the marks are written to. Choose your own texture."
-        ));
-    }
-    let vent = match &wanted.picture {
-        Some(picture) if !wanted.vents.is_empty() => Some(load_picture(Path::new(picture))?),
-        _ => None,
-    };
-    let mut pictures: HashMap<&str, RgbaImage> = HashMap::new();
-    for mark in &wanted.marks {
-        if !pictures.contains_key(mark.picture.as_str()) {
-            let picture = read(&inside(folder, &mark.picture)?)?.into_rgba8();
-            pictures.insert(&mark.picture, picture);
-        }
-    }
-    let blend = if wanted.marks.is_empty() {
-        None
-    } else {
-        read_blend(folder)?
-    };
-    let source = read(source)?;
-    let size = (source.width(), source.height());
-    let sea = Sea::read(folder, opts, out_dir, size, wanted.paint.as_ref())?;
-    let depth = |x, y| sea.as_ref()?.depth(x, y);
-    let water = |shows| {
-        let paint = &sea.as_ref()?.paint;
-        Some(Water {
-            paint,
-            shows,
-            depth: &depth,
-        })
-    };
-    let stamps: Vec<(&RgbaImage, Vent, Option<&Blend>, Option<Water>)> = vent
-        .iter()
-        .flat_map(|picture| wanted.vents.iter().map(move |&at| (picture, at)))
-        .map(|(picture, at)| (picture, at, None, water(Shows::Land)))
-        .chain(wanted.marks.iter().map(|mark| {
-            let picture = &pictures[mark.picture.as_str()];
-            let shows = sea.as_ref().map(|sea| sea.shows(&mark.picture));
-            (picture, mark.at, blend.as_ref(), shows.and_then(water))
-        }))
-        .collect();
-    // Transparent pixels are holes in the ground, so they are written back.
-    let texture = if source.color().has_alpha() {
-        let mut texture = source.into_rgba8();
-        for (picture, at, blend, water) in stamps {
-            stamp(&mut texture, picture, at, blend, water.as_ref());
-        }
-        DynamicImage::from(texture)
-    } else {
-        let mut texture = source.into_rgb8();
-        for (picture, at, blend, water) in stamps {
-            stamp(&mut texture, picture, at, blend, water.as_ref());
-        }
-        DynamicImage::from(texture)
-    };
-    project_files::save_picture(archive_root(folder), &path, texture)?;
-    Ok(path)
+/// The picture of a mark, with a hash of its pixels.
+struct Art {
+    picture: RgbaImage,
+    hash: String,
 }
 
-/// The compile's options with the texture `mapcompile` is to read: the stamped
-/// copy when there is something to mark, and the author's own file otherwise.
-pub fn apply(
-    mut opts: CompileOpts,
-    wanted: Option<Stamp>,
-    out_dir: &Path,
-) -> Result<CompileOpts, String> {
-    let marked = |w: &Stamp| !w.marks.is_empty() || (w.picture.is_some() && !w.vents.is_empty());
-    let Some(wanted) = wanted.filter(marked) else {
-        return Ok(opts);
-    };
-    let path = write(&wanted, &opts, out_dir)?;
-    opts.maintexture = path.to_string_lossy().into_owned();
-    // As with tiles: every square is kept, those with a mark among them.
-    opts.th = opts.th.or(Some(0.0));
-    Ok(opts)
+impl Art {
+    fn new(picture: RgbaImage) -> Self {
+        let hash = crate::strokes::name_of(&picture);
+        Self { picture, hash }
+    }
+}
+
+/// The marks as the last layer on the ground.
+pub(crate) struct Marked {
+    folder: PathBuf,
+    /// The author's picture for vents, and where those are.
+    vent: Option<(Art, Vec<Vent>)>,
+    marks: Vec<Mark>,
+    /// The pictures of the marks by their paths.
+    pictures: HashMap<String, Art>,
+    blend: Option<Blend>,
+    sea: Option<Sea>,
+}
+
+impl Marked {
+    /// Reads what is `wanted` for a ground picture of `size`, or answers `None` for no marks.
+    /// `opts` has the heightmap of the finished map.
+    ///
+    /// # Errors
+    ///
+    /// Names a picture that cannot be read.
+    pub fn read(
+        wanted: Stamp,
+        opts: &CompileOpts,
+        out_dir: &Path,
+        size: (u32, u32),
+    ) -> Result<Option<Self>, String> {
+        let picture = wanted.picture.filter(|_| !wanted.vents.is_empty());
+        if picture.is_none() && wanted.marks.is_empty() {
+            return Ok(None);
+        }
+        if let Some(paint) = &wanted.paint {
+            paint.check()?;
+        }
+        let folder = PathBuf::from(wanted.folder);
+        let vent = match picture {
+            Some(picture) => Some((Art::new(load_picture(Path::new(&picture))?), wanted.vents)),
+            None => None,
+        };
+        let mut pictures = HashMap::new();
+        for mark in &wanted.marks {
+            if !pictures.contains_key(&mark.picture) {
+                let picture = read(&inside(&folder, &mark.picture)?)?.into_rgba8();
+                pictures.insert(mark.picture.clone(), Art::new(picture));
+            }
+        }
+        let blend = if wanted.marks.is_empty() {
+            None
+        } else {
+            read_blend(&folder)?
+        };
+        let sea = Sea::read(&folder, opts, out_dir, size, wanted.paint.as_ref())?;
+        Ok(Some(Self {
+            folder,
+            vent,
+            marks: wanted.marks,
+            pictures,
+            blend,
+            sea,
+        }))
+    }
+
+    /// Each picture from the bottom to the top, with where it goes, how it is mixed, and what
+    /// it shows in a sea.
+    fn stamps(&self) -> impl Iterator<Item = (&Art, Vent, Option<&Blend>, Shows)> {
+        let vents = self.vent.iter().flat_map(|(picture, vents)| {
+            let vents = vents.iter();
+            vents.map(move |&at| (picture, at, None, Shows::Land))
+        });
+        vents.chain(self.marks.iter().map(|mark| {
+            let shows = self.sea.as_ref().map(|sea| sea.shows(&mark.picture));
+            let shows = shows.unwrap_or(Shows::Land);
+            let picture = &self.pictures[&mark.picture];
+            (picture, mark.at, self.blend.as_ref(), shows)
+        }))
+    }
+}
+
+impl Layer for Marked {
+    fn key(&self, keys: &mut Keys) -> Result<(), String> {
+        let blend = self
+            .folder
+            .join(ta_marks::FOLDER)
+            .join(ta_marks::BLEND_FILE);
+        let blend = self.blend.as_ref().map(|_| crate::file_stamp(blend));
+        keys.all(&("marks", blend, self.sea.as_ref().map(|sea| &sea.paint)))?;
+        for (Art { picture, hash }, at, blend, shows) in self.stamps() {
+            let size = picture.dimensions();
+            let first = corner(size, at);
+            let north = first.1 as f64;
+            let what = (hash, size, first, blend.is_some(), shows == Shows::Sea);
+            keys.between(north, north + f64::from(size.1), &what)?;
+        }
+        match &self.sea {
+            Some(sea) => {
+                let across = sea.heights.width() as usize;
+                keys.words(&sea.heights, across, sea.range, SLOPE_REACH)
+            }
+            None => Ok(()),
+        }
+    }
+
+    fn draw(&self, ground: &mut Ground, _: &crate::Cancel) -> Result<(), String> {
+        let origin = origin(ground);
+        let (width, height) = ground.size;
+        let depth = |x, y| self.sea.as_ref()?.depth(x, y);
+        for (Art { picture, .. }, at, blend, shows) in self.stamps() {
+            let water = self.sea.as_ref().map(|sea| Water {
+                paint: &sea.paint,
+                shows,
+                depth: &depth,
+            });
+            let pixels = &mut *ground.pixels;
+            let wrong = "there are pixels for the size of the ground";
+            if ground.channels == 4 {
+                let mut ground = ImageBuffer::<Rgba<u8>, _>::from_raw(width, height, pixels);
+                let ground = ground.as_mut().expect(wrong);
+                stamp(ground, origin, picture, at, blend, water.as_ref());
+            } else {
+                let mut ground = ImageBuffer::<Rgb<u8>, _>::from_raw(width, height, pixels);
+                let ground = ground.as_mut().expect(wrong);
+                stamp(ground, origin, picture, at, blend, water.as_ref());
+            }
+        }
+        Ok(())
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ground_pass::GROUND_FILE as WRITTEN_FILE;
+    use crate::mip_levels::tests::nothing;
     use crate::sidecar::build_compile_args;
     use image::{Rgb, Rgba};
 
@@ -509,6 +557,15 @@ mod tests {
             marks: Vec::new(),
             paint: None,
         }
+    }
+
+    /// What a compile with only these marks on the ground answers.
+    fn apply(opts: CompileOpts, wanted: Option<Stamp>, dir: &Path) -> Result<CompileOpts, String> {
+        let made = crate::Made {
+            vent_mark: wanted,
+            ..nothing()
+        };
+        crate::prepare(opts, made, dir, &crate::Cancel::default())
     }
 
     fn dash_t(opts: &CompileOpts) -> String {
@@ -558,7 +615,8 @@ mod tests {
     fn alpha_blends_the_mark_into_the_texture() {
         let mut texture = RgbImage::from_pixel(1, 1, Rgb(GREEN));
         let picture = RgbaImage::from_pixel(1, 1, Rgba([255, 0, 0, 51]));
-        stamp(&mut texture, &picture, Vent { x: 0.5, z: 0.5 }, None, None);
+        let at = Vent { x: 0.5, z: 0.5 };
+        stamp(&mut texture, (0, 0), &picture, at, None, None);
         assert_eq!(texture.get_pixel(0, 0).0, [51, 204, 0]);
     }
 

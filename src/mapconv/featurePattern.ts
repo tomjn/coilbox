@@ -8,7 +8,7 @@
  * too, and nothing moves when ground is added.
  *
  * With a symmetry the places are those of one side, and the copies have their part in the
- * spacing as well.
+ * spacing as well. One at any angle can take a copy off the map, which then has no part in it.
  */
 
 import type { FeatureRule, MapPoint } from "./mapDoc";
@@ -88,6 +88,8 @@ export class FeaturePattern {
   private readonly isKept: ((p: MapPoint) => boolean) | null;
   private readonly folds: ((p: MapPoint) => MapPoint)[];
   private readonly isLine: boolean;
+  /** Whether a place is on the map, for a symmetry that can take a copy off it. */
+  private readonly isOn: ((p: MapPoint) => boolean) | null;
   private readonly known: Uint8Array;
   /** The same for cells that are not on the map. */
   private readonly outside = new Map<string, number>();
@@ -107,6 +109,9 @@ export class FeaturePattern {
     this.isKept = keep && keptBy(keep);
     this.folds = keep ? copyFolds(symmetry, width, height) : [];
     this.isLine = isLine(symmetry);
+    this.isOn = isAnyAngle(symmetry)
+      ? ({ x, z }) => x >= 0 && z >= 0 && x <= width && z <= height
+      : null;
     // A place outside the map can have a copy on it.
     const past = isAnyAngle(symmetry) ? Math.hypot(width, height) / 2 : 0;
     const cells = (side: number, from: number): [number, number] => {
@@ -151,18 +156,11 @@ export class FeaturePattern {
   private workOut(column: number, row: number): boolean {
     const own = this.placeOf(column, row);
     if (this.isKept && !this.isKept(own)) return false;
-    const { reach, size, origin } = this;
-    const isNear = (a: MapPoint, b: MapPoint) =>
-      (a.x - b.x) ** 2 + (a.z - b.z) ** 2 < reach * reach;
+    const { size, origin } = this;
     const places = [own];
     if (!this.isInland(column, row))
-      for (const fold of this.folds) {
-        const copy = fold(own);
-        const isItself = this.isLine
-          ? isOwnImage(copy, own)
-          : copy.x === own.x && copy.z === own.z;
-        if (isItself) continue;
-        if (isNear(copy, own)) return false;
+      for (const copy of this.copiesOf(own)) {
+        if (this.isNear(copy, own) && this.isNearOnMap(own)) return false;
         places.push(copy);
       }
     const rank = cellHash(this.seed, column, row, DRAWS.rank);
@@ -175,11 +173,43 @@ export class FeaturePattern {
           const other = cellHash(this.seed, c, r, DRAWS.rank);
           const isHigher =
             other !== rank ? other > rank : r !== row ? r > row : c > column;
-          if (isHigher && isNear(this.placeOf(c, r), place) && this.has(c, r))
+          if (!isHigher) continue;
+          const at = this.placeOf(c, r);
+          if (
+            this.isNear(at, place) &&
+            this.isNearOnMap(own, at) &&
+            this.has(c, r)
+          )
             return false;
         }
     }
     return true;
+  }
+
+  private isNear(a: MapPoint, b: MapPoint): boolean {
+    return (a.x - b.x) ** 2 + (a.z - b.z) ** 2 < this.reach * this.reach;
+  }
+
+  private copiesOf(own: MapPoint): MapPoint[] {
+    return this.folds
+      .map((fold) => fold(own))
+      .filter((copy) =>
+        this.isLine
+          ? !isOwnImage(copy, own)
+          : copy.x !== own.x || copy.z !== own.z,
+      );
+  }
+
+  /** Whether two places that are near each other, or their copies, are so on the map as well.
+   *  Without a second place it is about the copies of the first. */
+  private isNearOnMap(a: MapPoint, b?: MapPoint): boolean {
+    const { isOn } = this;
+    if (!isOn) return true;
+    const ours = [a, ...this.copiesOf(a)].filter(isOn);
+    const theirs = b ? [b, ...this.copiesOf(b)].filter(isOn) : ours;
+    return ours.some((one) =>
+      theirs.some((other) => other !== one && this.isNear(one, other)),
+    );
   }
 
   /** Whether no copy can be near a cell, which is so for most. What is kept has no hollow, so

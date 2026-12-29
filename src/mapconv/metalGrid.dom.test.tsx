@@ -55,7 +55,11 @@ describe("useImageMetalGrid", () => {
 
   it("does nothing without an image or a size", () => {
     const { result } = renderHook(() => useImageMetalGrid(undefined, 4, 3));
-    expect(result.current).toEqual({ grid: null, error: null, settled: false });
+    expect(result.current).toMatchObject({
+      grid: null,
+      error: null,
+      settled: false,
+    });
     const sized = renderHook(() => useImageMetalGrid("/m/metalmap.png"));
     expect(sized.result.current.grid).toBeNull();
     expect(grid).not.toHaveBeenCalled();

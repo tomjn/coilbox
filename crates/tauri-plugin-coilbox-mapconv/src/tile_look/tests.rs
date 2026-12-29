@@ -382,7 +382,7 @@ fn a_project_with_no_look_compiles_as_before() {
     let out = compile(&folder, &TILES, None).unwrap();
     let path = |name: &str| Some(folder.join(name).to_string_lossy().into_owned());
     let want = CompileOpts {
-        maintexture: path(tile_ground::GROUND_FILE).unwrap(),
+        maintexture: path(crate::ground_pass::GROUND_FILE).unwrap(),
         heightmap: path(tile_ground::HEIGHT_FILE),
         minimap: path(crate::minimap::WRITTEN_FILE),
         minh: Some(-20.0),
@@ -396,9 +396,10 @@ fn a_project_with_no_look_compiles_as_before() {
     assert_eq!(
         made,
         [
-            tile_ground::GROUND_FILE,
+            crate::ground_pass::GROUND_FILE,
             tile_ground::HEIGHT_FILE,
             tile_ground::RECORD_FILE,
+            crate::ground_pass::RECORD_FILE,
             crate::minimap::WRITTEN_FILE,
         ]
         .into_iter()
