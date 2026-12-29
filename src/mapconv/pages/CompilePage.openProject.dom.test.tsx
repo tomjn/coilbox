@@ -113,7 +113,7 @@ vi.mock("../bindings", () => ({
   mcReadMapinfoSettings: async () => ({ settings: [] }),
   // Only beside a mapinfo.lua, which a project has in its output folder.
   mcReadSkybox: async ({ path }: { path: string }) => ({
-    dataUrl: path === ONE.outDir ? "data:one" : null,
+    ...(path === ONE.outDir && { dataUrl: "data:one", name: "One.dds" }),
   }),
   mcSuggestSources: async () => {
     if (!m.suggested) throw new Error("no such folder");
@@ -442,20 +442,30 @@ describe("opening a project after another", () => {
     expect(m.draft.ground).toEqual(ONE.ground);
   });
 
-  it("shows the sky named by the mapinfo.lua in its output folder", async () => {
-    // The 3D view needs heights.
-    m.draft = {
-      ...ONE,
-      advanced: { ...defaultAdvanced, heightmap: "/maps/One/h.png" },
-    };
-    render(
-      <MemoryRouter>
-        <CompilePage />
-      </MemoryRouter>,
-    );
-    await settle();
-    expect(screen.getByText("sky: data:one")).toBeTruthy();
-  });
+  it.each([
+    [undefined, "data:one"],
+    ["one.dds", "data:one"],
+    ["metal_space.dds", "generated"],
+    [null, "generated"],
+  ])(
+    "shows the sky of its output folder where the form has %s",
+    async (raw, sky) => {
+      const other = [{ path: ["atmosphere", "skyBox"], raw }];
+      m.draft = {
+        ...ONE,
+        ...(raw !== undefined && { mapinfo: { ...ONE.mapinfo, other } }),
+        // The 3D view needs heights.
+        advanced: { ...defaultAdvanced, heightmap: "/maps/One/h.png" },
+      };
+      render(
+        <MemoryRouter>
+          <CompilePage />
+        </MemoryRouter>,
+      );
+      await settle();
+      expect(screen.getByText(`sky: ${sky}`)).toBeTruthy();
+    },
+  );
 });
 
 describe("the open sections of a project (#6699)", () => {
