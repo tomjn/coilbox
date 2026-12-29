@@ -47,9 +47,9 @@ describe("the stamps of a stroke", () => {
     expect(trail.work({ x: 100, z: 120 }, EVERY, 0.1)).toEqual([]);
     expect(trail.now({ x: 100, z: 120 }, 7)?.angle).toBe(90);
     const down = { x: 100, z: 100 + EVERY };
-    expect(trail.work(down, EVERY, 0.1)).toEqual([
-      { at: from, angle: 90, time: 0.2 },
-      { at: down, angle: 90, time: 0.1 },
+    expect(trail.work(down, EVERY, 0.1)).toMatchObject([
+      { at: from, angle: 90 },
+      { at: down, angle: 90 },
     ]);
     // To the west and then north.
     const west = trail.work({ x: 100 - EVERY, z: down.z }, EVERY, 0.1);
@@ -57,6 +57,31 @@ describe("the stamps of a stroke", () => {
     const north = trail.work({ x: 100 - EVERY, z: 100 }, EVERY, 0.1);
     expect(north).toMatchObject([{ angle: 270 }]);
     expect(trail.waiting(7)).toEqual([]);
+  });
+
+  it("give the first no more for a pointer that was held before the drag", () => {
+    const first = (held: number) => {
+      const trail = new StampTrail(() => null);
+      for (let n = 0; n <= held; n++) trail.work({ x: 0, z: 0 }, EVERY, 0.02);
+      const steps = 10;
+      for (let n = 1; n < steps; n++)
+        trail.work({ x: (n / steps) * EVERY, z: 0 }, EVERY, 0.02);
+      return trail.work({ x: EVERY, z: 0 }, EVERY, 0.02)[0].time;
+    };
+    expect(first(50)).toBe(first(0));
+    // Nine steps, and half of the one that puts the second down.
+    expect(first(0)).toBeCloseTo(0.19);
+  });
+
+  it("give the first some time where one step is the whole drag", () => {
+    const trail = new StampTrail(() => null);
+    trail.work({ x: 0, z: 0 }, EVERY, 0.1);
+    const stamps = trail.work({ x: 2 * EVERY, z: 0 }, EVERY, 0.3);
+    expect(stamps.map(({ time }) => time.toFixed(3))).toEqual([
+      "0.100",
+      "0.100",
+      "0.100",
+    ]);
   });
 
   it("put the first down at the end of a press with no drag", () => {

@@ -51,15 +51,18 @@ interface Growing {
 /** The stamps of one stroke. */
 export class StampTrail {
   private last: Growing | null = null;
-  /** How long the first one has waited. */
+  /** How long the first one has waited, and how much of that the pointer moved. */
   private waited = 0;
+  private moved = 0;
+  private pointer: MapPoint | null = null;
 
   /** `next` gives the angle of each stamp, or null for the way of the drag. */
   constructor(private readonly next: () => number | null) {}
 
   /**
    * The stamps to work on after the pointer was moved to a place, and how much of the time
-   * each gets. There are none while the first one waits.
+   * each gets. There are none while the first one waits. It gets the time in which the pointer
+   * moved, so that a crest has no lump where the pointer was held before the drag.
    */
   work(
     to: MapPoint,
@@ -87,15 +90,20 @@ export class StampTrail {
       last = stamp;
     }
     this.last = last;
+    const { x, z } = this.pointer ?? to;
+    this.pointer = to;
     const { at, angle } = last;
     if (angle === null) {
       this.waited += time;
+      if (to.x !== x || to.z !== z) this.moved += time;
       return [];
     }
     const now = added.length > 0 ? added : [{ at, angle }];
+    // The way to the second one began in this time too.
+    const share = time / (now.length + (first ? 1 : 0));
     return [
-      ...(first ? [{ ...first, time: this.waited }] : []),
-      ...now.map((stamp) => ({ ...stamp, time: time / now.length })),
+      ...(first ? [{ ...first, time: this.moved + share }] : []),
+      ...now.map((stamp) => ({ ...stamp, time: share })),
     ];
   }
 
