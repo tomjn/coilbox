@@ -423,6 +423,31 @@ describe("Weather", () => {
     expect(done.length / near.length).toBeGreaterThan(0.95);
   });
 
+  it("sets soil down at the foot of a hill that is as large as the brush", () => {
+    const flat = level(SIDE, 20, -100, 700);
+    const raised = new Stroke(flat, null, flat.words);
+    raised.stamp([middle], 300, 200);
+    const words = raised.words.slice();
+    const ground = heightsOf({ ...flat, words }, -100, 700);
+    const moves = weathered({ heights: ground, tiles: null, symmetry: "none" });
+    const stroke = new Stroke(ground, null, ground.words);
+    for (let n = 0; n < 120; n++)
+      stroke.weather([middle], 300, (at) => moves[at] / 64, 0.5 / 60);
+    const changes = changesOf(stroke, ground);
+    const mean = (from: number, to: number) => {
+      const all = [...changes].filter((_, at) => {
+        const x = (at % SIDE) - 64;
+        const away = Math.hypot(x, Math.floor(at / SIDE) - 64) * 8;
+        return away >= from && away < to;
+      });
+      return all.reduce((sum, change) => sum + change, 0) / all.length / 64;
+    };
+    expect(mean(120, 180)).toBeLessThan(-5);
+    // Also past the edge of the brush, and not without end.
+    expect(mean(300, 330)).toBeGreaterThan(2);
+    expect(mean(490, 510)).toBe(0);
+  });
+
   it("does as much in half a second at the full strength as in one at half", () => {
     const { ground, whole } = hills("none");
     const weatheredIn = (frames: number, by: number) => {
