@@ -45,6 +45,8 @@ export interface LookSettings {
 const FLAT_DETAIL = "flat_detail.png";
 /** The sky of Core Prime, which Compile writes too. */
 const SPACE = "space.dds";
+/** The sky of the Metal look, with the same stars. */
+const LOOK_SPACE = "metal_space.dds";
 
 const DETAIL = ["resources", "detailTex"];
 /** The texture that Compile makes of the map's shine map. It shines on the metal ground of
@@ -150,7 +152,10 @@ export function lookPatch(
       // Nothing past the map's edge, as on a blank map.
       fields: { ...own, waterPlaneColor: "" },
       other: [
-        ...[SKY_BOX, ...NO_WATER_EFFECTS.map((e) => e.path)].map(none),
+        planet.toLowerCase() === "coilbox metal"
+          ? { path: SKY_BOX, kind: "text", raw: LOOK_SPACE }
+          : none(SKY_BOX),
+        ...NO_WATER_EFFECTS.map((e) => none(e.path)),
         NO_PLANE,
       ],
     };
@@ -192,6 +197,11 @@ export function lookPatch(
 }
 
 const SKY_BOX = ["atmosphere", "skyBox"];
+
+/** The picture of the sky that the form writes, null where it takes that out, and undefined
+ *  where it leaves what the file has. */
+export const skyBoxIn = (draft: MapinfoDraft) =>
+  draft.other.find(({ path }) => settingId(path) === settingId(SKY_BOX))?.raw;
 
 /** `draft` for a map that has just got coilbox's own picture of its sky. A look leaves a row
  *  that takes out the picture of the last one, and the next write would take out this one. */

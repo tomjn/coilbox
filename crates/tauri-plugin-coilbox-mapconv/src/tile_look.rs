@@ -91,7 +91,7 @@ impl File {
     }
 }
 
-static FILES: [File; 7] = [
+static FILES: [File; 8] = [
     File {
         path: "maps/flat_detail.png",
         holds: Holds::Bytes(ta_import::flat_detail),
@@ -111,6 +111,11 @@ static FILES: [File; 7] = [
         path: ta_sky::SPACE_FILE,
         holds: Holds::Bytes(|| Ok(ta_sky::space())),
         wanted: |look| look.planet.eq_ignore_ascii_case("metal"),
+    },
+    File {
+        path: ta_sky::LOOK_SPACE_FILE,
+        holds: Holds::Bytes(|| Ok(ta_sky::look_space())),
+        wanted: |look| look.planet.eq_ignore_ascii_case("coilbox metal"),
     },
     File {
         path: ta_import::BAR_LAVA,

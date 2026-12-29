@@ -316,6 +316,7 @@ import {
   mapLook,
   type PageInfo,
   sameJson,
+  skyBoxIn,
   withOwnSky,
 } from "../tileLook";
 import {
@@ -2736,6 +2737,12 @@ export default function CompilePage() {
   }, [fileError]);
   const typedInfo = toMapinfoForm(mapinfo);
   const noFog = useNoFog(mapinfo, folderInfo, docFolder, setMapinfo);
+  // What the form says of the sky goes before what the files have.
+  const formSky = skyBoxIn(mapinfo);
+  const ownSky =
+    formSky === undefined
+      ? hasOwnSky(appearance?.skyBox) || hasOwnSky(outSky)
+      : hasOwnSky(formSky === null ? null : String(formSky));
   // What the 3D view shows is what Compile paints the sea floor for.
   const look = useMemo(
     () => mapLook(appearance, mapinfo, folderInfo),
@@ -4868,7 +4875,7 @@ export default function CompilePage() {
                         worldWidth={textureInfo?.width ?? 0}
                         worldHeight={textureInfo?.height ?? 0}
                         appearance={look}
-                        skyboxSrc={skyboxSrc}
+                        skyboxSrc={formSky === null ? null : skyboxSrc}
                         detailSrc={groundPreview.closeUpSrc ?? detailSrc}
                         splats={groundPreview.splats ?? splats}
                         onScene={setSceneHandle}
@@ -5965,7 +5972,7 @@ export default function CompilePage() {
                   >
                     <FileText /> <Trans>Write mapinfo.lua</Trans>
                   </Button>
-                  {!hasOwnSky(appearance?.skyBox) && !hasOwnSky(outSky) && (
+                  {!ownSky && (
                     <Button
                       variant="ghost"
                       size="sm"

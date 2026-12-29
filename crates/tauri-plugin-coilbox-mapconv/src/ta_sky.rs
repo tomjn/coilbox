@@ -1,23 +1,40 @@
-//! The sky of Core Prime (#6480): black space with stars and a low violet sun,
-//! as in TA's own pictures of it. The engine's sky has no stars, so this is a
-//! picture for its `atmosphere.skyBox`.
+//! Black space with stars and one sun, for the sky of Core Prime (#6480), as in TA's own
+//! pictures of it, and for that of the Metal look (#7452). The engine's sky has no stars, so
+//! these are pictures for its `atmosphere.skyBox`.
 
 use crate::sky_cube::{dds, pixel_centre, towards};
 use std::f32::consts::{FRAC_PI_2, TAU};
 
-/// The picture's name in the project's `maps/`.
+/// The name of Core Prime's in the project's `maps/`.
 pub const SPACE: &str = "space.dds";
 /// Its path in the project.
 pub const SPACE_FILE: &str = "maps/space.dds";
+/// The path of that of the Metal look. It has a name of its own, so that a map that changes
+/// from one to the other never has the wrong picture under the right name.
+pub const LOOK_SPACE_FILE: &str = "maps/metal_space.dds";
 
 /// The width of a face of the cube in pixels.
 const SIZE: usize = 1024;
 const STARS: usize = 2600;
+
+struct Sun {
+    towards: [f32; 3],
+    /// The colour of the glow round it.
+    glow: [f32; 3],
+}
+
 /// TA paints its light as coming from the west, so the sun is there, just above
-/// the ground as in the pictures.
-const SUN: [f32; 3] = [-0.98, 0.2, 0.0];
-/// The glow round the sun.
-const VIOLET: [f32; 3] = [161.0, 150.0, 202.0];
+/// the ground as in the pictures. Its glow is violet.
+const CORE_PRIME: Sun = Sun {
+    towards: [-0.98, 0.2, 0.0],
+    glow: [161.0, 150.0, 202.0],
+};
+/// Where the light on the ground of the Metal look comes from, which is its `sunDir` in
+/// `src/mapconv/lookSkies.ts`.
+const LOOK: Sun = Sun {
+    towards: [-0.5265, 0.5736, 0.6275],
+    glow: [150.0, 168.0, 210.0],
+};
 
 struct Star {
     towards: [f32; 3],
@@ -75,8 +92,8 @@ fn unit(towards: [f32; 3]) -> [f32; 3] {
     towards.map(|part| part / length)
 }
 
-/// The light of the sun and its glow in a direction.
-fn sunlight(near: f32) -> [f32; 3] {
+/// The light of the sun and its glow in a direction, by how near that is.
+fn sunlight(near: f32, glow_colour: [f32; 3]) -> [f32; 3] {
     // The glow is less than a level 60 degrees out.
     if near < 0.5 {
         return [0.0; 3];
@@ -84,15 +101,15 @@ fn sunlight(near: f32) -> [f32; 3] {
     let degrees = near.min(1.0).acos().to_degrees();
     let glow = (-degrees / 7.0).exp() * 1.3;
     let core = (-(degrees / 1.6).powi(2)).exp() * 255.0;
-    VIOLET.map(|part| part * glow + core)
+    glow_colour.map(|part| part * glow + core)
 }
 
-fn face(face: usize, stars: &[Star]) -> Vec<[f32; 3]> {
-    let sun = unit(SUN);
+fn face(face: usize, stars: &[Star], sun: &Sun) -> Vec<[f32; 3]> {
+    let to_sun = unit(sun.towards);
     let mut pixels: Vec<[f32; 3]> = (0..SIZE * SIZE)
         .map(|at| {
             let (across, down) = (pixel_centre(at % SIZE, SIZE), pixel_centre(at / SIZE, SIZE));
-            sunlight(dot(unit(towards(face, across, down)), sun))
+            sunlight(dot(unit(towards(face, across, down)), to_sun), sun.glow)
         })
         .collect();
     // A pixel in the middle of a face.
@@ -131,10 +148,20 @@ fn face(face: usize, stars: &[Star]) -> Vec<[f32; 3]> {
     pixels
 }
 
-/// The picture, as the bytes of a DDS file.
-pub fn space() -> Vec<u8> {
+/// The picture of a sky, as the bytes of a DDS file.
+fn picture(sun: &Sun) -> Vec<u8> {
     let stars = stars();
-    dds(SIZE, |at| face(at, &stars))
+    dds(SIZE, |at| face(at, &stars, sun))
+}
+
+/// The sky of Core Prime.
+pub fn space() -> Vec<u8> {
+    picture(&CORE_PRIME)
+}
+
+/// The sky of the Metal look.
+pub fn look_space() -> Vec<u8> {
+    picture(&LOOK)
 }
 
 #[cfg(test)]
@@ -150,6 +177,54 @@ mod tests {
         }
     }
 
+    /// What each face has in all, and one pixel of it, from before there was a second sky.
+    /// Another computer can round a level the other way.
+    #[test]
+    fn the_sky_of_core_prime_is_as_it_was() {
+        let file = space();
+        let faces = file[128..].as_chunks::<4>().0.chunks(SIZE * SIZE);
+        let want = [
+            (467_253, (101, 478), [39, 39, 39]),
+            (20_243_647, (508, 425), [253, 202, 213]),
+            (795_512, (274, 31), [46, 46, 46]),
+            (541_159, (504, 584), [54, 41, 39]),
+            (496_102, (392, 468), [41, 41, 41]),
+            (498_916, (422, 40), [42, 42, 42]),
+        ];
+        for (at, (face, (all, (column, row), pixel))) in faces.zip(want).enumerate() {
+            let parts = face.iter().flat_map(|pixel| &pixel[..3]);
+            let found: u64 = parts.map(|&part| u64::from(part)).sum();
+            assert!(found.abs_diff(all) * 500 < all, "{at} {found}");
+            for (part, want) in face[row * SIZE + column].iter().zip(pixel) {
+                assert!(part.abs_diff(want) <= 2, "{at} {part} {want}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_sky_of_the_look_has_its_sun_where_its_light_is() {
+        let file = look_space();
+        assert_eq!(file.len(), 128 + 6 * SIZE * SIZE * 4);
+        let faces: Vec<&[[u8; 4]]> = file[128..].as_chunks::<4>().0.chunks(SIZE * SIZE).collect();
+        for (at, face) in faces.iter().enumerate() {
+            for (n, pixel) in face.iter().enumerate() {
+                let to = towards(
+                    at,
+                    pixel_centre(n % SIZE, SIZE),
+                    pixel_centre(n / SIZE, SIZE),
+                );
+                let near = dot(unit(to), unit(LOOK.towards));
+                // One degree out it is white, and 60 degrees out only stars are left.
+                if near > 0.99985 {
+                    assert!(pixel.iter().all(|&part| part > 240), "{at} {n} {pixel:?}");
+                }
+            }
+            let dark = face.iter().filter(|pixel| pixel[..3] == [0; 3]).count();
+            // The south has the glow all over it.
+            assert!(at == 4 || dark * 2 > SIZE * SIZE, "{at} {dark}");
+        }
+    }
+
     #[test]
     fn space_is_black_with_stars_and_one_sun() {
         assert!(SPACE_FILE.ends_with(SPACE));
@@ -160,7 +235,7 @@ mod tests {
         assert!(east.iter().any(|pixel| pixel[0] > 200), "no bright star");
         east.sort_unstable();
         assert_eq!(east[east.len() / 2], [0, 0, 0, 255]);
-        let (across, down) = place(1, SUN).unwrap();
+        let (across, down) = place(1, CORE_PRIME.towards).unwrap();
         let at = |part: f32| ((part + 1.0) / 2.0 * SIZE as f32) as usize;
         let sun = faces[1][at(down) * SIZE + at(across)];
         assert!(sun.iter().all(|&part| part > 240), "{sun:?}");

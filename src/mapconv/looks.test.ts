@@ -28,7 +28,7 @@ import {
   type MapinfoDraft,
   toMapinfoForm,
 } from "./mapinfoForm";
-import { settingId } from "./mapinfoSettings";
+import { settingId, toSettingEdits } from "./mapinfoSettings";
 import {
   addedMaterial,
   builtInMaterial,
@@ -276,6 +276,23 @@ describe("the sky of a Look", () => {
     expect(plain.draft.skyColor).toBe("#123456");
   });
 
+  it.each([false, true])("has stars for Metal alone (%s)", (forgets) => {
+    const metal = step(START, sky("metal"));
+    expect(other(metal.draft, "atmosphere.skybox")).toBe("metal_space.dds");
+    // The sun in `metal_space.dds`, which is `LOOK` in `ta_sky.rs`.
+    const sun = LOOK_SKIES["coilbox metal"].sunDir;
+    expect(sun).toEqual(["-0.5265", "0.5736", "0.6275"]);
+    const desert = step(metal, sky("desert"), forgets);
+    expect(other(desert.draft, "atmosphere.skybox")).toBeNull();
+    const again = step(desert, sky("metal"), forgets);
+    expect(again.draft).toEqual(metal.draft);
+    const prime = step(metal, world("metal"), forgets);
+    expect(other(prime.draft, "atmosphere.skybox")).toBe("space.dds");
+    expect(step(metal, undefined, forgets).draft.other).not.toContainEqual(
+      expect.objectContaining({ raw: "metal_space.dds" }),
+    );
+  });
+
   it("has no painted sea floor", () => {
     const { draft, last } = step(START, sky("metal"));
     const app = mapLook(null, draft, null);
@@ -320,7 +337,10 @@ describe("shownLook", () => {
     expect(shownLook(doc, page(red))).toBeUndefined();
     // As the page has it once the file is written and read.
     const form = toMapinfoForm(draft) as unknown as MapinfoFile["form"];
-    const file = { form, settings: [] };
+    const settings = toSettingEdits(draft.other)
+      .filter(({ value }) => value !== null)
+      .map((edit) => ({ ...edit, shown: String(edit.value) }));
+    const file = { form, settings } as MapinfoFile;
     expect(shownLook(doc, page(fromMapinfoForm(form), file))).toBe(look);
   });
 
