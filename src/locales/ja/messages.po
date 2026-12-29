@@ -51413,6 +51413,12 @@ msgstr "海"
 msgid "sea and sand"
 msgstr "海と砂"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Sea bed"
+msgstr "海底"
+
 #: src/mapconv/pages/components/ruleText.ts
 #, fuzzy
 msgctxt "rule for the ground"
@@ -51423,12 +51429,6 @@ msgstr "海底"
 #, fuzzy
 msgid "Sea level"
 msgstr "海面の高さ"
-
-#: src/mapconv/materialText.ts
-#, fuzzy
-msgctxt "ground texture"
-msgid "Seabed"
-msgstr "海底"
 
 #: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx

@@ -41736,6 +41736,11 @@ msgstr "Sea"
 msgid "sea and sand"
 msgstr "sea and sand"
 
+#: src/mapconv/materialText.ts
+msgctxt "ground texture"
+msgid "Sea bed"
+msgstr "Sea bed"
+
 #: src/mapconv/pages/components/ruleText.ts
 msgctxt "rule for the ground"
 msgid "Sea bed"
@@ -41744,11 +41749,6 @@ msgstr "Sea bed"
 #: src/mapconv/pages/components/SeaLevelControl.tsx
 msgid "Sea level"
 msgstr "Sea level"
-
-#: src/mapconv/materialText.ts
-msgctxt "ground texture"
-msgid "Seabed"
-msgstr "Seabed"
 
 #: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx

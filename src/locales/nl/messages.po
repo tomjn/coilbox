@@ -51413,6 +51413,12 @@ msgstr "Zee"
 msgid "sea and sand"
 msgstr "zee en zand"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Sea bed"
+msgstr "Zeebodem"
+
 #: src/mapconv/pages/components/ruleText.ts
 #, fuzzy
 msgctxt "rule for the ground"
@@ -51423,12 +51429,6 @@ msgstr "Zeebodem"
 #, fuzzy
 msgid "Sea level"
 msgstr "Zeeniveau"
-
-#: src/mapconv/materialText.ts
-#, fuzzy
-msgctxt "ground texture"
-msgid "Seabed"
-msgstr "Zeebodem"
 
 #: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx

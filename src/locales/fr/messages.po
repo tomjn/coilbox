@@ -51413,6 +51413,12 @@ msgstr "Mer"
 msgid "sea and sand"
 msgstr "mer et sable"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Sea bed"
+msgstr "Fond marin"
+
 #: src/mapconv/pages/components/ruleText.ts
 #, fuzzy
 msgctxt "rule for the ground"
@@ -51423,12 +51429,6 @@ msgstr "Fond marin"
 #, fuzzy
 msgid "Sea level"
 msgstr "Niveau de la mer"
-
-#: src/mapconv/materialText.ts
-#, fuzzy
-msgctxt "ground texture"
-msgid "Seabed"
-msgstr "Fond marin"
 
 #: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx

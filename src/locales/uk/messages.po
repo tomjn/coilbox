@@ -51413,6 +51413,12 @@ msgstr "Море"
 msgid "sea and sand"
 msgstr "море й пісок"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Sea bed"
+msgstr "Морське дно"
+
 #: src/mapconv/pages/components/ruleText.ts
 #, fuzzy
 msgctxt "rule for the ground"
@@ -51423,12 +51429,6 @@ msgstr "Морське дно"
 #, fuzzy
 msgid "Sea level"
 msgstr "Рівень моря"
-
-#: src/mapconv/materialText.ts
-#, fuzzy
-msgctxt "ground texture"
-msgid "Seabed"
-msgstr "Морське дно"
 
 #: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx

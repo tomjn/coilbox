@@ -670,7 +670,7 @@ Where two tiles that do not fit meet at the old edge, the ground there can chang
 
 ### Materials
 
-A material is a small picture that repeats over the ground. Coilbox has eight: Grass, Dry grass, Soil, Sand, Rock, Snow, Seabed and Metal. You can add pictures of your own.
+A material is a small picture that repeats over the ground. Coilbox has eight: Grass, Dry grass, Soil, Sand, Rock, Snow, Sea bed and Metal. You can add pictures of your own.
 
 To cover the ground with one:
 
@@ -701,7 +701,7 @@ Automatic ground lays materials by the shape of the land. It has three rules, un
 |---|---|---|
 | Slopes | On steep ground | Rock |
 | Shore | On both sides of the waterline | Sand |
-| Sea bed | Under water | Seabed |
+| Sea bed | Under water | Sea bed |
 
 All three are on in a new Blank map. They are off in any other project until you turn them on. The rules need a Min height and a Max height under Terrain, because they go by the height above the water.
 

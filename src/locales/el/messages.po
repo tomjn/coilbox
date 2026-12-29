@@ -51413,6 +51413,12 @@ msgstr "Θάλασσα"
 msgid "sea and sand"
 msgstr "θάλασσα και άμμος"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Sea bed"
+msgstr "Βυθός"
+
 #: src/mapconv/pages/components/ruleText.ts
 #, fuzzy
 msgctxt "rule for the ground"
@@ -51423,12 +51429,6 @@ msgstr "Βυθός"
 #, fuzzy
 msgid "Sea level"
 msgstr "Στάθμη θάλασσας"
-
-#: src/mapconv/materialText.ts
-#, fuzzy
-msgctxt "ground texture"
-msgid "Seabed"
-msgstr "Βυθός"
 
 #: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
