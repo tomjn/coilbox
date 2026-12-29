@@ -9,6 +9,7 @@
 
 mod archive;
 mod auto_ground;
+mod brush_shapes;
 mod custom_features;
 mod decompile;
 mod edit_copy;
@@ -3498,6 +3499,45 @@ async fn mc_clean_ground(folder: PathBuf, named: Vec<String>, written: Vec<Strin
     .await
 }
 
+/// The folder of the brush shapes that the author loaded.
+fn brush_shapes_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
+    Ok(coilbox_portable::data_dir(app)?
+        .join("mapconv")
+        .join("brush-shapes"))
+}
+
+/// `mc_list_brush_shapes` answers `{ shapes }`, the loaded brush shapes of every project,
+/// each a `brush_shapes::BrushShape` with its file named under the thumbnail cache.
+#[tauri::command]
+async fn mc_list_brush_shapes<R: Runtime>(app: AppHandle<R>) -> CliResult {
+    let folder = brush_shapes_dir(&app);
+    let cache = thumb_cache_dir(&app);
+    blocking_json(move || {
+        let cache = cache.ok_or("no cache directory to write the pictures to")?;
+        brush_shapes::list(&folder?, &cache).map(|shapes| json!({ "shapes": shapes }))
+    })
+    .await
+}
+
+/// `mc_add_brush_shape` keeps the shape that the PNG at `source` draws, and returns it.
+#[tauri::command]
+async fn mc_add_brush_shape<R: Runtime>(app: AppHandle<R>, source: PathBuf) -> CliResult {
+    let folder = brush_shapes_dir(&app);
+    let cache = thumb_cache_dir(&app);
+    blocking_json(move || {
+        let cache = cache.ok_or("no cache directory to write the picture to")?;
+        brush_shapes::add(&folder?, &source, &cache)
+    })
+    .await
+}
+
+/// `mc_remove_brush_shape` removes the loaded brush shape `id`, if it is there.
+#[tauri::command]
+async fn mc_remove_brush_shape<R: Runtime>(app: AppHandle<R>, id: String) -> CliResult {
+    let folder = brush_shapes_dir(&app);
+    blocking_json(move || brush_shapes::remove(&folder?, &id).map(|()| json!({}))).await
+}
+
 /// `mc_add_patch` copies the picture at `source` into the project's `.patches/`, for a
 /// map whose ground picture is `width` by `height`. Returns `patch_files::Added`.
 #[tauri::command]
@@ -3781,6 +3821,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_import_ta_map,
             mc_make_ta_tile_sets,
             mc_list_tile_sets,
+            mc_list_brush_shapes,
+            mc_add_brush_shape,
+            mc_remove_brush_shape,
             mc_install_tile_set,
             mc_remove_tile_set,
             mc_project_tiles,
