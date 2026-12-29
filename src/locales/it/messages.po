@@ -12855,7 +12855,7 @@ msgstr "Aggiungi alberi"
 #: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "Add trees starts with the numbers for a forest, and Add rocks with those for boulders at the foot of a cliff. You can change all of them. The first rule takes the features of a features file into the project."
-msgstr "Aggiungi alberi parte dai valori di una foresta, Aggiungi rocce da quelli dei massi ai piedi di una scogliera. Puoi cambiarli tutti. La prima regola porta nel progetto gli oggetti di un file di oggetti."
+msgstr "«Aggiungi alberi» parte dai valori di una foresta, mentre «Aggiungi rocce» usa quelli dei massi ai piedi di una rupe. Puoi modificarli tutti. La prima regola porta nel progetto gli oggetti di un file di oggetti."
 
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/workshop/pages/components/CloneActions.tsx
@@ -38292,7 +38292,7 @@ msgstr "NE-SO"
 #: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "Near a cliff"
-msgstr "Vicino a una scogliera"
+msgstr "Vicino a una rupe"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -54596,7 +54596,7 @@ msgstr "Pendio che diventa rupe"
 #: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "Slope of a cliff"
-msgstr "Pendenza di una scogliera"
+msgstr "Pendenza di una rupe"
 
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
@@ -61027,7 +61027,7 @@ msgstr "Le regole sono raggruppate sotto Coilbox, così puoi trovarle e rimuover
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "The rules of Automatic features make more features than the engine has room for, which is {0} on a map. Raise the Spacing of one or lower its Density."
-msgstr "Le regole di Oggetti automatici creano più oggetti di quanti ne contenga il motore, cioè {0} per mappa. Aumenta la Spaziatura di una o riduci la sua Densità."
+msgstr "Le regole degli oggetti automatici creano più oggetti di quanti ne contenga il motore, cioè {0} per mappa. Aumenta la Spaziatura di una o riduci la sua Densità."
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy

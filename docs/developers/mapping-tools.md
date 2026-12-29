@@ -808,11 +808,11 @@ Automatic features places trees, rocks and other features by rules, such as a fo
 2. Select Add trees or Add rocks. Trees start with the numbers for a forest on what covers your map, and rocks with those for boulders below cliffs. You can change any of them, so it does not matter which you start with.
 3. Select Pick a feature, and pick one or more. They are those of the game that the [Features](#features) tool uses, and those you added to the map. Vents are not in the list, because players build on them.
 
-The 3D view shows the features once they are worked out, with the Features layer on. The list has how many each rule makes, and under it is how many there are in all. Compile waits until they are worked out, and writes them as it does those you placed.
+The 3D view shows the features once they are worked out, with the Features layer on. The list has how many each rule makes, and under it is how many there are in all. When the features go into the map, Compile waits until these are worked out and writes them with those you placed. Do not write them leaves both out.
 
 Each rule has these fields:
 
-- Only on is the ground that it grows on: your ground picture, or any material that is on the map. With none ticked it grows on any ground. Where a material fades out, the features thin out with it. Terrain tiles and patches are of no material, so a rule with a material leaves them bare.
+- Only on is the ground that it grows on: your ground picture, or any material that is on the map. With none ticked it grows on any ground. Where a material fades out, the features thin out with it. Terrain tiles and patches have no material of their own, so a rule with a material leaves them bare, except where you painted that material over them.
 - Density is how many there are, in percent of all that have room. Spacing is the least distance between two of them.
 - In groups is how much they gather. At 0 they are spread evenly, and at 100 there is bare land between the groups.
 - Slope from and Slope to are in degrees. Height from and Height to are in elmos above the water. Leave a height empty for no limit.
@@ -821,7 +821,7 @@ Each rule has these fields:
 - Keep off ramps and paths leaves the flat middle of each [ramp](#ramps) and [path](#paths) bare, with 16 elmos beside it.
 - Keep away from other features leaves room for what you placed and for the features of the other rules. The rule that is higher in the list goes first. Between two rules the larger Spacing counts.
 
-A change of the map does not move the features elsewhere. If you raise a hill, features go or come on the ground that changed, and for rocks near a cliff as far round it as Near a cliff says. All others stay in their place. [Map size](#make-the-map-larger-or-smaller) takes them along with the ground. If the map loses its symmetry with that, or gets another one from a copy of itself, the features on the other sides change, so select Make them mine first if you want to keep them.
+A change of the map does not move the features elsewhere. If you raise a hill, features go or come on the ground that changed, and for rocks near a cliff as far round it as Near a cliff says. Next to those, features of the rules further down the list can go or come too, if they keep away from other features. All others stay in their place. [Map size](#make-the-map-larger-or-smaller) takes them along with the ground. If the map loses its symmetry with that, or gets another one from a copy of itself, the features on the other sides change, so select Make them mine first if you want to keep them.
 
 With a [symmetry](#symmetry) all sides get the same features, whether Mirror what I place is on or off. A place is left out on every side if it is no good on one of them.
 
@@ -829,7 +829,7 @@ You cannot select or move the features of a rule. Select Make them mine to turn 
 
 Features that you place by hand are never moved. If your project has a features file, the first rule takes its features into the project in the same step. A list for a feature placer that you wrote yourself stays as it is, and so do its features. The panel says how many there are, because the 3D view does not show them once there is a rule. Lines of the file that cannot be read are listed before that, because they are not on the map from then on.
 
-A new rule for trees has a larger Spacing on a map above 16 by 16, so that it does not make too many. The engine has room for 32,000 features on a map, and the wrecks of a match are among them. If the rules would go over that they make none, the list of problems says so, and Compile stops until you raise a Spacing or lower a Density.
+A new rule for trees has a larger Spacing on a map above 16 by 16, so that it does not make too many. The engine has room for 32,000 features on a map. Those you placed, those on the points of overlays and the wrecks of a match all count. If the rules would go over that they make none, and the list of problems says so. Compile then stops until you raise a Spacing or lower a Density, unless you chose Do not write them.
 
 The rules need a Min height and a Max height under Terrain. Without them Compile stops and says so.
 

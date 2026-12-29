@@ -11076,7 +11076,7 @@ msgstr "Рядок, що вже має фіксоване число, лишає
 #: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "A rule places features by the shape of the land and its materials, and follows both when they change. What you place yourself is never moved."
-msgstr "Правило розміщує об’єкти за формою землі та її матеріалами й змінюється разом із ними. Те, що ви розмістили самі, ніколи не переміщується."
+msgstr "Правило розміщує об’єкти за формою землі та її матеріалами й стежить за ними, коли вони змінюються. Те, що ви розмістили самі, ніколи не переміщується."
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
@@ -12855,7 +12855,7 @@ msgstr "Додати дерева"
 #: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "Add trees starts with the numbers for a forest, and Add rocks with those for boulders at the foot of a cliff. You can change all of them. The first rule takes the features of a features file into the project."
-msgstr "Додати дерева починає зі значень для лісу, а Додати каміння — для валунів біля підніжжя скелі. Усі їх можна змінити. Перше правило переносить у проєкт об’єкти з файлу об’єктів."
+msgstr "Кнопка «Додати дерева» починає зі значень для лісу, а кнопка «Додати каміння» — для валунів біля підніжжя скелі. Усі їх можна змінити. Перше правило переносить у проєкт об’єкти з файлу об’єктів."
 
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/workshop/pages/components/CloneActions.tsx
@@ -33346,7 +33346,7 @@ msgstr "Оминати метал"
 #: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "Keep off ramps and paths"
-msgstr "Оминати схили й шляхи"
+msgstr "Оминати рампи й шляхи"
 
 #: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx

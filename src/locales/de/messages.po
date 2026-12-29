@@ -12855,7 +12855,7 @@ msgstr "Bäume hinzufügen"
 #: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "Add trees starts with the numbers for a forest, and Add rocks with those for boulders at the foot of a cliff. You can change all of them. The first rule takes the features of a features file into the project."
-msgstr "Bäume hinzufügen beginnt mit den Werten für einen Wald, Felsen hinzufügen mit denen für Felsbrocken am Fuß einer Klippe. Du kannst alle ändern. Die erste Regel übernimmt die Kartenobjekte einer Objektdatei ins Projekt."
+msgstr "„Bäume hinzufügen“ beginnt mit den Werten für einen Wald, „Felsen hinzufügen“ mit denen für Felsbrocken am Fuß einer Klippe. Du kannst alle ändern. Die erste Regel übernimmt die Kartenobjekte einer Objektdatei ins Projekt."
 
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/workshop/pages/components/CloneActions.tsx
@@ -33346,7 +33346,7 @@ msgstr "Nicht auf Metall"
 #: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "Keep off ramps and paths"
-msgstr "Nicht auf Rampen und Wege"
+msgstr "Nicht auf Rampen und Wegen"
 
 #: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
