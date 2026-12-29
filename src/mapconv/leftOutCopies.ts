@@ -5,6 +5,7 @@
  */
 
 import { leavesMap, sameShape } from "./boxEdits";
+import { landformsOf, middleOf } from "./landformEdits";
 import type { MapDoc, MapPoint } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
 import { everyCopyOf } from "./patchEdits";
@@ -81,6 +82,10 @@ export function leftOutCopies(doc: MapDoc, rule: MirrorRule): number {
         everyCopyOf(patch, { symmetry, width: w, height: h }),
       ),
     );
+
+  countPlaces(
+    landformsOf(doc).flatMap((one) => folds.map((fold) => fold(middleOf(one)))),
+  );
 
   const shapes: MapPoint[][] = [];
   for (const shape of doc.startBoxes.flatMap(({ boxes }) => boxes))

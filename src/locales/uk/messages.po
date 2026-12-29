@@ -1121,6 +1121,12 @@ msgstr "{0, plural, one {# латка виходить за край і лежи
 msgid "{0, plural, one {# patch} other {# patches}}"
 msgstr "{0, plural, one {# латка} few {# латки} many {# латок} other {# латки}}"
 
+#. placeholder {0}: lost.paths
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# path} other {# paths}}"
+msgstr "{0, plural, one {# шлях} few {# шляхи} many {# шляхів} other {# шляху}}"
+
 #. placeholder {0}: made.unreadMarks
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #, fuzzy
@@ -1181,6 +1187,12 @@ msgstr "{0, plural, one {# проблема в `home`} few {# проблеми �
 #, fuzzy
 msgid "{0, plural, one {# projectile} other {# projectiles}}"
 msgstr "{0, plural, one {# снаряд} few {# снаряди} many {# снарядів} other {# снаряда}}"
+
+#. placeholder {0}: lost.ramps
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# ramp} other {# ramps}}"
+msgstr "{0, plural, one {# рампа} few {# рампи} many {# рамп} other {# рампи}}"
 
 #. placeholder {0}: family.refights
 #: src/content/pages/components/MapAggregate.tsx
@@ -18855,6 +18867,7 @@ msgstr "Очистити ліплення"
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "Clear selection"
@@ -24623,6 +24636,11 @@ msgstr "Перетягніть будь-де, щоб намалювати зон
 msgid "Drag caused by the wings. Clamped to 0 up to 1."
 msgstr "Опір від крил. Обмежено діапазоном від 0 до 1."
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Drag from the bottom to the top to make a ramp. Drag an end or the middle of a ramp to move it."
+msgstr "Перетягніть знизу вгору, щоб зробити рампу. Перетягніть кінець або середину рампи, щоб перемістити її."
+
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
 msgid "drag it to move it"
@@ -25419,6 +25437,7 @@ msgstr "Еліпсоїд"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -25532,6 +25551,12 @@ msgstr "Увімкніть UPnP або NAT-PMP у роутері або пере
 #, fuzzy
 msgid "Enable UPnP or NAT-PMP in your router, or forward <0/> to <1>{lan}</1>."
 msgstr "Увімкніть UPnP або NAT-PMP у роутері або перенаправте <0/> на <1>{lan}</1>."
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgctxt "of a ramp"
+msgid "End"
+msgstr "Кінець"
 
 #: src/play/EndGameButton.tsx
 #: src/play/pages/SkirmishPage.tsx
@@ -29950,6 +29975,7 @@ msgstr "висота"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -37123,11 +37149,13 @@ msgid "Move {missionTitle} up"
 msgstr "Перемістити {missionTitle} вище"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #, fuzzy
 msgid "Move {name} down"
 msgstr "Перемістити {name} нижче"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #, fuzzy
 msgid "Move {name} up"
 msgstr "Перемістити {name} вище"
@@ -44055,6 +44083,16 @@ msgstr "Частина назви гри."
 msgid "Part of the map's name."
 msgstr "Частина назви мапи."
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Part of the stroke is under a path, which lies over it."
+msgstr "Частина мазка лежить під шляхом, який його перекриває."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Part of the stroke is under a ramp, which keeps its own heights."
+msgstr "Частина мазка лежить під рампою, яка зберігає власні висоти."
+
 #: src/lego/pages/components/ScanSkeletons.tsx
 #, fuzzy
 msgid "Partial"
@@ -44334,6 +44372,11 @@ msgstr "Для латок потрібен розмір зображення ґ�
 #, fuzzy
 msgid "Patches, the top one first"
 msgstr "Латки, спершу верхня"
+
+#: src/mapconv/landformEdits.ts
+#, fuzzy
+msgid "Path {number}"
+msgstr "Шлях {number}"
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -46592,6 +46635,11 @@ msgstr "Піднята стіна"
 msgid "Raising the version changes the name the engine knows the map by. A lobby still open on the old version will not find the new one until it is chosen again."
 msgstr "Підвищення версії змінює назву, під якою рушій знає мапу. Лобі, відкрите зі старою версією, не знайде нової, доки її не виберуть знову."
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Ramp"
+msgstr "Рампа"
+
 #: src/uberstress/pages/components/ReportDetail.tsx
 #: src/uberstress/pages/RunPage.tsx
 #: src/uberstress/pages/SettingsSection.tsx
@@ -46606,10 +46654,20 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "Пандус"
 
+#: src/mapconv/landformEdits.ts
+#, fuzzy
+msgid "Ramp {number}"
+msgstr "Рампа {number}"
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "ramping up"
 msgstr "наростання"
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Ramps and paths, the top one first"
+msgstr "Рампи та шляхи, спершу верхній елемент"
 
 #: src/hub/preview.ts
 #: src/lego/pages/components/GenerateDrawer.tsx
@@ -49968,6 +50026,11 @@ msgstr "Запускайте стрес-тести рушія й порівню�
 msgid "Run history"
 msgstr "Історія прогонів"
 
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Run in"
+msgstr "Плавний заїзд"
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Run load test"
@@ -49977,6 +50040,11 @@ msgstr "Запустити навантажувальний тест"
 #, fuzzy
 msgid "Run Lua through {archiveName} via unitsync."
 msgstr "Виконати Lua через {archiveName} за допомогою unitsync."
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Run out"
+msgstr "Плавний виїзд"
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -53476,6 +53544,11 @@ msgstr "відео бічної графіки"
 msgid "Side panel"
 msgstr "Бічна панель"
 
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Side slope width"
+msgstr "Ширина бічного схилу"
+
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
 #, fuzzy
 msgid "Side to keep"
@@ -54879,6 +54952,12 @@ msgstr "Зоряна мапа"
 #, fuzzy
 msgid "Start"
 msgstr "Почати"
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgctxt "of a ramp"
+msgid "Start"
+msgstr "Початок"
 
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
@@ -60046,6 +60125,16 @@ msgstr "Зображення провінцій \"{provincesFile}\" має ро�
 #, fuzzy
 msgid "The province image has the colour {color} at pixel {x}, {y} (counted from the top left), but {MANIFEST_FILE} lists no province with that colour. Add a province for it, or repaint the area."
 msgstr "Зображення провінцій має колір {color} у пікселі {x}, {y} (від верхнього лівого кута), але {MANIFEST_FILE} не містить провінції з таким кольором. Додайте для нього провінцію або перемалюйте ділянку."
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "The ramp stops at Max height, which is set under Terrain."
+msgstr "Рампа зупиняється на Макс. висоті, яку задають у розділі Рельєф."
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "The ramp stops at Min height, which is set under Terrain."
+msgstr "Рампа зупиняється на Мін. висоті, яку задають у розділі Рельєф."
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -68268,6 +68357,7 @@ msgstr "ширина"
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Width"
@@ -69074,6 +69164,7 @@ msgstr "x"
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PlaceFields.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "X"
@@ -69875,6 +69966,7 @@ msgstr "z"
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PlaceFields.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "Z"

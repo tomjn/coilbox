@@ -1,6 +1,6 @@
 /**
- * The heights of the map with its patches and what was sculpted, for the 3D view and what measures the map
- * (issue #6655).
+ * The heights of the map with its patches, what was sculpted and its ramps and paths, for the
+ * 3D view and what measures the map (issue #6655).
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -8,8 +8,9 @@ import { mapconvThumbUrl } from "@/lib/assetUrl";
 import { errorText } from "@/lib/helpers";
 import { mcReadPatchHeights } from "./bindings";
 import { HEIGHTS_DELAY_MS } from "./heightsDelay";
+import { LandformHeights } from "./landforms";
 import { createLiveHeights, type LiveHeights } from "./liveHeights";
-import type { MapPatch } from "./mapDoc";
+import type { Landform, MapPatch } from "./mapDoc";
 import {
   type LaidPatch,
   type PatchAlpha,
@@ -30,6 +31,8 @@ export interface Sculpted {
   /** Whether some of them are not in the document yet. */
   saving: boolean;
 }
+
+const NO_LANDFORMS: Landform[] = [];
 
 const NOT_SCULPTED: Sculpted = {
   ...{ on: false, changes: null, ready: true, saving: false },
@@ -76,6 +79,7 @@ export function usePatchHeights({
   pictures,
   ground,
   sculpted = NOT_SCULPTED,
+  landforms = NO_LANDFORMS,
 }: {
   folder: string;
   /** Moves when the project's files may have changed. */
@@ -86,9 +90,13 @@ export function usePatchHeights({
   /** The map without patches, or null while it is not known. */
   ground: Heights | null;
   sculpted?: Sculpted;
+  /** The ramps and paths, from the bottom to the top. */
+  landforms?: readonly Landform[];
 }): {
-  /** Null while no patch has heights and nothing is sculpted, or there is no ground. */
+  /** Null while nothing changes the ground, or there is no ground. */
   heights: Heights | null;
+  /** Those without the ramps and paths, on the same range. */
+  bare: Heights | null;
   /** Those without what was sculpted, on the same range. */
   under: Heights | null;
   /** The same once they have sat still. */
@@ -98,6 +106,8 @@ export function usePatchHeights({
   /** Have the 3D view show these patches in place of the document's, or those again with
    *  null. Renders nothing else. */
   drag: (patches: readonly MapPatch[] | null) => void;
+  /** The same for the ramps and paths. */
+  dragLandforms: (landforms: readonly Landform[] | null) => void;
   faults: PatchFault[];
 } {
   const of = `${folder}|${revision}`;
@@ -122,7 +132,9 @@ export function usePatchHeights({
 
   const { changes, ready, saving } = sculpted;
   const any =
-    sculpted.on || patches.some(({ heights }) => heights !== undefined);
+    sculpted.on ||
+    landforms.length > 0 ||
+    patches.some(({ heights }) => heights !== undefined);
   const lay = useCallback(
     (patches: readonly MapPatch[]) =>
       patches.flatMap((patch): LaidPatch[] => {
@@ -140,15 +152,34 @@ export function usePatchHeights({
     [ground, ready, changes],
   );
   const laid = useMemo(
-    () => (any && engine ? engine.both(lay(patches)) : null),
-    [any, engine, lay, patches],
+    () => (any && engine ? engine.stages(lay(patches), landforms) : null),
+    [any, engine, lay, patches, landforms],
   );
   const heights = laid?.heights ?? null;
   const [live] = useState(createLiveHeights);
   const drag = useCallback(
     (dragged: readonly MapPatch[] | null) =>
-      live.set(dragged && engine ? engine.update(lay(dragged)) : null),
-    [live, engine, lay],
+      live.set(
+        dragged && engine ? engine.update(lay(dragged), landforms) : null,
+      ),
+    [live, engine, lay, landforms],
+  );
+  const bare = laid?.bare ?? null;
+  const dragging = useRef<{ on: Heights; heights: LandformHeights } | null>(
+    null,
+  );
+  const dragLandforms = useCallback(
+    (dragged: readonly Landform[] | null) => {
+      if (!dragged || !bare) {
+        dragging.current = null;
+        live.set(null);
+        return;
+      }
+      if (dragging.current?.on !== bare)
+        dragging.current = { on: bare, heights: new LandformHeights(bare) };
+      live.set(dragging.current.heights.update(dragged));
+    },
+    [live, bare],
   );
 
   const [settled, setSettled] = useState<Heights | null>(null);
@@ -170,9 +201,9 @@ export function usePatchHeights({
     [patches, reliefs],
   );
   return {
-    heights,
+    ...{ heights, bare },
     under: laid?.under ?? null,
     settled: any ? settled : null,
-    ...{ live, drag, faults },
+    ...{ live, drag, dragLandforms, faults },
   };
 }

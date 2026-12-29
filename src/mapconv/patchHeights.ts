@@ -1,11 +1,12 @@
 /**
- * The heights of a map with the patches that have a heightmap on it and what was sculpted, for the 3D view and
- * for what measures the map before it is compiled (issue #6655). `Placed::raise` in
+ * The heights of a map with the patches that have a heightmap on it, what was sculpted, and
+ * its ramps and paths, for the 3D view and for what measures the map before it is compiled (issue #6655). `Placed::raise` in
  * `patch_heights.rs` gives Compile the same words, and `shared/patch-heights.json` tests
  * both.
  */
 
-import type { MapPatch } from "./mapDoc";
+import { layLandforms } from "./landforms";
+import type { Landform, MapPatch } from "./mapDoc";
 import { fadeShare } from "./patchArt";
 import { halfBox } from "./patchEdits";
 import { type Heights, heightsOf } from "./playability";
@@ -161,12 +162,31 @@ export class PatchHeights {
 
   /** The heights with `patches` on the ground, from the bottom to the top. Only the samples
    *  under them are worked out, unless they change the range. */
-  update(patches: readonly LaidPatch[]): Heights {
-    return this.both(patches).heights;
+  update(
+    patches: readonly LaidPatch[],
+    landforms: readonly Landform[] = [],
+  ): Heights {
+    return this.stages(patches, landforms).heights;
   }
 
-  /** The heights, and those `under` what was sculpted. */
-  both(patches: readonly LaidPatch[]): { heights: Heights; under: Heights } {
+  /** The heights, those `bare` of the landforms, and those `under` what was sculpted. */
+  stages(
+    patches: readonly LaidPatch[],
+    landforms: readonly Landform[] = [],
+  ): { heights: Heights; bare: Heights; under: Heights } {
+    const { bare, under } = this.both(patches);
+    if (landforms.length === 0) return { heights: bare, bare, under };
+    const { width, height, minHeight: low, maxHeight: high } = bare;
+    const words = bare.words.slice();
+    layLandforms(words, bare, { low, high }, landforms);
+    const heights = heightsOf({ words, width, height }, low, high);
+    return { heights, bare, under };
+  }
+
+  private both(patches: readonly LaidPatch[]): {
+    bare: Heights;
+    under: Heights;
+  } {
     const { width, height, minHeight, maxHeight } = this.ground;
     let low = Math.min(minHeight, maxHeight);
     let high = Math.max(minHeight, maxHeight);
@@ -231,7 +251,7 @@ export class PatchHeights {
     }
     const under = heightsOf({ words, width, height }, low, high);
     const { changes } = this;
-    if (!changes) return { heights: under, under };
+    if (!changes) return { bare: under, under };
     const laid = this.withChanges(changes, low, high).slice();
     for (const { across, down } of on)
       for (let z = down[0]; z <= down[1]; z++)
@@ -240,7 +260,7 @@ export class PatchHeights {
           laid[at] = layChange(words[at], changes[at], low, high);
         }
     const grid = { words: laid, width, height };
-    return { heights: heightsOf(grid, low, high), under };
+    return { bare: heightsOf(grid, low, high), under };
   }
 
   /** The ground with the changes and no patches. Kept, because a patch that is dragged

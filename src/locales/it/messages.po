@@ -1121,6 +1121,12 @@ msgstr "{0, plural, one {# patch supera il bordo e si trova anche su un’altra 
 msgid "{0, plural, one {# patch} other {# patches}}"
 msgstr "{0, plural, one {# patch} other {# patch}}"
 
+#. placeholder {0}: lost.paths
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# path} other {# paths}}"
+msgstr "{0, plural, one {# percorso} other {# percorsi}}"
+
 #. placeholder {0}: made.unreadMarks
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #, fuzzy
@@ -1181,6 +1187,12 @@ msgstr "{0, plural, one {# problema in `home`} other {# problemi in `home`}}"
 #, fuzzy
 msgid "{0, plural, one {# projectile} other {# projectiles}}"
 msgstr "{0, plural, one {# proiettile} other {# proiettili}}"
+
+#. placeholder {0}: lost.ramps
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# ramp} other {# ramps}}"
+msgstr "{0, plural, one {# rampa} other {# rampe}}"
 
 #. placeholder {0}: family.refights
 #: src/content/pages/components/MapAggregate.tsx
@@ -18855,6 +18867,7 @@ msgstr "Rimuovi il modellato"
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "Clear selection"
@@ -24623,6 +24636,11 @@ msgstr "Trascina ovunque per disegnare una zona, anche dentro un’altra, o fai 
 msgid "Drag caused by the wings. Clamped to 0 up to 1."
 msgstr "Resistenza causata dalle ali. Limitata tra 0 e 1."
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Drag from the bottom to the top to make a ramp. Drag an end or the middle of a ramp to move it."
+msgstr "Trascina dal basso verso l'alto per creare una rampa. Trascina un'estremità o il centro di una rampa per spostarla."
+
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
 msgid "drag it to move it"
@@ -25419,6 +25437,7 @@ msgstr "Ellissoide"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -25532,6 +25551,12 @@ msgstr "Attiva UPnP o NAT-PMP nel router, o inoltra <0/> a mano."
 #, fuzzy
 msgid "Enable UPnP or NAT-PMP in your router, or forward <0/> to <1>{lan}</1>."
 msgstr "Attiva UPnP o NAT-PMP nel router, o inoltra <0/> a <1>{lan}</1>."
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgctxt "of a ramp"
+msgid "End"
+msgstr "Fine"
 
 #: src/play/EndGameButton.tsx
 #: src/play/pages/SkirmishPage.tsx
@@ -29950,6 +29975,7 @@ msgstr "altezza"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -37123,11 +37149,13 @@ msgid "Move {missionTitle} up"
 msgstr "Sposta su {missionTitle}"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #, fuzzy
 msgid "Move {name} down"
 msgstr "Sposta giù {name}"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #, fuzzy
 msgid "Move {name} up"
 msgstr "Sposta su {name}"
@@ -44055,6 +44083,16 @@ msgstr "Parte del nome del gioco."
 msgid "Part of the map's name."
 msgstr "Parte del nome della mappa."
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Part of the stroke is under a path, which lies over it."
+msgstr "Parte del tratto è sotto un percorso, che lo copre."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Part of the stroke is under a ramp, which keeps its own heights."
+msgstr "Parte del tratto è sotto una rampa, che mantiene le proprie altezze."
+
 #: src/lego/pages/components/ScanSkeletons.tsx
 #, fuzzy
 msgid "Partial"
@@ -44334,6 +44372,11 @@ msgstr "Le patch richiedono le dimensioni dell’immagine del terreno, che non �
 #, fuzzy
 msgid "Patches, the top one first"
 msgstr "Patch, dalla più alta"
+
+#: src/mapconv/landformEdits.ts
+#, fuzzy
+msgid "Path {number}"
+msgstr "Percorso {number}"
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -46592,6 +46635,11 @@ msgstr "Muro rialzato"
 msgid "Raising the version changes the name the engine knows the map by. A lobby still open on the old version will not find the new one until it is chosen again."
 msgstr "Aumentare la versione cambia il nome con cui il motore riconosce la mappa. Una lobby ancora aperta con la vecchia versione non troverà quella nuova finché non viene scelta di nuovo."
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Ramp"
+msgstr "Rampa"
+
 #: src/uberstress/pages/components/ReportDetail.tsx
 #: src/uberstress/pages/RunPage.tsx
 #: src/uberstress/pages/SettingsSection.tsx
@@ -46606,10 +46654,20 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "Rampa"
 
+#: src/mapconv/landformEdits.ts
+#, fuzzy
+msgid "Ramp {number}"
+msgstr "Rampa {number}"
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "ramping up"
 msgstr "in aumento"
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Ramps and paths, the top one first"
+msgstr "Rampe e percorsi, dal più alto"
 
 #: src/hub/preview.ts
 #: src/lego/pages/components/GenerateDrawer.tsx
@@ -49968,6 +50026,11 @@ msgstr "Esegui stress test del motore e confronta i risultati."
 msgid "Run history"
 msgstr "Cronologia delle esecuzioni"
 
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Run in"
+msgstr "Raccordo iniziale"
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Run load test"
@@ -49977,6 +50040,11 @@ msgstr "Esegui test di carico"
 #, fuzzy
 msgid "Run Lua through {archiveName} via unitsync."
 msgstr "Esegui Lua tramite {archiveName} con unitsync."
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Run out"
+msgstr "Raccordo finale"
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -53476,6 +53544,11 @@ msgstr "video laterale"
 msgid "Side panel"
 msgstr "Pannello laterale"
 
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Side slope width"
+msgstr "Larghezza della scarpata laterale"
+
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
 #, fuzzy
 msgid "Side to keep"
@@ -54879,6 +54952,12 @@ msgstr "Mappa stellare"
 #, fuzzy
 msgid "Start"
 msgstr "Avvia"
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgctxt "of a ramp"
+msgid "Start"
+msgstr "Inizio"
 
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
@@ -60046,6 +60125,16 @@ msgstr "L’immagine delle province «{provincesFile}» è di {provincesWidth} p
 #, fuzzy
 msgid "The province image has the colour {color} at pixel {x}, {y} (counted from the top left), but {MANIFEST_FILE} lists no province with that colour. Add a province for it, or repaint the area."
 msgstr "L’immagine delle province ha il colore {color} al pixel {x}, {y} (contando dall’angolo in alto a sinistra), ma {MANIFEST_FILE} non elenca nessuna provincia con quel colore. Aggiungi una provincia per quel colore, o ridipingi l’area."
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "The ramp stops at Max height, which is set under Terrain."
+msgstr "La rampa si ferma all'Altezza max, che si imposta in Terreno."
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "The ramp stops at Min height, which is set under Terrain."
+msgstr "La rampa si ferma all'Altezza min, che si imposta in Terreno."
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -68268,6 +68357,7 @@ msgstr "larghezza"
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Width"
@@ -69074,6 +69164,7 @@ msgstr "x"
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PlaceFields.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "X"
@@ -69875,6 +69966,7 @@ msgstr "z"
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PlaceFields.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "Z"

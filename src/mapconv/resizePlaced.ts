@@ -3,7 +3,9 @@
  * at a side, and takes away what goes with the ground that is cut off (issue #6656).
  */
 
-import type { MapDoc, MapPatch, MapPoint, StartBox } from "./mapDoc";
+import { movedLandform, withLandforms } from "./landformEdits";
+import { pathPieces, pathReach, rampCorners } from "./landforms";
+import type { Landform, MapDoc, MapPatch, MapPoint, StartBox } from "./mapDoc";
 import type { MapinfoDraft } from "./mapinfoForm";
 import { patchCorners } from "./patchEdits";
 import { eachSide, type Side, UNIT } from "./resizeSides";
@@ -37,6 +39,8 @@ export function resizedBy(
 export interface Lost {
   tiles: number;
   patches: number;
+  ramps: number;
+  paths: number;
   metalSpots: number;
   features: number;
   groundMarks: number;
@@ -56,6 +60,8 @@ export interface Lost {
 export const NOTHING_LOST: Lost = {
   tiles: 0,
   patches: 0,
+  ramps: 0,
+  paths: 0,
   metalSpots: 0,
   features: 0,
   groundMarks: 0,
@@ -153,6 +159,37 @@ export const showsOn = (
     ]),
   ) > 0;
 
+/** The same for a landform. For a path it goes by a box round each piece. */
+export function landformShowsOn(
+  landform: Landform,
+  { x = 0, z = 0, width, height }: Resized["from"] & Partial<MapPoint>,
+): boolean {
+  const sides: Edge[] = [
+    { axis: "x", edge: x, sign: 1 },
+    { axis: "z", edge: z, sign: 1 },
+    { axis: "x", edge: x + width, sign: -1 },
+    { axis: "z", edge: z + height, sign: -1 },
+  ];
+  if (landform.kind === "ramp") {
+    const corners = rampCorners(landform);
+    // One whose ends are at one place does nothing, and stays with that.
+    return corners.length === 0
+      ? sides.every(
+          ({ axis, edge, sign }) => (landform.from[axis] - edge) * sign >= 0,
+        )
+      : areaOf(clipped(corners, sides)) > 0;
+  }
+  const reach = pathReach(landform);
+  const { pieces } = pathPieces(landform);
+  const lines = pieces.map(({ from, to }) => [from, to]);
+  if (lines.length === 0) lines.push(landform.points.slice(0, 1));
+  return lines.some((ends) =>
+    sides.every(({ axis, edge, sign }) =>
+      ends.some((at) => (at[axis] - edge) * sign + reach > 0),
+    ),
+  );
+}
+
 /** The document with everything placed at its new place, without what is cut off. The
  *  marks of a spot or a vent are from their owner, so they stay as they are. */
 export function resizeDoc(
@@ -222,13 +259,20 @@ export function resizeDoc(
       (feature.tile !== undefined && gone.has(feature.tile)) ||
       isCutOff(feature, resized),
   ).length;
-  const { patches: placed = [], ...rest } = before;
+  const { patches: placed = [], landforms: shaped = [], ...rest } = before;
   // As a tile, and for the same reason.
   const patches = placed.filter(
     (patch) => !showsOn(patch, from) || showsOn(move(patch), to),
   );
   lost.patches = placed.length - patches.length;
-  const next: MapDoc = {
+  const landforms = shaped.filter((one) => {
+    const stays =
+      !landformShowsOn(one, from) ||
+      landformShowsOn(movedLandform(one, by), to);
+    if (!stays) lost[one.kind === "ramp" ? "ramps" : "paths"]++;
+    return stays;
+  });
+  const others: MapDoc = {
     ...rest,
     metalSpots: keep(before.metalSpots, "metalSpots"),
     // A tile takes its own features along, and leaves out those that are off the map.
@@ -248,6 +292,10 @@ export function resizeDoc(
     }),
     ...(patches.length > 0 && { patches: patches.map(move) }),
   };
+  const next = withLandforms(
+    others,
+    landforms.map((one) => movedLandform(one, by)),
+  );
   if (!before.tiles?.length) return { doc: next, lost };
   const tiles = before.tiles.filter((tile) => !gone.has(tile.id)).map(move);
   return { doc: withTiles(next, tiles, { ...world, ...to }), lost };

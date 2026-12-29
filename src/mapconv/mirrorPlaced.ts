@@ -10,7 +10,15 @@
 
 import type { MirrorKeep } from "./bindings";
 import { near, sameShape, sideNames } from "./boxEdits";
+import {
+  landformCopies,
+  middleOf,
+  sameLandform,
+  withLandforms,
+  withNames,
+} from "./landformEdits";
 import type {
+  Landform,
   MapDoc,
   MapFeature,
   MapPatch,
@@ -262,6 +270,46 @@ const mirroredPatches = (
     return [patch, ...copies];
   });
 
+/** The ramps and paths of the kept side, each with its copies right after it and in one group
+ *  with them. What is there already keeps its id. */
+function mirroredLandforms(
+  landforms: readonly Landform[],
+  rule: KeepRule,
+): Landform[] {
+  const { symmetry, worldWidth: width, worldHeight: height } = rule;
+  const next: Landform[] = [];
+  const fresh = new Set<string>();
+  for (const one of landforms) {
+    // A copy with its middle on the axis is on the kept side too.
+    const isThere = next.some(
+      (other) => one.group !== undefined && other.id === one.id,
+    );
+    if (isThere) continue;
+    const copies = landformCopies(one, { symmetry, width, height }).filter(
+      (copy) => copy !== null,
+    );
+    if (!outranks(middleOf(one), copies.map(middleOf), rule)) continue;
+    const group = one.group ?? one.id;
+    const used = new Set(next.map(({ id }) => id));
+    next.push(
+      one.group === undefined ? { ...one, group } : one,
+      ...copies.map((copy) => {
+        const known = landforms.find(
+          (other) =>
+            other.group === group &&
+            !used.has(other.id) &&
+            sameLandform(other, copy),
+        );
+        if (known) return known;
+        const id = crypto.randomUUID();
+        fresh.add(id);
+        return { ...copy, group, id };
+      }),
+    );
+  }
+  return withNames(next, ({ id }) => fresh.has(id));
+}
+
 /** The kept entries of `list` and the copies of each, as `copies` makes them. */
 function mirroredList<T extends MapPoint>(
   list: T[],
@@ -383,7 +431,7 @@ export function mirrorDoc(
     }));
     return [feature, ...copied];
   });
-  const next: MapDoc = {
+  const mirroredDoc: MapDoc = {
     ...doc,
     metalSpots: mirroredList(doc.metalSpots, rule, copy),
     features: [
@@ -407,6 +455,9 @@ export function mirrorDoc(
     startBoxes: mirroredBoxes(doc.startBoxes, rule),
     ...(doc.patches && { patches: mirroredPatches(doc.patches, rule) }),
   };
+  const next = doc.landforms
+    ? withLandforms(mirroredDoc, mirroredLandforms(doc.landforms, rule))
+    : mirroredDoc;
   if (placed.length > 0)
     return withTiles({ ...next, tiles }, tiles, {
       ...world,

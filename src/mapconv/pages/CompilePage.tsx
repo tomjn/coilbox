@@ -165,6 +165,11 @@ import { useCleanGround } from "../groundPictures";
 import { useHeightSource } from "../heightSource";
 import { getImageInfo, invalidateImage } from "../imageCache";
 import { refreshImages, useImageVersion } from "../imageFiles";
+import {
+  hasLandformHeights,
+  landformsOf,
+  raiseLandforms,
+} from "../landformEdits";
 import { type LayerId, useCompileLayers } from "../layers";
 import {
   featuresOutput,
@@ -375,6 +380,7 @@ import {
   ProjectPicturesProvider,
   useProjectPictures,
 } from "./components/projectPictures";
+import { RampToolProvider } from "./components/rampToolContext";
 import { SeaFloorSwitch } from "./components/SeaFloorSwitch";
 import { type HeightPair, SeaLevelControl } from "./components/SeaLevelControl";
 import { Section } from "./components/Section";
@@ -401,6 +407,7 @@ import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
 import { useNewMapView } from "./components/useNewMapView";
 import { usePatchToolState } from "./components/usePatchToolState";
 import { usePointToolState } from "./components/usePointToolState";
+import { useRampToolState } from "./components/useRampToolState";
 import { useSculptToolState } from "./components/useSculptToolState";
 import { useSettingsPanel } from "./components/useSettingsPanel";
 import { useSizeOutline } from "./components/useSizeOutline";
@@ -1058,6 +1065,7 @@ export default function CompilePage() {
         tiles: doc.tiles ?? [],
         patches: patchesOf(doc),
         ...(strokesOf(doc) && { strokes: placedStrokes(doc) }),
+        ...(doc.landforms && { landforms: doc.landforms }),
         blend: tileBlend,
         distribution: groundDetail?.distribution.file || undefined,
         paint: seaPaint(look),
@@ -1081,16 +1089,19 @@ export default function CompilePage() {
     return { folder: docFolder, tiles, blend: tileBlend };
   }
 
-  /** The patches Compile puts on a copy of the texture, and what was sculpted, which is laid
-   *  on the same heights. A sea floor that an import painted has to be painted for under
-   *  them too. */
+  /** The patches Compile puts on a copy of the texture, and what was sculpted and the ramps
+   *  and paths, which are laid on the same heights. A sea floor that an import painted has to
+   *  be painted for under them too. */
   function placedPatches() {
     const patches = patchesOf(mapDoc.doc);
     const strokes = placedStrokes(mapDoc.doc);
-    if (!docFolder || (patches.length === 0 && !strokes)) return undefined;
+    const landforms = landformsOf(mapDoc.doc);
+    if (!docFolder || (patches.length + landforms.length === 0 && !strokes))
+      return undefined;
     return {
       ...{ folder: docFolder, patches, paint: seaPaint(look) },
       ...(strokes && { strokes }),
+      ...(landforms.length > 0 && { landforms }),
     };
   }
 
@@ -2072,10 +2083,13 @@ export default function CompilePage() {
   const hasTiles = (tiles?.length ?? 0) > 0;
   const patchesRaise = hasPatchHeights(mapDoc.doc);
   const strokes = strokesOf(mapDoc.doc);
+  const landforms = landformsOf(mapDoc.doc);
   // Whether the ground has other heights than the author's own.
-  const raised = hasTiles || patchesRaise || strokes !== undefined;
-  // The brush works on heights that are put together as if there were some already.
-  const laysHeights = raised || tool.id === "sculpt";
+  const reshaped = strokes !== undefined || landforms.length > 0;
+  const raised = hasTiles || patchesRaise || reshaped;
+  // These tools work on heights that are put together as if there were some already.
+  const reshapes = tool.id === "sculpt" || tool.id === "ramp";
+  const laysHeights = raised || reshapes;
   // What the author sculpted, over the patches.
   const samples = useMemo(
     () => textureInfo && samplesOf(textureInfo),
@@ -2879,7 +2893,7 @@ export default function CompilePage() {
         : t`Needs a heightmap, a Min height and a Max height, under Terrain.`,
     ground: hasTiles ? tileGround.heights : underTiles,
     sculpted: {
-      ...{ on: strokes !== undefined || tool.id === "sculpt" },
+      ...{ on: strokes !== undefined || reshapes },
       ...{ changes: sculpted.changes, ready: sculpted.ready },
       saving: sculpted.saving,
     },
@@ -2888,6 +2902,21 @@ export default function CompilePage() {
   });
   const needsMin = !Number.isFinite(authorMin);
   const needsMax = !Number.isFinite(authorMax);
+  const groundWhyNot = !docFolder
+    ? t`Choose an output folder first.`
+    : !textureInfo
+      ? t`Needs the size of the ground picture, which has not been read.`
+      : !mapDoc.ready
+        ? t`The project's map file has not been read.`
+        : needsMin && needsMax
+          ? t`Needs a Min height and a Max height, under Terrain.`
+          : needsMin
+            ? t`Needs a Min height, under Terrain.`
+            : needsMax
+              ? t`Needs a Max height, under Terrain.`
+              : authorMax <= authorMin
+                ? t`Needs a Max height above the Min height, under Terrain.`
+                : null;
   const sculptTool = useSculptToolState({
     handle: sceneHandle,
     active: tool.id === "sculpt" && mapDoc.ready,
@@ -2896,29 +2925,13 @@ export default function CompilePage() {
     symmetry: mirrorOn ? symmetry : "none",
     ground: patchTool,
     sculpted,
+    landforms: mapDoc.doc.landforms,
     flat: !advanced.heightmap.trim(),
-    whyNot: !docFolder
-      ? t`Choose an output folder first.`
-      : !textureInfo
-        ? t`Needs the size of the ground picture, which has not been read.`
-        : !mapDoc.ready
-          ? t`The project's map file has not been read.`
-          : needsMin && needsMax
-            ? t`Needs a Min height and a Max height, under Terrain.`
-            : needsMin
-              ? t`Needs a Min height, under Terrain.`
-              : needsMax
-                ? t`Needs a Max height, under Terrain.`
-                : authorMax <= authorMin
-                  ? t`Needs a Max height above the Min height, under Terrain.`
-                  : null,
+    whyNot: groundWhyNot,
   });
-  // The ground with its tiles, its patches and what was sculpted, as it is now and once it
-  // has sat still.
+  // The ground with all that is laid on it, as it is now and once it has sat still.
   const { heights: raisedNow, settled: raisedStill } =
-    patchesRaise || strokes !== undefined || tool.id === "sculpt"
-      ? patchTool
-      : tileGround;
+    patchesRaise || reshaped || reshapes ? patchTool : tileGround;
   // What is measured, layered and checked is that ground.
   const sourceHeights =
     raised && !authorHeights.error
@@ -2941,6 +2954,7 @@ export default function CompilePage() {
     noclamp: advanced.noclamp,
     patches: patchesRaise ? mapDoc.doc.patches : undefined,
     strokes,
+    landforms: mapDoc.doc.landforms,
     level: flat !== null,
     settled: raisedStill,
   });
@@ -3016,6 +3030,22 @@ export default function CompilePage() {
     worldHeight: drawnHeight,
     seaColour: seaFloor?.colour,
     drawn: () => sceneHandle?.render(),
+  });
+  const rampTool = useRampToolState({
+    handle: sceneHandle,
+    active: tool.id === "ramp" && mapDoc.ready,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    symmetry: mirrorOn ? symmetry : "none",
+    folder: docFolder,
+    doc: mapDoc.doc,
+    change: changeDoc,
+    heights: patchTool.heights,
+    live: patchTool.live,
+    shown: mirroredDoc && { doc: mirroredDoc, heights: mirroredGround.heights },
+    dragLandforms: patchTool.dragLandforms,
+    focusOn,
+    whyNot: groundWhyNot,
   });
   // The run takes a while, so what it replaces is read when it ends.
   const current = useRef({ doc: mapDoc.doc, mapinfo, advanced, library });
@@ -3321,7 +3351,7 @@ export default function CompilePage() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: new heights are the trigger
   useEffect(() => setSeaPreview(null), [viewLow, viewHigh]);
   // What was sculpted lies on the ground and goes with it.
-  const landMoves = hasTiles || patchesRaise;
+  const landMoves = hasTiles || patchesRaise || hasLandformHeights(mapDoc.doc);
   /** The view's range with the sea where `next` has it, moved by whole elmos so that
    *  the form's heights stay whole. */
   const atSea = (next: HeightPair) => {
@@ -3333,8 +3363,9 @@ export default function CompilePage() {
       by,
     };
   };
-  /** Writes what the Sea level control was let go at. With tiles on the map, or patches
-   *  with heights, they move as far as the author's ground, or the land would come apart. */
+  /** Writes what the Sea level control was let go at. With tiles or ramps on the map, or
+   *  patches with heights, they move as far as the author's ground, or the land would come
+   *  apart. */
   function commitSeaLevel(next: HeightPair) {
     if (!landMoves) {
       changeAdvanced({
@@ -3345,7 +3376,10 @@ export default function CompilePage() {
       return;
     }
     const { by } = atSea(next);
-    const lifted = raisePatches(raiseTiles(mapDoc.doc, by), by);
+    const lifted = raiseLandforms(
+      raisePatches(raiseTiles(mapDoc.doc, by), by),
+      by,
+    );
     if (by === 0 || !mapDoc.change(lifted)) return;
     const before = { minh: advanced.minh, maxh: advanced.maxh };
     const moved = (height: number) =>
@@ -3791,6 +3825,8 @@ export default function CompilePage() {
     handle: sceneHandle,
     heights: sourceHeights.heights,
     heightsError: sourceHeights.error,
+    live: patchTool.live,
+    settling: raised && raisedNow !== raisedStill,
     on: layersOn,
     game: gameChoice,
   });
@@ -4369,12 +4405,16 @@ export default function CompilePage() {
                                 <TileToolProvider value={tileTool}>
                                   <PatchToolProvider value={patchTool.tool}>
                                     <SculptToolProvider value={sculptTool}>
-                                      <ProjectPicturesProvider value={pictures}>
-                                        <tool.panel
-                                          doc={mapDoc.doc}
-                                          change={changeDoc}
-                                        />
-                                      </ProjectPicturesProvider>
+                                      <RampToolProvider value={rampTool}>
+                                        <ProjectPicturesProvider
+                                          value={pictures}
+                                        >
+                                          <tool.panel
+                                            doc={mapDoc.doc}
+                                            change={changeDoc}
+                                          />
+                                        </ProjectPicturesProvider>
+                                      </RampToolProvider>
                                     </SculptToolProvider>
                                   </PatchToolProvider>
                                 </TileToolProvider>

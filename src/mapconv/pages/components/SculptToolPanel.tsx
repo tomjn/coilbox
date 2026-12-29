@@ -113,6 +113,19 @@ export function SculptToolPanel({ doc }: MapToolPanelProps) {
           )}
         </p>
       )}
+      {tool.covered && (
+        <p role="status" className="text-xs text-muted-foreground">
+          {tool.covered === "ramp" ? (
+            <Trans>
+              Part of the stroke is under a ramp, which keeps its own heights.
+            </Trans>
+          ) : (
+            <Trans>
+              Part of the stroke is under a path, which lies over it.
+            </Trans>
+          )}
+        </p>
+      )}
       {tool.whyNot && (
         <p className="text-xs text-muted-foreground">{tool.whyNot}</p>
       )}

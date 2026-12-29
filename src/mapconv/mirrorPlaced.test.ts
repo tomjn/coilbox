@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { emptyMapDoc, type MapDoc } from "./mapDoc";
+import { landformCopies } from "./landformEdits";
+import { emptyMapDoc, type Landform, type MapDoc } from "./mapDoc";
 import {
   type KeepRule,
   keptSide,
@@ -275,5 +276,55 @@ describe("mirrorDoc with point overlays", () => {
       ...point,
       x: 924,
     });
+  });
+});
+
+describe("ramps and paths", () => {
+  const ramp = (id: string, x: number, group?: string): Landform => ({
+    ...{ id, kind: "ramp", width: 100, side: 50, runIn: 20, runOut: 20 },
+    from: { x, z: 100, height: 5 },
+    to: { x: x + 100, z: 300, height: 80 },
+    ...(group !== undefined && { group }),
+  });
+  const made = (...landforms: Landform[]) =>
+    mirrorDoc({ ...emptyMapDoc(), landforms }, WEST, NO_TILES);
+
+  it("go by their middle, and those that stay get their copies in one group", () => {
+    const { landforms = [] } = made(ramp("a", 100), ramp("b", 700));
+    expect(landforms).toHaveLength(2);
+    expect(landforms[0]).toEqual({ ...ramp("a", 100), group: "a" });
+    expect(landforms[1]).toMatchObject({
+      ...{ group: "a", flip: true },
+      ...{ from: { x: 924, height: 5 }, to: { x: 824, height: 80 } },
+    });
+  });
+
+  it("give a new copy a name, and one that was there keeps its own", () => {
+    const named = (id: string, x: number, name: string) => ({
+      ...{ ...ramp(id, x), name },
+    });
+    const { landforms = [] } = made(
+      named("a", 100, "Ramp 1"),
+      named("b", 700, "Ramp 2"),
+      named("c", 200, "Ramp 3"),
+    );
+    expect(landforms.map(({ name }) => name)).toEqual([
+      ...["Ramp 1", "Ramp 2", "Ramp 3", "Ramp 4"],
+    ]);
+  });
+
+  it("change nothing the second time, across the axis too", () => {
+    const once = made(ramp("a", 100), ramp("b", 462), ramp("c", 420));
+    expect(once.landforms).toHaveLength(6);
+    expect(mirrorDoc(once, WEST, NO_TILES)).toBe(once);
+  });
+
+  it("leave one alone that is its own copy", () => {
+    const along = { ...ramp("a", 0), from: { x: 512, z: 0, height: 0 } };
+    const one = { ...along, to: { x: 512, z: 200, height: 9 } } as Landform;
+    expect(
+      landformCopies(one, { symmetry: "eastWest", width: 1024, height: 1024 }),
+    ).toEqual([null]);
+    expect(made(one).landforms).toEqual([one]);
   });
 });

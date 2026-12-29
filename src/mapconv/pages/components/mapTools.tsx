@@ -15,6 +15,7 @@ import {
   Shovel,
   Sun,
   TreePine,
+  TrendingUp,
   VectorSquare,
 } from "lucide-react";
 import type { ComponentType } from "react";
@@ -25,6 +26,7 @@ import { MeasureToolPanel } from "./MeasureToolPanel";
 import { MetalToolPanel } from "./MetalToolPanel";
 import { PatchToolPanel } from "./PatchToolPanel";
 import { PointToolPanel } from "./PointToolPanel";
+import { RampToolPanel } from "./RampToolPanel";
 import { SculptToolPanel } from "./SculptToolPanel";
 import { SunToolPanel } from "./SunToolPanel";
 import { TileToolPanel } from "./TileToolPanel";
@@ -67,7 +69,7 @@ export const TOOL_GROUPS = [
 export interface MapTool {
   id: string;
   group: (typeof TOOL_GROUPS)[number]["id"];
-  /** The letter that picks the tool. G, A and C are kept for tools that change the
+  /** The letter that picks the tool. G and C are kept for tools that change the
    *  ground. */
   hotkey: string;
   label: string;
@@ -136,6 +138,20 @@ const sculptTool: MapTool = {
   },
   icon: Shovel,
   panel: SculptToolPanel,
+};
+
+const rampTool: MapTool = {
+  id: "ramp",
+  group: "ground",
+  hotkey: "A",
+  get label() {
+    return t`Ramp`;
+  },
+  get what() {
+    return t`Drag from the bottom to the top to make a ramp. Drag an end or the middle of a ramp to move it.`;
+  },
+  icon: TrendingUp,
+  panel: RampToolPanel,
 };
 
 const metalTool: MapTool = {
@@ -230,6 +246,7 @@ export const MAP_TOOLS: MapTool[] = [
   tilesTool,
   patchesTool,
   sculptTool,
+  rampTool,
   metalTool,
   pointsTool,
   featuresTool,

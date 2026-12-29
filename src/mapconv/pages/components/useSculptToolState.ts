@@ -5,7 +5,7 @@
 
 import { useState } from "react";
 
-import type { Heights } from "../../playability";
+import type { Landform } from "../../mapDoc";
 import type { SculptedGround } from "../../useStrokes";
 import type { SculptToolState } from "./sculptToolContext";
 import { type SculptBrush, useSculptBrush } from "./useSculptBrush";
@@ -13,11 +13,14 @@ import { type SculptBrush, useSculptBrush } from "./useSculptBrush";
 /** The smallest radius, in elmos, which is the space between two heights. */
 export const LEAST_RADIUS = 8;
 
+const NO_LANDFORMS: Landform[] = [];
+
 export function useSculptToolState({
   ground,
   whyNot,
   flat,
   sculpted,
+  landforms = NO_LANDFORMS,
   active,
   worldWidth,
   worldHeight,
@@ -26,10 +29,11 @@ export function useSculptToolState({
   SculptBrush,
   "handle" | "active" | "worldWidth" | "worldHeight" | "symmetry"
 > & {
-  ground: { heights: Heights | null; under: Heights | null };
+  ground: Pick<SculptBrush, "heights" | "bare" | "under">;
   whyNot: string | null;
   flat: boolean;
   sculpted: SculptedGround;
+  landforms?: readonly Landform[];
 }): SculptToolState {
   const [way, setWay] = useState<SculptToolState["way"]>("raise");
   const [radius, setRadius] = useState(128);
@@ -39,6 +43,9 @@ export function useSculptToolState({
   const [held, setHeld] = useState<{ end: "min" | "max"; on: string } | null>(
     null,
   );
+  const [covered, setCovered] = useState<Landform["kind"] | null>(null);
+  /** What was sculpted once the stroke that these two are about was over. */
+  const [toldOf, setToldOf] = useState<Int32Array | null>(null);
   const range = `${ground.heights?.minHeight}:${ground.heights?.maxHeight}`;
   const { changes, clear, error } = sculpted;
   // At the full strength the middle moves by the radius in a second, so that a brush of any
@@ -49,23 +56,36 @@ export function useSculptToolState({
     ...{ worldWidth, worldHeight, changes, radius },
     active: active && whyNot === null && sculpted.ready,
     heights: ground.heights,
+    bare: ground.bare,
     under: ground.under,
+    landforms,
     ...{ way, speed, levelHeight },
     // At the full strength Smooth goes over the ground 50 times a second, which is less
     // than once a frame at 60 frames a second.
     passes: strength / 2,
-    onStroke: sculpted.add,
-    onReached: (end) => setHeld(end && { end, on: range }),
+    onStroke: (moves) => setToldOf(sculpted.add(moves)),
+    // The brush says this of every stroke, and first.
+    onReached: (end) => {
+      setHeld(end && { end, on: range });
+      setToldOf(changes);
+    },
+    onCovered: setCovered,
     onPickHeight: (height) => setLevelHeight(Math.round(height * 100) / 100),
   });
   // One of this radius covers the map from any place on it.
   const largest = Math.max(LEAST_RADIUS, Math.hypot(worldWidth, worldHeight));
+  // They go with their stroke when that is undone.
+  const tells = toldOf === changes;
   return {
     ...{ way, setWay, radius, strength, whyNot, error, flat },
     ...{ levelHeight, setLevelHeight },
-    reached: held?.on === range ? held.end : null,
+    reached: tells && held?.on === range ? held.end : null,
+    // It is over nothing once it is deleted.
+    covered:
+      tells && landforms.some(({ kind }) => kind === covered) ? covered : null,
     clear: () => {
       setHeld(null);
+      setCovered(null);
       clear();
     },
     setRadius: (n) => setRadius(Math.min(largest, Math.max(LEAST_RADIUS, n))),

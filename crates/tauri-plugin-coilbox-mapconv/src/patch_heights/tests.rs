@@ -256,7 +256,7 @@ fn heights_that_cannot_be_used_stop_with_the_patch_s_name() {
     refused(
         json!({}),
         no_range,
-        "needs a Heightmap, a Min height and a Max height",
+        "A patch with heights needs a Max height.",
     );
     let mut ours = opts();
     ours.heightmap = Some(HEIGHT_FILE.to_string());

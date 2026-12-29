@@ -9,7 +9,8 @@ import * as THREE from "three";
 
 import type { MapScene3D } from "@/lib/mapScene";
 import { clampToMap, pointerNdc } from "@/placement/pointer";
-import { sceneToWorld } from "@/placement/scene";
+import { sceneToWorld, worldToScene } from "@/placement/scene";
+import type { ScreenPoint } from "../../featureEdits";
 import type { MapPoint } from "../../mapDoc";
 
 /** Elmos of flat travel between samples: the spacing of the heightmap. */
@@ -86,6 +87,26 @@ export function pointerOnGround(
     return at(t);
   }
   return null;
+}
+
+/** Where a place `height` elmos up is on the screen, in client pixels, or null for one
+ *  behind the camera. */
+export function onScreen(
+  place: MapPoint,
+  height: number,
+  handle: MapScene3D,
+  worldWidth: number,
+  worldHeight: number,
+): ScreenPoint | null {
+  const rect = handle.renderer.domElement.getBoundingClientRect();
+  const { x, z } = worldToScene(place, worldWidth, worldHeight, handle.scale);
+  const at = new THREE.Vector3(x, height * handle.scale, z);
+  at.project(handle.camera);
+  if (at.z > 1) return null;
+  return {
+    x: rect.left + ((at.x + 1) / 2) * rect.width,
+    y: rect.top + ((1 - at.y) / 2) * rect.height,
+  };
 }
 
 /** Which of `discs` the pointer is over, or null. */

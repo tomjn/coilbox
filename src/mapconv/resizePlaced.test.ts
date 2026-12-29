@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { TileInfo } from "./bindings";
 import {
   emptyMapDoc,
+  type Landform,
   type MapDoc,
   type MapPatch,
   type PlacedTile,
@@ -493,5 +494,66 @@ describe("the points of overlays", () => {
       overlay([{ x: 88, z: 100, ...held }]),
       overlay([]),
     ]);
+  });
+});
+
+describe("ramps and paths", () => {
+  const ramp = (
+    id: string,
+    x: number,
+    z: number,
+    group?: string,
+  ): Landform => ({
+    ...{ id, kind: "ramp", width: 100, side: 50, runIn: 20, runOut: 20 },
+    from: { x, z, height: 5 },
+    to: { x: x + 200, z, height: 80 },
+    ...(group !== undefined && { group }),
+  });
+  const path = (id: string, x: number, z: number): Landform => ({
+    ...{
+      id,
+      kind: "path",
+      curved: false,
+      mode: "change",
+      amount: 5,
+      height: 0,
+    },
+    points: [
+      { x, z, height: 0 },
+      { x: x + 200, z, height: 0, width: 60 },
+    ],
+    ...{ width: 40, side: 20, rough: { strength: 10, size: 64, seed: 1 } },
+  });
+  const SMALLER: Resized = {
+    by: { x: 0, z: 0 },
+    from: { width: 1024, height: 1024 },
+    to: { width: 512, height: 1024 },
+  };
+
+  it("go with the ground, and keep their heights", () => {
+    const doc = {
+      ...emptyMapDoc(),
+      landforms: [ramp("a", 100, 300), path("b", 0, 9)],
+    };
+    const { doc: next, lost } = resizeDoc(doc, WEST_AND_NORTH, library);
+    expect(next.landforms).toEqual([
+      ramp("a", 1124, 812),
+      path("b", 1024, 521),
+    ]);
+    expect(lost).toEqual(NOTHING_LOST);
+  });
+
+  it("go with the ground that is cut off, but not while a part of them shows", () => {
+    const landforms = [
+      ramp("a", 500, 300, "g"),
+      ramp("b", 540, 300, "g"),
+      path("c", 535, 300),
+      path("d", 575, 300),
+    ];
+    const doc = { ...emptyMapDoc(), landforms };
+    const { doc: next, lost } = resizeDoc(doc, SMALLER, library);
+    // Alone now, `a` is in no group.
+    expect(next.landforms).toEqual([ramp("a", 500, 300), path("c", 535, 300)]);
+    expect(lost).toEqual({ ...NOTHING_LOST, ramps: 1, paths: 1 });
   });
 });
