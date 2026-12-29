@@ -305,6 +305,23 @@ export function lookLeft(draft: MapinfoDraft, patch: LookPatch): LookPatch {
   return { fields: Object.fromEntries(fields), other, ...(gone && { gone }) };
 }
 
+/** `draft` with each colour of the sea that `patch` has in a field back in that field, where
+ *  the Other settings have it. {@link overWritten} puts it there. */
+function inFields(draft: MapinfoDraft, patch: LookPatch): MapinfoDraft {
+  const next = { ...draft };
+  for (const { key, path } of BRIGHT) {
+    const id = settingId([...path]);
+    const colour = patch.fields[key];
+    const edit = draft.other.find((one) => settingId(one.path) === id);
+    if (!colour || !isBlank(draft[key]) || !Array.isArray(edit?.raw)) continue;
+    const parts = edit.raw.map(Number) as [number, number, number];
+    if (!isColour(parts, 1) || rgbToHex(parts) !== colour) continue;
+    next[key] = colour;
+    next.other = next.other.filter((one) => one !== edit);
+  }
+  return next;
+}
+
 /**
  * The map info with the look that `put` set taken out again. What the author has changed
  * since stays, because typing is not a step of its own.
@@ -313,11 +330,12 @@ export function lookLeft(draft: MapinfoDraft, patch: LookPatch): LookPatch {
  * what the file said before goes in the form.
  */
 export function withoutLook(
-  draft: MapinfoDraft,
+  shown: MapinfoDraft,
   put: LookPatch,
   before: BeforeLook,
   written: boolean,
 ): MapinfoDraft {
+  const draft = inFields(shown, put);
   const { file } = before;
   const patch = lookLeft(draft, put);
   const ids = idsOf(patch);
