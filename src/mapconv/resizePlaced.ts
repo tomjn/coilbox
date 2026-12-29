@@ -291,6 +291,13 @@ export function resizeDoc(
       })),
     }),
     ...(patches.length > 0 && { patches: patches.map(move) }),
+    // Or every feature that a rule makes would jump.
+    ...(before.featureRules && {
+      featureRules: before.featureRules.map((rule) => ({
+        ...rule,
+        origin: move(rule.origin),
+      })),
+    }),
   };
   const next = withLandforms(
     others,

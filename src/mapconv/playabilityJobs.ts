@@ -1,4 +1,5 @@
 import { type SpotJob, spotFaults } from "./extractorSpots";
+import { type FeatureJob, featuresOf, type MadeFeatures } from "./featureRules";
 import {
   cutOffStarts,
   measurePlayability,
@@ -168,6 +169,22 @@ export function weatherOffThread(
     weathered,
     () =>
       new Worker(new URL("./weather.worker.ts", import.meta.url), {
+        type: "module",
+      }),
+    signal,
+  );
+}
+
+/** {@link featuresOf} off the main thread. */
+export function featuresOffThread(
+  job: FeatureJob,
+  signal?: AbortSignal,
+): Promise<MadeFeatures> {
+  return offThread(
+    job,
+    featuresOf,
+    () =>
+      new Worker(new URL("./featureRules.worker.ts", import.meta.url), {
         type: "module",
       }),
     signal,

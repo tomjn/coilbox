@@ -279,6 +279,12 @@ export function changeMaterial(
   return addMaterial(doc, { ...next, angle: normalRot(next.angle) });
 }
 
+/** Whether a material is on the map, or a rule of Automatic features grows on it. Taking it out
+ *  then needs another in its place. */
+export const isMaterialUsed = (doc: MapDoc, id: string): boolean =>
+  usedMaterials(doc).some((one) => one.id === id) ||
+  (doc.featureRules ?? []).some(({ materials }) => materials.includes(id));
+
 /** Takes a material out of the list. Wherever the map uses it, `instead` takes its place. In
  *  the paint it takes the plane too, so no square is written again. */
 export function removeMaterial(
@@ -329,8 +335,21 @@ export function removeMaterial(
           ),
         }
       : repainted;
+  const { featureRules } = next;
+  const grown =
+    instead && featureRules
+      ? {
+          ...next,
+          featureRules: featureRules.map((rule) => ({
+            ...rule,
+            materials: [
+              ...new Set(rule.materials.map((one) => put(one) ?? one)),
+            ],
+          })),
+        }
+      : next;
   return withMaterials(
-    next,
+    grown,
     list.filter((one) => one.id !== id),
     cover === id ? instead?.id : cover,
   );
