@@ -52,6 +52,9 @@ const m = vi.hoisted(() => ({
   /** What Test play and Publish run. */
   stages: {} as { compile: () => Promise<unknown> },
   cancel: vi.fn(),
+  stamps: vi.fn(),
+  /** The folder of the project, where that is not the one the map is written to. */
+  home: undefined as undefined | string,
   /** What the map's own mapinfo.lua sets. */
   info: {} as { form: object | null; hold?: Promise<void> },
   starts: [] as object[],
@@ -100,7 +103,7 @@ vi.mock("../bindings", () => ({
     return { form: m.info.form };
   },
   mcReadMapinfoSettings: async () => ({ settings: [] }),
-  mcFileStamps: async () => ({ stamps: [] }),
+  mcFileStamps: m.stamps,
   mcCompile: m.compile,
   mcCancel: m.cancel,
   mcWriteFeatures: async (asked: { features: MapFeature[] }) => {
@@ -291,12 +294,16 @@ beforeEach(() => {
     authorsOwn: 0,
     ...{ types: [{ name: "fir" }, { name: "rock" }, { name: "geovent" }] },
     ...{ typesLoading: false, source: null, custom: [], inFeaturesFile: [] },
+    inFileCount: 0,
     ...{ customErrors: [], gameNames: [] },
   };
   m.land = { ...level(50), error: null };
   m.others = { metal: false, tiles: false, patches: false };
   m.size = null;
   m.info = { form: null };
+  m.home = undefined;
+  m.stamps.mockReset();
+  m.stamps.mockResolvedValue({ stamps: [] });
   m.startRows = [];
   m.look.mockReset();
   m.look.mockResolvedValue(false);
@@ -317,6 +324,7 @@ afterEach(() => {
 async function setup(advanced: object = {}, sections = ["texture"]) {
   m.draft = {
     maintexture: "/m/texture.png",
+    home: m.home,
     // The field says how large the texture is.
     openSections: [...sections, "autoFeatures"],
     outDir: "/m",
@@ -713,6 +721,25 @@ describe("Compile", () => {
       expect(screen.queryByText(/run was cancelled/)).toBeNull();
     };
 
+    it("stops with Cancel while it looks for the folder, and says nothing of that", async () => {
+      m.home = "/project";
+      await setup();
+      await waitFor(() => expect(isOff()).toBe(false));
+      let answer = (_: { stamps: null[] }) => {};
+      m.stamps.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            answer = resolve;
+          }),
+      );
+      fireEvent.click(compile());
+      await act(async () => {});
+      fireEvent.click(cancel());
+      await act(async () => answer({ stamps: [null] }));
+      await stopped();
+      expect(m.compile).not.toHaveBeenCalled();
+    });
+
     it("stops with Cancel before Rust has begun", async () => {
       await withRule();
       let go = () => {};
@@ -760,7 +787,12 @@ describe("Compile", () => {
     await withRule(NOT_WRITTEN);
     await setup();
     await waitFor(() => expect(isOff()).toBe(false));
-    act(() => setLand({ reading: true }));
+    // They are never worked out.
+    m.hold = new Promise(() => {});
+    act(() => setLand(level(20)));
+    expect(section().getByRole("status").textContent).toBe(
+      "Working out the features…",
+    );
     expect(isOff()).toBe(false);
     fireEvent.click(compile());
     await waitFor(() => expect(m.compile).toHaveBeenCalled());
@@ -775,10 +807,32 @@ describe("Compile", () => {
     fireEvent.click(await screen.findByRole("button", { name: /^Problems/ }));
     const list = await screen.findByRole("dialog");
     expect(within(list).getByText(text)).toBeTruthy();
+    fireEvent.keyDown(list, { key: "Escape" });
+    await waitFor(() => expect(isOff()).toBe(false));
+    fireEvent.click(compile());
+    await waitFor(() => expect(m.compile).toHaveBeenCalled());
     cleanup();
     m.doc = { features: Array.from({ length: 12_000 }, () => own) };
     await setup();
     await waitFor(() => expect(shown()).toHaveLength(12_000));
+    expect(section().queryByText(/gets slow/)).toBeNull();
+    // The author's own Lua is on the map as well.
+    m.files = { ...m.files, authorsOwn: 1 };
+    cleanup();
+    await setup();
+    await waitFor(() => expect(section().getByText(text)).toBeTruthy());
+  });
+
+  it("counts a features file only where the project's own are not written", async () => {
+    m.files = { ...m.files, inFileCount: 12_001 };
+    m.doc = { features: [own], ...NOT_WRITTEN };
+    await setup();
+    const text = /^The map has 12,001 features\./;
+    await waitFor(() => expect(section().getByText(text)).toBeTruthy());
+    cleanup();
+    m.doc = { features: [own] };
+    await setup();
+    await waitFor(() => expect(shown()).toHaveLength(1));
     expect(section().queryByText(/gets slow/)).toBeNull();
   });
 

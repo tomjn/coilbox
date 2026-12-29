@@ -59953,7 +59953,7 @@ msgstr "De kaart voor dit Oorlogspad kon niet gegenereerd worden."
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "The map has {0} features. A match gets slow above {1}."
-msgstr "De kaart heeft {0} kaartobjecten. Boven {1} wordt een match traag."
+msgstr "De kaart heeft {0} kaartobjecten. Boven {1} wordt een wedstrijd traag."
 
 #: src/mapconv/problems.ts
 #, fuzzy

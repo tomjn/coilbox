@@ -146,7 +146,10 @@ export function FeatureRulesSection({
         </>
       )}
       {warning && (
-        <p className="px-2 text-xs text-amber-600 dark:text-amber-400">
+        <p
+          role="status"
+          className="px-2 text-xs text-amber-600 dark:text-amber-400"
+        >
           {warning}
         </p>
       )}

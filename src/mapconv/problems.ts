@@ -135,8 +135,8 @@ export interface ProblemInputs {
   rulesFaults?: Record<string, string>;
   /** And where the rules of Automatic features are kept off. */
   featuresFaults?: Record<string, string>;
-  /** Whether Compile stops for those, as it does while there is a rule whose features are
-   *  written. Only Map size and Make symmetric do otherwise. */
+  /** Whether those are an error, which turns Package and Publish off, and not a warning. They
+   *  are while there is a rule whose features are written. */
   featuresFaultsStop?: boolean;
   /** The joins of terrain tiles that do not fit, or only nearly do. */
   joins?: Join[];

@@ -59953,7 +59953,7 @@ msgstr "Не вдалося згенерувати мапу для цього п
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "The map has {0} features. A match gets slow above {1}."
-msgstr "Кількість об’єктів на карті: {0}. Понад {1} матч сповільнюється."
+msgstr "Кількість об’єктів на карті: {0}. Понад {1} об’єктів матч сповільнюється."
 
 #: src/mapconv/problems.ts
 #, fuzzy

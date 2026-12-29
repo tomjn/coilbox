@@ -126,6 +126,8 @@ export interface CompileFeatures {
   authorsOwn: number;
   /** What the features file alone places. */
   inFeaturesFile: MapFeature[];
+  /** How many that are. */
+  inFileCount: number;
   /** Lines and rows the files hold that could not be read. */
   errors: string[];
   /** The files are still being read. */
@@ -461,6 +463,7 @@ export function useCompileFeatures({
     placed,
     fromFiles,
     inFeaturesFile,
+    inFileCount: inFeaturesFile.length,
     authorsOwn: inFiles.length - fromFiles.length,
     errors: current?.errors ?? [],
     loading: !!folder && !current,

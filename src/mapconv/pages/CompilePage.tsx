@@ -1248,7 +1248,7 @@ export default function CompilePage() {
           : null;
     if (gone !== null) {
       job.phase = "ends";
-      setRunError(gone);
+      if (!job.stopped) setRunError(gone);
       setRunning(false);
       filesChanged();
       return null;
@@ -3406,15 +3406,6 @@ export default function CompilePage() {
           groundWhyNot !== null && mapDoc.ready && !readingTexture
           ? t`Automatic features: ${groundWhyNot}`
           : offFault;
-  // What stands on the points of overlays counts also where the features are not written.
-  const featureCount =
-    allPlaced.length +
-    ruled.all.length -
-    (featuresFromDoc === false ? allFeatures.length : 0);
-  const manyFeatures =
-    featureCount > MANY_FEATURES
-      ? t`The map has ${formatNumber(featureCount)} features. A match gets slow above ${formatNumber(MANY_FEATURES)}.`
-      : null;
   const rulesOpen =
     settings.open && openSections.includes("autoFeatures") && mapDoc.ready;
   const features = useCompileFeatures({
@@ -3432,6 +3423,17 @@ export default function CompilePage() {
     filesVersion: filesVersion + library.brought,
     pointFeatures: onPoints,
   });
+  // What stands on the points of overlays and what the author's own Lua places are on the map
+  // however the project's features are written. A features file is only where they are not.
+  const featureCount =
+    (featuresFromDoc === false ? features.inFileCount : allFeatures.length) +
+    allPlaced.length -
+    mapDoc.doc.features.length +
+    features.authorsOwn;
+  const manyFeatures =
+    featureCount > MANY_FEATURES
+      ? t`The map has ${formatNumber(featureCount)} features. A match gets slow above ${formatNumber(MANY_FEATURES)}.`
+      : null;
   const featuresWhyNot = features.loading
     ? t`Reading the features…`
     : features.placed.length === 0
