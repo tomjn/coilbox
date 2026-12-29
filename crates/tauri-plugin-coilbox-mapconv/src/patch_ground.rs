@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::ground_picture::{Ground, SOLID};
 use crate::heightmap::{self, Words};
+use crate::landforms::{self, Landform};
 use crate::project::TOO_MANY_PIXELS;
 use crate::sidecar::CompileOpts;
 use crate::strokes::{Squares, Strokes};
@@ -169,6 +170,9 @@ pub struct Placed {
     /// The heights that the author sculpted, which go on those of the patches.
     #[serde(default)]
     pub strokes: Option<Strokes>,
+    /// The ramps and paths, from the bottom to the top, which go on the strokes.
+    #[serde(default)]
+    pub landforms: Vec<Landform>,
 }
 
 /// Where a patch lies.
@@ -581,6 +585,7 @@ impl Placed {
         if let Some(strokes) = &self.strokes {
             strokes.check()?;
         }
+        landforms::check(&self.landforms)?;
         self.patches.iter().try_for_each(Patch::check)
     }
 
@@ -641,6 +646,8 @@ struct MadeFrom<'a> {
     noclamp: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     strokes: Option<&'a Squares>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    landforms: Option<&'a [Landform]>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -659,8 +666,8 @@ pub(crate) fn stamp(path: &Path) -> Result<String, String> {
 }
 
 /// The options with the patches on the ground picture, and on the heightmap where any has
-/// heights or there are strokes. Strokes alone leave the ground picture as it was. With
-/// neither, nothing changes.
+/// heights or there are strokes, ramps or paths. Those three alone leave the ground picture
+/// as it was. With none of these, nothing changes.
 ///
 /// # Errors
 ///
@@ -690,6 +697,8 @@ pub fn apply(
     if raises && known.is_none() {
         let what = if placed.strokes().is_some() {
             "Sculpted ground"
+        } else if placed.landforms().is_some() {
+            "A ramp or a path"
         } else {
             "A patch with heights"
         };
@@ -723,6 +732,7 @@ pub fn apply(
         range: known.as_ref().map(|&(_, range)| range),
         noclamp: opts.noclamp,
         strokes: placed.strokes().map(|strokes| &strokes.heights),
+        landforms: placed.landforms(),
     })
     .map_err(|e| e.to_string())?;
 

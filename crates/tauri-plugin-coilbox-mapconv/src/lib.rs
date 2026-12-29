@@ -22,6 +22,7 @@ mod inspect;
     reason = "it writes in a content folder, not a project"
 )]
 mod install;
+mod landforms;
 mod luapatch;
 mod map_doc;
 mod map_options;
@@ -1354,14 +1355,18 @@ fn make_output(folder: &Path) -> Result<(), String> {
     project_files::make_folder(root, folder)
 }
 
-/// Writes the level heightmap of sculpted ground that has none, in the project's `folder`,
+/// Writes the level heightmap of sculpted ground, or of ramps and paths, that has none, in the project's `folder`,
 /// and answers its path.
 fn level_ground(opts: &CompileOpts, folder: &str, cwd: &Path) -> Result<String, String> {
     if opts.minh.is_none() {
-        return Err("Sculpted ground needs a Min height, and there is none.".into());
+        return Err(
+            "Sculpted ground, ramps and paths need a Min height, and there is none.".into(),
+        );
     }
     if opts.maxh.is_none() {
-        return Err("Sculpted ground needs a Max height, and there is none.".into());
+        return Err(
+            "Sculpted ground, ramps and paths need a Max height, and there is none.".into(),
+        );
     }
     let folder = Path::new(folder);
     coilbox_portable::refuse_read_only(folder)?;
@@ -1421,7 +1426,8 @@ fn prepare(
     let patches = patches.filter(|placed| !placed.is_empty());
     // Sculpted ground with no heightmap of its own starts level at Min height. This goes
     // before the tiles, which need a heightmap.
-    if let Some(patches) = patches.as_ref().filter(|p| p.strokes().is_some()) {
+    let worked_out = |p: &&patch_ground::Placed| p.strokes().is_some() || p.landforms().is_some();
+    if let Some(patches) = patches.as_ref().filter(worked_out) {
         if opts.heightmap.is_none() && height_convert.is_none() {
             opts.heightmap = Some(level_ground(&opts, &patches.folder, cwd)?);
         }
