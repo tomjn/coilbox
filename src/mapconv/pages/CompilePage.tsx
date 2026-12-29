@@ -4735,10 +4735,7 @@ export default function CompilePage() {
                             : t`Needs a heightmap, under Terrain.`
                         }
                         disabled={
-                          !mapDoc.ready ||
-                          running ||
-                          writing ||
-                          weather.preview !== null
+                          !mapDoc.ready || running || writing || weather.asked
                         }
                       />
                     </SymmetrySection>
@@ -4768,8 +4765,9 @@ export default function CompilePage() {
                         packaging ||
                         testing ||
                         publishing ||
-                        previewing ||
-                        make.busy !== null
+                        make.preview !== null ||
+                        make.busy !== null ||
+                        weather.asked
                       }
                       onApply={() => void applySize()}
                     />

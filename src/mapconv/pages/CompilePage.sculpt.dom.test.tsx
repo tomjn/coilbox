@@ -51,6 +51,8 @@ const m = vi.hoisted(() => ({
     maxHeight?: number;
   },
   images: vi.fn(),
+  /** Holds the answer of the worker that weathers back until it is done. */
+  weathers: null as Promise<void> | null,
   heightFile: vi.fn(async (_: { tiles: object }) => ({
     path: "/m/coilbox-tiles-view.png",
     minHeight: 0,
@@ -98,6 +100,7 @@ vi.mock("../bindings", () => ({
     ...{ width: 129, height: 129 },
   }),
   mcMirrorImages: m.images,
+  mcResizeLeft: async () => ({ files: [] }),
 }));
 vi.mock("@tauri-apps/api/core", () => ({
   Channel: class {
@@ -145,6 +148,18 @@ vi.mock("./components/MapPreview3D", () => ({
     return null;
   },
 }));
+vi.mock("../playabilityJobs", async (original) => {
+  const jobs = await original<typeof import("../playabilityJobs")>();
+  return {
+    ...jobs,
+    weatherOffThread: async (
+      ...args: Parameters<typeof jobs.weatherOffThread>
+    ) => {
+      await m.weathers;
+      return jobs.weatherOffThread(...args);
+    },
+  };
+});
 vi.mock("./components/useSculptBrush", () => ({
   useSculptBrush: (opts: SculptBrush) => {
     m.brush = opts;
@@ -259,7 +274,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   localStorage.clear();
-  Object.assign(m, { doc: null, saved: [], brush: null });
+  Object.assign(m, { doc: null, saved: [], brush: null, weathers: null });
   m.compile.mockReset();
   m.write.mockReset();
   m.read.mockReset();
@@ -693,6 +708,35 @@ describe("Weather the whole map", () => {
     fireEvent.click(button("Undo"));
     await waitFor(() => expect(saved()?.strokes?.heights?.["0,0"]).toBe(NAME));
     expect(before).not.toEqual(shown);
+  });
+
+  it("leaves no way to another preview while it is worked out", async () => {
+    let answer = () => {};
+    m.weathers = new Promise((resolve) => {
+      answer = resolve;
+    });
+    await withHill({ symmetry: "eastWest" });
+    for (const name of [/^Symmetry/, /^Map size/])
+      fireEvent.click(screen.getAllByRole("button", { name })[0]);
+    const make = () => button("Make symmetric");
+    await waitFor(() => expect(make().disabled).toBe(false));
+    const side = () =>
+      within(
+        screen.getByRole("group", { name: /^Map size units to add/ }),
+      ).getAllByRole<HTMLInputElement>("spinbutton")[0];
+    fireEvent.click(
+      panel().getByRole("button", { name: "Weather the whole map" }),
+    );
+    expect(screen.queryByText("Weather preview")).toBeNull();
+    expect(make().disabled).toBe(true);
+    expect(side().disabled).toBe(true);
+    await act(async () => answer());
+    await screen.findByText("Weather preview");
+    expect(make().disabled).toBe(true);
+    expect(screen.getAllByRole("button", { name: "Keep" })).toHaveLength(1);
+    fireEvent.click(button("Cancel"));
+    expect(make().disabled).toBe(false);
+    expect(side().disabled).toBe(false);
   });
 
   it("does less at a lower strength", async () => {
