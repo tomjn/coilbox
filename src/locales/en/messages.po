@@ -47271,6 +47271,10 @@ msgstr "The grass map is {width} × {height}px, which is not the shape of the gr
 msgid "the ground"
 msgstr "the ground"
 
+#: src/mapconv/useProjectTiles.ts
+msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
+msgstr "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
+
 #: src/mapconv/groundSize.ts
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
 msgstr "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -49271,6 +49275,10 @@ msgstr "The texture is in a file the game did not start with, so relaunch to see
 #: src/mapconv/useProjectTiles.ts
 msgid "The tile {tile} from {set} cannot be used: {why}"
 msgstr "The tile {tile} from {set} cannot be used: {why}"
+
+#: src/mapconv/useProjectTiles.ts
+msgid "The tile {tile} from {set} is missing its ground detail. Delete it or place it again."
+msgstr "The tile {tile} from {set} is missing its ground detail. Delete it or place it again."
 
 #: src/mapconv/useProjectTiles.ts
 msgid "The tile {tile} from {set} is missing its heights. Delete it or place it again."

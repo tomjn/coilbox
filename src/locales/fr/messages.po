@@ -58255,6 +58255,11 @@ msgstr "La carte d’herbe fait {width} × {height} px, ce qui n’est pas la fo
 msgid "the ground"
 msgstr "le sol"
 
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
+msgstr "Le détail du sol de la tuile {tile} de {set} est endommagé. Supprimez-la ou placez-la à nouveau."
+
 #: src/mapconv/groundSize.ts
 #, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -60732,6 +60737,11 @@ msgstr "La texture est dans un fichier que le jeu n’avait pas au démarrage, r
 #, fuzzy
 msgid "The tile {tile} from {set} cannot be used: {why}"
 msgstr "La tuile {tile} de {set} ne peut pas être utilisée : {why}"
+
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The tile {tile} from {set} is missing its ground detail. Delete it or place it again."
+msgstr "Le détail du sol de la tuile {tile} de {set} est absent. Supprimez-la ou placez-la à nouveau."
 
 #: src/mapconv/useProjectTiles.ts
 #, fuzzy

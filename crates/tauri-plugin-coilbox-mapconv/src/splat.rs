@@ -44,6 +44,7 @@ use crate::archive::archive_root;
 use crate::luapatch::{apply, Key, Mode, Val};
 use crate::project_files::{self, Aside};
 use crate::smf;
+use crate::tile_ground::{lay_details, Placed};
 
 /// The distribution's channels, in the order the engine pairs them with
 /// `splatDetailNormalTex1` to `4`.
@@ -704,32 +705,44 @@ fn weights(map: &Heights, x: f64, y: f64) -> [f64; 4] {
     [rock / sum, pebbles / sum, ground / sum, shore / sum]
 }
 
-/// Four weights as bytes summing to exactly 255, by largest remainder.
-fn quantise(w: [f64; 4]) -> [u8; 4] {
-    let scaled = w.map(|v| v * 255.0);
+/// Four weights that sum to 1 as bytes summing to exactly `total`, by largest remainder.
+pub(crate) fn quantise(w: [f64; 4], total: u32) -> [u8; 4] {
+    let scaled = w.map(|v| v * f64::from(total));
     let mut out = scaled.map(|v| v.floor() as u8);
-    let short = 255 - out.iter().map(|&b| u32::from(b)).sum::<u32>();
+    let short = total - out.iter().map(|&b| u32::from(b)).sum::<u32>();
     let mut order = [0, 1, 2, 3];
     order.sort_by(|&a, &b| {
         let (ra, rb) = (scaled[a] - scaled[a].floor(), scaled[b] - scaled[b].floor());
         rb.total_cmp(&ra)
     });
     for &i in order.iter().take(short as usize) {
-        out[i] += 1;
+        // Only a total above 255 can have a channel that is full already.
+        out[i] = out[i].saturating_add(1);
     }
     out
 }
 
+/// The distribution of a map: what the shape of its land gives, and over that what the
+/// `tiles` on it carry of their own. Each step changes the picture of the whole map.
+///
+/// # Errors
+///
+/// Names a tile that cannot be used.
+pub fn distribution(map: &Heights, tiles: Option<&Placed>) -> Result<RgbaImage, String> {
+    let mut picture = of_land(map);
+    if let Some(tiles) = tiles {
+        lay_details(tiles, &mut picture)?;
+    }
+    Ok(picture)
+}
+
 /// One pixel per heightmap square. Red is rock, green pebbles, blue ground and
 /// alpha shore.
-pub fn distribution(map: &Heights) -> RgbaImage {
+fn of_land(map: &Heights) -> RgbaImage {
     let (w, h) = (map.w as u32 - 1, map.h as u32 - 1);
     RgbaImage::from_fn(w, h, |x, y| {
-        Rgba(quantise(weights(
-            map,
-            f64::from(x) + 0.5,
-            f64::from(y) + 0.5,
-        )))
+        let weights = weights(map, f64::from(x) + 0.5, f64::from(y) + 0.5);
+        Rgba(quantise(weights, 255))
     })
 }
 
@@ -1186,13 +1199,15 @@ fn splat_edits(
 /// name it in `<dir>/mapinfo.lua`. `texture` is the diffuse texture the ground
 /// type is picked from, grass when there is none or it cannot be read. `cache`
 /// holds the DNTS textures between runs. `progress` hears of each of the
-/// author's images before it is converted.
+/// author's images before it is converted. `tiles` are those that the map was compiled with,
+/// for the ground detail of their own. The author's own distribution replaces all of that.
 pub fn write_splats(
     dir: &Path,
     suffix: &str,
     texture: Option<&Path>,
     cache: &Path,
     choices: &Choices,
+    tiles: Option<&Placed>,
     progress: &dyn Fn(Converting),
 ) -> Result<SplatsWritten, String> {
     if let Some(l) = choices.layers.iter().find(|l| {
@@ -1331,8 +1346,10 @@ pub fn write_splats(
     }
 
     // Generated only for what the author has not given.
-    let dist =
-        (!has(OwnImage::Distribution) || !has(OwnImage::DetailNormals)).then(|| distribution(&map));
+    let tiles = tiles.filter(|_| !has(OwnImage::Distribution));
+    let dist = (!has(OwnImage::Distribution) || !has(OwnImage::DetailNormals))
+        .then(|| distribution(&map, tiles))
+        .transpose()?;
     let maps = crate::archive::maps_dir(dir);
     // Also when there is nothing to write, because textures are deleted from it below.
     project_files::make_folder(project, &maps)?;
@@ -1505,7 +1522,7 @@ mod tests {
             let cliff = if x > 40.0 { 300.0 } else { 0.0 };
             -40.0 + 2.0 * y + 30.0 * (x / 5.0).sin() + cliff
         });
-        let img = distribution(&m);
+        let img = distribution(&m, None).unwrap();
         assert_eq!((img.width(), img.height()), (64, 64));
         for p in img.pixels() {
             let sum: u32 = p.0.iter().map(|&c| u32::from(c)).sum();
@@ -1522,7 +1539,7 @@ mod tests {
             x if x < 40.0 => 200.0 - (x - 20.0) * SQUARE,
             _ => 5.0,
         });
-        let img = distribution(&m);
+        let img = distribution(&m, None).unwrap();
         let at = |x: u32| img.get_pixel(x, 16).0;
         assert!(at(30)[0] > 200, "slope {:?}", at(30));
         assert!(at(55)[3] > 200, "shore {:?}", at(55));
@@ -1538,7 +1555,7 @@ mod tests {
             [0.1, 0.2, 0.3, 0.4],
         ] {
             assert_eq!(
-                quantise(w).iter().map(|&b| u32::from(b)).sum::<u32>(),
+                quantise(w, 255).iter().map(|&b| u32::from(b)).sum::<u32>(),
                 255,
                 "{w:?}"
             );
@@ -1870,7 +1887,15 @@ mod tests {
             std::fs::write(maps.join("mymap.smt"), b"tiles").unwrap();
             std::fs::write(maps.join("mapinfo.lua"), "return { name = \"x\" }").unwrap();
             let cache = root.join("cache");
-            let w = write_splats(&maps, "mymap", None, &cache, &Choices::default(), &|_| {});
+            let w = write_splats(
+                &maps,
+                "mymap",
+                None,
+                &cache,
+                &Choices::default(),
+                None,
+                &|_| {},
+            );
             let w = w.unwrap();
             let mut jpeg = std::io::Cursor::new(Vec::new());
             image::RgbImage::new(64, 32)
@@ -1895,7 +1920,16 @@ mod tests {
         let cache = dir.join("cache");
         write_smf(&dir, "mymap", 32, |x, _| (x * 2000) as u16);
         std::fs::write(dir.join("mapinfo.lua"), "return { name = \"x\" }").unwrap();
-        let w = write_splats(&dir, "mymap", None, &cache, &Choices::default(), &|_| {}).unwrap();
+        let w = write_splats(
+            &dir,
+            "mymap",
+            None,
+            &cache,
+            &Choices::default(),
+            None,
+            &|_| {},
+        )
+        .unwrap();
         assert!(w.mapinfo_changed);
         let v = eval(&dir);
         let res = &v["resources"];
@@ -1923,9 +1957,17 @@ mod tests {
         assert_eq!((levels[0].width(), levels[0].height()), (128, 128));
         // A second run reuses the cache and leaves mapinfo.lua alone.
         assert!(
-            !write_splats(&dir, "mymap", None, &cache, &Choices::default(), &|_| {})
-                .unwrap()
-                .mapinfo_changed
+            !write_splats(
+                &dir,
+                "mymap",
+                None,
+                &cache,
+                &Choices::default(),
+                None,
+                &|_| {}
+            )
+            .unwrap()
+            .mapinfo_changed
         );
         assert!(!dir.join("maps").read_dir().unwrap().any(|e| e
             .unwrap()
@@ -1935,7 +1977,15 @@ mod tests {
     }
 
     fn write(dir: &Path, choices: &Choices) -> Result<SplatsWritten, String> {
-        write_splats(dir, "mymap", None, &dir.join("cache"), choices, &|_| {})
+        write_splats(
+            dir,
+            "mymap",
+            None,
+            &dir.join("cache"),
+            choices,
+            None,
+            &|_| {},
+        )
     }
 
     /// A compiled map with an empty `mapinfo.lua`, and a folder beside it for
@@ -2050,6 +2100,51 @@ mod tests {
         );
     }
 
+    #[test]
+    fn four_equal_remainders_go_to_the_first_channels() {
+        // The example of `docs/reference/terrain-tiles.md`, counted in 64 pixels.
+        let counts = |counts: [f64; 4]| quantise(counts.map(|n| n / 64.0), 255);
+        assert_eq!(counts([10.0, 6.0, 48.0, 0.0]), [40, 24, 191, 0]);
+        assert_eq!(counts([16.0; 4]), [64, 64, 64, 63]);
+        assert_eq!(quantise([0.5, 0.5, 0.0, 0.0], 101), [51, 50, 0, 0]);
+    }
+
+    #[test]
+    fn the_tiles_detail_is_written_unless_the_author_has_a_distribution() {
+        use crate::tile_ground::tests::{carry, placed, project};
+        let folder = project();
+        carry(&folder, "rock", (256, 256), |_, _| [255, 0, 0, 0]);
+        let tiles = placed(&folder, &[("rock", 0, 0, 0.0)]);
+        let (dir, own) = compiled("tile-detail");
+        write_smf(&dir, "mymap", 128, |x, _| (x * 90) as u16);
+        let run = |choices: &Choices, tiles| {
+            write_splats(
+                &dir,
+                "mymap",
+                None,
+                &dir.join("cache"),
+                choices,
+                tiles,
+                &|_| {},
+            )
+            .unwrap();
+            let read = |name: &str| std::fs::read(dir.join("maps").join(name)).ok();
+            [DISTRIBUTION, OWN_DISTRIBUTION, DETAIL_NORMALS].map(read)
+        };
+        let bare = run(&Choices::default(), None);
+        let tiled = run(&Choices::default(), Some(&tiles));
+        assert!(tiled[2] != bare[2]);
+        let picture = image::load_from_memory(tiled[0].as_ref().unwrap()).unwrap();
+        assert_eq!(picture.to_rgba8().get_pixel(31, 31).0, [255, 0, 0, 0]);
+        assert_ne!(picture.to_rgba8().get_pixel(32, 31).0, [255, 0, 0, 0]);
+
+        let choices = Choices {
+            distribution: halves(&own, "dist.png", 32, 32, TOP, BOTTOM),
+            ..Choices::default()
+        };
+        assert!(run(&choices, Some(&tiles)) == run(&choices, None));
+    }
+
     /// A picture whose top half is `top` and bottom half `bottom`, saved in
     /// `folder`.
     fn halves(folder: &Path, name: &str, w: u32, h: u32, top: [u8; 4], bottom: [u8; 4]) -> Picture {
@@ -2087,9 +2182,17 @@ mod tests {
         let (dir, own) = compiled("whole-map");
         let choices = three_images(&own);
         let seen = std::cell::RefCell::new(Vec::new());
-        write_splats(&dir, "mymap", None, &dir.join("cache"), &choices, &|c| {
-            seen.borrow_mut().push((c.image, c.index, c.total));
-        })
+        write_splats(
+            &dir,
+            "mymap",
+            None,
+            &dir.join("cache"),
+            &choices,
+            None,
+            &|c| {
+                seen.borrow_mut().push((c.image, c.index, c.total));
+            },
+        )
         .unwrap();
         assert_eq!(
             seen.into_inner(),

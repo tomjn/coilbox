@@ -276,10 +276,14 @@ export function useTileHeightFile({
   /** The heights the file is to hold, or null while there are none. */
   settled: Heights | null;
 }): {
+  folder: string;
   path: string;
   revision: string;
   minHeight: number;
   maxHeight: number;
+  /** The tiles and the blending that the file was written with. */
+  tiles: PlacedTile[];
+  blend: BlendWidth;
 } | null {
   const [file, setFile] = useState<{
     folder: string;
@@ -287,6 +291,8 @@ export function useTileHeightFile({
     revision: string;
     minHeight: number;
     maxHeight: number;
+    tiles: PlacedTile[];
+    blend: BlendWidth;
   } | null>(null);
   const now = { tiles, patches, strokes, blend, minHeight, maxHeight, noclamp };
   const latest = useRef(now);
@@ -318,7 +324,8 @@ export function useTileHeightFile({
       .then((made) => {
         if (!live) return;
         written.current += 1;
-        setFile({ folder, ...made, revision: String(written.current) });
+        const revision = String(written.current);
+        setFile({ folder, ...made, revision, tiles, blend });
       })
       // The problems list names a tile that cannot be read, and Compile says the rest.
       .catch(() => {});

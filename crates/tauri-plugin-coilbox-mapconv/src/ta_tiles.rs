@@ -696,6 +696,7 @@ fn add(
         size_z: height as u32,
         heights: String::new(),
         picture: String::new(),
+        distribution: None,
         base_height: base - f64::from(level),
         // So every tile's heights are on the scale of the game's, and equal edges
         // have equal samples.

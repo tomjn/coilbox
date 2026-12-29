@@ -56,14 +56,14 @@ fn step(size: (u32, u32), wanted: u32) -> u32 {
 #[expect(clippy::disallowed_methods, reason = "these folders are the app's own")]
 pub fn view(set: &OwnSet, tile: &Tile, wanted: u32, cache: &Path) -> Result<View, Fault> {
     let step = step((tile.size_x, tile.size_z), wanted);
-    let name = |part: Part, size: u32, end: &str| {
-        let key = set.cache_key(tile.path(part), size);
+    let name = |path: &str, size: u32, end: &str| {
+        let key = set.cache_key(path, size);
         key.map(|key| format!("{key}-{end}"))
     };
     let (columns, rows) = tile.samples();
     let view = View {
-        picture: name(Part::Picture, step, "tile.png")?,
-        heights: name(Part::Heights, 0, "tile.bin")?,
+        picture: name(&tile.picture, step, "tile.png")?,
+        heights: name(&tile.heights, 0, "tile.bin")?,
         columns,
         rows,
     };
