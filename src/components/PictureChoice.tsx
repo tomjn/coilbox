@@ -161,7 +161,7 @@ function PictureTile<V extends string>({
         // A compact tile's note is under the row. Another tile's own note is
         // in its label, so it is already in its name.
         aria-describedby={description && compact ? noteId : undefined}
-        className="absolute inset-0 aspect-auto size-full rounded-md border-0 opacity-0 shadow-none"
+        className="absolute inset-0 aspect-auto size-full rounded-md border-0 opacity-0 shadow-none disabled:opacity-0"
       />
       {picture && (
         <span aria-hidden className="flex items-center justify-center">
