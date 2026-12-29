@@ -26,6 +26,7 @@ import type { MadeFeatures } from "../featureRules";
 import { PLANE } from "../groundPaint";
 import type { MapDoc, MapFeature } from "../mapDoc";
 import type { Heights } from "../playability";
+import { TestPlayStopped } from "../testPlay";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 import type { PaintBrush } from "./components/usePaintBrush";
@@ -48,6 +49,11 @@ const m = vi.hoisted(() => ({
   writeStrokes: vi.fn(),
   /** What the rules were given last. */
   placed: [] as object[],
+  /** What Test play and Publish run. */
+  stages: {} as { compile: () => Promise<unknown> },
+  cancel: vi.fn(),
+  /** Holds up the file of the features. */
+  writing: null as null | Promise<void>,
   /** What the page has of the land, which a test can change while the page is open. */
   land: {} as {
     heights: Heights;
@@ -74,7 +80,12 @@ const level = (height: number) => {
   return { heights: { ...grid, minHeight: -50, maxHeight: 50 }, words };
 };
 
-vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
+vi.mock("./components/TestPlayButton", () => ({
+  TestPlayButton: ({ stages }: { stages: typeof m.stages }) => {
+    m.stages = stages;
+    return null;
+  },
+}));
 vi.mock("../bindings", () => ({
   mcInspectProject: () => Promise.reject(new Error("not mocked")),
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
@@ -83,7 +94,9 @@ vi.mock("../bindings", () => ({
   mcReadMapinfoSettings: async () => ({ settings: [] }),
   mcFileStamps: async () => ({ stamps: [] }),
   mcCompile: m.compile,
+  mcCancel: m.cancel,
   mcWriteFeatures: async (asked: { features: MapFeature[] }) => {
+    await m.writing;
     m.written.push(asked.features);
     return { path: "/m/coilbox-features.txt" };
   },
@@ -284,6 +297,8 @@ afterEach(() => {
   m.saved = [];
   m.written = [];
   m.hold = null;
+  m.writing = null;
+  m.cancel.mockReset();
   m.fail = null;
   m.compile.mockReset();
 });
@@ -458,6 +473,8 @@ it("gives the 3D view the same list after a change that moves nothing", async ()
   expect(shown()).toBe(before);
 });
 
+const NOT_WRITTEN = { outputs: { features: "none" } };
+
 describe("Keep a rule off", () => {
   const NAME = "a".repeat(64);
   const radio = (name: string) =>
@@ -498,6 +515,35 @@ describe("Keep a rule off", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Undo$/ }));
     await waitFor(() => expect(shown()).toHaveLength(all));
     await waitFor(() => expect(doc()).not.toHaveProperty("strokes"));
+  });
+
+  it("goes on without that square where no rule is written, and can paint it anew", async () => {
+    m.readStrokes.mockResolvedValue({
+      ...{ file: "", squares: [] },
+      damaged: [{ of: "featuresOff", key: "0,0", why: "it is not there" }],
+    });
+    const strokes = { featuresOff: { "0,0": NAME } };
+    const why = /Automatic features are kept off cannot be read/;
+    for (const rule of [true, false]) {
+      m.compile.mockClear();
+      if (rule) await withRule({ strokes, ...NOT_WRITTEN });
+      else m.doc = { strokes };
+      await setup();
+      fireEvent.click(await screen.findByRole("button", { name: /^Problems/ }));
+      const list = await screen.findByRole("dialog");
+      expect(await within(list).findByText(why)).toBeTruthy();
+      // An error would turn it off.
+      fireEvent.keyDown(list, { key: "Escape" });
+      await waitFor(() => expect(isOff()).toBe(false));
+      fireEvent.click(compile());
+      await waitFor(() => expect(m.compile).toHaveBeenCalled());
+      const pack = await screen.findByRole("button", { name: /^Package$/ });
+      await waitFor(() => expect(pack).toHaveProperty("disabled", false));
+      paint();
+      fireEvent.click(radio("Keep a rule off"));
+      expect(radio("Features").disabled).toBe(false);
+      cleanup();
+    }
   });
 
   it("stops Compile where a square of it cannot be read", async () => {
@@ -616,6 +662,27 @@ describe("Compile", () => {
       await waitFor(() => expect(m.compile).toHaveBeenCalledTimes(1));
     });
 
+    it("ends Test play and Publish without a failure", async () => {
+      await start();
+      await act(async () => fireEvent.click(cancel() as HTMLElement));
+      await read();
+      await waitFor(() => expect(isOff()).toBe(false));
+      m.look.mockImplementationOnce(async () => {
+        setLand({ reading: true });
+        return true;
+      });
+      let ended: unknown;
+      act(() => {
+        void m.stages.compile().catch((e: unknown) => {
+          ended = e;
+        });
+      });
+      await waitFor(() => expect(cancel()).toBeTruthy());
+      await act(async () => fireEvent.click(cancel() as HTMLElement));
+      await waitFor(() => expect(ended).toBeInstanceOf(TestPlayStopped));
+      expect(m.compile).not.toHaveBeenCalled();
+    });
+
     it("stops when the page is left, and the next project is not compiling", async () => {
       await start();
       cleanup();
@@ -625,6 +692,83 @@ describe("Compile", () => {
       await waitFor(() => expect(isOff()).toBe(false));
       expect(m.compile).not.toHaveBeenCalled();
     });
+  });
+
+  describe("once the rules are there", () => {
+    const cancel = () => screen.getByRole("button", { name: /^Cancel$/ });
+    const stopped = async () => {
+      await waitFor(() => expect(isOff()).toBe(false));
+      expect(screen.getByText("Not compiled yet")).toBeTruthy();
+      expect(screen.queryByText(/run was cancelled/)).toBeNull();
+    };
+
+    it("stops with Cancel before Rust has begun", async () => {
+      await withRule();
+      let go = () => {};
+      m.writing = new Promise((resolve) => {
+        go = resolve;
+      });
+      await setup();
+      await waitFor(() => expect(isOff()).toBe(false));
+      fireEvent.click(compile());
+      await act(async () => {});
+      await act(async () => {});
+      fireEvent.click(cancel());
+      go();
+      await stopped();
+      expect(m.written).toHaveLength(1);
+      expect(m.compile).not.toHaveBeenCalled();
+    });
+
+    it("asks Rust again where it does not know of the run yet", async () => {
+      await withRule();
+      let fail = (_: Error) => {};
+      m.compile.mockReturnValue(
+        new Promise((_, reject) => {
+          fail = reject;
+        }),
+      );
+      m.cancel
+        .mockResolvedValueOnce({ cancelled: false })
+        .mockImplementationOnce(async () => {
+          fail(new Error("run was cancelled"));
+          return { cancelled: true };
+        });
+      await setup();
+      await waitFor(() => expect(isOff()).toBe(false));
+      fireEvent.click(compile());
+      await waitFor(() => expect(m.compile).toHaveBeenCalled());
+      fireEvent.click(cancel());
+      await stopped();
+      const [{ runId }] = m.compile.mock.calls[0];
+      expect(m.cancel.mock.calls).toEqual([[{ runId }], [{ runId }]]);
+    });
+  });
+
+  it("does not wait for the rules with Do not write them", async () => {
+    await withRule(NOT_WRITTEN);
+    await setup();
+    await waitFor(() => expect(isOff()).toBe(false));
+    act(() => setLand({ reading: true }));
+    expect(isOff()).toBe(false);
+    fireEvent.click(compile());
+    await waitFor(() => expect(m.compile).toHaveBeenCalled());
+    expect(m.written).toEqual([]);
+  });
+
+  it("warns of more features than a match can take, and goes on", async () => {
+    m.doc = { features: Array.from({ length: 12_001 }, () => own) };
+    await setup();
+    const text = "The map has 12,001 features. A match gets slow above 12,000.";
+    await waitFor(() => expect(section().getByText(text)).toBeTruthy());
+    fireEvent.click(await screen.findByRole("button", { name: /^Problems/ }));
+    const list = await screen.findByRole("dialog");
+    expect(within(list).getByText(text)).toBeTruthy();
+    cleanup();
+    m.doc = { features: Array.from({ length: 12_000 }, () => own) };
+    await setup();
+    await waitFor(() => expect(shown()).toHaveLength(12_000));
+    expect(section().queryByText(/gets slow/)).toBeNull();
   });
 
   it("is off while the files are looked at after coilbox gets the focus", async () => {

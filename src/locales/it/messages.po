@@ -59942,6 +59942,13 @@ msgstr "Impossibile leggere le cartelle delle mappe. {failure}"
 msgid "The map for this warpath could not be generated."
 msgstr "Impossibile generare la mappa per questa spedizione del Sentiero di guerra."
 
+#. placeholder {0}: formatNumber(featureCount)
+#. placeholder {1}: formatNumber(MANY_FEATURES)
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The map has {0} features. A match gets slow above {1}."
+msgstr "La mappa ha {0} oggetti. Oltre {1} una partita diventa lenta."
+
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "The map has fewer than two start positions."
