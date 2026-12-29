@@ -8,13 +8,15 @@ The question mark beside a field on the Compile page explains it, and names the 
 
 The Compile page and its parts are described in [Compile and decompile maps](mapping-tools.md). To follow a map from start to finish, read [Make a map from start to finish](make-a-map.md).
 
+PyMapConv needs a texture and a heightmap from another program. In coilbox you can also make both on the 3D view, or change the ones you have. Your own files stay as they are. [Shape and paint the ground of a map](sculpt-and-paint.md) shows how.
+
 ## Command line options
 
 | PyMapConv | In coilbox |
 | --- | --- |
 | `-o`, `--outfile`, the map name | Output name in the panel's Output section is the file name of the `.smf` and `.smt`. A new project takes it from Map name. The name players see is Name in Map info, which you fill in yourself. |
-| `-t`, `--intex`, the texture | Main texture in Ground texture, or Texture when you start a new project from image files. Each side must be a multiple of 1024 pixels, as in PyMapConv. |
-| `-a`, `--heightmap`, as a 16 bit PNG at the map's size | Heightmap in Terrain. |
+| `-t`, `--intex`, the texture | Main texture in Ground texture, or Texture when you start a new project from image files. Each side must be a multiple of 1024 pixels, as in PyMapConv. You can paint on it with the Paint tool, or start from a blank map with no texture of your own. |
+| `-a`, `--heightmap`, as a 16 bit PNG at the map's size | Heightmap in Terrain. You can change its heights with the Sculpt, Ramp and Path tools, or start from a blank map with no heightmap of your own. |
 | `-a`, `--heightmap`, as a 16 bit `.raw` file | Heightmap in Terrain takes `.raw` and `.r16` files of 16 bit values, low byte first. |
 | `-a`, `--heightmap`, at the full size of the texture | Heightmap in Terrain takes an image larger than the map needs and shrinks it. Coilbox writes the shrunk copy as `coilbox-height.png` and leaves your file alone. |
 | `--highresheightmapfilter` | Shrink with, under Heightmap, shows when the heightmap needs shrinking. It offers Nearest, Bilinear, Lanczos, Median and Flat steps. Flat steps is PyMapConv's histogram filter. |
@@ -60,6 +62,7 @@ The Compile page and its parts are described in [Compile and decompile maps](map
 
 These have no PyMapConv option, so you may not look for them:
 
+- Raise, lower and paint the ground on the 3D view, and lay rock, sand and a sea bed by the shape of the land. See [What lies on top of what](mapping-tools.md#what-lies-on-top-of-what).
 - Place metal spots, start boxes and features on the 3D view, with symmetry.
 - Write `mapinfo.lua`, `mapoptions.lua`, start boxes and the Zero-K metal layout from the panel.
 - Place points for a game to use, such as oil wells. See [Points](mapping-tools.md#points).

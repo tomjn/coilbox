@@ -31141,7 +31141,7 @@ msgstr "Cómo dibuja la unidad la vista {view}: {modeName}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
+msgid "How the <0>.smt</0> tile texture is compressed. It is a trade-off of file size, speed and quality:<1/>1: none (largest file, fastest build)<2/>2: fast (compares the last N tiles)<3/>3: insane (compares the whole map; smallest, very slow)<4/>4: high quality fast (recommended)"
 msgstr "Cómo se comprime la textura de teselas <0>.smt</0>, un equilibrio entre tamaño de archivo, velocidad y calidad:<1/>1: sin compresión (archivo más grande, compilación más rápida)<2/>2: rápida (compara las últimas N teselas)<3/>3: extrema (compara el mapa entero; la más pequeña, muy lenta)<4/>4: alta calidad rápida (recomendada)"
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx
@@ -36732,7 +36732,7 @@ msgstr "Altura mínima"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Min height ({minHeight}) is at or above max height ({maxHeight}) — the terrain will be flat or inverted. Set min below max."
+msgid "Min height ({minHeight}) is at or above max height ({maxHeight}). The terrain will be flat or inverted. Set min below max."
 msgstr "La altura mínima ({minHeight}) es igual o mayor que la máxima ({maxHeight}), así que el terreno quedará plano o invertido. Pon la mínima por debajo de la máxima."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -51420,6 +51420,12 @@ msgstr "Mar"
 msgid "sea and sand"
 msgstr "mar y arena"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Sea bed"
+msgstr "Fondo marino"
+
 #: src/mapconv/pages/components/ruleText.ts
 #, fuzzy
 msgctxt "rule for the ground"
@@ -51430,12 +51436,6 @@ msgstr "Fondo marino"
 #, fuzzy
 msgid "Sea level"
 msgstr "Nivel del mar"
-
-#: src/mapconv/materialText.ts
-#, fuzzy
-msgctxt "ground texture"
-msgid "Seabed"
-msgstr "Fondo marino"
 
 #: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -57074,7 +57074,7 @@ msgstr "Textura {0}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
+msgid "Texture is {textureWidth} × {textureHeight}px. Each side must be a multiple of 1024. mapcompile will likely reject it."
 msgstr "La textura mide {textureWidth} × {textureHeight} px, y cada lado debe ser múltiplo de 1024. Es probable que mapcompile la rechace."
 
 #: src/lego/pages/components/ExportDrawer.tsx

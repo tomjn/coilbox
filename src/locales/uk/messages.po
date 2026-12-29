@@ -31141,7 +31141,7 @@ msgstr "Як вигляд {view} малює юніт: {modeName}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
+msgid "How the <0>.smt</0> tile texture is compressed. It is a trade-off of file size, speed and quality:<1/>1: none (largest file, fastest build)<2/>2: fast (compares the last N tiles)<3/>3: insane (compares the whole map; smallest, very slow)<4/>4: high quality fast (recommended)"
 msgstr "Як стискається текстура плиток <0>.smt</0> – компроміс між розміром файлу, швидкістю і якістю:<1/>1 – без стиснення (найбільший файл, найшвидша збірка)<2/>2 – швидке (порівнює останні N плиток)<3/>3 – шалене (порівнює всю мапу; найменший файл, дуже повільно)<4/>4 – якісне швидке (рекомендовано)"
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx
@@ -36732,7 +36732,7 @@ msgstr "Мін. висота"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Min height ({minHeight}) is at or above max height ({maxHeight}) — the terrain will be flat or inverted. Set min below max."
+msgid "Min height ({minHeight}) is at or above max height ({maxHeight}). The terrain will be flat or inverted. Set min below max."
 msgstr "Мінімальна висота ({minHeight}) дорівнює максимальній ({maxHeight}) або більша за неї – рельєф буде пласким або перевернутим. Задайте мінімум, менший за максимум."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -51420,6 +51420,12 @@ msgstr "Море"
 msgid "sea and sand"
 msgstr "море й пісок"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Sea bed"
+msgstr "Морське дно"
+
 #: src/mapconv/pages/components/ruleText.ts
 #, fuzzy
 msgctxt "rule for the ground"
@@ -51430,12 +51436,6 @@ msgstr "Морське дно"
 #, fuzzy
 msgid "Sea level"
 msgstr "Рівень моря"
-
-#: src/mapconv/materialText.ts
-#, fuzzy
-msgctxt "ground texture"
-msgid "Seabed"
-msgstr "Морське дно"
 
 #: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -57074,7 +57074,7 @@ msgstr "Текстура {0}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
+msgid "Texture is {textureWidth} × {textureHeight}px. Each side must be a multiple of 1024. mapcompile will likely reject it."
 msgstr "Текстура має розмір {textureWidth} × {textureHeight} пікс. – кожна сторона має бути кратною 1024. Найімовірніше, mapcompile її відхилить."
 
 #: src/lego/pages/components/ExportDrawer.tsx

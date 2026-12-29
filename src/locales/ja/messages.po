@@ -31141,7 +31141,7 @@ msgstr "{view}ビューでのユニットの表示: {modeName}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
+msgid "How the <0>.smt</0> tile texture is compressed. It is a trade-off of file size, speed and quality:<1/>1: none (largest file, fastest build)<2/>2: fast (compares the last N tiles)<3/>3: insane (compares the whole map; smallest, very slow)<4/>4: high quality fast (recommended)"
 msgstr "<0>.smt</0> タイルテクスチャの圧縮方法。ファイルサイズ、速度、品質のトレードオフです：<1/>1 — なし（ファイル最大、ビルド最速）<2/>2 — 高速（直近 N 個のタイルを比較）<3/>3 — 最高圧縮（マップ全体を比較。最小、非常に遅い）<4/>4 — 高品質・高速（推奨）"
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx
@@ -36732,7 +36732,7 @@ msgstr "最小高さ"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Min height ({minHeight}) is at or above max height ({maxHeight}) — the terrain will be flat or inverted. Set min below max."
+msgid "Min height ({minHeight}) is at or above max height ({maxHeight}). The terrain will be flat or inverted. Set min below max."
 msgstr "最小高さ（{minHeight}）が最大高さ（{maxHeight}）以上です — 地形が平らになるか反転します。最小値を最大値より小さくしてください。"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -51420,6 +51420,12 @@ msgstr "海"
 msgid "sea and sand"
 msgstr "海と砂"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Sea bed"
+msgstr "海底"
+
 #: src/mapconv/pages/components/ruleText.ts
 #, fuzzy
 msgctxt "rule for the ground"
@@ -51430,12 +51436,6 @@ msgstr "海底"
 #, fuzzy
 msgid "Sea level"
 msgstr "海面の高さ"
-
-#: src/mapconv/materialText.ts
-#, fuzzy
-msgctxt "ground texture"
-msgid "Seabed"
-msgstr "海底"
 
 #: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -57074,7 +57074,7 @@ msgstr "テクスチャ {0}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
+msgid "Texture is {textureWidth} × {textureHeight}px. Each side must be a multiple of 1024. mapcompile will likely reject it."
 msgstr "テクスチャは {textureWidth} × {textureHeight}px です — 各辺は 1024 の倍数にしてください。mapcompile で拒否される可能性が高いです。"
 
 #: src/lego/pages/components/ExportDrawer.tsx

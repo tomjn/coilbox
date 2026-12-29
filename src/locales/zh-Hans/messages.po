@@ -31141,7 +31141,7 @@ msgstr "{view}视图的单位显示方式：{modeName}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
+msgid "How the <0>.smt</0> tile texture is compressed. It is a trade-off of file size, speed and quality:<1/>1: none (largest file, fastest build)<2/>2: fast (compares the last N tiles)<3/>3: insane (compares the whole map; smallest, very slow)<4/>4: high quality fast (recommended)"
 msgstr "<0>.smt</0> 图块纹理的压缩方式，需在文件大小、速度和质量之间权衡：<1/>1 — 不压缩（文件最大，构建最快）<2/>2 — 快速（比较最近 N 个图块）<3/>3 — 极致（比较整张地图，文件最小，非常慢）<4/>4 — 高质量快速（推荐）"
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx
@@ -36732,7 +36732,7 @@ msgstr "最小高度"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Min height ({minHeight}) is at or above max height ({maxHeight}) — the terrain will be flat or inverted. Set min below max."
+msgid "Min height ({minHeight}) is at or above max height ({maxHeight}). The terrain will be flat or inverted. Set min below max."
 msgstr "最小高度（{minHeight}）大于或等于最大高度（{maxHeight}），地形会变平或倒置。请将最小值设得低于最大值。"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -51420,6 +51420,12 @@ msgstr "海"
 msgid "sea and sand"
 msgstr "海与沙"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Sea bed"
+msgstr "海床"
+
 #: src/mapconv/pages/components/ruleText.ts
 #, fuzzy
 msgctxt "rule for the ground"
@@ -51430,12 +51436,6 @@ msgstr "海床"
 #, fuzzy
 msgid "Sea level"
 msgstr "海平面"
-
-#: src/mapconv/materialText.ts
-#, fuzzy
-msgctxt "ground texture"
-msgid "Seabed"
-msgstr "海床"
 
 #: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -57074,7 +57074,7 @@ msgstr "纹理 {0}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
+msgid "Texture is {textureWidth} × {textureHeight}px. Each side must be a multiple of 1024. mapcompile will likely reject it."
 msgstr "纹理为 {textureWidth} × {textureHeight}px，每边都必须是 1024 的倍数。mapcompile 可能会拒绝它。"
 
 #: src/lego/pages/components/ExportDrawer.tsx

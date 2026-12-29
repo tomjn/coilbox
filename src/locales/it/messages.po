@@ -31141,7 +31141,7 @@ msgstr "Come la vista {view} disegna l’unità: {modeName}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
+msgid "How the <0>.smt</0> tile texture is compressed. It is a trade-off of file size, speed and quality:<1/>1: none (largest file, fastest build)<2/>2: fast (compares the last N tiles)<3/>3: insane (compares the whole map; smallest, very slow)<4/>4: high quality fast (recommended)"
 msgstr "Come viene compressa la texture a tessere <0>.smt</0>, un compromesso tra dimensione del file, velocità e qualità:<1/>1: nessuna (file più grande, build più veloce)<2/>2: veloce (confronta le ultime N tessere)<3/>3: estrema (confronta l’intera mappa, più piccolo, molto lento)<4/>4: alta qualità veloce (consigliato)"
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx
@@ -36732,7 +36732,7 @@ msgstr "Altezza min"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Min height ({minHeight}) is at or above max height ({maxHeight}) — the terrain will be flat or inverted. Set min below max."
+msgid "Min height ({minHeight}) is at or above max height ({maxHeight}). The terrain will be flat or inverted. Set min below max."
 msgstr "L’altezza min ({minHeight}) è uguale o superiore all’altezza max ({maxHeight}): il terreno sarà piatto o invertito. Imposta il min sotto il max."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -51420,6 +51420,12 @@ msgstr "Mare"
 msgid "sea and sand"
 msgstr "mare e sabbia"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Sea bed"
+msgstr "Fondale"
+
 #: src/mapconv/pages/components/ruleText.ts
 #, fuzzy
 msgctxt "rule for the ground"
@@ -51430,12 +51436,6 @@ msgstr "Fondale"
 #, fuzzy
 msgid "Sea level"
 msgstr "Livello del mare"
-
-#: src/mapconv/materialText.ts
-#, fuzzy
-msgctxt "ground texture"
-msgid "Seabed"
-msgstr "Fondale"
 
 #: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -57074,7 +57074,7 @@ msgstr "Texture {0}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
+msgid "Texture is {textureWidth} × {textureHeight}px. Each side must be a multiple of 1024. mapcompile will likely reject it."
 msgstr "La texture è di {textureWidth} × {textureHeight}px: ogni lato deve essere un multiplo di 1024. Probabilmente mapcompile la rifiuterà."
 
 #: src/lego/pages/components/ExportDrawer.tsx

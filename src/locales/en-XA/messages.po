@@ -25272,7 +25272,7 @@ msgid "How the {view} view draws the unit: {modeName}"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
-msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
+msgid "How the <0>.smt</0> tile texture is compressed. It is a trade-off of file size, speed and quality:<1/>1: none (largest file, fastest build)<2/>2: fast (compares the last N tiles)<3/>3: insane (compares the whole map; smallest, very slow)<4/>4: high quality fast (recommended)"
 msgstr ""
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx
@@ -29818,7 +29818,7 @@ msgid "Min height"
 msgstr ""
 
 #: src/mapconv/problems.ts
-msgid "Min height ({minHeight}) is at or above max height ({maxHeight}) — the terrain will be flat or inverted. Set min below max."
+msgid "Min height ({minHeight}) is at or above max height ({maxHeight}). The terrain will be flat or inverted. Set min below max."
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -41741,6 +41741,11 @@ msgstr ""
 msgid "sea and sand"
 msgstr ""
 
+#: src/mapconv/materialText.ts
+msgctxt "ground texture"
+msgid "Sea bed"
+msgstr ""
+
 #: src/mapconv/pages/components/ruleText.ts
 msgctxt "rule for the ground"
 msgid "Sea bed"
@@ -41748,11 +41753,6 @@ msgstr ""
 
 #: src/mapconv/pages/components/SeaLevelControl.tsx
 msgid "Sea level"
-msgstr ""
-
-#: src/mapconv/materialText.ts
-msgctxt "ground texture"
-msgid "Seabed"
 msgstr ""
 
 #: src/lego/pages/components/Inventory.tsx
@@ -46330,7 +46330,7 @@ msgid "Texture {0}"
 msgstr ""
 
 #: src/mapconv/problems.ts
-msgid "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
+msgid "Texture is {textureWidth} × {textureHeight}px. Each side must be a multiple of 1024. mapcompile will likely reject it."
 msgstr ""
 
 #: src/lego/pages/components/ExportDrawer.tsx

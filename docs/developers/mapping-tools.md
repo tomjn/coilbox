@@ -4,7 +4,7 @@ Mapping tools is where you make a map for the engine. You start a project, shape
 
 Coilbox compiles maps with SpringMapConvNG, which comes with coilbox, so there is nothing else to install.
 
-This page says what each part of the tools is for and what it writes. To follow one map from start to finish, read [Make a map from start to finish](make-a-map.md). To start from a Total Annihilation or TA: Kingdoms map, read [Turn a Total Annihilation map into a Recoil map](import-ta-map.md). If you use PyMapConv today, [Coming from PyMapConv](from-pymapconv.md) says where each of its options is in coilbox. The detail of the map format belongs to the engine's own guides, listed under [Map making guides](#map-making-guides) at the end.
+This page says what each part of the tools is for and what it writes. To follow one map from start to finish, read [Make a map from start to finish](make-a-map.md). To make the ground of a map in coilbox, read [Shape and paint the ground of a map](sculpt-and-paint.md). To start from a Total Annihilation or TA: Kingdoms map, read [Turn a Total Annihilation map into a Recoil map](import-ta-map.md). If you use PyMapConv today, [Coming from PyMapConv](from-pymapconv.md) says where each of its options is in coilbox. The detail of the map format belongs to the engine's own guides, listed under [Map making guides](#map-making-guides) at the end.
 
 ## Turn on Mapping tools
 
@@ -25,7 +25,7 @@ At the top:
 - Create from existing map picks one of your installed maps and opens it on the Decompile page, ready to take apart.
 - Open from folder adds a map folder you already have, such as a `.sdd`.
 
-Each card shows a picture of the map, its name and its folder. The picture is the map as you last compiled it. Before the first compile it is the ground picture, without the terrain tiles and patches you placed.
+Each card shows a picture of the map, its name and its folder. The picture is the map as you last compiled it. Before the first compile it is the ground picture, without anything that you placed or painted on it.
 
 - Open opens the map on the Compile page, with the options you used last time.
 - Folder opens the project's folder on your computer.
@@ -120,6 +120,102 @@ Tiles, Patches, Ramp, Path, Metal, Points, Features and Start boxes work alike:
 
 Undo and redo at the top of the rail take back what you did with the tools. Ctrl+Z and Ctrl+Shift+Z do the same. On a Mac, use Cmd. Min height, Max height and the Sea level slider are not part of undo.
 
+### What lies on top of what
+
+The ground is made of parts that lie on each other. You can work on them in any order, and each stays in its place. For what the ground looks like, the order from the bottom to the top is:
+
+1. Your ground picture.
+2. The material that covers the whole map, from [Materials](#materials).
+3. [Automatic ground](#automatic-ground), with Sea bed lowest, then Shore, then Slopes.
+4. [Terrain tiles](#tiles).
+5. The colour from Paint the sea floor, under [Sky and light](#the-panel).
+6. [Patches](#patches), as they are in their list.
+7. The materials of [ramps](#ramps) and [paths](#paths), as they are in their list.
+8. What you [paint](#paint) by hand.
+9. The marks at metal spots, vents and points.
+
+So paint covers a road, and Erase shows the road again. A tile covers rock from Automatic ground, but you can paint on the tile.
+
+The height of the ground has an order too:
+
+1. Your heightmap, or level ground at Min height if you have none.
+2. Terrain tiles.
+3. Patches that have a heightmap.
+4. What you [sculpt](#sculpt).
+5. Ramps and paths.
+
+So sculpting does not show under a ramp. If you move a tile or a patch, what you sculpted and painted stays where it is on the map.
+
+Compile puts all of this into copies, whose names start with `coilbox-`, and leaves your own ground picture and heightmap as they are. If any of the parts 2 to 8 is on the map, Compile does not use your mip levels, because they show the ground without it.
+
+### Tiles
+
+The Tiles tool builds the ground from [terrain tiles](../reference/terrain-tiles.md), squares of ready made ground. Choose a tile in the panel, then click the map to place it. To follow one map from an empty project to a match, read [Build a map from terrain tiles](map-from-tiles.md).
+
+![The Tiles panel with a plateau selected on the map. Under the list of tiles are the X, Z and Height of the plateau and the buttons to turn, order and delete it, then Fill the map.](/screenshots/map-from-tiles/09-selected-tile.jpg)
+
+#### Tile sets
+
+The list at the top of the panel chooses the tile set. Temperate comes with coilbox. The buttons beside it are Blend joins, Cut a tile and, with three dots, the options of the set. Hold the pointer over a button to see its name. The options also show the licence of the tiles:
+
+- Make tiles from Total Annihilation makes sets from your own copy of the game, or from a pack of terrain sections that somebody made for it.
+- Add tile set adds a set from a zip.
+- Save set as a zip saves Temperate, or a set you cut yourself, to share.
+- Remove takes a set out of the list. Temperate cannot be removed.
+
+A project keeps its own copy of each tile it uses. Removing a set does not change your maps, and In this project in the list still has the tiles.
+
+#### Place, move and turn
+
+- A tile snaps to a grid of 128 elmos. It stays in hand after you place it, so the next click places another one. Click where the same tile already lies, turned the same way and at the same height, and no second one is added.
+- Press Escape to put the tile down. The one you placed last is then selected, and the panel shows its place and height. You can also select the cross beside its name.
+- With no tile in hand, click a tile to select it. Shift and drag selects several. Drag to move them, or use the arrow keys. Delete removes them. If you drag a tile, or a box round several, with one in hand, coilbox puts that one down.
+- The first four buttons under the list turn and mirror the tile in hand, or the selected tiles. `[` and `]` turn them as well. A warning sign appears when light painted into the picture now comes from the wrong side.
+- Where two tiles overlap, Bring to front and Send to back choose which one shows. They are the buttons with an arrow up and an arrow down.
+- With a symmetry set and Mirror what I place turned on, the copies follow every change.
+
+If you placed tiles before you set a symmetry, use Make symmetric to copy those of one side to the others.
+
+#### Height
+
+A tile goes in at the height where its edges meet the tiles beside it, and the preview under the pointer shows it there. To build a second level, raise one tile and place the next ones beside it. A tile goes in at the height stored in its set when:
+
+- No other tile is beside it. Your own ground does not count, and ground from Fill the map counts only when no other tile is beside the new one.
+- The tiles beside it need different heights. The joins that do not fit are then marked on the map.
+- Meeting them would put some of its land under water, or lift its seabed out. A coast beside raised ground therefore stays at the water.
+
+Moving or turning a tile does not change its height. Select one tile to type its Height, or select Match height to raise or lower it to meet the tiles beside it. Where those need different heights, Match height goes by the one it shares the longest edge with. With several tiles selected, Raise by moves them all up, or down with a number below 0.
+
+#### Tiles that fit
+
+With no tile in hand, click an empty place beside a tile. The panel then lists the tiles under Fits here, Nearly fits and Other tiles. The one you choose is turned the way it fits.
+
+A pink line on the map marks a join that does not fit, and the list of problems counts them. Blend joins smooths the ground over at each join, up to the width you choose there. Turned off, a dotted yellow line marks each join that nearly fits. A red outline with a cross marks a tile that coilbox cannot read.
+
+#### Fill the map
+
+Fill the map covers the whole map with the tile you chose and the others of its kind, under the tiles you placed. All the edges of the tile must be at one height. With a symmetry set and Mirror what I place turned on, the ground of one side is the mirror image or the turned copy of the other. Turn it off to fill the map without that. Filled ground counts as empty when you look for tiles that fit.
+
+#### Match map
+
+Match map gives the map the light, sky and water that the tiles were made for. It shows only for a set that says what those are, such as one made from Total Annihilation. Tiles with a painted sea need it to look right.
+
+#### Cut a tile
+
+Cut a tile makes a tile from the map you have open. To make and share a whole set, read [Make a tile set](make-a-tile-set.md). Select Cut a tile, then drag a square on the map. A panel opens with the piece. It has the ground as you see it, with its patches, ramps and paths and all that you sculpted and painted:
+
+- Tile set is the set it goes in, or New set.
+- World is the kind of land, such as Temperate.
+- Sea shows when the square has ground under water on a map with a painted sea, and says what kind it is, or None.
+- Base height is the height the tile is placed by.
+- Level the edges brings the edges to one height, over the width you choose.
+- Include features keeps the trees, rocks and vents of the piece. Features that only this map has come too, with their models and pictures, and show on every map you place the tile on. The trees and rocks of a map imported from Total Annihilation or TA: Kingdoms come with what they turn into. A tree burns as it does on the imported map, but without flames. The panel counts those that cannot be copied: features with a `.3do` model, and features with a file that is missing or damaged.
+- Light painted into the picture says that the picture has shadows in it.
+
+For Sea, choose the kind that the ground shows, and Compile paints the tile for the water of each map you place it on. Choose None for your own bare ground, which was not painted for the water. The tile then keeps the colours that Compile writes there, and looks as that ground would in the water of the other map. If a tile or a patch with a painted sea is in the same square, it stays painted for the map you cut it from.
+
+A tile has no metal spots and no points.
+
 ### Patches
 
 A patch is a picture of your own on part of the ground, such as a road or a repainted crater. It works on any map project. On its own it changes only how the ground looks, and with a heightmap it changes the height of the ground too.
@@ -134,13 +230,11 @@ To change the height of the ground too, select the patch and then Add heightmap.
 
 If a patch goes above Max height or below Min height, Compile makes the map's range wider and leaves your fields as they are. The rest of the ground stays as high as it was. Compile writes the heights to `coilbox-patches-height.png`.
 
-The panel lists the patches with the top one first. The arrows beside a patch move it up or down. Every patch lies over every terrain tile, and marks at metal spots, vents and points are drawn over the patches.
+The panel lists the patches with the top one first. The arrows beside a patch move it up or down. See [What lies on top of what](#what-lies-on-top-of-what) for the rest of the ground.
 
 On a map imported from Total Annihilation the picture on the sea floor is painted for the map's water. Coilbox paints a patch for it too, so it looks like your picture on both sides of the shore. A very bright picture in deep water comes out darker, because the floor cannot be brighter than white. Where a patch with a heightmap raises or lowers a painted sea floor, your own ground keeps the paint of its old depth. You can see that where the patch fades out.
 
-A picture with more pixels than the map's ground picture is refused, because no more than that can show. Coilbox keeps a copy of each picture in `.patches/` in the project folder, which is not part of the map's package. If you delete a patch, its copy stays until you next open the project, so that undo works. Compile writes the ground with the patches to `coilbox-patches-ground.png` and leaves your own files as they are. It does not use your mip levels on a map with patches, because they do not show them.
-
-Cut a tile takes the ground with its patches, as you see it.
+A picture with more pixels than the map's ground picture is refused, because no more than that can show. Coilbox keeps a copy of each picture in `.patches/` in the project folder, which is not part of the map's package. If you delete a patch, its copy stays until you next open the project, so that undo works. Compile writes the ground with the patches to `coilbox-patches-ground.png`.
 
 ### Sculpt
 
@@ -162,17 +256,15 @@ The ground moves most in the middle of the brush and not at all at its edge. It 
 
 One stroke, from when you press the button until you let go, is one step for undo. Press Escape during a stroke to give it up. Clear sculpting takes away everything you sculpted, and undo brings it back.
 
-What you sculpt lies over the terrain tiles and the patches. If you move a tile or a patch, the sculpting stays where it is on the map, and raises or lowers whatever is under it now. The Sea level slider moves it with the rest of the ground.
+If you move a tile or a patch, the sculpting [stays where it is](#what-lies-on-top-of-what) and raises or lowers whatever is under it now. The Sea level slider moves it with the rest of the ground.
 
-With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetry), and by a Ring and a Mirror at an angle too. Where the brush reaches over the axis the ground does not move faster. In a copy the shape of the brush is mirrored or turned as the ground there is.
+With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetry). Where the brush reaches over the axis the ground does not move faster. In a copy the shape of the brush is mirrored or turned as the ground there is.
 
 Paint as well lays a [material](#materials) on the ground that you sculpt, such as rock on a cliff as you raise it. Turn it on in the panel and select the material in the list below it. The Paint tool then has the same one selected. The material is there most in the middle of the brush, as much as the Strength says, and fades out to the edge. It does not grow while you hold the button, as the ground does. The heights and the paint of one stroke are one step for undo. Clear sculpting leaves the paint. Erase it with the [Paint](#paint) tool.
 
-The sculpting goes with the ground when you use [Map size](#make-the-map-larger-or-smaller), also onto a copy of the map. On ground that you cut off it goes, and it does not come back if you add ground there later. [Make symmetric](#symmetry) copies it with the heights of the side you keep. One undo brings back all of it.
-
 [Ramps](#ramps) and [paths](#paths) lie over what you sculpt. The panel says so when a stroke goes under one that sets the height of the ground. A path on Raise or lower does not, so the stroke still shows there.
 
-Coilbox keeps the sculpting in `.strokes/` in the project folder, which is not part of the map's package. Compile puts it in the map, and leaves your own heightmap as it is.
+Coilbox keeps what you sculpt and paint in `.strokes/` in the project folder, which is not part of the map's package.
 
 #### Brush shapes
 
@@ -213,15 +305,15 @@ Below 100 the material mixes with what is there. Holding the brush still or cros
 
 Erase takes paint away with the same brush, and the ground under it shows again.
 
-One stroke is one step for undo. Press Escape during a stroke to give it up. With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetry), and by a Ring and a Mirror at an angle too.
+One stroke is one step for undo. Press Escape during a stroke to give it up. With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetry).
 
-Paint lies over your ground picture, the cover from Materials, [Automatic ground](#automatic-ground), terrain tiles, a painted sea floor, patches and the materials of ramps and paths. Marks at metal spots, vents and points stay on top. It stays where it is on the map when you move a tile or a patch under it. It goes with the ground when you use [Map size](#make-the-map-larger-or-smaller), also onto a copy of the map. On ground that you cut off it goes, and it does not come back if you add ground there later. [Make symmetric](#symmetry) copies the paint of the side you keep. One undo brings back all of it.
+Paint lies over everything else on the ground but the marks, and stays where it is when you move a tile or a patch under it. See [What lies on top of what](#what-lies-on-top-of-what).
 
 Keep a rule off and Let it back in work on [Automatic ground](#keep-a-rule-off) with the same brush.
 
 If you change the Tile size, the Angle or the Ground detail of a material, all ground that is painted with it changes. A map can be painted with 16 materials, and those of ramps and paths count too. After that the lists have only those.
 
-A hard edge is 4 elmos soft, because paint is kept for every 4 elmos. Coilbox keeps it in `.strokes/` in the project folder, which is not part of the map's package. Compile paints a copy of your ground picture, at one pixel for each elmo, and leaves your own as it is. It does not use your mip levels then. [Ground detail](#the-panel) follows the paint too, unless you brought a distribution of your own.
+A hard edge is 4 elmos soft, because paint is kept for every 4 elmos. [Ground detail](#the-panel) follows the paint too, unless you brought a distribution of your own.
 
 ### Ramps
 
@@ -237,7 +329,7 @@ Material is what the middle is made of, such as sand for a road. Side material i
 
 To see whether a unit can use the ramp, turn on [Passable](#layers) and pick the kind of unit. The layer follows while you drag.
 
-A ramp stays a ramp, so you can change it at any time. When you move or delete one, the ground that it no longer covers goes back to what it was. Ramps lie over the terrain tiles, the patches and what you sculpted. The panel lists them with the top one first, and the arrows beside a ramp move it up or down. Each ramp and each copy gets a name with a number when it is made, and keeps it when you move it in the list.
+A ramp stays a ramp, so you can change it at any time. When you move or delete one, the ground that it no longer covers goes back to what it was. The panel lists the ramps and paths with the top one first, and the arrows beside a ramp move it up or down. Each ramp and each copy gets a name with a number when it is made, and keeps it when you move it in the list.
 
 A ramp stops at Min height and Max height, and the panel says when it does. The Sea level slider moves the heights of ramps with the rest of the map.
 
@@ -433,74 +525,6 @@ Each box has a Long name and a Short name. Select Add start point, then click in
 - Write the Zero-K start box file writes `mapconfig/map_startboxes.lua`.
 - Copy as SPADS commands copies the boxes as `!addbox` commands to paste into a battle room. SPADS takes only rectangles, so any other shape is copied as the smallest rectangle around it.
 
-### Tiles
-
-The Tiles tool builds the ground from [terrain tiles](../reference/terrain-tiles.md), squares of ready made ground. Choose a tile in the panel, then click the map to place it. To follow one map from an empty project to a match, read [Build a map from terrain tiles](map-from-tiles.md).
-
-![The Tiles panel with a plateau selected on the map. Under the list of tiles are the X, Z and Height of the plateau and the buttons to turn, order and delete it, then Fill the map.](/screenshots/map-from-tiles/09-selected-tile.jpg)
-
-#### Tile sets
-
-The list at the top of the panel chooses the tile set. Temperate comes with coilbox. The buttons beside it are Blend joins, Cut a tile and, with three dots, the options of the set. Hold the pointer over a button to see its name. The options also show the licence of the tiles:
-
-- Make tiles from Total Annihilation makes sets from your own copy of the game, or from a pack of terrain sections that somebody made for it.
-- Add tile set adds a set from a zip.
-- Save set as a zip saves Temperate, or a set you cut yourself, to share.
-- Remove takes a set out of the list. Temperate cannot be removed.
-
-A project keeps its own copy of each tile it uses. Removing a set does not change your maps, and In this project in the list still has the tiles.
-
-#### Place, move and turn
-
-- A tile snaps to a grid of 128 elmos. It stays in hand after you place it, so the next click places another one. Click where the same tile already lies, turned the same way and at the same height, and no second one is added.
-- Press Escape to put the tile down. The one you placed last is then selected, and the panel shows its place and height. You can also select the cross beside its name.
-- With no tile in hand, click a tile to select it. Shift and drag selects several. Drag to move them, or use the arrow keys. Delete removes them. If you drag a tile, or a box round several, with one in hand, coilbox puts that one down.
-- The first four buttons under the list turn and mirror the tile in hand, or the selected tiles. `[` and `]` turn them as well. A warning sign appears when light painted into the picture now comes from the wrong side.
-- Where two tiles overlap, Bring to front and Send to back choose which one shows. They are the buttons with an arrow up and an arrow down.
-- With a symmetry set and Mirror what I place turned on, the copies follow every change.
-
-If you placed tiles before you set a symmetry, use Make symmetric to copy those of one side to the others.
-
-#### Height
-
-A tile goes in at the height where its edges meet the tiles beside it, and the preview under the pointer shows it there. To build a second level, raise one tile and place the next ones beside it. A tile goes in at the height stored in its set when:
-
-- No other tile is beside it. Your own ground does not count, and ground from Fill the map counts only when no other tile is beside the new one.
-- The tiles beside it need different heights. The joins that do not fit are then marked on the map.
-- Meeting them would put some of its land under water, or lift its seabed out. A coast beside raised ground therefore stays at the water.
-
-Moving or turning a tile does not change its height. Select one tile to type its Height, or select Match height to raise or lower it to meet the tiles beside it. Where those need different heights, Match height goes by the one it shares the longest edge with. With several tiles selected, Raise by moves them all up, or down with a number below 0.
-
-#### Tiles that fit
-
-With no tile in hand, click an empty place beside a tile. The panel then lists the tiles under Fits here, Nearly fits and Other tiles. The one you choose is turned the way it fits.
-
-A pink line on the map marks a join that does not fit, and the list of problems counts them. Blend joins smooths the ground over at each join, up to the width you choose there. Turned off, a dotted yellow line marks each join that nearly fits. A red outline with a cross marks a tile that coilbox cannot read.
-
-#### Fill the map
-
-Fill the map covers the whole map with the tile you chose and the others of its kind, under the tiles you placed. All the edges of the tile must be at one height. With a symmetry set and Mirror what I place turned on, the ground of one side is the mirror image or the turned copy of the other. Turn it off to fill the map without that. Filled ground counts as empty when you look for tiles that fit.
-
-#### Match map
-
-Match map gives the map the light, sky and water that the tiles were made for. It shows only for a set that says what those are, such as one made from Total Annihilation. Tiles with a painted sea need it to look right.
-
-#### Cut a tile
-
-Cut a tile makes a tile from the map you have open. To make and share a whole set, read [Make a tile set](make-a-tile-set.md). Select Cut a tile, then drag a square on the map. A panel opens with the piece:
-
-- Tile set is the set it goes in, or New set.
-- World is the kind of land, such as Temperate.
-- Sea shows when the square has ground under water on a map with a painted sea, and says what kind it is, or None.
-- Base height is the height the tile is placed by.
-- Level the edges brings the edges to one height, over the width you choose.
-- Include features keeps the trees, rocks and vents of the piece. Features that only this map has come too, with their models and pictures, and show on every map you place the tile on. The trees and rocks of a map imported from Total Annihilation or TA: Kingdoms come with what they turn into. A tree burns as it does on the imported map, but without flames. The panel counts those that cannot be copied: features with a `.3do` model, and features with a file that is missing or damaged.
-- Light painted into the picture says that the picture has shadows in it.
-
-For Sea, choose the kind that the ground shows, and Compile paints the tile for the water of each map you place it on. Choose None for your own bare ground, which was not painted for the water. The tile then keeps the colours that Compile writes there, and looks as that ground would in the water of the other map. If a tile or a patch with a painted sea is in the same square, it stays painted for the map you cut it from.
-
-A tile has no metal spots and no points.
-
 ### Layers
 
 The layer switches colour the ground to show what the map holds. Each one shows a count or a key in its tooltip. When there is no room for their names they are icons, and the tooltip has the name.
@@ -539,7 +563,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
   - It covers the floor of terrain tiles too, but not a sea that is in a tile's own picture. Patches stay on top.
   - Turn it on for an imported lava map and pick Gelidus to make the lava into an icy sea.
   - Steep floor comes out darker, because the engine shades it. Coilbox does not change your heights to prevent that.
-  - Compile writes the painted ground to `coilbox-sea-ground.png` in the project's folder and leaves your own picture as it is. It does not use your mip levels then. It needs the heightmap, Min height and Max height to know what is under water, and paints nothing without them.
+  - Compile writes the painted ground to `coilbox-sea-ground.png` in the project's folder. It needs the heightmap, Min height and Max height to know what is under water, and paints nothing without them.
   - If you change Water so that its floor cannot be painted, such as a Water opacity of 1 or less, nothing is painted and you cannot turn it on or off.
 - No fog in Sky and light puts the fog further off than the engine draws. Turn it off to get your own fog back. Once you have left the page, you get the fog in `mapinfo.lua`, or the engine's own if that has none. Fog colour still counts with no fog, because the engine mixes it into the sky and into the sea past the map's edge.
 - Map options are the settings a host can change before a match, written to `mapoptions.lua`.
@@ -556,69 +580,30 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 
 Select the question mark beside a field to read what it does. Many also have Learn more, which opens the matching page of the Spring mapping wiki, and name the option that the compiler has for the field.
 
-### Materials
+### Symmetry
 
-A material is a small picture that repeats over the ground. Coilbox has eight: Grass, Dry grass, Soil, Sand, Rock, Snow, Seabed and Metal. You can add pictures of your own.
+Pick the symmetry under Symmetry: Left to right, Top to bottom, both of those at once, the two diagonals, Half turn, Quarter turn, Mirror at an angle or Ring. The diagonals and Quarter turn need a square map. The stage draws the axis as a dashed blue line, or as a dashed ring at the middle for a turn.
 
-To cover the ground with one:
+With Mirror what I place on, the Tiles, Patches, Ramp, Path, Metal, Points, Features and Start boxes tools put a copy on the other side of everything you place, move or delete. The Sculpt and Paint tools do the same to the ground on the other side. The copy of a point starts with the same value and kind. If you change either later, only the point you selected changes. A tile or a patch that reaches over the axis gets no copy. A ramp or a path that reaches over it does. With Left to right and top to bottom, a tile or a patch that reaches over a single axis gets a copy across the other, and only one that reaches over both gets none. Cut a tile takes only the square you drag. The copies of what is selected have a dashed line round them, so you can see what else will change.
 
-1. Open Materials in the panel.
-2. Choose a material under Cover the whole map. The 3D view shows it at once.
+Mirror at an angle is for two sides that face each other across a slant, such as a river that does not follow an edge of the map. The line goes through the middle and works on a map of any shape. Type the Angle in degrees, clockwise from a line that runs from top to bottom. 45 runs from the top right to the bottom left, and 90 from left to right. Decimals such as 22.5 work too. With the Select tool you can also drag either end of the line on the 3D view, which turns it by whole degrees. Press Escape during the drag to put it back. Turning the line does not move what you have placed, so copies you made before stay where they were and no longer change together.
 
-The cover stays until you choose another one or None. It goes over your ground picture and under everything else: [Automatic ground](#automatic-ground), terrain tiles, a painted sea floor, patches and marks. A part of your picture that is clear, so that the map has a hole there, stays a hole.
+Ring is for a map with 3 sides, or with 5 or more, and works on a map of any shape. Type the number of Sides, from 3 to 255. The map is divided into that many equal slices round its middle, and the 3D view draws the lines between them. Each slice has a number, counted clockwise from north. When you zoom out too far for all the numbers to fit, some of them are hidden.
 
-Select a material in the list to change it:
+With Mirror what I place on, what you put in one slice of a ring gets a copy in each of the others, turned to match. The rest is the same for a ring and for a mirror at an angle:
 
-- Tile size is how many elmos of ground the picture's width covers. One pixel of the ground picture is one elmo, so a picture 512 pixels wide is sharpest at 512.
-- Angle turns it clockwise, in degrees, as seen from above with north up.
-- Ground detail is the kind of detail that goes with it: rock, pebbles, ground or shore. It counts where the material covers the map, is painted, or is that of a ramp or path.
+- A copy that would be outside the map is left out, as happens near the corners. For a start box that is when any of its corners would be outside, and for a patch, a ramp or a path when its middle would be. The panel says how many copies are left out.
+- If you move something so that a copy would leave the map, that copy goes. It comes back when you move the thing to where the copy fits again. All the copies of a metal spot, point or feature are then made again, so an amount, value or kind that you gave one of them alone is lost. Undo brings it back. A start box that comes back is the last in the list.
+- Terrain tiles turn only by quarter turns, so they get no copies in a ring. Fill the map covers the map as it does with no symmetry. Across a line they get copies at 0, 45, 90 and 135 degrees only, and only a copy that is wholly on the map is placed.
+- Make symmetric keeps one slice of a ring and turns it into the others. Of a line it keeps one side and mirrors it onto the other.
 
-The first picture always starts at the north west corner of the map. If you add ground at the west or the north side, the pattern moves on your old ground.
+For 2 sides use Half turn, and for 4 sides on a square map use Quarter turn.
 
-Add material takes a PNG, BMP, TGA, JPEG or TIFF. It works best with a picture made to repeat, because the edges of any other one show as lines. A picture with more pixels than the map's ground picture is refused. Remove takes one that you added out of the list. If it covers the map, is painted on it or is that of a ramp or path, coilbox asks which material goes in its place.
+Make symmetric copies one side of the map onto the other, or one quarter onto the other three. Choose the Side to keep and a Blend width to soften the join, and the stage shows a preview. Keep writes mirrored copies of the source images, with `-sym` in their names, and mirrors what you have placed. Cancel throws the preview away.
 
-Coilbox keeps a copy of each material that you use, add or change in `.materials/` in the project folder, which is not part of the map's package. So you can move the project to another computer, and a later coilbox with another Sand does not change your map. A copy that you no longer use stays until you next open the project, so that undo works. If a copy that shows on the map cannot be read, the problems list names it and Compile stops.
+With Ring, choose the Slice to keep by its number in the 3D view. With Mirror at an angle, choose the Side to keep by the compass direction nearest to it. The heights and the colours are turned or mirrored with it, so they come out a little softer in the parts that are replaced. The type map, the grass map and your paint keep their exact values. Ground in the corners can have no match, because its place in the part you keep would be outside the map. That ground stays as it is, with what stands on it. Terrain tiles all stay where they are, unless the line is at 0, 45, 90 or 135 degrees. A metal spot, point, feature or start position on the line itself stays, whichever side you keep.
 
-Compile writes the covered ground to `coilbox-materials-ground.png` and leaves your own picture as it is. It does not use your mip levels on a covered map, because they show the ground without the cover.
-
-### Automatic ground
-
-Automatic ground lays materials by the shape of the land. It has three rules, under Automatic ground in the panel. Each has a switch, a material and its own numbers, but for Sea bed, which has no numbers.
-
-| Rule | Where it lays its material | Material at first |
-|---|---|---|
-| Slopes | On steep ground | Rock |
-| Shore | On both sides of the waterline | Sand |
-| Sea bed | Under water | Seabed |
-
-All three are on in a new Blank map. They are off in any other project until you turn them on. The rules need a Min height and a Max height under Terrain, because they go by the height above the water.
-
-Slopes has two angles, from 0 for level ground to 90:
-
-- Starts at is where the material begins to show. It is 30 at first.
-- Full at is where nothing else shows. It is 40 at first. The further the two are apart, the softer the edge.
-
-Shore has four numbers:
-
-- On land and Into the water are how far it reaches from the waterline along the ground, in elmos. It fades out over the second half of that. Both are 64 at first.
-- Greatest height is how far above the water it goes, in elmos. It is 16 at first.
-- Steepest ground is the angle where it stops. It is 32 at first, so a cliff at the sea has no sand.
-
-Sea bed fades in from the waterline and covers the ground fully from 4 elmos deep. It is off while Paint the sea floor is on, under Sky and light, because that covers the same ground. The section also says when the map has no ground under water.
-
-Where rules meet, Shore covers Sea bed, and Slopes covers both. All three lie on your ground picture or the cover from Materials. Terrain tiles, a painted sea floor, patches, the materials of ramps and paths, paint and marks lie over them.
-
-The rules follow the land. When you sculpt, place a patch with heights, add a ramp or move the sea level, the 3D view shows the change. Rock and the sea bed follow a stroke of the Sculpt brush while you make it. Sand follows when the stroke has ended.
-
-Ground detail follows the materials of the rules. Compile writes the ground to `coilbox-materials-ground.png`, as it does for a cover, and does not use your mip levels then.
-
-#### Keep a rule off
-
-1. Select the [Paint](#paint) tool, and then Keep a rule off.
-2. Choose the rule. Only those that are on can be chosen.
-3. Set the brush as for paint, and drag over the ground.
-
-Let it back in does the opposite. With a Strength below 100 the rule stays there in part. Each stroke is one step for undo, and Mirror what I place on copies it to the other side. The area belongs to its place on the map, and stays if you turn the rule off and on again. Map size, a copy of the map and Make symmetric take it along as they do the paint.
+The sculpted ground on the side or slice you keep is copied to the others, and Blend width softens its join too. The paint is copied as well, and the areas where you keep a rule of Automatic ground off. Blend width does not change those, so an edge in them stays as hard as it was. Terrain tiles, patches, ramps and paths go by their middle. One whose middle is on the side you keep stays and gets its copies, with the features that came with it. One on another side goes. A tile or a patch that reaches over the axis stays as it is, so the two sides can differ there. The preview shows the tiles, the patches, the ramps, the paths, the paint and Automatic ground as they will be. The features, metal spots, points and start positions move when you select Keep. Each overlay is copied by itself. One undo takes all of it back.
 
 ### Make the map larger or smaller
 
@@ -630,7 +615,7 @@ Map size in the panel adds ground at any side of a map that you have already wor
 4. If you add ground, set the Width of the slope. The new ground starts at the height of the old edge and reaches its own height over this distance. The old ground does not change.
 5. Select Apply.
 
-What you have placed on ground that you cut off goes with it. The panel counts it before you select Apply, and Undo brings it back. A terrain tile, a patch, a ramp or a path stays while a part of it is on the map, and shows in full if you make the map larger again. A start box that reaches over the new edge is cut to the edge. If a team has no start left it is taken out, and the teams after it move up. Min height and Max height stay as they are, also when you cut off the highest hill.
+What you have placed on ground that you cut off goes with it. The panel counts it before you select Apply, and Undo brings it back. What you sculpted and painted there goes too, and does not come back if you add ground there later. A terrain tile, a patch, a ramp or a path stays while a part of it is on the map, and shows in full if you make the map larger again. A start box that reaches over the new edge is cut to the edge. If a team has no start left it is taken out, and the teams after it move up. Min height and Max height stay as they are, also when you cut off the highest hill.
 
 If the map has a symmetry, sides that belong together change together. With Ring and Mirror at an angle those are west with east, and north with south. Turn off Keep the symmetry to change one alone. Apply then sets Symmetry to None, and what you have placed stays.
 
@@ -685,30 +670,69 @@ With a gap of 0, a metal spot, point, feature, mark or start position on the edg
 
 Where two tiles that do not fit meet at the old edge, the ground there can change. Compile blends a join between tiles, but not where it touches ground without a tile, and the new ground is that. It changes only as far from the old edge as joins are blended. The same happens at the new edge when you cut the map along such a join, because one of the two tiles is gone.
 
-### Symmetry
+### Materials
 
-Pick the symmetry under Symmetry: Left to right, Top to bottom, both of those at once, the two diagonals, Half turn, Quarter turn, Mirror at an angle or Ring. The diagonals and Quarter turn need a square map. The stage draws the axis as a dashed blue line, or as a dashed ring at the middle for a turn.
+A material is a small picture that repeats over the ground. Coilbox has eight: Grass, Dry grass, Soil, Sand, Rock, Snow, Sea bed and Metal. You can add pictures of your own.
 
-With Mirror what I place on, the Metal, Points, Features, Start boxes, Tiles, Patches, Ramp and Path tools put a copy on the other side of everything you place, move or delete. The Sculpt and Paint tools do the same to the ground on the other side. The copy of a point starts with the same value and kind. If you change either later, only the point you selected changes. A tile or a patch that reaches over the axis gets no copy. A ramp or a path that reaches over it does. With Left to right and top to bottom, a tile or a patch that reaches over a single axis gets a copy across the other, and only one that reaches over both gets none. Cut a tile takes only the square you drag. The copies of what is selected have a dashed line round them, so you can see what else will change.
+To cover the ground with one:
 
-Mirror at an angle is for two sides that face each other across a slant, such as a river that does not follow an edge of the map. The line goes through the middle and works on a map of any shape. Type the Angle in degrees, clockwise from a line that runs from top to bottom. 45 runs from the top right to the bottom left, and 90 from left to right. Decimals such as 22.5 work too. With the Select tool you can also drag either end of the line on the 3D view, which turns it by whole degrees. Press Escape during the drag to put it back. Turning the line does not move what you have placed, so copies you made before stay where they were and no longer change together.
+1. Open Materials in the panel.
+2. Choose a material under Cover the whole map. The 3D view shows it at once.
 
-Ring is for a map with 3 sides, or with 5 or more, and works on a map of any shape. Type the number of Sides, from 3 to 255. The map is divided into that many equal slices round its middle, and the 3D view draws the lines between them. Each slice has a number, counted clockwise from north. When you zoom out too far for all the numbers to fit, some of them are hidden.
+The cover stays until you choose another one or None. It goes over your ground picture and [under everything else](#what-lies-on-top-of-what). A part of your picture that is clear, so that the map has a hole there, stays a hole.
 
-With Mirror what I place on, what you put in one slice of a ring gets a copy in each of the others, turned to match. The rest is the same for a ring and for a mirror at an angle:
+Select a material in the list to change it:
 
-- A copy that would be outside the map is left out, as happens near the corners. For a start box that is when any of its corners would be outside, and for a patch, a ramp or a path when its middle would be. The panel says how many copies are left out.
-- If you move something so that a copy would leave the map, that copy goes. It comes back when you move the thing to where the copy fits again. All the copies of a metal spot, point or feature are then made again, so an amount, value or kind that you gave one of them alone is lost. Undo brings it back. A start box that comes back is the last in the list.
-- Terrain tiles turn only by quarter turns, so they get no copies in a ring. Fill the map covers the map as it does with no symmetry. Across a line they get copies at 0, 45, 90 and 135 degrees only, and only a copy that is wholly on the map is placed.
-- Make symmetric keeps one slice of a ring and turns it into the others. Of a line it keeps one side and mirrors it onto the other.
+- Tile size is how many elmos of ground the picture's width covers. One pixel of the ground picture is one elmo, so a picture 512 pixels wide is sharpest at 512.
+- Angle turns it clockwise, in degrees, as seen from above with north up.
+- Ground detail is the kind of detail that goes with it: rock, pebbles, ground or shore. It counts where the material covers the map, is painted, or is that of a ramp or path.
 
-For 2 sides use Half turn, and for 4 sides on a square map use Quarter turn.
+The first picture always starts at the north west corner of the map. If you add ground at the west or the north side, the pattern moves on your old ground.
 
-Make symmetric copies one side of the map onto the other, or one quarter onto the other three. Choose the Side to keep and a Blend width to soften the join, and the stage shows a preview. Keep writes mirrored copies of the source images, with `-sym` in their names, and mirrors what you have placed. Cancel throws the preview away.
+Add material takes a PNG, BMP, TGA, JPEG or TIFF. It works best with a picture made to repeat, because the edges of any other one show as lines. A picture with more pixels than the map's ground picture is refused. Remove takes one that you added out of the list. If it covers the map, is painted on it or is that of a ramp or path, coilbox asks which material goes in its place.
 
-With Ring, choose the Slice to keep by its number in the 3D view. With Mirror at an angle, choose the Side to keep by the compass direction nearest to it. The heights and the colours are turned or mirrored with it, so they come out a little softer in the parts that are replaced. The type map, the grass map and your paint keep their exact values. Ground in the corners can have no match, because its place in the part you keep would be outside the map. That ground stays as it is, with what stands on it. Terrain tiles all stay where they are, unless the line is at 0, 45, 90 or 135 degrees. A metal spot, point, feature or start position on the line itself stays, whichever side you keep.
+Coilbox keeps a copy of each material that you use, add or change in `.materials/` in the project folder, which is not part of the map's package. So you can move the project to another computer, and a later coilbox with another Sand does not change your map. A copy that you no longer use stays until you next open the project, so that undo works. If a copy that shows on the map cannot be read, the problems list names it and Compile stops.
 
-The sculpted ground on the side or slice you keep is copied to the others, and Blend width softens its join too. The paint is copied as well, and the areas where you keep a rule of Automatic ground off. Blend width does not change those, so an edge in them stays as hard as it was. Terrain tiles, patches, ramps and paths go by their middle. One whose middle is on the side you keep stays and gets its copies, with the features that came with it. One on another side goes. A tile or a patch that reaches over the axis stays as it is, so the two sides can differ there. The preview shows the tiles, the patches, the ramps, the paths, the paint and Automatic ground as they will be. The features, metal spots, points and start positions move when you select Keep. Each overlay is copied by itself. One undo takes all of it back.
+Compile writes the covered ground to `coilbox-materials-ground.png`.
+
+### Automatic ground
+
+Automatic ground lays materials by the shape of the land. It has three rules, under Automatic ground in the panel. Each has a switch, a material and its own numbers, but for Sea bed, which has no numbers.
+
+| Rule | Where it lays its material | Material at first |
+|---|---|---|
+| Slopes | On steep ground | Rock |
+| Shore | On both sides of the waterline | Sand |
+| Sea bed | Under water | Sea bed |
+
+All three are on in a new Blank map. They are off in any other project until you turn them on. The rules need a Min height and a Max height under Terrain, because they go by the height above the water.
+
+Slopes has two angles, from 0 for level ground to 90:
+
+- Starts at is where the material begins to show. It is 30 at first.
+- Full at is where nothing else shows. It is 40 at first. The further the two are apart, the softer the edge.
+
+Shore has four numbers:
+
+- On land and Into the water are how far it reaches from the waterline along the ground, in elmos. It fades out over the second half of that. Both are 64 at first.
+- Greatest height is how far above the water it goes, in elmos. It is 16 at first.
+- Steepest ground is the angle where it stops. It is 32 at first, so a cliff at the sea has no sand.
+
+Sea bed fades in from the waterline and covers the ground fully from 4 elmos deep. It is off while Paint the sea floor is on, under Sky and light, because that covers the same ground. The section also says when the map has no ground under water.
+
+Where rules meet, Shore covers Sea bed, and Slopes covers both. The rules show only where nothing else [lies over them](#what-lies-on-top-of-what).
+
+The rules follow the land. When you sculpt, place a patch with heights, add a ramp or move the sea level, the 3D view shows the change. Rock and the sea bed follow a stroke of the Sculpt brush while you make it. Sand follows when the stroke has ended.
+
+Ground detail follows the materials of the rules. Compile writes the ground to `coilbox-materials-ground.png`, as it does for a cover.
+
+#### Keep a rule off
+
+1. Select the [Paint](#paint) tool, and then Keep a rule off.
+2. Choose the rule. Only those that are on can be chosen.
+3. Set the brush as for paint, and drag over the ground.
+
+Let it back in does the opposite. With a Strength below 100 the rule stays there in part. Each stroke is one step for undo, and Mirror what I place on copies it to the other side. The area belongs to its place on the map, and stays if you turn the rule off and on again. Map size, a copy of the map and Make symmetric take it along as they do the paint.
 
 ### The action bar
 

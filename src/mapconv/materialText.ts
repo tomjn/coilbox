@@ -20,7 +20,7 @@ export function materialName({ id, name, builtIn }: Material): string {
     case "snow":
       return t({ message: "Snow", context: "ground texture" });
     case "seabed":
-      return t({ message: "Seabed", context: "ground texture" });
+      return t({ message: "Sea bed", context: "ground texture" });
     case "metal":
       return t({ message: "Metal", context: "ground texture" });
   }

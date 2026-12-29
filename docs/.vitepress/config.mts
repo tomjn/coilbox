@@ -209,6 +209,10 @@ export default defineConfig({
               link: "/developers/make-a-map",
             },
             {
+              text: "Shape and paint the ground of a map",
+              link: "/developers/sculpt-and-paint",
+            },
+            {
               text: "Turn a Total Annihilation map into a Recoil map",
               link: "/developers/import-ta-map",
             },

@@ -371,7 +371,7 @@ describe("what Compile and ground detail are given", () => {
     expect(asked.materials).toEqual({
       ...{ folder: "/m", rules: RULES_ON, rulesOff },
       list: [ROCK, SAND, SEABED].map(({ id, picture }, n) => ({
-        ...{ id, name: ["Rock", "Sand", "Seabed"][n] },
+        ...{ id, name: ["Rock", "Sand", "Sea bed"][n] },
         ...{ picture, tileSize: 512, angle: 0 },
       })),
     });

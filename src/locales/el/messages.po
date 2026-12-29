@@ -31141,7 +31141,7 @@ msgstr "Πώς η προβολή {view} σχεδιάζει τη μονάδα: {m
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
+msgid "How the <0>.smt</0> tile texture is compressed. It is a trade-off of file size, speed and quality:<1/>1: none (largest file, fastest build)<2/>2: fast (compares the last N tiles)<3/>3: insane (compares the whole map; smallest, very slow)<4/>4: high quality fast (recommended)"
 msgstr "Πώς συμπιέζεται η υφή πλακιδίων <0>.smt</0> — ένας συμβιβασμός ανάμεσα σε μέγεθος αρχείου, ταχύτητα και ποιότητα:<1/>1 — καμία (μεγαλύτερο αρχείο, γρηγορότερη δημιουργία)<2/>2 — γρήγορη (συγκρίνει τα τελευταία N πλακίδια)<3/>3 — ακραία (συγκρίνει όλο τον χάρτη, μικρότερο, πολύ αργό)<4/>4 — υψηλή ποιότητα, γρήγορη (προτείνεται)"
 
 #: src/mapconv/pages/components/BrushShapeFields.tsx
@@ -36732,7 +36732,7 @@ msgstr "Ελάχ. ύψος"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Min height ({minHeight}) is at or above max height ({maxHeight}) — the terrain will be flat or inverted. Set min below max."
+msgid "Min height ({minHeight}) is at or above max height ({maxHeight}). The terrain will be flat or inverted. Set min below max."
 msgstr "Το ελάχιστο ύψος ({minHeight}) είναι ίσο ή μεγαλύτερο από το μέγιστο ύψος ({maxHeight}) — το έδαφος θα είναι επίπεδο ή ανεστραμμένο. Ορίστε το ελάχιστο κάτω από το μέγιστο."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -51420,6 +51420,12 @@ msgstr "Θάλασσα"
 msgid "sea and sand"
 msgstr "θάλασσα και άμμος"
 
+#: src/mapconv/materialText.ts
+#, fuzzy
+msgctxt "ground texture"
+msgid "Sea bed"
+msgstr "Βυθός"
+
 #: src/mapconv/pages/components/ruleText.ts
 #, fuzzy
 msgctxt "rule for the ground"
@@ -51430,12 +51436,6 @@ msgstr "Βυθός"
 #, fuzzy
 msgid "Sea level"
 msgstr "Στάθμη θάλασσας"
-
-#: src/mapconv/materialText.ts
-#, fuzzy
-msgctxt "ground texture"
-msgid "Seabed"
-msgstr "Βυθός"
 
 #: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -57074,7 +57074,7 @@ msgstr "Υφή {0}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
-msgid "Texture is {textureWidth} × {textureHeight}px — each side must be a multiple of 1024. mapcompile will likely reject it."
+msgid "Texture is {textureWidth} × {textureHeight}px. Each side must be a multiple of 1024. mapcompile will likely reject it."
 msgstr "Η υφή είναι {textureWidth} × {textureHeight}px — κάθε πλευρά πρέπει να είναι πολλαπλάσιο του 1024. Το mapcompile πιθανότατα θα την απορρίψει."
 
 #: src/lego/pages/components/ExportDrawer.tsx
