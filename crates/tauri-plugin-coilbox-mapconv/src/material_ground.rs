@@ -47,7 +47,7 @@ pub struct Material {
     pub detail: Option<Detail>,
 }
 
-/// A kind of ground detail, in the order of the channels of a splat distribution.
+/// A kind of ground detail, in the order of the channels of a splat distribution, or none.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Detail {
@@ -55,6 +55,7 @@ pub enum Detail {
     Pebbles,
     Ground,
     Shore,
+    None,
 }
 
 impl Detail {
@@ -65,6 +66,7 @@ impl Detail {
             Self::Pebbles => [0.0, 1.0, 0.0, 0.0],
             Self::Ground => [0.0, 0.0, 1.0, 0.0],
             Self::Shore => [0.0, 0.0, 0.0, 1.0],
+            Self::None => [0.0; 4],
         }
     }
 }
@@ -273,7 +275,22 @@ impl GroundMaterials {
 
     /// The kind of ground detail of the cover.
     pub(crate) fn cover_detail(&self) -> Option<Detail> {
-        self.covering()?.detail
+        self.detail_of(self.covering()?)
+    }
+
+    /// The kind of ground detail that `material` has on this map. The stones of a shore show
+    /// that they repeat on anything wider than a beach, so what covers the map has ground.
+    pub(crate) fn detail_of(&self, material: &Material) -> Option<Detail> {
+        let covers = self.cover.as_ref() == Some(&material.id);
+        match material.detail {
+            Some(Detail::Shore) if covers => Some(Detail::Ground),
+            detail => detail,
+        }
+    }
+
+    /// The path of the picture of the cover.
+    pub(crate) fn cover_picture(&self) -> Option<PathBuf> {
+        inside(Path::new(&self.folder), &self.covering()?.picture).ok()
     }
 
     /// The paths of the pictures, and of the squares where the rules are kept off.

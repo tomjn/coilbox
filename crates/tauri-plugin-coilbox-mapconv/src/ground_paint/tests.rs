@@ -567,16 +567,23 @@ fn ground_detail_follows_the_cover_and_the_paint() {
     let none = Strokes::default();
     let bare = tiles::placed(&folder, &[]);
     let land = detail(&folder, &bare, false, &none);
+    // The cover names a shore, whose stones would be seen to repeat over a whole map.
     let covered = detail(&folder, &bare, true, &none);
-    assert!(covered.pixels().all(|pixel| pixel.0 == [0, 0, 0, 255]));
+    assert!(covered.pixels().all(|pixel| pixel.0 == [0, 0, 255, 0]));
 
     // A tile that carries none shows the land's, and one that does its own.
     let list = tiles::placed(&folder, &[("hill", 0, 0, 0.0), ("pebbly", 512, 0, 0.0)]);
     let with = detail(&folder, &list, true, &none);
     assert_eq!(with.get_pixel(10, 10), land.get_pixel(10, 10));
-    assert_ne!(land.get_pixel(10, 10).0, [0, 0, 0, 255]);
+    assert_ne!(land.get_pixel(10, 10).0, [0, 0, 255, 0]);
     assert_eq!(with.get_pixel(70, 10).0, [0, 255, 0, 0]);
-    assert_eq!(with.get_pixel(40, 10).0, [0, 0, 0, 255]);
+    assert_eq!(with.get_pixel(40, 10).0, [0, 0, 255, 0]);
+
+    // A beach keeps its stones where the same sand does not cover the map.
+    let beach = painted(&folder, &["sand"], &[("0,0", square(1, |_, _, _| 255))]);
+    let with_beach = |cover| detail(&folder, &bare, cover, &beach).get_pixel(10, 10).0;
+    assert_eq!(with_beach(false), [0, 0, 0, 255]);
+    assert_eq!(with_beach(true), [0, 0, 255, 0]);
 
     // Rock over all of these to the 40th value from the west of each square.
     let half = || square(1, |_, x, _| if x < 40 { 255 } else { 0 });

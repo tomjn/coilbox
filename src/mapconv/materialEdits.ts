@@ -41,7 +41,7 @@ const BUILT_IN: Record<MaterialKind, Detail> = {
   rock: "rock",
   snow: "ground",
   seabed: "shore",
-  metal: "rock",
+  metal: "none",
 };
 export const MATERIAL_KINDS = Object.keys(BUILT_IN) as MaterialKind[];
 

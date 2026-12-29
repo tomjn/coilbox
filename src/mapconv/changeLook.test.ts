@@ -38,6 +38,7 @@ import {
   mapLook,
   NO_PLANE,
   sameJson,
+  withOwnSky,
 } from "./tileLook";
 import { WORLDS, worldOf } from "./worlds";
 
@@ -1053,7 +1054,7 @@ describe("the terrain type of a look", () => {
 });
 
 describe("one Look after another", () => {
-  const own = (id: "desert" | "snow" | "metal") =>
+  const own = (id: "temperate" | "desert" | "snow" | "metal") =>
     skyOf(lookCalled(id) ?? PLAIN) as TileLook;
   const START = defaultMapinfoDraft;
   const page = (
@@ -1163,6 +1164,56 @@ describe("one Look after another", () => {
       only.pick(own("snow"));
       expect(seen(one)).toEqual(seen(only));
     });
+  });
+
+  it.each([
+    ["a world", () => world("ice")],
+    ["another Look", () => own("desert")],
+    ["none", () => undefined],
+  ])(
+    "leaves nothing of the one that undo went back to, after %s",
+    (_, next) => {
+      const one = page();
+      one.pick(own("temperate"));
+      one.write();
+      const undo = one.pick(own("snow"));
+      one.write();
+      undo();
+      const temperate = page();
+      temperate.pick(own("temperate"));
+      expect(seen(one)).toEqual(seen(temperate));
+
+      one.pick(next());
+      one.pick(own("snow"));
+      for (const id of ["water.surfacecolor", "water.basecolor"])
+        expect(entry(one, id), id).toBeUndefined();
+      const only = page();
+      only.pick(own("snow"));
+      expect(seen(one)).toEqual(seen(only));
+    },
+  );
+
+  it("still counts with coilbox's own picture of its sky, which the next takes out", () => {
+    const one = page();
+    one.pick(own("desert"));
+    one.draft = withOwnSky(one.draft);
+    one.file.settings.push({
+      ...{ path: ["atmosphere", "skyBox"], value: "generated_sky.dds" },
+    } as never);
+    const counts = () => {
+      const info = { draft: one.draft, ground: undefined, file: one.file };
+      const settings = lookSettings(own("desert").settings);
+      return settings && lookInEffect(settings, info);
+    };
+    expect(counts()).toBe(true);
+    one.write();
+    expect(seen(one).other["atmosphere.skybox"]).toBe("generated_sky.dds");
+    const undo = one.pick(own("snow"));
+    expect(seen(one).other["atmosphere.skybox"]).toBeUndefined();
+    one.write();
+    undo();
+    expect(seen(one).other["atmosphere.skybox"]).toBe("generated_sky.dds");
+    expect(counts()).toBe(true);
   });
 
   it("is replaced whole by a world, as before", () => {

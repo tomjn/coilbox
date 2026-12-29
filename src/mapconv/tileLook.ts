@@ -13,6 +13,7 @@ import type {
   MapinfoSetting,
   TaImported,
 } from "./bindings";
+import { hasOwnSky } from "./coilboxSky";
 import { canShow, seaPaint } from "./engineSea";
 import type { GroundDetail } from "./groundDetail";
 import { lookSky } from "./lookSkies";
@@ -149,10 +150,7 @@ export function lookPatch(
       // Nothing past the map's edge, as on a blank map.
       fields: { ...own, waterPlaneColor: "" },
       other: [
-        ...[
-          ["atmosphere", "skyBox"],
-          ...NO_WATER_EFFECTS.map((e) => e.path),
-        ].map(none),
+        ...[SKY_BOX, ...NO_WATER_EFFECTS.map((e) => e.path)].map(none),
         NO_PLANE,
       ],
     };
@@ -180,7 +178,7 @@ export function lookPatch(
     },
     other: withOther(
       [
-        none(["atmosphere", "skyBox"]),
+        none(SKY_BOX),
         ...(ground
           ? [
               { path: DETAIL, kind: "text" as const, raw: FLAT_DETAIL },
@@ -192,6 +190,17 @@ export function lookPatch(
     ),
   };
 }
+
+const SKY_BOX = ["atmosphere", "skyBox"];
+
+/** `draft` for a map that has just got coilbox's own picture of its sky. A look leaves a row
+ *  that takes out the picture of the last one, and the next write would take out this one. */
+export const withOwnSky = (draft: MapinfoDraft): MapinfoDraft => ({
+  ...draft,
+  other: draft.other.filter(
+    ({ path, raw }) => raw !== null || settingId(path) !== settingId(SKY_BOX),
+  ),
+});
 
 /** `edits` with those of `next` in place of the ones for the same settings. */
 function withOther(edits: OtherEdit[], next: OtherEdit[]): OtherEdit[] {
@@ -305,6 +314,23 @@ export function lookLeft(draft: MapinfoDraft, patch: LookPatch): LookPatch {
   return { fields: Object.fromEntries(fields), other, ...(gone && { gone }) };
 }
 
+/** `draft` with each colour of the sea that `patch` has in a field back in that field, where
+ *  the Other settings have it. {@link overWritten} puts it there. */
+function inFields(draft: MapinfoDraft, patch: LookPatch): MapinfoDraft {
+  const next = { ...draft };
+  for (const { key, path } of BRIGHT) {
+    const id = settingId([...path]);
+    const colour = patch.fields[key];
+    const edit = draft.other.find((one) => settingId(one.path) === id);
+    if (!colour || !isBlank(draft[key]) || !Array.isArray(edit?.raw)) continue;
+    const parts = edit.raw.map(Number) as [number, number, number];
+    if (!isColour(parts, 1) || rgbToHex(parts) !== colour) continue;
+    next[key] = colour;
+    next.other = next.other.filter((one) => one !== edit);
+  }
+  return next;
+}
+
 /**
  * The map info with the look that `put` set taken out again. What the author has changed
  * since stays, because typing is not a step of its own.
@@ -313,11 +339,12 @@ export function lookLeft(draft: MapinfoDraft, patch: LookPatch): LookPatch {
  * what the file said before goes in the form.
  */
 export function withoutLook(
-  draft: MapinfoDraft,
+  shown: MapinfoDraft,
   put: LookPatch,
   before: BeforeLook,
   written: boolean,
 ): MapinfoDraft {
+  const draft = inFields(shown, put);
   const { file } = before;
   const patch = lookLeft(draft, put);
   const ids = idsOf(patch);
@@ -598,7 +625,11 @@ export function inEffect(
     if (own) return bright[own.key];
     if (id === settingId(NO_PLANE.path)) return plane;
     const edit = draft.other.find((one) => settingId(one.path) === id);
-    return alike(edit ? edit.raw : rawIn(file, path), raw);
+    const has = edit ? edit.raw : rawIn(file, path);
+    // Coilbox's own picture is of the sky that the map has.
+    if (id === settingId(SKY_BOX) && raw === null)
+      return !hasOwnSky(has === null ? null : String(has));
+    return alike(has, raw);
   });
   return { fields: Object.fromEntries(fields), other };
 }

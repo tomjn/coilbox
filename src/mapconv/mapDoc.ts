@@ -289,8 +289,8 @@ export interface FeatureRule {
   [unknown: string]: unknown;
 }
 
-/** The kinds of ground detail, which are the four channels of Ground detail. */
-export const DETAILS = ["rock", "pebbles", "ground", "shore"] as const;
+/** The kinds of ground detail, which are the four channels of Ground detail, and none. */
+export const DETAILS = ["rock", "pebbles", "ground", "shore", "none"] as const;
 export type Detail = (typeof DETAILS)[number];
 
 /** A picture that repeats over the ground. */
