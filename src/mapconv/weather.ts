@@ -509,25 +509,18 @@ function banksOf(
 }
 
 /** How far a place is inside the side that is kept, in elmos. */
-const insideRule = (rule: KeepRule): ((p: MapPoint) => number) =>
+export const insideRule = (rule: KeepRule): ((p: MapPoint) => number) =>
   isAnyAngleRule(rule)
     ? insideKept(rule)
     : ({ x, z }) =>
         insideSide(rule, x - rule.worldWidth / 2, z - rule.worldHeight / 2);
 
-/** The rule that keeps the side whose ground moves most, so that a hill on one side alone is
- *  weathered on whichever that is. Null without a symmetry. */
-function mostMoved(
-  moves: Int32Array,
-  { width, height }: Heights,
-  symmetry: Symmetry,
-): KeepRule | null {
-  if (symmetry === "none") return null;
-  const world = {
-    worldWidth: (width - 1) * STEP,
-    worldHeight: (height - 1) * STEP,
-  };
-  const rules: KeepRule[] = isRing(symmetry)
+/** The rules that each keep one of the sides of a symmetry. */
+export const keepRules = (
+  symmetry: Exclude<Symmetry, "none">,
+  world: { worldWidth: number; worldHeight: number },
+): KeepRule[] =>
+  isRing(symmetry)
     ? Array.from({ length: ringSides(symmetry) ?? 0 }, (_, slice) => ({
         ...{ symmetry, slice, ...world },
       }))
@@ -537,6 +530,19 @@ function mostMoved(
           { symmetry, side: 1, ...world },
         ]
       : sidesOf(symmetry).map((keep) => ({ symmetry, keep, ...world }));
+
+/** The rule that keeps the side whose ground moves most, so that a hill on one side alone is
+ *  weathered on whichever that is. Null without a symmetry. */
+function mostMoved(
+  moves: Int32Array,
+  { width, height }: Heights,
+  symmetry: Symmetry,
+): KeepRule | null {
+  if (symmetry === "none") return null;
+  const rules = keepRules(symmetry, {
+    worldWidth: (width - 1) * STEP,
+    worldHeight: (height - 1) * STEP,
+  });
   let most = -1;
   let best = rules[0];
   for (const rule of rules) {
