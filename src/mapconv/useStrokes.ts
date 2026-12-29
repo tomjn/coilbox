@@ -222,6 +222,8 @@ export interface SculptedGround {
   /** Runs `step` once every stroke made before it is in the document, which is at once
    *  where none waits. */
   inTurn: (kind: StepKind, step: () => void) => void;
+  /** Answers once every stroke is in the document, or was not kept. */
+  settled: () => Promise<void>;
   /**
    * Writes the squares of what `make` makes of all that is sculpted and painted, once every
    * stroke is in the document, and answers their names. The caller changes the document, and has to do
@@ -639,6 +641,20 @@ export function useStrokes({
     setError(null);
     inTurn("change", () => latest.current.change({ heights: NONE }));
   }, [inTurn]);
+  const settled = useCallback(async () => {
+    if (pending.current.length === 0) return;
+    await new Promise<void>((resolve) => {
+      waiting.current.push(resolve);
+      setTurn((n) => n + 1);
+    });
+  }, []);
+  // Nothing goes on once the page has gone, and nobody may wait for it then.
+  useEffect(
+    () => () => {
+      for (const one of waiting.current.splice(0)) one();
+    },
+    [],
+  );
   const remake = useCallback(
     async (make: Remake) => {
       const { folder, of, isReady } = latest.current;
@@ -742,6 +758,6 @@ export function useStrokes({
     undoing: isRead && pending.current.some((one) => one.kind === "undo"),
     ...{ damaged, paintDamaged, rulesDamaged },
     error,
-    ...{ add, paint, keepOff, clear, inTurn, remake },
+    ...{ add, paint, keepOff, clear, inTurn, settled, remake },
   };
 }

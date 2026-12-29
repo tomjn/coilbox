@@ -2159,6 +2159,18 @@ export default function CompilePage() {
       changeDoc(doc);
     },
   });
+  // A stroke is in the document only once its files are written, which takes a while for a whole
+  // map. The app stays open until then.
+  const { settled } = sculpted;
+  const { written } = mapDoc;
+  useEffect(
+    () =>
+      onBeforeExit(async () => {
+        await settled();
+        await written();
+      }),
+    [settled, written],
+  );
   // What the Paint tool lays down.
   const [paintChoice, setPaintChoice] = useState<PaintChoice>(FIRST_CHOICE);
   // Whether the Sculpt tool lays that material down too.

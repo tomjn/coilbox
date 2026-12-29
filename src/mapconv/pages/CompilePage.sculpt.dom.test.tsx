@@ -53,6 +53,8 @@ const m = vi.hoisted(() => ({
   images: vi.fn(),
   /** Holds the answer of the worker that weathers back until it is done. */
   weathers: null as Promise<void> | null,
+  /** What runs when the app is asked to close. */
+  closing: new Set<() => unknown>(),
   heightFile: vi.fn(async (_: { tiles: object }) => ({
     path: "/m/coilbox-tiles-view.png",
     minHeight: 0,
@@ -60,6 +62,12 @@ const m = vi.hoisted(() => ({
   })),
 }));
 
+vi.mock("@/lib/beforeExit", () => ({
+  onBeforeExit: (flush: () => unknown) => {
+    m.closing.add(flush);
+    return () => m.closing.delete(flush);
+  },
+}));
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
 vi.mock("../bindings", () => ({
   mcInspectProject: () => Promise.reject(new Error("not mocked")),
@@ -301,6 +309,36 @@ describe("a stroke", () => {
     await waitFor(() => expect(shownThere()).toBeCloseTo(50, 1));
     await waitFor(() => expect(saved()?.strokes).toBeUndefined());
     expect(button("Undo").disabled).toBe(true);
+  });
+
+  it("is in the project's file before the app closes", async () => {
+    let write = (_: object) => {};
+    m.write.mockReturnValue(
+      new Promise((resolve) => {
+        write = resolve;
+      }),
+    );
+    await setup();
+    await sculpt();
+    await waitFor(() => expect(m.write).toHaveBeenCalled());
+    const closed = vi.fn();
+    const close = Promise.all([...m.closing].map((flush) => flush()));
+    void close.then(closed);
+    await act(() => new Promise((done) => setTimeout(done, 50)));
+    expect(closed).not.toHaveBeenCalled();
+    await act(async () => write({ heights: { "0,0": NAME } }));
+    await waitFor(() => expect(closed).toHaveBeenCalled());
+    expect(saved()?.strokes).toEqual({ heights: { "0,0": NAME } });
+  });
+
+  it("does not hold the app open once the page has gone", async () => {
+    m.write.mockReturnValue(new Promise(() => {}));
+    await setup();
+    await sculpt();
+    await waitFor(() => expect(m.write).toHaveBeenCalled());
+    const close = Promise.all([...m.closing].map((flush) => flush()));
+    cleanup();
+    await close;
   });
 
   it("goes when it cannot be written, and the panel says why", async () => {
