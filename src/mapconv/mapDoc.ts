@@ -192,6 +192,15 @@ export interface TileLook {
   seaFloor?: boolean;
 }
 
+/** The ground that the author shaped with a brush. */
+export interface Strokes {
+  /** The changed squares of 64 by 64 heights, by "column,row" from the north west. Each
+   *  names its file in `.strokes/`. Absent with none. */
+  heights?: Record<string, string>;
+  /** Any field this version does not know. */
+  [unknown: string]: unknown;
+}
+
 export interface MapDoc {
   /** The file's format version. A file from a newer coilbox keeps its own. */
   version: number;
@@ -218,6 +227,8 @@ export interface MapDoc {
   tiles?: PlacedTile[];
   /** The patches on the map, from the bottom to the top. All are over every tile. */
   patches?: MapPatch[];
+  /** Laid over the tiles and the patches. Absent with none. */
+  strokes?: Strokes;
   /** Absent until the author matches the map to a tile set. */
   tileLook?: TileLook;
   /** How far from a join of two tiles the ground is blended, in elmos, or 0 for not at
@@ -599,6 +610,23 @@ function patch(v: unknown, path: string): MapPatch {
   };
 }
 
+function strokes(v: unknown, path: string): Strokes {
+  const raw = record(v, path);
+  if (raw.heights === undefined) return raw;
+  const squares = record(raw.heights, `${path}.heights`);
+  const heights: Record<string, string> = {};
+  for (const [key, name] of Object.entries(squares)) {
+    const at = `${path}.heights["${key}"]`;
+    if (!/^(0|[1-9]\d*),(0|[1-9]\d*)$/.test(key))
+      fail(at, "at a column and a row");
+    const file = text(name, at);
+    heights[key] = /^[0-9a-f]{64}$/.test(file)
+      ? file
+      : fail(at, "64 digits from 0 to f");
+  }
+  return { ...raw, heights };
+}
+
 function tileBlend(v: unknown, path: string): BlendWidth {
   return (
     BLEND_WIDTHS.find((width) => width === v) ??
@@ -758,6 +786,9 @@ export function parseMapDoc(source: string | null): MapDocParse {
         ...(top.patches === undefined
           ? {}
           : { patches: each(top.patches, "patches", patch) }),
+        ...(top.strokes === undefined
+          ? {}
+          : { strokes: strokes(top.strokes, "strokes") }),
         ...(top.tileLook === undefined
           ? {}
           : { tileLook: tileLook(top.tileLook, "tileLook") }),

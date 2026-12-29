@@ -1,0 +1,288 @@
+import { describe, expect, it } from "vitest";
+import {
+  emptyMapDoc,
+  type MapPoint,
+  parseMapDoc,
+  serializeMapDoc,
+} from "./mapDoc";
+import { type LaidPatch, PatchHeights } from "./patchHeights";
+import { type Heights, heightsOf } from "./playability";
+import {
+  addRect,
+  heightOn,
+  layChange,
+  layChanges,
+  Stroke,
+  squareOf,
+  strokesOf,
+  withMoves,
+  withSquares,
+  withStrokes,
+} from "./strokeHeights";
+import { mirrored, ringOf, SYMMETRIES, type Symmetry } from "./symmetry";
+
+const NAME = "a".repeat(64);
+
+/** Level ground of `side` samples a side. */
+function level(side: number, height = 0, low = -100, high = 100): Heights {
+  const word = Math.round(((height - low) / (high - low)) * 65535);
+  const words = new Uint16Array(side * side).fill(word);
+  return heightsOf({ words, width: side, height: side }, low, high);
+}
+
+/** Every changed sample of a stroke as one list. */
+const changesOf = (stroke: Stroke, map: Heights) =>
+  withMoves(null, [stroke.moves()], map) ??
+  new Int32Array(map.width * map.height);
+
+describe("a change on a word", () => {
+  // The table of the contract. `strokes.rs` has the same cases.
+  it.each([
+    [13107, 3200, -100, 400, 19661],
+    [13107, -960, -100, 400, 11141],
+    [60000, 6400, -100, 400, 65535],
+    [32768, -64000, 0, 200, 0],
+    [32768, 1, 0, 200, 32773],
+    [65535, -1, -100, 400, 65533],
+    [0, 640, 0, 1, 65535],
+    [500, 0, -100, 400, 500],
+    [7, 640, 50, 50, 7],
+  ])("%i by %i on %i to %i is %i", (word, change, low, high, result) => {
+    expect(layChange(word, change, low, high)).toBe(result);
+  });
+});
+
+describe("the squares of a map", () => {
+  // Of 1 by 1 units, so 65 samples a side.
+  const map = { width: 65, height: 65 };
+
+  it("has the last column and row in squares of their own", () => {
+    const one = (at: number, value: number) => {
+      const square = new Int32Array(64 * 64);
+      square[at] = value;
+      return square;
+    };
+    const changes = withSquares(
+      null,
+      [
+        ["0,0", one(63 * 64 + 63, 1)],
+        ["1,0", one(5 * 64, 2)],
+        ["0,1", one(7, 3)],
+        ["1,1", one(0, 4)],
+        // Past the edge.
+        ["2,0", one(0, 5)],
+      ],
+      map,
+    );
+    const found = [...changes.entries()].filter(([, value]) => value !== 0);
+    expect(found).toEqual([
+      [5 * 65 + 64, 2],
+      [63 * 65 + 63, 1],
+      [64 * 65 + 7, 3],
+      [64 * 65 + 64, 4],
+    ]);
+    expect(squareOf(changes, "1,0", map)).toEqual(one(5 * 64, 2));
+    expect(squareOf(changes, "2,0", map)).toEqual(new Int32Array(64 * 64));
+    expect(withSquares(changes, [["1,0", null]], map)[5 * 65 + 64]).toBe(0);
+  });
+});
+
+describe("a stroke", () => {
+  const middle = { x: 512, z: 512 };
+  const at = 64 * 129 + 64;
+
+  it("moves the middle by all of it and the edge by nothing", () => {
+    const ground = level(129);
+    const stroke = new Stroke(ground, null, ground.words);
+    const rects = stroke.stamp([middle], 80, 10);
+    expect(rects).toEqual([{ x0: 54, z0: 54, x1: 75, z1: 75 }]);
+    const changes = changesOf(stroke, ground);
+    expect(changes[at]).toBe(640);
+    expect(changes[at + 10]).toBe(0);
+    // Half way: (1 - 1/4)² of it.
+    expect(changes[at + 5]).toBe(360);
+    // What is kept is rounded to 1/64 of an elmo, so it is out by half of that at most.
+    const kept = layChanges(ground.words, changes, -100, 100);
+    const half = 65535 / 200 / 128 + 1;
+    expect(
+      kept.every((word, n) => Math.abs(word - stroke.words[n]) <= half),
+    ).toBe(true);
+  });
+
+  it("adds up steps that are smaller than what can be kept", () => {
+    const ground = level(129);
+    const stroke = new Stroke(ground, null, ground.words);
+    for (let n = 0; n < 1000; n++) stroke.stamp([middle], 80, 0.001);
+    expect(changesOf(stroke, ground)[at]).toBe(64);
+  });
+
+  it("stops at the ends of the range, and comes away from them at once", () => {
+    const ground = level(129, 60);
+    const stroke = new Stroke(ground, null, ground.words);
+    for (let n = 0; n < 50; n++) stroke.stamp([middle], 80, 10);
+    expect(stroke.words[at]).toBe(65535);
+    const top = changesOf(stroke, ground)[at];
+    expect(Math.abs(top - 40 * 64)).toBeLessThanOrEqual(1);
+    stroke.stamp([middle], 80, -10);
+    expect(changesOf(stroke, ground)[at]).toBe(top - 640);
+  });
+
+  it("does not first work off a change that reaches past the range", () => {
+    const ground = level(129, 60);
+    const before = new Int32Array(ground.words.length).fill(400 * 64);
+    const words = layChanges(ground.words, before, -100, 100);
+    const stroke = new Stroke(ground, before, words);
+    stroke.stamp([middle], 80, -10);
+    const after = withMoves(before, [stroke.moves()], ground);
+    expect(Math.abs((after?.[at] ?? 0) - 30 * 64)).toBeLessThanOrEqual(1);
+  });
+
+  it("that changes nothing has no moves", () => {
+    const ground = level(129, -100);
+    const stroke = new Stroke(ground, null, ground.words);
+    stroke.stamp([middle], 80, -10);
+    expect(stroke.moves().size).toBe(0);
+  });
+
+  it("changes the squares that it is in and no other", () => {
+    const ground = level(193);
+    const stroke = new Stroke(ground, null, ground.words);
+    stroke.stamp([{ x: 512, z: 300 }], 80, 10);
+    expect([...stroke.moves().keys()].sort()).toEqual(["0,0", "1,0"]);
+  });
+
+  const mapSide = 1024;
+  const kinds: Symmetry[] = [
+    ...SYMMETRIES.filter((kind) => kind !== "none"),
+    ringOf(4),
+  ];
+  it.each(kinds)("is the same in each copy of %s", (symmetry) => {
+    const ground = level(129);
+    const stroke = new Stroke(ground, null, ground.words);
+    // One that is on its own copy and one that is not.
+    for (const from of [
+      { x: 500.3125, z: 470.6875 },
+      { x: 130, z: 260.0625 },
+    ])
+      for (const step of [3, 0.21, -1.3])
+        stroke.stamp(
+          [from, ...mirrored(from, symmetry, mapSide, mapSide)],
+          100.3,
+          step,
+        );
+    const changes = changesOf(stroke, ground);
+    expect(changes.some((value) => value !== 0)).toBe(true);
+    let wrong = 0;
+    for (let z = 0; z < 129; z++)
+      for (let x = 0; x < 129; x++)
+        for (const copy of mirrored(
+          { x: x * 8, z: z * 8 },
+          symmetry,
+          mapSide,
+          mapSide,
+        )) {
+          const there = Math.round(copy.z / 8) * 129 + Math.round(copy.x / 8);
+          if (
+            changes[there] !== changes[z * 129 + x] ||
+            stroke.words[there] !== stroke.words[z * 129 + x]
+          )
+            wrong++;
+        }
+    expect(wrong).toBe(0);
+  });
+
+  it("raises the ground at an axis no faster than beside it", () => {
+    const ground = level(129);
+    const stroke = new Stroke(ground, null, ground.words);
+    const places: MapPoint[] = [
+      { x: 480, z: 512 },
+      { x: 544, z: 512 },
+    ];
+    stroke.stamp(places, 80, 10);
+    expect(Math.max(...changesOf(stroke, ground))).toBe(640);
+  });
+});
+
+describe("the ground with patches and strokes", () => {
+  const ground = level(33, 10);
+  const changes = Int32Array.from({ length: 33 * 33 }, (_, n) =>
+    n % 3 === 0 ? (n % 7) * 200 - 500 : 0,
+  );
+  const patch = (id: string, x: number): LaidPatch => ({
+    patch: {
+      ...{ id, name: "", picture: "", heights: "h.png", low: 20, high: 160 },
+      ...{ x, z: 96, sizeX: 64, sizeZ: 96, angle: 20, blend: 8 },
+    },
+    relief: {
+      ...{ words: Uint16Array.from([0, 20000, 40000, 65535]) },
+      ...{ columns: 2, rows: 2 },
+    },
+    alpha: null,
+  });
+
+  it("is every stroke over the patches, wherever one was dragged before", () => {
+    const engine = new PatchHeights(ground, changes);
+    for (const x of [64, 100, 128, 90]) {
+      const patches = [patch("a", x), patch("b", 110)];
+      const under = new PatchHeights(ground).update(patches);
+      const both = engine.both(patches);
+      expect(both.under).toEqual(under);
+      expect(both.under.words).toEqual(under.words);
+      expect(both.heights.words).toEqual(
+        layChanges(under.words, changes, under.minHeight, under.maxHeight),
+      );
+      expect(both.heights.maxHeight).toBe(160);
+    }
+  });
+
+  it("is the ground again without either", () => {
+    expect(new PatchHeights(ground).update([]).words).toEqual(ground.words);
+  });
+});
+
+describe("the rectangles to draw", () => {
+  const rect = (x0: number, x1: number) => ({ x0, z0: 0, x1, z1: 5 });
+  it("are joined where they meet", () => {
+    const rects = [rect(0, 4), rect(20, 24)];
+    addRect(rects, rect(10, 12));
+    expect(rects).toHaveLength(3);
+    addRect(rects, rect(3, 11));
+    expect(rects).toHaveLength(2);
+    expect(rects).toContainEqual(rect(0, 12));
+    // It reaches the last one, and through that the first.
+    addRect(rects, rect(12, 21));
+    expect(rects).toEqual([rect(0, 24)]);
+  });
+});
+
+it("reads the ground between its samples", () => {
+  const words = Uint16Array.from([0, 65535, 0, 65535]);
+  const grid = { width: 2, height: 2, minHeight: 0, maxHeight: 100 };
+  expect(heightOn(words, grid, { x: 2, z: 8 })).toBe(25);
+  expect(heightOn(words, grid, { x: 80, z: -5 })).toBe(100);
+});
+
+describe("the strokes in the document", () => {
+  it("are left out where they are empty, and other fields stay", () => {
+    const doc = emptyMapDoc();
+    const with1 = withStrokes(doc, { "0,1": NAME });
+    expect(strokesOf(with1)).toEqual({ "0,1": NAME });
+    expect(withStrokes(with1, {})).toEqual(doc);
+    expect(strokesOf(withStrokes(with1, {}))).toBeUndefined();
+    const painted = { ...doc, strokes: { paint: 1, heights: { "0,0": NAME } } };
+    expect(withStrokes(painted, {}).strokes).toEqual({ paint: 1 });
+  });
+
+  it("are read back, and a name that is none is refused", () => {
+    const doc = withStrokes(emptyMapDoc(), { "3,4": NAME });
+    expect(parseMapDoc(serializeMapDoc(doc))).toEqual({ doc });
+    const read = (heights: object) =>
+      parseMapDoc(JSON.stringify({ strokes: { heights } }));
+    expect(read({ "3,4": "../x" })).toEqual({
+      error: 'strokes.heights["3,4"] must be 64 digits from 0 to f',
+    });
+    expect(read({ "3, 4": NAME })).toEqual({
+      error: 'strokes.heights["3, 4"] must be at a column and a row',
+    });
+  });
+});

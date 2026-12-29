@@ -1,5 +1,5 @@
 /**
- * The heights of the map with its patches, for the 3D view and what measures the map
+ * The heights of the map with its patches and what was sculpted, for the 3D view and what measures the map
  * (issue #6655).
  */
 
@@ -18,6 +18,22 @@ import {
 } from "./patchHeights";
 import type { Heights } from "./playability";
 import type { PatchFault } from "./usePatchArt";
+
+/** What was sculpted on the map, or is about to be. */
+export interface Sculpted {
+  /** Whether there are heights to answer for it, without any patch. */
+  on: boolean;
+  /** How far each height is changed, or null for not at all. */
+  changes: Int32Array | null;
+  /** Whether the changes have been read. */
+  ready: boolean;
+  /** Whether some of them are not in the document yet. */
+  saving: boolean;
+}
+
+const NOT_SCULPTED: Sculpted = {
+  ...{ on: false, changes: null, ready: true, saving: false },
+};
 
 async function loadRelief(
   folder: string,
@@ -59,6 +75,7 @@ export function usePatchHeights({
   patches,
   pictures,
   ground,
+  sculpted = NOT_SCULPTED,
 }: {
   folder: string;
   /** Moves when the project's files may have changed. */
@@ -68,9 +85,12 @@ export function usePatchHeights({
   pictures: ReadonlyMap<string, HTMLImageElement | string>;
   /** The map without patches, or null while it is not known. */
   ground: Heights | null;
+  sculpted?: Sculpted;
 }): {
-  /** Null while no patch has heights, or there is no ground. */
+  /** Null while no patch has heights and nothing is sculpted, or there is no ground. */
   heights: Heights | null;
+  /** Those without what was sculpted, on the same range. */
+  under: Heights | null;
   /** The same once they have sat still. */
   settled: Heights | null;
   /** Those of a drag in progress, which only the 3D view follows. */
@@ -100,7 +120,9 @@ export function usePatchHeights({
     }
   }, [folder, of, patches]);
 
-  const any = patches.some(({ heights }) => heights !== undefined);
+  const { changes, ready, saving } = sculpted;
+  const any =
+    sculpted.on || patches.some(({ heights }) => heights !== undefined);
   const lay = useCallback(
     (patches: readonly MapPatch[]) =>
       patches.flatMap((patch): LaidPatch[] => {
@@ -113,11 +135,15 @@ export function usePatchHeights({
       }),
     [reliefs, pictures],
   );
-  const engine = useMemo(() => ground && new PatchHeights(ground), [ground]);
-  const heights = useMemo(
-    () => (any && engine ? engine.update(lay(patches)) : null),
+  const engine = useMemo(
+    () => (ground && ready ? new PatchHeights(ground, changes) : null),
+    [ground, ready, changes],
+  );
+  const laid = useMemo(
+    () => (any && engine ? engine.both(lay(patches)) : null),
     [any, engine, lay, patches],
   );
+  const heights = laid?.heights ?? null;
   const [live] = useState(createLiveHeights);
   const drag = useCallback(
     (dragged: readonly MapPatch[] | null) =>
@@ -127,9 +153,11 @@ export function usePatchHeights({
 
   const [settled, setSettled] = useState<Heights | null>(null);
   useEffect(() => {
+    // What is made of the settled heights reads the document's strokes.
+    if (saving) return;
     const timer = setTimeout(() => setSettled(heights), HEIGHTS_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [heights]);
+  }, [heights, saving]);
 
   const faults = useMemo(
     () =>
@@ -141,5 +169,10 @@ export function usePatchHeights({
       }),
     [patches, reliefs],
   );
-  return { heights, settled: any ? settled : null, live, drag, faults };
+  return {
+    heights,
+    under: laid?.under ?? null,
+    settled: any ? settled : null,
+    ...{ live, drag, faults },
+  };
 }
