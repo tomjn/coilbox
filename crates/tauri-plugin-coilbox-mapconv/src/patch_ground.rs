@@ -3,8 +3,8 @@
 //!
 //! A patch has any size, any place and any angle, and it can be clear in parts, so it is
 //! drawn by the pixel and not by the square as a tile is. `src/mapconv/patchArt.ts` draws
-//! the same for the 3D view. What the author painted with a brush goes over the patches, in
-//! the same pass (`ground_paint.rs`).
+//! the same for the 3D view. What ramps and paths are made of goes over the patches, and then
+//! what the author painted with a brush, in the same pass (`ground_paint.rs`).
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::ops::Range;
@@ -15,6 +15,7 @@ use std::thread;
 use image::{imageops, GrayImage, Rgba, RgbaImage};
 use serde::{Deserialize, Serialize};
 
+use crate::ground_paint::{self, Layers};
 use crate::ground_picture::{Ground, SOLID};
 use crate::heightmap::{self, Words};
 use crate::landforms::{self, Landform};
@@ -27,7 +28,7 @@ use crate::tile_blend::fall;
 use crate::tile_ground::{compiled, SQUARE};
 use crate::tile_set;
 use crate::vent_mark::{inside, Sea};
-use crate::{ground_paint, patch_heights, Cancel};
+use crate::{patch_heights, Cancel};
 
 /// The ground picture that Compile reads when there are patches or paint, in the project's
 /// folder.
@@ -173,7 +174,7 @@ pub struct Placed {
     /// What the author sculpted and painted, which goes on the patches.
     #[serde(default)]
     pub strokes: Option<Strokes>,
-    /// The materials that the ground is painted with.
+    /// The materials that the ground is painted with, and those of the ramps and paths.
     #[serde(default)]
     pub materials: Vec<Material>,
     /// The ramps and paths, from the bottom to the top, which go on the strokes.
@@ -598,17 +599,30 @@ impl Placed {
         if let Some(strokes) = &self.strokes {
             strokes.check()?;
         }
-        self.painted_with().try_for_each(Material::check)?;
+        self.painted_with()
+            .into_iter()
+            .try_for_each(Material::check)?;
         landforms::check(&self.landforms)?;
         self.patches.iter().try_for_each(Patch::check)
     }
 
-    /// The materials that the ground is painted with.
-    fn painted_with(&self) -> impl Iterator<Item = &Material> {
-        let strokes = self.painted().into_iter();
-        strokes.flat_map(|strokes| {
-            ground_paint::listed(&strokes.order, &self.materials).map(|(_, material)| material)
-        })
+    /// What lies on the patches.
+    fn layers(&self) -> Layers<'_> {
+        let painted = self.painted();
+        Layers {
+            order: painted.map_or(&[], |strokes| &strokes.order),
+            paint: painted.map(|strokes| &strokes.paint),
+            landforms: &self.landforms,
+        }
+    }
+
+    /// The materials that lie on the patches.
+    fn painted_with(&self) -> Vec<&Material> {
+        let materials = self.layers().materials(&self.materials);
+        materials
+            .into_iter()
+            .map(|(_, material)| material)
+            .collect()
     }
 
     /// Puts the stamps of the files of the paint in `files`.
@@ -638,8 +652,9 @@ impl Placed {
         Ok(())
     }
 
-    /// Draws the patches and the paint on `ground`, which can be a part of the map. The
-    /// pictures of patches are read one at a time, because one can be as large as the ground.
+    /// Draws the patches, what the ramps and paths are made of, and the paint on `ground`,
+    /// which can be a part of the map. The pictures of patches are read one at a time, because
+    /// one can be as large as the ground.
     pub(crate) fn draw(
         &self,
         ground: &mut Ground,
@@ -660,13 +675,15 @@ impl Placed {
             draw(ground, &lie, &picture, water, &mut blocks, cancel)?;
         }
         blocks.fit(ground);
-        match self.painted() {
-            Some(strokes) => {
-                let folder = Path::new(&self.folder);
-                ground_paint::draw(ground, folder, strokes, &self.materials, water, cancel)
-            }
-            None => Ok(()),
-        }
+        let folder = Path::new(&self.folder);
+        ground_paint::draw(
+            ground,
+            folder,
+            self.layers(),
+            &self.materials,
+            water,
+            cancel,
+        )
     }
 }
 
@@ -693,9 +710,11 @@ struct MadeFrom<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     strokes: Option<&'a Squares>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    landforms: Option<&'a [Landform]>,
+    landforms: Option<Vec<&'a Landform>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     painted: Option<PaintFrom<'a>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    made_of: Option<MadeOf<'a>>,
 }
 
 /// What the paint is made from.
@@ -703,6 +722,15 @@ struct MadeFrom<'a> {
 struct PaintFrom<'a> {
     order: &'a [String],
     squares: &'a Squares,
+    materials: &'a [Material],
+}
+
+/// What the materials of the ramps and paths are laid from. One without any counts too,
+/// because it takes away those of the ones under it.
+#[derive(Serialize)]
+struct MadeOf<'a> {
+    /// Each with the ids of its material and of that of its sides.
+    landforms: Vec<(&'a Landform, [Option<&'a str>; 2])>,
     materials: &'a [Material],
 }
 
@@ -721,9 +749,10 @@ pub(crate) fn stamp(path: &Path) -> Result<String, String> {
     crate::file_stamp(path).ok_or_else(|| format!("could not read {}", path.display()))
 }
 
-/// The options with the patches and the paint on the ground picture, and on the heightmap
-/// where any patch has heights or there are sculpted squares, ramps or paths. Those three
-/// alone leave the ground picture as it was. With none of these, nothing changes.
+/// The options with the patches, the paint, and what ramps and paths are made of on the ground
+/// picture, and on the heightmap where any patch has heights or there are sculpted squares,
+/// ramps or paths. Those three with no material leave the ground picture as it was. With none
+/// of these, nothing changes.
 ///
 /// # Errors
 ///
@@ -752,7 +781,7 @@ pub fn apply(
     if raises && known.is_none() {
         let what = if placed.strokes().is_some() {
             "Sculpted ground"
-        } else if placed.landforms().is_some() {
+        } else if placed.shaping().is_some() {
             "A ramp or a path"
         } else {
             "A patch with heights"
@@ -799,10 +828,18 @@ pub fn apply(
         range: known.as_ref().map(|&(_, range)| range),
         noclamp: opts.noclamp,
         strokes: placed.strokes().map(|strokes| &strokes.heights),
-        landforms: placed.landforms(),
+        landforms: placed.shaping(),
         painted: placed.painted().map(|strokes| PaintFrom {
             order: &strokes.order,
             squares: &strokes.paint,
+            materials: &placed.materials,
+        }),
+        made_of: placed.has_made_of().then(|| MadeOf {
+            landforms: placed
+                .landforms
+                .iter()
+                .map(|one| (one, one.made_of()))
+                .collect(),
             materials: &placed.materials,
         }),
     })
@@ -857,8 +894,9 @@ struct Targets {
     heights: Option<PathBuf>,
 }
 
-/// Writes the ground picture, for patches and paint, and the heightmap, for patches with
-/// heights and for strokes. Answers the heights that 0 and 65535 of that stand for.
+/// Writes the ground picture, for patches, paint and what ramps and paths are made of, and the
+/// heightmap, for patches with heights and for strokes. Answers the heights that 0 and 65535 of
+/// that stand for.
 fn write(
     placed: &Placed,
     source: &Path,
@@ -868,7 +906,7 @@ fn write(
     cancel: &Cancel,
 ) -> Result<Option<(f64, f64)>, String> {
     let unread = |e: image::ImageError| format!("could not read {}: {e}", source.display());
-    // Without patches or paint nothing is drawn on it, so only its size is wanted.
+    // Without any of those nothing is drawn on it, so only its size is wanted.
     let ground = match &targets.ground {
         Some(path) => Some((
             path,

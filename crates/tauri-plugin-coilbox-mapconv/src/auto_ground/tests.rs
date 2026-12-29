@@ -523,6 +523,7 @@ fn ground_detail_follows_the_rules_but_for_a_tile_and_under_paint() {
             tiles: Some(&placed),
             materials,
             painted,
+            landforms: &[],
         };
         splat::distribution(&map, over).unwrap()
     };

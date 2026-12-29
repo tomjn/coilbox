@@ -10,6 +10,7 @@ use super::*;
 use crate::patch_ground::{self, GROUND_FILE, HEIGHT_FILE, RECORD_FILE};
 use crate::sidecar::CompileOpts;
 use crate::splat::{self, Over};
+use crate::strokes::Strokes;
 use crate::ta_water::{Paint, Shows};
 use crate::test_dir::temp_dir;
 use crate::tile_ground::{self, tests as tiles};
@@ -60,7 +61,7 @@ fn picture(blue: u8) -> RgbImage {
 }
 
 /// The materials `sand` and `rock`, whose pictures are those of blue 10 and 200.
-fn materials() -> Value {
+pub(crate) fn materials() -> Value {
     json!([
         { "id": "sand", "name": "Beach", "picture": ".materials/sand.png", "tileSize": 64,
           "angle": 0, "detail": "shore" },
@@ -70,7 +71,7 @@ fn materials() -> Value {
 }
 
 /// A project with the tiles of `tile_ground` and two materials.
-fn project() -> PathBuf {
+pub(crate) fn project() -> PathBuf {
     let folder = tiles::project();
     fs::create_dir(folder.join(".materials")).unwrap();
     for (name, blue) in [("sand", 10), ("rock", 200)] {
@@ -80,7 +81,7 @@ fn project() -> PathBuf {
     folder
 }
 
-fn placed(folder: &Path, strokes: Strokes) -> patch_ground::Placed {
+pub(crate) fn placed(folder: &Path, strokes: Strokes) -> patch_ground::Placed {
     patch_ground::Placed {
         folder: folder.to_string_lossy().into_owned(),
         patches: Vec::new(),
@@ -91,7 +92,10 @@ fn placed(folder: &Path, strokes: Strokes) -> patch_ground::Placed {
     }
 }
 
-fn apply(placed: &patch_ground::Placed, opts: CompileOpts) -> Result<CompileOpts, String> {
+pub(crate) fn apply(
+    placed: &patch_ground::Placed,
+    opts: CompileOpts,
+) -> Result<CompileOpts, String> {
     patch_ground::apply(
         opts,
         Some(placed),
@@ -105,7 +109,7 @@ fn compiled(folder: &Path, strokes: Strokes) -> RgbImage {
     image::open(out.maintexture).unwrap().into_rgb8()
 }
 
-fn bare(folder: &Path) -> RgbImage {
+pub(crate) fn bare(folder: &Path) -> RgbImage {
     image::open(folder.join("texture.png")).unwrap().into_rgb8()
 }
 
@@ -118,7 +122,7 @@ fn is(ground: &RgbImage, want: impl Fn(u32, u32) -> [u8; 3]) {
 }
 
 /// The pixel of a material at a pixel of the map.
-fn of(blue: u8, x: u32, y: u32) -> [u8; 3] {
+pub(crate) fn of(blue: u8, x: u32, y: u32) -> [u8; 3] {
     [(x % 64) as u8 * 3, (y % 64) as u8 * 3, blue]
 }
 
@@ -561,6 +565,7 @@ fn detail(folder: &Path, tiled: &tile_ground::Placed, cover: bool, held: &Stroke
         tiles: Some(tiled),
         materials: Some(&all),
         painted: Some(&painted),
+        landforms: &[],
     };
     splat::distribution(&map, over).unwrap()
 }

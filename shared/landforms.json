@@ -1,5 +1,5 @@
 {
-  "about": "Ramps and paths (#7356, #7357), for landforms.rs and landforms.ts. `noise` is the noise of rough edges at s along a path and a beside it. Each of `cases` is a map of `columns` by `rows` height samples, 8 elmos apart, on `range`. Before the landforms the sample at column x has `word`, plus x times `step` where there is one. `landforms` is as in coilbox-map.json. `words` lists [column, row, word] after them, and each may differ by 1.",
+  "about": "Ramps and paths (#7356, #7357), for landforms.rs and landforms.ts. `noise` is the noise of rough edges at s along a path and a beside it. Each of `cases` is a map of `columns` by `rows` height samples, 8 elmos apart, on `range`. Before the landforms the sample at column x has `word`, plus x times `step` where there is one. `landforms` is as in coilbox-map.json. `words` lists [column, row, word] after them, and each may differ by 1. `amounts` is what they are made of (#7361): on a map of 1024 by 1024 elmos, `values` lists [column, row, amounts] of values 4 elmos apart, the first 2 elmos from the edge. The amounts are from 0 to 255, in the order of `order`, which has the ids of the materials.",
   "noise": [
     { "s": 0, "a": 0, "size": 64, "seed": 1, "noise": 0.531179258 },
     { "s": 100, "a": 20, "size": 64, "seed": 1, "noise": -0.152511546 },
@@ -7965,6 +7965,593 @@
         [28, 32, 41262],
         [30, 32, 45088],
         [32, 32, 47512]
+      ]
+    }
+  ],
+  "amounts": [
+    {
+      "name": "a ramp at 0, 32, 48 and 64 elmos from its line",
+      "order": ["sand", "soil"],
+      "landforms": [
+        {
+          "id": "r",
+          "kind": "ramp",
+          "from": { "x": 100, "z": 302, "height": 0 },
+          "to": { "x": 900, "z": 302, "height": 100 },
+          "width": 64,
+          "side": 32,
+          "runIn": 48,
+          "runOut": 48,
+          "material": "sand",
+          "sideMaterial": "soil"
+        }
+      ],
+      "values": [
+        [125, 75, [255, 0]],
+        [125, 83, [127, 128]],
+        [125, 67, [127, 128]],
+        [125, 87, [0, 128]],
+        [125, 91, [0, 0]]
+      ]
+    },
+    {
+      "name": "a ramp at 30 and 34 elmos from its line",
+      "order": ["sand", "soil"],
+      "landforms": [
+        {
+          "id": "r",
+          "kind": "ramp",
+          "from": { "x": 100, "z": 300, "height": 0 },
+          "to": { "x": 900, "z": 300, "height": 100 },
+          "width": 64,
+          "side": 32,
+          "runIn": 48,
+          "runOut": 48,
+          "material": "sand",
+          "sideMaterial": "soil"
+        }
+      ],
+      "values": [[125, 82, [255, 0]], [125, 83, [0, 252]]]
+    },
+    {
+      "name": "a path at 0, 32, 48 and 64 elmos from its line",
+      "order": ["sand", "soil"],
+      "landforms": [
+        {
+          "id": "p",
+          "kind": "path",
+          "curved": false,
+          "mode": "none",
+          "points": [
+            { "x": 100, "z": 302, "height": 0 },
+            { "x": 900, "z": 302, "height": 0 }
+          ],
+          "amount": 0,
+          "height": 0,
+          "width": 64,
+          "side": 32,
+          "rough": { "strength": 0, "size": 64, "seed": 1 },
+          "material": "sand",
+          "sideMaterial": "soil"
+        }
+      ],
+      "values": [
+        [125, 75, [255, 0]],
+        [125, 83, [127, 128]],
+        [125, 67, [127, 128]],
+        [125, 87, [0, 128]],
+        [125, 91, [0, 0]]
+      ]
+    },
+    {
+      "name": "a path at 30 and 34 elmos from its line",
+      "order": ["sand", "soil"],
+      "landforms": [
+        {
+          "id": "p",
+          "kind": "path",
+          "curved": false,
+          "mode": "none",
+          "points": [
+            { "x": 100, "z": 300, "height": 0 },
+            { "x": 900, "z": 300, "height": 0 }
+          ],
+          "amount": 0,
+          "height": 0,
+          "width": 64,
+          "side": 32,
+          "rough": { "strength": 0, "size": 64, "seed": 1 },
+          "material": "sand",
+          "sideMaterial": "soil"
+        }
+      ],
+      "values": [[125, 82, [255, 0]], [125, 83, [0, 252]]]
+    },
+    {
+      "name": "a ramp at its end, where the sides go on",
+      "order": ["sand", "soil"],
+      "landforms": [
+        {
+          "id": "r",
+          "kind": "ramp",
+          "from": { "x": 102, "z": 302, "height": 0 },
+          "to": { "x": 900, "z": 302, "height": 100 },
+          "width": 64,
+          "side": 32,
+          "runIn": 48,
+          "runOut": 48,
+          "material": "sand",
+          "sideMaterial": "soil"
+        }
+      ],
+      "values": [
+        [25, 75, [127, 128]],
+        [26, 75, [255, 0]],
+        [19, 75, [0, 128]],
+        [13, 75, [0, 0]]
+      ]
+    },
+    {
+      "name": "a hard edge at 31 and 35 elmos",
+      "order": ["sand"],
+      "landforms": [
+        {
+          "id": "p",
+          "kind": "path",
+          "curved": false,
+          "mode": "none",
+          "points": [
+            { "x": 100, "z": 303, "height": 0 },
+            { "x": 900, "z": 303, "height": 0 }
+          ],
+          "amount": 0,
+          "height": 0,
+          "width": 64,
+          "side": 0,
+          "rough": { "strength": 0, "size": 64, "seed": 1 },
+          "material": "sand"
+        }
+      ],
+      "values": [[125, 83, [191]], [125, 84, [0]]]
+    },
+    {
+      "name": "a hard edge at 33 elmos",
+      "order": ["sand"],
+      "landforms": [
+        {
+          "id": "p",
+          "kind": "path",
+          "curved": false,
+          "mode": "none",
+          "points": [
+            { "x": 100, "z": 301, "height": 0 },
+            { "x": 900, "z": 301, "height": 0 }
+          ],
+          "amount": 0,
+          "height": 0,
+          "width": 64,
+          "side": 0,
+          "rough": { "strength": 0, "size": 64, "seed": 1 },
+          "material": "sand"
+        }
+      ],
+      "values": [[125, 83, [64]]]
+    },
+    {
+      "name": "a ramp with a hard edge and no run in",
+      "order": ["sand"],
+      "landforms": [
+        {
+          "id": "r",
+          "kind": "ramp",
+          "from": { "x": 103, "z": 303, "height": 0 },
+          "to": { "x": 900, "z": 303, "height": 100 },
+          "width": 64,
+          "side": 0,
+          "runIn": 0,
+          "runOut": 0,
+          "material": "sand"
+        }
+      ],
+      "values": [
+        [125, 83, [191]],
+        [125, 84, [0]],
+        [25, 75, [64]],
+        [26, 75, [255]],
+        [24, 75, [0]]
+      ]
+    },
+    {
+      "name": "one material for the middle and the sides has no gap between them",
+      "order": ["sand"],
+      "landforms": [
+        {
+          "id": "r",
+          "kind": "ramp",
+          "from": { "x": 100, "z": 302, "height": 0 },
+          "to": { "x": 900, "z": 302, "height": 100 },
+          "width": 64,
+          "side": 32,
+          "runIn": 48,
+          "runOut": 48,
+          "material": "sand",
+          "sideMaterial": "sand"
+        }
+      ],
+      "values": [[125, 83, [255]], [125, 75, [255]]]
+    },
+    {
+      "name": "one over another",
+      "order": ["sand", "soil", "rock", "snow"],
+      "landforms": [
+        {
+          "id": "p",
+          "kind": "path",
+          "curved": false,
+          "mode": "none",
+          "points": [
+            { "x": 100, "z": 302, "height": 0 },
+            { "x": 900, "z": 302, "height": 0 }
+          ],
+          "amount": 0,
+          "height": 0,
+          "width": 64,
+          "side": 32,
+          "rough": { "strength": 0, "size": 64, "seed": 1 },
+          "material": "sand",
+          "sideMaterial": "soil"
+        },
+        {
+          "id": "o",
+          "kind": "ramp",
+          "from": { "x": 500, "z": 100, "height": 0 },
+          "to": { "x": 500, "z": 500, "height": 0 },
+          "width": 64,
+          "side": 32,
+          "runIn": 48,
+          "runOut": 48,
+          "material": "rock",
+          "sideMaterial": "snow"
+        }
+      ],
+      "values": [
+        [125, 75, [0, 0, 255, 0]],
+        [60, 75, [255, 0, 0, 0]],
+        [136, 75, [104, 0, 0, 151]],
+        [134, 83, [12, 12, 0, 231]],
+        [116, 84, [0, 3, 0, 252]]
+      ]
+    },
+    {
+      "name": "a plain one over another",
+      "order": ["sand", "soil"],
+      "landforms": [
+        {
+          "id": "p",
+          "kind": "path",
+          "curved": false,
+          "mode": "none",
+          "points": [
+            { "x": 100, "z": 302, "height": 0 },
+            { "x": 900, "z": 302, "height": 0 }
+          ],
+          "amount": 0,
+          "height": 0,
+          "width": 64,
+          "side": 32,
+          "rough": { "strength": 0, "size": 64, "seed": 1 },
+          "material": "sand",
+          "sideMaterial": "soil"
+        },
+        {
+          "id": "o",
+          "kind": "ramp",
+          "from": { "x": 500, "z": 100, "height": 0 },
+          "to": { "x": 500, "z": 500, "height": 0 },
+          "width": 64,
+          "side": 32,
+          "runIn": 48,
+          "runOut": 48
+        }
+      ],
+      "values": [
+        [125, 75, [0, 0]],
+        [60, 75, [255, 0]],
+        [136, 75, [104, 0]],
+        [134, 83, [12, 12]]
+      ]
+    },
+    {
+      "name": "a plain one under another",
+      "order": ["sand", "soil"],
+      "landforms": [
+        {
+          "id": "o",
+          "kind": "ramp",
+          "from": { "x": 500, "z": 100, "height": 0 },
+          "to": { "x": 500, "z": 500, "height": 0 },
+          "width": 64,
+          "side": 32,
+          "runIn": 48,
+          "runOut": 48
+        },
+        {
+          "id": "p",
+          "kind": "path",
+          "curved": false,
+          "mode": "none",
+          "points": [
+            { "x": 100, "z": 302, "height": 0 },
+            { "x": 900, "z": 302, "height": 0 }
+          ],
+          "amount": 0,
+          "height": 0,
+          "width": 64,
+          "side": 32,
+          "rough": { "strength": 0, "size": 64, "seed": 1 },
+          "material": "sand",
+          "sideMaterial": "soil"
+        }
+      ],
+      "values": [[125, 75, [255, 0]]]
+    },
+    {
+      "name": "two of a group that cross",
+      "order": ["sand", "soil"],
+      "landforms": [
+        {
+          "id": "p",
+          "kind": "path",
+          "curved": false,
+          "mode": "none",
+          "points": [
+            { "x": 100, "z": 302, "height": 0 },
+            { "x": 900, "z": 302, "height": 0 }
+          ],
+          "amount": 0,
+          "height": 0,
+          "width": 64,
+          "side": 32,
+          "rough": { "strength": 0, "size": 64, "seed": 1 },
+          "material": "sand",
+          "sideMaterial": "soil",
+          "group": "g"
+        },
+        {
+          "id": "o",
+          "kind": "ramp",
+          "from": { "x": 500, "z": 100, "height": 0 },
+          "to": { "x": 500, "z": 500, "height": 0 },
+          "width": 64,
+          "side": 32,
+          "runIn": 48,
+          "runOut": 48,
+          "material": "sand",
+          "sideMaterial": "soil",
+          "group": "g"
+        }
+      ],
+      "values": [[136, 75, [255, 0]], [125, 64, [255, 0]], [134, 84, [0, 244]]]
+    },
+    {
+      "name": "a curved path with a rough edge that crosses itself and its mirrored copy, over a ramp",
+      "order": ["sand", "soil"],
+      "landforms": [
+        {
+          "id": "r",
+          "kind": "ramp",
+          "from": { "x": 100, "z": 240, "height": 0 },
+          "to": { "x": 900, "z": 240, "height": 100 },
+          "width": 64,
+          "side": 32,
+          "runIn": 48,
+          "runOut": 48,
+          "material": "soil"
+        },
+        {
+          "id": "p",
+          "kind": "path",
+          "curved": true,
+          "mode": "none",
+          "points": [
+            { "x": 60, "z": 200, "height": 0 },
+            { "x": 420, "z": 560, "height": 0, "width": 90 },
+            { "x": 700, "z": 190, "height": 0 },
+            { "x": 300, "z": 330, "height": 0 }
+          ],
+          "amount": 0,
+          "height": 0,
+          "width": 48,
+          "side": 32,
+          "rough": { "strength": 24, "size": 64, "seed": 3 },
+          "material": "sand",
+          "sideMaterial": "soil",
+          "group": "g"
+        },
+        {
+          "id": "q",
+          "kind": "path",
+          "curved": true,
+          "mode": "none",
+          "points": [
+            { "x": 964, "z": 200, "height": 0 },
+            { "x": 604, "z": 560, "height": 0, "width": 90 },
+            { "x": 324, "z": 190, "height": 0 },
+            { "x": 724, "z": 330, "height": 0 }
+          ],
+          "amount": 0,
+          "height": 0,
+          "width": 48,
+          "side": 32,
+          "rough": { "strength": 24, "size": 64, "seed": 3 },
+          "material": "sand",
+          "sideMaterial": "soil",
+          "group": "g",
+          "flip": true
+        }
+      ],
+      "values": [
+        [91, 3, [0, 0]],
+        [208, 3, [0, 0]],
+        [91, 14, [0, 0]],
+        [208, 14, [0, 0]],
+        [91, 25, [0, 0]],
+        [208, 25, [0, 0]],
+        [10, 36, [0, 4]],
+        [82, 36, [0, 139]],
+        [91, 36, [0, 83]],
+        [163, 36, [0, 62]],
+        [172, 36, [0, 147]],
+        [208, 36, [0, 0]],
+        [244, 36, [0, 1]],
+        [1, 47, [0, 93]],
+        [28, 47, [0, 26]],
+        [73, 47, [147, 108]],
+        [91, 47, [255, 0]],
+        [109, 47, [0, 242]],
+        [118, 47, [0, 139]],
+        [127, 47, [0, 66]],
+        [136, 47, [0, 118]],
+        [145, 47, [0, 240]],
+        [208, 47, [0, 0]],
+        [226, 47, [0, 5]],
+        [253, 47, [0, 154]],
+        [10, 58, [0, 240]],
+        [73, 58, [189, 66]],
+        [91, 58, [0, 255]],
+        [208, 58, [0, 255]],
+        [226, 58, [128, 127]],
+        [244, 58, [22, 231]],
+        [19, 69, [0, 62]],
+        [46, 69, [0, 219]],
+        [73, 69, [0, 139]],
+        [91, 69, [255, 0]],
+        [181, 69, [0, 182]],
+        [208, 69, [0, 203]],
+        [235, 69, [0, 103]],
+        [28, 80, [51, 203]],
+        [55, 80, [0, 245]],
+        [64, 80, [0, 132]],
+        [91, 80, [255, 0]],
+        [109, 80, [0, 92]],
+        [145, 80, [0, 57]],
+        [190, 80, [0, 187]],
+        [199, 80, [0, 236]],
+        [208, 80, [255, 0]],
+        [235, 80, [0, 7]],
+        [1, 91, [0, 0]],
+        [10, 91, [0, 0]],
+        [19, 91, [0, 0]],
+        [28, 91, [0, 33]],
+        [37, 91, [255, 0]],
+        [46, 91, [255, 0]],
+        [55, 91, [255, 0]],
+        [64, 91, [0, 146]],
+        [73, 91, [0, 183]],
+        [82, 91, [0, 76]],
+        [91, 91, [117, 138]],
+        [100, 91, [255, 0]],
+        [109, 91, [255, 0]],
+        [118, 91, [0, 94]],
+        [127, 91, [0, 0]],
+        [136, 91, [0, 56]],
+        [145, 91, [255, 0]],
+        [154, 91, [255, 0]],
+        [163, 91, [255, 0]],
+        [172, 91, [0, 113]],
+        [181, 91, [0, 187]],
+        [190, 91, [0, 105]],
+        [199, 91, [255, 0]],
+        [208, 91, [255, 0]],
+        [217, 91, [255, 0]],
+        [226, 91, [0, 66]],
+        [235, 91, [0, 0]],
+        [244, 91, [0, 0]],
+        [253, 91, [0, 0]],
+        [37, 102, [0, 92]],
+        [46, 102, [0, 252]],
+        [73, 102, [0, 222]],
+        [91, 102, [0, 97]],
+        [127, 102, [0, 31]],
+        [136, 102, [66, 189]],
+        [163, 102, [0, 143]],
+        [181, 102, [0, 174]],
+        [208, 102, [162, 93]],
+        [217, 102, [0, 120]],
+        [55, 113, [175, 80]],
+        [91, 113, [0, 86]],
+        [100, 113, [0, 94]],
+        [154, 113, [0, 118]],
+        [163, 113, [0, 66]],
+        [172, 113, [168, 87]],
+        [208, 113, [0, 0]],
+        [55, 124, [0, 3]],
+        [91, 124, [255, 0]],
+        [100, 124, [0, 139]],
+        [109, 124, [81, 174]],
+        [145, 124, [237, 18]],
+        [154, 124, [0, 100]],
+        [199, 124, [0, 15]],
+        [208, 124, [0, 0]],
+        [73, 135, [0, 244]],
+        [91, 135, [255, 0]],
+        [181, 135, [40, 214]],
+        [208, 135, [0, 0]],
+        [82, 146, [0, 201]],
+        [91, 146, [255, 0]],
+        [118, 146, [0, 248]],
+        [127, 146, [0, 103]],
+        [136, 146, [0, 237]],
+        [172, 146, [0, 221]],
+        [181, 146, [0, 5]],
+        [208, 146, [0, 0]],
+        [91, 157, [0, 0]],
+        [100, 157, [0, 2]],
+        [154, 157, [0, 3]],
+        [208, 157, [0, 0]],
+        [91, 168, [0, 0]],
+        [208, 168, [0, 0]],
+        [91, 179, [0, 0]],
+        [208, 179, [0, 0]],
+        [91, 190, [0, 0]],
+        [208, 190, [0, 0]],
+        [91, 201, [0, 0]],
+        [208, 201, [0, 0]],
+        [91, 212, [0, 0]],
+        [208, 212, [0, 0]],
+        [91, 223, [0, 0]],
+        [208, 223, [0, 0]],
+        [1, 234, [0, 0]],
+        [10, 234, [0, 0]],
+        [19, 234, [0, 0]],
+        [28, 234, [0, 0]],
+        [37, 234, [0, 0]],
+        [46, 234, [0, 0]],
+        [55, 234, [0, 0]],
+        [64, 234, [0, 0]],
+        [73, 234, [0, 0]],
+        [82, 234, [0, 0]],
+        [91, 234, [0, 0]],
+        [100, 234, [0, 0]],
+        [109, 234, [0, 0]],
+        [118, 234, [0, 0]],
+        [127, 234, [0, 0]],
+        [136, 234, [0, 0]],
+        [145, 234, [0, 0]],
+        [154, 234, [0, 0]],
+        [163, 234, [0, 0]],
+        [172, 234, [0, 0]],
+        [181, 234, [0, 0]],
+        [190, 234, [0, 0]],
+        [199, 234, [0, 0]],
+        [208, 234, [0, 0]],
+        [217, 234, [0, 0]],
+        [226, 234, [0, 0]],
+        [235, 234, [0, 0]],
+        [244, 234, [0, 0]],
+        [253, 234, [0, 0]],
+        [91, 245, [0, 0]],
+        [208, 245, [0, 0]]
       ]
     }
   ]
