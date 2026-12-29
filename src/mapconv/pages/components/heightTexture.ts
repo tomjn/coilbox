@@ -6,8 +6,9 @@
 
 import * as THREE from "three";
 import type { HeightRect } from "@/lib/mapScene";
-import type { HeightField } from "@/placement/terrain";
+import { groundHeight, type HeightField } from "@/placement/terrain";
 import type { HeightWords } from "../../heightGrid";
+import type { MapPoint } from "../../mapDoc";
 
 /** A height texture of 0 to 1 over the range, north last. */
 export function reliefTexture(
@@ -179,6 +180,26 @@ export class HeightTexture {
       this.texture,
       new THREE.Box2(from, to),
       from,
+    );
+  }
+
+  /** The height that is shown at a place now, in elmos. */
+  heightAt(
+    at: MapPoint,
+    worldWidth: number,
+    worldHeight: number,
+    { min, max }: { min: number; max: number },
+  ): number {
+    const { width, height, held: samples } = this;
+    return groundHeight(
+      { width, height, samples },
+      at.x,
+      at.z,
+      worldWidth,
+      worldHeight,
+      min,
+      // The words are 65536 times what a field has.
+      min + (max - min) / 65536,
     );
   }
 

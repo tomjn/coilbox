@@ -22,6 +22,7 @@ import {
   type InstancedMesh,
   type Mesh,
   type MeshStandardMaterial,
+  Raycaster,
   ShaderLib,
   Texture,
   TextureLoader,
@@ -766,6 +767,74 @@ describe("the ground with every height", () => {
     const undone = wordsOf();
     rerender({ heightWords: undone });
     expect(sameAs(image().data, undone)).toBe(true);
+  });
+
+  describe("the height under a pointer that is still (issue #7416)", () => {
+    const ALL = { x0: 0, z0: 0, x1: SIDE, z1: SIDE };
+    const level = (word: number) =>
+      heightsOf(
+        {
+          words: new Uint16Array(SIDE * SIDE).fill(word),
+          width: SIDE,
+          height: SIDE,
+        },
+        0,
+        100,
+      );
+    const LOW = level(16384);
+    const HIGH = level(32768);
+    async function pointed(props: Parameters<typeof shown>[0] = {}) {
+      gl.filtersFloats = true;
+      const view = await shown({ heightWords: LOW, ...props });
+      view.handle.camera.updateMatrixWorld();
+      const canvas = document.querySelector("canvas") as HTMLCanvasElement;
+      fireEvent.pointerMove(canvas, { clientX: 0, clientY: 0 });
+      await screen.findByText(/· height 25 ·/);
+      return { ...view, canvas };
+    }
+
+    it("follows a stroke, and new heights and a new range after it", async () => {
+      const { handle, rerender } = await pointed();
+      act(() => handle.heights?.show(HIGH.words, ALL));
+      await screen.findByText(/· height 50 ·/);
+      // The stroke reaches the page, and is then undone.
+      rerender({ heightWords: HIGH });
+      await act(() => new Promise((done) => setTimeout(done, 400)));
+      screen.getByText(/· height 50 ·/);
+      rerender({ heightWords: LOW });
+      await screen.findByText(/· height 25 ·/);
+      rerender({ heightWords: LOW, maxHeight: 200 });
+      await screen.findByText(/· height 50 ·/);
+    });
+
+    it("follows a drag, and goes back with it", async () => {
+      const live = createLiveHeights();
+      await pointed({ liveHeights: live });
+      act(() => live.set(HIGH));
+      await screen.findByText(/· height 50 ·/);
+      act(() => live.set(null));
+      await screen.findByText(/· height 25 ·/);
+    });
+
+    it("is read once a frame, and not with the pointer off the ground", async () => {
+      const { handle, canvas } = await pointed();
+      const frames: FrameRequestCallback[] = [];
+      vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) =>
+        frames.push(f),
+      );
+      const cast = vi.spyOn(Raycaster.prototype, "setFromCamera");
+      for (let n = 0; n < 3; n++) handle.heights?.show(HIGH.words, ALL);
+      expect([frames.length, cast.mock.calls.length]).toEqual([1, 0]);
+      act(() => frames[0](0));
+      expect(cast).toHaveBeenCalledTimes(1);
+      screen.getByText(/· height 50 ·/);
+      fireEvent.pointerLeave(canvas);
+      screen.getByText(/height 0 → 100/);
+      handle.heights?.show(LOW.words, ALL);
+      expect(frames).toHaveLength(1);
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
   });
 
   it("gives its shader each uniform that it reads", async () => {

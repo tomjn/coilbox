@@ -730,6 +730,8 @@ export interface Inspection {
   longFeatureNames: string[];
   /** What the sea floor of an imported map is painted for. Null for any other map. */
   seaPaint: SeaPaint | null;
+  /** Whether the map was decompiled, so that Compile keeps every square of its ground. */
+  decompiled: boolean;
 }
 
 /** What the problems list needs from disk. Writes nothing. */
@@ -741,6 +743,8 @@ export const mcInspectProject = defineCommand<
       images: string[];
       metalmap: string;
       featuresFile: string;
+      /** The ground picture. Without it `decompiled` is false. */
+      ground?: string;
       folder: string;
     };
   },
