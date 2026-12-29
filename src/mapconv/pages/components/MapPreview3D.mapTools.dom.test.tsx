@@ -537,3 +537,98 @@ describe("the water while a game holds 3D views", () => {
     expect(version()).toBe(start + 6);
   });
 });
+
+describe("the textures the ground's shader reads", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const channels = (src: string) => ({
+    src,
+    texScales: [1, 1, 1, 1],
+    texMults: [1, 1, 1, 1],
+  });
+  const colour = {
+    detailSrc: "patterns",
+    distribution: channels("colour weights"),
+  };
+  const normals = {
+    normalSrcs: ["bumps", null, null, null],
+    alpha: false,
+    distribution: channels("normal weights"),
+  };
+
+  it("are the ones of the detail that is drawn, and leave room for paint", async () => {
+    vi.spyOn(TextureLoader.prototype, "loadAsync").mockImplementation(
+      async (src) => {
+        const tex = new Texture<HTMLImageElement>();
+        tex.name = src;
+        return tex;
+      },
+    );
+    let scene: MapScene3D | null = null;
+    const view = (splats: object | null) => (
+      <PersistentStoreProvider storage={memoryStorage()}>
+        <MapPreview3D
+          heightWords={HEIGHTS}
+          textureSrc="ground"
+          detailSrc="grain"
+          splats={splats as never}
+          minHeight={-20}
+          maxHeight={300}
+          worldWidth={512}
+          worldHeight={512}
+          showSky={false}
+          showClouds={false}
+          stillWater
+          onScene={(h) => {
+            scene = h;
+          }}
+        />
+      </PersistentStoreProvider>
+    );
+    const { rerender } = render(view(null));
+    const ground = () =>
+      (scene as MapScene3D | null)?.terrain?.material as
+        | MeshStandardMaterial
+        | undefined;
+    await waitFor(() => expect(ground()?.map).toBeTruthy());
+    const shader = {
+      map: true,
+      uniforms: { ...ShaderLib.standard.uniforms },
+      vertexShader: ShaderLib.standard.vertexShader,
+      fragmentShader: ShaderLib.standard.fragmentShader,
+    } as unknown as WebGLProgramParametersWithUniforms;
+    ground()?.onBeforeCompile(shader, {} as WebGLRenderer);
+    // three adds the ground's picture, its light table and the heights that lift the
+    // ground. Paint takes two of the 16.
+    expect(
+      shader.fragmentShader.match(/^uniform sampler/gm)?.length,
+    ).toBeLessThanOrEqual(16 - 3 - 2);
+
+    const drawn = () => {
+      const { dntsOn, splatOn, detailOn, detailMap, splatDistr } =
+        shader.uniforms;
+      const weights = splatDistr.value?.name;
+      if (!detailOn.value) return [];
+      if (dntsOn.value) return ["normals", weights];
+      if (splatOn.value) return ["colour", detailMap.value.name, weights];
+      return ["plain", detailMap.value.name];
+    };
+    const PLAIN = ["plain", "grain"];
+    const COLOUR = ["colour", "patterns", "colour weights"];
+    const NORMALS = ["normals", "normal weights"];
+    const steps: [object | null, string[]][] = [
+      [null, PLAIN],
+      [{ colour, normals: null }, COLOUR],
+      [{ colour, normals }, NORMALS],
+      [{ colour: null, normals }, NORMALS],
+      [{ colour, normals }, NORMALS],
+      [{ colour, normals: null }, COLOUR],
+      [null, PLAIN],
+    ];
+    for (const [splats, expected] of steps) {
+      rerender(view(splats));
+      await act(async () => {});
+      await waitFor(() => expect(drawn()).toEqual(expected));
+    }
+  });
+});

@@ -1102,7 +1102,6 @@ export function MapPreview3D({
         const dntsNormals = [0, 1, 2, 3].map(() => ({
           value: null as THREE.Texture | null,
         }));
-        const dntsDistr: { value: THREE.Texture | null } = { value: null };
         const blendOn = { value: 0 };
         const blendNormal: { value: THREE.Texture | null } = { value: null };
         const reliefMap: { value: THREE.Texture | null } = { value: null };
@@ -1123,11 +1122,12 @@ export function MapPreview3D({
         const floorMap: { value: THREE.Texture | null } = { value: null };
         const patchOn = { value: 0 };
         const patchMap: { value: THREE.Texture | null } = { value: null };
+        // A shader reads 16 textures at most, so the kinds of detail share these two, as only
+        // one kind is drawn. `detailMap` is the detail texture or the colour splats' patterns.
         const detailMap: { value: THREE.Texture | null } = { value: null };
+        const splatDistr: { value: THREE.Texture | null } = { value: null };
         const detailOn = { value: 0 };
         const splatOn = { value: 0 };
-        const splatDetail: { value: THREE.Texture | null } = { value: null };
-        const splatDistr: { value: THREE.Texture | null } = { value: null };
         const splatScales = { value: new THREE.Vector4() };
         const splatMults = { value: new THREE.Vector4() };
         // three keeps every program it compiled for a material, but only the
@@ -1140,7 +1140,6 @@ export function MapPreview3D({
             value: new THREE.Vector2(...detailTiling(worldWidth, worldHeight)),
           };
           shader.uniforms.splatOn = splatOn;
-          shader.uniforms.splatDetail = splatDetail;
           shader.uniforms.splatDistr = splatDistr;
           shader.uniforms.splatScales = splatScales;
           shader.uniforms.splatMults = splatMults;
@@ -1153,7 +1152,6 @@ export function MapPreview3D({
           dntsNormals.forEach((u, i) => {
             shader.uniforms[`dntsNormal${i + 1}`] = u;
           });
-          shader.uniforms.dntsDistr = dntsDistr;
           shader.uniforms.blendOn = blendOn;
           shader.uniforms.blendNormal = blendNormal;
           shader.uniforms.reliefMap = reliefMap;
@@ -1187,7 +1185,6 @@ uniform sampler2D dntsNormal1;
 uniform sampler2D dntsNormal2;
 uniform sampler2D dntsNormal3;
 uniform sampler2D dntsNormal4;
-uniform sampler2D dntsDistr;
 uniform float blendOn;
 uniform sampler2D blendNormal;
 uniform sampler2D reliefMap;
@@ -1199,7 +1196,6 @@ uniform sampler2D detailMap;
 uniform vec2 detailRepeat;
 uniform float detailOn;
 uniform float splatOn;
-uniform sampler2D splatDetail;
 uniform sampler2D splatDistr;
 uniform vec4 splatScales;
 uniform vec4 splatMults;
@@ -1214,7 +1210,7 @@ float dntsMix = 0.0;
   vec3 detail;
   if ( dntsOn > 0.5 ) {
     vec2 world = vMapUv * mapWorld;
-    vec4 cofac = texture2D( dntsDistr, vMapUv ) * splatMults;
+    vec4 cofac = texture2D( splatDistr, vMapUv ) * splatMults;
     dntsMix = min( 1.0, dot( cofac, vec4( 1.0 ) ) );
     // A slot the map does not fill adds nothing.
     cofac *= dntsSlots;
@@ -1227,10 +1223,10 @@ float dntsMix = 0.0;
   } else if ( splatOn > 0.5 ) {
     vec2 world = vMapUv * mapWorld;
     vec4 patterns = vec4(
-      texture2D( splatDetail, world * splatScales.r ).r,
-      texture2D( splatDetail, world * splatScales.g ).g,
-      texture2D( splatDetail, world * splatScales.b ).b,
-      texture2D( splatDetail, world * splatScales.a ).a
+      texture2D( detailMap, world * splatScales.r ).r,
+      texture2D( detailMap, world * splatScales.g ).g,
+      texture2D( detailMap, world * splatScales.b ).b,
+      texture2D( detailMap, world * splatScales.a ).a
     ) * 2.0 - 1.0;
     detail = vec3( dot( patterns, texture2D( splatDistr, vMapUv ) * splatMults ) );
   } else {
@@ -1768,34 +1764,40 @@ uniform vec2 wPlane;`,
           captureReflection();
           render();
         };
-        // The grain is on while whichever one the map draws has landed.
-        const grainOn = () =>
-          dntsOn.value || splatOn.value || detailMap.value ? 1 : 0;
+        let laidDetail: THREE.Texture | null = null;
+        let laidColour: SplatTextures | null = null;
+        let laidNormals: NormalSplatTextures | null = null;
+        // Which kind the map draws, whatever order they land and leave in. The grain is on
+        // while that one has landed.
+        const layDetail = () => {
+          dntsOn.value = laidNormals ? 1 : 0;
+          splatOn.value = laidColour ? 1 : 0;
+          detailMap.value = laidColour?.detail ?? laidDetail;
+          splatDistr.value = (laidNormals ?? laidColour)?.distribution ?? null;
+          detailOn.value = laidNormals || detailMap.value ? 1 : 0;
+        };
         const setDetail: Stage["setDetail"] = (detail) => {
           if (cancelled) return;
-          detailMap.value = detail;
-          detailOn.value = grainOn();
+          laidDetail = detail;
+          layDetail();
           captureReflection();
           render();
         };
         const setSplats: Stage["setSplats"] = (splats) => {
           if (cancelled) return;
-          splatOn.value = splats ? 1 : 0;
-          splatDetail.value = splats?.detail ?? null;
-          splatDistr.value = splats?.distribution ?? null;
+          laidColour = splats;
           if (splats) {
             splatScales.value.set(...splats.texScales);
             splatMults.value.set(...splats.texMults);
           }
-          detailOn.value = grainOn();
+          layDetail();
           captureReflection();
           render();
         };
         const setNormalSplats: Stage["setNormalSplats"] = (splats) => {
           if (cancelled) return;
-          dntsOn.value = splats ? 1 : 0;
+          laidNormals = splats;
           dntsAlpha.value = splats?.alpha ? 1 : 0;
-          dntsDistr.value = splats?.distribution ?? null;
           dntsNormals.forEach((u, i) => {
             u.value = splats?.normals[i] ?? null;
           });
@@ -1811,7 +1813,7 @@ uniform vec2 wPlane;`,
             splatScales.value.set(...splats.texScales);
             splatMults.value.set(...splats.texMults);
           }
-          detailOn.value = grainOn();
+          layDetail();
           captureReflection();
           render();
         };
