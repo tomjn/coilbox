@@ -10,6 +10,7 @@ import type { HeightRect } from "@/lib/mapScene";
 import type { Squares } from "./bindings";
 import { amountAt, roundAmount } from "./brushShapes";
 import type { BrushPlace } from "./brushStamps";
+import { aroundCell, GENTLE, slopeAt } from "./gentleSlopes";
 import type { MapDoc, MapPoint } from "./mapDoc";
 import type { Heights } from "./playability";
 import { offsetOf, turnOf, UNTURNED } from "./tileTurn";
@@ -223,6 +224,8 @@ export class Stroke {
   private readonly acrossSquares: number;
   /** The share of each sample while {@link over} runs, and 0 at all other times. */
   private readonly shares: Float64Array;
+  /** How much of its weathering each sample has had, from 0 to 1. */
+  private worn: Float32Array | null = null;
   /** The end of the range that held the ground back, or null. */
   reached: "min" | "max" | null = null;
 
@@ -230,8 +233,9 @@ export class Stroke {
   constructor(
     private readonly under: Heights,
     private readonly changes: Int32Array | null,
-    words: Uint16Array,
+    private readonly first: Uint16Array,
   ) {
+    const words = first;
     this.words = words.slice();
     this.moved = new Float32Array(words.length);
     this.shares = new Float64Array(words.length);
@@ -303,6 +307,82 @@ export class Stroke {
       const most = share * by;
       return Math.min(most, Math.max(-most, to - this.heightAt(at)));
     });
+  }
+
+  /**
+   * Moves each height by `by` of its weathering in the middle of the brush, and never by more
+   * than all of it. `whole` is that in elmos. The edge of the brush can lie across a gully,
+   * which would make a step there. So where gentle ground would get steep, it waits until that
+   * beside it has moved as far.
+   */
+  weather(
+    places: readonly BrushPlace[],
+    radius: number,
+    whole: (at: number) => number,
+    by: number,
+    shape?: TurnedShape,
+  ): HeightRect[] {
+    this.worn ??= new Float32Array(this.words.length);
+    const { worn, moved, words, shares } = this;
+    const samples: number[] = [];
+    const before: { worn: number; moved: number; word: number }[] = [];
+    const rects = this.over(places, radius, shape, (at, share) => {
+      const had = worn[at];
+      const has = Math.min(1, had + share * by);
+      if (has === had) return 0;
+      samples.push(at);
+      before.push({ worn: had, moved: moved[at], word: words[at] });
+      worn[at] = has;
+      return (has - had) * whole(at);
+    });
+    // Free again now. Where each sample is in the two lists, from 1.
+    samples.forEach((at, n) => {
+      shares[at] = n + 1;
+    });
+    let steep = this.steepened(rects);
+    while (steep.length > 0) {
+      for (const middle of steep)
+        for (let row = -1; row <= 1; row++)
+          for (let along = -1; along <= 1; along++) {
+            const at = middle + row * this.under.width + along;
+            const n = shares[at] - 1;
+            if (n < 0) continue;
+            shares[at] = 0;
+            worn[at] = before[n].worn;
+            moved[at] = before[n].moved;
+            words[at] = before[n].word;
+          }
+      const { width, height } = this.under;
+      steep = aroundCell(steep, width, height).filter((at) =>
+        this.isSteepened(at),
+      );
+    }
+    for (const at of samples) shares[at] = 0;
+    return rects;
+  }
+
+  /** The middles of the cells of gentle ground that the stroke has made too steep. */
+  private steepened(rects: readonly HeightRect[]): number[] {
+    const { width, height } = this.under;
+    const found = new Set<number>();
+    for (const { x0, z0, x1, z1 } of rects)
+      for (let z = Math.max(1, z0 - 1) | 1; z <= z1 && z < height - 1; z += 2)
+        for (let x = Math.max(1, x0 - 1) | 1; x <= x1 && x < width - 1; x += 2)
+          if (this.isSteepened(z * width + x)) found.add(z * width + x);
+    return [...found];
+  }
+
+  private isSteepened(at: number): boolean {
+    const { first, words } = this;
+    const { width, minHeight, maxHeight } = this.under;
+    const unit = (maxHeight - minHeight) / 65535;
+    // Each word can be out by half, which is no reason to wait.
+    const most = GENTLE + unit / STEP;
+    return [false, true].some(
+      (mirrored) =>
+        slopeAt(words, at, width, mirrored, unit) > most &&
+        slopeAt(first, at, width, mirrored, unit) <= GENTLE,
+    );
   }
 
   /** Moves each sample under the places by what `by` answers for it. All are answered before

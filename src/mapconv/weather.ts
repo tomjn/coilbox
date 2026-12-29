@@ -14,6 +14,7 @@
  */
 
 import { mulberry32 } from "@/conquest/rng";
+import { aroundCell, GENTLE, slopeAt } from "./gentleSlopes";
 import type { MapPoint } from "./mapDoc";
 import {
   insideKept,
@@ -116,8 +117,8 @@ interface Ground {
   still: Uint8Array;
 }
 
-/** The blocks that slope, and those beside them, which soil can run onto. */
-function sloping({ heights, width, height }: Ground): number[] {
+/** The blocks that slope and can move, and those beside them, which soil can run onto. */
+function sloping({ heights, width, height, still }: Ground): number[] {
   const across = Math.ceil(width / BLOCK);
   const down = Math.ceil(height / BLOCK);
   const slopes = new Uint8Array(across * down);
@@ -128,12 +129,17 @@ function sloping({ heights, width, height }: Ground): number[] {
       const first = heights[north * width + west];
       const south = Math.min(height, north + BLOCK + 1);
       const east = Math.min(width, west + BLOCK + 1);
+      let slopesHere = false;
+      let moves = false;
       search: for (let z = north; z < south; z++)
-        for (let x = west; x < east; x++)
-          if (heights[z * width + x] !== first) {
-            slopes[row * across + column] = 1;
-            break search;
-          }
+        for (let x = west; x < east; x++) {
+          const at = z * width + x;
+          if (heights[at] !== first) slopesHere = true;
+          if (!still[at]) moves = true;
+          if (!slopesHere || !moves) continue;
+          slopes[row * across + column] = 1;
+          break search;
+        }
     }
   const blocks: number[] = [];
   for (let row = 0; row < down; row++)
@@ -296,9 +302,6 @@ function wear(ground: Ground, noise: Float32Array, rounds: number, head = 0) {
 const FADE = 64;
 /** How wide the join is where a side meets its copy, in elmos to each way. */
 const JOIN = 96;
-/** The slope that a hovercraft climbs with the engine's default `maxSlope`, which is 22.5
- *  degrees. Ground up to there is gentle and never gets steeper than that. */
-const GENTLE = maxSlopeValue(15);
 /** What it is kept to, 22 degrees, so that rounding to a word does not take it past. */
 const KEPT_TO = maxSlopeValue(22 / 1.5);
 
@@ -463,39 +466,6 @@ function onEverySide(
   return next;
 }
 
-/**
- * The engine's slope of the cell with this sample in its middle, as `slopeMap` has it. The
- * engine takes two corners of each square. `mirrored` takes the other two, which is the slope
- * of the same ground on the other side of a map.
- */
-function slopeAt(
-  heights: Float32Array,
-  middle: number,
-  width: number,
-  mirrored: boolean,
-): number {
-  let sum = 0;
-  let least = 1;
-  const flip = mirrored ? 1 : 0;
-  for (let down = -1; down <= 0; down++)
-    for (let along = -1; along <= 0; along++) {
-      const at = middle + down * width + along;
-      const one = heights[at + flip];
-      const beside = heights[at + 1 - flip];
-      const below = heights[at + width + flip];
-      const across = heights[at + width + 1 - flip];
-      for (let half = 0; half < 2; half++) {
-        const a = half ? below - across : beside - one;
-        const b = half ? beside - across : below - one;
-        const up = STEP / Math.sqrt(a * a + STEP * STEP + b * b);
-        sum += up;
-        if (up < least) least = up;
-      }
-    }
-  const mean = sum / 8;
-  return 1 - (least + (mean - least) * (least / mean));
-}
-
 /** More than the order of a sum can change a slope. */
 const SAME = 1e-9;
 
@@ -645,8 +615,7 @@ function keepGentle(
   /** The middles of the cells to look at. */
   let look: number[] | null = null;
   /** What a turn adds to the moves, and how many squares do. */
-  const sums = new Float64Array(before.length);
-  const counts = new Uint8Array(before.length);
+  const added = new Map<number, { sum: number; count: number }>();
   for (let turn = 0; ; turn++) {
     const steep: number[] = [];
     /** How far each is over its limit. */
@@ -669,7 +638,6 @@ function keepGentle(
       for (let z = 1; z < height - 1; z += 2)
         for (let x = 1; x < width - 1; x += 2) check(z * width + x);
     if (steep.length === 0) return;
-    const samples: number[] = [];
     steep.forEach((middle, n) => {
       const square: number[] = [];
       for (let row = -width; row <= width; row += width)
@@ -679,33 +647,25 @@ function keepGentle(
       // A slope goes up by the square of the rise. A little more, so that it ends.
       const by = 1 - 0.98 / Math.sqrt(overs[n]);
       for (const at of square) {
-        if (counts[at] === 0) samples.push(at);
-        counts[at]++;
-        sums[at] += (mean - after[at]) * by * PER_ELMO;
+        const ease = (mean - after[at]) * by * PER_ELMO;
+        const own = added.get(at);
+        if (own) {
+          own.sum += ease;
+          own.count++;
+        } else added.set(at, { sum: ease, count: 1 });
       }
     });
-    for (const at of samples) {
-      const eased = moves[at] + Math.round(sums[at] / counts[at]);
+    for (const [at, { sum, count }] of added) {
+      const eased = moves[at] + Math.round(sum / count);
       moves[at] = held[at]
         ? 0
         : turn < EASED
           ? eased
           : Math.trunc(moves[at] / 2);
       after[at] = before[at] + moves[at] / PER_ELMO;
-      sums[at] = 0;
-      counts[at] = 0;
     }
-    // A sample on the side of a cell is on that of the next one too.
-    const found = new Set<number>();
-    for (const middle of steep) {
-      const x = middle % width;
-      const z = (middle - x) / width;
-      for (let row = z - 2; row <= z + 2; row += 2)
-        for (let to = x - 2; to <= x + 2; to += 2)
-          if (row > 0 && to > 0 && row < height - 1 && to < width - 1)
-            found.add(row * width + to);
-    }
-    look = [...found];
+    added.clear();
+    look = aroundCell(steep, width, height);
   }
 }
 

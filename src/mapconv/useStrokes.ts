@@ -290,33 +290,49 @@ async function writeSquares(
  *  into text holds the page for a second. */
 const BATCH = 4 * 1024 * 1024;
 
+/** {@link writeSquares} in as many calls as there are batches. */
+async function writeInParts(
+  folder: string,
+  values: { [kind in StrokeKind]?: Values },
+): Promise<Record<StrokeKind, Names>> {
+  const names: Record<StrokeKind, Names> = {
+    ...{ heights: {}, paint: {}, rulesOff: {} },
+  };
+  const none = () => ({
+    heights: [] as [string, Uint8Array | Int32Array | null][],
+    paint: [] as [string, Uint8Array | Int32Array | null][],
+    rulesOff: [] as [string, Uint8Array | Int32Array | null][],
+  });
+  let batch = none();
+  let bytes = 0;
+  const write = async () => {
+    const written = await writeSquares(folder, batch);
+    for (const of of KINDS) Object.assign(names[of], written[of]);
+    batch = none();
+    bytes = 0;
+  };
+  for (const of of KINDS)
+    for (const one of values[of] ?? []) {
+      const size = one[1]?.byteLength ?? 0;
+      if (bytes > 0 && bytes + size > BATCH) await write();
+      batch[of].push(one);
+      bytes += size;
+    }
+  await write();
+  return names;
+}
+
 /** The names of squares of every kind, of which `changed` are written first. */
 async function writeAll(
   folder: string,
   kept: Remade,
   changed: { [kind in StrokeKind]: Map<string, Uint8Array | Int32Array> },
 ): Promise<Remade> {
-  const names = { ...kept };
-  const none = (): Record<StrokeKind, [string, Uint8Array | Int32Array][]> => ({
-    ...{ heights: [], paint: [], rulesOff: [] },
-  });
-  let batch = none();
-  let bytes = 0;
-  const write = async () => {
-    if (bytes === 0) return;
-    const written = await writeSquares(folder, batch);
-    for (const of of KINDS) names[of] = renamed(names[of], written[of]);
-    batch = none();
-    bytes = 0;
-  };
-  for (const of of KINDS)
-    for (const one of changed[of]) {
-      if (bytes + one[1].byteLength > BATCH) await write();
-      batch[of].push(one);
-      bytes += one[1].byteLength;
-    }
-  await write();
-  return names;
+  const written = await writeInParts(folder, changed);
+  const [heights, paint, rulesOff] = KINDS.map((of) =>
+    renamed(kept[of], written[of]),
+  );
+  return { heights, paint, rulesOff };
 }
 
 /** `squares` with other names for some of them. Null takes one out. */
@@ -503,7 +519,7 @@ export function useStrokes({
       const kept = [...(one.rules?.amounts.keys() ?? [])];
       try {
         await cleaned();
-        const { heights, paint, rulesOff } = await writeSquares(folder, {
+        const { heights, paint, rulesOff } = await writeInParts(folder, {
           heights: keys.map((key) => [
             key,
             squareOf(after.heights, key, samples),

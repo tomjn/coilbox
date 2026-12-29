@@ -741,3 +741,40 @@ describe("paint and heights together", () => {
     expect(m.write).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("a stroke larger than what is written at once", () => {
+  // A square is 16 KB and a batch 4 MB, so 256 squares go in one.
+  const keys = Array.from(
+    { length: 300 },
+    (_, n) => `${n % 20},${(n / 20) | 0}`,
+  );
+  const large = () => moves(Object.fromEntries(keys.map((key) => [key, 7])));
+
+  it("is written in several calls and is one change of the document", async () => {
+    const { now } = mount();
+    act(() => void now().add(large()));
+    await idle(now);
+    expect(m.write).toHaveBeenCalledTimes(2);
+    const written = m.write.mock.calls.flatMap(([asked]) =>
+      Object.keys(asked.heights),
+    );
+    expect(new Set(written)).toEqual(new Set(keys));
+    expect(now().steps).toBe(2);
+    // The map has nine squares. The others are past its edge and so empty.
+    expect(Object.keys(now().strokes ?? {})).toHaveLength(9);
+  });
+
+  it("leaves the document as it was when a call fails", async () => {
+    const { now, heights } = mount();
+    const real = m.write.getMockImplementation();
+    m.write.mockImplementationOnce(async (asked) => real?.(asked));
+    m.write.mockImplementationOnce(async () => {
+      throw new Error("the disk is full");
+    });
+    act(() => void now().add(large()));
+    await idle(now);
+    expect(now().error).toBe("the disk is full");
+    expect(now().steps).toBe(1);
+    expect(heights()).toBeNull();
+  });
+});
