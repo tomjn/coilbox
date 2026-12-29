@@ -1256,6 +1256,12 @@ msgstr "{0, plural, other {# 個のソース}}"
 msgid "{0, plural, one {# spot has metal farther than the extractor radius from its centre. The widest reaches {widest} elmos.} other {# spots have metal farther than the extractor radius from their centre. The widest reaches {widest} elmos.}}"
 msgstr "{0, plural, other {# か所のスポットで、中心からエクストラクターの半径より遠くにメタルがあります。最も遠いものは {widest} elmo に達します。}}"
 
+#. placeholder {0}: start.spots.length
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "{0, plural, one {# spot} other {# spots}}"
+msgstr "{0, plural, other {# か所}}"
+
 #. placeholder {0}: lost.boxesCut
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
@@ -2130,6 +2136,11 @@ msgstr "{already, plural, other {# 個はすでにそうなっていました。
 msgid "{already, plural, one {Put it back} other {Put them back}}"
 msgstr "{already, plural, other {元に戻す}}"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "{amount} behind"
+msgstr "{amount} 少ない"
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "{amount} elmos"
@@ -2139,6 +2150,11 @@ msgstr "{amount} elmo"
 #, fuzzy
 msgid "{amount} left"
 msgstr "残り {amount}"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "{amount} longer"
+msgstr "{amount} 長い"
 
 #: src/lego/loadoutFamily.ts
 #, fuzzy
@@ -11539,6 +11555,11 @@ msgstr "Coilbox について"
 msgid "About commands per minute"
 msgstr "1 分あたりのコマンド数について"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "About comparing the starts"
+msgstr "スタートの比較について"
+
 #: src/mapconv/pages/SettingsSection.tsx
 #, fuzzy
 msgid "About compression"
@@ -16854,6 +16875,7 @@ msgstr "建設ユニット、工場、センサー、輸送ユニット"
 #: src/content/pages/components/BuildTreeDrawer.tsx
 #: src/lego/buildingPlans.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "Building"
@@ -17658,6 +17680,11 @@ msgstr "通行不可"
 #, fuzzy
 msgid "Cannot launch without unit data"
 msgstr "ユニットのデータがないため起動できません"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Cannot reach one"
+msgstr "到達できない"
 
 #: src/conquest/mapEditor/FactionForm.tsx
 #: src/conquest/mapEditor/LocationPanel.tsx
@@ -20557,6 +20584,11 @@ msgstr "装備構成を比較"
 msgid "Compare p99 with"
 msgstr "p99 の比較対象"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Compare the starts"
+msgstr "スタートを比較"
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Compare to"
@@ -21629,6 +21661,11 @@ msgstr "ルーターを確認できませんでした"
 #, fuzzy
 msgid "Could not collect what the widget saved: {detail}"
 msgstr "ウィジェットが保存したものを取り込めませんでした：{detail}"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Could not compare the starts: {error}"
+msgstr "スタートを比較できませんでした: {error}"
 
 #: src/play/engineConfirmation.ts
 #, fuzzy
@@ -25170,6 +25207,11 @@ msgstr "フィールドの変更と装備した武器は、それぞれユニッ
 msgid "Each field change is written into its unit's own file. Coilbox keeps the original of every file it changes until you undo or accept."
 msgstr "フィールドの変更は、それぞれユニット自身のファイルに書き込みます。Coilbox は、元に戻すか確定するまで、変更したすべてのファイルの元のファイルを保持します。"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Each figure is compared with that of the best start. A difference as small as those between the two sides of a symmetric map is not marked."
+msgstr "各数値は最も良いスタートの数値と比べます。対称なマップの両側の間にある程度の小さな差には印を付けません。"
+
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
 msgid "Each figure is the total for the army {playerName} controlled, divided by the match's minutes, averaged over the games counted. The average is the mean of each game's own rate, with the median beside it."
@@ -25540,6 +25582,7 @@ msgstr "楕円体"
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "elmos"
@@ -26874,6 +26917,7 @@ msgid "Extraction depth"
 msgstr "採掘の深さ"
 
 #: src/mapconv/pages/components/ExtractorFields.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #, fuzzy
 msgid "Extractor"
 msgstr "抽出機"
@@ -33149,6 +33193,11 @@ msgstr "自爆攻撃の発動距離"
 msgid "kbot"
 msgstr "kbot"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Kbot"
+msgstr "Kbot"
+
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Kbot speed"
@@ -33578,6 +33627,12 @@ msgstr "膝の曲がり"
 #, fuzzy
 msgid "Lanczos"
 msgstr "Lanczos"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgctxt "ground on a map"
+msgid "Land"
+msgstr "土地"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -36541,6 +36596,7 @@ msgstr "メタル"
 #: src/mapconv/pages/components/mapTools.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -36552,6 +36608,16 @@ msgstr "メタル"
 msgctxt "ground texture"
 msgid "Metal"
 msgstr "金属"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Metal a second"
+msgstr "毎秒のメタル"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Metal and land are what a start gets to before any other, as {unitName} travels. What two starts get to at about the same time is nobody's."
+msgstr "メタルと土地は、{unitName} の移動で、そのスタートがほかのどのスタートよりも先に到達するものです。2 つのスタートがほぼ同時に到達するものは、どちらのものでもありません。"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/UnitStatsTable.tsx
@@ -39180,6 +39246,11 @@ msgstr "重複は見つかりませんでした。"
 #, fuzzy
 msgid "No emoji match \"{query}\"."
 msgstr "「{query}」に一致する絵文字はありません。"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "No enemy"
+msgstr "敵なし"
 
 #: src/multiplayer/battle/contentBlock.ts
 #, fuzzy
@@ -43934,6 +44005,11 @@ msgstr "その他のユニット"
 #, fuzzy
 msgid "Other units cannot shove this one out of the way while it is holding its ground."
 msgstr "その場を守っている間、他のユニットはこのユニットを押しのけられません。"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Others can"
+msgstr "ほかは可能"
 
 #: src/multiplayer/LobbyStatusButton.tsx
 #, fuzzy
@@ -50168,6 +50244,16 @@ msgstr "ルームのパスワード"
 msgid "Room port"
 msgstr "ルームのポート"
 
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Room to build"
+msgstr "建設できる場所"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Room to build is the share of the ground within {elmos} elmos of the start where the building fits. A circle of that size has room for one of each of the game's buildings."
+msgstr "建設できる場所は、スタートから {elmos} elmo 以内の地面のうち、その建物を置ける割合です。この大きさの円には、ゲームの建物を 1 つずつ置ける広さがあります。"
+
 #: src/direct/LanRooms.tsx
 #, fuzzy
 msgid "Rooms on this network will not be listed, but you can still join one by address."
@@ -55314,6 +55400,7 @@ msgstr "始点"
 
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #, fuzzy
 msgctxt "starting place"
 msgid "Start"
@@ -55321,6 +55408,7 @@ msgstr "開始地点"
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/StartTable.tsx
 #, fuzzy
 msgid "start {number}"
 msgstr "スタート {number}"
@@ -55768,6 +55856,11 @@ msgstr "初期値 {value}"
 #, fuzzy
 msgid "Starts cloaked"
 msgstr "クローク状態で開始"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Starts in the same start box are allies. Every other start is an enemy."
+msgstr "同じ開始エリアにあるスタートは味方です。それ以外のスタートはすべて敵です。"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #, fuzzy
@@ -56677,6 +56770,11 @@ msgstr "チャット一覧にある {0} で話し合いましょう。"
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "tank"
+msgstr "戦車"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Tank"
 msgstr "戦車"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
@@ -67684,6 +67782,16 @@ msgstr "喫水線"
 #, fuzzy
 msgid "Waterline (presence only)"
 msgstr "喫水線（有無のみ）"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Way to an enemy, kbot"
+msgstr "敵までの道のり、kbot"
+
+#: src/mapconv/pages/components/StartTable.tsx
+#, fuzzy
+msgid "Way to an enemy, tank"
+msgstr "敵までの道のり、戦車"
 
 #: src/scenario/validate.ts
 #, fuzzy

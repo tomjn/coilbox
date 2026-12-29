@@ -567,7 +567,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
   - If you change Water so that its floor cannot be painted, such as a Water opacity of 1 or less, nothing is painted and you cannot turn it on or off.
 - No fog in Sky and light puts the fog further off than the engine draws. Turn it off to get your own fog back. Once you have left the page, you get the fog in `mapinfo.lua`, or the engine's own if that has none. Fog colour still counts with no fog, because the engine mixes it into the sky and into the sea past the map's edge.
 - Map options are the settings a host can change before a match, written to `mapoptions.lua`.
-- Playability measures the map with a game's units: how much of it each kind of unit can reach, the narrowest points between starts, and where buildings fit.
+- Playability measures the map with a game's units: how much of it each kind of unit can reach, the narrowest points between starts, and where buildings fit. With two or more start positions it also compares them. See [Compare the starts](#compare-the-starts).
 - Files lists every file the map's package will hold, and lets you add and remove files. Files that `mapinfo.lua` names but cannot find are listed at the top.
 - Other settings lists every other `mapinfo.lua` setting, so you can change one without editing the file.
 - Ground texture is the main texture, the minimap and the mip levels. Make from the 3D view makes a 1024 pixel minimap from the stage, With features or without.
@@ -579,6 +579,23 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Compression tuning is the compression type, Threshold, Compare count and Blur the texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a decompiled map and on one with terrain tiles, a mark on the ground, patches, a painted sea floor, a cover from Materials, a rule of Automatic ground, paint, or a ramp or path with a material. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
 
 Select the question mark beside a field to read what it does. Many also have Learn more, which opens the matching page of the Spring mapping wiki, and name the option that the compiler has for the field.
+
+### Compare the starts
+
+Compare the starts is a table in Playability with a row for each start position. It shows whether one player has it better than the others. It is there once the map has a heightmap and two start positions.
+
+- Metal is what the start gets to before any other start, with the number of spots. With an extractor of the chosen game, it is the metal that extractor earns there each second.
+- Room to build is how much of the ground near the start takes a building of the chosen game. Near means within a circle that has room for one of each of the game's buildings. Ground past the edge of the map counts as ground where nothing fits.
+- Way to an enemy is how far a tank and a kbot travel to the nearest enemy start, round cliffs and deep water. It says so when they cannot get to one. A game with no tanks or no kbots has no column for them.
+- Land is the share of the map that the start gets to before any other start.
+
+The names under the table are the game's units that it measures with. If a game has many tanks or kbots, the table takes the movement limits that most of them share. Metal and land are measured with the kbot, or with the tank in a game without kbots.
+
+An orange figure says how far a start is behind the best one. Small differences are not marked, because the two sides of a symmetric map can differ a little too. Metal and ground that two starts get to at about the same time belong to nobody.
+
+Starts in the same start box are allies. Without start boxes, every other start is an enemy.
+
+Select a row to see that start's land in blue on the 3D view, with its metal spots. Select it again to hide them. The figures follow the map as you change it, also after a compile.
 
 ### Symmetry
 

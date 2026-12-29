@@ -140,7 +140,7 @@ const SQUARE = 8;
 /** Stands in for infinity in the distance transform. */
 const FAR = 1e20;
 /** Elmos across one slope map cell: two squares. */
-const CELL = 2 * SQUARE;
+export const CELL = 2 * SQUARE;
 
 /**
  * `DegreesToMaxSlope` in `rts/Sim/MoveTypes/MoveDefHandler.cpp`: the degrees
@@ -152,7 +152,7 @@ export function maxSlopeValue(degrees: number): number {
 }
 
 /** The corner heights in elmos. `CSMFMapFile::ReadHeightmap`'s arithmetic. */
-function cornerHeights(h: Heights): Float64Array {
+export function cornerHeights(h: Heights): Float64Array {
   const step = (h.maxHeight - h.minHeight) / 65536;
   const out = new Float64Array(h.words.length);
   for (let i = 0; i < out.length; i++) out[i] = h.minHeight + h.words[i] * step;
@@ -603,11 +603,20 @@ function slide(
  * Positions are every build square, 16 elmos apart, with the footprint wholly
  * on the map.
  */
-export function buildableShare(
+export function buildablePositions(
   h: Heights,
   spec: BuildingSpec,
   corners = cornerHeights(h),
-): { buildable: number; positions: number } {
+): {
+  /** `across * down` positions, 1 where it stands, by the build square that is the
+   *  north west corner of the footprint. */
+  fine: Uint8Array;
+  across: number;
+  down: number;
+  /** The footprint in build squares. */
+  fx: number;
+  fz: number;
+} {
   const W = h.width;
   const mapx = h.width - 1;
   const mapy = h.height - 1;
@@ -635,7 +644,8 @@ export function buildableShare(
   }
   const fx = Math.max(1, Math.round(spec.footprintX));
   const fz = Math.max(1, Math.round(spec.footprintZ));
-  if (fx > bx || fz > bz) return { buildable: 0, positions: 0 };
+  if (fx > bx || fz > bz)
+    return { fine: new Uint8Array(0), across: 0, down: 0, fx, fz };
   const loX = new Float32Array(bx * bz);
   const hiX = new Float32Array(bx * bz);
   slide(lo, loX, bz, bx, bx, 1, fx, false);
@@ -648,11 +658,11 @@ export function buildableShare(
   const tolerance = slopeTolerance(spec.maxSlope);
   const shallowest = -spec.minWaterDepth;
   const deepest = -spec.maxWaterDepth;
-  let fine = 0;
-  let positions = 0;
-  for (let z = 0; z + fz <= bz; z++) {
-    for (let x = 0; x + fx <= bx; x++) {
-      positions++;
+  const across = bx - fx + 1;
+  const down = bz - fz + 1;
+  const fine = new Uint8Array(across * down);
+  for (let z = 0; z < down; z++) {
+    for (let x = 0; x < across; x++) {
       const i = z * bx + x;
       if (loXZ[i] < deepest || hiXZ[i] > shallowest) continue;
       // The corners round the middle: `GetBuildHeight` reads the 2 by 2
@@ -675,10 +685,23 @@ export function buildableShare(
       if (level < low && low < high) level = low + 0.01;
       if (level > high && high > low) level = high - 0.01;
       if (hiXZ[i] - level > tolerance || level - loXZ[i] > tolerance) continue;
-      fine++;
+      fine[z * across + x] = 1;
     }
   }
-  return { buildable: positions ? fine / positions : 0, positions };
+  return { fine, across, down, fx, fz };
+}
+
+/** The share of {@link buildablePositions} where the building stands. */
+export function buildableShare(
+  h: Heights,
+  spec: BuildingSpec,
+  corners = cornerHeights(h),
+): { buildable: number; positions: number } {
+  const { fine } = buildablePositions(h, spec, corners);
+  let stands = 0;
+  for (const f of fine) stands += f;
+  const positions = fine.length;
+  return { buildable: positions ? stands / positions : 0, positions };
 }
 
 /** `MoveDef::GetDefaultMaxWaterDepth` and `GetDefaultMinWaterDepth`. */
@@ -839,7 +862,7 @@ export function cutOffStarts(job: ReachJob): { cutOff: CutOff[] } {
 }
 
 /** What decides which cells a class passes, whatever its name or footprint. */
-function passTest(spec: MoveClassSpec): string {
+export function passTest(spec: MoveClassSpec): string {
   return spec.kind === "ship"
     ? `ship:${spec.depth}`
     : `${spec.kind === "hover" ? "hover" : "ground"}:${spec.maxSlope}:${spec.kind === "hover" ? "" : spec.depth}`;

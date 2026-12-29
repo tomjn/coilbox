@@ -406,6 +406,7 @@ import { type HeightPair, SeaLevelControl } from "./components/SeaLevelControl";
 import { Section } from "./components/Section";
 import { SettingsNotices } from "./components/SettingsNotices";
 import { SettingsPanelButton } from "./components/SettingsPanelButton";
+import { StartTable } from "./components/StartTable";
 import { SunToolProvider } from "./components/SunToolPanel";
 import { SymmetrySection } from "./components/SymmetrySection";
 import { SculptToolProvider } from "./components/sculptToolContext";
@@ -438,6 +439,7 @@ import { useRampToolState } from "./components/useRampToolState";
 import { useSculptToolState } from "./components/useSculptToolState";
 import { useSettingsPanel } from "./components/useSettingsPanel";
 import { useSizeOutline } from "./components/useSizeOutline";
+import { useStartComparison } from "./components/useStartComparison";
 import { useStartPositionDrag } from "./components/useStartPositionDrag";
 import type { StartPos } from "./components/useStartPositionMarkers";
 import { useStepHistory } from "./components/useStepHistory";
@@ -2793,11 +2795,15 @@ export default function CompilePage() {
         : [],
     [metalToolOn, savedSpots, selected, mirrorRule],
   );
+  // Those of the start chosen in Playability, which is worked out further down. They
+  // stand alone, except under the Metal tool, which has to show all.
+  const [startSpots, setStartSpots] = useState<MetalSpot[] | null>(null);
+  const drawnSpots = (!metalToolOn && startSpots) || markedSpots;
   // What `useProblems` found last, which runs further down.
   const [spotFaults, setSpotFaults] = useState(NO_FAULTS);
   // Kept as text, so that an answer that changes nothing does not draw them again.
   const crossedKey = JSON.stringify(
-    savedSpots.flatMap((spot, i) =>
+    drawnSpots.flatMap((spot, i) =>
       spotFaults.has(placeKey(spot)) ? [i] : [],
     ),
   );
@@ -2811,7 +2817,10 @@ export default function CompilePage() {
     worldHeight: textureInfo?.height ?? 0,
     groundAt,
     grid: metalShown ? shownGrid : null,
-    spots: metalShown || metalToolOn ? markedSpots : NO_SPOTS,
+    spots:
+      metalShown || metalToolOn || drawnSpots === startSpots
+        ? drawnSpots
+        : NO_SPOTS,
     extractorRadius,
     selected: metalToolOn ? selected : null,
     copies: markedCopies,
@@ -4041,8 +4050,23 @@ export default function CompilePage() {
   const gameChoice = { name: measureGame, onChange: setMeasureGame };
   const extractor = useExtractorChoice(
     gameChoice,
-    tool.id === "metal" || openSections.includes("metal"),
+    tool.id === "metal" ||
+      openSections.includes("metal") ||
+      openSections.includes("playability"),
   );
+  const startComparison = useStartComparison({
+    handle: sceneHandle,
+    heights: sourceHeights.heights,
+    starts: placedStarts,
+    boxes: mapDoc.doc.startBoxes,
+    spots: savedSpots.length > 0 ? savedSpots : foundSpots,
+    extractorRadius,
+    game: gameChoice,
+    wanted:
+      openSections.includes("playability") && advanced.heightmap.trim() !== "",
+  });
+  const { chosenSpots } = startComparison;
+  useEffect(() => setStartSpots(chosenSpots), [chosenSpots]);
   const terrainSwitches = useTerrainLayerSwitches({
     handle: sceneHandle,
     heights: sourceHeights.heights,
@@ -4954,6 +4978,12 @@ export default function CompilePage() {
                         <Trans>Compile the map to check it.</Trans>
                       </p>
                     )}
+                    <div className="mt-3">
+                      <StartTable
+                        comparison={startComparison}
+                        extractor={extractor.chosen}
+                      />
+                    </div>
                   </Section>
                   <Section
                     title={t`Files`}
