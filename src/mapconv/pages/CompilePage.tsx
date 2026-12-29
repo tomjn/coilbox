@@ -2299,7 +2299,7 @@ export default function CompilePage() {
       void removeMetalLayout(outDir);
     }
   }, [docFolder, writesLayout]);
-  const history = useStepHistory();
+  const history = useStepHistory(sculpted);
   /** Changes the document as one step. The Tiles tool looks after its tiles' features
    *  itself. */
   function changeTiles(next: MapDoc): MapDoc {
