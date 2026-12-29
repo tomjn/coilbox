@@ -8,8 +8,15 @@
  */
 
 import { t } from "@lingui/core/macro";
-import { isOnMiddle } from "./landforms";
-import type { Landform, MapDoc, MapPoint, Ramp } from "./mapDoc";
+import { isOnMiddle, nearestOnPath } from "./landforms";
+import type {
+  Landform,
+  LandformPoint,
+  MapDoc,
+  MapPoint,
+  Path,
+  Ramp,
+} from "./mapDoc";
 import type { MapSides } from "./patchEdits";
 import { type PlacedCopy, symmetryCopies } from "./placedCopies";
 import { isLeftOut } from "./symmetry";
@@ -323,6 +330,74 @@ export function changedRamp(
   };
 }
 
+/** What can be changed about a path as a whole. */
+export type PathChange = Partial<
+  Pick<Path, "curved" | "mode" | "amount" | "height" | "width" | "side">
+> & { rough?: Partial<Path["rough"]> };
+
+export const changedPath = (
+  path: Path,
+  { rough, ...change }: PathChange,
+): Path => ({ ...path, ...change, rough: { ...path.rough, ...rough } });
+
+/** The path with one of its points changed. A new place is held to the map. A `width` that is
+ *  undefined goes, and the point has the path's own again. */
+export function changedPoint(
+  path: Path,
+  n: number,
+  change: Partial<Path["points"][number]>,
+  { width, height }: MapSides,
+): Path {
+  const points = path.points.map((was, at) => {
+    if (at !== n) return was;
+    const { width: wide, ...now } = { ...was, ...change };
+    return {
+      ...now,
+      ...(wide !== undefined && { width: wide }),
+      x: now.x === was.x ? was.x : held(now.x, width),
+      z: now.z === was.z ? was.z : held(now.z, height),
+    };
+  });
+  return { ...path, points };
+}
+
+const hundredths = (n: number) => Math.round(n * 100) / 100;
+
+/** The path with a point put in at the place on its line that is nearest to `at`, and the
+ *  number of that point. Null for a path with no line. */
+export function withPointOn(
+  path: Path,
+  at: MapPoint,
+): { path: Path; n: number } | null {
+  const on = nearestOnPath(path, at);
+  if (!on) return null;
+  const n = on.before;
+  const isWide = [path.points[n - 1], path.points[n]].some(
+    ({ width }) => width !== undefined,
+  );
+  const point: LandformPoint & { width?: number } = {
+    ...{ x: Math.round(on.x), z: Math.round(on.z) },
+    height: hundredths(on.height),
+    // It keeps the width that the path has there.
+    ...(isWide && { width: hundredths(on.half * 2) }),
+  };
+  return { path: { ...path, points: path.points.toSpliced(n, 0, point) }, n };
+}
+
+/** The document without a point of a path. One with a single point left goes. */
+export function deletePoint(
+  doc: MapDoc,
+  id: string,
+  n: number,
+  map: MapSides,
+): MapDoc {
+  const own = landformsOf(doc).find((one) => one.id === id);
+  if (own?.kind !== "path") return doc;
+  if (own.points.length <= 2) return deleteLandform(doc, id, map);
+  const points = own.points.toSpliced(n, 1);
+  return editLandform(doc, id, map, () => ({ ...own, points }));
+}
+
 /** The landform moved, with its middle held to the map so that it cannot be lost. */
 export function heldMove(
   landform: Landform,
@@ -336,30 +411,21 @@ export function heldMove(
   });
 }
 
-/** Whether a change of sea level has to raise a landform. */
-const hasHeights = (one: Landform) =>
-  one.kind === "ramp" || one.mode === "level" || one.mode === "follow";
-
-export const hasLandformHeights = (doc: MapDoc): boolean =>
-  landformsOf(doc).some(hasHeights);
-
-/** The document with the heights of its landforms raised, for a change of sea level. */
+/** The document with the heights of its landforms raised, for a change of sea level. A path
+ *  has them also while it does not use them, and it can later. */
 export function raiseLandforms(doc: MapDoc, by: number): MapDoc {
-  if (!hasLandformHeights(doc)) return doc;
+  if (landformsOf(doc).length === 0) return doc;
   const up = <T extends { height: number }>(at: T): T => ({
     ...at,
     height: at.height + by,
   });
   return withLandforms(
     doc,
-    landformsOf(doc).map((one) => {
-      if (one.kind === "ramp")
-        return { ...one, from: up(one.from), to: up(one.to) };
-      if (one.mode === "level") return up(one);
-      return one.mode === "follow"
-        ? { ...one, points: one.points.map(up) }
-        : one;
-    }),
+    landformsOf(doc).map((one) =>
+      one.kind === "ramp"
+        ? { ...one, from: up(one.from), to: up(one.to) }
+        : { ...up(one), points: one.points.map(up) },
+    ),
   );
 }
 

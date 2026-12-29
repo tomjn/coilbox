@@ -17,11 +17,15 @@ import {
   reorderLandform,
 } from "../../landformEdits";
 import type { LiveHeights } from "../../liveHeights";
-import type { Landform, MapDoc, MapPoint } from "../../mapDoc";
+import type { Landform, MapDoc, MapPoint, Path } from "../../mapDoc";
 import type { MapSides } from "../../patchEdits";
 import type { Heights } from "../../playability";
 import { heightOn } from "../../strokeHeights";
-import { createLandformLayer, type LandformLayer } from "./landformLayer";
+import {
+  createLandformLayer,
+  type LandformLayer,
+  type PathMarks,
+} from "./landformLayer";
 
 export interface PlacedLandformsOptions {
   handle: MapScene3D | null;
@@ -48,7 +52,18 @@ export interface PlacedLandformsOptions {
   focusOn: (at: MapPoint, radius: number) => void;
 }
 
-export function usePlacedLandforms(opts: PlacedLandformsOptions) {
+/** What the tool for paths shows beyond the selected one. */
+export interface PathView {
+  /** A path that is not in the document yet. */
+  draft: Path | null;
+  /** The number of the chosen point. */
+  chosen: number | null;
+}
+
+export function usePlacedLandforms(
+  opts: PlacedLandformsOptions,
+  { draft, chosen }: PathView = { draft: null, chosen: null },
+) {
   const { handle, active, worldWidth, worldHeight, symmetry } = opts;
   const { folder, doc, change, heights, shown } = opts;
   const map: MapSides = { width: worldWidth, height: worldHeight, symmetry };
@@ -58,20 +73,22 @@ export function usePlacedLandforms(opts: PlacedLandformsOptions) {
   useEffect(() => setSelected(null), [folder]);
   const all = landformsOf(doc);
   const one = all.find(({ id }) => id === selected);
-  const now = { ...opts, map, selected };
+  const now = { ...opts, map, selected, draft, chosen };
   const latest = useRef(now);
   latest.current = now;
 
   const layer = useRef<LandformLayer | null>(null);
   /** Draws the lines of `id` as `doc` has it, on the ground that the view shows. */
-  const draw = (doc: MapDoc, id: string | null) => {
-    const { active, heights, live, map, shown } = latest.current;
+  const draw = (doc: MapDoc, id: string | null, marks?: PathMarks) => {
+    const { active, heights, live, map, draft, chosen, shown } = latest.current;
     const ground = live.get() ?? shown?.heights ?? heights;
-    const own = active && landformsOf(doc).find((one) => one.id === id);
+    const own =
+      active && (landformsOf(doc).find((one) => one.id === id) ?? draft);
     layer.current?.draw(
       own || null,
       own ? landformFollowers(doc, own.id, map) : [],
       (at) => (ground ? heightOn(ground.words, ground, at) : 0),
+      { chosen, ...marks },
     );
   };
   useEffect(() => {
@@ -97,6 +114,8 @@ export function usePlacedLandforms(opts: PlacedLandformsOptions) {
     shown?.doc,
     shown?.heights,
     symmetry,
+    draft,
+    chosen,
   ]);
 
   return {
@@ -114,11 +133,18 @@ export function usePlacedLandforms(opts: PlacedLandformsOptions) {
     },
     /** Shows a document that a drag would leave, with the fine grid round `near`, or the
      *  page's own again with null. */
-    preview: (next: { doc: MapDoc; id: string; near: MapPoint } | null) => {
+    preview: (
+      next: {
+        doc: MapDoc;
+        id: string;
+        near: MapPoint;
+        marks?: PathMarks;
+      } | null,
+    ) => {
       const { doc, shown, selected, dragLandforms } = latest.current;
       dragLandforms(next && landformsOf(next.doc));
       handle?.heights?.near(next?.near ?? null);
-      draw(next?.doc ?? shown?.doc ?? doc, next?.id ?? selected);
+      draw(next?.doc ?? shown?.doc ?? doc, next?.id ?? selected, next?.marks);
     },
     edit: (id: string, by: (landform: Landform) => Landform) =>
       change(editLandform(latest.current.doc, id, map, by)),

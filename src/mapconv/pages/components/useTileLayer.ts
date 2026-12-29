@@ -120,10 +120,10 @@ export function alongGround(
     first = Math.max(first, Math.floor(Math.min(...ends)));
     last = Math.min(last, Math.ceil(Math.max(...ends)));
   }
-  const steps = new Set([0]);
-  for (let n = first; n <= last; n++) steps.add(n);
-  steps.add(count);
-  const points = [...steps].map((n) =>
+  const steps = [0];
+  for (let n = Math.max(1, first); n <= last; n++) steps.push(n);
+  if (steps.at(-1) !== count) steps.push(count);
+  const points = steps.map((n) =>
     place({
       x: from.x + (across * n) / count,
       z: from.z + (down * n) / count,

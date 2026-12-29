@@ -168,8 +168,11 @@ export function usePatchHeights({
   const dragging = useRef<{ on: Heights; heights: LandformHeights } | null>(
     null,
   );
+  const catchUp = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(catchUp.current), []);
   const dragLandforms = useCallback(
     (dragged: readonly Landform[] | null) => {
+      clearTimeout(catchUp.current);
       if (!dragged || !bare) {
         dragging.current = null;
         live.set(null);
@@ -177,7 +180,14 @@ export function usePatchHeights({
       }
       if (dragging.current?.on !== bare)
         dragging.current = { on: bare, heights: new LandformHeights(bare) };
-      live.set(dragging.current.heights.update(dragged));
+      const { heights } = dragging.current;
+      live.set(heights.update(dragged));
+      // The rough edge of the rest of a long path, once the pointer sits still.
+      if (heights.isBehind)
+        catchUp.current = setTimeout(
+          () => live.set(heights.catchUp()),
+          HEIGHTS_DELAY_MS,
+        );
     },
     [live, bare],
   );

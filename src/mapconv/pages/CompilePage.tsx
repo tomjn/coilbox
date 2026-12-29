@@ -165,11 +165,7 @@ import { useCleanGround } from "../groundPictures";
 import { useHeightSource } from "../heightSource";
 import { getImageInfo, invalidateImage } from "../imageCache";
 import { refreshImages, useImageVersion } from "../imageFiles";
-import {
-  hasLandformHeights,
-  landformsOf,
-  raiseLandforms,
-} from "../landformEdits";
+import { landformsOf, raiseLandforms } from "../landformEdits";
 import { type LayerId, useCompileLayers } from "../layers";
 import {
   featuresOutput,
@@ -364,6 +360,7 @@ import {
   PublishStatus,
 } from "./components/PublishButton";
 import { PatchToolProvider } from "./components/patchToolContext";
+import { PathToolProvider } from "./components/pathToolContext";
 import { PointToolProvider } from "./components/pointToolContext";
 import {
   clampPanel,
@@ -406,6 +403,7 @@ import { useMetalLayer } from "./components/useMetalLayer";
 import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
 import { useNewMapView } from "./components/useNewMapView";
 import { usePatchToolState } from "./components/usePatchToolState";
+import { usePathToolState } from "./components/usePathToolState";
 import { usePointToolState } from "./components/usePointToolState";
 import { useRampToolState } from "./components/useRampToolState";
 import { useSculptToolState } from "./components/useSculptToolState";
@@ -2088,7 +2086,7 @@ export default function CompilePage() {
   const reshaped = strokes !== undefined || landforms.length > 0;
   const raised = hasTiles || patchesRaise || reshaped;
   // These tools work on heights that are put together as if there were some already.
-  const reshapes = tool.id === "sculpt" || tool.id === "ramp";
+  const reshapes = ["sculpt", "ramp", "path"].includes(tool.id);
   const laysHeights = raised || reshapes;
   // What the author sculpted, over the patches.
   const samples = useMemo(
@@ -3031,9 +3029,8 @@ export default function CompilePage() {
     seaColour: seaFloor?.colour,
     drawn: () => sceneHandle?.render(),
   });
-  const rampTool = useRampToolState({
+  const onLandforms: Omit<Parameters<typeof useRampToolState>[0], "active"> = {
     handle: sceneHandle,
-    active: tool.id === "ramp" && mapDoc.ready,
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
     symmetry: mirrorOn ? symmetry : "none",
@@ -3046,6 +3043,15 @@ export default function CompilePage() {
     dragLandforms: patchTool.dragLandforms,
     focusOn,
     whyNot: groundWhyNot,
+  };
+  const rampTool = useRampToolState({
+    ...onLandforms,
+    active: tool.id === "ramp" && mapDoc.ready,
+  });
+  const pathTool = usePathToolState({
+    ...onLandforms,
+    active: tool.id === "path" && mapDoc.ready,
+    bare: patchTool.bare,
   });
   // The run takes a while, so what it replaces is read when it ends.
   const current = useRef({ doc: mapDoc.doc, mapinfo, advanced, library });
@@ -3351,7 +3357,7 @@ export default function CompilePage() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: new heights are the trigger
   useEffect(() => setSeaPreview(null), [viewLow, viewHigh]);
   // What was sculpted lies on the ground and goes with it.
-  const landMoves = hasTiles || patchesRaise || hasLandformHeights(mapDoc.doc);
+  const landMoves = hasTiles || patchesRaise || landforms.length > 0;
   /** The view's range with the sea where `next` has it, moved by whole elmos so that
    *  the form's heights stay whole. */
   const atSea = (next: HeightPair) => {
@@ -4406,14 +4412,16 @@ export default function CompilePage() {
                                   <PatchToolProvider value={patchTool.tool}>
                                     <SculptToolProvider value={sculptTool}>
                                       <RampToolProvider value={rampTool}>
-                                        <ProjectPicturesProvider
-                                          value={pictures}
-                                        >
-                                          <tool.panel
-                                            doc={mapDoc.doc}
-                                            change={changeDoc}
-                                          />
-                                        </ProjectPicturesProvider>
+                                        <PathToolProvider value={pathTool}>
+                                          <ProjectPicturesProvider
+                                            value={pictures}
+                                          >
+                                            <tool.panel
+                                              doc={mapDoc.doc}
+                                              change={changeDoc}
+                                            />
+                                          </ProjectPicturesProvider>
+                                        </PathToolProvider>
                                       </RampToolProvider>
                                     </SculptToolProvider>
                                   </PatchToolProvider>

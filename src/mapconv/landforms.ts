@@ -7,7 +7,7 @@
 import type { HeightRect } from "@/lib/mapScene";
 import type { Landform, MapPoint, Path, Ramp } from "./mapDoc";
 import { type Heights, heightsOf } from "./playability";
-import { addRect, STEP } from "./strokeHeights";
+import { heightOn, SQUARE, STEP } from "./strokeHeights";
 
 /** The longest piece of a path, in elmos. */
 const PIECE = 16;
@@ -26,7 +26,7 @@ const distance = (a: MapPoint, b: MapPoint) => {
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
 /** The share that is left `d` past the middle, where it takes `w` to reach the ground. */
-export function fall(d: number, w: number): number {
+function fall(d: number, w: number): number {
   if (d <= 0) return 1;
   if (w <= 0 || d >= w) return 0;
   return 1 - smooth(d / w);
@@ -51,13 +51,14 @@ function hash(x: number, y: number, seed: number): number {
 }
 
 function value(x: number, y: number, seed: number): number {
-  const [x0, y0] = [Math.floor(x), Math.floor(y)];
-  const [fx, fy] = [smooth(x - x0), smooth(y - y0)];
-  const [a, b] = [hash(x0, y0, seed), hash(x0 + 1, y0, seed)];
-  const [c, d] = [hash(x0, y0 + 1, seed), hash(x0 + 1, y0 + 1, seed)];
-  const top = a + (b - a) * fx;
-  const bottom = c + (d - c) * fx;
-  return top + (bottom - top) * fy;
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const fx = smooth(x - x0);
+  const a = hash(x0, y0, seed);
+  const c = hash(x0, y0 + 1, seed);
+  const top = a + (hash(x0 + 1, y0, seed) - a) * fx;
+  const bottom = c + (hash(x0 + 1, y0 + 1, seed) - c) * fx;
+  return top + (bottom - top) * smooth(y - y0);
 }
 
 /** How far the edge of a path moves, from -1 to 1, `s` along it and `a` beside it. */
@@ -66,9 +67,9 @@ export function edgeNoise(
   a: number,
   { size, seed }: Pick<Path["rough"], "size" | "seed">,
 ): number {
-  const n = (x: number, y: number, seed: number) => 2 * value(x, y, seed) - 1;
-  const first = n(s / size, a / size, seed);
-  const second = n((2 * s) / size, (2 * a) / size, seed + NEXT_SEED);
+  const first = 2 * value(s / size, a / size, seed) - 1;
+  const second =
+    2 * value((2 * s) / size, (2 * a) / size, seed + NEXT_SEED) - 1;
   return (first + 0.5 * second) / 1.5;
 }
 
@@ -77,17 +78,39 @@ interface Piece {
   from: MapPoint;
   to: MapPoint;
   length: number;
-  /** How far along the path it starts. */
+  /** How far along the path it starts, and how far along its span. */
   start: number;
+  before: number;
   /** The span between two points that it is part of. */
   span: number;
 }
 
 interface Span {
+  /** The number of the point at its end, in the points of the path. */
+  to: number;
   start: number;
   length: number;
   half: [number, number];
   height: [number, number];
+}
+
+/** How a sample lies beside the line of a piece: below 0 on its left as the path goes. */
+const crossOf = ({ from, to }: Piece, x: number, z: number) =>
+  (to.x - from.x) * (z * STEP - from.z) - (to.z - from.z) * (x * STEP - from.x);
+
+/** A turn between two pieces of a path up to this, for each elmo of their lengths, is rounding.
+ *  On a map of 16,384 elmos that is about 1e-12. */
+const NO_TURN = 1e-9;
+
+/** Whether a sample whose nearest place is the joint of two pieces is left of the path. It is
+ *  on the outer side of the turn, wherever that is from either piece. */
+function isLeftOfJoint(first: Piece, second: Piece, x: number, z: number) {
+  const turn =
+    (first.to.x - first.from.x) * (second.to.z - second.from.z) -
+    (first.to.z - first.from.z) * (second.to.x - second.from.x);
+  return Math.abs(turn) <= NO_TURN * first.length * second.length
+    ? crossOf(first, x, z) < 0
+    : turn > 0;
 }
 
 /** The place `k` of the way from `b` to `c` on the curve that goes through both. */
@@ -109,13 +132,26 @@ function onCurve(
   return mix(mix(a1, a2, 0, t2), mix(a2, a3, t1, t3), t1, t2);
 }
 
+interface Pieces {
+  pieces: Piece[];
+  spans: Span[];
+}
+
+const known = new WeakMap<Path, Pieces>();
+
 /** The pieces of a path, and what is at the points between which they lie. None with fewer
  *  than two places. */
-export function pathPieces(path: Path): { pieces: Piece[]; spans: Span[] } {
-  const points: Path["points"] = [];
-  for (const point of path.points) {
+export function pathPieces(path: Path): Pieces {
+  const made = known.get(path) ?? cutPath(path);
+  known.set(path, made);
+  return made;
+}
+
+function cutPath(path: Path): Pieces {
+  const points: { at: Path["points"][number]; n: number }[] = [];
+  for (const [n, at] of path.points.entries()) {
     const last = points.at(-1);
-    if (!last || distance(last, point) >= LEAST_APART) points.push(point);
+    if (!last || distance(last.at, at) >= LEAST_APART) points.push({ at, n });
   }
   const pieces: Piece[] = [];
   const spans: Span[] = [];
@@ -126,20 +162,17 @@ export function pathPieces(path: Path): { pieces: Piece[]; spans: Span[] } {
   });
   let start = 0;
   for (let n = 0; n + 1 < points.length; n++) {
-    const [from, to] = [points[n], points[n + 1]];
+    const [{ at: from }, { at: to }] = [points[n], points[n + 1]];
     const round = [
-      points[n - 1] ?? past(from, to),
+      points[n - 1]?.at ?? past(from, to),
       from,
       to,
-      points[n + 2] ?? past(to, from),
+      points[n + 2]?.at ?? past(to, from),
     ] as const;
     const count = Math.ceil(distance(from, to) / PIECE);
-    const span: Span = {
-      ...{ start, length: 0 },
-      half: [(from.width ?? path.width) / 2, (to.width ?? path.width) / 2],
-      height: [from.height, to.height],
-    };
     let last: MapPoint = from;
+    // Added up for each span by itself, so that a change before it does not round it anew.
+    let before = 0;
     for (let k = 1; k <= count; k++) {
       const share = k / count;
       const next =
@@ -152,12 +185,19 @@ export function pathPieces(path: Path): { pieces: Piece[]; spans: Span[] } {
                 z: from.z + (to.z - from.z) * share,
               };
       const length = distance(last, next);
-      pieces.push({ from: last, to: next, length, start, span: n });
-      start += length;
+      pieces.push({
+        ...{ from: last, to: next, length },
+        ...{ start: start + before, before, span: n },
+      });
+      before += length;
       last = next;
     }
-    span.length = start - span.start;
-    spans.push(span);
+    spans.push({
+      ...{ to: points[n + 1].n, start, length: before },
+      half: [(from.width ?? path.width) / 2, (to.width ?? path.width) / 2],
+      height: [from.height, to.height],
+    });
+    start += before;
   }
   return { pieces, spans };
 }
@@ -214,29 +254,6 @@ export function rampCorners(
   }));
 }
 
-/** The samples that a landform can have a share in, or null for none. */
-export function landformRect(
-  landform: Landform,
-  { width, height }: Grid,
-): HeightRect | null {
-  const all = { x0: 0, z0: 0, x1: width, z1: height };
-  const path = landform.kind === "path";
-  const places = path
-    ? pathPieces(landform).pieces.flatMap(({ from, to }) => [from, to])
-    : rampCorners(landform);
-  if (places.length === 0) return null;
-  if (path && landform.mode === "none") return null;
-  const reach = path ? pathReach(landform) : 0;
-  let [x0, z0, x1, z1] = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const { x, z } of places) {
-    x0 = Math.min(x0, x - reach);
-    z0 = Math.min(z0, z - reach);
-    x1 = Math.max(x1, x + reach);
-    z1 = Math.max(z1, z + reach);
-  }
-  return samplesIn([x0, z0, x1, z1], all);
-}
-
 /** Called with a sample, the share that a landform has in it, and the height it wants. */
 type Visit = (x: number, z: number, share: number, target: number) => void;
 
@@ -273,8 +290,28 @@ function visitRamp(ramp: Ramp, rect: HeightRect, visit: Visit) {
   }
 }
 
+/** How far past its end a piece is the nearest one, on the outer side of the turn there. */
+function pastEnd(piece: Piece, next: Piece | undefined, reach: number): number {
+  if (!next) return reach;
+  const [ax, az] = [piece.to.x - piece.from.x, piece.to.z - piece.from.z];
+  const [bx, bz] = [next.to.x - next.from.x, next.to.z - next.from.z];
+  if (ax * bx + az * bz <= 0) return reach;
+  const turn = Math.abs(ax * bz - az * bx);
+  return Math.min(reach, (reach * turn) / (piece.length * next.length));
+}
+
+/** The nearest place on a path of each sample of a square: how far it is, squared, how far
+ *  along its span and along the path, the span and how far beside it. */
+const near = new Float64Array(SQUARE * SQUARE);
+const inSpan = new Float64Array(SQUARE * SQUARE);
+const along = new Float64Array(SQUARE * SQUARE);
+const spanOf = new Int32Array(SQUARE * SQUARE);
+const beside = new Float64Array(SQUARE * SQUARE);
+
+/** `numbers` are those of the pieces that reach `rect`, which is no larger than a square. */
 function visitPath(
   path: Path,
+  numbers: readonly number[],
   rect: HeightRect,
   groundAt: (x: number, z: number) => number,
   visit: Visit,
@@ -282,60 +319,90 @@ function visitPath(
   const { pieces, spans } = pathPieces(path);
   const across = rect.x1 - rect.x0;
   const count = across * (rect.z1 - rect.z0);
-  // The nearest place of each sample: how far it is, squared, how far along the path, the
-  // span and how far beside it.
-  const near = new Float64Array(count).fill(Infinity);
-  const along = new Float64Array(count);
-  const spanOf = new Int32Array(count);
-  const beside = new Float64Array(count);
+  near.fill(Infinity, 0, count);
   const reach = pathReach(path);
-  for (const [n, { from, to, length, start, span }] of pieces.entries()) {
-    const box = samplesIn(
-      [
-        Math.min(from.x, to.x) - reach,
-        Math.min(from.z, to.z) - reach,
-        Math.max(from.x, to.x) + reach,
-        Math.max(from.z, to.z) + reach,
-      ],
-      rect,
-    );
-    if (!box) continue;
+  for (const n of numbers) {
+    const piece = pieces[n];
+    const { from, to, length, start, before, span } = piece;
     const [dx, dz] = [to.x - from.x, to.z - from.z];
     const squared = dx * dx + dz * dz;
-    for (let z = box.z0; z < box.z1; z++)
-      for (let x = box.x0; x < box.x1; x++) {
-        const [px, pz] = [x * STEP - from.x, z * STEP - from.z];
-        const t =
-          squared > 0
-            ? Math.min(1, Math.max(0, (px * dx + pz * dz) / squared))
-            : 0;
-        const [ox, oz] = [px - dx * t, pz - dz * t];
+    if (squared === 0) continue;
+    // A sample is nearest to a place on the piece, or past its end where the path turns away
+    // from it. An elmo more each way leaves room for rounding.
+    const first = n === 0 ? -reach : -1;
+    const last = length + pastEnd(piece, pieces[n + 1], reach) + 1;
+    const [least, most] = [first * length, last * length];
+    const out = (reach + 1) * length;
+    // The rows that reach the piece.
+    const over = reach + STEP;
+    const z0 = Math.ceil((Math.min(from.z, to.z) - over) / STEP);
+    const z1 = Math.floor((Math.max(from.z, to.z) + over) / STEP) + 1;
+    for (let z = Math.max(rect.z0, z0); z < Math.min(rect.z1, z1); z++) {
+      const pz = z * STEP - from.z;
+      // The part of the row that is on the piece, and in reach on both sides.
+      let west = -Infinity;
+      let east = Infinity;
+      const ahead = pz * dz;
+      const aside = -pz * dx;
+      if (dx !== 0) {
+        const a = (least - ahead) / dx;
+        const b = (most - ahead) / dx;
+        west = Math.min(a, b);
+        east = Math.max(a, b);
+      } else if (ahead < least || ahead > most) continue;
+      if (dz !== 0) {
+        const a = (-out - aside) / dz;
+        const b = (out - aside) / dz;
+        west = Math.max(west, Math.min(a, b));
+        east = Math.min(east, Math.max(a, b));
+      } else if (aside < -out || aside > out) continue;
+      const x0 = Math.max(rect.x0, Math.ceil((from.x + west) / STEP));
+      const x1 = Math.min(rect.x1, Math.floor((from.x + east) / STEP) + 1);
+      for (let x = x0; x < x1; x++) {
+        const px = x * STEP - from.x;
+        const t = Math.min(1, Math.max(0, (px * dx + pz * dz) / squared));
+        const ox = px - dx * t;
+        const oz = pz - dz * t;
         const away = ox * ox + oz * oz;
         const at = (z - rect.z0) * across + x - rect.x0;
         if (away >= near[at]) continue;
         near[at] = away;
+        inSpan[at] = before + length * t;
         along[at] = start + length * t;
         spanOf[at] = span;
         const cross = dx * pz - dz * px;
-        // Round an end of the path it goes evenly through 0, or the edge would step there.
-        const isEnd =
-          (n === 0 && t === 0) || (n === pieces.length - 1 && t === 1);
         const d = Math.sqrt(away);
-        beside[at] = isEnd ? cross / length : cross < 0 ? -d : d;
+        // The number of the piece before the joint that is nearest.
+        const joint = t === 0 ? n - 1 : t === 1 ? n : null;
+        if (joint === -1 || joint === pieces.length - 1)
+          // Round an end of the path it goes evenly through 0, or the edge would step there.
+          beside[at] = cross / length;
+        else {
+          const isLeft =
+            joint === null
+              ? cross < 0
+              : isLeftOfJoint(pieces[joint], pieces[joint + 1], x, z);
+          beside[at] = isLeft ? -d : d;
+        }
       }
+    }
   }
   const { mode, side, rough, amount, height, flip = false } = path;
+  const { strength } = rough;
   for (let at = 0; at < count; at++) {
     if (near[at] === Infinity) continue;
-    const d = Math.sqrt(near[at]);
-    const s = along[at];
     const span = spans[spanOf[at]];
-    const part = (s - span.start) / span.length;
+    const part = inSpan[at] / span.length;
     const half = span.half[0] + (span.half[1] - span.half[0]) * part;
-    const a = flip ? -beside[at] : beside[at];
-    const edge =
-      rough.strength > 0 ? rough.strength * edgeNoise(s, a, rough) : 0;
-    const share = fall(d + edge - half, side);
+    const past = Math.sqrt(near[at]) - half;
+    if (past - strength >= side && past - strength > 0) continue;
+    let edge = 0;
+    // Far enough inside, the edge does not reach the sample wherever it goes.
+    if (strength > 0 && past + strength > 0) {
+      const a = flip ? -beside[at] : beside[at];
+      edge = strength * edgeNoise(along[at], a, rough);
+    }
+    const share = fall(past + edge, side);
     if (share <= 0) continue;
     const x = rect.x0 + (at % across);
     const z = rect.z0 + Math.floor(at / across);
@@ -347,6 +414,94 @@ function visitPath(
           : span.height[0] + (span.height[1] - span.height[0]) * part;
     visit(x, z, share, target);
   }
+}
+
+/** The squares of a map that a landform can have a share in, by their number. Those of a path
+ *  have the numbers of the pieces that reach them. */
+type Squares = ReadonlyMap<number, readonly number[]>;
+
+const acrossOf = ({ width }: Grid) => Math.ceil(width / SQUARE);
+
+/** The samples of a square that are on the map. */
+function squareRect(square: number, grid: Grid): HeightRect {
+  const across = acrossOf(grid);
+  const x0 = (square % across) * SQUARE;
+  const z0 = Math.floor(square / across) * SQUARE;
+  return {
+    ...{ x0, z0 },
+    x1: Math.min(grid.width, x0 + SQUARE),
+    z1: Math.min(grid.height, z0 + SQUARE),
+  };
+}
+
+/** Calls `found` with the squares that are no further than `reach` from a line. */
+function squaresNear(
+  { from, to }: { from: MapPoint; to: MapPoint },
+  reach: number,
+  grid: Grid,
+  found: (square: number) => void,
+) {
+  const box = samplesIn(
+    [
+      Math.min(from.x, to.x) - reach,
+      Math.min(from.z, to.z) - reach,
+      Math.max(from.x, to.x) + reach,
+      Math.max(from.z, to.z) + reach,
+    ],
+    { x0: 0, z0: 0, x1: grid.width, z1: grid.height },
+  );
+  if (!box) return;
+  const side = SQUARE * STEP;
+  const most = reach + (side / 2) * Math.SQRT2;
+  const [dx, dz] = [to.x - from.x, to.z - from.z];
+  const squared = dx * dx + dz * dz;
+  const across = acrossOf(grid);
+  const of = (sample: number) => Math.floor(sample / SQUARE);
+  for (let row = of(box.z0); row <= of(box.z1 - 1); row++)
+    for (let column = of(box.x0); column <= of(box.x1 - 1); column++) {
+      const px = (column + 0.5) * side - from.x;
+      const pz = (row + 0.5) * side - from.z;
+      const t =
+        squared > 0
+          ? Math.min(1, Math.max(0, (px * dx + pz * dz) / squared))
+          : 0;
+      const [ox, oz] = [px - dx * t, pz - dz * t];
+      if (ox * ox + oz * oz <= most * most) found(row * across + column);
+    }
+}
+
+const reached = new WeakMap<Landform, Grid & { squares: Squares }>();
+
+function squaresOf(landform: Landform, grid: Grid): Squares {
+  const { width, height } = grid;
+  const last = reached.get(landform);
+  if (last?.width === width && last.height === height) return last.squares;
+  const squares = new Map<number, number[]>();
+  if (landform.kind === "ramp") {
+    const [a, b, c, d] = rampCorners(landform);
+    if (a) {
+      const middle = (a: MapPoint, b: MapPoint) => ({
+        x: (a.x + b.x) / 2,
+        z: (a.z + b.z) / 2,
+      });
+      squaresNear(
+        { from: middle(a, d), to: middle(b, c) },
+        landform.width / 2 + landform.side,
+        grid,
+        (square) => squares.set(square, []),
+      );
+    }
+  } else if (landform.mode !== "none") {
+    const reach = pathReach(landform);
+    for (const [n, piece] of pathPieces(landform).pieces.entries())
+      squaresNear(piece, reach, grid, (square) => {
+        const numbers = squares.get(square);
+        if (numbers) numbers.push(n);
+        else squares.set(square, [n]);
+      });
+  }
+  reached.set(landform, { width, height, squares });
+  return squares;
 }
 
 /** The landforms in the order they are laid: a group is as one, at the place of the first of
@@ -368,10 +523,12 @@ function inOrder(landforms: readonly Landform[]): Landform[] {
     .map(({ landform }) => landform);
 }
 
+const isEmpty = ({ x0, z0, x1, z1 }: HeightRect) => x0 >= x1 || z0 >= z1;
+
 /**
  * Lays landforms on the heights of a map in place, the first at the bottom, on the range
  * from `low` to `high`. With `within`, only its samples are read and written, and they get
- * what they would get without it. Answers the parts of the map that were worked out.
+ * what they would get without it. The same goes for `only`, the numbers of some squares.
  */
 export function layLandforms(
   words: Uint16Array,
@@ -379,27 +536,31 @@ export function layLandforms(
   { low, high }: { low: number; high: number },
   landforms: readonly Landform[],
   within: HeightRect = { x0: 0, z0: 0, x1: grid.width, z1: grid.height },
-): HeightRect[] {
-  const parts: HeightRect[] = [];
-  if (high <= low) return parts;
-  const on = inOrder(landforms).flatMap((landform) => {
-    const all = landformRect(landform, grid);
-    const rect = all && {
-      x0: Math.max(all.x0, within.x0),
-      z0: Math.max(all.z0, within.z0),
-      x1: Math.min(all.x1, within.x1),
-      z1: Math.min(all.z1, within.z1),
+  only?: ReadonlySet<number>,
+): void {
+  if (high <= low) return;
+  const all = inOrder(landforms).map((landform) => ({
+    landform,
+    squares: squaresOf(landform, grid),
+  }));
+  const wanted =
+    only ?? new Set(all.flatMap(({ squares }) => [...squares.keys()]));
+  // The ground so far in elmos, not rounded between landforms. NaN where it has its word.
+  const ground = new Float64Array(SQUARE * SQUARE);
+  // Of a group: the largest share, and the targets put together by their shares.
+  const [most, sum, total] = [ground.slice(), ground.slice(), ground.slice()];
+  for (const square of wanted) {
+    const whole = squareRect(square, grid);
+    const part = {
+      x0: Math.max(whole.x0, within.x0),
+      z0: Math.max(whole.z0, within.z0),
+      x1: Math.min(whole.x1, within.x1),
+      z1: Math.min(whole.z1, within.z1),
     };
-    return rect && rect.x0 < rect.x1 && rect.z0 < rect.z1
-      ? [{ landform, rect }]
-      : [];
-  });
-  for (const { rect } of on) addRect(parts, rect);
-  for (const part of parts) {
+    const own = all.filter(({ squares }) => squares.has(square));
+    if (own.length === 0 || isEmpty(part)) continue;
+    ground.fill(Number.NaN);
     const across = part.x1 - part.x0;
-    const count = across * (part.z1 - part.z0);
-    // The ground so far in elmos, not rounded between landforms. NaN where it has its word.
-    const ground = new Float64Array(count).fill(Number.NaN);
     const placeOf = (x: number, z: number) =>
       (z - part.z0) * across + x - part.x0;
     const groundAt = (x: number, z: number) => {
@@ -408,17 +569,10 @@ export function layLandforms(
         ? low + (words[z * grid.width + x] / 65535) * (high - low)
         : own;
     };
-    const own = on.filter(
-      ({ rect }) =>
-        rect.x0 >= part.x0 &&
-        rect.x1 <= part.x1 &&
-        rect.z0 >= part.z0 &&
-        rect.z1 <= part.z1,
-    );
-    const lay = ({ landform, rect }: (typeof own)[number], visit: Visit) =>
+    const lay = ({ landform, squares }: (typeof own)[number], visit: Visit) =>
       landform.kind === "ramp"
-        ? visitRamp(landform, rect, visit)
-        : visitPath(landform, rect, groundAt, visit);
+        ? visitRamp(landform, part, visit)
+        : visitPath(landform, squares.get(square) ?? [], part, groundAt, visit);
     const done = new Set<string>();
     for (const one of own) {
       const { group } = one.landform;
@@ -435,10 +589,7 @@ export function layLandforms(
       }
       if (group === undefined || done.has(group)) continue;
       done.add(group);
-      // The largest share of a sample, and the targets put together by their shares.
-      const most = new Float64Array(count);
-      const sum = new Float64Array(count);
-      const total = new Float64Array(count);
+      for (const values of [most, sum, total]) values.fill(0);
       for (const member of members)
         lay(member, (x, z, share, target) => {
           const at = placeOf(x, z);
@@ -464,7 +615,60 @@ export function layLandforms(
         );
       }
   }
-  return parts;
+}
+
+const scratch = new WeakMap<Heights, Uint16Array>();
+
+/** The height at a place of the map with some landforms, without laying them on all of it.
+ *  `ground` is the map without any. */
+export function heightUnder(
+  ground: Heights,
+  landforms: readonly Landform[],
+  at: MapPoint,
+): number {
+  const words = scratch.get(ground) ?? ground.words.slice();
+  scratch.set(ground, words);
+  const { width, height, minHeight: low, maxHeight: high } = ground;
+  // The four samples round the place, as `heightOn` has them.
+  const from = (n: number, side: number) =>
+    Math.max(0, Math.min(side - 2, Math.floor(n / STEP)));
+  const [x0, z0] = [from(at.x, width), from(at.z, height)];
+  const within = { x0, z0, x1: x0 + 2, z1: z0 + 2 };
+  layLandforms(words, ground, { low, high }, landforms, within);
+  const found = heightOn(words, ground, at);
+  for (const row of [z0 * width + x0, (z0 + 1) * width + x0])
+    words.set(ground.words.subarray(row, row + 2), row);
+  return found;
+}
+
+/** The nearest place on a path, what is there, and how far it is. Null for a path with fewer
+ *  than two places. */
+export function nearestOnPath(path: Path, at: MapPoint) {
+  const { pieces, spans } = pathPieces(path);
+  let best: { x: number; z: number; away: number; along: number } | null = null;
+  let on: Span | null = null;
+  for (const { from, to, length, before, span } of pieces) {
+    const [dx, dz] = [to.x - from.x, to.z - from.z];
+    const along =
+      ((at.x - from.x) * dx + (at.z - from.z) * dz) / (length * length);
+    const t = Math.min(1, Math.max(0, along));
+    const [x, z] = [from.x + dx * t, from.z + dz * t];
+    const away = Math.hypot(at.x - x, at.z - z);
+    if (best && away >= best.away) continue;
+    best = { x, z, away, along: before + length * t };
+    on = spans[span];
+  }
+  if (!best || !on) return null;
+  const { x, z, away, along } = best;
+  const part = along / on.length;
+  const between = ([a, b]: [number, number]) => a + (b - a) * part;
+  return {
+    ...{ x, z, away },
+    /** The number of the point after it. */
+    before: on.to,
+    half: between(on.half),
+    height: between(on.height),
+  };
 }
 
 /** Whether a place is on the flat middle of a landform. */
@@ -479,19 +683,103 @@ export function isOnMiddle(landform: Landform, at: MapPoint): boolean {
     return s >= 0 && s <= length && Math.abs(px * uz - pz * ux) <= width / 2;
   }
   const { pieces, spans } = pathPieces(landform);
-  return pieces.some(({ from, to, length, start, span }) => {
+  return pieces.some(({ from, to, length, before, span }) => {
     const [dx, dz] = [to.x - from.x, to.z - from.z];
     const [px, pz] = [at.x - from.x, at.z - from.z];
     const along = (px * dx + pz * dz) / (length * length);
     const t = Math.min(1, Math.max(0, along));
-    const { half, ...on } = spans[span];
-    const part = (start + length * t - on.start) / on.length;
+    const { half, length: whole } = spans[span];
+    const part = (before + length * t) / whole;
     return (
       Math.hypot(px - dx * t, pz - dz * t) <=
       half[0] + (half[1] - half[0]) * part
     );
   });
 }
+
+/** How many lines the round end of a path is drawn with. */
+const END_LINES = 12;
+
+/** The lines round the flat middle of a path, for the view. */
+export function pathSides(path: Path): { from: MapPoint; to: MapPoint }[] {
+  const { pieces, spans } = pathPieces(path);
+  const halfAt = ({ span, before }: Piece, more: number) => {
+    const { half, length } = spans[span];
+    return half[0] + ((half[1] - half[0]) * (before + more)) / length;
+  };
+  /** The way of the path at the start of each piece and at its end, one elmo long. */
+  const ways = Array.from({ length: pieces.length + 1 }, (_, n) => {
+    let [x, z] = [0, 0];
+    for (const piece of [pieces[n - 1], pieces[n]]) {
+      if (!piece) continue;
+      x += (piece.to.x - piece.from.x) / piece.length;
+      z += (piece.to.z - piece.from.z) / piece.length;
+    }
+    const long = Math.hypot(x, z) || 1;
+    return { x: x / long, z: z / long };
+  });
+  const beside = ({ x, z }: MapPoint, way: MapPoint, out: number) => ({
+    x: x - way.z * out,
+    z: z + way.x * out,
+  });
+  const longest = Math.max(...pieces.map(({ length }) => length));
+  const widest = Math.max(...spans.flatMap(({ half }) => half));
+  /** Whether a place is on the path, and not only at its side. */
+  const isInside = (at: MapPoint) => {
+    for (let n = 0; n < pieces.length; ) {
+      const piece = pieces[n];
+      const { from, to, length } = piece;
+      const dx = to.x - from.x;
+      const dz = to.z - from.z;
+      const px = at.x - from.x;
+      const pz = at.z - from.z;
+      const along = (px * dx + pz * dz) / (length * length);
+      const t = Math.min(1, Math.max(0, along));
+      const ox = px - dx * t;
+      const oz = pz - dz * t;
+      const away = Math.sqrt(ox * ox + oz * oz);
+      if (away < halfAt(piece, length * t) * 0.95) return true;
+      // The pieces after a far one are not near yet.
+      n += Math.max(1, Math.floor((away - widest) / longest));
+    }
+    return false;
+  };
+  const lines: { from: MapPoint; to: MapPoint }[] = [];
+  const add = (from: MapPoint, to: MapPoint) => {
+    // Where the path crosses itself, or on the inner side of a bend that is tighter than the
+    // path is wide, its sides would go over it.
+    const middle = { x: (from.x + to.x) / 2, z: (from.z + to.z) / 2 };
+    if (!isInside(middle)) lines.push({ from, to });
+  };
+  for (const sign of [-1, 1])
+    for (const [n, piece] of pieces.entries())
+      add(
+        beside(piece.from, ways[n], sign * halfAt(piece, 0)),
+        beside(piece.to, ways[n + 1], sign * halfAt(piece, piece.length)),
+      );
+  const [first, last] = [pieces.at(0), pieces.at(-1)];
+  if (!first || !last) return lines;
+  for (const [{ x, z }, piece, half, turn] of [
+    [first.from, first, halfAt(first, 0), Math.PI / 2],
+    [last.to, last, halfAt(last, last.length), -Math.PI / 2],
+  ] as const) {
+    const ahead = Math.atan2(
+      piece.to.z - piece.from.z,
+      piece.to.x - piece.from.x,
+    );
+    const at = (k: number) => {
+      const angle = ahead + turn + (Math.PI * k) / END_LINES;
+      return { x: x + Math.cos(angle) * half, z: z + Math.sin(angle) * half };
+    };
+    for (let k = 0; k < END_LINES; k++) add(at(k), at(k + 1));
+  }
+  return lines;
+}
+
+/** Whether a landform brings the ground to heights of its own, so that nothing under it
+ *  shows. A path that raises or lowers takes the ground as it is. */
+export const hidesGround = (one: Landform): boolean =>
+  one.kind === "ramp" || one.mode === "level" || one.mode === "follow";
 
 /** The kind of the top landform with a share in a sample that `is` answers for, or null. */
 export function kindOver(
@@ -500,15 +788,16 @@ export function kindOver(
   is: (x: number, z: number) => boolean,
 ): Landform["kind"] | null {
   for (const landform of inOrder(landforms).toReversed()) {
-    const rect = landformRect(landform, grid);
-    if (!rect) continue;
     let found = false;
     const visit: Visit = (x, z) => {
       found ||= is(x, z);
     };
-    if (landform.kind === "ramp") visitRamp(landform, rect, visit);
-    else visitPath(landform, rect, () => 0, visit);
-    if (found) return landform.kind;
+    for (const [square, numbers] of squaresOf(landform, grid)) {
+      const rect = squareRect(square, grid);
+      if (landform.kind === "ramp") visitRamp(landform, rect, visit);
+      else visitPath(landform, numbers, rect, () => 0, visit);
+      if (found) return landform.kind;
+    }
   }
   return null;
 }
@@ -518,43 +807,128 @@ const sameOrder = (a: readonly Landform[], b: readonly Landform[]) =>
   a.length === b.length &&
   a.every((one, n) => one.id === b[n].id && one.group === b[n].group);
 
-/** The heights of a map while its landforms are dragged. It works out only the ground that
- *  one of them covered or covers now. */
+/** Whether two paths differ in no more than their points. */
+const isSameButPoints = (a: Path, b: Path) =>
+  a.mode === b.mode &&
+  a.amount === b.amount &&
+  a.height === b.height &&
+  a.side === b.side &&
+  a.flip === b.flip &&
+  a.rough.strength === b.rough.strength &&
+  a.rough.size === b.rough.size &&
+  a.rough.seed === b.rough.seed;
+
+/** Whether piece `n` of a path does the same to the ground as piece `m` of another, but for
+ *  its rough edge, which goes by how far along the whole path it is. */
+function isSamePiece(a: Path, n: number, b: Path, m: number): boolean {
+  const [ours, theirs] = [pathPieces(a), pathPieces(b)];
+  const [one, other] = [ours.pieces[n], theirs.pieces[m]];
+  const [from, to] = [ours.spans[one.span], theirs.spans[other.span]];
+  return (
+    one.from.x === other.from.x &&
+    one.from.z === other.from.z &&
+    one.to.x === other.to.x &&
+    one.to.z === other.to.z &&
+    one.before === other.before &&
+    from.length === to.length &&
+    [0, 1].every(
+      (end) =>
+        from.half[end] === to.half[end] && from.height[end] === to.height[end],
+    )
+  );
+}
+
+/** Adds the squares where two landforms, or none and one, give other heights. Those where
+ *  only the rough edge is another, because the path before it is longer, go in `behind`. */
+function addChanged(
+  { changed, behind }: { changed: Set<number>; behind: Set<number> },
+  a: Landform | null,
+  b: Landform | null,
+  grid: Grid,
+) {
+  // The pieces that are alike from the start, and from the end.
+  let [first, last] = [0, 0];
+  let isShifted = false;
+  if (a?.kind === "path" && b?.kind === "path" && isSameButPoints(a, b)) {
+    const [ours, theirs] = [pathPieces(a).pieces, pathPieces(b).pieces];
+    const least = Math.min(ours.length, theirs.length);
+    while (first < least && isSamePiece(a, first, b, first)) first++;
+    while (
+      last < least - first &&
+      isSamePiece(a, ours.length - 1 - last, b, theirs.length - 1 - last)
+    )
+      last++;
+    isShifted =
+      a.rough.strength > 0 &&
+      last > 0 &&
+      ours.at(-1)?.start !== theirs.at(-1)?.start;
+  }
+  for (const one of [a, b]) {
+    if (!one) continue;
+    const count = one.kind === "path" ? pathPieces(one).pieces.length : 0;
+    for (const [square, pieces] of squaresOf(one, grid)) {
+      if (
+        one.kind === "ramp" ||
+        pieces.some((n) => n >= first && n < count - last)
+      )
+        changed.add(square);
+      else if (isShifted && pieces.some((n) => n >= count - last))
+        behind.add(square);
+    }
+  }
+}
+
+/** The heights of a map while its landforms are dragged. It works out only the squares where
+ *  one of them has changed. */
 export class LandformHeights {
   private readonly words: Uint16Array;
   private last: readonly Landform[] = [];
+  /** The squares whose rough edge is still that of an earlier update. */
+  private readonly behind = new Set<number>();
 
   /** `ground` is the map without its landforms. */
   constructor(private readonly ground: Heights) {
     this.words = ground.words.slice();
   }
 
-  /** The heights with these landforms. The next call writes over them. */
+  /** The heights with these landforms. The next call writes over them. Where `isBehind`, the
+   *  rough edge of a path is not that of its new length yet, past what was dragged. */
   update(landforms: readonly Landform[]): Heights {
-    const { ground, words, last } = this;
-    const { width, height, minHeight: low, maxHeight: high } = ground;
-    const same = sameOrder(last, landforms);
-    const parts: HeightRect[] = [];
-    for (const [list, other] of [
-      [last, landforms],
-      [landforms, last],
-    ])
-      for (const [n, landform] of list.entries()) {
-        if (same && other[n] === landform) continue;
-        const rect = landformRect(landform, ground);
-        if (rect) addRect(parts, rect);
-      }
-    for (const part of parts) {
-      for (let z = part.z0; z < part.z1; z++) {
-        const row = z * width;
-        words.set(
-          ground.words.subarray(row + part.x0, row + part.x1),
-          row + part.x0,
-        );
-      }
-      layLandforms(words, ground, { low, high }, landforms, part);
-    }
+    const { ground, last, behind } = this;
+    const changed = new Set<number>();
+    const squares = { changed, behind };
+    if (sameOrder(last, landforms)) {
+      for (const [n, landform] of landforms.entries())
+        if (last[n] !== landform)
+          addChanged(squares, last[n], landform, ground);
+    } else
+      for (const landform of [...last, ...landforms])
+        addChanged(squares, landform, null, ground);
     this.last = landforms;
+    return this.lay(changed);
+  }
+
+  get isBehind(): boolean {
+    return this.behind.size > 0;
+  }
+
+  /** The heights of the last update with nothing behind. */
+  catchUp(): Heights {
+    return this.lay(new Set(this.behind));
+  }
+
+  private lay(squares: ReadonlySet<number>): Heights {
+    const { ground, words, last, behind } = this;
+    const { width, height, minHeight: low, maxHeight: high } = ground;
+    for (const square of squares) {
+      behind.delete(square);
+      const { x0, z0, x1, z1 } = squareRect(square, ground);
+      for (let z = z0; z < z1; z++) {
+        const row = z * width;
+        words.set(ground.words.subarray(row + x0, row + x1), row + x0);
+      }
+    }
+    layLandforms(words, ground, { low, high }, last, undefined, squares);
     return heightsOf({ words, width, height }, low, high);
   }
 }

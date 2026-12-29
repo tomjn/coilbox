@@ -14,7 +14,7 @@ import * as THREE from "three";
 
 import type { HeightRect, MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
-import { kindOver, layLandforms } from "../../landforms";
+import { hidesGround, kindOver, layLandforms } from "../../landforms";
 import type { Landform, MapPoint } from "../../mapDoc";
 import type { Heights } from "../../playability";
 import {
@@ -79,19 +79,19 @@ export interface SculptBrush {
   onStroke: (moves: StrokeMoves) => void;
   /** The end of the range that held a stroke back, or null, once it is over. */
   onReached: (end: "min" | "max" | null) => void;
-  /** What lies over some of the ground that a stroke changed, or null, once it is over. */
+  /** What hides some of the ground that a stroke changed, or null, once it is over. */
   onCovered: (by: Landform["kind"] | null) => void;
   /** A height that was taken from the ground for Level. */
   onPickHeight: (height: number) => void;
 }
 
-/** The kind of the top landform over some of the ground that a stroke changed. */
+/** The kind of the top landform that hides some of the ground that a stroke changed. */
 function coveredBy(
   moves: StrokeMoves,
   landforms: readonly Landform[],
   map: Heights,
 ) {
-  return kindOver(landforms, map, (x, z) => {
+  return kindOver(landforms.filter(hidesGround), map, (x, z) => {
     const square = moves.get(
       `${Math.floor(x / SQUARE)},${Math.floor(z / SQUARE)}`,
     );

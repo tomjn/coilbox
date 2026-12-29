@@ -1,14 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ArrowDown, ArrowUp } from "lucide-react";
-import { landformName, landformsOf } from "../../landformEdits";
+import { LandformList, namedLandforms } from "./LandformList";
 import type { MapToolPanelProps } from "./mapTools";
 import { useRampTool } from "./rampToolContext";
-import {
-  DeleteButton,
-  ListRow,
-  PutDownButton,
-  ToolButton,
-} from "./ToolButtons";
+import { DeleteButton, PutDownButton } from "./ToolButtons";
 import { ToolField } from "./ToolField";
 import { ToolPart } from "./ToolPart";
 
@@ -21,10 +15,10 @@ const round = (n: number) => String(Math.round(n * 100) / 100);
 export function RampToolPanel({ doc }: MapToolPanelProps) {
   const { t } = useLingui();
   const tool = useRampTool();
-  const list = landformsOf(doc).map((landform, n) => ({
-    ...{ landform, name: landformName(landform, n) },
-  }));
-  const chosen = list.find(({ landform }) => landform.id === tool.selected);
+  const landforms = namedLandforms(doc);
+  const chosen = landforms.find(
+    ({ landform }) => landform.id === tool.selected,
+  );
   const ramp = chosen?.landform.kind === "ramp" ? chosen.landform : null;
 
   const length = (label: string, key: "width" | "side" | "runIn" | "runOut") =>
@@ -69,38 +63,7 @@ export function RampToolPanel({ doc }: MapToolPanelProps) {
       {tool.whyNot && (
         <p className="text-xs text-muted-foreground">{tool.whyNot}</p>
       )}
-      {list.length > 0 && (
-        <ul
-          aria-label={t`Ramps and paths, the top one first`}
-          className="max-h-48 overflow-auto"
-        >
-          {list.toReversed().map(({ landform: { id }, name }) => (
-            <li key={id} className="flex items-center gap-1">
-              <ListRow
-                on={id === tool.selected}
-                className="w-auto min-w-0 flex-1"
-                onClick={() => tool.pick(id)}
-              >
-                <span className="truncate">{name}</span>
-              </ListRow>
-              <ToolButton
-                icon={ArrowUp}
-                label={t`Move ${name} up`}
-                plain
-                disabled={!tool.canReorder(id, 1)}
-                onClick={() => tool.reorder(id, 1)}
-              />
-              <ToolButton
-                icon={ArrowDown}
-                label={t`Move ${name} down`}
-                plain
-                disabled={!tool.canReorder(id, -1)}
-                onClick={() => tool.reorder(id, -1)}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+      <LandformList landforms={landforms} tool={tool} />
       {chosen && (
         <ToolPart
           name={chosen.name}

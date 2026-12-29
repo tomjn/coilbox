@@ -6796,6 +6796,11 @@ msgstr "{path} を実行できませんでした：{reason}"
 msgid "{pathName} · point {pointNumber}"
 msgstr "{pathName} · ポイント {pointNumber}"
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "{pathName}, point {number}"
+msgstr "{pathName}、点 {number}"
+
 #: src/content/replayEventLayers.ts
 #, fuzzy
 msgid "{peak, plural, one {# death in one spot in this window} other {# deaths in one spot in this window}}"
@@ -12652,6 +12657,11 @@ msgstr ""
 #, fuzzy
 msgid "Add picture"
 msgstr "画像を追加"
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "Add points"
+msgstr "点を追加"
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #, fuzzy
@@ -18866,6 +18876,7 @@ msgstr "造形をすべて消去"
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -18956,6 +18967,11 @@ msgstr "1 点目をクリック"
 #, fuzzy
 msgid "Click the ground to add points."
 msgstr "地面をクリックしてポイントを追加してください。"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Click the ground to draw a path, and press Enter to end it. Drag a point to move it, or click the line to put one in."
+msgstr "地面をクリックしてパスを描き、Enter キーで終了します。点をドラッグすると移動し、線をクリックすると点を挿入します。"
 
 #: src/mapconv/pages/components/mapTools.tsx
 #, fuzzy
@@ -22603,6 +22619,11 @@ msgstr "現在：{currentEmail}"
 msgid "Cursor at {spot}, ground height {ground}."
 msgstr "カーソル位置 {spot}、地面の高さ {ground}。"
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "Curved"
+msgstr "曲線"
+
 #: src/lego/pivot.ts
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battles/zerokBattle.ts
@@ -25437,6 +25458,7 @@ msgstr "楕円体"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
@@ -29975,6 +29997,7 @@ msgstr "高さ"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
@@ -30020,6 +30043,11 @@ msgstr "高さは 0 より大きくしてください。"
 #, fuzzy
 msgid "Height must be an even number, 2 or more."
 msgstr "高さは 2 以上の偶数である必要があります。"
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "Height of each point"
+msgstr "各点の高さ"
 
 #: src/conquest/mapEditor/MapSettings.tsx
 #, fuzzy
@@ -37148,14 +37176,14 @@ msgstr "{missionTitle} を下へ"
 msgid "Move {missionTitle} up"
 msgstr "{missionTitle} を上へ"
 
+#: src/mapconv/pages/components/LandformList.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
-#: src/mapconv/pages/components/RampToolPanel.tsx
 #, fuzzy
 msgid "Move {name} down"
 msgstr "{name} を下へ移動"
 
+#: src/mapconv/pages/components/LandformList.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
-#: src/mapconv/pages/components/RampToolPanel.tsx
 #, fuzzy
 msgid "Move {name} up"
 msgstr "{name} を上へ移動"
@@ -38408,6 +38436,11 @@ msgstr "新しい作戦"
 #, fuzzy
 msgid "New password"
 msgstr "新しいパスワード"
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "New path"
+msgstr "新規パス"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #, fuzzy
@@ -42594,6 +42627,11 @@ msgstr "これまで 1 試合：{onlyDate} に {onlyValue}。線を引くには 
 msgid "One grey texture blended over the whole ground. The engine draws it only when it is not drawing the four detail textures above."
 msgstr "地面全体に重ねる 1 枚の灰色のテクスチャです。エンジンは、上の 4 つのディテールテクスチャを描画しないときにだけ描画します。"
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "One height"
+msgstr "一定の高さ"
+
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
 #, fuzzy
 msgid "One line for a single payload, or several for a whole set of slots."
@@ -44373,6 +44411,11 @@ msgstr "パッチには地面画像のサイズが必要ですが、まだ読み
 msgid "Patches, the top one first"
 msgstr "パッチ（上にあるものから順）"
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Path"
+msgstr "パス"
+
 #: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Path {number}"
@@ -45553,6 +45596,11 @@ msgstr "PNG 画像"
 msgid "Point {0}"
 msgstr ""
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "Point {number}"
+msgstr "点 {number}"
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "Point at a unit to name it. Click one to keep it named and see its card beside the map, with its health, how long it has been alive and what its weapons aim at. With an analysed replay the card also has its kills and the metal they cost. After the unit dies the card says when and what killed it, and a cross marks where. Click the ground or press Escape to let it go. With a box drawn, Escape clears the box first."
@@ -46600,6 +46648,7 @@ msgctxt "the ground"
 msgid "Raise"
 msgstr "上げる"
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "Raise by"
@@ -46609,6 +46658,11 @@ msgstr "上げる高さ"
 #, fuzzy
 msgid "Raise or level"
 msgstr "上げるか平らにする"
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "Raise or lower"
+msgstr "上げる・下げる"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
@@ -46664,7 +46718,7 @@ msgstr "スロープ {number}"
 msgid "ramping up"
 msgstr "段階的に増加中"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/LandformList.tsx
 #, fuzzy
 msgid "Ramps and paths, the top one first"
 msgstr "スロープとパス（上にあるものから順）"
@@ -49944,6 +49998,11 @@ msgstr "ローター"
 #, fuzzy
 msgid "Rotors spin while flying"
 msgstr "飛行中にローターが回転"
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "Rough edges"
+msgstr "粗い縁"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -53544,6 +53603,7 @@ msgstr "サイド画像（動画）"
 msgid "Side panel"
 msgstr "サイドパネル"
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #, fuzzy
 msgid "Side slope width"
@@ -53796,6 +53856,7 @@ msgstr "6 本脚"
 #: src/lego/pages/components/ImportResult.tsx
 #: src/lego/pages/components/MeasureReadout.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -55622,6 +55683,7 @@ msgid "Stop {eventLabel}"
 msgstr "{eventLabel} を停止"
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #, fuzzy
 msgid "Stop adding"
 msgstr "追加をやめる"
@@ -55818,6 +55880,7 @@ msgstr "ストリームメッセージ"
 
 #: src/lego/pages/components/JoinedTo.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Strength"
@@ -59916,6 +59979,16 @@ msgstr "このページにはほかの内容があるため、パネルの行 <0
 #, fuzzy
 msgid "The patch {name} is far larger than the map."
 msgstr "パッチ {name} がマップよりはるかに大きくなっています。"
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "The path stops at Max height, which is set under Terrain."
+msgstr "パスは、地形で設定する最大高さで止まります。"
+
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "The path stops at Min height, which is set under Terrain."
+msgstr "パスは、地形で設定する最小高さで止まります。"
 
 #: src/content/mapImage.ts
 #: src/lego/projects.ts
@@ -67682,6 +67755,11 @@ msgstr "エンジンの起動後にミッションランタイムが再生する
 msgid "What the mission runtime reads, compiled from this document. It is written into the game as <0>{path}</0> when the mission is played."
 msgstr "このドキュメントからコンパイルされた、ミッションランタイムが読み込むもの。ミッションのプレイ時に <0>{path}</0> としてゲームに書き込まれます。"
 
+#: src/mapconv/pages/components/PathToolPanel.tsx
+#, fuzzy
+msgid "What the path does to the ground"
+msgstr "パスが地面に与える変化"
+
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #, fuzzy
 msgid "What the project is for"
@@ -68357,6 +68435,7 @@ msgstr "幅"
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -69163,6 +69242,7 @@ msgstr "x"
 #: src/conquest/mapEditor/ModelPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PlaceFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -69965,6 +70045,7 @@ msgstr "z"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PlaceFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
