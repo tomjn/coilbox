@@ -38,6 +38,7 @@ import {
   mapLook,
   NO_PLANE,
   sameJson,
+  withOwnSky,
 } from "./tileLook";
 import { WORLDS, worldOf } from "./worlds";
 
@@ -1191,6 +1192,29 @@ describe("one Look after another", () => {
       expect(seen(one)).toEqual(seen(only));
     },
   );
+
+  it("still counts with coilbox's own picture of its sky, which the next takes out", () => {
+    const one = page();
+    one.pick(own("desert"));
+    one.draft = withOwnSky(one.draft);
+    one.file.settings.push({
+      ...{ path: ["atmosphere", "skyBox"], value: "generated_sky.dds" },
+    } as never);
+    const counts = () => {
+      const info = { draft: one.draft, ground: undefined, file: one.file };
+      const settings = lookSettings(own("desert").settings);
+      return settings && lookInEffect(settings, info);
+    };
+    expect(counts()).toBe(true);
+    one.write();
+    expect(seen(one).other["atmosphere.skybox"]).toBe("generated_sky.dds");
+    const undo = one.pick(own("snow"));
+    expect(seen(one).other["atmosphere.skybox"]).toBeUndefined();
+    one.write();
+    undo();
+    expect(seen(one).other["atmosphere.skybox"]).toBe("generated_sky.dds");
+    expect(counts()).toBe(true);
+  });
 
   it("is replaced whole by a world, as before", () => {
     const one = page();

@@ -13,6 +13,7 @@ import type {
   MapinfoSetting,
   TaImported,
 } from "./bindings";
+import { hasOwnSky } from "./coilboxSky";
 import { canShow, seaPaint } from "./engineSea";
 import type { GroundDetail } from "./groundDetail";
 import { lookSky } from "./lookSkies";
@@ -149,10 +150,7 @@ export function lookPatch(
       // Nothing past the map's edge, as on a blank map.
       fields: { ...own, waterPlaneColor: "" },
       other: [
-        ...[
-          ["atmosphere", "skyBox"],
-          ...NO_WATER_EFFECTS.map((e) => e.path),
-        ].map(none),
+        ...[SKY_BOX, ...NO_WATER_EFFECTS.map((e) => e.path)].map(none),
         NO_PLANE,
       ],
     };
@@ -180,7 +178,7 @@ export function lookPatch(
     },
     other: withOther(
       [
-        none(["atmosphere", "skyBox"]),
+        none(SKY_BOX),
         ...(ground
           ? [
               { path: DETAIL, kind: "text" as const, raw: FLAT_DETAIL },
@@ -192,6 +190,17 @@ export function lookPatch(
     ),
   };
 }
+
+const SKY_BOX = ["atmosphere", "skyBox"];
+
+/** `draft` for a map that has just got coilbox's own picture of its sky. A look leaves a row
+ *  that takes out the picture of the last one, and the next write would take out this one. */
+export const withOwnSky = (draft: MapinfoDraft): MapinfoDraft => ({
+  ...draft,
+  other: draft.other.filter(
+    ({ path, raw }) => raw !== null || settingId(path) !== settingId(SKY_BOX),
+  ),
+});
 
 /** `edits` with those of `next` in place of the ones for the same settings. */
 function withOther(edits: OtherEdit[], next: OtherEdit[]): OtherEdit[] {
@@ -616,7 +625,11 @@ export function inEffect(
     if (own) return bright[own.key];
     if (id === settingId(NO_PLANE.path)) return plane;
     const edit = draft.other.find((one) => settingId(one.path) === id);
-    return alike(edit ? edit.raw : rawIn(file, path), raw);
+    const has = edit ? edit.raw : rawIn(file, path);
+    // Coilbox's own picture is of the sky that the map has.
+    if (id === settingId(SKY_BOX) && raw === null)
+      return !hasOwnSky(has === null ? null : String(has));
+    return alike(has, raw);
   });
   return { fields: Object.fromEntries(fields), other };
 }

@@ -314,6 +314,7 @@ import {
   mapLook,
   type PageInfo,
   sameJson,
+  withOwnSky,
 } from "../tileLook";
 import {
   type CompileFeatures,
@@ -1770,6 +1771,7 @@ export default function CompilePage() {
       setSkyResult(
         await mcWriteSkybox({ outDir: result.outDir, jpeg: Array.from(jpeg) }),
       );
+      setMapinfo(withOwnSky);
       // mapinfo.lua now names the sky, so its earlier status is out of date.
       setMapinfoResult(null);
     } catch (e) {
