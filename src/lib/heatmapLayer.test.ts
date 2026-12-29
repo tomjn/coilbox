@@ -156,6 +156,32 @@ describe("lying on the terrain", () => {
     expect(mesh.material.uniforms.reliefBias.value).toBe(1);
   });
 
+  it("lies on the fine grid of the terrain too, and moves with it", () => {
+    const { handle, built } = scene();
+    const fine = new THREE.PlaneGeometry(1, 1, 4, 4);
+    const uniforms = {
+      reliefUv: { value: new THREE.Vector4() },
+      fineRect: { value: new THREE.Vector4() },
+      squares: { value: new THREE.Vector2() },
+      coarseStep: { value: new THREE.Vector2() },
+    };
+    handle.fineGrid = {
+      uniforms,
+      mesh: new THREE.Mesh(fine, built?.mesh.material),
+    };
+    const layer = createHeatmapLayer(handle);
+    layer.drawPixels(new Uint8ClampedArray(4), 1, 1);
+    const [coarse, second] = layer.root.children as THREE.Mesh[];
+    expect(second.geometry).toBe(fine);
+    expect([coarse.visible, second.visible]).toEqual([true, true]);
+    const { material } = meshOf(layer.root);
+    expect(second.material).toBe(material);
+    expect(material.uniforms.fineRect).toBe(uniforms.fineRect);
+    expect(material.defines).toHaveProperty("FINE_GRID");
+    layer.drawPixels(null, 0, 0);
+    expect([coarse.visible, second.visible]).toEqual([false, false]);
+  });
+
   it("draws flat on a scene with no terrain", () => {
     const { handle } = scene(false);
     const layer = createHeatmapLayer(handle);

@@ -96,6 +96,35 @@ describe("the vent mark patches", () => {
     expect(handle.scene.getObjectByName(VENT_MARK_ROOT_NAME)).toBeUndefined();
   });
 
+  it("are cut from the squares of the fine grid as well", () => {
+    const { handle } = scene();
+    const uniforms = {
+      reliefUv: { value: new THREE.Vector4() },
+      fineRect: { value: new THREE.Vector4() },
+      squares: { value: new THREE.Vector2(128, 128) },
+      coarseStep: { value: new THREE.Vector2() },
+    };
+    handle.fineGrid = {
+      uniforms,
+      mesh: new THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>(),
+    };
+    const layer = createVentMarkLayer({
+      handle,
+      worldWidth: 1024,
+      worldHeight: 1024,
+    });
+    layer.draw([{ picture, x: 300, z: 700 }]);
+    const [coarse, fine] = patches(handle);
+    const flags = ({ geometry }: THREE.Mesh) =>
+      new Set(geometry.getAttribute("fineGrid").array);
+    expect([flags(coarse), flags(fine)]).toEqual([new Set([0]), new Set([1])]);
+    // Columns 248 to 352 and rows 664 to 736, in squares of 8 elmos.
+    expect(triangles(coarse.geometry)).toHaveLength(4);
+    expect(triangles(fine.geometry)).toHaveLength(13 * 9 * 2);
+    const { fineRect } = (fine.material as THREE.ShaderMaterial).uniforms;
+    expect(fineRect).toBe(uniforms.fineRect);
+  });
+
   it("show each picture on its own marks, a later one on top", () => {
     const { handle } = scene();
     const layer = createVentMarkLayer({

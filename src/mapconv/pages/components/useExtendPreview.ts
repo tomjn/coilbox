@@ -98,6 +98,8 @@ export function useExtendPreview({
         return other;
       };
       put(root, again(terrain));
+      // At the same place in the copy, where the terrain is left out.
+      if (handle.fineGrid?.mesh) put(root, again(handle.fineGrid.mesh));
       // Under the map's own water, so that they are shown and hidden together.
       if (water instanceof THREE.Mesh) put(water, again(water));
     }
