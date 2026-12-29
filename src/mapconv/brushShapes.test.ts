@@ -3,6 +3,8 @@ import {
   amountAt,
   amountsOf,
   asShape,
+  isRead,
+  keepShape,
   outlineOf,
   SHAPE_SIDE,
   SHAPES,
@@ -50,4 +52,33 @@ it("is nothing past the edge of a shape", () => {
 it("takes a name that it does not know as Round", () => {
   expect(asShape("rock")).toBe("rock");
   expect(asShape("a picture of another computer")).toBe("round");
+});
+
+const WHITE = "a".repeat(32);
+
+it("draws a picture that is white to its edges as a closed square", () => {
+  keepShape(WHITE, new Float32Array(256 * 256).fill(1));
+  const pieces = outlineOf(WHITE);
+  const ends = new Map<string, number>();
+  for (let n = 0; n < pieces.length; n += 2) {
+    const [u, v] = [pieces[n], pieces[n + 1]];
+    expect(Math.max(Math.abs(u), Math.abs(v))).toBe(1);
+    ends.set(`${u},${v}`, (ends.get(`${u},${v}`) ?? 0) + 1);
+  }
+  expect(pieces.length).toBeGreaterThan(0);
+  expect([...ends.values()].every((count) => count === 2)).toBe(true);
+});
+
+it("keeps a saved loaded shape until the list is there without it", () => {
+  const id = "b".repeat(64);
+  const other = { id: "c".repeat(32), name: "Other", file: "c.png" };
+  expect(asShape(id)).toBe(id);
+  expect(asShape(id, [other, { ...other, id }])).toBe(id);
+  expect(asShape(id, [other])).toBe("round");
+});
+
+it("answers Round for a loaded shape that has not been read", () => {
+  const id = "d".repeat(32);
+  expect(isRead(id)).toBe(false);
+  expect(amountsOf(id)).toBe(amountsOf("round"));
 });

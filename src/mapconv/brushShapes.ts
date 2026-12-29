@@ -2,6 +2,9 @@
  * The shapes of the brush that sculpts the ground (issue #7355). Each is a square of amounts
  * from 0 to 1, over twice the radius each way. The crest of a ridge and the like run from west
  * to east, which is along the drag when a shape follows that.
+ *
+ * An author loads further shapes from pictures. One of those is named by its `id`, and its
+ * amounts are here once its picture has been read, which `useBrushShapes.ts` does.
  */
 
 import { fractalNoise } from "@/conquest/noise";
@@ -19,19 +22,36 @@ export const SHAPES = [
   "channels",
   "rock",
 ] as const;
-export type ShapeName = (typeof SHAPES)[number];
+export type BuiltInShape = (typeof SHAPES)[number];
+/** One of coilbox's own, or the `id` of a loaded one. */
+export type ShapeName = BuiltInShape | (string & {});
 
 /** The shapes of a brush that paints. Disc has a hard edge. */
 export const PAINT_SHAPES = ["disc", ...SHAPES] as const;
-export type PaintShape = (typeof PAINT_SHAPES)[number];
+export type BuiltInPaintShape = (typeof PAINT_SHAPES)[number];
+export type PaintShape = BuiltInPaintShape | (string & {});
 
-/** The one of these that a saved name stands for, or the first where it is none of them. */
+/** Whether a name is that of a loaded shape. */
+export const isLoaded = (name: string) => /^[0-9a-f]{32,64}$/.test(name);
+
+/**
+ * The shape that a saved name stands for: one of these, or a loaded one. A loaded one is kept
+ * while the list of them is not there. Any other name is the first of these.
+ */
 export const asShapeOf = <T extends string>(
   shapes: readonly [T, ...T[]],
   name: string,
-): T => shapes.find((one) => one === name) ?? shapes[0];
+  list: readonly { id: string }[] | null = null,
+): T | (string & {}) =>
+  shapes.find((one) => one === name) ??
+  (isLoaded(name) && (list === null || list.some(({ id }) => id === name))
+    ? name
+    : shapes[0]);
 
-export const asShape = (name: string): ShapeName => asShapeOf(SHAPES, name);
+export const asShape = (
+  name: string,
+  list: readonly { id: string }[] | null = null,
+): ShapeName => asShapeOf(SHAPES, name, list);
 
 /** Whether a brush is the same all round, so that it has no angle and is not put down as
  *  stamps. */
@@ -150,7 +170,7 @@ const rock: Formula = (u, v) => {
 };
 
 /** Each with where it starts to fade out towards the edge. */
-const FORMULAS: Record<Exclude<ShapeName, "round">, [Formula, number]> = {
+const FORMULAS: Record<Exclude<BuiltInShape, "round">, [Formula, number]> = {
   mesa: [mesa, 0.85],
   crater: [crater, 0.85],
   ridge: [ridge, 0.85],
@@ -178,7 +198,7 @@ function make(name: PaintShape): Float32Array {
       let amount = roundAmount(away * away);
       if (name === "disc") amount = 1;
       else if (name !== "round") {
-        const [formula, fades] = FORMULAS[name];
+        const [formula, fades] = FORMULAS[name as keyof typeof FORMULAS];
         amount = formula(u, v, away) * (1 - smooth(fades, 1, away));
       }
       amounts[z * SHAPE_SIDE + x] = Math.max(0, amount);
@@ -188,12 +208,26 @@ function make(name: PaintShape): Float32Array {
 }
 
 const made = new Map<PaintShape, Float32Array>();
+const outlines = new Map<PaintShape, number[]>();
 
-/** The amounts of a shape, row by row from the north. */
+/** Takes the amounts of a loaded shape, which its picture was read for. */
+export function keepShape(id: string, amounts: Float32Array) {
+  made.set(id, amounts);
+  outlines.delete(id);
+}
+
+/** Whether the amounts of a shape are there, so that a stroke can start with it. */
+export const isRead = (name: PaintShape) => !isLoaded(name) || made.has(name);
+
+/** The amounts of a shape, row by row from the north. A loaded one that has not been read
+ *  answers those of Round. */
 export function amountsOf(name: PaintShape): Float32Array {
-  const amounts = made.get(name) ?? make(name);
-  made.set(name, amounts);
-  return amounts;
+  const amounts = made.get(name);
+  if (amounts) return amounts;
+  if (isLoaded(name)) return amountsOf("round");
+  const own = make(name);
+  made.set(name, own);
+  return own;
 }
 
 /** The amount at a place from -1 to 1 each way, between the four nearest. */
@@ -244,13 +278,29 @@ function outline(amounts: Float32Array): number[] {
       for (let n = 0; n < crossings.length; n += 2)
         pieces.push(...crossings[n], ...crossings[n + 1]);
     }
+  // A picture can be over it right at its edge, where the line has no other place to run.
+  const last = OUTLINE_SQUARES;
+  for (const [x, z, dx, dz] of [
+    [0, 0, 1, 0],
+    [last, 0, 0, 1],
+    [last, last, -1, 0],
+    [0, last, 0, -1],
+  ])
+    for (let n = 0; n < last; n++) {
+      const a = over(x + dx * n, z + dz * n);
+      const b = over(x + dx * (n + 1), z + dz * (n + 1));
+      if (a <= 0 && b <= 0) continue;
+      const from = a > 0 ? 0 : a / (a - b);
+      const to = b > 0 ? 1 : a / (a - b);
+      for (const share of [n + from, n + to])
+        pieces.push(place(x + dx * share), place(z + dz * share));
+    }
   return pieces;
 }
 
-const outlines = new Map<PaintShape, number[]>();
-
 /** The {@link outline} of a shape, worked out once. */
 export function outlineOf(name: PaintShape): number[] {
+  if (!isRead(name)) return outlineOf("round");
   const pieces = outlines.get(name) ?? outline(amountsOf(name));
   outlines.set(name, pieces);
   return pieces;
