@@ -76,6 +76,7 @@ export function useMirrorPreview({
     pictures: art.pictures,
     ground: doc?.tiles?.length ? ground.heights : author,
     sculpted,
+    landforms: doc?.landforms,
   });
   return {
     heights: raised.heights ?? ground.heights,

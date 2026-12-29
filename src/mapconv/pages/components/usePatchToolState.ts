@@ -133,6 +133,7 @@ export function usePatchToolState({
     pictures: art.pictures,
     ground,
     sculpted,
+    landforms: doc.landforms,
   });
   const faults = useMemo(
     () => [...art.faults, ...relief.faults],
@@ -308,8 +309,9 @@ export function usePatchToolState({
     reorder: (id, by) => change(reorderPatch(doc, id, by, map)),
     remove,
   };
-  const { heights, under, settled, live } = relief;
+  const { heights, bare, under, settled, live, dragLandforms } = relief;
   return {
-    ...{ tool, texture: art.texture, heights, under, settled, live, faults },
+    ...{ tool, texture: art.texture, faults },
+    ...{ heights, bare, under, settled, live, dragLandforms },
   };
 }

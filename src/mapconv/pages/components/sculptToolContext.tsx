@@ -5,6 +5,7 @@
 
 import { createContext, useContext } from "react";
 
+import type { Landform } from "../../mapDoc";
 import type { SculptWay } from "./useSculptBrush";
 
 export interface SculptToolState {
@@ -22,6 +23,8 @@ export interface SculptToolState {
   setLevelHeight: (height: number | null) => void;
   /** The end of the range that held the last stroke back. */
   reached: "min" | "max" | null;
+  /** What lies over some of the ground of the last stroke. */
+  covered: Landform["kind"] | null;
   /** The map has no heightmap. */
   flat: boolean;
   /** Take away all that was sculpted. */
@@ -42,6 +45,7 @@ const NONE: SculptToolState = {
   levelHeight: null,
   setLevelHeight: () => {},
   reached: null,
+  covered: null,
   flat: false,
   clear: () => {},
   whyNot: null,

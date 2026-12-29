@@ -9,6 +9,7 @@ import { useMemo, useState } from "react";
 
 import type { MapScene3D } from "@/lib/mapScene";
 import { useUnitDefs } from "@/workshop/config";
+import type { LiveHeights } from "../../liveHeights";
 import { type Heights, moveClassSpecs } from "../../playability";
 import {
   BLOCKED_RGB,
@@ -38,12 +39,17 @@ export function useTerrainLayerSwitches({
   handle,
   heights,
   heightsError,
+  live,
+  settling,
   on,
   game: choice,
 }: {
   handle: MapScene3D | null;
   heights: Heights | null;
   heightsError: string | null;
+  /** The heights of a drag in progress, and whether `heights` is about to be replaced. */
+  live?: LiveHeights;
+  settling?: boolean;
   /** The ids of the layers chosen on. */
   on: ReadonlySet<string>;
   game: GameChoice;
@@ -77,11 +83,15 @@ export function useTerrainLayerSwitches({
     handle,
     heights,
     on.has("slope") && !heightsWhyNot ? "slope" : null,
+    live,
+    settling,
   );
   const passableError = useTerrainLayer(
     handle,
     heights,
     passableOn && !heightsWhyNot ? spec : null,
+    live,
+    settling,
   );
 
   const unitsError = defs.status === "error" ? defs.error : null;

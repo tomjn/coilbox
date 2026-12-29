@@ -1,0 +1,134 @@
+/**
+ * The ramps and paths of the Compile page (issues #7356 and #7357), for the tools that change
+ * them: the selection, what a change does to the document, and what the 3D view shows of a
+ * drag. The page itself does not hear of a drag until it is over.
+ */
+
+import { useEffect, useRef, useState } from "react";
+
+import type { MapScene3D } from "@/lib/mapScene";
+import {
+  deleteLandform,
+  editLandform,
+  heldMove,
+  landformFollowers,
+  landformsOf,
+  middleOf,
+  reorderLandform,
+} from "../../landformEdits";
+import type { LiveHeights } from "../../liveHeights";
+import type { Landform, MapDoc, MapPoint } from "../../mapDoc";
+import type { MapSides } from "../../patchEdits";
+import type { Heights } from "../../playability";
+import { heightOn } from "../../strokeHeights";
+import { createLandformLayer, type LandformLayer } from "./landformLayer";
+
+export interface PlacedLandformsOptions {
+  handle: MapScene3D | null;
+  /** A tool for them is on and the document has been read. */
+  active: boolean;
+  worldWidth: number;
+  worldHeight: number;
+  /** What adding and changing one keep both sides alike by. */
+  symmetry: NonNullable<MapSides["symmetry"]>;
+  /** The project's folder. */
+  folder: string;
+  doc: MapDoc;
+  /** Changes the document as one step for undo. */
+  change: (next: MapDoc) => void;
+  /** The ground as it is now, and that of a drag. */
+  heights: Heights | null;
+  live: LiveHeights;
+  /** Has the 3D view show these in place of the document's, or those again with null. */
+  dragLandforms: (landforms: readonly Landform[] | null) => void;
+  /** Turn the camera to a place, to show this many elmos round it. */
+  focusOn: (at: MapPoint, radius: number) => void;
+}
+
+export function usePlacedLandforms(opts: PlacedLandformsOptions) {
+  const { handle, active, worldWidth, worldHeight, symmetry } = opts;
+  const { folder, doc, change, heights } = opts;
+  const map: MapSides = { width: worldWidth, height: worldHeight, symmetry };
+  const [selected, setSelected] = useState<string | null>(null);
+  // A selection from another project has no place here.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the folder is the trigger
+  useEffect(() => setSelected(null), [folder]);
+  const all = landformsOf(doc);
+  const one = all.find(({ id }) => id === selected);
+  const now = { ...opts, map, selected };
+  const latest = useRef(now);
+  latest.current = now;
+
+  const layer = useRef<LandformLayer | null>(null);
+  /** Draws the lines of `id` as `doc` has it, on the ground that the view shows. */
+  const draw = (doc: MapDoc, id: string | null) => {
+    const { active, heights, live, map } = latest.current;
+    const ground = live.get() ?? heights;
+    const own = active && landformsOf(doc).find((one) => one.id === id);
+    layer.current?.draw(
+      own || null,
+      own ? landformFollowers(doc, own.id, map) : [],
+      (at) => (ground ? heightOn(ground.words, ground, at) : 0),
+    );
+  };
+  useEffect(() => {
+    if (!handle || worldWidth <= 0 || worldHeight <= 0) return;
+    const made = createLandformLayer(handle, worldWidth, worldHeight);
+    layer.current = made;
+    return () => {
+      layer.current = null;
+      made.dispose();
+    };
+  }, [handle, worldWidth, worldHeight]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: what `draw` reads are the triggers
+  useEffect(() => {
+    draw(doc, selected);
+  }, [
+    handle,
+    worldWidth,
+    worldHeight,
+    active,
+    doc,
+    selected,
+    heights,
+    symmetry,
+  ]);
+
+  return {
+    ...{ all, one, map, latest },
+    select: setSelected,
+    /** Selects one and turns the camera to it. */
+    pick: (id: string) => {
+      const own = all.find((one) => one.id === id);
+      if (!own) return;
+      setSelected(id);
+      const { x, z } = middleOf(own);
+      const ends = own.kind === "ramp" ? [own.from, own.to] : own.points;
+      const away = ends.map((at) => Math.hypot(at.x - x, at.z - z));
+      opts.focusOn({ x, z }, Math.max(...away, 0) + own.width);
+    },
+    /** Shows a document that a drag would leave, with the fine grid round `near`, or the
+     *  page's own again with null. */
+    preview: (next: { doc: MapDoc; id: string; near: MapPoint } | null) => {
+      const { doc, selected, dragLandforms } = latest.current;
+      dragLandforms(next && landformsOf(next.doc));
+      handle?.heights?.near(next?.near ?? null);
+      draw(next?.doc ?? doc, next?.id ?? selected);
+    },
+    edit: (id: string, by: (landform: Landform) => Landform) =>
+      change(editLandform(latest.current.doc, id, map, by)),
+    move: (id: string, by: MapPoint) =>
+      change(
+        editLandform(latest.current.doc, id, map, (own) =>
+          heldMove(own, by, map),
+        ),
+      ),
+    canReorder: (id: string, by: 1 | -1) =>
+      reorderLandform(doc, id, by) !== doc,
+    reorder: (id: string, by: 1 | -1) => change(reorderLandform(doc, id, by)),
+    remove: () => {
+      if (one) change(deleteLandform(doc, one.id, map));
+      setSelected(null);
+    },
+  };
+}

@@ -8,7 +8,7 @@ import type {
   UnitModelResult,
 } from "@/content/bindings";
 import type { groundChoices } from "./groundDetail";
-import type { MapFeature, MapPatch, PlacedTile } from "./mapDoc";
+import type { Landform, MapFeature, MapPatch, PlacedTile } from "./mapDoc";
 import type { PackageFormat } from "./publishName";
 import type { BlendWidth } from "./tileBlend";
 
@@ -1151,6 +1151,8 @@ export interface TileCut {
   patches: MapPatch[];
   /** What was sculpted, over both. */
   strokes?: PlacedStrokes;
+  /** The ramps and paths over them, from the bottom to the top. */
+  landforms?: Landform[];
   blend: BlendWidth;
   /** The author's own Detail distribution for the whole map, if there is one. */
   distribution?: string;
@@ -1731,6 +1733,8 @@ export interface PlacedPatches {
   paint?: SeaPaint;
   /** What was sculpted, over the patches. */
   strokes?: PlacedStrokes;
+  /** The ramps and paths over that, from the bottom to the top. */
+  landforms?: Landform[];
 }
 
 /** Squares of the map by their key, "column,row". */

@@ -14,11 +14,13 @@ import * as THREE from "three";
 
 import type { HeightRect, MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
-import type { MapPoint } from "../../mapDoc";
+import { kindOver, layLandforms } from "../../landforms";
+import type { Landform, MapPoint } from "../../mapDoc";
 import type { Heights } from "../../playability";
 import {
   addRect,
   heightOn,
+  SQUARE,
   Stroke,
   type StrokeMoves,
 } from "../../strokeHeights";
@@ -56,8 +58,12 @@ export interface SculptBrush {
   symmetry: Symmetry;
   /** The ground now, or null while it is not known. */
   heights: Heights | null;
-  /** The same without what was sculpted. */
+  /** The same without the ramps and paths, which is the ground that a stroke changes. */
+  bare: Heights | null;
+  /** That without what was sculpted. */
   under: Heights | null;
+  /** The ramps and paths, which lie over a stroke. */
+  landforms: readonly Landform[];
   /** What was sculpted, as `strokeHeights.ts` has it. */
   changes: Int32Array | null;
   /** In elmos. */
@@ -73,8 +79,24 @@ export interface SculptBrush {
   onStroke: (moves: StrokeMoves) => void;
   /** The end of the range that held a stroke back, or null, once it is over. */
   onReached: (end: "min" | "max" | null) => void;
+  /** What lies over some of the ground that a stroke changed, or null, once it is over. */
+  onCovered: (by: Landform["kind"] | null) => void;
   /** A height that was taken from the ground for Level. */
   onPickHeight: (height: number) => void;
+}
+
+/** The kind of the top landform over some of the ground that a stroke changed. */
+function coveredBy(
+  moves: StrokeMoves,
+  landforms: readonly Landform[],
+  map: Heights,
+) {
+  return kindOver(landforms, map, (x, z) => {
+    const square = moves.get(
+      `${Math.floor(x / SQUARE)},${Math.floor(z / SQUARE)}`,
+    );
+    return !!square && square[(z % SQUARE) * SQUARE + (x % SQUARE)] !== 0;
+  });
 }
 
 export function useSculptBrush(opts: SculptBrush): void {
@@ -99,6 +121,8 @@ export function useSculptBrush(opts: SculptBrush): void {
     let pointer: number | null = null;
     let hover: MapPoint | null = null;
     let stroke: Stroke | null = null;
+    /** What the view shows of the stroke, with the ramps and paths over it. */
+    let shown: Uint16Array | null = null;
     /** The height that this stroke of Level goes to. */
     let target = 0;
     let shift = false;
@@ -111,9 +135,23 @@ export function useSculptBrush(opts: SculptBrush): void {
 
     const groundAt = (at: MapPoint) => {
       const { heights } = latest.current;
-      return heights
-        ? heightOn(stroke?.words ?? heights.words, heights, at)
-        : 0;
+      return heights ? heightOn(shown ?? heights.words, heights, at) : 0;
+    };
+
+    /** Draws a part of the stroke on the view, and then what lies over it. */
+    const show = (rect: HeightRect) => {
+      const { heights, landforms } = latest.current;
+      if (!stroke || !shown || !heights) return;
+      if (shown !== stroke.words) {
+        for (let z = rect.z0; z < rect.z1; z++) {
+          const row = z * heights.width;
+          const part = stroke.words.subarray(row + rect.x0, row + rect.x1);
+          shown.set(part, row + rect.x0);
+        }
+        const { minHeight: low, maxHeight: high } = heights;
+        layLandforms(shown, heights, { low, high }, landforms, rect);
+      }
+      handle.heights?.show(shown, rect);
     };
 
     const draw = () => {
@@ -194,7 +232,7 @@ export function useSculptBrush(opts: SculptBrush): void {
         for (const rect of moved) addRect(rects, rect);
       }
       for (const rect of rects) {
-        handle.heights?.show(stroke.words, rect);
+        show(rect);
         addRect(drawn, rect);
       }
     };
@@ -209,6 +247,7 @@ export function useSculptBrush(opts: SculptBrush): void {
     const release = () => {
       cancelAnimationFrame(frame);
       stroke = null;
+      shown = null;
       from = null;
       drawn = [];
       handle.controls.enabled = true;
@@ -241,8 +280,8 @@ export function useSculptBrush(opts: SculptBrush): void {
      *  took starts no stroke. */
     const onDownTaken = (event: PointerEvent) => {
       if (event.button !== 0 || pointer === null || stroke) return;
-      const { heights, under, changes } = latest.current;
-      if (event.defaultPrevented || !heights || !under) {
+      const { heights, bare, under, changes, landforms } = latest.current;
+      if (event.defaultPrevented || !heights || !bare || !under) {
         release();
         return;
       }
@@ -261,7 +300,8 @@ export function useSculptBrush(opts: SculptBrush): void {
         }
         target = to;
       }
-      stroke = new Stroke(under, changes, heights.words);
+      stroke = new Stroke(under, changes, bare.words);
+      shown = landforms.length > 0 ? heights.words.slice() : stroke.words;
       last = performance.now();
       frame = requestAnimationFrame(onFrame);
       draw();
@@ -278,6 +318,8 @@ export function useSculptBrush(opts: SculptBrush): void {
       work(performance.now());
       latest.current.onReached(stroke.reached);
       const moves = stroke.moves();
+      const { landforms, bare } = latest.current;
+      latest.current.onCovered(bare && coveredBy(moves, landforms, bare));
       if (moves.size === 0) {
         drop();
         return;

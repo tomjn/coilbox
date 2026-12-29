@@ -7,9 +7,11 @@ import { renderHook } from "@testing-library/react";
 import * as THREE from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
+import { layLandforms } from "../../landforms";
+import type { Ramp } from "../../mapDoc";
 import { heightsOf } from "../../playability";
 import type { StrokeMoves } from "../../strokeHeights";
-import { withMoves } from "../../strokeHeights";
+import { heightOn, withMoves } from "../../strokeHeights";
 import {
   pixel,
   pointer,
@@ -72,7 +74,9 @@ function mount(change: Partial<SculptBrush> = {}) {
     ...{ handle, active: true, worldWidth: WORLD, worldHeight: WORLD },
     ...{ symmetry: "none", heights: ground, under: ground, changes: null },
     ...{ radius: 80, speed: 64, way: "raise", passes: 30, levelHeight: null },
-    ...{ onStroke, onReached: vi.fn(), onPickHeight: vi.fn(), ...change },
+    ...{ onStroke, onReached: vi.fn(), onPickHeight: vi.fn() },
+    ...{ bare: change.heights ?? ground, landforms: [], onCovered: vi.fn() },
+    ...change,
   };
   const hook = renderHook((p: SculptBrush) => useSculptBrush(p), {
     initialProps: props,
@@ -187,7 +191,7 @@ describe("a stroke that is given up", () => {
   it("ends when other ground comes in", () => {
     const { hook, props, show, send, onStroke } = start();
     const other = level(40000);
-    hook.rerender({ ...props, heights: other, under: other });
+    hook.rerender({ ...props, heights: other, bare: other, under: other });
     expect(show.mock.calls[0][0]).toBe(other.words);
     send("pointerup", 512, 512);
     expect(onStroke).not.toHaveBeenCalled();
@@ -315,4 +319,40 @@ it("smooths as fast at any rate of frames", () => {
   const slow = after(8);
   expect(slow).toBeGreaterThan(10);
   expect(after(48) / slow).toBeCloseTo(1, 1);
+});
+
+describe("a stroke on a ramp", () => {
+  const ramp: Ramp = {
+    ...{ id: "a", kind: "ramp", width: 64, side: 0, runIn: 0, runOut: 0 },
+    from: { x: 400, z: 512, height: 10 },
+    to: { x: 624, z: 512, height: 60 },
+  };
+  const withRamp = () => {
+    const bare = level();
+    const words = bare.words.slice();
+    layLandforms(words, bare, { low: -100, high: 100 }, [ramp]);
+    const heights = heightsOf({ words, width: 129, height: 129 }, -100, 100);
+    return { bare, heights, under: bare, landforms: [ramp] };
+  };
+
+  it("shows the ramp over the brush, and changes the ground under it", () => {
+    const { send, show, moved, props, ground } = mount(withRamp());
+    send("pointerdown", 512, 512);
+    frame(100);
+    const at = (z: number) =>
+      heightOn(show.mock.calls[0][0], ground, { x: 512, z });
+    expect(at(512)).toBeCloseTo(35, 1);
+    expect(at(560)).toBeGreaterThan(1);
+    send("pointerup", 512, 512);
+    expect(moved(512, 512)).toBeGreaterThan(6);
+    expect(props.onCovered).toHaveBeenCalledWith("ramp");
+  });
+
+  it("says nothing of a ramp that is elsewhere", () => {
+    const { send, props } = mount(withRamp());
+    send("pointerdown", 512, 800);
+    frame(100);
+    send("pointerup", 512, 800);
+    expect(props.onCovered).toHaveBeenCalledWith(null);
+  });
 });
