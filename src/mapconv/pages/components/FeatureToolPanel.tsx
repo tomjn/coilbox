@@ -1,4 +1,4 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
 import { useId, useMemo, useState } from "react";
 import { Label } from "@/components/ui/label";
@@ -152,6 +152,15 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
         >
           {t`Use the ${tool.offer.length} features this folder places`}
         </Button>
+      )}
+      {features.length === 0 && tool.authorsOwn > 0 && (
+        <p className="text-xs text-muted-foreground">
+          <Plural
+            value={tool.authorsOwn}
+            one="The map has Lua of its own that places # feature. That stays as it is, and once you place one here the 3D view does not show it."
+            other="The map has Lua of its own that places # features. Those stay as they are, and once you place one here the 3D view does not show them."
+          />
+        </p>
       )}
       <ToggleGroup
         type="single"

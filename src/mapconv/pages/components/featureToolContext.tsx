@@ -79,6 +79,8 @@ export interface FeatureToolState {
   source: FeatureModelSource | null;
   /** What the project's own files place, which the author can take. */
   offer: MapFeature[];
+  /** How many a list of the author's own places, which the offer leaves out. */
+  authorsOwn: number;
   mode: FeatureMode;
   setMode: (mode: FeatureMode) => void;
   scatter: ScatterSettings;
@@ -125,6 +127,7 @@ const NONE: FeatureToolState = {
   gameName: "",
   source: null,
   offer: [],
+  authorsOwn: 0,
   mode: "place",
   setMode: () => {},
   scatter: DEFAULT_SCATTER,

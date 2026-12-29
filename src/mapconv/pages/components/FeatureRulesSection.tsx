@@ -60,7 +60,7 @@ export function FeatureRulesSection({
   files: Pick<
     CompileFeatures,
     | ("types" | "typesLoading" | "source" | "gameName")
-    | ("forRules" | "authorsOwn" | "loading" | "errors")
+    | ("fromFiles" | "authorsOwn" | "loading" | "errors")
   >;
   materials: Pick<MaterialsState, "pictures">;
   /** The sides of the map in elmos. */
@@ -94,7 +94,7 @@ export function FeatureRulesSection({
       : t`No features chosen`;
   const add = (kind: RuleKind) => {
     const next = newRule(doc, kind, map);
-    change(addFeatureRule(doc, next, files.forRules));
+    change(addFeatureRule(doc, next, files.fromFiles));
     setOpened(next.id);
     onAdd();
   };
