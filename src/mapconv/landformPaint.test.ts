@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import shared from "../../shared/landforms.json";
 import { extendDoc } from "./extendPlaced";
 import { type Painted, PLANE } from "./groundPaint";
 import { addLandform, makeLandformOf } from "./landformEdits";
@@ -39,51 +40,24 @@ const at = (paint: Painted, column: number, row: number, ...kinds: string[]) =>
     if (plane < 0 || !square) return 0;
     return square[plane * PLANE + (row & 127) * 128 + (column & 127)] ?? 0;
   });
-/** Those at a place `d` beside the line of a landform that goes along `z` = 300, halfway. The
- *  landform is moved so that the place is on a value. */
-function beside(landform: Landform, d: number) {
-  // The value of row 80 is at 322.
-  const by = 322 - 300 - d;
-  const move = <T extends { z: number }>(p: T): T => ({ ...p, z: p.z + by });
-  const moved =
-    landform.kind === "ramp"
-      ? { ...landform, from: move(landform.from), to: move(landform.to) }
-      : { ...landform, points: landform.points.map(move) };
-  return at(of(moved), 125, 80, "sand", "soil");
-}
+
+// `landforms.rs` answers the same amounts for Compile.
+const CASES = shared.amounts as unknown as {
+  name: string;
+  order: string[];
+  landforms: Landform[];
+  values: [number, number, number[]][];
+}[];
 
 describe("the amounts of a landform", () => {
-  // From the contract, by hand: a half goes to 127 and 128, 0.989 to 252.
-  it.each([
-    [0, [255, 0]],
-    [30, [255, 0]],
-    [32, [127, 128]],
-    [34, [0, 252]],
-    [48, [0, 128]],
-    [64, [0, 0]],
-  ])("%d elmos from the line", (d, amounts) => {
-    expect(beside({ ...RAMP, ...MATERIALS }, d)).toEqual(amounts);
-    expect(beside({ ...ROAD, ...MATERIALS }, d)).toEqual(amounts);
-    expect(beside({ ...ROAD, ...MATERIALS }, -d)).toEqual(amounts);
-  });
-
-  it("have no gap where the middle and the sides are alike", () => {
-    const sand = { material: "sand", sideMaterial: "sand" };
-    expect(beside({ ...RAMP, ...sand }, 32)).toEqual([255, 0]);
-  });
-
-  it("have the middle of a ramp end at its ends, and the sides go on", () => {
-    const ramp = { ...RAMP, from: { x: 102, z: 300, height: 0 } };
-    const paint = of({ ...ramp, ...MATERIALS });
-    // The value of column 25 is at 102, and that of column 19 at 78, half of the run in.
-    expect(at(paint, 25, 75, "sand", "soil")).toEqual([127, 128]);
-    expect(at(paint, 26, 75, "sand", "soil")).toEqual([255, 0]);
-    expect(at(paint, 19, 75, "sand", "soil")).toEqual([0, 128]);
-  });
-
-  it("have a hard edge that is part of the material", () => {
-    const hard = { ...ROAD, side: 0, material: "sand" };
-    expect([31, 33, 35].map((d) => beside(hard, d)[0])).toEqual([191, 64, 0]);
+  it.each(CASES)("$name", ({ order, landforms, values }) => {
+    const paint = of(...landforms);
+    for (const [column, row, amounts] of values)
+      for (const [n, amount] of at(paint, column, row, ...order).entries())
+        expect(
+          Math.abs(amount - amounts[n]),
+          `${order[n]} at ${column}, ${row}`,
+        ).toBeLessThanOrEqual(1);
   });
 
   it("are none for one without a material, or without two places", () => {

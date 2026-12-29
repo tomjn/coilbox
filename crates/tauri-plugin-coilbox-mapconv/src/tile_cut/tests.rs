@@ -1328,6 +1328,38 @@ fn a_piece_has_the_paint_of_the_map_and_its_ground_detail() {
 }
 
 #[test]
+fn a_piece_has_the_road_of_the_map_and_its_ground_detail_where_that_reaches() {
+    let folder = project();
+    std::fs::create_dir(folder.join(".materials")).unwrap();
+    RgbImage::from_pixel(8, 8, Rgb([200, 100, 50]))
+        .save(folder.join(".materials/m.png"))
+        .unwrap();
+    let materials = json!({ "folder": folder, "list": [{
+        "id": "m", "picture": ".materials/m.png", "tileSize": 8, "angle": 0, "detail": "rock",
+    }] });
+    let road = json!([{
+        "kind": "path", "curved": false, "mode": "none", "amount": 0, "height": 0,
+        "points": [{ "x": 0, "z": 64, "height": 0 }, { "x": 1024, "z": 64, "height": 0 }],
+        "width": 64, "side": 0, "rough": { "strength": 0, "size": 64, "seed": 1 },
+        "material": "m",
+    }]);
+    let more = json!({ "landforms": road, "materials": materials });
+    let piece = |z: u32, more: &Value| cut(&folder, [128, z, 256, 128], more.clone()).read();
+    let ground = piece(0, &more).unwrap().ground;
+    let bare = piece(0, &json!({})).unwrap().ground;
+    assert_eq!(ground.picture.get_pixel(100, 64).0, [200, 100, 50]);
+    assert_eq!(
+        ground.picture.get_pixel(100, 10),
+        bare.picture.get_pixel(100, 10)
+    );
+    assert_eq!(ground.words, bare.words);
+    let detail = ground.distribution.unwrap();
+    assert_eq!(detail.get_pixel(10, 8).0, [255, 0, 0, 0]);
+    // One beside the road, in the same square of paint, is as it was.
+    assert!(piece(128, &more).unwrap().ground.distribution.is_none());
+}
+
+#[test]
 fn a_piece_has_the_automatic_ground_of_the_map_where_that_reaches() {
     let folder = project();
     std::fs::create_dir(folder.join(".materials")).unwrap();

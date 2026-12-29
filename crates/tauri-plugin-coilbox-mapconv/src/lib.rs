@@ -9,6 +9,7 @@
 
 mod archive;
 mod auto_ground;
+mod brush_shapes;
 mod custom_features;
 mod decompile;
 mod edit_copy;
@@ -1437,7 +1438,7 @@ fn prepare(
     let has_rules = materials.as_ref().is_some_and(|all| all.has_rules());
     // Sculpted ground with no heightmap of its own starts level at Min height. This goes
     // before the tiles, which need a heightmap.
-    let worked_out = |p: &&patch_ground::Placed| p.strokes().is_some() || p.landforms().is_some();
+    let worked_out = |p: &&patch_ground::Placed| p.strokes().is_some() || p.shaping().is_some();
     if let Some(patches) = patches.as_ref().filter(worked_out) {
         if opts.heightmap.is_none() && height_convert.is_none() {
             opts.heightmap = Some(level_ground(&opts, &patches.folder, cwd)?);
@@ -1700,7 +1701,8 @@ const DNTS_CACHE_SUBDIR: &str = "mapconv-dnts";
 /// each reported on `on_progress` as its conversion starts. `tiles` are the terrain tiles
 /// that the map was compiled with, whose own ground detail is used (#7385), and `materials`
 /// and `painted` what covers the ground and what it is painted with, whose kinds of ground
-/// detail are used (#7360). Returns `{ files, mapinfoChanged }`.
+/// detail are used (#7360). `landforms` are the ramps and paths, for what those are made of
+/// (#7361). Returns `{ files, mapinfoChanged }`.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 async fn mc_write_splats<R: Runtime>(
@@ -1712,6 +1714,7 @@ async fn mc_write_splats<R: Runtime>(
     tiles: Option<tile_ground::Placed>,
     materials: Option<material_ground::GroundMaterials>,
     painted: Option<splat::Painted>,
+    landforms: Option<Vec<landforms::Landform>>,
     on_progress: Channel<splat::Converting>,
 ) -> CliResult {
     if let Err(e) = coilbox_portable::refuse_read_only(Path::new(&out_dir)) {
@@ -1732,6 +1735,7 @@ async fn mc_write_splats<R: Runtime>(
                 tiles: tiles.as_ref(),
                 materials: materials.as_ref(),
                 painted: painted.as_ref(),
+                landforms: landforms.as_deref().unwrap_or_default(),
             },
             &|converting| {
                 let _ = on_progress.send(converting);
@@ -1810,7 +1814,8 @@ async fn mc_ground_textures<R: Runtime>(
 
 /// `mc_ground_weights` makes the splat distribution and detail normal map
 /// `mc_write_splats` would, from the heightmap picture, for the 3D preview. `tiles` are
-/// those that the picture was made with, and `materials` and `painted` are as it takes them.
+/// those that the picture was made with, and `materials`, `painted` and `landforms` are as it
+/// takes them.
 /// Returns `{ distribution, detailNormals }` as `data:` URLs.
 #[tauri::command]
 async fn mc_ground_weights(
@@ -1820,6 +1825,7 @@ async fn mc_ground_weights(
     tiles: Option<tile_ground::Placed>,
     materials: Option<material_ground::GroundMaterials>,
     painted: Option<splat::Painted>,
+    landforms: Option<Vec<landforms::Landform>>,
 ) -> CliResult {
     let result = tauri::async_runtime::spawn_blocking(move || {
         let map = splat::picture_heights(Path::new(&heightmap), min_height, max_height)?;
@@ -1830,6 +1836,7 @@ async fn mc_ground_weights(
             tiles: tiles.as_ref(),
             materials: materials.as_ref(),
             painted: painted.as_ref(),
+            landforms: landforms.as_deref().unwrap_or_default(),
         };
         let distribution = splat::distribution(&map, over)?;
         let normals = splat::detail_normals(&map, &distribution, splat::detail_density(&map));
@@ -3414,7 +3421,7 @@ fn kill(reg: &SharedRegistry, run_id: &str) -> bool {
 async fn mc_mirror_images(
     flags: State<'_, CancelFlags>,
     sources: Vec<mirror::Source>,
-    rule: mirror::Rule,
+    rule: mirror::MirrorRule,
     blend: f64,
     world_width: f64,
     world_height: f64,
@@ -3490,6 +3497,45 @@ async fn mc_clean_ground(folder: PathBuf, named: Vec<String>, written: Vec<Strin
         resize::clean(&folder, &named, &written).map(|removed| json!({ "removed": removed }))
     })
     .await
+}
+
+/// The folder of the brush shapes that the author loaded.
+fn brush_shapes_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
+    Ok(coilbox_portable::data_dir(app)?
+        .join("mapconv")
+        .join("brush-shapes"))
+}
+
+/// `mc_list_brush_shapes` answers `{ shapes }`, the loaded brush shapes of every project,
+/// each a `brush_shapes::BrushShape` with its file named under the thumbnail cache.
+#[tauri::command]
+async fn mc_list_brush_shapes<R: Runtime>(app: AppHandle<R>) -> CliResult {
+    let folder = brush_shapes_dir(&app);
+    let cache = thumb_cache_dir(&app);
+    blocking_json(move || {
+        let cache = cache.ok_or("no cache directory to write the pictures to")?;
+        brush_shapes::list(&folder?, &cache).map(|shapes| json!({ "shapes": shapes }))
+    })
+    .await
+}
+
+/// `mc_add_brush_shape` keeps the shape that the PNG at `source` draws, and returns it.
+#[tauri::command]
+async fn mc_add_brush_shape<R: Runtime>(app: AppHandle<R>, source: PathBuf) -> CliResult {
+    let folder = brush_shapes_dir(&app);
+    let cache = thumb_cache_dir(&app);
+    blocking_json(move || {
+        let cache = cache.ok_or("no cache directory to write the picture to")?;
+        brush_shapes::add(&folder?, &source, &cache)
+    })
+    .await
+}
+
+/// `mc_remove_brush_shape` removes the loaded brush shape `id`, if it is there.
+#[tauri::command]
+async fn mc_remove_brush_shape<R: Runtime>(app: AppHandle<R>, id: String) -> CliResult {
+    let folder = brush_shapes_dir(&app);
+    blocking_json(move || brush_shapes::remove(&folder?, &id).map(|()| json!({}))).await
 }
 
 /// `mc_add_patch` copies the picture at `source` into the project's `.patches/`, for a
@@ -3647,7 +3693,7 @@ async fn mc_mirror_preview<R: Runtime>(
     app: AppHandle<R>,
     texture: String,
     heightmap: String,
-    rule: mirror::Rule,
+    rule: mirror::MirrorRule,
     blend: f64,
     world_width: f64,
     world_height: f64,
@@ -3775,6 +3821,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_import_ta_map,
             mc_make_ta_tile_sets,
             mc_list_tile_sets,
+            mc_list_brush_shapes,
+            mc_add_brush_shape,
+            mc_remove_brush_shape,
             mc_install_tile_set,
             mc_remove_tile_set,
             mc_project_tiles,

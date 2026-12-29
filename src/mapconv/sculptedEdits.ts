@@ -120,6 +120,30 @@ function turnedChanges(
   const isOnMap = (place: MapPoint) =>
     !isLeftOut(place, symmetry, worldWidth, worldHeight);
 
+  /** The value of the nearest sample of the kept part, looked for in squares round one that is
+   *  not. A slice can be narrower than a sample near the middle. `nearest_kept` in
+   *  `any_angle.rs` does the same. */
+  const nearestKept = (place: MapPoint, column: number, row: number) => {
+    for (let reach = 1; reach < Math.max(width, height); reach++) {
+      let nearest: number | null = null;
+      let least = Number.POSITIVE_INFINITY;
+      for (let down = -reach; down <= reach; down++) {
+        const step = Math.abs(down) === reach ? 1 : 2 * reach;
+        for (let across = -reach; across <= reach; across += step) {
+          const at = { x: (column + across) * STEP, z: (row + down) * STEP };
+          if (!isOnMap(at) || !isKept(at)) continue;
+          const far = (at.x - place.x) ** 2 + (at.z - place.z) ** 2;
+          if (far >= least) continue;
+          least = far;
+          nearest = changes[(row + down) * width + column + across];
+        }
+      }
+      if (nearest !== null) return nearest;
+    }
+    // The middle of the map is a sample that every slice has.
+    return 0;
+  };
+
   /** The value at a place on the map. A join takes those outside the kept part too. */
   const sampled = (place: MapPoint, isJoin: boolean): number => {
     const west = Math.floor(place.x / STEP);
@@ -133,7 +157,9 @@ function turnedChanges(
       changes[south * width + west],
       changes[south * width + east],
     ];
-    if (values.every((value) => value === values[0])) return values[0];
+    const takesAll = isJoin || inside(place) > Math.SQRT2 * STEP;
+    if (takesAll && values.every((value) => value === values[0]))
+      return values[0];
     const across = place.x / STEP - west;
     const down = place.z / STEP - north;
     const shares = [
@@ -142,7 +168,6 @@ function turnedChanges(
       (1 - across) * down,
       across * down,
     ];
-    const takesAll = isJoin || inside(place) > Math.SQRT2 * STEP;
     let sum = 0;
     let total = 0;
     for (let n = 0; n < 4; n++) {
@@ -156,7 +181,7 @@ function turnedChanges(
     }
     return total > 0
       ? sum / total
-      : values[shares.indexOf(Math.max(...shares))];
+      : nearestKept(place, west + Math.round(across), north + Math.round(down));
   };
 
   const next = changes.slice();

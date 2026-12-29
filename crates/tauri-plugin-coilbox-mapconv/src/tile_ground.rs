@@ -930,7 +930,7 @@ struct MadeFrom<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     strokes: Option<&'a Squares>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    landforms: Option<&'a [Landform]>,
+    landforms: Option<Vec<&'a Landform>>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -1013,7 +1013,7 @@ pub fn apply(
         strokes: over
             .and_then(patch_ground::Placed::strokes)
             .map(|strokes| &strokes.heights),
-        landforms: over.and_then(patch_ground::Placed::landforms),
+        landforms: over.and_then(patch_ground::Placed::shaping),
     })
     .map_err(|e| e.to_string())?;
 
