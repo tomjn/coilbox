@@ -291,9 +291,11 @@ describe("what is not metal", () => {
 
   test("soil stays, and the metal comes to it with no step", () => {
     const isSoil = (x: number) => x < 700;
-    const { moves } = decks(jobOf(ROUGH, { materials: soilOn(isSoil) }));
-    const ground = elmos(laid(ROUGH, moves));
-    const before = elmos(ROUGH);
+    // On the side of the hill, where the decks are most of a step away.
+    const map = mapOf((x, z) => 60 + knoll(x, z) * 0.35 - lake(x, z));
+    const { moves } = decks(jobOf(map, { materials: soilOn(isSoil) }));
+    const ground = elmos(laid(map, moves));
+    const before = elmos(map);
     let steepest = 0;
     for (let z = 0; z < SIDE; z++)
       for (let x = 0; x < SIDE; x++) {
@@ -359,6 +361,15 @@ describe("starts and metal spots", () => {
       expect(unevenAt(ground, place)).toBeLessThan(NEAR);
     }
     expect(sloped).toBe(0);
+  });
+
+  test("they stay on their side of the water", () => {
+    const { moves } = decks(jobOf(ROUGH, { places }));
+    const [before, after] = [elmos(ROUGH), elmos(laid(ROUGH, moves))];
+    for (const { x, z } of places) {
+      const at = Math.floor(z / STEP) * SIDE + Math.floor(x / STEP);
+      expect(after[at] > 0).toBe(before[at] > 0);
+    }
   });
 
   test("one that is on soil is counted where it slopes", () => {

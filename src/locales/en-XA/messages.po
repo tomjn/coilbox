@@ -5858,6 +5858,10 @@ msgstr ""
 msgid "{radius} elmos"
 msgstr ""
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "{rampsOff, plural, one {# ramp has an end that does not meet the ground.} other {# ramps have an end that does not meet the ground.}}"
+msgstr ""
+
 #: src/content/pages/components/CommandRateChart.tsx
 msgid "{rate} a minute"
 msgstr ""
@@ -6313,6 +6317,10 @@ msgstr ""
 
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 msgid "{skippedTotal} cannot be deleted and will be left alone."
+msgstr ""
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "{sloped, plural, one {# start or metal spot is not on flat ground.} other {# starts or metal spots are not on flat ground.}}"
 msgstr ""
 
 #: src/workshop/project.ts
@@ -11354,6 +11362,7 @@ msgstr ""
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SymmetrySection.tsx
 msgid "Angle"
 msgstr ""
@@ -18711,6 +18720,23 @@ msgstr ""
 msgid "Deck height"
 msgstr ""
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "Decks"
+msgstr ""
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgctxt "the ground"
+msgid "Decks"
+msgstr ""
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "Decks lie along the map, and this symmetry is at an angle to it."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Decks preview"
+msgstr ""
+
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 msgid "Declared by {modname}"
 msgstr ""
@@ -18912,6 +18938,7 @@ msgid "Defs this shape"
 msgstr ""
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 msgid "degrees"
 msgstr ""
 
@@ -30384,6 +30411,10 @@ msgstr ""
 msgid "More scenario actions"
 msgstr ""
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "More than half of the water is gone."
+msgstr ""
+
 #: src/home/zones/ResumeRail.tsx
 msgid "More to pick up"
 msgstr ""
@@ -32656,6 +32687,10 @@ msgstr ""
 
 #: src/workshop/pages/components/CollectionsPanel.tsx
 msgid "No parent (top level)"
+msgstr ""
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "No part of the metal is wide enough for a deck."
 msgstr ""
 
 #: src/lego/pages/PartsPage.tsx
@@ -45589,6 +45624,11 @@ msgstr ""
 msgid "Step"
 msgstr ""
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgctxt "between two decks"
+msgid "Step"
+msgstr ""
+
 #: src/placement/TerrainControls.tsx
 msgid "step {number} of the build order"
 msgstr ""
@@ -53012,6 +53052,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Turn the selected tiles"
+msgstr ""
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "Turn the whole map into decks"
 msgstr ""
 
 #: src/lego/pages/components/JointLimitFields.tsx

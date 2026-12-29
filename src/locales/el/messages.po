@@ -7216,6 +7216,10 @@ msgstr "{queuedCount, plural, one {# σε ουρά} other {# σε ουρά}}"
 msgid "{radius} elmos"
 msgstr "{radius} elmos"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "{rampsOff, plural, one {# ramp has an end that does not meet the ground.} other {# ramps have an end that does not meet the ground.}}"
+msgstr ""
+
 #: src/content/pages/components/CommandRateChart.tsx
 #, fuzzy
 msgid "{rate} a minute"
@@ -7785,6 +7789,10 @@ msgstr "Δεν ήταν δυνατή η διαγραφή {skippedCount}: {firstS
 #, fuzzy
 msgid "{skippedTotal} cannot be deleted and will be left alone."
 msgstr "{skippedTotal} δεν μπορούν να διαγραφούν και θα μείνουν ως έχουν."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "{sloped, plural, one {# start or metal spot is not on flat ground.} other {# starts or metal spots are not on flat ground.}}"
+msgstr ""
 
 #: src/workshop/project.ts
 #, fuzzy
@@ -14040,6 +14048,7 @@ msgstr "και κάντε του ξανά remix για να πάρετε ένα 
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SymmetrySection.tsx
 #, fuzzy
 msgid "Angle"
@@ -23072,6 +23081,23 @@ msgstr "Απολογισμός"
 msgid "Deck height"
 msgstr "Ύψος καταστρώματος"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "Decks"
+msgstr ""
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgctxt "the ground"
+msgid "Decks"
+msgstr ""
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "Decks lie along the map, and this symmetry is at an angle to it."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Decks preview"
+msgstr ""
+
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
 msgid "Declared by {modname}"
@@ -23319,6 +23345,7 @@ msgid "Defs this shape"
 msgstr "Ορισμοί αυτού του σχήματος"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "degrees"
 msgstr "μοίρες"
@@ -37424,6 +37451,10 @@ msgstr "Περισσότερες επιλογές"
 msgid "More scenario actions"
 msgstr "Περισσότερες επιλογές σεναρίου"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "More than half of the water is gone."
+msgstr ""
+
 #: src/home/zones/ResumeRail.tsx
 #, fuzzy
 msgid "More to pick up"
@@ -40233,6 +40264,10 @@ msgstr "Χωρίς πανόραμα, πλευρικό γραφικό, αφήγη
 #, fuzzy
 msgid "No parent (top level)"
 msgstr "Χωρίς γονικό (ανώτερο επίπεδο)"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "No part of the metal is wide enough for a deck."
+msgstr ""
 
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -56158,6 +56193,11 @@ msgstr "Πιο απότομο έδαφος"
 msgid "Step"
 msgstr "Βήμα"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgctxt "between two decks"
+msgid "Step"
+msgstr ""
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "step {number} of the build order"
@@ -65355,6 +65395,10 @@ msgstr "Περιστροφή του επιλεγμένου επιθέματος"
 #, fuzzy
 msgid "Turn the selected tiles"
 msgstr "Περιστροφή των επιλεγμένων πλακιδίων"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "Turn the whole map into decks"
+msgstr ""
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy
