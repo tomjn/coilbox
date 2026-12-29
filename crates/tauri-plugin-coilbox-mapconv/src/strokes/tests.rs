@@ -353,8 +353,12 @@ fn a_map_with_no_heightmap_is_sculpted_from_level_ground() {
     assert!(level.pixels().all(|pixel| pixel[0] == 0));
 
     opts.maxh = None;
-    let error = run(&folder, opts, made(sculpted)).unwrap_err();
+    let error = run(&folder, opts.clone(), made(sculpted.clone())).unwrap_err();
     assert!(error.contains("Max height"), "{error}");
+    // With a heightmap it is not said to need one.
+    opts.heightmap = tiles::opts().heightmap;
+    let error = run(&folder, opts, made(sculpted)).unwrap_err();
+    assert_eq!(error, "Sculpted ground needs a Max height.");
 }
 
 #[test]
