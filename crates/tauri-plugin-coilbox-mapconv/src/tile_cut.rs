@@ -13,6 +13,7 @@ use serde_json::{json, Value};
 use crate::archive::archive_root;
 use crate::heightmap::{self, Convert};
 use crate::landforms::Landform;
+use crate::material_ground::GroundMaterials;
 use crate::patch_ground::{self, Patch};
 use crate::sea_floor::SeaFloor;
 use crate::sidecar::CompileOpts;
@@ -43,6 +44,9 @@ pub struct Cut {
     /// The project's folder.
     folder: PathBuf,
     area: Area,
+    /// What covers the author's ground.
+    #[serde(default)]
+    materials: Option<GroundMaterials>,
     #[serde(default)]
     tiles: Vec<PlacedTile>,
     /// Those over the tiles.
@@ -300,7 +304,9 @@ impl Cut {
             .map(|path| self.folder.join(path));
         let strokes = self.strokes.iter();
         let strokes = strokes.flat_map(|strokes| strokes.files(&self.folder));
+        let materials = self.materials.iter().flat_map(GroundMaterials::files);
         own.chain(sets)
+            .chain(materials)
             .chain(patches)
             .chain(strokes)
             .chain([sea])
@@ -358,6 +364,7 @@ impl Cut {
             range,
             noclamp: opts.noclamp,
             placed: &placed,
+            materials: self.materials.as_ref(),
             painted: &painted,
             kept: self.no_sea.then_some(self.paint.as_ref()),
             marks: &self.marks,

@@ -181,6 +181,7 @@ fn made(folder: &Path, list: Value) -> Made {
             serde_json::from_value(json!({ "folder": folder, "patches": [], "landforms": list }))
                 .unwrap(),
         ),
+        materials: None,
         look: None,
     }
 }

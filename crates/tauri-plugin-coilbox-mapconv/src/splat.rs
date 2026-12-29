@@ -373,7 +373,7 @@ pub(crate) fn hash(x: i64, y: i64, seed: u32) -> u32 {
     h
 }
 
-fn unit(h: u32) -> f64 {
+pub(crate) fn unit(h: u32) -> f64 {
     f64::from(h) / f64::from(u32::MAX)
 }
 
@@ -381,12 +381,12 @@ pub(crate) fn smooth(t: f64) -> f64 {
     t * t * (3.0 - 2.0 * t)
 }
 
-fn smoothstep(a: f64, b: f64, x: f64) -> f64 {
+pub(crate) fn smoothstep(a: f64, b: f64, x: f64) -> f64 {
     smooth(((x - a) / (b - a)).clamp(0.0, 1.0))
 }
 
 /// Value noise in 0 to 1 with `period` cells across 0 to 1.
-fn value(u: f64, v: f64, period: i64, seed: u32) -> f64 {
+pub(crate) fn value(u: f64, v: f64, period: i64, seed: u32) -> f64 {
     let (x, y) = (u * period as f64, v * period as f64);
     let (x0, y0) = (x.floor(), y.floor());
     let (fx, fy) = (smooth(x - x0), smooth(y - y0));
@@ -416,15 +416,15 @@ fn fbm(u: f64, v: f64, period: i64, octaves: u32, seed: u32) -> f64 {
 /// The nearest and second nearest of one jittered point per cell, `cells`
 /// across 0 to 1, in cell widths, with the nearest point's offset from (u, v)
 /// and a hash naming its cell.
-struct Cell {
-    f1: f64,
-    f2: f64,
-    dx: f64,
-    dy: f64,
-    id: u32,
+pub(crate) struct Cell {
+    pub f1: f64,
+    pub f2: f64,
+    pub dx: f64,
+    pub dy: f64,
+    pub id: u32,
 }
 
-fn voronoi(u: f64, v: f64, cells: i64, seed: u32) -> Cell {
+pub(crate) fn voronoi(u: f64, v: f64, cells: i64, seed: u32) -> Cell {
     let (x, y) = (u * cells as f64, v * cells as f64);
     let (cx, cy) = (x.floor() as i64, y.floor() as i64);
     let mut best = Cell {

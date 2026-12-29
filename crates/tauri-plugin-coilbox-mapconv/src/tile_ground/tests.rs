@@ -468,6 +468,7 @@ fn made(folder: &Path, tiles: &[(&str, i32, i32, f64)]) -> Made {
         height_convert: Some(serde_json::from_value(json!({ "folder": folder })).unwrap()),
         tiles: Some(placed(folder, tiles)),
         patches: None,
+        materials: None,
         look: None,
     }
 }
