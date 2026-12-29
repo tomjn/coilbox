@@ -13,11 +13,19 @@ const WAY = cn(
   "data-[state=on]:bg-accent data-[state=on]:text-foreground",
 );
 
+const WAYS = ["raise", "lower", "smooth", "level"] as const;
+
 /** The Sculpt tool's panel (issue #7354): what the brush does, its size and its strength. */
 export function SculptToolPanel({ doc }: MapToolPanelProps) {
   const { t } = useLingui();
   const tool = useSculptTool();
   const none = strokesOf(doc) === undefined;
+  const names = {
+    raise: t({ message: "Raise", context: "the ground" }),
+    lower: t({ message: "Lower", context: "the ground" }),
+    smooth: t({ message: "Smooth", context: "the ground" }),
+    level: t({ message: "Level", context: "the ground" }),
+  };
   return (
     <div className="space-y-2">
       <ToggleGroup
@@ -28,16 +36,16 @@ export function SculptToolPanel({ doc }: MapToolPanelProps) {
         className="w-full"
         aria-label={t`What the brush does`}
         value={tool.way}
-        onValueChange={(way) => {
-          if (way === "raise" || way === "lower") tool.setWay(way);
+        onValueChange={(value) => {
+          const way = WAYS.find((one) => one === value);
+          if (way) tool.setWay(way);
         }}
       >
-        <ToggleGroupItem value="raise" className={WAY}>
-          <Trans context="the ground">Raise</Trans>
-        </ToggleGroupItem>
-        <ToggleGroupItem value="lower" className={WAY}>
-          <Trans context="the ground">Lower</Trans>
-        </ToggleGroupItem>
+        {WAYS.map((way) => (
+          <ToggleGroupItem key={way} value={way} className={WAY}>
+            {names[way]}
+          </ToggleGroupItem>
+        ))}
       </ToggleGroup>
       <div className="flex items-center gap-2">
         <Slider
@@ -76,6 +84,35 @@ export function SculptToolPanel({ doc }: MapToolPanelProps) {
           />
         </div>
       </div>
+      {tool.way === "level" && (
+        <div className="flex">
+          <ToolField
+            label={t`Height`}
+            unit={t`elmos`}
+            value={tool.levelHeight === null ? "" : String(tool.levelHeight)}
+            onCommit={tool.setLevelHeight}
+            onEmpty={() => tool.setLevelHeight(null)}
+          />
+        </div>
+      )}
+      {tool.reached && (
+        <p role="status" className="text-xs text-muted-foreground">
+          {tool.reached === "max" ? (
+            <Trans>
+              The stroke stopped at Max height. Terrain has the field.
+            </Trans>
+          ) : tool.flat ? (
+            <Trans>
+              The stroke stopped at Min height. With no heightmap, Lower works
+              only on ground that was raised. Terrain has the Min height field.
+            </Trans>
+          ) : (
+            <Trans>
+              The stroke stopped at Min height. Terrain has the field.
+            </Trans>
+          )}
+        </p>
+      )}
       {tool.whyNot && (
         <p className="text-xs text-muted-foreground">{tool.whyNot}</p>
       )}

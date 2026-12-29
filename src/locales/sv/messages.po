@@ -29950,6 +29950,7 @@ msgstr "höjd"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/placement/TerrainControls.tsx
@@ -34100,6 +34101,12 @@ msgstr "Låter motorn hitta den"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
+msgid "Level"
+msgstr "Plana ut"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
 msgid "Level"
 msgstr "Plana ut"
 
@@ -54086,6 +54093,12 @@ msgstr "Rökspårets uppdateringstakt"
 msgid "Smooth"
 msgstr "Jämna ut"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Smooth"
+msgstr "Jämna ut"
+
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
@@ -60682,6 +60695,21 @@ msgstr "Startmallen har ett uppdrag i sig: ett inledande radiomeddelande, ett m�
 #, fuzzy
 msgid "The steepest ground the unit will climb. Clamped to 89."
 msgstr "Den brantaste mark som enheten klättrar på. Begränsas till 89."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Max height. Terrain has the field."
+msgstr "Draget stannade vid Max. höjd. Fältet finns under Terräng."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. Terrain has the field."
+msgstr "Draget stannade vid Min. höjd. Fältet finns under Terräng."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
+msgstr "Draget stannade vid Min. höjd. Utan höjdkarta fungerar Sänk bara på mark som har höjts. Fältet Min. höjd finns under Terräng."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

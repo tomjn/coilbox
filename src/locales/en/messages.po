@@ -24310,6 +24310,7 @@ msgstr "height"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/placement/TerrainControls.tsx
@@ -27674,6 +27675,11 @@ msgid "Letting the engine find it"
 msgstr "Letting the engine find it"
 
 #: src/placement/TerrainControls.tsx
+msgid "Level"
+msgstr "Level"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgctxt "the ground"
 msgid "Level"
 msgstr "Level"
 
@@ -43900,6 +43906,11 @@ msgstr "Smoke trail update rate"
 msgid "Smooth"
 msgstr "Smooth"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgctxt "the ground"
+msgid "Smooth"
+msgstr "Smooth"
+
 #: src/lego/pages/components/SmoothingAngleField.tsx
 msgid "Smoothing angle"
 msgstr "Smoothing angle"
@@ -49231,6 +49242,18 @@ msgstr "The starter comes with a mission in it: an opening radio message, an obj
 #: src/content/unitFieldNotes.ts
 msgid "The steepest ground the unit will climb. Clamped to 89."
 msgstr "The steepest ground the unit will climb. Clamped to 89."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "The stroke stopped at Max height. Terrain has the field."
+msgstr "The stroke stopped at Max height. Terrain has the field."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "The stroke stopped at Min height. Terrain has the field."
+msgstr "The stroke stopped at Min height. Terrain has the field."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
+msgstr "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
 
 #: src/conquest/handmade/read.ts
 msgid "The surround file \"{file}\" could not be opened as an image."

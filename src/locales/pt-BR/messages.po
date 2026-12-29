@@ -29950,6 +29950,7 @@ msgstr "altura"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/placement/TerrainControls.tsx
@@ -34100,6 +34101,12 @@ msgstr "Deixando a engine encontrá-la"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
+msgid "Level"
+msgstr "Nivelar"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
 msgid "Level"
 msgstr "Nivelar"
 
@@ -54086,6 +54093,12 @@ msgstr "Taxa de atualização do rastro de fumaça"
 msgid "Smooth"
 msgstr "Suavizar"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Smooth"
+msgstr "Suavizar"
+
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
@@ -60682,6 +60695,21 @@ msgstr "O inicial já vem com uma missão: uma mensagem de rádio de abertura, u
 #, fuzzy
 msgid "The steepest ground the unit will climb. Clamped to 89."
 msgstr "O terreno mais íngreme que a unidade sobe. Limitado a 89."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Max height. Terrain has the field."
+msgstr "O traço parou na Altura máxima. O campo está em Terreno."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. Terrain has the field."
+msgstr "O traço parou na Altura mínima. O campo está em Terreno."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
+msgstr "O traço parou na Altura mínima. Sem mapa de altura, Baixar só funciona em terreno que foi elevado. O campo Altura mínima está em Terreno."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

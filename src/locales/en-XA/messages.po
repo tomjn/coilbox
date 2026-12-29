@@ -24309,6 +24309,7 @@ msgstr ""
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/placement/TerrainControls.tsx
@@ -27673,6 +27674,11 @@ msgid "Letting the engine find it"
 msgstr ""
 
 #: src/placement/TerrainControls.tsx
+msgid "Level"
+msgstr ""
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgctxt "the ground"
 msgid "Level"
 msgstr ""
 
@@ -43899,6 +43905,11 @@ msgstr ""
 msgid "Smooth"
 msgstr ""
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgctxt "the ground"
+msgid "Smooth"
+msgstr ""
+
 #: src/lego/pages/components/SmoothingAngleField.tsx
 msgid "Smoothing angle"
 msgstr ""
@@ -49229,6 +49240,18 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "The steepest ground the unit will climb. Clamped to 89."
+msgstr ""
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "The stroke stopped at Max height. Terrain has the field."
+msgstr ""
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "The stroke stopped at Min height. Terrain has the field."
+msgstr ""
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
 msgstr ""
 
 #: src/conquest/handmade/read.ts

@@ -29950,6 +29950,7 @@ msgstr "ύψος"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SunToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/placement/TerrainControls.tsx
@@ -34100,6 +34101,12 @@ msgstr "Η μηχανή το εντοπίζει"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
+msgid "Level"
+msgstr "Ισοπέδωση"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
 msgid "Level"
 msgstr "Ισοπέδωση"
 
@@ -54086,6 +54093,12 @@ msgstr "Ρυθμός ενημέρωσης ίχνους καπνού"
 msgid "Smooth"
 msgstr "Εξομάλυνση"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Smooth"
+msgstr "Εξομάλυνση"
+
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
@@ -60682,6 +60695,21 @@ msgstr "Το πρότυπο περιέχει μια αποστολή: ένα α�
 #, fuzzy
 msgid "The steepest ground the unit will climb. Clamped to 89."
 msgstr "Το πιο απότομο έδαφος που θα ανέβει η μονάδα. Περιορίζεται στο 89."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Max height. Terrain has the field."
+msgstr "Η πινελιά σταμάτησε στο Μέγ. ύψος. Το πεδίο είναι στο Έδαφος."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. Terrain has the field."
+msgstr "Η πινελιά σταμάτησε στο Ελάχ. ύψος. Το πεδίο είναι στο Έδαφος."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "The stroke stopped at Min height. With no heightmap, Lower works only on ground that was raised. Terrain has the Min height field."
+msgstr "Η πινελιά σταμάτησε στο Ελάχ. ύψος. Χωρίς χάρτη υψομέτρου, το χαμήλωμα λειτουργεί μόνο σε έδαφος που έχει ανυψωθεί. Το πεδίο Ελάχ. ύψος είναι στο Έδαφος."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy

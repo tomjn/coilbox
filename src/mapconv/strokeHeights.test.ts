@@ -292,3 +292,143 @@ describe("the strokes in the document", () => {
     });
   });
 });
+
+/** The height of each sample, with a stroke on the ground. */
+const heightsAfter = (ground: Heights, stroke: Stroke) =>
+  Array.from(
+    changesOf(stroke, ground),
+    (change, n) =>
+      ground.minHeight +
+      (ground.words[n] / 65535) * (ground.maxHeight - ground.minHeight) +
+      change / 64,
+  );
+
+describe("Smooth", () => {
+  const SIDE = 65;
+  const middle = { x: 256, z: 256 };
+  const at = 32 * SIDE + 32;
+
+  it("leaves level ground as it is, also at the edge of the map", () => {
+    const ground = level(SIDE, 40);
+    const stroke = new Stroke(ground, null, ground.words);
+    stroke.smooth([{ x: 0, z: 0 }, middle], 200, 30);
+    expect(stroke.moves().size).toBe(0);
+    expect(stroke.words).toEqual(ground.words);
+  });
+
+  it("takes a spike down, and never below its neighbours", () => {
+    const ground = level(SIDE);
+    ground.words[at] = 65535;
+    const stroke = new Stroke(ground, null, ground.words);
+    for (const passes of [1, 1, 3]) {
+      stroke.smooth([middle], 200, passes);
+      const after = heightsAfter(ground, stroke);
+      const near = [at - 1, at + 1, at - SIDE, at + SIDE, at - SIDE - 1];
+      expect(after[at]).toBeLessThan(100);
+      for (const one of near) expect(after[at]).toBeGreaterThan(after[one]);
+    }
+  });
+
+  it("reads the heights from before the step", () => {
+    const ground = level(SIDE);
+    ground.words[at] = 65535;
+    const stroke = new Stroke(ground, null, ground.words);
+    stroke.smooth([middle], 2000, 1);
+    const after = heightsAfter(ground, stroke);
+    expect(after[at - 1]).toBeCloseTo(after[at + 1], 1);
+    expect(after[at - SIDE]).toBeCloseTo(after[at + SIDE], 1);
+    expect(after[at]).toBeCloseTo(25, 0);
+  });
+
+  it("does not let the edge of the map sink", () => {
+    const ground = level(SIDE, 40);
+    ground.words[0] = 65535;
+    const stroke = new Stroke(ground, null, ground.words);
+    stroke.smooth([{ x: 0, z: 0 }], 200, 40);
+    const after = heightsAfter(ground, stroke);
+    expect(Math.min(...after)).toBeGreaterThan(39.9);
+  });
+});
+
+describe("Level", () => {
+  const middle = { x: 512, z: 512 };
+  const at = 64 * 129 + 64;
+
+  it("brings the ground to the height and stops there", () => {
+    const ground = level(129, -20);
+    ground.words[at] = 65535;
+    const stroke = new Stroke(ground, null, ground.words);
+    for (let n = 0; n < 100; n++) stroke.level([middle], 80, 30, 5);
+    const after = heightsAfter(ground, stroke);
+    expect(after[at]).toBeCloseTo(30, 1);
+    expect(after[at + 3]).toBeCloseTo(30, 1);
+    expect(after[at + 20]).toBeCloseTo(-20, 1);
+    expect(stroke.reached).toBeNull();
+  });
+
+  it("says that a height past the range was reached", () => {
+    const ground = level(129);
+    const stroke = new Stroke(ground, null, ground.words);
+    stroke.level([middle], 80, 400, 50);
+    expect(stroke.reached).toBeNull();
+    for (let n = 0; n < 5; n++) stroke.level([middle], 80, 400, 50);
+    expect(stroke.reached).toBe("max");
+  });
+});
+
+describe("the end of the range", () => {
+  it("is said when Lower is stopped by it, also with nothing changed", () => {
+    const ground = level(129, -100);
+    const stroke = new Stroke(ground, null, ground.words);
+    stroke.stamp([{ x: 512, z: 512 }], 80, -10);
+    expect(stroke.reached).toBe("min");
+    expect(stroke.moves().size).toBe(0);
+  });
+});
+
+describe("Smooth and Level with what I place mirrored", () => {
+  const SIDE = 129;
+  const WORLD = (SIDE - 1) * 8;
+
+  /** Ground with a bump that every one of the named symmetries leaves as it is. */
+  const bumps = () => {
+    const ground = level(SIDE);
+    for (let z = 0; z < SIDE; z++)
+      for (let x = 0; x < SIDE; x++) {
+        const a = Math.abs(x - 64);
+        const b = Math.abs(z - 64);
+        ground.words[z * SIDE + x] += (a * b * 37 + a * a + b * b) % 9000;
+      }
+    return ground;
+  };
+
+  it.each(SYMMETRIES.filter((one) => one !== "none"))(
+    "gives the mirror image for %s",
+    (symmetry) => {
+      for (const way of ["smooth", "level"] as const) {
+        const ground = bumps();
+        const stroke = new Stroke(ground, null, ground.words);
+        const at = { x: 472, z: 400 };
+        const places = [at, ...mirrored(at, symmetry, WORLD, WORLD)];
+        if (way === "smooth") stroke.smooth(places, 200, 3);
+        else stroke.level(places, 200, 10, 8);
+        const changes = changesOf(stroke, ground);
+        const differ = mirrored(at, symmetry, WORLD, WORLD).length;
+        expect(differ).toBeGreaterThan(0);
+        for (let z = 0; z < SIDE; z++)
+          for (let x = 0; x < SIDE; x++)
+            for (const copy of mirrored(
+              { x: x * 8, z: z * 8 },
+              symmetry,
+              WORLD,
+              WORLD,
+            )) {
+              const there = (copy.z / 8) * SIDE + copy.x / 8;
+              // Ground that the symmetry leaves as it is gets the same change both sides.
+              if (ground.words[there] === ground.words[z * SIDE + x])
+                expect(changes[there]).toBe(changes[z * SIDE + x]);
+            }
+      }
+    },
+  );
+});

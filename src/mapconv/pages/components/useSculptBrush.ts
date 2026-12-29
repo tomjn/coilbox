@@ -1,7 +1,7 @@
 /**
  * The Sculpt tool's brush on the Compile page's 3D preview (issue #7354): a circle on the
- * ground that follows the pointer. While the pointer is held the ground under it goes up or
- * down, also where the pointer is still, so the brush runs on frames.
+ * ground that follows the pointer. While the pointer is held the ground under it is worked
+ * on, also where the pointer is still, so the brush runs on frames.
  *
  * The page and the document do not hear of a stroke until the pointer is let go. Until then
  * the brush has heights of its own, which it draws on the view and finds the ground with.
@@ -39,6 +39,13 @@ const STAMP_SPACING = 0.25;
  *  exactly those of the brush and both sides get the same heights. */
 const PLACE_STEP = 1 / 16;
 
+/** How large the mark is that takes a height with Shift, as a share of the brush, and the
+ *  least it is in elmos. */
+const PICK_SHARE = 1 / 8;
+const LEAST_PICK = 16;
+
+export type SculptWay = "raise" | "lower" | "smooth" | "level";
+
 export interface SculptBrush {
   handle: MapScene3D | null;
   /** Whether the Sculpt tool is on and the ground can be changed. */
@@ -55,14 +62,23 @@ export interface SculptBrush {
   changes: Int32Array | null;
   /** In elmos. */
   radius: number;
-  /** How far the ground goes up in the middle of the brush in a second, in elmos. Below 0
-   *  for down. */
+  way: SculptWay;
+  /** How far Raise, Lower and Level move the ground in the middle of the brush in a second,
+   *  in elmos. */
   speed: number;
+  /** How often Smooth goes over the ground in a second. */
+  passes: number;
+  /** The height that Level goes to, or null for the one where the stroke starts. */
+  levelHeight: number | null;
   onStroke: (moves: StrokeMoves) => void;
+  /** The end of the range that held a stroke back, or null, once it is over. */
+  onReached: (end: "min" | "max" | null) => void;
+  /** A height that was taken from the ground for Level. */
+  onPickHeight: (height: number) => void;
 }
 
 export function useSculptBrush(opts: SculptBrush): void {
-  const { handle, active, heights, radius } = opts;
+  const { handle, active, heights, radius, way } = opts;
   const latest = useRef(opts);
   latest.current = opts;
   const brush = useRef<{ redraw: () => void; drop: () => boolean } | null>(
@@ -83,6 +99,9 @@ export function useSculptBrush(opts: SculptBrush): void {
     let pointer: number | null = null;
     let hover: MapPoint | null = null;
     let stroke: Stroke | null = null;
+    /** The height that this stroke of Level goes to. */
+    let target = 0;
+    let shift = false;
     /** The parts of the ground that the stroke has drawn. */
     let drawn: HeightRect[] = [];
     let frame = 0;
@@ -98,29 +117,47 @@ export function useSculptBrush(opts: SculptBrush): void {
     };
 
     const draw = () => {
-      const { worldWidth: w, worldHeight: h, radius } = latest.current;
+      const { worldWidth: w, worldHeight: h, radius, way } = latest.current;
       const at = hover;
       handle.heights?.near(at);
       ring.object.visible = at !== null;
-      if (at)
-        ring.set(
+      if (at) {
+        const place = (dx: number, dz: number) => {
+          const on = { x: at.x + dx, z: at.z + dz };
+          const { x, z } = worldToScene(on, w, h, handle.scale);
+          return [x, (groundAt(on) + LIFT_ELMOS) * handle.scale, z];
+        };
+        const circle = (r: number) =>
           piecesOf(
             Array.from({ length: RING_SEGMENTS + 1 }, (_, n) => {
               const angle = (n / RING_SEGMENTS) * Math.PI * 2;
-              const on = {
-                x: at.x + Math.cos(angle) * radius,
-                z: at.z + Math.sin(angle) * radius,
-              };
-              const { x, z } = worldToScene(on, w, h, handle.scale);
-              return [x, (groundAt(on) + LIFT_ELMOS) * handle.scale, z];
+              return place(Math.cos(angle) * r, Math.sin(angle) * r);
             }),
-          ),
+          );
+        // With Shift held Level takes a height, so the ring closes in on one place.
+        const small = Math.max(LEAST_PICK, radius * PICK_SHARE);
+        const tick = (x: number, z: number) => [
+          ...place(x * small, z * small),
+          ...place(x * small * 2, z * small * 2),
+        ];
+        ring.set(
+          shift && way === "level" && !stroke
+            ? [
+                ...circle(small),
+                ...tick(1, 0),
+                ...tick(-1, 0),
+                ...tick(0, 1),
+                ...tick(0, -1),
+              ]
+            : circle(radius),
         );
+      }
       handle.render();
     };
 
     const find = (event: PointerEvent) => {
       const { worldWidth: w, worldHeight: h, heights } = latest.current;
+      shift = event.shiftKey;
       hover = heights
         ? pointerOnGround(event, handle, raycaster, w, h, groundAt)
         : null;
@@ -128,8 +165,8 @@ export function useSculptBrush(opts: SculptBrush): void {
 
     /** Moves the ground for the time since the last call, along the way the brush went. */
     const work = (now: number) => {
-      const { radius, speed, symmetry, worldWidth, worldHeight } =
-        latest.current;
+      const { radius, way: does, speed, passes, symmetry } = latest.current;
+      const { worldWidth, worldHeight } = latest.current;
       const time = Math.min(LONGEST_FRAME, Math.max(0, now - last)) / 1000;
       last = now;
       const to = hover;
@@ -147,12 +184,14 @@ export function useSculptBrush(opts: SculptBrush): void {
           z: placeOn(start.z + (to.z - start.z) * share),
         };
         const places = [at, ...mirrored(at, symmetry, worldWidth, worldHeight)];
-        for (const rect of stroke.stamp(
-          places,
-          radius,
-          (speed * time) / stamps,
-        ))
-          addRect(rects, rect);
+        const by = (speed * time) / stamps;
+        const moved =
+          does === "smooth"
+            ? stroke.smooth(places, radius, (passes * time) / stamps)
+            : does === "level"
+              ? stroke.level(places, radius, target, by)
+              : stroke.stamp(places, radius, does === "raise" ? by : -by);
+        for (const rect of moved) addRect(rects, rect);
       }
       for (const rect of rects) {
         handle.heights?.show(stroke.words, rect);
@@ -207,8 +246,22 @@ export function useSculptBrush(opts: SculptBrush): void {
         release();
         return;
       }
-      stroke = new Stroke(under, changes, heights.words);
       find(event);
+      const { way, levelHeight, onPickHeight } = latest.current;
+      if (way === "level") {
+        const picks = event.shiftKey || levelHeight === null;
+        const there = hover && heightOn(heights.words, heights, hover);
+        if (picks && there !== null) onPickHeight(there);
+        const to = picks ? there : levelHeight;
+        // Shift only takes the height. Off the ground there is none to go to.
+        if (event.shiftKey || to === null) {
+          release();
+          draw();
+          return;
+        }
+        target = to;
+      }
+      stroke = new Stroke(under, changes, heights.words);
       last = performance.now();
       frame = requestAnimationFrame(onFrame);
       draw();
@@ -223,6 +276,7 @@ export function useSculptBrush(opts: SculptBrush): void {
     const onUp = (event: PointerEvent) => {
       if (event.button !== 0 || pointer === null || !stroke) return;
       work(performance.now());
+      latest.current.onReached(stroke.reached);
       const moves = stroke.moves();
       if (moves.size === 0) {
         drop();
@@ -239,7 +293,20 @@ export function useSculptBrush(opts: SculptBrush): void {
       draw();
     };
 
-    const onKey = (event: KeyboardEvent) => onEscape(event, drop);
+    const holdShift = (held: boolean) => {
+      if (held === shift) return;
+      shift = held;
+      draw();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Shift") holdShift(true);
+      else onEscape(event, drop);
+    };
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (event.key === "Shift") holdShift(false);
+    };
+    // A key that is let go in another window is not heard.
+    const onBlur = () => holdShift(false);
 
     brush.current = { redraw: draw, drop };
     dom.addEventListener("pointerdown", onDown, { capture: true });
@@ -249,6 +316,8 @@ export function useSculptBrush(opts: SculptBrush): void {
     dom.addEventListener("pointercancel", drop);
     dom.addEventListener("pointerleave", onLeave);
     window.addEventListener("keydown", onKey, { capture: true });
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
     return () => {
       dom.removeEventListener("pointerdown", onDown, { capture: true });
       dom.removeEventListener("pointerdown", onDownTaken);
@@ -257,6 +326,8 @@ export function useSculptBrush(opts: SculptBrush): void {
       dom.removeEventListener("pointercancel", drop);
       dom.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("keydown", onKey, { capture: true });
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
       brush.current = null;
       drop();
       release();
@@ -273,7 +344,7 @@ export function useSculptBrush(opts: SculptBrush): void {
   useEffect(() => {
     if (!brush.current?.drop()) brush.current?.redraw();
   }, [heights]);
-  // A radius that is typed is drawn without waiting for the pointer.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the radius is the trigger
-  useEffect(() => brush.current?.redraw(), [radius]);
+  // A radius or a way that is chosen is drawn without waiting for the pointer.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: they are the triggers
+  useEffect(() => brush.current?.redraw(), [radius, way]);
 }
