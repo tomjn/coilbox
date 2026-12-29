@@ -8,7 +8,7 @@ use std::path::Path;
 use image::{imageops, GrayImage};
 
 use crate::heightmap::Words;
-use crate::landforms::{self, Landform};
+use crate::landforms::{self, materials, Landform};
 use crate::patch_ground::{Lie, Placed};
 use crate::strokes::Strokes;
 use crate::tile_ground::height_of;
@@ -145,12 +145,18 @@ fn alpha_at(alpha: &GrayImage, (u, v): (f64, f64), size: (f64, f64)) -> f64 {
 impl Placed {
     /// Whether nothing is put on the ground.
     pub fn is_empty(&self) -> bool {
-        !self.has_art() && self.strokes().is_none() && self.landforms().is_none()
+        !self.has_art() && self.strokes().is_none() && self.shaping().is_none()
     }
 
-    /// Whether the ground picture changes, by a patch or by paint.
+    /// Whether the ground picture changes, by a patch, by paint, or by what a ramp or a path is
+    /// made of.
     pub(crate) fn has_art(&self) -> bool {
-        !self.patches.is_empty() || self.painted().is_some()
+        !self.patches.is_empty() || self.painted().is_some() || self.has_made_of()
+    }
+
+    /// Whether a ramp or a path is made of a material that is listed.
+    pub(crate) fn has_made_of(&self) -> bool {
+        !materials::used(&self.landforms, &self.materials).is_empty()
     }
 
     /// The strokes, where any square is painted.
@@ -165,14 +171,16 @@ impl Placed {
         strokes.filter(|strokes| !strokes.heights.is_empty())
     }
 
-    /// The ramps and paths, where there are any.
-    pub(crate) fn landforms(&self) -> Option<&[Landform]> {
-        Some(self.landforms.as_slice()).filter(|list| !list.is_empty())
+    /// The ramps and paths that change the heights, where there are any.
+    pub(crate) fn shaping(&self) -> Option<Vec<&Landform>> {
+        let landforms = self.landforms.iter();
+        let shaping: Vec<&Landform> = landforms.filter(|one| !one.leaves_ground()).collect();
+        Some(shaping).filter(|list| !list.is_empty())
     }
 
     /// Whether the heights change, by a patch with a heightmap, a stroke, a ramp or a path.
     pub fn have_heights(&self) -> bool {
-        self.patches_have_heights() || self.strokes().is_some() || self.landforms().is_some()
+        self.patches_have_heights() || self.strokes().is_some() || self.shaping().is_some()
     }
 
     fn patches_have_heights(&self) -> bool {
@@ -196,9 +204,7 @@ impl Placed {
         if let Some(strokes) = self.strokes() {
             strokes.lay(Path::new(&self.folder), &mut words, size, range, cancel)?;
         }
-        if let Some(list) = self.landforms() {
-            landforms::lay(list, &mut words, size, range, cancel)?;
-        }
+        landforms::lay(&self.landforms, &mut words, size, range, cancel)?;
         Ok((words, range))
     }
 

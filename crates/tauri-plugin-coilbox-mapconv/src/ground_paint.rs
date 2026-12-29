@@ -1,6 +1,6 @@
-//! Paints the ground with the materials that the author laid on it with a brush (issue
-//! #7360). It is the last thing that `patch_ground::Placed::draw` puts on the ground, so
-//! everything that draws that has it.
+//! Paints the ground with the materials that the author laid on it with a brush (issue #7360),
+//! and under those with what ramps and paths are made of (#7361). It is the last thing that
+//! `patch_ground::Placed::draw` puts on the ground, so everything that draws that has it.
 //!
 //! `src/mapconv/materialShader.ts` has the same rule for the 3D view, and
 //! `shared/ground-materials.json` tests it.
@@ -11,9 +11,11 @@ use std::path::Path;
 use std::thread;
 
 use crate::ground_picture::Ground;
+use crate::landforms::materials::{below, used, Materials};
+use crate::landforms::Landform;
 use crate::material_ground::{Material, Pattern};
 use crate::patch_ground::{mix, origin, Water};
-use crate::strokes::{self, Kind, Squares, Strokes, PAINT_SIDE, PLANE};
+use crate::strokes::{self, Kind, Squares, PAINT_SIDE, PLANE};
 use crate::Cancel;
 
 /// The elmos between two amounts.
@@ -38,8 +40,9 @@ fn squares(elmos: &Range<u32>, count: usize) -> Range<usize> {
     first / PAINT_SIDE..last / PAINT_SIDE + 1
 }
 
-/// How much there is of each plane on a part of the map, of paint or of rules kept off. It holds the squares of a few rows
-/// at a time, because all of those of a large map take more memory than is needed.
+/// How much there is of each plane on a part of the map, of paint or of rules kept off. It
+/// holds the squares of a few rows at a time, because all of those of a large map take more
+/// memory than is needed.
 pub(crate) struct Amounts<'a> {
     folder: &'a Path,
     /// What the squares hold.
@@ -52,6 +55,9 @@ pub(crate) struct Amounts<'a> {
     columns: Range<usize>,
     /// The name of each square in those columns, by its row and column.
     names: BTreeMap<(usize, usize), &'a str>,
+    /// What lies under the paint, and the number of its first plane.
+    under: Option<(Materials<'a>, usize)>,
+    /// A square with nothing in it has no bytes.
     held: BTreeMap<(usize, usize), Vec<u8>>,
 }
 
@@ -87,12 +93,13 @@ impl<'a> Amounts<'a> {
             count,
             columns,
             names,
+            under: None,
             held: BTreeMap::new(),
         })
     }
 
-    /// Reads the squares for these elmos from north to south, and lets go of those before
-    /// them. Answers whether there are any.
+    /// Reads or works out the squares for these elmos from north to south, and lets go of those
+    /// before them. Answers whether there are any.
     ///
     /// # Errors
     ///
@@ -103,16 +110,34 @@ impl<'a> Amounts<'a> {
         }
         let rows = squares(&elmos, self.count.1);
         self.held.retain(|(row, _), _| rows.contains(row));
-        for (&(row, column), name) in self.names.range((rows.start, 0)..(rows.end, 0)) {
-            if self.held.contains_key(&(row, column)) {
-                continue;
+        for square in rows.flat_map(|row| self.columns.clone().map(move |column| (row, column))) {
+            if !self.held.contains_key(&square) {
+                cancel.check()?;
+                let bytes = self.read(square, cancel)?;
+                self.held.insert(square, bytes);
             }
-            cancel.check()?;
-            let bytes = strokes::read_bytes(self.folder, self.of, name)
-                .map_err(|e| format!("{}: {e}", self.of.square(&format!("{column},{row}"))))?;
-            self.held.insert((row, column), bytes);
         }
-        Ok(!self.held.is_empty())
+        Ok(self.held.values().any(|bytes| !bytes.is_empty()))
+    }
+
+    /// The bytes of a square, with what lies under the paint in planes of its own.
+    fn read(&self, square: (usize, usize), cancel: &Cancel) -> Result<Vec<u8>, String> {
+        let bytes = match self.names.get(&square) {
+            Some(name) => strokes::read_bytes(self.folder, self.of, name).map_err(|e| {
+                let (row, column) = square;
+                format!("{}: {e}", self.of.square(&format!("{column},{row}")))
+            })?,
+            None => Vec::new(),
+        };
+        let Some((under, first)) = &self.under else {
+            return Ok(bytes);
+        };
+        let under = under.square(square, cancel)?;
+        Ok(if under.is_empty() {
+            bytes
+        } else {
+            below(bytes, *first, &under)
+        })
     }
 
     /// The amounts on the line across the part that is `z` elmos from the north. That has to
@@ -180,12 +205,60 @@ impl Line {
 
 /// The planes of paint that have a material in `list`, each with that. One whose material is
 /// not there paints nothing.
-pub(crate) fn listed<'a>(
+fn listed<'a>(
     order: &'a [String],
     list: &'a [Material],
 ) -> impl Iterator<Item = (usize, &'a Material)> {
     let planes = order.iter().enumerate();
     planes.filter_map(|(plane, id)| Some((plane, list.iter().find(|one| one.id == *id)?)))
+}
+
+/// The materials that lie on the ground over all else.
+#[derive(Clone, Copy)]
+pub(crate) struct Layers<'a> {
+    /// The id of the material of each plane of the paint.
+    pub order: &'a [String],
+    /// The squares of paint, or `None` without any.
+    pub paint: Option<&'a Squares>,
+    /// The ramps and paths, whose materials are under the paint.
+    pub landforms: &'a [Landform],
+}
+
+impl<'a> Layers<'a> {
+    /// Those in `list` that are used, each with its plane. The ramps and paths have theirs
+    /// after those of the paint, so one that is both has two.
+    pub fn materials(&self, list: &'a [Material]) -> Vec<(usize, &'a Material)> {
+        let paint = self.paint.map(|_| listed(self.order, list));
+        let under = used(self.landforms, list).into_iter();
+        let under = under.enumerate();
+        let under = under.map(|(n, material)| (self.order.len() + n, material));
+        paint.into_iter().flatten().chain(under).collect()
+    }
+
+    /// How much there is of these `planes` of [`Layers::materials`]. The rest is as
+    /// [`Amounts::new`] has it.
+    ///
+    /// # Errors
+    ///
+    /// Refuses a key that is not a square, and a ramp or path that cannot be worked out.
+    pub fn amounts(
+        &self,
+        folder: &'a Path,
+        (list, planes): (&'a [Material], Vec<usize>),
+        size: (u32, u32),
+        sides: Range<u32>,
+        cancel: &Cancel,
+    ) -> Result<Amounts<'a>, String> {
+        static NONE: Squares = Squares::new();
+        let paint = (Kind::Paint, self.paint.unwrap_or(&NONE));
+        let mut amounts = Amounts::new(folder, paint, planes, size, sides)?;
+        let used = used(self.landforms, list);
+        if !used.is_empty() {
+            let under = Materials::new(self.landforms, &used, amounts.count, cancel)?;
+            amounts.under = Some((under, self.order.len()));
+        }
+        Ok(amounts)
+    }
 }
 
 /// Paints `ground`, which can be a part of the map, with the materials in `list`.
@@ -196,22 +269,19 @@ pub(crate) fn listed<'a>(
 pub(crate) fn draw(
     ground: &mut Ground,
     folder: &Path,
-    strokes: &Strokes,
+    layers: Layers,
     list: &[Material],
     water: Option<&Water>,
     cancel: &Cancel,
 ) -> Result<(), String> {
     let (left, top) = origin(ground);
     let (width, height) = ground.size;
-    let (planes, used): (Vec<usize>, Vec<&Material>) = listed(&strokes.order, list).unzip();
+    let (planes, used): (Vec<usize>, Vec<&Material>) = layers.materials(list).into_iter().unzip();
+    if planes.is_empty() {
+        return Ok(());
+    }
     let sides = left..left + width;
-    let mut amounts = Amounts::new(
-        folder,
-        (Kind::Paint, &strokes.paint),
-        planes,
-        ground.map,
-        sides,
-    )?;
+    let mut amounts = layers.amounts(folder, (list, planes), ground.map, sides, cancel)?;
     // Two planes can have one material, and its picture is read once.
     let mut patterns: BTreeMap<&str, Pattern> = BTreeMap::new();
     let channels = ground.channels;
