@@ -7,8 +7,10 @@ use serde_json::{json, Value};
 
 use super::*;
 use crate::ground_paint::tests::{apply, bare, materials, of, painted, placed, project, square};
+use crate::ground_pass::GROUND_FILE;
 use crate::ground_picture::Ground;
-use crate::patch_ground::{Placed, GROUND_FILE, HEIGHT_FILE, RECORD_FILE};
+use crate::mip_levels::tests::nothing;
+use crate::patch_ground::{Placed, HEIGHT_FILE, RECORD_FILE};
 use crate::splat::{self, Over};
 use crate::strokes::Strokes;
 use crate::tile_ground::tests as tiles;
@@ -151,7 +153,8 @@ fn one_with_no_material_or_one_that_is_not_listed_is_as_before() {
     let over = with(&folder, json!([plain]), Strokes::default());
     assert!(over.is_empty());
     let out = apply(&over, tiles::opts()).unwrap();
-    assert_eq!(format!("{out:?}"), format!("{:?}", tiles::opts()));
+    let want = prepare(tiles::opts(), nothing(), &folder, &Cancel::default()).unwrap();
+    assert_eq!(format!("{out:?}"), format!("{want:?}"));
 
     plain["mode"] = json!("follow");
     let over = with(&folder, json!([plain, ramp()]), Strokes::default());
@@ -233,7 +236,7 @@ fn a_part_of_the_map_has_the_same_road_as_the_whole() {
     for (columns, rows) in [(3..5, 2..5), (0..1, 0..8), (7..8, 1..3)] {
         let mut part = all.part(&columns, &rows);
         over.draw(&mut part, None, &Cancel::default()).unwrap();
-        let part = RgbImage::from_raw(part.size.0, part.size.1, part.pixels).unwrap();
+        let part = RgbImage::from_raw(part.size.0, part.size.1, part.pixels.into_vec()).unwrap();
         let (left, top) = (columns.start as u32 * 128, rows.start as u32 * 128);
         for (x, y, pixel) in part.enumerate_pixels() {
             assert_eq!(pixel, whole.get_pixel(x + left, y + top), "{x}, {y}");

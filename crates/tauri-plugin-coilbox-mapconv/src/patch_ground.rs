@@ -1,10 +1,10 @@
-//! The author's own pictures on part of the ground (issue #6655). Compile reads
-//! [`GROUND_FILE`] in place of the ground picture, which has the terrain tiles by then.
+//! The author's own pictures on part of the ground (issue #6655). They are a layer of
+//! `ground_pass.rs`, over the terrain tiles.
 //!
 //! A patch has any size, any place and any angle, and it can be clear in parts, so it is
 //! drawn by the pixel and not by the square as a tile is. `src/mapconv/patchArt.ts` draws
 //! the same for the 3D view. What ramps and paths are made of goes over the patches, and then
-//! what the author painted with a brush, in the same pass (`ground_paint.rs`).
+//! what the author painted with a brush (`ground_paint.rs`).
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::ops::Range;
@@ -16,6 +16,7 @@ use image::{imageops, GrayImage, Rgba, RgbaImage};
 use serde::{Deserialize, Serialize};
 
 use crate::ground_paint::{self, Layers};
+use crate::ground_pass::{samples, stamp, Keys, Layer, MapHeights};
 use crate::ground_picture::{Ground, SOLID};
 use crate::heightmap::{self, Words};
 use crate::landforms::{self, Landform};
@@ -25,22 +26,18 @@ use crate::sidecar::CompileOpts;
 use crate::strokes::{self, Squares, Strokes};
 use crate::ta_water::{Paint, Shows};
 use crate::tile_blend::fall;
-use crate::tile_ground::{compiled, SQUARE};
+use crate::tile_ground::{SLOPE_REACH, SQUARE};
 use crate::tile_set;
 use crate::vent_mark::{inside, Sea};
 use crate::{patch_heights, Cancel};
 
-/// The ground picture that Compile reads when there are patches or paint, in the project's
-/// folder.
-pub const GROUND_FILE: &str = "coilbox-patches-ground.png";
-
 /// The heightmap that Compile reads when a patch has heights.
 pub const HEIGHT_FILE: &str = "coilbox-patches-height.png";
 
-/// What the two were made from, so an unchanged project does not write them again.
-pub(crate) const RECORD_FILE: &str = "coilbox-patches.json";
+/// What that was made from, so an unchanged project does not write it again.
+pub(crate) const RECORD_FILE: &str = "coilbox-patches-height.json";
 
-/// Raise this when the same project would give another file than before.
+/// Raise this when the same project would give another heightmap than before.
 const VERSION: u32 = 1;
 
 /// The pixels of a side of a block of the compiled map.
@@ -579,19 +576,16 @@ pub(crate) fn origin(ground: &Ground) -> (u32, u32) {
 
 impl Placed {
     /// Refuses what cannot be drawn before anything is written, and any of `sources`, the
-    /// author's ground picture and heightmap, that is a file that is written here.
+    /// author's ground picture and heightmap, that is the file that is written here.
     pub fn check(&self, sources: &[PathBuf]) -> Result<(), String> {
-        let folder = Path::new(&self.folder);
-        for name in [GROUND_FILE, HEIGHT_FILE] {
-            let ours = folder.join(name);
-            if sources
-                .iter()
-                .any(|source| heightmap::same_file(source, &ours))
-            {
-                return Err(format!(
-                    "{name} is where the ground with its patches is written. Choose your own file."
-                ));
-            }
+        let ours = Path::new(&self.folder).join(HEIGHT_FILE);
+        if sources
+            .iter()
+            .any(|source| heightmap::same_file(source, &ours))
+        {
+            return Err(format!(
+                "{HEIGHT_FILE} is where the ground with its patches is written. Choose your own file."
+            ));
         }
         if let Some(paint) = &self.paint {
             paint.check()?;
@@ -623,18 +617,6 @@ impl Placed {
             .into_iter()
             .map(|(_, material)| material)
             .collect()
-    }
-
-    /// Puts the stamps of the files of the paint in `files`.
-    fn stamp_paint(&self, files: &mut BTreeMap<PathBuf, String>) -> Result<(), String> {
-        let folder = Path::new(&self.folder);
-        for material in self.painted_with() {
-            files.extend([material.stamp(folder)?]);
-        }
-        if let Some(strokes) = self.painted() {
-            stamp_squares(&strokes.paint, folder, files);
-        }
-        Ok(())
     }
 
     /// Puts the stamps of the files of the patches and the sculpted squares in `files`. Paint
@@ -696,89 +678,109 @@ fn stamp_squares(squares: &Squares, folder: &Path, files: &mut BTreeMap<PathBuf,
     }));
 }
 
-/// What the files are made from. Any change to it makes them again.
+/// The patches, what ramps and paths are made of, and the paint, as a layer on the ground.
+pub(crate) struct Laid<'a> {
+    pub placed: &'a Placed,
+    /// Those of the finished map. Without them nothing is known to be under water.
+    pub heights: Option<&'a MapHeights>,
+}
+
+impl Laid<'_> {
+    /// The paint for what is under water, with the heights that say what is.
+    fn sea(&self) -> Option<(&Paint, &MapHeights)> {
+        self.placed.paint.as_ref().zip(self.heights)
+    }
+}
+
+impl Layer for Laid<'_> {
+    fn key(&self, keys: &mut Keys) -> Result<(), String> {
+        let placed = self.placed;
+        let folder = Path::new(&placed.folder);
+        keys.all(&("patches", self.sea().map(|(paint, _)| paint)))?;
+        for patch in &placed.patches {
+            patch.check()?;
+            let file = patch.file(folder, &patch.picture)?;
+            let stamp = stamp(&file).map_err(|e| patch.fail(e))?;
+            let lie = Lie::new(patch);
+            let (middle, half) = (lie.middle.1, lie.half_box().1);
+            // One pixel more, for the block of the compiled map that an edge is in.
+            let reach = half + BLOCK as f64;
+            keys.between(middle - reach, middle + reach, &(patch, stamp))?;
+        }
+        let layers = placed.layers();
+        let mut used = Vec::new();
+        for (plane, material) in layers.materials(&placed.materials) {
+            used.push((plane, material, material.stamp(folder)?.1));
+        }
+        keys.all(&(layers.order, used))?;
+        if let Some(paint) = layers.paint {
+            strokes::key(paint, keys)?;
+        }
+        landforms::materials::key(&placed.landforms, &placed.materials, keys)?;
+        match self.sea() {
+            Some((_, heights)) => keys.heights(heights, SLOPE_REACH),
+            None => Ok(()),
+        }
+    }
+
+    fn draw(&self, ground: &mut Ground, cancel: &Cancel) -> Result<(), String> {
+        let water = self.sea().map(|(paint, heights)| {
+            Water::new(paint, heights.words.clone(), heights.range, ground.map)
+        });
+        self.placed.draw(ground, water.as_ref(), cancel)
+    }
+}
+
+/// What the heightmap is made from. Any change to it makes it again.
 #[derive(Serialize)]
 struct MadeFrom<'a> {
     version: u32,
-    source: &'a Path,
+    /// The size of the ground picture.
+    size: (u32, u32),
     /// Every file read, with its stamp.
     files: BTreeMap<PathBuf, String>,
-    patches: &'a [Patch],
-    paint: Option<&'a Paint>,
-    range: Option<(f64, f64)>,
+    patches: Vec<&'a Patch>,
+    range: (f64, f64),
     noclamp: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     strokes: Option<&'a Squares>,
     #[serde(skip_serializing_if = "Option::is_none")]
     landforms: Option<Vec<&'a Landform>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    painted: Option<PaintFrom<'a>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    made_of: Option<MadeOf<'a>>,
-}
-
-/// What the paint is made from.
-#[derive(Serialize)]
-struct PaintFrom<'a> {
-    order: &'a [String],
-    squares: &'a Squares,
-    materials: &'a [Material],
-}
-
-/// What the materials of the ramps and paths are laid from. One without any counts too,
-/// because it takes away those of the ones under it.
-#[derive(Serialize)]
-struct MadeOf<'a> {
-    /// Each with the ids of its material and of that of its sides.
-    landforms: Vec<(&'a Landform, [Option<&'a str>; 2])>,
-    materials: &'a [Material],
 }
 
 #[derive(Deserialize, Serialize)]
 struct Record {
     /// [`MadeFrom`] as text, because a number can change when JSON is read back.
     made_from: String,
-    /// The stamps of the ground picture and of the heightmap, if there is one, so that a
-    /// file changed since is written again.
-    written: Vec<String>,
+    /// The stamp of the heightmap, so that one changed since is written again.
+    written: String,
     /// The heights that the words 0 and 65535 of the heightmap stand for.
-    range: Option<(f64, f64)>,
+    range: (f64, f64),
 }
 
-pub(crate) fn stamp(path: &Path) -> Result<String, String> {
-    crate::file_stamp(path).ok_or_else(|| format!("could not read {}", path.display()))
-}
-
-/// The options with the patches, the paint, and what ramps and paths are made of on the ground
-/// picture, and on the heightmap where any patch has heights or there are sculpted squares,
-/// ramps or paths. Those three with no material leave the ground picture as it was. With none
-/// of these, nothing changes.
+/// The options with the heights of the patches, the sculpted squares, the ramps and the paths on
+/// the heightmap, and those heights. `under` are the heights before them, and `size` is that of
+/// the ground picture. With none of these nothing changes.
 ///
 /// # Errors
 ///
-/// Stops at a patch or a material that is missing or damaged, and names it. Stops too when
-/// the run is cancelled.
-pub fn apply(
+/// Stops at a patch that is missing or damaged, and names it. Stops too when the run is
+/// cancelled.
+pub(crate) fn apply(
     mut opts: CompileOpts,
     placed: Option<&Placed>,
+    under: Option<&MapHeights>,
+    size: (u32, u32),
     out_dir: &Path,
     cancel: &Cancel,
-) -> Result<CompileOpts, String> {
-    let Some(placed) = placed.filter(|placed| !placed.is_empty()) else {
-        return Ok(opts);
+) -> Result<(CompileOpts, Option<MapHeights>), String> {
+    let Some(placed) = placed.filter(|placed| placed.have_heights()) else {
+        return Ok((opts, None));
     };
-    // `mapcompile` runs in `out_dir`, so a relative path starts there.
-    let source = out_dir.join(&opts.maintexture);
-    let heightmap = opts.heightmap.as_ref().map(|path| out_dir.join(path));
-    let sources: Vec<PathBuf> = std::iter::once(source.clone())
-        .chain(heightmap.clone())
-        .collect();
-    placed.check(&sources)?;
     let folder = Path::new(&placed.folder);
     coilbox_portable::refuse_read_only(folder)?;
-    let raises = placed.have_heights();
-    let known = heightmap.zip(opts.minh.zip(opts.maxh));
-    if raises && known.is_none() {
+    let known = opts.heightmap.as_ref().zip(opts.minh.zip(opts.maxh));
+    let Some(((heightmap, range), under)) = known.zip(under) else {
         let what = if placed.strokes().is_some() {
             "Sculpted ground"
         } else if placed.shaping().is_some() {
@@ -800,48 +802,27 @@ pub fn apply(
             all => all.concat(),
         };
         return Err(format!("{what} needs {missing}."));
-    }
-    // Without all of these it is not known what is under water, and `mapcompile` says what
-    // is missing.
-    let known = known.filter(|_| raises || placed.paint.is_some());
-    let targets = Targets {
-        ground: placed.has_art().then(|| folder.join(GROUND_FILE)),
-        heights: raises.then(|| folder.join(HEIGHT_FILE)),
     };
-    let paths: Vec<&PathBuf> = targets.ground.iter().chain(&targets.heights).collect();
+    // `mapcompile` runs in `out_dir`, so a relative path starts there.
+    let source = out_dir.join(heightmap);
+    placed.check(std::slice::from_ref(&source))?;
+    let path = folder.join(HEIGHT_FILE);
 
     static WRITING: Mutex<()> = Mutex::new(());
     let _guard = WRITING.lock().unwrap_or_else(PoisonError::into_inner);
     let mut files = BTreeMap::new();
-    let read = std::iter::once(&source).chain(known.as_ref().map(|(path, _)| path));
-    for file in read {
-        files.insert(file.clone(), stamp(file)?);
-    }
+    files.insert(source.clone(), stamp(&source)?);
     placed.stamp_files(&mut files)?;
-    placed.stamp_paint(&mut files)?;
+    let patches = placed.patches.iter();
     let made_from = serde_json::to_string(&MadeFrom {
         version: VERSION,
-        source: &source,
+        size,
         files,
-        patches: &placed.patches,
-        paint: placed.paint.as_ref(),
-        range: known.as_ref().map(|&(_, range)| range),
+        patches: patches.filter(|patch| patch.heights.is_some()).collect(),
+        range,
         noclamp: opts.noclamp,
         strokes: placed.strokes().map(|strokes| &strokes.heights),
         landforms: placed.shaping(),
-        painted: placed.painted().map(|strokes| PaintFrom {
-            order: &strokes.order,
-            squares: &strokes.paint,
-            materials: &placed.materials,
-        }),
-        made_of: placed.has_made_of().then(|| MadeOf {
-            landforms: placed
-                .landforms
-                .iter()
-                .map(|one| (one, one.made_of()))
-                .collect(),
-            materials: &placed.materials,
-        }),
     })
     .map_err(|e| e.to_string())?;
 
@@ -850,101 +831,30 @@ pub fn apply(
         .ok()
         .and_then(|bytes| serde_json::from_slice(&bytes).ok());
     let same = |last: &Record| {
-        let written: Option<Vec<String>> = paths.iter().map(crate::file_stamp).collect();
-        last.made_from == made_from && written.as_ref() == Some(&last.written)
+        last.made_from == made_from && crate::file_stamp(&path).as_ref() == Some(&last.written)
     };
-    let range = if let Some(last) = last.filter(same) {
-        last.range
+    let (words, range) = if let Some(last) = last.filter(same) {
+        (heightmap::read(&path, size)?.into_raw(), last.range)
     } else {
-        let range = write(placed, &source, known, opts.noclamp, &targets, cancel)?;
+        let samples = samples(size);
+        let (words, range) = placed.raise(under.words.clone(), samples, range, cancel)?;
+        cancel.check()?;
+        tile_set::write_heights(&path, (samples.0 as u32, samples.1 as u32), &words)?;
         let record = Record {
             made_from,
-            written: paths
-                .iter()
-                .map(|path| stamp(path))
-                .collect::<Result<_, _>>()?,
+            written: stamp(&path)?,
             range,
         };
         let json = serde_json::to_vec(&record).map_err(|e| e.to_string())?;
         coilbox_portable::write_replacing(&record_path, &json)
             .map_err(|e| format!("could not write {}: {e}", record_path.display()))?;
-        range
+        (words, range)
     };
-
-    if let (Some(path), Some((low, high))) = (&targets.heights, range) {
-        opts.heightmap = Some(path.to_string_lossy().into_owned());
-        (opts.minh, opts.maxh) = (Some(low), Some(high));
-        // They are stretched already.
-        opts.noclamp = true;
-    }
-    if let Some(path) = &targets.ground {
-        opts.maintexture = path.to_string_lossy().into_owned();
-        // As with tiles: at its own threshold `mapcompile` draws one dark square in place of
-        // another.
-        opts.th = opts.th.or(Some(0.0));
-    }
-    Ok(opts)
-}
-
-/// The files that are written, each where it is needed.
-struct Targets {
-    ground: Option<PathBuf>,
-    heights: Option<PathBuf>,
-}
-
-/// Writes the ground picture, for patches, paint and what ramps and paths are made of, and the
-/// heightmap, for patches with heights and for strokes. Answers the heights that 0 and 65535 of
-/// that stand for.
-fn write(
-    placed: &Placed,
-    source: &Path,
-    known: Option<(PathBuf, (f64, f64))>,
-    noclamp: bool,
-    targets: &Targets,
-    cancel: &Cancel,
-) -> Result<Option<(f64, f64)>, String> {
-    let unread = |e: image::ImageError| format!("could not read {}: {e}", source.display());
-    // Without any of those nothing is drawn on it, so only its size is wanted.
-    let ground = match &targets.ground {
-        Some(path) => Some((
-            path,
-            Ground::new(crate::open_image(source).map_err(unread)?),
-        )),
-        None => None,
-    };
-    let size = match &ground {
-        Some((_, ground)) => ground.size,
-        None => heightmap::dimensions(source).map_err(unread)?,
-    };
-    let samples = (size.0 as usize / 8 + 1, size.1 as usize / 8 + 1);
-    let raises = placed.have_heights();
-    let heights = match known {
-        None => None,
-        Some((path, range)) => match heightmap::read(&path, size) {
-            Ok(words) => {
-                let words = compiled(&words, samples, noclamp);
-                Some(placed.raise(words, samples, range, cancel)?)
-            }
-            Err(e) if raises => return Err(e),
-            // `mapcompile` says why it will not read.
-            Err(_) => None,
-        },
-    };
-    if let Some((path, mut ground)) = ground {
-        let water = placed
-            .paint
-            .as_ref()
-            .zip(heights.as_ref())
-            .map(|(paint, (words, range))| Water::new(paint, words.clone(), *range, size));
-        placed.draw(&mut ground, water.as_ref(), cancel)?;
-        ground.write(path, cancel)?;
-    }
-    let Some((path, (words, range))) = targets.heights.as_ref().zip(heights) else {
-        return Ok(None);
-    };
-    let size = (samples.0 as u32, samples.1 as u32);
-    tile_set::write_heights(path, size, &words)?;
-    Ok(Some(range))
+    opts.heightmap = Some(path.to_string_lossy().into_owned());
+    (opts.minh, opts.maxh) = (Some(range.0), Some(range.1));
+    // They are stretched already.
+    opts.noclamp = true;
+    Ok((opts, Some(MapHeights::new(words, range, size))))
 }
 
 #[cfg(test)]

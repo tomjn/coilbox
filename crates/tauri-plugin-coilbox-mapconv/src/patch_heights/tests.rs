@@ -5,7 +5,8 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 use super::*;
-use crate::patch_ground::{Patch, GROUND_FILE, HEIGHT_FILE};
+use crate::ground_pass::GROUND_FILE;
+use crate::patch_ground::{Patch, HEIGHT_FILE};
 use crate::sidecar::CompileOpts;
 use crate::test_dir::temp_dir;
 use crate::tile_ground::tests as tiles;
