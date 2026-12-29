@@ -3,7 +3,8 @@
 //!
 //! A patch has any size, any place and any angle, and it can be clear in parts, so it is
 //! drawn by the pixel and not by the square as a tile is. `src/mapconv/patchArt.ts` draws
-//! the same for the 3D view.
+//! the same for the 3D view. What the author painted with a brush goes over the patches, in
+//! the same pass (`ground_paint.rs`).
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::ops::Range;
@@ -17,17 +18,19 @@ use serde::{Deserialize, Serialize};
 use crate::ground_picture::{Ground, SOLID};
 use crate::heightmap::{self, Words};
 use crate::landforms::{self, Landform};
+use crate::material_ground::Material;
 use crate::project::TOO_MANY_PIXELS;
 use crate::sidecar::CompileOpts;
-use crate::strokes::{Squares, Strokes};
+use crate::strokes::{self, Squares, Strokes};
 use crate::ta_water::{Paint, Shows};
 use crate::tile_blend::fall;
 use crate::tile_ground::{compiled, SQUARE};
 use crate::tile_set;
 use crate::vent_mark::{inside, Sea};
-use crate::{patch_heights, Cancel};
+use crate::{ground_paint, patch_heights, Cancel};
 
-/// The ground picture that Compile reads when there are patches, in the project's folder.
+/// The ground picture that Compile reads when there are patches or paint, in the project's
+/// folder.
 pub const GROUND_FILE: &str = "coilbox-patches-ground.png";
 
 /// The heightmap that Compile reads when a patch has heights.
@@ -167,9 +170,12 @@ pub struct Placed {
     /// too, or the water would change its colours.
     #[serde(default)]
     pub paint: Option<Paint>,
-    /// The heights that the author sculpted, which go on those of the patches.
+    /// What the author sculpted and painted, which goes on the patches.
     #[serde(default)]
     pub strokes: Option<Strokes>,
+    /// The materials that the ground is painted with.
+    #[serde(default)]
+    pub materials: Vec<Material>,
     /// The ramps and paths, from the bottom to the top, which go on the strokes.
     #[serde(default)]
     pub landforms: Vec<Landform>,
@@ -451,11 +457,16 @@ impl Water {
         }
         self.sea.depth(x, y)
     }
+
+    /// What a pixel of the map is painted for and how deep it is, where its floor is painted.
+    pub(crate) fn sea_at(&self, x: u32, y: u32) -> Option<(&Paint, f32)> {
+        Some((&self.paint, self.depth(x, y)?))
+    }
 }
 
 /// Puts `share` of `colour` on a pixel of the ground. `depth` is how deep that is under a
 /// sea whose floor is painted.
-fn mix(pixel: &mut [u8], colour: [f64; 3], share: f64, sea: Option<(&Paint, f32)>) {
+pub(crate) fn mix(pixel: &mut [u8], colour: [f64; 3], share: f64, sea: Option<(&Paint, f32)>) {
     let hole = pixel.get(3).is_some_and(|&alpha| alpha < SOLID);
     if hole && share < 0.5 {
         return;
@@ -520,10 +531,7 @@ fn draw(
                 if share <= 0.0 {
                     continue;
                 }
-                let sea = water.and_then(|water| {
-                    let depth = water.depth(map.0, map.1)?;
-                    Some((&water.paint, depth))
-                });
+                let sea = water.and_then(|water| water.sea_at(map.0, map.1));
                 mix(&mut pixels[x * channels..][..channels], colour, share, sea);
                 let on = &mut on[x / BLOCK];
                 on.0 += 1;
@@ -590,11 +598,33 @@ impl Placed {
         if let Some(strokes) = &self.strokes {
             strokes.check()?;
         }
+        self.painted_with().try_for_each(Material::check)?;
         landforms::check(&self.landforms)?;
         self.patches.iter().try_for_each(Patch::check)
     }
 
-    /// Puts the stamps of the files of the patches and the strokes in `files`.
+    /// The materials that the ground is painted with.
+    fn painted_with(&self) -> impl Iterator<Item = &Material> {
+        let strokes = self.painted().into_iter();
+        strokes.flat_map(|strokes| {
+            ground_paint::listed(&strokes.order, &self.materials).map(|(_, material)| material)
+        })
+    }
+
+    /// Puts the stamps of the files of the paint in `files`.
+    fn stamp_paint(&self, files: &mut BTreeMap<PathBuf, String>) -> Result<(), String> {
+        let folder = Path::new(&self.folder);
+        for material in self.painted_with() {
+            files.extend([material.stamp(folder)?]);
+        }
+        if let Some(strokes) = self.painted() {
+            stamp_squares(&strokes.paint, folder, files);
+        }
+        Ok(())
+    }
+
+    /// Puts the stamps of the files of the patches and the sculpted squares in `files`. Paint
+    /// changes no heights, so it is not among them.
     pub(crate) fn stamp_files(&self, files: &mut BTreeMap<PathBuf, String>) -> Result<(), String> {
         for patch in &self.patches {
             for file in patch.files(Path::new(&self.folder))? {
@@ -603,17 +633,13 @@ impl Placed {
             }
         }
         if let Some(strokes) = self.strokes() {
-            for file in strokes.files(Path::new(&self.folder)) {
-                // Laying it says why one cannot be read. One past the edge is never read.
-                let stamp = crate::file_stamp(&file).unwrap_or_default();
-                files.insert(file, stamp);
-            }
+            stamp_squares(&strokes.heights, Path::new(&self.folder), files);
         }
         Ok(())
     }
 
-    /// Draws the patches on `ground`, which can be a part of the map. Their pictures are
-    /// read one at a time, because one can be as large as the ground.
+    /// Draws the patches and the paint on `ground`, which can be a part of the map. The
+    /// pictures of patches are read one at a time, because one can be as large as the ground.
     pub(crate) fn draw(
         &self,
         ground: &mut Ground,
@@ -634,8 +660,23 @@ impl Placed {
             draw(ground, &lie, &picture, water, &mut blocks, cancel)?;
         }
         blocks.fit(ground);
-        Ok(())
+        match self.painted() {
+            Some(strokes) => {
+                let folder = Path::new(&self.folder);
+                ground_paint::draw(ground, folder, strokes, &self.materials, water, cancel)
+            }
+            None => Ok(()),
+        }
     }
+}
+
+/// Puts the stamps of the files of these squares in `files`.
+fn stamp_squares(squares: &Squares, folder: &Path, files: &mut BTreeMap<PathBuf, String>) {
+    files.extend(strokes::files(squares, folder).map(|file| {
+        // Reading it says why one cannot be read. One past the edge is never read.
+        let stamp = crate::file_stamp(&file).unwrap_or_default();
+        (file, stamp)
+    }));
 }
 
 /// What the files are made from. Any change to it makes them again.
@@ -653,6 +694,16 @@ struct MadeFrom<'a> {
     strokes: Option<&'a Squares>,
     #[serde(skip_serializing_if = "Option::is_none")]
     landforms: Option<&'a [Landform]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    painted: Option<PaintFrom<'a>>,
+}
+
+/// What the paint is made from.
+#[derive(Serialize)]
+struct PaintFrom<'a> {
+    order: &'a [String],
+    squares: &'a Squares,
+    materials: &'a [Material],
 }
 
 #[derive(Deserialize, Serialize)]
@@ -670,14 +721,14 @@ pub(crate) fn stamp(path: &Path) -> Result<String, String> {
     crate::file_stamp(path).ok_or_else(|| format!("could not read {}", path.display()))
 }
 
-/// The options with the patches on the ground picture, and on the heightmap where any has
-/// heights or there are strokes, ramps or paths. Those three alone leave the ground picture
-/// as it was. With none of these, nothing changes.
+/// The options with the patches and the paint on the ground picture, and on the heightmap
+/// where any patch has heights or there are sculpted squares, ramps or paths. Those three
+/// alone leave the ground picture as it was. With none of these, nothing changes.
 ///
 /// # Errors
 ///
-/// Stops at a patch that is missing or damaged, and names it. Stops too when the run is
-/// cancelled.
+/// Stops at a patch or a material that is missing or damaged, and names it. Stops too when
+/// the run is cancelled.
 pub fn apply(
     mut opts: CompileOpts,
     placed: Option<&Placed>,
@@ -697,7 +748,6 @@ pub fn apply(
     let folder = Path::new(&placed.folder);
     coilbox_portable::refuse_read_only(folder)?;
     let raises = placed.have_heights();
-    let art = !placed.patches.is_empty();
     let known = heightmap.zip(opts.minh.zip(opts.maxh));
     if raises && known.is_none() {
         let what = if placed.strokes().is_some() {
@@ -726,7 +776,7 @@ pub fn apply(
     // is missing.
     let known = known.filter(|_| raises || placed.paint.is_some());
     let targets = Targets {
-        ground: art.then(|| folder.join(GROUND_FILE)),
+        ground: placed.has_art().then(|| folder.join(GROUND_FILE)),
         heights: raises.then(|| folder.join(HEIGHT_FILE)),
     };
     let paths: Vec<&PathBuf> = targets.ground.iter().chain(&targets.heights).collect();
@@ -739,6 +789,7 @@ pub fn apply(
         files.insert(file.clone(), stamp(file)?);
     }
     placed.stamp_files(&mut files)?;
+    placed.stamp_paint(&mut files)?;
     let made_from = serde_json::to_string(&MadeFrom {
         version: VERSION,
         source: &source,
@@ -749,6 +800,11 @@ pub fn apply(
         noclamp: opts.noclamp,
         strokes: placed.strokes().map(|strokes| &strokes.heights),
         landforms: placed.landforms(),
+        painted: placed.painted().map(|strokes| PaintFrom {
+            order: &strokes.order,
+            squares: &strokes.paint,
+            materials: &placed.materials,
+        }),
     })
     .map_err(|e| e.to_string())?;
 
@@ -787,8 +843,8 @@ pub fn apply(
     if let Some(path) = &targets.ground {
         opts.maintexture = path.to_string_lossy().into_owned();
         // As with tiles: smaller pictures of the author's ground would show it from far
-        // away in place of the patches, and at its own threshold `mapcompile` draws one dark
-        // square in place of another.
+        // away in place of the patches and the paint, and at its own threshold `mapcompile`
+        // draws one dark square in place of another.
         (opts.mip1, opts.mip2, opts.mip3) = (None, None, None);
         opts.th = opts.th.or(Some(0.0));
     }
@@ -801,8 +857,8 @@ struct Targets {
     heights: Option<PathBuf>,
 }
 
-/// Writes the ground picture, for patches, and the heightmap, for patches with heights and
-/// for strokes. Answers the heights that 0 and 65535 of that stand for.
+/// Writes the ground picture, for patches and paint, and the heightmap, for patches with
+/// heights and for strokes. Answers the heights that 0 and 65535 of that stand for.
 fn write(
     placed: &Placed,
     source: &Path,
@@ -812,7 +868,7 @@ fn write(
     cancel: &Cancel,
 ) -> Result<Option<(f64, f64)>, String> {
     let unread = |e: image::ImageError| format!("could not read {}: {e}", source.display());
-    // Without patches nothing is drawn on it, so only its size is wanted.
+    // Without patches or paint nothing is drawn on it, so only its size is wanted.
     let ground = match &targets.ground {
         Some(path) => Some((
             path,
