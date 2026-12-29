@@ -369,8 +369,8 @@ impl GroundMaterials {
         self.detail_of(self.covering()?)
     }
 
-    /// The kind of ground detail that `material` has on this map. The stones of a shore show
-    /// that they repeat on anything wider than a beach, so what covers the map has ground.
+    /// The kind of ground detail that `material` has on this map. A shore has pebbles, which
+    /// suit a beach, so what covers the whole map has plain ground.
     pub(crate) fn detail_of(&self, material: &Material) -> Option<Detail> {
         let covers = self.cover.as_ref() == Some(&material.id);
         match material.detail {

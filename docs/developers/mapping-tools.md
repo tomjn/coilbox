@@ -765,7 +765,7 @@ Select a material in the list to change it:
 - Angle turns it clockwise, in degrees, as seen from above with north up.
 - Ground detail is the kind of detail that goes with it: rock, pebbles, ground, shore or none. It counts wherever the material shows. Metal and Ribbed metal have none, so their plates stay plain.
 
-Shore has small stones, which suit a beach. A whole map of them would show that they repeat. So a material with Shore that covers the map gets Ground instead.
+Shore has grains with small pebbles spread evenly between them, which suit a beach. A material with Shore that covers the whole map gets Ground instead, which is plainer.
 
 The Ground detail is grass, sand or snow. Coilbox picks it by the colour of the material that covers the map, or of your ground picture without one.
 
