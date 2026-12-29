@@ -116,8 +116,8 @@ export interface MapAppearance {
   waterAbsorb?: [number, number, number] | null;
   waterBaseColor?: [number, number, number] | null;
   waterMinColor?: [number, number, number] | null;
-  /** `water.forceRendering`: when `false`, the map wants no water plane even below
-   * the sea plane (the space-map "no water" signal alongside `voidWater`). */
+  /** `water.forceRendering`: when `true`, the engine draws the water also where no ground
+   * lies below the sea. `false` is its default, and only `voidWater` takes the water away. */
   forceRendering?: boolean | null;
   skyColor?: [number, number, number] | null;
   fogColor?: [number, number, number] | null;

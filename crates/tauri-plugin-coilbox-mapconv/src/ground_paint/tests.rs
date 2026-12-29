@@ -567,7 +567,7 @@ fn ground_detail_follows_the_cover_and_the_paint() {
     let none = Strokes::default();
     let bare = tiles::placed(&folder, &[]);
     let land = detail(&folder, &bare, false, &none);
-    // The cover names a shore, whose stones would be seen to repeat over a whole map.
+    // The cover names a shore, whose pebbles are for a beach and not for a whole map.
     let covered = detail(&folder, &bare, true, &none);
     assert!(covered.pixels().all(|pixel| pixel.0 == [0, 0, 255, 0]));
 
@@ -579,7 +579,7 @@ fn ground_detail_follows_the_cover_and_the_paint() {
     assert_eq!(with.get_pixel(70, 10).0, [0, 255, 0, 0]);
     assert_eq!(with.get_pixel(40, 10).0, [0, 0, 255, 0]);
 
-    // A beach keeps its stones where the same sand does not cover the map.
+    // A beach keeps its pebbles where the same sand does not cover the map.
     let beach = painted(&folder, &["sand"], &[("0,0", square(1, |_, _, _| 255))]);
     let with_beach = |cover| detail(&folder, &bare, cover, &beach).get_pixel(10, 10).0;
     assert_eq!(with_beach(false), [0, 0, 0, 255]);
