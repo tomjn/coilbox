@@ -1132,6 +1132,7 @@ describe("what is painted", () => {
       strokes: {
         ...{ order: ["sand"], paint: { "0,0": A, "1,1": B } },
         rulesOff: { "1,0": C },
+        featuresOff: { "0,1": B },
       },
     };
     m.strokes.set(A, square(3, 100));
@@ -1157,6 +1158,7 @@ describe("what is painted", () => {
       expect(saved().strokes).toEqual({
         ...{ order: ["sand"], paint: { "2,0": A, "3,1": B } },
         rulesOff: { "3,0": C },
+        featuresOff: { "2,1": B },
       }),
     );
     const texture = "/m/.ground/coilbox-ground-1024x1024.png";
@@ -1188,7 +1190,7 @@ describe("what is painted", () => {
     m.writeStrokes.mockImplementation(
       async (asked: Record<string, Record<string, string>>) =>
         Object.fromEntries(
-          ["heights", "paint", "rulesOff"].map((of) => [
+          ["heights", "paint", "rulesOff", "featuresOff"].map((of) => [
             of,
             Object.fromEntries(
               Object.entries(asked[of] ?? {}).map(([key, text]) => {
@@ -1215,6 +1217,7 @@ describe("what is painted", () => {
           ...{ "3,0": "paint 124: 100", "2,1": "paint 122: 200" },
         },
         rulesOff: { "1,0": C, "2,0": "rulesOff 120: 50" },
+        featuresOff: { "0,1": B, "3,1": "featuresOff 122: 200" },
       }),
     );
     expect(m.writeStrokes).toHaveBeenCalledTimes(1);

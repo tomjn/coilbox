@@ -1,13 +1,13 @@
 import { useLingui } from "@lingui/react/macro";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PAINT_SHAPES } from "../../brushShapes";
-import { RULES } from "../../mapDoc";
 import { BrushShapeFields, BrushSizeFields } from "./BrushShapeFields";
 import { MaterialList } from "./MaterialList";
 import type { MapToolPanelProps } from "./mapTools";
 import { type PaintWay, usePaintTool } from "./paintToolContext";
 import { ruleName } from "./ruleText";
 import { TOGGLE } from "./ToolButtons";
+import { KEPT_RULES } from "./usePaintToolState";
 
 /** The Paint tool's panel (issue #7360): what the brush does, its shape, its size and its
  *  strength, and the material that it lays down or the rule that it keeps off. */
@@ -54,15 +54,15 @@ export function PaintToolPanel({ doc }: MapToolPanelProps) {
           variant="outline"
           size="sm"
           spacing={1}
-          className="w-full"
+          className="grid w-full grid-cols-2"
           aria-label={t`Rule`}
           value={tool.rule}
           onValueChange={(value) => {
-            const rule = RULES.find((name) => name === value);
+            const rule = KEPT_RULES.find((name) => name === value);
             if (rule) tool.setRule(rule);
           }}
         >
-          {RULES.map((name) => (
+          {KEPT_RULES.map((name) => (
             <ToggleGroupItem
               key={name}
               value={name}

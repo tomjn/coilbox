@@ -4,7 +4,13 @@
  * shader (`materialShader.ts`) and Compile in Rust, each for the colours of the ground.
  */
 
-import { PAINT_SQUARE, PAINT_STEP, type Painted, PLANE } from "./groundPaint";
+import {
+  PAINT_SQUARE,
+  PAINT_STEP,
+  type Painted,
+  type PaintSquares,
+  PLANE,
+} from "./groundPaint";
 import { type AutoGround, type MapPatch, OWN_GROUND, RULES } from "./mapDoc";
 import { fadeShare } from "./patchArt";
 import type { Heights } from "./playability";
@@ -175,4 +181,10 @@ function squareAt(squares: Painted["squares"], x: number, z: number) {
   if (!square) return null;
   const at = (row % PAINT_SQUARE) * PAINT_SQUARE + (column % PAINT_SQUARE);
   return { square, at };
+}
+
+/** How much there is at a place of the first plane of these squares, from 0 to 1. */
+export function amountAt(squares: PaintSquares, x: number, z: number): number {
+  const found = squareAt(squares, x, z);
+  return found ? found.square[found.at] / 255 : 0;
 }

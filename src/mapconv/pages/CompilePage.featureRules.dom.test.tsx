@@ -23,9 +23,11 @@ import {
   vi,
 } from "vitest";
 import type { MadeFeatures } from "../featureRules";
+import { PLANE } from "../groundPaint";
 import type { MapDoc, MapFeature } from "../mapDoc";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
+import type { PaintBrush } from "./components/usePaintBrush";
 
 const m = vi.hoisted(() => ({
   draft: {} as Record<string, unknown>,
@@ -40,6 +42,9 @@ const m = vi.hoisted(() => ({
   /** Set to hold the rules up until it is called. */
   hold: null as null | Promise<void>,
   fail: null as null | string,
+  brush: null as null | PaintBrush,
+  readStrokes: vi.fn(),
+  writeStrokes: vi.fn(),
 }));
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
@@ -68,6 +73,8 @@ vi.mock("../bindings", () => ({
   mcProjectTiles: async () => ({ sets: [] }),
   mcGroundTextures: async () => ({ layers: [], closeUp: null, foreign: [] }),
   mcGroundWeights: async () => ({ distribution: "", detailNormals: "" }),
+  mcReadStrokes: m.readStrokes,
+  mcWriteStrokes: m.writeStrokes,
   mcCleanStrokes: async () => ({ removed: [] }),
   mcCleanPatches: async () => ({ removed: [] }),
   mcCleanMaterials: async () => ({ removed: [] }),
@@ -124,6 +131,11 @@ vi.mock("@/downloads/config", () => ({
   useWriteRoot: () => ({ path: "/spring/maps" }),
 }));
 vi.mock("./components/MapPreview3D", () => ({ MapPreview3D: () => null }));
+vi.mock("./components/usePaintBrush", () => ({
+  usePaintBrush: (opts: PaintBrush) => {
+    m.brush = opts;
+  },
+}));
 vi.mock("./components/mapDetailTexture", () => ({
   useFolderDetailTexture: () => undefined,
   useFolderSplats: () => undefined,
@@ -340,6 +352,71 @@ it("gives the 3D view the same list after a change that moves nothing", async ()
     expect(section().getByRole("status").textContent).toContain("from"),
   );
   expect(shown()).toBe(before);
+});
+
+describe("Keep a rule off", () => {
+  const NAME = "a".repeat(64);
+  const radio = (name: string) =>
+    within(screen.getByRole("complementary")).getByRole<HTMLButtonElement>(
+      "radio",
+      { name },
+    );
+  const paint = () =>
+    fireEvent.click(screen.getByRole("button", { name: /^Paint$/ }));
+
+  it("has Features only with a rule, and clears an area of what the rules make", async () => {
+    await setup();
+    paint();
+    expect(radio("Keep a rule off").disabled).toBe(true);
+    cleanup();
+    await withRule();
+    m.writeStrokes.mockResolvedValue({ featuresOff: { "0,0": NAME } });
+    await setup();
+    const inside = () =>
+      shown().filter(({ x, z }) => x < 512 && z < 512).length;
+    await waitFor(() => expect(inside()).toBeGreaterThan(0));
+    const all = shown().length;
+    paint();
+    fireEvent.click(radio("Keep a rule off"));
+    expect(radio("Features").getAttribute("aria-checked")).toBe("true");
+    expect(radio("Slopes").disabled).toBe(true);
+    expect(m.brush).toMatchObject({ material: "features", alone: "add" });
+    expect(m.brush?.tint).toBeTruthy();
+    await waitFor(() => expect(m.brush?.active).toBe(true));
+    const amounts = new Map([["0,0", new Float32Array(PLANE).fill(1)]]);
+    const { material, alone } = m.brush as PaintBrush;
+    act(() => m.brush?.onStroke({ material, alone, amounts }));
+    await waitFor(() => expect(inside()).toBe(0));
+    expect(shown().length).toBeGreaterThan(0);
+    await waitFor(() =>
+      expect(doc().strokes).toEqual({ featuresOff: { "0,0": NAME } }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: /^Undo$/ }));
+    await waitFor(() => expect(shown()).toHaveLength(all));
+    expect(doc()).not.toHaveProperty("strokes");
+  });
+
+  it("stops Compile where a square of it cannot be read", async () => {
+    await withRule({ strokes: { featuresOff: { "0,0": NAME } } });
+    m.readStrokes.mockResolvedValue({
+      ...{ file: "", squares: [] },
+      damaged: [{ of: "featuresOff", key: "0,0", why: "it is not there" }],
+    });
+    await setup();
+    const why = /Automatic features are kept off cannot be read/;
+    expect(await section().findByText(why)).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: /^Problems/ }));
+    const list = await screen.findByRole("dialog");
+    // Once.
+    expect(within(list).getByText(why)).toBeTruthy();
+    fireEvent.keyDown(list, { key: "Escape" });
+    await waitFor(() => expect(isOff()).toBe(false));
+    fireEvent.click(compile());
+    await waitFor(() =>
+      expect(screen.getAllByText(why).length).toBeGreaterThan(1),
+    );
+    expect(m.compile).not.toHaveBeenCalled();
+  });
 });
 
 describe("Compile", () => {

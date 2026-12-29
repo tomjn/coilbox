@@ -254,6 +254,7 @@ import { hasPatchHeights, patchesOf, raisePatches } from "../patchEdits";
 import { type Heights, heightsOf } from "../playability";
 import { pointFeatures } from "../pointKinds";
 import {
+  featuresFaultText,
   groundFaultText,
   type Problem,
   type ProblemPlace,
@@ -438,6 +439,7 @@ import { useExtractorChoice } from "./components/useExtractorChoice";
 import { useFeatureToolState } from "./components/useFeatureToolState";
 import { useGroundMapSwitches } from "./components/useGroundMapSwitches";
 import { useGroundPreview } from "./components/useGroundPreview";
+import { useKeptOffTint } from "./components/useKeptOffTint";
 import { useMeasureTool } from "./components/useMeasureTool";
 import { useMetalLayer } from "./components/useMetalLayer";
 import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
@@ -445,6 +447,7 @@ import { useNewMapView } from "./components/useNewMapView";
 import {
   brushMaterial,
   FIRST_CHOICE,
+  isOnFeatures,
   type PaintChoice,
   usePaintToolState,
 } from "./components/usePaintToolState";
@@ -3072,6 +3075,15 @@ export default function CompilePage() {
     materials,
     whyNot: groundWhyNot,
   });
+  const hasRules = (mapDoc.doc.featureRules?.length ?? 0) > 0;
+  const keptOffTint = useKeptOffTint(
+    sceneHandle,
+    tool.id === "paint" && hasRules && isOnFeatures(paintChoice, rules)
+      ? sculpted.featuresOff
+      : null,
+    textureInfo?.width ?? 0,
+    textureInfo?.height ?? 0,
+  );
   const paintTool = usePaintToolState({
     handle: sceneHandle,
     active: tool.id === "paint" && mapDoc.ready,
@@ -3084,6 +3096,8 @@ export default function CompilePage() {
     material: paintMaterial,
     materials,
     rules,
+    hasFeatureRules: hasRules,
+    tint: keptOffTint,
     ground: sculpted,
     landforms: mapDoc.doc.landforms,
     whyNot: materials.whyNot,
@@ -3238,7 +3252,8 @@ export default function CompilePage() {
     heights: sourceHeights.heights,
     waits:
       (raised && raisedNow !== raisedStill) ||
-      !(sculpted.ready && sculpted.paintReady && sculpted.rulesReady) ||
+      !(sculpted.ready && sculpted.paintReady) ||
+      !(sculpted.rulesReady && sculpted.featuresReady) ||
       (groundWhyNot === null && !sourceHeights.heights && !sourceHeights.error),
     ground: {
       ...{ cover: coverOf(mapDoc.doc)?.id, rules, rulesOff, floorIsPainted },
@@ -3246,6 +3261,7 @@ export default function CompilePage() {
       ...{ landforms: ownLandformPaint.current, paint: painted },
     },
     roads: mapDoc.doc.landforms ?? NO_ROADS,
+    off: sculpted.featuresOff,
     metal: savedSpots.length > 0 ? savedSpots : metalSpots,
     starts: placedStarts,
     placed: mapDoc.doc.features,
@@ -3259,7 +3275,10 @@ export default function CompilePage() {
   // Compile would write the features of the land before.
   const compileWaits = pageWaits || (featuresFromDoc !== false && ruled.busy);
   const canRun = compileWhyNot === undefined && !compileWaits;
-  const hasRules = (mapDoc.doc.featureRules?.length ?? 0) > 0;
+  // Without those squares the features would stand where the author wants none.
+  const offFault = hasRules
+    ? featuresFaultText(sculpted.featuresDamaged)
+    : null;
   /** Why the rules make nothing, though they should. */
   const ruledWhyNot = !hasRules
     ? null
@@ -3267,7 +3286,7 @@ export default function CompilePage() {
       ? t`The rules of Automatic features make more features than the engine has room for, which is ${formatNumber(MOST_FEATURES)} on a map. Raise the Spacing of one or lower its Density.`
       : ruled.error !== null
         ? t`The automatic features could not be worked out: ${ruled.error}`
-        : null;
+        : offFault;
   const rulesOpen =
     settings.open && openSections.includes("autoFeatures") && mapDoc.ready;
   const features = useCompileFeatures({
@@ -3332,6 +3351,7 @@ export default function CompilePage() {
       heights: sculpted.damaged,
       paint: sculpted.paintDamaged,
       rulesOff: sculpted.rulesDamaged,
+      featuresOff: sculpted.featuresDamaged,
     });
     if (fault) {
       make.setError(fault);
@@ -4246,6 +4266,7 @@ export default function CompilePage() {
     strokeFaults: sculpted.damaged,
     paintFaults: sculpted.paintDamaged,
     rulesFaults: sculpted.rulesDamaged,
+    featuresFaults: sculpted.featuresDamaged,
     joins: tileTool.joins,
     looks: lookMismatch,
     crossed,
@@ -4264,7 +4285,11 @@ export default function CompilePage() {
   useEffect(() => setSpotFaults(foundFaults), [foundFaults]);
   // An error turns Package and Publish off. What is missing for a compile does not,
   // as a map compiled before can still be packaged.
-  const ruleProblem = ruledWhyNot ?? (hasRules ? groundWhyNot : null);
+  const ruleProblem =
+    // It is listed with the other squares.
+    ruledWhyNot === offFault && offFault
+      ? null
+      : (ruledWhyNot ?? (hasRules ? groundWhyNot : null));
   const found: Problem[] = [
     ...(ruleProblem
       ? [

@@ -472,17 +472,19 @@ describe("Make symmetric", () => {
       strokes: {
         ...{ order: ["sand"], paint: { "0,0": PAINT } },
         rulesOff: { "0,0": OFF },
+        featuresOff: { "0,0": OFF },
       },
     });
     m.readStrokes.mockImplementation(async (asked: object) => ({
       ...{ file: "strokes.bin", damaged: [] },
-      squares: ["paint", "rulesOff"]
+      squares: ["paint", "rulesOff", "featuresOff"]
         .filter((of) => of in asked)
         .map((of) => ({ of, key: "0,0", bytes: PLANE })),
     }));
-    const squares = new Uint8Array(2 * PLANE);
+    const squares = new Uint8Array(3 * PLANE);
     squares[0] = 100;
     squares[PLANE] = 200;
+    squares[2 * PLANE] = 50;
     // The kept side is all under water.
     const sea = new Uint16Array(129 * 129);
     vi.stubGlobal("fetch", async (url: string) => ({
@@ -522,6 +524,7 @@ describe("Make symmetric", () => {
     m.write.mockResolvedValue({
       ...{ heights: {}, paint: { "1,0": NEW_PAINT } },
       rulesOff: { "1,0": NEW_OFF },
+      featuresOff: { "1,0": NEW_PAINT },
     });
     fireEvent.click(button("Keep"));
     await waitFor(() =>
@@ -529,17 +532,21 @@ describe("Make symmetric", () => {
         order: ["sand"],
         paint: { "0,0": PAINT, "1,0": NEW_PAINT },
         rulesOff: { "0,0": OFF, "1,0": NEW_OFF },
+        featuresOff: { "0,0": OFF, "1,0": NEW_PAINT },
       }),
     );
     expect(m.write).toHaveBeenCalledTimes(1);
     const [asked] = m.write.mock.calls[0];
-    expect(Object.keys(asked)).toEqual(["folder", "paint", "rulesOff"]);
+    expect(Object.keys(asked)).toEqual([
+      ...["folder", "paint", "rulesOff", "featuresOff"],
+    ]);
     expect(Object.keys(asked.paint)).toEqual(["1,0"]);
     fireEvent.click(button("Undo"));
     await waitFor(() =>
       expect(saved()?.strokes).toEqual({
         ...{ order: ["sand"], paint: { "0,0": PAINT } },
         rulesOff: { "0,0": OFF },
+        featuresOff: { "0,0": OFF },
       }),
     );
   });

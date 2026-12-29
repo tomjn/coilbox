@@ -1813,7 +1813,7 @@ export type Squares = Record<string, string>;
 export type PlacedStrokes = Strokes;
 
 /** The kinds of squares in `.strokes/`. */
-export type StrokeKind = "heights" | "paint" | "rulesOff";
+export type StrokeKind = "heights" | "paint" | "rulesOff" | "featuresOff";
 
 /** Write squares of a project's folder and answer their names. Each has its values as base64.
  *  A square with nothing in it has no file and answers null. */

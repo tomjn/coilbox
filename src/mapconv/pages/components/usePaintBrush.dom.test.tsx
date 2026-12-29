@@ -8,9 +8,11 @@ import * as THREE from "three";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
 import {
+  featuresOffAs,
   NO_PAINT,
   type Painted,
   type PaintMoves,
+  PLANE,
   withPaint,
 } from "../../groundPaint";
 import {
@@ -239,4 +241,23 @@ it("gives up a stroke that waits when the ground, the material or the tool is an
     expect(onStroke).not.toHaveBeenCalled();
     hook.unmount();
   }
+});
+
+it("draws on the tint in place of the ground where it has one", () => {
+  const tint = { show: vi.fn(), drop: vi.fn() };
+  const { send, show, drop, onStroke } = mount({
+    ...{ tint, alone: "add", material: "features" },
+    painted: featuresOffAs(new Map()),
+  });
+  send("pointerdown", 100, 100);
+  frame();
+  expect(tint.show).toHaveBeenCalled();
+  const [squares] = tint.show.mock.calls[0];
+  expect(squares.get("0,0")).toHaveLength(PLANE);
+  send("pointerup", 100, 100);
+  expect(onStroke.mock.calls[0][0]).toMatchObject({
+    ...{ material: "features", alone: "add" },
+  });
+  expect(show).not.toHaveBeenCalled();
+  expect(drop).not.toHaveBeenCalled();
 });
