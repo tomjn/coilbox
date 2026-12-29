@@ -12,8 +12,8 @@ import {
   sidesOf,
 } from "./mirrorPlaced";
 import { copiedArea, symmetryCopies } from "./placedCopies";
-import { isRing } from "./symmetry";
-import { newIds, type TileWorld, withTiles } from "./tileEdits";
+import { copiesTiles, isLine, isRing, type Symmetry } from "./symmetry";
+import { isWithin, newIds, type TileWorld, withTiles } from "./tileEdits";
 import { fillTiles } from "./tileFill";
 import { sides, type TileWay, UNTURNED, wayFields } from "./tileTurn";
 
@@ -24,6 +24,14 @@ function along(side: number, size: number, even: boolean) {
   if (!even) return { count: least, from: 0 };
   const count = least + (least % 2);
   return { count, from: (side - count * size) / 2 };
+}
+
+/** The symmetry of a Fill. A tile has no copies in a ring or across a line that is not at a
+ *  multiple of 45 degrees. A line along the map is one of the two plain mirrors. */
+function ofFill(symmetry: Symmetry) {
+  if (isRing(symmetry) || !copiesTiles(symmetry)) return "none";
+  if (symmetry === "line0") return "eastWest";
+  return symmetry === "line90" ? "northSouth" : symmetry;
 }
 
 /**
@@ -50,9 +58,7 @@ export function fillMap(
   if (tiles.length === 0) return doc;
   const id = newIds(doc);
   const { width, height } = world;
-  // A tile has no copies in a ring.
-  const { symmetry: own = "none" } = world;
-  const symmetry = isRing(own) ? "none" : own;
+  const symmetry = ofFill(world.symmetry ?? "none");
   const { sizeX, sizeZ } = sides(tiles[0], way);
   const copies = symmetryCopies(symmetry, width, height);
   const isEven = copies.length > 0;
@@ -64,28 +70,39 @@ export function fillMap(
     sizeX,
     sizeZ,
   });
-  const rule: KeepRule = {
-    symmetry,
-    keep: sidesOf(symmetry)[0],
-    worldWidth: width,
-    worldHeight: height,
-  };
+  const map = { worldWidth: width, worldHeight: height };
+  const rule: KeepRule = isLine(symmetry)
+    ? { symmetry, side: 0, ...map }
+    : { symmetry, keep: sidesOf(symmetry)[0], ...map };
+  /** Whether an area is one of the places of the Fill, which can hang over the edge. */
+  const isPlace = ({ x, z }: { x: number; z: number }) =>
+    isWithin(
+      { x: x - across.from, z: z - down.from, sizeX, sizeZ },
+      across.count * sizeX,
+      down.count * sizeZ,
+    );
   // A tile that is not square does not fit the same rows once it has a quarter turn.
   const fits =
     sizeX === sizeZ || copies.every((copy) => copy.way.turn % 2 === 0);
   const chosen = fillTiles(tiles, way, across.count, down.count, edges, {
     isKept: (n) => {
       if (copies.length === 0 || !fits) return true;
-      const { x, z } = areaOf(n);
-      return keptSide({ x: x + sizeX / 2, z: z + sizeZ / 2 }, rule);
+      const area = areaOf(n);
+      const { x, z } = area;
+      return (
+        keptSide({ x: x + sizeX / 2, z: z + sizeZ / 2 }, rule) ||
+        // Past the end of a diagonal line, nothing comes from the other side.
+        !copies.some((copy) => isPlace(copiedArea(area, copy)))
+      );
     },
     copiesOf: (n) =>
       fits
-        ? copies.map((copy) => {
-            const { x, z } = copiedArea(areaOf(n), copy);
-            const column = (x - across.from) / sizeX;
-            const row = (z - down.from) / sizeZ;
-            return { at: row * across.count + column, way: copy.way };
+        ? copies.flatMap((copy) => {
+            const area = copiedArea(areaOf(n), copy);
+            if (!isPlace(area)) return [];
+            const column = (area.x - across.from) / sizeX;
+            const row = (area.z - down.from) / sizeZ;
+            return [{ at: row * across.count + column, way: copy.way }];
           })
         : [],
   });

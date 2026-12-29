@@ -69,7 +69,7 @@ export function MakeSymmetricFields({
         {make.busy === "preview" && <Loader2 className="animate-spin" />}
         <Trans>Make symmetric</Trans>
       </Button>
-      {slices !== null && (
+      {make.keepsTiles && (
         <p className="text-sm text-muted-foreground">
           <Trans>Terrain tiles stay as they are.</Trans>
         </p>

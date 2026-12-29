@@ -11,7 +11,12 @@ import type { MapScene3D } from "@/lib/mapScene";
 import { mcCopyTile, type TileEdges, type TileInfo } from "../../bindings";
 import { fillMap } from "../../fillMap";
 import type { MapDoc, MapPoint, PlacedTile } from "../../mapDoc";
-import { copyFolds, isRing, type Symmetry } from "../../symmetry";
+import {
+  copiesTiles,
+  copyFolds,
+  isLeftOut,
+  type Symmetry,
+} from "../../symmetry";
 import { DEFAULT_BLEND } from "../../tileBlend";
 import type { CutMap } from "../../tileCut";
 import {
@@ -398,14 +403,20 @@ export function useTileToolState({
       joins.flatMap((join) => join.sides.filter((side) => side.fit === fit));
     const marked = opening ? round(opening) : [];
     // Where a tile that is placed on the marked square gets its copies.
-    const folds = isRing(symmetry)
-      ? []
-      : copyFolds(symmetry, worldWidth, worldHeight);
+    const folds = copiesTiles(symmetry)
+      ? copyFolds(symmetry, worldWidth, worldHeight)
+      : [];
+    const isOff = (at: MapPoint) =>
+      isLeftOut(at, symmetry, worldWidth, worldHeight);
     const copies = folds
       .map((fold) =>
         marked.map(({ from, to }) => ({ from: fold(from), to: fold(to) })),
       )
-      .filter((lines) => !sameSquare(lines, marked));
+      .filter(
+        (lines) =>
+          !sameSquare(lines, marked) &&
+          !lines.some(({ from, to }) => isOff(from) || isOff(to)),
+      );
     return [
       // Blending smooths these over.
       { mark: "nearly", lines: blend === 0 ? of("nearly") : [] },

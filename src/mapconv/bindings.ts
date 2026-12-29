@@ -1668,11 +1668,14 @@ export type MirrorKeep =
   | "northWest"
   | "southEast";
 
-/** The symmetry to apply and the side whose content stays, or for a ring its number of slices
- *  and the one that stays, clockwise from north and from 0. */
+/** The symmetry to apply and the side whose content stays. For a ring it is its number of
+ *  slices and the one that stays, clockwise from north and from 0. For a mirror line at any
+ *  angle it is that angle, in degrees clockwise from north and below 180, and the side that
+ *  stays: 0 to the left of the line as it goes from the middle, and 1 to its right. */
 export type MirrorImageRule =
   | { symmetry: string; keep: MirrorKeep }
-  | { sides: number; slice: number };
+  | { sides: number; slice: number }
+  | { line: number; side: 0 | 1 };
 
 /** Which image of a run is being mirrored. */
 export interface MirrorProgress {

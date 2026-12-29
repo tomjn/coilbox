@@ -1,5 +1,6 @@
 /**
- * How many copies a ring leaves out because they would be outside the map (issue #7371).
+ * How many copies a ring (issue #7371) or a line (issue #7372) leaves out because they would
+ * be outside the map.
  * The document does not say which things are copies of each other. Two that are would have
  * their missing copies in the same places, so each place counts once.
  */
@@ -9,8 +10,7 @@ import { landformsOf, middleOf } from "./landformEdits";
 import type { MapDoc, MapPoint } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
 import { everyCopyOf } from "./patchEdits";
-import { near, SAME_PLACE } from "./placedEdits";
-import { copyFolds, isLeftOut, isRing } from "./symmetry";
+import { copyFolds, isAnyAngle, isLeftOut, near, SAME_PLACE } from "./symmetry";
 
 /** Counts places, each once. They are sorted into squares of one elmo, because a map can
  *  have thousands of trees. */
@@ -65,7 +65,7 @@ function alikeLists(doc: MapDoc): MapPoint[][] {
 
 export function leftOutCopies(doc: MapDoc, rule: MirrorRule): number {
   const { symmetry, worldWidth: w, worldHeight: h } = rule;
-  if (!isRing(symmetry) || w <= 0 || h <= 0) return 0;
+  if (!isAnyAngle(symmetry) || w <= 0 || h <= 0) return 0;
   const folds = copyFolds(symmetry, w, h);
   let count = 0;
   const countPlaces = (places: MapPoint[]) => {

@@ -21,10 +21,9 @@ import {
   copiesAt,
   deleteThing,
   type ListEdit,
-  near,
   placeThing,
 } from "./placedEdits";
-import type { Symmetry } from "./symmetry";
+import { near, type Symmetry } from "./symmetry";
 
 /** The map's size and the symmetry the tool mirrors across. `on` is the
  *  "Mirror what I place" switch: off, no spot has copies. */

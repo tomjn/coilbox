@@ -9,8 +9,8 @@ import type { NamedSymmetry } from "./symmetry";
 
 /** How a tile lies: mirrored from west to east, if it is, and then turned. */
 export interface TileWay {
-  /** Quarter turns clockwise, seen from above with north up, from 0 to 3. A ring turns what
-   *  is not a tile by parts of one too. */
+  /** Quarter turns clockwise, seen from above with north up, from 0 to 3. A ring
+   *  and a line turn what is not a tile by parts of one too. */
   turn: number;
   mirror: boolean;
 }
@@ -24,7 +24,7 @@ export const WEST_TO_EAST: TileWay = { turn: 0, mirror: true };
 export const NORTH_TO_SOUTH: TileWay = { turn: 2, mirror: true };
 
 /** What each kind of symmetry does to a tile, for each copy that `copyFolds` makes and in
- *  the same order. Those of a ring are its `ringWays`. */
+ *  the same order. Those of a ring or a line are its `anyAngleWays`. */
 export const SYMMETRY_WAYS: Record<NamedSymmetry, readonly TileWay[]> = {
   none: [],
   eastWest: [WEST_TO_EAST],

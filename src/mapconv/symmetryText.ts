@@ -3,7 +3,10 @@
 import { t } from "@lingui/core/macro";
 import type { MirrorKeep } from "./bindings";
 import {
+  isLine,
   isRing,
+  type Line,
+  lineAngle,
   type NamedSymmetry,
   ringSides,
   type Symmetry,
@@ -12,6 +15,7 @@ import {
 /** The kind's name in the Symmetry section's picker. */
 export function symmetryLabel(symmetry: Symmetry): string {
   if (isRing(symmetry)) return t`Ring`;
+  if (isLine(symmetry)) return t`Mirror at an angle`;
   switch (symmetry) {
     case "none":
       return t`None`;
@@ -36,6 +40,8 @@ export function symmetryLabel(symmetry: Symmetry): string {
 export function symmetryNote(symmetry: Symmetry): string {
   const sides = ringSides(symmetry);
   if (sides !== null) return t`Ring: ${sides} sides`;
+  const angle = lineAngle(symmetry);
+  if (angle !== null) return t`Mirror: at ${angle}°`;
   switch (symmetry as NamedSymmetry) {
     case "none":
       return "";
@@ -54,6 +60,19 @@ export function symmetryNote(symmetry: Symmetry): string {
     case "quarterTurn":
       return t`Quarter turn`;
   }
+}
+
+/** The names of the two sides of a line, 0 and then 1 of `LineSide`, by the compass direction
+ *  nearest to square on to it. */
+export function lineSides(line: Line): readonly [MirrorKeep, MirrorKeep] {
+  const pairs: [MirrorKeep, MirrorKeep][] = [
+    ["west", "east"],
+    ["northWest", "southEast"],
+    ["north", "south"],
+    ["northEast", "southWest"],
+    ["east", "west"],
+  ];
+  return pairs[Math.round((lineAngle(line) ?? 0) / 45)];
 }
 
 /** A side, half or quarter Make symmetric can keep. */
