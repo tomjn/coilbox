@@ -382,9 +382,21 @@ pub(crate) fn write_png(
     depth: png::BitDepth,
     fill: impl FnMut(u32, &mut [u8]) -> Result<(), String>,
 ) -> Result<(), String> {
+    write_png_with(path, png::Compression::default(), size, colour, depth, fill)
+}
+
+/// [`write_png`] with another balance of time and file size.
+pub(crate) fn write_png_with(
+    path: &Path,
+    compression: png::Compression,
+    size: (u32, u32),
+    colour: png::ColorType,
+    depth: png::BitDepth,
+    fill: impl FnMut(u32, &mut [u8]) -> Result<(), String>,
+) -> Result<(), String> {
     let fail = |e: std::io::Error| format!("could not write {}: {e}", path.display());
     let (partial, file) = coilbox_portable::new_beside(path).map_err(fail)?;
-    encode_png(path, file, size, colour, depth, fill)
+    encode_png_with(path, file, compression, size, colour, depth, fill)
         .and_then(|()| std::fs::rename(&partial, path).map_err(fail))
         .inspect_err(|_| {
             let _ = std::fs::remove_file(&partial);
@@ -395,6 +407,19 @@ pub(crate) fn write_png(
 pub(crate) fn encode_png(
     path: &Path,
     file: impl Write,
+    size: (u32, u32),
+    colour: png::ColorType,
+    depth: png::BitDepth,
+    fill: impl FnMut(u32, &mut [u8]) -> Result<(), String>,
+) -> Result<(), String> {
+    let compression = png::Compression::default();
+    encode_png_with(path, file, compression, size, colour, depth, fill)
+}
+
+fn encode_png_with(
+    path: &Path,
+    file: impl Write,
+    compression: png::Compression,
     (width, height): (u32, u32),
     colour: png::ColorType,
     depth: png::BitDepth,
@@ -406,6 +431,7 @@ pub(crate) fn encode_png(
     let mut encoder = png::Encoder::new(&mut out, width, height);
     encoder.set_color(colour);
     encoder.set_depth(depth);
+    encoder.set_compression(compression);
     let bytes = colour.samples()
         * if depth == png::BitDepth::Sixteen {
             2
