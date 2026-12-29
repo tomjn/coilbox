@@ -14,12 +14,12 @@ Mapping tools is hidden until you turn it on. Open Settings, then General, and u
 4. Leave Width and Height at 8, and Ground height at 100.
 5. Select Create project.
 
-The map opens as flat ground in the 3D view, which is called the stage. The buttons down the left side are the tools, and the panel on the right holds the settings. Hold the pointer over a button to see its name.
+The map opens as flat ground in the 3D view, which is called the stage. The buttons down the left side are the tools, and the panel on the right holds the settings, with those of the chosen tool at the top. Hold the pointer over a button to see its name.
 
 ## 2. Cover the ground and set the symmetry
 
-1. Open Materials in the panel. Under Cover the whole map, choose Grass.
-2. Open Symmetry and select Left to right. Leave Mirror what I place turned on.
+1. Open Materials in the panel, below Ground texture. Open the list under Cover the whole map and choose Grass.
+2. Open Symmetry, near the top of the panel, and select Left to right. Leave Mirror what I place turned on.
 
 A dashed line shows the middle of the map. From now on you work on the left half, and coilbox does the same on the right.
 
@@ -27,11 +27,7 @@ A dashed line shows the middle of the map. From now on you work on the left half
 
 The line at the bottom left of the stage gives the place under the pointer. x goes from 0 at the left edge to 4096 at the right, and z from 0 at the top to 4096 at the bottom. This guide uses those numbers to say where things go. Where you only click or drag, 50 more or less makes no difference.
 
-<!--
-Picture: /screenshots/sculpt-and-paint/01-start.jpg
-Alt text: The flat map covered in grass, seen from above, with a dashed line down the middle and Left to right chosen under Symmetry.
-Shows: Select tool on, Look from above on. Symmetry open in the panel, Materials closed. Nothing sculpted yet. The whole map in view.
--->
+![The flat map covered in grass, seen from above, with a dashed line down the middle and Left to right chosen under Symmetry.](/screenshots/sculpt-and-paint/01-start.jpg)
 
 ## 3. Raise a hill
 
@@ -41,35 +37,29 @@ Shows: Select tool on, Look from above on. Symmetry open in the panel, Materials
 4. Type 500 in Radius and 50 in Strength. Press Enter after each number you type.
 5. Put the pointer at x 1000, z 1000. Hold the left mouse button down for about a second, and let go.
 
-The hill rises for as long as you hold the button, and so does its copy. To make both exactly as high as in this guide, use Level:
+The hill rises for as long as you hold the button, and so does its copy. The height at the bottom left changes when you let go and move the pointer. To make both hills exactly as high as in this guide, use Level:
 
 6. Select Level, and type 260 in Height.
-7. Hold the button down at the same place for about three seconds.
+7. Put the pointer at x 1000, z 1000 again. The hill under it is higher now, so the numbers may have changed although you did not move. Hold the button down for about three seconds.
 
 The top is now flat at 260 elmos, 160 above the ground round it. An elmo is the engine's unit of length. Point at the hill and read its height at the bottom left.
 
+To see the cliffs, select Look from above again, which tilts the view. With the Select tool on, drag to turn it. Before you go on, select Look from above once more.
+
 If a stroke goes wrong, select Undo at the top of the tools. One stroke is one step.
 
-<!--
-Picture: /screenshots/sculpt-and-paint/02-hill.jpg
-Alt text: Two flat hills with cliffs of rock, one on each side of the map, and the Sculpt panel with Level, Mesa and a Height of 260.
-Shows: Sculpt tool on, with Level chosen and its panel at the top. Look from above off, the camera tilted from the south so that the cliffs show. The whole map in view.
--->
+![Two flat hills with cliffs of rock, one on each side of the map, and the Sculpt panel with Level, Mesa and a Height of 260.](/screenshots/sculpt-and-paint/02-hill.jpg)
 
 ## 4. Dig a lake
 
 1. Select Lower, and choose Round in the list of shapes.
-2. Type 700 in Radius and 10 in Strength.
+2. Type 1000 in Radius and 7 in Strength.
 3. Put the pointer on the dashed line in the middle of the map, at x 2048, z 2048. Hold the button for about three seconds, and let go.
-4. Point at the middle of the lake. Its height should be between -160 and -60. If it is higher, hold the button there a little longer. If it is lower, undo and try again.
+4. Move the pointer a little and read the height at the middle of the lake. It should be between -160 and -60. If it is higher, hold the button there a little longer. If it is lower, undo and try again.
 
 Water stands at height 0, so the ground below that is under water. This lake is too deep for tanks.
 
-<!--
-Picture: /screenshots/sculpt-and-paint/03-lake.jpg
-Alt text: A round lake in the middle of the map, with sand along its shore and a hill on each side.
-Shows: Sculpt tool on, with Lower and Round chosen. Camera tilted from the south, the lake in the middle and both hills behind it in view. Water shown.
--->
+![A round lake in the middle of the map, with sand along its shore and a hill on each side.](/screenshots/sculpt-and-paint/03-lake.jpg)
 
 ## 5. Cut a ramp up the hill
 
@@ -82,18 +72,16 @@ The hill has cliffs all round, so nothing on the ground can get up yet.
 5. Under End, type 1000 in X, 1300 in Z and 260 in Height.
 6. Choose Soil in Material. Leave Side material at None.
 
-To see where units can go, select Passable above the stage and pick a kind of unit beside it. You need a game installed for that. The cliffs are coloured and the ramp is not. Select Passable again to turn it off.
+To see where units can go, select Passable above the stage. Then select the arrow beside it and pick a tank. You need a game installed for that, and the list has the names that game uses, such as MTANK3 in Beyond All Reason. The cliffs are coloured and the ramp is not. The lake is coloured too, but the water hides it until you turn off Water at the top right of the stage.
 
-<!--
-Picture: /screenshots/sculpt-and-paint/04-ramp.jpg
-Alt text: The Passable layer on. The cliffs of the hill are coloured, with a clear gap where the ramp goes up, and the panel shows the ramp's Start and End.
-Shows: Ramp tool on, Ramp 1 selected, its fields in the panel. Passable on, with a tank as the kind of unit. Camera close to the left hill from the south, so that the ramp faces it.
--->
+Select Passable again to turn it off, and turn Water back on.
+
+![The Passable layer on. The cliffs of the hill are coloured, with a clear gap where the ramp goes up, and the panel shows the ramp's Start and End.](/screenshots/sculpt-and-paint/04-ramp.jpg)
 
 ## 6. Lay a road across the lake
 
 1. Select the Path tool.
-2. Click the ground near x 700, z 2700, then near x 1400, z 2048, and then in the middle of the lake at x 2048, z 2048.
+2. Click the ground near x 700, z 2700, then near x 1200, z 2048, and then in the middle of the lake at x 2048, z 2048.
 3. Press Enter to end the path. It stays selected, and its copy makes the other half of the road.
 4. In the panel, select Height of each point.
 5. Click the first point on the stage. Its fields show under Point 1. Type the numbers from this table, and do the same for the other two points.
@@ -101,7 +89,7 @@ Shows: Ramp tool on, Ramp 1 selected, its fields in the panel. Passable on, with
 | Point | X | Z | Height |
 |---|---|---|---|
 | 1 | 700 | 2700 | 100 |
-| 2 | 1400 | 2048 | 100 |
+| 2 | 1200 | 2048 | 100 |
 | 3 | 2048 | 2048 | 30 |
 
 6. Choose Soil in Material. Leave Width at 160 and Side slope width at 64.
@@ -110,33 +98,25 @@ The road runs down to the lake and crosses it 30 elmos above the water. Tanks ca
 
 A ramp or a path stays one that you can change. If you move it, the ground where it was goes back to how you sculpted it.
 
-<!--
-Picture: /screenshots/sculpt-and-paint/05-road.jpg
-Alt text: A road of soil from the left side of the map across the lake to the right side, with its three points on the stage and the numbers of the third in the panel.
-Shows: Path tool on, Path 1 selected with Point 3 chosen, Height of each point on and Soil in Material. Camera tilted from the south, the whole road in view.
--->
+![A road of soil from the left side of the map across the lake to the right side, with its three points on the stage and the numbers of the third in the panel.](/screenshots/sculpt-and-paint/05-road.jpg)
 
 ## 7. Change the rock and the sand
 
 You have not painted anything, yet the cliffs are rock, the shore is sand and the lake has a bed. Automatic ground does that by the shape of the land, and a new blank map has it on.
 
-1. Open Automatic ground in the panel. Slopes, Shore and Sea bed each have a switch and a material.
+1. Open Automatic ground in the panel. Slopes, Shore and Sea bed each have a tick box and a material.
 2. Under Shore, type 120 in On land and 40 in Greatest height. The beach gets wider.
 
 The rules follow the land. If you sculpt again, rock and sand move with it.
 
-<!--
-Picture: /screenshots/sculpt-and-paint/06-automatic-ground.jpg
-Alt text: The lake with a wide beach, rock on the sides of the road, and the Automatic ground section with 120 in On land and 40 in Greatest height.
-Shows: Select tool on. Automatic ground open in the panel with all three rules on. Camera close to the left shore of the lake and the road, low enough to see the rock beside the road.
--->
+![The lake with a wide beach, rock on the sides of the road, and the Automatic ground section with 120 in On land and 40 in Greatest height.](/screenshots/sculpt-and-paint/06-automatic-ground.jpg)
 
 ## 8. Paint by hand
 
 Paint goes over all that you have so far. Give each player's base ground of its own:
 
 1. Select the Paint tool. In the panel, select Paint and then Dry grass in the list of materials.
-2. Choose Round in the list of shapes. Type 400 in Radius and 100 in Strength.
+2. Choose Round in the list of shapes. Type 600 in Radius and 100 in Strength.
 3. Click once at x 600, z 2900.
 
 The paint covers the start of the road too. Take it away there:
@@ -147,15 +127,11 @@ The paint covers the start of the road too. Take it away there:
 
 Erase takes away only paint, so the road shows again.
 
-<!--
-Picture: /screenshots/sculpt-and-paint/07-paint.jpg
-Alt text: A round area of dry grass with the start of the road clear in it, and the Paint panel with Erase and Disc chosen.
-Shows: Paint tool on, with Erase and Disc chosen. Look from above on, zoomed in on the lower left of the map so that the painted area and the first part of the road are in view.
--->
+![A round area of dry grass with the start of the road clear in it, and the Paint panel with Erase and Disc chosen.](/screenshots/sculpt-and-paint/07-paint.jpg)
 
 ## 9. Add metal and start positions
 
-The symmetry is still on, so you place these for one player.
+The symmetry is still on, so you place these for one player. Select Look from above first if it is off.
 
 1. Open Metal in the panel, below the tool's own part. Set Maximum metal to 1 and Extractor radius to 100. Your game may want others.
 2. Select the Metal tool. Leave the amount in Metal at 2.
@@ -174,11 +150,9 @@ The symmetry is still on, so you place these for one player.
 5. Select Add start point and click inside the box at x 600, z 2900. Press Escape once to stop adding.
 6. Select Use the start points as start positions. The markers 1 and 2 appear on the map.
 
-<!--
-Picture: /screenshots/sculpt-and-paint/08-metal-and-starts.jpg
-Alt text: The finished map from above, with six metal spots on each side, a start box at the lower left and one at the lower right, and the markers 1 and 2.
-Shows: Start boxes tool on, the South west box selected. The Metal layer on. Look from above on, the whole map in view.
--->
+The metal spots are hidden while you use another tool. Select Metal above the stage to keep them in view.
+
+![The finished map with six metal spots on each side, a start box at the lower left and one at the lower right, and the markers 1 and 2.](/screenshots/sculpt-and-paint/08-metal-and-starts.jpg)
 
 ## 10. Compile the map
 
@@ -187,11 +161,7 @@ Shows: Start boxes tool on, the South west box selected. The Metal layer on. Loo
 
 Compile puts all your work into the map, and makes a heightmap and a ground picture of it in the project folder. You can still change everything you made. Compile again after a change.
 
-<!--
-Picture: /screenshots/sculpt-and-paint/09-compiled.jpg
-Alt text: The finished map on the stage, with its hills, ramps, road and lake, and the time of the compile at the left of the action bar.
-Shows: Select tool on, the output drawer closed, the run state saying that the map is compiled. All layers off. Camera tilted from the south, the whole map in view.
--->
+![The finished map on the stage, with its hills, ramps, road and lake, and the time of the compile at the left of the action bar.](/screenshots/sculpt-and-paint/09-compiled.jpg)
 
 ## Go on from here
 
