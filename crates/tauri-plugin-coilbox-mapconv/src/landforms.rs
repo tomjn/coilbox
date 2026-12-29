@@ -127,6 +127,17 @@ impl Landform {
         format!("{kind} {}", n + 1)
     }
 
+    /// Whether it is a path that leaves the ground, which is passed over.
+    fn leaves_ground(&self) -> bool {
+        matches!(
+            self.shape,
+            Shape::Path {
+                mode: Mode::None,
+                ..
+            }
+        )
+    }
+
     fn is_usable(&self) -> bool {
         let finite = |numbers: &[f64]| numbers.iter().all(|n| n.is_finite());
         let above = |n: f64| n.is_finite() && n > 0.0;
@@ -448,6 +459,15 @@ fn piece_box(piece: &Piece, reach: f64, within: Rect) -> Option<Rect> {
     )
 }
 
+/// Where in the list a landform is laid: a group is as one, at the place of the first of its
+/// members, also of one that does not reach the map.
+fn place(landforms: &[Landform], one: &Landform) -> Option<usize> {
+    landforms.iter().position(|other| match one.group {
+        Some(_) => other.group == one.group && !other.leaves_ground(),
+        None => std::ptr::eq(other, one),
+    })
+}
+
 /// The landforms that reach the map, from the bottom to the top. Those that would take
 /// minutes are refused.
 fn reaching<'a>(
@@ -675,10 +695,8 @@ impl Laid<'_> {
                             away,
                             along: piece.start + length * t,
                             span: piece.span,
-                            cross: joint.map_or_else(
-                                || dx * pz - dz * px,
-                                |(one, two)| joint_cross(one, two, at),
-                            ),
+                            cross: joint
+                                .map_or(dx * pz - dz * px, |(one, two)| joint_cross(one, two, at)),
                             end: if at_end { length } else { 0.0 },
                         };
                     }
@@ -713,7 +731,8 @@ pub(crate) fn lay(
         x1: columns,
         z1: rows,
     };
-    let laid = reaching(landforms, map, cancel)?;
+    let mut laid = reaching(landforms, map, cancel)?;
+    laid.sort_by_cached_key(|one| place(landforms, one.landform));
     if laid.is_empty() {
         return Ok(());
     }

@@ -336,3 +336,51 @@ fn how_long_a_path_across_a_32_by_32_map_takes() {
         println!("{name}: {:?}", started.elapsed());
     }
 }
+
+#[test]
+fn ground_added_beside_an_edge_gets_a_path_that_crosses_it_once() {
+    let (folder, _) = project();
+    // Across the east edge of the map, 1024 elmos along.
+    let across = json!([path(&[(900.0, 80.0), (1200.0, 80.0)], "change", 30.0)]);
+    let grown = |landforms: &Value| {
+        let map: crate::resize::Map = serde_json::from_value(json!({
+            "folder": folder, "texture": folder.join("texture.png"),
+            "heightmap": folder.join("heightmap.png"), "minHeight": -200, "maxHeight": 200,
+            "noclamp": true,
+            "patches": { "folder": folder, "patches": [], "landforms": landforms },
+        }))
+        .unwrap();
+        let change = serde_json::from_value(json!({
+            "add": { "west": 0, "east": 2, "north": 0, "south": 0 },
+            "ground": {
+                "west": { "height": 0, "colour": [1, 1, 1] },
+                "east": { "height": 90, "colour": [1, 1, 1] },
+                "north": { "height": 0, "colour": [1, 1, 1] },
+                "south": { "height": 0, "colour": [1, 1, 1] },
+            },
+            "ease": 256, "others": {},
+        }))
+        .unwrap();
+        let out = crate::resize::write(&map, &change, &Cancel::default(), &|_| {}).unwrap();
+        let words = image::open(&out.files[&crate::resize::Kind::Heightmap])
+            .unwrap()
+            .into_luma16();
+        let size = (words.width() as usize, words.height() as usize);
+        (words.into_raw(), size, (out.min_height, out.max_height))
+    };
+    let (plain, plain_size, plain_range) = grown(&json!([]));
+    let (under, size, range) = grown(&across);
+    // With the path deleted there is no trace of it on the new ground.
+    assert_eq!((size, range), (plain_size, plain_range));
+    assert_eq!(under, plain);
+    // What Compile then makes of it has the amount once.
+    let mut words = under.clone();
+    lay(&read(across), &mut words, size, range, &Cancel::default()).unwrap();
+    for x in [127, 129, 140] {
+        let at = 10 * size.0 + x;
+        near(
+            height_of(words[at], range) - height_of(under[at], range),
+            30.0,
+        );
+    }
+}

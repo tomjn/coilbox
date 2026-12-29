@@ -1355,8 +1355,8 @@ fn make_output(folder: &Path) -> Result<(), String> {
     project_files::make_folder(root, folder)
 }
 
-/// Writes the level heightmap of sculpted ground, or of ramps and paths, that has none, in the project's `folder`,
-/// and answers its path.
+/// Writes the level heightmap of sculpted ground, or of ramps and paths, that has none, in
+/// the project's `folder`, and answers its path.
 fn level_ground(opts: &CompileOpts, folder: &str, cwd: &Path) -> Result<String, String> {
     if opts.minh.is_none() {
         return Err(
