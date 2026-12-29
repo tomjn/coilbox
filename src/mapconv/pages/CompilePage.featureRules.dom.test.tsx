@@ -980,6 +980,41 @@ describe("Compile", () => {
     );
   });
 
+  it("waits for the starts each time mapinfo.lua is read again", async () => {
+    await withRule();
+    m.startRows = null;
+    m.info = { form: { startPositions: [{ x: 512, z: 512 }] } };
+    await setup();
+    await waitFor(() => expect(isOff()).toBe(false));
+    const before = shown();
+    expect(before.length).toBeGreaterThan(5);
+    let read = () => {};
+    const hold = new Promise<void>((resolve) => {
+      read = resolve;
+    });
+    m.info = { form: { startPositions: [{ x: 300, z: 300 }] }, hold };
+    m.look.mockResolvedValueOnce(true);
+    fireEvent.focus(window);
+    await act(async () => {});
+    await act(async () => {});
+    // The files have been looked at, and the file is still being read.
+    expect(isOff()).toBe(true);
+    expect(shown()).toEqual(before);
+    fireEvent.click(compile());
+    await act(async () => {});
+    expect(m.compile).not.toHaveBeenCalled();
+    await act(async () => read());
+    await waitFor(() => expect(isOff()).toBe(false));
+    fireEvent.click(compile());
+    await waitFor(() => expect(m.compile).toHaveBeenCalled());
+    expect(m.starts).toEqual([{ x: 300, z: 300 }]);
+    const near = ({ x, z }: MapFeature) => Math.hypot(x - 300, z - 300) < 256;
+    expect(m.written.at(-1)?.length).toBeGreaterThan(5);
+    expect(m.written.at(-1)?.filter((one) => near(one as MapFeature))).toEqual(
+      [],
+    );
+  });
+
   it("gets what it did before in a project with no rule", async () => {
     await setup();
     await waitFor(() => expect(isOff()).toBe(false));

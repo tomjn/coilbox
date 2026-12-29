@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::archive::archive_root;
 use crate::resize::Named;
@@ -34,6 +34,13 @@ enum Written {
 #[derive(Deserialize)]
 struct Record {
     written: Written,
+}
+
+/// All that a record of [`note_marked`] says.
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Noted {
+    written: String,
 }
 
 /// Deletes those pictures from the project in `folder`, with their records, and answers their
@@ -88,7 +95,8 @@ pub fn clean(folder: &Path, named: &[String]) -> Result<Vec<String>, String> {
 /// it was. [`clean`] deletes it, because only that is told what other projects name.
 ///
 /// It does nothing once `ground_pass.rs` has drawn here, because a picture that came later is
-/// the author's.
+/// the author's. It does nothing either where the record's name is taken by a file that is not
+/// one, which is the author's too.
 ///
 /// # Errors
 ///
@@ -100,9 +108,16 @@ pub fn note_marked(folder: &Path) -> Result<(), String> {
     if !is_file || folder.join(ground_pass::RECORD_FILE).exists() {
         return Ok(());
     }
+    let record = folder.join(record);
+    if record.symlink_metadata().is_ok() {
+        let bytes = std::fs::read(&record).unwrap_or_default();
+        if serde_json::from_slice::<Noted>(&bytes).is_err() {
+            return Ok(());
+        }
+    }
     let written = ground_pass::stamp(&path)?;
-    let json = serde_json::json!({ "written": written }).to_string();
-    project_files::write(archive_root(folder), &folder.join(record), json)
+    let json = serde_json::to_string(&Noted { written }).map_err(|e| e.to_string())?;
+    project_files::write(archive_root(folder), &record, json)
 }
 
 #[cfg(test)]
@@ -175,6 +190,33 @@ mod tests {
         assert_eq!(left(&folder), [ground_pass::RECORD_FILE, picture]);
     }
 
+    #[test]
+    fn a_file_of_the_authors_with_the_name_of_the_record_stays() {
+        let (picture, record) = MARKED;
+        for theirs in [
+            r#"{ "size": 512 }"#,
+            r#"{ "written": "by me", "size": 512 }"#,
+            "not JSON",
+            "",
+        ] {
+            let folder = temp_dir("old-ground-record");
+            std::fs::write(folder.join(picture), "marked").unwrap();
+            std::fs::write(folder.join(record), theirs).unwrap();
+            note_marked(&folder).unwrap();
+            clean(&folder, &[]).unwrap();
+            let left = std::fs::read_to_string(folder.join(record)).unwrap();
+            assert_eq!(left, theirs);
+            assert!(folder.join(picture).is_file());
+        }
+        // Our own is written again for a picture that has changed since.
+        let folder = temp_dir("old-ground-record");
+        std::fs::write(folder.join(picture), "marked").unwrap();
+        note_marked(&folder).unwrap();
+        std::fs::write(folder.join(picture), "marked by an earlier version").unwrap();
+        note_marked(&folder).unwrap();
+        assert_eq!(clean(&folder, &[]).unwrap(), [picture, record]);
+    }
+
     /// An author can have carried on from what coilbox wrote, or have given their own ground one
     /// of these names.
     #[test]
@@ -205,6 +247,20 @@ mod tests {
             std::fs::remove_file(folder.join(record)).unwrap();
             clean(&folder, &[]).unwrap();
             assert!(folder.join(picture).is_file(), "{picture}");
+        }
+    }
+
+    #[test]
+    fn the_page_is_told_of_every_file_that_went() {
+        let folder = project();
+        let removed = crate::clean_ground(&folder, &[], &[]).unwrap();
+        assert_eq!(removed.len(), 10);
+        for (picture, record) in RECORDED {
+            for name in [picture, record] {
+                let path = folder.join(name);
+                assert!(!path.exists());
+                assert!(removed.contains(&path.to_string_lossy().into_owned()));
+            }
         }
     }
 

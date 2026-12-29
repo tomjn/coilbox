@@ -397,16 +397,31 @@ fn the_rules_go_by_the_finished_heights_and_lie_under_what_is_placed() {
             patches,
             ..made(materials(&folder))
         };
-        picture(run(&folder, made).unwrap().maintexture)
+        run(&folder, made).unwrap()
     };
     let own = picture(folder.join("texture.png"));
-    assert!(run(None, None) == own);
-    let whole = run(Some(placed), Some(patches));
+    assert!(picture(run(None, None).maintexture) == own);
+    let out = run(Some(placed), Some(patches));
+    let whole = picture(&out.maintexture);
     assert_eq!(whole.get_pixel(560, 704), own.get_pixel(560, 704));
     assert_eq!(whole.get_pixel(704, 704).0, COLOURS[0].1);
     assert_eq!(whole.get_pixel(704, 640).0, [250, 0, 250]);
-    // On the tile, which is as steep.
+    // On the tile, which is as steep. The rules lay rock there, and the tile goes over it.
     assert_eq!(whole.get_pixel(200, 300).0, [7, 7, 7]);
+    let size = own.dimensions();
+    let words = crate::heightmap::read(Path::new(&out.heightmap.unwrap()), size).unwrap();
+    let range = (out.minh.unwrap(), out.maxh.unwrap());
+    let heights = crate::ground_pass::MapHeights::new(words.into_raw(), range, size);
+    let materials = materials(&folder);
+    let rules = crate::material_ground::Covered {
+        materials: &materials,
+        heights: Some(&heights),
+    };
+    let mut under = crate::ground_picture::Ground::new(own.clone().into());
+    crate::ground_pass::Layer::draw(&rules, &mut under, &Cancel::default()).unwrap();
+    let under = RgbImage::from_raw(size.0, size.1, under.pixels.to_vec()).unwrap();
+    assert_eq!(under.get_pixel(200, 300).0, COLOURS[0].1);
+    assert_eq!(under.get_pixel(560, 704), own.get_pixel(560, 704));
 }
 
 #[test]

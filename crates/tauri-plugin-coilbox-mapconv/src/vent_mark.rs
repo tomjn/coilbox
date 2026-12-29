@@ -60,6 +60,15 @@ pub struct Stamp {
     pub paint: Option<Paint>,
 }
 
+impl Stamp {
+    /// Its pictures.
+    pub fn files(&self) -> impl Iterator<Item = PathBuf> + '_ {
+        let folder = Path::new(&self.folder);
+        let marks = self.marks.iter().map(|mark| folder.join(&mark.picture));
+        self.picture.iter().map(PathBuf::from).chain(marks)
+    }
+}
+
 /// The picture as the 3D view draws it.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -281,13 +290,16 @@ pub(crate) fn stamp<P: Pixel<Subpixel = u8>>(
 ) {
     // Worked out on the map. From the corner of a part, a half could be rounded the other way.
     let (left, top) = corner(picture.dimensions(), at);
-    let (left, top) = (left - i64::from(origin.0), top - i64::from(origin.1));
+    // A mark can be further away than there are numbers for.
+    let on_part = |first: i64, origin: u32, pixel: u32| {
+        let at = first
+            .checked_sub(origin.into())?
+            .checked_add(pixel.into())?;
+        u32::try_from(at).ok()
+    };
     for (px, py, over) in picture.enumerate_pixels() {
         let alpha = u16::from(over[3]);
-        let (Ok(x), Ok(y)) = (
-            u32::try_from(left + i64::from(px)),
-            u32::try_from(top + i64::from(py)),
-        ) else {
+        let (Some(x), Some(y)) = (on_part(left, origin.0, px), on_part(top, origin.1, py)) else {
             continue;
         };
         if alpha == 0 || x >= texture.width() || y >= texture.height() {
@@ -618,6 +630,17 @@ mod tests {
         let at = Vent { x: 0.5, z: 0.5 };
         stamp(&mut texture, (0, 0), &picture, at, None, None);
         assert_eq!(texture.get_pixel(0, 0).0, [51, 204, 0]);
+    }
+
+    #[test]
+    fn a_mark_that_is_too_far_away_for_a_number_is_left_out() {
+        let picture = RgbaImage::from_pixel(2, 2, Rgba([255, 0, 0, 255]));
+        for far in [-1e300, 1e300] {
+            let mut texture = RgbImage::from_pixel(4, 4, Rgb(GREEN));
+            let at = Vent { x: far, z: far };
+            stamp(&mut texture, (128, 128), &picture, at, None, None);
+            assert!(texture.pixels().all(|pixel| pixel.0 == GREEN));
+        }
     }
 
     #[test]

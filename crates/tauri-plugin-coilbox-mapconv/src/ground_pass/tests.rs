@@ -457,6 +457,68 @@ fn the_picture_that_is_written_is_refused_as_the_authors_own() {
     assert!(error.contains("Choose your own file"), "{error}");
 }
 
+/// Any of them would be gone after the compile.
+#[test]
+fn no_file_that_the_map_is_made_from_is_written_over() {
+    let folder = scene::project(false);
+    let marks = Scene::new(&folder).marks;
+    let own = fs::read(folder.join("heightmap.png")).unwrap();
+    fs::write(folder.join(GROUND_FILE), &own).unwrap();
+    let marked = || Made {
+        vent_mark: serde_json::from_value(marks.clone()).unwrap(),
+        ..crate::mip_levels::tests::nothing()
+    };
+    let run = |opts: &Value, made| {
+        let opts = serde_json::from_value(opts.clone()).unwrap();
+        prepare(opts, made, &folder, &Cancel::default())
+    };
+    let refused = |what: &str, opts: &Value, made| {
+        let error = run(opts, made).expect_err(what);
+        assert!(error.contains("Choose your own file"), "{what}: {error}");
+        assert!(fs::read(folder.join(GROUND_FILE)).unwrap() == own, "{what}");
+    };
+    let opts = json!({
+        "maintexture": "texture.png", "outSuffix": "m", "heightmap": "heightmap.png",
+        "minh": 0, "maxh": 100,
+    });
+    let names = [
+        "heightmap",
+        "metalmap",
+        "typemap",
+        "minimap",
+        "vegmap",
+        "shinemap",
+        "features",
+        "mip1",
+        "mip2",
+        "mip3",
+    ];
+    for name in names {
+        let mut opts = opts.clone();
+        opts[name] = json!(GROUND_FILE);
+        refused(name, &opts, marked());
+    }
+
+    let mut vent = marked();
+    let path = folder.join(GROUND_FILE).to_string_lossy().into_owned();
+    vent.vent_mark.as_mut().unwrap().picture = Some(path);
+    refused("the picture for vents", &opts, vent);
+    let patch = json!({
+        "folder": folder,
+        "patches": [{ "name": "P", "picture": GROUND_FILE, "x": 500, "z": 500, "sizeX": 40,
+                      "sizeZ": 40, "angle": 0, "blend": 0 }],
+    });
+    let mut patched = marked();
+    patched.patches = Some(serde_json::from_value(patch).unwrap());
+    refused("the picture of a patch", &opts, patched);
+
+    // Nothing is written there for a map with nothing on its ground.
+    let mut bare = opts.clone();
+    bare["heightmap"] = json!(GROUND_FILE);
+    run(&bare, crate::mip_levels::tests::nothing()).unwrap();
+    assert!(fs::read(folder.join(GROUND_FILE)).unwrap() == own);
+}
+
 #[cfg(unix)]
 #[test]
 fn a_link_where_the_ground_is_written_is_replaced() {
