@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { type DependencyList, useEffect, useState } from "react";
 import * as THREE from "three";
 import type { MapScene3D } from "@/lib/mapScene";
 import {
@@ -8,7 +8,6 @@ import {
   type ShownMaterials,
 } from "../../materialLayers";
 import { materialLie } from "../../materialShader";
-import { useTextures } from "./useTextures";
 
 /** The side of the picture of a cover's mean colour. No map has more squares than that. */
 const MEAN = 256;
@@ -42,6 +41,25 @@ function plain([r, g, b]: number[]): THREE.CanvasTexture {
 }
 
 /**
+ * What `make` makes, and again when `deps` change. Until there is another one the last stays,
+ * so that the ground is never drawn without it in between. Each is freed once nothing shows it.
+ */
+function useKept<T extends { dispose: () => void }>(
+  make: () => T | null,
+  deps: DependencyList,
+): T | null {
+  const [kept, setKept] = useState<T | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the caller names what its own `make` reads
+  useEffect(() => setKept(make()), deps);
+  useEffect(() => {
+    if (!kept) return;
+    // After the effects that give the scene the next one.
+    return () => queueMicrotask(() => kept.dispose());
+  }, [kept]);
+  return kept;
+}
+
+/**
  * Covers the 3D view's ground as Compile does. The shader draws the cover. The answer is for
  * the ground's picture under it, which shows at the edge of a terrain tile, where the two are
  * mixed, and tells the colour of the sea: the cover's mean colour, or null for the author's.
@@ -53,30 +71,28 @@ export function useMaterialLayer(
   const pictures = materials?.pictures;
   const cover = materials?.cover ?? 0;
   const renderer = stage?.handle.renderer;
-  const made = useTextures(
-    (keep) => {
-      if (!pictures || !renderer) return null;
-      const layers = pictures.map(({ image }) => layerPixels(image));
-      const most = renderer.capabilities.getMaxAnisotropy();
-      return {
-        map: keep(layerTexture(layers, most)),
-        under: keep(plain(meanColour(layers[cover]))),
-      };
-    },
-    [pictures, cover, renderer],
-  );
-  const one = materials?.list[cover];
-  const picture = pictures?.[cover];
-  const { tileSize, angle } = one ?? {};
+  const made = useKept(() => {
+    if (!pictures || !renderer) return null;
+    const layers = pictures.map(({ image }) => layerPixels(image));
+    const map = layerTexture(layers, renderer.capabilities.getMaxAnisotropy());
+    const under = plain(meanColour(layers[cover]));
+    const dispose = () => {
+      map.dispose();
+      under.dispose();
+    };
+    return { pictures, cover, map, under, dispose };
+  }, [pictures, cover, renderer]);
+  const { tileSize, angle } = materials?.list[cover] ?? {};
   useEffect(() => {
-    if (!stage || !made || !picture) return;
-    if (tileSize === undefined || angle === undefined) return;
-    const lie = materialLie({ tileSize, angle }, picture);
+    if (!stage) return;
+    if (!pictures || tileSize === undefined || angle === undefined) {
+      stage.setCover(null);
+      return;
+    }
+    // Until the new pictures are ready the ground stays as it is.
+    if (made?.pictures !== pictures || made.cover !== cover) return;
+    const lie = materialLie({ tileSize, angle }, pictures[cover]);
     stage.setCover({ map: made.map, layer: cover, lie });
-  }, [stage, made, picture, cover, tileSize, angle]);
-  useEffect(() => {
-    if (!stage || !made) return;
-    return () => stage.setCover(null);
-  }, [stage, made]);
-  return made?.under ?? null;
+  }, [stage, made, pictures, cover, tileSize, angle]);
+  return pictures ? (made?.under ?? null) : null;
 }
