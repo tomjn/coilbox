@@ -82,6 +82,48 @@ const key = (name: string, repeat = false) => {
   return event;
 };
 
+describe("a point of a path", () => {
+  /** Close up, where 32 elmos are 40 pixels. */
+  const close = (opts: Partial<PathEditing>) => {
+    const { dom, camera } = topDownView();
+    camera.position.y = 0.97;
+    camera.updateMatrixWorld(true);
+    const controls = { enabled: true };
+    const handle = {
+      ...{ renderer: { domElement: dom }, camera, controls, scale: SCALE },
+    } as unknown as MapScene3D;
+    const points = [512, 900].map((x) => ({ x, z: 512, height: 0 }));
+    renderHook(() =>
+      usePathEditing({
+        ...{ handle, active: true, worldWidth: WORLD, worldHeight: WORLD },
+        ...{ heights, paths: [{ ...path("a", 512), points }], selected: "a" },
+        ...{ adding: false, last: null, ...calls, ...opts },
+      }),
+    );
+    dom.dispatchEvent(pointer("pointerdown", 80, 50));
+    dom.dispatchEvent(pointer("pointerup", 80, 50));
+  };
+
+  it("is taken anywhere on its disc close up", () => {
+    close({});
+    expect(calls.onSelect).toHaveBeenCalledWith("a", 0);
+    expect(calls.onInsert).not.toHaveBeenCalled();
+    close({ adding: true, last: { x: 512, z: 512 } });
+    expect(calls.onFinish).toHaveBeenCalledTimes(1);
+    expect(calls.onAdd).not.toHaveBeenCalled();
+  });
+
+  it("selects its path from 14 pixels away", () => {
+    const thin = { ...path("a", 400), width: 10 };
+    const { dom } = mount({ paths: [thin] });
+    const at = [pixel(800) + 13, pixel(400)] as const;
+    dom.dispatchEvent(pointer("pointerdown", ...at));
+    dom.dispatchEvent(pointer("pointerup", ...at));
+    expect(calls.onSelect).toHaveBeenCalledWith("a", null);
+    expect(calls.onAdd).not.toHaveBeenCalled();
+  });
+});
+
 describe("a click", () => {
   it("on bare ground starts a path, or lets go of the selected one", () => {
     mount().click(300, 800);

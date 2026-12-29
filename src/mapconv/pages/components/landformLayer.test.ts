@@ -4,8 +4,12 @@ import * as THREE from "three";
 import { expect, it, vi } from "vitest";
 
 import type { MapScene3D } from "@/lib/mapScene";
-import type { Ramp } from "../../mapDoc";
-import { createLandformLayer, LANDFORM_ROOT_NAME } from "./landformLayer";
+import type { Path, Ramp } from "../../mapDoc";
+import {
+  createLandformLayer,
+  LANDFORM_ROOT_NAME,
+  type PathMarks,
+} from "./landformLayer";
 
 const SCALE = 0.01;
 /** The pixels of the view, from top to bottom. */
@@ -16,15 +20,27 @@ const RAMP: Ramp = {
   to: { x: 624, z: 512, height: 0 },
 };
 
+const PATH: Path = {
+  ...{ id: "p", kind: "path", curved: false, mode: "change", width: 160 },
+  ...{ side: 0, amount: 0, height: 0 },
+  points: [400, 512, 624].map((x) => ({ x, z: 512, height: 0 })),
+  rough: { strength: 0, size: 64, seed: 1 },
+};
+
 /** The radius of each disc in pixels, seen from straight above. */
-function radii(away: number) {
+function radii(
+  away: number,
+  ...[one, marks]: [Ramp | Path, PathMarks?] | [undefined?]
+) {
   const handle = {
     scene: new THREE.Scene(),
     renderer: { getSize: (v: THREE.Vector2) => v.set(VIEW, VIEW) },
     scale: SCALE,
     render: vi.fn(),
   } as unknown as MapScene3D;
-  createLandformLayer(handle, 1024, 1024).draw(RAMP, [], () => 0);
+  createLandformLayer(handle, 1024, 1024).draw(
+    ...[one ?? RAMP, [], () => 0, marks],
+  );
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 5000);
   camera.up.set(0, 0, -1);
   camera.position.set(0, away, 0);
@@ -58,4 +74,11 @@ it("are 32 elmos close up, and 6 pixels from far away", () => {
   for (const radius of close)
     expect(radius).toBeCloseTo(32 * SCALE * pixels, 0);
   for (const radius of radii(500)) expect(radius).toBeCloseTo(6, 1);
+});
+
+it("are at the points of a path too, where the chosen one is larger", () => {
+  const whole = (all: number[]) => all.map(Math.round).sort((a, b) => a - b);
+  expect(whole(radii(500, PATH, { chosen: 1 }))).toEqual([6, 6, 9]);
+  // The last one hangs on the pointer.
+  expect(whole(radii(500, PATH, { hanging: true }))).toEqual([6, 6, 6]);
 });
