@@ -583,6 +583,50 @@ describe("Compile", () => {
     await waitFor(() => expect(isOff()).toBe(false));
   });
 
+  describe("while it waits for the rules", () => {
+    const cancel = () => screen.queryByRole("button", { name: /^Cancel$/ });
+    /** Starts one that finds the heightmap changed. */
+    const start = async () => {
+      await onLowLand();
+      await setup();
+      await waitFor(() => expect(isOff()).toBe(false));
+      m.look.mockImplementationOnce(async () => {
+        setLand({ reading: true });
+        return true;
+      });
+      fireEvent.click(compile());
+      await act(async () => {});
+      await act(async () => {});
+      expect(cancel()).toBeTruthy();
+    };
+    const read = async () => {
+      act(() => setLand({ reading: false }));
+      await act(async () => {});
+    };
+
+    it("stops with Cancel, and can be started again", async () => {
+      await start();
+      await act(async () => fireEvent.click(cancel() as HTMLElement));
+      expect(cancel()).toBeNull();
+      await read();
+      await waitFor(() => expect(isOff()).toBe(false));
+      expect(m.compile).not.toHaveBeenCalled();
+      expect(m.written).toEqual([]);
+      fireEvent.click(compile());
+      await waitFor(() => expect(m.compile).toHaveBeenCalledTimes(1));
+    });
+
+    it("stops when the page is left, and the next project is not compiling", async () => {
+      await start();
+      cleanup();
+      await setup();
+      expect(cancel()).toBeNull();
+      await read();
+      await waitFor(() => expect(isOff()).toBe(false));
+      expect(m.compile).not.toHaveBeenCalled();
+    });
+  });
+
   it("is off while the files are looked at after coilbox gets the focus", async () => {
     await withRule();
     await setup();

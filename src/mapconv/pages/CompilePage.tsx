@@ -858,8 +858,21 @@ export default function CompilePage() {
   }
 
   const runIdRef = useRef<string | null>(null);
-  /** Compiles that wait until the rules of Automatic features are worked out. */
-  const afterRules = useRef<(() => void)[]>([]);
+  /** The compile that has not begun yet. `go` ends its wait for the rules of Automatic
+   *  features, which only an open page works out. */
+  const waitingRun = useRef<{
+    forRules: boolean;
+    stopped: boolean;
+    go: () => void;
+  } | null>(null);
+  /** Answers whether there was one to stop. */
+  const stopWaitingRun = () => {
+    const wait = waitingRun.current;
+    if (!wait) return false;
+    wait.stopped = true;
+    wait.go();
+    return true;
+  };
   const logEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -1191,7 +1204,7 @@ export default function CompilePage() {
     };
   }
 
-  /** Compiles the map. Resolves to null when it failed. */
+  /** Compiles the map. Resolves to null when it failed or was stopped. */
   async function run(): Promise<Compiled | null> {
     setTest((s) => (s.state === "running" ? s : { state: "idle" }));
     setPublish((s) => (s.state === "running" ? s : { state: "idle" }));
@@ -1241,18 +1254,20 @@ export default function CompilePage() {
     runIdRef.current = runId;
     const onLog = new Channel<LogLine>();
     onLog.onmessage = (line) => setLogLines((prev) => [...prev, line]);
+    const wait = { forRules: hasRules, stopped: false, go: () => {} };
+    waitingRun.current = wait;
     // A picture changed since it was read is read again for the view and the checks.
     const changed = await refreshImages();
-    if (!hasRules) return build(runId, onLog);
-    if (changed) filesChanged();
+    if (hasRules && changed) filesChanged();
     // The rules make other features of it, and those are of a later render than this one.
-    await new Promise<void>((resolve) => {
-      afterRules.current.push(resolve);
-      setAsked((n) => n + 1);
-    });
-    if (folderNow.current === docFolder)
-      return latestBuild.current(runId, onLog);
-    // Another project was opened meanwhile.
+    if (hasRules && !wait.stopped)
+      await new Promise<void>((resolve) => {
+        wait.go = resolve;
+        setAsked((n) => n + 1);
+      });
+    waitingRun.current = null;
+    if (!wait.stopped)
+      return (hasRules ? latestBuild.current : build)(runId, onLog);
     setRunning(false);
     runIdRef.current = null;
     return null;
@@ -1945,6 +1960,8 @@ export default function CompilePage() {
   }
 
   async function cancel() {
+    // Rust knows of a run once it has begun.
+    if (stopWaitingRun()) return;
     if (runIdRef.current) {
       try {
         await mcCancel({ runId: runIdRef.current });
@@ -3315,8 +3332,16 @@ export default function CompilePage() {
   latestBuild.current = build;
   const [, setAsked] = useState(0);
   useEffect(() => {
-    if (!ruled.busy) for (const go of afterRules.current.splice(0)) go();
+    if (!ruled.busy) waitingRun.current?.go();
   });
+  // Nothing works them out once the page is left, which opening another project does as well.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the page is left
+  useEffect(
+    () => () => {
+      if (waitingRun.current?.forRules) stopWaitingRun();
+    },
+    [],
+  );
   // All that stands on the map. What edits features goes by those of the document alone.
   const allFeatures = useMemo(
     () => [...mapDoc.doc.features, ...ruled.all],
