@@ -36002,7 +36002,7 @@ msgstr ""
 msgid "Patches, the top one first"
 msgstr ""
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/landformEdits.ts
 msgid "Path {number}"
 msgstr ""
 
@@ -37856,7 +37856,7 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr ""
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/landformEdits.ts
 msgid "Ramp {number}"
 msgstr ""
 

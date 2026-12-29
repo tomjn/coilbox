@@ -44373,7 +44373,7 @@ msgstr "Le patch richiedono le dimensioni dell’immagine del terreno, che non �
 msgid "Patches, the top one first"
 msgstr "Patch, dalla più alta"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Path {number}"
 msgstr "Percorso {number}"
@@ -46654,7 +46654,7 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "Rampa"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Ramp {number}"
 msgstr "Rampa {number}"

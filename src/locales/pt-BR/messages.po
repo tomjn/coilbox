@@ -44373,7 +44373,7 @@ msgstr "Os retalhos precisam do tamanho da imagem do solo, que não foi lido."
 msgid "Patches, the top one first"
 msgstr "Retalhos, o de cima primeiro"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Path {number}"
 msgstr "Caminho {number}"
@@ -46654,7 +46654,7 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "Rampa"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Ramp {number}"
 msgstr "Rampa {number}"

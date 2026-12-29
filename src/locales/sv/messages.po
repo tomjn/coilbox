@@ -44373,7 +44373,7 @@ msgstr "Lappar behöver markbildens storlek, som inte har lästs."
 msgid "Patches, the top one first"
 msgstr "Lappar, den översta först"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Path {number}"
 msgstr "Väg {number}"
@@ -46654,7 +46654,7 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "Ramp"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Ramp {number}"
 msgstr "Ramp {number}"

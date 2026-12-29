@@ -44373,7 +44373,7 @@ msgstr "Для латок потрібен розмір зображення ґ�
 msgid "Patches, the top one first"
 msgstr "Латки, спершу верхня"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Path {number}"
 msgstr "Шлях {number}"
@@ -46654,7 +46654,7 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "Пандус"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Ramp {number}"
 msgstr "Рампа {number}"

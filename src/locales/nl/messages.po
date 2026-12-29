@@ -44373,7 +44373,7 @@ msgstr "Patches vereisen de grootte van de grondafbeelding, en die is niet gelez
 msgid "Patches, the top one first"
 msgstr "Patches, de bovenste eerst"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Path {number}"
 msgstr "Pad {number}"
@@ -46654,7 +46654,7 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "Helling"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Ramp {number}"
 msgstr "Helling {number}"

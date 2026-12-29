@@ -36003,7 +36003,7 @@ msgstr "Patches need the size of the ground picture, which has not been read."
 msgid "Patches, the top one first"
 msgstr "Patches, the top one first"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/landformEdits.ts
 msgid "Path {number}"
 msgstr "Path {number}"
 
@@ -37857,7 +37857,7 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "Ramp"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/landformEdits.ts
 msgid "Ramp {number}"
 msgstr "Ramp {number}"
 

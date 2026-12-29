@@ -15,6 +15,7 @@ import {
   middleOf,
   sameLandform,
   withLandforms,
+  withNames,
 } from "./landformEdits";
 import type {
   Landform,
@@ -277,6 +278,7 @@ function mirroredLandforms(
 ): Landform[] {
   const { symmetry, worldWidth: width, worldHeight: height } = rule;
   const next: Landform[] = [];
+  const fresh = new Set<string>();
   for (const one of landforms) {
     // A copy with its middle on the axis is on the kept side too.
     const isThere = next.some(
@@ -298,11 +300,14 @@ function mirroredLandforms(
             !used.has(other.id) &&
             sameLandform(other, copy),
         );
-        return known ?? { ...copy, group, id: crypto.randomUUID() };
+        if (known) return known;
+        const id = crypto.randomUUID();
+        fresh.add(id);
+        return { ...copy, group, id };
       }),
     );
   }
-  return next;
+  return withNames(next, ({ id }) => fresh.has(id));
 }
 
 /** The kept entries of `list` and the copies of each, as `copies` makes them. */

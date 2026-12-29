@@ -44373,7 +44373,7 @@ msgstr "Τα επιθέματα χρειάζονται το μέγεθος τη�
 msgid "Patches, the top one first"
 msgstr "Επιθέματα, με το επάνω πρώτο"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Path {number}"
 msgstr "Διαδρομή {number}"
@@ -46654,7 +46654,7 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "Ράμπα"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Ramp {number}"
 msgstr "Ράμπα {number}"

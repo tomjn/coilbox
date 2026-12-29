@@ -44373,7 +44373,7 @@ msgstr "贴片需要地面图的大小，但尚未读取。"
 msgid "Patches, the top one first"
 msgstr "贴片，最上层的在最前"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Path {number}"
 msgstr "路径 {number}"
@@ -46654,7 +46654,7 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "斜坡"
 
-#: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Ramp {number}"
 msgstr "坡道 {number}"

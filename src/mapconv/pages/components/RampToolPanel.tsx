@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { landformsOf } from "../../landformEdits";
+import { landformName, landformsOf } from "../../landformEdits";
 import type { MapToolPanelProps } from "./mapTools";
 import { useRampTool } from "./rampToolContext";
 import {
@@ -21,12 +21,9 @@ const round = (n: number) => String(Math.round(n * 100) / 100);
 export function RampToolPanel({ doc }: MapToolPanelProps) {
   const { t } = useLingui();
   const tool = useRampTool();
-  const list = landformsOf(doc).map((landform, n) => {
-    const number = n + 1;
-    const name =
-      landform.kind === "ramp" ? t`Ramp ${number}` : t`Path ${number}`;
-    return { landform, name };
-  });
+  const list = landformsOf(doc).map((landform, n) => ({
+    ...{ landform, name: landformName(landform, n) },
+  }));
   const chosen = list.find(({ landform }) => landform.id === tool.selected);
   const ramp = chosen?.landform.kind === "ramp" ? chosen.landform : null;
 
