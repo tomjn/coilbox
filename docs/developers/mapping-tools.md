@@ -270,7 +270,7 @@ Coilbox keeps what you sculpt and paint in `.strokes/` in the project folder, wh
 
 #### Weather
 
-Weather makes smooth hills look natural. Rain cuts gullies into the slopes and carries the soil down. The soil comes to rest at the foot, as low aprons where the gullies come out. Soil that runs into water, onto a terrain tile or off the map is lost. Raise a few rough hills first, then weather them.
+Weather makes smooth hills look natural. Rain cuts gullies into the slopes and carries the soil down. The soil comes to rest at the foot, as low aprons where the gullies come out. Soil that runs into water, onto metal, onto a terrain tile or off the map is lost. Raise a few rough hills first, then weather them.
 
 - With the brush, hold the mouse button down on a hill. The ground stops at its natural depth, however long you hold the button. Press again to wear it further. A brush as large as the hill is enough, because the soil runs on past the edge of the brush.
 - To do the whole map at once, set the Strength above Weather the whole map and select it. The 3D view shows a preview, and you can still change the Strength. Select Keep or Cancel in the bar at the bottom. Keep is one step for undo. Choosing another tool drops the preview, and so does any change of the ground.
@@ -280,14 +280,17 @@ The same ground always gets the same gullies.
 Some ground keeps its shape:
 
 - Ground under water stays as it is, and the waterline does not move.
+- Metal does not wear. It counts where at least half of the ground shows the Metal material, whether from the cover, a rule of [Automatic ground](#automatic-ground), a ramp, a path or paint. A picture of your own always wears, whatever it shows.
 - Terrain tiles keep their own heights, and ramps and paths stay on top.
 - Ground of up to 22.5 degrees never gets steeper than that, which a hovercraft with the engine's default `maxSlope` of 15 can climb. Steeper ground can get steeper still. The flat top of a cliff stays flat.
 
 Weathering can close a way up a hill. After you select Keep, look at the [Passable](#layers) layer for each kind of unit that has to get up there, whatever it can climb. A unit that climbs more than 22.5 degrees may use ground that got too steep for it. One that climbs less can lose gentle ground too. To open the way again, add a [ramp](#ramps) or undo.
 
-With Mirror what I place on, every side gets the same gullies. On a map whose sides differ, they are those of the side that wears most, so they can run across a slope on the others. Turn Mirror what I place off to weather such a map.
+With Mirror what I place on, every side gets the same gullies. On a map whose sides differ, they are those of the side that wears most, so they can run across a slope on the others. Metal on one side still keeps its shape there. If that is the side that wears most, the ground at the same place on the others keeps its shape too. Turn Mirror what I place off to weather such a map.
 
-Coilbox works out the weathering each time the ground changes, and a stroke starts only once that is done. The panel shows when it is at work. A 32 by 32 map can take half a minute if all of it is rough. More strokes of Weather do not have to wait for that.
+Where all the land is metal or terrain tiles, Weather the whole map is off, the panel says why and the brush does nothing.
+
+Coilbox works out the weathering each time the ground changes, and on a map with metal also when its materials or paint change. A stroke starts only once that is done. The panel shows when it is at work. A 32 by 32 map can take half a minute if all of it is rough. More strokes of Weather do not have to wait for that.
 
 #### Brush shapes
 
@@ -751,7 +754,11 @@ Select a material in the list to change it:
 
 - Tile size is how many elmos of ground the picture's width covers. One pixel of the ground picture is one elmo, so a picture 512 pixels wide is sharpest at 512.
 - Angle turns it clockwise, in degrees, as seen from above with north up.
-- Ground detail is the kind of detail that goes with it: rock, pebbles, ground or shore. It counts where the material covers the map, is painted, or is that of a ramp or path.
+- Ground detail is the kind of detail that goes with it: rock, pebbles, ground, shore or none. It counts wherever the material shows. Metal has none, so its plates stay plain.
+
+Shore has small stones, which suit a beach. A whole map of them would show that they repeat. So a material with Shore that covers the map gets Ground instead.
+
+The Ground detail is grass, sand or snow. Coilbox picks it by the colour of the material that covers the map, or of your ground picture without one.
 
 The first picture always starts at the north west corner of the map. If you add ground at the west or the north side, the pattern moves on your old ground.
 

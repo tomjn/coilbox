@@ -13433,6 +13433,11 @@ msgstr "Alle innstillinger"
 msgid "All tags"
 msgstr "Alle etiketter"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "All the land is metal or terrain tiles, which do not wear."
+msgstr "Alt land er metall eller terrengfliser, som ikke eroderes."
+
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
 msgid "All types"

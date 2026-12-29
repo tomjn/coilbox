@@ -1,4 +1,7 @@
 import { beforeAll, describe, expect, test } from "vitest";
+import { RULES_ON } from "./autoGround";
+import { NO_PAINT, PAINT_SQUARE, type Painted, PLANE } from "./groundPaint";
+import { type LaidMaterials, METAL, shareOf } from "./materialsAt";
 import { symmetryCopies } from "./placedCopies";
 import {
   type Heights,
@@ -9,7 +12,7 @@ import {
 import { layChanges } from "./strokeHeights";
 import { SYMMETRIES, type Symmetry } from "./symmetry";
 import { squareOwners } from "./tileGround";
-import { weathered } from "./weather";
+import { weather, weathered } from "./weather";
 
 const LOW = -100;
 const HIGH = 700;
@@ -281,4 +284,157 @@ describe("with a symmetry", () => {
     expect(all).toBeGreaterThan(500);
     expect(same / all).toBeGreaterThan(0.95);
   });
+});
+
+describe("metal", () => {
+  const made = (more: Partial<LaidMaterials> = {}): LaidMaterials => ({
+    ...{ rulesOff: NO_PAINT.squares, floorIsPainted: false, patches: [] },
+    ...{ landforms: NO_PAINT, paint: NO_PAINT, ...more },
+  });
+  /** Paint that covers the ground where `is` answers so, in elmos. */
+  const painted = (
+    is: (x: number, z: number) => boolean,
+    material = "metal",
+  ): Painted => {
+    const squares = new Map<string, Uint8Array>();
+    for (let row = 0; row < 2; row++)
+      for (let column = 0; column < 2; column++)
+        squares.set(
+          `${column},${row}`,
+          Uint8Array.from({ length: PLANE }, (_, at) => {
+            const x = column * PAINT_SQUARE + (at % PAINT_SQUARE);
+            const z = row * PAINT_SQUARE + Math.floor(at / PAINT_SQUARE);
+            return is(4 * x + 2, 4 * z + 2) ? 255 : 0;
+          }),
+        );
+    return { order: [material], squares };
+  };
+  const map = mapOf((x, z) => 100 + hill(64, 64, 40, 200)(x, z));
+  const without = work(map);
+  const on = (
+    heights: Heights,
+    materials: LaidMaterials,
+    symmetry: Symmetry = "none",
+  ) => weather({ heights, tiles: null, symmetry, materials });
+  /** The most that two samples beside each other move apart, in elmos, where `is` answers so
+   *  for one of them alone, or for `every` two. */
+  const wallAt = (
+    moves: Int32Array,
+    is: (x: number, z: number) => boolean,
+    every = false,
+  ) => {
+    let most = 0;
+    for (let z = 0; z < SIDE - 1; z++)
+      for (let x = 0; x < SIDE - 1; x++)
+        for (const [u, v] of [
+          [x + 1, z],
+          [x, z + 1],
+        ])
+          if (every || is(x, z) !== is(u, v))
+            most = Math.max(
+              most,
+              Math.abs(moves[z * SIDE + x] - moves[v * SIDE + u]) / 64,
+            );
+    return most;
+  };
+
+  test("as the cover it holds all of the land", () => {
+    const { moves, isHeld } = on(map, made({ cover: "metal" }));
+    expect(isHeld).toBe(true);
+    expect(moves.every((move) => move === 0)).toBe(true);
+  });
+
+  test("other ground on it still wears, and a map under water has no land", () => {
+    const paint = painted((x) => x < 512, "grass");
+    const { moves, isHeld } = on(map, made({ cover: "metal", paint }));
+    expect(isHeld).toBe(false);
+    expect(Math.min(...moves)).toBeLessThan(-5 * 64);
+    const sea = mapOf(() => -50);
+    expect(on(sea, made({ cover: "metal" })).isHeld).toBe(false);
+  });
+
+  test("by a rule for slopes it holds them, and the gentler ground wears", () => {
+    const slopes = { ...RULES_ON.slopes, material: "metal" };
+    const materials = made({ rules: { ...RULES_ON, slopes } });
+    const { moves, isHeld } = on(map, materials);
+    const share = shareOf({ ...materials, heights: map, tiles: null }, METAL);
+    const isMetal = (at: number) =>
+      share((at % SIDE) * 8, Math.floor(at / SIDE) * 8) >= 0.5;
+    const steep = [...moves.keys()].filter(isMetal);
+    expect(steep.length).toBeGreaterThan(500);
+    expect(steep.filter((at) => without[at] !== 0).length).toBeGreaterThan(400);
+    expect(steep.filter((at) => moves[at] !== 0)).toEqual([]);
+    expect(isHeld).toBe(false);
+    expect(moves.some((move) => move !== 0)).toBe(true);
+  });
+
+  test("where it is painted it holds the ground, with no wall along it", () => {
+    const { moves } = on(map, made({ paint: painted((x) => x < 512) }));
+    const isWest = (x: number) => x < 64;
+    for (let at = 0; at < moves.length; at++)
+      if (isWest(at % SIDE)) expect(moves[at]).toBe(0);
+    expect(Math.min(...moves)).toBeLessThan(-10 * 64);
+    expect(wallAt(without, isWest)).toBeGreaterThan(2);
+    expect(wallAt(moves, isWest)).toBeLessThan(1);
+    // Past the fade the other half is cut about as deep as without metal.
+    const cut = (all: Int32Array) =>
+      all.reduce(
+        (sum, move, at) => (at % SIDE > 80 && move < 0 ? sum - move : sum),
+        0,
+      );
+    expect(cut(moves) / cut(without)).toBeGreaterThan(0.8);
+    expect(cut(moves) / cut(without)).toBeLessThan(1.2);
+  });
+
+  test("a material that is not metal changes nothing", () => {
+    const paint = painted((x) => x < 512, "an-own-picture");
+    const materials = made({ cover: "rock", rules: RULES_ON, paint });
+    expect(on(map, materials).moves).toEqual(without);
+  });
+
+  describe.each(["eastWest", "bothMirrors", "ring3"] as const)(
+    "on one side alone under %s",
+    (symmetry) => {
+      const copies = symmetryCopies(symmetry, WORLD, WORLD);
+      const places = (x: number, z: number) =>
+        [{ x: x * 8, z: z * 8 }].concat(
+          copies.map((copy) => copy.at({ x: x * 8, z: z * 8 })),
+        );
+      const isMetal = (x: number, z: number) =>
+        x * 8 > 240 && x * 8 < 400 && z * 8 < 330;
+      const paint = painted((x, z) => isMetal(x / 8, z / 8));
+
+      // The moves are those of the side that wears most.
+      test.each([
+        ["the side whose moves are copied", 200, 60],
+        ["a side that gets a copy", 60, 200],
+      ])("%s", (_, own, others) => {
+        const cone = (high: number) => (p: { x: number; z: number }) =>
+          hill(38, 30, 26, high)(p.x / 8, p.z / 8);
+        const ground = mapOf((x, z) => {
+          const [here, ...there] = places(x, z);
+          return 100 + Math.max(cone(own)(here), ...there.map(cone(others)));
+        });
+        const { moves } = on(ground, made({ paint }), symmetry);
+        const plain = work(ground, { symmetry });
+        let held = 0;
+        for (let z = 0; z < SIDE; z++)
+          for (let x = 0; x < SIDE; x++) {
+            if (!isMetal(x + 0.25, z + 0.25)) continue;
+            expect(moves[z * SIDE + x]).toBe(0);
+            if (plain[z * SIDE + x] !== 0) held++;
+          }
+        expect(held).toBeGreaterThan(100);
+        expect(moves.some((move) => move !== 0)).toBe(true);
+        // Round the metal, and round each place that its moves are copied to.
+        const isCopied = (x: number, z: number) =>
+          places(x, z).some((p) => isMetal(p.x / 8, p.z / 8));
+        // The ground may step there as it does between a ridge and a gully, and no more.
+        // A copy with no regard for the metal ends 15 elmos above the ground beside it.
+        const most = wallAt(plain, () => true, true);
+        expect(wallAt(moves, isMetal)).toBeLessThan(most);
+        expect(wallAt(moves, isCopied)).toBeLessThan(most);
+      });
+    },
+  );
 });

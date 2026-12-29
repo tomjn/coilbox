@@ -612,7 +612,13 @@ export type GroundTexture = { url?: string; error?: string };
  *  `foreign` names the map's own splat textures, which a write refuses to
  *  replace. */
 export const mcGroundTextures = defineCommand<
-  { outDir: string; texture?: string; choices: GroundChoices },
+  {
+    outDir: string;
+    texture?: string;
+    choices: GroundChoices;
+    /** What covers the map says which texture its ground is. */
+    materials?: GroundMaterials;
+  },
   {
     layers: GroundTexture[];
     closeUp: GroundTexture | null;

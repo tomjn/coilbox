@@ -21,6 +21,9 @@ const m = vi.hoisted(() => ({
   draft: {} as Record<string, unknown>,
   settings: {} as Record<string, unknown>,
   skyBox: undefined as string | undefined,
+  /** The Other settings that each write of mapinfo.lua was given. */
+  written: [] as { path: string[]; value: unknown }[][],
+  skies: 0,
 }));
 
 vi.mock("./components/MapPreview3D", () => ({ MapPreview3D: () => null }));
@@ -64,10 +67,21 @@ vi.mock("../bindings", () => ({
   mcOpenPath: async () => {},
   mcPackMap: async () => ({}),
   mcReadTeams: async () => ({ teams: [] }),
-  mcWriteMapinfo: async () => ({}),
+  mcWriteMapinfo: async ({ opts }: { opts: { other: never[] } }) => {
+    m.written.push(opts.other);
+    return {};
+  },
+  mcWriteSkybox: async () => {
+    m.skies += 1;
+    return { path: "/out/maps/generated_sky.dds" };
+  },
   mcReadMapDoc: async () => ({ text: null }),
   mcReadMetalLayout: async () => ({ spots: [] }),
   mcWriteMapDoc: async () => {},
+}));
+vi.mock("../skyPanorama", async (original) => ({
+  ...(await original<object>()),
+  panoramaJpeg: async () => new Uint8Array([1]),
 }));
 vi.mock("@tauri-apps/api/core", () => ({
   Channel: class {
@@ -161,11 +175,13 @@ configure({ asyncUtilTimeout: 15_000 });
 afterEach(() => {
   cleanup();
   m.settings = {};
+  m.written = [];
+  m.skies = 0;
 });
 
 /** Compiles the map and opens the menu of files to write. */
-async function writeMenu(skyBox?: string) {
-  m.draft = DRAFT;
+async function writeMenu(skyBox?: string, draft: object = DRAFT) {
+  m.draft = { ...draft };
   m.skyBox = skyBox;
   render(
     <MemoryRouter>
@@ -195,5 +211,27 @@ describe("the Write sky button", () => {
   it("is not there when the map has a sky picture of its own", async () => {
     await writeMenu("spacey.dds");
     expect(writeSky()).toBeNull();
+  });
+
+  it("makes a sky that stays when mapinfo.lua is written again", async () => {
+    // As a Look and a World have it, to take out the picture of another.
+    const other = [
+      { path: ["atmosphere", "skyBox"], kind: "text", raw: null },
+      { path: ["water", "numTiles"], kind: "number", raw: "4" },
+    ];
+    await writeMenu(undefined, { ...DRAFT, mapinfo: { startRows: [], other } });
+    const kept = { path: ["water", "numTiles"], value: 4 };
+    const gone = { path: ["atmosphere", "skyBox"], value: null };
+    fireEvent.click(screen.getByRole("button", { name: "Write sky" }));
+    await waitFor(() => expect(m.written).toEqual([[gone, kept]]));
+    await waitFor(() => expect(m.skies).toBe(1));
+
+    fireEvent.click(screen.getByRole("button", { name: /^Write$/ }));
+    const again = await screen.findByRole("button", {
+      name: "Write mapinfo.lua",
+    });
+    await waitFor(() => expect(again.hasAttribute("disabled")).toBe(false));
+    fireEvent.click(again);
+    await waitFor(() => expect(m.written).toEqual([[gone, kept], [kept]]));
   });
 });

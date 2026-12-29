@@ -17,6 +17,12 @@ import { mulberry32 } from "@/conquest/rng";
 import { aroundCell, GENTLE, slopeAt } from "./gentleSlopes";
 import type { MapPoint } from "./mapDoc";
 import {
+  hasMetal,
+  type LaidMaterials,
+  METAL,
+  shareOf as shareOfMaterials,
+} from "./materialsAt";
+import {
   insideKept,
   isAnyAngleRule,
   type KeepRule,
@@ -351,15 +357,55 @@ export interface WeatherJob {
   tiles: SquareOwners | null;
   /** What the moves of one side are copied by. */
   symmetry: Symmetry;
+  /** What the ground is made of. Left out where none of it is metal. */
+  materials?: LaidMaterials;
 }
 
-/** 1 for each sample that is held: at the water or under it, beside such a one, or on a
- *  square that shows a tile. */
-function heldSamples({ heights, tiles }: WeatherJob): Uint8Array {
-  const { words, width, height, minHeight, maxHeight } = heights;
-  const held = new Uint8Array(words.length);
-  const isWet = (at: number) =>
-    minHeight + (words[at] / 65535) * (maxHeight - minHeight) <= 0;
+export interface Weathered {
+  /** How far each height moves, in 1/64 of an elmo. */
+  moves: Int32Array;
+  /** Whether there is land and all of it is metal or tiles, so that nothing can move. */
+  isHeld: boolean;
+}
+
+/** Answers whether a sample is at the water or under it. */
+const wetIn =
+  ({ words, minHeight: low, maxHeight: high }: Heights) =>
+  (at: number) =>
+    low + (words[at] / 65535) * (high - low) <= 0;
+
+/** 1 for each sample above the water where at least half of the ground is metal, or null
+ *  without any. */
+function metalSamples({
+  heights,
+  tiles,
+  materials,
+}: WeatherJob): Uint8Array | null {
+  if (!materials || !hasMetal(materials)) return null;
+  const { width, height } = heights;
+  const shareAt = shareOfMaterials({ ...materials, heights, tiles }, METAL);
+  const isWet = wetIn(heights);
+  const metal = new Uint8Array(width * height);
+  let any = false;
+  for (let z = 0; z < height; z++)
+    for (let x = 0; x < width; x++) {
+      const at = z * width + x;
+      if (isWet(at) || shareAt(x * STEP, z * STEP) < 0.5) continue;
+      metal[at] = 1;
+      any = true;
+    }
+  return any ? metal : null;
+}
+
+/** 1 for each sample that is held: at the water or under it, beside such a one, on a square
+ *  that shows a tile, or on metal. */
+function heldSamples(
+  { heights, tiles }: WeatherJob,
+  metal: Uint8Array | null,
+): Uint8Array {
+  const { words, width, height, minHeight } = heights;
+  const held = metal?.slice() ?? new Uint8Array(words.length);
+  const isWet = wetIn(heights);
   for (let z = 0; z < height; z++)
     for (let x = 0; x < width; x++) {
       const at = z * width + x;
@@ -370,6 +416,26 @@ function heldSamples({ heights, tiles }: WeatherJob): Uint8Array {
           held[row * width + to] = 1;
     }
   return held;
+}
+
+/** Whether there is land and all of it is metal or tiles. */
+function isAllHeld(
+  { heights, tiles }: WeatherJob,
+  metal: Uint8Array | null,
+): boolean {
+  if (!tiles && !metal) return false;
+  const { width, height } = heights;
+  const isWet = wetIn(heights);
+  let any = false;
+  for (let z = 0; z < height; z++)
+    for (let x = 0; x < width; x++) {
+      const at = z * width + x;
+      if (isWet(at)) continue;
+      const isTiled = tiles !== null && sampleOwner(tiles, x, z) !== NO_TILE;
+      if (!metal?.[at] && !isTiled) return false;
+      any = true;
+    }
+  return any;
 }
 
 /** How far each sample is from the marked ones, in thirds of a step and `reach` elmos at
@@ -552,6 +618,25 @@ function onEverySide(
       for (const place of places) next[place] = move;
     }
   return next;
+}
+
+/** No share of it that counts is rounded away. */
+const MARK = 1 << 20;
+
+/** The held samples, and those that `rule` gives the moves of metal. Metal has none to give,
+ *  so the moves round such a copy would end at a wall. */
+function withMetalCopies(
+  held: Uint8Array,
+  metal: Uint8Array,
+  map: Heights,
+  rule: KeepRule,
+): Uint8Array {
+  const marks = onEverySide(
+    Int32Array.from(metal, (is) => is * MARK),
+    map,
+    rule,
+  );
+  return held.map((is, at) => (marks[at] !== 0 ? 1 : is));
 }
 
 /** More than the order of a sum can change a slope. */
@@ -790,13 +875,18 @@ function addValleys(
 }
 
 /** How far weathering moves each height of the map, in 1/64 of an elmo. */
-export function weathered(job: WeatherJob): Int32Array {
+export const weathered = (job: WeatherJob): Int32Array => weather(job).moves;
+
+/** The same, with whether anything could move. */
+export function weather(job: WeatherJob): Weathered {
   const { heights: map, symmetry } = job;
   const { words, width, height, minHeight: low, maxHeight: high } = map;
   const moves = new Int32Array(words.length);
-  if (high <= low || width < 3 || height < 3) return moves;
+  if (high <= low || width < 3 || height < 3) return { moves, isHeld: false };
   const heightOf = (word: number) => low + (word / 65535) * (high - low);
-  const held = heldSamples(job);
+  const metal = metalSamples(job);
+  if (isAllHeld(job, metal)) return { moves, isHeld: true };
+  const held = heldSamples(job, metal);
   const before = Float32Array.from(words, heightOf);
   {
     const noise = bumps();
@@ -830,7 +920,8 @@ export function weathered(job: WeatherJob): Int32Array {
   }
   const rule = mostMoved(moves, map, symmetry);
   const made = rule ? onEverySide(moves, map, rule) : moves;
-  const away = distanceFrom(held, width, height, FADE);
+  const stays = metal && rule ? withMetalCopies(held, metal, map, rule) : held;
+  const away = distanceFrom(stays, width, height, FADE);
   const fades = Float32Array.from({ length: (3 * FADE) / STEP + 1 }, (_, n) =>
     eased((n * STEP) / (3 * FADE)),
   );
@@ -844,6 +935,6 @@ export function weathered(job: WeatherJob): Int32Array {
     const most = Math.floor((high - before[at]) * PER_ELMO);
     made[at] = Math.min(Math.max(0, most), Math.max(Math.min(0, least), move));
   }
-  keepGentle(before, made, held, map);
-  return made;
+  keepGentle(before, made, stays, map);
+  return { moves: made, isHeld: false };
 }
