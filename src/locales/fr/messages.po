@@ -22202,6 +22202,11 @@ msgstr "Impossible de copier le lien"
 msgid "Couldn't copy to the clipboard"
 msgstr "Impossible de copier dans le presse-papiers"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Couldn't give the map its look."
+msgstr "Impossible de donner son apparence à la carte."
+
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "Couldn't join {channel}"
@@ -23848,6 +23853,12 @@ msgstr "désert"
 
 #: src/conquest/planets.ts
 #, fuzzy
+msgid "Desert"
+msgstr "Désert"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
 msgid "Desert"
 msgstr "Désert"
 
@@ -35169,6 +35180,13 @@ msgstr "Longueur maximale"
 msgid "Longest time without a kill"
 msgstr "Plus longue période sans élimination"
 
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/LookPicker.tsx
+#, fuzzy
+msgctxt "of a map"
+msgid "Look"
+msgstr "Apparence"
+
 #: src/mapconv/pages/components/TestPlayButton.tsx
 #, fuzzy
 msgid "Look around alone"
@@ -36606,6 +36624,12 @@ msgstr "Métal"
 #: src/mapconv/materialText.ts
 #, fuzzy
 msgctxt "ground texture"
+msgid "Metal"
+msgstr "Métal"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
 msgid "Metal"
 msgstr "Métal"
 
@@ -45334,6 +45358,12 @@ msgstr "Placer ceci le copie dans le scénario, donc ce que vous partagez contie
 #: src/content/keyboardLayout.ts
 #: src/lego/environment.ts
 #, fuzzy
+msgid "Plain"
+msgstr "Simple"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
 msgid "Plain"
 msgstr "Simple"
 
@@ -54649,6 +54679,12 @@ msgctxt "ground texture"
 msgid "Snow"
 msgstr "Neige"
 
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
+msgid "Snow"
+msgstr "Neige"
+
 #: src/mapconv/materialText.ts
 #, fuzzy
 msgctxt "ground texture"
@@ -56985,6 +57021,12 @@ msgstr "Ordonne à l’une des unités de la mission de construire quelque chose
 
 #: src/conquest/planets.ts
 #, fuzzy
+msgid "Temperate"
+msgstr "Tempéré"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
 msgid "Temperate"
 msgstr "Tempéré"
 

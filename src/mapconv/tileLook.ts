@@ -2,7 +2,8 @@
  * The settings that a map's terrain tiles were made for: the Tiles panel's button gives
  * them to the map, and the problems list says when the map does not have them (issue
  * #6592). A tile set has them in its `settings`. Sky and light gives a map those of a
- * world (`worlds.ts`), but for the light on the ground and its detail.
+ * world (`worlds.ts`), but for the light on the ground and its detail. Look gives it those of
+ * one of coilbox's own (`looks.ts`).
  */
 
 import { rgbToHex } from "../play/participants";
@@ -14,6 +15,7 @@ import type {
 } from "./bindings";
 import { canShow, seaPaint } from "./engineSea";
 import type { GroundDetail } from "./groundDetail";
+import { lookSky } from "./lookSkies";
 import type { MapDoc, PlacedTile } from "./mapDoc";
 import {
   COLOUR_DEFAULTS,
@@ -28,7 +30,7 @@ import {
   withFormAppearance,
 } from "./mapinfoForm";
 import { type OtherEdit, settingId } from "./mapinfoSettings";
-import { deadlySea, taLook } from "./taProject";
+import { deadlySea, NO_WATER_EFFECTS, taLook } from "./taProject";
 
 /** What a tile set says that its tiles need. */
 export interface LookSettings {
@@ -128,22 +130,38 @@ export interface LookPatch {
  * default, or the damage of lava would stay on after a change to another world.
  *
  * Without `ground`, the light on the ground and what is drawn over it are left as they are.
+ *
+ * One of coilbox's own Looks has fields of its own. It sets the light on the ground and nothing
+ * that is drawn over it, either way.
  */
 export function lookPatch(
   { planet, water }: LookSettings,
   ground = true,
 ): LookPatch {
+  const none = (path: string[]): OtherEdit => ({
+    path,
+    kind: "text",
+    raw: null,
+  });
+  const own = lookSky(planet);
+  if (own)
+    return {
+      // Nothing past the map's edge, as on a blank map.
+      fields: { ...own, waterPlaneColor: "" },
+      other: [
+        ...[
+          ["atmosphere", "skyBox"],
+          ...NO_WATER_EFFECTS.map((e) => e.path),
+        ].map(none),
+        NO_PLANE,
+      ],
+    };
   const { other = [], ...look } = taLook({
     planet,
     water,
     kingdoms: false,
     space: false,
     skyBox: planet.toLowerCase() === "metal" ? SPACE : null,
-  });
-  const none = (path: string[]): OtherEdit => ({
-    path,
-    kind: "text",
-    raw: null,
   });
   if (!ground) for (const key of LIGHT_FIELDS) delete look[key];
   return {
@@ -393,12 +411,28 @@ export function rawIn(
  *  1/255. */
 const ROUNDING = 1 / 255;
 
-function same(a: unknown, b: unknown): boolean {
+function same(a: unknown, b: unknown, within = ROUNDING): boolean {
   if (Array.isArray(a) && Array.isArray(b))
-    return a.length === b.length && a.every((part, i) => same(part, b[i]));
+    return (
+      a.length === b.length && a.every((part, i) => same(part, b[i], within))
+    );
   if (typeof a === "number" && typeof b === "number")
-    return Math.abs(a - b) <= ROUNDING;
+    return Math.abs(a - b) <= within;
   return a === b;
+}
+/** Less than the smallest change an author can make: a step of a colour, and a small part of
+ *  a number such as what the water absorbs. */
+const COLOUR_STEP = 0.5 / 255;
+const NUMBER_STEP = 1e-5;
+
+/** The colour past the map's edge, in the form or in the file under it, or null for none. */
+function planeOf(draft: MapinfoDraft, file: MapinfoFile): unknown {
+  const typed = toMapinfoForm(draft).waterPlaneColor;
+  if (typed) return typed;
+  const id = settingId(NO_PLANE.path);
+  const edit = draft.other.find((one) => settingId(one.path) === id);
+  if (!edit) return file.form?.waterPlaneColor ?? null;
+  return Array.isArray(edit.raw) ? edit.raw.map(Number) : null;
 }
 
 /** The fields that change the sea. */
@@ -540,18 +574,29 @@ export function inEffect(
     mapLook(null, draft, file.form),
   ];
   const bright = {
-    waterSurfaceColor: same(has.waterColor, sea.waterColor),
-    waterBaseColor: same(has.waterBaseColor, sea.waterBaseColor),
+    waterSurfaceColor: same(has.waterColor, sea.waterColor, COLOUR_STEP),
+    waterBaseColor: same(has.waterBaseColor, sea.waterBaseColor, COLOUR_STEP),
   };
+  const plane = same(
+    planeOf(draft, file),
+    planeOf(wanted, { form: null, settings: [] }),
+    COLOUR_STEP,
+  );
   const fields = Object.entries(patch.fields).filter(([name]) => {
     if (name in bright) return bright[name as keyof typeof bright];
+    if (name === "waterPlaneColor") return plane;
     const key = name as keyof typeof form & keyof MapinfoRead;
-    return same(form[key] ?? file.form?.[key] ?? engine[key], want[key]);
+    return same(
+      form[key] ?? file.form?.[key] ?? engine[key],
+      want[key],
+      name in COLOUR_DEFAULTS ? COLOUR_STEP : NUMBER_STEP,
+    );
   });
   const other = patch.other.filter(({ path, raw }) => {
     const id = settingId(path);
     const own = BRIGHT.find((one) => settingId([...one.path]) === id);
     if (own) return bright[own.key];
+    if (id === settingId(NO_PLANE.path)) return plane;
     const edit = draft.other.find((one) => settingId(one.path) === id);
     return alike(edit ? edit.raw : rawIn(file, path), raw);
   });

@@ -22202,6 +22202,11 @@ msgstr "Nie udało się skopiować linku"
 msgid "Couldn't copy to the clipboard"
 msgstr "Nie udało się skopiować do schowka"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Couldn't give the map its look."
+msgstr "Nie udało się nadać mapie wyglądu."
+
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "Couldn't join {channel}"
@@ -23850,6 +23855,12 @@ msgstr "pustynia"
 #, fuzzy
 msgid "Desert"
 msgstr "Pustynna"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
+msgid "Desert"
+msgstr "Pustynny"
 
 #: src/notify/NotificationsSettings.tsx
 #, fuzzy
@@ -35169,6 +35180,13 @@ msgstr "Maks. długość"
 msgid "Longest time without a kill"
 msgstr "Najdłużej bez zabójstwa"
 
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/LookPicker.tsx
+#, fuzzy
+msgctxt "of a map"
+msgid "Look"
+msgstr "Wygląd"
+
 #: src/mapconv/pages/components/TestPlayButton.tsx
 #, fuzzy
 msgid "Look around alone"
@@ -36606,6 +36624,12 @@ msgstr "Metal"
 #: src/mapconv/materialText.ts
 #, fuzzy
 msgctxt "ground texture"
+msgid "Metal"
+msgstr "Metal"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
 msgid "Metal"
 msgstr "Metal"
 
@@ -45336,6 +45360,12 @@ msgstr "Umieszczenie kopiuje go do scenariusza, więc to, co udostępniasz, zawi
 #, fuzzy
 msgid "Plain"
 msgstr "Zwykły"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
+msgid "Plain"
+msgstr "Prosty"
 
 #: src/lego/pages/components/GuidesPopover.tsx
 #, fuzzy
@@ -54649,6 +54679,12 @@ msgctxt "ground texture"
 msgid "Snow"
 msgstr "Śnieg"
 
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
+msgid "Snow"
+msgstr "Śnieg"
+
 #: src/mapconv/materialText.ts
 #, fuzzy
 msgctxt "ground texture"
@@ -56987,6 +57023,12 @@ msgstr "Każe jednej z jednostek misji coś zbudować, w punkcie albo w kolejce 
 #, fuzzy
 msgid "Temperate"
 msgstr "Umiarkowana"
+
+#: src/mapconv/looks.ts
+#, fuzzy
+msgctxt "look of a map"
+msgid "Temperate"
+msgstr "Umiarkowany"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy

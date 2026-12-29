@@ -365,6 +365,9 @@ export interface MapDoc {
   materials?: Materials;
   /** Absent until the author turns a rule on, and all are off then. */
   autoGround?: AutoGround;
+  /** The id of the Look that last set the cover and the rules (`looks.ts`). Absent where none
+   *  was picked. One that this version does not know counts as none. */
+  groundLook?: string;
   /** Laid over the tiles and the patches. Absent with none. */
   strokes?: Strokes;
   /** The ramps and paths, from the bottom to the top. All are over the strokes. */
@@ -1056,6 +1059,9 @@ export function parseMapDoc(source: string | null): MapDocParse {
         ...(top.autoGround === undefined
           ? {}
           : { autoGround: autoGround(top.autoGround, "autoGround") }),
+        ...(top.groundLook === undefined
+          ? {}
+          : { groundLook: text(top.groundLook, "groundLook") }),
         ...(top.strokes === undefined
           ? {}
           : { strokes: strokes(top.strokes, "strokes") }),
