@@ -90,6 +90,9 @@ pub enum Shape {
 /// A ramp or a path, as `coilbox-map.json` has it.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Landform {
+    /// Absent for one from before they had names.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    name: Option<String>,
     /// The same on a landform and the copies that a symmetry made of it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     group: Option<String>,
@@ -104,8 +107,7 @@ pub struct Landform {
     shape: Shape,
 }
 
-/// Refuses numbers that cannot be used, and names the ramp or path by its number in the
-/// list, from 1.
+/// Refuses numbers that cannot be used, and names the ramp or path.
 pub(crate) fn check(landforms: &[Landform]) -> Result<(), String> {
     for (n, landform) in landforms.iter().enumerate() {
         if !landform.is_usable() {
@@ -119,7 +121,11 @@ pub(crate) fn check(landforms: &[Landform]) -> Result<(), String> {
 }
 
 impl Landform {
+    /// Its name in the file, or its place in the list, from 1, where it has none.
     fn name(&self, n: usize) -> String {
+        if let Some(name) = &self.name {
+            return name.clone();
+        }
         let kind = match self.shape {
             Shape::Ramp { .. } => "Ramp",
             Shape::Path { .. } => "Path",

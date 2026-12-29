@@ -114,7 +114,7 @@ fn a_curve_goes_as_the_contract_has_it() {
 }
 
 #[test]
-fn numbers_that_cannot_be_used_are_refused_by_the_place_in_the_list() {
+fn numbers_that_cannot_be_used_are_refused_by_the_name_or_the_place() {
     let good = path(&[(0.0, 0.0), (100.0, 0.0)], "change", 5.0);
     let broken = |field: &str, value: Value| {
         let mut one = good.clone();
@@ -133,6 +133,8 @@ fn numbers_that_cannot_be_used_are_refused_by_the_place_in_the_list() {
     let mut list = read(json!([good]));
     list[0].width = f64::NAN;
     assert!(check(&list).unwrap_err().starts_with("Path 1 "));
+    list[0].name = Some("Pfad 7".to_string());
+    assert!(check(&list).unwrap_err().starts_with("Pfad 7 "));
     let mut list = read(json!([good]));
     list[0].side = f64::INFINITY;
     assert!(laid(&list, 17, 0).is_err());
@@ -314,6 +316,22 @@ fn a_map_with_no_heightmap_has_its_ramps_on_level_ground() {
     opts.minh = None;
     let error = run(&folder, opts, level(list)).unwrap_err();
     assert!(error.contains("Min height"), "{error}");
+}
+
+#[test]
+fn a_height_that_is_missing_is_named_alone() {
+    let (folder, opts) = project();
+    let list = json!([path(&[(0.0, 0.0), (400.0, 0.0)], "level", 0.0)]);
+    let refused = |opts: CompileOpts| run(&folder, opts, made(&folder, list.clone())).unwrap_err();
+    let mut no_max = opts.clone();
+    no_max.maxh = None;
+    assert_eq!(refused(no_max), "A ramp or a path needs a Max height.");
+    let mut none = opts;
+    (none.minh, none.maxh) = (None, None);
+    assert_eq!(
+        refused(none),
+        "A ramp or a path needs a Min height and a Max height."
+    );
 }
 
 /// Run in a release build to see how long a path across a 32 by 32 map takes.

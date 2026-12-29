@@ -7,7 +7,12 @@
 import type { Extension } from "./bindings";
 import { near, sameShape, sideNames } from "./boxEdits";
 import { type ExtendedCopy, extended, extendedSymmetry } from "./extendSides";
-import { foldedLandform, landformsOf, withLandforms } from "./landformEdits";
+import {
+  foldedLandform,
+  landformsOf,
+  withLandforms,
+  withNames,
+} from "./landformEdits";
 import type { Landform, MapDoc, MapPoint, StartBox } from "./mapDoc";
 import type { MapinfoDraft } from "./mapinfoForm";
 import { middle } from "./mirrorPlaced";
@@ -216,7 +221,8 @@ export function extendDoc(
       if (unit) unit.push(one);
       else units.push([one]);
     }
-    return units.flatMap((unit) => {
+    const there = new Set(all.map(({ id }) => id));
+    const every = units.flatMap((unit) => {
       const shown = unit.filter((one) => landformShowsOn(one, own));
       const isOne = symmetry !== "none";
       const group =
@@ -238,6 +244,7 @@ export function extendDoc(
         ...unit.map((one) => (group === undefined ? one : { ...one, group })),
       ];
     });
+    return withNames(every, ({ id }) => !there.has(id));
   }
 
   function withCopiedBoxes(boxes: readonly StartBox[]): StartBox[] {

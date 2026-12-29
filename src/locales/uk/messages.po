@@ -44458,7 +44458,7 @@ msgstr "Латки, спершу верхня"
 msgid "Path"
 msgstr "Шлях"
 
-#: src/mapconv/pages/components/LandformList.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Path {number}"
 msgstr "Шлях {number}"
@@ -46756,7 +46756,7 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "Пандус"
 
-#: src/mapconv/pages/components/LandformList.tsx
+#: src/mapconv/landformEdits.ts
 #, fuzzy
 msgid "Ramp {number}"
 msgstr "Рампа {number}"

@@ -299,6 +299,20 @@ describe("ramps and paths", () => {
     });
   });
 
+  it("give a new copy a name, and one that was there keeps its own", () => {
+    const named = (id: string, x: number, name: string) => ({
+      ...{ ...ramp(id, x), name },
+    });
+    const { landforms = [] } = made(
+      named("a", 100, "Ramp 1"),
+      named("b", 700, "Ramp 2"),
+      named("c", 200, "Ramp 3"),
+    );
+    expect(landforms.map(({ name }) => name)).toEqual([
+      ...["Ramp 1", "Ramp 2", "Ramp 3", "Ramp 4"],
+    ]);
+  });
+
   it("change nothing the second time, across the axis too", () => {
     const once = made(ramp("a", 100), ramp("b", 462), ramp("c", 420));
     expect(once.landforms).toHaveLength(6);

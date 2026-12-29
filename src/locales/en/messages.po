@@ -36074,7 +36074,7 @@ msgstr "Patches, the top one first"
 msgid "Path"
 msgstr "Path"
 
-#: src/mapconv/pages/components/LandformList.tsx
+#: src/mapconv/landformEdits.ts
 msgid "Path {number}"
 msgstr "Path {number}"
 
@@ -37942,7 +37942,7 @@ msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "Ramp"
 
-#: src/mapconv/pages/components/LandformList.tsx
+#: src/mapconv/landformEdits.ts
 msgid "Ramp {number}"
 msgstr "Ramp {number}"
 

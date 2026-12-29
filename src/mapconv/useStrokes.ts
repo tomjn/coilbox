@@ -101,7 +101,9 @@ export interface SculptedGround {
   damaged: Record<string, string>;
   /** Why the last stroke was not kept. */
   error: string | null;
-  add: (moves: StrokeMoves) => void;
+  /** Adds a stroke, and answers what `changes` is with it. That is another array once
+   *  something else is sculpted, as after an undo. */
+  add: (moves: StrokeMoves) => Int32Array | null;
   /** Takes everything away. */
   clear: () => void;
   /** Runs `step` once every stroke made before it is in the document, which is at once
@@ -322,11 +324,12 @@ export function useStrokes({
 
   const add = useCallback(
     (moves: StrokeMoves) => {
-      if (!samples || moves.size === 0) return;
+      if (!samples || moves.size === 0) return shown.current;
       pending.current = [...pending.current, { of, kind: "change", moves }];
       shown.current = withMoves(shown.current, [moves], samples);
       setError(null);
       setTurn((n) => n + 1);
+      return shown.current;
     },
     [of, samples],
   );

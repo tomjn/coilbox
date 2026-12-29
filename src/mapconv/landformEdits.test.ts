@@ -8,6 +8,7 @@ import {
   editLandform,
   landformAt,
   landformCopies,
+  landformName,
   landformsOf,
   raiseLandforms,
   reorderLandform,
@@ -78,6 +79,77 @@ function difference(words: Uint16Array, symmetry: Symmetry) {
   return most;
 }
 
+describe("the name of a landform", () => {
+  const names = (doc: MapDoc) => landformsOf(doc).map(landformName);
+
+  it("has the next number that is free of its kind, and stays with it", () => {
+    let doc = emptyMapDoc();
+    for (const one of [ramp("a"), path("p"), ramp("b"), ramp("c")])
+      doc = addLandform(doc, one, map());
+    expect(names(doc)).toEqual(["Ramp 1", "Path 1", "Ramp 2", "Ramp 3"]);
+    expect(landformsOf(doc)[2].name).toBe("Ramp 2");
+    const down = reorderLandform(doc, "b", -1);
+    expect(names(down)).toEqual(["Ramp 1", "Ramp 2", "Path 1", "Ramp 3"]);
+    const less = deleteLandform(down, "b", map());
+    expect(names(addLandform(less, ramp("d"), map()))).toEqual([
+      ...["Ramp 1", "Path 1", "Ramp 3", "Ramp 2"],
+    ]);
+  });
+
+  it("is the place of one that has none, which is not free", () => {
+    const old = withAll(ramp("a"), path("p"), ramp("b"));
+    expect(names(old)).toEqual(["Ramp 1", "Path 2", "Ramp 3"]);
+    const doc = addLandform(old, ramp("c"), map());
+    expect(names(doc)).toEqual(["Ramp 1", "Path 2", "Ramp 3", "Ramp 2"]);
+    expect(landformsOf(doc)[0].name).toBeUndefined();
+  });
+
+  it("goes by the number of one that was named in another language", () => {
+    const german = withAll(ramp("a", { name: "Rampe 1" }));
+    const doc = addLandform(german, ramp("b"), map());
+    expect(names(doc)).toEqual(["Rampe 1", "Ramp 2"]);
+  });
+
+  it("is a copy's own, which it keeps when it is made again", () => {
+    const start = addLandform(emptyMapDoc(), ramp("a"), map("eastWest"));
+    expect(names(start)).toEqual(["Ramp 1", "Ramp 2"]);
+    const moved = editLandform(start, "a", map("eastWest"), moveTo(400, 300));
+    expect(names(moved)).toEqual(["Ramp 1", "Ramp 2"]);
+    const other = editLandform(moved, "a-1", map("eastWest"), moveTo(600, 300));
+    expect(names(other)).toEqual(["Ramp 1", "Ramp 2"]);
+    // Two more copies.
+    const more = editLandform(other, "a", map("bothMirrors"), (one) => one);
+    expect(names(more).toSorted()).toEqual([
+      ...["Ramp 1", "Ramp 2", "Ramp 3", "Ramp 4"],
+    ]);
+  });
+
+  it("is not given to the copy of an earlier build", () => {
+    const group = "g";
+    const start = withAll(
+      ramp("a", { group }),
+      ramp("b", {
+        ...{ group, flip: true },
+        from: { x: SIDE - 120, z: 96, height: 20 },
+        to: { x: SIDE - 304, z: 200, height: 90 },
+      }),
+    );
+    const doc = editLandform(start, "a", map("eastWest"), moveTo(400, 300));
+    expect(ids(doc)).toEqual(["a", "b"]);
+    expect(landformsOf(doc).some((one) => "name" in one)).toBe(false);
+  });
+
+  it("is read from the file and written to it", () => {
+    const doc = withAll(ramp("a", { name: "Rampe 7" }));
+    const read = parseMapDoc(serializeMapDoc(doc));
+    expect(read).toMatchObject({ doc: { landforms: [{ name: "Rampe 7" }] } });
+    const wrong = { landforms: [{ ...ramp("a"), name: 7 }] };
+    expect(parseMapDoc(JSON.stringify(wrong))).toMatchObject({
+      error: expect.stringContaining("landforms[0].name"),
+    });
+  });
+});
+
 describe("the copies of a new landform", () => {
   it.each(SYMMETRIES.filter((one) => one !== "none"))(
     "make the heights their own image under %s",
@@ -135,7 +207,7 @@ describe("the copies of a new landform", () => {
     });
     expect(landformCopies(bridge, map("eastWest"))).toEqual([null]);
     const doc = addLandform(emptyMapDoc(), bridge, map("eastWest"));
-    expect(landformsOf(doc)).toEqual([bridge]);
+    expect(landformsOf(doc)).toEqual([{ ...bridge, name: "Ramp 1" }]);
     // With two mirrors the other two land on each other.
     expect(ids(addLandform(emptyMapDoc(), bridge, map("bothMirrors")))).toEqual(
       ["b", "b-2"],

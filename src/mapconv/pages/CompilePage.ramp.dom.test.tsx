@@ -24,6 +24,7 @@ import type { LiveHeights } from "../liveHeights";
 import type { MapDoc, Ramp } from "../mapDoc";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
+import type { PlacedLandformsOptions } from "./components/usePlacedLandforms";
 import type { RampEditing } from "./components/useRampEditing";
 
 const m = vi.hoisted(() => ({
@@ -34,6 +35,7 @@ const m = vi.hoisted(() => ({
   write: vi.fn(),
   read: vi.fn(),
   tool: null as null | RampEditing,
+  placed: null as null | PlacedLandformsOptions,
   /** What the 3D view is given. */
   view: {} as {
     heightWords?: HeightWords | null;
@@ -128,6 +130,16 @@ vi.mock("./components/useRampEditing", async (original) => ({
     m.tool = opts;
   },
 }));
+vi.mock("./components/usePlacedLandforms", async (original) => {
+  const { usePlacedLandforms } =
+    await original<typeof import("./components/usePlacedLandforms")>();
+  return {
+    usePlacedLandforms: (...given: Parameters<typeof usePlacedLandforms>) => {
+      m.placed = given[0];
+      return usePlacedLandforms(...given);
+    },
+  };
+});
 vi.mock("./components/mapDetailTexture", () => ({
   useFolderDetailTexture: () => undefined,
   useFolderSplats: () => undefined,
@@ -241,7 +253,7 @@ const ramp = (over: Partial<Ramp> = {}): Ramp => ({
 afterEach(() => {
   cleanup();
   localStorage.clear();
-  Object.assign(m, { doc: null, saved: [], tool: null });
+  Object.assign(m, { doc: null, saved: [], tool: null, placed: null });
   m.compile.mockReset();
   m.heightFile.mockClear();
 });
@@ -254,7 +266,8 @@ describe("a drag", () => {
     await drop(drag);
     await waitFor(() => expect(saved()?.landforms).toHaveLength(1));
     expect(saved()?.landforms?.[0]).toMatchObject({
-      ...{ kind: "ramp", width: 128, side: 64, runIn: 64, runOut: 64 },
+      ...{ kind: "ramp", name: "Ramp 1" },
+      ...{ width: 160, side: 64, runIn: 64, runOut: 64 },
       from: { x: 160, z: 160, height: 50 },
       to: { x: 360, z: 160, height: 50 },
     });
@@ -293,6 +306,7 @@ describe("a drag", () => {
     await waitFor(() => expect(saved()?.landforms).toHaveLength(2));
     const [own, copy] = savedRamps();
     expect(copy.group).toBe(own.group);
+    expect([own.name, copy.name]).toEqual(["Ramp 1", "Ramp 2"]);
     expect(copy.to).toEqual({ x: 1024 - 360, z: 160, height: 50 });
     act(() => tool().onSelect(copy.id));
     type(panel().getByRole("textbox", { name: "Width" }), "70");
@@ -351,6 +365,20 @@ describe("the panel", () => {
     );
   });
 
+  it("has the names that the ramps have in the file", async () => {
+    const second = ramp({ id: "b", name: "Ramp 1" });
+    m.doc = { landforms: [ramp({ name: "Ramp 2" }), second] };
+    await setup();
+    const list = await panel().findByRole("list");
+    const names = () =>
+      within(list)
+        .getAllByRole("listitem")
+        .map((one) => one.textContent);
+    expect(names()).toEqual(["Ramp 1", "Ramp 2"]);
+    fireEvent.click(panel().getByRole("button", { name: "Move Ramp 1 down" }));
+    expect(names()).toEqual(["Ramp 2", "Ramp 1"]);
+  });
+
   it("says what is missing", async () => {
     await setup({ minh: "" });
     expect(
@@ -358,6 +386,33 @@ describe("the panel", () => {
     ).toBeTruthy();
     expect(m.tool?.active).toBe(false);
   });
+});
+
+it("draws the ramps of the preview of Make symmetric while there is one", async () => {
+  const words = new Uint16Array(129 * 129).fill(32768);
+  vi.stubGlobal("fetch", async () => ({
+    arrayBuffer: async () => words.buffer,
+  }));
+  // Its middle is just east of the axis, so it goes.
+  const across = ramp({
+    from: { x: 440, z: 160, height: 50 },
+    to: { x: 600, z: 160, height: 90 },
+  });
+  m.doc = { symmetry: "eastWest", landforms: [across] };
+  await setup();
+  await waitFor(() => expect(m.tool?.active).toBe(true));
+  expect(m.placed?.shown).toBeNull();
+  fireEvent.click(button("Symmetry"));
+  const make = await screen.findByRole("button", { name: "Make symmetric" });
+  await waitFor(() => expect(make).toHaveProperty("disabled", false));
+  fireEvent.click(make);
+  await screen.findByRole("button", { name: "Keep" });
+  await waitFor(() => expect(m.placed?.shown).toBeTruthy());
+  expect(m.placed?.shown?.doc.landforms).toBeUndefined();
+  expect(m.placed?.doc.landforms).toHaveLength(1);
+  fireEvent.click(button("Cancel"));
+  await waitFor(() => expect(m.placed?.shown).toBeNull());
+  vi.unstubAllGlobals();
 });
 
 describe("what the other parts are given", () => {
