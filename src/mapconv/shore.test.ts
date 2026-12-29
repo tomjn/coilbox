@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mulberry32 } from "@/conquest/rng";
+import shared from "../../shared/ground-materials.json";
 import { heightsOf } from "./playability";
 import { shoreNear, smooth } from "./shore";
 
@@ -19,19 +20,12 @@ const ground = (
     -300,
     355.35,
   );
-const ROW = [-6, -4, -2, 2, 4, 6, 8, 10, 12, 14, 16, 18];
+const ROW = shared.rules.near.heights;
 
 describe("how close the waterline is", () => {
-  it("is by the table of the contract, along a row and along a column", () => {
-    const shares = [
-      0, 0.5, 1, 1, 1, 1, 1, 0.957031, 0.683594, 0.316406, 0.042969, 0,
-    ];
-    const bytes = Array.from({ length: 22 }, (_, n) => {
-      const [a, b] = [shares[n >> 1], shares[(n >> 1) + 1]];
-      return Math.floor((a + (b - a) * (n % 2 ? 0.75 : 0.25)) * 255 + 0.5);
-    });
-    expect(bytes.slice(0, 8)).toEqual([32, 96, 159, 223, 255, 255, 255, 255]);
-    const reach = { land: 64, water: 16 };
+  it("is by the shared table, along a row and along a column", () => {
+    const { bytes, land, water } = shared.rules.near;
+    const reach = { land, water };
     const across = shoreNear({
       heights: ground(12, 3, (x) => ROW[x]),
       ...reach,
@@ -97,6 +91,7 @@ describe("how close the waterline is", () => {
 });
 
 it("a step has no bend at its ends, and is hard where they are not apart", () => {
-  expect([35, 40, 45].map((x) => smooth(35, 45, x))).toEqual([0, 0.5, 1]);
+  for (const [a, b, x, share] of shared.rules.steps.cases)
+    expect(smooth(a, b, x)).toBeCloseTo(share, 9);
   expect([3, 4, 5].map((x) => smooth(4, 4, x))).toEqual([0, 1, 1]);
 });

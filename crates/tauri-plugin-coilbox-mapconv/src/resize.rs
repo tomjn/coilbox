@@ -262,7 +262,7 @@ impl Map {
         }
     }
 
-    /// What new ground starts from: the tiles and the strokes, without the patches, ramps and
+    /// What new ground starts from: the tiles, the strokes and the paint, without the patches, ramps and
     /// paths. Compile puts those on the new ground too, so heights that have them would get
     /// them twice, and would stay when one is deleted. A stroke does not reach past the old
     /// edge, so the new ground has to start from it here.

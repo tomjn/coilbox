@@ -36,7 +36,13 @@ fn materials(folder: &Path, tile_size: f64, angle: f64) -> GroundMaterials {
 }
 
 fn run(folder: &Path, materials: &GroundMaterials) -> Result<CompileOpts, String> {
-    apply(tiles::opts(), Some(materials), folder, &Cancel::default())
+    apply(
+        tiles::opts(),
+        Some(materials),
+        (None, None),
+        folder,
+        &Cancel::default(),
+    )
 }
 
 fn covered(picture: &RgbImage, tile_size: f64, angle: f64) -> RgbImage {
@@ -114,12 +120,13 @@ fn a_part_of_the_map_has_the_same_ground_as_the_whole() {
     let folder = project(&picture(50, 30));
     let mut part = Ground {
         size: (256, 128),
+        map: (SIDE, SIDE),
         corner: (3, 5),
         channels: 3,
         pixels: vec![0; 256 * 128 * 3],
     };
     let materials = materials(&folder, 77.0, 30.0);
-    materials.cover(&mut part, &Cancel::default()).unwrap();
+    materials.lay(&mut part, &[], &Cancel::default()).unwrap();
     let part = RgbImage::from_raw(256, 128, part.pixels).unwrap();
     is(&part, |x, y| *whole.get_pixel(x + 3 * 128, y + 5 * 128));
 }
@@ -220,7 +227,16 @@ fn a_cover_drops_the_smaller_pictures_and_keeps_the_authors_threshold() {
     let materials = materials(&folder, 64.0, 0.0);
     let mut opts = tiles::opts();
     opts.mip2 = Some("half.png".into());
-    let run = |opts| apply(opts, Some(&materials), &folder, &Cancel::default()).unwrap();
+    let run = |opts| {
+        apply(
+            opts,
+            Some(&materials),
+            (None, None),
+            &folder,
+            &Cancel::default(),
+        )
+        .unwrap()
+    };
     let out = run(opts.clone());
     assert_eq!((out.mip2, out.th), (None, Some(0.0)));
     opts.th = Some(0.7);

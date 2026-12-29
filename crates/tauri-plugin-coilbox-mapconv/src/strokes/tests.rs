@@ -25,18 +25,32 @@ fn square(changes: &[(usize, usize, i32)]) -> Vec<i32> {
     values
 }
 
+/// A square as [`read_to_cache`] tells of it.
+fn found(of: Kind, key: &str, bytes: usize) -> ReadSquare {
+    let key = key.to_string();
+    ReadSquare { of, key, bytes }
+}
+
+/// Squares of heights and nothing else.
+fn only(heights: Squares) -> Groups {
+    Groups {
+        heights,
+        ..Groups::default()
+    }
+}
+
 /// Writes these squares to the project and answers what its document would hold.
 fn strokes(folder: &Path, squares: &[(&str, Vec<i32>)]) -> Strokes {
-    let wanted = squares
+    let heights = squares
         .iter()
         .map(|(key, values)| (key.to_string(), base64_of(values)))
         .collect();
-    let written = write(folder, &wanted).unwrap();
+    let written = write(folder, &only(heights)).unwrap().heights.into_iter();
     Strokes {
         heights: written
-            .into_iter()
             .filter_map(|(key, name)| Some((key, name?)))
             .collect(),
+        ..Strokes::default()
     }
 }
 
@@ -51,6 +65,7 @@ fn placed(folder: &Path, strokes: Strokes) -> patch_ground::Placed {
         patches: Vec::new(),
         paint: None,
         strokes: Some(strokes),
+        materials: Vec::new(),
         landforms: Vec::new(),
     }
 }
@@ -168,11 +183,14 @@ fn a_square_is_read_back_with_the_largest_and_smallest_numbers() {
     assert_eq!(read(&folder, name).unwrap(), values);
 
     let cache = temp_dir("strokes-cache");
-    let mut wanted = held.heights.clone();
-    wanted.insert("0,0".to_string(), "0".repeat(64));
+    let mut wanted = only(held.heights.clone());
+    let missing = &mut wanted.heights;
+    missing.insert("0,0".to_string(), "0".repeat(64));
     let seen = read_to_cache(&folder, &wanted, &cache).unwrap();
-    assert_eq!(seen.keys, ["3,4"]);
-    assert!(seen.damaged["0,0"].contains("not there"));
+    assert_eq!(seen.squares, [found(Kind::Heights, "3,4", BYTES)]);
+    assert_eq!(seen.damaged.len(), 1);
+    assert_eq!(seen.damaged[0].key, "0,0");
+    assert!(seen.damaged[0].why.contains("not there"));
     assert_eq!(
         std::fs::read(cache.join(seen.file)).unwrap(),
         bytes_of(&values)
@@ -209,19 +227,144 @@ fn what_is_not_a_square_or_a_name_is_refused() {
     let values = base64_of(&square(&[(0, 0, 1)]));
     for key in ["", "1", "1, 2", "-1,0", "01,0", "+1,0", "1,2,3"] {
         let wanted = Squares::from([(key.to_string(), values.clone())]);
-        assert!(write(&folder, &wanted).is_err(), "{key}");
+        assert!(write(&folder, &only(wanted)).is_err(), "{key}");
     }
     let short = Squares::from([("0,0".to_string(), "AAAA".to_string())]);
-    assert!(write(&folder, &short).is_err());
+    assert!(write(&folder, &only(short)).is_err());
     assert!(!folder.join(FOLDER).exists());
     for name in ["../../secret", &"A".repeat(64), &"a".repeat(63)] {
         let held = Strokes {
             heights: Squares::from([("9,9".to_string(), name.to_string())]),
+            ..Strokes::default()
         };
         assert!(held.check().is_err(), "{name}");
         assert!(read(&folder, name).is_err(), "{name}");
-        assert_eq!(held.files(&folder).count(), 0, "{name}");
+        assert_eq!(super::files(&held.heights, &folder).count(), 0, "{name}");
     }
+}
+
+/// What the page is tested with too.
+const MATERIAL_CASES: &str = include_str!("../../../../shared/ground-materials.json");
+
+fn groups(paint: &[(&str, Vec<u8>)], rules_off: &[(&str, Vec<u8>)]) -> Groups {
+    let texts = |squares: &[(&str, Vec<u8>)]| {
+        let engine = base64::engine::general_purpose::STANDARD;
+        let squares = squares.iter();
+        squares
+            .map(|(key, bytes)| (key.to_string(), engine.encode(bytes)))
+            .collect()
+    };
+    Groups {
+        paint: texts(paint),
+        rules_off: texts(rules_off),
+        ..Groups::default()
+    }
+}
+
+#[test]
+fn a_square_of_paint_has_the_name_and_the_file_that_the_contract_says() {
+    #[derive(Deserialize)]
+    struct Square {
+        planes: usize,
+        values: Vec<(usize, usize, usize, u8)>,
+        name: String,
+    }
+    let all: serde_json::Value = serde_json::from_str(MATERIAL_CASES).unwrap();
+    let shared: Square = serde_json::from_value(all["square"].clone()).unwrap();
+    let mut bytes = vec![0; shared.planes * PLANE];
+    for (plane, column, row, amount) in shared.values {
+        bytes[plane * PLANE + row * PAINT_SIDE + column] = amount;
+    }
+    let folder = temp_dir("strokes-paint");
+    // An empty plane at the end is left out, and one between two others is not.
+    let mut longer = bytes.clone();
+    longer.resize(5 * PLANE, 0);
+    let off = vec![7; 3 * PLANE];
+    let sent = groups(
+        &[
+            ("0,0", bytes.clone()),
+            ("1,2", longer),
+            ("3,3", vec![0; PLANE]),
+        ],
+        &[("4,0", off.clone())],
+    );
+    let written = write(&folder, &sent).unwrap();
+    assert!(written.heights.is_empty());
+    assert_eq!(written.paint["0,0"].as_deref(), Some(shared.name.as_str()));
+    assert_eq!(written.paint["1,2"], written.paint["0,0"]);
+    assert_eq!(written.paint["3,3"], None);
+    let path = folder.join(FOLDER).join(file_name(&shared.name));
+    let picture = image::open(&path).unwrap();
+    assert_eq!(picture.color(), image::ColorType::L8);
+    assert_eq!((picture.width(), picture.height()), (128, 3 * 128));
+    assert_eq!(picture.into_luma8().into_raw(), bytes);
+
+    // All kinds come back in one file, one after another.
+    let heights = strokes(&folder, &[("9,9", square(&[(0, 0, 5)]))]).heights;
+    let present = |names: &Names| -> Squares {
+        let names = names.iter();
+        names
+            .filter_map(|(key, name)| Some((key.clone(), name.clone()?)))
+            .collect()
+    };
+    let names = Groups {
+        heights,
+        paint: present(&written.paint),
+        rules_off: present(&written.rules_off),
+    };
+    let cache = temp_dir("strokes-paint-cache");
+    let seen = read_to_cache(&folder, &names, &cache).unwrap();
+    let paint = shared.planes * PLANE;
+    assert_eq!(
+        seen.squares,
+        [
+            found(Kind::Heights, "9,9", BYTES),
+            found(Kind::Paint, "0,0", paint),
+            found(Kind::Paint, "1,2", paint),
+            found(Kind::RulesOff, "4,0", off.len()),
+        ]
+    );
+    let all = std::fs::read(cache.join(&seen.file)).unwrap();
+    assert_eq!(all.len(), BYTES + 2 * paint + off.len());
+    assert_eq!(all[BYTES..BYTES + paint], bytes);
+    assert_eq!(all[BYTES + 2 * paint..], off);
+    let json = serde_json::to_value(&seen).unwrap();
+    assert_eq!(json["squares"][3]["of"], "rulesOff");
+
+    // Cleaning keeps a file that any of the three names.
+    let doc = json!({ "strokes": {
+        "heights": names.heights, "paint": names.paint, "rulesOff": names.rules_off,
+    } });
+    std::fs::write(folder.join(map_doc::FILE_NAME), doc.to_string()).unwrap();
+    assert_eq!(clean(&folder).unwrap(), Vec::<String>::new());
+    let doc = json!({ "strokes": { "rulesOff": names.rules_off } });
+    std::fs::write(folder.join(map_doc::FILE_NAME), doc.to_string()).unwrap();
+    assert_eq!(clean(&folder).unwrap().len(), 2);
+    let name = &names.rules_off["4,0"];
+    assert_eq!(read_bytes(&folder, Kind::RulesOff, name).unwrap(), off);
+}
+
+#[test]
+fn paint_that_is_no_square_is_refused_and_so_is_a_file_of_another_kind() {
+    let folder = temp_dir("strokes-paint-refused");
+    let too_much = vec![128; 2 * PLANE];
+    for bad in [
+        vec![1; PLANE - 1],
+        vec![0; (MOST_PAINTED + 1) * PLANE],
+        too_much.clone(),
+    ] {
+        assert!(write(&folder, &groups(&[("0,0", bad)], &[])).is_err());
+    }
+    assert!(write(&folder, &groups(&[], &[("0,0", vec![1; 4 * PLANE])])).is_err());
+    assert!(!folder.join(FOLDER).exists());
+
+    let written = write(&folder, &groups(&[], &[("0,0", too_much)])).unwrap();
+    let off = written.rules_off["0,0"].clone().unwrap();
+    let error = read_bytes(&folder, Kind::Paint, &off).unwrap_err();
+    assert!(error.contains("too much paint"), "{error}");
+    let heights = strokes(&folder, &[("0,0", square(&[(0, 0, 5)]))]).heights;
+    assert!(read_bytes(&folder, Kind::Paint, &heights["0,0"]).is_err());
+    assert!(read(&folder, &off).is_err());
 }
 
 #[cfg(unix)]
@@ -231,7 +374,7 @@ fn a_link_out_of_the_project_is_neither_read_nor_written_through() {
     std::os::unix::fs::symlink(&away, folder.join(FOLDER)).unwrap();
     let values = square(&[(0, 0, 1)]);
     let wanted = Squares::from([("0,0".to_string(), base64_of(&values))]);
-    assert!(write(&folder, &wanted).is_err());
+    assert!(write(&folder, &only(wanted)).is_err());
     assert_eq!(std::fs::read_dir(&away).unwrap().count(), 0);
     let name = name_of(&bytes_of(&values));
     std::fs::write(away.join(file_name(&name)), encode(&values).unwrap()).unwrap();
@@ -251,7 +394,12 @@ fn clean_keeps_what_the_document_names_and_nothing_goes_when_it_cannot_be_read()
     assert!(clean(&folder).is_err(), "there is no document");
     std::fs::write(folder.join(map_doc::FILE_NAME), "{ not json").unwrap();
     assert!(clean(&folder).is_err());
-    assert_eq!(held.files(&folder).filter(|file| file.is_file()).count(), 2);
+    assert_eq!(
+        super::files(&held.heights, &folder)
+            .filter(|file| file.is_file())
+            .count(),
+        2
+    );
 
     let doc = json!({ "strokes": { "heights": { "0,0": held.heights["0,0"] } } });
     std::fs::write(folder.join(map_doc::FILE_NAME), doc.to_string()).unwrap();
@@ -327,7 +475,7 @@ fn strokes_moved_to_another_square_make_the_files_again() {
 fn a_square_that_cannot_be_read_stops_compile_and_is_named() {
     let folder = tiles::project();
     let held = raised(&folder, 30);
-    for file in held.files(&folder) {
+    for file in super::files(&held.heights, &folder) {
         std::fs::remove_file(file).unwrap();
     }
     let sculpted = Some(placed(&folder, held));

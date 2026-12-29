@@ -7,7 +7,7 @@
  * the brush has squares of its own, which it draws on the view.
  */
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import type { HeightRect } from "@/lib/mapScene";
 import { amountsOf, type PaintShape } from "../../brushShapes";
@@ -38,6 +38,9 @@ export interface PaintBrush extends GroundBrush<PaintShape> {
   painted: Painted;
   /** The id of the material that it lays down, or null to take paint away. */
   material: string | null;
+  /** Whether the material can be shown and laid down yet. A stroke that is made before that is
+   *  laid down as soon as it can be. */
+  ready: boolean;
   /** Set where `painted` is where the rules of Automatic ground are kept off, and `material`
    *  is one of the rules. */
   alone?: Alone;
@@ -48,12 +51,36 @@ export interface PaintBrush extends GroundBrush<PaintShape> {
 
 const LEVEL = () => 0;
 
+/** A press that turns no camera and paints nothing. */
+export const IDLE: BrushWork = {
+  along: () => {},
+  stamp: () => {},
+  show: () => {},
+  drop: () => {},
+  end: () => null,
+};
+
 export function usePaintBrush(opts: PaintBrush): void {
   const latest = useRef(opts);
   latest.current = opts;
+  const { painted, groundAt, material, ready, active } = opts;
+  /** The stroke that waits for its material. */
+  const waiting = useRef<PaintMoves | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a change to any of them is the trigger
+  useEffect(() => {
+    waiting.current = null;
+  }, [painted, material, active]);
+  useEffect(() => {
+    const moves = waiting.current;
+    if (!ready || !moves) return;
+    waiting.current = null;
+    latest.current.onStroke(moves);
+  }, [ready]);
 
   const start = (): BrushWork => {
-    const { painted, material, strength, alone } = opts;
+    // The paint does not have that stroke yet, so another on it would take its place.
+    if (waiting.current) return IDLE;
+    const { strength, alone } = opts;
     const { worldWidth, worldHeight } = opts;
     const map = { width: worldWidth, height: worldHeight };
     const stroke = new PaintStroke(painted, material, strength, map, alone);
@@ -96,7 +123,8 @@ export function usePaintBrush(opts: PaintBrush): void {
         add(stroke.stamp(places, radius, { amounts, angle }));
       },
       show: () => {
-        const { handle } = latest.current;
+        const { handle, ready } = latest.current;
+        if (!ready) return;
         const of = alone ? "rulesOff" : "paint";
         for (const rect of done) handle?.paint?.show(stroke.squares, rect, of);
         done = [];
@@ -104,12 +132,15 @@ export function usePaintBrush(opts: PaintBrush): void {
       drop: () => latest.current.handle?.paint?.drop(),
       end: () => {
         const moves = stroke.moves();
-        return moves && (() => latest.current.onStroke(moves));
+        if (!moves) return null;
+        return () => {
+          if (latest.current.ready) latest.current.onStroke(moves);
+          else waiting.current = moves;
+        };
       },
     };
   };
 
-  const { painted, groundAt } = opts;
   useGroundBrush({
     ...opts,
     name: "map-paint-brush",
