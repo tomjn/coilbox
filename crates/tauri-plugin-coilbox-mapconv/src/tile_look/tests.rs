@@ -280,6 +280,17 @@ fn a_look_has_the_files_of_its_world_and_no_look_takes_them_away() {
     write(&root, Some(&moon)).unwrap();
     assert_eq!(files(&root), names(&[water[0], RECORD_FILE]));
 
+    // The Metal look has a sky of its own, and the other looks have none.
+    let of = |planet| Look {
+        own_ground: true,
+        ..look(&root, planet, None, None)
+    };
+    write(&root, Some(&of("coilbox metal"))).unwrap();
+    assert_eq!(files(&root), names(&["maps/metal_space.dds", RECORD_FILE]));
+    write(&root, Some(&of("coilbox desert"))).unwrap();
+    assert_eq!(files(&root), names(&[]));
+
+    write(&root, Some(&moon)).unwrap();
     write(&root, None).unwrap();
     assert_eq!(files(&root), names(&[]));
     assert!(!root.join("LuaGaia").exists() && !root.join("shaders").exists());
@@ -444,7 +455,15 @@ fn a_link_where_a_file_of_the_look_goes_is_replaced() {
     use crate::project_files::links::Outside;
     let folder = shore();
     let outside = Outside::holding(&format!("{MARKER}\nreturn {{}}\n"));
+    // No look has both skies.
+    let own = [ta_sky::LOOK_SPACE_FILE];
+    outside.link(&folder, &own);
+    write(&folder, Some(&look(&folder, "coilbox metal", None, None))).unwrap();
+    outside.is_replaced(&folder, &own);
+
     let mut names: Vec<&str> = FILES.iter().map(|file| file.path).collect();
+    names.retain(|name| !own.contains(name));
+    let count = names.len();
     names.extend(HANDLERS);
     names.push(RECORD_FILE);
     outside.link(&folder, &names);
@@ -455,7 +474,7 @@ fn a_link_where_a_file_of_the_look_goes_is_replaced() {
     apply_types(shore_opts(), Some(&metal), None, &folder).unwrap();
     outside.is_replaced(&folder, &[TYPES_FILE]);
     // What a link has taken the place of is not followed to be removed.
-    outside.link(&folder, &names[..FILES.len()]);
+    outside.link(&folder, &names[..count]);
     write(&folder, None).unwrap();
     outside.is_untouched();
 }

@@ -45,6 +45,8 @@ export interface LookSettings {
 const FLAT_DETAIL = "flat_detail.png";
 /** The sky of Core Prime, which Compile writes too. */
 const SPACE = "space.dds";
+/** The sky of the Metal look, with the same stars. */
+const LOOK_SPACE = "metal_space.dds";
 
 const DETAIL = ["resources", "detailTex"];
 /** The texture that Compile makes of the map's shine map. It shines on the metal ground of
@@ -150,7 +152,10 @@ export function lookPatch(
       // Nothing past the map's edge, as on a blank map.
       fields: { ...own, waterPlaneColor: "" },
       other: [
-        ...[SKY_BOX, ...NO_WATER_EFFECTS.map((e) => e.path)].map(none),
+        planet.toLowerCase() === "coilbox metal"
+          ? { path: SKY_BOX, kind: "text", raw: LOOK_SPACE }
+          : none(SKY_BOX),
+        ...NO_WATER_EFFECTS.map((e) => none(e.path)),
         NO_PLANE,
       ],
     };
