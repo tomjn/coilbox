@@ -5,6 +5,7 @@
 
 import { useState } from "react";
 
+import { hidesGround } from "../../landforms";
 import type { Landform } from "../../mapDoc";
 import type { SculptedGround } from "../../useStrokes";
 import type { SculptToolState } from "./sculptToolContext";
@@ -80,9 +81,11 @@ export function useSculptToolState({
     ...{ way, setWay, radius, strength, whyNot, error, flat },
     ...{ levelHeight, setLevelHeight },
     reached: tells && held?.on === range ? held.end : null,
-    // It is over nothing once it is deleted.
+    // It hides nothing once it is deleted, or set to raise the ground.
     covered:
-      tells && landforms.some(({ kind }) => kind === covered) ? covered : null,
+      tells && landforms.some((one) => one.kind === covered && hidesGround(one))
+        ? covered
+        : null,
     clear: () => {
       setHeld(null);
       setCovered(null);
