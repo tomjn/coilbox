@@ -1638,7 +1638,8 @@ const DNTS_CACHE_SUBDIR: &str = "mapconv-dnts";
 /// map's `maps/` folder and names it in `mapinfo.lua`. `texture` is the diffuse
 /// texture the ground type is picked from, and `choices` the textures, tile
 /// sizes and strengths (#6089), and the author's own whole map images (#6090),
-/// each reported on `on_progress` as its conversion starts. Returns
+/// each reported on `on_progress` as its conversion starts. `tiles` are the terrain tiles
+/// that the map was compiled with, whose own ground detail is used (#7385). Returns
 /// `{ files, mapinfoChanged }`.
 #[tauri::command]
 async fn mc_write_splats<R: Runtime>(
@@ -1647,6 +1648,7 @@ async fn mc_write_splats<R: Runtime>(
     out_suffix: String,
     texture: Option<String>,
     choices: splat::Choices,
+    tiles: Option<tile_ground::Placed>,
     on_progress: Channel<splat::Converting>,
 ) -> CliResult {
     if let Err(e) = coilbox_portable::refuse_read_only(Path::new(&out_dir)) {
@@ -1663,6 +1665,7 @@ async fn mc_write_splats<R: Runtime>(
             texture.as_deref().filter(|t| !t.is_empty()).map(Path::new),
             &cache,
             &choices,
+            tiles.as_ref(),
             &|converting| {
                 let _ = on_progress.send(converting);
             },
@@ -1739,16 +1742,22 @@ async fn mc_ground_textures<R: Runtime>(
 }
 
 /// `mc_ground_weights` makes the splat distribution and detail normal map
-/// `mc_write_splats` would, from the heightmap picture, for the 3D preview.
+/// `mc_write_splats` would, from the heightmap picture, for the 3D preview. `tiles` are
+/// those that the picture was made with.
 /// Returns `{ distribution, detailNormals }` as `data:` URLs.
 #[tauri::command]
-async fn mc_ground_weights(heightmap: String, min_height: f64, max_height: f64) -> CliResult {
+async fn mc_ground_weights(
+    heightmap: String,
+    min_height: f64,
+    max_height: f64,
+    tiles: Option<tile_ground::Placed>,
+) -> CliResult {
     let result = tauri::async_runtime::spawn_blocking(move || {
         let map = splat::picture_heights(Path::new(&heightmap), min_height, max_height)?;
         if map.w < 2 || map.h < 2 {
             return Err(format!("{heightmap} is too small to be a heightmap"));
         }
-        let distribution = splat::distribution(&map);
+        let distribution = splat::distribution(&map, tiles.as_ref())?;
         let normals = splat::detail_normals(&map, &distribution, splat::detail_density(&map));
         Ok::<_, String>(json!({
             "detailNormals": preview_url(normals)?,

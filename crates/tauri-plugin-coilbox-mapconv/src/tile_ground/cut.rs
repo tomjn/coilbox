@@ -1,5 +1,6 @@
 //! A piece of the map as it is seen, to make a tile of (issue #6447): the heights and the
-//! picture that Compile would give it, with its tiles turned and blended.
+//! picture that Compile would give it, with its tiles turned and blended, and the ground
+//! detail that is not from the shape of the land alone.
 //!
 //! The floor under water is the one thing that is not as Compile writes it. That is painted
 //! for the map's water to change, and a tile's picture holds what is seen. So the paint is
@@ -8,11 +9,12 @@
 
 use std::collections::BTreeSet;
 
-use image::RgbImage;
+use image::imageops::{self, FilterType};
+use image::{RgbImage, RgbaImage};
 
 use super::*;
 use crate::patch_ground::Water;
-use crate::{sea_floor, vent_mark};
+use crate::{sea_floor, splat, vent_mark};
 
 /// A piece of the map, in elmos. All four are multiples of [`GRID`].
 #[derive(Debug, Clone, Deserialize)]
@@ -77,6 +79,8 @@ pub(crate) struct Source<'a> {
     pub marks: &'a [vent_mark::Mark],
     /// The paths of the pictures that show the sea with what is in it.
     pub of_sea: BTreeSet<String>,
+    /// The author's own splat distribution, which covers the whole map at any size.
+    pub distribution: Option<&'a Path>,
 }
 
 pub(crate) struct Piece {
@@ -92,6 +96,8 @@ pub(crate) struct Piece {
     pub sea_colour: Option<[u8; 3]>,
     /// The tiles that show in it, the one that covers the most first.
     pub tiles: Vec<Tile>,
+    /// The splat distribution that the tile is to carry, if it is to have one.
+    pub distribution: Option<RgbaImage>,
 }
 
 /// Cuts `area` out of the map.
@@ -270,6 +276,41 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
     let mut covers: Vec<(usize, usize)> = covers.into_iter().collect();
     covers.sort_by_key(|&(_, squares)| std::cmp::Reverse(squares));
 
+    let tiles: Vec<Tile> = covers
+        .into_iter()
+        .map(|(tile, _)| found[tile].tile.clone())
+        .collect();
+    // That of the whole map, as Write ground detail and the engine have it.
+    let detail = if let Some(own) = source.distribution {
+        let own = crate::open_source(own)?.into_rgba8();
+        Some(imageops::resize(
+            &own,
+            size.0 / 8,
+            size.1 / 8,
+            FilterType::Triangle,
+        ))
+    } else if tiles.iter().any(|tile| tile.distribution.is_some()) {
+        let samples = land.samples();
+        let map = splat::Heights {
+            w: samples.0,
+            h: samples.1,
+            elmos: words.iter().map(|&word| height_of(word, range)).collect(),
+        };
+        Some(splat::distribution(&map, Some(placed))?)
+    } else {
+        None
+    };
+    let detail = detail.map(|detail| {
+        let part = imageops::crop_imm(
+            &detail,
+            area.x / 8,
+            area.z / 8,
+            area.size_x / 8,
+            area.size_z / 8,
+        );
+        part.to_image()
+    });
+
     let samples = |of: &Range<usize>| of.start * STEP..=of.end * STEP;
     Ok(Piece {
         words: samples(&rows)
@@ -281,10 +322,8 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
         holes,
         sea: count > 0 || (in_sea && !in_plain),
         sea_colour: (count > 0 && !keep).then(|| sums.map(|sum| ((sum + count / 2) / count) as u8)),
-        tiles: covers
-            .into_iter()
-            .map(|(tile, _)| found[tile].tile.clone())
-            .collect(),
+        tiles,
+        distribution: detail,
     })
 }
 
