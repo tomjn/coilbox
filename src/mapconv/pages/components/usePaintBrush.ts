@@ -1,6 +1,6 @@
 /**
  * The Paint tool's brush on the Compile page's 3D preview (issue #7360). A stroke lays down one
- * material, or takes paint away. How much there is of it at a place does not hang on how slow
+ * material, or takes paint away. It keeps a rule of Automatic ground off in the same way. How much there is of it at a place does not hang on how slow
  * the hand is, so it does not grow while the pointer is still.
  *
  * The page and the document do not hear of a stroke until the pointer is let go. Until then
@@ -12,7 +12,12 @@ import { useRef } from "react";
 import type { HeightRect } from "@/lib/mapScene";
 import { amountsOf, type PaintShape } from "../../brushShapes";
 import { brushPlaces, type Stamp } from "../../brushStamps";
-import { type Painted, type PaintMoves, PaintStroke } from "../../groundPaint";
+import {
+  type Alone,
+  type Painted,
+  type PaintMoves,
+  PaintStroke,
+} from "../../groundPaint";
 import type { MapPoint } from "../../mapDoc";
 import { symmetryCopies } from "../../placedCopies";
 import { addRect } from "../../strokeHeights";
@@ -33,6 +38,9 @@ export interface PaintBrush extends GroundBrush<PaintShape> {
   painted: Painted;
   /** The id of the material that it lays down, or null to take paint away. */
   material: string | null;
+  /** Set where `painted` is where the rules of Automatic ground are kept off, and `material`
+   *  is one of the rules. */
+  alone?: Alone;
   /** How much of it there is in the middle of the brush, from 0 to 1. */
   strength: number;
   onStroke: (moves: PaintMoves) => void;
@@ -45,9 +53,10 @@ export function usePaintBrush(opts: PaintBrush): void {
   latest.current = opts;
 
   const start = (): BrushWork => {
-    const { painted, material, strength, worldWidth, worldHeight } = opts;
+    const { painted, material, strength, alone } = opts;
+    const { worldWidth, worldHeight } = opts;
     const map = { width: worldWidth, height: worldHeight };
-    const stroke = new PaintStroke(painted, material, strength, map);
+    const stroke = new PaintStroke(painted, material, strength, map, alone);
     /** The parts that were painted since they were last drawn. */
     let done: HeightRect[] = [];
     const add = (rects: HeightRect[]) => {
@@ -88,7 +97,8 @@ export function usePaintBrush(opts: PaintBrush): void {
       },
       show: () => {
         const { handle } = latest.current;
-        for (const rect of done) handle?.paint?.show(stroke.squares, rect);
+        const of = alone ? "rulesOff" : "paint";
+        for (const rect of done) handle?.paint?.show(stroke.squares, rect, of);
         done = [];
       },
       drop: () => latest.current.handle?.paint?.drop(),

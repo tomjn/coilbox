@@ -10,14 +10,22 @@ import { useLingui } from "@lingui/react/macro";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { basename, errorText } from "@/lib/helpers";
+import { FIRST_MATERIAL, ruleMaterials, rulesOf } from "./autoGround";
 import { type MaterialKind, mcAddMaterial, mcCleanMaterials } from "./bindings";
 import { orderWith } from "./groundPaint";
-import type { MapDoc, Material } from "./mapDoc";
+import {
+  type AutoGround,
+  type MapDoc,
+  type Material,
+  RULES,
+  type RuleName,
+} from "./mapDoc";
 import {
   addedMaterial,
   addMaterial,
   builtInMaterial,
   changeMaterial,
+  changeRule,
   coverOf,
   coverWith,
   isMaterialKind,
@@ -26,7 +34,7 @@ import {
   removeMaterial,
   usedMaterials,
 } from "./materialEdits";
-import type { ShownMaterials } from "./materialLayers";
+import type { ShownMaterials, ShownRules } from "./materialLayers";
 import { useCleanedFolder } from "./useCleanedFolder";
 import {
   type ReadPicture,
@@ -62,6 +70,8 @@ export interface MaterialsState {
   /** These take the id of a material in the list or the kind of one of coilbox's own. */
   cover: (id: string | null) => void;
   change: (id: string, by: MaterialChange) => void;
+  /** Changes a rule of Automatic ground. One that is on has a material of the project. */
+  rule: (name: RuleName, by: Partial<AutoGround[RuleName]>) => void;
   /** Wherever the map uses it, `instead` takes its place. */
   remove: (id: string, instead?: string) => void;
 }
@@ -91,6 +101,7 @@ export function useMaterials({
   height,
   doc,
   order,
+  rules,
   brush,
   change,
   whyNot,
@@ -107,6 +118,8 @@ export function useMaterials({
   doc: MapDoc;
   /** The materials that the ground is painted with, by their planes. */
   order: readonly string[];
+  /** The rules that lay a material on the ground, or absent for none. */
+  rules?: AutoGround;
   /** The id of the material that a brush is to lay down, or null for no brush. */
   brush: string | null;
   /** Changes the document as one step for undo. */
@@ -117,7 +130,7 @@ export function useMaterials({
   const cleaned = useCleanedFolder(folder, ready, (opts) =>
     mcCleanMaterials(opts),
   );
-  const { materials, strokes } = doc;
+  const { materials, strokes, autoGround } = doc;
   const [copies, setCopies] = useState<Copies>({ folder, made: new Map() });
   const known = copies.folder === folder ? copies.made : NO_COPIES;
   const find = (id: string): Material | undefined =>
@@ -143,7 +156,11 @@ export function useMaterials({
   const cover = coverOf(doc);
   const planes = brush === null || !own ? order : orderWith(order, brush);
   const wanted = [
-    ...new Set([...(cover ? [cover.id] : []), ...planes]),
+    ...new Set([
+      ...(cover ? [cover.id] : []),
+      ...(rules ? ruleMaterials(doc, rules) : []).map(({ id }) => id),
+      ...planes,
+    ]),
   ].flatMap((id) => find(id) ?? []);
   const read = wanted.map(({ picture }) => pictures.get(picture));
   const readable = wanted.filter((_, n) => typeof read[n] === "object");
@@ -155,6 +172,16 @@ export function useMaterials({
     list: readable.map(({ tileSize, angle }) => ({ tileSize, angle })),
     cover: cover ? numberOf(cover.id) : -1,
     planes: planes.map(numberOf),
+    ...(rules && {
+      rules: {
+        materials: RULES.map((name) => {
+          const { on, material } = rules[name];
+          return on && material !== undefined ? numberOf(material) : -1;
+        }),
+        slopes: [rules.slopes.from, rules.slopes.to],
+        shore: [rules.shore.height, rules.shore.steepest],
+      } satisfies ShownRules,
+    }),
   });
   const now = useMemo<ShownMaterials | null>(
     () => (list.length === 0 ? null : { pictures: list, ...JSON.parse(rest) }),
@@ -176,11 +203,13 @@ export function useMaterials({
 
   const faults = useMemo(
     () =>
-      usedMaterials({ materials, strokes } as MapDoc).flatMap((material) => {
-        const why = pictures.get(material.picture);
-        return typeof why === "string" ? [{ material, why }] : [];
-      }),
-    [materials, strokes, pictures],
+      usedMaterials({ materials, strokes, autoGround } as MapDoc).flatMap(
+        (material) => {
+          const why = pictures.get(material.picture);
+          return typeof why === "string" ? [{ material, why }] : [];
+        },
+      ),
+    [materials, strokes, autoGround, pictures],
   );
 
   const [busy, setBusy] = useState(false);
@@ -305,6 +334,19 @@ export function useMaterials({
     },
     change: (id, by) =>
       using(id, (doc, material) => changeMaterial(doc, material, by)),
+    rule: (name, by) => {
+      const { material, on } = { ...rulesOf(doc)[name], ...by };
+      if (!on) {
+        setError(null);
+        change(changeRule(doc, name, by));
+        return;
+      }
+      const id =
+        material !== undefined && (find(material) || isMaterialKind(material))
+          ? material
+          : FIRST_MATERIAL[name];
+      using(id, (doc, own) => changeRule(doc, name, by, own));
+    },
     remove: (id, instead) => {
       if (instead === undefined) {
         setError(null);

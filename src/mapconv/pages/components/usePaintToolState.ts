@@ -7,14 +7,20 @@ import { useMemo } from "react";
 
 import { asShapeOf, PAINT_SHAPES, type PaintShape } from "../../brushShapes";
 import type { ShapeChoice } from "../../brushStamps";
-import { MOST_PAINTED } from "../../groundPaint";
-import type { MapDoc } from "../../mapDoc";
+import { MOST_PAINTED, rulesOffAs } from "../../groundPaint";
+import {
+  type AutoGround,
+  type MapDoc,
+  RULES,
+  type RuleName,
+} from "../../mapDoc";
 import { isMaterialKind, materialsOf } from "../../materialEdits";
 import type { MaterialsState } from "../../useMaterials";
 import type { SculptedGround } from "../../useStrokes";
 import {
   FIRST_PAINT_BRUSH,
   type PaintToolState,
+  type PaintWay,
   type SavedPaintBrush,
 } from "./paintToolContext";
 import { type PaintBrush, usePaintBrush } from "./usePaintBrush";
@@ -27,11 +33,14 @@ export const BRUSH_SETTING = "mapconv.compile.paintBrush";
 
 /** What the author chose for the brush. */
 export interface PaintChoice {
-  erases: boolean;
+  way: PaintWay;
   /** Null until one is chosen. */
   material: string | null;
+  rule: RuleName | null;
 }
-export const FIRST_CHOICE: PaintChoice = { erases: false, material: null };
+export const FIRST_CHOICE: PaintChoice = {
+  ...{ way: "paint", material: null, rule: null },
+};
 
 /** The ids that can be chosen where the map has as many materials as it can, or null for
  *  all. */
@@ -58,6 +67,7 @@ export function usePaintToolState({
   setChoice,
   material,
   materials,
+  rules,
   ground,
   whyNot,
   active,
@@ -71,7 +81,18 @@ export function usePaintToolState({
   /** The id from {@link brushMaterial}. */
   material: string;
   materials: Pick<MaterialsState, "brush" | "brushError" | "pictures">;
-  ground: Pick<SculptedGround, "painted" | "paintReady" | "paint" | "error">;
+  /** The rules that lay a material on the ground, or absent for none. */
+  rules?: AutoGround;
+  ground: Pick<
+    SculptedGround,
+    | "painted"
+    | "paintReady"
+    | "paint"
+    | "rulesOff"
+    | "rulesReady"
+    | "keepOff"
+    | "error"
+  >;
   whyNot: string | null;
 }): PaintToolState {
   const [saved, setSaved] = useSetting<SavedPaintBrush>(
@@ -83,17 +104,32 @@ export function usePaintToolState({
     () => ({ shape: asShapeOf(PAINT_SHAPES, saved.shape), angle, angleWay }),
     [saved.shape, angle, angleWay],
   );
-  const { erases } = choice;
   const { painted, paintReady, paint, error } = ground;
+  const { rulesOff, rulesReady, keepOff } = ground;
+  const shown = RULES.filter((name) => rules?.[name].on);
+  const [first] = shown;
+  const rule = shown.find((name) => name === choice.rule) ?? first ?? RULES[0];
+  // A rule that is off does not show, so there is nothing to keep off.
+  const isPaint = choice.way === "paint" || choice.way === "erase";
+  const way = isPaint || first ? choice.way : "paint";
+  const onRule = way === "keepOff" || way === "letIn";
+  const kept = useMemo(() => rulesOffAs(rulesOff), [rulesOff]);
   const { brush, brushError, pictures } = materials;
   usePaintBrush({
     ...view,
-    ...{ painted, radius, shape, strength: strength / 100 },
+    ...{ radius, shape, strength: strength / 100 },
+    painted: onRule ? kept : painted,
     // Only with a picture to show the stroke with.
-    active: active && whyNot === null && paintReady && (erases || !!brush),
-    material: erases ? null : material,
+    active:
+      active &&
+      whyNot === null &&
+      (onRule ? rulesReady : paintReady && (way === "erase" || !!brush)),
+    material: onRule ? rule : way === "erase" ? null : material,
+    ...(onRule && { alone: way === "keepOff" ? "add" : "take" }),
     onStroke: (moves) =>
-      paint({ moves, material: moves.material === null ? null : brush }),
+      moves.alone
+        ? keepOff(moves)
+        : paint({ moves, material: moves.material === null ? null : brush }),
   });
   // One of this radius covers the map from any place on it.
   const largest = Math.max(
@@ -101,9 +137,11 @@ export function usePaintToolState({
     Math.hypot(view.worldWidth, view.worldHeight),
   );
   return {
-    ...{ erases, material, shape, radius, strength, pictures, whyNot },
-    setErases: (erases) => setChoice({ ...choice, erases }),
-    setMaterial: (material) => setChoice({ erases: false, material }),
+    ...{ way, material, shape, radius, strength, pictures, whyNot },
+    ...{ rule, rules: shown },
+    setWay: (way) => setChoice({ ...choice, way }),
+    setMaterial: (material) => setChoice({ ...choice, way: "paint", material }),
+    setRule: (rule) => setChoice({ ...choice, rule }),
     only: onlyOf(painted.order),
     setShape: (next) => setSaved({ ...saved, ...next }),
     setRadius: (n) =>
@@ -113,6 +151,6 @@ export function usePaintToolState({
       }),
     setStrength: (n) =>
       setSaved({ ...saved, strength: Math.min(100, Math.max(1, n)) }),
-    error: (erases ? null : brushError) ?? error,
+    error: (way === "paint" ? brushError : null) ?? error,
   };
 }
