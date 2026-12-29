@@ -465,6 +465,16 @@ describe("the range of the map", () => {
   });
 });
 
+test("a deck of three by three cells goes, and a lake of that size stays", () => {
+  const square = (height: number) =>
+    mapOf((x, z) =>
+      x >= 768 && x < 1152 && z >= 768 && z < 1152 ? height : 60,
+    );
+  const middle = 120 * SIDE + 120;
+  expect(elmos(built(square(176)))[middle]).toBeCloseTo(60, 1);
+  expect(elmos(built(square(-60)))[middle]).toBeLessThan(-50);
+});
+
 test("it says when most of the water is gone", () => {
   // A stream one cell wide.
   const stream = mapOf((x) => (x > 900 && x < 1000 ? -60 : 60));

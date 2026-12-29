@@ -29,7 +29,7 @@ import { insideRule, keepRules } from "./weather";
 const CELL = 128;
 /** The same in samples. */
 const SIDE = CELL / STEP;
-/** The cells of the smallest deck on land. One of three by three alone reads as a crumb. */
+/** The cells of the smallest deck. One of three by three alone reads as a crumb. */
 const LEAST_CELLS = 12;
 
 /** What the author can set, and what it is at first: the numbers of Total Annihilation's metal
@@ -674,9 +674,12 @@ function nested(cells: Int32Array, grid: Grid): Int32Array {
   return next;
 }
 
-/** Takes out the decks on land of which less than {@link LEAST_CELLS} cells show. */
+/** Takes out the decks of which less than {@link LEAST_CELLS} cells show, on land and on the
+ *  floor of a lake. A small lake stays. */
 function dropSmall(cells: Int32Array, held: Uint8Array, grid: Grid) {
-  const levels = new Set(cells.filter((level) => level >= 0));
+  const levels = new Set(
+    cells.filter((level) => level !== NONE && level !== -1),
+  );
   for (const level of levels)
     for (const group of groupsOf(
       (cell) => cells[cell] === level && !held[cell],
