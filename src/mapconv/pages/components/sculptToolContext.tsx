@@ -28,7 +28,7 @@ const NONE: SculptToolState = {
   setWay: () => {},
   radius: 128,
   setRadius: () => {},
-  strength: 30,
+  strength: 50,
   setStrength: () => {},
   clear: () => {},
   whyNot: null,

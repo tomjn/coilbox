@@ -31,7 +31,7 @@ export function useSculptToolState({
 }): SculptToolState {
   const [way, setWay] = useState<SculptToolState["way"]>("raise");
   const [radius, setRadius] = useState(128);
-  const [strength, setStrength] = useState(30);
+  const [strength, setStrength] = useState(50);
   const { changes, clear, error } = sculpted;
   // At the full strength the middle moves by the radius in a second, so that a brush of any
   // size makes a slope as fast.
