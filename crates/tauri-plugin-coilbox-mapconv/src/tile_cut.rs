@@ -458,6 +458,7 @@ impl Piece {
             size_z: size.1,
             heights: String::new(),
             picture: String::new(),
+            distribution: None,
             base_height: shaped.base,
             lowest: shaped.range.0 - shaped.base,
             highest: shaped.range.1 - shaped.base,
@@ -471,10 +472,18 @@ impl Piece {
         let pixels = self.ground.picture.as_raw();
         let none = Bundle::default();
         let own = if wanted.features { &self.own } else { &none };
-        tile_set::add_tile_with(folder, &mut set, tile, own, &shaped.words, |y, row| {
-            row.copy_from_slice(&pixels[y as usize * row.len()..][..row.len()]);
-            Ok(())
-        })?;
+        tile_set::add_tile_with(
+            folder,
+            &mut set,
+            tile,
+            own,
+            &shaped.words,
+            None,
+            |y, row| {
+                row.copy_from_slice(&pixels[y as usize * row.len()..][..row.len()]);
+                Ok(())
+            },
+        )?;
         let tile = set.tiles.pop().ok_or("The tile was not added.")?;
         Ok(Saved { set: set.id, tile })
     }

@@ -44,13 +44,13 @@ fn rounded(value: f64, digits: i32) -> f64 {
 /// Fails where one of the tile's pictures is damaged, or the cache cannot be written.
 #[expect(clippy::disallowed_methods, reason = "this folder is the app's own")]
 pub fn edges(set: &OwnSet, tile: &Tile, cache: &Path) -> Result<Edges, Fault> {
-    let key = |part: Part| set.cache_key(tile.path(part), 0);
+    let key = |path: &str| set.cache_key(path, 0);
     // The range of the heights is in the set and not in the files.
     let range = format!("{:x}-{:x}", tile.lowest.to_bits(), tile.highest.to_bits());
     let name = format!(
         "{}-{}-{range}-edges.json",
-        key(Part::Heights)?,
-        key(Part::Picture)?
+        key(&tile.heights)?,
+        key(&tile.picture)?
     );
     let file = cache.join(&name);
     let kept = fs::read(&file).ok();
