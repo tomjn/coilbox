@@ -11,10 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
 import { axisOf, type Line, type Symmetry } from "../../symmetry";
-import {
-  type StartPos,
-  useStartPositionMarkers,
-} from "./useStartPositionMarkers";
+import { useStartPositionDrag } from "./useStartPositionDrag";
+import type { StartPos } from "./useStartPositionMarkers";
 import { useSymmetryLayer } from "./useSymmetryLayer";
 
 const SCALE = 0.01;
@@ -78,11 +76,12 @@ function setup(symmetry: Symmetry, starts = NO_STARTS) {
   const props = {
     ...{ handle, worldWidth: WIDTH, worldHeight: HEIGHT, symmetry, starts },
     groundAt: () => GROUND,
+    onMove: () => {},
     onTurn: onTurn as typeof onTurn | undefined,
   };
   const view = renderHook(
     (p) => {
-      useStartPositionMarkers(p);
+      useStartPositionDrag(p);
       useSymmetryLayer(p);
     },
     { initialProps: props },
@@ -134,6 +133,7 @@ describe("a drag of a line's end", () => {
     // The line has two ends, so the pointer can be at either.
     const drop = pixel(ends(`line${to}`)[end]);
     pointer("pointermove", drop);
+    expect(dom.style.cursor).toBe("grabbing");
     expectAt(`line${to}`);
     expect(onTurn).not.toHaveBeenCalled();
     pointer("pointerup", drop);
@@ -211,11 +211,10 @@ describe("a drag of a line's end", () => {
     const [end] = ends("line30");
     const { onTurn } = setup("line30", [end]);
     const at = pixel(end);
-    pointer("pointermove", at);
-    expect(dom.style.cursor).toBe("");
     pointer("pointerdown", at);
-    expect(handle.controls.enabled).toBe(true);
-    pointer("pointerup", at);
+    pointer("pointermove", { x: at.x + 50, y: at.y + 50 });
+    expectAt("line30");
+    pointer("pointerup", { x: at.x + 50, y: at.y + 50 });
     // The other end is free.
     const other = pixel(ends("line30")[1]);
     pointer("pointermove", other);

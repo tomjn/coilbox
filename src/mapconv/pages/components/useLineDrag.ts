@@ -141,6 +141,7 @@ export function useLineDrag(opts: {
         return;
       }
       if (event.pointerId !== drag.pointer || !stillHeld()) return;
+      dom.style.cursor = "grabbing";
       const here = { x: event.clientX, y: event.clientY };
       if (!drag.to && isClick(drag.at, here)) return;
       const { reach, height } = drag;
