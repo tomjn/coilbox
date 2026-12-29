@@ -993,6 +993,7 @@ fn compile_sea(folder: &Path, tiles: &Value, patches: &Value, sea: &Value) -> Co
                        "seaFloor": sea });
     let paint = &sea_floor()["paint"];
     let made = Made {
+        materials: None,
         metal_image: None,
         vent_mark: None,
         height_convert: None,
@@ -1238,4 +1239,50 @@ fn a_piece_is_read_again_when_the_authors_distribution_changes() {
     let before = piece.stamps();
     RgbaImage::new(256, 256).save(&path).unwrap();
     assert_ne!(before, piece.stamps());
+}
+
+#[test]
+fn a_piece_has_the_cover_under_its_tiles() {
+    let folder = project();
+    let art = RgbImage::from_fn(64, 64, |x, y| Rgb([x as u8 * 3, y as u8 * 3, 9]));
+    std::fs::create_dir(folder.join(".materials")).unwrap();
+    let picture = folder.join(".materials/m.png");
+    art.save(&picture).unwrap();
+    let placed =
+        json!([{ "id": "t", "set": "demo", "tile": "flat", "x": 256, "z": 384, "height": 0 }]);
+    let area = [256, 384, 256, 128];
+    let bare = cut(&folder, area, json!({ "tiles": placed }))
+        .read()
+        .unwrap();
+    let materials = json!({
+        "folder": folder, "cover": "m",
+        "list": [{ "id": "m", "picture": ".materials/m.png", "tileSize": 100, "angle": 30 }],
+    });
+    let covered = cut(
+        &folder,
+        area,
+        json!({ "tiles": placed, "materials": materials }),
+    );
+    let piece = covered.read().unwrap().ground.picture;
+
+    let opts = serde_json::from_value(opts((0.0, 100.0))).unwrap();
+    let all = serde_json::from_value(materials).unwrap();
+    let out = crate::material_ground::apply(opts, Some(&all), &folder, &Cancel::default()).unwrap();
+    let whole = image::open(out.maintexture).unwrap().into_rgb8();
+    for (x, y, pixel) in piece.enumerate_pixels() {
+        let want = if x < 128 {
+            bare.ground.picture.get_pixel(x, y)
+        } else {
+            whole.get_pixel(x + 256, y + 384)
+        };
+        assert_eq!(pixel, want, "{x}, {y}");
+    }
+
+    // A piece that is kept is read again after its material has changed.
+    let (_, first) = kept(&covered).unwrap();
+    RgbImage::from_pixel(30, 30, Rgb([1, 2, 3]))
+        .save(&picture)
+        .unwrap();
+    let (_, second) = kept(&covered).unwrap();
+    assert_ne!(first.ground.picture, second.ground.picture);
 }

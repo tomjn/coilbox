@@ -175,6 +175,17 @@ pub struct Placed {
     pub landforms: Vec<Landform>,
 }
 
+/// The sine and the cosine of an angle in degrees, which are whole for a right angle.
+pub(crate) fn sin_cos(angle: f64) -> (f64, f64) {
+    let angle = angle.rem_euclid(360.0);
+    // The cosine of a right angle is not quite 0.
+    if angle % 90.0 == 0.0 {
+        [(0.0, 1.0), (1.0, 0.0), (0.0, -1.0), (-1.0, 0.0)][(angle / 90.0) as usize % 4]
+    } else {
+        angle.to_radians().sin_cos()
+    }
+}
+
 /// Where a patch lies.
 pub(crate) struct Lie {
     pub middle: (f64, f64),
@@ -188,13 +199,7 @@ pub(crate) struct Lie {
 
 impl Lie {
     pub fn new(patch: &Patch) -> Self {
-        let angle = patch.angle.rem_euclid(360.0);
-        // The cosine of a right angle is not quite 0.
-        let (sin, cos) = if angle % 90.0 == 0.0 {
-            [(0.0, 1.0), (1.0, 0.0), (0.0, -1.0), (-1.0, 0.0)][(angle / 90.0) as usize % 4]
-        } else {
-            angle.to_radians().sin_cos()
-        };
+        let (sin, cos) = sin_cos(patch.angle);
         Self {
             middle: (patch.x, patch.z),
             size: (patch.size_x, patch.size_z),
@@ -558,7 +563,7 @@ fn draw(
 }
 
 /// The pixel of the map that is in the north west corner of `ground`.
-fn origin(ground: &Ground) -> (u32, u32) {
+pub(crate) fn origin(ground: &Ground) -> (u32, u32) {
     let (column, row) = ground.corner;
     ((column * SQUARE) as u32, (row * SQUARE) as u32)
 }

@@ -98,6 +98,7 @@ fn compile(
     look: Option<Look>,
 ) -> Result<CompileOpts, String> {
     let made = Made {
+        materials: None,
         metal_image: None,
         vent_mark: None,
         height_convert: None,
@@ -416,6 +417,7 @@ fn a_compile_writes_the_files_where_the_map_is_packed_from() {
     given.heightmap = Some("../heightmap.png".to_string());
     given.typemap = None;
     let made = Made {
+        materials: None,
         metal_image: None,
         vent_mark: None,
         height_convert: None,

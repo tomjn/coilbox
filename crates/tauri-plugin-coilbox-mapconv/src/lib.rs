@@ -30,6 +30,7 @@ mod mapinfo;
 mod mapinfo_read;
 mod mapinfo_settings;
 mod mapinfo_write;
+mod material_ground;
 mod materials;
 mod metal_image;
 mod metal_layout;
@@ -1343,6 +1344,7 @@ struct Made {
     height_convert: Option<heightmap::Convert>,
     tiles: Option<tile_ground::Placed>,
     patches: Option<patch_ground::Placed>,
+    materials: Option<material_ground::GroundMaterials>,
     look: Option<tile_look::Look>,
 }
 
@@ -1398,12 +1400,14 @@ fn prepare(
         mut height_convert,
         tiles,
         patches,
+        materials,
         look,
     } = made;
     make_output(cwd)?;
     let folders = [
         tiles.as_ref().map(|tiles| &tiles.folder),
         patches.as_ref().map(|patches| &patches.folder),
+        materials.as_ref().map(|materials| &materials.folder),
         look.as_ref().map(|look| &look.folder),
     ];
     for folder in folders.into_iter().flatten() {
@@ -1417,6 +1421,9 @@ fn prepare(
     let sources: Vec<PathBuf> = sources.map(|path| cwd.join(path)).collect();
     if let Some(patches) = &patches {
         patches.check(&sources)?;
+    }
+    if let Some(materials) = &materials {
+        materials.check(&sources)?;
     }
     if let Some((look, sea)) = look.as_ref().zip(sea_floor) {
         sea.check(Path::new(&look.folder), &sources)?;
@@ -1433,6 +1440,8 @@ fn prepare(
             opts.heightmap = Some(level_ground(&opts, &patches.folder, cwd)?);
         }
     }
+    // Under all that goes on the ground.
+    opts = material_ground::apply(opts, materials.as_ref(), cwd, cancel)?;
     if tiles.is_some() || patches.is_some() || look.is_some() {
         // The tiles go on the converted heights, which also say what is under water.
         opts = heightmap::apply(opts, height_convert.take(), cwd)?;
@@ -1484,6 +1493,7 @@ async fn mc_compile<R: Runtime>(
     height_convert: Option<heightmap::Convert>,
     tiles: Option<tile_ground::Placed>,
     patches: Option<patch_ground::Placed>,
+    materials: Option<material_ground::GroundMaterials>,
     tile_look: Option<tile_look::Look>,
     tile_features: Option<tile_features::Placed>,
     out_dir: String,
@@ -1511,6 +1521,7 @@ async fn mc_compile<R: Runtime>(
             height_convert,
             tiles,
             patches,
+            materials,
             look: tile_look,
         };
         let opts = prepare(opts, made, &cwd, &cancel)?;
@@ -6157,6 +6168,7 @@ mod tests {
             height_convert: None,
             tiles: None,
             patches: None,
+            materials: None,
             look: None,
         };
         let outside = Outside::new();
