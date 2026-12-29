@@ -11,6 +11,9 @@ use crate::test_dir::temp_dir;
 use crate::tile_ground::tests as tiles;
 use crate::{prepare, Made};
 
+#[path = "cell_tests.rs"]
+mod cells;
+
 /// The side of the test map in pixels.
 const SIDE: u32 = 1024;
 
