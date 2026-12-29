@@ -70,6 +70,9 @@ pub struct Cut {
     /// The paths in the project of the pictures that features' marks use, by name.
     #[serde(default)]
     mark_pictures: BTreeMap<String, String>,
+    /// The author's own splat distribution for the whole map.
+    #[serde(default)]
+    distribution: Option<PathBuf>,
 }
 
 /// What the author makes of the heights.
@@ -290,6 +293,7 @@ impl Cut {
         own.chain(sets)
             .chain(patches)
             .chain([sea])
+            .chain(self.distribution.clone())
             .map(crate::file_stamp)
             .collect()
     }
@@ -345,6 +349,7 @@ impl Cut {
             kept: self.no_sea.then_some(self.paint.as_ref()),
             marks: &self.marks,
             of_sea,
+            distribution: self.distribution.as_deref(),
         };
         let ground = tile_ground::cut(source, &self.area, &Cancel::default())?;
         let defined = tile_features::defined(&self.folder);
@@ -472,13 +477,14 @@ impl Piece {
         let pixels = self.ground.picture.as_raw();
         let none = Bundle::default();
         let own = if wanted.features { &self.own } else { &none };
+        let detail = self.ground.distribution.as_ref();
         tile_set::add_tile_with(
             folder,
             &mut set,
             tile,
             own,
             &shaped.words,
-            None,
+            detail,
             |y, row| {
                 row.copy_from_slice(&pixels[y as usize * row.len()..][..row.len()]);
                 Ok(())

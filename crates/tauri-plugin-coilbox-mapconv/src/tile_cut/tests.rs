@@ -6,7 +6,7 @@ use super::*;
 use crate::heightmap::Words;
 use crate::ta_water::Shows;
 use crate::test_dir::temp_dir;
-use crate::tile_ground::tests::{add, give_sea, project};
+use crate::tile_ground::tests::{add, carry, give_sea, project};
 use crate::{prepare, Made};
 
 /// The side of the test map in pixels, and in height samples.
@@ -1120,4 +1120,122 @@ fn a_cut_with_no_sea_has_no_painted_sea_floor() {
             assert!(off <= 1, "{x}, {y}: {pixel:?} for {wanted:?}");
         }
     }
+}
+
+/// The distribution of the piece that `more` makes of a map with tiles.
+fn detail_of(folder: &Path, area: [u32; 4], more: Value) -> Option<RgbaImage> {
+    let piece = cut(folder, area, more).read().unwrap();
+    piece.ground.distribution
+}
+
+#[test]
+fn a_piece_has_the_part_of_the_authors_distribution_that_lies_over_it() {
+    let folder = project();
+    carry(&folder, "sand", (256, 256), |_, _| [0, 0, 0, 255]);
+    let tiles =
+        json!([{ "id": "a", "set": "demo", "tile": "sand", "x": 256, "z": 128, "height": 0 }]);
+    // Its see-through pixels keep their colours.
+    let art = |x: u32, z: u32| Rgba([x as u8, z as u8, 200, (x + z) as u8]);
+    let own = |side: u32, times: u32, name: &str| {
+        let path = folder.join(name);
+        let picture = RgbaImage::from_fn(side, side, |x, z| art(x / times, z / times));
+        if name.ends_with(".dds") {
+            fs::write(&path, crate::splat::dds_picture(&picture)).unwrap();
+        } else {
+            picture.save(&path).unwrap();
+        }
+        json!({ "distribution": path, "tiles": tiles })
+    };
+    let area = [256, 128, 384, 256];
+    let want = RgbaImage::from_fn(48, 32, |x, z| art(x + 32, z + 16));
+    let found = detail_of(&folder, area, own(128, 1, "same.png")).unwrap();
+    assert!(found == want);
+    for (side, times, name) in [(512, 4, "large.png"), (512, 4, "large.dds")] {
+        let found = detail_of(&folder, area, own(side, times, name)).unwrap();
+        assert_eq!(found.dimensions(), (48, 32));
+        for (found, want) in found.pixels().zip(want.pixels()) {
+            for channel in 0..4 {
+                let off = found[channel].abs_diff(want[channel]);
+                assert!(off <= 5, "{name}: {found:?} for {want:?}");
+            }
+        }
+    }
+    // A pixel for each square of the map.
+    let small = json!({ "distribution": folder.join("small.png") });
+    RgbaImage::from_fn(8, 8, |x, z| Rgba([x as u8 * 30, z as u8 * 30, 0, 9]))
+        .save(folder.join("small.png"))
+        .unwrap();
+    let found = detail_of(&folder, area, small).unwrap();
+    let (left, right) = (found.get_pixel(0, 8), found.get_pixel(47, 8));
+    assert!(
+        left[0].abs_diff(46) <= 1 && right[0].abs_diff(134) <= 1,
+        "{left:?} {right:?}"
+    );
+
+    let more = json!({ "distribution": folder.join("nowhere.png") });
+    let error = cut(&folder, area, more).read().err().unwrap();
+    assert!(error.contains("nowhere.png"), "{error}");
+}
+
+#[test]
+fn a_piece_has_the_detail_of_the_map_only_where_a_tile_in_it_carries_some() {
+    let folder = project();
+    let art = |x: u32, z: u32| [x as u8, z as u8, 100, 155 - x as u8 - z as u8];
+    carry(&folder, "oblong", (256, 128), art);
+    let tiles = json!([
+        { "id": "a", "set": "demo", "tile": "oblong", "x": 256, "z": 256, "height": 0, "turn": 1 },
+        { "id": "b", "set": "demo", "tile": "flat", "x": 512, "z": 256, "height": 0 },
+    ]);
+    let more = json!({ "tiles": tiles, "blend": 0 });
+    let found = detail_of(&folder, [256, 256, 384, 256], more.clone()).unwrap();
+    for z in 0..32 {
+        for x in 0..16 {
+            // It is turned clockwise, so its west is in the north.
+            assert_eq!(found.get_pixel(x, z).0, art(z, 15 - x), "{x}, {z}");
+        }
+    }
+    let sums = found
+        .pixels()
+        .map(|pixel| pixel.0.iter().map(|&part| u32::from(part)).sum::<u32>());
+    assert!(sums.eq([255; 48 * 32]));
+    for area in [[512, 256, 128, 256], [0, 0, 256, 256]] {
+        assert!(detail_of(&folder, area, more.clone()).is_none());
+    }
+}
+
+#[test]
+fn a_cut_tile_placed_back_gives_the_same_detail() {
+    let folder = project();
+    let own = RgbaImage::from_fn(128, 128, |x, z| Rgba([x as u8, z as u8, 0, 255 - x as u8]));
+    let path = folder.join("own.png");
+    own.save(&path).unwrap();
+    let piece = cut(
+        &folder,
+        [128, 256, 256, 384],
+        json!({ "distribution": path }),
+    );
+    let tiles = placed_in(&folder, &piece, wanted(json!({})), 128, 256);
+    let placed = serde_json::from_value(json!({ "folder": folder, "tiles": tiles })).unwrap();
+    let map = crate::splat::Heights {
+        w: 129,
+        h: 129,
+        elmos: vec![50.0; 129 * 129],
+    };
+    let back = crate::splat::distribution(&map, Some(&placed)).unwrap();
+    for (x, z, pixel) in back.enumerate_pixels() {
+        if (16..48).contains(&x) && (32..80).contains(&z) {
+            assert_eq!(pixel, own.get_pixel(x, z), "{x}, {z}");
+        }
+    }
+}
+
+#[test]
+fn a_piece_is_read_again_when_the_authors_distribution_changes() {
+    let folder = project();
+    let path = folder.join("own.png");
+    let piece = cut(&folder, [0, 0, 128, 128], json!({ "distribution": path }));
+    RgbaImage::new(128, 128).save(&path).unwrap();
+    let before = piece.stamps();
+    RgbaImage::new(256, 256).save(&path).unwrap();
+    assert_ne!(before, piece.stamps());
 }
