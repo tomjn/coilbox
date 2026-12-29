@@ -1437,7 +1437,7 @@ fn prepare(
     let has_rules = materials.as_ref().is_some_and(|all| all.has_rules());
     // Sculpted ground with no heightmap of its own starts level at Min height. This goes
     // before the tiles, which need a heightmap.
-    let worked_out = |p: &&patch_ground::Placed| p.strokes().is_some() || p.landforms().is_some();
+    let worked_out = |p: &&patch_ground::Placed| p.strokes().is_some() || p.shaping().is_some();
     if let Some(patches) = patches.as_ref().filter(worked_out) {
         if opts.heightmap.is_none() && height_convert.is_none() {
             opts.heightmap = Some(level_ground(&opts, &patches.folder, cwd)?);
@@ -1700,7 +1700,8 @@ const DNTS_CACHE_SUBDIR: &str = "mapconv-dnts";
 /// each reported on `on_progress` as its conversion starts. `tiles` are the terrain tiles
 /// that the map was compiled with, whose own ground detail is used (#7385), and `materials`
 /// and `painted` what covers the ground and what it is painted with, whose kinds of ground
-/// detail are used (#7360). Returns `{ files, mapinfoChanged }`.
+/// detail are used (#7360). `landforms` are the ramps and paths, for what those are made of
+/// (#7361). Returns `{ files, mapinfoChanged }`.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 async fn mc_write_splats<R: Runtime>(
@@ -1712,6 +1713,7 @@ async fn mc_write_splats<R: Runtime>(
     tiles: Option<tile_ground::Placed>,
     materials: Option<material_ground::GroundMaterials>,
     painted: Option<splat::Painted>,
+    landforms: Option<Vec<landforms::Landform>>,
     on_progress: Channel<splat::Converting>,
 ) -> CliResult {
     if let Err(e) = coilbox_portable::refuse_read_only(Path::new(&out_dir)) {
@@ -1732,6 +1734,7 @@ async fn mc_write_splats<R: Runtime>(
                 tiles: tiles.as_ref(),
                 materials: materials.as_ref(),
                 painted: painted.as_ref(),
+                landforms: landforms.as_deref().unwrap_or_default(),
             },
             &|converting| {
                 let _ = on_progress.send(converting);
@@ -1810,7 +1813,8 @@ async fn mc_ground_textures<R: Runtime>(
 
 /// `mc_ground_weights` makes the splat distribution and detail normal map
 /// `mc_write_splats` would, from the heightmap picture, for the 3D preview. `tiles` are
-/// those that the picture was made with, and `materials` and `painted` are as it takes them.
+/// those that the picture was made with, and `materials`, `painted` and `landforms` are as it
+/// takes them.
 /// Returns `{ distribution, detailNormals }` as `data:` URLs.
 #[tauri::command]
 async fn mc_ground_weights(
@@ -1820,6 +1824,7 @@ async fn mc_ground_weights(
     tiles: Option<tile_ground::Placed>,
     materials: Option<material_ground::GroundMaterials>,
     painted: Option<splat::Painted>,
+    landforms: Option<Vec<landforms::Landform>>,
 ) -> CliResult {
     let result = tauri::async_runtime::spawn_blocking(move || {
         let map = splat::picture_heights(Path::new(&heightmap), min_height, max_height)?;
@@ -1830,6 +1835,7 @@ async fn mc_ground_weights(
             tiles: tiles.as_ref(),
             materials: materials.as_ref(),
             painted: painted.as_ref(),
+            landforms: landforms.as_deref().unwrap_or_default(),
         };
         let distribution = splat::distribution(&map, over)?;
         let normals = splat::detail_normals(&map, &distribution, splat::detail_density(&map));

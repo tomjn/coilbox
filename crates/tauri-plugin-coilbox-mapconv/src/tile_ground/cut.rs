@@ -14,6 +14,7 @@ use image::{RgbImage, RgbaImage};
 
 use super::*;
 use crate::auto_ground::Rules;
+use crate::ground_paint::Layers;
 use crate::material_ground::GroundMaterials;
 use crate::patch_ground::Water;
 use crate::{sea_floor, splat, strokes, vent_mark};
@@ -109,6 +110,40 @@ fn reaches(painted: &splat::Painted, area: &Area) -> bool {
     squares.any(|(column, row)| {
         reaches(column, area.x, area.size_x) && reaches(row, area.z, area.size_z)
     })
+}
+
+/// Whether there is anything of the material of a ramp or a path on one of the pixels of ground
+/// detail in `area` of a map of `size`.
+fn made_of_reaches(
+    placed: &Placed,
+    size: (u32, u32),
+    area: &Area,
+    cancel: &Cancel,
+) -> Result<bool, String> {
+    let Some(patches) = placed.patches.as_ref().filter(|all| all.has_made_of()) else {
+        return Ok(false);
+    };
+    let layers = Layers {
+        order: &[],
+        paint: None,
+        landforms: &patches.landforms,
+    };
+    let list = patches.materials.as_slice();
+    let planes = layers.materials(list).into_iter().map(|(plane, _)| plane);
+    let wanted = (list, planes.collect());
+    let sides = area.x..area.x + area.size_x;
+    let folder = Path::new(&placed.folder);
+    let mut amounts = layers.amounts(folder, wanted, size, sides.clone(), cancel)?;
+    for z in (area.z..area.z + area.size_z).step_by(8) {
+        if amounts.reach(z..z + 8, cancel)? {
+            let line = amounts.line(f64::from(z) + 4.0);
+            let mut places = sides.clone().step_by(8);
+            if places.any(|x| line.at(f64::from(x) + 4.0).is_some()) {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
 }
 
 /// Whether a rule of automatic ground lays anything on one of the pixels of ground detail in
@@ -364,6 +399,7 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
         || painted_with
             .as_ref()
             .is_some_and(|painted| reaches(painted, area))
+        || made_of_reaches(placed, size, area, cancel)?
     {
         let samples = land.samples();
         let map = splat::Heights {
@@ -375,6 +411,7 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
             tiles: Some(placed),
             materials: source.materials,
             painted: painted_with.as_ref(),
+            landforms: placed.patches.as_ref().map_or(&[], |all| &all.landforms),
         };
         Some(splat::distribution(&map, over)?)
     } else {
