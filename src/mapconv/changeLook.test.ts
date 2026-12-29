@@ -15,10 +15,13 @@ import {
   writtenLook,
 } from "./changeLook";
 import { defaultGroundDetail, type GroundDetail } from "./groundDetail";
+import { LOOK_SKIES } from "./lookSkies";
+import { lookCalled, PLAIN, skyOf } from "./looks";
 import type { TileLook } from "./mapDoc";
 import {
   defaultMapinfoDraft,
   emptyTerrainRow,
+  fromMapinfoForm,
   type MapinfoDraft,
   toMapinfoForm,
 } from "./mapinfoForm";
@@ -29,9 +32,11 @@ import {
   canCross,
   ENGINE,
   type LookSettings,
+  lookInEffect,
   lookSettings,
   type MapinfoFile,
   mapLook,
+  NO_PLANE,
   sameJson,
 } from "./tileLook";
 import { WORLDS, worldOf } from "./worlds";
@@ -1044,5 +1049,172 @@ describe("the terrain type of a look", () => {
     const open = swapRows([lava], [lava], null, inFile);
     expect(open).toMatchObject([{ index: "2", tank: "1", ship: "1" }]);
     expect(swapRows(open, null, [lava], inFile)).toEqual([lava]);
+  });
+});
+
+describe("one Look after another", () => {
+  const own = (id: "desert" | "snow" | "metal") =>
+    skyOf(lookCalled(id) ?? PLAIN) as TileLook;
+  const START = defaultMapinfoDraft;
+  const page = (
+    draft = START,
+    file: MapinfoFile = { form: null, settings: [] },
+  ) => new Page(draft, file);
+  const entry = ({ draft }: Page, id: string) =>
+    draft.other.find((edit) => settingId(edit.path) === id)?.raw;
+  /** What the map has in the end, in the form or the file. */
+  const seen = ({ draft, file }: Page) => {
+    const { form, settings } = write(file, draft);
+    return {
+      ...form,
+      other: Object.fromEntries(
+        settings.map(({ path, value }) => [settingId(path), value]),
+      ),
+    } as unknown as Record<string, unknown> & {
+      other: Record<string, unknown>;
+    };
+  };
+  const tiles = { path: ["water", "numTiles"], kind: "number", raw: "4" };
+  const TYPED: Partial<MapinfoDraft> = {
+    fogColor: "#123456",
+    // One step from Desert's own.
+    waterSurfaceColor: "#8fc0b5",
+    waterAbsorb: ["0.021", "0.009", "0.009"],
+    waterPlaneColor: "#654321",
+  };
+  const type = (one: Page) => {
+    const { draft } = one;
+    const other = draft.other.filter(
+      (edit) => settingId(edit.path) !== "water.numtiles",
+    );
+    one.draft = {
+      ...{ ...draft, ...TYPED },
+      other: [...other, tiles as MapinfoDraft["other"][number]],
+    };
+  };
+  const BETWEEN: [string, (one: Page) => void][] = [
+    ["on the same page", () => {}],
+    ["after a write", (one) => one.write()],
+    ["opened again with no write", (one) => one.forget()],
+    [
+      "after a write and opened again",
+      (one) => {
+        one.write();
+        one.forget();
+      },
+    ],
+    [
+      "taken from its file again",
+      (one) => {
+        one.write();
+        one.forget();
+        one.draft = fromMapinfoForm(one.file.form);
+      },
+    ],
+  ];
+
+  describe.each(BETWEEN)("%s", (_, between) => {
+    it.each([
+      ["Look", own("desert")],
+      ["world", world("ice")],
+    ])("keeps what was typed since the last %s", (_, first) => {
+      const one = page();
+      one.pick(first);
+      type(one);
+      between(one);
+      for (const id of ["snow", "metal"] as const) {
+        const undo = one.pick(own(id));
+        const check = () => {
+          const now = seen(one);
+          const typed = toMapinfoForm({ ...START, ...TYPED });
+          for (const key of Object.keys(TYPED))
+            expect(now[key], key).toEqual(typed[key as keyof typeof typed]);
+          expect(now.other["water.numtiles"]).toBe(4);
+          const set = toMapinfoForm({
+            ...START,
+            ...LOOK_SKIES[`coilbox ${id}`],
+          });
+          expect(now.skyColor).toEqual(set.skyColor);
+          expect(now.waterMinColor).toEqual(set.waterMinColor);
+          expect(now.sunDir).toEqual(set.sunDir);
+          const info = { draft: one.draft, ground: undefined, file: one.file };
+          const settings = lookSettings(own(id).settings);
+          expect(settings && lookInEffect(settings, info)).toBe(false);
+        };
+        check();
+        const after = seen(one);
+        undo();
+        const back = seen(one);
+        expect(back.fogColor).toEqual(after.fogColor);
+        expect(back.skyColor).not.toEqual(after.skyColor);
+        undo.redo();
+        expect(seen(one)).toEqual(after);
+        check();
+        between(one);
+      }
+    });
+
+    it("replaces all of it where nothing was typed", () => {
+      const one = page();
+      one.pick(own("desert"));
+      between(one);
+      one.pick(own("snow"));
+      const only = page();
+      only.pick(own("snow"));
+      expect(seen(one)).toEqual(seen(only));
+    });
+  });
+
+  it("is replaced whole by a world, as before", () => {
+    const one = page();
+    one.pick(own("desert"));
+    type(one);
+    one.pick(world("ice"));
+    const ice = page();
+    ice.pick(world("ice"));
+    expect(seen(one)).toEqual(seen(ice));
+  });
+
+  it("is the first, over all that the author had", () => {
+    const one = page();
+    type(one);
+    one.pick(own("snow"));
+    const only = page();
+    only.pick(own("snow"));
+    expect(seen(one)).toEqual(seen(only));
+  });
+
+  it("has no colour past the edge of the map, and gives the author's back", () => {
+    const typed = page({ ...START, waterPlaneColor: "#654321" });
+    const listed = page({
+      ...START,
+      other: [{ ...NO_PLANE, raw: ["1", "0", "0"] }],
+    });
+    const inFile = page(
+      START,
+      write({ form: null, settings: [] }, typed.draft),
+    );
+    for (const one of [typed, listed, inFile]) {
+      const before = seen(one).waterPlaneColor;
+      expect(before).toBeDefined();
+      const undo = one.pick(own("desert"));
+      expect(one.draft.waterPlaneColor).toBe("");
+      expect(entry(one, "water.planecolor")).toBeNull();
+      expect(seen(one).waterPlaneColor).toBeUndefined();
+      undo();
+      expect(seen(one).waterPlaneColor).toEqual(before);
+      one.pick(own("desert"));
+      one.pick(undefined);
+      expect(seen(one).waterPlaneColor).toEqual(before);
+    }
+  });
+
+  it("keeps a light typed since Match map", () => {
+    const one = page();
+    one.pick(match("ice"), true);
+    one.draft = { ...one.draft, groundAmbientColor: "#123456" };
+    one.pick(own("desert"), true);
+    expect(one.draft.groundAmbientColor).toBe("#123456");
+    expect(one.draft.sunDir).toEqual(LOOK_SKIES["coilbox desert"].sunDir);
   });
 });

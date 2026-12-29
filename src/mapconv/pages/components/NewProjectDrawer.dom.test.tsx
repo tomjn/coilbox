@@ -9,6 +9,9 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RULES_ON } from "../../autoGround";
 import type { TaScenery } from "../../bindings";
+import { LOOK_SKIES } from "../../lookSkies";
+import { shownLook } from "../../looks";
+import { defaultMapinfoDraft } from "../../mapinfoForm";
 import type { MapProject } from "../../projects";
 import { NewProjectDrawer } from "./NewProjectDrawer";
 
@@ -474,6 +477,65 @@ describe("NewProjectDrawer blank map", () => {
     expect(written).not.toHaveBeenCalled();
     expect(notified).toHaveBeenCalledWith(
       expect.objectContaining({ body: "The disk is full.", level: "error" }),
+    );
+  });
+
+  it("is as plain as it was without a Look", async () => {
+    const onCreated = openBlank();
+    await vi.waitFor(() => expect(m.picker).toBe("/maps"));
+    expect(
+      screen.getByRole("radio", { name: "Plain" }).getAttribute("aria-checked"),
+    ).toBe("true");
+    fireEvent.change(mapName(), { target: { value: "Flat" } });
+    fireEvent.click(createButton());
+    await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
+    const { text } = written.mock.calls[0][0];
+    expect(text).not.toMatch(/groundLook|tileLook|cover/);
+  });
+
+  it("has the ground and the sky of the Look that was picked", async () => {
+    const onCreated = openBlank();
+    await vi.waitFor(() => expect(m.picker).toBe("/maps"));
+    fireEvent.change(mapName(), { target: { value: "Flat" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Desert" }));
+    fireEvent.click(createButton());
+    await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
+    expect(added.mock.calls.map(([asked]) => asked.builtIn)).toEqual([
+      ...["sand", "rock", "seabed"],
+    ]);
+    const doc = JSON.parse(written.mock.calls[0][0].text);
+    expect(doc).toMatchObject({
+      ...{ groundLook: "desert", autoGround: RULES_ON },
+      materials: { cover: "sand" },
+      tileLook: { set: "", ownGround: true },
+    });
+    const { mapinfo } = onCreated.mock.calls[0][0];
+    expect(mapinfo).toMatchObject({
+      ...{ name: "Flat", version: "1.0" },
+      ...LOOK_SKIES["coilbox desert"],
+    });
+    const draft = { ...defaultMapinfoDraft, ...mapinfo };
+    const page = {
+      draft,
+      ground: undefined,
+      file: { form: null, settings: [] },
+    };
+    expect(shownLook(doc, page)?.id).toBe("desert");
+  });
+
+  it("has nothing of the Look where its ground cannot be written", async () => {
+    added.mockRejectedValueOnce(new Error("The disk is full."));
+    const onCreated = openBlank();
+    await vi.waitFor(() => expect(m.picker).toBe("/maps"));
+    fireEvent.change(mapName(), { target: { value: "Flat" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Snow" }));
+    fireEvent.click(createButton());
+    await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
+    expect(onCreated.mock.calls[0][0].mapinfo).toEqual({
+      ...{ name: "Flat", version: "1.0" },
+    });
+    expect(notified).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Couldn't give the map its look." }),
     );
   });
 

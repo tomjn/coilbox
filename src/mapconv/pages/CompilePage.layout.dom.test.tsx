@@ -208,6 +208,7 @@ describe("the settings panel", () => {
       "Terrain",
       "Metal",
       "Start positions",
+      "Look",
       "Sky and light",
       "Water",
       "Gameplay",
