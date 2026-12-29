@@ -34,6 +34,7 @@ it("is that of the preview of Make symmetric while there is one", () => {
     ...{ doc: { ...emptyMapDoc(), landforms: [RAMP] }, change: vi.fn() },
     ...{ heights: null, live: { get: () => null }, shown: null },
     ...{ dragLandforms: vi.fn(), focusOn: vi.fn() },
+    ...{ materials: { pictures: new Map(), whyNot: null }, order: [] },
   } as unknown as PlacedLandformsOptions;
   const { result, rerender } = renderHook(
     (given: PlacedLandformsOptions) => usePlacedLandforms(given),
