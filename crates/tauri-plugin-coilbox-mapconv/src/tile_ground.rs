@@ -62,6 +62,8 @@ const AT_ONCE: usize = 256;
 
 mod cut;
 pub(crate) use cut::{cut, Area, Painted, Piece, Source};
+mod detail;
+pub(crate) use detail::lay_details;
 pub(crate) mod seen;
 
 /// Held while files are written here, because two runs would use the same partial ones.
@@ -128,7 +130,7 @@ impl TryFrom<WrittenTile> for PlacedTile {
     }
 }
 
-/// The tiles that Compile is to put on the ground.
+/// The tiles on the ground of a map.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Placed {
     /// The project's folder, which the two files are written to.

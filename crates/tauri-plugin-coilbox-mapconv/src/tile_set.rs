@@ -2,7 +2,7 @@
 //! from, and the sets they are kept in (issue #6443). The format is written down
 //! in `docs/reference/terrain-tiles.md`.
 //!
-//! A set is a folder with a `tileset.json` and two PNGs for each tile. It can also hold
+//! A set is a folder with a `tileset.json` and two or three PNGs for each tile. It can also hold
 //! features that its tiles have and no game does (`tile_defs.rs`). The tiles
 //! a project uses are copied into it in the same form, so [`read`] serves an
 //! installed set, a bundled one and a project's own copy.
@@ -101,6 +101,11 @@ pub struct Tile {
     /// The path in the set of the ground picture, an 8-bit RGB PNG with a pixel
     /// for each elmo.
     pub picture: String,
+    /// The path in the set of the tile's splat distribution, an 8-bit RGBA PNG with a pixel
+    /// for each 8 elmos: rock, pebbles, ground and shore. `None` for the one that the shape
+    /// of the land gives.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub distribution: Option<String>,
     /// How far the tile's base is above the engine's water. The base is the most
     /// common height along the edges that is above the water, or the most common
     /// of any when none is. See [`most_common_edge`].
@@ -177,9 +182,8 @@ impl TileSet {
     fn pictures(&self) -> impl Iterator<Item = &str> {
         self.tiles
             .iter()
-            .flat_map(|tile| [&tile.heights, &tile.picture])
-            .chain(self.mark_pictures.values())
-            .map(String::as_str)
+            .flat_map(Tile::pictures)
+            .chain(self.mark_pictures.values().map(String::as_str))
     }
 }
 
@@ -193,16 +197,22 @@ impl Tile {
         format!("Tile \"{}\": {why}", self.id)
     }
 
-    /// The path of one of its pictures.
-    pub fn path(&self, part: Part) -> &str {
+    /// The path of one of its pictures, if it has that one.
+    pub fn path(&self, part: Part) -> Option<&str> {
         match part {
-            Part::Heights => &self.heights,
-            Part::Picture => &self.picture,
+            Part::Heights => Some(&self.heights),
+            Part::Picture => Some(&self.picture),
+            Part::Distribution => self.distribution.as_deref(),
         }
     }
 
+    /// The paths of those that it has.
+    fn pictures(&self) -> impl Iterator<Item = &str> {
+        Part::ALL.into_iter().filter_map(|part| self.path(part))
+    }
+
     /// What is wrong with the size or the kind of one of its pictures.
-    fn check_header(&self, part: Part, found: &png::Info) -> Result<(), String> {
+    fn check_header(&self, part: Part, path: &str, found: &png::Info) -> Result<(), String> {
         let (want, colour, depth, kind) = match part {
             Part::Heights => (
                 self.samples(),
@@ -216,8 +226,13 @@ impl Tile {
                 png::BitDepth::Eight,
                 "an 8-bit RGB PNG",
             ),
+            Part::Distribution => (
+                (self.size_x / 8, self.size_z / 8),
+                png::ColorType::Rgba,
+                png::BitDepth::Eight,
+                "an 8-bit RGBA PNG",
+            ),
         };
-        let path = self.path(part);
         let (width, height) = (found.width, found.height);
         if (width, height) != want {
             return Err(format!(
@@ -235,16 +250,17 @@ impl Tile {
     }
 }
 
-/// One of the two pictures of a tile.
+/// One of the pictures of a tile.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Part {
     Heights,
     Picture,
+    Distribution,
 }
 
 impl Part {
-    const BOTH: [Self; 2] = [Self::Heights, Self::Picture];
+    const ALL: [Self; 3] = [Self::Heights, Self::Picture, Self::Distribution];
 }
 
 /// The folder of the sets installed for every project.
@@ -392,10 +408,12 @@ fn read_usable(folder: PathBuf, only: Option<&str>) -> Result<OwnSet, String> {
                 return Err(SAME_ID.to_string());
             }
             check_tile(&set, &tile)?;
-            for one in Part::BOTH {
+            for one in Part::ALL {
                 check_tile_picture(&folder, &tile, one).inspect_err(|_| {
                     part = Some(one);
-                    missing = !folder.join(tile.path(one)).exists();
+                    missing = tile
+                        .path(one)
+                        .is_some_and(|path| !folder.join(path).exists());
                 })?;
             }
             Ok(tile)
@@ -515,13 +533,15 @@ impl OwnSet {
         part: Part,
         mut each: impl FnMut(usize, &[u8]) -> Result<(), String>,
     ) -> Result<(), String> {
-        let path = tile.path(part);
+        let path = tile
+            .path(part)
+            .ok_or_else(|| format!("it has no {part:?} picture."))?;
         let fail = |e: &dyn Display| format!("{path} could not be read: {e}");
         let file = fs::File::open(existing(&self.folder, path)?).map_err(|e| fail(&e))?;
         let decoder = png::Decoder::new(BufReader::new(file));
         let mut reader = decoder.read_info().map_err(|e| fail(&e))?;
         // It can have changed since the set was read.
-        tile.check_header(part, reader.info())?;
+        tile.check_header(part, path, reader.info())?;
         for y in 0..reader.info().height as usize {
             match reader.next_row().map_err(|e| fail(&e))? {
                 Some(row) => each(y, row.data())?,
@@ -561,25 +581,37 @@ pub fn add_tile(
     heights: &[u16],
     rows: impl FnMut(u32, &mut [u8]) -> Result<(), String>,
 ) -> Result<(), String> {
-    add_tile_with(folder, set, tile, &Bundle::default(), heights, rows)
+    add_tile_with(folder, set, tile, &Bundle::default(), heights, None, rows)
 }
 
-/// [`add_tile`] for a tile with features of its `own`.
+/// [`add_tile`] for a tile with features of its `own`, or with a `distribution`.
 pub(crate) fn add_tile_with(
     folder: &Path,
     set: &mut TileSet,
     mut tile: Tile,
     own: &Bundle,
     heights: &[u16],
+    distribution: Option<&image::RgbaImage>,
     rows: impl FnMut(u32, &mut [u8]) -> Result<(), String>,
 ) -> Result<(), String> {
-    (tile.heights, tile.picture) = file_names(&tile.id);
+    let names = file_names(&tile.id);
+    (tile.heights, tile.picture) = (names.0, names.1);
+    tile.distribution = distribution.map(|_| names.2);
     let (columns, lines) = tile.samples();
     if heights.len() as u64 != u64::from(columns) * u64::from(lines) {
         return Err(tile.fail(format_args!(
             "there are {} heights, and it needs {columns} by {lines}.",
             heights.len()
         )));
+    }
+    if let Some(found) = distribution.map(image::RgbaImage::dimensions) {
+        let (across, down) = (tile.size_x / 8, tile.size_z / 8);
+        if found != (across, down) {
+            return Err(tile.fail(format_args!(
+                "its distribution is {} by {} pixels, and it must be {across} by {down}.",
+                found.0, found.1
+            )));
+        }
     }
     let before = set.clone();
     add_defs(set, own)?;
@@ -590,11 +622,12 @@ pub(crate) fn add_tile_with(
         // change a set while the lock is held.
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let number = NEXT.fetch_add(1, Ordering::Relaxed);
-        let partial = [0, 1].map(|n| {
+        let files: Vec<PathBuf> = tile.pictures().map(|path| folder.join(path)).collect();
+        let partial = (0..files.len()).map(|n| {
             let name = format!(".{}.{number}.{n}.partial", std::process::id());
             folder.join(name)
         });
-        let files = [folder.join(&tile.heights), folder.join(&tile.picture)];
+        let partial: Vec<PathBuf> = partial.collect();
         let remove = |files: &[PathBuf]| {
             for file in files {
                 let _ = fs::remove_file(file);
@@ -609,6 +642,10 @@ pub(crate) fn add_tile_with(
                     png::BitDepth::Eight,
                     rows,
                 )
+            })
+            .and_then(|()| match distribution {
+                Some(picture) => write_distribution(&partial[2], picture),
+                None => Ok(()),
             })
             .map_err(|e| tile.fail(e))
             .and_then(|()| {
@@ -1071,9 +1108,17 @@ pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Co
     };
     let mut copies = Vec::new();
     let names = file_names(&tile.id);
-    copies.push((names.0.clone(), load(&tile.heights)?));
-    copies.push((names.1.clone(), load(&tile.picture)?));
-    (tile.heights, tile.picture) = names;
+    for (path, name) in [
+        (Some(&mut tile.heights), names.0),
+        (Some(&mut tile.picture), names.1),
+        (tile.distribution.as_mut(), names.2),
+    ] {
+        if let Some(path) = path {
+            copies.push((name.clone(), load(path)?));
+            *path = name;
+        }
+    }
+    let of_tile = copies.len();
     // The name each mark picture has in the project's copy.
     let mut renamed: HashMap<String, String> = HashMap::new();
     for mark in tile.features.iter_mut().flat_map(|f| &mut f.marks) {
@@ -1089,7 +1134,7 @@ pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Co
     add_defs(&mut own, &brought)?;
     with_tile(&mut own, tile, |own, _| {
         write_def_files(&folder, own, &brought)?;
-        if copies.len() > 2 {
+        if copies.len() > of_tile {
             own_folder(&folder, MARKS_FOLDER)?;
         }
         for (path, bytes) in &copies {
@@ -1218,6 +1263,8 @@ fn same_tile(own: (&Path, &TileSet, &Tile), new: (&Path, &TileSet, &Tile)) -> Re
             std::mem::take(&mut tile.heights),
             std::mem::take(&mut tile.picture),
         ];
+        // It stays named, so a tile that has one is not the same as one that has none.
+        paths.extend(tile.distribution.as_mut().map(std::mem::take));
         for mark in tile.features.iter_mut().flat_map(|f| &mut f.marks) {
             paths.push(set.mark_pictures[&std::mem::take(&mut mark.picture)].clone());
         }
@@ -1255,10 +1302,14 @@ fn own_folder(parent: &Path, name: &str) -> Result<PathBuf, String> {
     Ok(folder)
 }
 
-/// The files of the tile called `id`: its heights and its picture.
-fn file_names(id: &str) -> (String, String) {
-    // An id has no dot in it, so no tile's picture has another's heights' name.
-    (format!("{id}.height.png"), format!("{id}.png"))
+/// The files of the tile called `id`: its heights, its picture and its distribution.
+fn file_names(id: &str) -> (String, String, String) {
+    // An id has no dot in it, so no tile's picture has the name of another file of a tile.
+    (
+        format!("{id}.height.png"),
+        format!("{id}.png"),
+        format!("{id}.distribution.png"),
+    )
 }
 
 /// Put `tile` in `set`, check the two together and `save` them. `set` is as it
@@ -1270,9 +1321,7 @@ fn with_tile(
 ) -> Result<(), String> {
     let taken = set
         .pictures()
-        .find(|path| {
-            path.eq_ignore_ascii_case(&tile.heights) || path.eq_ignore_ascii_case(&tile.picture)
-        })
+        .find(|path| tile.pictures().any(|own| path.eq_ignore_ascii_case(own)))
         .map(|path| tile.fail(format_args!("the set uses {path} for something else.")));
     set.tiles.push(tile);
     // The check of the set comes first, because it says when the id is taken.
@@ -1292,6 +1341,14 @@ pub(crate) fn write_heights(path: &Path, size: (u32, u32), heights: &[u16]) -> R
         for (out, word) in row.as_chunks_mut::<2>().0.iter_mut().zip(&heights[from..]) {
             *out = word.to_be_bytes();
         }
+        Ok(())
+    })
+}
+
+fn write_distribution(path: &Path, picture: &image::RgbaImage) -> Result<(), String> {
+    let (colour, depth) = (png::ColorType::Rgba, png::BitDepth::Eight);
+    write_png(path, picture.dimensions(), colour, depth, |y, row| {
+        row.copy_from_slice(&picture.as_raw()[y as usize * row.len()..][..row.len()]);
         Ok(())
     })
 }
@@ -1422,8 +1479,7 @@ fn check_tile(set: &TileSet, tile: &Tile) -> Result<(), String> {
             "its highest, {highest}, is below its lowest, {lowest}."
         ));
     }
-    check_path(&tile.heights)?;
-    check_path(&tile.picture)?;
+    tile.pictures().try_for_each(check_path)?;
     for feature in &tile.features {
         let marks = feature.marks.iter().flat_map(|mark| [mark.x, mark.z]);
         if !marks
@@ -1500,13 +1556,17 @@ fn check_pictures(folder: &Path, set: &TileSet) -> Result<(), String> {
 
 /// The part of [`check_pictures`] that is about one tile.
 fn check_tile_pictures(folder: &Path, tile: &Tile) -> Result<(), String> {
-    Part::BOTH
-        .iter()
-        .try_for_each(|&part| check_tile_picture(folder, tile, part))
+    Part::ALL
+        .into_iter()
+        .try_for_each(|part| check_tile_picture(folder, tile, part))
 }
 
+/// Fine where the tile does not have the picture.
 fn check_tile_picture(folder: &Path, tile: &Tile, part: Part) -> Result<(), String> {
-    tile.check_header(part, &header(folder, tile.path(part))?)
+    match tile.path(part) {
+        Some(path) => tile.check_header(part, path, &header(folder, path)?),
+        None => Ok(()),
+    }
 }
 
 /// What the PNG at `path` in `folder` says it is.
@@ -2473,6 +2533,153 @@ mod tests {
         let error = add(&folder, &mut set, tile("new", 128, 128)).unwrap_err();
         assert!(error.contains("something else"), "{error}");
         assert_eq!(read(&folder).unwrap(), set);
+    }
+
+    /// [`demo`] with one more tile, `beach`, that has a distribution.
+    fn demo_with_beach() -> (PathBuf, TileSet) {
+        let (folder, mut set) = demo();
+        let beach = tile("beach", 256, 128);
+        let words = heights(&beach);
+        let picture = distribution();
+        let own = Bundle::default();
+        add_tile_with(&folder, &mut set, beach, &own, &words, Some(&picture), row).unwrap();
+        (folder, set)
+    }
+
+    /// One for a tile of 256 by 128. Some of its pixels are see-through, and keep their colours.
+    fn distribution() -> image::RgbaImage {
+        image::RgbaImage::from_fn(32, 16, |x, y| {
+            let shore = (x * 8) as u8;
+            image::Rgba([y as u8, 0, 255 - shore - y as u8 % 8, shore])
+        })
+    }
+
+    #[test]
+    fn a_distribution_is_in_the_set_its_zip_and_the_projects_one_copy() {
+        const FILE: &str = "beach.distribution.png";
+        let (folder, set) = demo_with_beach();
+        assert_eq!(set.tiles[2].distribution.as_deref(), Some(FILE));
+        assert_eq!(read(&folder).unwrap(), set);
+        let written = image::open(folder.join(FILE)).unwrap();
+        assert_eq!(written.into_rgba8(), distribution());
+
+        let zip = temp_dir("tile-set-zip").join("demo.zip");
+        export(&folder, &zip).unwrap();
+        let sets = temp_dir("tile-sets");
+        install(&zip, &sets, false).unwrap();
+        assert_eq!(contents(&sets.join("demo")), contents(&folder));
+
+        let project = temp_dir("tile-project");
+        for _ in 0..2 {
+            let copied = copy_to_project(&sets.join("demo"), "beach", &project).unwrap();
+            assert_eq!(copied.id, "beach");
+        }
+        let own = project.join(".tiles/demo");
+        let copies = read(&own).unwrap();
+        assert_eq!(copies.tiles, set.tiles[2..]);
+        let bytes = |folder: &Path| fs::read(folder.join(FILE)).unwrap();
+        assert_eq!(bytes(&own), bytes(&folder));
+        assert!(!own.join(MARKS_FOLDER).exists());
+    }
+
+    #[test]
+    fn a_tile_with_another_distribution_is_kept_beside_the_first() {
+        let project = temp_dir("tile-project");
+        let (folder, _) = demo_with_beach();
+        copy_to_project(&folder, "beach", &project).unwrap();
+        image::RgbaImage::new(32, 16)
+            .save(folder.join("beach.distribution.png"))
+            .unwrap();
+        let copy = || copy_to_project(&folder, "beach", &project).unwrap().id;
+        assert_eq!([copy(), copy()], ["beach-2", "beach-2"]);
+        edit(&folder, |set| {
+            set["tiles"][2]
+                .as_object_mut()
+                .unwrap()
+                .remove("distribution");
+        });
+        assert_eq!([copy(), copy()], ["beach-3", "beach-3"]);
+        let own = read(&project.join(".tiles/demo")).unwrap();
+        let names = own.tiles.iter().map(|tile| tile.distribution.as_deref());
+        let wanted = [
+            Some("beach.distribution.png"),
+            Some("beach-2.distribution.png"),
+            None,
+        ];
+        assert!(names.eq(wanted));
+    }
+
+    #[test]
+    fn a_distribution_that_is_wrong_is_refused_with_its_tiles_name() {
+        use image::DynamicImage;
+        const FILE: &str = "beach.distribution.png";
+        let interlaced = |path: &Path| {
+            // The kind of interlacing is the last byte of the header, before its checksum.
+            let mut bytes = fs::read(path).unwrap();
+            bytes[28] = 1;
+            let sum = crc32(&bytes[12..29]);
+            bytes[29..33].copy_from_slice(&sum.to_be_bytes());
+            fs::write(path, bytes).unwrap();
+        };
+        let save = |picture: DynamicImage| move |path: &Path| picture.save(path).unwrap();
+        type Damage = Box<dyn Fn(&Path)>;
+        let cases: [(Damage, &str); 6] = [
+            (Box::new(|path| fs::remove_file(path).unwrap()), "missing"),
+            (Box::new(|path| fs::write(path, "x").unwrap()), "read"),
+            (
+                Box::new(save(DynamicImage::new_rgba8(33, 17))),
+                "33 by 17 pixels, and it must be 32 by 16",
+            ),
+            (
+                Box::new(save(DynamicImage::new_rgb8(32, 16))),
+                "an 8-bit RGBA PNG",
+            ),
+            (
+                Box::new(save(DynamicImage::new_rgba16(32, 16))),
+                "an 8-bit RGBA PNG",
+            ),
+            (Box::new(interlaced), "interlaced"),
+        ];
+        for (damage, why) in cases {
+            let (folder, _) = demo_with_beach();
+            let project = temp_dir("tile-project");
+            let own = copy_to_project(&folder, "beach", &project).unwrap().folder;
+            damage(&folder.join(FILE));
+            refused(&folder, &["\"beach\"", FILE, why]);
+
+            damage(&own.join(FILE));
+            let own = read_own(&project, "demo").unwrap();
+            let bad = &own.damaged["beach"];
+            assert_eq!(bad.part, Some(Part::Distribution));
+            assert_eq!(bad.missing, why == "missing");
+        }
+        for (path, why) in [("../x.png", "in the set"), ("BEACH.png", "letter case")] {
+            let (folder, _) = demo_with_beach();
+            edit(&folder, |set| set["tiles"][2]["distribution"] = json!(path));
+            refused(&folder, &[why]);
+        }
+    }
+
+    fn crc32(bytes: &[u8]) -> u32 {
+        !bytes.iter().fold(!0u32, |sum, &byte| {
+            (0..8).fold(sum ^ u32::from(byte), |sum, _| {
+                (sum >> 1) ^ (0xEDB8_8320 & (sum & 1).wrapping_neg())
+            })
+        })
+    }
+
+    #[test]
+    fn a_distribution_does_not_take_the_file_of_another_tile() {
+        let (folder, mut set) = demo_with_beach();
+        fs::rename(folder.join("hill.png"), folder.join("new.distribution.png")).unwrap();
+        set.tiles[0].picture = "new.distribution.png".to_string();
+        write(&folder, &set).unwrap();
+        let files = contents(&folder);
+        let new = tile("new", 256, 128);
+        let (words, picture, own) = (heights(&new), distribution(), Bundle::default());
+        let error = add_tile_with(&folder, &mut set, new, &own, &words, Some(&picture), row);
+        assert!(error.unwrap_err().contains("something else"));
+        assert_eq!(contents(&folder), files);
     }
 
     /// Two small tiles of coilbox's own set, as `scripts/build-own-tiles.ts` makes them.
