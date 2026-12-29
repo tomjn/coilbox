@@ -93,14 +93,19 @@ export function useSourceHeights(
   error: string | null;
   /** The words the compile will write, there even while the range is not. */
   words?: Uint16Array;
+  /** Whether the file or a change of the range is still to be read, so that Compile would
+   *  write other heights than these. */
+  reading?: boolean;
 } {
   const [read, setRead] = useState<{
     path: string;
+    /** The file as it was then. */
+    of: string;
     words: Grid | null;
     error: string | null;
   } | null>(null);
   const version = useImageVersion(path);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: revision and version are the triggers to read again
+  const of = `${path}|${revision}|${version}`;
   useEffect(() => {
     if (!path) return;
     let cancelled = false;
@@ -110,17 +115,18 @@ export function useSourceHeights(
     getImageInfo(path)
       .then((info) => getHeightWords(path, Math.max(info.width, info.height)))
       .then((words) => {
-        if (!cancelled) setRead({ path, words, error: null });
+        if (!cancelled) setRead({ path, of, words, error: null });
       })
       .catch((e: unknown) => {
-        if (!cancelled) setRead({ path, words: null, error: errorText(e) });
+        if (!cancelled) setRead({ path, of, words: null, error: errorText(e) });
       });
     return () => {
       cancelled = true;
     };
-  }, [path, revision, version]);
+  }, [path, of]);
 
-  const range = useSettled(JSON.stringify([minHeight, maxHeight, noclamp]));
+  const typed = JSON.stringify([minHeight, maxHeight, noclamp]);
+  const range = useSettled(typed);
   const [settledMin, settledMax, settledNoclamp] = JSON.parse(range) as [
     string,
     string,
@@ -149,13 +155,15 @@ export function useSourceHeights(
     [grid, min, max],
   );
   if (!path) return { heights: null, error: null };
-  if (current?.error) return { heights: null, error: current.error };
+  const reading = read?.of !== of || range !== typed;
+  if (current?.error) return { heights: null, error: current.error, reading };
   if (words && !(Number.isFinite(min) && Number.isFinite(max))) {
     return {
       heights: null,
       error: "the minimum and maximum height are not set",
       words: grid?.words,
+      reading,
     };
   }
-  return { heights, error: null, words: grid?.words };
+  return { heights, error: null, words: grid?.words, reading };
 }

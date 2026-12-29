@@ -41,6 +41,7 @@ import type { TileFault } from "./useTileGround";
 export const PROBLEM_SECTIONS = [
   "texture",
   "materials",
+  "autoFeatures",
   "output",
   "sources",
   "terrain",
@@ -477,6 +478,9 @@ function featureNameProblems(inputs: ProblemInputs): Problem[] {
       if (bytes.encode(f.name).length > MAX_NAME_BYTES)
         add(f.name, { tool: "features", at: { x: f.x, z: f.z } });
     }
+    for (const name of (doc.featureRules ?? []).flatMap(({ types }) => types))
+      if (bytes.encode(name).length > MAX_NAME_BYTES)
+        add(name, { section: "autoFeatures" });
   }
   for (const name of facts?.longFeatureNames ?? [])
     add(name, { section: "sources" });

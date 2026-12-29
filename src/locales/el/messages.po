@@ -819,6 +819,12 @@ msgstr "{0, plural, one {# αντικείμενο στις άκρες του χ�
 msgid "{0, plural, one {# feature cannot be copied, and is left out} other {# features cannot be copied, and are left out}}"
 msgstr "{0, plural, one {# αντικείμενο δεν μπορεί να αντιγραφεί και παραλείπεται} other {# αντικείμενα δεν μπορούν να αντιγραφούν και παραλείπονται}}"
 
+#. placeholder {0}: ruled.all.length
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# feature from the rules} other {# features from the rules}}"
+msgstr "{0, plural, one {# αντικείμενο από τους κανόνες} other {# αντικείμενα από τους κανόνες}}"
+
 #. placeholder {0}: strays.length
 #: src/mapconv/problems.ts
 #, fuzzy
@@ -1757,6 +1763,12 @@ msgstr "{0, plural, one {το πρώτο # λεπτό} other {τα πρώτα # 
 #, fuzzy
 msgid "{0, plural, one {the last # minute} other {the last # minutes}}"
 msgstr "{0, plural, one {το τελευταίο # λεπτό} other {τα τελευταία # λεπτά}}"
+
+#. placeholder {0}: files.authorsOwn
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once there is a rule the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once there is a rule the 3D view does not show them.}}"
+msgstr "{0, plural, one {Ο χάρτης έχει δικό του Lua που τοποθετεί # αντικείμενο. Μένει όπως είναι και, όταν υπάρχει κανόνας, η προβολή 3D δεν το δείχνει.} other {Ο χάρτης έχει δικό του Lua που τοποθετεί # αντικείμενα. Μένουν όπως είναι και, όταν υπάρχει κανόνας, η προβολή 3D δεν τα δείχνει.}}"
 
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
@@ -11061,6 +11073,11 @@ msgstr "Μια περιστροφή ή κλίμακα σε τμήμα χωρίς
 msgid "A row already at a fixed number stays fixed, since that number does not move with the game."
 msgstr "Μια γραμμή που έχει ήδη σταθερό αριθμό μένει σταθερή, αφού αυτός ο αριθμός δεν αλλάζει με το παιχνίδι."
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "A rule places features by the shape of the land and its materials, and follows both when they change. What you place yourself is never moved."
+msgstr "Ένας κανόνας τοποθετεί αντικείμενα ανάλογα με το σχήμα του εδάφους και τα υλικά του, και ακολουθεί τις αλλαγές τους. Ό,τι τοποθετείτε εσείς δεν μετακινείται ποτέ."
+
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
 msgid "A search query"
@@ -12714,6 +12731,11 @@ msgstr "Προσθήκη αποθετηρίου"
 msgid "Add required campaign"
 msgstr "Προσθήκη απαιτούμενης εκστρατείας"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Add rocks"
+msgstr "Προσθήκη βράχων"
+
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Add save keybind Ctrl + Shift + F8"
@@ -12824,6 +12846,16 @@ msgstr "Προσθήκη στην ουρά"
 #, fuzzy
 msgid "Add to this scenario"
 msgstr "Προσθήκη σε αυτό το σενάριο"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Add trees"
+msgstr "Προσθήκη δέντρων"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Add trees starts with the numbers for a forest, and Add rocks with those for boulders at the foot of a cliff. You can change all of them. The first rule takes the features of a features file into the project."
+msgstr "Η Προσθήκη δέντρων ξεκινά με τις τιμές για δάσος και η Προσθήκη βράχων με εκείνες για ογκόλιθους στους πρόποδες γκρεμού. Μπορείτε να τις αλλάξετε όλες. Ο πρώτος κανόνας παίρνει στο έργο τα αντικείμενα ενός αρχείου αντικειμένων."
 
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/workshop/pages/components/CloneActions.tsx
@@ -15016,6 +15048,17 @@ msgstr ""
 #, fuzzy
 msgid "Automatic backup"
 msgstr "Αυτόματο αντίγραφο ασφαλείας"
+
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Automatic features"
+msgstr "Αυτόματα αντικείμενα"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Automatic features: {groundWhyNot}"
+msgstr "Αυτόματα αντικείμενα: {groundWhyNot}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -18935,6 +18978,7 @@ msgstr "Καθαρισμός διαμόρφωσης"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
@@ -23749,6 +23793,11 @@ msgstr "Αρχεία demo στον φάκελο περιεχομένου σας.
 msgid "Dense"
 msgstr "Πυκνό"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Density"
+msgstr "Πυκνότητα"
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "Density layer"
@@ -25581,6 +25630,7 @@ msgstr "Ελλειψοειδές"
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #: src/mapconv/pages/components/AutoGroundSection.tsx
 #: src/mapconv/pages/components/BrushShapeFields.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
@@ -27237,6 +27287,11 @@ msgstr "Αντικείμενα για: {name}"
 #, fuzzy
 msgid "Features from"
 msgstr "Αντικείμενα από"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Features to pick from"
+msgstr "Αντικείμενα προς επιλογή"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -30197,6 +30252,11 @@ msgstr "Πολλαπλασιαστής διαφοράς ύψους"
 msgid "Height difference multiplier (case variant)"
 msgstr "Πολλαπλασιαστής διαφοράς ύψους (παραλλαγή κεφαλαίων)"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Height from"
+msgstr "Ύψος από"
+
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #, fuzzy
@@ -30222,6 +30282,11 @@ msgstr "Ύψος κάθε σημείου"
 #, fuzzy
 msgid "Height scale"
 msgstr "Κλίμακα ύψους"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Height to"
+msgstr "Ύψος έως"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -31908,6 +31973,11 @@ msgstr "Μέσα στο παιχνίδι"
 msgid "In game widget"
 msgstr "Widget μέσα στο παιχνίδι"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "In groups"
+msgstr "Σε ομάδες"
+
 #: src/content/engineSettingText.ts
 #, fuzzy
 msgid "In milliseconds."
@@ -33231,6 +33301,11 @@ msgstr "Κρατήστε ένα αντίγραφο ολόκληρης της ρ�
 msgid "Keep a rule off"
 msgstr "Αποκλεισμός κανόνα"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Keep away from other features"
+msgstr "Μακριά από άλλα αντικείμενα"
+
 #: src/lego/moduleFileIo.ts
 #, fuzzy
 msgid "Keep both"
@@ -33262,11 +33337,18 @@ msgstr "Διατήρηση ούτως ή άλλως"
 msgid "Keep it as {from}"
 msgstr "Διατήρηση ως {from}"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #, fuzzy
 msgid "Keep off metal"
 msgstr "Μακριά από μέταλλο"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Keep off ramps and paths"
+msgstr "Μακριά από ράμπες και διαδρομές"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #, fuzzy
 msgid "Keep off starts"
@@ -35595,6 +35677,11 @@ msgstr "Μικρότερη εικόνα"
 #, fuzzy
 msgid "Make symmetric"
 msgstr "Να γίνει συμμετρικός"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Make them mine"
+msgstr "Να γίνουν δικά μου"
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #, fuzzy
@@ -38202,6 +38289,11 @@ msgstr "Σκούρο μπλε"
 msgid "NE-SW"
 msgstr "ΒΑ-ΝΔ"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Near a cliff"
+msgstr "Κοντά σε γκρεμό"
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Nearest"
@@ -39448,6 +39540,11 @@ msgstr "Κανένα αγαπημένο ακόμη."
 #, fuzzy
 msgid "no feature type called \"{def}\" in {game} or on its map"
 msgstr "κανένας τύπος αντικειμένου «{def}» στο {game} ή στον χάρτη του"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "No features chosen"
+msgstr "Δεν επιλέχθηκαν αντικείμενα"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
 #, fuzzy
@@ -43037,6 +43134,11 @@ msgstr "Έχει σημασία μόνο για μαχητικό."
 #, fuzzy
 msgid "Only needed to watch on a release engine."
 msgstr "Χρειάζεται μόνο για παρακολούθηση σε μηχανή έκδοσης κυκλοφορίας."
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Only on"
+msgstr "Μόνο σε"
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #, fuzzy
@@ -50397,6 +50499,7 @@ msgid "Rule (optional)"
 msgstr "Κανόνας (προαιρετικό)"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "Rules"
 msgstr "Κανόνες"
@@ -54480,15 +54583,30 @@ msgstr "Πλαγιά"
 msgid "Slope direction"
 msgstr "Κατεύθυνση κλίσης"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Slope from"
+msgstr "Κλίση από"
+
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Slope into cliff"
 msgstr "Πλαγιά που γίνεται γκρεμός"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Slope of a cliff"
+msgstr "Κλίση γκρεμού"
+
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
 msgid "Slope smoothing"
 msgstr "Εξομάλυνση κλίσης"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Slope to"
+msgstr "Κλίση έως"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -54956,6 +55074,7 @@ msgstr "Ονόματα κατηγοριών χωρισμένα με κενό."
 msgid "Space separated category names. Empty means anything."
 msgstr "Ονόματα κατηγοριών χωρισμένα με κενό. Κενό σημαίνει οτιδήποτε."
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #, fuzzy
 msgid "Spacing"
@@ -56650,6 +56769,11 @@ msgstr "Αφαίρεση του {def} από τη λίστα"
 msgid "Take {def} out of the queue"
 msgstr "Αφαίρεση του {def} από την ουρά"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Take {name} out of the rule"
+msgstr "Αφαίρεση του {name} από τον κανόνα"
+
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
 msgid "Take a base out of a game, or send one back"
@@ -57643,6 +57767,12 @@ msgstr "Η επίθεση στο {nodeName} απέτυχε. Η επικράτε�
 #, fuzzy
 msgid "The autohost applies this and rejects the request if you aren't its boss or host."
 msgstr "Το autohost το εφαρμόζει και απορρίπτει το αίτημα αν δεν είστε το boss ή ο οικοδεσπότης του."
+
+#. placeholder {0}: ruled.error
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The automatic features could not be worked out: {0}"
+msgstr "Δεν ήταν δυνατός ο υπολογισμός των αυτόματων αντικειμένων: {0}"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
@@ -60892,6 +61022,12 @@ msgstr "Λείπει το ριζικό τμήμα."
 #, fuzzy
 msgid "The rules are grouped under Coilbox, so you can find and remove them in Windows Defender Firewall whenever you like."
 msgstr "Οι κανόνες ομαδοποιούνται κάτω από το Coilbox, ώστε να μπορείτε να τους βρείτε και να τους αφαιρέσετε στο Τείχος προστασίας του Windows Defender όποτε θέλετε."
+
+#. placeholder {0}: formatNumber(MOST_FEATURES)
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The rules of Automatic features make more features than the engine has room for, which is {0} on a map. Raise the Spacing of one or lower its Density."
+msgstr "Οι κανόνες των αυτόματων αντικειμένων φτιάχνουν περισσότερα αντικείμενα από όσα χωράει η μηχανή, δηλαδή {0} ανά χάρτη. Αυξήστε την Απόσταση ενός ή μειώστε την Πυκνότητά του."
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -65279,6 +65415,11 @@ msgstr "Περιστροφές ανά δευτερόλεπτο"
 msgid "Turns the turret and lifts the barrel, the motion a turret makes tracking a target."
 msgstr "Περιστρέφει τον πυργίσκο και ανυψώνει την κάννη, η κίνηση ενός πυργίσκου που παρακολουθεί στόχο."
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Turns them into features that you can select and move, and takes the rule away"
+msgstr "Τα κάνει αντικείμενα που μπορείτε να επιλέξετε και να μετακινήσετε, και αφαιρεί τον κανόνα"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Turns with the unit's speed, which no fixed pose can hold."
@@ -69340,6 +69481,11 @@ msgstr "Υπολογίστηκε από ό,τι κινήθηκε"
 msgid "Working out how the ground wears"
 msgstr "Υπολογισμός της διάβρωσης του εδάφους"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Working out the features…"
+msgstr "Υπολογισμός αντικειμένων…"
+
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/ReplayArmies.tsx
@@ -70338,6 +70484,11 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση των παιχνιδι
 #, fuzzy
 msgid "Your games could not be read: {scanError}"
 msgstr "Δεν ήταν δυνατή η ανάγνωση των παιχνιδιών σας: {scanError}"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Your ground picture"
+msgstr "Η εικόνα του εδάφους σας"
 
 #: src/direct/ReachablePorts.tsx
 #, fuzzy

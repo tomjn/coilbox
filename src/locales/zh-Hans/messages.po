@@ -819,6 +819,12 @@ msgstr "{0, plural, other {已忽略地图边缘的 # 个地图物体。}}"
 msgid "{0, plural, one {# feature cannot be copied, and is left out} other {# features cannot be copied, and are left out}}"
 msgstr "{0, plural, other {有 # 个地图物体无法复制，已忽略}}"
 
+#. placeholder {0}: ruled.all.length
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# feature from the rules} other {# features from the rules}}"
+msgstr "{0, plural, other {规则生成 # 个物体}}"
+
 #. placeholder {0}: strays.length
 #: src/mapconv/problems.ts
 #, fuzzy
@@ -1757,6 +1763,12 @@ msgstr "{0, plural, other {前 # 分钟}}"
 #, fuzzy
 msgid "{0, plural, one {the last # minute} other {the last # minutes}}"
 msgstr "{0, plural, other {最后 # 分钟}}"
+
+#. placeholder {0}: files.authorsOwn
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once there is a rule the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once there is a rule the 3D view does not show them.}}"
+msgstr "{0, plural, other {地图自带的 Lua 会放置 # 个物体。它们保持不变，有规则后 3D 视图不再显示它们。}}"
 
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
@@ -11061,6 +11073,11 @@ msgstr "没有几何体的部件上的旋转或缩放，此格式无法存储。
 msgid "A row already at a fixed number stays fixed, since that number does not move with the game."
 msgstr "已设为固定数值的行会保持固定，因为该数值不会随游戏变化。"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "A rule places features by the shape of the land and its materials, and follows both when they change. What you place yourself is never moved."
+msgstr "规则按地形及其材质放置物体，并随两者的变化更新。你自己放置的物体不会被移动。"
+
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
 msgid "A search query"
@@ -12714,6 +12731,11 @@ msgstr "添加仓库"
 msgid "Add required campaign"
 msgstr "添加前置战役"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Add rocks"
+msgstr "添加岩石"
+
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Add save keybind Ctrl + Shift + F8"
@@ -12824,6 +12846,16 @@ msgstr "添加到队列"
 #, fuzzy
 msgid "Add to this scenario"
 msgstr "添加到此场景"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Add trees"
+msgstr "添加树木"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Add trees starts with the numbers for a forest, and Add rocks with those for boulders at the foot of a cliff. You can change all of them. The first rule takes the features of a features file into the project."
+msgstr "“添加树木”以森林的数值开始，“添加岩石”以悬崖脚下巨石的数值开始。所有数值都可以更改。第一条规则会把物体文件中的物体纳入项目。"
 
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/workshop/pages/components/CloneActions.tsx
@@ -15016,6 +15048,17 @@ msgstr ""
 #, fuzzy
 msgid "Automatic backup"
 msgstr "自动备份"
+
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Automatic features"
+msgstr "自动物体"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Automatic features: {groundWhyNot}"
+msgstr "自动物体：{groundWhyNot}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -18935,6 +18978,7 @@ msgstr "清除塑形"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
@@ -23749,6 +23793,11 @@ msgstr "你内容文件夹中的回放文件。"
 msgid "Dense"
 msgstr "密集"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Density"
+msgstr "密度"
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "Density layer"
@@ -25581,6 +25630,7 @@ msgstr "椭球体"
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #: src/mapconv/pages/components/AutoGroundSection.tsx
 #: src/mapconv/pages/components/BrushShapeFields.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
@@ -27237,6 +27287,11 @@ msgstr "{name} 的地图物体"
 #, fuzzy
 msgid "Features from"
 msgstr "地图物体来自"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Features to pick from"
+msgstr "可选用的物体"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -30197,6 +30252,11 @@ msgstr "高度差倍率"
 msgid "Height difference multiplier (case variant)"
 msgstr "高度差倍率（大小写变体）"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Height from"
+msgstr "高度下限"
+
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #, fuzzy
@@ -30222,6 +30282,11 @@ msgstr "每个点的高度"
 #, fuzzy
 msgid "Height scale"
 msgstr "高度比例"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Height to"
+msgstr "高度上限"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -31908,6 +31973,11 @@ msgstr "游戏中"
 msgid "In game widget"
 msgstr "游戏内小部件"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "In groups"
+msgstr "成群"
+
 #: src/content/engineSettingText.ts
 #, fuzzy
 msgid "In milliseconds."
@@ -33231,6 +33301,11 @@ msgstr "保留整个引擎配置的副本，并可将其恢复。"
 msgid "Keep a rule off"
 msgstr "排除规则"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Keep away from other features"
+msgstr "避开其他物体"
+
 #: src/lego/moduleFileIo.ts
 #, fuzzy
 msgid "Keep both"
@@ -33262,11 +33337,18 @@ msgstr "仍然保留"
 msgid "Keep it as {from}"
 msgstr "保留为 {from}"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #, fuzzy
 msgid "Keep off metal"
 msgstr "避开金属"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Keep off ramps and paths"
+msgstr "避开坡道和路径"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #, fuzzy
 msgid "Keep off starts"
@@ -35595,6 +35677,11 @@ msgstr "缩小"
 #, fuzzy
 msgid "Make symmetric"
 msgstr "使其对称"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Make them mine"
+msgstr "转为我的物体"
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #, fuzzy
@@ -38202,6 +38289,11 @@ msgstr "海军蓝"
 msgid "NE-SW"
 msgstr "东北-西南"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Near a cliff"
+msgstr "距悬崖"
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Nearest"
@@ -39448,6 +39540,11 @@ msgstr "还没有收藏。"
 #, fuzzy
 msgid "no feature type called \"{def}\" in {game} or on its map"
 msgstr "{game} 及其地图上没有名为“{def}”的地图物体类型"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "No features chosen"
+msgstr "未选择物体"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
 #, fuzzy
@@ -43037,6 +43134,11 @@ msgstr "只对战斗机有意义。"
 #, fuzzy
 msgid "Only needed to watch on a release engine."
 msgstr "只有在发行版引擎上观看时才需要。"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Only on"
+msgstr "仅限于"
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #, fuzzy
@@ -50397,6 +50499,7 @@ msgid "Rule (optional)"
 msgstr "规则（可选）"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "Rules"
 msgstr "规则"
@@ -54480,15 +54583,30 @@ msgstr "山坡"
 msgid "Slope direction"
 msgstr "坡向"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Slope from"
+msgstr "坡度下限"
+
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Slope into cliff"
 msgstr "斜坡过渡到悬崖"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Slope of a cliff"
+msgstr "悬崖坡度"
+
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
 msgid "Slope smoothing"
 msgstr "坡度平滑"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Slope to"
+msgstr "坡度上限"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -54956,6 +55074,7 @@ msgstr "以空格分隔的类别名称。"
 msgid "Space separated category names. Empty means anything."
 msgstr "以空格分隔的类别名称。留空表示任意。"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #, fuzzy
 msgid "Spacing"
@@ -56650,6 +56769,11 @@ msgstr "将 {def} 从列表中移除"
 msgid "Take {def} out of the queue"
 msgstr "将 {def} 移出队列"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Take {name} out of the rule"
+msgstr "从规则中移除 {name}"
+
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
 msgid "Take a base out of a game, or send one back"
@@ -57643,6 +57767,12 @@ msgstr "对 {nodeName} 的进攻失败了。你的领土守住了。"
 #, fuzzy
 msgid "The autohost applies this and rejects the request if you aren't its boss or host."
 msgstr "自动主机会应用此设置，如果你不是其首领或主机，请求会被拒绝。"
+
+#. placeholder {0}: ruled.error
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The automatic features could not be worked out: {0}"
+msgstr "无法计算自动物体：{0}"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
@@ -60892,6 +61022,12 @@ msgstr "缺少根部件。"
 #, fuzzy
 msgid "The rules are grouped under Coilbox, so you can find and remove them in Windows Defender Firewall whenever you like."
 msgstr "这些规则归在 Coilbox 下，所以你可以随时在 Windows Defender 防火墙中找到并移除它们。"
+
+#. placeholder {0}: formatNumber(MOST_FEATURES)
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The rules of Automatic features make more features than the engine has room for, which is {0} on a map. Raise the Spacing of one or lower its Density."
+msgstr "自动物体的规则生成的物体超出引擎上限，即每张地图 {0} 个。请增大某条规则的间距或降低其密度。"
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -65279,6 +65415,11 @@ msgstr "每秒圈数"
 msgid "Turns the turret and lifts the barrel, the motion a turret makes tracking a target."
 msgstr "转动炮塔并抬起炮管，这是炮塔追踪目标时的动作。"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Turns them into features that you can select and move, and takes the rule away"
+msgstr "将其转为可选中和移动的物体，并移除该规则"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Turns with the unit's speed, which no fixed pose can hold."
@@ -69340,6 +69481,11 @@ msgstr "根据移动的内容推算"
 msgid "Working out how the ground wears"
 msgstr "正在计算地面侵蚀"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Working out the features…"
+msgstr "正在计算物体…"
+
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/ReplayArmies.tsx
@@ -70338,6 +70484,11 @@ msgstr "无法读取你的游戏，所以这里的内容都没有与它们核对
 #, fuzzy
 msgid "Your games could not be read: {scanError}"
 msgstr "无法读取你的游戏：{scanError}"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Your ground picture"
+msgstr "你的地面图片"
 
 #: src/direct/ReachablePorts.tsx
 #, fuzzy

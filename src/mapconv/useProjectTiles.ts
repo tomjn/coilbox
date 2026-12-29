@@ -128,6 +128,8 @@ export const unusableTile = ({ tile, set }: TileNames, why: string) =>
 export interface ProjectTiles {
   /** Whether the project's copies have been read. */
   ready: boolean;
+  /** Whether they are still to be read, or to be read again. */
+  reading: boolean;
   /** Moves when a tile is added or the copies are read again. */
   version: number;
   /** Moves when a tile with features is added, which can have brought definitions of them. */
@@ -159,6 +161,8 @@ export function useProjectTiles(
   const library = useRef<Library | null>(null);
   const [version, setVersion] = useState(0);
   const [brought, setBrought] = useState(0);
+  const now = `${folder}|${revision}`;
+  const [done, setDone] = useState("");
   // biome-ignore lint/correctness/useExhaustiveDependencies: revision is the trigger to read again
   useEffect(() => {
     if (library.current?.folder !== folder) library.current = null;
@@ -170,11 +174,14 @@ export function useProjectTiles(
       forgetViews(folder);
       library.current = found;
       setVersion((v) => v + 1);
+      setDone(now);
     });
     return () => {
       live = false;
     };
   }, [folder, revision]);
+
+  const reading = folder !== "" && done !== now;
 
   // The pictures are large, and the next project has no use for them.
   useEffect(() => {
@@ -247,6 +254,7 @@ export function useProjectTiles(
     const own = [...(now?.tiles.values() ?? [])];
     return {
       ready: now !== null,
+      reading,
       version,
       brought,
       find,
@@ -257,5 +265,5 @@ export function useProjectTiles(
       add,
       all: own.map(({ set, tile }) => ({ set, tile })),
     };
-  }, [version, brought, find, sizeOf, nameOf, setOf, faultOf, add]);
+  }, [reading, version, brought, find, sizeOf, nameOf, setOf, faultOf, add]);
 }

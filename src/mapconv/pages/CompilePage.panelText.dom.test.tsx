@@ -174,6 +174,7 @@ describe("the words of the settings panel", () => {
       "Main texture",
       "Minimap",
       "Mip levels",
+      "Automatic features",
       "Detail textures",
       "Close up texture",
       "Detail distribution",

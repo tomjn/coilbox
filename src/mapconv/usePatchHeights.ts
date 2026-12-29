@@ -109,11 +109,15 @@ export function usePatchHeights({
   /** The same for the ramps and paths. */
   dragLandforms: (landforms: readonly Landform[] | null) => void;
   faults: PatchFault[];
+  /** Whether a heightmap is still to be read. */
+  reading: boolean;
 } {
   const of = `${folder}|${revision}`;
   const [reliefs, setReliefs] = useState<
     ReadonlyMap<string, PatchRelief | string>
   >(new Map());
+  /** The revision that each was read at. */
+  const [at, setAt] = useState<ReadonlyMap<string, string>>(new Map());
   const asked = useRef({ of: "", paths: new Set<string>() });
   useEffect(() => {
     if (!folder) return;
@@ -124,8 +128,9 @@ export function usePatchHeights({
       loadRelief(folder, heights)
         .catch((e: unknown) => errorText(e))
         .then((found) => {
-          if (asked.current.of === of)
-            setReliefs((last) => new Map(last).set(heights, found));
+          if (asked.current.of !== of) return;
+          setReliefs((last) => new Map(last).set(heights, found));
+          setAt((last) => new Map(last).set(heights, of));
         });
     }
   }, [folder, of, patches]);
@@ -215,5 +220,10 @@ export function usePatchHeights({
     under: laid?.under ?? null,
     settled: any ? settled : null,
     ...{ live, drag, dragLandforms, faults },
+    reading:
+      folder !== "" &&
+      patches.some(
+        ({ heights }) => heights !== undefined && at.get(heights) !== of,
+      ),
   };
 }

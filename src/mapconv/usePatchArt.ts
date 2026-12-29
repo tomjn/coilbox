@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { MapPatch } from "./mapDoc";
 import { PatchCanvas } from "./patchArt";
-import { readPicture, useReadPictures } from "./useReadPictures";
+import { readPicture, usePictures } from "./useReadPictures";
 
 /** A patch that is not on the ground, and why. */
 export interface PatchFault {
@@ -43,13 +43,15 @@ export function usePatchArt({
   texture: THREE.Texture | null;
   /** What has been read of the patches' pictures, by path: a picture, or why it cannot be. */
   pictures: ReadonlyMap<string, HTMLImageElement | string>;
+  /** Whether some of them are still to be read. */
+  reading: boolean;
   faults: PatchFault[];
   /** Draw these in place of the document's, for a drag, or those again with null. */
   show: (patches: readonly MapPatch[] | null) => void;
 } {
   const paths = useMemo(() => patches.map(({ picture }) => picture), [patches]);
   const read = loadPicture;
-  const pictures = useReadPictures({ folder, paths, revision, read });
+  const { pictures, reading } = usePictures({ folder, paths, revision, read });
 
   const any = patches.length > 0 && worldWidth > 0 && worldHeight > 0;
   const [canvas, setCanvas] = useState<{
@@ -98,5 +100,7 @@ export function usePatchArt({
       }),
     [patches, pictures],
   );
-  return { texture: canvas?.texture ?? null, pictures, faults, show };
+  return {
+    ...{ texture: canvas?.texture ?? null, pictures, reading, faults, show },
+  };
 }

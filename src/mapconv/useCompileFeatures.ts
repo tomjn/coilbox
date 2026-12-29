@@ -30,6 +30,7 @@ import {
   type CustomFeature,
   type CustomFeatures,
   mcReadFeatures,
+  mcResizeLeft,
 } from "./bindings";
 import { withGeoVent } from "./featureEdits";
 import { readCustomFeatures } from "./featureModels";
@@ -120,6 +121,11 @@ export interface CompileFeatures {
   /** What the project's own files place, as the document would keep it, for the
    *  author to take as their own. */
   fromFiles: MapFeature[];
+  /** Those of `fromFiles` that a rule takes into the project, which leaves out what a list of
+   *  the author's own places: that stays, and would place them a second time. */
+  forRules: MapFeature[];
+  /** How many that list places. */
+  authorsOwn: number;
   /** Those of `fromFiles` that are in the features file. */
   inFeaturesFile: MapFeature[];
   /** Lines and rows the files hold that could not be read. */
@@ -154,6 +160,16 @@ export interface CompileFeatures {
   /** Where the pictures in the type picker are read from. */
   source: FeatureModelSource | null;
 }
+
+/** Whether a list of the feature placer in the project is the author's. Where that cannot be told
+ *  it counts as one, because coilbox would not take it away. */
+const hasOwnPlacer = (folder: string): Promise<boolean> =>
+  Promise.resolve()
+    .then(() => mcResizeLeft({ outDir: folder, folder }))
+    .then(
+      ({ places }) => places.some((path) => path.includes("featureplacer/")),
+      () => true,
+    );
 
 const NO_FEATURES: FeatureSpot[] = [];
 const NO_POINTS: readonly MapFeature[] = [];
@@ -282,6 +298,7 @@ export function useCompileFeatures({
   folder,
   featuresFile,
   docFeatures,
+  ownsFeatures = docFeatures.length > 0,
   refresh,
   on,
   picking = false,
@@ -292,8 +309,11 @@ export function useCompileFeatures({
   folder: string | undefined;
   /** The Source maps section's features file, empty for none. */
   featuresFile: string;
-  /** What `coilbox-map.json` places. */
+  /** What `coilbox-map.json` places, and its rules make. */
   docFeatures: readonly MapFeature[];
+  /** Whether those take the place of what the project's own files have. They do too where the
+   *  rules make nothing. */
+  ownsFeatures?: boolean;
   /** Changes when the project's files have been replaced and want reading again. */
   refresh: unknown;
   /** The layer is switched on, so the game's types and models are wanted. */
@@ -311,6 +331,8 @@ export function useCompileFeatures({
     key: string;
     spots: FeatureSpot[];
     inFile: FeatureSpot[];
+    /** Whether the feature placer's list is the author's, and not coilbox's. */
+    isAuthors: boolean;
     errors: string[];
   } | null>(null);
 
@@ -318,14 +340,19 @@ export function useCompileFeatures({
     if (!folder) return;
     let live = true;
     mcReadFeatures({ folder, featuresFile })
-      .then((r) => {
-        if (!live) return;
+      .then(async (r) => {
         const inFile = r.features.filter((one) => one.source === "smf");
-        setRead({ key, spots: r.features, inFile, errors: r.errors });
+        const isAuthors =
+          inFile.length < r.features.length && (await hasOwnPlacer(folder));
+        if (!live) return;
+        const { features: spots, errors } = r;
+        setRead({ key, spots, inFile, isAuthors, errors });
       })
       .catch((e: unknown) => {
         if (!live) return;
-        const none = { spots: NO_FEATURES, inFile: NO_FEATURES };
+        const none = {
+          ...{ spots: NO_FEATURES, inFile: NO_FEATURES, isAuthors: false },
+        };
         setRead({ key, ...none, errors: [errorText(e)] });
       });
     return () => {
@@ -372,12 +399,13 @@ export function useCompileFeatures({
     () => featuresFromSpots(current?.inFile ?? NO_FEATURES),
     [current],
   );
+  const forRules = current?.isAuthors ? inFeaturesFile : fromFiles;
   // The document's features replace the files' once it has any: they are the
   // ones compile writes, and keeping both would draw a taken feature twice and
   // leave one behind when it is moved.
   const placed = useMemo(
-    () => (fromDoc.length > 0 ? fromDoc : (current?.spots ?? NO_FEATURES)),
-    [current, fromDoc],
+    () => (ownsFeatures ? fromDoc : (current?.spots ?? NO_FEATURES)),
+    [current, fromDoc, ownsFeatures],
   );
   const wanted = on && placed.length > 0;
   const needGame = wanted || picking || pointsWanted;
@@ -435,6 +463,8 @@ export function useCompileFeatures({
     placed,
     fromFiles,
     inFeaturesFile,
+    forRules,
+    authorsOwn: fromFiles.length - forRules.length,
     errors: current?.errors ?? [],
     loading: !!folder && !current,
     games: games.map((g) => g.name),

@@ -514,6 +514,8 @@ How to add features has three ways:
 - Scatter fills the ground under a brush as you drag. Choose the Types to scatter, the Brush radius and the Spacing. Max slope, Keep out of water, Keep off metal and Keep off starts keep features off ground where they would get in the way. Shift drag removes the chosen types.
 - From image scatters features over the whole map from a picture you painted. Red, green and blue each place a feature you choose, with a Chance for each. Low alpha marks vents places a geothermal vent at each see-through patch. Apply adds them.
 
+To have trees and rocks that follow the land when you change it, use [Automatic features](#automatic-features) in the panel.
+
 Import features brings in placements from other tools: a PyMapConv feature map with its feature list, a PyMapConv placement file, or a SpringBoard `model.lua`. Imported features are added to what is already there.
 
 Add your own makes a feature from an `.s3o` model of your own. The map carries the model, and the picker lists it under This map.
@@ -597,6 +599,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Ground texture is the main texture, the minimap and the mip levels. Make from the 3D view makes a 1024 pixel minimap from the stage, With features or without.
 - Materials covers the map with a picture that repeats, such as grass or sand. See [Materials](#materials).
 - Automatic ground puts rock on slopes, sand at the shore and a sea bed under water. See [Automatic ground](#automatic-ground).
+- Automatic features places trees and rocks by the shape of the land and its materials. See [Automatic features](#automatic-features).
 - Ground detail chooses the small detail textures repeated over the ground up close, each with a tile size and strength. You can also bring your own detail distribution, normal map and specular map. Write ground detail turns them into the DDS files the engine reads. A terrain tile can carry its own distribution, which is then used where the tile shows, unless you brought one of your own.
 - Source maps is the type map, vegetation map, shine map and features file. A shine map says where the ground shines like metal: white shines most and black does not shine. Compile makes `maps/coilbox_shine.dds` from it and the ground picture, so bright plates shine more than rust and dark seams. A terrain tile on top shines only if its world is Metal and it is above the water. A patch shines where the ground under it does. Clear the field to have no shine. The 3D view does not show it.
 - Output is the output folder and the output name, which is the file name of the `.smf` and `.smt`. Another output folder changes only where the map is written. What you placed stays in the project's own folder, and Mapping projects opens the project with the folder you chose. If that folder has no `mapinfo.lua`, coilbox starts the new one from the one it wrote last, or from the project's own. Files that you added under Files stay in the old folder. If the folder belongs to another project too, or is not there, the panel says so. Coilbox does not compile into a chosen folder that is missing.
@@ -796,6 +799,39 @@ Ground detail follows the materials of the rules. Compile writes the ground to `
 3. Set the brush as for paint, and drag over the ground.
 
 Let it back in does the opposite. With a Strength below 100 the rule stays there in part. Each stroke is one step for undo, and Mirror what I place on copies it to the other side. The area belongs to its place on the map, and stays if you turn the rule off and on again. Map size, a copy of the map and Make symmetric take it along as they do the paint.
+
+### Automatic features
+
+Automatic features places trees, rocks and other features by rules, such as a forest on grass or boulders at the foot of the cliffs. When you change the land or its materials, the features follow. A project has no rules until you add one.
+
+1. Open Automatic features in the panel.
+2. Select Add trees or Add rocks. Trees start with the numbers for a forest on what covers your map, and rocks with those for boulders below cliffs. You can change any of them, so it does not matter which you start with.
+3. Select Pick a feature, and pick one or more. They are those of the game that the [Features](#features) tool uses, and those you added to the map. Vents are not in the list, because players build on them.
+
+The 3D view shows the features once they are worked out, with the Features layer on. The list has how many each rule makes, and under it is how many there are in all. When the features go into the map, Compile waits until these are worked out and writes them with those you placed. Do not write them leaves both out.
+
+Each rule has these fields:
+
+- Only on is the ground that it grows on: your ground picture, or any material that is on the map. With none ticked it grows on any ground. Where a material fades out, the features thin out with it. Terrain tiles and patches have no material of their own, so a rule with a material leaves them bare, except where you painted that material over them.
+- Density is how many there are, in percent of all that have room. Spacing is the least distance between two of them.
+- In groups is how much they gather. At 0 they are spread evenly, and at 100 there is bare land between the groups.
+- Slope from and Slope to are in degrees. Height from and Height to are in elmos above the water. Leave a height empty for no limit.
+- Near a cliff keeps the features at the foot of cliffs, up to this far from it. Leave it empty to have them everywhere. Slope of a cliff is how steep the ground has to be to count as one.
+- Keep off metal and Keep off starts are how far they stay from metal spots and start positions.
+- Keep off ramps and paths leaves the flat middle of each [ramp](#ramps) and [path](#paths) bare, with 16 elmos beside it.
+- Keep away from other features leaves room for what you placed and for the features of the other rules. The rule that is higher in the list goes first. Between two rules the larger Spacing counts.
+
+A change of the map does not move the features elsewhere. If you raise a hill, features go or come on the ground that changed, and for rocks near a cliff as far round it as Near a cliff says. Next to those, features of the rules further down the list can go or come too, if they keep away from other features. All others stay in their place. [Map size](#make-the-map-larger-or-smaller) takes them along with the ground. If the map loses its symmetry with that, or gets another one from a copy of itself, the features on the other sides change, so select Make them mine first if you want to keep them.
+
+With a [symmetry](#symmetry) all sides get the same features, whether Mirror what I place is on or off. A place is left out on every side if it is no good on one of them.
+
+You cannot select or move the features of a rule. Select Make them mine to turn them into ordinary ones. That takes the rule away and leaves the other rules as they are. Undo brings the rule back.
+
+Features that you place by hand are never moved. If your project has a features file, the first rule takes its features into the project in the same step. A list for a feature placer that you wrote yourself stays as it is, and so do its features. The panel says how many there are, because the 3D view does not show them once there is a rule. Lines of the file that cannot be read are listed before that, because they are not on the map from then on.
+
+A new rule for trees has a larger Spacing on a map above 16 by 16, so that it does not make too many. The engine has room for 32,000 features on a map. Those you placed, those on the points of overlays and the wrecks of a match all count. If the rules would go over that they make none, and the list of problems says so. Compile then stops until you raise a Spacing or lower a Density, unless you chose Do not write them.
+
+The rules need a Min height and a Max height under Terrain. Without them Compile stops and says so.
 
 ### The action bar
 

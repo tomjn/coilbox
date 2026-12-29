@@ -819,6 +819,12 @@ msgstr "{0, plural, other {マップの端にあるマップオブジェクト #
 msgid "{0, plural, one {# feature cannot be copied, and is left out} other {# features cannot be copied, and are left out}}"
 msgstr "{0, plural, other {# 個のマップオブジェクトはコピーできないため、除外します}}"
 
+#. placeholder {0}: ruled.all.length
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# feature from the rules} other {# features from the rules}}"
+msgstr "{0, plural, other {ルールによるオブジェクト #個}}"
+
 #. placeholder {0}: strays.length
 #: src/mapconv/problems.ts
 #, fuzzy
@@ -1757,6 +1763,12 @@ msgstr "{0, plural, other {最初の # 分間}}"
 #, fuzzy
 msgid "{0, plural, one {the last # minute} other {the last # minutes}}"
 msgstr "{0, plural, other {最後の # 分間}}"
+
+#. placeholder {0}: files.authorsOwn
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once there is a rule the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once there is a rule the 3D view does not show them.}}"
+msgstr "{0, plural, other {このマップには、オブジェクトを#個配置する独自の Lua があります。それらはそのまま残り、ルールがあると3Dビューには表示されません。}}"
 
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
@@ -11061,6 +11073,11 @@ msgstr "形状のないピースの回転または拡大縮小で、この形式
 msgid "A row already at a fixed number stays fixed, since that number does not move with the game."
 msgstr "固定値になっている行は、その値がゲームに追従しないため固定のままです。"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "A rule places features by the shape of the land and its materials, and follows both when they change. What you place yourself is never moved."
+msgstr "ルールは地形と素材に応じてオブジェクトを配置し、それらの変更に追従します。自分で配置したものは動きません。"
+
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
 msgid "A search query"
@@ -12714,6 +12731,11 @@ msgstr "リポジトリを追加"
 msgid "Add required campaign"
 msgstr "必要なキャンペーンを追加"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Add rocks"
+msgstr "岩を追加"
+
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Add save keybind Ctrl + Shift + F8"
@@ -12824,6 +12846,16 @@ msgstr "キューに追加"
 #, fuzzy
 msgid "Add to this scenario"
 msgstr "このシナリオに追加"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Add trees"
+msgstr "木を追加"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Add trees starts with the numbers for a forest, and Add rocks with those for boulders at the foot of a cliff. You can change all of them. The first rule takes the features of a features file into the project."
+msgstr "「木を追加」は森の値から、「岩を追加」は崖のふもとの岩の値から始まります。値はすべて変更できます。最初のルールは、オブジェクトファイルのオブジェクトをプロジェクトに取り込みます。"
 
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/workshop/pages/components/CloneActions.tsx
@@ -15016,6 +15048,17 @@ msgstr ""
 #, fuzzy
 msgid "Automatic backup"
 msgstr "自動バックアップ"
+
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Automatic features"
+msgstr "自動オブジェクト"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Automatic features: {groundWhyNot}"
+msgstr "自動オブジェクト: {groundWhyNot}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -18935,6 +18978,7 @@ msgstr "造形をすべて消去"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
@@ -23749,6 +23793,11 @@ msgstr "コンテンツフォルダー内のデモファイル。"
 msgid "Dense"
 msgstr "密"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Density"
+msgstr "密度"
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "Density layer"
@@ -25581,6 +25630,7 @@ msgstr "楕円体"
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #: src/mapconv/pages/components/AutoGroundSection.tsx
 #: src/mapconv/pages/components/BrushShapeFields.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
@@ -27237,6 +27287,11 @@ msgstr "{name} のマップオブジェクト"
 #, fuzzy
 msgid "Features from"
 msgstr "マップオブジェクトの元"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Features to pick from"
+msgstr "使うオブジェクト"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -30197,6 +30252,11 @@ msgstr "高低差の倍率"
 msgid "Height difference multiplier (case variant)"
 msgstr "高低差の倍率（大文字小文字違い）"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Height from"
+msgstr "高さの下限"
+
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #, fuzzy
@@ -30222,6 +30282,11 @@ msgstr "各点の高さ"
 #, fuzzy
 msgid "Height scale"
 msgstr "高さの倍率"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Height to"
+msgstr "高さの上限"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -31908,6 +31973,11 @@ msgstr "ゲーム中"
 msgid "In game widget"
 msgstr "ゲーム内ウィジェット"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "In groups"
+msgstr "まとまり"
+
 #: src/content/engineSettingText.ts
 #, fuzzy
 msgid "In milliseconds."
@@ -33231,6 +33301,11 @@ msgstr "エンジン設定全体のコピーを保存し、元に戻せます。
 msgid "Keep a rule off"
 msgstr "ルールを除外"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Keep away from other features"
+msgstr "他のオブジェクトを避ける"
+
 #: src/lego/moduleFileIo.ts
 #, fuzzy
 msgid "Keep both"
@@ -33262,11 +33337,18 @@ msgstr "それでも残す"
 msgid "Keep it as {from}"
 msgstr "{from} のまま残す"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #, fuzzy
 msgid "Keep off metal"
 msgstr "メタルを避ける"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Keep off ramps and paths"
+msgstr "スロープと道を避ける"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #, fuzzy
 msgid "Keep off starts"
@@ -35595,6 +35677,11 @@ msgstr "小さくする"
 #, fuzzy
 msgid "Make symmetric"
 msgstr "対称にする"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Make them mine"
+msgstr "自分のものにする"
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #, fuzzy
@@ -38202,6 +38289,11 @@ msgstr "ネイビー"
 msgid "NE-SW"
 msgstr "北東-南西"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Near a cliff"
+msgstr "崖からの距離"
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Nearest"
@@ -39448,6 +39540,11 @@ msgstr "まだお気に入りはありません。"
 #, fuzzy
 msgid "no feature type called \"{def}\" in {game} or on its map"
 msgstr "{game} にもそのマップにも \"{def}\" というマップオブジェクトの種類はありません"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "No features chosen"
+msgstr "オブジェクト未選択"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
 #, fuzzy
@@ -43037,6 +43134,11 @@ msgstr "戦闘機にのみ関係します。"
 #, fuzzy
 msgid "Only needed to watch on a release engine."
 msgstr "リリース版エンジンで観戦する場合にのみ必要です。"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Only on"
+msgstr "次の地面のみ"
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #, fuzzy
@@ -50397,6 +50499,7 @@ msgid "Rule (optional)"
 msgstr "ルール（任意）"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "Rules"
 msgstr "ルール"
@@ -54480,15 +54583,30 @@ msgstr "斜面"
 msgid "Slope direction"
 msgstr "傾斜の向き"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Slope from"
+msgstr "傾斜の下限"
+
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Slope into cliff"
 msgstr "崖に変わる斜面"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Slope of a cliff"
+msgstr "崖とみなす傾斜"
+
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
 msgid "Slope smoothing"
 msgstr "傾斜の平滑化"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Slope to"
+msgstr "傾斜の上限"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -54956,6 +55074,7 @@ msgstr "カテゴリ名（スペース区切り）。"
 msgid "Space separated category names. Empty means anything."
 msgstr "カテゴリ名（スペース区切り）。空欄はすべてを意味します。"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #, fuzzy
 msgid "Spacing"
@@ -56650,6 +56769,11 @@ msgstr "{def} をリストから外す"
 msgid "Take {def} out of the queue"
 msgstr "{def} をキューから外す"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Take {name} out of the rule"
+msgstr "{name}をルールから外す"
+
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
 msgid "Take a base out of a game, or send one back"
@@ -57643,6 +57767,12 @@ msgstr "{nodeName} への攻撃は失敗しました。領土は守られてい�
 #, fuzzy
 msgid "The autohost applies this and rejects the request if you aren't its boss or host."
 msgstr "オートホストがこれを適用します。自分がボスかホストでない場合、リクエストは拒否されます。"
+
+#. placeholder {0}: ruled.error
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The automatic features could not be worked out: {0}"
+msgstr "自動オブジェクトを計算できませんでした: {0}"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
@@ -60892,6 +61022,12 @@ msgstr "ルートピースがありません。"
 #, fuzzy
 msgid "The rules are grouped under Coilbox, so you can find and remove them in Windows Defender Firewall whenever you like."
 msgstr "規則は Coilbox の下にまとめられているため、Windows Defender ファイアウォールでいつでも見つけて削除できます。"
+
+#. placeholder {0}: formatNumber(MOST_FEATURES)
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The rules of Automatic features make more features than the engine has room for, which is {0} on a map. Raise the Spacing of one or lower its Density."
+msgstr "自動オブジェクトのルールが作るオブジェクトは、エンジンの上限（1マップ{0}個）を超えています。いずれかの間隔を広げるか、密度を下げてください。"
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -65279,6 +65415,11 @@ msgstr "1 秒あたりの回転数"
 msgid "Turns the turret and lifts the barrel, the motion a turret makes tracking a target."
 msgstr "砲塔を回して砲身を上げます。砲塔が目標を追尾する動きです。"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Turns them into features that you can select and move, and takes the rule away"
+msgstr "選択して動かせるオブジェクトに変え、ルールを取り除きます"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Turns with the unit's speed, which no fixed pose can hold."
@@ -69340,6 +69481,11 @@ msgstr "動いたものから算出"
 msgid "Working out how the ground wears"
 msgstr "地面の侵食を計算中"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Working out the features…"
+msgstr "オブジェクトを計算中…"
+
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/ReplayArmies.tsx
@@ -70338,6 +70484,11 @@ msgstr "ゲームを読み込めなかったため、ここでは何も照合し
 #, fuzzy
 msgid "Your games could not be read: {scanError}"
 msgstr "ゲームを読み込めませんでした：{scanError}"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Your ground picture"
+msgstr "自分の地面画像"
 
 #: src/direct/ReachablePorts.tsx
 #, fuzzy

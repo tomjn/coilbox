@@ -95,6 +95,7 @@ export function FeaturePickerButton({
   loading,
   source,
   modal,
+  disabled = false,
   className,
 }: {
   /** Every feature type the game and the map define. */
@@ -115,6 +116,7 @@ export function FeaturePickerButton({
   source: FeatureModelSource | null;
   /** For a picker inside a dialog, so that its list scrolls. */
   modal?: boolean;
+  disabled?: boolean;
   className?: string;
 }) {
   const { t } = useLingui();
@@ -122,11 +124,11 @@ export function FeaturePickerButton({
   const picked = features.find((f) => f.name === value);
 
   const button = (
-    <Popover open={open} onOpenChange={setOpen} modal={modal}>
+    <Popover open={open && !disabled} onOpenChange={setOpen} modal={modal}>
       <PopoverTrigger asChild>
         <Button
           variant="outline"
-          disabled={features.length === 0}
+          disabled={disabled || features.length === 0}
           className={cn(
             "h-8 justify-between gap-2 text-xs font-normal",
             className,

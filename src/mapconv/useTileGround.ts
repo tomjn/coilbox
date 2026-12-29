@@ -88,6 +88,8 @@ export function useTileGround({
   settled: Heights | null;
   art: GroundArt | null;
   faults: TileFault[];
+  /** Whether a tile is still being loaded, and so is not on the ground. */
+  reading: boolean;
   /** The elmos to a pixel that a tile is loaded with for this map. */
   step: number;
   /** The view of a placed tile as it lies, once it is loaded. */
@@ -105,6 +107,12 @@ export function useTileGround({
   const of = `${folder}|${step}`;
   const loaded = views.of === of ? views.loaded : null;
   const { version, find, nameOf, faultOf, ready } = library;
+  /** What the last ones were loaded for. */
+  const [seen, setSeen] = useState<{
+    of: string;
+    tiles: PlacedTile[];
+    version: number;
+  } | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the version says what `find` answers has changed
   useEffect(() => {
     if (!ready || across === 0) return;
@@ -139,6 +147,7 @@ export function useTileGround({
           ? last
           : { of, loaded: next },
       );
+      setSeen({ of, tiles, version });
     });
     return () => {
       live = false;
@@ -231,6 +240,12 @@ export function useTileGround({
     settled: tiles.length > 0 ? settled : null,
     art,
     faults,
+    reading:
+      any &&
+      (library.reading ||
+        seen?.of !== of ||
+        seen.tiles !== tiles ||
+        seen.version !== version),
     step,
     viewOf,
   };

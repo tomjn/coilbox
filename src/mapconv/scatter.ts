@@ -30,9 +30,10 @@ export const MIN_SPACING = 8;
 /** Random places each cell is given each time the brush reaches it. */
 const TRIES = 4;
 
-/** Elmos between heightmap corners, and across one slope map cell. */
+/** Elmos between heightmap corners. */
 const SQUARE = 8;
-const SLOPE_CELL = 16;
+/** Elmos across one slope map cell. */
+export const SLOPE_CELL = 16;
 
 export interface ScatterSettings {
   /** The types to take one of for each feature. */
@@ -122,13 +123,16 @@ export function heightAt(h: Heights, at: MapPoint): number {
 
 const slopeMaps = new WeakMap<Heights, ReturnType<typeof slopeMap>>();
 
+/** The slope map of some heights, which is worked out once. */
+export function slopesOf(h: Heights): ReturnType<typeof slopeMap> {
+  const map = slopeMaps.get(h) ?? slopeMap(h);
+  slopeMaps.set(h, map);
+  return map;
+}
+
 /** The slope in degrees at a position, as the Slope layer shades it. */
 export function slopeDegreesAt(h: Heights, at: MapPoint): number {
-  let map = slopeMaps.get(h);
-  if (!map) {
-    map = slopeMap(h);
-    slopeMaps.set(h, map);
-  }
+  const map = slopesOf(h);
   const col = Math.min(map.cellsX - 1, Math.max(0, (at.x / SLOPE_CELL) | 0));
   const row = Math.min(map.cellsZ - 1, Math.max(0, (at.z / SLOPE_CELL) | 0));
   // The slope map holds `1 - cos` of the angle.

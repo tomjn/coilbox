@@ -72,6 +72,9 @@ export interface MapFeature extends MapPoint {
   tile?: string;
   /** Its number among the features of that tile. */
   tileFeature?: number;
+  /** For one that a rule made before the author took it over, how far the rules keep from it,
+   *  in elmos. The other rules then leave as they are. */
+  room?: number;
 }
 
 /**
@@ -240,6 +243,48 @@ export interface AutoGround {
   [unknown: string]: unknown;
 }
 
+/** What {@link FeatureRule.materials} has for the author's own ground picture. No material has
+ *  this id: those are a kind or a UUID. */
+export const OWN_GROUND = "own";
+
+/** A rule that places features by the shape of the land and its materials
+ *  (`featureRules.ts`). Lengths are in elmos, and shares from 0 to 100. */
+export interface FeatureRule {
+  /** Unique in the document. */
+  id: string;
+  /** The names of the features to pick from. */
+  types: string[];
+  /** The ids of the materials that it grows on, or {@link OWN_GROUND}. Any ground with none. */
+  materials: string[];
+  /** In degrees. */
+  slopeFrom: number;
+  slopeTo: number;
+  /** Above the water. Absent for no limit. */
+  heightFrom?: number;
+  heightTo?: number;
+  /** How far from the foot of a cliff it reaches, or 0 for everywhere. */
+  cliffDistance: number;
+  /** The least slope of a cliff, in degrees. */
+  cliffSlope: number;
+  /** How many there are, of all that have room. */
+  density: number;
+  /** The least distance between two of them. */
+  spacing: number;
+  /** How much they gather in groups. */
+  groups: number;
+  /** How far it keeps from metal spots and start positions. */
+  metalDistance: number;
+  startDistance: number;
+  /** Whether it keeps off ramps and paths, and away from other features. */
+  avoidRoads: boolean;
+  avoidFeatures: boolean;
+  seed: number;
+  /** The place that its pattern is counted from, which moves with the ground. */
+  origin: MapPoint;
+  /** Any field this version does not know. */
+  [unknown: string]: unknown;
+}
+
 /** The kinds of ground detail, which are the four channels of Ground detail. */
 export const DETAILS = ["rock", "pebbles", "ground", "shore"] as const;
 export type Detail = (typeof DETAILS)[number];
@@ -365,6 +410,9 @@ export interface MapDoc {
   materials?: Materials;
   /** Absent until the author turns a rule on, and all are off then. */
   autoGround?: AutoGround;
+  /** The rules that place features. One that is further up the list goes first. Absent with
+   *  none. */
+  featureRules?: FeatureRule[];
   /** The id of the Look that last set the cover and the rules (`looks.ts`). Absent where none
    *  was picked. One that this version does not know counts as none. */
   groundLook?: string;
@@ -393,14 +441,20 @@ export interface MapDoc {
  *  would place every feature twice. */
 export type FeaturesOutput = "smf" | "lua" | "none";
 
+/** Whether the document has features or a rule that makes them. Those of the project's own
+ *  files do not count then. */
+export const placesFeatures = (
+  doc: Pick<MapDoc, "features" | "featureRules">,
+): boolean => doc.features.length + (doc.featureRules?.length ?? 0) > 0;
+
 /**
  * The way the project's features are written. A project that has placed
- * features and has not chosen starts on the map file. A value this version does
+ * features, or has a rule that does, and has not chosen starts on the map file. A value this version does
  * not know, from a newer coilbox, writes nothing.
  */
 export function featuresOutput(doc: MapDoc): FeaturesOutput {
   const chosen = doc.outputs.features;
-  if (chosen === undefined) return doc.features.length > 0 ? "smf" : "none";
+  if (chosen === undefined) return placesFeatures(doc) ? "smf" : "none";
   return chosen === "smf" || chosen === "lua" ? chosen : "none";
 }
 
@@ -684,6 +738,7 @@ function feature(v: unknown, path: string): MapFeature {
     ...marks(raw, path),
     ...(raw.tile === undefined ? {} : { tile: text(raw.tile, `${path}.tile`) }),
     ...numbers(raw, path, "tileFeature"),
+    ...(raw.room === undefined ? {} : lengths(raw, path, true, "room")),
   };
 }
 
@@ -894,6 +949,31 @@ function autoGround(v: unknown, path: string): AutoGround {
   };
 }
 
+function featureRule(v: unknown, path: string): FeatureRule {
+  const raw = record(v, path);
+  const flag = (key: string) =>
+    typeof raw[key] === "boolean"
+      ? raw[key]
+      : fail(`${path}.${key}`, "true or false");
+  return {
+    ...raw,
+    id: text(raw.id, `${path}.id`),
+    types: each(raw.types, `${path}.types`, text),
+    materials: each(raw.materials, `${path}.materials`, text),
+    ...numbers(raw, path, "heightFrom", "heightTo"),
+    ...lengths(raw, path, false, "spacing"),
+    ...lengths(
+      ...([raw, path, true] as const),
+      ...(["slopeFrom", "slopeTo", "cliffDistance", "cliffSlope"] as const),
+      ...(["density", "groups", "metalDistance", "startDistance"] as const),
+    ),
+    avoidRoads: flag("avoidRoads"),
+    avoidFeatures: flag("avoidFeatures"),
+    seed: number(raw.seed, `${path}.seed`),
+    origin: point(raw.origin, `${path}.origin`),
+  };
+}
+
 function tileBlend(v: unknown, path: string): BlendWidth {
   return (
     BLEND_WIDTHS.find((width) => width === v) ??
@@ -1059,6 +1139,11 @@ export function parseMapDoc(source: string | null): MapDocParse {
         ...(top.autoGround === undefined
           ? {}
           : { autoGround: autoGround(top.autoGround, "autoGround") }),
+        ...(top.featureRules === undefined
+          ? {}
+          : {
+              featureRules: each(top.featureRules, "featureRules", featureRule),
+            }),
         ...(top.groundLook === undefined
           ? {}
           : { groundLook: text(top.groundLook, "groundLook") }),

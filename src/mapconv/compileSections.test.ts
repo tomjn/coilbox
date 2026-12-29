@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { endsGroup, readOpenSections, SECTION_KEYS } from "./compileSections";
 
 describe("the sections of the map settings panel", () => {
-  it("are twenty-two, each once, with the last ending a group", () => {
-    expect(new Set(SECTION_KEYS).size).toBe(22);
-    expect(SECTION_KEYS).toHaveLength(22);
+  it("are twenty-three, each once, with the last ending a group", () => {
+    expect(new Set(SECTION_KEYS).size).toBe(23);
+    expect(SECTION_KEYS).toHaveLength(23);
     expect(SECTION_KEYS.filter(endsGroup)).toEqual([
       "size",
       "starts",

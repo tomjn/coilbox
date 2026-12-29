@@ -220,6 +220,7 @@ describe("the settings panel", () => {
       "Ground texture",
       "Materials",
       "Automatic ground",
+      "Automatic features",
       "Ground detail",
       "Source maps",
       "Output",

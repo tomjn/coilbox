@@ -819,6 +819,12 @@ msgstr "{0, plural, one {# Kartenobjekt am Kartenrand wird weggelassen.} other {
 msgid "{0, plural, one {# feature cannot be copied, and is left out} other {# features cannot be copied, and are left out}}"
 msgstr "{0, plural, one {# Kartenobjekt kann nicht kopiert werden und wird weggelassen} other {# Kartenobjekte können nicht kopiert werden und werden weggelassen}}"
 
+#. placeholder {0}: ruled.all.length
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# feature from the rules} other {# features from the rules}}"
+msgstr "{0, plural, one {# Kartenobjekt aus den Regeln} other {# Kartenobjekte aus den Regeln}}"
+
 #. placeholder {0}: strays.length
 #: src/mapconv/problems.ts
 #, fuzzy
@@ -1757,6 +1763,12 @@ msgstr "{0, plural, one {die erste # Minute} other {die ersten # Minuten}}"
 #, fuzzy
 msgid "{0, plural, one {the last # minute} other {the last # minutes}}"
 msgstr "{0, plural, one {die letzte # Minute} other {die letzten # Minuten}}"
+
+#. placeholder {0}: files.authorsOwn
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once there is a rule the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once there is a rule the 3D view does not show them.}}"
+msgstr "{0, plural, one {Die Karte hat eigenes Lua, das # Kartenobjekt setzt. Es bleibt, wie es ist, und sobald es eine Regel gibt, zeigt die 3D-Ansicht es nicht.} other {Die Karte hat eigenes Lua, das # Kartenobjekte setzt. Sie bleiben, wie sie sind, und sobald es eine Regel gibt, zeigt die 3D-Ansicht sie nicht.}}"
 
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
@@ -11061,6 +11073,11 @@ msgstr "Eine Drehung oder Skalierung an einem Teil ohne Geometrie, die das Forma
 msgid "A row already at a fixed number stays fixed, since that number does not move with the game."
 msgstr "Eine Zeile, die bereits eine feste Zahl hat, bleibt fest, da diese Zahl sich nicht mit dem Spiel ändert."
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "A rule places features by the shape of the land and its materials, and follows both when they change. What you place yourself is never moved."
+msgstr "Eine Regel setzt Kartenobjekte nach der Form des Geländes und seinen Materialien und folgt beidem, wenn es sich ändert. Was du selbst setzt, wird nie verschoben."
+
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
 msgid "A search query"
@@ -12714,6 +12731,11 @@ msgstr "Repository hinzufügen"
 msgid "Add required campaign"
 msgstr "Vorausgesetzte Kampagne hinzufügen"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Add rocks"
+msgstr "Felsen hinzufügen"
+
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Add save keybind Ctrl + Shift + F8"
@@ -12824,6 +12846,16 @@ msgstr "Zur Warteschlange"
 #, fuzzy
 msgid "Add to this scenario"
 msgstr "Zu diesem Szenario hinzufügen"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Add trees"
+msgstr "Bäume hinzufügen"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Add trees starts with the numbers for a forest, and Add rocks with those for boulders at the foot of a cliff. You can change all of them. The first rule takes the features of a features file into the project."
+msgstr "„Bäume hinzufügen“ beginnt mit den Werten für einen Wald, „Felsen hinzufügen“ mit denen für Felsbrocken am Fuß einer Klippe. Du kannst alle ändern. Die erste Regel übernimmt die Kartenobjekte einer Objektdatei ins Projekt."
 
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/workshop/pages/components/CloneActions.tsx
@@ -15016,6 +15048,17 @@ msgstr ""
 #, fuzzy
 msgid "Automatic backup"
 msgstr "Automatische Sicherung"
+
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Automatic features"
+msgstr "Automatische Kartenobjekte"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Automatic features: {groundWhyNot}"
+msgstr "Automatische Kartenobjekte: {groundWhyNot}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -18935,6 +18978,7 @@ msgstr "Geformtes entfernen"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
@@ -23749,6 +23793,11 @@ msgstr "Demo-Dateien in Ihrem Inhaltsordner."
 msgid "Dense"
 msgstr "Dicht"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Density"
+msgstr "Dichte"
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "Density layer"
@@ -25581,6 +25630,7 @@ msgstr "Ellipsoid"
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #: src/mapconv/pages/components/AutoGroundSection.tsx
 #: src/mapconv/pages/components/BrushShapeFields.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
@@ -27237,6 +27287,11 @@ msgstr "Kartenobjekte für {name}"
 #, fuzzy
 msgid "Features from"
 msgstr "Kartenobjekte aus"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Features to pick from"
+msgstr "Kartenobjekte zur Auswahl"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -30197,6 +30252,11 @@ msgstr "Faktor für Höhenunterschied"
 msgid "Height difference multiplier (case variant)"
 msgstr "Faktor für Höhenunterschied (Schreibvariante)"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Height from"
+msgstr "Höhe ab"
+
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #, fuzzy
@@ -30222,6 +30282,11 @@ msgstr "Höhe jedes Punkts"
 #, fuzzy
 msgid "Height scale"
 msgstr "Höhenskala"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Height to"
+msgstr "Höhe bis"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -31908,6 +31973,11 @@ msgstr "Im Spiel"
 msgid "In game widget"
 msgstr "Widget im Spiel"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "In groups"
+msgstr "In Gruppen"
+
 #: src/content/engineSettingText.ts
 #, fuzzy
 msgid "In milliseconds."
@@ -33231,6 +33301,11 @@ msgstr "Eine Kopie Ihrer gesamten Engine-Konfiguration aufbewahren und wiederher
 msgid "Keep a rule off"
 msgstr "Regel fernhalten"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Keep away from other features"
+msgstr "Abstand zu anderen Kartenobjekten"
+
 #: src/lego/moduleFileIo.ts
 #, fuzzy
 msgid "Keep both"
@@ -33262,11 +33337,18 @@ msgstr "Trotzdem behalten"
 msgid "Keep it as {from}"
 msgstr "Als {from} behalten"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #, fuzzy
 msgid "Keep off metal"
 msgstr "Nicht auf Metall"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Keep off ramps and paths"
+msgstr "Nicht auf Rampen und Wegen"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #, fuzzy
 msgid "Keep off starts"
@@ -35595,6 +35677,11 @@ msgstr "Verkleinern"
 #, fuzzy
 msgid "Make symmetric"
 msgstr "Symmetrisch machen"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Make them mine"
+msgstr "Selbst übernehmen"
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #, fuzzy
@@ -38202,6 +38289,11 @@ msgstr "Marine"
 msgid "NE-SW"
 msgstr "NO-SW"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Near a cliff"
+msgstr "Nahe einer Klippe"
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Nearest"
@@ -39448,6 +39540,11 @@ msgstr "Noch keine Favoriten."
 #, fuzzy
 msgid "no feature type called \"{def}\" in {game} or on its map"
 msgstr "kein Kartenobjekttyp namens „{def}“ in {game} oder auf der Karte"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "No features chosen"
+msgstr "Keine Kartenobjekte gewählt"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
 #, fuzzy
@@ -43037,6 +43134,11 @@ msgstr "Nur für Jäger relevant."
 #, fuzzy
 msgid "Only needed to watch on a release engine."
 msgstr "Nur zum Ansehen auf einer Release-Engine nötig."
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Only on"
+msgstr "Nur auf"
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #, fuzzy
@@ -50397,6 +50499,7 @@ msgid "Rule (optional)"
 msgstr "Regel (optional)"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "Rules"
 msgstr "Regeln"
@@ -54480,15 +54583,30 @@ msgstr "Hang"
 msgid "Slope direction"
 msgstr "Hangrichtung"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Slope from"
+msgstr "Steigung ab"
+
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Slope into cliff"
 msgstr "Hang, der zur Klippe wird"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Slope of a cliff"
+msgstr "Steigung einer Klippe"
+
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
 msgid "Slope smoothing"
 msgstr "Hangglättung"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Slope to"
+msgstr "Steigung bis"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -54956,6 +55074,7 @@ msgstr "Durch Leerzeichen getrennte Kategorienamen."
 msgid "Space separated category names. Empty means anything."
 msgstr "Durch Leerzeichen getrennte Kategorienamen. Leer bedeutet alles."
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #, fuzzy
 msgid "Spacing"
@@ -56650,6 +56769,11 @@ msgstr "{def} von der Liste nehmen"
 msgid "Take {def} out of the queue"
 msgstr "{def} aus der Warteschlange nehmen"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Take {name} out of the rule"
+msgstr "{name} aus der Regel nehmen"
+
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
 msgid "Take a base out of a game, or send one back"
@@ -57643,6 +57767,12 @@ msgstr "Der Angriff auf {nodeName} ist gescheitert. Ihr Gebiet hält."
 #, fuzzy
 msgid "The autohost applies this and rejects the request if you aren't its boss or host."
 msgstr "Der Autohost wendet das an und lehnt die Anfrage ab, wenn Sie nicht sein Chef oder Host sind."
+
+#. placeholder {0}: ruled.error
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The automatic features could not be worked out: {0}"
+msgstr "Die automatischen Kartenobjekte konnten nicht berechnet werden: {0}"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
@@ -60892,6 +61022,12 @@ msgstr "Das Wurzelteil fehlt."
 #, fuzzy
 msgid "The rules are grouped under Coilbox, so you can find and remove them in Windows Defender Firewall whenever you like."
 msgstr "Die Regeln sind unter Coilbox gruppiert, Sie können sie also jederzeit in der Windows Defender Firewall finden und entfernen."
+
+#. placeholder {0}: formatNumber(MOST_FEATURES)
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The rules of Automatic features make more features than the engine has room for, which is {0} on a map. Raise the Spacing of one or lower its Density."
+msgstr "Die Regeln unter Automatische Kartenobjekte erzeugen mehr Kartenobjekte, als die Engine fasst, nämlich {0} pro Karte. Erhöhe bei einer den Abstand oder verringere ihre Dichte."
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -65279,6 +65415,11 @@ msgstr "Umdrehungen pro Sekunde"
 msgid "Turns the turret and lifts the barrel, the motion a turret makes tracking a target."
 msgstr "Dreht den Turm und hebt das Rohr, die Bewegung eines Turms, der ein Ziel verfolgt."
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Turns them into features that you can select and move, and takes the rule away"
+msgstr "Macht daraus Kartenobjekte, die du auswählen und verschieben kannst, und entfernt die Regel"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Turns with the unit's speed, which no fixed pose can hold."
@@ -69340,6 +69481,11 @@ msgstr "Aus dem Bewegten ermittelt"
 msgid "Working out how the ground wears"
 msgstr "Verwitterung des Geländes wird berechnet"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Working out the features…"
+msgstr "Kartenobjekte werden berechnet…"
+
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/ReplayArmies.tsx
@@ -70338,6 +70484,11 @@ msgstr "Ihre Spiele konnten nicht gelesen werden, also wurde hier nichts damit a
 #, fuzzy
 msgid "Your games could not be read: {scanError}"
 msgstr "Ihre Spiele konnten nicht gelesen werden: {scanError}"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Your ground picture"
+msgstr "Dein Bodenbild"
 
 #: src/direct/ReachablePorts.tsx
 #, fuzzy

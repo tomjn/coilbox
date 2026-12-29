@@ -819,6 +819,12 @@ msgstr "{0, plural, one {# kartobjekt ved kantene av kartet utelates.} other {# 
 msgid "{0, plural, one {# feature cannot be copied, and is left out} other {# features cannot be copied, and are left out}}"
 msgstr "{0, plural, one {# kartobjekt kan ikke kopieres og utelates} other {# kartobjekter kan ikke kopieres og utelates}}"
 
+#. placeholder {0}: ruled.all.length
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# feature from the rules} other {# features from the rules}}"
+msgstr "{0, plural, one {# kartobjekt fra reglene} other {# kartobjekter fra reglene}}"
+
 #. placeholder {0}: strays.length
 #: src/mapconv/problems.ts
 #, fuzzy
@@ -1757,6 +1763,12 @@ msgstr "{0, plural, one {det første # minuttet} other {de første # minuttene}}
 #, fuzzy
 msgid "{0, plural, one {the last # minute} other {the last # minutes}}"
 msgstr "{0, plural, one {det siste # minuttet} other {de siste # minuttene}}"
+
+#. placeholder {0}: files.authorsOwn
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once there is a rule the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once there is a rule the 3D view does not show them.}}"
+msgstr "{0, plural, one {Kartet har egen Lua som plasserer # kartobjekt. Det blir som det er, og når det finnes en regel, viser ikke 3D-visningen det.} other {Kartet har egen Lua som plasserer # kartobjekter. De blir som de er, og når det finnes en regel, viser ikke 3D-visningen dem.}}"
 
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
@@ -11061,6 +11073,11 @@ msgstr "En rotasjon eller skalering på en del uten geometri, som formatet ikke 
 msgid "A row already at a fixed number stays fixed, since that number does not move with the game."
 msgstr "En rad som allerede har et fast tall, forblir fast, siden det tallet ikke følger spillet."
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "A rule places features by the shape of the land and its materials, and follows both when they change. What you place yourself is never moved."
+msgstr "En regel plasserer kartobjekter etter formen på landet og materialene, og følger begge når de endres. Det du plasserer selv, blir aldri flyttet."
+
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
 msgid "A search query"
@@ -12714,6 +12731,11 @@ msgstr "Legg til repo"
 msgid "Add required campaign"
 msgstr "Legg til påkrevd kampanje"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Add rocks"
+msgstr "Legg til steiner"
+
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Add save keybind Ctrl + Shift + F8"
@@ -12824,6 +12846,16 @@ msgstr "Legg i køen"
 #, fuzzy
 msgid "Add to this scenario"
 msgstr "Legg til i dette scenarioet"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Add trees"
+msgstr "Legg til trær"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Add trees starts with the numbers for a forest, and Add rocks with those for boulders at the foot of a cliff. You can change all of them. The first rule takes the features of a features file into the project."
+msgstr "Legg til trær starter med verdiene for en skog, og Legg til steiner med dem for steinblokker ved foten av et stup. Du kan endre alle. Den første regelen tar kartobjektene i en objektfil inn i prosjektet."
 
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/workshop/pages/components/CloneActions.tsx
@@ -15016,6 +15048,17 @@ msgstr ""
 #, fuzzy
 msgid "Automatic backup"
 msgstr "Automatisk sikkerhetskopi"
+
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Automatic features"
+msgstr "Automatiske kartobjekter"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Automatic features: {groundWhyNot}"
+msgstr "Automatiske kartobjekter: {groundWhyNot}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -18935,6 +18978,7 @@ msgstr "Fjern forming"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
@@ -23749,6 +23793,11 @@ msgstr "Demofiler i innholdsmappen din."
 msgid "Dense"
 msgstr "Tett"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Density"
+msgstr "Tetthet"
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "Density layer"
@@ -25581,6 +25630,7 @@ msgstr "Ellipsoide"
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #: src/mapconv/pages/components/AutoGroundSection.tsx
 #: src/mapconv/pages/components/BrushShapeFields.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
@@ -27237,6 +27287,11 @@ msgstr "Kartobjekter for {name}"
 #, fuzzy
 msgid "Features from"
 msgstr "Kartobjekter fra"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Features to pick from"
+msgstr "Kartobjekter å velge blant"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -30197,6 +30252,11 @@ msgstr "Multiplikator for høydeforskjell"
 msgid "Height difference multiplier (case variant)"
 msgstr "Multiplikator for høydeforskjell (variant med store bokstaver)"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Height from"
+msgstr "Høyde fra"
+
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #, fuzzy
@@ -30222,6 +30282,11 @@ msgstr "Høyden til hvert punkt"
 #, fuzzy
 msgid "Height scale"
 msgstr "Høydeskala"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Height to"
+msgstr "Høyde til"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -31908,6 +31973,11 @@ msgstr "I spillet"
 msgid "In game widget"
 msgstr "Widget i spillet"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "In groups"
+msgstr "I grupper"
+
 #: src/content/engineSettingText.ts
 #, fuzzy
 msgid "In milliseconds."
@@ -33231,6 +33301,11 @@ msgstr "Ta vare på en kopi av hele motorkonfigurasjonen din, og sett den tilbak
 msgid "Keep a rule off"
 msgstr "Hold en regel unna"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Keep away from other features"
+msgstr "Hold unna andre kartobjekter"
+
 #: src/lego/moduleFileIo.ts
 #, fuzzy
 msgid "Keep both"
@@ -33262,11 +33337,18 @@ msgstr "Behold den likevel"
 msgid "Keep it as {from}"
 msgstr "Behold den som {from}"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #, fuzzy
 msgid "Keep off metal"
 msgstr "Hold unna metall"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Keep off ramps and paths"
+msgstr "Hold unna ramper og stier"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #, fuzzy
 msgid "Keep off starts"
@@ -35595,6 +35677,11 @@ msgstr "Gjør mindre"
 #, fuzzy
 msgid "Make symmetric"
 msgstr "Gjør symmetrisk"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Make them mine"
+msgstr "Gjør dem til mine"
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #, fuzzy
@@ -38202,6 +38289,11 @@ msgstr "Marineblå"
 msgid "NE-SW"
 msgstr "NØ-SV"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Near a cliff"
+msgstr "Nær et stup"
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Nearest"
@@ -39448,6 +39540,11 @@ msgstr "Ingen favoritter ennå."
 #, fuzzy
 msgid "no feature type called \"{def}\" in {game} or on its map"
 msgstr "ingen type kartobjekt som heter «{def}» i {game} eller på kartet"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "No features chosen"
+msgstr "Ingen kartobjekter valgt"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
 #, fuzzy
@@ -43037,6 +43134,11 @@ msgstr "Betyr bare noe for et jagerfly."
 #, fuzzy
 msgid "Only needed to watch on a release engine."
 msgstr "Trengs bare for å se på med en utgitt motor."
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Only on"
+msgstr "Bare på"
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #, fuzzy
@@ -50397,6 +50499,7 @@ msgid "Rule (optional)"
 msgstr "Regel (valgfritt)"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #, fuzzy
 msgid "Rules"
 msgstr "Regler"
@@ -54480,15 +54583,30 @@ msgstr "Skråning"
 msgid "Slope direction"
 msgstr "Skråningsretning"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Slope from"
+msgstr "Helning fra"
+
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Slope into cliff"
 msgstr "Skråning som blir klippe"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Slope of a cliff"
+msgstr "Helning på et stup"
+
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
 msgid "Slope smoothing"
 msgstr "Utjevning av skråning"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Slope to"
+msgstr "Helning til"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -54956,6 +55074,7 @@ msgstr "Mellomromsadskilte kategorinavn."
 msgid "Space separated category names. Empty means anything."
 msgstr "Mellomromsadskilte kategorinavn. Tomt betyr hva som helst."
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #, fuzzy
 msgid "Spacing"
@@ -56650,6 +56769,11 @@ msgstr "Fjern {def} fra listen"
 msgid "Take {def} out of the queue"
 msgstr "Ta {def} ut av køen"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Take {name} out of the rule"
+msgstr "Ta {name} ut av regelen"
+
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
 msgid "Take a base out of a game, or send one back"
@@ -57643,6 +57767,12 @@ msgstr "Angrepet på {nodeName} mislyktes. Territoriet ditt holder."
 #, fuzzy
 msgid "The autohost applies this and rejects the request if you aren't its boss or host."
 msgstr "Autohosten bruker dette og avviser forespørselen hvis du ikke er sjef eller vert."
+
+#. placeholder {0}: ruled.error
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The automatic features could not be worked out: {0}"
+msgstr "De automatiske kartobjektene kunne ikke beregnes: {0}"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
@@ -60892,6 +61022,12 @@ msgstr "Rotdelen mangler."
 #, fuzzy
 msgid "The rules are grouped under Coilbox, so you can find and remove them in Windows Defender Firewall whenever you like."
 msgstr "Reglene er gruppert under Coilbox, så du kan finne og fjerne dem i Windows Defender-brannmur når du vil."
+
+#. placeholder {0}: formatNumber(MOST_FEATURES)
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The rules of Automatic features make more features than the engine has room for, which is {0} on a map. Raise the Spacing of one or lower its Density."
+msgstr "Reglene i Automatiske kartobjekter lager flere kartobjekter enn motoren har plass til, som er {0} på et kart. Øk Avstand mellom for en av dem, eller senk dens Tetthet."
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -65279,6 +65415,11 @@ msgstr "Omdreininger per sekund"
 msgid "Turns the turret and lifts the barrel, the motion a turret makes tracking a target."
 msgstr "Dreier tårnet og løfter løpet, bevegelsen et tårn gjør når det følger et mål."
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Turns them into features that you can select and move, and takes the rule away"
+msgstr "Gjør dem til kartobjekter du kan velge og flytte, og fjerner regelen"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Turns with the unit's speed, which no fixed pose can hold."
@@ -69340,6 +69481,11 @@ msgstr "Utledet fra det som flyttet seg"
 msgid "Working out how the ground wears"
 msgstr "Beregner erosjon av terrenget"
 
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Working out the features…"
+msgstr "Beregner kartobjektene…"
+
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/ReplayArmies.tsx
@@ -70338,6 +70484,11 @@ msgstr "Spillene dine kunne ikke leses, så ingenting her er sjekket mot dem: {s
 #, fuzzy
 msgid "Your games could not be read: {scanError}"
 msgstr "Spillene dine kunne ikke leses: {scanError}"
+
+#: src/mapconv/pages/components/FeatureRulesSection.tsx
+#, fuzzy
+msgid "Your ground picture"
+msgstr "Bakkebildet ditt"
 
 #: src/direct/ReachablePorts.tsx
 #, fuzzy

@@ -115,7 +115,12 @@ function isAsAtFirst(material: Material): boolean {
 const isKept = (used: ReadonlySet<string>) => (one: Material) =>
   used.has(one.id) || !isAsAtFirst(one);
 
-const usedIn = (doc: MapDoc) => new Set(usedMaterials(doc).map(({ id }) => id));
+/** Those on the map, and those that the rules of Automatic features grow on. */
+const usedIn = (doc: MapDoc) =>
+  new Set([
+    ...usedMaterials(doc).map(({ id }) => id),
+    ...(doc.featureRules ?? []).flatMap(({ materials }) => materials),
+  ]);
 
 /** The document without those of coilbox's own that nothing uses any more. */
 export function withoutSpare(doc: MapDoc): MapDoc {
@@ -279,6 +284,11 @@ export function changeMaterial(
   return addMaterial(doc, { ...next, angle: normalRot(next.angle) });
 }
 
+/** Whether a material is on the map, or a rule of Automatic features grows on it. Taking it out
+ *  then needs another in its place. */
+export const isMaterialUsed = (doc: MapDoc, id: string): boolean =>
+  usedIn(doc).has(id);
+
 /** Takes a material out of the list. Wherever the map uses it, `instead` takes its place. In
  *  the paint it takes the plane too, so no square is written again. */
 export function removeMaterial(
@@ -329,8 +339,21 @@ export function removeMaterial(
           ),
         }
       : repainted;
+  const { featureRules } = next;
+  const grown =
+    instead && featureRules
+      ? {
+          ...next,
+          featureRules: featureRules.map((rule) => ({
+            ...rule,
+            materials: [
+              ...new Set(rule.materials.map((one) => put(one) ?? one)),
+            ],
+          })),
+        }
+      : next;
   return withMaterials(
-    next,
+    grown,
     list.filter((one) => one.id !== id),
     cover === id ? instead?.id : cover,
   );
