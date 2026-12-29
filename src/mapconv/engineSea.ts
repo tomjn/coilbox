@@ -18,6 +18,37 @@ const COVER_STEP = 0.1;
 const LIGHT_DEPTH = 10;
 const SURFACE_DEPTH = 5.3;
 
+/** The water of a map as the engine takes it from `mapinfo.lua`, where a value that the
+ *  map does not set has the engine's own default (`MapInfo.cpp`). */
+export interface EngineSea {
+  /** `baseColor`, `minColor` and `absorb`, which light the ground under water. */
+  base: Rgb;
+  min: Rgb;
+  absorb: Rgb;
+  /** `surfaceColor` and `surfaceAlpha`, which are the surface over it. */
+  surface: Rgb;
+  alpha: number;
+  /** The engine's own sky as the water mirrors it: `skyColor`, half in the colour of the
+   *  fog (`ModernSkyFS.glsl`). The clouds in it drift, and are left out. */
+  sky: Rgb;
+}
+
+/** Null where the engine's rule is not for the view to draw: for a map with nothing known
+ *  of it, one with void for water, and one whose sea floor is painted. */
+export function engineSea(app?: MapAppearance | null): EngineSea | null {
+  if (!app || app.voidWater || paintedSea(app)) return null;
+  const sky = app.skyColor ?? COLOUR_DEFAULTS.skyColor;
+  const fog = app.fogColor ?? COLOUR_DEFAULTS.fogColor;
+  return {
+    base: app.waterBaseColor ?? [0, 0, 0],
+    min: app.waterMinColor ?? [0, 0, 0],
+    absorb: app.waterAbsorb ?? [0, 0, 0],
+    surface: app.waterColor ?? COLOUR_DEFAULTS.waterSurfaceColor,
+    alpha: app.waterAlpha ?? WATER_ALPHA_DEFAULT,
+    sky: mean(sky, fog),
+  };
+}
+
 /**
  * What the engine does to the floor of a sea imported from Total Annihilation,
  * which the import paints to come out right under it (`ta_water.rs`). On the
@@ -97,26 +128,39 @@ export const tileSeaTexel = (tile: TileSea | null): [number, number] =>
   tile ? [tile.hasSea ? 2 : 1, tile.level] : [0, 0];
 
 /**
- * The colour of the sea the engine draws past the map's edge, or null where the
- * map has none there. The engine's own sky is `planeColor` below the horizon, half
- * mixed with the fog's colour however far off the fog is, and the sea goes over
- * that. A skybox has no fog in it.
+ * What is under the sea past the map's edge, or null where the map has none there. The
+ * engine's own sky is `planeColor` below the horizon, half mixed with the fog's colour
+ * however far off the fog is. A skybox has no fog in it.
  */
-export function outerSea(
+export function outerFloor(
   app: MapAppearance | null | undefined,
   skyBox: boolean,
 ): Rgb | null {
   const plane = app?.waterPlaneColor;
   if (!plane || app.voidWater) return null;
+  if (skyBox) return plane;
   const fog = app.fogColor ?? COLOUR_DEFAULTS.fogColor;
+  return mean(plane, fog);
+}
+
+/** The colour of the sea the engine draws past the map's edge, or null where the map has
+ *  none there: its surface over {@link outerFloor}. */
+export function outerSea(
+  app: MapAppearance | null | undefined,
+  skyBox: boolean,
+): Rgb | null {
+  const under = outerFloor(app, skyBox);
+  if (!app || !under) return null;
   const surface = app.waterColor ?? COLOUR_DEFAULTS.waterSurfaceColor;
   const cover =
     COVER_STEP + COVER_STEP * (app.waterAlpha ?? WATER_ALPHA_DEFAULT);
-  const mixed = (i: 0 | 1 | 2) => {
-    const under = skyBox ? plane[i] : (plane[i] + fog[i]) / 2;
-    return under * (1 - cover) + surface[i] * SURFACE_GAIN * cover;
-  };
+  const mixed = (i: 0 | 1 | 2) =>
+    under[i] * (1 - cover) + surface[i] * SURFACE_GAIN * cover;
   return [mixed(0), mixed(1), mixed(2)];
+}
+
+function mean(a: Rgb, b: Rgb): Rgb {
+  return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
 }
 
 function scaled([r, g, b]: Rgb, by: number): Rgb {
@@ -237,3 +281,72 @@ export function meanSea(
   }
   return count > 0 ? scaled(sum, 1 / count) : null;
 }
+
+export const ENGINE_FLOOR_UNIFORMS = `
+uniform float waterOn;
+uniform float waterScale;
+uniform vec3 waterBase;
+uniform vec3 waterMin;
+uniform vec3 waterAbsorb;`;
+
+/**
+ * Draws the ground under water as the engine does (`GetShadeInt` in `SMFFragProg.glsl`), for
+ * after the ground is lit. The ground's own colour is multiplied by `waterBase` less what the
+ * water took on the way down, and by the sun until that is 17 degrees high. It is not lit as
+ * the ground above water is, which it comes in over from the waterline down. The sum is made
+ * on the values the screen shows, as the engine's is. `waterScale` is an elmo in the scene.
+ */
+export const ENGINE_FLOOR_CHUNK = `
+  float waterDepth = -( ( vec4( - vViewPosition, 1.0 ) - viewMatrix[ 3 ] ) * viewMatrix ).y / waterScale;
+  if ( waterOn > 0.5 && waterDepth > 0.0 ) {
+    vec3 waterShade = max( waterMin, waterBase - waterAbsorb * min( waterDepth, 1023.0 ) );
+#if NUM_DIR_LIGHTS > 0
+    waterShade *= min( clamp( dot( normal, directionalLights[ 0 ].direction ), 0.0, 1.0 ) * 2.0 + 0.4, 1.0 );
+#endif
+    vec3 sunk = sRGBTransferOETF( diffuseColor ).rgb * waterShade * ${FLOOR_GAIN.toFixed(6)};
+    vec3 seen = mix( sRGBTransferOETF( gl_FragColor ).rgb, sunk, min( waterDepth / ${LIGHT_DEPTH}.0, 1.0 ) );
+    gl_FragColor.rgb = sRGBTransferEOTF( vec4( seen, 1.0 ) ).rgb;
+  }`;
+
+export const ENGINE_SURFACE_UNIFORMS = `
+varying vec3 vWaterPos;
+uniform sampler2D wHeightTex;
+uniform float wHeightScale;
+uniform float wHeightBias;
+uniform vec2 wPlane;
+uniform vec4 reliefUv;
+uniform vec3 wSurface;
+uniform float wSurfaceAlpha;
+uniform vec3 wSky;
+uniform float wOwnSky;`;
+
+/**
+ * Draws the surface of the water as the engine does (`BumpWaterFS.glsl`) with the settings
+ * that the view does not read at the engine's defaults. The surface covers a little of what
+ * is under it, more so from a low camera, and mirrors the sky over both. Written for the
+ * canvas to blend, on the values the screen shows. `wOwnSky` is 1 for a map with no
+ * skybox, whose water mirrors `wSky`. The engine leaves the ground out of what it mirrors.
+ */
+export const ENGINE_SURFACE_CHUNK = `
+  vec2 wuv = vec2( 0.5 + vWaterPos.x / wPlane.x, 0.5 - vWaterPos.z / wPlane.y );
+  float depth = -( texture2D( wHeightTex, wuv * reliefUv.xy + reliefUv.zw ).x * wHeightScale + wHeightBias );
+  // Past the map's edge the sea is as deep as any.
+  if ( wuv != clamp( wuv, 0.0, 1.0 ) ) depth = 1000.0;
+  float shallow = clamp( depth / ${SURFACE_DEPTH}, 0.0, 1.0 );
+  float facing = clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
+  float slant = 1.0 - facing;
+  vec3 surface = wSurface * ${SURFACE_GAIN} + smoothstep( -1.3, 0.0, -facing );
+  float cover = ${COVER_STEP} + ${COVER_STEP} * wSurfaceAlpha * shallow;
+  float mirrored = clamp( ( 0.2 + 0.8 * pow( slant, 4.0 ) ) * shallow, 0.0, 1.0 );
+  vec3 mirror = vec3( 0.0 );
+#ifdef USE_ENVMAP
+  mirror = mix( sRGBTransferOETF( vec4( radiance, 1.0 ) ).rgb, wSky, wOwnSky );
+#endif
+  vec3 glint = vec3( 0.0 );
+#if NUM_DIR_LIGHTS > 0
+  vec3 bounced = reflect( - directionalLights[ 0 ].direction, normal );
+  glint = vec3( slant * pow( max( dot( bounced, normalize( vViewPosition ) ), 0.0 ), 20.0 ) * shallow );
+#endif
+  float solid = 1.0 - ( 1.0 - cover ) * ( 1.0 - mirrored );
+  vec3 shown = ( surface * cover * ( 1.0 - mirrored ) + mirror * mirrored + glint ) / solid;
+  gl_FragColor = sRGBTransferEOTF( vec4( shown, solid ) );`;
