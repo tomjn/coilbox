@@ -3109,6 +3109,7 @@ export default function CompilePage() {
         advanced.mip2,
         advanced.mip3,
       ].map((path) => path.trim()),
+      kinds: [advanced.typemap, advanced.vegmap].map((path) => path.trim()),
       features: advanced.features.trim(),
     },
     worldWidth: textureInfo?.width ?? 0,

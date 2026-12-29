@@ -51,9 +51,8 @@ export function fillMap(
   const id = newIds(doc);
   const { width, height } = world;
   // A tile has no copies in a ring.
-  const symmetry = isRing(world.symmetry ?? "none")
-    ? "none"
-    : (world.symmetry ?? "none");
+  const { symmetry: own = "none" } = world;
+  const symmetry = isRing(own) ? "none" : own;
   const { sizeX, sizeZ } = sides(tiles[0], way);
   const copies = symmetryCopies(symmetry, width, height);
   const isEven = copies.length > 0;

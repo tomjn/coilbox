@@ -10,6 +10,7 @@ import { useMemo, useRef, useState } from "react";
 import { mapconvThumbUrl } from "../lib/assetUrl";
 import { errorText } from "../lib/helpers";
 import {
+  type MirrorImageRule,
   type MirrorKeep,
   type MirrorProgress,
   mcCancel,
@@ -18,7 +19,7 @@ import {
 } from "./bindings";
 import type { HeightWords } from "./heightGrid";
 import { type KeepRule, sidesOf } from "./mirrorPlaced";
-import type { Symmetry } from "./symmetry";
+import { isRing, ringSides, type Symmetry } from "./symmetry";
 
 /** The longest edges of the preview, as the 3D view loads its own. */
 const TEXTURE_MAX = 2048;
@@ -34,6 +35,8 @@ export interface SymmetrySources {
   revision: string;
   /** The other images the form names. */
   others: string[];
+  /** Those of them whose numbers stand for kinds of ground. */
+  kinds: string[];
   /** The features file, empty for none. */
   features: string;
 }
@@ -61,6 +64,7 @@ export function useMakeSymmetric({
   everyHeight: boolean;
 }) {
   const [chosen, setKeep] = useState<MirrorKeep>("west");
+  const [chosenSlice, setSlice] = useState(0);
   const [blend, setBlend] = useState("0");
   const [preview, setPreview] = useState<{
     key: string;
@@ -72,18 +76,21 @@ export function useMakeSymmetric({
   const [error, setError] = useState<string | null>(null);
   const runId = useRef("");
 
-  const sides = sidesOf(symmetry);
+  const slices = ringSides(symmetry);
+  const slice = chosenSlice < (slices ?? 0) ? chosenSlice : 0;
+  const sides = isRing(symmetry) ? [] : sidesOf(symmetry);
   const keep = sides.includes(chosen) ? chosen : (sides[0] ?? "west");
   const width = Math.max(0, Number(blend) || 0);
-  const { texture, heightmap, revision, others, features } = sources;
+  const { texture, heightmap, revision, others, kinds, features } = sources;
   const key = JSON.stringify([
     symmetry,
-    keep,
+    slices === null ? keep : slice,
     width,
     texture,
     heightmap,
     revision,
     others,
+    kinds,
     features,
     worldWidth,
     worldHeight,
@@ -91,20 +98,25 @@ export function useMakeSymmetric({
   const previewKey = `${key} ${everyHeight}`;
   const latest = useRef(key);
   latest.current = key;
-  const latestPreview = useRef(previewKey);
-  latestPreview.current = previewKey;
+  const latestEvery = useRef(everyHeight);
+  latestEvery.current = everyHeight;
   const ready =
-    sides.length > 0 &&
+    (slices !== null || sides.length > 0) &&
     texture !== "" &&
     !!heightmap &&
     worldWidth > 0 &&
     worldHeight > 0;
   const rule = useMemo<KeepRule>(
-    () => ({ symmetry, keep, worldWidth, worldHeight }),
-    [symmetry, keep, worldWidth, worldHeight],
+    () =>
+      isRing(symmetry)
+        ? { symmetry, slice, worldWidth, worldHeight }
+        : { symmetry, keep, worldWidth, worldHeight },
+    [symmetry, keep, slice, worldWidth, worldHeight],
   );
+  const imageRule: MirrorImageRule =
+    slices === null ? { symmetry, keep } : { sides: slices, slice };
   const run = {
-    rule: { symmetry, keep },
+    rule: imageRule,
     blend: width,
     worldWidth,
     worldHeight,
@@ -115,29 +127,36 @@ export function useMakeSymmetric({
     setBusy("preview");
     setError(null);
     try {
-      const made = await mcMirrorPreview({
-        ...run,
-        texture,
-        heightmap,
-        textureMax: TEXTURE_MAX,
-        heightMax: everyHeight
-          ? Math.max(worldWidth, worldHeight) / SAMPLE + 1
-          : HEIGHT_MAX,
-        runId: crypto.randomUUID(),
-      });
-      const bytes = await (
-        await fetch(mapconvThumbUrl(made.heights))
-      ).arrayBuffer();
-      if (latestPreview.current !== previewKey) return;
-      setPreview({
-        key: previewKey,
-        textureSrc: mapconvThumbUrl(made.picture),
-        heightWords: {
-          width: made.width,
-          height: made.height,
-          words: new Uint16Array(bytes),
-        },
-      });
+      // The first stroke on a map can end while the preview is made, and then it needs every
+      // height after all.
+      for (let isDone = false; !isDone; ) {
+        const every = latestEvery.current;
+        const made = await mcMirrorPreview({
+          ...run,
+          texture,
+          heightmap,
+          textureMax: TEXTURE_MAX,
+          heightMax: every
+            ? Math.max(worldWidth, worldHeight) / SAMPLE + 1
+            : HEIGHT_MAX,
+          runId: crypto.randomUUID(),
+        });
+        const bytes = await (
+          await fetch(mapconvThumbUrl(made.heights))
+        ).arrayBuffer();
+        if (latest.current !== key) return;
+        isDone = latestEvery.current === every;
+        if (!isDone) continue;
+        setPreview({
+          key: `${key} ${every}`,
+          textureSrc: mapconvThumbUrl(made.picture),
+          heightWords: {
+            width: made.width,
+            height: made.height,
+            words: new Uint16Array(bytes),
+          },
+        });
+      }
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -159,7 +178,10 @@ export function useMakeSymmetric({
       (p) => p !== "" && p !== heightmap,
     );
     const list = [
-      ...paths.map((path) => ({ path, heights: false })),
+      ...paths.map((path) => ({
+        ...{ path, heights: false },
+        ...(kinds.includes(path) && { kinds: true }),
+      })),
       { path: heightmap, heights: true },
       ...(features ? [{ path: features, heights: false, features: true }] : []),
     ];
@@ -195,6 +217,11 @@ export function useMakeSymmetric({
     sides,
     keep,
     setKeep,
+    /** How many slices a ring has, or null for any other kind. */
+    slices,
+    /** The slice of a ring to keep, clockwise from north and from 0. */
+    slice,
+    setSlice,
     blend,
     setBlend,
     /** `blend` in elmos. */

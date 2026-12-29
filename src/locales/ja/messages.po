@@ -54309,6 +54309,11 @@ msgstr "スレート"
 msgid "Slaved to weapon"
 msgstr "従属先の武器"
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Slice to keep"
+msgstr "残す区画"
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Slide {proportionLabel}"
@@ -56915,6 +56920,11 @@ msgstr "地形のセクション"
 #, fuzzy
 msgid "Terrain tiles get no copies."
 msgstr "地形タイルにはコピーが作られません。"
+
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Terrain tiles stay as they are."
+msgstr "地形タイルはそのままです。"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy

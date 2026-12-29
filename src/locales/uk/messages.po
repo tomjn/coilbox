@@ -54309,6 +54309,11 @@ msgstr "Сланцевий"
 msgid "Slaved to weapon"
 msgstr "Підпорядковано зброї"
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Slice to keep"
+msgstr "Який сектор лишити"
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Slide {proportionLabel}"
@@ -56915,6 +56920,11 @@ msgstr "Розділи рельєфу"
 #, fuzzy
 msgid "Terrain tiles get no copies."
 msgstr "Плитки рельєфу не мають копій."
+
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Terrain tiles stay as they are."
+msgstr "Плитки рельєфу лишаються як є."
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy

@@ -24,6 +24,7 @@ const m = vi.hoisted(() => ({
   drafts: [] as Record<string, unknown>[],
   images: vi.fn(),
   preview: vi.fn(),
+  symmetry: "eastWest",
 }));
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
@@ -47,7 +48,7 @@ vi.mock("../bindings", () => ({
   mcCancel: async () => {},
   mcReadMapDoc: async () => ({
     text: JSON.stringify({
-      symmetry: "eastWest",
+      symmetry: m.symmetry,
       metalSpots: [{ x: 100, z: 200, metal: 2 }],
     }),
   }),
@@ -147,7 +148,7 @@ vi.mock("./components/useStartPositionDrag", () => ({
   useStartPositionDrag: () => {},
 }));
 
-async function preview(advanced = {}, form = {}) {
+async function preview(advanced = {}, form = {}, slice = "") {
   m.draft = {
     maintexture: "/m/texture.png",
     // The field says how large the texture is.
@@ -176,6 +177,11 @@ async function preview(advanced = {}, form = {}) {
     </MemoryRouter>,
   );
   fireEvent.click(await screen.findByRole("button", { name: "Symmetry" }));
+  if (slice) {
+    const list = await screen.findByRole("combobox", { name: "Slice to keep" });
+    fireEvent.keyDown(list, { key: "ArrowDown" });
+    fireEvent.click(await screen.findByRole("option", { name: slice }));
+  }
   const start = await screen.findByRole("button", { name: "Make symmetric" });
   await waitFor(() => expect(start).toHaveProperty("disabled", false));
   fireEvent.click(start);
@@ -193,6 +199,7 @@ afterEach(() => {
   m.writes = [];
   m.drafts = [];
   m.view = {};
+  m.symmetry = "eastWest";
   m.images.mockReset();
   m.preview.mockReset();
   vi.unstubAllGlobals();
@@ -253,6 +260,31 @@ describe("Make symmetric", () => {
     fireEvent.keyDown(window, { key: "z", ctrlKey: true });
     await waitFor(() => expect(saved().metalSpots).toHaveLength(1));
     expect(m.view.texturePath).toBe("/m/texture.png");
+  });
+
+  it("keeps the slice of a ring that the author chose, by its number in the view", async () => {
+    m.symmetry = "ring3";
+    m.images.mockResolvedValue({
+      files: ["/m/texture-sym.png", "/m/vegmap-sym.png", "/m/height-sym.png"],
+    });
+    await preview({ metalmap: "", vegmap: "/m/vegmap.png" }, {}, "3");
+    expect(screen.queryByText("Side to keep")).toBeNull();
+    expect(screen.getByText("Terrain tiles stay as they are.")).toBeTruthy();
+    const rule = { sides: 3, slice: 2 };
+    expect(m.preview.mock.lastCall?.[0].rule).toEqual(rule);
+    fireEvent.click(screen.getByRole("button", { name: "Keep" }));
+    await waitFor(() => expect(m.images).toHaveBeenCalled());
+    expect(m.images.mock.lastCall?.[0]).toMatchObject({
+      rule,
+      sources: [
+        { path: "/m/texture.png", heights: false },
+        { path: "/m/vegmap.png", heights: false, kinds: true },
+        { path: "/m/heightmap.png", heights: true },
+      ],
+    });
+    // The spot is in the third slice, and one of its copies would be outside the map.
+    await waitFor(() => expect(saved().metalSpots.length).toBeGreaterThan(1));
+    expect(saved().metalSpots[0]).toEqual({ x: 100, z: 200, metal: 2 });
   });
 
   it("leaves No clamp on for a decompiled map when a height is typed later", async () => {

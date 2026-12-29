@@ -54309,6 +54309,11 @@ msgstr "Ardósia"
 msgid "Slaved to weapon"
 msgstr "Subordinado à arma"
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Slice to keep"
+msgstr "Setor a manter"
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Slide {proportionLabel}"
@@ -56915,6 +56920,11 @@ msgstr "Seções de terreno"
 #, fuzzy
 msgid "Terrain tiles get no copies."
 msgstr "Os blocos de terreno não ganham cópias."
+
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Terrain tiles stay as they are."
+msgstr "Os blocos de terreno continuam como estão."
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy

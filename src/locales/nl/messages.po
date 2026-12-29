@@ -54309,6 +54309,11 @@ msgstr "Leisteen"
 msgid "Slaved to weapon"
 msgstr "Gekoppeld aan wapen"
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Slice to keep"
+msgstr "Sector die blijft"
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Slide {proportionLabel}"
@@ -56915,6 +56920,11 @@ msgstr "Terreinsecties"
 #, fuzzy
 msgid "Terrain tiles get no copies."
 msgstr "Terreintegels krijgen geen kopieën."
+
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Terrain tiles stay as they are."
+msgstr "Terreintegels blijven zoals ze zijn."
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy

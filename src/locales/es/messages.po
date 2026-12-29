@@ -54309,6 +54309,11 @@ msgstr "Pizarra"
 msgid "Slaved to weapon"
 msgstr "Subordinada al arma"
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Slice to keep"
+msgstr "Sector que se conserva"
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Slide {proportionLabel}"
@@ -56915,6 +56920,11 @@ msgstr "Secciones de terreno"
 #, fuzzy
 msgid "Terrain tiles get no copies."
 msgstr "Las teselas de terreno no tienen copias."
+
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
+msgid "Terrain tiles stay as they are."
+msgstr "Las teselas de terreno se quedan como están."
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy

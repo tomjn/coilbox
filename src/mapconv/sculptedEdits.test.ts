@@ -11,7 +11,7 @@ import {
   newSquares,
 } from "./sculptedEdits";
 import { type Samples, squareOf, withSquares } from "./strokeHeights";
-import { mirrored, ringOf, SYMMETRIES, type Symmetry } from "./symmetry";
+import { mirrored, type NamedSymmetry, ringOf, SYMMETRIES } from "./symmetry";
 
 /** The samples of a map of so many units. */
 const samplesOf = (columns: number, rows: number): Samples => ({
@@ -183,7 +183,7 @@ describe("the changes on copies of the map", () => {
 function asRust(
   before: Int32Array,
   { width: w, height: h }: Samples,
-  symmetry: Symmetry,
+  symmetry: NamedSymmetry,
   keep: MirrorKeep,
   blend: number,
 ) {
@@ -263,14 +263,25 @@ function asRust(
 }
 
 const SIDES = SYMMETRIES.flatMap((symmetry) =>
-  sidesOf(symmetry).map((keep): [Symmetry, MirrorKeep] => [symmetry, keep]),
+  sidesOf(symmetry).map((keep): [NamedSymmetry, MirrorKeep] => [
+    symmetry,
+    keep,
+  ]),
 );
 const ruleOf = (
-  symmetry: Symmetry,
+  symmetry: NamedSymmetry,
   keep: MirrorKeep,
   { width, height }: Samples,
 ): KeepRule => ({
   ...{ symmetry, keep },
+  ...{ worldWidth: (width - 1) * 8, worldHeight: (height - 1) * 8 },
+});
+const sliceOf = (
+  sides: number,
+  slice: number,
+  { width, height }: Samples,
+): KeepRule => ({
+  ...{ symmetry: ringOf(sides), slice },
   ...{ worldWidth: (width - 1) * 8, worldHeight: (height - 1) * 8 },
 });
 
@@ -278,7 +289,7 @@ describe("the changes made symmetric", () => {
   const MAP = { width: 9, height: 9 };
   /** The numbers of the tests in `mirror.rs`. */
   const before = fill(MAP, (x, z) => x * 700 + z * 37);
-  const run = (symmetry: Symmetry, keep: MirrorKeep, blend = 0) =>
+  const run = (symmetry: NamedSymmetry, keep: MirrorKeep, blend = 0) =>
     mirroredChanges(before, MAP, ruleOf(symmetry, keep, MAP), blend);
 
   it("are those of the kept side, by hand", () => {
@@ -344,7 +355,6 @@ describe("the changes made symmetric", () => {
 });
 
 describe("the changes made symmetric in a ring", () => {
-  // The kept slice is the one with the north in its middle.
   const placesOf = (p: MapPoint, sides: number, map: Samples) => {
     const [w, h] = [(map.width - 1) * 8, (map.height - 1) * 8];
     return [p, ...mirrored(p, ringOf(sides), w, h)];
@@ -352,13 +362,13 @@ describe("the changes made symmetric in a ring", () => {
 
   it("put a hill of the kept slice at the place of each copy", () => {
     const map = samplesOf(4, 4);
-    const top = { x: 1050, z: 400 };
+    const top = { x: 1390, z: 520 };
     const hill = (p: MapPoint, to: MapPoint) =>
       6400 * Math.max(0, 1 - Math.hypot(p.x - to.x, p.z - to.z) / 200);
     const before = fill(map, (x, z) =>
       Math.round(hill({ x: x * 8, z: z * 8 }, top)),
     );
-    const rule = ruleOf(ringOf(5), "north", map);
+    const rule = sliceOf(5, 0, map);
     const after = mirroredChanges(before, map, rule);
     const tops = placesOf(top, 5, map);
     expect(tops).toHaveLength(5);
@@ -373,22 +383,83 @@ describe("the changes made symmetric in a ring", () => {
     });
     // Half of what the slope of 32 an elmo makes in a sample, at the point of the top.
     expect(most).toBeLessThan(128);
-    expect(at(after, map, 131, 50)).toBe(at(before, map, 131, 50));
+    expect(at(after, map, 174, 65)).toBe(at(before, map, 174, 65));
   });
 
-  it("have nothing of the other slices, also at the lines between them", () => {
-    const map = samplesOf(2, 2);
-    const rule = ruleOf(ringOf(3), "north", map);
-    const isKept = (p: MapPoint) => keptSide(p, rule);
-    const before = fill(map, (x, z) =>
-      isKept({ x: x * 8, z: z * 8 }) ? 700 : -300,
-    );
-    const after = mirroredChanges(before, map, rule);
-    // Ground whose source is outside the map keeps what it has.
-    const wanted = fill(map, (x, z) =>
-      placesOf({ x: x * 8, z: z * 8 }, 3, map).some(isKept) ? 700 : -300,
-    );
-    expect(after).toEqual(wanted);
-    expect(wanted).toContain(-300);
+  // Of 255 slices, one is narrower than a sample out to a long way from the middle.
+  it.each([
+    [3, 1],
+    [16, 15],
+    [255, 100],
+  ])(
+    "have nothing of the other slices of %i, also at the lines",
+    (sides, slice) => {
+      const map = samplesOf(2, 2);
+      const rule = sliceOf(sides, slice, map);
+      const isKept = (p: MapPoint) => keptSide(p, rule);
+      const before = fill(map, (x, z) =>
+        isKept({ x: x * 8, z: z * 8 }) ? 700 : -300,
+      );
+      const after = mirroredChanges(before, map, rule);
+      // Ground whose source is outside the map keeps what it has.
+      const wanted = fill(map, (x, z) =>
+        placesOf({ x: x * 8, z: z * 8 }, sides, map).some(isKept) ? 700 : -300,
+      );
+      expect(after).toEqual(wanted);
+      expect(wanted).toContain(-300);
+    },
+  );
+
+  it("are those of a quarter turn with four slices", () => {
+    const map = { width: 33, height: 33 };
+    const before = everywhere(map);
+    // Slice 3 is from west to north.
+    const kept = ["northEast", "southEast", "southWest", "northWest"] as const;
+    for (const [slice, keep] of kept.entries()) {
+      const ring = mirroredChanges(before, map, sliceOf(4, slice, map));
+      const quarter = mirroredChanges(
+        ...([before, map, ruleOf("quarterTurn", keep, map)] as const),
+      );
+      // On the lines the two keep another end.
+      const offLines = (all: Int32Array) =>
+        [...all].filter((_, n) => n % 33 !== 16 && Math.floor(n / 33) !== 16);
+      expect(offLines(ring)).toEqual(offLines(quarter));
+    }
+  });
+
+  it("have no step at the lines with a blend", () => {
+    const map = samplesOf(4, 4);
+    const middle = (map.width - 1) / 2;
+    const steps = (blend: number, sides: number) => {
+      const rule = sliceOf(sides, 1, map);
+      const before = fill(map, (x, z) =>
+        // Higher with every step round the slice, so its two lines do not meet.
+        Math.round(
+          ((Math.atan2(x - middle, middle - z) + 2 * Math.PI) % (2 * Math.PI)) *
+            1000,
+        ),
+      );
+      const after = mirroredChanges(before, map, rule, blend);
+      let most = 0;
+      for (let z = 1; z < map.height; z++)
+        for (let x = 1; x < map.width; x++) {
+          const away = Math.hypot(x - middle, z - middle);
+          // Out to where every place has a source on the map.
+          if (away < middle / 2 || away > middle - 1) continue;
+          const here = at(after, map, x, z);
+          most = Math.max(
+            most,
+            Math.abs(here - at(after, map, x - 1, z)),
+            Math.abs(here - at(after, map, x, z - 1)),
+          );
+        }
+      return most;
+    };
+    for (const sides of [3, 5]) {
+      const height = (2000 * Math.PI) / sides;
+      expect(steps(0, sides)).toBeGreaterThan(height * 0.9);
+      // The blend is steepest at the line, with 3 quarters of the step in its width.
+      expect(steps(200, sides)).toBeLessThan((height * 0.75 * 8) / 200 + 30);
+    }
   });
 });

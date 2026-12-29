@@ -1668,11 +1668,11 @@ export type MirrorKeep =
   | "northWest"
   | "southEast";
 
-/** The symmetry to apply and the side whose content stays. */
-export interface MirrorImageRule {
-  symmetry: string;
-  keep: MirrorKeep;
-}
+/** The symmetry to apply and the side whose content stays, or for a ring its number of slices
+ *  and the one that stays, clockwise from north and from 0. */
+export type MirrorImageRule =
+  | { symmetry: string; keep: MirrorKeep }
+  | { sides: number; slice: number };
 
 /** Which image of a run is being mirrored. */
 export interface MirrorProgress {
@@ -1683,13 +1683,19 @@ export interface MirrorProgress {
 
 /**
  * Write a mirrored `-sym` copy beside each source file, leaving the originals.
- * `blend` is in elmos and applies to the sources marked `heights`. One marked `features` is
- * a features file, whose places are mirrored. `mcCancel`
+ * `blend` is in elmos and applies to the sources marked `heights`. The numbers of one marked
+ * `kinds` stand for kinds of ground, so none is made between two of them. One marked
+ * `features` is a features file, whose places are mirrored. `mcCancel`
  * with the same `runId` stops it, leaving no copy.
  */
 export const mcMirrorImages = defineCommand<
   {
-    sources: { path: string; heights: boolean; features?: boolean }[];
+    sources: {
+      path: string;
+      heights: boolean;
+      kinds?: boolean;
+      features?: boolean;
+    }[];
     rule: MirrorImageRule;
     blend: number;
     worldWidth: number;

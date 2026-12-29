@@ -19,21 +19,38 @@ export function MakeSymmetricFields({
   disabled: boolean;
 }) {
   const { t } = useLingui();
-  if (make.sides.length === 0) return null;
+  const { slices } = make;
+  if (slices === null && make.sides.length === 0) return null;
   return (
     <div className="space-y-3 border-t border-border pt-3">
-      <Field label={t`Side to keep`}>
-        <OptionSelect
-          ariaLabel={t`Side to keep`}
-          value={make.keep}
-          onValueChange={(v) => make.setKeep(v as MirrorKeep)}
-          disabled={disabled}
-          options={make.sides.map((side) => ({
-            value: side,
-            label: keepLabel(side),
-          }))}
-        />
-      </Field>
+      {slices === null ? (
+        <Field label={t`Side to keep`}>
+          <OptionSelect
+            ariaLabel={t`Side to keep`}
+            value={make.keep}
+            onValueChange={(v) => make.setKeep(v as MirrorKeep)}
+            disabled={disabled}
+            options={make.sides.map((side) => ({
+              value: side,
+              label: keepLabel(side),
+            }))}
+          />
+        </Field>
+      ) : (
+        <Field label={t`Slice to keep`}>
+          <OptionSelect
+            ariaLabel={t`Slice to keep`}
+            value={String(make.slice)}
+            onValueChange={(v) => make.setSlice(Number(v))}
+            disabled={disabled}
+            // As the numbers on the slices in the 3D view.
+            options={Array.from({ length: slices }, (_, slice) => ({
+              value: String(slice),
+              label: String(slice + 1),
+            }))}
+          />
+        </Field>
+      )}
       <Field label={t`Blend width`} unit={t`elmos`}>
         <Input
           type="number"
@@ -52,6 +69,11 @@ export function MakeSymmetricFields({
         {make.busy === "preview" && <Loader2 className="animate-spin" />}
         <Trans>Make symmetric</Trans>
       </Button>
+      {slices !== null && (
+        <p className="text-sm text-muted-foreground">
+          <Trans>Terrain tiles stay as they are.</Trans>
+        </p>
+      )}
       {whyNot && <p className="text-sm text-muted-foreground">{whyNot}</p>}
       {make.error && (
         <p role="alert" className="break-words text-sm text-destructive">
