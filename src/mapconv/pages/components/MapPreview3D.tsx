@@ -51,7 +51,13 @@ import { groundHeight, type HeightField } from "@/placement/terrain";
 import { useReduceMotion } from "../../../general/display";
 import type { MapAppearance, SeaFloor } from "../../bindings";
 import {
+  ENGINE_FLOOR_CHUNK,
+  ENGINE_FLOOR_UNIFORMS,
+  ENGINE_SURFACE_CHUNK,
+  ENGINE_SURFACE_UNIFORMS,
+  engineSea,
   meanSea,
+  outerFloor,
   outerSea,
   PAINTED_SEA_CHUNK,
   PAINTED_SEA_NORMAL_CHUNK,
@@ -327,13 +333,6 @@ const DRY_SEA_DROP = BASE * 0.005;
  * as many small crests, not a few large waves). */
 const WATER_SEG = 240;
 
-/**
- * How solid the preview's sheet of water is. Above 1 the map comes from Total
- * Annihilation, and its floor already has the colours the sea has in the game
- * (`ta_water.rs`), so a sheet over it would tint them twice.
- */
-const sheetOpacity = (alpha: number | null | undefined) =>
-  alpha != null && alpha > 1 ? 0 : (alpha ?? 0.55);
 /** How far from the middle of the map the sea past its edge goes. */
 const OUTER_SEA = BASE * 50;
 
@@ -956,6 +955,7 @@ export function MapPreview3D({
   // Stable signature of the appearance fields baked into the scene, so the build
   // effect rebuilds when they change (the prop's object identity does not).
   const appSig = JSON.stringify([
+    !appearance,
     appearance?.waterColor,
     appearance?.waterAlpha,
     appearance?.skyColor,
@@ -1190,6 +1190,9 @@ export function MapPreview3D({
         // The painted floor of a sea from Total Annihilation is drawn under the light
         // and tint it was painted for.
         const painted = paintedSea(appearance);
+        // Any other sea floor is drawn under the water by the engine's own rule.
+        const engine = engineSea(appearance);
+        const waterOn = { value: 0 };
         const seaOn = { value: 0 };
         const seaFloor = { value: new THREE.Vector2() };
         const noTiles = tileSeaTexture(null);
@@ -1325,6 +1328,24 @@ vec2 groundPixel = fwidth( vGround.xy );
 if ( vGround.z < 0.5 && insideFineGrid( vGround.xy, groundPixel ) ) discard;`,
               );
           }
+          if (engine) {
+            Object.assign(shader.uniforms, {
+              waterOn,
+              waterScale: { value: s },
+              waterBase: { value: engine.base },
+              waterMin: { value: engine.min },
+              waterAbsorb: { value: engine.absorb },
+            });
+            shader.fragmentShader = shader.fragmentShader
+              .replace(
+                "#include <common>",
+                `#include <common>${ENGINE_FLOOR_UNIFORMS}`,
+              )
+              .replace(
+                "#include <opaque_fragment>",
+                `#include <opaque_fragment>${ENGINE_FLOOR_CHUNK}`,
+              );
+          }
           if (!shader.map) return;
           shader.fragmentShader = shader.fragmentShader
             .replace(
@@ -1397,8 +1418,8 @@ float dntsMix = 0.0;
         };
         // A renderer keeps its programs by this and is used by one view after another.
         const programKey = material.customProgramCacheKey();
-        if (fineGrid)
-          material.customProgramCacheKey = () => `every height ${programKey}`;
+        const kind = `${fineGrid ? "every height " : ""}${engine ? "water " : ""}`;
+        material.customProgramCacheKey = () => kind + programKey;
         disposables.push(material);
         materialRef.current = material;
         const terrain = new THREE.Mesh(geo, material);
@@ -1431,10 +1452,13 @@ float dntsMix = 0.0;
           WATER_SEG,
         );
         waterGeo.rotateX(-Math.PI / 2);
+        // A painted floor already has the colours the sea has in the game (`ta_water.rs`), so
+        // a sheet over it would tint them twice. The rest of this look is for a map with
+        // nothing known of its water, and `engine` draws every other.
         const waterMat = new THREE.MeshStandardMaterial({
           color: colorFrom(appearance?.waterColor, 0x2f6f9f),
           transparent: true,
-          opacity: sheetOpacity(appearance?.waterAlpha),
+          opacity: painted ? 0 : 0.55,
           // Low roughness + the scene environment map (set below) make the surface
           // glossy and mirror-like, so it reads as reflective water rather than a
           // matte sheet; the ripple normals then distort that reflection.
@@ -1442,47 +1466,28 @@ float dntsMix = 0.0;
           metalness: 0,
           envMapIntensity: 0.1,
         });
-        // Depth-based water colouring (`water.absorb`/`baseColor`/`minColor`): sample
-        // the terrain heightmap under each water fragment to get its depth below the
-        // sea plane, then attenuate from `baseColor` (shallow) toward `minColor` (deep)
-        // by `exp(-absorb * depth)` — the engine's Beer-Lambert-style absorption, so
-        // shallows read bright and deeps read murky instead of a flat tinted sheet.
-        // Depth is in engine world units (elmos, unscaled), which is how `absorb` is
-        // calibrated; the surface reflection is layered on top unchanged. Only enabled
-        // when the map specifies `absorb`; otherwise the flat `waterColor` stands.
+        // The two parts of the engine's water. `baseColor`, `minColor` and `absorb` light
+        // the ground under it, in the ground's own shader. `surfaceColor` and `surfaceAlpha`
+        // are this sheet, which covers little and mirrors the sky.
         // Shared with the shader, so the relief can fill them in when it lands.
         const wHeightTex: { value: THREE.Texture | null } = { value: null };
         const wHeightScale = { value: 0 };
         const wHeightBias = { value: 0 };
-        if (appearance?.waterAbsorb) {
-          const ab = appearance.waterAbsorb;
-          const base = colorFrom(
-            appearance.waterBaseColor ?? appearance.waterColor,
-            0x2f6f9f,
-          );
-          const min = appearance.waterMinColor
-            ? colorFrom(appearance.waterMinColor, 0)
-            : base.clone().multiplyScalar(0.2);
-          // The engine lays the surface colour over the water below at
-          // `0.1 + 0.1 * surfaceAlpha` (bumpWaterFS.glsl), with its own defaults
-          // when the map sets none (MapInfo.cpp).
-          const surface = colorFrom(appearance.waterColor, 0xbfccd9);
-          const surfaceMix = 0.1 + 0.1 * (appearance.waterAlpha ?? 0.55);
+        const wOwnSky = { value: 0 };
+        if (engine) {
+          waterMat.envMapIntensity = 1;
           waterMat.onBeforeCompile = (shader) => {
-            shader.uniforms.wSurface = { value: surface };
-            shader.uniforms.wSurfaceMix = { value: surfaceMix };
-            shader.uniforms.wHeightTex = wHeightTex;
-            shader.uniforms.wAbsorb = {
-              value: new THREE.Vector3(ab[0], ab[1], ab[2]),
-            };
-            shader.uniforms.wBase = { value: base };
-            shader.uniforms.wMin = { value: min };
-            shader.uniforms.wHeightScale = wHeightScale;
-            shader.uniforms.wHeightBias = wHeightBias;
-            shader.uniforms.reliefUv = reliefUv;
-            shader.uniforms.wPlane = {
-              value: new THREE.Vector2(planeW, planeH),
-            };
+            Object.assign(shader.uniforms, {
+              wHeightTex,
+              wHeightScale,
+              wHeightBias,
+              wPlane: { value: new THREE.Vector2(planeW, planeH) },
+              reliefUv,
+              wSurface: { value: engine.surface },
+              wSurfaceAlpha: { value: engine.alpha },
+              wSky: { value: engine.sky },
+              wOwnSky,
+            });
             shader.vertexShader = shader.vertexShader
               .replace(
                 "#include <common>",
@@ -1495,28 +1500,11 @@ float dntsMix = 0.0;
             shader.fragmentShader = shader.fragmentShader
               .replace(
                 "#include <common>",
-                `#include <common>
-varying vec3 vWaterPos;
-uniform sampler2D wHeightTex;
-uniform vec3 wAbsorb;
-uniform vec3 wBase;
-uniform vec3 wMin;
-uniform vec3 wSurface;
-uniform float wSurfaceMix;
-uniform float wHeightScale;
-uniform float wHeightBias;
-uniform vec2 wPlane;
-uniform vec4 reliefUv;`,
+                `#include <common>${ENGINE_SURFACE_UNIFORMS}`,
               )
               .replace(
-                "#include <map_fragment>",
-                `#include <map_fragment>
-{
-  vec2 wuv = vec2( 0.5 + vWaterPos.x / wPlane.x, 0.5 - vWaterPos.z / wPlane.y );
-  float nh = texture2D( wHeightTex, wuv * reliefUv.xy + reliefUv.zw ).x;
-  float depth = max( 0.0, -( nh * wHeightScale + wHeightBias ) );
-  diffuseColor.rgb = mix( mix( wMin, wBase, exp( -wAbsorb * depth ) ), wSurface, wSurfaceMix );
-}`,
+                "#include <opaque_fragment>",
+                `#include <opaque_fragment>${ENGINE_SURFACE_CHUNK}`,
               );
           };
         }
@@ -1532,29 +1520,54 @@ uniform vec4 reliefUv;`,
         // water on and off without a new scene.
         terrain.onBeforeRender = () => {
           seaOn.value = painted && waterMesh.visible ? 1 : 0;
+          waterOn.value = waterMesh.visible ? 1 : 0;
         };
         // The material takes what this sets from whichever of the two is drawn first.
         if (fineGrid?.mesh)
           fineGrid.mesh.onBeforeRender = terrain.onBeforeRender;
-        // The sea past the edge of the map, shown and hidden with the water. Its
-        // colour is on the scale of the sea it meets, which is the picture's own
-        // on a painted floor and linear on the sheet. Without a sky the canvas is
-        // see-through past the map, so it has none.
-        let outerSeaMat: THREE.MeshStandardMaterial | undefined;
+        // The sea past the edge of the map, shown and hidden with the water. On a painted
+        // floor it is the colour of the sea it meets. Else it is what the engine has there
+        // with the sheet over it. Without a sky the canvas is see-through past the map, so
+        // it has none.
+        let outerSeaMat:
+          | THREE.MeshStandardMaterial
+          | THREE.MeshBasicMaterial
+          | undefined;
         let outerSeaMesh: THREE.Mesh | undefined;
-        const outer = showSky ? outerSea(appearance, !!skyboxSrc) : null;
+        let outerSheet: THREE.Mesh | undefined;
+        const outer = !showSky
+          ? null
+          : painted
+            ? outerSea(appearance, !!skyboxSrc)
+            : outerFloor(appearance, !!skyboxSrc);
         if (outer) {
           const outerGeo = outerSeaGeometry(planeW, planeH, OUTER_SEA);
-          const outerMat = new THREE.MeshStandardMaterial({
-            color: new THREE.Color().setRGB(
-              ...outer,
-              painted ? THREE.SRGBColorSpace : THREE.LinearSRGBColorSpace,
-            ),
-            roughness: 1,
-            metalness: 0,
-          });
+          const color = new THREE.Color().setRGB(
+            ...outer,
+            THREE.SRGBColorSpace,
+          );
+          const outerMat = painted
+            ? new THREE.MeshStandardMaterial({
+                color,
+                roughness: 1,
+                metalness: 0,
+              })
+            : new THREE.MeshBasicMaterial({ color });
           const outerMesh = new THREE.Mesh(outerGeo, outerMat);
           waterMesh.add(outerMesh);
+          if (!painted) {
+            const sheet = new THREE.Mesh(
+              outerSeaGeometry(planeW, planeH, OUTER_SEA, false),
+              waterMat,
+            );
+            // The two lie on the same places, so this one's depth is made to win.
+            outerMat.polygonOffset = true;
+            outerMat.polygonOffsetFactor = 1;
+            outerMat.polygonOffsetUnits = 1;
+            outerMesh.add(sheet);
+            outerSheet = sheet;
+            disposables.push({ dispose: () => sheet.geometry.dispose() });
+          }
           outerSeaMat = outerMat;
           outerSeaMesh = outerMesh;
           disposables.push(outerMat);
@@ -1653,6 +1666,15 @@ uniform vec4 reliefUv;`,
             outerSeaMesh.geometry.dispose();
             outerSeaMesh.geometry = outerSeaGeometry(width, depth, OUTER_SEA);
             outerSeaMesh.position.set(x, 0, z);
+            if (outerSheet) {
+              outerSheet.geometry.dispose();
+              outerSheet.geometry = outerSeaGeometry(
+                width,
+                depth,
+                OUTER_SEA,
+                false,
+              );
+            }
           }
           if (fog) {
             // As far off as it will be on a map of that size.
@@ -1679,6 +1701,7 @@ uniform vec4 reliefUv;`,
           if (!reliefLive) return;
           const pmrem = new THREE.PMREMGenerator(renderer);
           const prevBg = scene.background;
+          wOwnSky.value = prevBg && prevBg !== builtSky ? 0 : 1;
           if (!prevBg) scene.background = new THREE.Color(0x9fb8cc);
           scene.fog = null;
           const shown = waterMesh.visible;

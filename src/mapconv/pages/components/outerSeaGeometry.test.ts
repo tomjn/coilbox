@@ -22,6 +22,15 @@ describe("outerSeaGeometry", () => {
       expect(seen([x, 50, z], [x, 0, z])?.y).toBeCloseTo(0);
   });
 
+  it("has no walls for the water's surface", () => {
+    const flat = outerSeaGeometry(100, 60, 500, false);
+    expect(flat.index?.count).toBe(24);
+    const heights = Array.from(flat.index?.array ?? [], (at) =>
+      flat.attributes.position.getY(at),
+    );
+    expect(new Set(heights)).toEqual(new Set([0]));
+  });
+
   it("shows no gap over a deep floor at any edge", () => {
     for (const [x, z] of [
       [60, 0],
