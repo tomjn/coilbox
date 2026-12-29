@@ -202,6 +202,7 @@ import {
   paintedMaterials,
   paintWith,
 } from "../materialEdits";
+import { materialName } from "../materialText";
 import {
   copiesOfSpot,
   deleteSpot,
@@ -1125,7 +1126,10 @@ export default function CompilePage() {
     const patches = patchesOf(mapDoc.doc);
     const strokes = placedStrokes(mapDoc.doc);
     const landforms = landformsOf(mapDoc.doc);
-    const materials = paintedMaterials(mapDoc.doc);
+    const materials = paintedMaterials(mapDoc.doc).map((one) => ({
+      ...one,
+      name: materialName(one),
+    }));
     if (!docFolder || (patches.length + landforms.length === 0 && !strokes))
       return undefined;
     return {

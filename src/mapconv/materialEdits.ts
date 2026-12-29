@@ -14,6 +14,7 @@ import type {
 } from "./bindings";
 import { isPainted } from "./groundPaint";
 import type { Detail, MapDoc, Material } from "./mapDoc";
+import { materialName } from "./materialText";
 import { normalRot } from "./symmetry";
 
 /** Elmos that a new material's picture covers. One of coilbox's own has a pixel for each. */
@@ -191,6 +192,12 @@ export function removeMaterial(
   );
 }
 
+/** A material as Compile takes it, with what the author sees it called. */
+const sent = (material: Material) => {
+  const { id, picture, tileSize, angle } = material;
+  return { id, name: materialName(material), picture, tileSize, angle };
+};
+
 /** What Compile covers the author's ground with, or undefined for a map that none covers. */
 export function coverMaterials(
   doc: MapDoc,
@@ -198,8 +205,7 @@ export function coverMaterials(
 ): GroundMaterials | undefined {
   const cover = coverOf(doc);
   if (!folder || !cover) return undefined;
-  const { id, picture, tileSize, angle } = cover;
-  return { folder, list: [{ id, picture, tileSize, angle }], cover: id };
+  return { folder, list: [sent(cover)], cover: cover.id };
 }
 
 /** All materials that show on the map, with their kinds of ground detail, or undefined for
@@ -213,9 +219,7 @@ export function groundMaterials(
   if (!folder || list.length === 0) return undefined;
   return {
     folder,
-    list: list.map(({ id, picture, tileSize, angle, detail }) => ({
-      ...{ id, picture, tileSize, angle, detail },
-    })),
+    list: list.map((one) => ({ ...sent(one), detail: one.detail })),
     ...(cover !== undefined && { cover }),
   };
 }

@@ -62,6 +62,7 @@ fn made(folder: &Path, patches: Option<patch_ground::Placed>) -> Made {
         height_convert: Some(serde_json::from_value(json!({ "folder": folder })).unwrap()),
         tiles: None,
         patches,
+        materials: None,
         look: None,
     }
 }

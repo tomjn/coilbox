@@ -51,11 +51,11 @@ export function useMaterialThumbs(pictures: MaterialsState["pictures"]) {
   const builtIn = useBuiltInPictures();
   const sourceOf = ({ id, picture }: Material) => {
     const read = pictures.get(picture);
-    if (typeof read === "object") return read.image.src;
-    // Not in the project yet, so it is as coilbox has it.
-    if (picture === "" && isMaterialKind(id) && builtIn.pictures)
+    if (typeof read === "string") return null;
+    // The whole picture made this small is one flat colour.
+    if (isMaterialKind(id) && builtIn.pictures)
       return mapconvThumbUrl(builtIn.pictures[id]);
-    return null;
+    return read?.image.src ?? null;
   };
   const thumb = (material: Material) => {
     const src = sourceOf(material);

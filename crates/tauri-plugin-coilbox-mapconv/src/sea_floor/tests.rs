@@ -121,6 +121,7 @@ fn try_compile(
         "seaFloor": put.sea,
     });
     let mut made = Made {
+        materials: None,
         metal_image: None,
         vent_mark: None,
         height_convert: None,
@@ -420,6 +421,7 @@ fn the_file_that_is_written_is_not_taken_for_the_authors_own() {
     given.maintexture = GROUND_FILE.to_string();
     let look = json!({ "folder": folder, "planet": "lava", "seaFloor": lava() });
     let made = Made {
+        materials: None,
         metal_image: None,
         vent_mark: None,
         height_convert: None,
@@ -533,6 +535,7 @@ fn the_floor_of_a_tile_with_no_sea_is_painted_as_the_authors_beside_it() {
         let look = json!({ "folder": folder, "planet": "lava", "water": { "lava": false },
                            "seaFloor": sea });
         let made = Made {
+            materials: None,
             metal_image: None,
             vent_mark: None,
             height_convert: None,

@@ -13,6 +13,7 @@ use image::imageops::{self, FilterType};
 use image::{RgbImage, RgbaImage};
 
 use super::*;
+use crate::material_ground::GroundMaterials;
 use crate::patch_ground::Water;
 use crate::{sea_floor, splat, vent_mark};
 
@@ -71,6 +72,8 @@ pub(crate) struct Source<'a> {
     pub range: (f64, f64),
     pub noclamp: bool,
     pub placed: &'a Placed,
+    /// What covers the author's own ground.
+    pub materials: Option<&'a GroundMaterials>,
     pub painted: &'a Painted,
     /// For a tile with no sea, what Compile paints the tiles and the patches for. With it
     /// the paint stays on.
@@ -145,6 +148,9 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
 
     let ground = Ground::new(crate::open_image(picture).map_err(unread)?);
     let mut ground = ground.part(&columns, &rows);
+    if let Some(materials) = source.materials {
+        materials.cover(&mut ground, cancel)?;
+    }
     draw_tiles(
         &mut ground,
         (&found, &land),

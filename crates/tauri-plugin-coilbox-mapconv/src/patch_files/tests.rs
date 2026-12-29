@@ -86,9 +86,9 @@ fn only_the_copies_that_nothing_names_are_deleted() {
     let doc = project.join(map_doc::FILE_NAME);
     let all = names(&project);
 
-    assert!(clean(&project).is_err());
+    assert!(clean(&project, FOLDER).is_err());
     fs::write(&doc, "{ not JSON").unwrap();
-    assert!(clean(&project).is_err());
+    assert!(clean(&project, FOLDER).is_err());
     assert_eq!(names(&project), all);
 
     // A field that a later coilbox adds counts too.
@@ -96,11 +96,11 @@ fn only_the_copies_that_nothing_names_are_deleted() {
         { "picture": format!(".patches/{used}"), "later": [format!(".patches/{later}")] },
     ]});
     fs::write(&doc, text.to_string()).unwrap();
-    assert_eq!(clean(&project).unwrap(), [unused]);
+    assert_eq!(clean(&project, FOLDER).unwrap(), [unused]);
     let mut want = vec![used, later, "mine.png".to_string()];
     want.sort();
     assert_eq!(names(&project), want);
-    assert!(clean(&temp_dir("no-patches")).unwrap().is_empty());
+    assert!(clean(&temp_dir("no-patches"), FOLDER).unwrap().is_empty());
 }
 
 #[test]
