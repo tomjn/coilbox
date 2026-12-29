@@ -56,8 +56,12 @@ function untilDone(folder: string, work: Promise<unknown>) {
 
 /** Reads the file once nothing is being written into its folder, or this page would have the
  *  document from before that and save it over the new one. */
-async function readFile(folder: string) {
-  while (unfinished.has(folder)) await unfinished.get(folder);
+async function readFile(folder: string, onWait: (waits: boolean) => void) {
+  if (unfinished.has(folder)) {
+    onWait(true);
+    while (unfinished.has(folder)) await unfinished.get(folder);
+    onWait(false);
+  }
   return mcReadMapDoc({ folder });
 }
 
@@ -99,7 +103,7 @@ export interface UseMapDoc {
   redo: () => void;
   canUndo: boolean;
   canRedo: boolean;
-  /** Why the file could not be read or saved, or null. */
+  /** Why the file could not be read or saved, or what the reading waits for, or null. */
   error: string | null;
 }
 
@@ -170,7 +174,14 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
     setError(null);
     if (!folderPath) return;
     let cancelled = false;
-    readFile(folderPath)
+    // A drive that does not answer can keep it waiting for ever.
+    const onWait = (waits: boolean) => {
+      if (cancelled) return;
+      setError(
+        waits ? t`The last change to this map is still being saved.` : null,
+      );
+    };
+    readFile(folderPath, onWait)
       .then(async ({ text }) => {
         const missing = text === null && (await isFolderGone(folderPath));
         if (cancelled) return;
