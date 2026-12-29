@@ -1939,11 +1939,7 @@ float dntsMix = 0.0;
           waterMesh.position.y = low < 0 ? 0 : -DRY_SEA_DROP;
           // Whether the map has water, whatever the Water toggle says, for the
           // minimap.
-          waterMesh.userData.onMap =
-            reliefLive &&
-            !voidWater &&
-            appearance?.forceRendering !== false &&
-            low < 0;
+          waterMesh.userData.onMap = reliefLive && !voidWater && low < 0;
         };
         const moveRelief: Stage["moveRelief"] = (min, max) => {
           if (cancelled || !reliefLive) return;
@@ -2684,10 +2680,7 @@ float dntsMix = 0.0;
   // at or above sea level) or one the mapinfo declares `voidWater` — a water plane
   // under entirely-above-water terrain just looks wrong. The user can still switch
   // it back on.
-  const hasWater =
-    appearance?.voidWater !== true &&
-    appearance?.forceRendering !== false &&
-    minHeight < 0;
+  const hasWater = appearance?.voidWater !== true && minHeight < 0;
   // A wireframe render defaults to no water plane (a solid sheet under a bare mesh
   // reads oddly); an explicit `initialWater` still wins.
   const resolvedWater = initialWater ?? (forceWireframe ? false : hasWater);
