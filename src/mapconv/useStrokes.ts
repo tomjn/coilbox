@@ -3,7 +3,8 @@
  * names, read from the project's `.strokes/`, and the strokes that are still to be written.
  *
  * A stroke shows at once. Its squares are written first and the document changes after, so
- * the document never names a file that is not there. One is written at a time.
+ * the document never names a file that is not there. One is written at a time. An undo, a
+ * redo or a Clear that comes before that is over waits for its turn among them.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -45,14 +46,51 @@ const nothing = (of: string, revision: string): Held => ({
   ...{ of, revision, names: {}, damaged: {}, values: null },
 });
 
+type Kind = "undo" | "redo" | "change";
+
+interface Waiting {
+  of: string;
+  kind: Kind;
+  /** What the stroke moves, and nothing for the others. */
+  moves: StrokeMoves;
+  /** Does it, where it is not a stroke. */
+  step?: () => void;
+}
+
+/** What still waits once the stroke before it was not kept. The undo that was meant for that
+ *  stroke is left out, or it would take back an earlier step, and so is a redo of it. */
+function withoutItsUndo(waiting: Waiting[]): Waiting[] {
+  // How many are done of the stroke and what came after it, and how many there are.
+  let done = 1;
+  let all = 1;
+  const kept: Waiting[] = [];
+  for (const [n, one] of waiting.entries()) {
+    if (one.kind === "undo") {
+      if (done !== 1) kept.push(one);
+      done--;
+    } else if (one.kind === "redo") {
+      if (done !== 0) kept.push(one);
+      if (done < all) done++;
+    } else {
+      // Nothing can bring the stroke back after this.
+      if (done < 1) return [...kept, ...waiting.slice(n)];
+      kept.push(one);
+      all = ++done;
+    }
+  }
+  return kept;
+}
+
 export interface SculptedGround {
   /** How far each height is changed, with the strokes that are not written yet. Null for
    *  not at all. */
   changes: Int32Array | null;
   /** Whether the document's squares have been read. */
   ready: boolean;
-  /** Whether a stroke is being written. */
+  /** Whether a stroke is being written, or something waits for one. */
   saving: boolean;
+  /** Whether an undo waits, so that there will be something to redo. */
+  undoing: boolean;
   /** The squares that cannot be read, by their keys, with why. */
   damaged: Record<string, string>;
   /** Why the last stroke was not kept. */
@@ -60,6 +98,9 @@ export interface SculptedGround {
   add: (moves: StrokeMoves) => void;
   /** Takes everything away. */
   clear: () => void;
+  /** Runs `step` once every stroke made before it is in the document, which is at once
+   *  where none waits. */
+  inTurn: (kind: Kind, step: () => void) => void;
 }
 
 async function readSquares(folder: string, heights: Squares) {
@@ -101,7 +142,7 @@ export function useStrokes({
   const latest = useRef(now);
   latest.current = now;
   const held = useRef<Held>(nothing("", ""));
-  const pending = useRef<{ of: string; moves: StrokeMoves }[]>([]);
+  const pending = useRef<Waiting[]>([]);
   /** What `held` has with the strokes in `pending`. */
   const shown = useRef<Int32Array | null>(null);
   const busy = useRef(false);
@@ -130,6 +171,13 @@ export function useStrokes({
       held.current = nothing(of, revision);
       pending.current = pending.current.filter((one) => one.of === of);
       shown.current = null;
+    }
+    const [first] = pending.current;
+    if (first?.step) {
+      pending.current = pending.current.slice(1);
+      first.step();
+      setTurn((n) => n + 1);
+      return;
     }
     const want = strokes ?? NONE;
     const { names, damaged } = held.current;
@@ -207,7 +255,7 @@ export function useStrokes({
         // Taken away meanwhile.
         if (!isOpen() || pending.current[0] !== one) return;
         const there = latest.current.strokes;
-        // An undo meanwhile. The stroke is worked out again on what that left.
+        // Other squares meanwhile. The stroke is worked out again on those.
         if (keys.some((key) => there[key] !== want[key])) return;
         const named = (squares: Squares) => {
           const next = { ...squares };
@@ -230,8 +278,8 @@ export function useStrokes({
         pending.current = pending.current.slice(1);
         latest.current.change(named(there));
       } catch (e) {
-        if (!isOpen()) return;
-        pending.current = pending.current.filter((other) => other !== one);
+        if (!isOpen() || pending.current[0] !== one) return;
+        pending.current = withoutItsUndo(pending.current.slice(1));
         show();
         setError(errorText(e));
       }
@@ -244,29 +292,38 @@ export function useStrokes({
   const add = useCallback(
     (moves: StrokeMoves) => {
       if (!samples || moves.size === 0) return;
-      pending.current = [...pending.current, { of, moves }];
+      pending.current = [...pending.current, { of, kind: "change", moves }];
       shown.current = withMoves(shown.current, [moves], samples);
       setError(null);
       setTurn((n) => n + 1);
     },
     [of, samples],
   );
-  const clear = useCallback(() => {
-    pending.current = [];
-    shown.current = held.current.values;
-    setError(null);
+  const inTurn = useCallback((kind: Kind, step: () => void) => {
+    const { of } = latest.current;
+    if (!pending.current.some((one) => one.of === of)) {
+      step();
+      return;
+    }
+    const one = { of, kind, moves: new Map(), step };
+    pending.current = [...pending.current, one];
     setTurn((n) => n + 1);
-    latest.current.change(NONE);
   }, []);
+  const clear = useCallback(() => {
+    setError(null);
+    inTurn("change", () => latest.current.change(NONE));
+  }, [inTurn]);
 
   const isRead = held.current.of === of;
   return {
     changes: isRead ? shown.current : null,
     ready: !strokes || (isRead && Object.keys(held.current.names).length > 0),
     saving: isRead && pending.current.length > 0,
+    undoing: isRead && pending.current.some((one) => one.kind === "undo"),
     damaged: isRead ? held.current.damaged : NONE,
     error,
     add,
     clear,
+    inTurn,
   };
 }

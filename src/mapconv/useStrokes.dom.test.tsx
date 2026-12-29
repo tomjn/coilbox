@@ -7,6 +7,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { useCallback, useMemo, useState } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Squares } from "./bindings";
+import { useStepHistory } from "./pages/components/useStepHistory";
 import type { StrokeMoves } from "./strokeHeights";
 import { useStrokes } from "./useStrokes";
 
@@ -118,6 +119,19 @@ function mount(start?: Squares) {
   };
   return { ...hook, now, heights };
 }
+/** Keeps the next write from ending until this is called. */
+function holdWrite() {
+  let end = () => {};
+  const held = new Promise<void>((resolve) => {
+    end = resolve;
+  });
+  const real = m.write.getMockImplementation();
+  m.write.mockImplementationOnce(async (asked) => {
+    await held;
+    return real?.(asked);
+  });
+  return end;
+}
 const idle = async (now: () => { saving: boolean }) =>
   waitFor(() => expect(now().saving).toBe(false));
 
@@ -190,22 +204,15 @@ it("leaves the document alone and takes the stroke off when it cannot be written
   expect(now().steps).toBe(2);
 });
 
-it("puts a stroke on what an undo left while it was written", async () => {
+it("puts a stroke on what the document was given while it was written", async () => {
   const { now, heights } = mount();
   act(() => now().add(moves({ "0,0": 3 })));
   await idle(now);
-  let done = () => {};
-  const real = m.write.getMockImplementation();
-  m.write.mockImplementationOnce(async (asked) => {
-    await new Promise<void>((resolve) => {
-      done = resolve;
-    });
-    return real?.(asked);
-  });
+  const end = holdWrite();
   act(() => now().add(moves({ "0,0": 10 })));
   await waitFor(() => expect(m.write).toHaveBeenCalledTimes(2));
   act(() => now().undo());
-  await act(async () => done());
+  await act(async () => end());
   await idle(now);
   expect(now().strokes).toEqual({ "0,0": "0=10" });
   expect(heights()).toEqual([10, 0, 0]);
@@ -240,4 +247,127 @@ it("says which squares cannot be read, and tries again once the files have chang
   await waitFor(() => expect(heights()).toEqual([5, 2, 0]));
   expect(now().damaged).toEqual({});
   expect(m.read).toHaveBeenCalledTimes(2);
+});
+
+/** The same with the page's history, which undo and redo go through. */
+function mountWithHistory() {
+  const hook = renderHook(() => {
+    const [strokes, setStrokes] = useState<Squares>();
+    const samples = useMemo(() => ({ width: 129, height: 129 }), []);
+    const change = (next: Squares) => {
+      const place = (to: typeof strokes) => () => setStrokes(to);
+      place(next)();
+      history.push({ undo: place(strokes), redo: place(next) });
+    };
+    const ground = useStrokes({
+      ...{ folder: "/m", ready: true, revision: "1" },
+      ...{ strokes, samples, change },
+    });
+    const history = useStepHistory(ground);
+    return { ...ground, strokes, history };
+  });
+  const now = () => hook.result.current;
+  const stroke = (by: number) => now().add(moves({ "0,0": by }));
+  const height = () => now().changes?.[0] ?? 0;
+  const settles = (at: number) =>
+    waitFor(() => {
+      expect(now().saving).toBe(false);
+      expect(now().strokes?.["0,0"] ?? null).toBe(at ? `0=${at}` : null);
+      expect(height()).toBe(at);
+    });
+  return { now, stroke, settles };
+}
+
+it("undoes a stroke that is still to be written, and redo brings it back", async () => {
+  const { now, stroke, settles } = mountWithHistory();
+  act(() => stroke(3));
+  await settles(3);
+  // Before the page is drawn again.
+  act(() => {
+    stroke(10);
+    now().history.undo();
+  });
+  expect(now().history.canRedo).toBe(true);
+  await settles(3);
+  act(() => now().history.redo());
+  await settles(13);
+  expect(now().history.canRedo).toBe(false);
+});
+
+it("undoes a stroke whose files are being written", async () => {
+  const { now, stroke, settles } = mountWithHistory();
+  const end = holdWrite();
+  act(() => stroke(3));
+  await waitFor(() => expect(m.write).toHaveBeenCalled());
+  expect(now().history.canUndo).toBe(true);
+  act(() => now().history.undo());
+  act(() => now().history.redo());
+  act(() => now().history.undo());
+  await act(async () => end());
+  await settles(0);
+  act(() => now().history.redo());
+  await settles(3);
+});
+
+it("undoes and redoes several strokes in the order they were made", async () => {
+  const { now, stroke, settles } = mountWithHistory();
+  act(() => {
+    for (const by of [1, 10, 100, 1000, 10000]) stroke(by);
+    for (let n = 0; n < 4; n++) now().history.undo();
+    now().history.redo();
+  });
+  await settles(11);
+  for (const at of [111, 1111, 11111]) {
+    act(() => now().history.redo());
+    await settles(at);
+  }
+});
+
+it("keeps a stroke made after an undo that still waits", async () => {
+  const { now, stroke, settles } = mountWithHistory();
+  act(() => {
+    stroke(1);
+    stroke(10);
+    now().history.undo();
+    stroke(100);
+  });
+  await settles(101);
+  act(() => now().history.undo());
+  await settles(1);
+});
+
+it("undoes nothing else for a stroke that could not be written", async () => {
+  const { now, stroke, settles } = mountWithHistory();
+  act(() => stroke(1));
+  await settles(1);
+  m.write.mockRejectedValueOnce(new Error("the disk is full"));
+  act(() => {
+    stroke(10);
+    now().history.undo();
+  });
+  await settles(1);
+  expect(now().error).toBe("the disk is full");
+  // The undo was for the second one.
+  m.write.mockRejectedValueOnce(new Error("the disk is full"));
+  act(() => {
+    stroke(10);
+    stroke(100);
+    now().history.undo();
+    now().history.redo();
+    now().history.undo();
+  });
+  await settles(1);
+  act(() => now().history.redo());
+  await settles(101);
+});
+
+it("takes away a stroke that is still to be written, and undo brings it back", async () => {
+  const { now, stroke, settles } = mountWithHistory();
+  act(() => {
+    stroke(3);
+    now().clear();
+  });
+  await settles(0);
+  act(() => now().history.undo());
+  await settles(3);
 });
