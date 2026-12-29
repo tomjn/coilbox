@@ -79,7 +79,7 @@ pub const DNTS_SIZE: u32 = 512;
 
 /// Bumped whenever a texture's recipe changes, so a cache made by an older
 /// build is not reused.
-const DNTS_VERSION: u32 = 2;
+const DNTS_VERSION: u32 = 3;
 
 /// Elmos between heightmap vertices.
 const SQUARE: f64 = 8.0;
@@ -537,13 +537,15 @@ fn surface(kind: Dnts, u: f64, v: f64) -> (f64, f64) {
             (h, 0.5 + 0.04 * (crust - 0.5) + 0.04 * (grain - 0.5))
         }
         Dnts::Shore => {
-            let warp = fbm(u, v, 4, 3, 61) - 0.5;
-            let ripple = 0.5 + 0.5 * (std::f64::consts::TAU * (v * 18.0 + 1.2 * warp)).sin();
-            let c = voronoi(u, v, 16, 62);
-            let stone = smoothstep(0.0, 0.3, c.f2 - c.f1).sqrt();
-            let scatter = smoothstep(0.62, 0.72, fbm(u, v, 5, 2, 63));
-            let h = 0.25 * ripple + 0.6 * stone * scatter + 0.1 * fbm(u, v, 24, 2, 64);
-            let b = 0.44 + 0.05 * (ripple - 0.5) + 0.1 * stone * scatter;
+            // Faint ripples and grains, with a small pebble in each of many even cells. Stones
+            // in some places only make a clump that is seen again in each tile.
+            let ripple = stretched(u, v, (29, 13), 61);
+            let grain = fbm(u, v, 41, 2, 64);
+            let c = voronoi(u, v, 34, 62);
+            let size = 0.16 + 0.16 * unit(hash(i64::from(c.id), 0, 63));
+            let pebble = (1.0 - (c.f1 / size).powi(2)).max(0.0).sqrt();
+            let h = 0.2 * ripple + 0.3 * grain + 0.4 * pebble * size / 0.32;
+            let b = 0.46 + 0.04 * (ripple - 0.5) + 0.08 * (grain - 0.5) + 0.06 * pebble;
             (h, b)
         }
     }
@@ -608,8 +610,8 @@ pub fn dnts(kind: Dnts, size: u32) -> RgbaImage {
             bright[y * n + x] = b;
         }
     }
-    // These cover whole maps.
-    if matches!(kind, Dnts::Grass | Dnts::Sand | Dnts::Snow) {
+    // These cover wide ground.
+    if !matches!(kind, Dnts::Rock | Dnts::Pebbles) {
         evened(&mut height, n);
         evened(&mut bright, n);
     }
@@ -1759,8 +1761,8 @@ mod tests {
     }
 
     #[test]
-    fn the_ground_of_a_whole_map_has_no_shape_that_shows_the_tiles() {
-        for kind in [Dnts::Grass, Dnts::Sand, Dnts::Snow] {
+    fn wide_ground_has_no_shape_that_shows_the_tiles() {
+        for kind in [Dnts::Grass, Dnts::Sand, Dnts::Snow, Dnts::Shore] {
             // A step of 1 is the smallest change of colour on a screen.
             let wave = strongest_wide_wave(kind);
             assert!(wave < 1.0, "{kind:?} {wave}");
