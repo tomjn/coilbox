@@ -400,7 +400,7 @@ pub(crate) fn value(u: f64, v: f64, period: i64, seed: u32) -> f64 {
 }
 
 /// [`value`] with another number of cells along each side.
-fn stretched(u: f64, v: f64, (across, down): (i64, i64), seed: u32) -> f64 {
+pub(crate) fn stretched(u: f64, v: f64, (across, down): (i64, i64), seed: u32) -> f64 {
     let (x, y) = (u * across as f64, v * down as f64);
     let (x0, y0) = (x.floor(), y.floor());
     let (fx, fy) = (smooth(x - x0), smooth(y - y0));

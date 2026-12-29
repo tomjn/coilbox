@@ -42,7 +42,8 @@ fn coilboxs_own_are_the_same_on_every_computer() {
         (Kind::Rock, "81c9a4740c00ee6b"),
         (Kind::Snow, "c4ff77092ba6c186"),
         (Kind::Seabed, "5c8dc3ba335568e8"),
-        (Kind::Metal, "290d353c14b23836"),
+        (Kind::Metal, "515ed3c746fcb14d"),
+        (Kind::MetalRibs, "adc7f29ee94ea80e"),
     ];
     assert_eq!(found, want.map(|(kind, hash)| (kind, hash.to_string())));
 }
@@ -55,7 +56,7 @@ fn coilboxs_own_repeat_without_a_seam_and_with_nothing_that_stands_out() {
         assert_eq!(picture.dimensions(), (512, 512));
         for columns in [true, false] {
             let seam = step(&picture, side - 1, 0, columns);
-            // Metal has a joint at its edge, as it has at each 128.
+            // Ribbed metal has a joint at its edge, as it has at each 128.
             let inside = (1..8).map(|n| step(&picture, n * 64 - 1, n * 64, columns));
             let most = inside.fold(0.0, f64::max);
             assert!(seam <= most * 1.3, "{kind:?} {columns} {seam} {most}");
@@ -69,7 +70,8 @@ fn coilboxs_own_repeat_without_a_seam_and_with_nothing_that_stands_out() {
         }
     };
     thread::scope(|scope| {
-        for kind in Kind::ALL {
+        // Metal has cells and does not repeat, and `paint/metal/tests.rs` is for that.
+        for kind in Kind::ALL.into_iter().filter(|kind| *kind != Kind::Metal) {
             scope.spawn(move || check(kind));
         }
     });
@@ -80,8 +82,9 @@ fn small_pictures_are_drawn_once() {
     let cache = temp_dir("materials-cache");
     let files = small(&cache).unwrap();
     let names = serde_json::to_value(&files).unwrap();
-    assert_eq!(names.as_object().unwrap().len(), 8);
-    assert_eq!(names["dryGrass"], "material-v1-drygrass.png");
+    assert_eq!(names.as_object().unwrap().len(), 9);
+    assert_eq!(names["dryGrass"], "material-v2-drygrass.png");
+    assert_eq!(names["metalRibs"], "material-v2-metalribs.png");
     let size = image::image_dimensions(cache.join(&files[&Kind::DryGrass])).unwrap();
     assert_eq!(size, (128, 128));
     fs::write(cache.join(&files[&Kind::Sand]), "as it was").unwrap();

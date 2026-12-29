@@ -1,5 +1,5 @@
-//! Paints coilbox's own ground materials, each a picture of [`SIDE`] by [`SIDE`] pixels that
-//! repeats without a seam (issue #7358).
+//! Paints coilbox's own ground materials (issue #7358). Each is a picture of [`SIDE`] by
+//! [`SIDE`] pixels that repeats without a seam, but for that of `metal.rs`, which has cells.
 //!
 //! The bytes have to be the same on every computer, because a project keeps a copy that is
 //! named by them. So there is no sine, power or exponential here. Those come from the
@@ -8,14 +8,20 @@
 //! A map repeats a picture many times, and the eye finds what is only once in it. So
 //! [`Canvas::level`] takes out what is lighter or darker over a large part of the picture.
 
-use crate::splat::{hash, smooth, smoothstep, unit, value, voronoi, Cell};
+use crate::splat::{smooth, smoothstep, unit, value, voronoi, Cell};
+
+mod metal;
+mod ribs;
+
+pub use metal::{metal, SIDE as METAL_SIDE};
+pub use ribs::metal_ribs;
 
 /// The pixels of a side.
 pub const SIDE: usize = 512;
 
 type Rgb = [f64; 3];
 
-/// Colours from dark to light. Those of all but snow and metal are from the Temperate terrain
+/// Colours from dark to light. Those of all but snow are from the Temperate terrain
 /// tiles (`MATERIALS` in `src/mapconv/ownTiles/paint.ts`), so that a tile sits well on ground
 /// that is covered with them.
 const GRASS: &[Rgb] = &[
@@ -62,13 +68,6 @@ const SNOW: &[Rgb] = &[
     [206.0, 217.0, 230.0],
     [230.0, 236.0, 242.0],
     [252.0, 252.0, 250.0],
-];
-const METAL: &[Rgb] = &[
-    [34.0, 37.0, 40.0],
-    [78.0, 83.0, 87.0],
-    [112.0, 117.0, 120.0],
-    [146.0, 150.0, 151.0],
-    [196.0, 198.0, 196.0],
 ];
 
 fn mix(a: Rgb, b: Rgb, share: f64) -> Rgb {
@@ -144,68 +143,84 @@ fn box_blur(from: &[f64], radius: usize, in_rows: bool) -> Vec<f64> {
     out
 }
 
-struct Canvas(Vec<Rgb>);
+struct Canvas {
+    pixels: Vec<Rgb>,
+    /// The pixels of a side.
+    side: usize,
+    /// Whether a mark goes on at the other side. One that does not ends at the edges.
+    repeats: bool,
+}
 
 impl Canvas {
-    /// `at` answers the colour of the place `u`, `v`, each from 0 to 1, which is the pixel with
-    /// this number.
+    /// One of [`SIDE`] by [`SIDE`] that repeats.
     fn new(at: impl Fn(f64, f64, usize) -> Rgb) -> Self {
-        let place = |n: usize| (n as f64 + 0.5) / SIDE as f64;
-        Self(
-            (0..SIDE * SIDE)
-                .map(|n| at(place(n % SIDE), place(n / SIDE), n))
-                .collect(),
-        )
+        Self::of(SIDE, true, at)
     }
 
-    /// Puts `mark` on the pixels no further than `reach` from `middle`, across the edges. It
-    /// gets the way to a pixel and the colour there, and answers a colour and how much of it
-    /// there is.
+    /// `at` answers the colour of the place `u`, `v`, each from 0 to 1, which is the pixel with
+    /// this number.
+    fn of(side: usize, repeats: bool, at: impl Fn(f64, f64, usize) -> Rgb) -> Self {
+        let place = |n: usize| (n as f64 + 0.5) / side as f64;
+        Self {
+            pixels: (0..side * side)
+                .map(|n| at(place(n % side), place(n / side), n))
+                .collect(),
+            side,
+            repeats,
+        }
+    }
+
+    /// Puts `mark` on the pixels no further than `reach` from `middle`. It gets the way to a
+    /// pixel, the colour there and the number of the pixel, and answers a colour and how much
+    /// of it there is.
     fn put(
         &mut self,
         middle: (f64, f64),
         reach: f64,
-        mark: impl Fn(f64, f64, Rgb) -> Option<(Rgb, f64)>,
+        mark: impl Fn(f64, f64, Rgb, usize) -> Option<(Rgb, f64)>,
     ) {
         let along = |at: f64| (at - reach).floor() as i64..=(at + reach).ceil() as i64;
-        let side = SIDE as i64;
-        for y in along(middle.1) {
-            for x in along(middle.0) {
+        let side = self.side as i64;
+        let on = |at: i64| self.repeats || (0..side).contains(&at);
+        for y in along(middle.1).filter(|&y| on(y)) {
+            for x in along(middle.0).filter(|&x| on(x)) {
                 let (dx, dy) = (x as f64 + 0.5 - middle.0, y as f64 + 0.5 - middle.1);
                 let at = (y.rem_euclid(side) * side + x.rem_euclid(side)) as usize;
-                if let Some((colour, share)) = mark(dx, dy, self.0[at]) {
-                    self.0[at] = mix(self.0[at], colour, share.clamp(0.0, 1.0));
+                let under = self.pixels[at];
+                if let Some((colour, share)) = mark(dx, dy, under, at) {
+                    self.pixels[at] = mix(under, colour, share.clamp(0.0, 1.0));
                 }
             }
         }
     }
 
-    /// A line round `middle`. `tone` gets how far along it a pixel is, from 0 to 1.
+    /// A line round `middle`. `tone` gets how far along it a pixel is, from 0 to 1, and the
+    /// number of the pixel.
     fn line(
         &mut self,
         middle: (f64, f64),
         (dx, dy): (f64, f64),
         length: f64,
         width: f64,
-        tone: impl Fn(f64) -> (Rgb, f64),
+        tone: impl Fn(f64, usize) -> (Rgb, f64),
     ) {
-        self.put(middle, length / 2.0 + width, |x, y, _| {
+        self.put(middle, length / 2.0 + width, |x, y, _, at| {
             let (along, across) = (x * dx + y * dy, y * dx - x * dy);
             let past = (along.abs() - length / 2.0).max(0.0);
             let far = (across * across + past * past).sqrt();
             let on = (width / 2.0 + 0.5 - far).clamp(0.0, 1.0);
             (on > 0.0).then(|| {
-                let (colour, share) = tone((along / length + 0.5).clamp(0.0, 1.0));
+                let (colour, share) = tone((along / length + 0.5).clamp(0.0, 1.0), at);
                 (colour, on * share)
             })
         });
     }
 
     /// Takes out `share` of what is not alike over more than `radius` pixels, and gives the
-    /// whole the colour `mean`.
+    /// whole the colour `mean`. Only for one from [`Canvas::new`].
     fn level(&mut self, radius: usize, share: f64, mean: Rgb) {
         for (c, mean) in mean.into_iter().enumerate() {
-            let own: Vec<f64> = self.0.iter().map(|pixel| pixel[c]).collect();
+            let own: Vec<f64> = self.pixels.iter().map(|pixel| pixel[c]).collect();
             let mut slow = own.clone();
             for in_rows in [true, false, true, false, true, false] {
                 slow = box_blur(&slow, radius, in_rows);
@@ -216,14 +231,14 @@ impl Canvas {
                 .map(|(own, slow)| own - slow * share)
                 .collect();
             let now = next.iter().sum::<f64>() / next.len() as f64;
-            for (pixel, next) in self.0.iter_mut().zip(next) {
+            for (pixel, next) in self.pixels.iter_mut().zip(next) {
                 pixel[c] = next - now + mean;
             }
         }
     }
 
     fn bytes(&self) -> Vec<u8> {
-        self.0
+        self.pixels
             .iter()
             .flat_map(|pixel| pixel.map(|part| part.round().clamp(0.0, 255.0) as u8))
             .collect()
@@ -296,7 +311,7 @@ impl Blades {
             } else {
                 self.colours
             };
-            canvas.line(at, way, length, 0.9, |along| {
+            canvas.line(at, way, length, 0.9, |along, _| {
                 (colour(colours, tone + 0.22 * (along - 0.4)), 0.85)
             });
         }
@@ -356,7 +371,7 @@ impl Stones {
             // One side is broken off.
             let cut = random.direction();
             let deep = random.within(0.55, 1.0);
-            canvas.put(at, radius + 2.0, |x, y, under| {
+            canvas.put(at, radius + 2.0, |x, y, under, _| {
                 let (along, across) = (x * dx + y * dy, (y * dx - x * dy) / flat);
                 let round = (along * along + across * across).sqrt();
                 let far = round.max((x * cut.0 + y * cut.1) / deep);
@@ -507,96 +522,4 @@ pub fn seabed() -> Vec<u8> {
     marks((0.6, 1.4), 0.95, 0.4).draw(&mut canvas, random);
     canvas.level(16, 0.95, [67.0, 81.0, 73.0]);
     canvas.bytes()
-}
-
-/// The sides of a plate of [`metal`] and how far a place is into it.
-struct Plate {
-    size: (f64, f64),
-    at: (f64, f64),
-    id: u32,
-}
-
-/// The plate at a pixel of the picture. Each cell of 128 by 128 is one plate, or two beside or
-/// over each other.
-fn plate(x: f64, y: f64) -> Plate {
-    const CELL: f64 = 128.0;
-    let (column, row) = ((x / CELL).floor(), (y / CELL).floor());
-    let (x, y) = (x - column * CELL, y - row * CELL);
-    let (column, row) = (column as i64, row as i64);
-    let half = CELL / 2.0;
-    let (size, at, part) = match (column + 2 * row).rem_euclid(4) {
-        1 => ((half, CELL), (x % half, y), (x / half) as i64),
-        3 => ((CELL, half), (x, y % half), (y / half) as i64),
-        _ => ((CELL, CELL), (x, y), 0),
-    };
-    Plate {
-        size,
-        at,
-        id: hash(column * 2 + part, row, 801),
-    }
-}
-
-pub fn metal() -> Vec<u8> {
-    let side = SIDE as f64;
-    let mut canvas = Canvas::new(|u, v, _| {
-        let Plate { size, at, id } = plate(u * side, v * side);
-        let edge = at.0.min(size.0 - at.0).min(at.1).min(size.1 - at.1);
-        let seam = 1.0 - smoothstep(0.4, 1.5, edge);
-        let lip = smoothstep(1.2, 2.0, edge) * (1.0 - smoothstep(2.0, 3.6, edge));
-        let grain = noise(u, v, 256, 1, 804);
-        let worn = noise(u, v, 24, 5, 805);
-        let grime = (1.0 - smoothstep(1.0, 12.0, edge)) * (0.5 + noise(u, v, 40, 3, 806));
-        let tone = 0.5 + 0.07 * (unit(id) - 0.5) + 0.12 * grain + 0.2 * worn - 0.2 * grime;
-        colour(METAL, tone - 0.34 * seam + 0.08 * lip)
-    });
-    // Rivets along the sides of each plate.
-    for n in 0..(SIDE / 8) * (SIDE / 8) {
-        let at = ((n % (SIDE / 8)) as f64 * 8.0, (n / (SIDE / 8)) as f64 * 8.0);
-        let Plate {
-            size, at: inside, ..
-        } = plate(at.0, at.1);
-        let on = |at: f64, size: f64| at == 8.0 || at == size - 8.0;
-        let along = |at: f64, size: f64| on(at, size) || (size == 128.0 && at == 64.0);
-        let (x, y) = inside;
-        if (on(x, size.0) && along(y, size.1)) || (on(y, size.1) && along(x, size.0)) {
-            rivet(&mut canvas, at);
-        }
-    }
-    let random = &mut Random(807);
-    // Each plate was rolled along its longer side, and one with none either way.
-    for _ in 0..9000 {
-        let at = random.place();
-        let Plate { size, id, .. } = plate(at.0, at.1);
-        let across = size.0 > size.1 || (size.0 == size.1 && id & 1 == 0);
-        let way = if across { (1.0, 0.0) } else { (0.0, 1.0) };
-        let light = if random.next() < 0.5 { 0.9 } else { 0.1 };
-        let length = random.within(12.0, 44.0);
-        canvas.line(at, way, length, 0.3, |along| {
-            (colour(METAL, light), 0.1 * wave(along))
-        });
-    }
-    for _ in 0..2600 {
-        let (at, way) = (random.place(), random.direction());
-        let long = random.next();
-        let length = 3.0 + 26.0 * long * long * long;
-        let light = if random.next() < 0.6 { 0.85 } else { 0.2 };
-        let share = random.within(0.1, 0.4);
-        canvas.line(at, way, length, 0.35, |along| {
-            (colour(METAL, light), share * wave(along))
-        });
-    }
-    canvas.level(24, 0.93, [112.0, 117.0, 120.0]);
-    canvas.bytes()
-}
-
-fn rivet(canvas: &mut Canvas, at: (f64, f64)) {
-    canvas.put(at, 4.0, |x, y, under| {
-        let far = (x * x + y * y).sqrt();
-        let on = (2.2 - far).clamp(0.0, 1.0);
-        if on > 0.0 {
-            return Some((mix(under, colour(METAL, 0.8), 0.45), on));
-        }
-        let shade = (3.1 - far).clamp(0.0, 1.0) * 0.5;
-        (shade > 0.0).then(|| (colour(METAL, 0.12), shade))
-    });
 }
