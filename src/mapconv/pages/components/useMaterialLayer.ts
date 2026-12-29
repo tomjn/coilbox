@@ -217,9 +217,9 @@ export function useMaterialLayer(
 
   const over = materials && materials.cover >= 0 ? materials.cover : null;
   const picture = over === null ? null : (pictures?.[over] ?? null);
-  const under = useKept(
+  const mean = useKept(
     () => picture && plain(meanColour(layerPixels(picture.image))),
     [picture],
   );
-  return picture && under;
+  return picture && mean;
 }
