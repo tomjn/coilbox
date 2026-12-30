@@ -520,6 +520,7 @@ export function HeightRangeOptions({ value, onChange, disabled }: Props) {
         label={t`Smooth the heights`}
         checked={value.smooth}
         onChange={(v) => set({ smooth: v })}
+        disabled={disabled}
       />
     </div>
   );
