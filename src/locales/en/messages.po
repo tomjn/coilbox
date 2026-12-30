@@ -13203,10 +13203,6 @@ msgstr "Blueprints in this scenario"
 msgid "Blueprints of buildings you can put down anywhere. A blueprint has no map and no team, so the same one works in a mission, in a skirmish, and in somebody else's game."
 msgstr "Blueprints of buildings you can put down anywhere. A blueprint has no map and no team, so the same one works in a mission, in a skirmish, and in somebody else's game."
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-msgid "Blur the texture"
-msgstr "Blur the texture"
-
 #: src/conquest/mapEditor/LocationPanel.tsx
 msgid "Blurb"
 msgstr "Blurb"
@@ -44576,6 +44572,10 @@ msgstr "Smooth"
 msgctxt "the ground"
 msgid "Smooth"
 msgstr "Smooth"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Smooth the heights"
+msgstr "Smooth the heights"
 
 #: src/lego/pages/components/SmoothingAngleField.tsx
 msgid "Smoothing angle"

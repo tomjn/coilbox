@@ -16315,11 +16315,6 @@ msgstr "Blauwdrukken in dit scenario"
 msgid "Blueprints of buildings you can put down anywhere. A blueprint has no map and no team, so the same one works in a mission, in a skirmish, and in somebody else's game."
 msgstr "Blauwdrukken van gebouwen die je overal kunt neerzetten. Een blauwdruk heeft geen kaart en geen team, dus dezelfde werkt in een missie, in een schermutseling en in het spel van iemand anders."
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "Blur the texture"
-msgstr "De textuur vervagen"
-
 #: src/conquest/mapEditor/LocationPanel.tsx
 #, fuzzy
 msgid "Blurb"
@@ -54905,6 +54900,11 @@ msgstr "Gladstrijken"
 msgctxt "the ground"
 msgid "Smooth"
 msgstr "Gladstrijken"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
+msgid "Smooth the heights"
+msgstr "De hoogtes gladstrijken"
 
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy

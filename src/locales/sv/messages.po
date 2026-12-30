@@ -16315,11 +16315,6 @@ msgstr "Ritningar i det här scenariot"
 msgid "Blueprints of buildings you can put down anywhere. A blueprint has no map and no team, so the same one works in a mission, in a skirmish, and in somebody else's game."
 msgstr "Ritningar av byggnader som du kan placera var som helst. En ritning har ingen karta och inget lag, så samma ritning fungerar i ett uppdrag, i en skärmytsling och i någon annans spel."
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "Blur the texture"
-msgstr "Gör texturen oskarp"
-
 #: src/conquest/mapEditor/LocationPanel.tsx
 #, fuzzy
 msgid "Blurb"
@@ -54905,6 +54900,11 @@ msgstr "Jämna ut"
 msgctxt "the ground"
 msgid "Smooth"
 msgstr "Jämna ut"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
+msgid "Smooth the heights"
+msgstr "Jämna ut höjderna"
 
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy

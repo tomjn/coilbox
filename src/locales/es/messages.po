@@ -16315,11 +16315,6 @@ msgstr "Planos de este escenario"
 msgid "Blueprints of buildings you can put down anywhere. A blueprint has no map and no team, so the same one works in a mission, in a skirmish, and in somebody else's game."
 msgstr "Planos de edificios que puedes colocar en cualquier parte. Un plano no tiene mapa ni equipo, así que el mismo sirve en una misión, en una escaramuza y en el juego de otra persona."
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "Blur the texture"
-msgstr "Desenfocar la textura"
-
 #: src/conquest/mapEditor/LocationPanel.tsx
 #, fuzzy
 msgid "Blurb"
@@ -54905,6 +54900,11 @@ msgstr "Suavizar"
 msgctxt "the ground"
 msgid "Smooth"
 msgstr "Suavizar"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
+msgid "Smooth the heights"
+msgstr "Suavizar las alturas"
 
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
