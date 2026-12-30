@@ -29,7 +29,10 @@ it("draws the tools in named groups, in order", () => {
   expect(groups).toEqual([
     [null, ["Undo", "Redo"]],
     ["Select", ["Select"]],
-    ["Ground", ["Tiles", "Patches", "Sculpt", "Paint", "Ramp", "Path", "Rooms"]],
+    [
+      "Ground",
+      ["Tiles", "Patches", "Sculpt", "Paint", "Ramp", "Path", "Rooms"],
+    ],
     ["Things on the ground", ["Metal", "Points", "Features", "Start boxes"]],
     ["Measure and Sun", ["Measure", "Sun"]],
   ]);
