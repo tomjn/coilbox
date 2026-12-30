@@ -147,6 +147,11 @@ export const GUN = 20;
  *  from the far face. The tall eye sees over the ground of every wall from here. */
 export const NEAR = 72;
 export const BEYOND = 260;
+/** The same for a small unit with a high eye, which sees over a wall from close to it. */
+export const CLOSE = 24;
+export const FAR = 420;
+/** Eyes over the floor, one for each step that the engine rounds them to. */
+const STEPS = Array.from({ length: 20 }, (_, n) => n * 8 + 4);
 
 /** The lines that a lane is tried with, by the probe too. Each goes through the lane's door at
  *  one of nine places and at one of seven angles. */
@@ -182,18 +187,26 @@ export function expectations(h) {
       sightTall: sees(sight, lane.x, a, EYES.tall, lane.x, b),
       shots,
       through,
+      sightAt: STEPS.map((eye) => sees(sight, lane.x, a, eye, lane.x, b)),
       walker: passes(slope, lane, "walker"),
       wheels: passes(slope, lane, "wheels"),
     };
   });
   const walls = stations.B.map((wall) => {
-    const [near, beyond] = [wall.half + NEAR, wall.half + BEYOND];
-    const [ax, az] = [wall.x - wall.nx * near, wall.z - wall.nz * near];
-    const [bx, bz] = [wall.x + wall.nx * beyond, wall.z + wall.nz * beyond];
+    const ends = (near, beyond) => [
+      wall.x - wall.nx * (wall.half + near),
+      wall.z - wall.nz * (wall.half + near),
+      wall.x + wall.nx * (wall.half + beyond),
+      wall.z + wall.nz * (wall.half + beyond),
+    ];
+    const [ax, az, bx, bz] = ends(NEAR, BEYOND);
+    const [cx, cz, dx, dz] = ends(CLOSE, FAR);
     return {
       id: wall.id,
       sightLow: sees(sight, ax, az, EYES.low, bx, bz),
       sightTall: sees(sight, ax, az, EYES.tall, bx, bz),
+      sightAt: STEPS.map((eye) => sees(sight, ax, az, eye, bx, bz)),
+      closeAt: STEPS.map((eye) => sees(sight, cx, cz, eye, dx, dz)),
       shot: lineFree(h, ax, az, bx, bz, GUN),
     };
   });

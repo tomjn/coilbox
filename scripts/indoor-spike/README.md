@@ -53,7 +53,7 @@ FIXTURE [walks] lane 1 (96 clear), fedak, 32 wide, walks through | expected: yes
 - LOOK is a result that nobody could foretell.
 - The test passes when the probe got to its end. A WRONG does not fail it.
 
-If the log says `gave up`, the run took more than 540 seconds. Run the groups that are missing with `COILBOX_SPIKE_ONLY`.
+All groups together took less than two minutes on an M-series Mac. If the log says `gave up`, the run took more than 540 seconds. Run the groups that are missing with `COILBOX_SPIKE_ONLY`.
 
 ## The files
 
@@ -76,7 +76,7 @@ The build also writes pictures to look at: `look-plan.png` is the map from above
 
 ## What the engine's source says
 
-Read in the engine at 6af066437a and Splinter Faction 0.2.26. The run has to confirm it.
+Read in the engine at 6af066437a and Splinter Faction 0.2.26.
 
 - A map must not answer `UnitPreDamaged`. The engine gives the game and the map the damage as it was before either changed it, asks the map last and takes the last answer. A map that answers undoes the game's own rules on damage. So the walls gadget gives the health back in `UnitDamaged`, which the engine calls before it looks whether the unit is dead.
 - The engine puts a feature as high as the ground at its origin. A door whose origin is on the ridge inside it stands 48 too high. The shut doors here have their origin 32 in front of the ridge.
@@ -84,3 +84,19 @@ Read in the engine at 6af066437a and Splinter Faction 0.2.26. The run has to con
 - The ground's normal map has green for +z. The indoor kit draws it the other way round.
 - `Spring.IsUnitInLos` does not know what Lua has hidden. `Spring.GetUnitLosState` does.
 - `Spring.SpawnExplosion` reads `damages` wrong when it is a table. A number works.
+
+## What the engine showed
+
+Seen in 2026.11.08 with Splinter Faction 0.2.26, headless, on 30 December 2026: 539 results right, 6 wrong, 126 to look at.
+
+- Splinter Faction puts the eye of every walker and ship 50 over its middle (`Gamedata/alldefs_post.lua`), not the engine's 20. Its smallest bot has an eye at 63 and sees over a wall of 48. The gadget lowers the middle of such a unit to 14 under the ground. Shots, aiming and blasts still find it, because they go by the volume. Only water sets a limit.
+- A door does not keep a wide unit out. Ground stops a unit by its middle alone, so a unit 184 wide walks through an opening of 96 with its sides in the walls. Two small posts that block, 96 apart, keep out everything wider than 96 and let everything else through. They have to block again after frame 30, when the game turns blocking off.
+- Aircraft that patrol or fight choose a target without a question to `AllowWeaponTarget`. The gadget takes the order away within 15 frames, and takes away or gives back what was shot.
+- A tall unit in a room is higher than the walls. A hit on its head counts at the height of its feet, or it would pass for a fight between aircraft.
+- Burning ground is Lua that names the attacker and no weapon. The gadget keeps each unit's blasts for 20 seconds to judge it.
+- The engine thrusts a plane along its nose. A gadget that turns a plane has to turn the nose to the new course, or a light scout flies on into the wall.
+- `fedfalcon` turns in a circle about 1,400 wide. It stays out of the building, but it can need up to 2,730 frames to reach a place 330 behind it, where the straight way takes 161. One that is made in a bay 600 wide gets 24 over the building on its way out.
+- Craters: all weapons of Splinter Faction have a crater strength of 0. A blast of strength 1,000 takes a ridge of hardness 1 from 48 to 35, three take it to 25 and ten to 4. A commander sees through after three. None walked over, because the floor beside the ridge sinks with it and the step stays. With hardness 1,000,000,000 the ridge does not change under ten blasts of 5,000.
+- A building that levels its ground does nothing to a ridge beside a flat floor. Beside a floor with a step of 4 it turns the outer 16 elmos of the ridge into a ramp, and that stays when the building is gone. Nobody saw or walked through, also at a ridge 24 wide.
+
+Three of the six wrong results are sight over a diagonal wall. The formula in `expect.mjs` is not exact there, and in each case the engine showed less than it foretold. The other three are `fedfalcon`, which takes too long to arrive or to land.

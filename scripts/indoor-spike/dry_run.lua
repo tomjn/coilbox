@@ -57,6 +57,7 @@ local function def(name, more)
 		weapons = {},
 		speed = 60,
 		losHeight = 20,
+		health = 5000,
 		metalCost = 100,
 		buildOptions = {},
 		high = 24,
@@ -83,13 +84,14 @@ local function plane(name, speed, bomber)
 end
 def("fedak", { weapons = gun(1) })
 def("fedthud", { weapons = gun(3) })
-def("fedcommander", { weapons = gun(5), high = 44, moveDef = { id = 2, name = "walkertank3", xsize = 6 } })
+def("fedbox", { isImmobile = true, levelGround = true, speed = 0, xsize = 6, zsize = 6 })
+def("fedcommander", { buildOptions = { 3 }, weapons = gun(5), high = 44, moveDef = { id = 2, name = "walkertank3", xsize = 6 } })
 def("fedcommander_up4", { weapons = gun(5), high = 126, moveDef = { id = 3, name = "walkertank7", xsize = 14 } })
 def("lozreaper", { weapons = gun(5), moveDef = { id = 4, name = "wheeledtank5", xsize = 10 } })
 def("lozmammoth", { weapons = gun(5), moveDef = { id = 5, name = "wheeledtank7", xsize = 14 } })
 def("fedjuggernaut", { weapons = gun(4), metalCost = 9000, moveDef = { id = 6, name = "walkertank12", xsize = 24 } })
 def("arty", { weapons = gun(2) })
-def("fedavalanche", { weapons = gun(4) })
+def("fedavalanche", { weapons = gun(2) })
 plane("fedsparrow", 11)
 plane("fedswift", 9.5)
 plane("fedcrow", 8.7, true)
@@ -113,6 +115,8 @@ local CMD = {
 	GUARD = 25,
 	FIRE_STATE = 45,
 	MOVE_STATE = 50,
+	TRAJECTORY = 120,
+	IDLEMODE = 145,
 	LOAD_UNITS = 75,
 	UNLOAD_UNITS = 80,
 	UNLOAD_UNIT = 81,
@@ -215,7 +219,7 @@ local function giveOrder(id, cmd, params, opts)
 			end
 		end
 		u.idle = #u.orders == 0
-	elseif cmd ~= CMD.MOVE_STATE then
+	elseif cmd ~= CMD.MOVE_STATE and cmd ~= CMD.TRAJECTORY and cmd ~= CMD.IDLEMODE then
 		tags = tags + 1
 		if (opts or 0) % 64 < 32 then
 			u.orders = {}
@@ -259,6 +263,11 @@ local Spring = {
 		return 1
 	end,
 	SetFeatureBlocking = function() end,
+	CreateFeature = function()
+		return 1
+	end,
+	DestroyFeature = function() end,
+	SetUnitWeaponState = function() end,
 	GetGlobalLos = function()
 		return false
 	end,
@@ -417,7 +426,7 @@ local Spring = {
 		nextID = nextID + 1
 		local id = nextID + 100000
 		projectiles[id] = { x = p.pos[1], y = p.pos[2], z = p.pos[3], at = p["end"] }
-		call("ProjectileCreated", id, p.owner, weaponDefID)
+		call("ProjectileCreated", id, p.owner or -1, weaponDefID)
 		if not projectiles[id].deleted then
 			explode(weaponDefID, p["end"][1], p["end"][2], p["end"][3], p.owner, id, 130, 100)
 		end
@@ -433,6 +442,15 @@ local Spring = {
 		u.vx, u.vy, u.vz, u.thrown = u.vx + x, u.vy + y, u.vz + z, true
 	end,
 	TraceRayGroundBetweenPositions = function() end,
+	GetProjectilesInRectangle = function()
+		return {}
+	end,
+	GetGroundInfo = function()
+		return 0, "Protected", 0, 1e9
+	end,
+	TestBuildOrder = function()
+		return 2
+	end,
 	RequestPath = function(_, x, _, z, bx, _, bz)
 		return {
 			GetPathWayPoints = function()

@@ -12,7 +12,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { fbm, hash2 } from "../indoor-kit/field.mjs";
-import { BEYOND, expectations, GUN, NEAR } from "./expect.mjs";
+import { BEYOND, CLOSE, expectations, FAR, GUN, NEAR } from "./expect.mjs";
 import { png, png16 } from "./files.mjs";
 import { heightPicture, heights, pictures, regions, SIDE } from "./ground.mjs";
 import {
@@ -23,6 +23,8 @@ import {
   MAP,
   MASS,
   roomsLua,
+  SOFT_TYPE,
+  softAt,
   stations,
 } from "./layout.mjs";
 import { definitions, writeModels, writeSheet } from "./models.mjs";
@@ -84,7 +86,12 @@ for (const [name, data] of [
   ])
     metal[(z * 256 + x) * 4] = 255;
   png(`${SOURCE}metal.png`, metal, 256, 256);
-  png(`${SOURCE}type.png`, new Uint8Array(256 * 256 * 4), 256, 256);
+  const type = new Uint8Array(256 * 256 * 4);
+  for (let j = 0; j < 256; j++)
+    for (let i = 0; i < 256; i++)
+      if (softAt(i * 16 + 8, j * 16 + 8))
+        type.fill(SOFT_TYPE, (j * 256 + i) * 4, (j * 256 + i) * 4 + 3);
+  png(`${SOURCE}type.png`, type, 256, 256);
 }
 say(`heights from ${low} to ${high}`);
 
@@ -179,7 +186,7 @@ writeFileSync(`${MAPS}mapconfig/coilbox_spike_bay.lua`, bayLua());
 const expected = expectations(h);
 writeFileSync(
   `${MAPS}mapconfig/coilbox_spike.lua`,
-  `return ${lua({ ...stations, gun: GUN, near: NEAR, beyond: BEYOND, expected })}\n`,
+  `return ${lua({ ...stations, gun: GUN, near: NEAR, beyond: BEYOND, close: CLOSE, far: FAR, expected })}\n`,
 );
 writeFileSync(
   `${MAPS}mapinfo.lua`,
@@ -192,8 +199,12 @@ writeFileSync(
 	mapfile = "maps/${NAME}.smf",
 	modtype = 3,
 	depend = { "Map Helper v1" },
-	maphardness = 1000,
-	notDeformable = true,
+	maphardness = 100,
+	notDeformable = false,
+	terrainTypes = {
+		[0] = { name = "Protected", hardness = 1000000000, receiveTracks = true },
+		[${SOFT_TYPE}] = { name = "Soft", hardness = 1, receiveTracks = true },
+	},
 	gravity = 130,
 	tidalStrength = 0,
 	maxMetal = 2,

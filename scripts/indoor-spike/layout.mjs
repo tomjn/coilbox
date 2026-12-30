@@ -408,6 +408,30 @@ ${rows.map((r) => `\t\t"${r}",`).join("\n")}
 export const roomsLua = () => roomsTable(roomRows(), DOORS);
 export const bayLua = () => roomsTable(bayRows(), []);
 
+/** R: ridges on the land in the south that shots and buildings change (#7524). `top` is how wide
+ *  the flat top of a ridge is: 48 is what a wall of 64 has, 24 what a shut door has. Soft ground
+ *  has hardness 1. All other ground of the map has the hardness that stops craters. `step` is by
+ *  how much half of the floor south of a ridge is higher. */
+export const RIDGE_Z = 3936;
+export const RIDGE_LONG = 256;
+export const RIDGES = [
+  { id: "soft wall", x: 320, top: 48, soft: true, step: 0 },
+  { id: "hard wall", x: 960, top: 48, soft: false, step: 0 },
+  { id: "soft door", x: 1600, top: 24, soft: true, step: 0 },
+  { id: "hard door", x: 2240, top: 24, soft: false, step: 4 },
+  {
+    id: "wall by a floor that is not flat",
+    x: 2880,
+    top: 48,
+    soft: false,
+    step: 4,
+  },
+];
+/** Whether a place has soft ground. */
+export const softAt = (x, z) =>
+  z > 3776 && RIDGES.some((r) => r.soft && Math.abs(x - r.x) < 280);
+export const SOFT_TYPE = 10;
+
 /** The places that the probe needs. */
 export const stations = {
   floor: FLOOR,
@@ -474,6 +498,7 @@ export const stations = {
     exponent: s.exponent,
   })),
   H: VARIANTS.map(({ id, what, x }) => ({ id, what, x, z: SHOW_Z })),
+  R: RIDGES.map((r) => ({ ...r, z: RIDGE_Z, long: RIDGE_LONG })),
   prop: PROP,
   bay: {
     x0: at(BAY.x0),

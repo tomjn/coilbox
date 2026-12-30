@@ -195,6 +195,13 @@ if gadgetHandler:IsSyncedCode() then
 		end
 		mine = {}
 		wait(20)
+		-- What is still in the air would hit who comes next.
+		for _ = 1, 40 do
+			if #(Spring.GetProjectilesInRectangle(0, 0, Game.mapSizeX, Game.mapSizeZ, false, true) or {}) == 0 then
+				break
+			end
+			wait(10)
+		end
 	end
 	local function place(id)
 		local x, y, z = Spring.GetUnitPosition(id)
@@ -240,6 +247,8 @@ if gadgetHandler:IsSyncedCode() then
 
 	-- What was shot and what it did --------------------------------------------------
 	local shotsOf, blastsOf, hurt = {}, {}, {}
+	-- Units whose damage goes to the log, each cause once with its sum.
+	local followed = {}
 	local died = {}
 	function gadget:ProjectileCreated(_, owner)
 		if owner and owner >= 0 then
@@ -254,8 +263,21 @@ if gadgetHandler:IsSyncedCode() then
 		end
 		return false
 	end
-	function gadget:UnitDamaged(id, _, _, damage)
+	function gadget:UnitDamaged(id, _, _, damage, _, weaponDefID, _, attacker)
 		hurt[id] = (hurt[id] or 0) + damage
+		local causes = followed[id]
+		if causes then
+			local w = WeaponDefs[weaponDefID or -1]
+			local who = attacker and UnitDefs[Spring.GetUnitDefID(attacker) or -1]
+			local cause = string.format("%s of %s", w and w.name or "no weapon, " .. tostring(weaponDefID), who and who.name or "nobody")
+			causes[cause] = (causes[cause] or 0) + damage
+		end
+	end
+	local function sayCauses(id)
+		for cause, damage in pairs(followed[id] or {}) do
+			say("[%s] ... before the gadget: %.0f by %s", group, damage, cause)
+		end
+		followed[id] = nil
 	end
 	function gadget:UnitCreated(id, _, _, builder)
 		if not making and not builder and not mine[id] then
@@ -347,8 +369,8 @@ if gadgetHandler:IsSyncedCode() then
 	}
 
 	-- 2. Sight over walls ----------------------------------------------------------------
-	local function wallSides(wall)
-		local a, b = wall.half + S.near, wall.half + S.beyond
+	local function wallSides(wall, near, beyond)
+		local a, b = wall.half + near, wall.half + beyond
 		return wall.x - wall.nx * a, wall.z - wall.nz * a, wall.x + wall.nx * b, wall.z + wall.nz * b
 	end
 
@@ -357,6 +379,16 @@ if gadgetHandler:IsSyncedCode() then
 		return my - y
 	end
 
+	-- How high an eye is over the floor, and what the engine's formulas say that it sees. `at` has
+	-- an answer for each step of 8 elmos that the engine rounds to.
+	local function eyeOf(id, name)
+		return middle(id) + (defOf(name).losHeight or 20)
+	end
+	local function foretold(at, eye)
+		return at[floor(eye / 8) + 1]
+	end
+	local LOWERED = 36
+
 	part("sight", "does the ground in a wall stop sight, and does a lowered eye? (1, 9)", function()
 		for _, lowered in ipairs({ false, true }) do
 			if lowered then
@@ -364,20 +396,32 @@ if gadgetHandler:IsSyncedCode() then
 			else
 				parts()
 			end
-			for _, wall in ipairs(S.B) do
-				local ax, az, bx, bz = wallSides(wall)
-				for _, name in ipairs({ "fedak", "fedcommander", "fedcommander_up4" }) do
+			for n, wall in ipairs(S.B) do
+				for _, name in ipairs({ "fedak", "fedcommander", "fedcommander_up4", "fedak, close by" }) do
+					local close = name:find(",") ~= nil
+					local ax, az, bx, bz = wallSides(wall, close and S.close or S.near, close and S.far or S.beyond)
+					name = name:match("^[^,]+")
 					local watcher = make(name, 0, ax, az)
 					local target = make("fedak", 1, bx, bz)
 					-- The gadget looks at each unit once in 15 frames, and the engine works sight out
 					-- a little later.
 					wait(50)
-					local eye = middle(watcher) + (defOf(name).losHeight or 20)
-					-- The engine rounds the eye to 4, 12, 20 and so on. The ground is 48 high.
-					local over = floor(eye / 8) * 8 + 4 > 48
+					local eye = eyeOf(watcher, name)
+					if lowered then
+						judge(string.format("the eye of %s is not over %d", name, LOWERED), true, eye <= LOWERED + 0.5)
+					end
+					local at = S.expected.walls[n]
 					judge(
-						string.format("%s wall, %s with its eye at %.0f%s, sees over", wall.id, name, eye, lowered and " (lowered)" or ""),
-						not lowered and over,
+						string.format(
+							"%s wall, %s %d from it with its eye at %.0f%s, sees a bot %d behind it",
+							wall.id,
+							name,
+							close and S.close or S.near,
+							eye,
+							lowered and " (lowered)" or "",
+							close and S.far or S.beyond
+						),
+						foretold(close and at.closeAt or at.sightAt, eye),
 						seenBy(target, 0)
 					)
 					clear()
@@ -392,7 +436,8 @@ if gadgetHandler:IsSyncedCode() then
 		local tall = make("fedcommander_up4", 1, x, z)
 		local gun = make("fedak", 0, x, z + 300, "north")
 		wait(50)
-		judge("the middle of the tall commander over its feet", 16, middle(tall), abs(middle(tall) - 16) < 1)
+		local want = LOWERED - (defOf("fedcommander_up4").losHeight or 20)
+		judge("the middle of the tall commander over its feet", want, middle(tall), abs(middle(tall) - want) < 1)
 		local _, y, _, _, _, _, _, ay = Spring.GetUnitPosition(tall, true, true)
 		judge("the point that others aim at is as high as before", true, ay - y > 40)
 		local weapon = UnitDefs[Spring.GetUnitDefID(gun)].weapons[1].weaponDef
@@ -410,7 +455,20 @@ if gadgetHandler:IsSyncedCode() then
 			judge(string.format("a shot at %d over its feet hurts it", up), true, health(tall) < before)
 		end
 		wait(300)
-		judge("its middle after 300 frames more", 16, middle(tall), abs(middle(tall) - 16) < 1)
+		judge("its middle after 300 frames more", want, middle(tall), abs(middle(tall) - want) < 1)
+		clear()
+		-- A small one, whose middle is under the ground then. By a unit's own choice, so that aiming
+		-- counts too.
+		local small = make("fedak", 1, x, z)
+		wait(50)
+		judge("the middle of a small bot is under the ground", true, middle(small) < 0)
+		local shooter = make("fedak", 0, x, z + 300, "north", true)
+		local before = health(small)
+		local took = waitFor(function()
+			return health(small) < before
+		end, 600)
+		judge("a bot finds and hurts it", true, took ~= nil)
+		say("[hits] ... after %s frames and %d shots", tostring(took), shotsOf[shooter] or 0)
 		clear()
 	end)
 
@@ -427,19 +485,15 @@ if gadgetHandler:IsSyncedCode() then
 		for _, tall in ipairs({ false, true }) do
 			parts(tall and "none" or "eyes")
 			for _, lane in ipairs(S.C) do
-				make(tall and "fedcommander_up4" or "fedak", 0, lane.x, lane.z - 120)
+				local name = tall and "fedcommander_up4" or "fedak"
+				local watcher = make(name, 0, lane.x, lane.z - 120)
 				local target = make("fedak", 1, lane.x, lane.z + 120)
 				wait(50)
 				local e = expectedLane(lane.id)
-				local expected
-				if tall then
-					expected = e.sightTall
-				else
-					expected = e.sightLow
-				end
+				local eye = eyeOf(watcher, name)
 				judge(
-					string.format("lane %d, %s, %s sees through", lane.id, lane.what, tall and "the tall commander" or "a bot"),
-					expected,
+					string.format("lane %d, %s, %s with its eye at %.0f sees through", lane.id, lane.what, name, eye),
+					foretold(e.sightAt, eye),
 					seenBy(target, 0)
 				)
 				clear()
@@ -603,6 +657,39 @@ if gadgetHandler:IsSyncedCode() then
 		end
 	end)
 
+	part("narrow", "does an opening keep large units out when what stands beside it blocks? (3, 10)", function()
+		parts()
+		local lane = S.C[1]
+		local made = {}
+		for _, side in ipairs({ -1, 1 }) do
+			local x = lane.x + side * 56
+			local id = Spring.CreateFeature("cis_light_post", x, ground(x, lane.z), lane.z, 0)
+			-- The last value says that heavy units do not crush it.
+			Spring.SetFeatureBlocking(id, true, true, true, true, false)
+			made[#made + 1] = id
+		end
+		judge("the posts block", true, blockedAt(lane.x - 56, lane.z) and blockedAt(lane.x + 56, lane.z))
+		for _, name in ipairs(WALKERS) do
+			local def = defOf(name)
+			local fits = wide(def) <= 96
+			judge(string.format("a path between two posts 96 apart for %s, %d wide", name, wide(def)), fits, pathThrough(def, lane))
+			local id = make(name, 0, lane.x, lane.north - 100)
+			wait(20)
+			moveTo(id, lane.x, lane.south + 60)
+			local crossed = waitFor(function()
+				local _, _, z = place(id)
+				return z and z > lane.z + 100
+			end, floor(3 * (lane.south - lane.north + 200) / speedOf(name)) + 300)
+			local x, _, z = place(id)
+			judge(string.format("%s walks through", name), fits, crossed ~= nil and abs(x - lane.x) < lane.hall / 2 + 40)
+			say("[narrow] ... ended at %.0f, %.0f from the door", x - lane.x, z - lane.z)
+			clear()
+		end
+		for _, id in ipairs(made) do
+			Spring.DestroyFeature(id)
+		end
+	end)
+
 	-- 4. Where shots end -------------------------------------------------------------------
 	-- Lets a unit shoot at a place on the ground and gives where its first shots exploded.
 	local function shootAt(name, x, z, tx, tz, limit)
@@ -648,13 +735,31 @@ if gadgetHandler:IsSyncedCode() then
 				end
 			end
 		end
+		-- From a gun on the deck the edge of the deck hides ground that is lower. So let a shell and a
+		-- laser bolt go over the patch and fall or fly down on it.
 		for _, patch in ipairs(S.E) do
-			for _, name in ipairs(GUNS) do
-				local blast = shootAt(name, patch.x, patch.deckZ, patch.x, patch.z, 400)
+			for _, name in ipairs({ "fedthud", "fedak" }) do
+				local owner = make(name, 0, patch.x, patch.deckZ)
+				wait(20)
+				blastsOf[owner] = nil
+				local weapon = defOf(name).weapons[1].weaponDef
+				Spring.SpawnProjectile(weapon, {
+					pos = { patch.x, S.floor + 60, patch.z - 60 },
+					["end"] = { patch.x, patch.height, patch.z + 60 },
+					speed = { 0, -12, 3 },
+					owner = owner,
+					team = 0,
+					ttl = 300,
+					gravity = -0.1,
+				})
+				waitFor(function()
+					return blastsOf[owner] ~= nil
+				end, 300)
+				local blast = blastsOf[owner] and blastsOf[owner][1]
 				judge(
-					string.format("%s patch, a shot of %s ends at the height of its unseen ground", patch.id, name),
+					string.format("%s patch, a shot of %s from above ends at the height of its unseen ground", patch.id, name),
 					patch.height,
-					blast and floor(blast.y + 0.5) or "no shot",
+					blast and floor(blast.y + 0.5) or "no blast",
 					blast ~= nil and abs(blast.y - patch.height) < 25
 				)
 				clear()
@@ -678,13 +783,14 @@ if gadgetHandler:IsSyncedCode() then
 			local pushed = make(name, 0, d.x0 + 30, z)
 			wait(20)
 			local before = health(pushed)
-			for _ = 1, 20 do
-				if alive(pushed) and place(pushed) > d.x0 - 60 then
-					Spring.AddUnitImpulse(pushed, -2.5, 1, 0)
+			-- Just over the edge and no further, because a long push carries it over the whole gap.
+			for _ = 1, 60 do
+				if alive(pushed) and place(pushed) > d.x0 - 12 then
+					Spring.AddUnitImpulse(pushed, -0.8, 0.4, 0)
 				end
 				wait(3)
 			end
-			wait(200)
+			wait(300)
 			local x, py = place(pushed)
 			say(
 				"[edges] %s, pushed over the edge: at %s from it, %s high, health %.0f of %.0f, %s",
@@ -718,51 +824,78 @@ if gadgetHandler:IsSyncedCode() then
 	end)
 
 	-- 6. The rule on shots -----------------------------------------------------------------------
-	local function firstWeapon(def, wanted)
-		for n = 1, #def.weapons do
-			local w = WeaponDefs[def.weapons[n].weaponDef]
-			if w and wanted(w) and not w.isShield and (w.damages[0] or 0) > 5 then
-				return n, w
+	-- What it is, the unit, and the type of weapon that it keeps. Many units of this game carry
+	-- several kinds, and a straight beam beside a missile would answer for it.
+	local GUNS_OF_ALL_KINDS = {
+		{ "a tall commander", "fedcommander_up4" },
+		{ "a gun with a high arc", "fedavalanche", "Cannon", 1 },
+		{ "a gun with a low arc", "fedthud", "Cannon", 0 },
+		{ "a climbing missile", "fedjuggernaut", "StarburstLauncher" },
+	}
+	-- A walker of the game with a beam. The engine lets a beam hit at once.
+	for _, name in ipairs({ "lozmammoth", "lozsilverback", "lozwarlord", "lozroach" }) do
+		for _, w in ipairs(defOf(name) and defOf(name).weapons or {}) do
+			if WeaponDefs[w.weaponDef].type == "BeamLaser" and #GUNS_OF_ALL_KINDS == 4 then
+				GUNS_OF_ALL_KINDS[5] = { "a beam", name, "BeamLaser" }
 			end
 		end
 	end
-	-- The unit of the game with the cheapest gun of a kind.
-	local function findGun(wanted)
-		local best, cost
-		for _, def in pairs(UnitDefs) do
-			if not def.canFly and not def.isImmobile and def.speed > 0 and not def.name:find("commander") then
-				local n, w = firstWeapon(def, wanted)
-				if n and not w.stockpile then
-					local c = (def.metalCost or 0) + def.id / 1e4
-					if not cost or c < cost then
-						best, cost = def.name, c
-					end
-				end
+	local function makeGun(gun, x, z, facing, fire)
+		local id = make(gun[2], 0, x, z, facing, fire)
+		for n, w in ipairs(defOf(gun[2]).weapons) do
+			if gun[3] and WeaponDefs[w.weaponDef].type ~= gun[3] then
+				Spring.SetUnitWeaponState(id, n, { reloadState = frame + 1e5 })
 			end
 		end
-		return best
+		if gun[4] and CMD.TRAJECTORY then
+			Spring.GiveOrderToUnit(id, CMD.TRAJECTORY, { gun[4] }, 0)
+		end
+		return id
 	end
 
-	local function guns()
-		return {
-			{ "a tall commander", "fedcommander_up4" },
-			{
-				"a gun with a high arc",
-				findGun(function(w)
-					return w.type == "Cannon" and w.highTrajectory == 1
-				end) or findGun(function(w)
-					return w.type == "Cannon" and w.range > 900
-				end) or "fedthud",
-			},
-			{ "a gun with a low arc", "fedthud" },
-			{
-				"a climbing missile",
-				findGun(function(w)
-					return w.type == "StarburstLauncher"
-				end),
-			},
-			{ "a beam", "lozreaper" },
-		}
+	-- Whether the line from x, z to a victim north of a wall crosses the wall, which runs along x
+	-- from x0 to x1 with its faces at z0 and z1. Worked out here and not asked of the gadget.
+	local function wallBetween(wall, x, z, vx, vz)
+		if z <= wall.z0 or vz >= wall.z1 then
+			return false
+		end
+		for _, face in ipairs({ wall.z0, wall.z1 }) do
+			local t = (face - z) / (vz - z)
+			local at = x + (vx - x) * t
+			if t >= 0 and t <= 1 and at > wall.x0 and at < wall.x1 then
+				return true
+			end
+		end
+		return false
+	end
+
+	-- Watches a victim for some frames. Gives the health that it lost, and how much of that while
+	-- the wall was between it and the one that shoots. A unit that is ordered to shoot walks round
+	-- the wall in the end, and then it may.
+	local LATE = 45
+	local function watchVictim(victim, shooter, wall, frames)
+		local last, lost, through, late, free = health(victim), 0, 0, 0, nil
+		local vx, _, vz = place(victim)
+		for _ = 1, frames do
+			wait(1)
+			local x, _, z = place(shooter)
+			if x and wallBetween(wall, x, z, vx, vz) then
+				free = nil
+			elseif not free then
+				free = frame
+			end
+			local now = health(victim)
+			if now < last then
+				lost = lost + last - now
+				if not free then
+					through = through + last - now
+				elseif frame - free < LATE then
+					late = late + last - now
+				end
+			end
+			last = now
+		end
+		return lost, through, late, free ~= nil
 	end
 
 	-- How far a unit has to be to shoot, and how far it can.
@@ -776,6 +909,7 @@ if gadgetHandler:IsSyncedCode() then
 
 	part("rule", "is anybody behind a wall hurt, by any gun and any order? (9)", function()
 		local wall = S.B[1]
+		local WALL = { x0 = wall.x - 320, x1 = wall.x + 320, z0 = wall.z - wall.half, z1 = wall.z + wall.half }
 		for _, mode in ipairs({ "off", "targets", "all" }) do
 			if mode == "off" then
 				parts()
@@ -784,58 +918,46 @@ if gadgetHandler:IsSyncedCode() then
 			else
 				parts("all")
 			end
-			for _, gun in ipairs(guns()) do
+			for _, gun in ipairs(GUNS_OF_ALL_KINDS) do
 				local what, name = gun[1], gun[2]
-				if not name then
-					say("[rule] this game has no unit with %s", what)
-				else
-					for _, how in ipairs({ "its own choice", "an order", "the ground" }) do
-						local back = min(260, reach(name) * 0.5)
-						local victim = make("fedcommander_up4", 1, wall.x, wall.z - 110)
-						-- Somebody who sees the victim, so that it can be a target at all.
-						local spotter = make("fedak", 0, wall.x + 220, wall.z - 150)
-						Spring.SetUnitNeutral(spotter, true)
-						local shooter = make(name, 0, wall.x, wall.z + back, "north", how == "its own choice")
-						-- It stays where it is, so that it does not walk round.
-						wait(60)
-						local before, was = health(victim), walls("counts")
-						shotsOf[shooter] = nil
-						if how == "an order" then
-							Spring.GiveOrderToUnit(shooter, CMD.ATTACK, { victim }, 0)
-						elseif how == "the ground" then
-							Spring.GiveOrderToUnit(shooter, CMD.ATTACK, { wall.x, S.floor, wall.z - 110 }, 0)
-						end
-						wait(400)
-						local now = walls("counts")
-						local shots = shotsOf[shooter] or 0
-						local lost = before - health(victim)
-						local expected
-						if mode == "all" then
-							expected = 0
-						elseif mode == "targets" and how == "its own choice" then
-							expected = 0
-						end
-						judge(
-							string.format("walls %s, %s (%s) by %s, health that the unit behind the wall lost", mode, what, name, how),
-							expected,
-							lost > 0 and lost or 0
-						)
-						say(
-							"[rule] ... %d shots, %d taken away, %d hits given back, %d targets refused",
-							shots,
-							now.shotsTaken - was.shotsTaken,
-							now.damageStopped - was.damageStopped,
-							now.targetsRefused - was.targetsRefused
-						)
-						if how == "an order" and mode == "all" then
-							judge(
-								string.format("%s that was ordered to shoot over the wall walks on", what),
-								nil,
-								alive(shooter) and away(shooter, wall.x, wall.z + back) or 0
-							)
-						end
-						clear()
+				for _, how in ipairs({ "its own choice", "an order", "the ground" }) do
+					local back = min(260, reach(name) * 0.5)
+					local victim = make("fedcommander_up4", 1, wall.x, wall.z - 110)
+					-- Somebody who sees the victim, so that it can be a target at all.
+					local spotter = make("fedak", 0, wall.x + 220, wall.z - 150)
+					Spring.SetUnitNeutral(spotter, true)
+					local shooter = makeGun(gun, wall.x, wall.z + back, "north", how == "its own choice")
+					wait(60)
+					local was = walls("counts")
+					shotsOf[shooter] = nil
+					if how == "an order" then
+						Spring.GiveOrderToUnit(shooter, CMD.ATTACK, { victim }, 0)
+					elseif how == "the ground" then
+						Spring.GiveOrderToUnit(shooter, CMD.ATTACK, { wall.x, S.floor, wall.z - 110 }, 0)
 					end
+					local lost, through, late, round = watchVictim(victim, shooter, WALL, 400)
+					local now = walls("counts")
+					local expected
+					if mode == "all" or mode == "targets" and how == "its own choice" then
+						expected = 0
+					end
+					judge(
+						string.format("walls %s, %s (%s) by %s, health lost with the wall between them", mode, what, name, how),
+						expected,
+						through
+					)
+					say(
+						"[rule] ... %.0f lost in all, %.0f of it just after the line came free, %d shots, %d taken away, %d hits given back, %d targets refused, moved %.0f%s",
+						lost,
+						late,
+						shotsOf[shooter] or 0,
+						now.shotsTaken - was.shotsTaken,
+						now.damageStopped - was.damageStopped,
+						now.targetsRefused - was.targetsRefused,
+						alive(shooter) and away(shooter, wall.x, wall.z + back) or 0,
+						round and ", and it is round the wall" or ""
+					)
+					clear()
 				end
 			end
 		end
@@ -843,21 +965,19 @@ if gadgetHandler:IsSyncedCode() then
 
 	part("open field", "do the same units fight as before where no wall is between them? (9)", function()
 		parts("all")
-		for _, gun in ipairs(guns()) do
+		for _, gun in ipairs(GUNS_OF_ALL_KINDS) do
 			local what, name = gun[1], gun[2]
-			if name then
+			do
 				local x, z = 3300, 1300
 				local victim = make("fedcommander_up4", 1, x, z)
-				local shooter = make(name, 0, x, z + min(450, reach(name) * 0.8), "north", true)
+				local shooter = makeGun(gun, x, z + min(450, reach(name) * 0.8), "north", true)
 				wait(30)
 				local before = health(victim)
 				waitFor(function()
 					return health(victim) < before
 				end, 600)
 				judge(string.format("%s (%s) hurts what it chose on open land", what, name), true, health(victim) < before)
-				if alive(shooter) then
-					judge("... and has shot", true, (shotsOf[shooter] or 0) > 0)
-				end
+				say("[open field] ... %d shots told of", shotsOf[shooter] or 0)
 				clear()
 			end
 		end
@@ -903,37 +1023,47 @@ if gadgetHandler:IsSyncedCode() then
 		end
 		-- Through the wide door of the building, which has a roof.
 		local door = S.A.southDoor
-		for _, gun in ipairs({ { "a straight shot", "lozreaper", true }, { "a climbing missile", guns()[4][2], false } }) do
-			local what, name, expected = gun[1], gun[2], gun[3]
-			if name then
-				parts("all")
-				local victim = make("fedcommander_up4", 1, door.x, door.z - 180)
-				local shooter = make(name, 0, door.x, door.z + 200, "north")
-				wait(40)
-				local before = health(victim)
-				Spring.GiveOrderToUnit(shooter, CMD.ATTACK, { victim }, 0)
-				-- Short, so that it does not come in first.
-				wait(150)
-				judge(string.format("%s (%s) from outside through the open door hurts who is in the room", what, name), expected, health(victim) < before)
-				clear()
-				if walls("door", "A-south", "shut") then
-					victim = make("fedcommander_up4", 1, door.x, door.z - 180)
-					shooter = make(name, 0, door.x, door.z + 200, "north")
-					wait(40)
-					before = health(victim)
+		local DOOR = { x0 = door.x - 128, x1 = door.x + 128, z0 = door.z, z1 = door.z }
+		for _, state in ipairs({ "open", "shut" }) do
+			walls("door", "A-south", state)
+			for _, gun in ipairs(GUNS_OF_ALL_KINDS) do
+				if gun[2] ~= "fedcommander_up4" then
+					parts("all")
+					local victim = make("fedcommander_up4", 1, door.x, door.z - 180)
+					local shooter = makeGun(gun, door.x, door.z + 200, "north")
+					local spotter = make("fedak", 0, door.x + 150, door.z - 220)
+					Spring.SetUnitNeutral(spotter, true)
+					wait(60)
+					local was = walls("counts")
+					shotsOf[shooter] = nil
 					Spring.GiveOrderToUnit(shooter, CMD.ATTACK, { victim }, 0)
-					wait(150)
-					judge(string.format("and %s when the door is told to be shut", what), false, health(victim) < before)
-					walls("door", "A-south", "open")
+					local lost, outside = watchVictim(victim, shooter, DOOR, 400)
+					local now = walls("counts")
+					local flat = gun[3] == "BeamLaser" or gun[4] == 0
+					judge(
+						string.format("door %s, %s (%s) outside hurts who is in the room", state, gun[1], gun[2]),
+						state == "open" and flat,
+						outside > 0
+					)
+					say(
+						"[splash] ... %.0f lost, %.0f of it from outside, %d shots, %d taken away, %d hits given back, moved %.0f",
+						lost,
+						outside,
+						shotsOf[shooter] or 0,
+						now.shotsTaken - was.shotsTaken,
+						now.damageStopped - was.damageStopped,
+						alive(shooter) and away(shooter, door.x, door.z + 200) or 0
+					)
 					clear()
 				end
 			end
 		end
-		for _, gun in ipairs(guns()) do
-			if gun[2] and gun[2] ~= "fedcommander_up4" then
+		walls("door", "A-south", "open")
+		for _, gun in ipairs(GUNS_OF_ALL_KINDS) do
+			if gun[2] ~= "fedcommander_up4" then
 				parts("all")
 				local victim = make("fedcommander_up4", 1, S.A.room2.x + 150, S.A.room2.z - 100)
-				local shooter = make(gun[2], 0, S.A.room2.x - 170, S.A.room2.z + 120, "east")
+				local shooter = makeGun(gun, S.A.room2.x - 170, S.A.room2.z + 120, "east")
 				wait(40)
 				local before = health(victim)
 				Spring.GiveOrderToUnit(shooter, CMD.ATTACK, { victim }, 0)
@@ -1003,6 +1133,16 @@ if gadgetHandler:IsSyncedCode() then
 		for n = #flights, 1, -1 do
 			local f = flights[n]
 			local x, y, z = place(f.id)
+			if f.trace and x and not f.stop and ((frame - f.since) % 15 == 0 or f.close and (walls("building", x, z) or 1e9) < f.close) then
+				local id, _, _, a, _, c = Spring.GetUnitCurrentCommand(f.id)
+				local _, vy, _, v = Spring.GetUnitVelocity(f.id)
+				f.trace[#f.trace + 1] = string.format(
+					"%d: %.0f,%.0f up %.0f, %.0f from it, speed %.1f, climbs %.1f%s, order %s %s",
+					frame - f.since, x, z, y - ground(x, z), walls("building", x, z) or 0, v or 0, vy or 0,
+					(f.close and string.format(", %d turns so far, state %s", walls("counts").turns, tostring((Spring.GetUnitMoveTypeData(f.id) or {}).aircraftState)) or "") .. (Spring.MoveCtrl.IsEnabled(f.id) and ", steered by Lua" or ""),
+					tostring(id), a and c and string.format("%.0f,%.0f", a, c) or tostring(a)
+				)
+			end
 			if f.stop or not x then
 				table.remove(flights, n)
 			elseif y - ground(x, z) > 25 then
@@ -1025,6 +1165,11 @@ if gadgetHandler:IsSyncedCode() then
 		end
 	end
 	local EDGE = 64
+	local function sayTrace(name, f)
+		for _, line in ipairs(f.trace or {}) do
+			say("[%s] %s at %s", group, name, line)
+		end
+	end
 
 	local function report(name, what, f, unsure)
 		if f.near > 1e8 then
@@ -1050,6 +1195,12 @@ if gadgetHandler:IsSyncedCode() then
 
 	-- Flies all aircraft at once, side by side. `order(id, name, n)` gives the order. `done` says when
 	-- one has arrived.
+	-- The engine ends an order to move when a plane is within its turning circle of the place.
+	local function arrival(name)
+		local def = defOf(name)
+		return def.isStrafingAirUnit and max(200, (def.turnRadius or 0) + 16) or 200
+	end
+
 	local function fly(what, start, order, done, limitOf, expected, unsure)
 		local jobs = {}
 		for n, name in ipairs(FLYERS) do
@@ -1061,15 +1212,24 @@ if gadgetHandler:IsSyncedCode() then
 				end
 				wait(5)
 				local f = record(id)
+				f.trace = name == "fedfalcon" and {} or nil
 				order(id, name, n)
 				local took = waitFor(function()
-					return not alive(id) or (done and done(id, n))
+					return not alive(id) or (done and done(id, n, arrival(name)))
 				end, limitOf(name))
+				-- Over its time. How long does it take then?
+				local late
+				if done and not took then
+					f.trace = nil
+					late = waitFor(function()
+						return not alive(id) or done(id, n, arrival(name))
+					end, 4000)
+				end
 				f.stop = true
 				report(name, what, f, unsure)
 				if done then
 					judge(string.format("%s, %s, arrives", name, what), expected, took ~= nil and alive(id))
-					say("[%s] ... after %s frames", group, tostring(took))
+					say("[%s] ... after %s frames%s", group, tostring(took), not took and string.format(", its limit is %d, and %s more", limitOf(name), tostring(late)) or "")
 				end
 			end
 		end
@@ -1113,15 +1273,15 @@ if gadgetHandler:IsSyncedCode() then
 				return spread(cx, n), north
 			end, function(id, _, n)
 				moveTo(id, spread(cx, n), south)
-			end, function(id, n)
-				return away(id, spread(cx, n), south) < 200
+			end, function(id, n, near)
+				return away(id, spread(cx, n), south) < near and select(3, place(id)) > a.z1
 			end, limit(south - north), true, not on)
 			fly(with .. ", to the other side, at 45 degrees", function(n)
 				return 500 + n * 60, 760 - n * 60
 			end, function(id, _, n)
 				moveTo(id, 1700 + n * 60, 1960 - n * 10)
-			end, function(id, n)
-				return away(id, 1700 + n * 60, 1960 - n * 10) < 200
+			end, function(id, n, near)
+				return away(id, 1700 + n * 60, 1960 - n * 10) < near and select(3, place(id)) > a.z1
 			end, limit(1700), true, not on)
 			if on then
 				fly("patrols across", function(n)
@@ -1157,6 +1317,33 @@ if gadgetHandler:IsSyncedCode() then
 		clear()
 	end)
 
+	part("own choice", "do aircraft that look for targets themselves leave the units in a room alone? (9)", function()
+		parts("all")
+		local a = S.A
+		local victim = make("fedcommander_up4", 1, a.room1.x, a.room1.z - 100)
+		local spotter = make("fedak", 0, a.room1.x + 100, a.room1.z)
+		Spring.SetUnitNeutral(spotter, true)
+		wait(40)
+		judge("the unit in the room is seen", true, seenBy(victim, 0))
+		followed[victim] = {}
+		local before, list = health(victim), {}
+		for n, name in ipairs({ "fedcrow", "fedfalcon", "fedcondor", "lozlocust" }) do
+			local id = make(name, 0, a.room1.x - 300 + n * 100, 300, "south", true)
+			Spring.GiveOrderToUnit(id, CMD.MOVE_STATE, { 2 }, 0)
+			Spring.GiveOrderToUnit(id, CMD.PATROL, { a.room1.x + 500, S.floor, a.z0 - 200 }, 0)
+			list[n] = { id = id, name = name, f = record(id) }
+		end
+		wait(1500)
+		judge("health that it lost in 1500 frames", 0, before - health(victim))
+		sayCauses(victim)
+		for _, p in ipairs(list) do
+			p.f.stop = true
+			report(p.name, "looking for targets", p.f)
+			say("[own choice] ... %d shots", shotsOf[p.id] or 0)
+		end
+		clear()
+	end)
+
 	part("bay", "a bay 600 wide in a building: closed to planes, open to gunships (9)", function()
 		parts("all")
 		walls("grid", VFS.Include("mapconfig/coilbox_spike_bay.lua", {}, VFS.MAP))
@@ -1187,6 +1374,10 @@ if gadgetHandler:IsSyncedCode() then
 		for _, name in ipairs({ "fedcrow", "fedfalcon", "lozlocust", "fedcondor" }) do
 			local far = name == "fedcondor" and 40 or 100
 			local victim = make("fedcommander_up4", 1, cx, a.z0 - far)
+			-- A gunship forgets an order to attack what nobody of its team sees.
+			local spotter = make("fedak", 0, cx + 350, a.z0 - 250)
+			Spring.SetUnitNeutral(spotter, true)
+			local inside = make("fedak", 1, a.room1.x + 120, a.room1.z - 200)
 			local id = make(name, 0, cx - 300, 120)
 			wait(10)
 			local f = record(id)
@@ -1200,6 +1391,7 @@ if gadgetHandler:IsSyncedCode() then
 			wait(200)
 			f.stop = true
 			report(name, "at that unit", f)
+			judge("a bot in the room behind that wall is hurt", false, health(inside) < defOf("fedak").health)
 			clear()
 		end
 		-- One that flies round the building with another behind it.
@@ -1210,6 +1402,7 @@ if gadgetHandler:IsSyncedCode() then
 			Spring.GiveOrderToUnit(prey, CMD.PATROL, { p[1], S.floor, p[2] }, CMD.OPT_SHIFT)
 		end
 		local f, g = record(hunter), record(prey)
+		g.trace, g.close = {}, 130
 		Spring.GiveOrderToUnit(hunter, CMD.ATTACK, { prey }, 0)
 		waitFor(function()
 			return not alive(prey)
@@ -1217,42 +1410,77 @@ if gadgetHandler:IsSyncedCode() then
 		f.stop, g.stop = true, true
 		report("fedsparrow", "chasing a scout round the building", f)
 		report("fedswift", "chased round the building", g)
+		if g.near <= 0 then
+			sayTrace("fedswift", g)
+		end
 		judge("the scout is dead in the end", nil, not alive(prey))
 		clear()
 	end)
 
 	part("landing", "where does an aircraft land that has nothing to do beside a building? (9)", function()
-		parts("all")
 		local a = S.A
 		local cx = (a.x0 + a.x1) / 2
-		local jobs = {}
-		for n, name in ipairs(FLYERS) do
-			jobs[n] = function()
-				local x = spread(cx, n)
-				local id = make(name, 0, x, 200)
-				wait(5)
-				local f = record(id)
-				moveTo(id, x, a.z0 - 100)
-				waitFor(function()
-					local _, _, z = place(id)
-					return z and z > a.z0 - 200 - 20
-				end, 600)
-				Spring.GiveOrderToUnit(id, CMD.STOP, {}, 0)
-				local took = waitFor(function()
-					local px, py, pz = place(id)
-					local _, _, _, v = Spring.GetUnitVelocity(id)
-					return px and py - ground(px, pz) < 5 and (v or 0) < 0.2
-				end, 1500)
-				f.stop = true
-				local px, _, pz = place(id)
-				judge(name .. " lands", true, took ~= nil)
-				judge(name .. " lands outside", true, px ~= nil and walls("building", px, pz) > 0)
-				say("[landing] ... after %s frames, %.0f from the building", tostring(took), px and walls("building", px, pz) or -1)
-				report(name, "on its way down", f)
+		for _, on in ipairs({ false, true }) do
+			if on then
+				parts("all")
+			else
+				parts()
 			end
+			local with = on and "walls on" or "walls off"
+			local jobs = {}
+			for n, name in ipairs(FLYERS) do
+				jobs[n] = function()
+					local x = spread(cx, n)
+					local id = make(name, 0, x, 200)
+					wait(60)
+					local f = record(id)
+					moveTo(id, x, a.z0 - 100)
+					waitFor(function()
+						local _, _, z = place(id)
+						return z and z > a.z0 - 220
+					end, 600)
+					-- A widget of the game sets aircraft to stay in the air.
+					Spring.GiveOrderToUnit(id, CMD.IDLEMODE, { 1 }, 0)
+					wait(1)
+					judge(string.format("%s, %s is set to land", with, name), true, (Spring.GetUnitStates(id) or {}).autoland == true)
+					local was = walls("counts").landings
+					f.trace = on and name == "fedfalcon" and {} or nil
+					Spring.GiveOrderToUnit(id, CMD.STOP, {}, 0)
+					local took = waitFor(function()
+						local px, py, pz = place(id)
+						local _, _, _, v = Spring.GetUnitVelocity(id)
+						return px and py - ground(px, pz) < 5 and (v or 0) < 0.2
+					end, 1500)
+					local late
+					if not took then
+						f.trace = nil
+						late = waitFor(function()
+							local px, py, pz = place(id)
+							local _, _, _, v = Spring.GetUnitVelocity(id)
+							return px and py - ground(px, pz) < 5 and (v or 0) < 0.2
+						end, 2000)
+					end
+					f.stop = true
+					local px, _, pz = place(id)
+					local expected
+					if on then
+						expected = true
+					end
+					judge(string.format("%s, %s lands", with, name), expected, took ~= nil)
+					judge(string.format("%s, %s ends outside", with, name), expected, px ~= nil and walls("building", px, pz) > 0)
+					say(
+						"[landing] ... after %s frames%s, %.0f from the building, %d places given so far",
+						tostring(took),
+						not took and " and " .. tostring(late) .. " more" or "",
+						px and walls("building", px, pz) or -1,
+						walls("counts").landings - was
+					)
+					report(name, with .. ", on its way down", f, not on)
+				end
+			end
+			together(jobs)
+			clear()
 		end
-		together(jobs)
-		clear()
 	end)
 
 	part("transports", "can a transport bring units into a closed room, or out of it? (9)", function()
@@ -1404,7 +1632,199 @@ if gadgetHandler:IsSyncedCode() then
 		end
 	end)
 
-	-- 9. What it costs ----------------------------------------------------------------------------------
+	-- 9. Ground that is changed (#7524) ---------------------------------------------------------------
+	-- A ridge is as high as the lowest place where one could cross it: the lowest of its columns, each
+	-- by its highest point.
+	local function ridgeHeight(r)
+		local low = 1e9
+		for dx = -48, 48, 8 do
+			local high = 0
+			for dz = -40, 40, 8 do
+				high = max(high, ground(r.x + dx, r.z + dz) - S.floor)
+			end
+			low = min(low, high)
+		end
+		return low
+	end
+	local function ridgeProfile(r)
+		local out = {}
+		for dz = -56, 80, 8 do
+			out[#out + 1] = string.format("%.0f", ground(r.x, r.z + dz) - S.floor)
+		end
+		return table.concat(out, " ")
+	end
+	-- Whether a bot with a low eye sees through a ridge, and whether one walks over it.
+	local function crossing(r)
+		parts("eyes")
+		local watcher = make("fedcommander", 0, r.x, r.z - r.top / 2 - 40)
+		local target = make("fedak", 1, r.x, r.z + r.top / 2 + 72)
+		wait(50)
+		local seen = seenBy(target, 0)
+		Spring.DestroyUnit(target, false, true)
+		wait(5)
+		moveTo(watcher, r.x, r.z + 110)
+		local before = r.z - 1
+		local crossed = false
+		waitFor(function()
+			local x, _, z = place(watcher)
+			if before < r.z and z >= r.z then
+				crossed = abs(x - r.x) < r.long / 2
+			end
+			before = z
+			return z >= r.z + 60
+		end, 900)
+		clear()
+		return seen, crossed
+	end
+
+	local function craterStrength(w)
+		local d = w.damages
+		return (min((w.craterAreaOfEffect or 0) * 10, d[0] or 0) + (d.craterBoost or 0)) * (d.craterMult or 0)
+	end
+
+	part("craters", "do shots take a ridge down, and does a hard terrain type stop that? (#7524)", function()
+		local best, second
+		for id = 0, #WeaponDefs do
+			local w = WeaponDefs[id]
+			if w and not w.isShield and not w.impactOnly and (w.type == "Cannon" or w.type == "AircraftBomb" or w.type == "MissileLauncher" or w.type == "StarburstLauncher") then
+				if not best or craterStrength(w) > craterStrength(best) then
+					best, second = w, best
+				end
+			end
+		end
+		for _, w in ipairs({ best, second }) do
+			say("[craters] %s, %s, crater strength %.0f, crater %.0f wide", w.name, w.type, craterStrength(w), (w.craterAreaOfEffect or 0) * 2)
+		end
+		for n = 1, 4 do
+			local r = S.R[n]
+			local a, b, c, d = Spring.GetGroundInfo(r.x, r.z)
+			say("[craters] %s: terrain type %s, %s, hardness %s", r.id, tostring(a), tostring(b), tostring(type(a) == "string" and c or d))
+			judge(string.format("%s, its height at first", r.id), 48, ridgeHeight(r), abs(ridgeHeight(r) - 48) < 0.5)
+			local seen, crossed = crossing(r)
+			judge(string.format("%s, untouched, a commander sees through", r.id), false, seen)
+			judge(string.format("%s, untouched, a commander walks over", r.id), false, crossed)
+			-- The game's own weapon first. Then a strength of 1,000 and of 5,000, which other games have.
+			for _, blow in ipairs({ { best.name, best.id }, { "a blast of crater strength 1000", 1000 }, { "a blast of crater strength 5000", 5000 } }) do
+				local own = blow[1] == best.name
+				for hit = 1, 10 do
+					if own then
+						Spring.SpawnProjectile(best.id, {
+							pos = { r.x, S.floor + 150, r.z },
+							["end"] = { r.x, S.floor, r.z },
+							speed = { 0, -10, 0 },
+							team = 0,
+							ttl = 90,
+							gravity = -0.1,
+						})
+						wait(60)
+					else
+						Spring.SpawnExplosion(r.x, ground(r.x, r.z) + 1, r.z, 0, 1, 0, {
+							weaponDef = best.id,
+							damages = blow[2],
+							craterAreaOfEffect = max(100, blow[2] / 10),
+							damageAreaOfEffect = 16,
+							edgeEffectiveness = 1,
+							explosionSpeed = 100,
+							damageGround = true,
+						})
+						wait(25)
+					end
+					if hit == 1 or hit == 3 or hit == 5 or hit == 10 then
+						if r.soft and blow[2] == 1000 then
+							local seenNow, crossedNow = crossing(r)
+							say(
+								"[craters] %s, after %d of %s: a commander %s and %s",
+								r.id,
+								hit,
+								blow[1],
+								seenNow and "sees through" or "does not see through",
+								crossedNow and "walks over" or "does not walk over"
+							)
+						end
+						say("[craters] %s, after %d of %s: %.1f high, its profile from north to south %s", r.id, hit, blow[1], ridgeHeight(r), ridgeProfile(r))
+					end
+				end
+				if not r.soft then
+					judge(string.format("%s, its height after 10 of %s", r.id, blow[1]), 48, ridgeHeight(r), abs(ridgeHeight(r) - 48) < 0.5)
+				else
+					judge(string.format("%s, its height after 10 of %s", r.id, blow[1]), nil, ridgeHeight(r))
+				end
+				local seenNow, crossedNow = crossing(r)
+				local expected
+				if not r.soft then
+					expected = false
+				end
+				judge(string.format("%s, after 10 of %s, a commander sees through", r.id, blow[1]), expected, seenNow)
+				judge(string.format("%s, after 10 of %s, a commander walks over", r.id, blow[1]), expected, crossedNow)
+			end
+		end
+	end)
+
+	part("levelling", "does a building that levels its ground change a ridge beside it? (#7524)", function()
+		parts("eyes")
+		-- What a commander builds, levels its ground and does not move: the widest that fits.
+		local builder = "fedcommander"
+		local pick
+		for _, option in ipairs(defOf(builder).buildOptions or {}) do
+			local d = UnitDefs[option]
+			if d.isImmobile and d.levelGround and d.zsize <= 12 and (not pick or d.xsize * d.zsize > pick.xsize * pick.zsize) then
+				pick = d
+			end
+		end
+		if not pick then
+			say("[levelling] %s builds nothing that levels its ground", builder)
+			return
+		end
+		say("[levelling] %s, %d by %d", pick.name, pick.xsize * 8, pick.zsize * 8)
+		for _, n in ipairs({ 2, 4, 5 }) do
+			local r = S.R[n]
+			local before = ridgeHeight(r)
+			say("[levelling] %s, before: %.1f high, profile %s", r.id, before, ridgeProfile(r))
+			-- As close as the game allows. On the floor that is not flat it stands across the step.
+			local x, z, ok = r.x, nil, 0
+			for off = 0, 64, 8 do
+				z = r.z + (r.top == 24 and 8 or 24) + 8 + pick.zsize * 4 + off
+				ok = Spring.TestBuildOrder(pick.id, x, S.floor, z, 0)
+				if ok and ok > 0 then
+					say("[levelling] %s, it may stand %d from the foot of the ridge", r.id, off)
+					break
+				end
+			end
+			if not ok or ok == 0 then
+				say("[levelling] %s, it may stand nowhere beside the ridge", r.id)
+			else
+				local who = make(builder, 0, x + 150, z)
+				wait(20)
+				Spring.GiveOrderToUnit(who, -pick.id, { x, S.floor, z, 0 }, 0)
+				local made
+				local took = waitFor(function()
+					if not made then
+						for _, id in ipairs(Spring.GetUnitsInCylinder(x, z, 40)) do
+							if Spring.GetUnitDefID(id) == pick.id then
+								made = id
+								mine[id] = true
+							end
+						end
+					end
+					return made and alive(made) and not Spring.GetUnitIsBeingBuilt(made)
+				end, 5400)
+				judge(string.format("%s, the building is finished", r.id), true, took ~= nil)
+				local after = ridgeHeight(r)
+				say("[levelling] %s, built: %.1f high, profile %s", r.id, after, ridgeProfile(r))
+				judge(string.format("%s, its height with the building beside it", r.id), before, after, abs(before - after) < 0.5)
+				clear()
+				wait(60)
+				after = ridgeHeight(r)
+				say("[levelling] %s, gone: %.1f high, profile %s", r.id, after, ridgeProfile(r))
+				judge(string.format("%s, its height when the building is gone", r.id), before, after, abs(before - after) < 0.5)
+				local seen, crossed = crossing(r)
+				judge(string.format("%s, a commander sees through then", r.id), false, seen)
+				judge(string.format("%s, a commander walks over then", r.id), false, crossed)
+			end
+		end
+	end)
+
+	-- 10. What it costs ----------------------------------------------------------------------------------
 	part("cost", "what does the gadget take with 200 units in a fight and 20 aircraft beside a building?", function()
 		-- The unsynced half takes the time, because synced code has no clock. Each way runs twice,
 		-- because the machine does other work too.

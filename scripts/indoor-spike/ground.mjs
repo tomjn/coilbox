@@ -20,6 +20,9 @@ import {
   LANES,
   MAP,
   MASS,
+  RIDGE_LONG,
+  RIDGE_Z,
+  RIDGES,
   SAMPLES,
   unseen,
   unseenHigh,
@@ -136,6 +139,17 @@ export function heights({ state, far }) {
           raise(lane.x0 + dx, lane.z + dz, MASS);
           raise(lane.x1 - dx, lane.z + dz, MASS);
         }
+    }
+  }
+  for (const r of RIDGES) {
+    for (let dx = -RIDGE_LONG / 2; dx <= RIDGE_LONG / 2; dx += STEP) {
+      // As the ridge of a shut door, one row more to the north when the rows are even.
+      const from = -Math.ceil(r.top / 2 / STEP) * STEP;
+      for (let dz = from; dz <= from + r.top; dz += STEP)
+        raise(r.x + dx, RIDGE_Z + dz, MASS);
+      if (dx > 0)
+        for (let z = RIDGE_Z + from + r.top + STEP; z < MAP; z += STEP)
+          raise(r.x + dx, z, r.step);
     }
   }
   for (const door of DOORS.filter((d) => d.id.startsWith("A"))) {

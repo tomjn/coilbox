@@ -104,8 +104,13 @@ fn check(played: &Played) {
     assert_eq!(played.said("FIXTURE ERROR"), 0, "the probe failed");
     assert_eq!(played.said("FIXTURE done"), 1, "the probe did not end");
     // How the engine reports an error in a gadget of the game and of the map.
-    assert_eq!(played.said("[LuaRules::RunCallInTraceback]"), 0);
-    assert_eq!(played.said("[LuaGaia::RunCallInTraceback]"), 0);
+    // Splinter Faction's shader gadget fails on every unit when nothing is drawn.
+    let failed = played.log.lines().filter(|line| {
+        (line.contains("[LuaRules::RunCallInTraceback]")
+            || line.contains("[LuaGaia::RunCallInTraceback]"))
+            && !line.contains("cus_gl4.lua")
+    });
+    assert_eq!(failed.count(), 0, "Lua failed on the way");
 }
 
 #[test]
