@@ -103,12 +103,15 @@ const isLaidByUs = (material: Material) =>
   );
 
 /** The document with coilbox's own materials as the Look with this id has them. Tones and gaps
- *  that the author changed stay, and so does one from before. */
+ *  that the author changed stay, and so do one from before and one that is not to be rough. */
 export function withLays(doc: MapDoc, look: string): MapDoc {
   if (!doc.materials) return doc;
   const list = doc.materials.list.map((one) => {
     if (one.builtIn !== one.id || isFormer(one) || !isLaidByUs(one)) return one;
-    const lay: Lay = { ...LAID[one.id], ...LOOK_LAYS[look]?.[one.id] };
+    const lay: Lay = {
+      ...(LAID[one.id]?.tones && { tones: LAID[one.id]?.tones }),
+      ...LOOK_LAYS[look]?.[one.id],
+    };
     if (isLaidAs(one, lay)) return one;
     const { tones: _, gaps: __, ...rest } = one;
     return { ...rest, ...lay } as Material;
@@ -149,6 +152,11 @@ export const isFormer = (material: Material): boolean => {
     (tones !== undefined && material.tones === undefined)
   );
 };
+
+/** Whether its picture is not the one that coilbox has for it today. */
+export const hasFormerPicture = (material: Material): boolean =>
+  isFormerMetal(material) ||
+  (isFormer(material) && LAID[material.id]?.rough === true);
 
 /** A copy of one from before with the picture, the shine and the lie of `first`, the one of today. The
  *  author's own angle and detail stay, and so does how large the plates are, by a size that the
@@ -539,18 +547,29 @@ export function removeMaterial(
 export const followsWalls = ({ id, builtIn }: Material): boolean =>
   id === "metalRibs" && builtIn === id;
 
+/** How it follows the land, for the 3D view and for Compile. One that is laid by cells or turned
+ *  on slanted walls does not. Only a file changed by hand has both. */
+export const layOf = (
+  material: Material,
+): Pick<Material, "rough" | "tones" | "gaps"> => {
+  const { cells, rough, tones, gaps } = material;
+  if (cells !== undefined || followsWalls(material)) return {};
+  return {
+    ...(rough && { rough }),
+    ...(tones && { tones }),
+    ...(gaps !== undefined && { gaps }),
+  };
+};
+
 /** A material as Compile takes it, with what the author sees it called. */
 const sent = (material: Material) => {
   const { id, picture, tileSize, angle, cells, shine } = material;
-  const { rough, tones, gaps } = material;
   return {
     ...{ id, name: materialName(material), picture, tileSize, angle },
     ...(cells !== undefined && { cells }),
     ...(shine && { shine }),
     ...(followsWalls(material) && { turns: true }),
-    ...(rough && { rough }),
-    ...(tones && { tones }),
-    ...(gaps !== undefined && { gaps }),
+    ...layOf(material),
   };
 };
 

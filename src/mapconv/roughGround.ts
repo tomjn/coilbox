@@ -51,6 +51,9 @@ export function roughSlope(
   return smooth(from, Math.max(to, from + 0.01), angle + 16 * bays);
 }
 
+/** The least that a shore goes up, in elmos, for one that ends at the water. */
+const LOWEST = 0.001;
+
 /** How much of a shore there is that ends `top` elmos above the water. `near` is how close the
  *  waterline is, from 0 to 1. */
 export function roughShore(
@@ -62,7 +65,8 @@ export function roughShore(
 ): number {
   const bays = 1.7 * noise(x, z, 190, 23);
   const small = 0.6 * noise(x, z, 41, 24) + 0.3 * noise(x, z, 11, 25);
-  const wide = top * Math.min(1, Math.max(0.05, bays + small - 0.75));
+  const share = Math.min(1, Math.max(0.05, bays + small - 0.75));
+  const wide = Math.max(LOWEST, top * share);
   const from = 0.25 + 0.5 * gaps;
   const own =
     0.6 * noise(x, z, 95, 27) +
@@ -111,7 +115,7 @@ float roughSlope( vec2 slopes, float angle, vec2 place ) {
 float roughShore( float near, float height, float top, float gaps, vec2 place ) {
   float bays = 1.7 * roughNoise( place, 190.0, 23u );
   float small = 0.6 * roughNoise( place, 41.0, 24u ) + 0.3 * roughNoise( place, 11.0, 25u );
-  float wide = top * clamp( bays + small - 0.75, 0.05, 1.0 );
+  float wide = max( ${LOWEST}, top * clamp( bays + small - 0.75, 0.05, 1.0 ) );
   if ( gaps > 0.0 ) {
     float own = 0.6 * roughNoise( place, 95.0, 27u ) + 0.25 * roughNoise( place, 29.0, 28u ) + 0.15 * roughNoise( place, 9.0, 29u );
     float from = 0.25 + 0.5 * gaps;

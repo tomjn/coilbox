@@ -18,6 +18,7 @@ import {
   coverOf,
   coverWith,
   detailMaterials,
+  hasFormerPicture,
   laidMaterials,
   listedMaterial,
   MATERIAL_KINDS,
@@ -447,6 +448,22 @@ describe("how a material lies", () => {
       expect(materialsOf(withRenewed(doc, today))).toEqual([
         { ...today, angle: 30 },
       ]);
+    }
+  });
+
+  it("has another picture today only for rock and soil", () => {
+    const former = KINDS.filter((kind) => hasFormerPicture(from(kind)));
+    expect(former).toEqual(["rock", "soil"]);
+    expect(hasFormerPicture(builtInMaterial("rock", "a.png"))).toBe(false);
+  });
+
+  it("is left out for one with cells and one that turns on slanted walls", () => {
+    for (const kind of ["metal", "metalRibs"] as const) {
+      const lay = { rough: true, tones: builtInMaterial("sand", "").tones };
+      const doc = coverWith(EMPTY, { ...builtInMaterial(kind, "a"), ...lay });
+      const [given] = coverMaterials(doc, "/m")?.list ?? [];
+      expect(given).not.toHaveProperty("rough");
+      expect(given).not.toHaveProperty("tones");
     }
   });
 

@@ -7,7 +7,7 @@ import { errorText } from "@/lib/helpers";
 import { type MaterialKind, mcBuiltInMaterials } from "../../bindings";
 import type { MapDoc, Material } from "../../mapDoc";
 import {
-  isFormerMetal,
+  hasFormerPicture,
   isMaterialKind,
   listedMaterial,
   MATERIAL_KINDS,
@@ -55,9 +55,9 @@ export function useMaterialThumbs(pictures: MaterialsState["pictures"]) {
     const { id, picture } = material;
     const read = pictures.get(picture);
     if (typeof read === "string") return null;
-    // The whole picture made this small is one flat colour. That of a Metal from before is
-    // still what the map shows.
-    if (isMaterialKind(id) && !isFormerMetal(material) && builtIn.pictures)
+    // The whole picture made this small is one flat colour. That of one from before is still
+    // what the map shows.
+    if (isMaterialKind(id) && !hasFormerPicture(material) && builtIn.pictures)
       return mapconvThumbUrl(builtIn.pictures[id]);
     return read?.image.src ?? null;
   };

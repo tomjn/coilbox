@@ -32,8 +32,9 @@ export interface StageMaterials {
   cells: number | null;
   /** The layer of the one that is turned on slanted walls, or null for none. */
   walls: number | null;
-  /** For each layer whether its material is rough, and its tones, which are 0 for one without.
-   *  Null where no material has either. */
+  /** For each layer whether its material is rough, its tones, which are 0 for one without, and
+   *  the gaps in a shore of it, which are -1 for one with a smooth edge. Null where no material
+   *  has any of these. */
   laid: { rough: number[]; tones: number[]; gaps: number[] } | null;
   /** The one that covers the author's ground, or null for none. */
   cover: { layer: number; lie: THREE.Matrix2 } | null;

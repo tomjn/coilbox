@@ -10,7 +10,7 @@ use crate::splat::{hash, smooth, smoothstep, unit};
 
 /// The number of this rule. Raise it when ground would be drawn another way than before, so that
 /// what was drawn by an earlier one is drawn again.
-pub(crate) const RULE: u32 = 2;
+pub(crate) const RULE: u32 = 3;
 
 /// Noise from 0 to 1, whose shapes are about `side` elmos wide.
 pub(crate) fn noise(x: f64, z: f64, side: f64, seed: u32) -> f64 {
@@ -126,6 +126,9 @@ pub(crate) fn slope_amount((from, to): (f64, f64), angle: f64, x: f64, z: f64) -
     smoothstep(from, to.max(from + 0.01), angle + 16.0 * bays)
 }
 
+/// The least that a shore goes up, in elmos, for one that ends at the water.
+const LOWEST: f64 = 0.001;
+
 /// How much of a shore there is that ends `top` elmos above the water. `near` is how close the
 /// waterline is, from 0 to 1, and `gaps` about how much of the shore is not there at all.
 pub(crate) fn shore_amount(
@@ -136,7 +139,7 @@ pub(crate) fn shore_amount(
 ) -> f64 {
     let bays = 1.7 * noise(x, z, 190.0, 23);
     let small = 0.6 * noise(x, z, 41.0, 24) + 0.3 * noise(x, z, 11.0, 25);
-    let wide = top * (bays + small - 0.75).clamp(0.05, 1.0);
+    let wide = (top * (bays + small - 0.75).clamp(0.05, 1.0)).max(LOWEST);
     let there = if gaps > 0.0 {
         let own = 0.6 * noise(x, z, 95.0, 27) + 0.25 * noise(x, z, 29.0, 28);
         let own = own + 0.15 * noise(x, z, 9.0, 29);
@@ -182,16 +185,27 @@ pub(crate) fn from_east(east: f64, south: f64) -> f64 {
 mod tests {
     use super::*;
 
-    #[test]
-    fn the_noise_is_that_of_the_3d_view() {
-        let cases: serde_json::Value =
+    /// Reads the numbers of each case under `name`, the last of which is what `own` answers.
+    fn agrees(name: &str, own: impl Fn(&[f64]) -> f64) {
+        let shared: serde_json::Value =
             serde_json::from_str(include_str!("../../../shared/ground-materials.json")).unwrap();
-        let cases = cases["roughNoise"]["cases"].as_array().unwrap();
+        let cases: Vec<Vec<f64>> = serde_json::from_value(shared[name]["cases"].clone()).unwrap();
         assert!(!cases.is_empty());
         for case in cases {
-            let at = |n: usize| case[n].as_f64().unwrap();
-            let own = noise(at(0), at(1), at(2), at(3) as u32);
-            assert!((own - at(4)).abs() < 1e-8, "{case} {own}");
+            let (wanted, given) = case.split_last().unwrap();
+            let own = own(given);
+            assert!((own - wanted).abs() < 1e-8, "{name} {case:?} {own}");
         }
+    }
+
+    #[test]
+    fn the_rules_are_those_of_the_3d_view() {
+        agrees("roughNoise", |n| noise(n[0], n[1], n[2], n[3] as u32));
+        agrees("roughSlope", |n| {
+            slope_amount((n[0], n[1]), n[2], n[3], n[4])
+        });
+        agrees("roughShore", |n| {
+            shore_amount((n[0], n[1]), (n[2], n[3]), n[4], n[5])
+        });
     }
 }

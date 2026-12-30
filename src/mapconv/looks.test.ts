@@ -38,6 +38,7 @@ import {
   coverWith,
   laidMaterials,
   MATERIAL_KINDS,
+  materialsOf,
 } from "./materialEdits";
 import { seaFloorOf } from "./seaFloor";
 import {
@@ -178,14 +179,19 @@ describe("the ground of a Look", () => {
     expect(listed(give(doc, "plain"), "rock")).toEqual(own("rock"));
   });
 
-  it("gives Snow's shore the soil of today for the rock it had", () => {
-    const snow = give(blank(), "snow");
-    const rules = snow.autoGround ?? RULES_ON;
-    const before = {
-      ...snow,
-      autoGround: { ...rules, shore: { ...rules.shore, material: "rock" } },
-    };
-    expect(give(before, "snow").autoGround?.shore.material).toBe("soil");
+  it("keeps a rock shore that the author chose on Snow", () => {
+    const snow = changeRule(give(blank(), "snow"), "shore", {}, own("rock"));
+    expect(give(snow, "snow").autoGround?.shore.material).toBe("rock");
+  });
+
+  it("keeps a rock that the author made not rough, through two looks", () => {
+    const start = give(blank(), "plain");
+    const smooth = materialsOf(start).map((one) =>
+      one.id === "rock" ? { ...one, rough: false } : one,
+    );
+    const mine = { ...start, materials: { list: smooth } };
+    const given = give(mine, "temperate", "snow");
+    expect(listed(given, "rock")?.rough).toBe(false);
   });
 
   it("lays a material as the Look has it, and as another has it after that", () => {

@@ -1996,9 +1996,10 @@ async fn mc_ground_textures<R: Runtime>(
 /// `mc_ground_weights` makes the splat distribution and detail normal map
 /// `mc_write_splats` would, from the heightmap picture, for the 3D preview. `tiles` are
 /// those that the picture was made with, and `materials`, `painted` and `landforms` are as it
-/// takes them.
+/// takes them. `textures` are the author's choices of the four, for the ones that are not coilbox's.
 /// Returns `{ distribution, detailNormals }` as `data:` URLs.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 async fn mc_ground_weights(
     heightmap: String,
     min_height: f64,
@@ -2007,6 +2008,7 @@ async fn mc_ground_weights(
     materials: Option<material_ground::GroundMaterials>,
     painted: Option<splat::Painted>,
     landforms: Option<Vec<landforms::Landform>>,
+    textures: [splat::Source; 4],
 ) -> CliResult {
     let result = tauri::async_runtime::spawn_blocking(move || {
         let map = splat::picture_heights(Path::new(&heightmap), min_height, max_height)?;
@@ -2020,8 +2022,10 @@ async fn mc_ground_weights(
             landforms: landforms.as_deref().unwrap_or_default(),
         };
         let mut distribution = splat::distribution(&map, over)?;
-        let normals = splat::detail_normals(&map, &distribution, splat::detail_density(&map));
-        splat::thin_on_steep(&mut distribution, &map);
+        let rocks = splat::rocks(textures);
+        let per = splat::detail_density(&map);
+        let normals = splat::detail_normals(&map, &distribution, per, rocks);
+        splat::thin_on_steep(&mut distribution, &map, rocks);
         Ok::<_, String>(json!({
             "detailNormals": preview_url(normals)?,
             "distribution": preview_url(distribution)?,

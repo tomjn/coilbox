@@ -36,9 +36,6 @@ export interface Look {
   planet: LookPlanet | null;
   cover: MaterialKind | null;
   rules: Record<RuleName, MaterialKind>;
-  /** Those of its rules that had another material in a coilbox from before. A map with that one
-   *  still has what the Look gave it, and not a choice of the author's. */
-  former?: Partial<Record<RuleName, MaterialKind>>;
 }
 
 /** What a new Blank map is without any other. */
@@ -72,7 +69,6 @@ export const LOOKS: readonly Look[] = [
     planet: "coilbox snow",
     cover: "snow",
     rules: { slopes: "rock", shore: "soil", seaBed: "seabed" },
-    former: { shore: "rock" },
   },
   {
     id: "metal",
@@ -129,10 +125,7 @@ export function withGroundLook(
     next = coverWith(next, (look.cover && material(look.cover)) || null);
   for (const name of RULES) {
     const rule = rulesOf(doc)[name];
-    const isLasts =
-      !last ||
-      rule.material === last.rules[name] ||
-      (rule.material !== undefined && rule.material === last.former?.[name]);
+    const isLasts = !last || rule.material === last.rules[name];
     const on = !last || rule.on;
     next = changeRule(
       next,

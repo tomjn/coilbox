@@ -137,6 +137,7 @@ export function useGroundPreview(
     own?.materials?.rulesOff,
     own?.painted,
   ]);
+  const sources = JSON.stringify(ground?.layers.map(({ texture }) => texture));
   const [weights, setWeights] = useState<Weights | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` reads a rewritten heightmap again, and `kinds` is what is read of the materials
   useEffect(() => {
@@ -147,6 +148,7 @@ export function useGroundPreview(
       heightmap,
       minHeight,
       maxHeight,
+      textures: JSON.parse(sources),
       ...(folder !== undefined &&
         placed &&
         blend !== undefined && {
@@ -163,7 +165,7 @@ export function useGroundPreview(
     };
   }, [
     ...[on, heightmap, revision, minHeight, maxHeight],
-    ...[folder, placed, blend, kinds],
+    ...[folder, placed, blend, kinds, sources],
   ]);
 
   const ownNormals = ground?.detailNormals.file ?? "";
