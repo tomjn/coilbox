@@ -14,7 +14,7 @@ use crate::auto_ground::{AutoGround, Rules};
 use crate::ground_pass::{stamp, Keys, Layer, MapHeights};
 use crate::ground_picture::{Ground, SOLID};
 use crate::heightmap;
-use crate::material_cells::{cell_at, CELLS};
+use crate::material_cells::{cell_at, CELLS, RULE};
 use crate::patch_ground::{origin, sin_cos};
 use crate::project::TOO_MANY_PIXELS;
 use crate::strokes::{self, Kind, Squares};
@@ -87,10 +87,15 @@ impl Material {
         format!("Ground material \"{name}\": {why}")
     }
 
-    /// The path of its picture in the project in `folder`, and the stamp of that.
+    /// The path of its picture in the project in `folder`, and the stamp of that. With cells it
+    /// has the number of the rule that lays them too, so that ground of an earlier rule is drawn
+    /// again.
     pub(crate) fn stamp(&self, folder: &Path) -> Result<(PathBuf, String), String> {
         let file = inside(folder, &self.picture).map_err(|e| self.fail(e))?;
-        let stamp = stamp(&file).map_err(|e| self.fail(e))?;
+        let mut stamp = stamp(&file).map_err(|e| self.fail(e))?;
+        if self.cells.is_some() {
+            stamp.push_str(&format!(" {RULE}"));
+        }
         Ok((file, stamp))
     }
 

@@ -17,7 +17,7 @@ use crate::project_files;
 use crate::sea_floor::SeaFloor;
 use crate::sidecar::CompileOpts;
 use crate::tile_ground::{self, Placed};
-use crate::{heightmap, ta_import, ta_sky, ta_water};
+use crate::{heightmap, materials, ta_import, ta_sky, ta_water};
 
 /// The terrain types that Compile reads when only aircraft can cross some of the ground,
 /// in the project's folder.
@@ -91,7 +91,10 @@ impl File {
     }
 }
 
-static FILES: [File; 8] = [
+/// The grain of steel close up, which the Metal look has for its detail texture.
+pub(crate) const GRAIN_FILE: &str = "metal_detail.png";
+
+static FILES: [File; 9] = [
     File {
         path: "maps/flat_detail.png",
         holds: Holds::Bytes(ta_import::flat_detail),
@@ -115,6 +118,11 @@ static FILES: [File; 8] = [
     File {
         path: ta_sky::LOOK_SPACE_FILE,
         holds: Holds::Bytes(|| Ok(ta_sky::look_space())),
+        wanted: |look| look.planet.eq_ignore_ascii_case("coilbox metal"),
+    },
+    File {
+        path: "maps/metal_detail.png",
+        holds: Holds::Bytes(materials::grain),
         wanted: |look| look.planet.eq_ignore_ascii_case("coilbox metal"),
     },
     File {

@@ -264,7 +264,8 @@ describe("the shine of a material", () => {
       parseMapDoc(
         JSON.stringify({ materials: { list: [{ ...CLAY, shine }] } }),
       );
-    expect(read(false)).toHaveProperty("doc.materials.list.0.shine", false);
+    for (const shine of [true, false])
+      expect(read(shine)).toHaveProperty("doc.materials.list.0.shine", shine);
     for (const shine of ["yes", 1, null])
       expect(read(shine)).toEqual({
         error: expect.stringContaining("materials.list[0].shine"),

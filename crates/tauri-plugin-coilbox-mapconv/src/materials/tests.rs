@@ -42,8 +42,8 @@ fn coilboxs_own_are_the_same_on_every_computer() {
         (Kind::Rock, "81c9a4740c00ee6b"),
         (Kind::Snow, "c4ff77092ba6c186"),
         (Kind::Seabed, "5c8dc3ba335568e8"),
-        (Kind::Metal, "8d5cb823091b20c8"),
-        (Kind::MetalRibs, "adc7f29ee94ea80e"),
+        (Kind::Metal, "47bee6000707857f"),
+        (Kind::MetalRibs, "fb341725c7dc9a2d"),
     ];
     assert_eq!(found, want.map(|(kind, hash)| (kind, hash.to_string())));
 }
@@ -56,7 +56,6 @@ fn coilboxs_own_repeat_without_a_seam_and_with_nothing_that_stands_out() {
         assert_eq!(picture.dimensions(), (512, 512));
         for columns in [true, false] {
             let seam = step(&picture, side - 1, 0, columns);
-            // Ribbed metal has a joint at its edge, as it has at each 128.
             let inside = (1..8).map(|n| step(&picture, n * 64 - 1, n * 64, columns));
             let most = inside.fold(0.0, f64::max);
             assert!(seam <= most * 1.3, "{kind:?} {columns} {seam} {most}");
@@ -71,10 +70,30 @@ fn coilboxs_own_repeat_without_a_seam_and_with_nothing_that_stands_out() {
     };
     thread::scope(|scope| {
         // Metal has cells and does not repeat, and `paint/metal/tests.rs` is for that.
-        for kind in Kind::ALL.into_iter().filter(|kind| *kind != Kind::Metal) {
+        let is_metal = |kind: &Kind| matches!(kind, Kind::Metal | Kind::MetalRibs);
+        for kind in Kind::ALL.into_iter().filter(|kind| !is_metal(kind)) {
             scope.spawn(move || check(kind));
         }
     });
+}
+
+#[test]
+fn ribbed_metal_has_a_joint_at_its_edge_and_no_quarter_that_stands_out() {
+    let picture = Kind::MetalRibs.picture();
+    assert_eq!(picture.dimensions(), (512, 512));
+    for columns in [true, false] {
+        let seam = step(&picture, 511, 0, columns);
+        // The sides of the panels and of the strips between them.
+        let joints = [112, 128, 240, 256, 368, 384, 496];
+        let joints = joints.map(|n| step(&picture, n - 1, n, columns));
+        let most = joints.into_iter().fold(0.0, f64::max);
+        // One of the plates at the edge is brighter there than most, so it is 1.69 in the rows.
+        assert!(seam <= most * 1.75, "{columns} {seam} {most}");
+    }
+    let far = imageops::thumbnail(&picture, 2, 2);
+    let parts = far.pixels().map(|pixel| pixel[1]);
+    let (low, high) = (parts.clone().min().unwrap(), parts.max().unwrap());
+    assert!(high - low <= 9, "{low} {high}");
 }
 
 #[test]
@@ -83,8 +102,8 @@ fn small_pictures_are_drawn_once() {
     let files = small(&cache).unwrap();
     let names = serde_json::to_value(&files).unwrap();
     assert_eq!(names.as_object().unwrap().len(), 9);
-    assert_eq!(names["dryGrass"], "material-v2-drygrass.png");
-    assert_eq!(names["metalRibs"], "material-v2-metalribs.png");
+    assert_eq!(names["dryGrass"], "material-v3-drygrass.png");
+    assert_eq!(names["metalRibs"], "material-v3-metalribs.png");
     let size = image::image_dimensions(cache.join(&files[&Kind::DryGrass])).unwrap();
     assert_eq!(size, (128, 128));
     fs::write(cache.join(&files[&Kind::Sand]), "as it was").unwrap();

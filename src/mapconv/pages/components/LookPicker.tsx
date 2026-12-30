@@ -7,7 +7,8 @@ import plain from "./looks/plain.jpg";
 import snow from "./looks/snow.jpg";
 import temperate from "./looks/temperate.jpg";
 
-/** The 3D view's own picture of each Look, of the same ground from the same place. */
+/** The 3D view's own picture of each Look, from the same place. The ground is the same too, but for
+ *  Metal, which has decks where the others have hills. */
 const PICTURES: Record<Look["id"], string> = {
   ...{ plain, temperate, desert, snow, metal },
 };

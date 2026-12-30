@@ -292,7 +292,10 @@ fn a_look_has_the_files_of_its_world_and_no_look_takes_them_away() {
     write(&root, Some(&core_prime)).unwrap();
     assert!(files(&root).contains("maps/space.dds"));
     write(&root, Some(&of("coilbox metal"))).unwrap();
-    assert_eq!(files(&root), names(&["maps/metal_space.dds", RECORD_FILE]));
+    assert_eq!(
+        files(&root),
+        names(&["maps/metal_detail.png", "maps/metal_space.dds", RECORD_FILE])
+    );
     write(&root, Some(&of("coilbox desert"))).unwrap();
     assert_eq!(files(&root), names(&[]));
 
@@ -461,8 +464,8 @@ fn a_link_where_a_file_of_the_look_goes_is_replaced() {
     use crate::project_files::links::Outside;
     let folder = shore();
     let outside = Outside::holding(&format!("{MARKER}\nreturn {{}}\n"));
-    // No look has both skies.
-    let own = [ta_sky::LOOK_SPACE_FILE];
+    // Those of the Metal look, which no other look has.
+    let own = [ta_sky::LOOK_SPACE_FILE, "maps/metal_detail.png"];
     outside.link(&folder, &own);
     write(&folder, Some(&look(&folder, "coilbox metal", None, None))).unwrap();
     outside.is_replaced(&folder, &own);

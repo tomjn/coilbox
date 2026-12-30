@@ -2,10 +2,10 @@
 import { describe, expect, it } from "vitest";
 import shared from "../../shared/ground-materials.json";
 import {
-  CELLS,
   cellAt,
   cellFault,
   cellUnder,
+  designAt,
   hash,
   isRusty,
   stateShares,
@@ -80,56 +80,45 @@ describe("rust", () => {
 });
 
 describe("the designs", () => {
-  const SIDE = 128;
-  const design = (x: number, y: number) => cellAt(x, y) % CELLS;
+  const each = (check: (x: number, y: number, design: number) => void) => {
+    for (let y = -150; y < 150; y++)
+      for (let x = -150; x < 150; x++) check(x, y, designAt(x, y));
+  };
 
-  it("stand beside themselves as often as chance has it, whichever way", () => {
-    const far = 4 * Math.sqrt((1 / 16) * (15 / 16) * SIDE ** -2);
-    for (const [across, down] of [
-      ...[
-        [1, 0],
-        [0, 1],
-        [1, 1],
-        [-1, 1],
-        [2, 0],
-        [0, 2],
-        [4, 0],
-        [0, 4],
-      ],
-      ...[
-        [8, 0],
-        [0, 8],
-        [16, 0],
-        [0, 16],
-      ],
-    ]) {
-      let same = 0;
-      for (let y = 0; y < SIDE; y++)
-        for (let x = 0; x < SIDE; x++)
-          if (design(x, y) === design(x + across, y + down)) same++;
-      // Four times how far chance alone strays.
-      expect(Math.abs(same / SIDE ** 2 - 1 / 16)).toBeLessThan(far);
-    }
+  it("lay what is cut from one picture together", () => {
+    each((x, y, design) => {
+      if (design === 3) expect(designAt(x + 1, y)).toBe(4);
+      if (design === 4) expect(designAt(x - 1, y)).toBe(3);
+      if (design < 5 || design > 8) return;
+      const [left, top] = [x - ((design - 5) & 1), y - ((design - 5) >> 1)];
+      const four = [0, 1, 2, 3].map((n) =>
+        designAt(left + (n & 1), top + (n >> 1)),
+      );
+      expect(four).toEqual([5, 6, 7, 8]);
+    });
   });
 
-  it("are all as common, in no row or column more than chance has it", () => {
-    const counts = new Array<number>(CELLS).fill(0);
-    let most = 0;
-    for (let a = 0; a < SIDE; a++) {
-      const row = new Array<number>(CELLS).fill(0);
-      const column = new Array<number>(CELLS).fill(0);
-      for (let b = 0; b < SIDE; b++) {
-        counts[design(b, a)]++;
-        row[design(b, a)]++;
-        column[design(a, b)]++;
+  it("end a channel only where it crosses another", () => {
+    each((x, y, design) => {
+      const goesOn = (across: number, down: number) =>
+        expect([design, 2]).toContain(designAt(x + across, y + down));
+      if (design === 0) {
+        goesOn(1, 0);
+        goesOn(-1, 0);
       }
-      most = Math.max(most, ...row, ...column);
-    }
-    const wanted = SIDE ** 2 / CELLS;
-    for (const count of counts)
-      expect(Math.abs(count - wanted)).toBeLessThan(4 * Math.sqrt(wanted));
-    // Of the 8 that a line of 128 has on average.
-    expect(most).toBeLessThan(8 + 6 * Math.sqrt(8));
+      if (design === 1) {
+        goesOn(0, 1);
+        goesOn(0, -1);
+      }
+    });
+  });
+
+  it("lay no hatch, vents or open panels beside their like", () => {
+    each((x, y, design) => {
+      if (design < 13) return;
+      expect(designAt(x + 1, y)).not.toBe(design);
+      expect(designAt(x, y + 1)).not.toBe(design);
+    });
   });
 });
 

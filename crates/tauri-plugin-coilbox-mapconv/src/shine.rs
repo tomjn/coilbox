@@ -7,8 +7,11 @@ use std::path::Path;
 
 use image::imageops::FilterType;
 use image::{GrayImage, Luma, Rgb, RgbImage, Rgba, RgbaImage};
+use sha2::{Digest, Sha256};
 
 use crate::archive::{archive_root, maps_dir};
+use crate::bands::bands;
+use crate::ground_picture::Ground;
 use crate::material_ground::{GroundMaterials, Material};
 use crate::patch_ground::{self, Lie};
 use crate::patch_heights::alpha_at;
@@ -26,11 +29,11 @@ pub const SHINE_FILE: &str = "coilbox_shine.dds";
 pub(crate) const RECORD_FILE: &str = "coilbox-shine.txt";
 
 /// The longest side of a map that gets a texel for each 4 pixels of its ground, which shows
-/// the seams of the plates. A longer one gets one for each 8, or its texture would be up to
-/// 89 MB.
+/// the seams of the plates. A longer one gets one for each 8, unless it has Metal.
 const FINE: u32 = 8192;
 
 /// How a kind of metal ground shines, by the colour of its picture.
+#[derive(Debug)]
 struct Gleam {
     /// The engine adds the texture to the ground where the sun is mirrored. This is how much of
     /// the ground's own colour that is, where it shines fully.
@@ -41,8 +44,9 @@ struct Gleam {
     /// The same for how much colour it has. Rust has the most, and keeps `rust` of its shine.
     colour: (f32, f32),
     rust: f32,
-    /// How sharp the highlight is. The engine's exponent is 16 times this.
-    sharp: f32,
+    /// How sharp the highlight is where it does not shine, and how much sharper where it shines
+    /// fully by its `light`. The engine's exponent is 16 times this.
+    sharp: (f32, f32),
 }
 
 /// The ground and the tiles of Total Annihilation's metal world. At this strength the art still
@@ -52,16 +56,18 @@ const TA: Gleam = Gleam {
     light: (0.1, 0.45),
     colour: (0.08, 0.3),
     rust: 0.5,
-    sharp: 1.0,
+    sharp: (1.0, 0.0),
 };
 
-/// Coilbox's own metal materials.
+/// Metal and Ribbed metal, chosen in a game (#7452). Clean plates are bright and sharp, and the
+/// darker a surface is the wider and weaker it shines, so that ribs, treads and gratings differ
+/// from plates.
 const PLATES: Gleam = Gleam {
-    strength: 0.6,
-    light: (0.1, 0.45),
+    strength: 0.72,
+    light: (0.12, 0.62),
     colour: (0.08, 0.3),
-    rust: 0.5,
-    sharp: 1.0,
+    rust: 0.25,
+    sharp: (0.35, 0.55),
 };
 
 fn smooth(value: f32, (from, to): (f32, f32)) -> f32 {
@@ -71,14 +77,15 @@ fn smooth(value: f32, (from, to): (f32, f32)) -> f32 {
 
 impl Gleam {
     /// What the engine adds to ground of this colour, of which `much` from 0 to 1 is of this
-    /// kind.
-    fn on(&self, ground: [f32; 3], much: f32) -> [f32; 3] {
+    /// kind, and how sharp it is.
+    fn on(&self, ground: [f32; 3], much: f32) -> ([f32; 3], f32) {
         let [r, g, b] = ground;
-        let light = 0.3 * r + 0.59 * g + 0.11 * b;
+        let light = smooth(0.3 * r + 0.59 * g + 0.11 * b, self.light);
         let colour = r.max(g).max(b) - r.min(g).min(b);
-        let much = self.strength * much * smooth(light, self.light);
+        let much = self.strength * much * light;
         let much = much * (1.0 - (1.0 - self.rust) * smooth(colour, self.colour));
-        ground.map(|part| part * much)
+        let sharp = self.sharp.0 + self.sharp.1 * light;
+        (ground.map(|part| part * much), sharp)
     }
 }
 
@@ -87,11 +94,12 @@ fn texel(Rgb(ground): Rgb<u8>, kinds: [(&Gleam, f32); 2]) -> Rgba<u8> {
     let ground = ground.map(|part| f32::from(part) / 255.0);
     let (mut all, mut whole, mut sharp) = ([0.0; 3], 0.0, 0.0);
     for (kind, much) in kinds.into_iter().filter(|(_, much)| *much > 0.0) {
-        for (all, part) in all.iter_mut().zip(kind.on(ground, much)) {
+        let (light, own) = kind.on(ground, much);
+        for (all, part) in all.iter_mut().zip(light) {
             *all += part;
         }
         whole += much;
-        sharp += kind.sharp * much;
+        sharp += own * much;
     }
     let sharp = if whole > 0.0 { sharp / whole } else { 1.0 };
     let [r, g, b] = all.map(|part| (part * 255.0).round() as u8);
@@ -147,22 +155,49 @@ impl Over<'_> {
     }
 }
 
-/// The texture for `ground`, or nothing where none of it shines. `shine` is for the author's
-/// ground and the tiles, and `laid` is [`splat::shining`] for what else lies on it.
-fn draw(ground: &RgbImage, shine: &GrayImage, laid: Option<RgbaImage>) -> Option<RgbaImage> {
-    let step = if ground.width().max(ground.height()) > FINE {
+/// How many pixels of the ground a texel covers. With 8 the shine of Metal lies on a plate as a
+/// soft cloud, and with 4 it follows the brushing.
+fn step(size: (u32, u32), over: Over) -> u32 {
+    if size.0.max(size.1) > FINE && !over.has_shine() {
         8
     } else {
         4
-    };
-    let size = (ground.width() / step, ground.height() / step);
-    let small = image::imageops::thumbnail(ground, size.0, size.1);
+    }
+}
+
+/// The mean colours of the ground under each texel.
+fn shrink(picture: &Ground, over: Over) -> RgbImage {
+    let step = step(picture.size, over);
+    let (width, height) = (picture.size.0 / step, picture.size.1 / step);
+    if !picture.size.1.is_multiple_of(step) {
+        return picture.thumbnail(width, height);
+    }
+    let parts = bands(height as usize, |rows| {
+        let rows = rows.start as u32..rows.end as u32;
+        let size = (width, rows.end - rows.start);
+        picture.thumbnail_of(rows.start * step..rows.end * step, size)
+    });
+    let parts = parts.into_iter().map(RgbImage::into_raw);
+    let all = parts.collect::<Vec<_>>().concat();
+    RgbImage::from_raw(width, height, all).expect("there are bytes for each texel")
+}
+
+/// The mean colours of `ground` for [`apply`], where the map has shine. Compile has the ground in
+/// memory, and reading its file again would take longer than all else here.
+pub fn small_ground(ground: &Ground, opts: &CompileOpts, over: Over) -> Option<RgbImage> {
+    (opts.shinemap.is_some() || over.has_shine()).then(|| shrink(ground, over))
+}
+
+/// The texture for the ground whose mean colours are `small`, or nothing where none of it shines.
+/// `shine` is for the author's ground and the tiles, and `laid` is [`splat::shining`] for what
+/// else lies on it.
+fn draw(small: &RgbImage, shine: &GrayImage, laid: Option<&RgbaImage>) -> Option<RgbaImage> {
+    let (width, height) = small.dimensions();
     // Its cells have hard edges, as the tiles of the game's ground do.
-    let shine = image::imageops::resize(shine, size.0, size.1, FilterType::Nearest);
+    let shine = image::imageops::resize(shine, width, height, FilterType::Nearest);
     // The edges of paint and of slopes are soft.
-    let laid =
-        laid.map(|laid| image::imageops::resize(&laid, size.0, size.1, FilterType::Triangle));
-    let made = RgbaImage::from_fn(size.0, size.1, |x, y| {
+    let laid = laid.map(|laid| image::imageops::resize(laid, width, height, FilterType::Triangle));
+    let at = |x: u32, y: u32| {
         let part = |much: u8| f32::from(much) / 255.0;
         let own = part(shine.get_pixel(x, y)[0]);
         let (plates, left) = laid.as_ref().map_or((0.0, 1.0), |laid| {
@@ -173,7 +208,14 @@ fn draw(ground: &RgbImage, shine: &GrayImage, laid: Option<RgbaImage>) -> Option
             *small.get_pixel(x, y),
             [(&TA, own * left), (&PLATES, plates)],
         )
+    };
+    let parts = bands(height as usize, |rows| {
+        let rows = rows.start as u32..rows.end as u32;
+        let texels = rows.flat_map(|y| (0..width).map(move |x| (x, y)));
+        texels.flat_map(|(x, y)| at(x, y).0).collect::<Vec<_>>()
     });
+    let made = RgbaImage::from_raw(width, height, parts.concat());
+    let made = made.expect("there are bytes for each texel");
     let shines = made.pixels().any(|pixel| pixel.0[..3] != [0; 3]);
     shines.then_some(made)
 }
@@ -318,11 +360,46 @@ fn with_tiles(
     Ok(shine)
 }
 
+/// What [`apply`] wrote, a line each in [`RECORD_FILE`].
+struct Record {
+    /// The hash of the texture.
+    texture: String,
+    /// The hash of all that it was made from. A project of an earlier coilbox has none.
+    from: Option<String>,
+}
+
+impl Record {
+    fn read(path: &Path) -> Option<Self> {
+        let text = std::fs::read_to_string(path).ok()?;
+        let mut lines = text.lines().map(|line| line.trim().to_string());
+        Some(Self {
+            texture: lines.next().unwrap_or_default(),
+            from: lines.next(),
+        })
+    }
+}
+
+/// The hash of all that [`draw`] goes by.
+fn key(small: &RgbImage, shine: &GrayImage, laid: Option<&RgbaImage>) -> String {
+    let mut all = Sha256::new();
+    all.update(format!("{TA:?} {PLATES:?} {:?}", small.dimensions()));
+    all.update(small.as_raw());
+    all.update(format!("{:?}", shine.dimensions()));
+    all.update(shine.as_raw());
+    if let Some(laid) = laid {
+        all.update(laid.as_raw());
+    }
+    let digest = all.finalize();
+    digest.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
 /// Writes the texture of the ground in `opts`, which has its tiles and marks, and names it
 /// in the `mapinfo.lua` that is there. Where nothing on the map can shine, the one that an
-/// earlier compile wrote goes. `mapcompile` runs in `out_dir`.
+/// earlier compile wrote goes. `small` is [`small_ground`], where something was drawn on the
+/// ground. `mapcompile` runs in `out_dir`.
 pub fn apply(
     opts: &CompileOpts,
+    small: Option<RgbImage>,
     over: Over,
     out_dir: &Path,
     cancel: &Cancel,
@@ -330,6 +407,7 @@ pub fn apply(
     let root = archive_root(out_dir);
     let path = maps_dir(out_dir).join(SHINE_FILE);
     let record = root.join(RECORD_FILE);
+    let last = Record::read(&record);
     let made = if opts.shinemap.is_some() || over.has_shine() {
         let shine = match &opts.shinemap {
             Some(map) => {
@@ -341,11 +419,16 @@ pub fn apply(
             None => GrayImage::new(1, 1),
         };
         let source = out_dir.join(&opts.maintexture);
-        let ground = crate::open_image(&source)
-            .map_err(|e| format!("could not read {}: {e}", source.display()))?
-            .into_rgb8();
+        let unread = |e| format!("could not read {}: {e}", source.display());
+        let size = heightmap::dimensions(&source).map_err(unread)?;
+        let small = match small {
+            Some(small) => small,
+            None => shrink(
+                &Ground::new(crate::open_image(&source).map_err(unread)?),
+                over,
+            ),
+        };
         cancel.check()?;
-        let size = ground.dimensions();
         let map = match over.tiles.is_some() || over.is_laid() {
             true => heights(opts, size, out_dir)?,
             false => None,
@@ -357,22 +440,30 @@ pub fn apply(
         let laid = over
             .is_laid()
             .then(|| laid(over, map.as_ref(), size, opts.minh.unwrap_or(1.0)));
+        let laid = laid.transpose()?;
         cancel.check()?;
-        draw(&ground, &shine, laid.transpose()?)
+        let from = key(&small, &shine, laid.as_ref());
+        let is_same = last.as_ref().is_some_and(|last| {
+            last.from.as_ref() == Some(&from) && is_as_written(&path, &last.texture)
+        });
+        if is_same {
+            return mapinfo_write::SHINE.name(out_dir, true);
+        }
+        draw(&small, &shine, laid.as_ref()).map(|made| (made, from))
     } else {
         None
     };
     cancel.check()?;
-    if let Some(made) = made {
+    if let Some((made, from)) = made {
         let bytes = splat::dds_picture(&made);
         project_files::write(root, &path, &bytes)?;
-        project_files::write(root, &record, hash(&bytes))?;
-        mapinfo_write::name_shine(out_dir, true)?;
-    } else if let Ok(was) = std::fs::read_to_string(&record) {
+        project_files::write(root, &record, format!("{}\n{from}\n", hash(&bytes)))?;
+        mapinfo_write::SHINE.name(out_dir, true)?;
+    } else if let Some(last) = last {
         // The name goes first. If it cannot, the next compile finds the record and tries
         // again, where a name with no texture would make all of the ground shine.
-        let ours = is_as_written(&path, was.trim());
-        mapinfo_write::name_shine(out_dir, path.is_file() && !ours)?;
+        let ours = is_as_written(&path, &last.texture);
+        mapinfo_write::SHINE.name(out_dir, path.is_file() && !ours)?;
         if ours {
             project_files::remove(root, &path)?;
         }
