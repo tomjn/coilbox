@@ -6,6 +6,7 @@ import {
   type MapDoc,
   type MapPatch,
   type PlacedTile,
+  type Room,
 } from "./mapDoc";
 import {
   NOTHING_LOST,
@@ -555,5 +556,68 @@ describe("ramps and paths", () => {
     // Alone now, `a` is in no group.
     expect(next.landforms).toEqual([ramp("a", 500, 300), path("c", 535, 300)]);
     expect(lost).toEqual({ ...NOTHING_LOST, ramps: 1, paths: 1 });
+  });
+});
+
+describe("rooms", () => {
+  const room = (id: string, x: number, z: number, over = {}): Room => ({
+    ...{ id, kind: "room", is: "floor" },
+    corners: [
+      { id: "c1", x, z },
+      { id: "c2", x: x + 256, z },
+      { id: "c3", x: x + 256, z: z + 256 },
+      { id: "c4", x, z: z + 256 },
+    ],
+    ...over,
+  });
+  const door = { id: "d", from: "c1", at: 4, width: 96, state: "open" };
+  const ramp = { id: "r", kind: "ramp", level: 1 };
+
+  it("move with the ground, and their doors with them", () => {
+    const rooms = {
+      height: 9,
+      shapes: [room("a", 64, 128, { doors: [door] }), ramp],
+    };
+    const { doc, lost } = resizeDoc(
+      { ...emptyMapDoc(), rooms },
+      WEST_AND_NORTH,
+      library,
+    );
+    expect(doc.rooms).toEqual({
+      ...{ height: 9, shapes: [room("a", 1088, 640, { doors: [door] }), ramp] },
+    });
+    expect(lost).toEqual(NOTHING_LOST);
+  });
+
+  it("of a later version move too if they have their places as rooms do", () => {
+    const later = (x: number, z: number) => ({
+      ...{ id: "r", kind: "ramp", level: 1 },
+      points: [{ id: "c1", x, z, rise: 2 }],
+    });
+    const rooms = { height: 9, shapes: [later(64, 128)] };
+    const { doc } = resizeDoc(
+      { ...emptyMapDoc(), rooms },
+      WEST_AND_NORTH,
+      library,
+    );
+    expect(doc.rooms?.shapes).toEqual([later(1088, 640)]);
+  });
+
+  it("go with their doors when nothing of them is on the map", () => {
+    const shapes = [
+      room("a", 0, 0, { doors: [door, { ...door, id: "e" }] }),
+      // Half of it is left, and it is whole again on a larger map.
+      room("b", 384, 0, { doors: [{ ...door, id: "f" }] }),
+      // Was off the map before.
+      room("c", -640, 0),
+    ];
+    const doc = { ...emptyMapDoc(), rooms: { height: 9, shapes } };
+    const cut = resizedBy(
+      { width: 1024, height: 1024 },
+      { west: -1, east: 0, north: 0, south: 0 },
+    );
+    const { doc: next, lost } = resizeDoc(doc, cut, library);
+    expect(next.rooms?.shapes.map(({ id }) => id)).toEqual(["b", "c"]);
+    expect(lost).toEqual({ ...NOTHING_LOST, rooms: 1, doors: 2 });
   });
 });

@@ -41,10 +41,24 @@ export function CategoryMenu({
     <Select value={value} onValueChange={onValueChange} disabled={disabled}>
       <SelectTrigger
         size="sm"
-        className={cn("w-44 shrink-0", className)}
+        className={cn("w-fit min-w-44 shrink-0", className)}
         aria-label={t`Category`}
       >
-        <SelectValue />
+        {/* As wide as "All categories" is in this language, whatever is chosen,
+            so nothing beside the menu moves when that changes. */}
+        <span className="grid min-w-0 flex-1 text-start">
+          {/* A block, because text straight in a flex box gets no ellipsis. */}
+          <span className="w-0 min-w-full *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate [&_[data-slot=select-value]>span]:me-2 [&_[data-slot=select-value]>span]:align-[-1px]">
+            <SelectValue />
+          </span>
+          <span
+            aria-hidden
+            data-label={t`All categories`}
+            className="invisible flex h-0 gap-2 before:content-[attr(data-label)]"
+          >
+            <ColourwayChip colours={colours} />
+          </span>
+        </span>
       </SelectTrigger>
       <SelectContent>
         <SelectItem value={EVERY_CATEGORY}>

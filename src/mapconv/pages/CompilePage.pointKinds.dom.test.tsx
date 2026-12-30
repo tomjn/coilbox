@@ -152,6 +152,7 @@ vi.mock("../useCompileFeatures", () => ({
       custom: [],
       customErrors: [],
       gameNames: [],
+      readTypes: async () => new Map(),
       typesLoading: false,
       source: null,
     };

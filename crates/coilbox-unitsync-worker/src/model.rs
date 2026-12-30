@@ -1211,6 +1211,10 @@ pub struct FeatureTypeDef {
     pub reclaimable: bool,
     /// Whether it blocks units and building. `true` unless the def says not.
     pub blocking: bool,
+    /// Whether it is a geothermal vent, which the engine takes from this key and not from the
+    /// name.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub geo_thermal: bool,
 }
 
 /// Output of the `--feature-defs` mode: every feature type the engine would load

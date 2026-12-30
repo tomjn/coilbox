@@ -623,6 +623,11 @@ msgstr "{0, plural, one {# def this shape} other {# defs this shape}}"
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 
+#. placeholder {0}: lost.doors
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# door} other {# doors}}"
+msgstr "{0, plural, one {# door} other {# doors}}"
+
 #. placeholder {0}: state.report.groups.length
 #: src/content/pages/components/DuplicateContent.tsx
 msgid "{0, plural, one {# duplicate} other {# duplicates}}"
@@ -679,7 +684,7 @@ msgid "{0, plural, one {# feature is outside the map.} other {# features are out
 msgstr "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
 
 #. placeholder {0}: wrong.length
-#: src/mapconv/useWrongGround.ts
+#: src/mapconv/useMapFileProblems.ts
 msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
 msgstr "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
 
@@ -733,6 +738,11 @@ msgstr "{0, plural, one {# game indexed} other {# games indexed}}"
 #: src/content/pages/components/PlayerPicker.tsx
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr "{0, plural, one {# game} other {# games}}"
+
+#. placeholder {0}: lost.length
+#: src/mapconv/useMapFileProblems.ts
+msgid "{0, plural, one {# geothermal vent can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place it with Lua: {why}.} other {# geothermal vents can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, one {# geothermal vent can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place it with Lua: {why}.} other {# geothermal vents can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place them with Lua: {why}.}}"
 
 #. placeholder {0}: scenery.grass.length
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -1024,6 +1034,11 @@ msgstr "{0, plural, one {# replay matches, {matchBytes}.} other {# replays match
 #: src/content/pages/StorageSection.tsx
 msgid "{0, plural, one {# replay} other {# replays}}"
 msgstr "{0, plural, one {# replay} other {# replays}}"
+
+#. placeholder {0}: lost.rooms
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# room} other {# rooms}}"
+msgstr "{0, plural, one {# room} other {# rooms}}"
 
 #. placeholder {0}: family.duplicates
 #: src/content/pages/components/MapAggregate.tsx
@@ -13467,7 +13482,7 @@ msgstr "Brightest"
 msgid "Brightest spot: {legend}."
 msgstr "Brightest spot: {legend}."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Bring the model back"
 msgstr "Bring the model back"
 
@@ -14472,6 +14487,7 @@ msgstr "Categories, comma separated"
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 msgid "Category"
 msgstr "Category"
@@ -22305,7 +22321,7 @@ msgstr "Fill the map"
 msgid "Fill the window"
 msgstr "Fill the window"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Fill the window with this panel"
 msgstr "Fill the window with this panel"
 
@@ -22373,6 +22389,7 @@ msgstr "Filter versions"
 msgid "Filter versions…"
 msgstr "Filter versions…"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 msgid "Filters"
 msgstr "Filters"
@@ -22382,6 +22399,7 @@ msgid "Filters and sorting"
 msgstr "Filters and sorting"
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 msgid "Filters: {filters}"
 msgstr "Filters: {filters}"
 
@@ -24767,11 +24785,11 @@ msgstr "Hide the ground grid"
 msgid "Hide the map's trees and rocks"
 msgstr "Hide the map's trees and rocks"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Hide the parts"
 msgstr "Hide the parts"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Hide the script"
 msgstr "Hide the script"
 
@@ -24787,7 +24805,7 @@ msgstr "Hide the side panel"
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr "Hide the sidebar and open it from a menu button instead."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Hide the timeline"
 msgstr "Hide the timeline"
 
@@ -26413,7 +26431,7 @@ msgstr "Invalid file reference: {reference}"
 msgid "Invalid regex: {regexError}"
 msgstr "Invalid regex: {regexError}"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Inventory"
 msgstr "Inventory"
 
@@ -36238,6 +36256,7 @@ msgstr "parts blob does not start with the expected magic"
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr "parts blob is version {version}, this build understands {supported}"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 msgid "Parts pack"
 msgstr "Parts pack"
@@ -41942,7 +41961,7 @@ msgid "script"
 msgstr "script"
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Script"
 msgstr "Script"
 
@@ -43786,7 +43805,7 @@ msgstr "Show the map's trees and rocks"
 msgid "Show the nanoframe"
 msgstr "Show the nanoframe"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Show the parts"
 msgstr "Show the parts"
 
@@ -43794,7 +43813,7 @@ msgstr "Show the parts"
 msgid "Show the player's name"
 msgstr "Show the player's name"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Show the script"
 msgstr "Show the script"
 
@@ -43810,7 +43829,7 @@ msgstr "Show the side panel"
 msgid "Show the texture"
 msgstr "Show the texture"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Show the timeline"
 msgstr "Show the timeline"
 
@@ -50605,6 +50624,10 @@ msgstr "They are not a cache. Each goes when the last replay that uses it is del
 msgid "They can join this room and chat. They cannot start the game, because the room gives everybody in it {announced}, which nothing outside your network can dial."
 msgstr "They can join this room and chat. They cannot start the game, because the room gives everybody in it {announced}, which nothing outside your network can dial."
 
+#: src/mapconv/useMapFileProblems.ts
+msgid "they come from a features file of your own"
+msgstr "they come from a features file of your own"
+
 #: src/lego/animPresets.ts
 msgid "Thigh swing"
 msgstr "Thigh swing"
@@ -52161,7 +52184,7 @@ msgstr "This unit moves but names no movement class, so the engine drops it at l
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 
@@ -52457,7 +52480,7 @@ msgid "Time: unknown"
 msgstr "Time: unknown"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Timeline"
 msgstr "Timeline"
 
@@ -56784,6 +56807,10 @@ msgstr "Wrote into {dest}: {done}."
 msgid "Wrote nothing into {dest}."
 msgstr "Wrote nothing into {dest}."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote some of the features as Lua"
+msgstr "Wrote some of the features as Lua"
+
 #: src/play/applyTweakMutatorRoute.ts
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
 msgstr "Wrote the archive to {archiveDir} but the rescan did not find it."
@@ -56791,10 +56818,6 @@ msgstr "Wrote the archive to {archiveDir} but the rescan did not find it."
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote the features as Lua"
 msgstr "Wrote the features as Lua"
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Wrote the features that are turned sideways as Lua"
-msgstr "Wrote the features that are turned sideways as Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote the map options"

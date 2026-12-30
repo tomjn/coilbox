@@ -10,6 +10,7 @@ import {
   type MapPatch,
   type MapPoint,
   type PlacedTile,
+  type Room,
 } from "./mapDoc";
 import { patchCorners } from "./patchEdits";
 import { SIDES, type Side } from "./resizeSides";
@@ -685,5 +686,61 @@ describe("ramps and paths", () => {
     expect(groups[0]).toBe(groups[1]);
     expect(groups[0]).not.toBe("g");
     expect(new Set(next.landforms?.map(({ id }) => id)).size).toBe(6);
+  });
+});
+
+describe("rooms", () => {
+  const room = (id: string, x: number, over = {}): Room => ({
+    ...{ id, kind: "room", is: "floor" },
+    corners: [
+      { id: "c1", x, z: 128 },
+      { id: "c2", x: x + 256, z: 128 },
+      { id: "c3", x: x + 256, z: 512 },
+      { id: "c4", x, z: 512 },
+    ],
+    ...over,
+  });
+  const door = { id: "d", from: "c1", at: 4, width: 96, state: "open" };
+  const made = (extension: Extension, ...shapes: Room[]) =>
+    (extend({ ...emptyMapDoc(), rooms: { height: 9, shapes } }, extension).doc
+      .rooms?.shapes ?? []) as Room[];
+
+  it("get a copy right after each, with a door that has its own id", () => {
+    const all = made(
+      east("mirrored", 0),
+      room("a", 64, { name: "Lab", doors: [door] }),
+      room("cut", 128, { is: "drop" }),
+    );
+    expect(all.map(({ is }) => is)).toEqual(["floor", "floor", "drop", "drop"]);
+    expect(all.map(({ group }) => group)).toEqual(["a", "a", "cut", "cut"]);
+    expect(all[1].corners[0]).toEqual({ id: "c1", x: 2048 - 64, z: 128 });
+    expect(all[1].name).toBeUndefined();
+    expect(all[1].doors).toEqual([{ ...door, id: expect.any(String) }]);
+    expect(all[1].doors?.[0].id).not.toBe("d");
+  });
+
+  it("have groups of their own in a copy that is repeated", () => {
+    const [a, , b] = made(
+      east("repeated", 1),
+      room("a", 64, { group: "g" }),
+      room("b", 512, { group: "g" }),
+    );
+    expect([a.group, b.group]).toEqual(["g", "g"]);
+    const [, copy, , other] = made(
+      east("repeated", 1),
+      room("a", 64, { group: "g" }),
+      room("b", 512, { group: "g" }),
+    );
+    expect(copy.group).toBe(other.group);
+    expect(copy.group).not.toBe("g");
+    expect(made(east("repeated", 1), room("a", 64))[1]).not.toHaveProperty(
+      "group",
+    );
+  });
+
+  it("get none where they lie across the join", () => {
+    expect(made(east("mirrored", 0), room("a", 1024 - 128))).toEqual([
+      room("a", 1024 - 128),
+    ]);
   });
 });

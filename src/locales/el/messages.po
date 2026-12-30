@@ -765,6 +765,12 @@ msgstr "{0, plural, one {# def με αυτό το σχήμα} other {# defs με
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr "{0, plural, one {# μονάδα που καταστράφηκε δεν έχει κόστος μετάλλου σε αυτή τη λίστα μονάδων και δεν μετρά.} other {# μονάδες που καταστράφηκαν δεν έχουν κόστος μετάλλου σε αυτή τη λίστα μονάδων και δεν μετρούν.}}"
 
+#. placeholder {0}: lost.doors
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# door} other {# doors}}"
+msgstr "{0, plural, one {# πόρτα} other {# πόρτες}}"
+
 #. placeholder {0}: state.report.groups.length
 #: src/content/pages/components/DuplicateContent.tsx
 #, fuzzy
@@ -832,7 +838,7 @@ msgid "{0, plural, one {# feature is outside the map.} other {# features are out
 msgstr "{0, plural, one {# αντικείμενο βρίσκεται εκτός χάρτη.} other {# αντικείμενα βρίσκονται εκτός χάρτη.}}"
 
 #. placeholder {0}: wrong.length
-#: src/mapconv/useWrongGround.ts
+#: src/mapconv/useMapFileProblems.ts
 #, fuzzy
 msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
 msgstr "{0, plural, one {# αντικείμενο που είναι στραμμένο στο πλάι μπλοκάρει λάθος έδαφος, επειδή βρίσκεται στο αρχείο χάρτη. Το Coilbox δεν μπορεί να το τοποθετήσει με Lua: {why}.} other {# αντικείμενα που είναι στραμμένα στο πλάι μπλοκάρουν λάθος έδαφος, επειδή βρίσκονται στο αρχείο χάρτη. Το Coilbox δεν μπορεί να τα τοποθετήσει με Lua: {why}.}}"
@@ -896,6 +902,12 @@ msgstr "{0, plural, one {# παιχνίδι στο ευρετήριο} other {# 
 #, fuzzy
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr "{0, plural, one {# παιχνίδι} other {# παιχνίδια}}"
+
+#. placeholder {0}: lost.length
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# geothermal vent can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place it with Lua: {why}.} other {# geothermal vents can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, one {# γεωθερμική ατμίδα μπορεί να λείπει σε ορισμένα παιχνίδια, όπως το Splinter Faction. Διαγράφουν τις ατμίδες του αρχείου χάρτη σε χάρτη με LuaGaia/main.lua. Το Coilbox δεν μπορεί να την τοποθετήσει με Lua: {why}.} other {# γεωθερμικές ατμίδες μπορεί να λείπουν σε ορισμένα παιχνίδια, όπως το Splinter Faction. Διαγράφουν τις ατμίδες του αρχείου χάρτη σε χάρτη με LuaGaia/main.lua. Το Coilbox δεν μπορεί να τις τοποθετήσει με Lua: {why}.}}"
 
 #. placeholder {0}: scenery.grass.length
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -1243,6 +1255,12 @@ msgstr "{0, plural, one {# επανάληψη ταιριάζει, {matchBytes}.}
 #, fuzzy
 msgid "{0, plural, one {# replay} other {# replays}}"
 msgstr "{0, plural, one {# επανάληψη} other {# επαναλήψεις}}"
+
+#. placeholder {0}: lost.rooms
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# room} other {# rooms}}"
+msgstr "{0, plural, one {# δωμάτιο} other {# δωμάτια}}"
 
 #. placeholder {0}: family.duplicates
 #: src/content/pages/components/MapAggregate.tsx
@@ -16643,7 +16661,7 @@ msgstr "Πιο φωτεινό"
 msgid "Brightest spot: {legend}."
 msgstr "Φωτεινότερο σημείο: {legend}."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Bring the model back"
 msgstr "Επαναφορά του μοντέλου"
@@ -17864,6 +17882,7 @@ msgstr "Κατηγορίες, χωρισμένες με κόμμα"
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 #, fuzzy
 msgid "Category"
@@ -27472,7 +27491,7 @@ msgstr "Γέμισμα του χάρτη"
 msgid "Fill the window"
 msgstr "Γέμισμα του παραθύρου"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Fill the window with this panel"
 msgstr "Γέμισμα του παραθύρου με αυτό το πάνελ"
@@ -27557,6 +27576,7 @@ msgstr "Φίλτρο εκδόσεων"
 msgid "Filter versions…"
 msgstr "Φίλτρο εκδόσεων…"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #, fuzzy
 msgid "Filters"
@@ -27568,6 +27588,7 @@ msgid "Filters and sorting"
 msgstr "Φίλτρα και ταξινόμηση"
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Filters: {filters}"
 msgstr "Φίλτρα: {filters}"
@@ -30507,12 +30528,12 @@ msgstr "Απόκρυψη του πλέγματος εδάφους"
 msgid "Hide the map's trees and rocks"
 msgstr "Απόκρυψη των δέντρων και των βράχων του χάρτη"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the parts"
 msgstr "Απόκρυψη των εξαρτημάτων"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the script"
 msgstr "Απόκρυψη του script"
@@ -30532,7 +30553,7 @@ msgstr "Απόκρυψη του πλαϊνού πάνελ"
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr "Απόκρυψη της πλαϊνής στήλης και άνοιγμά της από κουμπί μενού."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the timeline"
 msgstr "Απόκρυψη της χρονογραμμής"
@@ -32533,7 +32554,7 @@ msgstr "Μη έγκυρη αναφορά αρχείου: {reference}"
 msgid "Invalid regex: {regexError}"
 msgstr "Μη έγκυρη κανονική έκφραση: {regexError}"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Inventory"
 msgstr "Απόθεμα"
@@ -44655,6 +44676,7 @@ msgstr "το blob εξαρτημάτων δεν ξεκινά με την ανα�
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr "το blob εξαρτημάτων είναι έκδοση {version}, αυτή η έκδοση κατανοεί {supported}"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 #, fuzzy
 msgid "Parts pack"
@@ -51663,7 +51685,7 @@ msgid "script"
 msgstr "script"
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Script"
 msgstr "Script"
@@ -53935,7 +53957,7 @@ msgstr "Εμφάνιση των δέντρων και των βράχων του
 msgid "Show the nanoframe"
 msgstr "Εμφάνιση του νανοσκελετού"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the parts"
 msgstr "Εμφάνιση των εξαρτημάτων"
@@ -53945,7 +53967,7 @@ msgstr "Εμφάνιση των εξαρτημάτων"
 msgid "Show the player's name"
 msgstr "Εμφάνιση του ονόματος του παίκτη"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the script"
 msgstr "Εμφάνιση του script"
@@ -53964,7 +53986,7 @@ msgstr "Εμφάνιση του πλαϊνού πλαισίου"
 msgid "Show the texture"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the timeline"
 msgstr "Εμφάνιση της χρονογραμμής"
@@ -62366,6 +62388,11 @@ msgstr "Δεν είναι κρυφή μνήμη. Καθεμία φεύγει ό�
 msgid "They can join this room and chat. They cannot start the game, because the room gives everybody in it {announced}, which nothing outside your network can dial."
 msgstr "Μπορούν να μπουν σε αυτή την αίθουσα και να συνομιλήσουν. Δεν μπορούν να ξεκινήσουν το παιχνίδι, επειδή η αίθουσα δίνει σε όλους {announced}, στο οποίο δεν μπορεί να συνδεθεί τίποτα εκτός του δικτύου σας."
 
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "they come from a features file of your own"
+msgstr "προέρχονται από δικό σας αρχείο αντικειμένων"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Thigh swing"
@@ -64300,7 +64327,7 @@ msgstr "Αυτή η μονάδα κινείται αλλά δεν ορίζει �
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr "Αυτή η μονάδα δεν έχει πια τον σκελετό πάνω στον οποίο δημιουργήθηκε, οπότε δεν μπορεί να δημιουργηθεί ξανά."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr "Αυτή η μονάδα εκτελεί το δικό της script, οπότε δεν έχει ενέργειες να δείξει. Η κίνησή της βρίσκεται στην καρτέλα Script."
@@ -64667,7 +64694,7 @@ msgid "Time: unknown"
 msgstr "Χρόνος: άγνωστος"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Timeline"
 msgstr "Χρονογραμμή"
@@ -69993,6 +70020,11 @@ msgstr "Γράφτηκαν στο {dest}: {done}."
 msgid "Wrote nothing into {dest}."
 msgstr "Δεν γράφτηκε τίποτα στο {dest}."
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Wrote some of the features as Lua"
+msgstr "Ορισμένα από τα αντικείμενα χάρτη γράφτηκαν ως Lua"
+
 #: src/play/applyTweakMutatorRoute.ts
 #, fuzzy
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
@@ -70002,11 +70034,6 @@ msgstr "Η αρχειοθήκη γράφτηκε στο {archiveDir} αλλά η
 #, fuzzy
 msgid "Wrote the features as Lua"
 msgstr "Τα αντικείμενα χάρτη γράφτηκαν ως Lua"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Wrote the features that are turned sideways as Lua"
-msgstr "Τα αντικείμενα χάρτη που είναι στραμμένα στο πλάι γράφτηκαν ως Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
