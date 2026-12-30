@@ -173,12 +173,13 @@ export function cellFault(
  *
  * `materialMap` has a layer for each state from `cellLayer` on, and in it the 16 designs of
  * that state, four to a row (`cutCells`). The ground's shader has no room for a texture of
- * their own. What a slope reaches past the side of a cell comes from other designs of the
- * same state, and the smallest mip is the mean colour of the state. So the ground stays calm
- * where a cell is smaller than a pixel.
+ * their own. The smallest mip is the mean colour of the state, so the ground stays calm where
+ * a cell is smaller than a pixel.
  *
- * A place is clamped to the middles of the outer pixels, as Compile does. The slopes are those
- * of the place before it is cut into cells, or a line would show at each cell.
+ * A place is held inside its cell by half of what a pixel of the screen covers, and by half a
+ * pixel of the picture at least, as Compile does. Closer to the side it would take in the design
+ * that lies beside it in the layer, which shows as a line where cells meet. The slopes are those
+ * of the place before it is cut into cells, or a line would show at each cell too.
  */
 export const CELL_CHUNK = `
 uniform float cellLayer;
@@ -240,7 +241,8 @@ vec3 cellColour( vec2 place, vec2 stepX, vec2 stepY ) {
   ivec4 rusty = ivec4( greaterThan( rust, ivec4( ${LIMIT} ) ) );
   int state = rusty.x | ( rusty.y << 1 ) | ( rusty.z << 2 ) | ( rusty.w << 3 );
   int design = cellDesign( at );
-  vec2 inside = clamp( place - corner, ${0.5 / CELL_SIDE}, ${1 - 0.5 / CELL_SIDE} );
+  vec2 edge = clamp( 0.5 * max( abs( stepX ), abs( stepY ) ), ${0.5 / CELL_SIDE}, 0.5 );
+  vec2 inside = clamp( place - corner, edge, 1.0 - edge );
   vec2 spot = ( vec2( design & 3, design >> 2 ) + inside ) / 4.0;
   return textureGrad( materialMap, vec3( spot, cellLayer + float( state ) ), stepX / 4.0, stepY / 4.0 ).rgb;
 }`;
