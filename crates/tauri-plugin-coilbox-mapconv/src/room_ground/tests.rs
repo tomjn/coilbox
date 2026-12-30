@@ -262,6 +262,23 @@ fn raised_ground_stands_as_high_as_solid() {
     assert!(heights[66 * SAMPLES + 73].abs() < 0.01);
 }
 
+#[test]
+fn raised_ground_with_no_area_raises_nothing() {
+    let mut rooms = empty();
+    lay(&mut rooms, FLOOR, |_, _| true);
+    let (a, b) = ((512.0, 512.0), (576.0, 512.0));
+    rooms.raised = vec![[a; 4], [a, b, a, b]];
+    assert!(over_floor(&rooms).iter().all(|height| height.abs() < 0.01));
+}
+
+#[test]
+fn a_place_on_a_diagonal_is_in_the_quarter_that_the_page_says() {
+    let quarters = [(16.0, 16.0), (48.0, 48.0), (16.0, 48.0), (48.0, 16.0)];
+    let quarters = quarters.map(|place| empty().quarter_at(place).unwrap());
+    // As `roomGround.test.ts` has them for `quarterAt`.
+    assert_eq!(quarters, [3, 2, 3, 1]);
+}
+
 /// The distance to every edge, one after the other, with what is behind the nearest.
 fn slowly(rooms: &Rooms, state: u8, place: Place) -> (f64, Vec<u8>) {
     let mut best = REACH;
@@ -596,6 +613,22 @@ fn a_change_reaches_no_further_than_an_edge_does() {
     let rows: Vec<u32> = differs.collect();
     assert!(f64::from(rows[0]) >= 768.0 - REACH);
     assert!(f64::from(*rows.last().unwrap()) <= 832.0 + REACH);
+}
+
+#[test]
+fn ground_that_is_all_holes_is_read_with_them() {
+    let clear = || image::DynamicImage::from(RgbaImage::new(8, 8));
+    let ours = Ground::written(clear());
+    assert_eq!(ours.channels, 4);
+    assert!(ours
+        .with_alpha()
+        .pixels
+        .into_vec()
+        .iter()
+        .all(|&byte| byte == 0));
+    // An author's is solid, as it is for `mapcompile`.
+    let own = Ground::new(clear()).with_alpha().pixels.into_vec();
+    assert!(own.chunks(4).all(|pixel| pixel[3] == 255));
 }
 
 #[test]

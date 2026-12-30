@@ -293,7 +293,7 @@ import {
   resizedBy,
   resizeStartRows,
 } from "../resizePlaced";
-import { placedRooms } from "../roomGround";
+import { hasLaidRooms, placedRooms } from "../roomGround";
 import {
   copiedChanges,
   mirroredChanges as mirrorChanges,
@@ -2314,7 +2314,7 @@ export default function CompilePage() {
   // Both are drawn at the size of the texture.
   const hasRules = (mapDoc.doc.featureRules?.length ?? 0) > 0;
   const { rooms } = mapDoc.doc;
-  const hasRooms = (rooms?.shapes.length ?? 0) > 0;
+  const hasRooms = hasLaidRooms(rooms);
   const laidRooms = useMemo(
     () =>
       textureInfo && docFolder
