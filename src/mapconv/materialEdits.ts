@@ -335,13 +335,14 @@ function withKeptOff(
 /** The document with what a stroke makes of its own strokes. */
 export function strokesOnto(
   doc: MapDoc,
-  { heights, painted, rulesOff, featuresOff }: NewStrokes,
+  { heights, painted, rulesOff, featuresOff, also }: NewStrokes,
 ): MapDoc {
   let next = doc;
   if (heights) next = withStrokes(next, heights);
   if (painted) next = paintWith(next, painted);
   if (rulesOff) next = withRulesOff(next, rulesOff);
   if (featuresOff) next = withKeptOff(next, "featuresOff", featuresOff);
+  if (also) next = also(next);
   return next;
 }
 

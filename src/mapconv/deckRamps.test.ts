@@ -1,0 +1,268 @@
+import { describe, expect, test } from "vitest";
+import type { DeckRamp } from "./deckRamps";
+import { type DecksJob, decks } from "./decks";
+import { NO_PAINT } from "./groundPaint";
+import { layLandforms, rampAngle } from "./landforms";
+import type { MapPoint, Ramp } from "./mapDoc";
+import {
+  areas,
+  type Heights,
+  heightsOf,
+  maxSlopeValue,
+  slopeMap,
+} from "./playability";
+import { layChanges, STEP } from "./strokeHeights";
+
+const LOW = -300;
+const HIGH = 700;
+const SIDE = 257;
+const SPAN = (SIDE - 1) * STEP;
+/** The steepest that a class with a `maxSlope` of 15 climbs, in the engine's degrees. */
+const LIMIT = maxSlopeValue(15);
+
+const mapOf = (heightAt: (x: number, z: number) => number) => {
+  const words = new Uint16Array(SIDE * SIDE);
+  for (let at = 0; at < words.length; at++) {
+    const own = heightAt((at % SIDE) * STEP, Math.floor(at / SIDE) * STEP);
+    words[at] = Math.round(((own - LOW) / (HIGH - LOW)) * 65535);
+  }
+  return heightsOf({ words, width: SIDE, height: SIDE }, LOW, HIGH);
+};
+const hill = (x: number, z: number, radius: number, high: number) => {
+  return (atX: number, atZ: number) => {
+    const away = ((atX - x) ** 2 + (atZ - z) ** 2) / radius ** 2;
+    return away < 1 ? high * (1 - away) ** 2 : 0;
+  };
+};
+const jobOf = (heights: Heights, more: Partial<DecksJob> = {}): DecksJob => ({
+  ...{ heights, tiles: null, symmetry: "none", places: [], landforms: [] },
+  ...{ step: 116, angle: 57, addRamps: true, climb: 22 },
+  materials: {
+    ...{ cover: "metal", rulesOff: new Map(), floorIsPainted: false },
+    ...{ patches: [], landforms: NO_PAINT, paint: NO_PAINT },
+  },
+  ...more,
+});
+const asLandform = (ramp: DeckRamp, n: number): Ramp => ({
+  ...{ id: `${n}`, kind: "ramp", ...ramp, side: 0, runIn: 0, runOut: 0 },
+});
+/** The ground with the decks and the ramps. */
+function built(map: Heights, more: Partial<DecksJob> = {}) {
+  const result = decks(jobOf(map, more));
+  const words = layChanges(map.words, result.moves, LOW, HIGH);
+  const bare = heightsOf({ ...map, words }, LOW, HIGH);
+  const landforms = result.ramps.map(asLandform);
+  const own = words.slice();
+  layLandforms(own, bare, { low: LOW, high: HIGH }, landforms);
+  const ground = heightsOf({ ...map, words: own }, LOW, HIGH);
+  return { ...result, bare, landforms, ground };
+}
+/** Whether a unit can drive from one place to another. */
+function drives(ground: Heights, from: MapPoint, to: MapPoint) {
+  const { slope, cellsX, cellsZ } = slopeMap(ground);
+  const free = Uint8Array.from(slope, (own) => (own <= LIMIT ? 1 : 0));
+  const { labels } = areas(free, cellsX, cellsZ);
+  const at = ({ x, z }: MapPoint) =>
+    labels[Math.floor(z / 16) * cellsX + Math.floor(x / 16)];
+  return at(from) >= 0 && at(from) === at(to);
+}
+
+/** One wide hill of three steps. */
+const HILL = mapOf((x, z) => 60 + hill(1024, 1024, 900, 420)(x, z));
+const TOP = { x: 1024, z: 1024 };
+const FOOT = { x: 100, z: 100 };
+
+describe("ramps between decks", () => {
+  test("a unit drives up to the highest deck, and not without them", () => {
+    const { bare, ground, cutOff, ramps } = built(HILL);
+    expect(ramps.length).toBeGreaterThan(0);
+    expect(cutOff).toBe(0);
+    expect(drives(bare, FOOT, TOP)).toBe(false);
+    expect(drives(ground, FOOT, TOP)).toBe(true);
+    const without = decks(jobOf(HILL, { addRamps: false }));
+    expect(without.ramps).toEqual([]);
+    expect(without.cutOff).toBeGreaterThan(0);
+  });
+
+  test("they are wide, straight up a wall and no steeper than asked", () => {
+    for (const climb of [22, 14]) {
+      const { ramps, cutOff } = built(HILL, { climb });
+      expect(cutOff).toBe(0);
+      for (const ramp of ramps) {
+        expect(ramp.width).toBeGreaterThanOrEqual(160);
+        expect(rampAngle(ramp)).toBeLessThanOrEqual(climb);
+        expect(rampAngle(ramp)).toBeGreaterThan(climb - 2);
+        const { from, to } = ramp;
+        const [far, side] = [Math.abs(to.x - from.x), Math.abs(to.z - from.z)];
+        expect(Math.min(far, side, Math.abs(far - side))).toBeLessThan(0.01);
+      }
+    }
+  });
+
+  test("a start and a metal spot stay free of them", () => {
+    const { ramps } = built(HILL);
+    const [{ from, to }] = ramps;
+    const place = { x: (from.x + to.x) / 2, z: (from.z + to.z) / 2 };
+    const next = built(HILL, { places: [place] });
+    expect(next.cutOff).toBe(0);
+    for (const one of next.ramps) {
+      const [dx, dz] = [one.to.x - one.from.x, one.to.z - one.from.z];
+      const share =
+        ((place.x - one.from.x) * dx + (place.z - one.from.z) * dz) /
+        (dx ** 2 + dz ** 2);
+      const near = Math.min(1, Math.max(0, share));
+      const away = Math.hypot(
+        place.x - one.from.x - near * dx,
+        place.z - one.from.z - near * dz,
+      );
+      expect(away).toBeGreaterThan(one.width / 2 + 48);
+    }
+  });
+
+  test("the side of a ramp stays off a start too", () => {
+    const [{ from, to, width }] = built(HILL).ramps;
+    const length = Math.hypot(to.x - from.x, to.z - from.z);
+    const [ux, uz] = [(to.x - from.x) / length, (to.z - from.z) / length];
+    let some = 0;
+    // Beside it, from close to its foot to its top.
+    for (const share of [0.3, 0.5, 0.7])
+      for (const a of [-width / 2 - 112, width / 2 + 112]) {
+        const x = Math.round(from.x + ux * length * share - uz * a);
+        const z = Math.round(from.z + uz * length * share + ux * a);
+        const { bare, ground, ramps } = built(HILL, { places: [{ x, z }] });
+        some += ramps.length;
+        for (let dz = -48; dz <= 48; dz += STEP)
+          for (let dx = -48; dx <= 48; dx += STEP) {
+            const at =
+              Math.round((z + dz) / STEP) * SIDE + Math.round((x + dx) / STEP);
+            if (ground.words[at] !== bare.words[at])
+              throw new Error(`a ramp lies on the start at ${x}, ${z}`);
+          }
+      }
+    expect(some).toBeGreaterThan(0);
+  });
+
+  test("the copies of each fit too", () => {
+    const map = mapOf((x, z) => {
+      const own = hill(500, 1000, 480, 330);
+      return 60 + own(x, z) + own(SPAN - x, z);
+    });
+    const { ramps, bare, cutOff } = built(map, { symmetry: "eastWest" });
+    expect(cutOff).toBe(0);
+    expect(ramps.length).toBeGreaterThan(0);
+    const turn = <T extends MapPoint>(end: T) => ({ ...end, x: SPAN - end.x });
+    const all = ramps.flatMap((ramp) => [
+      ramp,
+      { ...ramp, from: turn(ramp.from), to: turn(ramp.to) },
+    ]);
+    const words = bare.words.slice();
+    const range = { low: LOW, high: HIGH };
+    layLandforms(words, bare, range, all.map(asLandform));
+    const ground = heightsOf({ ...bare, words }, LOW, HIGH);
+    expect(drives(ground, FOOT, { x: 500, z: 1000 })).toBe(true);
+    expect(drives(ground, FOOT, { x: SPAN - 500, z: 1000 })).toBe(true);
+  });
+
+  test("the sides are as steep as the walls, and the way up is as wide as it says", () => {
+    const { ramps, ground, bare } = built(HILL);
+    const heightIn = ({ words }: Heights, x: number, z: number) =>
+      LOW +
+      (words[Math.round(z / STEP) * SIDE + Math.round(x / STEP)] / 65535) *
+        (HIGH - LOW);
+    const wall = 116 / Math.round(116 / Math.tan((57 * Math.PI) / 180) / STEP);
+    for (const { from, to, width } of ramps) {
+      const length = Math.hypot(to.x - from.x, to.z - from.z);
+      const [ux, uz] = [(to.x - from.x) / length, (to.z - from.z) / length];
+      const [x, z] = [(from.x + to.x) / 2, (from.z + to.z) / 2];
+      const across = (a: number, map = ground) =>
+        heightIn(map, x - uz * a, z + ux * a);
+      const middle = (from.height + to.height) / 2;
+      expect(across(width / 2)).toBeCloseTo(middle, 1);
+      expect(across(-width / 2)).toBeCloseTo(middle, 1);
+      for (const way of [-1, 1])
+        for (let n = 1; n <= 3; n++) {
+          const a = way * (width / 2 + n * STEP);
+          // It ends on the ground, which can be higher where a ramp is cut in.
+          const own = Math.min(
+            middle + n * wall,
+            Math.max(middle - n * wall, across(a, bare)),
+          );
+          expect(across(a)).toBeCloseTo(own, 1);
+        }
+    }
+  });
+
+  test("they keep off corners and off ground that is not metal", () => {
+    for (const { from, to, width } of built(HILL).ramps) {
+      const { bare } = built(HILL, { addRamps: false });
+      const length = Math.hypot(to.x - from.x, to.z - from.z);
+      const [ux, uz] = [(to.x - from.x) / length, (to.z - from.z) / length];
+      // Just inside the top and just past the foot the ground is flat for 64 more on each side.
+      for (const [end, by] of [
+        [to, 64],
+        [from, -64],
+      ] as const)
+        for (const a of [-width / 2 - 64, 0, width / 2 + 64]) {
+          const x = Math.round((end.x + ux * by - uz * a) / STEP);
+          const z = Math.round((end.z + uz * by + ux * a) / STEP);
+          const own = LOW + (bare.words[z * SIDE + x] / 65535) * (HIGH - LOW);
+          expect(own).toBeCloseTo(end.height, 1);
+        }
+    }
+  });
+
+  test("ground that is not metal stays, also under their sides", () => {
+    const map = mapOf((x, z) => 60 + hill(700, 1024, 560, 330)(x, z));
+    let some = 0;
+    for (let from = 1000; from <= 1500; from += 64) {
+      const squares = new Map<string, Uint8Array>();
+      for (let row = 0; row < 4; row++)
+        for (let column = 0; column < 4; column++)
+          squares.set(
+            `${column},${row}`,
+            new Uint8Array(128 * 128).map((_, n) =>
+              (column * 128 + (n % 128)) * 4 > from ? 255 : 0,
+            ),
+          );
+      const paint = { order: ["soil"], squares };
+      const materials = { ...jobOf(map).materials, paint };
+      const { ground, ramps } = built(map, { materials });
+      some += ramps.length;
+      const moved = ground.words.findIndex(
+        (word, at) =>
+          (at % SIDE) * STEP > from + STEP && word !== map.words[at],
+      );
+      expect(moved).toBe(-1);
+    }
+    expect(some).toBeGreaterThan(0);
+  });
+
+  test("doing it again adds none", () => {
+    const { bare, landforms } = built(HILL);
+    const again = decks(jobOf(bare, { landforms }));
+    expect(again.ramps).toEqual([]);
+    expect(again).toMatchObject({ cutOff: 0, rampsOff: 0 });
+  });
+
+  test("a wall that is slanted all round gets one too", () => {
+    // A hill that is a diamond.
+    const map = mapOf((x, z) => {
+      const away = Math.abs(x - 1024) + Math.abs(z - 1024);
+      return away < 760 ? 176 : 60;
+    });
+    const { cutOff, ground } = built(map);
+    expect(cutOff).toBe(0);
+    expect(drives(ground, FOOT, TOP)).toBe(true);
+  });
+
+  test("a deck with no room for a ramp is counted", () => {
+    // Water runs round it, too narrow for the foot of a ramp.
+    const map = mapOf((x, z) => {
+      const away = Math.max(Math.abs(x - 1024), Math.abs(z - 1024));
+      return away < 320 ? 640 : away < 832 ? -120 : 60;
+    });
+    const { ramps, cutOff } = built(map);
+    expect(ramps).toEqual([]);
+    expect(cutOff).toBe(1);
+  });
+});

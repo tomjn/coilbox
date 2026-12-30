@@ -3135,6 +3135,11 @@ msgstr "{counts}, en orden de construcción"
 msgid "{currentName} (not installed)"
 msgstr "{currentName} (no instalado)"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{cutOff, plural, one {Tanks cannot reach # deck.} other {Tanks cannot reach # decks.}}"
+msgstr "{cutOff, plural, one {Los tanques no pueden llegar a # plataforma.} other {Los tanques no pueden llegar a # plataformas.}}"
+
 #: src/content/pages/components/ReplayAwards.tsx
 #, fuzzy
 msgid "{damage} damage"
@@ -12741,6 +12746,11 @@ msgstr "Añadir puntos"
 #, fuzzy
 msgid "Add private note"
 msgstr "Añadir nota privada"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Add ramps"
+msgstr "Añadir rampas"
 
 #: src/downloads/pages/SettingsSection.tsx
 #, fuzzy
@@ -23351,6 +23361,7 @@ msgid "Defs this shape"
 msgstr "Definiciones de esta forma"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "degrees"
@@ -54126,6 +54137,11 @@ msgstr "Lado"
 msgctxt "view"
 msgid "Side"
 msgstr "Lateral"
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Side angle"
+msgstr "Ángulo lateral"
 
 #: src/campaign/media.ts
 #, fuzzy

@@ -1,8 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { mulberry32 } from "@/conquest/rng";
+import type { DeckRamp } from "./deckRamps";
 import { ANGLES, type DecksJob, decks, FIRST_ANGLE, FIRST_STEP } from "./decks";
 import { NO_PAINT, PAINT_SQUARE } from "./groundPaint";
-import type { MapPoint } from "./mapDoc";
+import type { MapPoint, Ramp } from "./mapDoc";
 import type { LaidMaterials } from "./materialsAt";
 import { symmetryCopies } from "./placedCopies";
 import { type Heights, heightsOf } from "./playability";
@@ -43,7 +44,8 @@ const elmos = ({ words, minHeight, maxHeight }: Heights) =>
   );
 const jobOf = (heights: Heights, more: Partial<DecksJob> = {}): DecksJob => ({
   ...{ heights, tiles: null, materials: METAL_GROUND, symmetry: "none" },
-  ...{ places: [], ramps: [], step: FIRST_STEP, angle: FIRST_ANGLE },
+  ...{ places: [], landforms: [], step: FIRST_STEP, angle: FIRST_ANGLE },
+  ...{ addRamps: false, climb: 22 },
   ...more,
 });
 const laid = (map: Heights, moves: Int32Array) =>
@@ -85,6 +87,10 @@ const rough: HeightAt = (x, z) =>
   lake(x, z) +
   9 * Math.sin(x / 61 + z / 97) * Math.sin(z / 73 - x / 131);
 const ROUGH = mapOf(rough);
+
+const sharp = (ramp: DeckRamp, n: number): Ramp => ({
+  ...{ id: `${n}`, kind: "ramp", ...ramp, side: 0, runIn: 0, runOut: 0 },
+});
 
 /** Many hills and hollows. */
 const BUMPS = (() => {
@@ -637,11 +643,11 @@ test("it says when most of the water is gone", () => {
 test("it counts the ramps that no longer meet the ground", () => {
   const top = rough(560, 620);
   const end = (x: number, z: number, height: number) => ({ x, z, height });
-  const ramps = [
+  const landforms = [
     // From the plain to the top of the hill as it was, and one along the plain.
     { from: end(560, 1300, 60), to: end(560, 620, top) },
     { from: end(200, 1700, 60), to: end(400, 1700, 60) },
-  ];
+  ].map((ends, n) => sharp({ ...ends, width: 160 }, n));
   const map = mapOf((x, z) => 60 + knoll(x, z));
-  expect(decks(jobOf(map, { ramps })).rampsOff).toBe(1);
+  expect(decks(jobOf(map, { landforms })).rampsOff).toBe(1);
 });

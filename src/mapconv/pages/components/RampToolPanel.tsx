@@ -74,7 +74,19 @@ export function RampToolPanel({ doc }: MapToolPanelProps) {
             <>
               <div className="flex flex-wrap gap-1">
                 {length(t`Width`, "width")}
-                {length(t`Side slope width`, "side")}
+                {ramp.bank === undefined ? (
+                  length(t`Side slope width`, "side")
+                ) : (
+                  <ToolField
+                    label={t`Side angle`}
+                    unit={t`degrees`}
+                    value={round((Math.atan(ramp.bank) * 180) / Math.PI)}
+                    onCommit={(n) => {
+                      if (n > 0 && n < 90)
+                        tool.edit({ bank: Math.tan((n * Math.PI) / 180) });
+                    }}
+                  />
+                )}
               </div>
               <div className="flex flex-wrap gap-1">
                 {length(t`Run in`, "runIn")}

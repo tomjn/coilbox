@@ -3135,6 +3135,11 @@ msgstr "{counts}, i byggerekkefølge"
 msgid "{currentName} (not installed)"
 msgstr "{currentName} (ikke installert)"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{cutOff, plural, one {Tanks cannot reach # deck.} other {Tanks cannot reach # decks.}}"
+msgstr "{cutOff, plural, one {Stridsvogner når ikke # plattform.} other {Stridsvogner når ikke # plattformer.}}"
+
 #: src/content/pages/components/ReplayAwards.tsx
 #, fuzzy
 msgid "{damage} damage"
@@ -12741,6 +12746,11 @@ msgstr "Legg til punkter"
 #, fuzzy
 msgid "Add private note"
 msgstr "Legg til privat merknad"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Add ramps"
+msgstr "Legg til ramper"
 
 #: src/downloads/pages/SettingsSection.tsx
 #, fuzzy
@@ -23351,6 +23361,7 @@ msgid "Defs this shape"
 msgstr "Definisjoner med denne formen"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "degrees"
@@ -54126,6 +54137,11 @@ msgstr "Side"
 msgctxt "view"
 msgid "Side"
 msgstr "Siden"
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Side angle"
+msgstr "Sidevinkel"
 
 #: src/campaign/media.ts
 #, fuzzy

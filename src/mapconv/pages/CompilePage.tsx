@@ -3332,6 +3332,18 @@ export default function CompilePage() {
     patches: mapDoc.doc.patches ?? NO_PATCHES,
     ...{ landforms: ownLandformPaint.current, paint: painted },
   };
+  // The 3D view stands on those heights too, and keeps the last ones while new
+  // ones are on their way. With none to keep it waits, so it never draws the
+  // unstretched heightmap first. It reads the file itself only when the heights
+  // cannot be worked out.
+  const viewHeights = useRef<Heights | null>(null);
+  const viewHeightsPending =
+    advanced.heightmap.trim() !== "" &&
+    !sourceHeights.heights &&
+    !sourceHeights.error;
+  if (!viewHeightsPending) viewHeights.current = sourceHeights.heights;
+  const [measureGame, setMeasureGame] = useState("");
+  const gameChoice = { name: measureGame, onChange: setMeasureGame };
   /** The spots that only a picture has are not known yet. */
   const readingSpots = savedSpots.length === 0 && metal.reading === true;
   const sculptTool = useSculptToolState({
@@ -3350,6 +3362,7 @@ export default function CompilePage() {
       ...(savedSpots.length > 0 ? savedSpots : metalSpots),
     ].map(({ x, z }) => ({ x, z })),
     placesReady: !readingStarts && !readingSpots,
+    game: gameChoice,
     flat: !advanced.heightmap.trim(),
     paint: {
       ...{ on: paintsAsWell, setOn: setPaintsAsWell, material: paintMaterial },
@@ -4326,18 +4339,6 @@ export default function CompilePage() {
     [metal.grid, extractorRadius, maxMetal],
   );
 
-  // The 3D view stands on those heights too, and keeps the last ones while new
-  // ones are on their way. With none to keep it waits, so it never draws the
-  // unstretched heightmap first. It reads the file itself only when the heights
-  // cannot be worked out.
-  const viewHeights = useRef<Heights | null>(null);
-  const viewHeightsPending =
-    advanced.heightmap.trim() !== "" &&
-    !sourceHeights.heights &&
-    !sourceHeights.error;
-  if (!viewHeightsPending) viewHeights.current = sourceHeights.heights;
-  const [measureGame, setMeasureGame] = useState("");
-  const gameChoice = { name: measureGame, onChange: setMeasureGame };
   const extractor = useExtractorChoice(
     gameChoice,
     tool.id === "metal" ||

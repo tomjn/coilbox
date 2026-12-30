@@ -13,6 +13,7 @@ import type { Landform, MapPoint } from "../../mapDoc";
 import type { LaidMaterials } from "../../materialsAt";
 import type { SquareOwners } from "../../tileGround";
 import { useChosenShape } from "../../useBrushShapes";
+import { useClimb } from "../../useClimb";
 import { useDecks } from "../../useDecks";
 import type { MaterialsState } from "../../useMaterials";
 import type { SculptedGround } from "../../useStrokes";
@@ -44,6 +45,7 @@ export function useSculptToolState({
   madeOf,
   places = NO_PLACES,
   placesReady = true,
+  game,
   paint,
   materials,
   active,
@@ -67,6 +69,8 @@ export function useSculptToolState({
   places?: readonly MapPoint[];
   /** Whether both have been read. */
   placesReady?: boolean;
+  /** The game whose tanks the ramps between decks are for. */
+  game: Parameters<typeof useClimb>[0];
   paint: Omit<PaintAsWell, "only" | "pictures">;
   materials: Pick<MaterialsState, "brush" | "brushError" | "pictures">;
 }): SculptToolState {
@@ -100,8 +104,12 @@ export function useSculptToolState({
     materialsReady: sculpted.paintReady && sculpted.rulesReady,
     ...{ symmetry: view.symmetry, add: sculpted.add },
   };
+  const { climb, isReading } = useClimb(game, isOpen && chosen === "decks");
   const decks = useDecks({
-    ...{ ...whole, places, placesReady, on: isOpen && chosen === "decks" },
+    ...{ ...whole, places, climb, on: isOpen && chosen === "decks" },
+    isRead: placesReady && !isReading,
+    saving: sculpted.saving,
+    map: { width: worldWidth, height: worldHeight },
   });
   // It goes from the list with the last metal of the map, and does not come back with the next.
   const isGone = chosen === "decks" && !decks.canHave;

@@ -3135,6 +3135,11 @@ msgstr "{counts}, за порядком будівництва"
 msgid "{currentName} (not installed)"
 msgstr "{currentName} (не встановлено)"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{cutOff, plural, one {Tanks cannot reach # deck.} other {Tanks cannot reach # decks.}}"
+msgstr "{cutOff, plural, one {Танки не можуть дістатися # платформи.} few {Танки не можуть дістатися # платформ.} many {Танки не можуть дістатися # платформ.} other {Танки не можуть дістатися # платформи.}}"
+
 #: src/content/pages/components/ReplayAwards.tsx
 #, fuzzy
 msgid "{damage} damage"
@@ -12741,6 +12746,11 @@ msgstr "Додати точки"
 #, fuzzy
 msgid "Add private note"
 msgstr "Додати особисту примітку"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Add ramps"
+msgstr "Додати пандуси"
 
 #: src/downloads/pages/SettingsSection.tsx
 #, fuzzy
@@ -23351,6 +23361,7 @@ msgid "Defs this shape"
 msgstr "Визначення цієї форми"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "degrees"
@@ -54126,6 +54137,11 @@ msgstr "Сторона"
 msgctxt "view"
 msgid "Side"
 msgstr "Збоку"
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Side angle"
+msgstr "Кут бічного схилу"
 
 #: src/campaign/media.ts
 #, fuzzy

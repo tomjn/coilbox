@@ -265,6 +265,25 @@ afterEach(() => {
   m.heightFile.mockClear();
 });
 
+it("shows the angle of the sides of a ramp between decks, and changes it", async () => {
+  m.doc = { landforms: [ramp({ bank: 1 })] };
+  await setup();
+  await waitFor(() => expect(m.tool?.active).toBe(true));
+  act(() => tool().onSelect("a"));
+  const angle = screen.getByRole<HTMLInputElement>("textbox", {
+    name: "Side angle",
+  });
+  expect(angle.value).toBe("45");
+  expect(
+    screen.queryByRole("textbox", { name: "Side slope width" }),
+  ).toBeNull();
+  type(angle, "90");
+  expect(m.saved).toEqual([]);
+  type(angle, "60");
+  await waitFor(() => expect(saved()?.landforms).toHaveLength(1));
+  expect(savedRamps()[0].bank).toBeCloseTo(Math.sqrt(3), 6);
+});
+
 describe("a drag", () => {
   it("on bare ground makes a ramp on the ground there, as one step", async () => {
     await setup();
