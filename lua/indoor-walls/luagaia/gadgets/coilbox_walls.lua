@@ -485,6 +485,24 @@ end
 -- height is a multiple of 8. This is still 36 then.
 local EYE = 36
 
+-- The height that counts for a unit in a line to or from it. An aircraft in a closed room
+-- flies above the walls and the doors, and still sees and shoots what a unit on the floor
+-- there does. So it counts at no more than the height of an eye.
+local function lineHeight(x, y, z)
+	if kindAt(grid, x, z) == ROOF then
+		return min(y, grid.height + EYE)
+	end
+	return y
+end
+
+-- Where a line to or from a unit starts or ends.
+local function placeOf(unitID)
+	local x, y, z = spGetUnitPosition(unitID)
+	if x then
+		return x, lineHeight(x, y + 10, z), z
+	end
+end
+
 -- The middle and the aim point of a unit as it sees them itself: to its right, up
 -- and to its front.
 local function ownPoints(unitID)
@@ -583,13 +601,13 @@ local SOON = 300
 local function seenOverWall(ally, unit, x, y, z)
 	for id, viewer in pairs(unit.flies and units or aircraft) do
 		if viewer.ally == ally then
-			local vx, vy, vz = spGetUnitPosition(id)
+			local vx, vy, vz = placeOf(id)
 			local reach = reachOf(viewer, unit)
 			if
 				vx
 				and reach > 0
 				and (vx - x) ^ 2 + (vz - z) ^ 2 <= (reach + SOON) ^ 2
-				and not inSight(grid, vx, vy + 10, vz, x, y + 10, z)
+				and not inSight(grid, vx, vy, vz, x, y, z)
 			then
 				return true
 			end
@@ -602,12 +620,12 @@ end
 local function seenByAny(ally, unit, x, y, z)
 	for id, viewer in pairs(units) do
 		if viewer.ally == ally then
-			local vx, vy, vz = spGetUnitPosition(id)
+			local vx, vy, vz = placeOf(id)
 			local reach = reachOf(viewer, unit)
 			if
 				vx
 				and (vx - x) ^ 2 + (vz - z) ^ 2 <= reach * reach
-				and inSight(grid, vx, vy + 10, vz, x, y + 10, z)
+				and inSight(grid, vx, vy, vz, x, y, z)
 			then
 				return true
 			end
@@ -627,7 +645,7 @@ end
 
 -- The gadget only takes sight away. When a team has a free line to a unit, the engine
 -- decides, because it knows about cloaks and sonar.
-local function hideOrShow(unitID, unit, x, y, z)
+local function hideOrShow(unitID, unit)
 	-- A game may hide what a transport carries in the same way.
 	if Spring.GetUnitTransporter(unitID) then
 		unit.carried = true
@@ -639,6 +657,7 @@ local function hideOrShow(unitID, unit, x, y, z)
 			show(unitID, unit, ally)
 		end
 	end
+	local x, y, z = placeOf(unitID)
 	for _, ally in ipairs(allyTeams) do
 		if ally ~= unit.ally then
 			if
@@ -721,12 +740,12 @@ local function covered(unitID, targetID, weaponDefID)
 	end
 	local known = of[targetID]
 	if known == nil then
-		local ax, ay, az = spGetUnitPosition(unitID)
-		local bx, by, bz = spGetUnitPosition(targetID)
+		local ax, ay, az = placeOf(unitID)
+		local bx, by, bz = placeOf(targetID)
 		if not ax or not bx then
 			return false
 		end
-		known = stopped(grid, ax, ay + 10, az, bx, by + 10, bz, flight) ~= nil
+		known = stopped(grid, ax, ay, az, bx, by, bz, flight) ~= nil
 		of[targetID] = known
 	end
 	return known
@@ -764,7 +783,7 @@ local function burns(attackerID, unitID, x, y, z)
 	for square, blast in pairs(units[attackerID].blasts or {}) do
 		if now - blast.frame > BURNS then
 			units[attackerID].blasts[square] = nil
-		elseif hurts(grid, blast.shot, blast.x, blast.y, blast.z, x, y + 10, z) then
+		elseif hurts(grid, blast.shot, blast.x, blast.y, blast.z, x, y, z) then
 			return true
 		end
 	end
@@ -792,6 +811,9 @@ function gadget:ProjectileCreated(id, ownerID, weaponDefID)
 		local reach = (Spring.GetUnitRadius(ownerID) or 0) + 100
 		if ox and (ox - x) ^ 2 + (oz - z) ^ 2 < reach * reach then
 			x, y, z = ox, max(oy + 10, min(y, oy + 40)), oz
+			if owner.flies then
+				y = lineHeight(x, y, z)
+			end
 		end
 	end
 	local flight = owner and flightFrom(ownerID, weaponDefID) or flights[weaponDefID]
@@ -807,8 +829,7 @@ function gadget:ProjectileCreated(id, ownerID, weaponDefID)
 	if kind == 103 then -- "g", a place
 		tx, ty, tz = target[1], target[2], target[3]
 	elseif kind == 117 then -- "u", a unit
-		tx, ty, tz = spGetUnitPosition(target)
-		ty = ty and ty + 10
+		tx, ty, tz = placeOf(target)
 	elseif kind == 102 then -- "f", a feature
 		tx, ty, tz = Spring.GetFeaturePosition(target)
 	end
@@ -830,9 +851,9 @@ function gadget:Explosion(weaponDefID, x, y, z, ownerID, projectileID)
 	local shot = isProjectile(projectileID) and shots[projectileID] or nil
 	local owner = ownerID and units[ownerID]
 	if not shot and owner and not isDeath(weaponDefID, owner.def) then
-		local ox, oy, oz = spGetUnitPosition(ownerID)
+		local ox, oy, oz = placeOf(ownerID)
 		if ox then
-			shot = { x = ox, y = oy + 10, z = oz, flight = flights[weaponDefID] }
+			shot = { x = ox, y = oy, z = oz, flight = flights[weaponDefID] }
 		end
 	end
 	local blast = { x = x, y = y, z = z, shot = shot, frame = Spring.GetGameFrame(), owner = ownerID }
@@ -858,7 +879,7 @@ function gadget:UnitDamaged(unitID, _, _, damage, paralyzer, weaponDefID, projec
 	if not parts.damage or damage <= 0 then
 		return
 	end
-	local x, y, z = spGetUnitPosition(unitID)
+	local x, y, z = placeOf(unitID)
 	if not x then
 		return
 	end
@@ -882,7 +903,7 @@ function gadget:UnitDamaged(unitID, _, _, damage, paralyzer, weaponDefID, projec
 	if noWeapon then
 		free = burns(attackerID, unitID, x, y, z)
 	elseif blast then
-		free = hurts(grid, blast.shot, blast.x, blast.y, blast.z, x, y + 10, z)
+		free = hurts(grid, blast.shot, blast.x, blast.y, blast.z, x, y, z)
 	elseif named then
 		free = not covered(attackerID, unitID, nil)
 	end
@@ -1016,8 +1037,7 @@ end
 
 local function sweepUnit(unitID)
 	local unit = units[unitID]
-	local x, y, z = spGetUnitPosition(unitID)
-	if not x then
+	if not spGetUnitPosition(unitID) then
 		return
 	end
 	-- What is still being built sees nothing.
@@ -1027,7 +1047,7 @@ local function sweepUnit(unitID)
 	if parts.eyes then
 		lowerEye(unitID, unit)
 	end
-	hideOrShow(unitID, unit, x, y, z)
+	hideOrShow(unitID, unit)
 	if unit.weapons then
 		if parts.targets then
 			dropTargets(unitID, unit)

@@ -675,8 +675,14 @@ do
 	local rows = {
 		{ "to a unit in the same room", { GUNSHIP, 200, LOW, 200 }, { BOT, 350, 400, 350 }, true, true },
 		{ "to an aircraft in the same room", { GUNSHIP, 200, LOW, 200 }, { GUNSHIP, 350, LOW, 350 }, true, true },
-		{ "through a door and under its top", { GUNSHIP, 200, LOW, 256 }, { BOT, 700, 400, 256 }, true, true },
-		{ "through a door and over its top", { GUNSHIP, 480, LOW, 256 }, { BOT, 800, 400, 256 }, false, false },
+		{ "through a door", { GUNSHIP, 200, LOW, 256 }, { BOT, 700, 400, 256 }, true, true },
+		{ "through a door right beside it", { GUNSHIP, 480, LOW, 256 }, { BOT, 800, 400, 256 }, true, true },
+		{ "from a bot through a door", { BOT, 700, 400, 256 }, { GUNSHIP, 200, LOW, 256 }, true, true },
+		{ "from a bot through a door right beside it", { BOT, 800, 400, 256 }, { GUNSHIP, 480, LOW, 256 }, true, true },
+		{ "between aircraft through a door", { GUNSHIP, 200, LOW, 256 }, { GUNSHIP, 700, LOW, 256 }, true, true },
+		{ "between aircraft beside a door", { GUNSHIP, 490, LOW, 256 }, { GUNSHIP, 534, LOW, 256 }, true, true },
+		{ "between aircraft at a shut door", { GUNSHIP, 200, LOW, 256 }, { GUNSHIP, 700, LOW, 256 }, false, false, "shut" },
+		{ "from a bot at a shut door", { BOT, 700, 400, 256 }, { GUNSHIP, 200, LOW, 256 }, false, false, "shut" },
 		{ "through a shut door", { GUNSHIP, 200, LOW, 256 }, { BOT, 700, 400, 256 }, false, false, "shut" },
 		{ "through a barrier", { GUNSHIP, 200, LOW, 256 }, { BOT, 700, 400, 256 }, false, true, "barrier" },
 		{ "from a room to the land", { GUNSHIP, 256, LOW, 200 }, { BOT, 256, 400, 30 }, false, false },
@@ -686,6 +692,9 @@ do
 		{ "from outside to a unit in a room", { GUNSHIP, 256, SKY, 30 }, { BOT, 256, 400, 200 }, false, false },
 		{ "from outside to an aircraft in a room", { GUNSHIP, 256, SKY, 30 }, { GUNSHIP, 256, LOW, 200 }, false, false },
 		{ "from outside in by the open side", { GUNSHIP, 768, SKY, 560 }, { BOT, 768, 400, 300 }, false, false },
+		{ "from outside in by the open side to an aircraft", { GUNSHIP, 768, SKY, 560 }, { GUNSHIP, 768, LOW, 300 }, false, false },
+		{ "and back out", { GUNSHIP, 768, LOW, 300 }, { GUNSHIP, 768, SKY, 560 }, false, false },
+		{ "from low outside in by the open side", { GUNSHIP, 768, 440, 560 }, { GUNSHIP, 768, LOW, 300 }, true, true },
 		{ "from outside to the land behind", { GUNSHIP, 256, SKY, 30 }, { BOT, 256, 400, 540 }, false, false },
 		{ "from outside to an aircraft outside", { GUNSHIP, 256, SKY, 30 }, { GUNSHIP, 256, SKY, 540 }, true, true },
 		-- The same from the ground.
@@ -713,6 +722,13 @@ do
 		w.units[2].health = 900
 		w.gadget:UnitDamaged(2, to[1], 1, 100, false, 1, 51, 1)
 		check(what .. ": it hurts", w.units[2].health == 900, shoots)
+		w.gadget:Explosion(1, to[2], to[3], to[4], 1, -1)
+		w.units[2].health = 900
+		w.gadget:UnitDamaged(2, to[1], 1, 100, false, 1, -1, 1)
+		check(what .. ": so does a beam", w.units[2].health == 900, shoots)
+		w.units[2].health = 900
+		w.gadget:UnitDamaged(2, to[1], 1, 100, false, -1, -1, 1)
+		check(what .. ": and what burns after it", w.units[2].health == 900, shoots)
 		w.sweep()
 		w.sweep()
 		check(what .. ": it is seen", w.seen(2, 0), sees)
@@ -1130,6 +1146,20 @@ do
 	w.sweep()
 	w.sweep()
 	check("an aircraft with no wall between hides nothing", w.masks["1/1"], nil)
+end
+
+do
+	-- One aircraft beside an open door, and another of its team behind the wall.
+	local w = newWorld(data(16, 9, rooms, { DOOR }))
+	w.add(1, 1, 0, 800, 256)
+	w.add(2, 4, 1, 480, 256, { y = LOW })
+	w.add(3, 4, 1, 800, 20, { y = SKY })
+	w.sweep()
+	w.sweep()
+	check("an aircraft beside a door sees through it for its team", w.seen(1, 1), true)
+	w.ask("door", "hall", "shut")
+	w.sweep()
+	check("until the door shuts", w.seen(1, 1), false)
 end
 
 do
