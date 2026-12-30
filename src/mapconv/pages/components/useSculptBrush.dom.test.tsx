@@ -232,6 +232,20 @@ describe("Deck", () => {
     }
   });
 
+  it("has walls at the angle with Level, whatever the step", () => {
+    // Raise with a step of 10 has a wall that is one sample wide, which is 51 degrees.
+    const deck = { step: 10, angle: 30 };
+    const { send, moved } = mount({
+      ...{ ...DECK, deck, way: "level", levelHeight: 40 },
+    });
+    send("pointerdown", 512, 512);
+    send("pointerup", 512, 512);
+    const fall = Math.tan(Math.PI / 6);
+    expect(moved(640, 512)).toBeCloseTo(40, 1);
+    expect(moved(664, 512)).toBeCloseTo(40 - 24 * fall, 1);
+    expect(moved(688, 512)).toBeCloseTo(40 - 48 * fall, 1);
+  });
+
   it("makes the same ground of a drag, whichever way and at whatever speed", () => {
     const drag = (places: [number, number][]) => {
       const { send, onStroke, ground } = mount(DECK);
@@ -255,6 +269,14 @@ describe("Deck", () => {
         [763, 512],
       ]),
     ).toEqual(once);
+    // At a slant, where the way is in each second cell for 12 elmos only.
+    const slanted = Array.from({ length: 40 }, (_, n): [number, number] => [
+      250 + n * 13,
+      238 + n * 13,
+    ]);
+    const both = drag([slanted[0], slanted[39]]);
+    expect(drag(slanted)).toEqual(both);
+    expect(drag(slanted.toReversed())).toEqual(both);
   });
 
   it("is on the cells of the other side too", () => {

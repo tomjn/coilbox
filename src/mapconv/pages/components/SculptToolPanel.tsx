@@ -219,7 +219,11 @@ export function SculptToolPanel({ doc }: MapToolPanelProps) {
             value={tool.shape}
             onChange={tool.setShape}
           />
-          <BrushSizeFields {...tool} isAtOnce={tool.shape.shape === "deck"} />
+          <BrushSizeFields
+            {...tool}
+            // Deck works at once, and only its paint has a strength.
+            hasStrength={tool.shape.shape !== "deck" || tool.paint.on}
+          />
           {tool.shape.shape === "deck" && (
             <DeckFields hasStep={tool.way !== "level"} />
           )}

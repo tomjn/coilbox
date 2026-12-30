@@ -28,6 +28,7 @@ import {
   heightOn,
   PER_ELMO,
   SQUARE,
+  STEP,
   Stroke,
   type StrokeMoves,
 } from "../../strokeHeights";
@@ -214,7 +215,11 @@ export function useSculptBrush(opts: SculptBrush): void {
       const places = brushPlaces(square, symmetry, worldWidth, worldHeight);
       // A copy at an angle to the grid goes to the cells nearest to it.
       const squares = places.map((place) => deckSquare(place, radius));
-      const fall = fallOf(deck.step, deck.angle);
+      // Level goes from any height to any other, so there is no step for a wall to fit.
+      const fall =
+        way === "level"
+          ? STEP * Math.tan((deck.angle * Math.PI) / 180)
+          : fallOf(deck.step, deck.angle);
       const ways = { up: way !== "lower", down: way !== "raise" };
       for (const rect of stroke.deck(squares, target, fall, ways))
         addRect(moved, rect);

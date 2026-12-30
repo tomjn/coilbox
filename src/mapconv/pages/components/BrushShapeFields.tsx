@@ -265,14 +265,13 @@ export function BrushSizeFields({
   setRadius,
   strength,
   setStrength,
-  isAtOnce = false,
+  hasStrength = true,
 }: {
   radius: number;
   setRadius: (radius: number) => void;
   strength: number;
   setStrength: (strength: number) => void;
-  /** Whether it works at once, so that it has no strength. */
-  isAtOnce?: boolean;
+  hasStrength?: boolean;
 }) {
   const { t } = useLingui();
   return (
@@ -296,7 +295,7 @@ export function BrushSizeFields({
           />
         </div>
       </div>
-      {!isAtOnce && (
+      {hasStrength && (
         <StrengthField strength={strength} setStrength={setStrength} />
       )}
     </>

@@ -4,8 +4,8 @@
  * press, and Escape. What a stroke does is its {@link BrushWork}, which is the Sculpt tool's
  * or the Paint tool's.
  *
- * A round brush works along the way of the pointer at every frame. Any other shape is put
- * down as stamps, which `brushStamps.ts` places (issue #7355).
+ * A round brush works along the way of the pointer at every frame, and so does Deck. Any other
+ * shape is put down as stamps, which `brushStamps.ts` places (issue #7355).
  *
  * It stands down when something else took the press, as a start position's marker does.
  */

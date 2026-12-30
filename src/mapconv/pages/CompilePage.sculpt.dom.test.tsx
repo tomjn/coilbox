@@ -946,6 +946,18 @@ describe("Turn the whole map into decks", () => {
     await waitFor(() => expect(way()).not.toBeNull());
   });
 
+  it("shows the Strength of the Deck brush only for its paint", async () => {
+    m.doc = OF_METAL;
+    await setup();
+    await waitFor(() => expect(m.brush?.shape.shape).toBe("deck"));
+    const strength = () => panel().queryByRole("textbox", { name: "Strength" });
+    expect(strength()).toBeNull();
+    fireEvent.click(panel().getByRole("checkbox", { name: "Paint as well" }));
+    expect(strength()).not.toBeNull();
+    set("Strength", "40");
+    expect(m.brush?.paint?.strength).toBe(0.4);
+  });
+
   it("shows a preview without a brush, and Cancel leaves no trace", async () => {
     await withHill();
     const before = words().slice();

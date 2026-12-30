@@ -18,7 +18,7 @@ import type { LaidMaterials } from "../../materialsAt";
 import { forgetBrushShapes } from "../../useBrushShapes";
 import { BrushShapeFields } from "./BrushShapeFields";
 import { FIRST_BRUSH } from "./sculptToolContext";
-import { useSculptToolState } from "./useSculptToolState";
+import { BRUSH_SETTING, useSculptToolState } from "./useSculptToolState";
 
 vi.mock("../../useClimb", () => ({
   useClimb: () => ({ climb: 22, isReading: false }),
@@ -146,6 +146,7 @@ describe("the first shape", () => {
 
   it("is Deck on ground that is all metal, and saves nothing", () => {
     const storage = memoryStorage();
+    const save = vi.spyOn(storage, "set");
     const first = mount(storage);
     expect(shapeOf(first)).toBe("round");
     for (const cover of ["metal", "metalRibs"]) {
@@ -156,6 +157,8 @@ describe("the first shape", () => {
     expect(shapeOf(first)).toBe("round");
     first.unmount();
     expect(shapeOf(mount(storage))).toBe("round");
+    expect(save).not.toHaveBeenCalled();
+    expect(storage.get(BRUSH_SETTING)).toBeNull();
   });
 
   it("is Round where only some of the ground is metal", () => {

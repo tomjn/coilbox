@@ -27,21 +27,39 @@ export function deckSquare({ x, z }: MapPoint, radius: number): DeckSquare {
   return { x: on(x), z: on(z), half: (cells * CELL) / 2 };
 }
 
-/** The squares that a brush works on as it goes from one place to another, each once. */
+/** The squares that a brush works on as it goes from one place to another, each once. They are
+ *  those of each cell that the way crosses, so it makes no difference in how many parts it
+ *  comes. */
 export function deckSquares(
   from: MapPoint,
   to: MapPoint,
   radius: number,
 ): DeckSquare[] {
-  const way = Math.hypot(to.x - from.x, to.z - from.z);
-  const steps = Math.max(1, Math.ceil((2 * way) / CELL));
-  const squares: DeckSquare[] = [];
-  for (let n = 0; n <= steps; n++) {
-    const share = n / steps;
-    const at = {
+  const { x, z } = deckSquare(from, radius);
+  /** Where on the way the square becomes another, from 0 to 1. */
+  const turns = [0, 1];
+  for (const [start, end, middle] of [
+    [from.x, to.x, x],
+    [from.z, to.z, z],
+  ]) {
+    const way = end - start;
+    // Halfway between the middles of two squares, on from the first.
+    const next = middle + (Math.sign(way) * CELL) / 2;
+    for (let n = 0; n * CELL < Math.abs(way); n++) {
+      const turn = (next + Math.sign(way) * n * CELL - start) / way;
+      if (turn < 1) turns.push(turn);
+    }
+  }
+  turns.sort((a, b) => a - b);
+  const places = turns.slice(1).map((turn, n) => {
+    const share = (turn + turns[n]) / 2;
+    return {
       x: from.x + (to.x - from.x) * share,
       z: from.z + (to.z - from.z) * share,
     };
+  });
+  const squares: DeckSquare[] = [];
+  for (const at of [from, ...places, to]) {
     const next = deckSquare(at, radius);
     const last = squares.at(-1);
     if (last?.x !== next.x || last.z !== next.z) squares.push(next);

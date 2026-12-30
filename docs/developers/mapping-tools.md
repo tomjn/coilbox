@@ -349,14 +349,14 @@ Every shape but Round and Deck has an Angle, clockwise in degrees. The list besi
 - Random gives each stamp an angle of its own. The line on the ground shows the next one.
 - Follow the drag turns the shape along the way you drag, so Ridge makes one long crest. The ground starts to move once you have dragged for half a radius. If you press and do not drag, the shape is put down when you let go.
 
-Deck works at once, so it has no Strength, and holding the pointer longer does nothing more. The square on the ground shows what it will set. It lies on the same plates as [Decks](#decks), and its size goes to whole plates of 128 elmos.
+Deck works at once, and holding the pointer longer does nothing more. It has a Strength only while Paint as well is on, for how much of the material it lays down. The square on the ground shows what it will set. It lies on the same plates as [Decks](#decks), and its size goes to whole plates of 128 elmos.
 
 - Raise sets the ground one Step above the place where you press, and Lower one Step below it. Press on the new deck to go up another Step.
 - Level sets it to the Height.
 - Angle is how steep the walls are. Step and Angle are the same ones as for Decks.
 - A drag joins its squares into one deck, whichever way you go.
 
-A round brush works along the whole drag. Any other shape is put down as stamps, half a radius apart, so that it stays sharp. A stamp grows for as long as you hold the pointer near it.
+A round brush works along the whole drag, and Deck sets every plate that the drag crosses. Any other shape is put down as stamps, half a radius apart, so that it stays sharp. A stamp grows for as long as you hold the pointer near it.
 
 Add shape loads a shape of your own from a PNG. White is full strength, and black and transparent do nothing. The picture keeps its proportions. A shape whose white reaches the edge of its picture has a hard edge there. The shape joins the list for Sculpt and Paint in every project. Remove takes the selected one out of the list. A project keeps the strokes and not the shape, so it opens and compiles the same on a computer without it.
 
