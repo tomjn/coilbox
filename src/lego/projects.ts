@@ -18,6 +18,7 @@ import {
   legoThumbSave,
 } from "./bindings";
 
+import { indoorModules } from "./indoorModules";
 import { listedWith } from "./libraries";
 import { type LegoProject, orderedPieces, parseLegoProjectJson } from "./model";
 import type { LoadedPack } from "./pack";
@@ -416,7 +417,7 @@ export function useModules(pack: LoadedPack | null): LegoProject[] {
     () =>
       pack
         ? withStarters(
-            starterModules(pack),
+            [...starterModules(pack), ...indoorModules(pack)],
             compounds.filter((module) => listedWith(pack, module)),
           )
         : withStarters([], compounds),

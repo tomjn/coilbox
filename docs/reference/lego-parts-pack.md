@@ -32,7 +32,7 @@ A pack in `legoparts/packs/` is a library of its own when it has neither `extend
 
 Only coilbox itself can ship another library for now. A pack in the player's folder with neither field is skipped, and the Lego parts screen says why. It can extend or redraw any library, not only the first. A pack in `.coilbox/legoparts/` replaces the first library and leaves the others as they are.
 
-A unit is built from one library, chosen when the unit is created. The unit records it in `packId`, and it cannot change. A part, a shape or a compound part from another library cannot be added to it or pasted into it, because the unit's s3o names one texture. A piece with a mesh of its own can go into any unit. The generator, the built in compound parts, **Reroll** and the **Weapon** and **Build arm** buttons use the first library only.
+A unit is built from one library, chosen when the unit is created. The unit records it in `packId`, and it cannot change. A part, a shape or a compound part from another library cannot be added to it or pasted into it, because the unit's s3o names one texture. A piece with a mesh of its own can go into any unit. The generator, **Reroll** and the **Weapon** and **Build arm** buttons use the first library only. The built in compound parts of the first library are parts of units, and those of the indoor library are pieces of rooms and ships.
 
 These have to be unique over all libraries:
 

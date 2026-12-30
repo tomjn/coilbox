@@ -269,6 +269,8 @@ With **Compound parts** chosen there is a category menu beside the search box. S
 
 The Inventory lists a set of compound parts that come with the app, under a "Built in compound parts" heading above your own. There are nine: a wheel, an axle with two wheels, a turret with a barrel and a muzzle flare, a leg, a pair of legs, a build arm, a hull section, a long hull section and a deck plate. Each one has its roles, joins, mount, category and tags set, and carries the presets that drive it: **Wheels turning** for the wheels, **Walk, two legs** for the legs, **Turret sweep** and **Recoil on firing** for the turret, and **Aim while building** and **Nano from the nozzle** for the arm. The turret and the build arm are the same pieces the Weapon and Build arm buttons add.
 
+With the indoor library, the list has 129 pieces of rooms and ships in place of those nine: wall bays, deck edges, hull sides, doors, props, floor plates, roof parts, the outside of ships, and what stands round metal spots and vents. [Change the library of indoor and starship parts](indoor-library.md#the-pieces) says where they come from.
+
 A single leg is the front left one. Its walk needs a right leg too, so it is held back until the unit has one. The pair of legs brings the walk with it.
 
 You cannot rename, relabel or delete a built in compound part. Its panel has **Make my own copy** instead, which saves a copy among your own compound parts with a new id and a name like "Wheel copy", and opens the copy in the panel. The copy is yours to change.
