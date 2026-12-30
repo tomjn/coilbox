@@ -27,7 +27,7 @@ import {
   stateAt,
   thinSolid,
 } from "./roomGrid";
-import { outlineOf, SQUARE, STEP } from "./roomShapes";
+import { isSound, outlineOf, SQUARE, STEP } from "./roomShapes";
 
 type Pair = [number, number];
 
@@ -804,6 +804,67 @@ describe("doors", () => {
       expect(lay(passage, ...over).grid.doors[0].trouble).toBe(trouble);
     },
   );
+
+  it("stands across a hall that crosses itself, and is loose where it does", () => {
+    const loop = hall(
+      "h",
+      [
+        [2, 6],
+        [10, 6],
+        [10, 12],
+        [6, 12],
+        [6, 2],
+      ],
+      {
+        border: SQUARE,
+        doors: [
+          door({ id: "west", at: 4 }),
+          door({ id: "south", from: "c4", at: 6 }),
+          door({ id: "crossing", at: 8 }),
+        ],
+      },
+    );
+    expect(isSound(loop)).toBe(true);
+    const { grid, chains } = lay(loop);
+    expect(grid.doors.map(({ id, trouble }) => [id, trouble])).toEqual([
+      ["west", undefined],
+      ["south", undefined],
+      ["crossing", "loose"],
+    ]);
+    // The solid that it goes round has the right side of each stretch on it.
+    const round = chains.find((one) => placesOf(one).includes("9,7 7,7"));
+    const sides = round?.runs.flatMap(({ sides }) => sides) ?? [];
+    expect(sides.map(({ from, on, steps }) => [from, on, steps])).toEqual(
+      expect.arrayContaining([
+        ["c1", "right", 4],
+        ["c2", "right", 8],
+        ["c3", "right", 4],
+        ["c4", "right", 8],
+      ]),
+    );
+    expect(sides).toHaveLength(4);
+  });
+
+  it("has no side off the grid to be on", () => {
+    const own = box("a", [2, 2, 8, 8], { doors: [door({ id: "a", at: 6 })] });
+    const across = hall(
+      "h",
+      [
+        [2, 11],
+        [8, 11],
+      ],
+      { doors: [door({ id: "h", at: 6 })] },
+    );
+    expect(lay(own, across).grid.lostDoors).toEqual([]);
+    const aside = <T extends MapPoint>(all: T[]) =>
+      all.map((one) => ({ ...one, z: one.z + SQUARE / 4 }));
+    const { grid } = lay(
+      { ...own, corners: aside(own.corners) },
+      { ...across, points: aside(across.points) },
+    );
+    expect([grid.doors, grid.lostDoors]).toEqual([[], ["a", "h"]]);
+    expect(at(grid, 5, 5.2)).toBe(FLOOR);
+  });
 
   it("names a door whose side is gone", () => {
     const { grid } = lay(room1([door({ from: "c9" })]));

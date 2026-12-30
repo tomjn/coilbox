@@ -71,6 +71,27 @@ export function directionOf(from: MapPoint, to: MapPoint): MapPoint | null {
     : null;
 }
 
+/** Whether a place is a corner or the middle of a square. */
+export const isOnGrid = ({ x, z }: MapPoint) =>
+  Number.isInteger(x / STEP) &&
+  Number.isInteger(z / STEP) &&
+  Number.isInteger((x + z) / SQUARE);
+
+/** Whether a side from one place to another runs along the lines of the grid. */
+function isGridSide(from: MapPoint, to: MapPoint): boolean {
+  const dir = directionOf(from, to);
+  if (!dir || !isOnGrid(from) || !isOnGrid(to)) return false;
+  return (
+    isSlanted(dir) || Number.isInteger((dir.x === 0 ? from.x : from.z) / SQUARE)
+  );
+}
+
+/** The sides that run along the lines of the grid. A door can be on no other. */
+const onGrid = (sides: Side[]) =>
+  sides.filter((side) =>
+    isGridSide(placeOn(side, side.start), placeOn(side, side.end)),
+  );
+
 /** How many steps it is between two places on one line. */
 const stepsBetween = (from: MapPoint, to: MapPoint) =>
   Math.max(Math.abs(to.x - from.x), Math.abs(to.z - from.z)) / STEP;
@@ -142,7 +163,7 @@ function roomOutline(room: Room): Outline {
     const end = stepsBetween(corner, corners[next]) - cuts[next] / STEP;
     if (end > start) sides.push({ from: corner.id, origin, dir, start, end });
   }
-  return { polygons: [polygon], sides };
+  return { polygons: [polygon], sides: onGrid(sides) };
 }
 
 /** What fills the corner between two stretches of a hall that is `half` wide to each side, and
@@ -237,7 +258,7 @@ function hallOutline({ points, width }: Hall): Outline {
         ...across,
       });
   }
-  return { polygons, sides };
+  return { polygons, sides: onGrid(sides) };
 }
 
 export const NO_OUTLINE: Outline = { polygons: [], sides: [] };
@@ -250,12 +271,14 @@ export function outlineOf(shape: RoomShape): Outline {
 
 /** The middle lines of a hall's stretches. */
 export const stretchesOf = ({ points }: Hall): Side[] =>
-  points.slice(1).flatMap((point, n) => {
-    const { id: from, x, z } = points[n];
-    const dir = directionOf(points[n], point);
-    const end = stepsBetween(points[n], point);
-    return dir ? [{ from, origin: { x, z }, dir, start: 0, end }] : [];
-  });
+  onGrid(
+    points.slice(1).flatMap((point, n) => {
+      const { id: from, x, z } = points[n];
+      const dir = directionOf(points[n], point);
+      const end = stepsBetween(points[n], point);
+      return dir ? [{ from, origin: { x, z }, dir, start: 0, end }] : [];
+    }),
+  );
 
 /** What a door can be on: the sides of a room, or the middle lines of a hall. */
 export const doorSides = (shape: RoomShape): Side[] =>
@@ -278,21 +301,6 @@ export const pointsOf = (shape: RoomShape): readonly MapPoint[] => {
   if (isRoom(shape)) return shape.corners;
   return isHall(shape) ? shape.points : [];
 };
-
-/** Whether a place is a corner or the middle of a square. */
-export const isOnGrid = ({ x, z }: MapPoint) =>
-  Number.isInteger(x / STEP) &&
-  Number.isInteger(z / STEP) &&
-  Number.isInteger((x + z) / SQUARE);
-
-/** Whether a side from one place to another runs along the lines of the grid. */
-function isGridSide(from: MapPoint, to: MapPoint): boolean {
-  const dir = directionOf(from, to);
-  if (!dir || !isOnGrid(from) || !isOnGrid(to)) return false;
-  return (
-    isSlanted(dir) || Number.isInteger((dir.x === 0 ? from.x : from.z) / SQUARE)
-  );
-}
 
 /** Whether two sides have a place in common. */
 function touch(a: MapPoint, b: MapPoint, c: MapPoint, d: MapPoint): boolean {
@@ -332,8 +340,9 @@ function isSimple(corners: readonly MapPoint[]): boolean {
 export const HALL_STEP = 2 * SQUARE;
 
 /**
- * Whether a shape is one that the tools may make: on the grid, with no side that crosses
- * another, and at least one square large.
+ * Whether a shape is one that the tools may make: on the grid and at least one square large. No
+ * side of a room may cross another. A hall may cross itself or come back to its start, because
+ * its stretches are bands that together are one floor. It may only not turn straight back.
  */
 export function isSound(shape: RoomShape): boolean {
   if (isHall(shape)) {

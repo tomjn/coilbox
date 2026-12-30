@@ -461,6 +461,13 @@ export interface OnSide extends SideName {
   at: number;
 }
 
+/** The nearest step of a side where a door can be saved: every second one of a straight side of a
+ *  room, so that its opening is on the grid. Adding 0 takes the sign off a negative zero. */
+function toDoorStep(shape: RoomShape, { dir }: Side, at: number) {
+  const grid = isHall(shape) || isSlanted(dir) ? 1 : 2;
+  return Math.round(at / grid) * grid + 0;
+}
+
 /** The place on the sides of a shape where a door can be that is nearest to one on the map. */
 export function nearestOnSides(
   shape: RoomShape,
@@ -476,7 +483,7 @@ export function nearestOnSides(
       from: side.from,
       ...(side.on !== undefined && { on: side.on }),
     };
-    best = { ...name, at: Math.round(at), distance };
+    best = { ...name, at: toDoorStep(shape, side, at), distance };
   }
   return best;
 }
@@ -513,7 +520,7 @@ export function movedAlong<T extends OnSide>(
   const side = now ?? (joined && named(after, joined));
   if (side) {
     const { on: _, ...rest } = thing;
-    const at = Math.round(alongOf(side, place)) + 0;
+    const at = toDoorStep(after, side, alongOf(side, place));
     if (now) return at === thing.at ? thing : { ...thing, at };
     const held = Math.min(side.end, Math.max(side.start, at));
     return { ...rest, from: side.from, at: held } as T;
@@ -538,17 +545,15 @@ function withDoorsAlong<T extends Laid>(
   return { ...after, doors };
 }
 
-/** Where on a side a door can be saved: on every second step of a straight side of a room, so
- *  that its opening is on the grid. */
+/** Where on a side a door can be saved. */
 function doorAt(shape: Laid, { from, on, at }: OnSide): OnSide | null {
   const side = doorSides(shape).find((one) => sameSide(one, { from, on }));
   if (!side) return null;
-  const grid = isHall(shape) || isSlanted(side.dir) ? 1 : 2;
   const held = Math.min(side.end, Math.max(side.start, at));
   return {
     from,
     ...(on !== undefined && { on }),
-    at: Math.round(held / grid) * grid,
+    at: toDoorStep(shape, side, held),
   };
 }
 
