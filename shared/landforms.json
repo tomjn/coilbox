@@ -7966,6 +7966,97 @@
         [30, 32, 45088],
         [32, 32, 47512]
       ]
+    },
+    {
+      "name": "the sides of a ramp with a bank, on low ground",
+      "columns": 65,
+      "rows": 33,
+      "range": [-200, 200],
+      "word": 32768,
+      "landforms": [
+        {
+          "id": "r",
+          "kind": "ramp",
+          "from": { "x": 64, "z": 128, "height": 0 },
+          "to": { "x": 264, "z": 128, "height": 100 },
+          "width": 64,
+          "side": 32,
+          "runIn": 0,
+          "runOut": 0,
+          "bank": 1.5
+        }
+      ],
+      "words": [
+        [25, 16, 43909],
+        [25, 20, 43909],
+        [25, 22, 39976],
+        [25, 25, 34078],
+        [25, 26, 32768],
+        [25, 10, 39976],
+        [32, 22, 44564],
+        [34, 22, 32768],
+        [7, 16, 32768]
+      ]
+    },
+    {
+      "name": "the sides of a ramp with a bank, cut into high ground",
+      "columns": 65,
+      "rows": 33,
+      "range": [-200, 200],
+      "word": 49151,
+      "landforms": [
+        {
+          "id": "r",
+          "kind": "ramp",
+          "from": { "x": 64, "z": 128, "height": 0 },
+          "to": { "x": 264, "z": 128, "height": 100 },
+          "width": 64,
+          "side": 32,
+          "runIn": 0,
+          "runOut": 0,
+          "bank": 1.5
+        }
+      ],
+      "words": [
+        [25, 16, 43909],
+        [25, 22, 47841],
+        [25, 23, 49151],
+        [33, 16, 49151]
+      ]
+    },
+    {
+      "name": "two ramps of a group with banks that cross",
+      "columns": 65,
+      "rows": 33,
+      "range": [-200, 200],
+      "word": 32768,
+      "landforms": [
+        {
+          "id": "a",
+          "kind": "ramp",
+          "from": { "x": 64, "z": 80, "height": 0 },
+          "to": { "x": 264, "z": 80, "height": 100 },
+          "width": 64,
+          "side": 32,
+          "runIn": 0,
+          "runOut": 0,
+          "bank": 1.5,
+          "group": "g"
+        },
+        {
+          "id": "b",
+          "kind": "ramp",
+          "from": { "x": 64, "z": 176, "height": 0 },
+          "to": { "x": 264, "z": 176, "height": 100 },
+          "width": 64,
+          "side": 32,
+          "runIn": 0,
+          "runOut": 0,
+          "bank": 1.5,
+          "group": "g"
+        }
+      ],
+      "words": [[25, 16, 39976], [25, 10, 43909]]
     }
   ],
   "amounts": [
@@ -8552,6 +8643,32 @@
         [253, 234, [0, 0]],
         [91, 245, [0, 0]],
         [208, 245, [0, 0]]
+      ]
+    },
+    {
+      "name": "the side of a ramp with a bank",
+      "order": ["sand", "soil"],
+      "landforms": [
+        {
+          "id": "r",
+          "kind": "ramp",
+          "from": { "x": 100, "z": 302, "height": 0 },
+          "to": { "x": 900, "z": 302, "height": 100 },
+          "width": 64,
+          "side": 32,
+          "runIn": 0,
+          "runOut": 0,
+          "bank": 0.5,
+          "material": "sand",
+          "sideMaterial": "soil"
+        }
+      ],
+      "values": [
+        [125, 75, [255, 0]],
+        [125, 103, [0, 255]],
+        [125, 108, [0, 255]],
+        [125, 109, [0, 0]],
+        [226, 75, [0, 0]]
       ]
     }
   ]

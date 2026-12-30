@@ -103,6 +103,10 @@ pub enum Shape {
         to: End,
         run_in: f64,
         run_out: f64,
+        /// How far the sides go down to the ground, or up to it, for each elmo past the middle.
+        /// With it they are flat walls as steep all along, and `side` does nothing.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        bank: Option<f64>,
     },
     Path {
         curved: bool,
@@ -192,10 +196,12 @@ impl Landform {
                 to,
                 run_in,
                 run_out,
+                bank,
             } => {
                 finite(&[from.x, from.z, from.height, to.x, to.z, to.height])
                     && from_0(*run_in)
                     && from_0(*run_out)
+                    && bank.is_none_or(above)
             }
             Shape::Path {
                 points,
@@ -213,6 +219,11 @@ impl Landform {
         };
         shape && above(self.width) && from_0(self.side)
     }
+}
+
+/// How far past its middle the sides of a ramp can reach.
+fn ramp_side(from: &End, to: &End, side: f64, bank: Option<f64>) -> f64 {
+    bank.map_or(side, |bank| (to.height - from.height).abs() / bank)
 }
 
 /// The share that is left `d` past the middle, where it takes `w` to reach the ground.
@@ -451,13 +462,20 @@ enum Target {
     /// So much over the ground.
     Over(f64),
     At(f64),
+    /// No lower than the first and no higher than the second.
+    Within(f64, f64),
 }
 
-impl Target {
-    fn over(self, ground: f64) -> f64 {
-        match self {
-            Target::Over(amount) => ground + amount,
-            Target::At(height) => height,
+impl Found {
+    /// The share that it has in ground of a height, and the height that it wants there.
+    fn on(&self, ground: f64) -> (f64, f64) {
+        match self.target {
+            Target::Over(amount) => (self.share, ground + amount),
+            Target::At(height) => (self.share, height),
+            Target::Within(low, high) => {
+                let height = high.min(low.max(ground));
+                (if height == ground { 0.0 } else { 1.0 }, height)
+            }
         }
     }
 }
@@ -558,6 +576,7 @@ fn reaching<'a>(
                 to,
                 run_in,
                 run_out,
+                bank,
             } => {
                 let length = distance((from.x, from.z), (to.x, to.z));
                 if !length.is_finite() {
@@ -567,7 +586,8 @@ fn reaching<'a>(
                     .then(|| {
                         let (ux, uz) = ((to.x - from.x) / length, (to.z - from.z) / length);
                         let margin = lattice.margin;
-                        let out = landform.width / 2.0 + landform.side.max(margin);
+                        let out = landform.width / 2.0
+                            + ramp_side(from, to, landform.side, *bank).max(margin);
                         let (first, last) = (-run_in.max(margin), length + run_out.max(margin));
                         let corners = [(first, -out), (last, -out), (last, out), (first, out)]
                             .map(|(s, d)| (from.x + ux * s - uz * d, from.z + uz * s + ux * d));
@@ -658,23 +678,44 @@ impl Laid<'_> {
                 to,
                 run_in,
                 run_out,
+                bank,
             } => {
                 let length = distance((from.x, from.z), (to.x, to.z));
                 let (ux, uz) = ((to.x - from.x) / length, (to.z - from.z) / length);
                 let rise = to.height - from.height;
+                let lower = from.height.min(to.height);
+                let reach = ramp_side(from, to, side, *bank);
                 for (_, (x, z)) in rect.samples() {
                     let (px, pz) = (lattice.at(x) - from.x, lattice.at(z) - from.z);
                     let s = px * ux + pz * uz;
                     let d = (px * uz - pz * ux).abs();
+                    let inside = (width / 2.0 - d).min(s).min(length - s);
+                    let height = from.height + rise * s.clamp(0.0, length) / length;
+                    let past = d - width / 2.0;
+                    if let Some(bank) = bank {
+                        if past > 0.0 && s >= 0.0 && s <= length {
+                            let drop = past * bank;
+                            // On ground as low as the lower end.
+                            let share = if height - drop > lower { 1.0 } else { 0.0 };
+                            if past <= reach || inside > -lattice.margin {
+                                let target = Target::Within(height - drop, height + drop);
+                                let found = Found {
+                                    share,
+                                    target,
+                                    inside,
+                                };
+                                visit((x, z), found);
+                            }
+                            continue;
+                        }
+                    }
                     let ends = if s < 0.0 {
                         fall(-s, *run_in)
                     } else {
                         fall(s - length, *run_out)
                     };
-                    let share = fall(d - width / 2.0, side) * ends;
-                    let inside = (width / 2.0 - d).min(s).min(length - s);
+                    let share = fall(past, if bank.is_some() { 0.0 } else { side }) * ends;
                     if counts(share, inside) {
-                        let height = from.height + rise * s.clamp(0.0, length) / length;
                         let target = Target::At(height);
                         let found = Found {
                             share,
@@ -862,7 +903,8 @@ pub(crate) fn lay(
             one.cover(one.rect, pieces, HEIGHTS, cancel, |(x, z), found| {
                 let at = z * columns + x;
                 let g = so_far(&ground, words, at);
-                ground[at] = g + (found.target.over(g) - g) * found.share;
+                let (share, target) = found.on(g);
+                ground[at] = g + (target - g) * share;
             })?;
             continue;
         }
@@ -877,9 +919,10 @@ pub(crate) fn lay(
             one.cover(one.rect, pieces, HEIGHTS, cancel, |(x, z), found| {
                 let g = so_far(&ground, words, z * columns + x);
                 let (most, sum, total) = &mut together[rect.index(x, z)];
-                *most = most.max(found.share);
-                *sum += found.share * found.target.over(g);
-                *total += found.share;
+                let (share, target) = found.on(g);
+                *most = most.max(share);
+                *sum += share * target;
+                *total += share;
             })?;
         }
         for (held, (x, z)) in rect.samples() {

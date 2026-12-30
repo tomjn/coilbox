@@ -23361,6 +23361,7 @@ msgid "Defs this shape"
 msgstr "Definiciones de esta forma"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "degrees"
@@ -54136,6 +54137,11 @@ msgstr "Lado"
 msgctxt "view"
 msgid "Side"
 msgstr "Lateral"
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Side angle"
+msgstr "Ángulo lateral"
 
 #: src/campaign/media.ts
 #, fuzzy

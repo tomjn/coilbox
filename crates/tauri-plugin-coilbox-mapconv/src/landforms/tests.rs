@@ -136,6 +136,15 @@ fn numbers_that_cannot_be_used_are_refused_by_the_name_or_the_place() {
     assert!(check(&list).unwrap_err().starts_with("Path 1 "));
     list[0].name = Some("Pfad 7".to_string());
     assert!(check(&list).unwrap_err().starts_with("Pfad 7 "));
+    let ramp = |bank: f64| {
+        let end = |x| json!({ "x": x, "z": 0, "height": x });
+        check(&read(json!([{
+            "id": "r", "kind": "ramp", "from": end(0), "to": end(100), "width": 64,
+            "side": 0, "runIn": 0, "runOut": 0, "bank": bank,
+        }])))
+    };
+    assert!(ramp(1.5).is_ok());
+    assert!(ramp(0.0).unwrap_err().starts_with("Ramp 1 "));
     let mut list = read(json!([good]));
     list[0].side = f64::INFINITY;
     assert!(laid(&list, 17, 0).is_err());

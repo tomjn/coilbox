@@ -23361,6 +23361,7 @@ msgid "Defs this shape"
 msgstr "Definitioner med den här formen"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "degrees"
@@ -54136,6 +54137,11 @@ msgstr "Sida"
 msgctxt "view"
 msgid "Side"
 msgstr "Från sidan"
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Side angle"
+msgstr "Sidovinkel"
 
 #: src/campaign/media.ts
 #, fuzzy

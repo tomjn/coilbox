@@ -18947,6 +18947,7 @@ msgid "Defs this shape"
 msgstr "Defs this shape"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 msgid "degrees"
 msgstr "degrees"
@@ -43949,6 +43950,10 @@ msgstr "Side"
 msgctxt "view"
 msgid "Side"
 msgstr "Side"
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+msgid "Side angle"
+msgstr "Side angle"
 
 #: src/campaign/media.ts
 msgid "side graphic"

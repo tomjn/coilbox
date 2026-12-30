@@ -365,6 +365,9 @@ export interface Ramp extends LandformBase {
   /** How far before `from` and after `to` it takes to reach the ground. */
   runIn: number;
   runOut: number;
+  /** How far the sides go down to the ground, or up to it, for each elmo past the middle. With
+   *  it they are flat walls as steep all along, and `side` does nothing. More than 0. */
+  bank?: number;
 }
 
 /** What a path does to the ground: adds its `amount`, brings it to its `height`, goes from
@@ -886,6 +889,7 @@ function landform(v: unknown, path: string): Landform {
       from: landformPoint(raw.from, `${path}.from`),
       to: landformPoint(raw.to, `${path}.to`),
       ...lengths(raw, path, true, "runIn", "runOut"),
+      ...(raw.bank !== undefined && lengths(raw, path, false, "bank")),
     };
   if (raw.kind !== "path") fail(`${path}.kind`, "ramp or path");
   const rough = record(raw.rough, `${path}.rough`);

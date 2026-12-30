@@ -316,11 +316,12 @@ Edges run along the plates of Metal or at 45 degrees to them. A deck is at least
 
 Add ramps puts [ramps](#ramps) between the decks, so that tanks can drive from each deck to the others. It uses as few as it can, and a deck of 768 by 768 elmos or more gets a second way up where there is room.
 
-- A ramp goes straight up a wall and is 192 elmos wide, or 160 where there is no room for more. It stands in front of the wall, or is cut into the deck. A deck that is too high for a ramp from the ground gets one from a lower deck.
+- A ramp goes straight up a wall and is 192 elmos wide, or 160 where there is no room for more. Its sides slope as the walls do. It stands in front of the wall, and is cut into the deck only where nothing else fits. The largest units can get stuck in such a slot.
+- It needs a straight piece of wall, with 64 elmos more on each side of it. A deck that is too high for a ramp from the ground can get one from a lower deck.
 - It is as steep as 22 degrees, or less if the slowest tank of the game under Playability needs that.
 - It stays off starts, metal spots, ground that is not metal, and your own ramps and paths.
 - The panel counts the decks that tanks cannot reach. A small Step, a narrow deck or a crowded map leaves less room for ramps.
-- They are ordinary ramps once you select Keep. Select the Ramp tool to move, widen or delete one.
+- They are ordinary ramps once you select Keep. Select the Ramp tool to move, widen or delete one, or to set the angle of its sides.
 
 With Mirror what I place on, every side gets the same decks and ramps. On a map whose sides differ, they are those of the side that changes most. Decks is off with a symmetry of three or more sides or at an angle of your own, because its copies do not lie on the plates.
 
@@ -383,7 +384,7 @@ A ramp is an even slope from one point of the ground to another, such as a way u
 2. Drag an end to move it, or drag the middle to move the whole ramp. The heights of the ends stay as they are.
 3. For exact values, type X, Z and Height for the Start and the End in the panel. Height is in elmos above the sea.
 
-Width is how wide the flat middle is. It has the slope that the stage shows, from end to end. Side slope width is how far beside the middle the ramp takes to reach the ground, and 0 makes a hard edge. Run in and Run out are the same before the start and after the end.
+Width is how wide the flat middle is. It has the slope that the stage shows, from end to end. Side slope width is how far beside the middle the ramp takes to reach the ground, and 0 makes a hard edge. A ramp that [Decks](#decks) made has Side angle instead, and its sides are flat walls at that angle. Run in and Run out are the same before the start and after the end.
 
 Material is what the middle is made of, such as sand for a road. Side material is for the sides, the run in and the run out. Both are None at first, and the lists have the same [materials](#materials) as Paint. A material goes with the ramp when you change it, and the ground that the ramp leaves looks as it did before. A ramp over another ramp or a path covers the materials there too, also where its own is None. [Paint](#paint) lies over them, so you can paint on a ramp.
 

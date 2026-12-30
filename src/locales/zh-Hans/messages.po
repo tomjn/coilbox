@@ -23361,6 +23361,7 @@ msgid "Defs this shape"
 msgstr "适合此形状的定义"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "degrees"
@@ -54136,6 +54137,11 @@ msgstr "边"
 msgctxt "view"
 msgid "Side"
 msgstr "侧视"
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Side angle"
+msgstr "侧面角度"
 
 #: src/campaign/media.ts
 #, fuzzy

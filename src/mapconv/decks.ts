@@ -1197,6 +1197,9 @@ export function decks(job: DecksJob): Decks {
     heightOf: (level) => clamp(levels.heightOf(level), low, high),
     ground: { ...map, words },
     climb: job.climb,
+    // As the walls fall, which take whole samples for a step.
+    bank: levels.straight / STEP,
+    still: Uint8Array.from(heldCells.high),
     add: job.addRamps,
   });
   const ramps = landforms.filter((one): one is Ramp => one.kind === "ramp");

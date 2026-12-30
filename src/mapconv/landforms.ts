@@ -245,6 +245,10 @@ export const pathReach = ({ width, side, rough, points }: Path) =>
 
 const rampLength = ({ from, to }: Ramp) => distance(from, to);
 
+/** How far past its middle the sides of a ramp can reach. */
+const rampSide = ({ from, to, side, bank }: Ramp) =>
+  bank === undefined ? side : Math.abs(to.height - from.height) / bank;
+
 /** The four corners of all that a ramp reaches, going round it. None for one whose ends are
  *  at one place. */
 export function rampCorners(
@@ -256,7 +260,7 @@ export function rampCorners(
   const length = rampLength(ramp);
   if (length === 0) return [];
   const [ux, uz] = [(to.x - from.x) / length, (to.z - from.z) / length];
-  const out = ramp.width / 2 + (middleOnly ? 0 : ramp.side);
+  const out = ramp.width / 2 + (middleOnly ? 0 : rampSide(ramp));
   const first = middleOnly ? 0 : -ramp.runIn;
   const last = length + (middleOnly ? 0 : ramp.runOut);
   return [
@@ -280,18 +284,22 @@ export type Visit = (
   inside: number,
 ) => void;
 
+/** `groundAt` is the ground under a ramp with a `bank`. Without it that is taken to lie as low as
+ *  the lower end. */
 export function visitRamp(
   ramp: Ramp,
   rect: HeightRect,
   visit: Visit,
   lattice: Lattice = HEIGHTS,
+  groundAt?: (x: number, z: number) => number,
 ) {
   const { step, first: edge, margin } = lattice;
-  const { from, to, width, side, runIn, runOut } = ramp;
+  const { from, to, width, side, runIn, runOut, bank } = ramp;
+  const lower = Math.min(from.height, to.height);
   const length = rampLength(ramp);
   const [ux, uz] = [(to.x - from.x) / length, (to.z - from.z) / length];
   const half = width / 2;
-  const out = half + Math.max(side, margin);
+  const out = half + Math.max(rampSide(ramp), margin);
   for (let z = rect.z0; z < rect.z1; z++) {
     const pz = z * step + edge - from.z;
     // The part of the row that the ramp and its sides cross, and a sample more each way. Most
@@ -309,14 +317,24 @@ export function visitRamp(
       const s = px * ux + pz * uz;
       const across = px * uz - pz * ux;
       const d = across < 0 ? -across : across;
-      const share =
-        fall(d - half, side) *
-        (s < 0 ? fall(-s, runIn) : fall(s - length, runOut));
       const inside = Math.min(half - d, s, length - s);
-      if (share <= 0 && inside <= -margin) continue;
       const along = Math.min(length, Math.max(0, s));
       const rise = to.height - from.height;
-      visit(x, z, share, from.height + (rise * along) / length, inside);
+      const own = from.height + (rise * along) / length;
+      const past = d - half;
+      if (bank !== undefined && past > 0 && s >= 0 && s <= length) {
+        const drop = past * bank;
+        const ground = groundAt ? groundAt(x, z) : lower;
+        const target = Math.min(own + drop, Math.max(own - drop, ground));
+        const share = target === ground ? 0 : 1;
+        if (share > 0 || inside > -margin) visit(x, z, share, target, inside);
+        continue;
+      }
+      const share =
+        fall(past, bank === undefined ? side : 0) *
+        (s < 0 ? fall(-s, runIn) : fall(s - length, runOut));
+      if (share <= 0 && inside <= -margin) continue;
+      visit(x, z, share, own, inside);
     }
   }
 }
@@ -546,7 +564,7 @@ export function squaresOf(landform: Landform, grid: Grid): Squares {
       });
       squaresNear(
         { from: middle(a, d), to: middle(b, c) },
-        landform.width / 2 + Math.max(landform.side, margin),
+        landform.width / 2 + Math.max(rampSide(landform), margin),
         grid,
         (square) => squares.set(square, []),
       );
@@ -635,7 +653,7 @@ export function layLandforms(
     };
     const lay = ({ landform, squares }: (typeof own)[number], visit: Visit) =>
       landform.kind === "ramp"
-        ? visitRamp(landform, part, visit)
+        ? visitRamp(landform, part, visit, HEIGHTS, groundAt)
         : visitPath(landform, squares.get(square) ?? [], part, groundAt, visit);
     const done = new Set<string>();
     for (const one of own) {

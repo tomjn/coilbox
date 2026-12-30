@@ -79,8 +79,7 @@ export function withLandforms(
   });
 }
 
-/** The document with ramps between its decks (issue #7467), each with its copies. Their sides
- *  are sharp, and they are as the ground is but for their shape. */
+/** The document with ramps between its decks (issue #7467), each with its copies. */
 export const withDeckRamps = (
   doc: MapDoc,
   ramps: readonly DeckRamp[],
@@ -351,7 +350,7 @@ const held = (at: number, side: number) => Math.min(side, Math.max(0, at));
 
 /** What can be changed about a ramp. */
 export type RampChange = Partial<
-  Pick<Ramp, "from" | "to" | "width" | "side" | "runIn" | "runOut">
+  Pick<Ramp, "from" | "to" | "width" | "side" | "runIn" | "runOut" | "bank">
 >;
 
 /** The ramp with a change. An end that is moved is held to the map. */

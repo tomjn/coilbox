@@ -119,6 +119,29 @@ describe("ramps between decks", () => {
     }
   });
 
+  test("the side of a ramp stays off a start too", () => {
+    const [{ from, to, width }] = built(HILL).ramps;
+    const length = Math.hypot(to.x - from.x, to.z - from.z);
+    const [ux, uz] = [(to.x - from.x) / length, (to.z - from.z) / length];
+    let some = 0;
+    // Beside it, from close to its foot to its top.
+    for (const share of [0.3, 0.5, 0.7])
+      for (const a of [-width / 2 - 112, width / 2 + 112]) {
+        const x = Math.round(from.x + ux * length * share - uz * a);
+        const z = Math.round(from.z + uz * length * share + ux * a);
+        const { bare, ground, ramps } = built(HILL, { places: [{ x, z }] });
+        some += ramps.length;
+        for (let dz = -48; dz <= 48; dz += STEP)
+          for (let dx = -48; dx <= 48; dx += STEP) {
+            const at =
+              Math.round((z + dz) / STEP) * SIDE + Math.round((x + dx) / STEP);
+            if (ground.words[at] !== bare.words[at])
+              throw new Error(`a ramp lies on the start at ${x}, ${z}`);
+          }
+      }
+    expect(some).toBeGreaterThan(0);
+  });
+
   test("the copies of each fit too", () => {
     const map = mapOf((x, z) => {
       const own = hill(500, 1000, 480, 330);
@@ -138,6 +161,80 @@ describe("ramps between decks", () => {
     const ground = heightsOf({ ...bare, words }, LOW, HIGH);
     expect(drives(ground, FOOT, { x: 500, z: 1000 })).toBe(true);
     expect(drives(ground, FOOT, { x: SPAN - 500, z: 1000 })).toBe(true);
+  });
+
+  test("the sides are as steep as the walls, and the way up is as wide as it says", () => {
+    const { ramps, ground, bare } = built(HILL);
+    const heightIn = ({ words }: Heights, x: number, z: number) =>
+      LOW +
+      (words[Math.round(z / STEP) * SIDE + Math.round(x / STEP)] / 65535) *
+        (HIGH - LOW);
+    const wall = 116 / Math.round(116 / Math.tan((57 * Math.PI) / 180) / STEP);
+    for (const { from, to, width } of ramps) {
+      const length = Math.hypot(to.x - from.x, to.z - from.z);
+      const [ux, uz] = [(to.x - from.x) / length, (to.z - from.z) / length];
+      const [x, z] = [(from.x + to.x) / 2, (from.z + to.z) / 2];
+      const across = (a: number, map = ground) =>
+        heightIn(map, x - uz * a, z + ux * a);
+      const middle = (from.height + to.height) / 2;
+      expect(across(width / 2)).toBeCloseTo(middle, 1);
+      expect(across(-width / 2)).toBeCloseTo(middle, 1);
+      for (const way of [-1, 1])
+        for (let n = 1; n <= 3; n++) {
+          const a = way * (width / 2 + n * STEP);
+          // It ends on the ground, which can be higher where a ramp is cut in.
+          const own = Math.min(
+            middle + n * wall,
+            Math.max(middle - n * wall, across(a, bare)),
+          );
+          expect(across(a)).toBeCloseTo(own, 1);
+        }
+    }
+  });
+
+  test("they keep off corners and off ground that is not metal", () => {
+    for (const { from, to, width } of built(HILL).ramps) {
+      const { bare } = built(HILL, { addRamps: false });
+      const length = Math.hypot(to.x - from.x, to.z - from.z);
+      const [ux, uz] = [(to.x - from.x) / length, (to.z - from.z) / length];
+      // Just inside the top and just past the foot the ground is flat for 64 more on each side.
+      for (const [end, by] of [
+        [to, 64],
+        [from, -64],
+      ] as const)
+        for (const a of [-width / 2 - 64, 0, width / 2 + 64]) {
+          const x = Math.round((end.x + ux * by - uz * a) / STEP);
+          const z = Math.round((end.z + uz * by + ux * a) / STEP);
+          const own = LOW + (bare.words[z * SIDE + x] / 65535) * (HIGH - LOW);
+          expect(own).toBeCloseTo(end.height, 1);
+        }
+    }
+  });
+
+  test("ground that is not metal stays, also under their sides", () => {
+    const map = mapOf((x, z) => 60 + hill(700, 1024, 560, 330)(x, z));
+    let some = 0;
+    for (let from = 1000; from <= 1500; from += 64) {
+      const squares = new Map<string, Uint8Array>();
+      for (let row = 0; row < 4; row++)
+        for (let column = 0; column < 4; column++)
+          squares.set(
+            `${column},${row}`,
+            new Uint8Array(128 * 128).map((_, n) =>
+              (column * 128 + (n % 128)) * 4 > from ? 255 : 0,
+            ),
+          );
+      const paint = { order: ["soil"], squares };
+      const materials = { ...jobOf(map).materials, paint };
+      const { ground, ramps } = built(map, { materials });
+      some += ramps.length;
+      const moved = ground.words.findIndex(
+        (word, at) =>
+          (at % SIDE) * STEP > from + STEP && word !== map.words[at],
+      );
+      expect(moved).toBe(-1);
+    }
+    expect(some).toBeGreaterThan(0);
   });
 
   test("doing it again adds none", () => {

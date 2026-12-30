@@ -26,11 +26,16 @@ const CELL = 128;
 /** The side of a cell of the engine's slope map. */
 const SLOPE_CELL = 2 * STEP;
 
-/** How wide a ramp is, how much flat ground is past its top and its foot, and how far apart
- *  places for it are tried. The second is for decks that the first cannot reach. */
+/** How wide a ramp is, how much flat ground is past its top and its foot, how far apart places
+ *  for it are tried, how much straight wall there is to each side of it in steps of
+ *  {@link SIDES}, and whether it can be cut into the deck. Each is for decks that those before it
+ *  cannot reach. Closer to a corner a ramp would cut that. In a slot the largest units get stuck. */
 const SIZES = [
-  { width: 192, landing: 128, tried: 64 },
-  { width: 160, landing: 96, tried: 32 },
+  { width: 192, landing: 128, tried: 64, room: 2, isCut: false },
+  { width: 192, landing: 128, tried: 64, room: 1, isCut: false },
+  { width: 160, landing: 96, tried: 32, room: 1, isCut: false },
+  { width: 192, landing: 128, tried: 64, room: 1, isCut: true },
+  { width: 160, landing: 96, tried: 32, room: 1, isCut: true },
 ];
 type Size = (typeof SIZES)[number];
 /** This far past the end of a ramp a wide unit stands clear of it. */
@@ -49,12 +54,14 @@ const NO_RAMP = 1;
 const NOTHING = 2;
 
 /** One ramp, without its copies. */
-export type DeckRamp = Pick<Ramp, "from" | "to" | "width">;
+export type DeckRamp = Pick<Ramp, "from" | "to" | "width" | "bank">;
 
 export interface RampJob {
   cells: DeckCells;
   /** Which cells are of other ground. */
   held: Uint8Array;
+  /** Which are of it in part too. */
+  still: Uint8Array;
   heightOf: (level: number) => number;
   /** The ground as decks, without ramps and paths. */
   ground: Heights;
@@ -65,6 +72,8 @@ export interface RampJob {
   symmetry: Symmetry;
   /** The steepest that the slowest tank climbs, in degrees. */
   climb: number;
+  /** What the sides of a ramp fall for each elmo, as the walls of the decks do. */
+  bank: number;
   /** Whether ramps are wanted. Without them only the decks that are cut off are counted. */
   add: boolean;
   /** More than rounding can change a height, in elmos. */
@@ -76,8 +85,6 @@ interface Choice {
   ramp: DeckRamp;
   isSlanted: boolean;
   length: number;
-  /** How much more room there is to its sides, in steps of {@link SIDES}. */
-  room: number;
   /** How far its top is into the deck. */
   into: number;
   /** How far it is from the middle of the map, for two that are alike in all else. */
@@ -198,9 +205,41 @@ function wallsOf({ cells, held }: RampJob, tried: number) {
   return walls;
 }
 
+type HeightAt = (at: MapPoint) => number;
+/** The height of the sample nearest to a place, and NaN off the map. */
+const heightIn =
+  ({ words, width, height, minHeight: low, maxHeight: high }: Heights) =>
+  ({ x, z }: MapPoint): number => {
+    const [column, row] = [Math.round(x / STEP), Math.round(z / STEP)];
+    if (column < 0 || row < 0 || column >= width || row >= height)
+      return Number.NaN;
+    return low + (words[row * width + column] / 65535) * (high - low);
+  };
+
+/** The places on the sides of a ramp where they change the ground, with how high that is. */
+function* sidesOf(
+  { from, to, width, bank }: DeckRamp,
+  heightAt: HeightAt,
+): Generator<{ at: MapPoint; own: number }> {
+  if (bank === undefined) return;
+  const length = apart(from, to);
+  const [ux, uz] = [(to.x - from.x) / length, (to.z - from.z) / length];
+  const reach = Math.abs(to.height - from.height) / bank;
+  for (let s = 0; s <= length; s += SLOPE_CELL) {
+    const height = from.height + ((to.height - from.height) * s) / length;
+    for (let past = STEP; past < reach; past += SLOPE_CELL)
+      for (const way of [-1, 1]) {
+        const a = way * (width / 2 + past);
+        const at = { x: from.x + ux * s - uz * a, z: from.z + uz * s + ux * a };
+        const own = heightAt(at);
+        if (Math.abs(own - height) > past * bank) yield { at, own };
+      }
+  }
+}
+
 /** The ground that no ramp may touch, by the slope cell. */
-function takenBy(job: RampJob) {
-  const { ground, held, cells, places, landforms } = job;
+function takenBy(job: RampJob, heightAt: HeightAt) {
+  const { ground, still, cells, places, landforms } = job;
   const across = (ground.width - 1) / 2;
   const down = (ground.height - 1) / 2;
   /** 0, {@link NO_RAMP} or {@link NOTHING}. */
@@ -209,7 +248,7 @@ function takenBy(job: RampJob) {
   for (let at = 0; at < taken.length; at++) {
     const x = Math.floor((at % across) / perCell);
     const z = Math.floor(Math.floor(at / across) / perCell);
-    taken[at] = held[z * cells.across + x] ? NO_RAMP : 0;
+    taken[at] = still[z * cells.across + x] ? NO_RAMP : 0;
   }
   const cellOf = ({ x, z }: MapPoint) => {
     const [column, row] = [
@@ -235,12 +274,17 @@ function takenBy(job: RampJob) {
     }
   };
   for (const place of places) takeLine(place, place, APART, NO_RAMP);
-  const takeRamp = ({ from, to, width }: DeckRamp) => {
-    takeLine(from, to, width / 2 + APART, NOTHING);
+  const takeRamp = (ramp: DeckRamp, side = 0) => {
+    const { from, to, width } = ramp;
+    takeLine(from, to, width / 2 + side + APART, NOTHING);
+    for (const { at } of sidesOf(ramp, heightAt)) {
+      const cell = cellOf(at);
+      if (cell >= 0) taken[cell] = NOTHING;
+    }
     takeLine(footOf({ from, to }), topOf({ from, to }), width / 2, NO_RAMP);
   };
   for (const one of landforms)
-    if (one.kind === "ramp") takeRamp(one);
+    if (one.kind === "ramp") takeRamp(one, one.bank ? 0 : one.side);
     else
       one.points.forEach((point, n) => {
         const near = one.width / 2 + APART;
@@ -254,26 +298,22 @@ function takenBy(job: RampJob) {
 }
 
 /** Answers for a ramp whether it fits, and how much room it has to its sides. */
-function fitIn({ ground, same }: RampJob, takenAt: (at: MapPoint) => number) {
-  const { words, width, height, minHeight: low, maxHeight: high } = ground;
-  const heightAt = (x: number, z: number) => {
-    const [column, row] = [Math.round(x / STEP), Math.round(z / STEP)];
-    if (column < 0 || row < 0 || column >= width || row >= height)
-      return Number.NaN;
-    return low + (words[row * width + column] / 65535) * (high - low);
-  };
-  return (
-    { from, to, width: wide }: DeckRamp,
-    landing: number,
-    more = 0,
-  ): boolean => {
+function fitIn(
+  same: number,
+  heightAt: HeightAt,
+  takenAt: (at: MapPoint) => number,
+) {
+  return (ramp: DeckRamp, landing: number, more = 0): boolean => {
+    const { from, to, width: wide } = ramp;
     const length = Math.hypot(to.x - from.x, to.z - from.z);
     const [ux, uz] = [(to.x - from.x) / length, (to.z - from.z) / length];
     const half = wide / 2 + more;
     // What is most often in the way first: the two landings.
     const isRight = (s: number, a: number) => {
-      const [x, z] = [from.x + ux * s - uz * a, from.z + uz * s + ux * a];
-      const own = heightAt(x, z);
+      const own = heightAt({
+        x: from.x + ux * s - uz * a,
+        z: from.z + uz * s + ux * a,
+      });
       if (s <= 0) return Math.abs(own - from.height) < same;
       if (s >= length) return Math.abs(own - to.height) < same;
       return own > from.height - same && own < to.height + same;
@@ -289,6 +329,15 @@ function fitIn({ ground, same }: RampJob, takenAt: (at: MapPoint) => number) {
         const isRamp = s > 0 && s < length;
         if (takenAt(at) >= (isRamp ? NO_RAMP : NOTHING)) return false;
       }
+    if (more > 0) return true;
+    // Its sides come down on ground between its two ends, and on nothing that stays.
+    for (const { at, own } of sidesOf(ramp, heightAt))
+      if (
+        own < from.height - same ||
+        own > to.height + same ||
+        takenAt(at) >= NO_RAMP
+      )
+        return false;
     return true;
   };
 }
@@ -341,8 +390,9 @@ export function planRamps(job: RampJob): PlannedRamps {
     return all;
   };
   const partOf = partsOf(withLandforms(ground, landforms), climb);
-  const { taken, takeRamp, takenAt } = takenBy(job);
-  const fits = fitIn(job, takenAt);
+  const heightAt = heightIn(ground);
+  const { taken, takeRamp, takenAt } = takenBy(job, heightAt);
+  const fits = fitIn(job.same, heightAt, takenAt);
   const levels = [...new Set(job.cells.low)]
     .filter((level) => level >= 0)
     .sort((a, b) => b - a);
@@ -350,7 +400,7 @@ export function planRamps(job: RampJob): PlannedRamps {
 
   /** The best place at each wall, of those that are wanted. */
   const choicesNow = (
-    { width, landing, tried }: Size,
+    { width, landing, tried, room, isCut }: Size,
     isWanted: (ramp: DeckRamp) => boolean,
   ) => {
     const choices: Choice[] = [];
@@ -361,27 +411,27 @@ export function planRamps(job: RampJob): PlannedRamps {
         const rise = heightOf(level) - heightOf(lower);
         const length = Math.ceil(rise / tan / STEP) * STEP;
         let best: Choice | null = null;
+        const most = isCut ? length : 0;
         // From all of it before the wall to all of it in the deck.
-        for (let into = 0; into < length + tried; into += tried) {
-          const start = Math.min(length, into);
+        for (let into = 0; into < most + tried; into += tried) {
+          const start = Math.min(most, into);
           const out = (by: number, height: number) => ({
             ...{ x: at.x + way.x * by, z: at.z + way.z * by, height },
           });
           const ramp = {
             from: out(length - start, heightOf(lower)),
             to: out(-start, heightOf(level)),
-            width,
+            ...{ width, bank: job.bank },
           };
           if (!isWanted(ramp) || !fits(ramp, landing)) continue;
-          let room = 0;
-          while (room < 3 && fits(ramp, landing, (room + 1) * SIDES)) room++;
-          if (best && best.room >= room) continue;
+          if (!fits(ramp, landing, room * SIDES)) continue;
           const middle = { x: world[0] / 2, z: world[1] / 2 };
           best = {
-            ...{ ramp, length, room, into: start },
+            ...{ ramp, length, into: start },
             isSlanted: way.x !== 0 && way.z !== 0,
             far: Math.round(apart(middleOf(ramp), middle)),
           };
+          break;
         }
         if (!best) continue;
         const { from, to } = best.ramp;
@@ -394,7 +444,6 @@ export function planRamps(job: RampJob): PlannedRamps {
       (a, b) =>
         Number(a.isSlanted) - Number(b.isSlanted) ||
         a.length - b.length ||
-        b.room - a.room ||
         a.into - b.into ||
         a.far - b.far ||
         a.ramp.from.x - b.ramp.from.x ||
