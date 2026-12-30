@@ -365,6 +365,22 @@ describe("a Metal from before", () => {
   });
 });
 
+describe("a Rock from before", () => {
+  it("is shown in the list with the picture that the map has", async () => {
+    const before: Material = {
+      ...{ id: "rock", builtIn: "rock", picture: ".materials/old.png" },
+      ...{ tileSize: 512, angle: 0, detail: "rock" },
+    };
+    m.read.mockImplementation(async (_: string, path: string) => ({
+      ...{ image: { src: path }, width: 512, height: 512 },
+    }));
+    m.doc = docWith({ list: [CLAY, before], cover: "rock" });
+    await setup();
+    const shown = () => row("Rock").querySelector("img")?.getAttribute("src");
+    await waitFor(() => expect(shown()).toBe(before.picture));
+  });
+});
+
 describe("a material with cells", () => {
   const PLATES: Material = {
     ...{ ...CLAY, id: "plates", name: "Plates", cells: 16 },
