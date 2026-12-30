@@ -356,9 +356,11 @@ Deck works at once, and holding the pointer longer does nothing more. It has a S
 - Raise sets the ground one Step above the place where you press, and Lower one Step below it. Press on the new deck to go up another Step.
 - Level sets it to the Height.
 - Angle is how steep the walls are. Step and Angle are the same ones as for Decks.
-- A drag joins its squares into one deck, whichever way you go.
+- A drag joins its squares into one deck, whichever way you go. A side at a slant becomes a straight wall at 45 degrees. At other angles it is long straight parts, along the plates and at 45 degrees to them. The deck gets somewhat wider there, and always covers the squares you dragged over.
+- A drag along the plates keeps its square corners. So do a click and the two ends of a drag.
+- While you drag at a slant, a bend in the wall behind the pointer can still move. What you see when you let go is what you get.
 
-A round brush works along the whole drag, and Deck sets every plate that the drag crosses. Any other shape is put down as stamps, half a radius apart, so that it stays sharp. A stamp grows for as long as you hold the pointer near it.
+A round brush works along the whole drag, and Deck sets every plate that the drag crosses, with those that make its walls straight. Any other shape is put down as stamps, half a radius apart, so that it stays sharp. A stamp grows for as long as you hold the pointer near it.
 
 Add shape loads a shape of your own from a PNG. White is full strength, and black and transparent do nothing. The picture keeps its proportions. A shape whose white reaches the edge of its picture has a hard edge there. The shape joins the list for Sculpt and Paint in every project. Remove takes the selected one out of the list. A project keeps the strokes and not the shape, so it opens and compiles the same on a computer without it.
 

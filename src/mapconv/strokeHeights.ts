@@ -10,7 +10,7 @@ import type { HeightRect } from "@/lib/mapScene";
 import type { Squares } from "./bindings";
 import { amountAt, roundAmount } from "./brushShapes";
 import type { BrushPlace } from "./brushStamps";
-import type { DeckSquare } from "./deckBrush";
+import { awayFrom, type DeckPiece, pieceRect } from "./deckBrush";
 import { aroundCell, GENTLE, slopeAt } from "./gentleSlopes";
 import type { MapDoc, MapPoint } from "./mapDoc";
 import type { Heights } from "./playability";
@@ -233,6 +233,7 @@ export class Stroke {
   private readonly acrossSquares: number;
   /** The share of each sample while {@link over} runs, and 0 at all other times. */
   private readonly shares: Float64Array;
+  private ends: readonly [number, number] | null = null;
   /** How much of its weathering each sample has had, from 0 to 1. */
   private worn: Float32Array | null = null;
   /** The end of the range that held the ground back, or null. */
@@ -319,47 +320,85 @@ export class Stroke {
   }
 
   /**
-   * Has the ground at `to` on some squares, with walls round them that fall by `fall` for each
-   * sample. `up` says whether lower ground is raised to that, and `down` whether higher ground
-   * is cut. It is the same however often and in which order the squares come.
+   * Has the ground at `to` on the pieces of a deck, with walls round them. `fall` is how much
+   * those fall for each sample, straight and along a diagonal. `up` says whether lower ground is
+   * raised to that, and `down` whether higher ground is cut. The pieces are all that the stroke
+   * has, and `changed` those that came or went since the last time. Round these the ground is
+   * worked out anew from what it was before the stroke.
    */
   deck(
-    squares: readonly DeckSquare[],
+    pieces: readonly DeckPiece[],
+    changed: readonly DeckPiece[],
     to: number,
-    fall: number,
+    fall: { straight: number; slant: number },
     { up, down }: { up: boolean; down: boolean },
   ): HeightRect[] {
     const { width, height, minHeight: low, maxHeight: high } = this.under;
     if (high <= low) return [];
-    // Past that a wall is out of the range.
-    const most = Math.max(up ? to - low : 0, down ? high - to : 0);
-    const reach = Math.max(0, Math.ceil(most / fall));
-    return squares.flatMap(({ x, z, half }) => {
-      const [west, east] = [(x - half) / STEP, (x + half) / STEP];
-      const [north, south] = [(z - half) / STEP, (z + half) / STEP];
-      const rect = {
-        x0: Math.max(0, Math.ceil(west - reach)),
-        z0: Math.max(0, Math.ceil(north - reach)),
-        x1: Math.min(width, Math.floor(east + reach) + 1),
-        z1: Math.min(height, Math.floor(south + reach) + 1),
-      };
-      if (rect.x0 >= rect.x1 || rect.z0 >= rect.z1) return [];
+    const [lowest, highest] = this.range();
+    // Past that a wall is beyond all of the ground.
+    const most = Math.max(up ? to - lowest : 0, down ? highest - to : 0, 0);
+    const reach = Math.ceil(most / fall.straight) + 1;
+    const rects: HeightRect[] = [];
+    for (const piece of changed) {
+      const rect = pieceRect(piece, STEP, reach, width, height);
+      if (rect.x0 < rect.x1 && rect.z0 < rect.z1) addRect(rects, rect);
+    }
+    for (const rect of rects) {
+      const across = rect.x1 - rect.x0;
+      /** How far the wall has fallen at each sample. */
+      const falls = new Float64Array(across * (rect.z1 - rect.z0)).fill(
+        Number.POSITIVE_INFINITY,
+      );
+      for (const piece of pieces) {
+        const far = piece.isInside ? 0 : reach;
+        const own = pieceRect(piece, STEP, far, width, height);
+        const away = awayFrom(piece, STEP);
+        const [x0, x1] = [Math.max(rect.x0, own.x0), Math.min(rect.x1, own.x1)];
+        const z1 = Math.min(rect.z1, own.z1);
+        for (let row = Math.max(rect.z0, own.z0); row < z1; row++)
+          for (let column = x0; column < x1; column++) {
+            const { straight, slant } = away(column, row);
+            const at = (row - rect.z0) * across + column - rect.x0;
+            const fallen = Math.max(
+              straight * fall.straight,
+              slant * fall.slant,
+            );
+            if (fallen < falls[at]) falls[at] = fallen;
+          }
+      }
       for (let row = rect.z0; row < rect.z1; row++)
         for (let column = rect.x0; column < rect.x1; column++) {
-          const away = Math.max(
-            ...[0, west - column, column - east, north - row, row - south],
-          );
           const at = row * width + column;
+          this.moved[at] = 0;
+          this.words[at] = this.first[at];
+          const fallen = falls[(row - rect.z0) * across + column - rect.x0];
+          if (fallen === Number.POSITIVE_INFINITY) continue;
           const own = this.heightAt(at);
-          const least = up ? to - away * fall : low;
-          const highest = down ? to + away * fall : high;
-          const by = Math.min(highest, Math.max(least, own)) - own;
-          // Less is only rounding, which would add up.
+          const least = up ? to - fallen : low;
+          const greatest = down ? to + fallen : high;
+          const by = Math.min(greatest, Math.max(least, own)) - own;
+          // Less is only rounding.
           if (Math.abs(by) > 1 / PER_ELMO / 8) this.move(at, by);
         }
       this.touch(rect);
-      return [rect];
-    });
+    }
+    return rects;
+  }
+
+  /** The lowest and the highest ground before the stroke, in elmos. */
+  private range(): readonly [number, number] {
+    if (!this.ends) {
+      const { minHeight: low, maxHeight: high } = this.under;
+      let [least, most] = [65535, 0];
+      for (const word of this.first) {
+        if (word < least) least = word;
+        if (word > most) most = word;
+      }
+      const heightOf = (word: number) => low + (word / 65535) * (high - low);
+      this.ends = [heightOf(least), heightOf(most)];
+    }
+    return this.ends;
   }
 
   /**

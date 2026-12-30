@@ -36,7 +36,7 @@ const WAYS = [
 const right = (way: number) => (way + 1) % 4;
 
 /** How far an outline may leave the stair, in halves of the diagonal of a cell. */
-const LOOSE = 3;
+export const LOOSE = 3;
 
 /*
  * What a side costs, of which the cheapest is taken. Chosen by eye on a ridge at 30 degrees and
@@ -62,7 +62,7 @@ interface Edge {
 }
 
 /** A piece of an outline that goes in two ways only: `first` and the one on its right. */
-interface Side {
+export interface Side {
   /** The corner of a cell where it starts. */
   x: number;
   z: number;
@@ -103,16 +103,23 @@ function edgesOf(levels: Int32Array, across: number, down: number): Edge[] {
 }
 
 /** The edges in the order that they join, and whether each such line is closed. A line ends
- *  where three levels meet, and at the edge of the map. */
-function linesOf(edges: Edge[]): { line: Edge[]; isClosed: boolean }[] {
+ *  where three levels meet, and at the edge of the map. It ends too where two decks touch with
+ *  their corners, unless `joins` says that they are one. */
+function linesOf(
+  edges: Edge[],
+  joins: boolean,
+): { line: Edge[]; isClosed: boolean }[] {
   const out = new Map<number, Edge[]>();
   const into = new Map<number, number>();
   for (const edge of edges) {
     out.set(edge.from, [...(out.get(edge.from) ?? []), edge]);
     into.set(edge.to, (into.get(edge.to) ?? 0) + 1);
   }
-  const after = ({ to, high, low }: Edge): Edge | null => {
+  const after = ({ to, way, high, low }: Edge): Edge | null => {
     const next = out.get(to);
+    // To the left is on to the other deck.
+    if (joins && next?.length === 2)
+      return next.find((one) => one.way === (way + 3) % 4) ?? null;
     if (next?.length !== 1 || into.get(to) !== 1) return null;
     return next[0].high === high && next[0].low === low ? next[0] : null;
   };
@@ -140,9 +147,15 @@ function linesOf(edges: Edge[]): { line: Edge[]; isClosed: boolean }[] {
 
 /** Cuts the outlines at the middle of each part that has the deck, or the ground below it, on
  *  both of its ends. Between two of those a side goes in two ways only. */
-function sidesOf(levels: Int32Array, across: number, down: number): Side[] {
+export function sidesOf(
+  levels: Int32Array,
+  across: number,
+  down: number,
+  joins = false,
+): Side[] {
   const sides: Side[] = [];
-  for (const { line, isClosed } of linesOf(edgesOf(levels, across, down))) {
+  const edges = edgesOf(levels, across, down);
+  for (const { line, isClosed } of linesOf(edges, joins)) {
     const parts: { from: number; length: number }[] = [];
     let turned = 0;
     if (isClosed)
@@ -156,13 +169,21 @@ function sidesOf(levels: Int32Array, across: number, down: number): Side[] {
     const wayOf = (n: number) =>
       ring[parts[(n + parts.length) % parts.length].from].way;
     /** Where one side ends and the next starts. */
-    const cuts: { to: number; from: number }[] = [];
+    const cuts: { to: number; from: number; need: number }[] = [];
     parts.forEach(({ from, length }, n) => {
       if (!isClosed && (n === 0 || n === parts.length - 1)) return;
       const turns = (wayOf(n) - wayOf(n - 1) + 4) % 4;
       if (turns !== (wayOf(n + 1) - wayOf(n) + 4) % 4) return;
       const half = Math.floor((length - 1) / 2);
-      cuts.push({ to: from + half, from: from + length - half });
+      // The end of a narrow deck is in the sides on both sides of it, or neither has its corner.
+      if (joins && half === 0)
+        cuts.push({ to: from + 1, from: from + length - 1, need: 1 });
+      // The middle of a part is one cell, or two.
+      else
+        cuts.push({
+          ...{ to: from + half, from: from + length - half },
+          need: LONG - (length - 2 * half),
+        });
     });
     const add = (from: number, to: number, needs: [number, number]) => {
       const edges: Edge[] = [];
@@ -178,21 +199,15 @@ function sidesOf(levels: Int32Array, across: number, down: number): Side[] {
         steps: edges.map(({ way }) => (way === first ? 1 : -1)),
       });
     };
-    /** The middle of a part is one cell, or two. */
-    const needOf = (cut: { to: number; from: number }) =>
-      LONG - (cut.from - cut.to);
     cuts.forEach((cut, n) => {
       const next = cuts[n + 1];
-      if (next) add(cut.from, next.to, [needOf(cut), needOf(next)]);
+      if (next) add(cut.from, next.to, [cut.need, next.need]);
       else if (isClosed)
-        add(cut.from, cuts[0].to + ring.length, [needOf(cut), needOf(cuts[0])]);
-      else add(cut.from, ring.length, [needOf(cut), LONG]);
+        add(cut.from, cuts[0].to + ring.length, [cut.need, cuts[0].need]);
+      else add(cut.from, ring.length, [cut.need, LONG]);
     });
     if (!isClosed)
-      add(0, cuts[0]?.to ?? ring.length, [
-        LONG,
-        cuts[0] ? needOf(cuts[0]) : LONG,
-      ]);
+      add(0, cuts[0]?.to ?? ring.length, [LONG, cuts[0]?.need ?? LONG]);
   }
   return sides;
 }
@@ -224,6 +239,7 @@ function cheapest(
   room: readonly (readonly [number, number])[],
   [atStart, atEnd]: readonly [number, number],
   isMirrored: boolean,
+  slantArea: number,
 ): number[] {
   const count = own.length - 1;
   const places: Map<number, Place>[] = own.map(() => new Map());
@@ -248,7 +264,7 @@ function cheapest(
         for (let n = step + 1; n <= step + long; n++) {
           const off = at - own[n];
           if (off < -room[n][0] || off > room[n][1]) isIn = false;
-          cost += Math.abs(off);
+          cost += Math.abs(off) * (move === 0 ? slantArea : 1);
         }
         if (!isIn) continue;
         const isSame = move === place.move;
@@ -293,38 +309,41 @@ function order(a: readonly number[], b: readonly number[]): number {
   return at < 0 ? 0 : a[at] - b[at];
 }
 
-const alongOf = (steps: readonly number[]) => {
+/** How far a side is to the side of its diagonal at each step. */
+export const alongOf = (steps: readonly number[]) => {
   const all = [0];
   for (const step of steps) all.push(all[all.length - 1] + step);
   return all;
 };
 
-/** The line of a side, the same one in a mirror. */
-function lineOf(
+/** The line of a side, the same one in a mirror. `slantArea` is what it costs a slant to be a
+ *  half of the diagonal of a cell away from the side, for each step. */
+export function lineOf(
   { steps, needs }: Side,
   room: readonly (readonly [number, number])[],
+  slantArea = 1,
 ): number[] {
   const own = alongOf(steps);
   const count = steps.length;
   const mirrored = mirrorOf(steps);
   const way = order(steps, mirrored) || needs[1] - needs[0];
-  if (way < 0) return cheapest(own, room, needs, false);
+  if (way < 0) return cheapest(own, room, needs, false, slantArea);
   if (way > 0) {
     const back = room.slice().reverse();
     const ends = [needs[1], needs[0]] as const;
-    const line = cheapest(alongOf(mirrored), back, ends, false);
+    const line = cheapest(alongOf(mirrored), back, ends, false, slantArea);
     return own.map((_, step) => line[count - step] + own[count]);
   }
   const both = room.map(([down, up], step) => {
     const other = room[count - step];
     return [Math.min(down, other[0]), Math.min(up, other[1])] as const;
   });
-  const line = cheapest(own, both, needs, true);
+  const line = cheapest(own, both, needs, true, slantArea);
   return line.map((at, step) => (2 * step > count ? line[count - step] : at));
 }
 
 /** The cell at a step of a side, so far from its diagonal. */
-function cellAt({ x, z, first }: Side, step: number, at: number) {
+export function cellAt({ x, z, first }: Side, step: number, at: number) {
   const [along, beside] = [(step - 1 + at) / 2, (step - 1 - at) / 2];
   const [[ax, az], [bx, bz]] = [WAYS[first], WAYS[right(first)]];
   return {
@@ -332,6 +351,34 @@ function cellAt({ x, z, first }: Side, step: number, at: number) {
     x: x + along * ax + beside * bx + Math.min(0, ax + bx),
     z: z + along * az + beside * bz + Math.min(0, az + bz),
   };
+}
+
+/** The corner of a cell that the deck of a side is at, a number in {@link CORNERS}. */
+export function cornerOf({ first }: Side): number {
+  // The deck is on the right, between the way back and the way to the right.
+  const [[ax, az], [bx, bz]] = [WAYS[first], WAYS[right(first)]];
+  return CORNERS.findIndex(([x, z]) => x === bx - ax && z === bz - az);
+}
+
+/** Calls `each` with the cells between a side and its line, and whether each is on the side of
+ *  the deck. The line runs across one that is `cut`. */
+export function eachBetween(
+  side: Side,
+  line: readonly number[],
+  each: (
+    cell: { x: number; z: number },
+    is: { deck: boolean; cut: boolean },
+  ) => void,
+) {
+  alongOf(side.steps).forEach((own, step) => {
+    if (step === 0 || step === side.steps.length) return;
+    const to = line[step];
+    for (let at = Math.min(own, to); at <= Math.max(own, to); at++) {
+      if ((step + at) % 2 === 0 || (at !== to && at < own === at < to))
+        continue;
+      each(cellAt(side, step, at), { deck: at <= to, cut: at === to });
+    }
+  });
 }
 
 /** How many cells along a side the smallest deck has. */
@@ -407,25 +454,13 @@ export function straightened(
     /** Which sides changed a cell. */
     const by = new Map<number, number[]>();
     sides.forEach((side, n) => {
-      const line = lines[n];
-      // The higher half is on the right, between the way back and the way to the right.
-      const [[ax, az], [bx, bz]] = [WAYS[side.first], WAYS[right(side.first)]];
-      const half = CORNERS.findIndex(
-        ([x, z]) => x === bx - ax && z === bz - az,
-      );
-      alongOf(side.steps).forEach((own, step) => {
-        if (step === 0 || step === side.steps.length) return;
-        const to = line[step];
-        for (let at = Math.min(own, to); at <= Math.max(own, to); at++) {
-          if ((step + at) % 2 === 0 || (at !== to && at < own === at < to))
-            continue;
-          const { x, z } = cellAt(side, step, at);
-          const cell = z * across + x;
-          by.set(cell, [...(by.get(cell) ?? []), n]);
-          high[cell] = at <= to ? side.high : side.low;
-          low[cell] = at === to ? side.low : high[cell];
-          corner[cell] = at === to ? half : -1;
-        }
+      const half = cornerOf(side);
+      eachBetween(side, lines[n], ({ x, z }, is) => {
+        const cell = z * across + x;
+        by.set(cell, [...(by.get(cell) ?? []), n]);
+        high[cell] = is.deck ? side.high : side.low;
+        low[cell] = is.cut ? side.low : high[cell];
+        corner[cell] = is.cut ? half : -1;
       });
     });
     const tight = new Set<number>();

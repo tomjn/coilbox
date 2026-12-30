@@ -13,6 +13,7 @@
 import type { HeightRect } from "@/lib/mapScene";
 import { roundAmount } from "./brushShapes";
 import type { BrushPlace } from "./brushStamps";
+import { awayFrom, type DeckPiece, pieceRect } from "./deckBrush";
 import { type KeptRule, type MapDoc, type MapPoint, RULES } from "./mapDoc";
 import { castOf, type TurnedShape } from "./strokeHeights";
 
@@ -278,6 +279,35 @@ export class PaintStroke {
     });
   }
 
+  /**
+   * Paints the pieces of a deck. They are all that the stroke has, and `changed` those that came
+   * or went since the last time. Under these the paint is worked out anew from what it was before
+   * the stroke.
+   */
+  deck(
+    pieces: readonly DeckPiece[],
+    changed: readonly DeckPiece[],
+  ): HeightRect[] {
+    const byCell = new Map<string, ReturnType<typeof awayFrom>[]>();
+    for (const piece of pieces) {
+      const key = `${piece.x},${piece.z}`;
+      const away = awayFrom(piece, PAINT_STEP);
+      byCell.set(key, [...(byCell.get(key) ?? []), away]);
+    }
+    return changed.flatMap((piece) => {
+      const { x0, z0, x1, z1 } = pieceRect(
+        ...[piece, PAINT_STEP, 0, this.width, this.height],
+        PAINT_STEP / 2,
+      );
+      const own = byCell.get(`${piece.x},${piece.z}`) ?? [];
+      const share = (x: number, z: number) =>
+        own.some((away) => away(x / PAINT_STEP, z / PAINT_STEP).slant === 0)
+          ? 1
+          : 0;
+      return this.over([x0, x1], [z0, z1], share, true);
+    });
+  }
+
   /** What the stroke changed, or null for nothing. */
   moves(): PaintMoves | null {
     const amounts = new Map(
@@ -295,11 +325,13 @@ export class PaintStroke {
   }
 
   /** Raises the amount of each value of the rectangle to `share`, which is given its middle in
-   *  elmos, and paints those that got more. Answers what of it was painted. */
+   *  elmos, and paints those that got more. Answers what of it was painted. One that `isAnew`
+   *  sets the amounts to that, less than they were too. */
   private over(
     [x0, x1]: [number, number],
     [z0, z1]: [number, number],
     share: (x: number, z: number) => number,
+    isAnew = false,
   ): HeightRect[] {
     if (x0 >= x1 || z0 >= z1) return [];
     const { before, plane, strength, alone } = this;
@@ -324,12 +356,15 @@ export class PaintStroke {
         let [from, to] = [-1, 0];
         for (let column = 0; column < part.width; column++) {
           const had = amounts[first + column];
-          if (had >= most) continue;
+          if (had >= most && !isAnew) continue;
           const amount = Math.fround(
             strength * share((part.x + column + 0.5) * PAINT_STEP, z),
           );
-          if (amount <= had) continue;
+          if (isAnew ? amount === had : amount <= had) continue;
           amounts[first + column] = amount;
+          if (amount === 0)
+            for (let at = first + column; at < square.length; at += PLANE)
+              square[at] = own?.[at] ?? 0;
           if (from < 0) from = column;
           to = column + 1;
         }
