@@ -61266,6 +61266,10 @@ msgstr "Lo stesso seme e le stesse opzioni creano sempre lo stesso Sentiero di g
 msgid "The same seed and rules against this game always produce the same mod."
 msgstr "Lo stesso seme e le stesse regole per questo gioco producono sempre la stessa mod."
 
+#: src/lego/projects.ts
+msgid "The saved compound parts could not be read."
+msgstr ""
+
 #: src/lego/pages/components/WriteSkeletons.tsx
 #, fuzzy
 msgid "The saved units could not be read: {loadMessage}"

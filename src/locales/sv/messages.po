@@ -61266,6 +61266,10 @@ msgstr "Samma frö och alternativ bygger alltid samma Krigsstigen-räd."
 msgid "The same seed and rules against this game always produce the same mod."
 msgstr "Samma frö och regler mot det här spelet ger alltid samma mod."
 
+#: src/lego/projects.ts
+msgid "The saved compound parts could not be read."
+msgstr ""
+
 #: src/lego/pages/components/WriteSkeletons.tsx
 #, fuzzy
 msgid "The saved units could not be read: {loadMessage}"

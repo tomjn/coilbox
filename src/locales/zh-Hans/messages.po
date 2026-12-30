@@ -61266,6 +61266,10 @@ msgstr "相同的种子和选项总会生成相同的征途。"
 msgid "The same seed and rules against this game always produce the same mod."
 msgstr "对此游戏使用相同的种子和规则，总是会产生相同的模组。"
 
+#: src/lego/projects.ts
+msgid "The saved compound parts could not be read."
+msgstr ""
+
 #: src/lego/pages/components/WriteSkeletons.tsx
 #, fuzzy
 msgid "The saved units could not be read: {loadMessage}"

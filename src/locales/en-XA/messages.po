@@ -49719,6 +49719,10 @@ msgstr ""
 msgid "The same seed and rules against this game always produce the same mod."
 msgstr ""
 
+#: src/lego/projects.ts
+msgid "The saved compound parts could not be read."
+msgstr ""
+
 #: src/lego/pages/components/WriteSkeletons.tsx
 msgid "The saved units could not be read: {loadMessage}"
 msgstr ""

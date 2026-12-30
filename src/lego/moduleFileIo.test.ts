@@ -9,6 +9,7 @@ const ask = vi.fn();
 const write = vi.fn();
 const read = vi.fn();
 const saveCompound = vi.fn();
+const savedCompounds = vi.fn();
 vi.mock("@tauri-apps/plugin-dialog", () => ({
   save: (a: unknown) => save(a),
   open: (a: unknown) => open(a),
@@ -20,6 +21,7 @@ vi.mock("./bindings", () => ({
 }));
 vi.mock("./projects", () => ({
   saveCompound: (a: unknown) => saveCompound(a),
+  savedCompounds: (id: string) => savedCompounds(id),
 }));
 
 const { loadModuleFromFile, saveModuleToFile } = await import("./moduleFileIo");
@@ -53,6 +55,7 @@ function module(id: string, name: string, partId: string | null = null) {
 beforeEach(() => {
   vi.clearAllMocks();
   saveCompound.mockImplementation(async (m) => m);
+  savedCompounds.mockResolvedValue([]);
 });
 
 describe("saveModuleToFile", () => {
@@ -133,6 +136,29 @@ describe("loadModuleFromFile", () => {
     await loadModuleFromFile([module("a", "Turret")], known);
     expect(ask).toHaveBeenCalledOnce();
     expect(saveCompound.mock.calls[0][0].id).toBe("a");
+  });
+
+  it("asks about one the list on screen does not have yet", async () => {
+    open.mockResolvedValue("/tmp/t.json");
+    read.mockResolvedValue({
+      text: serializeModuleFile(module("a", "Turret")),
+    });
+    savedCompounds.mockResolvedValue([module("a", "My turret")]);
+    ask.mockResolvedValue(false);
+    await loadModuleFromFile([], known);
+    expect(ask).toHaveBeenCalledOnce();
+    expect(saveCompound.mock.calls[0][0].id).not.toBe("a");
+  });
+
+  it("saves nothing when the saved ones cannot be read", async () => {
+    open.mockResolvedValue("/tmp/t.json");
+    read.mockResolvedValue({
+      text: serializeModuleFile(module("a", "Turret")),
+    });
+    savedCompounds.mockRejectedValue(new Error("unreadable"));
+    const out = await loadModuleFromFile([], known);
+    expect(out).toMatchObject({ level: "error", body: "unreadable" });
+    expect(saveCompound).not.toHaveBeenCalled();
   });
 
   it("keeps both under a new id when the user does not replace", async () => {

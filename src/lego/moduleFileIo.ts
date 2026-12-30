@@ -11,7 +11,7 @@ import { describeError } from "@/i18n/uiError";
 
 import type { NotifyInput } from "@/notify/notify";
 import { legoReadTextFile, legoWriteTextFile } from "./bindings";
-import type { KnownParts } from "./libraries";
+import { everyModule, type KnownParts } from "./libraries";
 import type { LegoProject } from "./model";
 import {
   needsChoice,
@@ -19,7 +19,7 @@ import {
   resolveLoad,
   serializeModuleFile,
 } from "./moduleFile";
-import { saveCompound } from "./projects";
+import { saveCompound, savedCompounds } from "./projects";
 
 const filters = () => [
   { name: t`Coilbox compound part`, extensions: ["json"] },
@@ -56,11 +56,13 @@ export async function saveModuleToFile(
 }
 
 /**
- * Ask which file, check it, and add it to the user's modules. `existing` is
- * every module in the list, built in ones included.
+ * Ask which file, check it, and add it to the user's modules. `shown` is
+ * the module list on screen, built in ones included. The saved ones are read
+ * again here, because the list can still be loading and leaves out those of
+ * another parts library.
  */
 export async function loadModuleFromFile(
-  existing: LegoProject[],
+  shown: LegoProject[],
   knownParts: KnownParts,
 ): Promise<NotifyInput | null> {
   const picked = await open({
@@ -87,6 +89,12 @@ export async function loadModuleFromFile(
   if (!parsed.ok) return failed(parsed.reason);
 
   const { project, missingParts } = parsed.piece;
+  let existing: LegoProject[];
+  try {
+    existing = everyModule(shown, await savedCompounds(project.id));
+  } catch (error) {
+    return failed(message(error));
+  }
   const installedName = project.name;
   const replace = needsChoice(project, existing)
     ? await ask(

@@ -49720,6 +49720,10 @@ msgstr "The same seed and options always build the same warpath."
 msgid "The same seed and rules against this game always produce the same mod."
 msgstr "The same seed and rules against this game always produce the same mod."
 
+#: src/lego/projects.ts
+msgid "The saved compound parts could not be read."
+msgstr "The saved compound parts could not be read."
+
 #: src/lego/pages/components/WriteSkeletons.tsx
 msgid "The saved units could not be read: {loadMessage}"
 msgstr "The saved units could not be read: {loadMessage}"
