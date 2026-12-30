@@ -324,6 +324,37 @@ pub fn write_file(folder: &Path, features: &[Authored]) -> Result<PathBuf, Strin
     Ok(path)
 }
 
+/// What the map file holds of a project's features where Lua places the vents.
+#[derive(Debug, Clone, Deserialize)]
+pub struct WithoutVents {
+    /// The project's folder, which [`WRITTEN_FILE`] is written to.
+    pub folder: PathBuf,
+    pub features: Vec<Authored>,
+}
+
+/// Has `opts` compile `without` where the map under `root` starts LuaGaia, and answers whether
+/// it does. A game's own gadgets run there too, and Splinter Faction has one that deletes the
+/// vents of the map file. Call it once the map's gadgets are written.
+pub fn leave_vents(
+    opts: CompileOpts,
+    root: &Path,
+    without: Option<&WithoutVents>,
+) -> Result<(CompileOpts, bool), String> {
+    let Some(without) = without else {
+        return Ok((opts, false));
+    };
+    if !placer::runs_without_list(root)? {
+        return Ok((opts, false));
+    }
+    let features = if without.features.is_empty() {
+        None
+    } else {
+        let path = write_file(&without.folder, &without.features)?;
+        Some(path.to_string_lossy().into_owned())
+    };
+    Ok((CompileOpts { features, ..opts }, true))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

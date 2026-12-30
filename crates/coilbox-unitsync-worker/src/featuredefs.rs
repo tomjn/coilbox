@@ -45,6 +45,7 @@ end
 local READ_KEYS = {
   object = true, footprintx = true, footprintz = true, metal = true,
   energy = true, reclaimable = true, blocking = true, indestructible = true,
+  geothermal = true,
 }
 
 local names = {}
@@ -281,6 +282,7 @@ fn read_feature(name: &str, def: &Value) -> FeatureTypeDef {
             .and_then(lua_bool)
             .unwrap_or(!indestructible),
         blocking: key("blocking").and_then(lua_bool).unwrap_or(true),
+        geo_thermal: key("geothermal").and_then(lua_bool).unwrap_or(false),
     }
 }
 
@@ -358,8 +360,16 @@ mod tests {
                 energy: 25.0,
                 reclaimable: false,
                 blocking: false,
+                geo_thermal: false,
             }
         );
+    }
+
+    #[test]
+    fn a_vent_is_one_by_its_key_and_not_by_its_name() {
+        assert!(read_feature("steam", &json!({ "geothermal": true })).geo_thermal);
+        assert!(read_feature("steam", &json!({ "geothermal": "1" })).geo_thermal);
+        assert!(!read_feature("geovent", &json!({})).geo_thermal);
     }
 
     /// What `CreateFeatureDef` does with a def that says nothing.
@@ -599,6 +609,7 @@ mod tests {
                 energy: 4.5,
                 reclaimable: false,
                 blocking: true,
+                geo_thermal: false,
             }),
             "the game's own feature, with its mixed case keys read"
         );
