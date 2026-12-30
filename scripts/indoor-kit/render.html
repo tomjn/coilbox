@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>indoor kit</title>
+<style>
+  body { margin: 0; background: #050607; overflow: hidden; font: 13px/1.3 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #eef2f6; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+  #stage canvas { transform-origin: 0 0; }
+  #stage canvas, #stage img { position: absolute; display: block; }
+  .label { position: absolute; padding: 2px 6px; background: rgba(8, 10, 13, 0.72); border-left: 2px solid #f2b400; white-space: nowrap; }
+  .label.big { font-size: 20px; font-weight: 600; padding: 5px 10px; }
+  .label.plain { background: none; border: none; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+  .label small { color: #aab4be; }
+  .sw { display: inline-block; width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; border: 1px solid rgba(255,255,255,.25); }
+  svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+</style>
+<div id="stage"></div>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+import { run } from './shots.js';
+
+run(new URLSearchParams(location.search)).catch((e) => {
+  console.error(e);
+  document.body.insertAdjacentHTML('beforeend', `<pre style="position:absolute;top:0;left:0;color:#f66;background:#000;z-index:9">${e.stack}</pre>`);
+}).finally(() => {
+  const d = document.createElement('div');
+  d.id = 'done';
+  d.style.cssText = 'position:absolute;left:0;top:0;width:2px;height:2px';
+  document.body.appendChild(d);
+});
+</script>
