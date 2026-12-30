@@ -28,6 +28,7 @@ import {
   removeMaterial,
   usedMaterials,
   withListed,
+  withRenewed,
 } from "./materialEdits";
 
 const EMPTY = emptyMapDoc();
@@ -171,7 +172,7 @@ describe("a Metal from before its picture had cells", () => {
   it("is as coilbox makes it today, but for its cells and what goes with them", () => {
     expect(TODAY).toEqual({
       ...{ ...BARE, picture: ".materials/new.png" },
-      ...{ tileSize: 2048, cells: 16 },
+      ...{ tileSize: 2048, cells: 16, shine: true },
     });
   });
 
@@ -239,6 +240,63 @@ describe("a Metal from before its picture had cells", () => {
     const [detail] =
       detailMaterials(coverWith(EMPTY, TODAY), "/m").materials?.list ?? [];
     expect(detail).toMatchObject({ detail: "none", cells: 16 });
+  });
+});
+
+describe("the shine of a material", () => {
+  const sent = (material: Material) =>
+    coverMaterials(coverWith(EMPTY, material), "/m")?.list[0];
+  const from = (kind: "metal" | "metalRibs") => {
+    const { shine: _, ...before } = builtInMaterial(kind, ".materials/a.png");
+    return before;
+  };
+
+  it("is there for the two metals alone, and Compile hears of it", () => {
+    const shining = MATERIAL_KINDS.filter(
+      (kind) => sent(builtInMaterial(kind, "a.png"))?.shine,
+    );
+    expect(shining).toEqual(["metal", "metalRibs"]);
+    expect(sent({ ...CLAY, shine: false })).not.toHaveProperty("shine");
+  });
+
+  it("has to be true or false in the file", () => {
+    const read = (shine: unknown) =>
+      parseMapDoc(
+        JSON.stringify({ materials: { list: [{ ...CLAY, shine }] } }),
+      );
+    expect(read(false)).toHaveProperty("doc.materials.list.0.shine", false);
+    for (const shine of ["yes", 1, null])
+      expect(read(shine)).toEqual({
+        error: expect.stringContaining("materials.list[0].shine"),
+      });
+  });
+
+  it("does not come by itself to a metal from before", () => {
+    for (const kind of ["metal", "metalRibs"] as const) {
+      const before = from(kind);
+      const doc = coverWith(EMPTY, before);
+      expect(listedMaterial(doc, kind)).toEqual(before);
+      expect(materialsOf(doc)).toEqual([before]);
+      expect(sent(before)).not.toHaveProperty("shine");
+      // Nothing about it is the author's, so it leaves the list with the cover.
+      expect(coverWith(doc, null)).toEqual(EMPTY);
+    }
+  });
+
+  it("comes with the look, and to one that is put on the map again", () => {
+    for (const kind of ["metal", "metalRibs"] as const) {
+      const today = builtInMaterial(kind, ".materials/b.png");
+      const own = { ...from(kind), angle: 30, tileSize: 700 };
+      const turned = { ...today, angle: 30, tileSize: 700 };
+      const doc = coverWith(EMPTY, own);
+      expect(materialsOf(withRenewed(doc, today))).toEqual([turned]);
+      const off = coverWith(doc, null);
+      expect(materialsOf(off)).toEqual([own]);
+      expect(listedMaterial(off, kind)).toBeUndefined();
+      expect(newMaterial(off, kind, ".materials/b.png")).toEqual(turned);
+      const dull = coverWith(EMPTY, { ...own, shine: false });
+      expect(withRenewed(dull, today)).toBe(dull);
+    }
   });
 });
 

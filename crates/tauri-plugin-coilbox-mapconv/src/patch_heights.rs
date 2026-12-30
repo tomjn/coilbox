@@ -134,7 +134,7 @@ fn between(
 }
 
 /// How much of a picture there is at a place on a patch with sides of `size`, from 0 to 1.
-fn alpha_at(alpha: &GrayImage, (u, v): (f64, f64), size: (f64, f64)) -> f64 {
+pub(crate) fn alpha_at(alpha: &GrayImage, (u, v): (f64, f64), size: (f64, f64)) -> f64 {
     let on = |at: f64, size: f64, count: u32| at / size * f64::from(count) - 0.5;
     let (columns, rows) = alpha.dimensions();
     let at = (on(u, size.0, columns), on(v, size.1, rows));
