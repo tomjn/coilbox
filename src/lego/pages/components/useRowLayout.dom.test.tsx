@@ -27,6 +27,8 @@ function Row({ contents = "en" }: { contents?: string }) {
     <div ref={ref} data-testid="row" data-layout={layout}>
       <span data-width={CONTROLS[layout]} />
       <span {...SLACK} style={{ minWidth: "20px" }} />
+      {/* What a Radix select leaves beside itself, which takes no room. */}
+      <span data-width={1} style={{ position: "absolute" }} />
     </div>
   );
 }

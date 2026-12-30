@@ -73,11 +73,16 @@ export function useRowLayout(
 function rowNeed(row: HTMLElement): number {
   const px = (value: string) => Number.parseFloat(value) || 0;
   const style = getComputedStyle(row);
+  // A Radix select puts a hidden native one beside itself when it first draws,
+  // which is laid over the row and takes no room in it.
+  const children = [...row.children].filter(
+    (child) => getComputedStyle(child).position !== "absolute",
+  );
   let need =
     px(style.paddingLeft) +
     px(style.paddingRight) +
-    px(style.columnGap) * Math.max(0, row.children.length - 1);
-  for (const child of row.children) {
+    px(style.columnGap) * Math.max(0, children.length - 1);
+  for (const child of children) {
     need += child.hasAttribute("data-slack")
       ? px(getComputedStyle(child).minWidth)
       : child.getBoundingClientRect().width;
