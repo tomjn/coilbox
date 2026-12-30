@@ -296,7 +296,7 @@ Coilbox works out the weathering each time the ground changes, and on a map with
 
 #### Decks
 
-Decks turns hills and lakes of metal into flat decks with straight slopes between them, as on Core Prime in Total Annihilation. Sculpt the ground roughly first, then do this once.
+Decks turns hills and lakes of metal into flat decks with straight slopes between them, as on Core Prime in Total Annihilation. Sculpt the ground roughly first.
 
 1. Select the Sculpt tool, and then Decks.
 2. Set the Step, which is how far apart two decks are in elmos. It starts at 116.
@@ -315,7 +315,7 @@ Edges run along the plates of Metal or at 45 degrees to them. A deck is at least
 
 With Mirror what I place on, every side gets the same decks. On a map whose sides differ, they are those of the side that changes most. Decks is off with a symmetry of three or more sides or at an angle of your own, because its copies do not lie on the plates.
 
-Doing it again with the same Step and Angle changes nothing.
+Doing it again with the same Step and Angle changes nothing. If you sculpt on after Keep, do it again, and only the ground near what you sculpted changes.
 
 #### Brush shapes
 
