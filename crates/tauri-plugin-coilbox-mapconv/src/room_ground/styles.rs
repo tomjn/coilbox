@@ -1,4 +1,4 @@
-//! The colours of the styles, from `ground` in `scripts/indoor-kit/styles.mjs`.
+//! The colours and metals of the styles, from `ground` and `scene` in `scripts/indoor-kit/styles.mjs`.
 
 use serde::{Deserialize, Serialize};
 
@@ -13,37 +13,87 @@ pub enum Style {
 
 type Colour = [f64; 3];
 
-/// The colours of the ground in a style, from 0 to 255.
+/// A colour from 0 to 255, how much of it is bare metal, and how rough it is, both from 0 to 1.
+#[derive(Clone, Copy)]
+pub(super) struct Metal(pub Colour, pub f64, pub f64);
+
+/// The ground of a style.
 pub(super) struct Palette {
-    pub light: Colour,
-    pub dark: Colour,
+    pub light: Metal,
+    pub dark: Metal,
     /// The second metal of a floor, and the rim of solid.
-    pub second: Colour,
-    pub trim: Colour,
-    pub hull: Colour,
+    pub second: Metal,
+    pub trim: Metal,
+    pub hull: Metal,
     /// The bottom of a drop.
     pub deep: Colour,
+    /// The colours of light on a floor.
+    pub lights: [Colour; 2],
+}
+
+fn colour(hex: u32) -> Colour {
+    let [_, red, green, blue] = hex.to_be_bytes();
+    [red, green, blue].map(f64::from)
 }
 
 impl Style {
     pub(super) fn palette(self) -> Palette {
-        let [light, dark, second, trim, hull, deep] = match self {
-            Self::Flagship => [0xc7ab70, 0x54432f, 0x8f7446, 0xcfa650, 0x4b453e, 0x000000],
-            Self::Military => [0xa3a299, 0x596067, 0x585d62, 0x7b8186, 0x454b51, 0x56646c],
-            Self::Research => [0xb4bec6, 0x2c394b, 0x7f8f9f, 0xe6ebef, 0x3f4a56, 0x2b6272],
-            Self::Dim => [0x34393d, 0x15191d, 0x272b2f, 0x45494c, 0x202428, 0x2a2024],
-        }
-        .map(|colour: u32| {
-            let [_, red, green, blue] = colour.to_be_bytes();
-            [red, green, blue].map(f64::from)
-        });
+        let (metals, deep, lights) = match self {
+            Self::Flagship => (
+                [
+                    (0xc7ab70, 1.0, 0.36),
+                    (0x54432f, 1.0, 0.4),
+                    (0x8f7446, 1.0, 0.45),
+                    (0xcfa650, 1.0, 0.3),
+                    (0x4b453e, 0.85, 0.44),
+                ],
+                0x000000,
+                [0xffe6b0, 0x58f2e2],
+            ),
+            Self::Military => (
+                [
+                    (0xa3a299, 0.15, 0.46),
+                    (0x596067, 0.65, 0.42),
+                    (0x585d62, 0.8, 0.5),
+                    (0x7b8186, 0.9, 0.4),
+                    (0x454b51, 0.7, 0.5),
+                ],
+                0x56646c,
+                [0xffb45e, 0x86d6ff],
+            ),
+            Self::Research => (
+                [
+                    (0xb4bec6, 0.3, 0.3),
+                    (0x2c394b, 0.7, 0.26),
+                    (0x7f8f9f, 0.5, 0.35),
+                    (0xe6ebef, 0.4, 0.3),
+                    (0x3f4a56, 0.7, 0.45),
+                ],
+                0x2b6272,
+                [0xdff8ff, 0x47f3ff],
+            ),
+            Self::Dim => (
+                [
+                    (0x34393d, 0.5, 0.22),
+                    (0x15191d, 0.6, 0.12),
+                    (0x272b2f, 0.8, 0.4),
+                    (0x45494c, 0.9, 0.4),
+                    (0x202428, 0.7, 0.5),
+                ],
+                0x2a2024,
+                [0xff3a24, 0x35c8b4],
+            ),
+        };
+        let [light, dark, second, trim, hull] =
+            metals.map(|(hex, metal, rough)| Metal(colour(hex), metal, rough));
         Palette {
             light,
             dark,
             second,
             trim,
             hull,
-            deep,
+            deep: colour(deep),
+            lights: lights.map(colour),
         }
     }
 }

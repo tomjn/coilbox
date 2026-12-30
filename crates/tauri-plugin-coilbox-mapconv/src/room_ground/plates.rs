@@ -29,9 +29,22 @@ pub(super) struct Cut {
     pub slanted: f64,
 }
 
+/// The plate at a place.
+pub(super) struct Plate {
+    /// From 0 to 1.
+    pub tint: f64,
+    /// How high it lies over the others, in steps.
+    pub step: f64,
+    /// How far the place is from its side.
+    pub edge: f64,
+}
+
+/// How high plates lie. Half of them are level.
+const STEPS: [f64; 6] = [0.0, 0.0, 0.0, 0.8, 1.6, -0.8];
+
 enum Node {
-    /// The tint of a plate, from 0 to 1.
-    Plate(f64),
+    /// The tint of a plate and how high it lies.
+    Plate(f64, f64),
     /// `x * a + z * b = c`, and the nodes on the sides where it is less and where it is more.
     Line {
         line: [f64; 3],
@@ -116,7 +129,8 @@ impl Region {
             (0..8).find_map(|_| self.line(cut, polygon))
         };
         let tint = ((self.random.next() * TINTS).floor() + 0.5) / TINTS;
-        self.nodes.push(Node::Plate(tint));
+        let step = STEPS[(self.random.next() * STEPS.len() as f64) as usize];
+        self.nodes.push(Node::Plate(tint, step));
         if let Some((line, less, more)) = line {
             let less = self.add(cut, &less, depth + 1);
             let more = self.add(cut, &more, depth + 1);
@@ -146,16 +160,22 @@ impl Region {
         (fits(&less) && fits(&more)).then_some(([a, b, c], less, more))
     }
 
-    fn tint(&self, (x, z): Place) -> f64 {
+    fn at(&self, (x, z): Place) -> Plate {
+        // The side of the region is a seam like any other.
+        let mut edge = x.min(REGION - x).min(z).min(REGION - z);
         let mut at = 0;
         loop {
             match &self.nodes[at] {
-                Node::Plate(tint) => return *tint,
+                &Node::Plate(tint, step) => return Plate { tint, step, edge },
                 Node::Line {
                     line: [a, b, c],
                     less,
                     more,
-                } => at = if a * x + b * z < *c { *less } else { *more },
+                } => {
+                    let over = a * x + b * z - c;
+                    edge = edge.min(over.abs() / a.hypot(*b));
+                    at = if over < 0.0 { *less } else { *more };
+                }
             }
         }
     }
@@ -182,10 +202,12 @@ impl Plates {
         }
     }
 
-    /// The tint of the plate at a place of the map, from 0 to 1.
-    pub fn tint(&self, (x, z): Place) -> f64 {
-        let (column, row) = ((x / REGION).floor(), (z / REGION).floor());
+    /// The plate at a place of the map, or at the nearest that is on it.
+    pub fn at(&self, (x, z): Place) -> Plate {
+        let last = (self.across - 1, self.regions.len() / self.across - 1);
+        let on = |at: f64, last: usize| (at / REGION).floor().clamp(0.0, last as f64);
+        let (column, row) = (on(x, last.0), on(z, last.1));
         let region = &self.regions[row as usize * self.across + column as usize];
-        region.tint((x - column * REGION, z - row * REGION))
+        region.at((x - column * REGION, z - row * REGION))
     }
 }

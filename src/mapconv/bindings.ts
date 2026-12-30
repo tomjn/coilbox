@@ -696,6 +696,8 @@ export const mcWriteSplats = defineCommand<
     texture?: string;
     choices: GroundChoices;
     tiles?: DetailTiles;
+    /** Those the map was compiled with, which have relief of their own. */
+    rooms?: PlacedRooms;
     onProgress: Channel<GroundConverting>;
   } & DetailMaterials,
   { files: string[]; mapinfoChanged: boolean }

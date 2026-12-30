@@ -293,7 +293,7 @@ import {
   resizedBy,
   resizeStartRows,
 } from "../resizePlaced";
-import { placedRooms } from "../roomGround";
+import { type PlacedRooms, placedRooms } from "../roomGround";
 import {
   copiedChanges,
   mirroredChanges as mirrorChanges,
@@ -557,6 +557,8 @@ interface Compiled {
   tiles?: DetailTiles;
   /** The materials that its ground detail follows. */
   detail: DetailMaterials;
+  /** The rooms in it, whose seams are in the ground detail. */
+  rooms?: PlacedRooms;
   at: Date;
 }
 
@@ -1404,6 +1406,7 @@ export default function CompilePage() {
           blend: ground.tiles.blend,
         },
         detail: detailMaterials(mapDoc.doc, docFolder, rules),
+        rooms: ground.rooms,
         at: new Date(),
       };
       setResult(compiled);
@@ -1427,10 +1430,10 @@ export default function CompilePage() {
           lastTextureDir: dirname(maintexture),
           lastOutDir: outDir,
         });
-      if (groundAfterCompile === named) {
-        setGroundAfterCompile(undefined);
+      if (groundAfterCompile === named) setGroundAfterCompile(undefined);
+      // Without ground detail a room has no seams, because none is painted.
+      if (groundAfterCompile === named || compiled.rooms)
         await writeSplats(compiled);
-      }
       return compiled;
     } catch (e) {
       // What Rust says of a run that was stopped is no news to who stopped it.
@@ -1924,6 +1927,7 @@ export default function CompilePage() {
             tiles: compiled.tiles,
             ...compiled.detail,
           }),
+          rooms: compiled.rooms,
           onProgress,
         }),
       );
