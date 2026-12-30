@@ -768,6 +768,19 @@ describe("the category menu", () => {
     expect(leg.querySelector("[data-colourway]")).toBeNull();
   });
 
+  /** Text straight in a flex box is cut off with no ellipsis. */
+  it("ends a chosen name that is too long with an ellipsis", () => {
+    render(<Harness known={known} />);
+    pickCategory("Grey");
+    const value = screen
+      .getByRole("combobox", { name: "Category" })
+      .querySelector("[data-slot=select-value]");
+    const classes = value?.parentElement?.className;
+    expect(classes).toContain("*:data-[slot=select-value]:truncate");
+    expect(classes).toContain("*:data-[slot=select-value]:block");
+    expect(classes).not.toContain("*:data-[slot=select-value]:flex");
+  });
+
   it("hides the modules on All when a colourway is chosen", () => {
     render(<Harness known={known} />);
     pickCategory("Grey");

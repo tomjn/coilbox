@@ -15,19 +15,39 @@
 
 import type { MessageDescriptor } from "@lingui/core";
 import { t as coreT, msg } from "@lingui/core/macro";
-import { Trans, useLingui } from "@lingui/react/macro";
+import { useLingui } from "@lingui/react/macro";
 import { Button, cn, Input } from "@picoframe/frame";
-import { FileUp } from "lucide-react";
+import { Clock, FileUp, SlidersHorizontal, Star } from "lucide-react";
 import {
   type ReactNode,
   type RefObject,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
+import { Field } from "@/components/Field";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import type { LegoAtlas } from "../../atlas";
 import { useColourwayColours } from "../../colourwayColours";
 import {
@@ -56,6 +76,8 @@ import {
   type TileDrag,
   TileGrid,
 } from "./TileGrid";
+import { Tip } from "./Tip";
+import { type RowLayout, SLACK, useRowLayout } from "./useRowLayout";
 
 const KINDS: { value: InventoryKind; label: MessageDescriptor }[] = [
   { value: "all", label: msg`All` },
@@ -83,23 +105,60 @@ interface FiltersProps {
   className?: string;
 }
 
+/** How many packs the pack menu has to choose between. */
+export function packCount(pack: LoadedPack): number {
+  return pack.library.packs.length;
+}
+
 /**
- * Kind, search, category and list, in one row that keeps its shape on every
- * tab (#4538). What a tab has no use for is switched off rather than taken
- * away. The counts are on the grid's section headings.
+ * The filters in a row of their own, as the Lego parts page has them. The
+ * builder's drawer puts the same controls in its header (`./StripHeader`).
  */
-export function InventoryFilters({
+export function InventoryFilters({ className, ...controls }: FiltersProps) {
+  const { i18n } = useLingui();
+  const ref = useRef<HTMLDivElement>(null);
+  const { layout } = useRowLayout(
+    ref,
+    `${i18n.locale} ${packCount(controls.pack)}`,
+  );
+  return (
+    <div
+      ref={ref}
+      data-layout={layout}
+      className={cn("flex items-center gap-2", className)}
+    >
+      <InventoryControls layout={layout} {...controls} />
+    </div>
+  );
+}
+
+/**
+ * Kind, search, category and list, which keep their places on every tab
+ * (#4538). What a tab has no use for is switched off rather than taken away.
+ * The counts are on the grid's section headings.
+ *
+ * Wide has words, Medium has a menu for the kind and icons for the lists, and
+ * Narrow has the search box with everything else in one popover (#7522).
+ */
+export function InventoryControls({
+  layout,
   view,
   pack,
   compounds,
   onLoadModuleFile,
   showGameUnits = false,
   showPacks = true,
-  className,
-}: FiltersProps) {
+}: Omit<FiltersProps, "className"> & { layout: RowLayout }) {
   const { t, i18n } = useLingui();
   const colours = useColourwayColours(pack);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const units = view.kind === "units";
+  const wide = layout === "wide";
+  const medium = layout === "medium";
+  const narrow = layout === "narrow";
+  const kinds = (showGameUnits ? [...KINDS, GAME_UNITS_KIND] : KINDS).map(
+    ({ value, label }) => ({ value, label: i18n._(label) }),
+  );
   const groups = categoryMenu({
     kind: view.kind,
     pack,
@@ -107,79 +166,264 @@ export function InventoryFilters({
     current: view.category,
     shapes: (pack.manifest.swatches?.length ?? 0) > 0,
   });
+  const packsOff = view.kind === "modules" || units;
+  const hasPacks = showPacks && packCount(pack) > 1;
+
+  const kindMenu = (
+    <KindMenu
+      kinds={kinds}
+      value={view.kind}
+      onValueChange={view.setKind}
+      className={narrow ? "w-full" : "shrink-0"}
+    />
+  );
+  const category = (
+    <CategoryMenu
+      groups={groups}
+      value={categoryValue(view.category)}
+      onValueChange={(value) => view.setCategory(categoryFromValue(value))}
+      colours={colours}
+      disabled={units}
+      className={narrow ? "w-full" : medium ? "min-w-0" : undefined}
+    />
+  );
+  const packs = hasPacks ? (
+    <PackSelect
+      pack={pack}
+      packId={view.partFilter.packId}
+      onPackId={view.partFilter.setPackId}
+      disabled={packsOff}
+      className={narrow ? "w-full" : medium ? "w-36 shrink-0" : "w-44 shrink-0"}
+    />
+  ) : null;
+  const lists = (
+    <ToggleGroup
+      type="single"
+      variant="outline"
+      size="sm"
+      value={view.list === "all" ? "" : view.list}
+      onValueChange={(value) =>
+        view.setList(value === "" ? "all" : (value as InventoryList))
+      }
+      disabled={units}
+      aria-label={t`List`}
+      className={narrow ? "w-full" : "shrink-0"}
+    >
+      <ListToggle
+        value="recent"
+        label={t`Recent`}
+        icon={medium ? <Clock size={14} /> : null}
+        className={narrow ? "flex-1" : undefined}
+      />
+      <ListToggle
+        value="favourites"
+        label={t`Favourites`}
+        icon={medium ? <Star size={14} /> : null}
+        className={narrow ? "flex-1" : undefined}
+      />
+    </ToggleGroup>
+  );
+
+  // What the popover's filters hold back from the list, by name, so a short
+  // list is not a mystery. The ones a tab switches off do nothing there.
+  const on: string[] = [];
+  if (narrow) {
+    if (view.kind !== "all")
+      on.push(kinds.find(({ value }) => value === view.kind)?.label ?? "");
+    if (view.category && !units) {
+      const chosen = categoryValue(view.category);
+      const entry = groups
+        .flatMap((group) => group.entries)
+        .find(({ value }) => value === chosen);
+      on.push(entry?.label ?? t`Category`);
+    }
+    if (hasPacks && view.partFilter.packId && !packsOff)
+      on.push(view.partFilter.packId);
+    if (view.list !== "all" && !units)
+      on.push(view.list === "recent" ? t`Recent` : t`Favourites`);
+  }
+  const filters = on.join(", ");
+  const filtersName = on.length > 0 ? t`Filters: ${filters}` : t`Filters`;
+
   return (
-    <div className={cn("flex flex-wrap items-center gap-2", className)}>
-      <Tabs
-        value={view.kind}
-        onValueChange={(value) => view.setKind(value as InventoryKind)}
-      >
-        <TabsList aria-label={t`Kind`}>
-          {(showGameUnits ? [...KINDS, GAME_UNITS_KIND] : KINDS).map(
-            ({ value, label }) => (
+    <>
+      {wide ? (
+        <Tabs
+          value={view.kind}
+          onValueChange={(value) => view.setKind(value as InventoryKind)}
+          className="shrink-0"
+        >
+          <TabsList aria-label={t`Kind`}>
+            {kinds.map(({ value, label }) => (
               <TabsTrigger key={value} value={value}>
-                {i18n._(label)}
+                {label}
               </TabsTrigger>
-            ),
-          )}
-        </TabsList>
-      </Tabs>
+            ))}
+          </TabsList>
+        </Tabs>
+      ) : medium ? (
+        kindMenu
+      ) : null}
       <Input
+        {...SLACK}
         value={view.query}
         onChange={(event) => view.setQuery(event.target.value)}
         placeholder={t`Search`}
-        className="w-56 min-w-32 flex-1"
+        className={cn(
+          "w-0 flex-1",
+          wide ? "min-w-32" : medium ? "min-w-24" : "min-w-16",
+        )}
         aria-label={
           units ? t`Search the game's units` : t`Search the inventory`
         }
       />
-      <CategoryMenu
-        groups={groups}
-        value={categoryValue(view.category)}
-        onValueChange={(value) => view.setCategory(categoryFromValue(value))}
-        colours={colours}
-        disabled={units}
-      />
-      {showPacks ? (
-        <PackSelect
-          pack={pack}
-          packId={view.partFilter.packId}
-          onPackId={view.partFilter.setPackId}
-          disabled={view.kind === "modules" || units}
-          className="w-44 shrink-0"
-        />
-      ) : null}
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        size="sm"
-        value={view.list === "all" ? "" : view.list}
-        onValueChange={(value) =>
-          view.setList(value === "" ? "all" : (value as InventoryList))
-        }
-        disabled={units}
-        aria-label={t`List`}
-        className="shrink-0"
-      >
-        <ToggleGroupItem value="recent">
-          <Trans>Recent</Trans>
-        </ToggleGroupItem>
-        <ToggleGroupItem value="favourites">
-          <Trans>Favourites</Trans>
-        </ToggleGroupItem>
-      </ToggleGroup>
-      {onLoadModuleFile ? (
-        <Button
-          size="icon"
-          variant="outline"
-          onClick={onLoadModuleFile}
-          aria-label={t`Load from file`}
-          title={t`Load from file`}
-          className="size-8 shrink-0"
+      {narrow ? (
+        <Popover open={filtersOpen} onOpenChange={setFiltersOpen}>
+          <Tip label={filtersName}>
+            <PopoverTrigger asChild>
+              <Button
+                size="icon"
+                variant="outline"
+                className="relative size-8 shrink-0"
+                aria-label={filtersName}
+              >
+                <SlidersHorizontal size={14} />
+                {on.length > 0 ? (
+                  <span
+                    aria-hidden
+                    data-slot="filters-on"
+                    className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-primary"
+                  />
+                ) : null}
+              </Button>
+            </PopoverTrigger>
+          </Tip>
+          <PopoverContent
+            align="end"
+            aria-label={t`Filters`}
+            className="flex flex-col gap-3"
+          >
+            <Field label={t`Kind`}>{kindMenu}</Field>
+            <Field label={t`Category`}>{category}</Field>
+            {packs ? <Field label={t`Parts pack`}>{packs}</Field> : null}
+            {lists}
+            {onLoadModuleFile ? (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setFiltersOpen(false);
+                  onLoadModuleFile();
+                }}
+              >
+                <FileUp size={14} /> {t`Load from file`}
+              </Button>
+            ) : null}
+          </PopoverContent>
+        </Popover>
+      ) : (
+        <>
+          {category}
+          {packs}
+          {lists}
+          {onLoadModuleFile ? (
+            <Tip label={t`Load from file`}>
+              <Button
+                size="icon"
+                variant="outline"
+                onClick={onLoadModuleFile}
+                aria-label={t`Load from file`}
+                className="size-8 shrink-0"
+              >
+                <FileUp size={14} />
+              </Button>
+            </Tip>
+          ) : null}
+        </>
+      )}
+    </>
+  );
+}
+
+/** The kind as a menu, for a row with no room for the tabs. */
+function KindMenu({
+  kinds,
+  value,
+  onValueChange,
+  className,
+}: {
+  kinds: { value: InventoryKind; label: string }[];
+  value: InventoryKind;
+  onValueChange: (value: InventoryKind) => void;
+  className?: string;
+}) {
+  const { t } = useLingui();
+  return (
+    <Select
+      value={value}
+      onValueChange={(next) => onValueChange(next as InventoryKind)}
+    >
+      <SelectTrigger size="sm" className={className} aria-label={t`Kind`}>
+        {/* As wide as the longest name, so nothing after it moves when the
+            kind changes. */}
+        <span className="grid text-start">
+          <SelectValue />
+          {kinds.map(({ value: kind, label }) => (
+            <span
+              key={kind}
+              aria-hidden
+              data-label={label}
+              className="invisible h-0 before:content-[attr(data-label)]"
+            />
+          ))}
+        </span>
+      </SelectTrigger>
+      <SelectContent>
+        {kinds.map(({ value: kind, label }) => (
+          <SelectItem key={kind} value={kind}>
+            {label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+/** Recent or Favourites, in words, or as an icon with a tooltip. */
+function ListToggle({
+  value,
+  label,
+  icon,
+  className,
+}: {
+  value: InventoryList;
+  label: string;
+  icon: ReactNode;
+  className?: string;
+}) {
+  if (!icon) {
+    return (
+      <ToggleGroupItem value={value} className={className}>
+        {label}
+      </ToggleGroupItem>
+    );
+  }
+  return (
+    <TooltipProvider delayDuration={300}>
+      <Tooltip>
+        {/* The toggle outside the trigger, so `data-state` says whether it is
+            on rather than whether the tooltip is open. */}
+        <ToggleGroupItem
+          asChild
+          value={value}
+          aria-label={label}
+          className={cn("px-2", className)}
         >
-          <FileUp size={14} />
-        </Button>
-      ) : null}
-    </div>
+          <TooltipTrigger>{icon}</TooltipTrigger>
+        </ToggleGroupItem>
+        <TooltipContent side="top">{label}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
 
