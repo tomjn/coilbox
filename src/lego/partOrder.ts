@@ -7,7 +7,7 @@
  * sort here uses it, and so can anything that wants one entry per shape.
  */
 
-import type { LegoPartInfo, LoadedPack } from "./pack";
+import { type LegoPartInfo, type LoadedPack, packColourways } from "./pack";
 
 /** A colourway as the pack's `categories` list it, in the order it lists them. */
 export interface ColourwayCategory {
@@ -167,7 +167,7 @@ const titlesOfPack = new WeakMap<LoadedPack, Map<string, string>>();
 export function packShapeGroups(pack: LoadedPack): ShapeGroup[] {
   let groups = groupsOfPack.get(pack);
   if (!groups) {
-    groups = shapeGroups(pack.parts, pack.manifest.categories);
+    groups = shapeGroups(pack.parts, packColourways(pack));
     groupsOfPack.set(pack, groups);
   }
   return groups;

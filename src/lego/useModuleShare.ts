@@ -13,9 +13,10 @@ import { useRecordHubImport } from "@/hub/imports";
 import { describeError } from "@/i18n/uiError";
 import { notify } from "@/notify/notify";
 import { legoGeometrySave, legoTextureSave } from "./bindings";
+import { everyModule, type KnownParts, knownPartsIn } from "./libraries";
 import type { LegoProject } from "./model";
 import { sharedModuleToSave } from "./moduleShare";
-import type { LoadedPack } from "./pack";
+import { loadLibraries } from "./pack";
 import { saveCompound, useLegoCompounds } from "./projects";
 import { encodeRawGeometry } from "./rawGeometry";
 
@@ -43,23 +44,24 @@ export function useShareModule(): (module: LegoProject) => void {
 
 /**
  * Add the module a shared code carries, once the pack has loaded or failed to
- * and the saved modules have loaded. `modules` is every module in the list,
- * built in ones included.
+ * and the saved modules have loaded. `modules` is every module in the page's
+ * list, built in ones included.
  */
 export function useSharedModuleImport(
-  pack: LoadedPack | null,
   packSettled: boolean,
   modules: LegoProject[],
 ): void {
   const param = useImportParam();
-  const { loading } = useLegoCompounds();
+  const { compounds, loading } = useLegoCompounds();
   const recordHubImport = useRecordHubImport();
   // The param object, not the code, so the same link opened twice adds twice.
   const done = useRef<object | null>(null);
-  const run = useRef<(code: string, hubItemId?: string) => void>(() => {});
-  run.current = (code, hubItemId) => {
-    const known = new Set((pack?.parts ?? []).map((part) => part.id));
-    const read = sharedModuleToSave(code, modules, known, {
+  const run = useRef<
+    (known: KnownParts, code: string, hubItemId?: string) => void
+  >(() => {});
+  run.current = (known, code, hubItemId) => {
+    const existing = everyModule(modules, compounds);
+    const read = sharedModuleToSave(code, existing, known, {
       id: crypto.randomUUID(),
       now: new Date().toISOString(),
     });
@@ -115,6 +117,11 @@ export function useSharedModuleImport(
   useEffect(() => {
     if (!param.code || !ready || done.current === param) return;
     done.current = param;
-    run.current(param.code, param.hubItemId);
+    const { code, hubItemId } = param;
+    void loadLibraries()
+      .catch(() => null)
+      .then((libraries) =>
+        run.current(knownPartsIn(libraries), code, hubItemId),
+      );
   }, [param, ready]);
 }

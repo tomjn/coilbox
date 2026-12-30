@@ -1,6 +1,10 @@
 /**
  * The inventory's one category menu (#4538), whose entries follow the tab.
  *
+ * A parts pack's categories are its colourways unless it lists those apart
+ * (`packColourways`), and then they are what a part is, such as a wall. They
+ * are called colourways below either way.
+ *
  * All lists the colourways and then the module categories, Parts the
  * colourways and Shapes, Modules the module categories and Uncategorised. A
  * colourway narrows the parts and hides the modules, and a module category
@@ -123,10 +127,13 @@ export function categoryMenu({
   /** Whether the grid lists generated shapes, which Parts then offers. */
   shapes: boolean;
 }): MenuGroup[] {
-  const colourways: MenuEntry[] = pack.manifest.categories.map((c) => ({
+  // A pack that lists its colourways apart has categories that say what a part
+  // is, which have no colour to show.
+  const byColour = !pack.manifest.colourways;
+  const partCategories: MenuEntry[] = pack.manifest.categories.map((c) => ({
     value: categoryValue({ kind: "colourway", id: c.id }),
     label: c.label,
-    colourway: c.id,
+    ...(byColour ? { colourway: c.id } : {}),
   }));
   const names = categoriesInUse(compounds);
   if (current?.kind === "module" && !names.includes(current.name)) {
@@ -138,8 +145,11 @@ export function categoryMenu({
   }));
   const groups: MenuGroup[] = [];
   if (kind === "all") {
-    if (colourways.length > 0) {
-      groups.push({ label: t`Colourways`, entries: colourways });
+    if (partCategories.length > 0) {
+      groups.push({
+        label: byColour ? t`Colourways` : t`Part categories`,
+        entries: partCategories,
+      });
     }
     if (moduleCategories.length > 0) {
       groups.push({
@@ -152,7 +162,7 @@ export function categoryMenu({
       shapes || current?.kind === "shapes"
         ? [{ value: categoryValue({ kind: "shapes" }), label: t`Shapes` }]
         : [];
-    groups.push({ entries: [...colourways, ...shapeEntry] });
+    groups.push({ entries: [...partCategories, ...shapeEntry] });
   } else if (kind === "modules") {
     const none =
       compounds.some((c) => !c.category) || current?.kind === "uncategorised"

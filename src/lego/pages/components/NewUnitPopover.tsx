@@ -16,12 +16,11 @@ import { defaultTarget } from "../../skeletonSize";
 import { DescribeUnitForm } from "./DescribeUnitForm";
 import { SkeletonTargetFields } from "./SkeletonTargetFields";
 
-/** The game a new unit is for, chosen in the popover beside the plan. */
-export interface GameChoice {
+/** Something else a new unit starts with, chosen in the popover with the plan. */
+export interface StartChoice {
   /** The chosen option's value. */
   value: string;
   onChange: (value: string) => void;
-  /** "No game" first, then each installed game. */
   options: { value: string; label: string }[];
 }
 
@@ -31,26 +30,36 @@ interface Props {
   /** The button's text. */
   label: string;
   busy?: boolean;
-  /** Shows a labelled Game field above the choices when given. */
-  game?: GameChoice;
+  /** The parts library to build from. Shows a labelled field when given. */
+  library?: StartChoice;
+  /** The game it is for: "No game" first, then each installed game. Shows a
+   *  labelled field when given. */
+  game?: StartChoice;
   /** The plan chosen with the size to fit it to, or null for the blank start. */
   onChoose: (plan: BodyPlan | null, target?: SkeletonTarget) => void;
 }
 
 /**
- * The button that starts a unit. With no plans registered it starts a blank
- * unit at once, as it always did. With plans it opens a popover that offers
+ * The button that starts a unit. With no plans registered and no
+ * library to choose it starts a blank unit at once. Otherwise it opens a popover that offers
  * Blank first and then each plan with its one line description. A plan then
  * asks for the footprint and height to fit its skeleton to.
  */
-export function NewUnitPopover({ plans, label, busy, game, onChoose }: Props) {
+export function NewUnitPopover({
+  plans,
+  label,
+  busy,
+  library,
+  game,
+  onChoose,
+}: Props) {
   const { t } = useLingui();
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<BodyPlan | null>(null);
   const [target, setTarget] = useState<SkeletonTarget | null>(null);
   const [describing, setDescribing] = useState(false);
 
-  if (plans.length === 0) {
+  if (plans.length === 0 && !library) {
     return (
       <Button onClick={() => onChoose(null)} disabled={busy}>
         <Plus size={16} /> {label}
@@ -90,6 +99,18 @@ export function NewUnitPopover({ plans, label, busy, game, onChoose }: Props) {
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 p-1">
+        {library ? (
+          <div className="p-2">
+            <Field label={t`Library`}>
+              <OptionSelect
+                size="sm"
+                value={library.value}
+                onValueChange={library.onChange}
+                options={library.options}
+              />
+            </Field>
+          </div>
+        ) : null}
         {game ? (
           <div className="p-2">
             <Field label={t`Game`}>
@@ -154,13 +175,15 @@ export function NewUnitPopover({ plans, label, busy, game, onChoose }: Props) {
                 />
               ))}
             </ul>
-            <button
-              type="button"
-              onClick={() => setDescribing(true)}
-              className="mt-1 w-full rounded border-t border-border px-2 py-1.5 text-left text-sm font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Trans>Describe it instead</Trans>
-            </button>
+            {plans.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setDescribing(true)}
+                className="mt-1 w-full rounded border-t border-border px-2 py-1.5 text-left text-sm font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Trans>Describe it instead</Trans>
+              </button>
+            ) : null}
           </>
         )}
       </PopoverContent>

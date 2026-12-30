@@ -63,8 +63,10 @@ let swatches: readonly ShapeSwatch[] = [];
 let roundPanels: readonly ShapeRoundPanel[] = [];
 
 /**
- * Use the base pack's swatches for every shape from now on. The pack loader
- * calls this once the base pack is read. Until then, or for a pack that lists
+ * Use these swatches for every shape from now on. The pack loader calls this
+ * with those of every parts library, the first library's first, and no two with
+ * one id (#7490), so a shape finds its own without knowing which library its
+ * unit is built from. Until then, or for a pack that lists
  * none, there is no swatch and every UV of a shape is (0, 0). A change throws
  * away every mesh made with the old swatches.
  */
@@ -76,8 +78,8 @@ export function setShapeSwatches(list: readonly ShapeSwatch[]): void {
 }
 
 /**
- * Use the base pack's round panels from now on. The pack loader calls this
- * with the swatches. A change throws away every mesh made with the old ones.
+ * Use these round panels from now on. The pack loader calls this with the
+ * swatches. A change throws away every mesh made with the old ones.
  */
 export function setShapeRoundPanels(list: readonly ShapeRoundPanel[]): void {
   if (JSON.stringify(list) === JSON.stringify(roundPanels)) return;
@@ -86,12 +88,15 @@ export function setShapeRoundPanels(list: readonly ShapeRoundPanel[]): void {
   geometryCache.clear();
 }
 
-/** The round panels shapes can show on their ends: the base pack's. */
+/** The round panels shapes can show on their ends: those of every library. */
 export function shapeRoundPanels(): readonly ShapeRoundPanel[] {
   return roundPanels;
 }
 
-/** The swatches shapes are drawn with: the base pack's. */
+/**
+ * The swatches shapes are drawn with: those of every library. What a unit's
+ * shapes can take is in its own library's `manifest.swatches`.
+ */
 export function shapeSwatches(): readonly ShapeSwatch[] {
   return swatches;
 }

@@ -503,8 +503,16 @@ describe("recoverProject", () => {
 
 describe("recoveredAtlas", () => {
   const atlases: LegoAtlas[] = [
-    { tex1: "atlas.png", packId: "base", folder: null },
-    { tex1: "neon.png", packId: "neon", folder: "neon" },
+    {
+      tex1: "atlas.png",
+      packId: "base",
+      file: { name: "atlas.png", folder: null },
+    },
+    {
+      tex1: "neon.png",
+      packId: "neon",
+      file: { name: "neon.png", folder: "neon" },
+    },
   ];
 
   it("finds the atlas an export named", () => {

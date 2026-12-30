@@ -93,7 +93,13 @@ const pack = {
   manifest: { categories: [] },
   library: {
     packs: [],
-    atlases: [{ tex1: "atlas.png", packId: "lego", folder: null }],
+    atlases: [
+      {
+        tex1: "atlas.png",
+        packId: "lego",
+        file: { name: "atlas.png", folder: null },
+      },
+    ],
   },
 } as unknown as LoadedPack;
 

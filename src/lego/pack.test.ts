@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { problemTexts } from "./problems";
 
 // pack.ts reaches the `lego_packs` command through bindings.ts, and the
@@ -8,19 +8,31 @@ import { problemTexts } from "./problems";
 // node resolver will not load from node_modules. Only the pure merge and
 // validation live here, so stubbing the leaf is enough to let the module load.
 // Same stub src/lobby-servers/config.test.ts uses, for the same reason.
+const answers = vi.hoisted(() => ({ packs: {} as unknown }));
 vi.mock("@picoframe/plugin-sdk", () => ({
-  defineCommand: () => async () => ({}),
+  defineCommand: () => async () => answers.packs,
 }));
 
-import type { LegoAtlas } from "./atlas";
+import { type LegoAtlas, packFileUrl } from "./atlas";
+import {
+  packBlob,
+  SECOND_FOLDERS,
+  SECOND_STYLE,
+  secondSource,
+  twoLibraries,
+} from "./fixtures/secondLibrary";
 import { newProject } from "./model";
 import {
   colourwayLabel,
   DEFAULT_PART_UNIT,
   extensionProblem,
+  type FoundPack,
+  groupPacks,
+  type LegoLibraries,
   type LegoPackManifest,
   type LegoPartInfo,
   type LoadedPack,
+  libraryOf,
   mergePacks,
   type PackSource,
   partUnit,
@@ -31,6 +43,7 @@ import {
   readRoundPanels,
   readSwatches,
 } from "./pack";
+import { bundledPack, bundledSource } from "./testPack";
 
 /** Eight floats per vertex, so a part of n vertices is 8n floats. */
 const FLOATS_PER_VERTEX = 8;
@@ -154,7 +167,11 @@ describe("extensionProblem", () => {
 describe("readAtlasPack", () => {
   const base = manifest("base", []);
   const installed: LegoAtlas[] = [
-    { tex1: "atlas.png", packId: "base", folder: null },
+    {
+      tex1: "atlas.png",
+      packId: "base",
+      file: { name: "atlas.png", folder: null },
+    },
   ];
 
   function raw(overrides: Partial<RawAtlasManifest> = {}): RawAtlasManifest {
@@ -170,21 +187,32 @@ describe("readAtlasPack", () => {
   }
 
   it("accepts a pack that reskins the base pack with its own texture", () => {
-    expect(readAtlasPack(base, raw(), "desert", installed)).toEqual({
-      atlas: { tex1: "desert.png", packId: "desert", folder: "desert" },
-    });
+    expect(readAtlasPack(base, raw(), { folder: "desert" }, installed)).toEqual(
+      {
+        atlas: {
+          tex1: "desert.png",
+          packId: "desert",
+          file: { name: "desert.png", folder: "desert" },
+        },
+      },
+    );
   });
 
   it("rejects a pack that reskins something else", () => {
     expect(
-      readAtlasPack(base, raw({ reskins: "other" }), "desert", installed),
+      readAtlasPack(
+        base,
+        raw({ reskins: "other" }),
+        { folder: "desert" },
+        installed,
+      ),
     ).toEqual({ problem: expect.stringMatching(/reskins "other"/) });
   });
 
   it("rejects a pack that brings parts as well as an atlas", () => {
     // That would be a second parts library, and a unit cannot mix two.
     expect(
-      readAtlasPack(base, raw({ parts: [] }), "desert", installed),
+      readAtlasPack(base, raw({ parts: [] }), { folder: "desert" }, installed),
     ).toEqual({
       problem: expect.stringMatching(/brings parts as well as an atlas/),
     });
@@ -195,7 +223,7 @@ describe("readAtlasPack", () => {
       readAtlasPack(
         base,
         raw({ geometry: { file: "parts.bin.gz" } }),
-        "desert",
+        { folder: "desert" },
         installed,
       ),
     ).toEqual({
@@ -205,7 +233,7 @@ describe("readAtlasPack", () => {
 
   it("rejects a pack that names no texture, since there is no atlas to use", () => {
     const { textures: _dropped, ...rest } = raw();
-    expect(readAtlasPack(base, rest, "desert", installed)).toEqual({
+    expect(readAtlasPack(base, rest, { folder: "desert" }, installed)).toEqual({
       problem: expect.stringMatching(/names no texture/),
     });
   });
@@ -216,7 +244,7 @@ describe("readAtlasPack", () => {
       readAtlasPack(
         base,
         raw({ textures: { tex1: "atlas.png" } }),
-        "desert",
+        { folder: "desert" },
         installed,
       ),
     ).toEqual({
@@ -226,12 +254,19 @@ describe("readAtlasPack", () => {
 
   it("rejects a pack built for another schema", () => {
     expect(
-      readAtlasPack(base, raw({ schemaVersion: 99 }), "desert", installed),
+      readAtlasPack(
+        base,
+        raw({ schemaVersion: 99 }),
+        { folder: "desert" },
+        installed,
+      ),
     ).toEqual({ problem: expect.stringMatching(/schema 99/) });
   });
 
   it("rejects a pack with no id", () => {
-    expect(readAtlasPack(base, raw({ id: "" }), "desert", installed)).toEqual({
+    expect(
+      readAtlasPack(base, raw({ id: "" }), { folder: "desert" }, installed),
+    ).toEqual({
       problem: expect.stringMatching(/no pack id/),
     });
   });
@@ -359,7 +394,13 @@ describe("projectPackProblems", () => {
   function library(packs: LegoPackManifest[]): LoadedPack["library"] {
     return {
       packs,
-      atlases: [{ tex1: "atlas.png", packId: packs[0].id, folder: null }],
+      atlases: [
+        {
+          tex1: "atlas.png",
+          packId: packs[0].id,
+          file: { name: "atlas.png", folder: null },
+        },
+      ],
       dir: "/data/lego/packs",
       problems: [],
     };
@@ -836,5 +877,289 @@ describe("swatches", () => {
     expect(merged.problems).toEqual([
       '"base" states 1 swatch that cannot be used, so shapes cannot take it.',
     ]);
+  });
+});
+
+describe("groupPacks", () => {
+  const first = bundledSource().manifest;
+  const indoor = SECOND_FOLDERS.indoor;
+  const shipped = (folder: string, raw: FoundPack["raw"]): FoundPack => ({
+    place: { folder, shipped: true },
+    raw,
+  });
+  const players = (folder: string, raw: FoundPack["raw"]): FoundPack => ({
+    place: { folder },
+    raw,
+  });
+  const extending = (id: string, base: string): RawPackManifest => {
+    const { textures: _none, ...rest } = manifest(id, []);
+    return { ...rest, extends: base };
+  };
+  const reskinning = (id: string, base: string): RawAtlasManifest => ({
+    ...SECOND_STYLE,
+    id,
+    reskins: base,
+    textures: { tex1: `${id}.png` },
+  });
+
+  it("puts each pack in the library it names, whatever the folders' order", () => {
+    const { libraries, problems } = groupPacks(first, [
+      shipped("a-rust", SECOND_STYLE),
+      shipped("indoor", indoor),
+      players("aliens", extending("aliens", first.id)),
+      players("desert", reskinning("desert", first.id)),
+      players("bunker", extending("bunker", indoor.id)),
+      players("snow", reskinning("snow", indoor.id)),
+    ]);
+    expect(problems).toEqual([]);
+    expect(
+      libraries.map(({ base, extensions, atlases }) => ({
+        id: base.manifest.id,
+        extensions: extensions.map((pack) => pack.manifest.id),
+        textures: extensions.map((pack) => pack.manifest.textures.tex1),
+        atlases: atlases.map(({ tex1 }) => tex1),
+      })),
+    ).toEqual([
+      {
+        id: first.id,
+        extensions: ["aliens"],
+        textures: ["atlas.png"],
+        atlases: ["atlas.png", "desert.png"],
+      },
+      {
+        id: "coilbox-indoor",
+        extensions: ["bunker"],
+        textures: ["indoor.png"],
+        atlases: ["indoor.png", "indoor-rust.png", "snow.png"],
+      },
+    ]);
+    expect(libraries[1].atlases[1].file).toEqual({
+      name: "indoor-rust.png",
+      folder: "a-rust",
+      shipped: true,
+    });
+  });
+
+  it("reports packs that name a library that is not there, with those that are", () => {
+    const { problems } = groupPacks(first, [
+      shipped("indoor", indoor),
+      players("aliens", extending("aliens", "gone")),
+      players("snow", reskinning("snow", "gone")),
+    ]);
+    expect(problems).toEqual([
+      `"aliens" extends "gone", and the installed base packs are "${first.id}", "coilbox-indoor".`,
+      `"snow" reskins "gone", and the installed base packs are "${first.id}", "coilbox-indoor".`,
+    ]);
+  });
+
+  it("takes a library that ships with coilbox, and not a player's", () => {
+    expect(
+      groupPacks(first, [shipped("indoor", indoor)]).libraries,
+    ).toHaveLength(2);
+    const mine = groupPacks(first, [players("indoor", indoor)]);
+    expect(mine.libraries).toHaveLength(1);
+    expect(mine.problems[0]).toMatch(/"indoor" names no base pack/);
+  });
+
+  it("keeps an atlas's file name to one library", () => {
+    const clash = { ...indoor, textures: { tex1: "atlas.png" } };
+    const library = groupPacks(first, [shipped("indoor", clash)]);
+    expect(library.libraries).toHaveLength(1);
+    expect(library.problems[0]).toMatch(/already calls its own/);
+
+    const style = groupPacks(first, [
+      shipped("indoor", indoor),
+      players("desert", {
+        ...reskinning("desert", first.id),
+        textures: { tex1: "indoor.png" },
+      }),
+    ]);
+    expect(style.problems[0]).toMatch(/"coilbox-indoor" already calls its own/);
+  });
+
+  it("keeps a library's id to that library", () => {
+    const { libraries, problems } = groupPacks(first, [
+      shipped("indoor", indoor),
+      shipped("twin", { ...indoor, textures: { tex1: "twin.png" } }),
+      players("aliens", extending("coilbox-indoor", first.id)),
+    ]);
+    expect(libraries).toHaveLength(2);
+    expect(libraries[0].extensions).toEqual([]);
+    expect(problems).toHaveLength(2);
+  });
+
+  it("refuses a library with no texture or for another schema", () => {
+    const { textures: _none, ...bare } = indoor;
+    const { libraries, problems } = groupPacks(first, [
+      shipped("bare", bare),
+      shipped("newer", { ...indoor, schemaVersion: 99 }),
+    ]);
+    expect(libraries).toHaveLength(1);
+    expect(problems[0]).toMatch(/"bare" names no texture/);
+    expect(problems[1]).toMatch(/schema 99/);
+  });
+});
+
+describe("libraryOf", () => {
+  const libraries = twoLibraries();
+  const [first, second] = libraries.all;
+
+  it("finds the library by any of its packs", () => {
+    expect(libraryOf(libraries, first.manifest.id)).toBe(first);
+    expect(libraryOf(libraries, "coilbox-indoor")).toBe(second);
+    const extended: LegoLibraries = {
+      all: [
+        first,
+        {
+          ...second,
+          library: {
+            ...second.library,
+            packs: [...second.library.packs, manifest("bunker", [])],
+          },
+        },
+      ],
+    };
+    expect(libraryOf(extended, "bunker")).toBe(extended.all[1]);
+  });
+
+  it("gives the first for no pack and for one that is not installed", () => {
+    expect(libraryOf(libraries, "")).toBe(first);
+    expect(libraryOf(libraries, "gone")).toBe(first);
+  });
+});
+
+describe("loadLibraries", () => {
+  type Folders = Record<string, { raw: unknown; blob?: Uint8Array }>;
+  const second = secondSource();
+  const INDOOR: Folders = {
+    "a-rust": { raw: SECOND_STYLE },
+    indoor: { raw: second.manifest, blob: packBlob(second) },
+  };
+  /** The bundled library's files, as the app serves them. */
+  const bundled = (file: string) =>
+    new Uint8Array(
+      readFileSync(
+        fileURLToPath(
+          new URL(`../../src-tauri/legoparts/${file}`, import.meta.url),
+        ),
+      ),
+    );
+
+  /** Load with these folders shipped, in a copy of the module with no cache. */
+  async function load(packs: unknown, folders: Folders = {}) {
+    answers.packs = packs;
+    const files = new Map<string, Uint8Array>();
+    const put = (url: string, body: Uint8Array) => files.set(url, body);
+    for (const name of ["pack.json", "parts.bin.gz"]) {
+      put(packFileUrl({ name, folder: null }), bundled(name));
+    }
+    for (const [folder, { raw, blob }] of Object.entries(folders)) {
+      const at = (name: string) => packFileUrl({ name, folder, shipped: true });
+      put(at("pack.json"), new TextEncoder().encode(JSON.stringify(raw)));
+      if (blob) put(at("parts.bin"), blob);
+    }
+    vi.stubGlobal("fetch", async (url: string) => {
+      const body = files.get(url);
+      return new Response(body ? new Uint8Array(body) : null, {
+        status: body ? 200 : 404,
+      });
+    });
+    vi.resetModules();
+    const fresh = await import("./pack");
+    const shapes = await import("./shapes");
+    const loaded = await fresh.loadLibraries();
+    return { fresh, shapes, loaded };
+  }
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("gives the bundled library as it always was when nothing else ships", async () => {
+    const { fresh, loaded } = await load({ dir: "/packs", names: [] });
+    expect(loaded.all).toHaveLength(1);
+    const [only] = loaded.all;
+    const {
+      problems: _said,
+      library: _none,
+      ...expected
+    } = {
+      problems: [],
+      ...bundledPack(),
+    };
+    const { library, ...rest } = only;
+    expect(rest).toEqual(expected);
+    expect(library).toStrictEqual({
+      packs: [bundledSource().manifest],
+      atlases: [
+        {
+          tex1: "atlas.png",
+          packId: expected.manifest.id,
+          file: { name: "atlas.png", folder: null },
+        },
+      ],
+      dir: "/packs",
+      problems: [],
+    });
+    expect(await fresh.loadPack()).toBe(only);
+  });
+
+  it("loads two, each with its own parts, atlases and swatches", async () => {
+    const packs = { dir: "/packs", names: [], shipped: Object.keys(INDOOR) };
+    const { fresh, shapes, loaded } = await load(packs, INDOOR);
+    const [lego, indoor] = loaded.all;
+    expect(indoor.library.problems).toEqual([]);
+    expect(indoor.parts.map(({ id }) => id)).toEqual([
+      "wall-panel-64",
+      "lens-8-glow",
+    ]);
+    expect(indoor.vertices).toEqual(second.vertices);
+    expect(indoor.indices).toEqual(second.indices);
+    expect(indoor.library.atlases.map(({ tex1 }) => tex1)).toEqual([
+      "indoor.png",
+      "indoor-rust.png",
+    ]);
+    expect(lego.byId.has("wall-panel-64")).toBe(false);
+    expect(lego.library.later).toBeUndefined();
+    expect(indoor.library.later).toBe(true);
+    expect(lego.library.others).toEqual([
+      { name: "Indoor", packs: ["coilbox-indoor"] },
+    ]);
+    const swatches = shapes.shapeSwatches().map(({ id }) => id);
+    expect(swatches).toEqual([
+      ...(lego.manifest.swatches ?? []).map(({ id }) => id),
+      "hull",
+    ]);
+    expect(await fresh.loadPackFor({ packId: "coilbox-indoor" })).toBe(indoor);
+    expect(await fresh.loadPackFor({ packId: "" })).toBe(lego);
+  });
+
+  it("leaves out a second library that will not load, and says why", async () => {
+    const broken = { ...INDOOR, indoor: { raw: second.manifest } };
+    const packs = { dir: "/packs", names: [], shipped: Object.keys(broken) };
+    const { loaded } = await load(packs, broken);
+    expect(loaded.all).toHaveLength(1);
+    expect(loaded.all[0].parts.length).toBe(bundledPack().parts.length);
+    expect(loaded.all[0].library.problems).toEqual([
+      "The Indoor library could not be loaded: could not read parts.bin: 404",
+    ]);
+  });
+
+  it("drops a swatch whose id the first library has", async () => {
+    const [taken] = bundledSource().manifest.swatches ?? [];
+    const { swatches = [], roundPanels = [] } = second.manifest;
+    const raw = {
+      ...second.manifest,
+      swatches: [{ ...swatches[0], id: taken.id }, ...swatches],
+      roundPanels: [{ ...roundPanels[0], id: taken.id }, ...roundPanels],
+    };
+    const folders = { indoor: { ...INDOOR.indoor, raw } };
+    const packs = { dir: "/packs", names: [], shipped: ["indoor"] };
+    const { shapes, loaded } = await load(packs, folders);
+    const [lego, indoor] = loaded.all;
+    expect(indoor.manifest.swatches?.map(({ id }) => id)).toEqual(["hull"]);
+    expect(indoor.manifest.roundPanels?.map(({ id }) => id)).toEqual(["hull"]);
+    expect(lego.library.problems).toEqual([
+      `"coilbox-indoor" states 1 swatch with an id another library already uses, so shapes cannot take it: "${taken.id}".`,
+    ]);
+    const drawn = shapes.shapeSwatches().filter(({ id }) => id === taken.id);
+    expect(drawn).toEqual([taken]);
   });
 });

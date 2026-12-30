@@ -85,7 +85,13 @@ const PACK: LoadedPack = {
   manifest: {} as LoadedPack["manifest"],
   library: {
     packs: [],
-    atlases: [{ tex1: "atlas.png", packId: "lego", folder: null }],
+    atlases: [
+      {
+        tex1: "atlas.png",
+        packId: "lego",
+        file: { name: "atlas.png", folder: null },
+      },
+    ],
     dir: "",
     problems: [],
   },

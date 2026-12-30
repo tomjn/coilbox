@@ -1,12 +1,16 @@
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
-import { type LegoPackManifest, type LoadedPack, mergePacks } from "./pack";
+import {
+  type LegoPackManifest,
+  type LoadedPack,
+  mergePacks,
+  type PackSource,
+} from "./pack";
 
-export function bundledPack(): LoadedPack {
-  const dir = fileURLToPath(
-    new URL("../../src-tauri/legoparts/", import.meta.url),
-  );
+/** The first library's own pack, as the loader reads it off disk. */
+export function bundledSource(): PackSource {
+  // From where the tests run, because a DOM test has no file URL to start at.
+  const dir = `${process.cwd()}/src-tauri/legoparts/`;
   const manifest = JSON.parse(
     readFileSync(`${dir}pack.json`, "utf8"),
   ) as LegoPackManifest;
@@ -18,7 +22,13 @@ export function bundledPack(): LoadedPack {
     ib = view.getUint32(28, true);
   const vertices = new Float32Array(blob.slice(vo, vo + vb).buffer);
   const indices = new Uint16Array(blob.slice(io, io + ib).buffer);
-  const merged = mergePacks([{ manifest, vertices, indices }]);
+  return { manifest, vertices, indices };
+}
+
+export function bundledPack(): LoadedPack {
+  const source = bundledSource();
+  const { manifest, vertices, indices } = source;
+  const merged = mergePacks([source]);
   return {
     ...merged,
     vertices,

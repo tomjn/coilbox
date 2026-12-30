@@ -44,7 +44,13 @@ function pack(over: Partial<LoadedPack["library"]> = {}): LoadedPack {
     manifest: manifest("lego"),
     library: {
       packs: [manifest("lego")],
-      atlases: [{ tex1: "atlas.png", packId: "lego", folder: null }],
+      atlases: [
+        {
+          tex1: "atlas.png",
+          packId: "lego",
+          file: { name: "atlas.png", folder: null },
+        },
+      ],
       dir: "/packs",
       problems: [],
       ...over,
@@ -211,8 +217,16 @@ describe("what the library itself has to say", () => {
       <PackAtlases
         pack={pack({
           atlases: [
-            { tex1: "atlas.png", packId: "lego", folder: null },
-            { tex1: "rust.png", packId: "rust", folder: "rust" },
+            {
+              tex1: "atlas.png",
+              packId: "lego",
+              file: { name: "atlas.png", folder: null },
+            },
+            {
+              tex1: "rust.png",
+              packId: "rust",
+              file: { name: "rust.png", folder: "rust" },
+            },
           ],
         })}
       />,

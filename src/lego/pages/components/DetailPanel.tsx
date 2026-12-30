@@ -35,6 +35,7 @@ import { cancelViewFrame, requestViewFrame } from "@/lib/viewHold";
 import { attachWheelRelease } from "@/lib/wheelRelease";
 import { boxHit } from "@/mapconv/pages/components/wheelGate";
 import { useReduceMotion } from "../../../general/display";
+import { shapeOnShow } from "../../addShape";
 import { baseAtlas, type LegoAtlas } from "../../atlas";
 import { useColourwayColours } from "../../colourwayColours";
 import { validateCompoundName } from "../../compounds";
@@ -398,11 +399,7 @@ function ShapeBody({
         {...previewSize(frame, true)}
         spin={!reduceMotion}
         build={() => {
-          const geometry = getShapeGeometry({
-            kind: shape.kind,
-            size: shape.size,
-            ...(shape.options ? { options: shape.options } : {}),
-          });
+          const geometry = getShapeGeometry(shapeOnShow(shape, pack));
           if (!geometry) return null;
           const material = partMaterial(atlas ?? baseAtlas(pack));
           return {
