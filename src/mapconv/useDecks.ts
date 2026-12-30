@@ -61,7 +61,10 @@ export interface DecksState extends Omit<Decks, "moves" | "ramps"> {
   cancel: () => void;
 }
 
-const NOTHING = { sloped: 0, rampsOff: 0, cutOff: 0, isDrier: false };
+const NOTHING: Omit<Decks, "moves" | "ramps" | "isHeld"> = {
+  ...{ sloped: 0, rampsOff: 0, isDrier: false },
+  ...{ cutOff: 0, cutOffEdges: [] },
+};
 
 /** The same list until something in it changes. */
 function useSame<T>(list: readonly T[]): readonly T[] {
@@ -211,11 +214,11 @@ export function useDecks({
     const hasNew = ramps !== undefined && ramps.length > 0;
     add(squaresWith(moves, under), undefined, hasNew ? withRamps : undefined);
   };
-  const { sloped, rampsOff, cutOff, isDrier } = shown ?? NOTHING;
+  const { sloped, rampsOff, cutOff, cutOffEdges, isDrier } = shown ?? NOTHING;
   return {
     ...{ canHave, isTurned, step, angle, asked, busy: needed },
     preview: preview ?? (isWritten ? null : (kept?.ground ?? null)),
-    ...{ addRamps, setAddRamps, cutOff },
+    ...{ addRamps, setAddRamps, cutOff, cutOffEdges },
     ...{ sloped, rampsOff, isDrier, isHeld: isExact && made.isHeld },
     error: failed && failed.of === setting ? failed.why : null,
     ...{ show, keep, cancel },

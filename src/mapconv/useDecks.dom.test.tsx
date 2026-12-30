@@ -17,7 +17,7 @@ const m = vi.hoisted(() => ({
   jobs: [] as unknown[],
   answer: {
     ...{ isHeld: false, sloped: 0, rampsOff: 0, isDrier: false },
-    ...{ ramps: [] as DeckRamp[], cutOff: 0 },
+    ...{ ramps: [] as DeckRamp[], cutOff: 0, cutOffEdges: [] },
   },
   error: null as Error | null,
 }));

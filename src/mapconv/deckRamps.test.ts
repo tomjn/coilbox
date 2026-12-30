@@ -265,4 +265,71 @@ describe("ramps between decks", () => {
     expect(ramps).toEqual([]);
     expect(cutOff).toBe(1);
   });
+
+  describe("the line round a deck that tanks cannot reach", () => {
+    /** The corners of the box round a line. */
+    const boxOf = (line: readonly MapPoint[]) => {
+      const xs = line.map(({ x }) => x);
+      const zs = line.map(({ z }) => z);
+      return [xs, zs].flatMap((all) => [Math.min(...all), Math.max(...all)]);
+    };
+    /** Whether each end of a piece is the end of one other. */
+    const isClosed = (line: readonly MapPoint[]) => {
+      const counts = new Map<string, number>();
+      for (const { x, z } of line)
+        counts.set(`${x},${z}`, (counts.get(`${x},${z}`) ?? 0) + 1);
+      return [...counts.values()].every((count) => count % 2 === 0);
+    };
+    /** A small high deck in a moat, with a wide low one beside it. */
+    const moat = (x: number, z: number) => {
+      const away = Math.max(Math.abs(x - 512), Math.abs(z - 1024));
+      return away < 320 ? 640 : away < 704 ? -120 : 60;
+    };
+
+    test("is there for that deck alone, closed and on its edge", () => {
+      const { cutOff, cutOffEdges } = built(mapOf(moat));
+      expect(cutOff).toBe(1);
+      expect(cutOffEdges).toHaveLength(1);
+      const [line] = cutOffEdges;
+      expect(isClosed(line)).toBe(true);
+      const [west, east, north, south] = boxOf(line);
+      expect(Math.abs((west + east) / 2 - 512)).toBeLessThanOrEqual(64);
+      expect(Math.abs((north + south) / 2 - 1024)).toBeLessThanOrEqual(64);
+      expect(east - west).toBeLessThanOrEqual(768);
+    });
+
+    test("is there with Add ramps off too, and gone where a ramp goes up", () => {
+      const without = built(HILL, { addRamps: false });
+      expect(without.cutOffEdges).toHaveLength(without.cutOff);
+      expect(without.cutOff).toBeGreaterThan(0);
+      for (const line of without.cutOffEdges) expect(isClosed(line)).toBe(true);
+      expect(built(HILL).cutOffEdges).toEqual([]);
+    });
+
+    test("is there again on ground that is decks already", () => {
+      const once = built(mapOf(moat));
+      const again = decks(jobOf(once.bare));
+      expect(again.cutOff).toBe(1);
+      expect(again.moves.every((move) => move === 0)).toBe(true);
+      expect(again.cutOffEdges).toEqual(once.cutOffEdges);
+    });
+
+    test("is on every side of a symmetry", () => {
+      const map = mapOf((x, z) => moat(Math.min(x, SPAN - x), z));
+      const { cutOffEdges } = built(map, { symmetry: "eastWest" });
+      // The two high decks, and the strip of land that the water parts from the other.
+      expect(cutOffEdges).toHaveLength(3);
+      const boxes = cutOffEdges.map((line) => boxOf(line).join());
+      for (const [west, east, north, south] of cutOffEdges.map(boxOf))
+        expect(boxes).toContain(
+          [SPAN - east, SPAN - west, north, south].join(),
+        );
+    });
+
+    test("is round neither side where water parts them", () => {
+      const map = mapOf((x) => (Math.abs(x - SPAN / 2) < 320 ? -120 : 60));
+      expect(built(map, { symmetry: "eastWest" }).cutOffEdges).toEqual([]);
+      expect(built(map).cutOffEdges).toHaveLength(1);
+    });
+  });
 });

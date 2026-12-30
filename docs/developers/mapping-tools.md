@@ -320,7 +320,7 @@ Add ramps puts [ramps](#ramps) between the decks, so that tanks can drive from e
 - It needs a straight piece of wall, with 64 elmos more on each side of it. A deck that is too high for a ramp from the ground can get one from a lower deck.
 - It is as steep as 22 degrees, or less if the slowest tank of the game under Playability needs that.
 - It stays off starts, metal spots, ground that is not metal, and your own ramps and paths.
-- The panel counts the decks that tanks cannot reach. A small Step, a narrow deck or a crowded map leaves less room for ramps.
+- The panel counts the decks that tanks cannot reach, and the preview has a red line round each of them. It has that with Add ramps off too. To see it again after Keep, select Turn the whole map into decks once more. That changes nothing while the settings are the same. Where water parts the two sides of a symmetry, neither side counts as cut off. A small Step, a narrow deck or a crowded map leaves less room for ramps.
 - They are ordinary ramps once you select Keep. Select the Ramp tool to move, widen or delete one, or to set the angle of its sides.
 
 With Mirror what I place on, every side gets the same decks and ramps. On a map whose sides differ, they are those of the side that changes most. Decks is off with a symmetry of three or more sides or at an angle of your own, because its copies do not lie on the plates.

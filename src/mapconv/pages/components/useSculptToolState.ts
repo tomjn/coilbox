@@ -24,6 +24,7 @@ import {
   type SavedBrush,
   type SculptToolState,
 } from "./sculptToolContext";
+import { useDeckMarks } from "./useDeckMarks";
 import { type SculptBrush, useSculptBrush } from "./useSculptBrush";
 
 /** The smallest radius, in elmos, which is the space between two heights. */
@@ -119,6 +120,10 @@ export function useSculptToolState({
   const isGone = chosen === "decks" && !decks.canHave;
   if (isGone) setWay("raise");
   const way = isGone ? "raise" : chosen;
+  useDeckMarks({
+    ...{ handle: view.handle, worldWidth, worldHeight },
+    ...{ edges: decks.cutOffEdges, heights: decks.preview },
+  });
   // Deck sets a height, and is for ground that decks can be made of.
   const hasDeck =
     decks.canHave && (way === "raise" || way === "lower" || way === "level");

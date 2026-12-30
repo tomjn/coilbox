@@ -89,6 +89,8 @@ export interface Decks {
   ramps: DeckRamp[];
   /** How many decks no tank gets to from the others. */
   cutOff: number;
+  /** The line round each of those, as pieces of two places each. */
+  cutOffEdges: MapPoint[][];
   /** How many of the author's ramps have an end that does not meet the ground. */
   rampsOff: number;
   /** Whether more than half of the water is gone. */
@@ -860,7 +862,8 @@ export function decks(job: DecksJob): Decks {
   const { heights: map, symmetry, landforms } = job;
   const { width, height, minHeight: low, maxHeight: high } = map;
   const none = {
-    ...{ ramps: [], cutOff: 0, sloped: 0, rampsOff: 0, isDrier: false },
+    ...{ ramps: [], cutOff: 0, cutOffEdges: [] },
+    ...{ sloped: 0, rampsOff: 0, isDrier: false },
   };
   const moves = new Int32Array(map.words.length);
   const grid: Grid = {
