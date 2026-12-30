@@ -78,7 +78,15 @@ bay("bay-plain-a", 64, (c) => {
   c.down(B(42, 9, 12, 3, 1), 0.8, 0.8, M.recess);
 });
 bay("bay-plain-b", 64, (c) => {
-  plating(c, 11, { area: 500, minW: 6, depth: 0.5, step: 0.3, tint: 0.25 });
+  c.f.sparse = true;
+  plating(c, 11, {
+    area: 500,
+    minW: 6,
+    depth: 0.5,
+    step: 0.3,
+    tint: 0.25,
+    seam: 1,
+  });
   c.up(B(50, 24, 7, 3, 1), 0.8, 0.8, M.trim);
 });
 bay("bay-vent", 64, (c) => {
@@ -128,6 +136,7 @@ bay("bay-locker", 64, (c) => {
   }
 });
 bay("bay-wide-plain", 96, (c) => {
+  c.f.sparse = true;
   plating(c, 23, { area: 900, minW: 8, depth: 0.5, step: 0.3, tint: 0.25 });
   c.up(B(18, 16, 8, 9, 1.5), 0.8, 0.8, M.accent);
   c.down(B(70, 22, 16, 3, 1), 0.8, 0.8, M.recess);

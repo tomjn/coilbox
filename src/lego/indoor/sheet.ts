@@ -173,10 +173,13 @@ export function paintPanel(
         g *= tint;
         b *= tint;
         if (m.paint && style.wear > 0) {
+          const some = field.sparse
+            ? sstep(0.52, 0.64, noise(x, y, 0.16, 12, 2))
+            : 1;
           const worn =
             clamp(
-              (edge * 1.5 +
-                sstep(0.62, 0.8, speckle) * 0.5 * sstep(0.5, 0.7, cloud) -
+              (edge * some * 1.5 +
+                sstep(0.68, 0.86, speckle) * 0.5 * sstep(0.5, 0.7, cloud) -
                 0.42) *
                 3,
             ) * style.wear;
@@ -186,6 +189,7 @@ export function paintPanel(
           metal = mix(metal, bare.metal, worn);
           gloss = mix(gloss, bare.gloss, worn);
         }
+        gloss += field.T[source] * m.uneven;
         const light = (1 - deep * 0.42) * (1 + edge * style.edgeLight);
         r *= light;
         g *= light;
@@ -207,8 +211,10 @@ export function paintPanel(
       colour[at * 4 + 2] = byte(b);
       colour[at * 4 + 3] = field.M[source] === MAT.team ? 255 : 0;
 
-      const sx = ((height[k + 1] - height[k - 1]) * PPE) / 2;
-      const sy = ((height[k + w] - height[k - w]) * PPE) / 2;
+      const sx =
+        ((height[k + 1] - height[k - 1]) * PPE) / 2 + field.leanX[source];
+      const sy =
+        ((height[k + w] - height[k - w]) * PPE) / 2 + field.leanY[source];
       const full = 1 / Math.sqrt(sx * sx + sy * sy + 1);
       surface.normal[at * 3] = -sx * full;
       // Up on the picture is up on the part, as OpenGL has it.

@@ -18,7 +18,7 @@ This writes the military style to `dist/indoor-sheet` and compares every panel a
 | `--bundle` | Also puts the pictures in `src-tauri/legoparts/packs/indoor/`, from where they ship, if the hashes agree |
 | `--kit` | Writes all four styles to `scripts/indoor-kit/data/`, for the mockups. Name styles after it to write only those |
 
-The pictures that ship are 10.2 MB, and each version of them stays in the repository's history for good. So use `--bundle` once, when you are finished.
+The pictures that ship are 9.8 MB, and each version of them stays in the repository's history for good. So use `--bundle` once, when you are finished.
 
 ## The pictures
 

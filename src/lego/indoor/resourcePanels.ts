@@ -107,35 +107,22 @@ panel("clamp-side", 32, 16, M.face, (c) => {
 });
 /**
  * Broken plates of raw metal at one pixel. Each leans its own way, so that each takes the
- * light differently, and stands higher or lower than those beside it. There is no groove
- * between them: a step in the height is all that parts them.
+ * light differently, and that is all that parts it from those beside it. There is no step
+ * between two, or the light would draw a line round each of them.
  */
-function rawMetal(
-  c: Canvas,
-  k: number,
-  shard: Shard,
-  x: number,
-  y: number,
-): void {
-  c.lay(k, M.ore);
+function rawMetal(c: Canvas, k: number, shard: Shard, mat: number): void {
+  c.lay(k, mat);
   c.f.G[k] = 0;
-  c.f.T[k] = (shard.tint - 0.5) * 1.6;
-  c.f.H[k] +=
-    shard.level * 1.8 +
-    0.22 * (shard.lean[0] * (x - shard.x) + shard.lean[1] * (y - shard.y));
+  c.f.T[k] = (shard.tint - 0.5) * 2.4;
+  c.f.leanX[k] = shard.lean[0] * LEAN;
+  c.f.leanY[k] = shard.lean[1] * LEAN;
 }
+/** The steepest that a plate leans to one side, which is 13 degrees. */
+const LEAN = 0.24;
 
 panel("ore", 64, 64, M.ore, (c) => {
   const shards = shardsAt(61, 17);
-  c.each((x, y, k) => {
-    const { shard, d } = shards(x, y);
-    rawMetal(c, k, shard, x, y);
-    // Light comes out of a few of the cracks.
-    if (d < 0.4 && shard.lit > 0.88) {
-      c.lay(k, M.lode);
-      c.f.G[k] = 0.45;
-    }
-  });
+  c.each((x, y, k) => rawMetal(c, k, shards(x, y).shard, M.ore));
 });
 panel("collar", 48, 48, M.hull, (c) => {
   c.up(sd.ring(24, 24, 20, 7), 1, 1.2, M.trim);
@@ -291,7 +278,7 @@ function hatch(c: Canvas, { open, bright, collar, creep, wide }: Amount): void {
     // Each leaf is a shallow ramp that drops at the next seam, so the leaves overlap.
     c.f.H[k] += 1.7 * (1 - f) * Math.min(1, past / 0.9) - 0.5;
     c.f.T[k] =
-      (hash2(i, 3, 5) - 0.5) * 0.7 + 0.5 * (1 - f) + (i % 2 ? -1.1 : 0.9);
+      (hash2(i, 3, 5) - 0.5) * 0.7 + 0.5 * (1 - f) + (i % 2 ? -1.9 : 0.1);
     c.lay(k, i % 2 ? M.trim : M.hull);
     const reach = 16 + open * 0.5;
     if (past < 0.8 && along < reach) {
@@ -348,36 +335,38 @@ function hatch(c: Canvas, { open, bright, collar, creep, wide }: Amount): void {
     const dy = y - MID;
     const r = portableHypot(dx, dy);
     if (r <= open || !inside(dx, dy)) return;
-    const { shard, d } = shards(x, y);
+    const { shard, gap } = shards(x, y);
     let much = grown.get(shard.id);
     if (much === undefined) {
       much = growth(shard.x, shard.y);
       grown.set(shard.id, much);
     }
     if (much <= 0) return;
-    c.f.H[k] = 0.6 + Math.min(0.8, much);
-    rawMetal(c, k, shard, x, y);
-    // Light comes out of the cracks near the opening.
-    const near = 1 - (r - open) / (collar * 2.2);
-    if (d < 0.45 && near > 0 && shard.lit > 0.7) {
-      c.lay(k, M.lode);
-      c.f.G[k] = bright * (0.3 + 0.35 * near);
+    c.f.H[k] = 0.5;
+    rawMetal(c, k, shard, M.plate);
+    // The plates stand apart beside the ring and close up a little way out. Light comes out
+    // of the gaps, and none where the plates touch.
+    const near = clamp(1 - (r - open - 4.4) / (6 + open * 0.35));
+    if (gap < near * near * 1.5) {
+      c.lay(k, M.vein);
+      c.f.G[k] = bright * (0.12 + 0.33 * near);
+      c.f.H[k] -= 0.5;
     }
   });
 
   // the opening: raw metal lit from below, under heavy bars and in a raised ring
-  c.down(C(MID, MID, open), 1.8, 1.6, M.black);
+  c.down(C(MID, MID, open + 0.4), 1.8, 1.6, M.recess);
   c.each((x, y, k) => {
     const dx = x - MID;
     const dy = y - MID;
     const r = portableHypot(dx, dy);
-    if (r >= open - 0.4) return;
+    if (r >= open + 0.4) return;
     const { shard, d } = shards(x, y);
     const middle = clamp(1 - r / (open * 0.8));
-    rawMetal(c, k, shard, x, y);
-    if (d < 0.5 + middle * 1.6 || shard.lit > 0.8 - middle * 0.4) {
-      c.lay(k, M.lode);
-      c.f.G[k] = bright * (0.3 + 0.35 * middle);
+    rawMetal(c, k, shard, M.plate);
+    if (d < 0.7 + middle * 1.6 || shard.lit > 0.7 - middle * 0.4) {
+      c.lay(k, M.vein);
+      c.f.G[k] = bright * (0.3 + 0.2 * middle);
     }
     const bar = Math.abs((((dx + dy) * Math.sqrt(0.5) + 700) % 14) - 7);
     if (bar < 1.4) {
@@ -387,12 +376,14 @@ function hatch(c: Canvas, { open, bright, collar, creep, wide }: Amount): void {
       c.f.T[k] = 0;
     }
   });
-  c.up(sd.ring(MID, MID, open + 2.2, 4.4), 1.1, 1.3, M.trim);
+  c.up(sd.ring(MID, MID, open + 2.2, 4.4), 1.1, 1.3, M.trim, { glow: 0 });
   for (let i = 0; i < LEAVES; i++) {
     const cos = portableCos(turn + (i + 0.5) * LEAF);
     const sin = portableSin(turn + (i + 0.5) * LEAF);
     const at = (r: number): Point => [MID + cos * r, MID + sin * r];
-    c.up(sd.capsule(...at(open + 1), ...at(open + 7), 2), 0.8, 1, M.accent);
+    c.up(sd.capsule(...at(open + 1), ...at(open + 7), 2), 0.8, 1, M.accent, {
+      glow: 0,
+    });
     c.bolt(...at(open + 5), 1, M.bare);
   }
 }

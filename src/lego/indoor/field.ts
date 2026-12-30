@@ -367,8 +367,7 @@ export function plateAt(
 
 export interface Shard {
   id: string;
-  /** Three numbers from 0 to 1 that are the shard's own. */
-  level: number;
+  /** Two numbers from 0 to 1 that are the shard's own. */
   tint: number;
   lit: number;
   /** A place inside it. */
@@ -381,6 +380,8 @@ export interface ShardPlace {
   shard: Shard;
   /** How far the nearest edge is. */
   d: number;
+  /** How far the nearest edge of a large shard is. */
+  gap: number;
 }
 
 /** Shards whose middles are about `cell` apart. Each has a weight as well as a middle, so a
@@ -409,7 +410,6 @@ function broken(
         v,
         x: u * cos - (v / squeeze) * sin,
         y: u * sin + (v / squeeze) * cos,
-        level: h(3),
         tint: h(4),
         lit: h(6),
         lean: [h(7) * 2 - 1, h(8) * 2 - 1],
@@ -437,7 +437,8 @@ function broken(
         } else if (p < p2) [second, p2] = [s, p];
       }
     const apart = portableHypot(first.u - second.u, first.v - second.v) || 1;
-    return { shard: first, d: (p2 - p1) / (2 * apart * squeeze) };
+    const d = (p2 - p1) / (2 * apart * squeeze);
+    return { shard: first, d, gap: d };
   };
 }
 
@@ -455,6 +456,7 @@ export function shardsAt(
     return {
       shard: { ...part.shard, id: `${whole.shard.id} ${part.shard.id}` },
       d: Math.min(whole.d, part.d),
+      gap: whole.d,
     };
   };
 }
@@ -484,6 +486,12 @@ export class Field {
   readonly G: Float32Array;
   /** Lighter or darker than the material, about -1 to 1. */
   readonly T: Float32Array;
+  /** How much the surface leans, as a rise to the right and down for each elmo. It is added
+   *  to the slope of the height, so a plate can lean without standing out at its edges. */
+  readonly leanX: Float32Array;
+  readonly leanY: Float32Array;
+  /** Paint is worn at short parts of the edges only, not all along them. */
+  sparse = false;
   /** 1 where the relief has a seam. Nothing is drawn from it. The test of seams reads it. */
   readonly seam: Uint8Array;
 
@@ -494,6 +502,8 @@ export class Field {
     this.M = new Uint8Array(w * h);
     this.G = new Float32Array(w * h);
     this.T = new Float32Array(w * h);
+    this.leanX = new Float32Array(w * h);
+    this.leanY = new Float32Array(w * h);
     this.seam = new Uint8Array(w * h);
   }
 
@@ -523,7 +533,11 @@ export class Field {
         if (seam) this.seam[k] = 1;
         // Another material covers a seam that was there.
         else if (o.mat !== undefined) this.seam[k] = 0;
-        if (o.mat !== undefined) this.M[k] = o.mat;
+        if (o.mat !== undefined) {
+          this.M[k] = o.mat;
+          this.leanX[k] = 0;
+          this.leanY[k] = 0;
+        }
         if (o.glow !== undefined) this.G[k] = o.glow;
         if (o.tint !== undefined) this.T[k] = o.tint;
       },

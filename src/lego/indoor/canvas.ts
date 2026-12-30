@@ -43,6 +43,8 @@ function canvas(w: number, h: number) {
     lay: (k: number, mat: number) => {
       f.M[k] = mat;
       f.seam[k] = 0;
+      f.leanX[k] = 0;
+      f.leanY[k] = 0;
     },
     p: (shape: Shape, o: Paint) => f.paint(shape, o),
     /** A seam between two plates. */
