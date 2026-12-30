@@ -16271,11 +16271,6 @@ msgstr "Baupläne in diesem Szenario"
 msgid "Blueprints of buildings you can put down anywhere. A blueprint has no map and no team, so the same one works in a mission, in a skirmish, and in somebody else's game."
 msgstr "Baupläne von Gebäuden, die Sie überall abstellen können. Ein Bauplan hat keine Karte und kein Team, daher funktioniert derselbe in einer Mission, in einem Gefecht und im Spiel von jemand anderem."
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "Blur the texture"
-msgstr "Textur weichzeichnen"
-
 #: src/conquest/mapEditor/LocationPanel.tsx
 #, fuzzy
 msgid "Blurb"
@@ -54840,6 +54835,11 @@ msgstr "Glätten"
 msgctxt "the ground"
 msgid "Smooth"
 msgstr "Glätten"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
+msgid "Smooth the heights"
+msgstr "Höhen glätten"
 
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy

@@ -16271,11 +16271,6 @@ msgstr "このシナリオの設計図"
 msgid "Blueprints of buildings you can put down anywhere. A blueprint has no map and no team, so the same one works in a mission, in a skirmish, and in somebody else's game."
 msgstr "どこにでも置ける建物の設計図です。設計図にはマップもチームもないため、同じものをミッション、スカーミッシュ、他の人のゲームで使えます。"
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "Blur the texture"
-msgstr "テクスチャをぼかす"
-
 #: src/conquest/mapEditor/LocationPanel.tsx
 #, fuzzy
 msgid "Blurb"
@@ -54840,6 +54835,11 @@ msgstr "なめらか"
 msgctxt "the ground"
 msgid "Smooth"
 msgstr "なめらか"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
+msgid "Smooth the heights"
+msgstr "高さをなめらかにする"
 
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy

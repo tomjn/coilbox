@@ -16271,11 +16271,6 @@ msgstr "Креслення в цьому сценарії"
 msgid "Blueprints of buildings you can put down anywhere. A blueprint has no map and no team, so the same one works in a mission, in a skirmish, and in somebody else's game."
 msgstr "Креслення будівель, які можна поставити будь-де. Креслення не має мапи й команди, тож те саме працює в місії, у сутичці й у чужій грі."
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "Blur the texture"
-msgstr "Розмити текстуру"
-
 #: src/conquest/mapEditor/LocationPanel.tsx
 #, fuzzy
 msgid "Blurb"
@@ -54840,6 +54835,11 @@ msgstr "Згладити"
 msgctxt "the ground"
 msgid "Smooth"
 msgstr "Згладити"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
+msgid "Smooth the heights"
+msgstr "Згладити висоти"
 
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy

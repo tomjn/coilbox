@@ -16271,11 +16271,6 @@ msgstr "Σχέδια σε αυτό το σενάριο"
 msgid "Blueprints of buildings you can put down anywhere. A blueprint has no map and no team, so the same one works in a mission, in a skirmish, and in somebody else's game."
 msgstr "Σχέδια κτιρίων που μπορείτε να τοποθετήσετε οπουδήποτε. Ένα σχέδιο δεν έχει χάρτη ούτε ομάδα, οπότε το ίδιο λειτουργεί σε αποστολή, σε αψιμαχία και στο παιχνίδι κάποιου άλλου."
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "Blur the texture"
-msgstr "Θόλωμα της υφής"
-
 #: src/conquest/mapEditor/LocationPanel.tsx
 #, fuzzy
 msgid "Blurb"
@@ -54840,6 +54835,11 @@ msgstr "Εξομάλυνση"
 msgctxt "the ground"
 msgid "Smooth"
 msgstr "Εξομάλυνση"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
+msgid "Smooth the heights"
+msgstr "Εξομάλυνση των υψών"
 
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
