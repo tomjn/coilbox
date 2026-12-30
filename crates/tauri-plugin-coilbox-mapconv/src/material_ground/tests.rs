@@ -1,9 +1,10 @@
 use std::fs;
 
-use image::{Rgb, RgbImage, Rgba, RgbaImage};
+use image::{ImageBuffer, Luma, Rgb, RgbImage, Rgba, RgbaImage};
 use serde_json::{json, Value};
 
 use super::*;
+use crate::ground_paint::tests as paint;
 use crate::ground_pass::GROUND_FILE;
 use crate::mip_levels::{self, tests::nothing};
 use crate::sidecar::CompileOpts;
@@ -308,4 +309,69 @@ fn the_smaller_pictures_of_a_covered_map_are_left_to_mapcompile() {
     let made = made(|made| made.materials = Some(materials(&folder, 64.0, 0.0)));
     let out = prepare(opts, made, &folder, &Cancel::default()).unwrap();
     assert_eq!((out.mip1, out.mip2, out.mip3), (None, None, None));
+}
+
+/// Writes a wall to the project that faces north west, from 700 to 850 elmos east and south
+/// of the corner of the map taken together. The rest of the map is level.
+fn write_slanted_wall(folder: &Path) {
+    // The map of `tiles::opts` is 100 elmos high.
+    let word = |sum: u32| (sum * 8).clamp(700, 850).abs_diff(700) * 65535 / 200;
+    ImageBuffer::<Luma<u16>, Vec<u16>>::from_fn(SIDE / 8 + 1, SIDE / 8 + 1, |x, z| {
+        Luma([word(x + z) as u16])
+    })
+    .save(folder.join("heightmap.png"))
+    .unwrap();
+}
+
+/// Checks that a picture lies as it does at 45 degrees on that wall and as at 0 elsewhere. The
+/// sides of the map are left out, and so are the 8 elmos on both sides of an edge of the wall.
+#[track_caller]
+fn is_turned_on_the_wall(ground: &RgbImage, own: &RgbImage) {
+    let (straight, turned) = (covered(own, 64.0, 0.0), covered(own, 64.0, 45.0));
+    let inside = 60..SIDE - 60;
+    is(ground, |x, y| {
+        let near = [700, 850].iter().any(|&at| (x + y).abs_diff(at) <= 8);
+        if near || !inside.contains(&x) || !inside.contains(&y) {
+            *ground.get_pixel(x, y)
+        } else if (700..850).contains(&(x + y)) {
+            *turned.get_pixel(x, y)
+        } else {
+            *straight.get_pixel(x, y)
+        }
+    });
+}
+
+#[test]
+fn a_material_that_turns_is_turned_on_a_slanted_wall_alone() {
+    let own = picture(64, 64);
+    let folder = project(&own);
+    let mut all = materials(&folder, 64.0, 0.0);
+    all.list[0].turns = true;
+    let ground = |all: &GroundMaterials| {
+        let out = run(&folder, all).unwrap();
+        image::open(out.maintexture).unwrap().into_rgb8()
+    };
+    ground(&all);
+    // The ground is drawn again for a wall that was not there.
+    write_slanted_wall(&folder);
+    is_turned_on_the_wall(&ground(&all), &own);
+    all.list[0].turns = false;
+    assert!(ground(&all) == covered(&own, 64.0, 0.0));
+}
+
+#[test]
+fn paint_of_a_material_that_turns_is_turned_too() {
+    let own = picture(64, 64);
+    let folder = project(&own);
+    write_slanted_wall(&folder);
+    let whole = |_: usize, _: usize, _: usize| 255;
+    let keys = ["0,0", "1,0", "0,1", "1,1"];
+    let squares = keys.map(|key| (key, paint::square(1, whole)));
+    let mut placed = paint::placed(&folder, paint::painted(&folder, &["clay"], &squares));
+    let mut clay = materials(&folder, 64.0, 0.0).list;
+    clay[0].turns = true;
+    placed.materials = clay;
+    let out = paint::apply(&placed, tiles::opts()).unwrap();
+    let ground = image::open(out.maintexture).unwrap().into_rgb8();
+    is_turned_on_the_wall(&ground, &own);
 }

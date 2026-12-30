@@ -921,7 +921,7 @@ it("covers the ground with a material, and turns it without a new texture", asyn
   const image = { width: 512, height: 512 } as HTMLImageElement;
   const pictures = [{ image, width: 512, height: 512 }];
   let scene: MapScene3D | null = null;
-  const view = (angle: number | null, cells?: number) => (
+  const view = (angle: number | null, cells?: number, turns?: true) => (
     <PersistentStoreProvider storage={memoryStorage()}>
       <MapPreview3D
         heightWords={HEIGHTS}
@@ -931,7 +931,13 @@ it("covers the ground with a material, and turns it without a new texture", asyn
             ? null
             : {
                 pictures,
-                list: [{ tileSize: 256, angle, ...(cells && { cells }) }],
+                list: [
+                  {
+                    ...{ tileSize: 256, angle },
+                    ...(cells && { cells }),
+                    ...(turns && { turns }),
+                  },
+                ],
                 cover: 0,
                 planes: [],
                 names: [],
@@ -975,10 +981,14 @@ it("covers the ground with a material, and turns it without a new texture", asyn
   await waitFor(() =>
     expect(ground().defines).not.toHaveProperty("GROUND_CELLS"),
   );
+  expect(ground().defines).not.toHaveProperty("GROUND_WALLS");
+  rerender(view(90, undefined, true));
+  await waitFor(() => expect(ground().defines).toHaveProperty("GROUND_WALLS"));
   rerender(view(null));
   await waitFor(() =>
     expect(ground().defines).not.toHaveProperty("GROUND_COVER"),
   );
+  expect(ground().defines).not.toHaveProperty("GROUND_WALLS");
   vi.restoreAllMocks();
 });
 
