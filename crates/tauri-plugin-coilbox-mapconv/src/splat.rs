@@ -48,6 +48,7 @@ use crate::landforms::Landform;
 use crate::luapatch::{apply, Key, Mode, Val};
 use crate::material_ground::{GroundMaterials, Material};
 use crate::project_files::{self, Aside};
+use crate::rough;
 use crate::smf;
 use crate::strokes::Squares;
 use crate::tile_ground::{self, lay_details, Placed};
@@ -80,7 +81,7 @@ pub const DNTS_SIZE: u32 = 512;
 
 /// Bumped whenever a texture's recipe changes, so a cache made by an older
 /// build is not reused.
-const DNTS_VERSION: u32 = 3;
+const DNTS_VERSION: u32 = 4;
 
 /// Elmos between heightmap vertices.
 const SQUARE: f64 = 8.0;
@@ -478,33 +479,48 @@ pub(crate) fn voronoi(u: f64, v: f64, cells: i64, seed: u32) -> Cell {
 // ---------------------------------------------------------------------------
 // The DNTS textures.
 
+/// How high the stone at a place stands out, and its tone, both from 0 to 1. `share` of `cells`
+/// have one, and those lie apart. Each has its own size and long side.
+fn stone(u: f64, v: f64, cells: i64, seed: u32, share: f64) -> (f64, f64) {
+    let c = voronoi(u, v, cells, seed);
+    let part = |n: i64| unit(hash(i64::from(c.id), n, seed));
+    let own = part(1) / share;
+    if own > 1.0 {
+        return (0.0, 0.5);
+    }
+    let size = 0.14 + 0.24 * own;
+    let turn = part(2) - 0.5;
+    let (along, across) = (c.dx + turn * c.dy, 1.35 * (c.dy - turn * c.dx));
+    let far = (along * along + across * across).sqrt() / size;
+    // It is flat on top.
+    let round = (1.0 - far * far).max(0.0).sqrt().min(0.75);
+    (round * size / 0.38, unit(c.id))
+}
+
 /// Height (any scale) and brightness (0 to 1, 0.5 leaves the map's colour as it
 /// is) of `kind` at (u, v) in its tile, and how strongly the height bends the
 /// normal.
 fn surface(kind: Dnts, u: f64, v: f64) -> (f64, f64) {
     match kind {
         Dnts::Rock => {
-            let wx = fbm(u, v, 4, 3, 11) - 0.5;
-            let wy = fbm(u, v, 4, 3, 12) - 0.5;
-            let c = voronoi(u + 0.12 * wx, v + 0.12 * wy, 6, 13);
-            let crack = 1.0 - smoothstep(0.0, 0.07, c.f2 - c.f1);
-            let grain = fbm(u, v, 8, 5, 14);
-            // Eight bands down the tile, bent by the same warp as the cracks.
-            let strata = 0.5 + 0.5 * (std::f64::consts::TAU * (v * 8.0 + 0.6 * wx)).sin();
-            let h = 0.6 * grain + 0.25 * strata - 0.5 * crack;
-            let b = 0.5 + 0.35 * (grain - 0.5) + 0.06 * (strata - 0.5) - 0.18 * crack;
-            (h, b)
+            // Grit and small breaks. The large shapes are those of the picture of Rock and of
+            // the layers in the detail normals.
+            let (wx, wy) = (fbm(u, v, 9, 3, 11) - 0.5, fbm(u, v, 9, 3, 12) - 0.5);
+            let c = voronoi(u + 0.09 * wx, v + 0.09 * wy, 13, 13);
+            let other = unit(c.id.wrapping_mul(0x9e37_79b1));
+            let face = c.dx * (unit(c.id) - 0.5) + c.dy * (other - 0.5);
+            let grain = fbm(u, v, 17, 5, 14);
+            let h = 0.75 * grain + 0.55 * face;
+            (h, 0.5 + 0.16 * (grain - 0.5) + 0.08 * face)
         }
         Dnts::Pebbles => {
-            let dome = |cells, seed| {
-                let c = voronoi(u, v, cells, seed);
-                (smoothstep(0.0, 0.4, c.f2 - c.f1).sqrt(), unit(c.id))
-            };
-            let (big, tint) = dome(10, 21);
-            let (small, _) = dome(23, 22);
-            let h = big.max(0.55 * small) + 0.04 * fbm(u, v, 16, 3, 23);
-            let b = 0.5 + 0.12 * (big - 0.6) + 0.14 * (tint - 0.5) * big;
-            (h, b)
+            // Earth with stones that lie apart.
+            let (big, tone) = stone(u, v, 13, 21, 0.45);
+            let (small, _) = stone(u, v, 31, 22, 0.55);
+            let grain = fbm(u, v, 23, 4, 23);
+            let h = 0.6 * big + 0.25 * small + 0.4 * grain;
+            let light = 0.1 * (tone - 0.2) * smoothstep(0.0, 0.2, big);
+            (h, 0.48 + 0.16 * (grain - 0.5) + light)
         }
         Dnts::Grass => {
             let mut blades = 0.0f64;
@@ -555,8 +571,8 @@ fn surface(kind: Dnts, u: f64, v: f64) -> (f64, f64) {
 /// How far a unit of height across one pixel of a 512 tile bends the normal.
 fn strength(kind: Dnts) -> f64 {
     match kind {
-        Dnts::Rock => 9.0,
-        Dnts::Pebbles => 10.0,
+        Dnts::Rock => 4.5,
+        Dnts::Pebbles => 7.0,
         Dnts::Grass => 6.0,
         Dnts::Sand => 4.0,
         Dnts::Snow => 5.0,
@@ -1035,6 +1051,20 @@ fn bytes(channels: [f64; 4]) -> [u8; 4] {
     quantise(channels.map(|part| part / whole), total)
 }
 
+/// Takes most of the rock's own detail off steep ground. The engine lays it on from above, so
+/// there it is pulled into streaks. It also lays it over the detail normals, which have the
+/// layers of rock, and as much as there is of it hides those. They are made before this.
+pub fn thin_on_steep(dist: &mut RgbaImage, map: &Heights) {
+    for (x, y, pixel) in dist
+        .enumerate_pixels_mut()
+        .filter(|(.., pixel)| pixel[0] > 0)
+    {
+        let slope = map.slope(f64::from(x) + 0.5, f64::from(y) + 0.5);
+        let share = 1.0 - 0.75 * smoothstep(0.45, 0.9, slope);
+        pixel[0] = (f64::from(pixel[0]) * share).round() as u8;
+    }
+}
+
 // ---------------------------------------------------------------------------
 // The detail normal map.
 
@@ -1081,8 +1111,12 @@ pub fn detail_normals(map: &Heights, dist: &RgbaImage, per: usize) -> RgbaImage 
             let height = map.sample(x, y);
             // Wobble over a few dozen squares, so bands bend rather than break up.
             let noise = fbm(x / 64.0, y / 64.0, 4, 3, 81);
-            // Strata follow the contours: bands every 24 elmos of height.
-            let strata = 1.5 * (std::f64::consts::TAU * height / 24.0 + 2.0 * noise).sin();
+            // The same layers as in the picture of rock.
+            let strata = if rock > 0.0 {
+                rough::relief(&rough::layer(x * SQUARE, y * SQUARE, height))
+            } else {
+                0.0
+            };
             // A faint ripple across the ground, 6 elmos apart.
             let (wx, wz) = (x * SQUARE, y * SQUARE);
             let ripple =
@@ -1662,9 +1696,10 @@ pub fn write_splats(
         files.push(path.clone());
         path
     };
-    if let Some(dist) = dist {
+    if let Some(mut dist) = dist {
         let normals = (!has(OwnImage::DetailNormals))
             .then(|| dds(&detail_normals(&map, &dist, detail_density(&map))));
+        thin_on_steep(&mut dist, &map);
         if !has(OwnImage::Distribution) {
             aside.picture(project, &place(DISTRIBUTION), &dist.into())?;
         }

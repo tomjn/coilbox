@@ -297,6 +297,9 @@ export const DETAILS = ["rock", "pebbles", "ground", "shore", "none"] as const;
 export type Detail = (typeof DETAILS)[number];
 
 /** A picture that repeats over the ground. */
+type Tone = [number, number, number];
+export type Tones = [Tone, Tone, Tone];
+
 export interface Material {
   /** Unique in the list: the kind for one of coilbox's own, and else a UUID. */
   id: string;
@@ -317,6 +320,12 @@ export interface Material {
   /** Whether the engine's sun gleams on it in a game, as on metal. Absent for one from before
    *  materials could, which does not. */
   shine?: boolean;
+  /** Whether it lies on steep ground and ends as `roughGround.ts` says. Absent for a Rock or a
+   *  Soil from before that, and for any other. */
+  rough?: boolean;
+  /** What its colour is multiplied by, as red, green and blue: on low ground, on high ground,
+   *  and on slopes. `roughGround.ts` mixes them. Absent for one that is alike everywhere. */
+  tones?: Tones;
   /** Any field this version does not know. */
   [unknown: string]: unknown;
 }
@@ -921,6 +930,14 @@ function landform(v: unknown, path: string): Landform {
   };
 }
 
+const isTones = (v: unknown): v is Tones => {
+  const hasThree = (one: unknown, is: (part: unknown) => boolean) =>
+    Array.isArray(one) && one.length === 3 && one.every(is);
+  return hasThree(v, (tone) =>
+    hasThree(tone, (part) => Number.isFinite(part) && Number(part) > 0),
+  );
+};
+
 function material(v: unknown, path: string): Material {
   const raw = record(v, path);
   return {
@@ -939,6 +956,17 @@ function material(v: unknown, path: string): Material {
         typeof raw.shine === "boolean"
           ? raw.shine
           : fail(`${path}.shine`, "true or false"),
+    }),
+    ...(raw.rough !== undefined && {
+      rough:
+        typeof raw.rough === "boolean"
+          ? raw.rough
+          : fail(`${path}.rough`, "true or false"),
+    }),
+    ...(raw.tones !== undefined && {
+      tones: isTones(raw.tones)
+        ? raw.tones
+        : fail(`${path}.tones`, "three lists of three numbers above 0"),
     }),
   };
 }

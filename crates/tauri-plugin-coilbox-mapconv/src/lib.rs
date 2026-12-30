@@ -53,6 +53,7 @@ mod placer;
 mod project;
 mod project_files;
 mod resize;
+mod rough;
 mod sea_floor;
 mod shine;
 mod sidecar;
@@ -1527,7 +1528,7 @@ fn prepare(
     let (mut opts, tiled) = tile_ground::apply(opts, tiles.as_ref(), size, cwd, cancel)?;
     // Only heights that something goes by are read.
     let patches_go_by = patches.as_ref().is_some_and(|patches| {
-        patches.have_heights() || patches.paint.is_some() || patches.follows_walls()
+        patches.have_heights() || patches.paint.is_some() || patches.goes_by_heights()
     });
     let under = match tiled {
         Some(tiled) => Some(tiled),
@@ -2009,8 +2010,9 @@ async fn mc_ground_weights(
             painted: painted.as_ref(),
             landforms: landforms.as_deref().unwrap_or_default(),
         };
-        let distribution = splat::distribution(&map, over)?;
+        let mut distribution = splat::distribution(&map, over)?;
         let normals = splat::detail_normals(&map, &distribution, splat::detail_density(&map));
+        splat::thin_on_steep(&mut distribution, &map);
         Ok::<_, String>(json!({
             "detailNormals": preview_url(normals)?,
             "distribution": preview_url(distribution)?,

@@ -105,7 +105,7 @@ fn along_sides<T>(
             Ok::<_, String>(Water::new(paint, words.clone(), range, size))
         })
         .transpose()?;
-    let walls = patches.filter(|patches| patches.follows_walls());
+    let walls = patches.filter(|patches| patches.goes_by_heights());
     let size = (picture.width(), picture.height());
     let walls = walls.and_then(|_| Walls::of(&words, range, size));
     let ground = Ground::new(picture);

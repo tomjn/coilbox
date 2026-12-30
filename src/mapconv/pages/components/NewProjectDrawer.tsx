@@ -33,6 +33,7 @@ import { mapSamples } from "../../generatedLand";
 import { buildLandOffThread } from "../../generatedLandJobs";
 import { tooLargeText, tooLargeToCompile } from "../../groundSize";
 import { isRawHeightmap } from "../../heightSource";
+import { PLAIN_SKY } from "../../lookSkies";
 import { kindsOf, type Look, PLAIN, skyOf, withGroundLook } from "../../looks";
 import { emptyMapDoc, type Material, serializeMapDoc } from "../../mapDoc";
 import type { MapinfoDraft } from "../../mapinfoForm";
@@ -486,7 +487,7 @@ export function NewProjectDrawer({
       ...made,
       minHeight: groundHeight - START_HIGH,
       maxHeight: groundHeight + START_HIGH,
-      ...(sky && { mapinfo: skyInfo(sky) }),
+      mapinfo: sky ? skyInfo(sky) : PLAIN_SKY,
     };
   }
 

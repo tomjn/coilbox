@@ -48,6 +48,25 @@ const BUILT_IN: Record<MaterialKind, Detail> = {
   metal: "none",
   metalRibs: "none",
 };
+/** What some of them have since issues #7483 and #7484. */
+const LAID: Partial<Record<string, Pick<Material, "rough" | "tones">>> = {
+  rock: { rough: true },
+  soil: { rough: true },
+  grass: {
+    tones: [
+      [1.15, 1.2, 1.1],
+      [1.75, 1.5, 1.5],
+      [2, 1.2, 1.75],
+    ],
+  },
+  sand: {
+    tones: [
+      [0.84, 0.82, 0.78],
+      [1.08, 1.08, 1.1],
+      [0.72, 0.68, 0.64],
+    ],
+  },
+};
 export const MATERIAL_KINDS = Object.keys(BUILT_IN) as MaterialKind[];
 
 export const isMaterialKind = (id: string): id is MaterialKind =>
@@ -63,25 +82,34 @@ export const builtInMaterial = (
   detail: BUILT_IN[kind],
   ...(kind === "metal" && { cells: CELLS }),
   ...((kind === "metal" || kind === "metalRibs") && { shine: true }),
+  ...LAID[kind],
 });
 
 /** Whether it is a copy of the Metal that coilbox had before its picture had cells (#7452). */
 export const isFormerMetal = ({ id, builtIn, cells }: Material): boolean =>
   id === "metal" && builtIn === "metal" && cells === undefined;
 
-/** Whether it is one of those, or a Metal or Ribbed metal from before they shone. */
-export const isFormer = (material: Material): boolean =>
-  isFormerMetal(material) ||
-  (material.builtIn === material.id &&
-    ["metal", "metalRibs"].includes(material.id) &&
-    material.shine === undefined);
+/** Whether it is one of those, a Metal or Ribbed metal from before they shone, or a Rock, Soil,
+ *  Grass or Sand from before they lay as `roughGround.ts` says. */
+export const isFormer = (material: Material): boolean => {
+  if (material.builtIn !== material.id) return false;
+  if (["metal", "metalRibs"].includes(material.id))
+    return isFormerMetal(material) || material.shine === undefined;
+  const { rough, tones } = LAID[material.id] ?? {};
+  return (
+    (rough !== undefined && material.rough === undefined) ||
+    (tones !== undefined && material.tones === undefined)
+  );
+};
 
-/** A copy of one from before with the picture and the shine of `first`, the one of today. The
+/** A copy of one from before with the picture, the shine and the lie of `first`, the one of today. The
  *  author's own angle and detail stay, and so does how large the plates are, by a size that the
  *  author changed. The detail of Metal was Rock at first. */
 const renewed = (former: Material, first: Material): Material => ({
   ...former,
-  ...{ picture: first.picture, shine: first.shine },
+  picture: first.picture,
+  ...(first.shine !== undefined && { shine: first.shine }),
+  ...LAID[former.id],
   ...(isFormerMetal(former) && {
     cells: first.cells,
     tileSize: (former.tileSize * METAL_SIZE) / MATERIAL_SIZE,
@@ -173,9 +201,10 @@ export function usedMaterials(doc: MapDoc): Material[] {
 /** Whether it is one of coilbox's own that the author changed nothing about. */
 function isAsAtFirst(material: Material): boolean {
   if (!isMaterialKind(material.id)) return false;
-  const { shine, ...plain } = builtInMaterial(material.id, material.picture);
-  // One from before shines nowhere.
-  const now = isFormer(material) ? plain : { ...plain, shine };
+  const today = builtInMaterial(material.id, material.picture);
+  // One from before has none of these.
+  const { shine, rough, tones, ...plain } = today;
+  const now: Partial<Material> = isFormer(material) ? plain : today;
   const { cells: _, ...rest } = now;
   const first: Record<string, unknown> = isFormerMetal(material)
     ? {
@@ -185,7 +214,11 @@ function isAsAtFirst(material: Material): boolean {
       }
     : now;
   const keys = new Set([...Object.keys(first), ...Object.keys(material)]);
-  return [...keys].every((key) => first[key] === material[key]);
+  return [...keys].every((key) =>
+    key === "tones"
+      ? String(first[key]) === String(material[key])
+      : first[key] === material[key],
+  );
 }
 
 /** Whether it stays in the list of a document that uses these. */
@@ -460,12 +493,14 @@ export const followsWalls = ({ id, builtIn }: Material): boolean =>
 
 /** A material as Compile takes it, with what the author sees it called. */
 const sent = (material: Material) => {
-  const { id, picture, tileSize, angle, cells, shine } = material;
+  const { id, picture, tileSize, angle, cells, shine, rough, tones } = material;
   return {
     ...{ id, name: materialName(material), picture, tileSize, angle },
     ...(cells !== undefined && { cells }),
     ...(shine && { shine }),
     ...(followsWalls(material) && { turns: true }),
+    ...(rough && { rough }),
+    ...(tones && { tones }),
   };
 };
 

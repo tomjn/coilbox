@@ -1901,7 +1901,15 @@ export interface GroundMaterials {
   /** `name` is what the author sees it called, for the errors. */
   list: (Pick<
     Material,
-    "id" | "name" | "picture" | "tileSize" | "angle" | "cells" | "shine"
+    | "id"
+    | "name"
+    | "picture"
+    | "tileSize"
+    | "angle"
+    | "cells"
+    | "shine"
+    | "rough"
+    | "tones"
   > & {
     /** Where the ground detail follows the materials. */
     detail?: Detail;

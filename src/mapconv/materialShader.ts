@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Material } from "./mapDoc";
 import { CELL_CHUNK, CELLS } from "./materialCells";
+import { ROUGH_CHUNK } from "./roughGround";
 import { SLANTED_CHUNK } from "./slantedWalls";
 import { turnOf } from "./tileTurn";
 
@@ -36,6 +37,10 @@ export const CELLS_DEFINE = "GROUND_CELLS";
 /** Defined for a map where a material shows that is turned on slanted walls. */
 export const WALLS_DEFINE = "GROUND_WALLS";
 
+/** Defined for a map where a material shows that is rough or has tones, as the number of layers
+ *  that `materialMap` has. */
+export const LAID_DEFINE = "GROUND_LAID";
+
 const ANY = [COVER_DEFINE, PAINT_DEFINE, RULES_DEFINE]
   .map((name) => `defined( ${name} )`)
   .join(" || ");
@@ -49,7 +54,7 @@ const ANY = [COVER_DEFINE, PAINT_DEFINE, RULES_DEFINE]
 export const COVER_UNIFORMS = `
 #if ${ANY}
 uniform sampler2DArray materialMap;
-#if defined( ${RULES_DEFINE} ) || defined( ${WALLS_DEFINE} )
+#if defined( ${RULES_DEFINE} ) || defined( ${WALLS_DEFINE} ) || defined( ${LAID_DEFINE} )
 float ruleHeight( vec2 place ) {
   vec2 at = vec2( place.x, mapWorld.y - place.y ) / mapWorld;
   return seaFloor.x + texture2D( reliefMap, at * reliefUv.xy + reliefUv.zw ).x * seaFloor.y;
@@ -59,7 +64,9 @@ float ruleHeight( vec2 place ) {
 #endif
 #ifdef ${WALLS_DEFINE}${SLANTED_CHUNK}
 #endif
-#if defined( ${CELLS_DEFINE} ) || defined( ${WALLS_DEFINE} )
+#ifdef ${LAID_DEFINE}${ROUGH_CHUNK}
+#endif
+#if defined( ${CELLS_DEFINE} ) || defined( ${WALLS_DEFINE} ) || defined( ${LAID_DEFINE} )
 vec3 materialAt( float layer, mat2 lie, vec2 place, vec2 stepX, vec2 stepY ) {
 #ifdef ${WALLS_DEFINE}
   if ( layer == wallLayer && isSlanted( place ) ) lie = slantedLie( lie );
@@ -67,6 +74,11 @@ vec3 materialAt( float layer, mat2 lie, vec2 place, vec2 stepX, vec2 stepY ) {
 #ifdef ${CELLS_DEFINE}
   if ( layer == cellLayer )
     return cellColour( lie * place * ${CELLS}.0, lie * stepX * ${CELLS}.0, lie * stepY * ${CELLS}.0 );
+#endif
+#ifdef ${LAID_DEFINE}
+  if ( laidRough[ int( layer ) ] > 0.5 ) return roughColour( layer, lie, place, stepX, stepY );
+  if ( laidTones[ int( layer ) ][ 0 ].x > 0.0 )
+    return min( roughRead( layer, lie, place, stepX, stepY ) * roughTone( laidTones[ int( layer ) ], place ), 1.0 );
 #endif
   return textureGrad( materialMap, vec3( lie * place, layer ), lie * stepX, lie * stepY ).rgb;
 }
@@ -136,7 +148,18 @@ export const COVER_CHUNK = `
       rulesOff.a * ( 1.0 - ruleStep( ruleShore.x * 0.75, ruleShore.x, ruleAt ) )
         * ( 1.0 - ruleStep( ruleShore.y - 5.0, ruleShore.y, ruleAngle ) ),
       ruleStep( 0.0, 4.0, - ruleAt )
-    ) * ( 1.0 - rulesOff.rgb );
+    );
+#ifdef ${LAID_DEFINE}
+    if ( ruleLayers.x >= 0.0 && laidRough[ int( ruleLayers.x ) ] > 0.5 ) {
+      ruleAmounts.x = roughSlope( ruleSlopes, ruleAngle, groundPlace );
+      if ( ruleAmounts.x > 0.0 )
+        ruleAmounts.x *= 1.0 - roughDust( groundPlace, ruleAt, length( ruleRise ) );
+    }
+    if ( ruleLayers.y >= 0.0 && laidRough[ int( ruleLayers.y ) ] > 0.5 )
+      ruleAmounts.y = roughShore( rulesOff.a, ruleAt, ruleShore.x, groundPlace )
+        * ( 1.0 - ruleStep( ruleShore.y - 5.0, ruleShore.y, ruleAngle ) );
+#endif
+    ruleAmounts *= 1.0 - rulesOff.rgb;
     for ( int n = 2; n >= 0; n -- ) {
       if ( ruleLayers[ n ] < 0.0 || ruleAmounts[ n ] <= 0.0 ) continue;
       mat2 lie = ruleLies[ n ];

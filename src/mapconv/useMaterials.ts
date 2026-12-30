@@ -229,6 +229,8 @@ export function useMaterials({
       ...{ tileSize: one.tileSize, angle: one.angle },
       ...(one === celled && { cells: one.cells }),
       ...(followsWalls(one) && { turns: true }),
+      ...(one.rough && { rough: true }),
+      ...(one.tones && { tones: one.tones }),
     })),
     cover: cover ? numberOf(cover.id) : -1,
     planes: planes.map(numberOf),

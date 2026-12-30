@@ -17,6 +17,7 @@ use crate::heightmap;
 use crate::material_cells::{cell_at, CELLS, RULE};
 use crate::patch_ground::{origin, sin_cos};
 use crate::project::TOO_MANY_PIXELS;
+use crate::rough;
 use crate::strokes::{self, Kind, Squares};
 use crate::tile_ground::height_of;
 use crate::vent_mark::inside;
@@ -59,6 +60,12 @@ pub struct Material {
     /// metal.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub turns: bool,
+    /// Whether it lies as `rough.rs` says. The Rock and the Soil of today do.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub rough: bool,
+    /// What its colour is multiplied by from place to place, as [`rough::tone`] says.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tones: Option<[[f64; 3]; 3]>,
 }
 
 /// A kind of ground detail, in the order of the channels of a splat distribution, or none.
@@ -86,6 +93,11 @@ impl Detail {
 }
 
 impl Material {
+    /// Whether how it lies at a place goes by the heights of the map.
+    pub(crate) fn goes_by_heights(&self) -> bool {
+        self.turns || self.rough || self.tones.is_some()
+    }
+
     /// How an error names it.
     fn fail(&self, why: impl std::fmt::Display) -> String {
         let name = self.name.as_ref().unwrap_or(&self.id);
@@ -140,8 +152,9 @@ impl Material {
             picture.into_rgb8(),
             self.tile_size,
             self.angle,
-            (self.cells.is_some(), self.turns),
-        ))
+            (self.cells.is_some(), self.turns, self.rough),
+        )
+        .with_tones(self.tones))
     }
 }
 
@@ -169,13 +182,20 @@ pub(crate) struct Pattern {
     turn: Turn,
     /// How it is turned on a slanted wall, where it follows those.
     on_slanted: Option<Turn>,
+    is_rough: bool,
+    tones: Option<[[f64; 3]; 3]>,
 }
 
 /// The sine and the cosine of how far a picture is turned.
 type Turn = (f64, f64);
 
 impl Pattern {
-    fn new(pixels: RgbImage, tile_size: f64, angle: f64, (has_cells, turns): (bool, bool)) -> Self {
+    fn new(
+        pixels: RgbImage,
+        tile_size: f64,
+        angle: f64,
+        (has_cells, turns, is_rough): (bool, bool, bool),
+    ) -> Self {
         let (width, height) = pixels.dimensions();
         let size = (tile_size, tile_size * f64::from(height) / f64::from(width));
         let side = |pixels: u32, elmos: f64| f64::from(pixels).min(elmos.ceil()) as u32;
@@ -198,15 +218,61 @@ impl Pattern {
             has_cells,
             turn: sin_cos(angle),
             on_slanted: turns.then(|| sin_cos(angle + 45.0)),
+            is_rough,
+            tones: None,
         }
+    }
+
+    fn with_tones(self, tones: Option<[[f64; 3]; 3]>) -> Self {
+        Self { tones, ..self }
     }
 
     /// The colour of the ground at a pixel of the whole map, which has these `walls`.
     pub fn at(&self, x: u32, y: u32, walls: Option<&Walls>) -> [f64; 3] {
         let (x, z) = (f64::from(x) + 0.5, f64::from(y) + 0.5);
+        if let Some(ground) = walls.filter(|_| self.is_rough) {
+            return self.rough_at(x, z, ground);
+        }
+        if let Some((tones, ground)) = self.tones.as_ref().zip(walls) {
+            let (east, south) = ground.rise(x, z);
+            let slope = (east * east + south * south).sqrt();
+            let tone = rough::tone(tones, x, z, ground.height(x, z), slope);
+            let own = self.flat_at(x, z, self.turn);
+            return std::array::from_fn(|n| (own[n] * tone[n]).min(255.0));
+        }
         let slanted = self.on_slanted.zip(walls);
         let slanted = slanted.filter(|(_, walls)| walls.is_slanted(x, z));
-        let (sin, cos) = slanted.map_or(self.turn, |(turn, _)| turn);
+        self.flat_at(x, z, slanted.map_or(self.turn, |(turn, _)| turn))
+    }
+
+    /// The colour at a place on ground with these heights, by the rule of `rough.rs`.
+    fn rough_at(&self, x: f64, z: f64, ground: &Walls) -> [f64; 3] {
+        let (east, south) = ground.rise(x, z);
+        let slope = (east * east + south * south).sqrt();
+        let (steep, side) = (rough::steep(slope), rough::from_side(slope));
+        if steep <= 0.0 && side <= 0.0 {
+            return self.flat_at(x, z, self.turn);
+        }
+        let height = ground.height(x, z);
+        let of_east = rough::from_east(east, south);
+        let parts = [
+            (1.0 - side, x, z),
+            (side * of_east, z, -height),
+            (side * (1.0 - of_east), x, -height),
+        ];
+        let mut colour = [0.0; 3];
+        for (share, across, down) in parts.into_iter().filter(|part| part.0 > 0.0) {
+            let own = self.flat_at(across, down, self.turn);
+            for (sum, own) in colour.iter_mut().zip(own) {
+                *sum += own * share;
+            }
+        }
+        let shade = 1.0 + (rough::shade(&rough::layer(x, z, height)) - 1.0) * steep;
+        colour.map(|part| (part * shade).min(255.0))
+    }
+
+    /// The colour of the picture at a place, where it is turned as much.
+    fn flat_at(&self, x: f64, z: f64, (sin, cos): Turn) -> [f64; 3] {
         let across = x * cos + z * sin;
         let down = z * cos - x * sin;
         // The pixels on both sides of the place, and how far it is from the first.
@@ -369,7 +435,7 @@ impl GroundMaterials {
 
     /// Whether what it draws goes by the heights of the map.
     pub(crate) fn needs_heights(&self) -> bool {
-        self.has_rules() || self.laid().any(|material| material.turns)
+        self.has_rules() || self.laid().any(Material::goes_by_heights)
     }
 
     /// Whether a rule lays a material on the ground.
@@ -442,9 +508,12 @@ impl GroundMaterials {
         let (left, top) = origin(ground);
         let (width, height) = ground.size;
         let mut rules = Rules::new(self, heights, ground.map, left..left + width)?;
-        let turns = self.laid().any(|material| material.turns);
-        let walls = turns.then(|| Walls::new(heights, ground.map)).flatten();
+        let by_heights = self.laid().any(Material::goes_by_heights);
+        let walls = by_heights.then(|| Walls::new(heights, ground.map));
+        let walls = walls.flatten();
         let walls = walls.as_ref();
+        // Where the slopes have it, what is above a cliff lies on its ledges.
+        let ledges = walls.filter(|_| slopes.is_some_and(|material| material.rough));
         if cover.is_none() && rules.is_none() {
             return Ok(());
         }
@@ -477,7 +546,11 @@ impl GroundMaterials {
                                     None => std::array::from_fn(|n| f64::from(pixel[n])),
                                 };
                                 if let Some(rules) = &rules {
-                                    let amounts = rules.at(f64::from(x) + 0.5);
+                                    let mut amounts = rules.at(f64::from(x) + 0.5);
+                                    if let Some(ground) = ledges.filter(|_| amounts[0] > 0.0) {
+                                        let place = (f64::from(x) + 0.5, f64::from(y) + 0.5);
+                                        amounts[0] *= 1.0 - dust(ground, place);
+                                    }
                                     // Each lies over the one after it.
                                     for (amount, pattern) in amounts.iter().zip(patterns).rev() {
                                         let on = pattern.as_ref().filter(|_| *amount > 0.0);
@@ -501,6 +574,17 @@ impl GroundMaterials {
     }
 }
 
+/// How much of a place on a cliff has what is above it.
+fn dust(ground: &Walls, (x, z): (f64, f64)) -> f64 {
+    let (east, south) = ground.rise(x, z);
+    let slope = (east * east + south * south).sqrt();
+    let steep = rough::steep(slope);
+    if steep <= 0.0 {
+        return 0.0;
+    }
+    steep * rough::dust(&rough::layer(x, z, ground.height(x, z)), x, z, slope)
+}
+
 /// The cover and the rules as the first layer on the ground.
 pub(crate) struct Covered<'a> {
     pub materials: &'a GroundMaterials,
@@ -522,7 +606,7 @@ impl Layer for Covered<'_> {
         let Some(heights) = *heights else {
             return Ok(());
         };
-        if materials.laid().any(|material| material.turns) {
+        if materials.laid().any(Material::goes_by_heights) {
             keys.heights(heights, walls::REACH)?;
         }
         let Some(rules) = &materials.rules else {
