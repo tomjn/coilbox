@@ -458,7 +458,6 @@ local SWEEP = 15
 --   sees, seesAir       how far it sees units on the ground and units in the air
 --   hidden              the ally teams that the gadget hides it from
 --   carried             true while a transport has it
---   blasts              its last explosions
 local units = {}
 -- The same in a list for each frame of a sweep, so that their number is known.
 local sweeps = {}
@@ -765,25 +764,43 @@ local function isProjectile(id)
 end
 
 -- Lua of a game can hurt who is near a blast for some seconds after it, as burning ground
--- does. The engine then says whose blast it was, and not which. So each unit keeps its
--- blasts for a while, the last one in each square of 64.
+-- does. The engine then says whose blast it was, and not which. So the blasts of each unit are
+-- kept for a while, the last one in each square of 64.
+--
+-- They are kept by the number of the unit and outlive it, because the engine names a dead unit
+-- until its death script ends. If another unit then gets the number, what burns is named for that
+-- one, and the blasts of both count. When nobody has the number the engine names no attacker, and
+-- that damage cannot be told from any other that Lua does.
 local BURNS = 600
+local burning = {}
 
-local function keepBlast(owner, blast)
-	owner.blasts = owner.blasts or {}
-	owner.blasts[floor(blast.x / 64) + floor(blast.z / 64) * 1024] = blast
+local function keepBlast(ownerID, blast)
+	local all = burning[ownerID] or {}
+	burning[ownerID] = all
+	all[floor(blast.x / 64) + floor(blast.z / 64) * 1024] = blast
+end
+
+local function dropBurntOut(now)
+	for ownerID, all in pairs(burning) do
+		for square, blast in pairs(all) do
+			if now - blast.frame > BURNS then
+				all[square] = nil
+			end
+		end
+		if next(all) == nil then
+			burning[ownerID] = nil
+		end
+	end
 end
 
 -- Whether damage in a unit's name that is from no weapon can have come to x, y, z.
 local function burns(attackerID, unitID, x, y, z)
-	if not covered(attackerID, unitID, nil) then
+	if placeOf(attackerID) and not covered(attackerID, unitID, nil) then
 		return true
 	end
 	local now = Spring.GetGameFrame()
-	for square, blast in pairs(units[attackerID].blasts or {}) do
-		if now - blast.frame > BURNS then
-			units[attackerID].blasts[square] = nil
-		elseif hurts(grid, blast.shot, blast.x, blast.y, blast.z, x, y, z) then
+	for _, blast in pairs(burning[attackerID] or {}) do
+		if now - blast.frame <= BURNS and hurts(grid, blast.shot, blast.x, blast.y, blast.z, x, y, z) then
 			return true
 		end
 	end
@@ -833,8 +850,8 @@ function gadget:ProjectileCreated(id, ownerID, weaponDefID)
 	elseif kind == 102 then -- "f", a feature
 		tx, ty, tz = Spring.GetFeaturePosition(target)
 	end
-	-- Beams and some others have no target yet, and 0, 0, 0 is none either.
-	if tx and (tx ~= 0 or tz ~= 0) and stopped(grid, x, y, z, tx, ty, tz, flight) then
+	-- Beams and some others have no target yet. The engine then gives the place 0, 0, 0.
+	if tx and (kind ~= 103 or tx ~= 0 or tz ~= 0) and stopped(grid, x, y, z, tx, ty, tz, flight) then
 		counts.shotsTaken = counts.shotsTaken + 1
 		Spring.DeleteProjectile(id)
 	end
@@ -857,8 +874,8 @@ function gadget:Explosion(weaponDefID, x, y, z, ownerID, projectileID)
 		end
 	end
 	local blast = { x = x, y = y, z = z, shot = shot, frame = Spring.GetGameFrame(), owner = ownerID }
-	if owner then
-		keepBlast(owner, blast)
+	if ownerID then
+		keepBlast(ownerID, blast)
 	end
 	if isProjectile(projectileID) then
 		blasts[projectileID] = blast
@@ -883,11 +900,12 @@ function gadget:UnitDamaged(unitID, _, _, damage, paralyzer, weaponDefID, projec
 	if not x then
 		return
 	end
-	local named = attackerID and attackerID ~= unitID and units[attackerID] ~= nil
+	local other = attackerID and attackerID ~= unitID
+	local named = other and units[attackerID] ~= nil
 	-- The engine's own causes, such as a fall or a crash, are below 0 too. They have no
 	-- attacker, or one that is right beside the unit.
 	local noWeapon = not weaponDefID or weaponDefID < 0
-	if noWeapon and not named then
+	if noWeapon and not named and not (other and burning[attackerID]) then
 		return
 	end
 	local blast
@@ -1066,6 +1084,7 @@ function gadget:GameFrame(frame)
 		end
 	end
 	if frame % KEEP == 0 then
+		dropBurntOut(frame)
 		for id, blast in pairs(blasts) do
 			if frame - blast.frame > KEEP then
 				blasts[id] = nil

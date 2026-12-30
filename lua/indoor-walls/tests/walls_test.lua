@@ -133,6 +133,7 @@ local function newWorld(roomsData, before)
 		table = table,
 		pairs = pairs,
 		ipairs = ipairs,
+		next = next,
 		tostring = tostring,
 		type = type,
 		gadget = {},
@@ -952,6 +953,11 @@ do
 	check("a shot at a feature behind the wall", w.deleted[3], true)
 	shot(w, 4, 1, 1, 0, 0)
 	check("a shot with no target yet", w.deleted[4], nil)
+	w.add(3, 1, 1, 0, 0)
+	shot(w, 8, 1, 1, nil, nil, { at = 3 })
+	check("one at a unit in the very corner of the map", w.deleted[8], true)
+	shot(w, 9, 1, 1, nil, nil, { feature = { 0, 400, 0 } })
+	check("and at a feature there", w.deleted[9], true)
 	shot(w, 5, 1, -1, 256, 30)
 	check("what is no weapon", w.deleted[5], nil)
 	w.gadget:ProjectileCreated(6, 1, 1)
@@ -959,7 +965,7 @@ do
 	shot(w, 7, 1, 1, nil, nil, { at = 99 })
 	check("one at a unit that is gone", w.deleted[7], nil)
 	check("a target that is gone", (w.gadget:AllowWeaponTarget(1, 99, 1, 1, 5)), true)
-	check("how many shots were taken", w.ask("counts").shotsTaken, 2)
+	check("how many shots were taken", w.ask("counts").shotsTaken, 4)
 end
 
 do
@@ -1027,6 +1033,47 @@ do
 
 	w.ask("part", "damage", false)
 	check("with that part off nothing is given back", hit(1, 1), true)
+end
+
+do
+	-- Burning ground whose owner dies. Units 2 and 3 are on both sides of the wall in the north.
+	local w = newWorld(data(16, 9, rooms, { DOOR }))
+	w.add(1, 1, 0, 400, 30)
+	w.add(2, 1, 1, 256, 200)
+	w.add(3, 1, 1, 256, 30)
+	local function burnt(id, name)
+		w.units[id].health = 900
+		w.gadget:UnitDamaged(id, 1, 1, 100, false, -1, -1, name)
+		return w.units[id].health == 900
+	end
+	shot(w, 1, 1, 1, 256, 40)
+	w.gadget:Explosion(1, 256, 400, 40, 1, 1)
+	w.gadget:UnitDestroyed(1)
+	check("burning ground of a dying unit does not burn through a wall", burnt(2, 1), false)
+	check("it does burn on its own side", burnt(3, 1), true)
+	-- What it leaves when it dies burns too, here in the room.
+	w.gadget:Explosion(5, 256, 400, 220, 1, -1)
+	check("so does what its own explosion set on fire", burnt(2, 1), true)
+	w.units[1] = nil
+	check("damage in nobody's name stays", burnt(2, nil), true)
+
+	-- The number goes to another unit, on the land in the south.
+	w.frame = w.frame + 300
+	w.add(1, 1, 0, 768, 560)
+	check("the fire outside burns on under a new unit's number", burnt(3, 1), true)
+	check("and the one in the room", burnt(2, 1), true)
+	w.frame = w.frame + 301
+	check("until both are out", burnt(3, 1) or burnt(2, 1), false)
+
+	-- What is burnt out is cleared away, also when nobody asks.
+	w.add(4, 1, 0, 400, 30)
+	w.frame = 1000
+	w.gadget:Explosion(1, 256, 400, 40, 4, -1)
+	w.gadget:UnitDestroyed(4)
+	w.gadget:GameFrame(1536)
+	check("a fire is kept while it burns", burnt(2, 4), false)
+	w.gadget:GameFrame(1664)
+	check("and is forgotten after it", burnt(2, 4), true)
 end
 
 do
