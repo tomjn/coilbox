@@ -6,7 +6,11 @@ The design is in [`docs/superpowers/specs/2026-12-30-indoor-tile-set-design.md`]
 
 ## Run it
 
-You need Node, [bun](https://bun.sh) and `agent-browser` on `PATH`. `agent-browser` runs Chrome without a window. Run every command from the root of the repository.
+You need Node, [bun](https://bun.sh) and [`agent-browser`](https://agent-browser.dev) on `PATH`. `agent-browser` runs Chrome without a window. On a Mac, `brew install agent-browser` and then `agent-browser install` gets both it and Chrome.
+
+You can do without `agent-browser`. After step 3, open `http://127.0.0.1:8772/render.html?shot=military` or `?shot=flagship` in any Chrome to see the picture, 1920 by 1080 pixels, and save it from there.
+
+Run every command from the root of the repository.
 
 1. Install the repository's packages, which include three.js.
 

@@ -18,13 +18,16 @@
 <script type="module">
 import { run } from './shots.js';
 
-run(new URLSearchParams(location.search)).catch((e) => {
-  console.error(e);
-  document.body.insertAdjacentHTML('beforeend', `<pre style="position:absolute;top:0;left:0;color:#f66;background:#000;z-index:9">${e.stack}</pre>`);
-}).finally(() => {
+// shot.mjs waits for one of these two.
+const mark = (id) => {
   const d = document.createElement('div');
-  d.id = 'done';
+  d.id = id;
   d.style.cssText = 'position:absolute;left:0;top:0;width:2px;height:2px';
   document.body.appendChild(d);
+};
+run(new URLSearchParams(location.search)).then(() => mark('done')).catch((e) => {
+  console.error(e);
+  document.body.insertAdjacentHTML('beforeend', `<pre style="position:absolute;top:0;left:0;color:#f66;background:#000;z-index:9">${e.stack}</pre>`);
+  mark('failed');
 });
 </script>

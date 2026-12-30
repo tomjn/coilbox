@@ -124,14 +124,14 @@ export const sd = {
       for (const g of f) d = Math.min(d, g(x, y));
       return d;
     },
-  // hexagon grid: distance to the nearest cell edge (negative inside a cell), flat-top cells of inscribed radius r
+  // hexagon grid: distance to the nearest cell edge (negative inside a cell), pointy-top cells of inscribed radius r
   hexgrid:
     (r, gap = 0) =>
     (x, y) =>
       -(hexCell(x, y, r).d - gap),
 };
 
-// Flat-top hexagon lattice. Returns the cell's axial id and the distance from (x,y) to its edge.
+// Pointy-top hexagon lattice. Returns the cell's column and row and the distance from (x,y) to its edge.
 export function hexCell(x, y, r) {
   const w = 2 * r,
     sx = w,

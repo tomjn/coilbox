@@ -411,7 +411,7 @@ for (const [n, m] of [
 
 // ================= FLOOR PLATES (tile every 128) =================
 panel("hex", 128, 128, M.floorD, (c) => {
-  // 4 cells across: flat-top lattice with r = 16 repeats every 32 in x and 55.4 in y. Two rows per 55.4, so scale y to fit 128.
+  // 4 cells across: pointy-top lattice with r = 16 repeats every 32 in x and 55.4 in y. Two rows per 55.4, so scale y to fit 128.
   c.each((x, y, k) => {
     const hc = hexCell(x, (y * 110.85) / 128, 16);
     F.H[k] += clamp(hc.d / 1.4) * 0.9 - 0.9;

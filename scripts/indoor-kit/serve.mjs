@@ -1,7 +1,7 @@
 // Static server for the pictures, on 127.0.0.1:8772. /three/ is the repo's own three.js. PUT /put/pieces.json saves the measured pieces.
 import { readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
-import { dirname, extname, join, normalize } from "node:path";
+import { dirname, extname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -14,9 +14,15 @@ const types = {
   ".png": "image/png",
 };
 createServer(async (req, res) => {
-  const path = normalize(
-    decodeURIComponent(new URL(req.url, "http://x").pathname),
-  ).replace(/^\/+/, "");
+  let path = "..";
+  try {
+    path =
+      posix
+        .normalize(decodeURIComponent(new URL(req.url, "http://x").pathname))
+        .replace(/^\/+/, "") || "render.html";
+  } catch {
+    // A malformed address is refused below.
+  }
   if (path.includes("..")) {
     res.writeHead(400).end();
     return;
@@ -30,9 +36,7 @@ createServer(async (req, res) => {
   }
   try {
     const body = await readFile(
-      path.startsWith("three/")
-        ? join(three, path.slice(6))
-        : join(here, path || "render.html"),
+      path.startsWith("three/") ? join(three, path.slice(6)) : join(here, path),
     );
     res
       .writeHead(200, {

@@ -18,27 +18,30 @@ const SHOTS = [
   ["11-engine", "shot=engine", 1920, 1080],
 ];
 const want = process.argv.slice(2);
-for (const [name, query, w, h, stats] of SHOTS) {
-  if (want.length && !want.some((x) => name.includes(x))) continue;
-  const out = execFileSync(
-    "node",
-    [
-      shot,
-      query,
-      `out/${name}.png`,
-      String(w),
-      String(h),
-      ...(stats ? [stats] : []),
-    ],
-    { encoding: "utf8" },
-  );
-  console.log(
-    name,
-    out
-      .split("\n")
-      .filter((l) => !/CVE|PCFSoft|launched/.test(l))
-      .join(" ")
-      .slice(0, 400),
-  );
+try {
+  for (const [name, query, w, h, stats] of SHOTS) {
+    if (want.length && !want.some((x) => name.includes(x))) continue;
+    const out = execFileSync(
+      "node",
+      [
+        shot,
+        query,
+        `out/${name}.png`,
+        String(w),
+        String(h),
+        ...(stats ? [stats] : []),
+      ],
+      { encoding: "utf8" },
+    );
+    console.log(
+      name,
+      out
+        .split("\n")
+        .filter((l) => !/CVE|PCFSoft|launched/.test(l))
+        .join(" ")
+        .slice(0, 400),
+    );
+  }
+} finally {
+  execFileSync("agent-browser", ["--session", "indoor-kit", "close"]);
 }
-execFileSync("agent-browser", ["--session", "indoor-kit", "close"]);
