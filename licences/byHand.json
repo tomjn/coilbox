@@ -784,7 +784,7 @@
       "texts": ["repo:src-tauri/legoparts/LICENCE.txt"]
     },
     {
-      "name": "Coilbox indoor LEGO textures",
+      "name": "Coilbox indoor LEGO parts and textures",
       "by": "Coilbox",
       "licence": "CC0-1.0",
       "url": "https://github.com/tomjn/coilbox",

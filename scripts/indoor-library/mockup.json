@@ -1,0 +1,664 @@
+{
+  "note": "For each entry of a mockup piece that is no light and no other piece, in order, the parts in its place. Several stand in a row along x. Empty: part of the entry before.",
+  "names": {
+    "metal-socket-poor": "res-apron-1",
+    "metal-socket-normal": "res-apron-2",
+    "metal-socket-rich": "res-apron-3",
+    "metal-socket-vent": "res-apron-vent",
+    "metal-lump-small": "res-head-s",
+    "metal-lump-medium": "res-head-m",
+    "metal-lump-large": "res-head-l",
+    "metal-vent-stack": "res-stack",
+    "metal-trunk": "res-trunk",
+    "metal-trunk-end": "res-trunk-end",
+    "metal-clamp-1": "res-clamp-1",
+    "metal-clamp-2": "res-clamp-2",
+    "metal-clamp-3": "res-clamp-3",
+    "metal-clamp-vent": "res-clamp-vent"
+  },
+  "pieces": {
+    "wall-plain-a": [
+      "wall-foot-64",
+      "wall-rim-64",
+      "wall-panel-ribbed-64",
+      "wall-pillar-31"
+    ],
+    "wall-plain-b": [
+      "wall-foot-64",
+      "wall-rim-64",
+      "wall-panel-plain-64",
+      "wall-pillar-31"
+    ],
+    "wall-vent": [
+      "wall-foot-64",
+      "wall-rim-64",
+      "wall-panel-vent-64",
+      "wall-pillar-31",
+      "block-46x2x2-hull"
+    ],
+    "wall-screen": [
+      "wall-foot-64",
+      "wall-rim-64",
+      "wall-panel-screen-64",
+      "wall-pillar-31",
+      "console-shelf-44"
+    ],
+    "wall-light": [
+      "wall-foot-64",
+      "wall-rim-64",
+      "wall-panel-light-64",
+      "wall-pillar-31",
+      "block-46x3x6-trim",
+      "block-46x3x6-trim"
+    ],
+    "wall-conduit": [
+      "wall-foot-64",
+      "wall-rim-64",
+      "wall-panel-pipes-64",
+      "wall-pillar-31",
+      {
+        "parts": ["pipe-5x64"],
+        "move": [-9, 0, 0]
+      },
+      {
+        "parts": ["pipe-5x64"],
+        "move": [-9, 0, 0]
+      },
+      {
+        "parts": ["cable-4x64"],
+        "move": [-9, 0, 0]
+      },
+      {
+        "parts": ["block-6x26x4-trim"],
+        "turned": true
+      },
+      {
+        "parts": ["block-6x26x4-trim"],
+        "turned": true
+      }
+    ],
+    "wall-locker": [
+      "wall-foot-64",
+      "wall-rim-64",
+      "wall-panel-locker-64",
+      "wall-pillar-31",
+      "ammo-shelf-40"
+    ],
+    "wall-half": ["wall-foot-32", "wall-rim-32", "wall-panel-plain-32"],
+    "wall-d-plain": [
+      "wall-foot-d64",
+      "wall-rim-d64",
+      "wall-panel-plain-d64",
+      "wall-pillar-31"
+    ],
+    "wall-d-light": [
+      "wall-foot-d64",
+      "wall-rim-d64",
+      "wall-panel-light-d64",
+      "wall-pillar-31",
+      "block-70x3x6-trim"
+    ],
+    "wall-d-half": ["wall-foot-d32", "wall-rim-d32", "wall-panel-plain-d32"],
+    "buttress": [
+      "buttress-61",
+      "block-26x14x9-hull",
+      {
+        "parts": ["block-20x5x5-trim"],
+        "turned": true
+      },
+      "lens-6-white"
+    ],
+    "pier": [
+      "octagon-pillar-26x62",
+      "octagon-collar-33x9-hull",
+      "octagon-collar-30x6-trim"
+    ],
+    "wall-corner-in-o90": [
+      "wall-foot-in90-32",
+      "wall-foot-in90-32",
+      "wall-rim-in90-32",
+      "wall-rim-in90-32",
+      "wall-panel-in90-32",
+      "wall-panel-in90-32",
+      "octagon-pillar-14x35-trim"
+    ],
+    "wall-corner-in-d90": [
+      "wall-foot-in90-d32",
+      "wall-foot-in90-d32",
+      "wall-rim-in90-d32",
+      "wall-rim-in90-d32",
+      "wall-panel-in90-d32",
+      "wall-panel-in90-d32",
+      "octagon-pillar-14x35-trim"
+    ],
+    "wall-corner-in-od45": [
+      "wall-foot-in45-32",
+      "wall-foot-in45-d32",
+      "wall-rim-in45-32",
+      "wall-rim-in45-d32",
+      "wall-panel-in45-32",
+      "wall-panel-in45-d32",
+      "octagon-pillar-14x35-trim"
+    ],
+    "wall-corner-in-do45": [
+      "wall-foot-in45-d32",
+      "wall-foot-in45-32",
+      "wall-rim-in45-d32",
+      "wall-rim-in45-32",
+      "wall-panel-in45-d32",
+      "wall-panel-in45-32",
+      "octagon-pillar-14x35-trim"
+    ],
+    "wall-corner-out-o90": [
+      "wall-foot-out90-32",
+      "wall-foot-out90-32",
+      "wall-rim-out90-32",
+      "wall-rim-out90-32",
+      "wall-panel-out90-32",
+      "wall-panel-out90-32"
+    ],
+    "wall-corner-out-d90": [
+      "wall-foot-out90-d32",
+      "wall-foot-out90-d32",
+      "wall-rim-out90-d32",
+      "wall-rim-out90-d32",
+      "wall-panel-out90-d32",
+      "wall-panel-out90-d32"
+    ],
+    "wall-corner-out-od45": [
+      "wall-foot-out45-32",
+      "wall-foot-out45-d32",
+      "wall-rim-out45-32",
+      "wall-rim-out45-d32",
+      "wall-panel-out45-32",
+      "wall-panel-out45-d32"
+    ],
+    "wall-corner-out-do45": [
+      "wall-foot-out45-d32",
+      "wall-foot-out45-32",
+      "wall-rim-out45-d32",
+      "wall-rim-out45-32",
+      "wall-panel-out45-d32",
+      "wall-panel-out45-32"
+    ],
+    "edge-corner-in-o90": ["deck-kerb-in90-32", "deck-kerb-in90-32"],
+    "edge-corner-in-d90": ["deck-kerb-in90-d32", "deck-kerb-in90-d32"],
+    "edge-corner-in-od45": ["deck-kerb-in45-32", "deck-kerb-in45-d32"],
+    "edge-corner-in-do45": ["deck-kerb-in45-d32", "deck-kerb-in45-32"],
+    "edge-corner-out-o90": [
+      "deck-kerb-out90-32",
+      "deck-kerb-out90-32",
+      "deck-leg-293"
+    ],
+    "edge-corner-out-d90": [
+      "deck-kerb-out90-d32",
+      "deck-kerb-out90-d32",
+      "deck-leg-293"
+    ],
+    "edge-corner-out-od45": [
+      "deck-kerb-out45-32",
+      "deck-kerb-out45-d32",
+      "deck-leg-293"
+    ],
+    "edge-corner-out-do45": [
+      "deck-kerb-out45-d32",
+      "deck-kerb-out45-32",
+      "deck-leg-293"
+    ],
+    "hull-corner-in-o90": [
+      "hull-rim-in90-32",
+      "hull-rim-in90-32",
+      "hull-side-in90-32",
+      "hull-side-in90-32",
+      "",
+      "",
+      "octagon-pillar-18x21"
+    ],
+    "hull-corner-in-d90": [
+      "hull-rim-in90-d32",
+      "hull-rim-in90-d32",
+      "hull-side-in90-d32",
+      "hull-side-in90-d32",
+      "",
+      "",
+      "octagon-pillar-18x21"
+    ],
+    "hull-corner-in-od45": [
+      "hull-rim-in45-32",
+      "hull-rim-in45-d32",
+      "hull-side-in45-32",
+      "hull-side-in45-d32",
+      "",
+      "",
+      "octagon-pillar-18x21"
+    ],
+    "hull-corner-in-do45": [
+      "hull-rim-in45-d32",
+      "hull-rim-in45-32",
+      "hull-side-in45-d32",
+      "hull-side-in45-32",
+      "",
+      "",
+      "octagon-pillar-18x21"
+    ],
+    "hull-corner-out-o90": [
+      "hull-rim-out90-32",
+      "hull-rim-out90-32",
+      "hull-side-out90-32",
+      "hull-side-out90-32",
+      "",
+      "",
+      "octagon-pillar-24x21"
+    ],
+    "hull-corner-out-d90": [
+      "hull-rim-out90-d32",
+      "hull-rim-out90-d32",
+      "hull-side-out90-d32",
+      "hull-side-out90-d32",
+      "",
+      "",
+      "octagon-pillar-24x21"
+    ],
+    "hull-corner-out-od45": [
+      "hull-rim-out45-32",
+      "hull-rim-out45-d32",
+      "hull-side-out45-32",
+      "hull-side-out45-d32",
+      "",
+      "",
+      "octagon-pillar-24x21"
+    ],
+    "hull-corner-out-do45": [
+      "hull-rim-out45-d32",
+      "hull-rim-out45-32",
+      "hull-side-out45-d32",
+      "hull-side-out45-32",
+      "",
+      "",
+      "octagon-pillar-24x21"
+    ],
+    "bollard": ["bollard-24", "lens-6-energy"],
+    "edge-tower": ["tower-46", "base-34x10x34", "lamp-cap-18"],
+    "edge-rail": [
+      "deck-kerb-64",
+      "rail-post-18",
+      "rail-post-18",
+      "rod-64-trim",
+      "rod-64-accent",
+      "light-strip-56-energy"
+    ],
+    "edge-low": ["deck-kerb-64", "deck-bench-60", "light-strip-56-white"],
+    "edge-machine": [
+      "deck-kerb-64",
+      "machine-54x52",
+      "block-60x8x42-hull",
+      "grille-box-22",
+      "armour-keel-60",
+      "pipe-stub-34"
+    ],
+    "edge-window": [
+      "deck-kerb-64",
+      "window-post-50",
+      "window-panel-56x48",
+      "block-60x4x12-hull"
+    ],
+    "edge-console": [
+      "deck-kerb-64",
+      "console-desk-44",
+      "screen-panel-40-chart",
+      "block-60x3x26-hull"
+    ],
+    "edge-mast": [
+      "deck-kerb-64",
+      "mast-66",
+      "lamp-head-20",
+      "rail-post-14",
+      "rod-64-trim"
+    ],
+    "edge-tanks": [
+      "deck-kerb-64",
+      "block-60x6x24-hull",
+      "tank-domed-39",
+      "tank-domed-39",
+      "decagon-collar-21x5-trim",
+      "decagon-collar-21x5-trim"
+    ],
+    "edge-pipes": [
+      "deck-kerb-64",
+      "pipe-10x64",
+      "pipe-7x64",
+      "cable-4x64",
+      {
+        "parts": ["block-22x22x8-hull"],
+        "turned": true
+      },
+      {
+        "parts": ["block-22x22x8-hull"],
+        "turned": true
+      }
+    ],
+    "edge-crates": ["deck-kerb-64", "crate-24", "crate-20", "crate-20"],
+    "edge-barrier": ["deck-kerb-64", "rail-post-34", "light-strip-56-energy"],
+    "edge-half": ["deck-kerb-32"],
+    "edge-d-rail": [
+      "deck-kerb-d64",
+      "rail-post-18",
+      "rail-post-18",
+      "rod-d64-trim",
+      "rod-d64-accent"
+    ],
+    "edge-d-low": ["deck-kerb-d64", "deck-bench-84", "light-strip-80-white"],
+    "edge-d-machine": [
+      "deck-kerb-d64",
+      "machine-70x46",
+      "block-80x8x42-hull",
+      "pipe-stub-39"
+    ],
+    "edge-d-window": [
+      "deck-kerb-d64",
+      "window-post-50",
+      "window-post-50",
+      "window-panel-38x48",
+      "window-panel-38x48",
+      "block-84x4x12-hull"
+    ],
+    "edge-d-half": ["deck-kerb-d32"],
+    "hull-plain": ["hull-rim-64", "hull-side-64", ""],
+    "hull-rib": ["hull-rim-64", "hull-side-64", "", "hull-rib-84"],
+    "hull-light": [
+      "hull-rim-64",
+      "hull-side-64",
+      "",
+      "lens-10-energy",
+      "hull-rib-84"
+    ],
+    "hull-half": ["hull-rim-32", "hull-side-32", ""],
+    "hull-d-plain": ["hull-rim-d64", "hull-side-d64", "", "hull-rib-84"],
+    "hull-d-half": ["hull-rim-d32", "hull-side-d32", ""],
+    "door-96-open": [
+      "door-jamb-16",
+      "base-21x11x52",
+      "door-jamb-16",
+      "base-21x11x52",
+      "door-sill-96",
+      "hazard-strip-96",
+      "hazard-strip-96",
+      "lens-8-green",
+      "lens-8-green"
+    ],
+    "door-96-barrier": [
+      "door-jamb-16",
+      "base-21x11x52",
+      "door-jamb-16",
+      "base-21x11x52",
+      "door-sill-96",
+      "hazard-strip-96",
+      "hazard-strip-96",
+      "lens-8-energy",
+      "lens-8-energy"
+    ],
+    "door-96-blast": [
+      "door-jamb-16",
+      "base-21x11x52",
+      "door-jamb-16",
+      "base-21x11x52",
+      "door-sill-96",
+      "hazard-strip-96",
+      "hazard-strip-96",
+      "door-leaf-32",
+      "door-leaf-32",
+      "lens-8-amber",
+      "lens-8-amber"
+    ],
+    "door-96-shut": [
+      "door-jamb-16",
+      "base-21x11x52",
+      "door-jamb-16",
+      "base-21x11x52",
+      "door-sill-96",
+      "hazard-strip-96",
+      "hazard-strip-96",
+      "door-leaf-48",
+      "door-leaf-48",
+      "lens-8-red",
+      "lens-8-red"
+    ],
+    "door-192-open": [
+      "door-jamb-32",
+      "base-37x11x52",
+      "door-jamb-32",
+      "base-37x11x52",
+      "door-sill-96 + door-sill-96",
+      "hazard-strip-96 + hazard-strip-96",
+      "hazard-strip-96 + hazard-strip-96",
+      "lens-8-green",
+      "lens-8-green"
+    ],
+    "door-192-barrier": [
+      "door-jamb-32",
+      "base-37x11x52",
+      "door-jamb-32",
+      "base-37x11x52",
+      "door-sill-96 + door-sill-96",
+      "hazard-strip-96 + hazard-strip-96",
+      "hazard-strip-96 + hazard-strip-96",
+      "lens-8-energy",
+      "lens-8-energy"
+    ],
+    "door-192-blast": [
+      "door-jamb-32",
+      "base-37x11x52",
+      "door-jamb-32",
+      "base-37x11x52",
+      "door-sill-96 + door-sill-96",
+      "hazard-strip-96 + hazard-strip-96",
+      "hazard-strip-96 + hazard-strip-96",
+      "door-leaf-64",
+      "door-leaf-64",
+      "lens-8-amber",
+      "lens-8-amber"
+    ],
+    "door-192-shut": [
+      "door-jamb-32",
+      "base-37x11x52",
+      "door-jamb-32",
+      "base-37x11x52",
+      "door-sill-96 + door-sill-96",
+      "hazard-strip-96 + hazard-strip-96",
+      "hazard-strip-96 + hazard-strip-96",
+      "door-leaf-96",
+      "door-leaf-96",
+      "lens-8-red",
+      "lens-8-red"
+    ],
+    "medallion-round": ["medallion-round-190"],
+    "medallion-grand": ["medallion-round-320"],
+    "medallion-oct": ["medallion-octagon-186"],
+    "ring-set": ["floor-ring-254"],
+    "pad": ["floor-pad-95"],
+    "hatch": ["floor-hatch-96"],
+    "hatch-big": ["floor-hatch-192"],
+    "grille": ["floor-grille-128"],
+    "grating": ["floor-grating-128"],
+    "emblem": ["floor-emblem-96"],
+    "cable-trunk": ["cable-trunk-128"],
+    "light-post": ["lamp-post-38"],
+    "console": ["console-desk-44", "screen-panel-40-trace"],
+    "stasis-cell": [
+      "octagon-collar-30x6-trim",
+      "tank-capsule-38",
+      "octagon-collar-25x3-trim"
+    ],
+    "core": [
+      "crystal-148",
+      "ring-100",
+      "ring-80-accent",
+      "block-74x5x6-trim",
+      "block-74x5x6-trim",
+      {
+        "parts": ["block-74x5x6-trim"],
+        "turned": true
+      },
+      {
+        "parts": ["block-74x5x6-trim"],
+        "turned": true
+      }
+    ],
+    "server": [
+      "machine-24x40",
+      {
+        "parts": ["block-46x5x28-hull"],
+        "turned": true
+      }
+    ],
+    "tank-big": [
+      "decagon-collar-40x9-trim",
+      "tank-tube-37",
+      "decagon-collar-36x8-trim",
+      "octagon-collar-16x4-accent"
+    ],
+    "holo-table": ["table-round-60"],
+    "lab-panel": ["window-post-58", "window-panel-56x48", "block-58x7x14-hull"],
+    "crates": [
+      "crate-28",
+      "crate-24",
+      {
+        "parts": ["crate-20"],
+        "move": [0, 2, 0]
+      }
+    ],
+    "ammo-rack": ["ammo-rack-50", "block-54x4x26-hull"],
+    "lamp-mast": ["mast-66", "base-16x8x16", "lamp-head-20"],
+    "pipe-span": [
+      "pipe-18x128 + pipe-18x128",
+      "pipe-12x128 + pipe-12x128",
+      "cable-4x128 + cable-4x128",
+      {
+        "parts": ["block-44x26x10-hull"],
+        "turned": true
+      }
+    ],
+    "gantry": [
+      "gantry-leg-76",
+      "gantry-leg-76",
+      {
+        "parts": ["crane-beam-128", "crane-beam-128", "crane-beam-128"],
+        "move": [4, 0, 0]
+      },
+      "machine-34x12",
+      "rod-32-trim",
+      "hook-block-10",
+      "lens-8-amber",
+      "lens-8-amber"
+    ],
+    "pylon": [
+      "pylon-84",
+      "base-32x12x32",
+      "antenna-20",
+      "lens-10-red",
+      "lamp-head-20"
+    ],
+    "emergency-lamp": ["lamp-post-22"],
+    "hull-plate-a": ["hull-plate-a"],
+    "hull-plate-b": ["hull-plate-b"],
+    "hull-plate-c": ["hull-plate-c"],
+    "hull-plate-d": ["hull-plate-d"],
+    "hull-plate-e": ["hull-plate-e"],
+    "hull-plate-f": ["hull-plate-f"],
+    "hull-plate-g": ["hull-plate-g"],
+    "hull-plate-h": ["hull-plate-h"],
+    "roof-fan": ["roof-fan-60"],
+    "roof-hatch": ["roof-hatch-48"],
+    "roof-duct": ["roof-duct-128 + roof-duct-32", "roof-box-22", "roof-box-22"],
+    "roof-fins": ["cooling-fin-44", "block-68x3x48-hull"],
+    "roof-antenna": ["antenna-70", "antenna-dish-18"],
+    "roof-pipes": [
+      "pipe-7x128 + pipe-7x64",
+      "pipe-7x128 + pipe-7x64",
+      "cable-4x128 + cable-4x64",
+      {
+        "parts": ["block-26x9x8-hull"],
+        "turned": true
+      }
+    ],
+    "engine": [
+      "engine-nozzle-256",
+      "engine-band-140",
+      "engine-band-140",
+      "engine-band-132-accent",
+      "engine-fin-160",
+      "engine-fin-160",
+      "engine-fin-160",
+      "engine-fin-160"
+    ],
+    "fin": ["hull-fin-400", "hull-fin-inlay-220"],
+    "fin-r": [
+      {
+        "parts": ["hull-fin-400"],
+        "mirrored": true
+      },
+      {
+        "parts": ["hull-fin-inlay-220"],
+        "mirrored": true
+      }
+    ],
+    "dome": [
+      "dome-foot-168",
+      "dome-glass-144",
+      "dome-band-184",
+      "dome-buttress-22",
+      "dome-buttress-22",
+      "dome-buttress-22",
+      "dome-buttress-22",
+      "dome-buttress-22"
+    ],
+    "dock-arm": [
+      "armour-beam-128 + armour-beam-128 + armour-beam-32",
+      "pipe-7x128 + pipe-7x128 + pipe-7x32",
+      "cable-4x128 + cable-4x128 + cable-4x32",
+      "dock-pad-64",
+      {
+        "parts": ["block-30x34x10-trim"],
+        "turned": true
+      },
+      "lens-6-amber",
+      "lens-6-amber"
+    ],
+    "metal-socket-poor": ["socket-poor-152"],
+    "metal-socket-normal": ["socket-normal-152"],
+    "metal-socket-rich": ["socket-rich-152"],
+    "metal-socket-vent": ["socket-vent-152"],
+    "metal-clamp-1": ["base-32x6x32", "clamp-head-1-lit", "block-16x4x8-trim"],
+    "metal-clamp-2": ["base-32x6x32", "clamp-head-2-lit", "block-16x4x8-trim"],
+    "metal-clamp-3": ["base-32x6x32", "clamp-head-3-lit", "block-16x4x8-trim"],
+    "metal-clamp-vent": [
+      "base-32x6x32",
+      "clamp-head-vent",
+      "block-16x4x8-trim"
+    ],
+    "metal-lump-small": [
+      "lode-collar-24x4",
+      "ore-lump-10x26",
+      "ore-lump-8x20",
+      "ore-lump-6x16"
+    ],
+    "metal-lump-medium": [
+      "lode-collar-32x5",
+      "ore-lump-13x38",
+      "ore-lump-10x26",
+      "ore-lump-8x20",
+      "ore-lump-6x16"
+    ],
+    "metal-lump-large": [
+      "lode-collar-40x6",
+      "ore-lump-17x50",
+      "ore-lump-13x38",
+      "ore-lump-12x30",
+      "ore-lump-8x20",
+      "ore-lump-6x16"
+    ],
+    "metal-trunk": ["cable-trunk-lit-64"],
+    "metal-trunk-end": ["trunk-end-30", "block-34x4x22-hull", "lens-6-lode"],
+    "metal-vent-stack": ["octagon-collar-24x5-hull", "vent-stack-30"]
+  }
+}

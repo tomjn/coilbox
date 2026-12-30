@@ -7,7 +7,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { rng } from "./field.mjs";
 import { buildGround, DEPTH, detailNormal } from "./ground.js";
-import { Batch, buildPiece, setPanels } from "./parts.js";
+import { Batch, buildPiece, setLibrary, setPanels } from "./parts.js";
 import { MASS_H, PIECES, PROFS } from "./pieces.js";
 import { STYLES } from "./styles.mjs";
 import { BUILDING_SIZES, UNIT_SIZES } from "./units.js";
@@ -34,6 +34,8 @@ export async function loadKit() {
   if (!panelsLoaded) {
     panelsLoaded = await (await fetch("data/panels.json")).json();
     setPanels(panelsLoaded);
+    if (new URLSearchParams(location.search).get("library") === "1")
+      setLibrary(await (await fetch("data/library-pieces.json")).json());
   }
   return panelsLoaded;
 }
