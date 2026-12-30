@@ -29,6 +29,7 @@ use crate::tile_blend::fall;
 use crate::tile_ground::{SLOPE_REACH, SQUARE};
 use crate::tile_set;
 use crate::vent_mark::{inside, Sea};
+use crate::walls::{self, Walls};
 use crate::{patch_heights, Cancel};
 
 /// The heightmap that Compile reads when a patch has heights.
@@ -631,6 +632,11 @@ impl Placed {
             .collect()
     }
 
+    /// Whether a material that lies on the patches is turned to follow the walls.
+    pub(crate) fn follows_walls(&self) -> bool {
+        self.painted_with().iter().any(|material| material.turns)
+    }
+
     /// Puts the stamps of the files of the patches and the sculpted squares in `files`. Paint
     /// changes no heights, so it is not among them.
     pub(crate) fn stamp_files(&self, files: &mut BTreeMap<PathBuf, String>) -> Result<(), String> {
@@ -649,10 +655,13 @@ impl Placed {
     /// Draws the patches, what the ramps and paths are made of, and the paint on `ground`,
     /// which can be a part of the map. The pictures of patches are read one at a time, because
     /// one can be as large as the ground.
+    ///
+    /// `walls` are those of the finished map, which count where [`Placed::follows_walls`].
     pub(crate) fn draw(
         &self,
         ground: &mut Ground,
         water: Option<&Water>,
+        walls: Option<&Walls>,
         cancel: &Cancel,
     ) -> Result<(), String> {
         let mut blocks = Blocks::new(ground.size);
@@ -675,7 +684,7 @@ impl Placed {
             folder,
             self.layers(),
             &self.materials,
-            water,
+            (water, walls),
             cancel,
         )
     }
@@ -729,6 +738,9 @@ impl Layer for Laid<'_> {
             strokes::key(paint, keys)?;
         }
         landforms::materials::key(&placed.landforms, &placed.materials, keys)?;
+        if let Some(heights) = self.heights.filter(|_| placed.follows_walls()) {
+            keys.heights(heights, walls::REACH)?;
+        }
         match self.sea() {
             Some((_, heights)) => keys.heights(heights, SLOPE_REACH),
             None => Ok(()),
@@ -739,7 +751,10 @@ impl Layer for Laid<'_> {
         let water = self.sea().map(|(paint, heights)| {
             Water::new(paint, heights.words.clone(), heights.range, ground.map)
         });
-        self.placed.draw(ground, water.as_ref(), cancel)
+        let walls = self.heights.filter(|_| self.placed.follows_walls());
+        let walls = walls.and_then(|all| Walls::of(&all.words, all.range, ground.map));
+        self.placed
+            .draw(ground, water.as_ref(), walls.as_ref(), cancel)
     }
 }
 

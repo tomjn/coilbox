@@ -259,6 +259,14 @@ describe("the shine of a material", () => {
     expect(sent({ ...CLAY, shine: false })).not.toHaveProperty("shine");
   });
 
+  it("is turned on slanted walls for Ribbed metal alone", () => {
+    const turning = MATERIAL_KINDS.filter(
+      (kind) => sent(builtInMaterial(kind, "a.png"))?.turns,
+    );
+    expect(turning).toEqual(["metalRibs"]);
+    expect(sent(CLAY)).not.toHaveProperty("turns");
+  });
+
   it("has to be true or false in the file", () => {
     const read = (shine: unknown) =>
       parseMapDoc(

@@ -30,6 +30,7 @@ import {
   changeRule,
   coverOf,
   coverWith,
+  followsWalls,
   isFormer,
   isMaterialKind,
   listedMaterial,
@@ -227,6 +228,7 @@ export function useMaterials({
     list: readable.map((one) => ({
       ...{ tileSize: one.tileSize, angle: one.angle },
       ...(one === celled && { cells: one.cells }),
+      ...(followsWalls(one) && { turns: true }),
     })),
     cover: cover ? numberOf(cover.id) : -1,
     planes: planes.map(numberOf),
