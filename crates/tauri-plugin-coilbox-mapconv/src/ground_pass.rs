@@ -77,7 +77,7 @@ pub(crate) struct Keys {
 }
 
 impl Keys {
-    fn new(size: (u32, u32)) -> Self {
+    pub fn new(size: (u32, u32)) -> Self {
         Self {
             size,
             rows: vec![Sha256::new(); (size.1 as usize).div_ceil(SQUARE)],
@@ -145,7 +145,7 @@ impl Keys {
         Ok(())
     }
 
-    fn finish(self) -> Vec<String> {
+    pub fn finish(self) -> Vec<String> {
         let hex = |row: Sha256| row.finalize().iter().map(|b| format!("{b:02x}")).collect();
         self.rows.into_iter().map(hex).collect()
     }
@@ -168,6 +168,11 @@ pub(crate) trait Layer: Sync {
     ///
     /// Names what cannot be drawn, and stops when the run is cancelled.
     fn draw(&self, ground: &mut Ground, cancel: &Cancel) -> Result<(), String>;
+
+    /// Whether it makes holes in the ground.
+    fn needs_alpha(&self) -> bool {
+        false
+    }
 }
 
 #[derive(Deserialize, Serialize)]
@@ -254,10 +259,12 @@ pub(crate) fn apply(
     let all = 0..rows.len();
     let again = last.map_or(all.clone(), |last| changed(&rows, &last.rows));
 
+    let alpha = layers.iter().any(|layer| layer.needs_alpha());
     let read = |path: &Path| -> Result<Ground, String> {
         cancel.check()?;
         let picture = crate::open_image(path).map_err(|e| unread(path, e))?;
-        Ok(Ground::new(picture))
+        let ground = Ground::new(picture);
+        Ok(if alpha { ground.with_alpha() } else { ground })
     };
     let print = |ground: &Ground| {
         let prints = prints.then(|| mip_levels::prints(ground, cancel));
@@ -289,6 +296,7 @@ pub(crate) fn apply(
                 size,
                 again,
                 prints,
+                alpha,
             };
             part.run(layers, cancel)?
         };

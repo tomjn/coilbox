@@ -19,6 +19,7 @@ import type {
   Strokes,
 } from "./mapDoc";
 import type { PackageFormat } from "./publishName";
+import type { PlacedRooms } from "./roomGround";
 import type { BlendWidth } from "./tileBlend";
 
 /**
@@ -426,6 +427,11 @@ export const mcCompile = defineCommand<
      * are removed.
      */
     tileFeatures?: { folder: string; names: string[] };
+    /**
+     * The rooms. With them, `coilbox-rooms-height.png` is written into `folder` and compiled,
+     * and Min height and Max height are made wider where the rooms do not fit between them.
+     */
+    rooms?: PlacedRooms;
     outDir: string;
     runId: string;
     onLog: Channel<LogLine>;

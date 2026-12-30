@@ -60,7 +60,7 @@ pub(crate) struct Ground<'a> {
     pub map: (u32, u32),
     /// The column and row of the map's square that is in its north west corner.
     pub corner: (usize, usize),
-    /// 4 where the author's picture can have holes, and otherwise 3.
+    /// 4 where it can have holes, and otherwise 3.
     pub channels: usize,
     pub pixels: Pixels<'a>,
 }
@@ -87,6 +87,16 @@ impl Ground<'_> {
             channels,
             pixels: pixels.into(),
         }
+    }
+
+    /// The same picture, which can have holes.
+    pub fn with_alpha(mut self) -> Self {
+        if self.channels == 3 {
+            let pixels = self.pixels.as_chunks::<3>().0.iter();
+            let pixels: Vec<u8> = pixels.flat_map(|&[r, g, b]| [r, g, b, 255]).collect();
+            (self.channels, self.pixels) = (4, pixels.into());
+        }
+        self
     }
 
     /// These rows of squares of the map, to be drawn on in place. A picture of the whole map
