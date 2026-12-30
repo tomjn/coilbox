@@ -161,3 +161,21 @@ pub(crate) fn from_east(east: f64, south: f64) -> f64 {
     let (east, south) = (east * east, south * south);
     smoothstep(0.35, 0.65, east / (east + south).max(1e-6))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_noise_is_that_of_the_3d_view() {
+        let cases: serde_json::Value =
+            serde_json::from_str(include_str!("../../../shared/ground-materials.json")).unwrap();
+        let cases = cases["roughNoise"]["cases"].as_array().unwrap();
+        assert!(!cases.is_empty());
+        for case in cases {
+            let at = |n: usize| case[n].as_f64().unwrap();
+            let own = noise(at(0), at(1), at(2), at(3) as u32);
+            assert!((own - at(4)).abs() < 1e-8, "{case} {own}");
+        }
+    }
+}
