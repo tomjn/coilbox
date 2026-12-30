@@ -604,49 +604,73 @@ pub(crate) fn seed_mapinfo(from: &str) -> Result<Option<(PathBuf, String)>, Stri
 /// has it names it as `resources.detailTex` unless the map names another.
 pub const FLAT_DETAIL: &str = "flat_detail.png";
 
-/// `src`, a `mapinfo.lua` whose includes are found from `root`, for a map that `has` the
-/// texture of its shine or has none. The engine makes all of the ground shine for a texture
-/// that is named and is not there. Another one that the map names stays.
-fn with_shine(root: &Path, src: String, has: bool) -> Result<String, String> {
-    const PATH: [&str; 2] = ["resources", "specularTex"];
-    let named = mapinfo::resource_name(root, &src, PATH[1]);
-    let ours = |name: &str| name.eq_ignore_ascii_case(SHINE_FILE);
-    match named {
-        None if has => patch(&src, &[default(&PATH, text(SHINE_FILE))]),
-        Some(name) if !has && ours(&name) => {
-            let path = PATH.into_iter().map(n).collect();
-            patch(&src, &[Edit::Remove { path }])
-        }
-        _ => Ok(src),
-    }
+/// A texture that Compile writes to `maps/` and names in `mapinfo.lua`.
+pub struct Made {
+    /// The key in `resources`.
+    key: &'static str,
+    file: &'static str,
 }
 
-/// The same for the `mapinfo.lua` that is in `dir`, if one is.
-///
-/// # Errors
-///
-/// Fails if the name has to go and the file has an error that hides whether it did.
-pub fn name_shine(dir: &Path, has: bool) -> Result<(), String> {
-    let path = dir.join("mapinfo.lua");
-    let project = archive_root(dir);
-    project_files::refuse_way_out(project, &path)?;
-    let src = match std::fs::read_to_string(&path) {
-        Ok(src) => src,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
-        Err(e) => return Err(format!("could not read {}: {e}", path.display())),
-    };
-    let after = with_shine(dir, src.clone(), has)?;
-    let still = || after.to_ascii_lowercase().contains(SHINE_FILE);
-    if !has && still() && !evaluates(dir, &after) {
-        return Err(format!(
-            "{} has an error in it, so {SHINE_FILE} could not be taken out of it. Correct the file and compile again.",
-            path.display()
-        ));
+/// What shines. The engine makes all of the ground shine for one that is named and is not there.
+pub const SHINE: Made = Made {
+    key: "specularTex",
+    file: SHINE_FILE,
+};
+
+/// The grain of steel that the Metal look has close up.
+pub const GRAIN: Made = Made {
+    key: "detailTex",
+    file: crate::tile_look::GRAIN_FILE,
+};
+
+impl Made {
+    /// `src`, a `mapinfo.lua` whose includes are found from `root`, for a map that `has` this or
+    /// has none. Another one that the map names stays.
+    fn named(&self, root: &Path, src: String, has: bool) -> Result<String, String> {
+        let path = ["resources", self.key];
+        match mapinfo::resource_name(root, &src, self.key) {
+            None if has => patch(&src, &[default(&path, text(self.file))]),
+            Some(name) if !has && name.eq_ignore_ascii_case(self.file) => {
+                let path = path.into_iter().map(n).collect();
+                patch(&src, &[Edit::Remove { path }])
+            }
+            _ => Ok(src),
+        }
     }
-    if after != src {
-        project_files::write(project, &path, &after)?;
+
+    /// Whether it is in the `maps/` of the map in `dir`.
+    pub fn is_in(&self, dir: &Path) -> bool {
+        crate::archive::maps_dir(dir).join(self.file).is_file()
     }
-    Ok(())
+
+    /// Names it, or takes its name out, in the `mapinfo.lua` that is in `dir`, if one is.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the name has to go and the file has an error that hides whether it did.
+    pub fn name(&self, dir: &Path, has: bool) -> Result<(), String> {
+        let path = dir.join("mapinfo.lua");
+        let project = archive_root(dir);
+        project_files::refuse_way_out(project, &path)?;
+        let src = match std::fs::read_to_string(&path) {
+            Ok(src) => src,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+            Err(e) => return Err(format!("could not read {}: {e}", path.display())),
+        };
+        let after = self.named(dir, src.clone(), has)?;
+        let still = || after.to_ascii_lowercase().contains(self.file);
+        if !has && still() && !evaluates(dir, &after) {
+            return Err(format!(
+                "{} has an error in it, so {} could not be taken out of it. Correct the file and compile again.",
+                path.display(),
+                self.file
+            ));
+        }
+        if after != src {
+            project_files::write(project, &path, &after)?;
+        }
+        Ok(())
+    }
 }
 
 /// Write `<out_dir>/mapinfo.lua`, creating it or patching the one there.
@@ -707,8 +731,10 @@ pub fn write(opts: &WriteOpts) -> Result<Written, String> {
     if crate::archive::maps_dir(&dir).join(FLAT_DETAIL).is_file() {
         wanted.push(default(&["resources", "detailTex"], text(FLAT_DETAIL)));
     }
-    let has_shine = crate::archive::maps_dir(&dir).join(SHINE_FILE).is_file();
-    let after = with_shine(&root, patch(before, &wanted)?, has_shine)?;
+    let mut after = patch(before, &wanted)?;
+    for made in [SHINE, GRAIN] {
+        after = made.named(&root, after, made.is_in(&dir))?;
+    }
 
     if existing.as_deref().is_some_and(|e| evaluates(&root, e)) && !evaluates(&root, &after) {
         return Err(format!(

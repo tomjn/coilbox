@@ -34,6 +34,7 @@ fn try_compile(dir: &Path, shinemap: bool) -> Result<(), String> {
     let opts = serde_json::from_value(opts).unwrap();
     apply(
         &opts,
+        None,
         Over::default(),
         &dir.join("maps"),
         &Cancel::default(),
@@ -132,7 +133,8 @@ fn a_long_map_has_a_coarser_texture() {
     let shine = GrayImage::from_pixel(1, 1, Luma([255]));
     let side = |long: u32| {
         let ground = RgbImage::from_pixel(long, 64, Rgb(STEEL));
-        draw(&ground, &shine, None).unwrap().width()
+        let small = shrink(&Ground::new(ground.into()), Over::default());
+        draw(&small, &shine, None).unwrap().width()
     };
     assert_eq!((side(FINE), side(FINE + 1024)), (2048, 1152));
 }
@@ -247,7 +249,7 @@ fn laid_ground(
         patches: Some(&patches),
         materials: (!laid.is_empty()).then_some(&materials),
     };
-    apply(&opts, over, &dir.join("maps"), &Cancel::default()).unwrap();
+    apply(&opts, None, over, &dir.join("maps"), &Cancel::default()).unwrap();
     named(&dir).map(|_| texture(&dir))
 }
 
@@ -414,4 +416,67 @@ fn a_ramp_of_metal_shines_on_sand_and_on_the_authors_ground() {
         .unwrap();
         assert!(at(&made, 250, 800) && !at(&made, 250, 600), "{cover:?}");
     }
+}
+
+#[test]
+fn each_surface_of_metal_shines_as_it_was_chosen_in_a_game() {
+    let made = |ground| texel(Rgb(ground), [(&TA, 0.0), (&PLATES, 1.0)]).0;
+    for (surface, ground, want) in [
+        ("large deck plate", [129, 131, 130], [81, 82, 82, 212]),
+        ("tread", [100, 102, 102], [42, 43, 43, 171]),
+        ("ribbed metal", [80, 82, 82], [20, 21, 21, 138]),
+        ("worn edge", [156, 157, 155], [113, 113, 112, 229]),
+        ("grating", [74, 75, 76], [15, 15, 15, 128]),
+        ("rust", [96, 71, 55], [16, 12, 9, 131]),
+    ] {
+        let made = made(ground);
+        let is_near = made
+            .iter()
+            .zip(want)
+            .all(|(made, want)| made.abs_diff(want) <= 1);
+        assert!(is_near, "{surface} {made:?} {want:?}");
+    }
+    // Half of it is Metal, and the other half does not shine.
+    let half = texel(Rgb([129, 131, 130]), [(&TA, 0.0), (&PLATES, 0.5)]).0;
+    assert_eq!(half, [41, 41, 41, 212]);
+}
+
+#[test]
+fn a_large_map_has_the_fine_texture_only_with_metal() {
+    let material = |shine: bool| {
+        let one =
+            json!({ "id": "m", "picture": "m.png", "tileSize": 64, "angle": 0, "shine": shine });
+        let all = json!({ "folder": "", "list": [one], "cover": "m" });
+        serde_json::from_value::<GroundMaterials>(all).unwrap()
+    };
+    let [metal, sand] = [true, false].map(material);
+    let over = |materials| Over {
+        materials,
+        ..Over::default()
+    };
+    let large = (16_384, 8192);
+    assert_eq!(step(large, over(Some(&metal))), 4);
+    assert_eq!(step(large, over(Some(&sand))), 8);
+    assert_eq!(step(large, Over::default()), 8);
+    assert_eq!(step((8192, 8192), Over::default()), 4);
+}
+
+#[test]
+fn a_texture_that_would_be_the_same_is_not_made_again() {
+    let dir = project();
+    compile(&dir, true);
+    let path = maps_dir(&dir.join("maps")).join(SHINE_FILE);
+    let stamp = || crate::file_stamp(&path).unwrap();
+    let first = (stamp(), std::fs::read(&path).unwrap());
+    compile(&dir, true);
+    assert_eq!(stamp(), first.0);
+    // One that somebody changed is made again, and so is one of other ground.
+    std::fs::write(&path, "changed").unwrap();
+    compile(&dir, true);
+    assert_eq!(std::fs::read(&path).unwrap(), first.1);
+    let ground = RgbImage::from_pixel(1024, 1024, Rgb(RUSTY));
+    ground.save(dir.join("texture.png")).unwrap();
+    compile(&dir, true);
+    assert_ne!(std::fs::read(&path).unwrap(), first.1);
+    assert_eq!(named(&dir).as_deref(), Some(SHINE_FILE));
 }

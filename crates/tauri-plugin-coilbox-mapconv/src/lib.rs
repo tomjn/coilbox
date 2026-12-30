@@ -9,6 +9,7 @@
 
 mod archive;
 mod auto_ground;
+mod bands;
 mod brush_shapes;
 mod custom_features;
 mod decompile;
@@ -502,10 +503,16 @@ fn read_map_texture(path: &Path, resource: &str) -> Option<String> {
             (dir, name)
         }
         // A project not yet compiled has no mapinfo.lua to name it.
-        None if resource == "detailTex" => (
-            nearby_dirs(path.parent()?).swap_remove(0),
-            mapinfo_write::FLAT_DETAIL.to_string(),
-        ),
+        None if resource == "detailTex" => {
+            let dir = nearby_dirs(path.parent()?).swap_remove(0);
+            let has_grain = mapinfo_write::GRAIN.is_in(&dir);
+            let name = if has_grain {
+                tile_look::GRAIN_FILE
+            } else {
+                mapinfo_write::FLAT_DETAIL
+            };
+            (dir, name.to_string())
+        }
         None => return None,
     };
     let rel = sanitize_rel(&name)?;
@@ -1539,7 +1546,13 @@ fn prepare(
         cancel.check()?;
     }
     ta_glow::write(archive::archive_root(cwd), vent_mark.as_ref())?;
+    let had_look = archive::archive_root(cwd)
+        .join(tile_look::RECORD_FILE)
+        .is_file();
     tile_look::write(archive::archive_root(cwd), look.as_ref())?;
+    if look.is_some() || had_look {
+        mapinfo_write::GRAIN.name(cwd, mapinfo_write::GRAIN.is_in(cwd))?;
+    }
 
     // From the bottom to the top.
     let mut layers: Vec<Box<dyn Layer + '_>> = Vec::new();
@@ -1603,8 +1616,15 @@ fn prepare(
     }
     let (opts, drawn) = ground_pass::apply(opts, &layers, folder, prints, cwd, cancel)?;
     drop(layers);
+    let over = shine::Over {
+        tiles: tiles.as_ref(),
+        patches: patches.as_ref(),
+        materials: materials.as_ref(),
+    };
+    let mut small = None;
     let opts = match drawn {
         Some(ground_pass::Drawn { ground, author }) => {
+            small = shine::small_ground(&ground, &opts, over);
             let changed = author.map(|author| mip_levels::Changed::new(&author, &ground, cancel));
             let changed = changed.transpose()?;
             let holes = || mip_holes::holes(&ground);
@@ -1630,12 +1650,7 @@ fn prepare(
     minimap::check_lobby_pictures(&opts, cwd)?;
     // After the check above, which is about the author's own files.
     let opts = heightmap::apply(opts, height_convert, cwd)?;
-    let over = shine::Over {
-        tiles: tiles.as_ref(),
-        patches: patches.as_ref(),
-        materials: materials.as_ref(),
-    };
-    shine::apply(&opts, over, cwd, cancel)?;
+    shine::apply(&opts, small, over, cwd, cancel)?;
     let written = sidecar::compiled_files(&opts.out_suffix);
     project_files::clear_links(written.map(|name| cwd.join(name)))?;
     Ok(opts)
@@ -4272,6 +4287,54 @@ mod tests {
         let texture = dir.join("texture.png");
         assert!(read_map_texture(&texture, "detailTex").is_some());
         assert_eq!(read_map_texture(&texture, "specularTex"), None);
+    }
+
+    #[test]
+    fn the_metal_look_has_its_grain_unless_the_map_has_a_detail_texture() {
+        let named = |info: &str, planet: Option<&str>| {
+            let dir = temp_dir("metal-grain");
+            let maps = dir.join("maps");
+            std::fs::create_dir_all(&maps).unwrap();
+            image::RgbImage::new(512, 512)
+                .save(dir.join("t.png"))
+                .unwrap();
+            std::fs::write(maps.join("mapinfo.lua"), info).unwrap();
+            let compile = |planet: Option<&str>| {
+                let look = planet.map(|planet| {
+                    json!({ "folder": dir, "planet": planet, "water": null,
+                            "uncrossable": null, "ownGround": true })
+                });
+                let opts = json!({ "maintexture": dir.join("t.png"), "outSuffix": "m" });
+                let made = Made {
+                    metal_image: None,
+                    vent_mark: None,
+                    height_convert: None,
+                    tiles: None,
+                    patches: None,
+                    materials: None,
+                    look: serde_json::from_value(json!(look)).unwrap(),
+                };
+                let opts = serde_json::from_value(opts).unwrap();
+                prepare(opts, made, &maps, &Cancel::default()).unwrap();
+                let src = std::fs::read_to_string(maps.join("mapinfo.lua")).unwrap();
+                let has = maps.join(tile_look::GRAIN_FILE).is_file();
+                (mapinfo::resource_name(&maps, &src, "detailTex"), has)
+            };
+            let first = compile(planet);
+            (first, compile(None))
+        };
+        let grain = || Some(tile_look::GRAIN_FILE.to_string());
+        let bare = "return { name = 'M' }";
+        // It goes with the look, and so does its name.
+        let steel = named(bare, Some("coilbox metal"));
+        assert_eq!(steel, ((grain(), true), (None, false)));
+        assert_eq!(named(bare, Some("coilbox desert")).0, (None, false));
+        assert_eq!(named(bare, None).0, (None, false));
+        // The author's own stays.
+        let own = "return { resources = { detailTex = 'own.png' } }";
+        let own = named(own, Some("coilbox metal"));
+        let name = || Some("own.png".to_string());
+        assert_eq!(own, ((name(), true), (name(), false)));
     }
 
     #[test]

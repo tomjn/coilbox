@@ -106,10 +106,10 @@ export const LOOK_SKIES = {
     fogEnd: "1",
     cloudColor: "#0c0f16",
     cloudDensity: "0.2",
-    sunColor: "#c8d8ff",
+    sunColor: "#fff8ee",
     sunDir: sunAt(220, 35),
-    groundAmbientColor: "#3e4654",
-    groundDiffuseColor: "#c0ccdf",
+    groundAmbientColor: "#707275",
+    groundDiffuseColor: "#fffcf6",
     groundSpecularColor: "#1a1a1a",
     groundShadowDensity: "0.8",
     // Chosen in a game, which multiplies the ribbed metal under the water by these. It is
