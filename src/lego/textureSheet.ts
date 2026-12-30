@@ -40,7 +40,8 @@
 
 import { t } from "@lingui/core/macro";
 import { vZeroAtTop } from "@/lib/springTexture";
-import { exportTextureName, unitAtlas } from "./atlas";
+import { exportTextureName, packFileRef, unitAtlas } from "./atlas";
+import type { AtlasRef } from "./bindings";
 import { liftCredit } from "./liftPiece";
 import { type LegoProject, pieceTextures } from "./model";
 import type { LoadedPack } from "./pack";
@@ -66,13 +67,6 @@ export const SHEET_GUTTER = 8;
  */
 export const SHEET_MAX_SIDE = 4096;
 
-/** A parts atlas, as the Rust side reads one. */
-export interface SheetAtlasRef {
-  name: string;
-  pack: string | null;
-  writeAs: string;
-}
-
 /**
  * One picture a sheet copies from: a parts atlas or a texture in the store.
  *
@@ -80,7 +74,7 @@ export interface SheetAtlasRef {
  * which it does for a `.dds` (see `vZeroAtTop`).
  */
 export type SheetImage =
-  | { atlas: SheetAtlasRef; flipY: boolean }
+  | { atlas: AtlasRef; flipY: boolean }
   | { key: string; flipY: boolean };
 
 /** One picture the unit's pieces draw from, and which pieces they are. */
@@ -210,11 +204,7 @@ export function sheetSources(
       label: t`${atlasName}, the parts atlas`,
       part: true,
       colour: {
-        atlas: {
-          name: atlas.tex1,
-          pack: atlas.folder ?? null,
-          writeAs: exportTextureName(atlas.tex1),
-        },
+        atlas: packFileRef(atlas.file, exportTextureName(atlas.tex1)),
         flipY: false,
       },
       shading: null,

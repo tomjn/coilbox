@@ -101,7 +101,13 @@ function packWith(packs = ["lego"]): LoadedPack {
     },
     library: {
       packs: packs.map((id) => ({ id })),
-      atlases: [{ tex1: "atlas.png", packId: "lego", folder: null }],
+      atlases: [
+        {
+          tex1: "atlas.png",
+          packId: "lego",
+          file: { name: "atlas.png", folder: null },
+        },
+      ],
     },
     parts: [grey, tan],
     byId: new Map([

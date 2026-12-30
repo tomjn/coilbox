@@ -29,11 +29,15 @@ import {
 } from "@/components/ui/select";
 import { describeError } from "@/i18n/uiError";
 import { legoThumbUrl } from "../../lib/assetUrl";
-import type { LegoAtlas } from "../atlas";
 import { BODY_PLANS, type BodyPlan, projectFromPlan } from "../bodyPlans";
 import type { RoleFindings } from "../inferRoles";
 import { type LegoProject, newProject, type SkeletonTarget } from "../model";
-import { loadPack } from "../pack";
+import {
+  type LegoLibraries,
+  libraryName,
+  libraryOf,
+  loadLibraries,
+} from "../pack";
 import {
   carryFoldedKeys,
   filterGrouped,
@@ -133,8 +137,9 @@ interface Renaming {
  * was built against. Without a pack there is nothing to build from, so the page
  * says so rather than making an empty model that cannot be opened.
  *
- * A model is bound to one atlas, since that is all an s3o can name, so the
- * atlas is chosen here when there is more than one installed. It can still be
+ * A model is built from one parts library, which is chosen with the plan when
+ * there is more than one. It is also bound to one atlas, since that is all an
+ * s3o can name, so the atlas is chosen here when its library has several. It can still be
  * changed while editing: the parts are the same in every atlas, so switching
  * costs nothing.
  *
@@ -161,7 +166,11 @@ export default function ProjectsPage() {
     renamingNow.current = next;
     setRenamingState(next);
   }
-  const [atlases, setAtlases] = useState<LegoAtlas[]>([]);
+  const [libraries, setLibraries] = useState<LegoLibraries | null>(null);
+  /** The parts library a new unit is built from. Empty for the first. */
+  const [libraryId, setLibraryId] = useState("");
+  const library = libraries ? libraryOf(libraries, libraryId) : null;
+  const atlases = library?.library.atlases ?? [];
   const [atlas, setAtlas] = useState<string | null>(null);
   /** The game a new unit is for, by archive. "No game" unless one is picked. */
   const [newGame, setNewGame] = useState(NO_GAME);
@@ -190,18 +199,35 @@ export default function ProjectsPage() {
     grouped.files.length > 0 ||
     grouped.rosters.length > 0;
 
-  // Only to know whether there is a choice to offer. Creating a unit loads the
-  // pack again, which is the same cached promise.
+  // Only to know whether there is a choice to offer. Creating a unit loads them
+  // again, which is the same cached promise.
   useEffect(() => {
     let live = true;
-    loadPack().then(
-      (pack) => live && setAtlases(pack.library.atlases),
+    loadLibraries().then(
+      (loaded) => live && setLibraries(loaded),
       () => {},
     );
     return () => {
       live = false;
     };
   }, []);
+
+  /** The Library field of the New model popover, when there is a choice. */
+  const libraryChoice =
+    libraries && library && libraries.all.length > 1
+      ? {
+          value: library.manifest.id,
+          onChange: (id: string) => {
+            setLibraryId(id);
+            // An atlas is drawn for one library's parts.
+            setAtlas(null);
+          },
+          options: libraries.all.map((pack) => ({
+            value: pack.manifest.id,
+            label: libraryName(pack),
+          })),
+        }
+      : undefined;
 
   /** The Game field of the New model popover. Only when a game is installed,
    *  since "No game" alone is no choice. */
@@ -226,7 +252,7 @@ export default function ProjectsPage() {
     setBusy(true);
     setProblem(null);
     try {
-      const pack = await loadPack();
+      const pack = libraryOf(await loadLibraries(), libraryId);
       const modelNumber = projects.length + 1;
       const picked = games.find((g) => g.primaryArchive.name === newGame);
       const options = {
@@ -536,6 +562,7 @@ export default function ProjectsPage() {
               plans={BODY_PLANS}
               label={t`New model`}
               busy={busy}
+              library={libraryChoice}
               game={gameChoice}
               onChoose={(plan, target) => void create(plan, target)}
             />
@@ -619,6 +646,7 @@ export default function ProjectsPage() {
             plans={BODY_PLANS}
             label={t`New unit`}
             busy={busy}
+            library={libraryChoice}
             game={gameChoice}
             onChoose={(plan, target) => void create(plan, target)}
           />

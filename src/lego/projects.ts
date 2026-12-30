@@ -18,6 +18,7 @@ import {
   legoThumbSave,
 } from "./bindings";
 
+import { listedWith } from "./libraries";
 import { type LegoProject, orderedPieces, parseLegoProjectJson } from "./model";
 import type { LoadedPack } from "./pack";
 import {
@@ -405,13 +406,20 @@ export function useLegoCompounds() {
 }
 
 /**
- * The module list: the built in modules this parts library can make, then
- * every saved one, newest first. Only the saved ones until the pack loads.
+ * The module list: the built in modules this parts library can make, then the
+ * saved ones that can go into a unit built from it, newest first. Every saved
+ * one until the pack loads.
  */
 export function useModules(pack: LoadedPack | null): LegoProject[] {
   const { compounds } = useLegoCompounds();
   return useMemo(
-    () => withStarters(pack ? starterModules(pack) : [], compounds),
+    () =>
+      pack
+        ? withStarters(
+            starterModules(pack),
+            compounds.filter((module) => listedWith(pack, module)),
+          )
+        : withStarters([], compounds),
     [pack, compounds],
   );
 }

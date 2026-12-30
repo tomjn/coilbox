@@ -320,8 +320,12 @@ function build(pack: LoadedPack, recipe: Recipe): LegoProject | null {
 
 const built = new WeakMap<LoadedPack, LegoProject[]>();
 
-/** The built in modules this library can make, in the order they are listed. */
+/**
+ * The built in modules this library can make, in the order they are listed.
+ * They are made of the first library's parts, so any other has none.
+ */
 export function starterModules(pack: LoadedPack): LegoProject[] {
+  if (pack.library.later) return [];
   const cached = built.get(pack);
   if (cached) return cached;
   const modules = recipes(pack).flatMap((recipe) => build(pack, recipe) ?? []);

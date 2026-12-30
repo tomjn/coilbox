@@ -15,6 +15,7 @@ import {
   parseClipboardPiece,
   serializeClipboardPiece,
 } from "./clipboard";
+import type { KnownParts } from "./libraries";
 import { type LegoProject, parseLifted } from "./model";
 import { isBuiltInModule } from "./starterModules";
 
@@ -41,7 +42,7 @@ export type ParsedModuleFile =
  */
 export function parseModuleFile(
   text: string,
-  knownPartIds: ReadonlySet<string>,
+  knownParts: KnownParts,
 ): ParsedModuleFile {
   let data: unknown;
   try {
@@ -66,7 +67,7 @@ export function parseModuleFile(
       reason: t`The file was made by a newer version of coilbox.`,
     };
   }
-  const parsed = parseClipboardPiece(text, knownPartIds);
+  const parsed = parseClipboardPiece(text, knownParts);
   if (!parsed.ok) {
     return {
       ok: false,

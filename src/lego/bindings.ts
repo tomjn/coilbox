@@ -19,23 +19,23 @@ import type { SheetImage } from "./textureSheet";
  * travel together because a texture's file name does not say which pack ships
  * it: `pack` is a pack's folder, or null for the first library's own atlas.
  */
-export interface AtlasRef {
+export type AtlasRef = {
   /** The file name in the pack that ships it, which is what to read. */
   name: string;
-  pack: string | null;
-  /**
-   * Set when `pack` is one of the packs that ship with coilbox, `shipped` in
-   * {@link legoPacks}, rather than one the player added. An error without a
-   * `pack`.
-   */
-  shipped?: true;
   /**
    * The file name to write it as, which is what the s3o names. Derived by
    * `exportTextureName`, so a pack's generic name cannot land on a game's own
    * file.
    */
   writeAs: string;
-}
+} & (
+  | { pack: string | null; shipped?: undefined }
+  /**
+   * `pack` is one of the packs that ship with coilbox, `shipped` in
+   * {@link legoPacks}, rather than one the player added.
+   */
+  | { pack: string; shipped: true }
+);
 
 /**
  * What an export places in `unittextures`, which is one thing or the other.

@@ -12,7 +12,7 @@ import { useUnitsyncScan } from "../content/config";
 import { dependencyBlockReason } from "../content/gameDependencies";
 import { loadReplays } from "../content/replayList";
 import { useReplayUserState } from "../content/replayUserState";
-import { loadPack } from "../lego/pack";
+import { loadLibraries } from "../lego/pack";
 import type { BattleConfig } from "../play/bindings";
 import { resolveCompatTarget } from "../play/compatTarget";
 import { toBattleConfig, usePreferredTarget } from "../play/config";
@@ -152,10 +152,14 @@ function useMissingAtlasPacks(campaign: Campaign) {
     }
     let cancelled = false;
     writeCarriedCopies(latest.current)
-      .then(() => Promise.all([loadUnitCopies(campaign.id), loadPack()]))
-      .then(([copies, pack]) => {
+      .then(() => Promise.all([loadUnitCopies(campaign.id), loadLibraries()]))
+      .then(([copies, { all }]) => {
         const installed = new Set(
-          pack.library.atlases.flatMap((a) => (a.folder ? [a.folder] : [])),
+          all.flatMap((pack) =>
+            pack.library.atlases.flatMap(({ file }) =>
+              file.folder && !file.shipped ? [file.folder] : [],
+            ),
+          ),
         );
         if (!cancelled) setMissing(missingAtlasPacks(copies, installed));
       })

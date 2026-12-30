@@ -181,6 +181,16 @@ msgstr "\"{folder}\" extiende \"{extended}\", y el paquete base instalado es \"{
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
+msgstr "\"{folder}\" extiende \"{extended}\", y los paquetes base instalados son {installed}."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" has a pack.json that holds no pack."
+msgstr "\"{folder}\" tiene un pack.json que no contiene ningún paquete."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" has no pack id."
 msgstr "\"{folder}\" no tiene id de paquete."
 
@@ -196,6 +206,11 @@ msgstr "\"{folder}\" no nombra ningún paquete base, así que no se puede añadi
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" names no texture, so its parts have nothing to draw with."
+msgstr "\"{folder}\" no indica ninguna textura, así que sus piezas no se pueden dibujar."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" names no texture, so there is no atlas to use. An atlas pack sets \"textures.tex1\" to the name of the PNG it ships."
 msgstr "\"{folder}\" no nombra ninguna textura, así que no hay atlas que usar. Un paquete de atlas pone en \"textures.tex1\" el nombre del PNG que incluye."
 
@@ -203,6 +218,11 @@ msgstr "\"{folder}\" no nombra ninguna textura, así que no hay atlas que usar. 
 #, fuzzy
 msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base pack is \"{baseId}\"."
 msgstr "\"{folder}\" cambia la apariencia de \"{reskinned}\", y el paquete base instalado es \"{baseId}\"."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
+msgstr "\"{folder}\" cambia el aspecto de \"{reskinned}\", y los paquetes base instalados son {ids}."
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -534,6 +554,12 @@ msgstr "(tú)"
 #, fuzzy
 msgid "{ \"id\": \"…\" }, or leave empty"
 msgstr "{ \"id\": \"…\" }, o déjalo vacío"
+
+#. placeholder {0}: dropped.length
+#: src/lego/pack.ts
+#, fuzzy
+msgid "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
+msgstr "{0, plural, one {\"{packId}\" indica # muestra con un id que ya usa otra biblioteca, así que las formas no pueden usarla: {ids}.} many {\"{packId}\" indica # muestras con ids que ya usa otra biblioteca, así que las formas no pueden usarlas: {ids}.} other {\"{packId}\" indica # muestras con ids que ya usa otra biblioteca, así que las formas no pueden usarlas: {ids}.}}"
 
 #. placeholder {0}: rest.length
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -16643,7 +16669,7 @@ msgstr "Punto más claro"
 msgid "Brightest spot: {legend}."
 msgstr "Punto más brillante: {legend}."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Bring the model back"
 msgstr "Recuperar el modelo"
@@ -17864,6 +17890,7 @@ msgstr "Categorías, separadas por comas"
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 #, fuzzy
 msgid "Category"
@@ -27472,7 +27499,7 @@ msgstr "Llenar el mapa"
 msgid "Fill the window"
 msgstr "Llenar la ventana"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Fill the window with this panel"
 msgstr "Llenar la ventana con este panel"
@@ -27557,6 +27584,7 @@ msgstr "Filtrar versiones"
 msgid "Filter versions…"
 msgstr "Filtrar versiones…"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #, fuzzy
 msgid "Filters"
@@ -27568,6 +27596,7 @@ msgid "Filters and sorting"
 msgstr "Filtros y orden"
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Filters: {filters}"
 msgstr "Filtros: {filters}"
@@ -30507,12 +30536,12 @@ msgstr "Ocultar la rejilla del suelo"
 msgid "Hide the map's trees and rocks"
 msgstr "Ocultar los árboles y rocas del mapa"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the parts"
 msgstr "Ocultar las piezas"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the script"
 msgstr "Ocultar el script"
@@ -30532,7 +30561,7 @@ msgstr "Ocultar el panel lateral"
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr "Oculta la barra lateral y ábrela desde un botón de menú."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the timeline"
 msgstr "Ocultar la línea de tiempo"
@@ -32533,7 +32562,7 @@ msgstr "Referencia de archivo no válida: {reference}"
 msgid "Invalid regex: {regexError}"
 msgstr "Expresión regular no válida: {regexError}"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Inventory"
 msgstr "Inventario"
@@ -32796,6 +32825,11 @@ msgstr "Está en la lista de estilos en Generar, en la página Modelos."
 #, fuzzy
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "Está bloqueada, así que no se te movió. Te unes si se desbloquea."
+
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
+msgstr "Está hecho con piezas de {theirs}, y esta unidad está construida con {ours}. Una unidad toma piezas de una sola biblioteca."
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -34566,6 +34600,8 @@ msgstr "Nivelar muro"
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/NewUnitPopover.tsx
+#: src/lego/pages/PartsPage.tsx
 #, fuzzy
 msgid "Library"
 msgstr "Biblioteca"
@@ -44588,6 +44624,11 @@ msgstr "Parte padre"
 msgid "Parse error"
 msgstr "Error de análisis"
 
+#: src/lego/inventoryCategory.ts
+#, fuzzy
+msgid "Part categories"
+msgstr "Categorías de piezas"
+
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
 msgid "Part id"
@@ -44655,6 +44696,7 @@ msgstr "el blob de piezas no empieza con el número mágico esperado"
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr "el blob de piezas es de la versión {version}, esta versión entiende {supported}"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 #, fuzzy
 msgid "Parts pack"
@@ -49653,6 +49695,11 @@ msgstr "Volver a sortear"
 msgid "Reroll compound part"
 msgstr "Volver a sortear pieza compuesta"
 
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "Reroll does not work on a unit built from {ours}."
+msgstr "No se puede volver a sortear una unidad construida con {ours}."
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Reroll part"
@@ -51663,7 +51710,7 @@ msgid "script"
 msgstr "script"
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Script"
 msgstr "Script"
@@ -53935,7 +53982,7 @@ msgstr "Mostrar los árboles y rocas del mapa"
 msgid "Show the nanoframe"
 msgstr "Mostrar el nanoframe"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the parts"
 msgstr "Mostrar las piezas"
@@ -53945,7 +53992,7 @@ msgstr "Mostrar las piezas"
 msgid "Show the player's name"
 msgstr "Mostrar el nombre del jugador"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the script"
 msgstr "Mostrar el script"
@@ -53964,7 +54011,7 @@ msgstr "Mostrar el panel lateral"
 msgid "Show the texture"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the timeline"
 msgstr "Mostrar la línea de tiempo"
@@ -57777,6 +57824,11 @@ msgstr "Es un archivo de coilbox, pero no un escenario."
 #, fuzzy
 msgid "the \"{kind}\" zone"
 msgstr "la zona \"{kind}\""
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "The {name} library could not be loaded: {reason}"
+msgstr "No se pudo cargar la biblioteca {name}: {reason}"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
@@ -64274,6 +64326,11 @@ msgstr "Esta unidad no tiene armas."
 msgid "This unit has none of the pieces it moves."
 msgstr "Esta unidad no tiene ninguna de las partes que mueve."
 
+#: src/lego/styleFromUnit.ts
+#, fuzzy
+msgid "This unit is built from a parts library that generated units do not use, so no style can be made from it."
+msgstr "Esta unidad está construida con una biblioteca de piezas que las unidades generadas no usan, así que no se puede crear un estilo a partir de ella."
+
 #: src/lego/gameUnits.ts
 #: src/lego/unitGame.ts
 #, fuzzy
@@ -64300,7 +64357,7 @@ msgstr "Esta unidad se mueve pero no nombra ninguna clase de movimiento, así qu
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr "Esta unidad ya no tiene el esqueleto con el que se generó, así que no se puede volver a sortear."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr "Esta unidad ejecuta su propio script, así que no tiene acciones que mostrar. Su movimiento está en la pestaña Script."
@@ -64667,7 +64724,7 @@ msgid "Time: unknown"
 msgstr "Tiempo: desconocido"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Timeline"
 msgstr "Línea de tiempo"

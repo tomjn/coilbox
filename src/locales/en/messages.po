@@ -146,6 +146,14 @@ msgid "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{ba
 msgstr "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{baseId}\"."
 
 #: src/lego/pack.ts
+msgid "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
+msgstr "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
+
+#: src/lego/pack.ts
+msgid "\"{folder}\" has a pack.json that holds no pack."
+msgstr "\"{folder}\" has a pack.json that holds no pack."
+
+#: src/lego/pack.ts
 msgid "\"{folder}\" has no pack id."
 msgstr "\"{folder}\" has no pack id."
 
@@ -158,12 +166,20 @@ msgid "\"{folder}\" names no base pack, so it cannot be added to one. An extensi
 msgstr "\"{folder}\" names no base pack, so it cannot be added to one. An extension pack sets \"extends\" to the id of the pack whose atlas it uses, and an atlas pack sets \"reskins\" to the id of the pack whose atlas it replaces."
 
 #: src/lego/pack.ts
+msgid "\"{folder}\" names no texture, so its parts have nothing to draw with."
+msgstr "\"{folder}\" names no texture, so its parts have nothing to draw with."
+
+#: src/lego/pack.ts
 msgid "\"{folder}\" names no texture, so there is no atlas to use. An atlas pack sets \"textures.tex1\" to the name of the PNG it ships."
 msgstr "\"{folder}\" names no texture, so there is no atlas to use. An atlas pack sets \"textures.tex1\" to the name of the PNG it ships."
 
 #: src/lego/pack.ts
 msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base pack is \"{baseId}\"."
 msgstr "\"{folder}\" reskins \"{reskinned}\", and the installed base pack is \"{baseId}\"."
+
+#: src/lego/pack.ts
+msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
+msgstr "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
 
 #: src/lego/pack.ts
 msgid "\"{folder}\" ships its atlas as \"{tex1}\", which is what \"{owner}\" already calls its own. Two atlases in one game folder need different file names."
@@ -430,6 +446,11 @@ msgstr "(you)"
 #: src/multiplayer/ConsoleDrawer.tsx
 msgid "{ \"id\": \"…\" }, or leave empty"
 msgstr "{ \"id\": \"…\" }, or leave empty"
+
+#. placeholder {0}: dropped.length
+#: src/lego/pack.ts
+msgid "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
+msgstr "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
 
 #. placeholder {0}: rest.length
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -13467,7 +13488,7 @@ msgstr "Brightest"
 msgid "Brightest spot: {legend}."
 msgstr "Brightest spot: {legend}."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Bring the model back"
 msgstr "Bring the model back"
 
@@ -14472,6 +14493,7 @@ msgstr "Categories, comma separated"
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 msgid "Category"
 msgstr "Category"
@@ -22305,7 +22327,7 @@ msgstr "Fill the map"
 msgid "Fill the window"
 msgstr "Fill the window"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Fill the window with this panel"
 msgstr "Fill the window with this panel"
 
@@ -22373,6 +22395,7 @@ msgstr "Filter versions"
 msgid "Filter versions…"
 msgstr "Filter versions…"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 msgid "Filters"
 msgstr "Filters"
@@ -22382,6 +22405,7 @@ msgid "Filters and sorting"
 msgstr "Filters and sorting"
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 msgid "Filters: {filters}"
 msgstr "Filters: {filters}"
 
@@ -24767,11 +24791,11 @@ msgstr "Hide the ground grid"
 msgid "Hide the map's trees and rocks"
 msgstr "Hide the map's trees and rocks"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Hide the parts"
 msgstr "Hide the parts"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Hide the script"
 msgstr "Hide the script"
 
@@ -24787,7 +24811,7 @@ msgstr "Hide the side panel"
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr "Hide the sidebar and open it from a menu button instead."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Hide the timeline"
 msgstr "Hide the timeline"
 
@@ -26413,7 +26437,7 @@ msgstr "Invalid file reference: {reference}"
 msgid "Invalid regex: {regexError}"
 msgstr "Invalid regex: {regexError}"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Inventory"
 msgstr "Inventory"
 
@@ -26624,6 +26648,10 @@ msgstr "It is in the style list under Generate on the Models page."
 #: src/multiplayer/follow/FollowIndicator.tsx
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "It is locked, so you were not moved. You join if it is unlocked."
+
+#: src/lego/libraries.ts
+msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
+msgstr "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
 
 #: src/i18n/uiError.ts
 msgid "It is no longer installed."
@@ -28059,6 +28087,8 @@ msgstr "Level wall"
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/NewUnitPopover.tsx
+#: src/lego/pages/PartsPage.tsx
 msgid "Library"
 msgstr "Library"
 
@@ -36184,6 +36214,10 @@ msgstr "Parent piece"
 msgid "Parse error"
 msgstr "Parse error"
 
+#: src/lego/inventoryCategory.ts
+msgid "Part categories"
+msgstr "Part categories"
+
 #: src/lego/pages/components/DetailPanel.tsx
 msgid "Part id"
 msgstr "Part id"
@@ -36238,6 +36272,7 @@ msgstr "parts blob does not start with the expected magic"
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr "parts blob is version {version}, this build understands {supported}"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 msgid "Parts pack"
 msgstr "Parts pack"
@@ -40310,6 +40345,10 @@ msgstr "Reroll"
 msgid "Reroll compound part"
 msgstr "Reroll compound part"
 
+#: src/lego/libraries.ts
+msgid "Reroll does not work on a unit built from {ours}."
+msgstr "Reroll does not work on a unit built from {ours}."
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "Reroll part"
 msgstr "Reroll part"
@@ -41942,7 +41981,7 @@ msgid "script"
 msgstr "script"
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Script"
 msgstr "Script"
 
@@ -43786,7 +43825,7 @@ msgstr "Show the map's trees and rocks"
 msgid "Show the nanoframe"
 msgstr "Show the nanoframe"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Show the parts"
 msgstr "Show the parts"
 
@@ -43794,7 +43833,7 @@ msgstr "Show the parts"
 msgid "Show the player's name"
 msgstr "Show the player's name"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Show the script"
 msgstr "Show the script"
 
@@ -43810,7 +43849,7 @@ msgstr "Show the side panel"
 msgid "Show the texture"
 msgstr "Show the texture"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Show the timeline"
 msgstr "Show the timeline"
 
@@ -46903,6 +46942,10 @@ msgstr "That's a coilbox file, but not a scenario."
 #: src/home/config.ts
 msgid "the \"{kind}\" zone"
 msgstr "the \"{kind}\" zone"
+
+#: src/lego/pack.ts
+msgid "The {name} library could not be loaded: {reason}"
+msgstr "The {name} library could not be loaded: {reason}"
 
 #: src/content/pages/components/LivingValueChart.tsx
 msgid "The {resourceName} cost of each line's finished, living units every {periodSec} seconds, stacked by what each unit is for. A unit counts from the moment it is finished until it is destroyed, and moves with it when it is given away or captured. A unit still being built counts nothing. Costs and kinds come from the unit definitions of the run that analysed the replay, and every panel has the same scale. Metal and energy are never added together."
@@ -52140,6 +52183,10 @@ msgstr "This unit has no weapons."
 msgid "This unit has none of the pieces it moves."
 msgstr "This unit has none of the pieces it moves."
 
+#: src/lego/styleFromUnit.ts
+msgid "This unit is built from a parts library that generated units do not use, so no style can be made from it."
+msgstr "This unit is built from a parts library that generated units do not use, so no style can be made from it."
+
 #: src/lego/gameUnits.ts
 #: src/lego/unitGame.ts
 msgid "This unit is for no game. Choose a game first."
@@ -52161,7 +52208,7 @@ msgstr "This unit moves but names no movement class, so the engine drops it at l
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 
@@ -52457,7 +52504,7 @@ msgid "Time: unknown"
 msgstr "Time: unknown"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Timeline"
 msgstr "Timeline"
 

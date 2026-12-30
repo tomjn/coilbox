@@ -181,6 +181,16 @@ msgstr "“{folder}” breidt “{extended}” uit, en het geïnstalleerde basis
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
+msgstr "“{folder}” breidt “{extended}” uit, en de geïnstalleerde basispakketten zijn {installed}."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" has a pack.json that holds no pack."
+msgstr "“{folder}” heeft een pack.json zonder pakket erin."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" has no pack id."
 msgstr "“{folder}” heeft geen pakket-id."
 
@@ -196,6 +206,11 @@ msgstr "\"{folder}\" noemt geen basispakket, dus het kan nergens aan worden toeg
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" names no texture, so its parts have nothing to draw with."
+msgstr "“{folder}” noemt geen textuur, dus de onderdelen kunnen niet worden getekend."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" names no texture, so there is no atlas to use. An atlas pack sets \"textures.tex1\" to the name of the PNG it ships."
 msgstr "\"{folder}\" noemt geen textuur, dus er is geen atlas om te gebruiken. Een atlaspakket zet \"textures.tex1\" op de naam van de PNG die het meelevert."
 
@@ -203,6 +218,11 @@ msgstr "\"{folder}\" noemt geen textuur, dus er is geen atlas om te gebruiken. E
 #, fuzzy
 msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base pack is \"{baseId}\"."
 msgstr "“{folder}” geeft “{reskinned}” een nieuw uiterlijk, en het geïnstalleerde basispakket is “{baseId}”."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
+msgstr "“{folder}” geeft “{reskinned}” een ander uiterlijk, en de geïnstalleerde basispakketten zijn {ids}."
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -534,6 +554,12 @@ msgstr "(jij)"
 #, fuzzy
 msgid "{ \"id\": \"…\" }, or leave empty"
 msgstr "{ \"id\": \"…\" }, of leeg laten"
+
+#. placeholder {0}: dropped.length
+#: src/lego/pack.ts
+#, fuzzy
+msgid "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
+msgstr "{0, plural, one {“{packId}” noemt # kleurstaal met een id dat een andere bibliotheek al gebruikt, dus vormen kunnen die niet gebruiken: {ids}.} other {“{packId}” noemt # kleurstalen met id’s die een andere bibliotheek al gebruikt, dus vormen kunnen die niet gebruiken: {ids}.}}"
 
 #. placeholder {0}: rest.length
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -16643,7 +16669,7 @@ msgstr "Lichtste"
 msgid "Brightest spot: {legend}."
 msgstr "Helderste plek: {legend}."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Bring the model back"
 msgstr "Model terughalen"
@@ -17864,6 +17890,7 @@ msgstr "Categorieën, gescheiden door komma’s"
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 #, fuzzy
 msgid "Category"
@@ -27472,7 +27499,7 @@ msgstr "De kaart vullen"
 msgid "Fill the window"
 msgstr "Venster vullen"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Fill the window with this panel"
 msgstr "Venster vullen met dit paneel"
@@ -27557,6 +27584,7 @@ msgstr "Versies filteren"
 msgid "Filter versions…"
 msgstr "Versies filteren…"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #, fuzzy
 msgid "Filters"
@@ -27568,6 +27596,7 @@ msgid "Filters and sorting"
 msgstr "Filters en sorteren"
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Filters: {filters}"
 msgstr "Filters: {filters}"
@@ -30507,12 +30536,12 @@ msgstr "Het grondraster verbergen"
 msgid "Hide the map's trees and rocks"
 msgstr "De bomen en rotsen van de kaart verbergen"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the parts"
 msgstr "De onderdelen verbergen"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the script"
 msgstr "Het script verbergen"
@@ -30532,7 +30561,7 @@ msgstr "Het zijpaneel verbergen"
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr "Verberg de zijbalk en open hem in plaats daarvan via een menuknop."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the timeline"
 msgstr "De tijdlijn verbergen"
@@ -32533,7 +32562,7 @@ msgstr "Ongeldige bestandsverwijzing: {reference}"
 msgid "Invalid regex: {regexError}"
 msgstr "Ongeldige regex: {regexError}"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Inventory"
 msgstr "Inventaris"
@@ -32796,6 +32825,11 @@ msgstr "Het staat in de stijllijst onder Genereren op de pagina Modellen."
 #, fuzzy
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "Het is vergrendeld, dus je bent niet verplaatst. Je doet mee zodra het wordt ontgrendeld."
+
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
+msgstr "Het bestaat uit onderdelen van {theirs}, en deze eenheid is gebouwd met {ours}. Een eenheid gebruikt onderdelen uit één bibliotheek."
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -34566,6 +34600,8 @@ msgstr "Muur egaliseren"
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/NewUnitPopover.tsx
+#: src/lego/pages/PartsPage.tsx
 #, fuzzy
 msgid "Library"
 msgstr "Bibliotheek"
@@ -44588,6 +44624,11 @@ msgstr "Ouderdeel"
 msgid "Parse error"
 msgstr "Parseerfout"
 
+#: src/lego/inventoryCategory.ts
+#, fuzzy
+msgid "Part categories"
+msgstr "Onderdeelcategorieën"
+
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
 msgid "Part id"
@@ -44655,6 +44696,7 @@ msgstr "onderdelenblob begint niet met de verwachte magische waarde"
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr "onderdelenblob is versie {version}, deze build begrijpt {supported}"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 #, fuzzy
 msgid "Parts pack"
@@ -49653,6 +49695,11 @@ msgstr "Reroll"
 msgid "Reroll compound part"
 msgstr "Samengesteld onderdeel rerollen"
 
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "Reroll does not work on a unit built from {ours}."
+msgstr "Reroll werkt niet op een eenheid die met {ours} is gebouwd."
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Reroll part"
@@ -51663,7 +51710,7 @@ msgid "script"
 msgstr "script"
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Script"
 msgstr "Script"
@@ -53935,7 +53982,7 @@ msgstr "De bomen en rotsen van de kaart tonen"
 msgid "Show the nanoframe"
 msgstr "Het nanoframe tonen"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the parts"
 msgstr "De onderdelen tonen"
@@ -53945,7 +53992,7 @@ msgstr "De onderdelen tonen"
 msgid "Show the player's name"
 msgstr "De naam van de speler tonen"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the script"
 msgstr "Het script tonen"
@@ -53964,7 +54011,7 @@ msgstr "Het zijpaneel tonen"
 msgid "Show the texture"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the timeline"
 msgstr "De tijdlijn tonen"
@@ -57777,6 +57824,11 @@ msgstr "Dat is een coilbox-bestand, maar geen scenario."
 #, fuzzy
 msgid "the \"{kind}\" zone"
 msgstr "de zone “{kind}”"
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "The {name} library could not be loaded: {reason}"
+msgstr "De bibliotheek {name} kon niet worden geladen: {reason}"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
@@ -64274,6 +64326,11 @@ msgstr "Deze eenheid heeft geen wapens."
 msgid "This unit has none of the pieces it moves."
 msgstr "Deze eenheid heeft geen van de delen die het beweegt."
 
+#: src/lego/styleFromUnit.ts
+#, fuzzy
+msgid "This unit is built from a parts library that generated units do not use, so no style can be made from it."
+msgstr "Deze eenheid is gebouwd met een onderdelenbibliotheek die gegenereerde eenheden niet gebruiken, dus er kan geen stijl van worden gemaakt."
+
 #: src/lego/gameUnits.ts
 #: src/lego/unitGame.ts
 #, fuzzy
@@ -64300,7 +64357,7 @@ msgstr "Deze eenheid beweegt maar noemt geen bewegingsklasse, dus de engine laat
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr "Deze eenheid heeft het skelet waarop hij is gegenereerd niet meer, dus hij kan niet worden gererold."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr "Deze eenheid draait haar eigen script en heeft dus geen acties om te tonen. Haar beweging staat op het tabblad Script."
@@ -64667,7 +64724,7 @@ msgid "Time: unknown"
 msgstr "Tijd: onbekend"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Timeline"
 msgstr "Tijdlijn"

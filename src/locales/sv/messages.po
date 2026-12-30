@@ -181,6 +181,16 @@ msgstr "”{folder}” utökar ”{extended}”, och det installerade baspaketet
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
+msgstr "”{folder}” utökar ”{extended}”, och de installerade baspaketen är {installed}."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" has a pack.json that holds no pack."
+msgstr "”{folder}” har en pack.json som inte innehåller något paket."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" has no pack id."
 msgstr "”{folder}” har inget paket-id."
 
@@ -196,6 +206,11 @@ msgstr "”{folder}” anger inget baspaket, så det kan inte läggas till i ett
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" names no texture, so its parts have nothing to draw with."
+msgstr "”{folder}” anger ingen textur, så dess komponenter kan inte ritas."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" names no texture, so there is no atlas to use. An atlas pack sets \"textures.tex1\" to the name of the PNG it ships."
 msgstr "”{folder}” anger ingen textur, så det finns ingen atlas att använda. Ett atlaspaket sätter \"textures.tex1\" till namnet på den PNG-fil det har med."
 
@@ -203,6 +218,11 @@ msgstr "”{folder}” anger ingen textur, så det finns ingen atlas att använd
 #, fuzzy
 msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base pack is \"{baseId}\"."
 msgstr "”{folder}” ger ”{reskinned}” nytt utseende, och det installerade baspaketet är ”{baseId}”."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
+msgstr "”{folder}” ger ”{reskinned}” ett nytt utseende, och de installerade baspaketen är {ids}."
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -534,6 +554,12 @@ msgstr "(du)"
 #, fuzzy
 msgid "{ \"id\": \"…\" }, or leave empty"
 msgstr "{ \"id\": \"…\" }, eller lämna tomt"
+
+#. placeholder {0}: dropped.length
+#: src/lego/pack.ts
+#, fuzzy
+msgid "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
+msgstr "{0, plural, one {”{packId}” anger # färgprov med ett id som ett annat bibliotek redan använder, så former kan inte använda det: {ids}.} other {”{packId}” anger # färgprover med id:n som ett annat bibliotek redan använder, så former kan inte använda dem: {ids}.}}"
 
 #. placeholder {0}: rest.length
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -16643,7 +16669,7 @@ msgstr "Ljusast"
 msgid "Brightest spot: {legend}."
 msgstr "Ljusaste punkt: {legend}."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Bring the model back"
 msgstr "Ta tillbaka modellen"
@@ -17864,6 +17890,7 @@ msgstr "Kategorier, kommaseparerade"
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 #, fuzzy
 msgid "Category"
@@ -27472,7 +27499,7 @@ msgstr "Fyll kartan"
 msgid "Fill the window"
 msgstr "Fyll fönstret"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Fill the window with this panel"
 msgstr "Fyll fönstret med den här panelen"
@@ -27557,6 +27584,7 @@ msgstr "Filtrera versioner"
 msgid "Filter versions…"
 msgstr "Filtrera versioner…"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #, fuzzy
 msgid "Filters"
@@ -27568,6 +27596,7 @@ msgid "Filters and sorting"
 msgstr "Filter och sortering"
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Filters: {filters}"
 msgstr "Filter: {filters}"
@@ -30507,12 +30536,12 @@ msgstr "Dölj markrutnätet"
 msgid "Hide the map's trees and rocks"
 msgstr "Dölj kartans träd och stenar"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the parts"
 msgstr "Dölj komponenterna"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the script"
 msgstr "Dölj skriptet"
@@ -30532,7 +30561,7 @@ msgstr "Dölj sidopanelen"
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr "Dölj sidofältet och öppna det från en menyknapp i stället."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the timeline"
 msgstr "Dölj tidslinjen"
@@ -32533,7 +32562,7 @@ msgstr "Ogiltig filreferens: {reference}"
 msgid "Invalid regex: {regexError}"
 msgstr "Ogiltigt reguljärt uttryck: {regexError}"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Inventory"
 msgstr "Inventarier"
@@ -32796,6 +32825,11 @@ msgstr "Den finns i stillistan under Generera på sidan Modeller."
 #, fuzzy
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "Den är låst, så du flyttades inte. Du går med om den låses upp."
+
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
+msgstr "Den är gjord av komponenter från {theirs}, och den här enheten är byggd av {ours}. En enhet tar komponenter från ett bibliotek."
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -34566,6 +34600,8 @@ msgstr "Planad mur"
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/NewUnitPopover.tsx
+#: src/lego/pages/PartsPage.tsx
 #, fuzzy
 msgid "Library"
 msgstr "Bibliotek"
@@ -44588,6 +44624,11 @@ msgstr "Förälderdel"
 msgid "Parse error"
 msgstr "Tolkningsfel"
 
+#: src/lego/inventoryCategory.ts
+#, fuzzy
+msgid "Part categories"
+msgstr "Komponentkategorier"
+
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
 msgid "Part id"
@@ -44655,6 +44696,7 @@ msgstr "komponentbloben börjar inte med det förväntade magiska värdet"
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr "komponentbloben har version {version}, den här versionen förstår {supported}"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 #, fuzzy
 msgid "Parts pack"
@@ -49653,6 +49695,11 @@ msgstr "Slumpa om"
 msgid "Reroll compound part"
 msgstr "Slumpa om sammansatt komponent"
 
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "Reroll does not work on a unit built from {ours}."
+msgstr "Det går inte att slumpa om en enhet byggd av {ours}."
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Reroll part"
@@ -51663,7 +51710,7 @@ msgid "script"
 msgstr "skript"
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Script"
 msgstr "Skript"
@@ -53935,7 +53982,7 @@ msgstr "Visa kartans träd och stenar"
 msgid "Show the nanoframe"
 msgstr "Visa nanoramen"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the parts"
 msgstr "Visa komponenterna"
@@ -53945,7 +53992,7 @@ msgstr "Visa komponenterna"
 msgid "Show the player's name"
 msgstr "Visa spelarens namn"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the script"
 msgstr "Visa skriptet"
@@ -53964,7 +54011,7 @@ msgstr "Visa sidopanelen"
 msgid "Show the texture"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the timeline"
 msgstr "Visa tidslinjen"
@@ -57777,6 +57824,11 @@ msgstr "Det är en coilbox-fil, men inte ett scenario."
 #, fuzzy
 msgid "the \"{kind}\" zone"
 msgstr "zonen ”{kind}”"
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "The {name} library could not be loaded: {reason}"
+msgstr "Biblioteket {name} kunde inte läsas in: {reason}"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
@@ -64274,6 +64326,11 @@ msgstr "Den här enheten har inga vapen."
 msgid "This unit has none of the pieces it moves."
 msgstr "Den här enheten har ingen av delarna som den flyttar."
 
+#: src/lego/styleFromUnit.ts
+#, fuzzy
+msgid "This unit is built from a parts library that generated units do not use, so no style can be made from it."
+msgstr "Den här enheten är byggd av ett komponentbibliotek som genererade enheter inte använder, så det går inte att skapa en stil av den."
+
 #: src/lego/gameUnits.ts
 #: src/lego/unitGame.ts
 #, fuzzy
@@ -64300,7 +64357,7 @@ msgstr "Den här enheten rör sig men anger ingen rörelseklass, så motorn tar 
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr "Den här enheten har inte längre skelettet den genererades på, så den kan inte slumpas om."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr "Den här enheten kör sitt eget skript, så den har inga handlingar att visa. Rörelsen finns på fliken Skript."
@@ -64667,7 +64724,7 @@ msgid "Time: unknown"
 msgstr "Tid: okänd"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Timeline"
 msgstr "Tidslinje"

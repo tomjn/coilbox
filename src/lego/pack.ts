@@ -2,11 +2,15 @@
  * Loads the unit builder's parts packs and hands out three.js geometry for
  * individual parts.
  *
- * There is one base pack and any number of extension packs, and the loaded
- * result merges them into a single library. Every parts pack samples the base
- * pack's atlas, because an s3o names one texture and every piece in the model
- * uses it, so parts from different packs mix freely inside one unit. A parts
- * pack that brings its own atlas is not loaded, and says so.
+ * A library is one base pack with any number of extension packs, merged into
+ * one `LoadedPack`. Every parts pack in it samples the base pack's atlas,
+ * because an s3o names one texture and every piece in the model uses it, so
+ * parts from different packs of a library mix freely inside one unit. An
+ * extension pack that brings its own atlas is not loaded, and says so.
+ *
+ * There can be several libraries, each with an atlas of its own (#7490). A unit
+ * is built from one, which `packId` in its document names. The first is the one
+ * units were built from before there was a second.
  *
  * An atlas pack is the other axis: it brings a texture and no parts, redrawing
  * the same sheet the base pack's UVs already point into. That is what makes
@@ -26,8 +30,12 @@ import { gunzipSync } from "fflate";
 import * as THREE from "three";
 import { describeError } from "@/i18n/uiError";
 
-import { legoExtraPackUrl, legoPackUrl } from "../lib/assetUrl";
-import { type LegoAtlas, unitAtlas } from "./atlas";
+import {
+  type LegoAtlas,
+  type PackPlace,
+  packFileUrl,
+  unitAtlas,
+} from "./atlas";
 import { legoPacks } from "./bindings";
 import {
   type LegoConnector,
@@ -93,6 +101,8 @@ export interface LegoPartInfo {
 export interface LegoPackManifest {
   schemaVersion: number;
   id: string;
+  /** What the library is called on screen. Without one it is called by its id. */
+  name?: string;
   version: string;
   licence: string;
   atlas: { width: number; height: number };
@@ -130,6 +140,12 @@ export interface LegoPackManifest {
     vertexStride: number;
   };
   categories: { id: string; label: string }[];
+  /**
+   * The colourways, for a pack whose categories say what a part is rather than
+   * what colour it has. Without it the categories are the colourways. See
+   * `packColourways`.
+   */
+  colourways?: { id: string; label: string }[];
   parts: LegoPartInfo[];
 }
 
@@ -166,8 +182,25 @@ export interface PackSource {
   indices: Uint16Array;
 }
 
+/** What one library says of another: what to call it, and its packs' ids. */
+export interface OtherLibrary {
+  name: string;
+  packs: string[];
+}
+
 /** Which packs are in play, and anything that stopped one from loading. */
 export interface PackLibrary {
+  /**
+   * Set on every library but the first. The compound parts that ship with
+   * coilbox, the generator, the Weapon and Build arm buttons and a reroll all
+   * know the first library's parts and no other's.
+   */
+  later?: true;
+  /**
+   * The other libraries installed, absent when there are none. A unit cannot
+   * take parts from them.
+   */
+  others?: readonly OtherLibrary[];
   /** Every pack that loaded, base pack first, then extensions by folder name. */
   packs: LegoPackManifest[];
   /**
@@ -180,8 +213,10 @@ export interface PackLibrary {
   dir: string;
   /**
    * What could not be loaded, as sentences meant to be shown. A pack that
-   * cannot join the library is skipped rather than fatal: the base pack still
+   * cannot join a library is skipped rather than fatal: the base pack still
    * works, and a silent skip would leave a pack author with nothing to go on.
+   * The same list in every library, because a pack that joined none has no
+   * library to be reported in.
    */
   problems: string[];
 }
@@ -201,6 +236,11 @@ export interface LoadedPack {
   vertices: Float32Array;
   indices: Uint16Array;
   library: PackLibrary;
+}
+
+/** Every library installed, the first one first. */
+export interface LegoLibraries {
+  all: readonly [LoadedPack, ...LoadedPack[]];
 }
 
 /** Every pack's parts as one library, plus what merging had to leave out. */
@@ -341,17 +381,53 @@ function isUnit(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
-let pending: Promise<LoadedPack> | null = null;
+let pending: Promise<LegoLibraries> | null = null;
 
-/** Load every installed pack, or return the library already loaded. */
-export function loadPack(): Promise<LoadedPack> {
-  pending ??= fetchLibrary().catch((error) => {
+/** Load every installed pack, or return the libraries already loaded. */
+export function loadLibraries(): Promise<LegoLibraries> {
+  pending ??= fetchLibraries().catch((error) => {
     // A failed load must not be cached, or a transient miss would persist for
     // the whole session with no way back.
     pending = null;
     throw error;
   });
   return pending;
+}
+
+/** The first library, for what has no unit to say which. */
+export async function loadPack(): Promise<LoadedPack> {
+  return (await loadLibraries()).all[0];
+}
+
+/** The library a unit or a compound part was built from. See `libraryOf`. */
+export async function loadPackFor(document: {
+  packId: string;
+}): Promise<LoadedPack> {
+  return libraryOf(await loadLibraries(), document.packId);
+}
+
+/**
+ * The library that holds the pack `packId`. That can be an extension pack,
+ * because the Weapon and Build arm buttons save the pack of the part they use.
+ * A pack that is not installed gives the first library, and
+ * `projectPackProblems` then says which pack is missing.
+ */
+export function libraryOf(
+  libraries: LegoLibraries,
+  packId: string,
+): LoadedPack {
+  return (
+    libraries.all.find((pack) =>
+      pack.library.packs.some((manifest) => manifest.id === packId),
+    ) ?? libraries.all[0]
+  );
+}
+
+/** What to call a library on screen. */
+export function libraryName(pack: {
+  manifest: Pick<LegoPackManifest, "id" | "name">;
+}): string {
+  return pack.manifest.name || pack.manifest.id;
 }
 
 /**
@@ -363,11 +439,15 @@ export function loadPack(): Promise<LoadedPack> {
  * that unreachable, rather than letting it fail at export. A pack whose atlas
  * is a reskin of the base pack's, and which therefore brings no parts of its
  * own, never reaches here: that is `readAtlasPack`.
+ *
+ * `libraries` is the id of every base pack installed. No pack can take one of
+ * those, and they are what the reason names when the base pack is not `base`.
  */
 export function extensionProblem(
   base: LegoPackManifest,
   raw: RawPackManifest,
   folder: string,
+  libraries: readonly string[] = [base.id],
 ): string | null {
   if (raw.schemaVersion !== SUPPORTED_SCHEMA) {
     const schema = raw.schemaVersion;
@@ -377,7 +457,7 @@ export function extensionProblem(
   if (!raw.id) {
     return t`"${folder}" has no pack id.`;
   }
-  if (raw.id === base.id) {
+  if (libraries.includes(raw.id)) {
     const id = raw.id;
     return t`"${folder}" calls itself "${id}", which is the base pack's own id.`;
   }
@@ -386,6 +466,10 @@ export function extensionProblem(
   }
   if (raw.extends !== base.id) {
     const extended = raw.extends;
+    if (libraries.length > 1) {
+      const installed = quotedList(libraries);
+      return t`"${folder}" extends "${extended}", and the installed base packs are ${installed}.`;
+    }
     const baseId = base.id;
     return t`"${folder}" extends "${extended}", and the installed base pack is "${baseId}".`;
   }
@@ -395,6 +479,11 @@ export function extensionProblem(
     return t`"${folder}" names its own texture, "${own}", rather than the base pack's "${baseTexture}". A unit samples one texture, so a pack with its own atlas cannot be mixed into another.`;
   }
   return null;
+}
+
+/** Pack ids as a sentence lists them. */
+function quotedList(ids: readonly string[]): string {
+  return ids.map((id) => `"${id}"`).join(", ");
 }
 
 /** An atlas pack's atlas, or the reason it cannot be installed. */
@@ -411,16 +500,19 @@ export type AtlasPackResult = { problem: string } | { atlas: LegoAtlas };
  * A pack that brings parts as well as an atlas would be a second parts library,
  * which is a different thing and is refused here.
  *
- * `installed` is every atlas accepted so far, base pack first. Two atlases
- * cannot share a file name: they would land on top of each other in a game's
- * `unittextures/`, and a unit naming that file would draw whichever won.
+ * `installed` is every atlas accepted so far, those of every library. Two
+ * atlases cannot share a file name: they would land on top of each other in a
+ * game's `unittextures/`, and a unit naming that file would draw whichever won.
+ * `libraries` is as in `extensionProblem`.
  */
 export function readAtlasPack(
   base: LegoPackManifest,
   raw: RawAtlasManifest,
-  folder: string,
-  installed: LegoAtlas[],
+  place: InstalledPlace,
+  installed: readonly LegoAtlas[],
+  libraries: readonly string[] = [base.id],
 ): AtlasPackResult {
+  const { folder } = place;
   if (raw.schemaVersion !== SUPPORTED_SCHEMA) {
     const schema = raw.schemaVersion;
     const supported = SUPPORTED_SCHEMA;
@@ -433,6 +525,12 @@ export function readAtlasPack(
   }
   if (raw.reskins !== base.id) {
     const reskinned = raw.reskins;
+    if (libraries.length > 1) {
+      const ids = quotedList(libraries);
+      return {
+        problem: t`"${folder}" reskins "${reskinned}", and the installed base packs are ${ids}.`,
+      };
+    }
     const baseId = base.id;
     return {
       problem: t`"${folder}" reskins "${reskinned}", and the installed base pack is "${baseId}".`,
@@ -449,14 +547,145 @@ export function readAtlasPack(
       problem: t`"${folder}" names no texture, so there is no atlas to use. An atlas pack sets "textures.tex1" to the name of the PNG it ships.`,
     };
   }
+  const clash = atlasNameProblem(tex1, folder, installed);
+  if (clash) return { problem: clash };
+  return {
+    atlas: { tex1, packId: raw.id, file: { name: tex1, ...place } },
+  };
+}
+
+/** Why a pack cannot call its atlas `tex1`, or null when no other pack does. */
+function atlasNameProblem(
+  tex1: string,
+  folder: string,
+  installed: readonly LegoAtlas[],
+): string | null {
   const clash = installed.find((atlas) => atlas.tex1 === tex1);
-  if (clash) {
-    const owner = clash.packId;
+  if (!clash) return null;
+  const owner = clash.packId;
+  return t`"${folder}" ships its atlas as "${tex1}", which is what "${owner}" already calls its own. Two atlases in one game folder need different file names.`;
+}
+
+/** Where a pack beside the first library is. */
+export type InstalledPlace =
+  | { folder: string; shipped?: undefined }
+  | { folder: string; shipped: true };
+
+/** A pack beside the first library, of which only the manifest has been read. */
+export interface FoundPack {
+  place: InstalledPlace;
+  raw: RawPackManifest | RawAtlasManifest;
+}
+
+/** The packs that make up one library, before any geometry is read. */
+export interface LibraryPacks {
+  base: { place: PackPlace; manifest: LegoPackManifest };
+  extensions: { place: InstalledPlace; manifest: LegoPackManifest }[];
+  /** The base pack's atlas first. */
+  atlases: LegoAtlas[];
+}
+
+/** A manifest that has everything a base pack needs, or why it has not. */
+function readBasePack(
+  raw: RawPackManifest,
+  folder: string,
+  libraries: readonly LibraryPacks[],
+): { manifest: LegoPackManifest } | { problem: string } {
+  if (raw.schemaVersion !== SUPPORTED_SCHEMA) {
+    const schema = raw.schemaVersion;
+    const supported = SUPPORTED_SCHEMA;
     return {
-      problem: t`"${folder}" ships its atlas as "${tex1}", which is what "${owner}" already calls its own. Two atlases in one game folder need different file names.`,
+      problem: t`"${folder}" uses pack schema ${schema}, and this build understands ${supported}.`,
     };
   }
-  return { atlas: { tex1, packId: raw.id, folder } };
+  if (!raw.id) return { problem: t`"${folder}" has no pack id.` };
+  if (libraries.some((library) => library.base.manifest.id === raw.id)) {
+    const id = raw.id;
+    return {
+      problem: t`"${folder}" calls itself "${id}", which is the base pack's own id.`,
+    };
+  }
+  const { atlas, textures } = raw;
+  if (!atlas || !textures?.tex1) {
+    return {
+      problem: t`"${folder}" names no texture, so its parts have nothing to draw with.`,
+    };
+  }
+  const clash = atlasNameProblem(
+    textures.tex1,
+    folder,
+    libraries.flatMap((library) => library.atlases),
+  );
+  return clash ? { problem: clash } : { manifest: { ...raw, atlas, textures } };
+}
+
+/**
+ * Which library each pack found beside the first one belongs to, and why the
+ * rest belong to none.
+ *
+ * A pack in a folder is one of three things: `extends` makes it an extension
+ * pack, `reskins` makes it an atlas pack, and with neither it is a library of
+ * its own. Only a pack that ships with coilbox can be the third. The libraries
+ * are settled first, so the order of the folders does not decide whether a pack
+ * finds the one it names.
+ */
+export function groupPacks(
+  first: LegoPackManifest,
+  found: readonly FoundPack[],
+): { libraries: LibraryPacks[]; problems: string[] } {
+  const library = (
+    place: PackPlace,
+    manifest: LegoPackManifest,
+  ): LibraryPacks => {
+    const { tex1 } = manifest.textures;
+    return {
+      base: { place, manifest },
+      extensions: [],
+      atlases: [{ tex1, packId: manifest.id, file: { name: tex1, ...place } }],
+    };
+  };
+  const libraries = [library({ folder: null }, first)];
+  const problems: string[] = [];
+  const isLibrary = ({ place, raw }: FoundPack) =>
+    place.shipped === true && !("reskins" in raw) && !raw.extends;
+
+  for (const pack of found) {
+    if (!isLibrary(pack) || "reskins" in pack.raw) continue;
+    const read = readBasePack(pack.raw, pack.place.folder, libraries);
+    if ("problem" in read) problems.push(read.problem);
+    else libraries.push(library(pack.place, read.manifest));
+  }
+
+  const ids = libraries.map(({ base }) => base.manifest.id);
+  const named = (id: string | undefined) =>
+    libraries.find(({ base }) => base.manifest.id === id) ?? libraries[0];
+  for (const pack of found) {
+    if (isLibrary(pack)) continue;
+    const { place, raw } = pack;
+    if ("reskins" in raw) {
+      const home = named(raw.reskins);
+      const result = readAtlasPack(
+        home.base.manifest,
+        raw,
+        place,
+        libraries.flatMap(({ atlases }) => atlases),
+        ids,
+      );
+      if ("problem" in result) problems.push(result.problem);
+      else home.atlases.push(result.atlas);
+      continue;
+    }
+    const home = named(raw.extends);
+    const base = home.base.manifest;
+    const problem = extensionProblem(base, raw, place.folder, ids);
+    if (problem) {
+      problems.push(problem);
+      continue;
+    }
+    const { atlas, textures } = base;
+    home.extensions.push({ place, manifest: { ...raw, atlas, textures } });
+  }
+  return { libraries, problems };
 }
 
 /**
@@ -581,11 +810,24 @@ export function mergePacks(sources: PackSource[]): MergedPacks {
     }
   }
 
+  // A pack with no colourways of its own has them as its categories, so a
+  // library lists them apart as soon as one of its packs does.
+  const colourways: LegoPackManifest["categories"] = [];
+  if (sources.some((source) => source.manifest.colourways)) {
+    for (const source of sources) {
+      for (const colourway of packColourways(source)) {
+        if (colourways.some((c) => c.id === colourway.id)) continue;
+        colourways.push(colourway);
+      }
+    }
+  }
+
   return {
     manifest: {
       ...base.manifest,
       unit,
       categories,
+      ...(colourways.length > 0 ? { colourways } : {}),
       parts,
       ...(base.manifest.swatches === undefined
         ? {}
@@ -726,82 +968,186 @@ function concatUint16(blocks: Uint16Array[]): Uint16Array {
   return out;
 }
 
+/** One library's packs merged, before it knows of the others. */
+export interface MergedLibrary {
+  merged: MergedPacks;
+  packs: LegoPackManifest[];
+  atlases: LegoAtlas[];
+}
+
+/** Merge the packs of one library, the base pack first. */
+export function mergeLibrary(
+  sources: PackSource[],
+  atlases: LegoAtlas[],
+): MergedLibrary {
+  return {
+    merged: mergePacks(sources),
+    packs: sources.map((source) => source.manifest),
+    atlases,
+  };
+}
+
 /**
- * Read the base pack, then every pack installed beside it, and merge them.
+ * Tell each library about the others, and give each the whole report.
  *
- * A pack in that folder is one of two things, and `reskins` is what says which:
- * an extension pack adding parts to the base pack's atlas, or an atlas pack
- * redrawing that atlas and adding no parts.
- *
- * Only a missing or broken base pack is fatal. An installed pack that will not
- * load is skipped with a reason, because the rest of the library still works
- * and there would otherwise be no way to fix the one at fault.
+ * Shapes find their swatch by its id in one list for the whole app, so an id
+ * belongs to the first library that has it. A later library's swatch with a
+ * taken id is dropped and reported, as a part with a taken id is in
+ * `mergePacks`.
  */
-async function fetchLibrary(): Promise<LoadedPack> {
-  const base = await fetchPack((file) => legoPackUrl(file));
-  const problems: string[] = [];
-  const sources: PackSource[] = [base];
-  const atlases: LegoAtlas[] = [
-    {
-      tex1: base.manifest.textures.tex1,
-      packId: base.manifest.id,
-      folder: null,
+export function assembleLibraries(
+  loaded: readonly [MergedLibrary, ...MergedLibrary[]],
+  found: Pick<PackLibrary, "dir" | "problems">,
+): LegoLibraries {
+  const problems = [...found.problems];
+  const taken = new Set<string>();
+  const libraries = loaded.map(({ merged, packs, atlases }) => {
+    const { problems: own, ...rest } = merged;
+    problems.push(...own);
+    const manifest = { ...rest.manifest };
+    const free = ({ id }: { id: string }) => !taken.has(id);
+    const swatches = manifest.swatches?.filter(free);
+    const dropped = (manifest.swatches ?? []).filter((s) => !free(s));
+    if (swatches && dropped.length > 0) {
+      const packId = manifest.id;
+      const ids = quotedList(dropped.map((swatch) => swatch.id));
+      problems.push(
+        plural(dropped.length, {
+          one: `"${packId}" states # swatch with an id another library already uses, so shapes cannot take it: ${ids}.`,
+          other: `"${packId}" states # swatches with ids another library already uses, so shapes cannot take them: ${ids}.`,
+        }),
+      );
+      manifest.swatches = swatches;
+    }
+    if (manifest.roundPanels) {
+      manifest.roundPanels = manifest.roundPanels.filter(free);
+    }
+    for (const { id } of [...(swatches ?? []), ...(manifest.roundPanels ?? [])])
+      taken.add(id);
+    return {
+      ...rest,
+      manifest,
+      atlases,
+      packs,
+    };
+  });
+  const [first, ...later] = libraries.map(
+    ({ atlases, packs, ...pack }, index): LoadedPack => {
+      const others = libraries
+        .filter((_, other) => other !== index)
+        .map((other) => ({
+          name: libraryName(other),
+          packs: other.packs.map(({ id }) => id),
+        }));
+      return {
+        ...pack,
+        library: {
+          ...(index > 0 ? { later: true } : {}),
+          ...(others.length > 0 ? { others } : {}),
+          packs,
+          atlases,
+          dir: found.dir,
+          problems,
+        },
+      };
     },
-  ];
+  );
+  return { all: [first, ...later] };
+}
+
+/** Give shapes the swatches and round panels of every library. */
+export function setShapeLists({ all }: LegoLibraries): void {
+  setShapeSwatches(all.flatMap((pack) => pack.manifest.swatches ?? []));
+  setShapeRoundPanels(all.flatMap((pack) => pack.manifest.roundPanels ?? []));
+}
+
+/**
+ * Read the first library, then every pack beside it, and merge each library.
+ *
+ * Only a missing or broken first library is fatal. Any other pack that will not
+ * load is skipped with a reason, because the rest still works and there would
+ * otherwise be no way to fix the one at fault.
+ */
+async function fetchLibraries(): Promise<LegoLibraries> {
+  const urlIn = (place: PackPlace) => (name: string) =>
+    packFileUrl({ name, ...place });
+  const first = await fetchPack(urlIn({ folder: null }));
+  const problems: string[] = [];
+  const reasonOf = (error: unknown) =>
+    error instanceof Error ? error.message : String(error);
 
   let dir = "";
-  let names: string[] = [];
+  let places: InstalledPlace[] = [];
   try {
     const installed = await legoPacks({});
     dir = installed.dir;
-    names = installed.names;
+    places = [
+      ...(installed.shipped ?? []).map((folder) => ({
+        folder,
+        shipped: true as const,
+      })),
+      ...installed.names.map((folder) => ({ folder })),
+    ];
   } catch (error) {
     const reason = describeError(error);
     problems.push(t`Could not look for extension packs: ${reason}`);
   }
 
-  for (const folder of names) {
-    const url = (file: string) => legoExtraPackUrl(folder, file);
+  const found: FoundPack[] = [];
+  for (const place of places) {
+    const { folder } = place;
     try {
-      const raw = await fetchJson<RawPackManifest | RawAtlasManifest>(
-        url("pack.json"),
+      const raw = await fetchJson<FoundPack["raw"] | null>(
+        urlIn(place)("pack.json"),
       );
-      if ("reskins" in raw) {
-        const result = readAtlasPack(base.manifest, raw, folder, atlases);
-        if ("problem" in result) throw new Error(result.problem);
-        atlases.push(result.atlas);
-      } else {
-        const problem = extensionProblem(base.manifest, raw, folder);
-        if (problem) throw new Error(problem);
-        sources.push(
-          await fetchPack(url, {
-            ...raw,
-            atlas: base.manifest.atlas,
-            textures: base.manifest.textures,
-          }),
-        );
+      if (typeof raw !== "object" || raw === null) {
+        throw new Error(t`"${folder}" has a pack.json that holds no pack.`);
       }
+      found.push({ place, raw });
     } catch (error) {
-      problems.push(error instanceof Error ? error.message : String(error));
+      problems.push(reasonOf(error));
+    }
+  }
+  const grouped = groupPacks(first.manifest, found);
+  problems.push(...grouped.problems);
+
+  /** A library's extension packs, without those that will not load. */
+  const readExtensions = async ({ extensions }: LibraryPacks) => {
+    const sources: PackSource[] = [];
+    for (const { place, manifest } of extensions) {
+      try {
+        sources.push(await fetchPack(urlIn(place), manifest));
+      } catch (error) {
+        problems.push(reasonOf(error));
+      }
+    }
+    return sources;
+  };
+  const [firstPacks, ...laterPacks] = grouped.libraries;
+  const later: MergedLibrary[] = [];
+  const loadedFirst = mergeLibrary(
+    [first, ...(await readExtensions(firstPacks))],
+    firstPacks.atlases,
+  );
+  for (const packs of laterPacks) {
+    const { place, manifest } = packs.base;
+    try {
+      const base = await fetchPack(urlIn(place), manifest);
+      const extensions = await readExtensions(packs);
+      later.push(mergeLibrary([base, ...extensions], packs.atlases));
+    } catch (error) {
+      const name = libraryName({ manifest });
+      const reason = reasonOf(error);
+      problems.push(t`The ${name} library could not be loaded: ${reason}`);
     }
   }
 
-  const merged = mergePacks(sources);
-  setShapeSwatches(merged.manifest.swatches ?? []);
-  setShapeRoundPanels(merged.manifest.roundPanels ?? []);
-  return {
-    manifest: merged.manifest,
-    parts: merged.parts,
-    byId: merged.byId,
-    vertices: merged.vertices,
-    indices: merged.indices,
-    library: {
-      packs: sources.map((source) => source.manifest),
-      atlases,
-      dir,
-      problems: [...problems, ...merged.problems],
-    },
-  };
+  const libraries = assembleLibraries([loadedFirst, ...later], {
+    dir,
+    problems,
+  });
+  setShapeLists(libraries);
+  return libraries;
 }
 
 async function fetchPack(
@@ -966,9 +1312,16 @@ export function partDimensions(part: LegoPartInfo): number[] {
     .sort((a, b) => b - a);
 }
 
+/** The colourways a pack's parts and swatches come in, with their labels. */
+export function packColourways(
+  pack: Pick<LoadedPack, "manifest">,
+): { id: string; label: string }[] {
+  return pack.manifest.colourways ?? pack.manifest.categories;
+}
+
 /**
- * What to call a colourway on screen: the label of the category with its id,
- * or the id itself when no category has it. The bundled pack's red column has
+ * What to call a colourway on screen: the label the pack gives it, or the id
+ * itself when it gives none. The bundled pack's red column has
  * the id "green" and the label "Team colour" (#4466).
  */
 export function colourwayLabel(
@@ -976,7 +1329,7 @@ export function colourwayLabel(
   colourway: string,
 ): string {
   return (
-    pack.manifest.categories.find((c) => c.id === colourway)?.label ?? colourway
+    packColourways(pack).find((c) => c.id === colourway)?.label ?? colourway
   );
 }
 

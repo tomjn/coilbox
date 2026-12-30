@@ -181,6 +181,16 @@ msgstr "\"{folder}\" 扩展了 \"{extended}\"，而已安装的基础包是 \"{b
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
+msgstr "\"{folder}\" 扩展了 \"{extended}\"，而已安装的基础包是 {installed}。"
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" has a pack.json that holds no pack."
+msgstr "\"{folder}\" 的 pack.json 中没有零件包。"
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" has no pack id."
 msgstr "\"{folder}\" 没有包 id。"
 
@@ -196,6 +206,11 @@ msgstr "\"{folder}\" 没有指定基础包，因此无法添加到任何包中�
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" names no texture, so its parts have nothing to draw with."
+msgstr "\"{folder}\" 没有指定纹理，因此其零件无法绘制。"
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" names no texture, so there is no atlas to use. An atlas pack sets \"textures.tex1\" to the name of the PNG it ships."
 msgstr "\"{folder}\" 没有指定纹理，因此没有可用的图集。图集包会把 \"textures.tex1\" 设为它附带的 PNG 的名称。"
 
@@ -203,6 +218,11 @@ msgstr "\"{folder}\" 没有指定纹理，因此没有可用的图集。图集�
 #, fuzzy
 msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base pack is \"{baseId}\"."
 msgstr "\"{folder}\" 为 \"{reskinned}\" 换肤，而已安装的基础包是 \"{baseId}\"。"
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
+msgstr "\"{folder}\" 更换了 \"{reskinned}\" 的外观，而已安装的基础包是 {ids}。"
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -534,6 +554,12 @@ msgstr "（你）"
 #, fuzzy
 msgid "{ \"id\": \"…\" }, or leave empty"
 msgstr "{ \"id\": \"…\" }，或留空"
+
+#. placeholder {0}: dropped.length
+#: src/lego/pack.ts
+#, fuzzy
+msgid "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
+msgstr "{0, plural, other {\"{packId}\" 声明了 # 个色板，其 id 已被另一个库使用，因此形状无法使用：{ids}。}}"
 
 #. placeholder {0}: rest.length
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -16643,7 +16669,7 @@ msgstr "最亮"
 msgid "Brightest spot: {legend}."
 msgstr "最亮处：{legend}。"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Bring the model back"
 msgstr "恢复模型"
@@ -17864,6 +17890,7 @@ msgstr "类别，以逗号分隔"
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 #, fuzzy
 msgid "Category"
@@ -27472,7 +27499,7 @@ msgstr "填满地图"
 msgid "Fill the window"
 msgstr "填满窗口"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Fill the window with this panel"
 msgstr "用此面板填满窗口"
@@ -27557,6 +27584,7 @@ msgstr "筛选版本"
 msgid "Filter versions…"
 msgstr "筛选版本…"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #, fuzzy
 msgid "Filters"
@@ -27568,6 +27596,7 @@ msgid "Filters and sorting"
 msgstr "筛选与排序"
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Filters: {filters}"
 msgstr "筛选条件：{filters}"
@@ -30507,12 +30536,12 @@ msgstr "隐藏地面网格"
 msgid "Hide the map's trees and rocks"
 msgstr "隐藏地图的树木和岩石"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the parts"
 msgstr "隐藏零件"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the script"
 msgstr "隐藏脚本"
@@ -30532,7 +30561,7 @@ msgstr "隐藏侧面板"
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr "隐藏侧边栏，改为从菜单按钮打开。"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the timeline"
 msgstr "隐藏时间轴"
@@ -32533,7 +32562,7 @@ msgstr "无效的文件引用：{reference}"
 msgid "Invalid regex: {regexError}"
 msgstr "无效的正则表达式：{regexError}"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Inventory"
 msgstr "物品栏"
@@ -32796,6 +32825,11 @@ msgstr "它位于“模型”页面“生成”下的风格列表中。"
 #, fuzzy
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "房间已锁定，所以你没有被移入。解锁后你就会加入。"
+
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
+msgstr "它由 {theirs} 的零件组成，而此单位由 {ours} 构建。一个单位只能使用一个库中的零件。"
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -34566,6 +34600,8 @@ msgstr "平整墙"
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/NewUnitPopover.tsx
+#: src/lego/pages/PartsPage.tsx
 #, fuzzy
 msgid "Library"
 msgstr "库"
@@ -44588,6 +44624,11 @@ msgstr "父部件"
 msgid "Parse error"
 msgstr "解析错误"
 
+#: src/lego/inventoryCategory.ts
+#, fuzzy
+msgid "Part categories"
+msgstr "零件类别"
+
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
 msgid "Part id"
@@ -44655,6 +44696,7 @@ msgstr "零件 blob 的开头不是预期的魔数"
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr "零件 blob 的版本为 {version}，此版本支持 {supported}"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 #, fuzzy
 msgid "Parts pack"
@@ -49653,6 +49695,11 @@ msgstr "重新随机"
 msgid "Reroll compound part"
 msgstr "重新随机组合零件"
 
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "Reroll does not work on a unit built from {ours}."
+msgstr "由 {ours} 构建的单位无法重新随机。"
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Reroll part"
@@ -51663,7 +51710,7 @@ msgid "script"
 msgstr "脚本"
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Script"
 msgstr "脚本"
@@ -53935,7 +53982,7 @@ msgstr "显示地图的树木和岩石"
 msgid "Show the nanoframe"
 msgstr "显示纳米框架"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the parts"
 msgstr "显示零件"
@@ -53945,7 +53992,7 @@ msgstr "显示零件"
 msgid "Show the player's name"
 msgstr "显示玩家名称"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the script"
 msgstr "显示脚本"
@@ -53964,7 +54011,7 @@ msgstr "显示侧面板"
 msgid "Show the texture"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the timeline"
 msgstr "显示时间轴"
@@ -57777,6 +57824,11 @@ msgstr "这是 coilbox 文件，但不是场景。"
 #, fuzzy
 msgid "the \"{kind}\" zone"
 msgstr "\"{kind}\" 区域"
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "The {name} library could not be loaded: {reason}"
+msgstr "无法加载 {name} 库：{reason}"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
@@ -64274,6 +64326,11 @@ msgstr "此单位没有武器。"
 msgid "This unit has none of the pieces it moves."
 msgstr "此单位没有它要移动的任何部件。"
 
+#: src/lego/styleFromUnit.ts
+#, fuzzy
+msgid "This unit is built from a parts library that generated units do not use, so no style can be made from it."
+msgstr "此单位由生成单位不使用的零件库构建，因此无法用它创建样式。"
+
 #: src/lego/gameUnits.ts
 #: src/lego/unitGame.ts
 #, fuzzy
@@ -64300,7 +64357,7 @@ msgstr "此单位会移动但没有指定移动类型，所以引擎会在加载
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr "此单位已不再有生成它时所用的骨架，因此无法重新随机。"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr "此单位运行自己的脚本，因此没有可显示的动作。它的动作在“脚本”标签页中。"
@@ -64667,7 +64724,7 @@ msgid "Time: unknown"
 msgstr "时间：未知"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Timeline"
 msgstr "时间轴"
