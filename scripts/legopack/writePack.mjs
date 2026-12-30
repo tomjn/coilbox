@@ -73,6 +73,11 @@ const BLOB_HEADER_SIZE = 32;
  * @param {Array<{ mesh: import("./mesh.mjs").PartMesh, meta: object }>} options.parts
  * @param {{ width: number, height: number }} options.atlas
  * @param {Array<{ id: string, label: string }>} options.categories
+ * @param {Array<{ id: string, label: string }>} [options.colourways] when they are not the categories
+ * @param {{ tex1: string, tex2?: string }} [options.textures]
+ * @param {number} [options.unit]
+ * @param {object[]} [options.swatches]
+ * @param {object[]} [options.roundPanels]
  */
 export function writePack({
   outDir,
@@ -84,6 +89,11 @@ export function writePack({
   parts,
   atlas,
   categories,
+  colourways,
+  textures = { tex1: "atlas.png" },
+  unit = PART_UNIT,
+  swatches = SWATCHES,
+  roundPanels = ROUND_PANELS,
 }) {
   mkdirSync(outDir, { recursive: true });
 
@@ -152,10 +162,10 @@ export function writePack({
     source,
     licence,
     atlas,
-    textures: { tex1: "atlas.png" },
-    unit: PART_UNIT,
-    swatches: SWATCHES,
-    roundPanels: ROUND_PANELS,
+    textures,
+    unit,
+    swatches,
+    roundPanels,
     geometry: {
       file: "parts.bin.gz",
       encoding: "gzip",
@@ -164,6 +174,7 @@ export function writePack({
       vertexStride: VERTEX_STRIDE,
     },
     categories,
+    colourways,
     parts: index,
   };
   // Pretty printed on purpose. It is the file a curation change shows up in, so
