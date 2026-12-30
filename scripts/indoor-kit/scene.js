@@ -37,19 +37,47 @@ export async function loadKit() {
   }
   return panelsLoaded;
 }
+// The second texture brings its own smaller pictures, in one file: the largest on the left, the others in a column on its right.
+// WebGL would make them itself, but then the bumps that they lose would sparkle.
+const loadTex2 = async (style) => {
+  const image = async (url) =>
+    createImageBitmap(await (await fetch(url)).blob(), {
+      premultiplyAlpha: "none",
+      colorSpaceConversion: "none",
+    });
+  const full = await image(`data/indoor-${style}-tex2.png`),
+    small = await image(`data/indoor-${style}-tex2-mips.png`);
+  const part = (from, x, y, size) => {
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    c.getContext("2d").drawImage(from, x, y, size, size, 0, 0, size, size);
+    return c;
+  };
+  const t = new THREE.CanvasTexture(part(full, 0, 0, full.width));
+  t.mipmaps = [t.image];
+  for (let size = full.width / 2, y = 0; size >= 1; size /= 2) {
+    const first = size === small.height;
+    t.mipmaps.push(part(small, first ? 0 : small.height, y, size));
+    if (!first) y += size;
+  }
+  t.generateMipmaps = new URLSearchParams(location.search).get("mips") === "0";
+  if (t.generateMipmaps) t.mipmaps = [];
+  t.anisotropy = 8;
+  return t;
+};
 const sheetCache = {};
 export async function loadSheet(style) {
   if (!sheetCache[style])
     sheetCache[style] = {
-      color: await loadTex(`data/sheet-${style}-color.png`, true),
-      mat: await loadTex(`data/sheet-${style}-mat.png`),
-      normal: await loadTex("data/sheet-normal.png"),
+      color: await loadTex(`data/indoor-${style}.png`, true),
+      mat: await loadTex2(style),
+      normal: await loadTex("data/indoor-normal.png"),
     };
   return sheetCache[style];
 }
 export const piece = (name) => buildPiece(name, PIECES, PROFS);
 
-// Feature material. tex2 is read as the engine reads it: red glow, green reflection. Blue is gloss, for games with a PBR shader.
+// Feature material. tex2 is read as the engine reads it: red glow, green metal. Blue is roughness, for games with a PBR shader.
 export function featureMaterial(sheet, o = {}) {
   const pbr = o.pbr !== false;
   const m = new THREE.MeshStandardMaterial({
@@ -74,7 +102,7 @@ export function featureMaterial(sheet, o = {}) {
       )
       .replace(
         "#include <roughnessmap_fragment>",
-        "#include <roughnessmap_fragment>\nvec3 mt = texture2D(matTex, vMapUv).rgb; roughnessFactor = mix(0.6, clamp(1.0 - mt.b, 0.06, 1.0), pbr);",
+        "#include <roughnessmap_fragment>\nvec3 mt = texture2D(matTex, vMapUv).rgb; roughnessFactor = mix(0.6, clamp(mt.b, 0.06, 1.0), pbr);",
       )
       .replace(
         "#include <metalnessmap_fragment>",

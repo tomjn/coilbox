@@ -1,5 +1,6 @@
 // The pictures of the metal spots and vents. shots.js adds them to its own, so render.html?shot=<name> runs one.
 import * as THREE from "three";
+import { clamp, fbm, sstep } from "./field.mjs";
 import { label, stage } from "./page.js";
 import { Batch, buildPiece, setPanels } from "./parts.js";
 import { PROFS } from "./pieces.js";
@@ -20,7 +21,6 @@ import {
   fxMaterial,
   lightScene,
   loadKit,
-  loadTex,
   makeRenderer,
   render,
 } from "./scene.js";
@@ -31,47 +31,38 @@ const Q = new URLSearchParams(location.search);
 const num = (k, d) => Number(Q.get(k) || d);
 const pickStyle = () => Q.get("style") || "military";
 
-// ---------- the resource sheet and its pieces ----------
-// A spot takes its surfaces from two sheets. The resource sheet's panels are moved two sheets to the right, so
-// a triangle's u tells which sheet it belongs to, and its pictures repeat, so that the moved u still reads them.
-const APART = 2;
-let ready = false;
-const sheets = {};
-async function loadResources(style) {
-  if (!ready) {
-    const kit = await loadKit(),
-      own = await (await fetch("data/resource-panels.json")).json(),
-      panels = { ...kit.panels };
-    for (const [n, p] of Object.entries(own.panels))
-      panels[n] = { ...p, x: p.x + APART * own.elmos };
-    setPanels({ elmos: kit.elmos, panels });
-    ready = true;
-  }
-  if (!sheets[style]) {
-    const s = {
-      color: await loadTex(`data/resource-sheet-${style}-color.png`, true),
-      mat: await loadTex(`data/resource-sheet-${style}-mat.png`),
-      normal: await loadTex("data/resource-sheet-normal.png"),
-    };
-    for (const t of Object.values(s)) t.wrapS = THREE.RepeatWrapping;
-    sheets[style] = s;
-  }
-  return sheets[style];
-}
-// Splits a mesh into the triangles of the kit's sheet and those of the resource sheet.
-function bySheet(geometry) {
-  const uv = geometry.getAttribute("uv"),
-    ix = geometry.index.array,
-    out = [[], []];
-  for (let k = 0; k < ix.length; k += 3)
-    out[uv.getX(ix[k]) >= APART ? 1 : 0].push(ix[k], ix[k + 1], ix[k + 2]);
-  return out.map((i) => {
-    const g = new THREE.BufferGeometry();
-    for (const n of ["position", "normal", "uv"])
-      g.setAttribute(n, geometry.getAttribute(n));
-    g.setIndex(i);
-    return g;
-  });
+// ---------- the pieces ----------
+// Steam is an effect and not on the sheet, so its planes show a picture of their own, all of it.
+let steam = null;
+async function loadResources() {
+  if (steam) return;
+  const kit = await loadKit(),
+    all = { x: 0, y: 0, w: kit.elmos, h: kit.elmos };
+  setPanels({ elmos: kit.elmos, panels: { ...kit.panels, steam: all } });
+  const picture = (at) => {
+    const c = document.createElement("canvas");
+    c.width = 128;
+    c.height = 512;
+    const g = c.getContext("2d"),
+      d = g.createImageData(c.width, c.height);
+    for (let k = 0; k < c.width * c.height; k++)
+      d.data.set(
+        [...at((k % c.width) / 4, Math.floor(k / c.width) / 4), 255],
+        k * 4,
+      );
+    g.putImageData(d, 0, 0);
+    return new THREE.CanvasTexture(c);
+  };
+  steam = {
+    color: picture(() => [230, 236, 240]),
+    mat: picture((x, y) => {
+      const t = y / 128,
+        across = clamp(1 - Math.abs(x - 16) / (6 + 10 * (1 - t))),
+        cloud = sstep(0.25, 0.75, fbm(x * 0.14, y * 0.045, 7, 4));
+      return [across ** 2 * t ** 0.9 * cloud * 0.3 * 255, 0, 0];
+    }),
+  };
+  steam.color.colorSpace = THREE.SRGBColorSpace;
 }
 const piece = (n) => buildPiece(n, RESOURCE_PIECES, PROFS);
 const turn = (x, z, q) => {
@@ -178,17 +169,17 @@ function hall(cols, rows, pitch, fill) {
 
 // ---------- scene and camera ----------
 async function makeScene(layout, style, o = {}) {
+  await loadResources();
   const world = await buildWorld(layout, style),
-    sheet = await loadResources(style),
     batch = spotBatch(layout.spots),
     scene = new THREE.Scene();
-  bySheet(batch.geometry("solid")).forEach((g, k) => {
-    const m = new THREE.Mesh(g, featureMaterial(k ? sheet : world.sheet));
-    m.castShadow = m.receiveShadow = true;
-    world.group.add(m);
-  });
-  // only steam, which is on the resource sheet
-  const fx = new THREE.Mesh(batch.geometry("fx"), fxMaterial(sheet, 1.5));
+  const spots = new THREE.Mesh(
+    batch.geometry("solid"),
+    featureMaterial(world.sheet),
+  );
+  spots.castShadow = spots.receiveShadow = true;
+  world.group.add(spots);
+  const fx = new THREE.Mesh(batch.geometry("fx"), fxMaterial(steam, 1.5));
   fx.renderOrder = 5;
   world.group.add(fx);
   scene.add(world.group);
@@ -405,7 +396,7 @@ export const RESOURCE_SHOTS = {
   },
   // Measures every piece, shows the table and writes resource-pieces.json through the server.
   async "resource-pieces"() {
-    await loadResources("military");
+    await loadResources();
     const pieces = {},
       spots = {};
     for (const n of Object.keys(RESOURCE_PIECES)) {

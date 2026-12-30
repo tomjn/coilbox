@@ -95,9 +95,9 @@ export function miningHall(groundMarks) {
         fill(x, R[k], "#ff0000");
     },
     paint(x, style) {
-      const M = style.mats,
-        y = `rgb(${M[7].c.join(",")})`,
-        w = `rgb(${M[15].c.join(",")})`;
+      const M = style.paint,
+        y = `rgb(${M.yellow.join(",")})`,
+        w = `rgb(${M.white.join(",")})`;
       for (const b of [
         [13.1, 14.1, 13.5, 15.9],
         [32.5, 14.1, 32.9, 15.9],

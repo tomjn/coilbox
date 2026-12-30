@@ -1,6 +1,6 @@
 # Indoor kit
 
-Draws the mockups of the indoor maps: a starship, a military base, a research outpost, the same base in a lockdown, and a mining hall with metal spots and a geothermal vent. It makes the texture sheet, the 3D parts and the pieces that they are built from. The app does not use any of it yet.
+Draws the mockups of the indoor maps: a starship, a military base, a research outpost, the same base in a lockdown, and a mining hall with metal spots and a geothermal vent. It makes the 3D parts and the pieces that they are built from. The app does not use any of it yet.
 
 The design is in [`docs/superpowers/specs/2026-12-30-indoor-tile-set-design.md`](../../docs/superpowers/specs/2026-12-30-indoor-tile-set-design.md). [Issue #7487](https://github.com/tomjn/coilbox/issues/7487) shows the pictures you should get, and [issue #7518](https://github.com/tomjn/coilbox/issues/7518) has those of the metal spots and the vent. In both, plain blocks now stand where those pictures have units and buildings from games. The clamps round a metal spot are 6 elmos further out than in the pictures of #7518, so that large buildings fit.
 
@@ -18,10 +18,10 @@ Run every command from the root of the repository.
    bun install --frozen-lockfile
    ```
 
-2. Make the texture sheet. This writes 54 MB to `scripts/indoor-kit/data/`.
+2. Make the texture sheet in all four styles. This writes 36 MB to `scripts/indoor-kit/data/`.
 
    ```sh
-   node scripts/indoor-kit/tools/sheet.mjs
+   bun run indoor:sheet --kit
    ```
 
 3. Start the server and leave it running. It uses port 8772.
@@ -40,25 +40,15 @@ The pictures are `scripts/indoor-kit/out/01-flagship.png` and `02-military.png`.
 
 ## Draw the metal spots and the vent
 
-These need steps 1 to 3 above.
+With the server running, draw the mining hall and the picture of sizes, which has a spot under extractors from 2x2 to 7x7 squares.
 
-1. Make the second texture sheet. This adds 18 MB to `scripts/indoor-kit/data/`.
-
-   ```sh
-   node scripts/indoor-kit/tools/resource-sheet.mjs
-   ```
-
-2. With the server running, draw the mining hall and the picture of sizes, which has a spot under extractors from 2x2 to 7x7 squares.
-
-   ```sh
-   node scripts/indoor-kit/final.mjs 12-mining-hall 14-resource-sizes
-   ```
-
-The spots keep a sheet of their own until [#7492](https://github.com/tomjn/coilbox/issues/7492) draws one sheet for everything.
+```sh
+node scripts/indoor-kit/final.mjs 12-mining-hall 14-resource-sizes
+```
 
 ## What else you can draw
 
-`final.mjs` without a name draws all 18 pictures. Numbers 12 to 18 need the second sheet. A name picks every picture that contains it. The list is at the top of `final.mjs`.
+`final.mjs` without a name draws all 18 pictures. A name picks every picture that contains it. The list is at the top of `final.mjs`.
 
 To look round a layout yourself, open `http://127.0.0.1:8772/render.html?shot=zoom&layout=military&x=27&z=22&dist=1400` in a browser. `x` and `z` are the place to look at in cells of 64 elmos, and `dist` is how far away the camera is in elmos. `layout` is `flagship` or `military`. `style`, `pitch` and `head` change the style, the camera's angle above the horizon and its heading.
 
@@ -90,12 +80,12 @@ For a piece of a metal spot or a vent, draw `18-resource-pieces` instead. It wri
 
 ## The files
 
+The code that draws the texture sheet is in `src/lego/indoor/`. [Change the texture sheet of the indoor LEGO library](../../docs/developers/indoor-sheet.md) describes it.
+
 | File | What it holds |
 | --- | --- |
-| `tools/sheet.mjs` | Every panel of the texture sheet, drawn as height. Makes the colour, normal, reflection, gloss and glow pictures from it. Add a number such as `1024` for a smaller, faster sheet. |
-| `tools/resource-sheet.mjs` | The panels that only metal spots and vents use, made in the same way |
-| `field.mjs` | The height, noise and shape tools that the sheet and the ground share |
-| `styles.mjs` | The colours and materials of the four styles, and their light |
+| `field.mjs` | Noise, plates and hexagons for the ground |
+| `styles.mjs` | The ground and the light of the four styles. The materials of the sheet are in `src/lego/indoor/styles.json`. |
 | `parts.js` | The four part generators: strip, prism, lathe and plane |
 | `pieces.js` | Every piece, as a list of parts |
 | `pieces.json` | The same pieces with their measured size and triangles. Generated from `pieces.js`. |
@@ -110,5 +100,4 @@ For a piece of a metal spot or a vent, draw `18-resource-pieces` instead. It wri
 | `page.js` | The labels on a picture |
 | `units.js` | The sizes of the blocks that stand in for units and buildings |
 | `serve.mjs`, `shot.mjs`, `final.mjs` | The server, a script that saves one picture, and a script that saves the set |
-| `tools/png.mjs` | Writes PNG files |
 | `tools/budget.mjs` | Prints the counts |

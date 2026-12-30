@@ -1,5 +1,4 @@
 // The pieces of a metal spot and a geothermal vent, as data, in the form pieces.js uses.
-// A panel whose name starts with r- is on the resource sheet (tools/resource-sheet.mjs). The others are on the kit's sheet.
 // The origin of every piece is on the floor. A spot's own origin is the centre of the metal spot or the vent.
 // CLEAR is the half width of the square nothing may stand in: every part inside it is 0.9 high at most and does not block.
 export const CLEAR = 76;
@@ -57,7 +56,7 @@ for (const n of [1, 2, 3])
         shape: oct(CLEAR, 22),
         y: [0, 0.9],
         c: 0.45,
-        top: `r-apron-${n}`,
+        top: `socket-${["poor", "normal", "rich"][n - 1]}`,
         side: "trim-dark",
       },
     ],
@@ -75,7 +74,7 @@ def(
       shape: oct(CLEAR, 22),
       y: [0, 0.9],
       c: 0.45,
-      top: "r-apron-vent",
+      top: "socket-vent",
       side: "trim-dark",
     },
   ],
@@ -83,7 +82,7 @@ def(
 // corner clamp. Faces -z, which a spot turns towards its centre. Stands at CLAMP_AT on both axes.
 const clamp = (top) => [
   cbox(32, 32, 8, 0, 6, "trim-dark", { c: 2.2 }),
-  cbox(25, 25, 6, 6, 16, "r-clamp-side", {
+  cbox(25, 25, 6, 6, 16, "clamp-side", {
     c: 2.6,
     top,
     taper: [0.8, 0.8, 0, 1.5],
@@ -99,7 +98,7 @@ for (const n of [1, 2, 3])
       rule: "outside the clear square, on a diagonal",
       note: `corner clamp with ${n} of 3 pips lit`,
     },
-    clamp(`r-clamp-${n}`),
+    clamp(`clamp-${n}`),
   );
 def(
   "res-clamp-vent",
@@ -108,13 +107,13 @@ def(
     rule: "outside the clear square, on a diagonal",
     note: "corner clamp for a vent, hazard striped",
   },
-  clamp("r-clamp-vent"),
+  clamp("clamp-vent"),
 );
 // lode heads: native metal pushed up through an armoured collar
 const blk = (w, d, h, x, z, rx, ry, rz, o = {}) => ({
-  ...box(w, d, -5, h, "r-ore", {
+  ...box(w, d, -5, h, "ore", {
     c: Math.min(1.6, w * 0.16),
-    top: "r-ore",
+    top: "ore",
     topMap: "world",
     // the middle of the 64 wide panel, moved so that each block shows another part of it but stays inside
     topOff: [32 + x * 2, 32 + z * 2],
@@ -128,7 +127,7 @@ def(
   "res-head-s",
   { blocks: "yes", rule: "outside the clear square", note: "small lode head" },
   [
-    ngon(12, 8, 0, 4, "trim-dark", { c: 1.6, top: "r-collar", turn: 22.5 }),
+    ngon(12, 8, 0, 4, "trim-dark", { c: 1.6, top: "collar", turn: 22.5 }),
     blk(10, 9, 20, -1, 0, 14, 20, -9),
     blk(7.5, 7, 12, 4.5, 2, -20, 50, 12),
     blk(6, 6, 9, -4, -4, 24, -30, -10),
@@ -138,7 +137,7 @@ def(
   "res-head-m",
   { blocks: "yes", rule: "outside the clear square", note: "lode head" },
   [
-    ngon(16, 8, 0, 5, "trim-dark", { c: 2, top: "r-collar", turn: 22.5 }),
+    ngon(16, 8, 0, 5, "trim-dark", { c: 2, top: "collar", turn: 22.5 }),
     blk(13.5, 12, 33, -1, -1, 13, 15, -10),
     blk(10.5, 9.5, 22, 6.5, 2, -24, 55, 20),
     blk(9, 8, 15, -6, 5, 22, -25, -16),
@@ -149,7 +148,7 @@ def(
   "res-head-l",
   { blocks: "yes", rule: "outside the clear square", note: "large lode head" },
   [
-    ngon(20, 8, 0, 6, "trim-dark", { c: 2.4, top: "r-collar", turn: 22.5 }),
+    ngon(20, 8, 0, 6, "trim-dark", { c: 2.4, top: "collar", turn: 22.5 }),
     blk(17, 15, 45, -1, -2, 12, 12, -9),
     blk(13, 12, 33, 8.5, 3, -24, 50, 22),
     blk(11.5, 10, 24, -9, 6, 30, -30, -24),
@@ -164,7 +163,7 @@ def(
     rule: "outside the clear square, 2.2 high",
     note: "feed trunk from a spot to a wall, 64 long",
   },
-  [box(64, 14, 0, 2.2, "trim-dark", { top: "r-cable", c: 0.8 })],
+  [box(64, 14, 0, 2.2, "trim-dark", { top: "cable-lode", c: 0.8 })],
 );
 def(
   "res-trunk-end",
@@ -174,7 +173,7 @@ def(
     note: "junction where a trunk meets the wall",
   },
   [
-    cbox(30, 18, 4, 0, 12, "r-clamp-side", {
+    cbox(30, 18, 4, 0, 12, "clamp-side", {
       c: 2,
       top: "c-trim",
       sideFit: true,
@@ -185,7 +184,7 @@ def(
       shape: ["ngon", 3, 8, 22.5],
       y: [0, 1.2],
       c: 0.6,
-      top: "r-lens-lode",
+      top: "lens-lode",
       side: "trim",
       pos: [0, 12, 0],
     },
@@ -211,14 +210,14 @@ def(
         [8.5, 35],
       ],
       segs: 10,
-      panel: "r-stack",
-      cap: "r-stack-top",
+      panel: "stack",
+      cap: "stack-top",
       rep: 2,
     },
     {
       g: "plane",
       size: [22, 70],
-      panel: "r-steam",
+      panel: "steam",
       fx: true,
       pos: [0, 70, 0],
       rot: [90, 0, 0],
@@ -226,7 +225,7 @@ def(
     {
       g: "plane",
       size: [22, 70],
-      panel: "r-steam",
+      panel: "steam",
       fx: true,
       pos: [0, 70, 0],
       rot: [90, 90, 0],
@@ -244,7 +243,7 @@ def(
     {
       g: "plane",
       size: [70, 190],
-      panel: "r-steam",
+      panel: "steam",
       fx: true,
       pos: [0, 96, 0],
       rot: [90, 0, 0],
@@ -252,7 +251,7 @@ def(
     {
       g: "plane",
       size: [70, 190],
-      panel: "r-steam",
+      panel: "steam",
       fx: true,
       pos: [0, 96, 0],
       rot: [90, 90, 0],
@@ -260,7 +259,7 @@ def(
     {
       g: "plane",
       size: [70, 190],
-      panel: "r-steam",
+      panel: "steam",
       fx: true,
       pos: [0, 96, 0],
       rot: [90, 45, 0],
