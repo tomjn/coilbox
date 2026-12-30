@@ -426,6 +426,13 @@ describe("a selected room", () => {
     );
   });
 
+  it("makes no step for undo of a drag within a square", async () => {
+    await setup(TWO);
+    drag([200, 250], [222, 262]);
+    expect(panel().getByRole("region", { name: "Room 1" })).toBeTruthy();
+    expect((undo() as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it("gets another size by a side and by a corner", async () => {
     await setup(TWO);
     click(200, 250);

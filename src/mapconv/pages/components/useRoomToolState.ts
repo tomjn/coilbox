@@ -331,8 +331,8 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
   };
 
   const commit = ({ doc: made, selected }: Outcome) => {
-    const { doc, mode } = latest.current;
-    if (made !== doc) change(made);
+    const { mode } = latest.current;
+    change(made);
     if (mode === "select") return select(selected);
     last.current = selected;
   };
