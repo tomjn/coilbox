@@ -1,0 +1,284 @@
+import { readdirSync, readFileSync } from "node:fs";
+import * as THREE from "three";
+import { describe, expect, it } from "vitest";
+import {
+  blockSizes,
+  featureName,
+  INDOOR_PIECES,
+  indoorPiece,
+  placedPiece,
+} from "../../src/lego/indoorPieces";
+import { engineUv } from "../../src/lego/s3oBuild";
+import { allHoles } from "./holes";
+import { cornersOf, placedPiece as mockupPiece } from "./mockup";
+import {
+  type Definition,
+  meshOf,
+  modelBytes,
+  PICTURES,
+  partsById,
+  shippedPieces,
+} from "./pieces";
+import { boxOf, type Mesh } from "./writeS3o";
+
+const FOLDER = `${process.cwd()}/src-tauri/indoorpieces/`;
+const parts = partsById();
+const { defs, meshes } = shippedPieces(parts);
+
+const modelOf = (name: string): Mesh => {
+  const mesh = meshes.get(name);
+  if (!mesh) throw new Error(`no model of ${name}`);
+  return mesh;
+};
+
+/** What is in an `.s3o` file with one piece. */
+function readModel(file: string) {
+  const bytes = readFileSync(`${FOLDER}objects3d/${file}`);
+  const text = (at: number) =>
+    bytes.toString("latin1", at, bytes.indexOf(0, at));
+  const count = bytes.readUInt32LE(64);
+  const [vertexAt, indices, indexAt] = [68, 80, 84].map((at) =>
+    bytes.readUInt32LE(at),
+  );
+  return {
+    head: [16, 20, 24, 28, 32].map((at) => bytes.readFloatLE(at)),
+    pictures: [44, 48].map((at) => text(bytes.readUInt32LE(at))),
+    vertices: Array.from({ length: count * 8 }, (_, k) =>
+      bytes.readFloatLE(vertexAt + k * 4),
+    ),
+    indices: Array.from({ length: indices }, (_, k) =>
+      bytes.readUInt32LE(indexAt + k * 4),
+    ),
+  };
+}
+
+/** Another computer can work out another last digit. */
+const furthest = (a: ArrayLike<number>, b: ArrayLike<number>) => {
+  expect(a.length).toBe(b.length);
+  let far = 0;
+  for (let k = 0; k < a.length; k++) far = Math.max(far, Math.abs(a[k] - b[k]));
+  return far;
+};
+
+describe("the shipped folder", () => {
+  it("has the definitions that the script writes", () => {
+    expect(JSON.parse(readFileSync(`${FOLDER}defs.json`, "utf8"))).toEqual(
+      defs,
+    );
+  });
+
+  it("has the models that the description gives", () => {
+    const files = readdirSync(`${FOLDER}objects3d`);
+    expect(files.sort()).toEqual(
+      INDOOR_PIECES.map(({ name }) => `${featureName(name)}.s3o`).sort(),
+    );
+    for (const [name, mesh] of meshes) {
+      const file = readModel(`${featureName(name)}.s3o`);
+      expect(furthest(file.vertices, mesh.vertices), name).toBeLessThan(2e-4);
+      expect(file.indices).toEqual([...mesh.indices]);
+      expect(file.pictures).toEqual([PICTURES.colour, PICTURES.other]);
+      const made = new DataView(modelBytes(mesh).buffer);
+      const head = [16, 20, 24, 28, 32].map((at) => made.getFloat32(at, true));
+      expect(furthest(file.head, head), name).toBeLessThan(1e-3);
+    }
+  });
+});
+
+describe("the models", () => {
+  it("have every triangle facing the way of its normals", () => {
+    for (const [name, { vertices, indices }] of meshes) {
+      let backwards = 0;
+      for (let k = 0; k < indices.length; k += 3) {
+        const [a, b, c] = [0, 1, 2].map((n) =>
+          new THREE.Vector3().fromArray(vertices, indices[k + n] * 8),
+        );
+        const out = b.sub(a).cross(c.sub(a));
+        for (const n of [0, 1, 2]) {
+          const normal = new THREE.Vector3().fromArray(
+            vertices,
+            indices[k + n] * 8 + 3,
+          );
+          if (out.dot(normal) <= 0) backwards++;
+        }
+      }
+      expect(backwards, name).toBe(0);
+    }
+  });
+
+  it.each([
+    "wall-plain-a",
+    "door-96-open",
+    "console",
+    "metal-clamp-1",
+    "metal-socket-normal",
+  ])("have %s in the place and with the surface of the mockup", (name) => {
+    const { forward = 0 } = indoorPiece(name);
+    const wanted = mockupPiece(name, parts).flatMap((placed) => {
+      const part = parts.get(placed.partId);
+      if (!part) throw new Error(placed.partId);
+      return cornersOf(part, placed).map((at, k) => [
+        at.x,
+        at.y,
+        at.z - forward,
+        ...engineUv([part.vertices[k * 8 + 6], part.vertices[k * 8 + 7]]),
+      ]);
+    });
+    const { vertices } = meshOf(indoorPiece(name), parts, true);
+    expect(vertices.length / 8).toBe(wanted.length);
+    let missing = 0;
+    for (let k = 0; k < vertices.length; k += 8) {
+      const near = wanted.some(
+        ([x, y, z, u, v]) =>
+          Math.abs(x - vertices[k]) < 0.001 &&
+          Math.abs(y - vertices[k + 1]) < 0.001 &&
+          Math.abs(z - vertices[k + 2]) < 0.001 &&
+          Math.abs(u - vertices[k + 6]) < 1e-5 &&
+          Math.abs(v - vertices[k + 7]) < 1e-5,
+      );
+      if (!near) missing++;
+    }
+    expect(missing).toBe(0);
+  });
+
+  /** The points of a model at one end of its run, on the map. */
+  function endOf(
+    name: string,
+    x: number,
+    z: number,
+    rot: number,
+    along: number,
+  ) {
+    const [{ x: atX, z: atZ }] = placedPiece(name, { x, z }, rot);
+    const { vertices } = modelOf(name);
+    const turn = new THREE.Matrix4()
+      .makeRotationY((rot * Math.PI) / 180)
+      .setPosition(atX, 0, atZ);
+    const points: THREE.Vector3[] = [];
+    for (let k = 0; k < vertices.length; k += 8)
+      if (Math.abs(vertices[k] - along) < 0.01)
+        points.push(
+          new THREE.Vector3().fromArray(vertices, k).applyMatrix4(turn),
+        );
+    return points;
+  }
+
+  it.each([
+    ["wall-plain-a", "wall-vent", 64, 0, 64, 0],
+    ["wall-plain-a", "wall-half", 64, 90, 0, -64],
+    ["wall-d-plain", "wall-d-light", 90.5097, 45, 64, -64],
+    ["wall-d-plain", "wall-d-plain", 90.5097, -45, 64, 64],
+    ["wall-d-light", "wall-d-half", 90.5097, 135, -64, -64],
+    ["edge-low", "edge-rail", 64, 0, 64, 0],
+    ["edge-d-low", "edge-d-rail", 90.5097, 45, 64, -64],
+    ["hull-plain", "hull-rib", 64, 180, -64, 0],
+    ["hull-d-plain", "hull-d-half", 90.5097, 45, 64, -64],
+  ])(
+    "let %s and then %s share an edge, at %d and %i degrees",
+    (first, second, long, rot, dx, dz) => {
+      const ends = endOf(first, 512, 512, rot, long);
+      const starts = endOf(second, 512 + dx, 512 + dz, rot, 0);
+      expect(ends.length).toBeGreaterThan(5);
+      // A bay can start with a post, which has corners there too.
+      for (const point of ends)
+        expect(
+          Math.min(...starts.map((other) => other.distanceTo(point))),
+        ).toBeLessThan(0.01);
+    },
+  );
+});
+
+describe("the faces that a model leaves out", () => {
+  it("cannot be seen from the floor or from above", () => {
+    expect(allHoles(parts)).toEqual([]);
+  });
+
+  it("are gone from the ends of a bay and from under a prop", () => {
+    const facing = (name: string, axis: number, sign: number, at: number) => {
+      const { vertices, indices } = modelOf(name);
+      let count = 0;
+      for (let k = 0; k < indices.length; k += 3)
+        if (
+          [0, 1, 2].every((n) => {
+            const corner = indices[k + n] * 8;
+            return (
+              Math.abs(vertices[corner + axis] - at) < 0.01 &&
+              vertices[corner + 3 + axis] * sign > 0.99
+            );
+          })
+        )
+          count++;
+      return count;
+    };
+    expect(facing("wall-plain-a", 0, 1, 64)).toBe(0);
+    expect(facing("wall-plain-a", 0, -1, 0)).toBe(0);
+    for (const name of ["console", "crates", "door-96-open", "metal-clamp-1"])
+      expect(facing(name, 1, -1, 0), name).toBe(0);
+  });
+});
+
+describe("the definitions", () => {
+  const of = (name: string): Definition => {
+    const def = defs[name];
+    if (!def) throw new Error(`no definition of ${name}`);
+    return def;
+  };
+  const custom = (name: string) =>
+    of(name).customparams as Record<string, string>;
+
+  it("has one for each piece, each slanted one and each rectangle", () => {
+    expect(Object.keys(defs)).toHaveLength(
+      INDOOR_PIECES.length + 1 + blockSizes().length,
+    );
+    for (const [name, def] of Object.entries(defs)) {
+      for (const key of Object.keys(def))
+        expect(key, name).toBe(key.toLowerCase());
+      expect(def.upright, name).toBe(true);
+      expect(def.reclaimable, name).toBe(false);
+    }
+  });
+
+  it("marks what the gadget keeps, and what of it blocks", () => {
+    for (const [name, def] of Object.entries(defs)) {
+      const vent = name === "cbi_metal_socket_vent";
+      expect(custom(name).coilbox_piece, name).toBe(vent ? undefined : "1");
+      expect(custom(name).coilbox_blocks, name).toBe(
+        def.blocking ? "1" : undefined,
+      );
+    }
+    expect(of("cbi_metal_socket_vent").geothermal).toBe(true);
+    expect(of("cbi_console").blocking).toBe(true);
+    expect(of("cbi_console_slanted").blocking).toBe(false);
+    expect(of("cbi_console_slanted").object).toBe("cbi_console.s3o");
+    expect(of("cbi_door_96_open").blocking).toBe(false);
+    expect(of("cbi_block_1x3")).toMatchObject({ footprintx: 1, footprintz: 3 });
+    expect(of("cbi_block_1x3")).not.toHaveProperty("object");
+  });
+
+  it("let shots through where units can stand", () => {
+    // The engine asks for the box whether a feature blocks or not.
+    expect(of("cbi_door_96_open").collisionvolumescales).toEqual([2, 2, 2]);
+    expect(of("cbi_door_96_open").collisionvolumeoffsets).toEqual([
+      -56, -0.6, 0,
+    ]);
+    expect(of("cbi_wall_plain_a").collisionvolumescales).toEqual([
+      70, 57, 24.5,
+    ]);
+  });
+
+  it("have no rectangle that sticks out of its model by more than 8", () => {
+    for (const piece of INDOOR_PIECES) {
+      const { min, max } = boxOf(modelOf(piece.name));
+      const forward = piece.forward ?? 0;
+      for (const { at, size } of piece.blocks ?? [])
+        for (const [k, axis] of [0, 2].entries()) {
+          const middle = at[k] - (k ? forward : 0);
+          expect(middle - size[k] * 8, piece.name).toBeGreaterThanOrEqual(
+            min[axis] - 8,
+          );
+          expect(middle + size[k] * 8, piece.name).toBeLessThanOrEqual(
+            max[axis] + 8,
+          );
+        }
+    }
+  });
+});

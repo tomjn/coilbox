@@ -36,6 +36,7 @@
       "mapconv": "mapconv",
       "prdownloader": "prdownloader",
       "legoparts": "legoparts",
+      "indoorpieces": "indoorpieces",
       "tilesets": "tilesets",
       "../catalog.json": "catalog.json",
       "../lua/mission-runtime": "mission-runtime",
