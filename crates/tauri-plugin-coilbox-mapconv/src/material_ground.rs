@@ -467,6 +467,11 @@ impl GroundMaterials {
             .chain(self.ruling().into_iter().flatten())
     }
 
+    /// Whether one of those has tones.
+    pub(crate) fn has_tones(&self) -> bool {
+        self.laid().any(|one| one.tones.is_some())
+    }
+
     /// Whether a material covers the author's ground.
     pub(crate) fn has_cover(&self) -> bool {
         self.covering().is_some()

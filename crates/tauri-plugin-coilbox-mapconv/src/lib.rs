@@ -1442,6 +1442,11 @@ fn bare_heights(
     Ok(Some(MapHeights::new(words, range, size)))
 }
 
+/// How many squares of the ground `mapcompile` compares each one with on a map with tones, in
+/// place of its own 64. Tones make nearly every square one of its own. On the ground of each look
+/// the `.smt` has the same size at 64, at 8 and at 1.
+const TONED_COUNT: i64 = 8;
+
 /// Writes the files of `made` and answers the options that name them. `mapcompile`
 /// runs in `cwd`, so a relative path starts there.
 fn prepare(
@@ -1617,8 +1622,12 @@ fn prepare(
         // Where it cannot be written, an old picture stays and nothing is wrong with the map.
         let _ = old_ground::note_marked(folder);
     }
-    let (opts, drawn) = ground_pass::apply(opts, &layers, folder, prints, cwd, cancel)?;
+    let toned = materials.as_ref().is_some_and(|all| all.has_tones());
+    let (mut opts, drawn) = ground_pass::apply(opts, &layers, folder, prints, cwd, cancel)?;
     drop(layers);
+    if toned && tiles.is_none() && opts.th == Some(0.0) {
+        opts.ccount = opts.ccount.or(Some(TONED_COUNT));
+    }
     let over = shine::Over {
         tiles: tiles.as_ref(),
         patches: patches.as_ref(),

@@ -5565,6 +5565,14 @@ export default function CompilePage() {
                           madeOf !== undefined ||
                           seaFloor !== null
                         }
+                        hasTones={
+                          !hasTiles &&
+                          !!coverMaterials(
+                            mapDoc.doc,
+                            docFolder,
+                            rules,
+                          )?.list.some((one) => one.tones)
+                        }
                       />
                     </div>
                   </Section>
