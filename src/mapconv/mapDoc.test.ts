@@ -484,7 +484,11 @@ describe("rooms", () => {
       { id: "r", kind: "ramp", from: [1, 2], level: 1 },
       { ...room, is: "glass", doors: [{ ...door, state: "melted" }] },
     ];
-    expect(read(shapes)).toMatchObject({ doc: { rooms: { shapes } } });
+    const made = read(shapes);
+    expect(made).toMatchObject({ doc: { rooms: { shapes } } });
+    if (!("doc" in made)) throw new Error(made.error);
+    const saved = JSON.parse(serializeMapDoc(made.doc));
+    expect(saved.rooms.shapes).toEqual(shapes);
   });
 
   it("are not written where a file has none", () => {

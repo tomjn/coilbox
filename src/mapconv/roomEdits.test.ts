@@ -40,9 +40,11 @@ import {
   doorPoint,
   doorSides,
   isRoom,
+  isSlanted,
   isSound,
   pointsOf,
   SQUARE,
+  sameSide,
 } from "./roomShapes";
 import { SYMMETRIES, type Symmetry } from "./symmetry";
 
@@ -277,6 +279,42 @@ describe("a door when its shape is changed", () => {
       [4, 12],
     ]);
     expect(theDoor(next)).toMatchObject({ from: "c4", at: 11 });
+  });
+
+  it("goes to every second step where two slanted sides become a straight one", () => {
+    const roof = (over: Partial<RoomDoor>) =>
+      docOf(
+        withCorners(
+          [
+            [4, 4],
+            [7, 1],
+            [10, 4],
+            [10, 12],
+            [4, 12],
+          ],
+          { doors: [door(over)] },
+        ),
+      );
+    const flat = (over: Partial<RoomDoor>) =>
+      theDoor(deleteCorner(roof(over), "a", NONE, "c2"));
+    // On the side that keeps its corner, and on the one that is joined to it.
+    expect(flat({ from: "c1", at: 3 })).toMatchObject({ from: "c1", at: 4 });
+    expect(flat({ from: "c2", at: 1 })).toMatchObject({ from: "c1", at: 8 });
+    // One whose side is gone and that no other is named for.
+    const cut = docOf(
+      withCorners(
+        [
+          [4, 4],
+          [12, 4],
+          [12, 12],
+          [4, 12],
+        ],
+        { doors: [door({ on: "cut", at: 1 })] },
+      ),
+    );
+    only(cut).corners[0].cut = 128;
+    const square = theDoor(cutCorners(cut, "a", NONE, "all", 0));
+    expect(square).toMatchObject({ from: "c4", at: 14 });
   });
 
   it("stays saved on a side that gets too short", () => {
@@ -632,7 +670,12 @@ describe("random edits", () => {
       const random = randomFrom(seed);
       let doc: MapDoc = {
         ...emptyMapDoc(),
-        rooms: randomRooms(seed, { width: SIDE, height: SIDE }, { count: 3 }),
+        // Every door comes from an edit, because one that was drawn can be on an odd step.
+        rooms: randomRooms(
+          seed,
+          { width: SIDE, height: SIDE },
+          { count: 3, doors: false },
+        ),
       };
       for (let n = 0; n < 30; n++) {
         const { id } = roomShapesOf(doc)[n % 3];
@@ -647,7 +690,9 @@ describe("random edits", () => {
           expect(new Set(ids).size, what).toBe(ids.length);
           for (const door of shape.doors ?? []) {
             expect(doorPoint(shape, door), what).not.toBeNull();
-            expect(Number.isInteger(door.at), what).toBe(true);
+            const side = doorSides(shape).find((one) => sameSide(one, door));
+            const isStraight = isRoom(shape) && side && !isSlanted(side.dir);
+            expect(Math.abs(door.at % (isStraight ? 2 : 1)), what).toBe(0);
           }
         }
       }
