@@ -116,17 +116,19 @@ Four generators make the parts, and each part is mapped to named panels:
 - lathe: a profile turned round an axis. It makes pipes, posts, tanks, domes and nozzles.
 - plane: a flat panel, for effects.
 
-The sheet is 4096 x 4096 at 4 pixels per elmo and holds 95 panels:
+The sheet is 4096 x 4096 at 4 pixels per elmo and holds 140 panels. `src/lego/indoor/` draws it, and [Change the texture sheet of the indoor LEGO library](../../developers/indoor-sheet.md) describes the pictures:
 
 - walls: wall run, kerb, nine bay faces, pilaster, buttress, cap
 - strips that repeat every 128 elmos: trim, pipe, cable, hazard, rail, grille and five light colours
 - outside: hull plating 384 x 256, armour, fin, nozzle
 - plain surfaces and lamp lenses
-- floors: hexagon, cobble, grille, grating, slab, two medallions, ring set, emblem, pad, hatches, fan
+- floors: grille, grating, two medallions, ring set, emblem, pad, hatches, fan
 - doors and machines: door leaves, screens, machine faces, window, glass, tank, crate, ammunition
-- effect panels, digits, arrow and chevrons
+- effect panels, letters, digits, arrow and chevrons
+- metal spots and vents: four sockets, clamps, raw metal, collar, stack, and their lights
+- a plain panel and a strip in the team colour, which no map piece uses
 
-Texture 1 is colour. Texture 2 holds glow in red, reflection in green and gloss in blue. One normal map serves every style.
+Texture 1 is colour. Texture 2 holds glow in red, metal in green and roughness in blue, which is how Splinter Faction reads it. One normal map serves every style.
 
 ## Styles
 
@@ -191,7 +193,7 @@ Rings and circles of crystals were tried and look like a teleporter. Molten meta
 | Features | 7 | 9 | 11 |
 | Triangles | 598 | 836 | 1,110 |
 
-Rich and poor are hard to tell apart from 2,500 elmos in the mockup. The final version has to do better.
+From far away the amount shows by how much of the dark hatch lies under bright metal: nearly none of it for poor, and nearly all for rich.
 
 ### Vents
 
@@ -239,7 +241,7 @@ These are part of the ground, so they are what is left of a spot when features h
 
 Clamps, collars and hatch take the materials of the map's style. Metal, its light and the heat of a vent are the same in every style, but the two lights are at 0.8 strength in dim.
 
-The mockup has 21 panels for this on a second sheet, and takes plain surfaces from the kit's own. [#7492](https://github.com/tomjn/coilbox/issues/7492) draws them all on one sheet. No new part generator is needed.
+This takes 20 panels of the sheet beside the plain ones. No new part generator is needed.
 
 ### Games to test it in
 
@@ -281,7 +283,6 @@ An 8192 x 8192 map built at the same density over its whole area would hold abou
 - The ground's trim band and paint at 1 pixel per elmo. In a close view of a diagonal, the band's edge wobbles in the mockup.
 - The range of the specular exponent on metal ground, and whether the sky's reflection gives a sheen without a mirror.
 - Features fade out at 4500, which leaves bare plateaus and drops. The ground must carry the look alone.
-- Gloss in the blue of texture 2 is an assumption about the shader that games with physically based materials use. Check how Splinter Faction reads it.
 - Engine plumes, barriers, beams and projections are drawn as added light in the mockup. They need a Lua effect or a feature with transparency.
 - The mockups add bloom and ambient occlusion over the whole picture. A game may have neither.
 - Whether units find their way along 45 degree ridges.
