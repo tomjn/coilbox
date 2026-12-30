@@ -174,7 +174,9 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
   latest.current = now;
 
   const layer = useSceneLayer(createRoomLayer, {
-    ...{ handle, worldWidth, worldHeight, groundAt },
+    // Other tools do not show the rooms.
+    handle: active ? handle : null,
+    ...{ worldWidth, worldHeight, groundAt },
   });
 
   const gridFor = (doc: MapDoc): RoomGrid | null =>

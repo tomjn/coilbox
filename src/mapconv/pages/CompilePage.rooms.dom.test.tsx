@@ -194,7 +194,10 @@ function scene() {
       getSize: (v: THREE.Vector2) => v.set(SIZE, SIZE),
     },
     camera,
-    controls: { enabled: true },
+    controls: {
+      ...{ enabled: true, minDistance: 0, maxDistance: 100 },
+      ...{ target: new THREE.Vector3(), update: () => {} },
+    },
     scale: SCALE,
     planeWidth: WORLD * SCALE,
     planeDepth: WORLD * SCALE,
