@@ -309,6 +309,10 @@ fn bar(q: f64) -> f64 {
 }
 
 /// Half the root of 2, for a turn by 45 degrees.
+#[expect(
+    clippy::approx_constant,
+    reason = "the picture was painted with this, and another would change its bytes"
+)]
 const TURN: f64 = 0.7071;
 
 /// How much lighter what is on a plate makes it.
