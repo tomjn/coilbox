@@ -22,7 +22,9 @@ use serde_json::Value;
 
 use crate::archive::archive_root;
 use crate::metal_layout::entries;
+use crate::placer;
 use crate::project_files;
+use crate::sidecar::CompileOpts;
 
 /// Where the feature placer's list lives under a map's root.
 pub const PLACER_FILE: &str = "mapconfig/featureplacer/config.lua";
@@ -620,6 +622,50 @@ mod tests {
         let long = "c".repeat(40);
         assert!(write_file(&dir, &[authored(&long, 1.0, 2.0, 0.0)]).is_err());
         assert!(!dir.join(WRITTEN_FILE).exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_vents_leave_the_map_file_only_where_the_map_starts_luagaia() {
+        let dir = project("vents");
+        let all = write_file(
+            &dir,
+            &[
+                authored("GeoVent", 8.0, 8.0, 0.0),
+                authored("rock", 1.0, 2.0, 0.0),
+            ],
+        )
+        .unwrap();
+        let opts: CompileOpts = serde_json::from_value(serde_json::json!({
+            "maintexture": "/m/texture.png",
+            "outSuffix": "m",
+            "features": all,
+        }))
+        .unwrap();
+        let mut without = WithoutVents {
+            folder: dir.clone(),
+            features: vec![authored("rock", 1.0, 2.0, 0.0)],
+        };
+        let names = || {
+            let read = read(&dir, WRITTEN_FILE).features;
+            read.into_iter().map(|one| one.kind).collect::<Vec<_>>()
+        };
+
+        let (same, left) = leave_vents(opts.clone(), &dir, Some(&without)).unwrap();
+        assert!(!left && same.features == opts.features);
+        assert_eq!(names(), ["geovent", "rock"]);
+
+        std::fs::create_dir_all(dir.join("LuaGaia/Gadgets")).unwrap();
+        std::fs::write(dir.join("LuaGaia/Gadgets/fire.lua"), placer::MARKER).unwrap();
+        placer::write_handlers(&dir).unwrap();
+        assert!(!leave_vents(opts.clone(), &dir, None).unwrap().1);
+        let (rest, left) = leave_vents(opts.clone(), &dir, Some(&without)).unwrap();
+        assert!(left && rest.features == opts.features);
+        assert_eq!(names(), ["rock"]);
+
+        without.features.clear();
+        let (none, left) = leave_vents(opts, &dir, Some(&without)).unwrap();
+        assert!(left && none.features.is_none());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

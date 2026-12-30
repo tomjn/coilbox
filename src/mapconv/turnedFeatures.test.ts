@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MapFeature } from "./mapDoc";
-import { facesSideways, splitFeatures } from "./turnedFeatures";
+import { facesSideways, splitFeatures, ventsOf } from "./turnedFeatures";
 
 const m = vi.hoisted(() => ({ left: vi.fn() }));
 vi.mock("./bindings", () => ({ mcResizeLeft: m.left }));
@@ -27,13 +27,21 @@ const types = async () =>
     type("shadow", 8, 2, false),
     // The engine cuts a side to a whole number.
     type("nearly", 2.9, 2),
+    [
+      "steam",
+      {
+        ...{ name: "steam", footprintX: 1, footprintZ: 1 },
+        ...{ blocking: false, geoThermal: true },
+      },
+    ],
+    type("geoventless", 1, 1),
   ]);
 const split = (...features: MapFeature[]) =>
   splitFeatures(features, "/out", "/proj", types);
 
 beforeEach(() => {
   m.left.mockReset();
-  m.left.mockResolvedValue({ places: [], scripts: [] });
+  m.left.mockResolvedValue({ places: [], scripts: [], runsGaia: false });
 });
 
 describe("facesSideways", () => {
@@ -71,18 +79,62 @@ describe("splitFeatures", () => {
     expect(await split(straight, turned, ...rest)).toEqual({
       inFile: [straight, ...rest],
       withLua: [turned],
+      ...{ vents: [], runsGaia: false },
       wrong: [],
       why: null,
     });
   });
 
-  it("reads nothing where none is turned", async () => {
-    const read = vi.fn();
-    const all = [feature("fence", 180)];
-    const { inFile } = await splitFeatures(all, "/out", "/proj", read);
-    expect(inFile).toBe(all);
-    expect(read).not.toHaveBeenCalled();
+  it("keeps the same list where none is turned and none is a vent", async () => {
+    const all = [feature("fence", 180), feature("rock", 90)];
+    const { inFile, vents } = await split(...all);
+    expect(inFile).toEqual(all);
+    expect(vents).toEqual([]);
     expect(m.left).not.toHaveBeenCalled();
+  });
+
+  it("does not read the types for the engine's own vents", async () => {
+    const read = vi.fn();
+    const all = [feature("GeoVent", 0)];
+    const { vents } = await splitFeatures(all, "/out", "/proj", read);
+    expect(vents).toEqual(all);
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it("leaves the vents to Lua beside a turned one, in the order they were in", async () => {
+    const all = [
+      feature("GeoVent", 0),
+      feature("rock", 0),
+      feature("fence", 90),
+      feature("Steam", 30),
+    ];
+    const { inFile, withLua, vents } = await split(...all);
+    expect(inFile).toEqual([all[1]]);
+    expect(withLua).toEqual([all[0], all[2], all[3]]);
+    expect(vents).toEqual([]);
+  });
+
+  it("keeps vents in the map file where none is turned, and names them for Compile", async () => {
+    m.left.mockResolvedValue({ places: [], scripts: [], runsGaia: true });
+    const all = [feature("rock", 0), feature("GeoVent", 0)];
+    const { inFile, withLua, vents, runsGaia } = await split(...all);
+    expect(inFile).toEqual(all);
+    expect(withLua).toEqual([]);
+    expect(vents).toEqual([all[1]]);
+    expect(runsGaia).toBe(true);
+  });
+
+  it("offers Compile no vents where the author's file is in the way", async () => {
+    m.left.mockResolvedValue({
+      places: [],
+      scripts: ["LuaGaia/main.lua"],
+      runsGaia: true,
+    });
+    const all = [feature("GeoVent", 0), feature("fence", 90)];
+    const { inFile, vents, why } = await split(...all);
+    expect(inFile).toEqual(all);
+    expect(vents).toEqual([]);
+    expect(why).toContain("LuaGaia/main.lua");
   });
 
   it.each([
@@ -111,5 +163,18 @@ describe("splitFeatures", () => {
     const { withLua, why } = await split(feature("fence", 90));
     expect(withLua).toEqual([]);
     expect(why).toBe("no such drive");
+  });
+});
+
+describe("ventsOf", () => {
+  it("goes by the definition, and by the name where there is none", async () => {
+    const all = ["Steam", "geoventless", "GeoVent", "geovent2", "rock"].map(
+      (name) => feature(name, 0),
+    );
+    expect(ventsOf(all, await types()).map((f) => f.name)).toEqual([
+      "Steam",
+      "GeoVent",
+      "geovent2",
+    ]);
   });
 });

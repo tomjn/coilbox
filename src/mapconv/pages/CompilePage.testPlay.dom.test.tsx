@@ -18,7 +18,7 @@ import {
 import { useEffect } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PlacedTile } from "../mapDoc";
+import type { MapFeature, PlacedTile } from "../mapDoc";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 
@@ -32,6 +32,8 @@ const m = vi.hoisted(() => ({
   launch: vi.fn(),
   formats: [] as string[],
   tiles: undefined as PlacedTile[] | undefined,
+  features: undefined as MapFeature[] | undefined,
+  runsGaia: false,
   /** The project's own copy of the tiles the tests place. */
   set: {
     id: "demo",
@@ -89,10 +91,12 @@ vi.mock("../bindings", () => ({
     await m.stampGate;
     return { stamps: paths.map(() => m.stamp) };
   },
-  mcCompile: async (args: { tiles?: unknown }) => {
+  mcCompile: async (args: { tiles?: unknown; withoutVents?: unknown }) => {
     m.compiled.push(args);
     m.calls.push("compile");
-    return { smfPath: "/m/m.smf", outSuffix: "m" };
+    // As the compiler finds the folder.
+    const ventsLeft = args.withoutVents !== undefined && m.runsGaia;
+    return { smfPath: "/m/m.smf", outSuffix: "m", ventsLeft };
   },
   mcReadTeams: async () => ({ teams: [] }),
   mcWriteMapinfo: async () => {
@@ -110,6 +114,12 @@ vi.mock("../bindings", () => ({
     if (installed) m.exists = true;
     return { installed, replaced: installed && replace, path: INSTALLED };
   },
+  mcResizeLeft: async () => ({
+    ...{ places: [], scripts: [], pictures: [] },
+    ...{ runsGaia: m.runsGaia, detail: false, paintedLight: false },
+  }),
+  mcWriteFeatures: async () => ({ path: "/m/coilbox-features.txt" }),
+  mcWriteFeaturePlacer: async () => ({ written: [], removed: [], kept: null }),
   mcRemoveFeaturePlacer: async () => ({ written: [], removed: [] }),
   mcReadMapDoc: async () => ({ text: null }),
   mcWriteMapDoc: async () => {},
@@ -180,7 +190,13 @@ vi.mock("../useMapDoc", async () => {
     // Nothing on the page places a tile yet.
     useMapDoc: (folder: string | undefined) => {
       const held = real.useMapDoc(folder);
-      return m.tiles ? { ...held, doc: { ...held.doc, tiles: m.tiles } } : held;
+      const { tiles, features } = m;
+      const doc = {
+        ...held.doc,
+        ...(tiles && { tiles }),
+        ...(features && { features }),
+      };
+      return tiles || features ? { ...held, doc } : held;
     },
   };
 });
@@ -332,6 +348,8 @@ afterEach(() => {
   m.calls = [];
   m.formats = [];
   m.tiles = undefined;
+  m.features = undefined;
+  m.runsGaia = false;
   m.compiled = [];
   m.stamped = [];
   m.stampGate = null;
@@ -443,6 +461,23 @@ describe("Test play", () => {
     await press();
     await waitFor(() => expect(m.calls).toContain("launch"));
     expect(m.calls[0]).toBe("compile");
+  });
+
+  it("compiles vents again only when the map has got Lua since", async () => {
+    m.features = [{ name: "GeoVent", x: 8, z: 8, rot: 0 }];
+    show();
+    await press();
+    await ended();
+    await press();
+    await ended();
+    expect(m.compiled).toHaveLength(1);
+    m.runsGaia = true;
+    await press();
+    await ended();
+    expect(m.compiled).toHaveLength(2);
+    await press();
+    await ended();
+    expect(m.compiled).toHaveLength(2);
   });
 
   it("takes one press while it looks for changed source files", async () => {
