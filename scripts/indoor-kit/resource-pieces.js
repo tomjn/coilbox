@@ -116,7 +116,8 @@ const blk = (w, d, h, x, z, rx, ry, rz, o = {}) => ({
     c: Math.min(1.6, w * 0.16),
     top: "r-ore",
     topMap: "world",
-    topOff: [20 + x * 3, 20 + z * 3],
+    // the middle of the 64 wide panel, moved so that each block shows another part of it but stays inside
+    topOff: [32 + x * 2, 32 + z * 2],
     taper: [0.72, 0.72],
     ...o,
   }),
