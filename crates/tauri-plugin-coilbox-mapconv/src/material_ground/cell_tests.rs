@@ -50,9 +50,9 @@ fn a_place_shows_the_cell_that_the_3d_view_shows() {
         assert_eq!(cell_at(column, row), cell);
         // A pixel of the map is only ever asked for at its middle.
         if x.fract() == 0.5 && z.fract() == 0.5 {
-            let pattern = Pattern::new(own.clone(), tile_size, angle, true);
+            let pattern = Pattern::new(own.clone(), tile_size, angle, (true, false));
             let found = pattern
-                .at(x as u32, z as u32)
+                .at(x as u32, z as u32, None)
                 .map(|part| part.round() as u8);
             assert_eq!(found, flat(cell), "{tile_size} {angle} {x} {z}");
             count += 1;
@@ -66,14 +66,15 @@ fn no_pixel_has_a_colour_of_two_cells() {
     let own = atlas(|cell, _, _| flat(cell));
     let sizes = [(100.0, 0.0), (77.0, 33.0), (700.0, 0.0), (3000.0, -20.0)];
     for (tile_size, angle) in sizes {
-        let pattern = Pattern::new(own.clone(), tile_size, angle, true);
+        let pattern = Pattern::new(own.clone(), tile_size, angle, (true, false));
         for (x, y) in (0..200).flat_map(|y| (0..200).map(move |x| (x, y))) {
             let elmos = (f64::from(x) + 0.5, f64::from(y) + 0.5);
-            let across = elmos.0 * pattern.cos + elmos.1 * pattern.sin;
-            let down = elmos.1 * pattern.cos - elmos.0 * pattern.sin;
+            let (sin, cos) = pattern.turn;
+            let across = elmos.0 * cos + elmos.1 * sin;
+            let down = elmos.1 * cos - elmos.0 * sin;
             let on = |elmos: f64| (elmos * 16.0 / tile_size).floor() as i32;
             let want = flat(cell_at(on(across), on(down))).map(f64::from);
-            assert_eq!(pattern.at(x, y), want, "{tile_size} {angle} {x} {y}");
+            assert_eq!(pattern.at(x, y, None), want, "{tile_size} {angle} {x} {y}");
         }
     }
 }
@@ -81,7 +82,7 @@ fn no_pixel_has_a_colour_of_two_cells() {
 #[test]
 fn a_cell_with_more_pixels_than_elmos_is_made_smaller_by_itself() {
     let own = atlas(|cell, x, _| if x < 16 { [0; 3] } else { flat(cell) });
-    let pattern = Pattern::new(own, 256.0, 0.0, true);
+    let pattern = Pattern::new(own, 256.0, 0.0, (true, false));
     assert_eq!(pattern.pixels.dimensions(), (256, 256));
     is(&pattern.pixels, |x, y| {
         let cell = y / 16 * 16 + x / 16;

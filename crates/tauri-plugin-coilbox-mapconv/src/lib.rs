@@ -109,6 +109,7 @@ pub mod tile_set;
 mod tile_turn;
 mod tile_view;
 mod vent_mark;
+mod walls;
 
 use base64::Engine as _;
 use decompile::Take;
@@ -1513,7 +1514,8 @@ fn prepare(
     let source = cwd.join(&opts.maintexture);
     let size = heightmap::dimensions(&source)
         .map_err(|e| format!("could not read {}: {e}", source.display()))?;
-    if has_rules || tiles.is_some() || patches.is_some() || look.is_some() {
+    let materials_go_by = materials.as_ref().is_some_and(|all| all.needs_heights());
+    if materials_go_by || tiles.is_some() || patches.is_some() || look.is_some() {
         // All of these go by the converted heights, which also say what is under water.
         opts = heightmap::apply(opts, height_convert.take(), cwd)?;
         cancel.check()?;
@@ -1524,12 +1526,12 @@ fn prepare(
     });
     let (mut opts, tiled) = tile_ground::apply(opts, tiles.as_ref(), size, cwd, cancel)?;
     // Only heights that something goes by are read.
-    let patches_go_by = patches
-        .as_ref()
-        .is_some_and(|patches| patches.have_heights() || patches.paint.is_some());
+    let patches_go_by = patches.as_ref().is_some_and(|patches| {
+        patches.have_heights() || patches.paint.is_some() || patches.follows_walls()
+    });
     let under = match tiled {
         Some(tiled) => Some(tiled),
-        None if has_rules || sea_floor.is_some() || patches_go_by => {
+        None if materials_go_by || sea_floor.is_some() || patches_go_by => {
             let must = has_rules || patches.as_ref().is_some_and(|all| all.have_heights());
             bare_heights(&opts, size, has_rules, must, cwd)?
         }
@@ -1557,7 +1559,7 @@ fn prepare(
     // From the bottom to the top.
     let mut layers: Vec<Box<dyn Layer + '_>> = Vec::new();
     if let Some(materials) = materials.as_ref().filter(|all| all.laid().next().is_some()) {
-        let heights = finished.filter(|_| has_rules);
+        let heights = finished.filter(|_| materials_go_by);
         layers.push(Box::new(material_ground::Covered { materials, heights }));
     }
     if let Some(((placed, under), finished)) = tiles.as_ref().zip(under.as_ref()).zip(finished) {

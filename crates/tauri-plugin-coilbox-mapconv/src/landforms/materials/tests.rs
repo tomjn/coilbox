@@ -235,7 +235,8 @@ fn a_part_of_the_map_has_the_same_road_as_the_whole() {
     let all = Ground::new(image::open(folder.join("texture.png")).unwrap());
     for (columns, rows) in [(3..5, 2..5), (0..1, 0..8), (7..8, 1..3)] {
         let mut part = all.part(&columns, &rows);
-        over.draw(&mut part, None, &Cancel::default()).unwrap();
+        over.draw(&mut part, None, None, &Cancel::default())
+            .unwrap();
         let part = RgbImage::from_raw(part.size.0, part.size.1, part.pixels.into_vec()).unwrap();
         let (left, top) = (columns.start as u32 * 128, rows.start as u32 * 128);
         for (x, y, pixel) in part.enumerate_pixels() {

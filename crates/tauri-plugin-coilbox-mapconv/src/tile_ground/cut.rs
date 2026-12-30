@@ -17,6 +17,7 @@ use crate::auto_ground::Rules;
 use crate::ground_paint::Layers;
 use crate::material_ground::GroundMaterials;
 use crate::patch_ground::Water;
+use crate::walls::Walls;
 use crate::{sea_floor, splat, strokes, vent_mark};
 
 /// A piece of the map, in elmos. All four are multiples of [`GRID`].
@@ -265,6 +266,8 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
     // Which pixels show a patch, on a map whose own floor is not painted.
     let mut art = None;
     if let Some(patches) = &placed.patches {
+        let walls = patches.follows_walls().then(|| Walls::new(&elmos, size));
+        let walls = walls.flatten();
         // There, the picture of a patch goes on the author's as it is. What Compile paints it
         // with is for the water.
         let water = put.map(|paint| {
@@ -276,7 +279,7 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
             let painted = squares.map(|at| is_painted(at % owners.across, at / owners.across));
             water.only(painted.collect())
         });
-        patches.draw(&mut ground, water.as_ref(), cancel)?;
+        patches.draw(&mut ground, water.as_ref(), walls.as_ref(), cancel)?;
         if matches!(source.painted, Painted::Tiles(_)) {
             let mut blank = Ground {
                 size: ground.size,
@@ -285,7 +288,7 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
                 channels: 4,
                 pixels: vec![0; ground.size.0 as usize * ground.size.1 as usize * 4].into(),
             };
-            patches.draw(&mut blank, None, cancel)?;
+            patches.draw(&mut blank, None, walls.as_ref(), cancel)?;
             art = Some(blank);
         }
     }
