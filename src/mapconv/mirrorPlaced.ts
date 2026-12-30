@@ -30,6 +30,7 @@ import type {
   MapPoint,
   Mark,
   PlacedTile,
+  RoomShape,
   StartBox,
 } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
@@ -44,6 +45,14 @@ import {
   symmetryCopies,
 } from "./placedCopies";
 import { insideOf, sliceAt } from "./ringSlices";
+import {
+  middleOfShape,
+  sameShape as sameRoom,
+  shapeCopies,
+  withNewIds,
+  withRoomShapes,
+} from "./roomEdits";
+import { isHall, isRoom } from "./roomShapes";
 import {
   copiesTiles,
   copyFolds,
@@ -452,6 +461,49 @@ function mirroredLandforms(
   return withNames(next, ({ id }) => fresh.has(id));
 }
 
+/** The same for the rooms. Those that get no copies all stay. */
+function mirroredRooms(
+  shapes: readonly RoomShape[],
+  rule: KeepRule,
+): RoomShape[] {
+  const { symmetry, worldWidth: width, worldHeight: height } = rule;
+  if (!copiesTiles(symmetry)) return [...shapes];
+  const fateOf = fateBy(rule);
+  const next: RoomShape[] = [];
+  const used = new Set<string>();
+  const put = (shape: RoomShape) => {
+    used.add(shape.id);
+    next.push(shape);
+  };
+  for (const one of shapes) {
+    if (used.has(one.id)) continue;
+    if (!isRoom(one) && !isHall(one)) {
+      put(one);
+      continue;
+    }
+    const copies = shapeCopies(one, { symmetry, width, height }).filter(
+      (copy) => copy !== null,
+    );
+    const middle = middleOfShape(one);
+    if (isAnyAngleRule(rule)) {
+      const fate = fateOf(middle);
+      if (fate === "stays") put(one);
+      if (fate !== "copied") continue;
+    } else if (!outranks(middle, copies.map(middleOfShape), rule)) continue;
+    const group = one.group ?? one.id;
+    put({ ...one, group });
+    for (const copy of copies) {
+      const known = shapes.find(
+        (other) =>
+          other.group === group && !used.has(other.id) && sameRoom(other, copy),
+      );
+      const { name: _, ...fresh } = withNewIds(copy);
+      put(known ?? ({ ...fresh, group } as RoomShape));
+    }
+  }
+  return next;
+}
+
 /** The entries of `list` that stay and the copies of those on the kept side, as `copies` makes
  *  them. */
 function mirroredList<T extends MapPoint>(
@@ -613,9 +665,12 @@ export function mirrorDoc(
     startBoxes: mirroredBoxes(doc.startBoxes, rule),
     ...(doc.patches && { patches: mirroredPatches(doc.patches, rule) }),
   };
-  const next = doc.landforms
+  const shapedDoc = doc.landforms
     ? withLandforms(mirroredDoc, mirroredLandforms(doc.landforms, rule))
     : mirroredDoc;
+  const next = doc.rooms
+    ? withRoomShapes(shapedDoc, mirroredRooms(doc.rooms.shapes, rule))
+    : shapedDoc;
   if (placed.length > 0)
     return withTiles({ ...next, tiles }, tiles, {
       ...world,

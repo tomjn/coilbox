@@ -791,6 +791,12 @@ msgstr "{0, plural, one {# визначення такої форми} few {# в
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr "{0, plural, one {# знищений юніт не має вартості в металі в цьому списку юнітів і не рахується.} few {# знищені юніти не мають вартості в металі в цьому списку юнітів і не рахуються.} many {# знищених юнітів не мають вартості в металі в цьому списку юнітів і не рахуються.} other {# знищеного юніта не має вартості в металі в цьому списку юнітів і не рахується.}}"
 
+#. placeholder {0}: lost.doors
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# door} other {# doors}}"
+msgstr "{0, plural, one {# двері} few {# дверей} many {# дверей} other {# дверей}}"
+
 #. placeholder {0}: state.report.groups.length
 #: src/content/pages/components/DuplicateContent.tsx
 #, fuzzy
@@ -858,7 +864,7 @@ msgid "{0, plural, one {# feature is outside the map.} other {# features are out
 msgstr "{0, plural, one {# об’єкт лежить поза мапою.} few {# об’єкти лежать поза мапою.} many {# об’єктів лежать поза мапою.} other {# об’єкта лежить поза мапою.}}"
 
 #. placeholder {0}: wrong.length
-#: src/mapconv/useWrongGround.ts
+#: src/mapconv/useMapFileProblems.ts
 #, fuzzy
 msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
 msgstr "{0, plural, one {# об’єкт, повернутий боком, блокує не ту ділянку, бо він у файлі мапи. Coilbox не може розмістити його через Lua: {why}.} few {# об’єкти, повернуті боком, блокують не ту ділянку, бо вони у файлі мапи. Coilbox не може розмістити їх через Lua: {why}.} many {# об’єктів, повернутих боком, блокують не ту ділянку, бо вони у файлі мапи. Coilbox не може розмістити їх через Lua: {why}.} other {# об’єкта, повернутого боком, блокує не ту ділянку, бо він у файлі мапи. Coilbox не може розмістити їх через Lua: {why}.}}"
@@ -922,6 +928,12 @@ msgstr "{0, plural, one {Проіндексовано # гру} few {Проін�
 #, fuzzy
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr "{0, plural, one {# гра} few {# гри} many {# ігор} other {# гри}}"
+
+#. placeholder {0}: lost.length
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# geothermal vent can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place it with Lua: {why}.} other {# geothermal vents can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, one {# гейзер може зникнути в деяких іграх, як-от Splinter Faction. Вони видаляють гейзери з файлу мапи на мапі з LuaGaia/main.lua. Coilbox не може розмістити його через Lua: {why}.} few {# гейзери можуть зникнути в деяких іграх, як-от Splinter Faction. Вони видаляють гейзери з файлу мапи на мапі з LuaGaia/main.lua. Coilbox не може розмістити їх через Lua: {why}.} many {# гейзерів можуть зникнути в деяких іграх, як-от Splinter Faction. Вони видаляють гейзери з файлу мапи на мапі з LuaGaia/main.lua. Coilbox не може розмістити їх через Lua: {why}.} other {# гейзера можуть зникнути в деяких іграх, як-от Splinter Faction. Вони видаляють гейзери з файлу мапи на мапі з LuaGaia/main.lua. Coilbox не може розмістити їх через Lua: {why}.}}"
 
 #. placeholder {0}: scenery.grass.length
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -1269,6 +1281,12 @@ msgstr "{0, plural, one {Збігається # повтор, {matchBytes}.} few
 #, fuzzy
 msgid "{0, plural, one {# replay} other {# replays}}"
 msgstr "{0, plural, one {# повтор} few {# повтори} many {# повторів} other {# повтору}}"
+
+#. placeholder {0}: lost.rooms
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# room} other {# rooms}}"
+msgstr "{0, plural, one {# кімната} few {# кімнати} many {# кімнат} other {# кімнати}}"
 
 #. placeholder {0}: family.duplicates
 #: src/content/pages/components/MapAggregate.tsx
@@ -62418,6 +62436,11 @@ msgstr "Це не кеш. Кожен зникає, коли видалено о�
 msgid "They can join this room and chat. They cannot start the game, because the room gives everybody in it {announced}, which nothing outside your network can dial."
 msgstr "Вони можуть приєднатися до цієї кімнати й спілкуватися. Почати гру вони не можуть, бо кімната дає всім адресу {announced}, на яку ніщо поза вашою мережею не може підключитися."
 
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "they come from a features file of your own"
+msgstr "вони з вашого власного файлу об’єктів"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Thigh swing"
@@ -70050,6 +70073,11 @@ msgstr "Записано в {dest}: {done}."
 msgid "Wrote nothing into {dest}."
 msgstr "У {dest} нічого не записано."
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Wrote some of the features as Lua"
+msgstr "Деякі об’єкти записано як Lua"
+
 #: src/play/applyTweakMutatorRoute.ts
 #, fuzzy
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
@@ -70059,11 +70087,6 @@ msgstr "Архів записано в {archiveDir}, але пересканув
 #, fuzzy
 msgid "Wrote the features as Lua"
 msgstr "Об’єкти записано як Lua"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Wrote the features that are turned sideways as Lua"
-msgstr "Об’єкти, повернуті боком, записано як Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

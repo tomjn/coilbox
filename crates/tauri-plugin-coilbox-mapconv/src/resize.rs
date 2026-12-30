@@ -1021,6 +1021,8 @@ pub struct Left {
     pub places: Vec<String>,
     /// Lua of the map's that can hold places.
     pub scripts: Vec<String>,
+    /// Whether the engine starts LuaGaia for the map, but for the list of placed features.
+    pub runs_gaia: bool,
     /// Pictures over the whole map that only `mapinfo.lua` names.
     pub pictures: Vec<String>,
     /// Whether the map has ground detail of coilbox's, which is written again by hand.
@@ -1041,6 +1043,7 @@ pub fn left(out_dir: &Path, folder: &Path) -> Result<Left, String> {
     };
     let mut out = Left {
         painted_light: folder.join(ta_marks::FOLDER).is_dir(),
+        runs_gaia: placer::runs_without_list(root)?,
         ..Left::default()
     };
     let mut known = HashSet::new();

@@ -98,6 +98,8 @@ function LostNotice({ lost }: { lost: Lost }) {
     ],
     [lost.ramps, plural(lost.ramps, { one: "# ramp", other: "# ramps" })],
     [lost.paths, plural(lost.paths, { one: "# path", other: "# paths" })],
+    [lost.rooms, plural(lost.rooms, { one: "# room", other: "# rooms" })],
+    [lost.doors, plural(lost.doors, { one: "# door", other: "# doors" })],
     [
       lost.metalSpots,
       plural(lost.metalSpots, { one: "# metal spot", other: "# metal spots" }),
