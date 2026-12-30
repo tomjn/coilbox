@@ -838,7 +838,7 @@ msgid "{0, plural, one {# feature is outside the map.} other {# features are out
 msgstr "{0, plural, other {# 个地图物体位于地图之外。}}"
 
 #. placeholder {0}: wrong.length
-#: src/mapconv/useWrongGround.ts
+#: src/mapconv/useMapFileProblems.ts
 #, fuzzy
 msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
 msgstr "{0, plural, other {# 个横向放置的地图物体阻挡了错误的地面，因为它们存储在地图文件中。Coilbox 无法用 Lua 放置它们：{why}。}}"
@@ -902,6 +902,12 @@ msgstr "{0, plural, other {已索引 # 场对局}}"
 #, fuzzy
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr "{0, plural, other {# 场对局}}"
+
+#. placeholder {0}: lost.length
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# geothermal vent can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place it with Lua: {why}.} other {# geothermal vents can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, other {# 个地热口在某些游戏（例如 Splinter Faction）中可能会消失。如果地图带有 LuaGaia/main.lua，这些游戏会删除地图文件中的地热口。Coilbox 无法用 Lua 放置它们：{why}。}}"
 
 #. placeholder {0}: scenery.grass.length
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -62382,6 +62388,11 @@ msgstr "它们不是缓存。使用某个列表的最后一个回放被删除时
 msgid "They can join this room and chat. They cannot start the game, because the room gives everybody in it {announced}, which nothing outside your network can dial."
 msgstr "他们可以加入此房间并聊天，但无法开始游戏，因为房间给所有人提供的是 {announced}，你的网络之外无法连接到它。"
 
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "they come from a features file of your own"
+msgstr "它们来自你自己的物体文件"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Thigh swing"
@@ -70009,6 +70020,11 @@ msgstr "已写入 {dest}：{done}。"
 msgid "Wrote nothing into {dest}."
 msgstr "没有向 {dest} 写入任何内容。"
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Wrote some of the features as Lua"
+msgstr "已将部分地图物体写入为 Lua"
+
 #: src/play/applyTweakMutatorRoute.ts
 #, fuzzy
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
@@ -70018,11 +70034,6 @@ msgstr "已将归档写入 {archiveDir}，但重新扫描没有找到它。"
 #, fuzzy
 msgid "Wrote the features as Lua"
 msgstr "已将地图物体写入为 Lua"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Wrote the features that are turned sideways as Lua"
-msgstr "已将横向放置的地图物体写入为 Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

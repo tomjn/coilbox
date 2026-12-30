@@ -43,6 +43,8 @@ pub struct Definition {
     pub height: f64,
     pub blocking: bool,
     pub reclaimable: bool,
+    /// Whether it is a geothermal vent.
+    pub geo_thermal: bool,
     pub metal: f64,
     pub energy: f64,
     pub damage: f64,
@@ -483,6 +485,7 @@ pub(crate) fn definition(name: &str, def: &Value, owned: bool, file: &str) -> De
         height: number("height", 0.0),
         blocking: flag("blocking", true),
         reclaimable: flag("reclaimable", !flag("indestructible", false)),
+        geo_thermal: flag("geothermal", false),
         metal: number("metal", 0.0),
         energy: number("energy", 0.0),
         damage: number("damage", 0.0),
@@ -1319,6 +1322,7 @@ mod tests {
                 height: 36.0,
                 blocking: true,
                 reclaimable: true,
+                geo_thermal: false,
                 metal: 10.0,
                 energy: 0.0,
                 damage: 100.0,
@@ -1641,7 +1645,7 @@ mod tests {
         std::fs::write(
             map.join("features/all worlds/palms.tdf"),
             "[HPalm1]\n{\n object=rock.s3o;\n footprintx=2;\n blocking=0;\n energy=200;\n}\n\
-             [hpalm2]\n{\n object=rock;\n indestructible=1;\n}\n",
+             [hpalm2]\n{\n object=rock;\n indestructible=1;\n geoThermal=1;\n}\n",
         )
         .unwrap();
 
@@ -1659,6 +1663,7 @@ mod tests {
         assert!(!one.owned);
         assert_eq!(one.file, "features/all worlds/palms.tdf");
         assert!(!two.reclaimable);
+        assert!(two.geo_thermal && !one.geo_thermal);
         assert_eq!(
             project.models.keys().collect::<Vec<_>>(),
             ["rock", "rock.s3o"]

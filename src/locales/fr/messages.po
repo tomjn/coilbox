@@ -838,7 +838,7 @@ msgid "{0, plural, one {# feature is outside the map.} other {# features are out
 msgstr "{0, plural, one {# élément de décor est hors de la carte.} other {# éléments de décor sont hors de la carte.}}"
 
 #. placeholder {0}: wrong.length
-#: src/mapconv/useWrongGround.ts
+#: src/mapconv/useMapFileProblems.ts
 #, fuzzy
 msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
 msgstr "{0, plural, one {# élément de décor tourné de côté bloque le mauvais terrain, car il est dans le fichier de carte. Coilbox ne peut pas le placer avec Lua : {why}.} other {# éléments de décor tournés de côté bloquent le mauvais terrain, car ils sont dans le fichier de carte. Coilbox ne peut pas les placer avec Lua : {why}.}}"
@@ -902,6 +902,12 @@ msgstr "{0, plural, one {# partie indexée} other {# parties indexées}}"
 #, fuzzy
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr "{0, plural, one {# partie} other {# parties}}"
+
+#. placeholder {0}: lost.length
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# geothermal vent can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place it with Lua: {why}.} other {# geothermal vents can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, one {# évent géothermique peut manquer dans certains jeux, comme Splinter Faction. Ils suppriment les évents du fichier de carte sur une carte qui a un LuaGaia/main.lua. Coilbox ne peut pas le placer avec Lua : {why}.} other {# évents géothermiques peuvent manquer dans certains jeux, comme Splinter Faction. Ils suppriment les évents du fichier de carte sur une carte qui a un LuaGaia/main.lua. Coilbox ne peut pas les placer avec Lua : {why}.}}"
 
 #. placeholder {0}: scenery.grass.length
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -62382,6 +62388,11 @@ msgstr "Elles ne sont pas un cache. Chacune disparaît quand la dernière rediff
 msgid "They can join this room and chat. They cannot start the game, because the room gives everybody in it {announced}, which nothing outside your network can dial."
 msgstr "Ils peuvent rejoindre ce salon et discuter. Ils ne peuvent pas lancer la partie, car le salon donne à tous {announced}, injoignable depuis l’extérieur de votre réseau."
 
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "they come from a features file of your own"
+msgstr "ils viennent de votre propre fichier d’éléments de décor"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Thigh swing"
@@ -70009,6 +70020,11 @@ msgstr "Écrit dans {dest} : {done}."
 msgid "Wrote nothing into {dest}."
 msgstr "Rien écrit dans {dest}."
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Wrote some of the features as Lua"
+msgstr "Certains éléments de décor écrits en Lua"
+
 #: src/play/applyTweakMutatorRoute.ts
 #, fuzzy
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
@@ -70018,11 +70034,6 @@ msgstr "Archive écrite dans {archiveDir} mais la nouvelle analyse ne l’a pas 
 #, fuzzy
 msgid "Wrote the features as Lua"
 msgstr "Éléments de décor écrits en Lua"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Wrote the features that are turned sideways as Lua"
-msgstr "Éléments de décor tournés de côté écrits en Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

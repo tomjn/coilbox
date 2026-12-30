@@ -838,7 +838,7 @@ msgid "{0, plural, one {# feature is outside the map.} other {# features are out
 msgstr "{0, plural, one {# kartobjekt er utenfor kartet.} other {# kartobjekter er utenfor kartet.}}"
 
 #. placeholder {0}: wrong.length
-#: src/mapconv/useWrongGround.ts
+#: src/mapconv/useMapFileProblems.ts
 #, fuzzy
 msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
 msgstr "{0, plural, one {# kartobjekt som er snudd sidelengs, blokkerer feil bakke fordi det ligger i kartfilen. Coilbox kan ikke plassere det med Lua: {why}.} other {# kartobjekter som er snudd sidelengs, blokkerer feil bakke fordi de ligger i kartfilen. Coilbox kan ikke plassere dem med Lua: {why}.}}"
@@ -902,6 +902,12 @@ msgstr "{0, plural, one {# kamp indeksert} other {# kamper indeksert}}"
 #, fuzzy
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr "{0, plural, one {# kamp} other {# kamper}}"
+
+#. placeholder {0}: lost.length
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# geothermal vent can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place it with Lua: {why}.} other {# geothermal vents can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, one {# geotermisk kilde kan mangle i noen spill, som Splinter Faction. De sletter kildene i kartfilen på et kart med en LuaGaia/main.lua. Coilbox kan ikke plassere den med Lua: {why}.} other {# geotermiske kilder kan mangle i noen spill, som Splinter Faction. De sletter kildene i kartfilen på et kart med en LuaGaia/main.lua. Coilbox kan ikke plassere dem med Lua: {why}.}}"
 
 #. placeholder {0}: scenery.grass.length
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -62382,6 +62388,11 @@ msgstr "De er ikke en hurtigbuffer. Hver liste forsvinner når den siste reprise
 msgid "They can join this room and chat. They cannot start the game, because the room gives everybody in it {announced}, which nothing outside your network can dial."
 msgstr "De kan bli med i dette rommet og chatte. De kan ikke starte spillet, fordi rommet gir alle i det {announced}, som ingenting utenfor nettverket ditt kan nå."
 
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "they come from a features file of your own"
+msgstr "de kommer fra din egen objektfil"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Thigh swing"
@@ -70009,6 +70020,11 @@ msgstr "Skrev inn i {dest}: {done}."
 msgid "Wrote nothing into {dest}."
 msgstr "Skrev ingenting inn i {dest}."
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Wrote some of the features as Lua"
+msgstr "Skrev noen av kartobjektene som Lua"
+
 #: src/play/applyTweakMutatorRoute.ts
 #, fuzzy
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
@@ -70018,11 +70034,6 @@ msgstr "Skrev arkivet til {archiveDir}, men den nye skanningen fant det ikke."
 #, fuzzy
 msgid "Wrote the features as Lua"
 msgstr "Skrev kartobjektene som Lua"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Wrote the features that are turned sideways as Lua"
-msgstr "Skrev kartobjektene som er snudd sidelengs, som Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
