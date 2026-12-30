@@ -8,6 +8,9 @@
 /// cannot have another number.
 pub const CELLS: u32 = 16;
 
+/// Raise this when [`cell_at`] would answer another cell than before.
+pub const RULE: u32 = 2;
+
 /// A corner above this is rusty.
 const LIMIT: i32 = 32_500;
 
