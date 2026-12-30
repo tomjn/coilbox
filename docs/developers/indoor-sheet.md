@@ -1,6 +1,6 @@
 # Change the texture sheet of the indoor LEGO library
 
-The LEGO parts for bases, starships and research outposts take their surfaces from one texture sheet. A script draws the sheet from code, so no picture is painted by hand. This page is for people working on the coilbox code, who want to change a panel of the sheet or add one. The [design](../superpowers/specs/2026-12-30-indoor-tile-set-design.md) says what the pieces look like and why.
+The LEGO parts for bases, starships and research outposts take their surfaces from one texture sheet. A script draws the sheet from code, so no picture is painted by hand. This page is for people working on the coilbox code, who want to change a panel of the sheet or add one. The [design](https://github.com/tomjn/coilbox/blob/main/docs/superpowers/specs/2026-12-30-indoor-tile-set-design.md) says what the pieces look like and why.
 
 The sheet is under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
@@ -55,13 +55,13 @@ The code is in `src/lego/indoor/`.
 
 - A panel never moves and never changes its size. LEGO parts hold its place, and so do units that people have saved. A test fails if one of the first 140 does.
 - Draw height, and not lines. The dark of a seam and the light of an edge come from the height. A test switches the height off and fails if a seam is still darker than what is beside it.
-- Use only add, subtract, multiply, divide, `Math.sqrt` and the angles in `src/lego/portableAngles.ts`. Functions such as `Math.sin` can give another last digit on another computer.
+- Use no `Math.sin`, `Math.cos`, `Math.pow` or other function of that kind, because the last digit can differ on another computer. `src/lego/portableAngles.ts` has angles that do not. `Math.sqrt`, `Math.min`, `Math.floor` and the like are safe.
 - Text is single letters, digits, arrows and chevrons, so that nothing needs translation.
 - A panel made with `tiled` repeats from left to right. Draw what lies on its left end on its right end too.
 
 ## Add a panel
 
-1. Draw it in `panels.ts`.
+1. Draw it in `panels.ts`, or in `resourcePanels.ts` for metal spots and vents. Letters are in `letters.ts`.
 2. Give it a place at the end of the list in `layout.json`, inside the free part. Leave 4 elmos to every other panel, and use even numbers. Then take that place out of `free`.
 3. Run `bun run indoor:sheet --update` and look at the pictures at full size and at an eighth of it.
 4. To see it on a piece, run `bun run indoor:sheet --kit` and draw one of the mockups, as `scripts/indoor-kit/README.md` says.

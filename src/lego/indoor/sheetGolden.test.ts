@@ -27,7 +27,7 @@ import { MAT, STYLE_NAMES, type StyleName, styleOf } from "./styles";
 
 const HASHES = readFileSync(join(__dirname, "fixtures/hashes.txt"), "utf8")
   .trim()
-  .split("\n");
+  .split(/\r?\n/);
 const SHIPPED = join(__dirname, "../../../src-tauri/legoparts/packs/indoor");
 const MILITARY = styleOf("military");
 
