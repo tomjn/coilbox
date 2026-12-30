@@ -5,7 +5,6 @@ import {
   Bone,
   ChevronDown,
   ChevronRight,
-  ChevronUp,
   Copy,
   Crosshair,
   Dices,
@@ -13,8 +12,6 @@ import {
   FlipHorizontal2,
   FlipVertical2,
   ImageIcon,
-  Maximize2,
-  Minimize2,
   Palette,
   PanelRightClose,
   PanelRightOpen,
@@ -118,6 +115,7 @@ import { importScript, importSummary } from "../importScript";
 import { inferRoles, type RoleFindings } from "../inferRoles";
 import { useInventoryView } from "../inventory";
 import { withLimits } from "../jointLimits";
+import { libraryRefusal } from "../libraries";
 import {
   addMeshes,
   clearUnusedMeshes,
@@ -192,7 +190,7 @@ import { checkOverlap, overlapProblems } from "../overlap";
 import {
   type LegoPartInfo,
   type LoadedPack,
-  loadPack,
+  loadPackFor,
   partUnit,
   projectPackProblems,
 } from "../pack";
@@ -302,7 +300,7 @@ import { GamePanel } from "./components/GamePanel";
 import { GameUnitBrowser } from "./components/GameUnitBrowser";
 import { createHoverStore } from "./components/hoverStore";
 import { ImportDrawer } from "./components/ImportDrawer";
-import { InventoryFilters, InventoryGrids } from "./components/Inventory";
+import { InventoryGrids } from "./components/Inventory";
 import { JoinedTo } from "./components/JoinedTo";
 import { JointLimitFields } from "./components/JointLimitFields";
 import { LoadoutPicker } from "./components/LoadoutPicker";
@@ -329,6 +327,7 @@ import { SetPanel } from "./components/SetPanel";
 import { ShapeFields } from "./components/ShapeFields";
 import { SmoothingAngleField } from "./components/SmoothingAngleField";
 import { SplitPiece } from "./components/SplitPiece";
+import { StripHeader } from "./components/StripHeader";
 import { StripResizer } from "./components/StripResizer";
 import { SwapModuleDrawer } from "./components/SwapModuleDrawer";
 import { SwapPartDrawer } from "./components/SwapPartDrawer";
@@ -504,7 +503,7 @@ function Builder({ id }: { id: string | undefined }) {
   );
   // The built in modules first, then the user's own.
   const compounds = useModules(pack);
-  const moduleFiles = useModuleFiles(pack, compounds);
+  const moduleFiles = useModuleFiles(compounds);
   const moduleNames = useMemo(
     () => new Map(compounds.map((module) => [module.id, module.name])),
     [compounds],
@@ -812,9 +811,20 @@ function Builder({ id }: { id: string | undefined }) {
   const { queueTwin, place } = symmetry;
   const inventoryView = useInventoryView(pack, compounds);
 
+  // The library the unit was built from, so not before the unit has been read.
+  // An open unit keeps the one it has until the next has loaded.
+  const packId = draft?.packId;
   useEffect(() => {
-    loadPack().then(setPack, () => setPackFailed(true));
-  }, []);
+    if (packId === undefined) return;
+    let live = true;
+    loadPackFor({ packId }).then(
+      (loaded) => live && setPack(loaded),
+      () => live && setPackFailed(true),
+    );
+    return () => {
+      live = false;
+    };
+  }, [packId]);
 
   const moduleOffers = useMemo(
     () =>
@@ -1079,7 +1089,7 @@ function Builder({ id }: { id: string | undefined }) {
    * part to hover yet, adds it to the selected piece straight away.
    */
   function startPlacingModule(module: LegoProject, now: boolean) {
-    if (refuseLifted(module)) return;
+    if (refuseModule(module)) return;
     setPlacingAnchor(false);
     // A module's meshes go into the unit first, so it has faces to join by and
     // a ghost to draw, like any module.
@@ -1270,7 +1280,11 @@ function Builder({ id }: { id: string | undefined }) {
     start: (item) => {
       if (!draft || !pack) return false;
       // A refused module is left to the click that follows, which says why.
-      if (item.kind === "module" && liftedModuleRefusal(draft, item.module))
+      if (
+        item.kind === "module" &&
+        (liftedModuleRefusal(draft, item.module) ??
+          libraryRefusal(pack, item.module))
+      )
         return false;
       if (item.kind === "shape" && !newShape(draft, item.shape, pack))
         return false;
@@ -1401,7 +1415,9 @@ function Builder({ id }: { id: string | undefined }) {
   /** The build arm module: arm, nozzle and nano point with their presets. */
   function addArm() {
     if (!draft || !pack) return;
-    const parts = pickArmParts(pack.parts);
+    // Both picks go by names and sizes, which in another library are something
+    // else's.
+    const parts = pack.library.later ? null : pickArmParts(pack.parts);
     if (!parts) {
       void notify({
         title: t`Could not add a build arm`,
@@ -1425,7 +1441,7 @@ function Builder({ id }: { id: string | undefined }) {
   /** The weapon module: turret, barrel and flare with their presets. */
   function addWeapon() {
     if (!draft || !pack) return;
-    const parts = pickWeaponParts(pack.parts);
+    const parts = pack.library.later ? null : pickWeaponParts(pack.parts);
     if (!parts) {
       void notify({
         title: t`Could not add a weapon`,
@@ -1579,14 +1595,18 @@ function Builder({ id }: { id: string | undefined }) {
   }
 
   /**
-   * Whether a module holding pieces lifted from a game has to stay out of this
-   * unit, saying why when it does. See `liftedModuleRefusal`.
+   * Whether a module has to stay out of this unit, saying why when it does: it
+   * holds pieces lifted from a game, or it is made of another library's parts.
+   * See `liftedModuleRefusal` and `libraryRefusal`.
    */
-  function refuseLifted(
+  function refuseModule(
     module: LegoProject,
     title = t`Add compound part`,
   ): boolean {
-    const refused = draft ? liftedModuleRefusal(draft, module) : null;
+    const refused =
+      draft && pack
+        ? (liftedModuleRefusal(draft, module) ?? libraryRefusal(pack, module))
+        : null;
     if (refused) void notify({ title, body: refused, level: "warning" });
     return refused !== null;
   }
@@ -1877,7 +1897,7 @@ function Builder({ id }: { id: string | undefined }) {
     title = t`Swap compound part`,
   ) {
     setSwappingModule(false);
-    if (!draft || !pack || refuseLifted(module, title)) return;
+    if (!draft || !pack || refuseModule(module, title)) return;
     if (holdsMeshes(module)) {
       void takeInLifted(module, title).then((placed) => {
         const now = docRef.current.project;
@@ -2154,8 +2174,9 @@ function Builder({ id }: { id: string | undefined }) {
       return;
     }
 
-    const knownPartIds = new Set(pack.parts.map((part) => part.id));
-    const result = parseClipboardPiece(text, knownPartIds);
+    // The unit's own library, because a piece from another is refused below.
+    const known = new Set(pack.byId.keys());
+    const result = parseClipboardPiece(text, known);
     if (!result.ok) {
       void notify({
         title: t`Couldn't paste`,
@@ -2165,9 +2186,9 @@ function Builder({ id }: { id: string | undefined }) {
       return;
     }
     // Pasting is the other way pieces lifted from a game get into a unit, so it
-    // meets the same refusal as adding the module from the inventory.
+    // meets the same refusals as adding the module from the inventory.
     const pasted = pastedForUnit(result.piece, draft.id);
-    if (refuseLifted(pasted, t`Couldn't paste`)) return;
+    if (refuseModule(pasted, t`Couldn't paste`)) return;
     try {
       const raw = await pasteIntoUnit(
         draft.id,
@@ -3460,129 +3481,28 @@ function Builder({ id }: { id: string | undefined }) {
                 />
               ) : null}
 
-              <div className="flex items-center gap-2 px-2 py-1">
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  onClick={() => {
-                    setStripOpen(!stripOpen);
-                    // Reopening to a drawer still covering the whole window
-                    // would read as the model having gone missing.
-                    setStripFull(false);
-                  }}
-                  aria-expanded={stripOpen}
-                  aria-label={
-                    stripOpen
-                      ? effectiveStrip === "script"
-                        ? t`Hide the script`
-                        : effectiveStrip === "timeline"
-                          ? t`Hide the timeline`
-                          : t`Hide the parts`
-                      : effectiveStrip === "script"
-                        ? t`Show the script`
-                        : effectiveStrip === "timeline"
-                          ? t`Show the timeline`
-                          : t`Show the parts`
-                  }
-                >
-                  {stripOpen ? (
-                    <ChevronDown size={16} />
-                  ) : (
-                    <ChevronUp size={16} />
-                  )}
-                </Button>
-
-                <ButtonGroup>
-                  {imported ? null : (
-                    <Button
-                      size="sm"
-                      variant={strip === "inventory" ? "default" : "outline"}
-                      onClick={() => {
-                        setStrip("inventory");
-                        setStripOpen(true);
-                      }}
-                      aria-pressed={strip === "inventory"}
-                    >
-                      <Trans>Inventory</Trans>
-                    </Button>
-                  )}
-                  <Button
-                    size="sm"
-                    variant={
-                      effectiveStrip === "script" ? "default" : "outline"
-                    }
-                    onClick={() => {
-                      setStrip("script");
-                      setStripOpen(true);
-                    }}
-                    aria-pressed={effectiveStrip === "script"}
-                  >
-                    <Trans>Script</Trans>
-                  </Button>
-                  <TooltipProvider delayDuration={300}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <TipButton
-                          size="sm"
-                          variant={
-                            effectiveStrip === "timeline"
-                              ? "default"
-                              : "outline"
-                          }
-                          disabled={timelineOff}
-                          onClick={() => {
-                            setStrip("timeline");
-                            setStripOpen(true);
-                          }}
-                          aria-pressed={effectiveStrip === "timeline"}
-                        >
-                          <Trans>Timeline</Trans>
-                        </TipButton>
-                      </TooltipTrigger>
-                      {timelineOff ? (
-                        <TooltipContent side="top">
-                          <Trans>
-                            This unit runs its own script, so it has no actions
-                            to show. Its motion is in the Script tab.
-                          </Trans>
-                        </TooltipContent>
-                      ) : null}
-                    </Tooltip>
-                  </TooltipProvider>
-                </ButtonGroup>
-
-                {stripOpen && effectiveStrip === "inventory" && pack ? (
-                  <InventoryFilters
-                    onLoadModuleFile={moduleFiles.loadFile}
-                    view={inventoryView}
-                    pack={pack}
-                    compounds={compounds}
-                    showGameUnits
-                    className="flex-1"
-                  />
-                ) : null}
-
-                {stripOpen ? (
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="ml-auto"
-                    onClick={() => setStripFull(!stripFull)}
-                    aria-pressed={stripFull}
-                    aria-label={
-                      stripFull
-                        ? t`Bring the model back`
-                        : t`Fill the window with this panel`
-                    }
-                  >
-                    {stripFull ? (
-                      <Minimize2 size={16} />
-                    ) : (
-                      <Maximize2 size={16} />
-                    )}
-                  </Button>
-                ) : null}
-              </div>
+              <StripHeader
+                tab={effectiveStrip}
+                onTab={(tab) => {
+                  setStrip(tab);
+                  setStripOpen(true);
+                }}
+                hasInventory={!imported}
+                timelineOff={timelineOff}
+                open={stripOpen}
+                onToggleOpen={() => {
+                  setStripOpen(!stripOpen);
+                  // Reopening to a drawer still covering the whole window
+                  // would read as the model having gone missing.
+                  setStripFull(false);
+                }}
+                full={stripFull}
+                onToggleFull={() => setStripFull(!stripFull)}
+                view={inventoryView}
+                pack={pack}
+                compounds={compounds}
+                onLoadModuleFile={moduleFiles.loadFile}
+              />
 
               {/* Flex, not block: the picker sizes itself with flex-1 and its contents
                 are absolutely positioned, so in a block parent it collapses to

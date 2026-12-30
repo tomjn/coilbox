@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LoadedPack } from "../../pack";
 import {
   type LegoShape,
+  type ShapeSwatch,
   setShapeRoundPanels,
   setShapeSwatches,
 } from "../../shapes";
@@ -25,15 +26,24 @@ const tube: LegoShape = {
 
 const onChange = vi.fn();
 
+const SWATCHES: ShapeSwatch[] = ["grey", "green", "tan"].map((id) => ({
+  id,
+  uv: { min: [0.1, 0.1], max: [0.2, 0.2] },
+  tile: 1.5,
+}));
+
 const pack = {
   manifest: {
+    swatches: SWATCHES,
     categories: [
       { id: "grey", label: "Grey" },
       { id: "green", label: "Team colour" },
       { id: "tan", label: "Tan" },
     ],
   },
-  library: { atlases: [{ tex1: "atlas.png", folder: null }] },
+  library: {
+    atlases: [{ tex1: "atlas.png", file: { name: "atlas.png", folder: null } }],
+  },
 } as unknown as LoadedPack;
 
 beforeEach(() => onChange.mockReset());
@@ -224,13 +234,7 @@ describe("ShapeFields for a sphere (#3330)", () => {
 
 describe("ShapeFields round panel (#4398)", () => {
   beforeEach(() => {
-    setShapeSwatches(
-      ["grey", "green", "tan"].map((id) => ({
-        id,
-        uv: { min: [0.1, 0.1], max: [0.2, 0.2] },
-        tile: 1.5,
-      })),
-    );
+    setShapeSwatches(SWATCHES);
     setShapeRoundPanels([
       { id: "grey", centre: [0.5, 0.5], radius: 0.03 },
       { id: "green", centre: [0.2, 0.5], radius: 0.03 },
@@ -320,13 +324,7 @@ describe("ShapeFields round panel (#4398)", () => {
 
 describe("ShapeFields colourway (#4423)", () => {
   beforeEach(() => {
-    setShapeSwatches(
-      ["grey", "green", "tan"].map((id) => ({
-        id,
-        uv: { min: [0.1, 0.1], max: [0.2, 0.2] },
-        tile: 1.5,
-      })),
-    );
+    setShapeSwatches(SWATCHES);
   });
   afterEach(() => setShapeSwatches([]));
 
@@ -378,10 +376,11 @@ describe("ShapeFields colourway (#4423)", () => {
   });
 
   it("is not offered when the pack lists one swatch", () => {
-    setShapeSwatches([
-      { id: "grey", uv: { min: [0.1, 0.1], max: [0.2, 0.2] }, tile: 1.5 },
-    ]);
-    render(<ShapeFields shape={tube} pack={pack} onChange={onChange} />);
+    const one = {
+      ...pack,
+      manifest: { ...pack.manifest, swatches: SWATCHES.slice(0, 1) },
+    };
+    render(<ShapeFields shape={tube} pack={one} onChange={onChange} />);
     expect(screen.queryByRole("button", { name: "Grey" })).toBeNull();
   });
 });

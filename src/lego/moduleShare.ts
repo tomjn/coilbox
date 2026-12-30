@@ -33,6 +33,7 @@ import {
   readContainer,
   tryEncodeContainerCode,
 } from "@/container/container";
+import { type KnownParts, piecesMissingParts } from "./libraries";
 import {
   type LegoPiece,
   type LegoProject,
@@ -247,12 +248,13 @@ function sharedTextures(
 /**
  * Read a shared module code. A module holding game geometry, or meshes with no
  * record of being the maker's own, is refused here too, so a code from
- * anywhere cannot carry a lifted piece into a unit. `knownPartIds` is the
- * loaded pack's, to list pieces whose part it lacks.
+ * anywhere cannot carry a lifted piece into a unit. `knownParts`
+ * gives the parts of the library it was made of, to list pieces whose part that
+ * lacks.
  */
 export function readSharedModule(
   code: string,
-  knownPartIds: ReadonlySet<string>,
+  knownParts: KnownParts,
 ): SharedModule {
   const value = decodeContainerText(code);
   let held = false;
@@ -297,9 +299,7 @@ export function readSharedModule(
     };
   }
   const project = read.payload;
-  const missingParts = project.pieces
-    .filter((piece) => piece.partId !== null && !knownPartIds.has(piece.partId))
-    .map((piece) => piece.name);
+  const missingParts = piecesMissingParts(project, knownParts);
   return {
     ok: true,
     project,
@@ -317,10 +317,10 @@ export function readSharedModule(
 export function sharedModuleToSave(
   code: string,
   existing: LegoProject[],
-  knownPartIds: ReadonlySet<string>,
+  knownParts: KnownParts,
   fresh: { id: string; now: string },
 ): SharedModule {
-  const read = readSharedModule(code, knownPartIds);
+  const read = readSharedModule(code, knownParts);
   if (!read.ok) return read;
   return {
     ...read,

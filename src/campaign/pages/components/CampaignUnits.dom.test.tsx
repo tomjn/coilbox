@@ -32,7 +32,7 @@ vi.mock("@/lego/projects", () => ({
 vi.mock("@/workshop/project", () => ({
   useModProjects: () => ({ projects: [] }),
 }));
-vi.mock("@/lego/pack", () => ({ loadPack: async () => ({}) }));
+vi.mock("@/lego/pack", () => ({ loadPackFor: async () => ({}) }));
 vi.mock("@/lego/rawGeometry", () => ({
   loadRawGeometryIfAny: async () => null,
 }));

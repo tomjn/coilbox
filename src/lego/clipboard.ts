@@ -19,6 +19,7 @@
  */
 
 import { t } from "@lingui/core/macro";
+import { type KnownParts, piecesMissingParts } from "./libraries";
 import { markLifted } from "./liftPiece";
 import {
   LEGO_SCHEMA_VERSION,
@@ -71,7 +72,7 @@ export interface ClipboardPiece {
   /** The unit the pieces were copied from, when the payload says. */
   sourceUnitId?: string;
   /**
-   * Names of pieces whose part is not in the pack that is currently loaded.
+   * Names of pieces whose part no installed pack has.
    * They still paste in: the hierarchy and names are real work even without
    * geometry to show for them, and an unresolved `partId` is already how a
    * missing part is drawn everywhere else. Reported rather than dropped, so
@@ -90,13 +91,13 @@ export type ParsedClipboard =
  * Parse and validate clipboard text as a pasted piece.
  *
  * Rejects text that is not JSON, JSON that is not one of ours, and a payload
- * whose inner document does not parse as a lego project at all. `knownPartIds`
- * is the currently loaded pack's part ids, used only to report which pieces,
- * if any, name a part that pack does not have.
+ * whose inner document does not parse as a lego project at all. `knownParts`
+ * gives the part ids of the library the payload was made of, used only to
+ * report which pieces, if any, name a part it does not have.
  */
 export function parseClipboardPiece(
   text: string,
-  knownPartIds: ReadonlySet<string>,
+  knownParts: KnownParts,
 ): ParsedClipboard {
   let data: unknown;
   try {
@@ -127,9 +128,7 @@ export function parseClipboardPiece(
     };
   }
 
-  const missingParts = project.pieces
-    .filter((piece) => piece.partId !== null && !knownPartIds.has(piece.partId))
-    .map((piece) => piece.name);
+  const missingParts = piecesMissingParts(project, knownParts);
 
   const sourceUnitId =
     typeof envelope.sourceUnitId === "string" && envelope.sourceUnitId

@@ -29,7 +29,6 @@ import {
   SPHERE_BOWL,
   SPHERE_DOME,
   SPHERE_WHOLE,
-  shapeSwatches,
   swatchOf,
 } from "../../shapes";
 import {
@@ -70,7 +69,7 @@ export function ShapeFields({
 }
 
 /**
- * The swatches the base pack lists, as the part detail panel's colourway
+ * The swatches the unit's library lists, as the part detail panel's colourway
  * switch draws them (#4423). Nothing is shown when the pack lists fewer than
  * two, as there is nothing to choose between.
  */
@@ -81,7 +80,7 @@ function ShapeColourway({
 }: Props & { pack: LoadedPack }) {
   const { t } = useLingui();
   const colours = useColourwayColours(pack);
-  const swatches = shapeSwatches();
+  const swatches = pack.manifest.swatches ?? [];
   if (swatches.length < 2) return null;
   const current = swatchOf(shape)?.id;
   return (

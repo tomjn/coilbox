@@ -4060,6 +4060,8 @@ export interface FeatureType {
   reclaimable: boolean;
   /** Whether it blocks units and building. */
   blocking: boolean;
+  /** Whether it is a geothermal vent. Absent when it is not. */
+  geoThermal?: boolean;
 }
 
 /**

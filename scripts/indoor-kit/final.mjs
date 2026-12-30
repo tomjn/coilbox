@@ -16,6 +16,13 @@ const SHOTS = [
   ["09-kit", "shot=kit", 2560, 1700, "data/stats-kit.json"],
   ["10-sheet", "shot=sheet", 1920, 1250],
   ["11-engine", "shot=engine", 1920, 1080],
+  ["12-mining-hall", "shot=mining-hall", 1920, 1080],
+  ["13-mining-hall-far", "shot=mining-hall-far", 1920, 1080],
+  ["14-resource-sizes", "shot=resource-sizes", 1920, 1080],
+  ["15-resource-upgrade", "shot=resource-upgrade", 1920, 1080],
+  ["16-resource-styles", "shot=resource-styles", 1920, 1080],
+  ["17-resource-amounts", "shot=resource-amounts", 1920, 1080],
+  ["18-resource-pieces", "shot=resource-pieces", 460, 400],
 ];
 const want = process.argv.slice(2);
 try {

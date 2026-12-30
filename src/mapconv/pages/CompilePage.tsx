@@ -335,6 +335,7 @@ import { useImportFloor } from "../useImportFloor";
 import { useLandformPaint } from "../useLandformPaint";
 import { useMakeSymmetric } from "../useMakeSymmetric";
 import { useMapDoc } from "../useMapDoc";
+import { useMapFileProblems } from "../useMapFileProblems";
 import { useMapResize } from "../useMapResize";
 import { useMaterials } from "../useMaterials";
 import { MIRROR_SETTING, MirrorProvider } from "../useMirror";
@@ -344,7 +345,6 @@ import { useProjectTiles } from "../useProjectTiles";
 import { useShore } from "../useShore";
 import { hasAny, useStrokes } from "../useStrokes";
 import { useTileGround, useTileHeightFile } from "../useTileGround";
-import { useWrongGround } from "../useWrongGround";
 import { shownWorld, type World, worldOf } from "../worlds";
 import {
   type AdvancedCompileOpts,
@@ -712,8 +712,11 @@ export default function CompilePage() {
   // The folder and name the compile used, kept apart from the form, which stays
   // editable. The mapinfo.lua written afterwards describes this compile.
   const [result, setResult] = useState<Compiled | null>(null);
-  // What `result` was compiled from, so Test play knows when to compile again.
-  const compiledFrom = useRef<string | null>(null);
+  // What `result` was compiled from, and whether its vents were left for Lua, so Test play
+  // knows when to compile again.
+  const compiledFrom = useRef<{ inputs: string; ventsLeft: boolean } | null>(
+    null,
+  );
   // The features that the last compile left for Lua, with the map file holding the rest.
   // `wrote` says that one since the page opened left some, which undo does not take back.
   const besideFile = useRef<{
@@ -1027,8 +1030,8 @@ export default function CompilePage() {
    * files cannot be looked at.
    */
   async function compileInputs(
-    ground = placedGround(),
-    split?: FeatureSplit | null,
+    ground: ReturnType<typeof placedGround>,
+    split: FeatureSplit | null,
   ): Promise<string | null> {
     const opts = buildOpts();
     const { ventMark, tiles, patches, materials, tileLook } = ground;
@@ -1062,7 +1065,8 @@ export default function CompilePage() {
     ].filter((p): p is string => !!p);
     try {
       const { stamps } = await mcFileStamps({ paths });
-      const placed = split === undefined ? await featureSplit() : split;
+      // The compile itself can change whether LuaGaia runs.
+      const placed = split && { ...split, runsGaia: undefined };
       const metalPlaced = drawnMetal ? metalCells(drawnMetal.grid) : null;
       return JSON.stringify([
         opts,
@@ -1087,7 +1091,12 @@ export default function CompilePage() {
   /** The last compile, or null when a new one would not give the same map. */
   async function upToDate(): Promise<Compiled | null> {
     if (!result || compiledFrom.current === null) return null;
-    if ((await compileInputs()) !== compiledFrom.current) return null;
+    const { inputs, ventsLeft } = compiledFrom.current;
+    const split = await featureSplit();
+    if ((await compileInputs(placedGround(), split)) !== inputs) return null;
+    // Lua that was added or deleted since.
+    if (split && split.vents.length > 0 && split.runsGaia !== ventsLeft)
+      return null;
     const { stamps } = await mcFileStamps({ paths: [result.smfPath] });
     return stamps[0] ? result : null;
   }
@@ -1367,6 +1376,13 @@ export default function CompilePage() {
         tileLook: ground.tileLook,
         tileFeatures: ground.tileFeatures,
         rooms: ground.rooms,
+        withoutVents:
+          split && split.vents.length > 0
+            ? {
+                folder: docFolder,
+                features: split.inFile.filter((f) => !split.vents.includes(f)),
+              }
+            : undefined,
         outDir,
         runId: job.id,
         onLog,
@@ -1375,7 +1391,8 @@ export default function CompilePage() {
       // The rows are filled before the result shows, so Write mapinfo.lua is
       // never pressed while they still describe an earlier folder.
       await loadTeams(outDir);
-      const withLua = split?.withLua ?? [];
+      const ventsLeft = res.ventsLeft === true;
+      const withLua = (ventsLeft ? split?.vents : split?.withLua) ?? [];
       besideFile.current = {
         outDir,
         features: withLua,
@@ -1408,7 +1425,7 @@ export default function CompilePage() {
       };
       setResult(compiled);
       if (home === "") setHome(outDir);
-      compiledFrom.current = inputs;
+      compiledFrom.current = inputs === null ? null : { inputs, ventsLeft };
       // Record (or refresh) this map as a project, remembering its compile
       // options and the lobby picture that was written beside the map.
       // A new project compiles into a folder inside its own, so it is found
@@ -4517,8 +4534,14 @@ export default function CompilePage() {
     extractorRadius,
   });
   useEffect(() => setSpotFaults(foundFaults), [foundFaults]);
-  const wrongGround = useWrongGround({
-    features: featureWay === "smf" ? allFeatures : null,
+  const mapFileProblems = useMapFileProblems({
+    features:
+      featureWay === "smf"
+        ? allFeatures
+        : featuresFromDoc === false
+          ? features.inFeaturesFile
+          : undefined,
+    own: featuresFromDoc === false,
     outDir,
     folder: docFolder,
     readTypes: features.readTypes,
@@ -4549,7 +4572,7 @@ export default function CompilePage() {
           },
         ]
       : []),
-    ...(wrongGround ? [wrongGround] : []),
+    ...mapFileProblems,
     ...problems,
   ];
   const releaseBlocked = found.some((p) => p.level === "error");
@@ -5825,9 +5848,7 @@ export default function CompilePage() {
                           {featureWay === "lua" ? (
                             <Trans>Wrote the features as Lua</Trans>
                           ) : (
-                            <Trans>
-                              Wrote the features that are turned sideways as Lua
-                            </Trans>
+                            <Trans>Wrote some of the features as Lua</Trans>
                           )}
                         </p>
                       )}

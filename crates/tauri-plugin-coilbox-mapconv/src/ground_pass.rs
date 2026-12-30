@@ -260,11 +260,12 @@ pub(crate) fn apply(
     let again = last.map_or(all.clone(), |last| changed(&rows, &last.rows));
 
     let alpha = layers.iter().any(|layer| layer.needs_alpha());
-    let read = |path: &Path, of: fn(DynamicImage) -> Ground<'static>| -> Result<Ground, String> {
-        cancel.check()?;
-        let ground = of(crate::open_image(path).map_err(|e| unread(path, e))?);
-        Ok(if alpha { ground.with_alpha() } else { ground })
-    };
+    let read =
+        |path: &Path, of: fn(image::DynamicImage) -> Ground<'static>| -> Result<Ground, String> {
+            cancel.check()?;
+            let ground = of(crate::open_image(path).map_err(|e| unread(path, e))?);
+            Ok(if alpha { ground.with_alpha() } else { ground })
+        };
     let print = |ground: &Ground| {
         let prints = prints.then(|| mip_levels::prints(ground, cancel));
         prints.transpose()

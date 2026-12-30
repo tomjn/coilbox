@@ -1,36 +1,29 @@
 // One function per picture. render.html?shot=<name> runs one. final.mjs lists the names and sizes.
 import * as THREE from "three";
 import { LAYOUTS } from "./layouts.js";
+import { label, stage } from "./page.js";
 import { Batch } from "./parts.js";
 import { PIECES, PROFS } from "./pieces.js";
+import { RESOURCE_SHOTS } from "./resource-shots.js";
 import {
   addUnits,
+  backdrop,
   buildWorld,
   featureMaterial,
   fxMaterial,
   lightScene,
   loadKit,
   loadSheet,
+  loadTex,
   makeEnv,
   makeRenderer,
   piece,
   render,
-  spaceBackdrop,
 } from "./scene.js";
 import { STYLES } from "./styles.mjs";
 import { CELL } from "./world.js";
 
-const stage = () => document.getElementById("stage");
 const Q = new URLSearchParams(location.search);
-function label(text, x, y, cls = "") {
-  const d = document.createElement("div");
-  d.className = `label ${cls}`;
-  d.style.left = `${x}px`;
-  d.style.top = `${y}px`;
-  d.innerHTML = text;
-  stage().appendChild(d);
-  return d;
-}
 const setStage = (w, h) => {
   stage().style.width = `${w}px`;
   stage().style.height = `${h}px`;
@@ -71,23 +64,7 @@ async function view(o) {
   const scene = new THREE.Scene();
   scene.add(world.group);
   lightScene(scene, renderer, world, o.light || {});
-  const sc = world.style.scene;
-  if (sc.void === "space") scene.background = spaceBackdrop(w, h);
-  else {
-    const c = document.createElement("canvas");
-    c.width = 4;
-    c.height = 256;
-    const x = c.getContext("2d"),
-      g = x.createLinearGradient(0, 0, 0, 256),
-      col = new THREE.Color(world.style.ground.deep);
-    g.addColorStop(0, `#${col.clone().multiplyScalar(0.35).getHexString()}`);
-    g.addColorStop(0.45, `#${col.clone().multiplyScalar(1.15).getHexString()}`);
-    g.addColorStop(1, `#${col.getHexString()}`);
-    x.fillStyle = g;
-    x.fillRect(0, 0, 4, 256);
-    scene.background = new THREE.CanvasTexture(c);
-    scene.background.colorSpace = THREE.SRGBColorSpace;
-  }
+  scene.background = backdrop(world.style, w, h);
   if (o.units !== false)
     addUnits(scene, o.units || LAYOUTS[o.layout].units || []);
   const cam = new THREE.PerspectiveCamera(o.fov || 35, w / h, 20, 30000);
@@ -109,6 +86,7 @@ async function view(o) {
 const num = (k, d) => Number(Q.get(k) || d);
 
 const SHOTS = {
+  ...RESOURCE_SHOTS,
   async flagship() {
     const w = await view({
       layout: "flagship",
@@ -443,73 +421,44 @@ const SHOTS = {
     const W = 1920,
       H = 1250;
     setStage(W, H);
-    const load = (u) =>
-      new Promise((res) => {
-        const i = new Image();
-        i.onload = () => res(i);
-        i.src = u;
-      });
-    const put = (img, x, y, s, fn) => {
+    const S = 600,
+      style = Q.get("style") || "military";
+    // Drawn with WebGL, because a 2D canvas makes the colour black where its alpha is 0.
+    const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true }),
+      camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1),
+      material = new THREE.ShaderMaterial({
+        uniforms: { map: { value: null }, only: { value: -1 } },
+        vertexShader:
+          "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+        fragmentShader:
+          "uniform sampler2D map; uniform int only; varying vec2 vUv; void main(){ vec4 t = texture2D(map, vUv); gl_FragColor = vec4(only < 0 ? t.rgb : vec3(t[only]), 1.0); }",
+      }),
+      scene = new THREE.Scene();
+    scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
+    renderer.setSize(S, S);
+    // only: the channel to show as grey, or -1 for all
+    const put = (map, x, y, text, only = -1) => {
+      material.uniforms.map.value = map;
+      material.uniforms.only.value = only;
+      renderer.render(scene, camera);
       const c = document.createElement("canvas");
-      c.width = s;
-      c.height = s;
+      c.width = c.height = S;
       c.style.left = `${x}px`;
       c.style.top = `${y}px`;
-      const g = c.getContext("2d");
-      g.drawImage(img, 0, 0, s, s);
-      if (fn) {
-        const d = g.getImageData(0, 0, s, s);
-        fn(d.data);
-        g.putImageData(d, 0, 0);
-      }
+      c.getContext("2d").drawImage(renderer.domElement, 0, 0);
       stage().appendChild(c);
-      return g;
+      label(text, x + 4, y + 4);
     };
-    const S = 600,
-      mat = await load("data/sheet-flagship-mat.png"),
-      colImg = await load("data/sheet-flagship-color.png");
-    put(colImg, 10, 40, S);
-    label("Colour (texture 1), flagship", 14, 44);
-    put(await load("data/sheet-normal.png"), 620, 40, S);
-    label("Normal map, shared by every style", 624, 44);
-    put(mat, 1230, 40, S, (d) => {
-      for (let k = 0; k < d.length; k += 4) {
-        const g = d[k + 1];
-        d[k] = g;
-        d[k + 1] = g;
-      }
-    });
+    const { mat, normal } = await loadSheet(style),
+      color = await loadTex(`data/indoor-${style}.png`);
+    put(color, 10, 40, `Colour, ${STYLES[style].label}`);
+    put(normal, 620, 40, "Normal map, shared by every style");
+    put(color, 1230, 40, "Team colour: the alpha of the colour", 3);
+    put(mat, 10, 646, "Glow: red of the second texture", 0);
+    put(mat, 620, 646, "Metal: green", 1);
+    put(mat, 1230, 646, "Roughness: blue. Black is a mirror", 2);
     label(
-      "Reflection (texture 2 green) as yellow, gloss (blue) as blue",
-      1234,
-      44,
-    );
-    const G = 580,
-      cg = document.createElement("canvas");
-    cg.width = G;
-    cg.height = G;
-    const cx = cg.getContext("2d");
-    cx.drawImage(colImg, 0, 0, G, G);
-    const cd = cx.getImageData(0, 0, G, G).data;
-    put(mat, 10, 650, G, (d) => {
-      for (let k = 0; k < d.length; k += 4) {
-        const r = d[k] / 255;
-        d[k] = cd[k] * r;
-        d[k + 1] = cd[k + 1] * r;
-        d[k + 2] = cd[k + 2] * r;
-      }
-    });
-    label("Glow (texture 2 red) times colour", 14, 654);
-    let x = 610;
-    for (const s of ["military", "research", "dim"]) {
-      put(await load(`data/sheet-${s}-color.png`), x, 650, 425);
-      label(`Colour, ${STYLES[s].label}`, x + 4, 654);
-      x += 435;
-    }
-    put(await load("data/sheet-height.png"), 610, 1085, 150);
-    label("Height, the one source", 770, 1095);
-    label(
-      "Interior sheet, 4096 x 4096, 4 pixels per elmo. Every map is derived from one height field, so they agree. No line is drawn in the colour.",
+      "Indoor sheet, 4096 x 4096, 4 pixels per elmo. Every picture comes from one height, so they agree. No line is drawn in the colour.",
       10,
       8,
       "big",

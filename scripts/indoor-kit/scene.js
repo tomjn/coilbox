@@ -10,11 +10,11 @@ import { buildGround, DEPTH, detailNormal } from "./ground.js";
 import { Batch, buildPiece, setPanels } from "./parts.js";
 import { MASS_H, PIECES, PROFS } from "./pieces.js";
 import { STYLES } from "./styles.mjs";
-import { UNIT_SIZES } from "./units.js";
+import { BUILDING_SIZES, UNIT_SIZES } from "./units.js";
 import { CELL, findChains, makeGrid, placeChains, ST } from "./world.js";
 
 const loader = new THREE.TextureLoader();
-const loadTex = (url, srgb) =>
+export const loadTex = (url, srgb) =>
   new Promise((res, rej) =>
     loader.load(
       url,
@@ -37,19 +37,47 @@ export async function loadKit() {
   }
   return panelsLoaded;
 }
+// The second texture brings its own smaller pictures, in one file: the largest on the left, the others in a column on its right.
+// WebGL would make them itself, but then the bumps that they lose would sparkle.
+const loadTex2 = async (style) => {
+  const image = async (url) =>
+    createImageBitmap(await (await fetch(url)).blob(), {
+      premultiplyAlpha: "none",
+      colorSpaceConversion: "none",
+    });
+  const full = await image(`data/indoor-${style}-tex2.png`),
+    small = await image(`data/indoor-${style}-tex2-mips.png`);
+  const part = (from, x, y, size) => {
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    c.getContext("2d").drawImage(from, x, y, size, size, 0, 0, size, size);
+    return c;
+  };
+  const t = new THREE.CanvasTexture(part(full, 0, 0, full.width));
+  t.mipmaps = [t.image];
+  for (let size = full.width / 2, y = 0; size >= 1; size /= 2) {
+    const first = size === small.height;
+    t.mipmaps.push(part(small, first ? 0 : small.height, y, size));
+    if (!first) y += size;
+  }
+  t.generateMipmaps = new URLSearchParams(location.search).get("mips") === "0";
+  if (t.generateMipmaps) t.mipmaps = [];
+  t.anisotropy = 8;
+  return t;
+};
 const sheetCache = {};
 export async function loadSheet(style) {
   if (!sheetCache[style])
     sheetCache[style] = {
-      color: await loadTex(`data/sheet-${style}-color.png`, true),
-      mat: await loadTex(`data/sheet-${style}-mat.png`),
-      normal: await loadTex("data/sheet-normal.png"),
+      color: await loadTex(`data/indoor-${style}.png`, true),
+      mat: await loadTex2(style),
+      normal: await loadTex("data/indoor-normal.png"),
     };
   return sheetCache[style];
 }
 export const piece = (name) => buildPiece(name, PIECES, PROFS);
 
-// Feature material. tex2 is read as the engine reads it: red glow, green reflection. Blue is gloss, for games with a PBR shader.
+// Feature material. tex2 is read as the engine reads it: red glow, green metal. Blue is roughness, for games with a PBR shader.
 export function featureMaterial(sheet, o = {}) {
   const pbr = o.pbr !== false;
   const m = new THREE.MeshStandardMaterial({
@@ -74,7 +102,7 @@ export function featureMaterial(sheet, o = {}) {
       )
       .replace(
         "#include <roughnessmap_fragment>",
-        "#include <roughnessmap_fragment>\nvec3 mt = texture2D(matTex, vMapUv).rgb; roughnessFactor = mix(0.6, clamp(1.0 - mt.b, 0.06, 1.0), pbr);",
+        "#include <roughnessmap_fragment>\nvec3 mt = texture2D(matTex, vMapUv).rgb; roughnessFactor = mix(0.6, clamp(mt.b, 0.06, 1.0), pbr);",
       )
       .replace(
         "#include <metalnessmap_fragment>",
@@ -229,7 +257,7 @@ export function makeEnv(renderer, kind) {
   return rt.texture;
 }
 // Our own backdrop for a ship in space: a dim dust band and stars.
-export function spaceBackdrop(w, h) {
+function spaceBackdrop(w, h) {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
@@ -262,6 +290,25 @@ export function spaceBackdrop(w, h) {
     x.arc(r() * w, r() * h, rad, 0, 6.3);
     x.fill();
   }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// What lies behind the map: space, or a haze in the colour of the style's depths.
+export function backdrop(style, w, h) {
+  if (style.scene.void === "space") return spaceBackdrop(w, h);
+  const c = document.createElement("canvas");
+  c.width = 4;
+  c.height = 256;
+  const x = c.getContext("2d"),
+    g = x.createLinearGradient(0, 0, 0, 256),
+    col = new THREE.Color(style.ground.deep);
+  g.addColorStop(0, `#${col.clone().multiplyScalar(0.35).getHexString()}`);
+  g.addColorStop(0.45, `#${col.clone().multiplyScalar(1.15).getHexString()}`);
+  g.addColorStop(1, `#${col.getHexString()}`);
+  x.fillStyle = g;
+  x.fillRect(0, 0, 4, 256);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -590,5 +637,46 @@ export function addUnits(scene, list) {
     m.castShadow = true;
     m.receiveShadow = true;
     scene.add(m);
+  }
+}
+
+// Plain shapes in place of buildings: a base, a band in the team colour and a round top. x and z are in elmos.
+export function addBuildings(scene, list) {
+  for (const b of list) {
+    const [w, h, d] = BUILDING_SIZES[b.name],
+      g = new THREE.Group();
+    const body = new THREE.MeshStandardMaterial({
+        color: "#59636e",
+        roughness: 0.6,
+        metalness: 0.3,
+        envMapIntensity: 0.4,
+      }),
+      band = new THREE.MeshStandardMaterial({
+        color: b.team || "#2f7dff",
+        roughness: 0.6,
+        metalness: 0.1,
+        envMapIntensity: 0.3,
+      });
+    const add = (geo, mat, y) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.y = y;
+      m.castShadow = true;
+      m.receiveShadow = true;
+      g.add(m);
+    };
+    add(new THREE.BoxGeometry(w, h * 0.3, d), body, h * 0.15);
+    add(new THREE.BoxGeometry(w * 0.76, h * 0.06, d * 0.76), band, h * 0.33);
+    add(
+      new THREE.CylinderGeometry(w * 0.26, w * 0.36, h * 0.44, 8),
+      body,
+      h * 0.58,
+    );
+    add(
+      new THREE.CylinderGeometry(w * 0.12, w * 0.2, h * 0.2, 8),
+      body,
+      h * 0.9,
+    );
+    g.position.set(b.x, 0, b.z);
+    scene.add(g);
   }
 }

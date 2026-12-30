@@ -1,69 +1,15 @@
-// Material ids of the sheet, and what each style makes of them. Shared by the sheet builder and the pictures.
-export const MAT = {
-  hull: 0,
-  face: 1,
-  trim: 2,
-  accent: 3,
-  recess: 4,
-  black: 5,
-  glass: 6,
-  hazard: 7,
-  light: 8,
-  energy: 9,
-  warn: 10,
-  inlay: 11,
-  bare: 12,
-  floorL: 13,
-  floorD: 14,
-  white: 15,
-  red: 16,
-  green: 17,
-};
+// The styles of the indoor maps. styles.json has the materials of the texture sheet, which src/lego/indoor/ draws.
+// What is here is for the pictures only: the ground, and the light.
+import sheet from "../../src/lego/indoor/styles.json" with { type: "json" };
+
 const h = (s) => [
   parseInt(s.slice(1, 3), 16),
   parseInt(s.slice(3, 5), 16),
   parseInt(s.slice(5, 7), 16),
 ];
-// name: [colour, reflect (tex2 green), gloss (tex2 blue), painted?]
-const mats = (t) => {
-  const out = [];
-  for (const [k, v] of Object.entries(t))
-    out[MAT[k]] = {
-      c: h(v[0]),
-      refl: v[1],
-      gloss: v[2],
-      paint: !!v[3],
-      glowK: v[4],
-    };
-  return out;
-};
 export const STYLES = {
   flagship: {
     label: "Flagship",
-    wear: 0,
-    grime: 0,
-    grimeC: [0, 0, 0],
-    edgeLight: 0.22,
-    mats: mats({
-      hull: ["#48423b", 0.6, 0.55],
-      face: ["#7b6442", 0.7, 0.6],
-      trim: ["#cfa650", 1, 0.8],
-      accent: ["#93703a", 0.9, 0.66],
-      recess: ["#211d1b", 0.3, 0.35],
-      black: ["#121214", 0.2, 0.4],
-      glass: ["#2a6fa8", 0.9, 0.92],
-      hazard: ["#eadfc4", 0.3, 0.6],
-      light: ["#fff1cf", 0, 0.5],
-      energy: ["#58f2e2", 0, 0.5],
-      warn: ["#ffc24a", 0, 0.5],
-      inlay: ["#1d4c9f", 0.75, 0.92],
-      bare: ["#dccb9c", 1, 0.8],
-      floorL: ["#c9ad72", 1, 0.72],
-      floorD: ["#4c3e30", 0.9, 0.7],
-      white: ["#efe6d0", 0.3, 0.6],
-      red: ["#ff4030", 0, 0.5],
-      green: ["#6dffb0", 0, 0.5],
-    }),
     ground: {
       floorL: ["#c7ab70", 1.0, 0.36],
       floorD: ["#54432f", 1.0, 0.4],
@@ -87,30 +33,6 @@ export const STYLES = {
   },
   military: {
     label: "Military base",
-    wear: 0.9,
-    grime: 0.28,
-    grimeC: [38, 33, 27],
-    edgeLight: 0.16,
-    mats: mats({
-      hull: ["#3d4247", 0.55, 0.45],
-      face: ["#5b6240", 0.18, 0.32, 1],
-      trim: ["#82888d", 0.8, 0.52],
-      accent: ["#8c7a52", 0.15, 0.3, 1],
-      recess: ["#1c1f22", 0.2, 0.3],
-      black: ["#101112", 0.15, 0.3],
-      glass: ["#1f5870", 0.9, 0.9],
-      hazard: ["#e2a616", 0.15, 0.4, 1],
-      light: ["#ffbb6a", 0, 0.5],
-      energy: ["#86d6ff", 0, 0.5],
-      warn: ["#ff8a1a", 0, 0.5],
-      inlay: ["#8e3b2a", 0.15, 0.4, 1],
-      bare: ["#b6babd", 0.95, 0.62],
-      floorL: ["#8b8d88", 0.35, 0.5],
-      floorD: ["#42474d", 0.6, 0.5],
-      white: ["#d9d6c8", 0.15, 0.4, 1],
-      red: ["#ff3020", 0, 0.5],
-      green: ["#5dff7a", 0, 0.5],
-    }),
     ground: {
       floorL: ["#a3a299", 0.15, 0.46],
       floorD: ["#596067", 0.65, 0.42],
@@ -136,30 +58,6 @@ export const STYLES = {
   },
   research: {
     label: "Research outpost",
-    wear: 0.05,
-    grime: 0,
-    grimeC: [0, 0, 0],
-    edgeLight: 0.2,
-    mats: mats({
-      hull: ["#3c4753", 0.6, 0.6],
-      face: ["#c9d1d8", 0.3, 0.72],
-      trim: ["#eef2f5", 0.4, 0.78],
-      accent: ["#8ea2b4", 0.55, 0.68],
-      recess: ["#222a33", 0.3, 0.4],
-      black: ["#0d1014", 0.2, 0.5],
-      glass: ["#2ba3be", 0.9, 0.95],
-      hazard: ["#ff8a3a", 0.2, 0.6, 1],
-      light: ["#e9fbff", 0, 0.5],
-      energy: ["#47f3ff", 0, 0.5],
-      warn: ["#ffb040", 0, 0.5],
-      inlay: ["#19bcd2", 0.7, 0.9],
-      bare: ["#dfe6ea", 0.9, 0.8],
-      floorL: ["#b9c2c9", 0.4, 0.75],
-      floorD: ["#2a3648", 0.7, 0.8],
-      white: ["#ffffff", 0.2, 0.7],
-      red: ["#ff3a6a", 0, 0.5],
-      green: ["#5dffc0", 0, 0.5],
-    }),
     ground: {
       floorL: ["#b4bec6", 0.3, 0.3],
       floorD: ["#2c394b", 0.7, 0.26],
@@ -184,30 +82,6 @@ export const STYLES = {
   },
   dim: {
     label: "Dim (lockdown)",
-    wear: 0.7,
-    grime: 0.6,
-    grimeC: [24, 18, 14],
-    edgeLight: 0.14,
-    mats: mats({
-      hull: ["#24282c", 0.5, 0.5],
-      face: ["#343a30", 0.15, 0.3, 1],
-      trim: ["#4c5053", 0.75, 0.55],
-      accent: ["#4c3c28", 0.15, 0.3, 1],
-      recess: ["#0e1012", 0.2, 0.3],
-      black: ["#060707", 0.15, 0.3],
-      glass: ["#0d222a", 0.9, 0.9, 0, 0.3],
-      hazard: ["#8c6c12", 0.15, 0.35, 1],
-      light: ["#ff5436", 0, 0.5, 0, 0.9],
-      energy: ["#35c8b4", 0, 0.5, 0, 0.55],
-      warn: ["#ff7a12", 0, 0.5],
-      inlay: ["#5c201b", 0.2, 0.5, 1],
-      bare: ["#8c867a", 0.9, 0.6],
-      floorL: ["#3c4145", 0.5, 0.8],
-      floorD: ["#181c20", 0.6, 0.9],
-      white: ["#8f8c82", 0.15, 0.4, 1],
-      red: ["#ff1f2d", 0, 0.5],
-      green: ["#2fd070", 0, 0.5, 0, 0.6],
-    }),
     ground: {
       floorL: ["#34393d", 0.5, 0.22],
       floorD: ["#15191d", 0.6, 0.12],
@@ -232,3 +106,12 @@ export const STYLES = {
     },
   },
 };
+// What the ground has in common with the sheet: how worn paint is, and the colours of painted markings.
+for (const [name, style] of Object.entries(STYLES)) {
+  const { wear, materials } = sheet[name];
+  style.wear = wear;
+  style.paint = {
+    yellow: h(materials.hazard.colour),
+    white: h(materials.white.colour),
+  };
+}

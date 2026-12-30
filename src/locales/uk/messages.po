@@ -181,6 +181,16 @@ msgstr "\"{folder}\" розширює \"{extended}\", а встановлени�
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
+msgstr "\"{folder}\" розширює \"{extended}\", а встановлені базові пакети: {installed}."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" has a pack.json that holds no pack."
+msgstr "\"{folder}\" має pack.json, у якому немає пакета."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" has no pack id."
 msgstr "\"{folder}\" не має id пакета."
 
@@ -196,6 +206,11 @@ msgstr "\"{folder}\" не називає базового пакета, тому
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" names no texture, so its parts have nothing to draw with."
+msgstr "\"{folder}\" не вказує текстуру, тож його деталі неможливо намалювати."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" names no texture, so there is no atlas to use. An atlas pack sets \"textures.tex1\" to the name of the PNG it ships."
 msgstr "\"{folder}\" не називає текстури, тому немає атласу, який можна використати. Пакет атласу задає в \"textures.tex1\" назву PNG, який він постачає."
 
@@ -203,6 +218,11 @@ msgstr "\"{folder}\" не називає текстури, тому немає �
 #, fuzzy
 msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base pack is \"{baseId}\"."
 msgstr "\"{folder}\" змінює вигляд \"{reskinned}\", а встановлений базовий пакет – \"{baseId}\"."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
+msgstr "\"{folder}\" змінює вигляд \"{reskinned}\", а встановлені базові пакети: {ids}."
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -535,6 +555,12 @@ msgstr "(ви)"
 msgid "{ \"id\": \"…\" }, or leave empty"
 msgstr "{ \"id\": \"…\" } або залиште порожнім"
 
+#. placeholder {0}: dropped.length
+#: src/lego/pack.ts
+#, fuzzy
+msgid "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
+msgstr "{0, plural, one {\"{packId}\" вказує # зразок з id, який уже використовує інша бібліотека, тож форми не можуть його взяти: {ids}.} few {\"{packId}\" вказує # зразки з id, які вже використовує інша бібліотека, тож форми не можуть їх узяти: {ids}.} many {\"{packId}\" вказує # зразків з id, які вже використовує інша бібліотека, тож форми не можуть їх узяти: {ids}.} other {\"{packId}\" вказує # зразка з id, які вже використовує інша бібліотека, тож форми не можуть їх узяти: {ids}.}}"
+
 #. placeholder {0}: rest.length
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 #, fuzzy
@@ -838,7 +864,7 @@ msgid "{0, plural, one {# feature is outside the map.} other {# features are out
 msgstr "{0, plural, one {# об’єкт лежить поза мапою.} few {# об’єкти лежать поза мапою.} many {# об’єктів лежать поза мапою.} other {# об’єкта лежить поза мапою.}}"
 
 #. placeholder {0}: wrong.length
-#: src/mapconv/useWrongGround.ts
+#: src/mapconv/useMapFileProblems.ts
 #, fuzzy
 msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
 msgstr "{0, plural, one {# об’єкт, повернутий боком, блокує не ту ділянку, бо він у файлі мапи. Coilbox не може розмістити його через Lua: {why}.} few {# об’єкти, повернуті боком, блокують не ту ділянку, бо вони у файлі мапи. Coilbox не може розмістити їх через Lua: {why}.} many {# об’єктів, повернутих боком, блокують не ту ділянку, бо вони у файлі мапи. Coilbox не може розмістити їх через Lua: {why}.} other {# об’єкта, повернутого боком, блокує не ту ділянку, бо він у файлі мапи. Coilbox не може розмістити їх через Lua: {why}.}}"
@@ -902,6 +928,12 @@ msgstr "{0, plural, one {Проіндексовано # гру} few {Проін�
 #, fuzzy
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr "{0, plural, one {# гра} few {# гри} many {# ігор} other {# гри}}"
+
+#. placeholder {0}: lost.length
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# geothermal vent can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place it with Lua: {why}.} other {# geothermal vents can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, one {# гейзер може зникнути в деяких іграх, як-от Splinter Faction. Вони видаляють гейзери з файлу мапи на мапі з LuaGaia/main.lua. Coilbox не може розмістити його через Lua: {why}.} few {# гейзери можуть зникнути в деяких іграх, як-от Splinter Faction. Вони видаляють гейзери з файлу мапи на мапі з LuaGaia/main.lua. Coilbox не може розмістити їх через Lua: {why}.} many {# гейзерів можуть зникнути в деяких іграх, як-от Splinter Faction. Вони видаляють гейзери з файлу мапи на мапі з LuaGaia/main.lua. Coilbox не може розмістити їх через Lua: {why}.} other {# гейзера можуть зникнути в деяких іграх, як-от Splinter Faction. Вони видаляють гейзери з файлу мапи на мапі з LuaGaia/main.lua. Coilbox не може розмістити їх через Lua: {why}.}}"
 
 #. placeholder {0}: scenery.grass.length
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -16655,7 +16687,7 @@ msgstr "Найсвітліше"
 msgid "Brightest spot: {legend}."
 msgstr "Найяскравіша точка: {legend}."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Bring the model back"
 msgstr "Повернути модель"
@@ -17876,6 +17908,7 @@ msgstr "Категорії через кому"
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 #, fuzzy
 msgid "Category"
@@ -27484,7 +27517,7 @@ msgstr "Заповнити мапу"
 msgid "Fill the window"
 msgstr "Заповнити вікно"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Fill the window with this panel"
 msgstr "Розгорнути цю панель на все вікно"
@@ -27569,6 +27602,7 @@ msgstr "Фільтрувати версії"
 msgid "Filter versions…"
 msgstr "Фільтрувати версії…"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #, fuzzy
 msgid "Filters"
@@ -27580,6 +27614,7 @@ msgid "Filters and sorting"
 msgstr "Фільтри й сортування"
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Filters: {filters}"
 msgstr "Фільтри: {filters}"
@@ -30519,12 +30554,12 @@ msgstr "Сховати сітку на землі"
 msgid "Hide the map's trees and rocks"
 msgstr "Сховати дерева й скелі мапи"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the parts"
 msgstr "Сховати деталі"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the script"
 msgstr "Сховати скрипт"
@@ -30544,7 +30579,7 @@ msgstr "Сховати бічну панель"
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr "Ховати бічну панель і відкривати її кнопкою меню."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the timeline"
 msgstr "Сховати шкалу часу"
@@ -32545,7 +32580,7 @@ msgstr "Неправильне посилання на файл: {reference}"
 msgid "Invalid regex: {regexError}"
 msgstr "Неправильний regex: {regexError}"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Inventory"
 msgstr "Інвентар"
@@ -32808,6 +32843,11 @@ msgstr "Він у списку стилів у розділі «Згенерув
 #, fuzzy
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "Кімнату заблоковано, тож вас не переміщено. Ви приєднаєтеся, коли її розблокують."
+
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
+msgstr "Це складено з деталей бібліотеки {theirs}, а цей юніт побудовано з бібліотеки {ours}. Юніт бере деталі з однієї бібліотеки."
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -34578,6 +34618,8 @@ msgstr "Вирівняти стіну"
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/NewUnitPopover.tsx
+#: src/lego/pages/PartsPage.tsx
 #, fuzzy
 msgid "Library"
 msgstr "Бібліотека"
@@ -44600,6 +44642,11 @@ msgstr "Батьківський елемент"
 msgid "Parse error"
 msgstr "Помилка розбору"
 
+#: src/lego/inventoryCategory.ts
+#, fuzzy
+msgid "Part categories"
+msgstr "Категорії деталей"
+
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
 msgid "Part id"
@@ -44667,6 +44714,7 @@ msgstr "blob деталей не починається з очікуваної 
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr "blob деталей має версію {version}, ця збірка розуміє {supported}"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 #, fuzzy
 msgid "Parts pack"
@@ -49665,6 +49713,11 @@ msgstr "Перегенерувати"
 msgid "Reroll compound part"
 msgstr "Перегенерувати складену деталь"
 
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "Reroll does not work on a unit built from {ours}."
+msgstr "Перегенерація не працює для юніта, побудованого з бібліотеки {ours}."
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Reroll part"
@@ -51675,7 +51728,7 @@ msgid "script"
 msgstr "скрипт"
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Script"
 msgstr "Скрипт"
@@ -53947,7 +54000,7 @@ msgstr "Показати дерева й скелі мапи"
 msgid "Show the nanoframe"
 msgstr "Показувати нанокаркас"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the parts"
 msgstr "Показати деталі"
@@ -53957,7 +54010,7 @@ msgstr "Показати деталі"
 msgid "Show the player's name"
 msgstr "Показувати ім’я гравця"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the script"
 msgstr "Показати скрипт"
@@ -53976,7 +54029,7 @@ msgstr "Показати бічну панель"
 msgid "Show the texture"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the timeline"
 msgstr "Показати шкалу часу"
@@ -57789,6 +57842,11 @@ msgstr "Це файл coilbox, але не сценарій."
 #, fuzzy
 msgid "the \"{kind}\" zone"
 msgstr "зона \"{kind}\""
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "The {name} library could not be loaded: {reason}"
+msgstr "Не вдалося завантажити бібліотеку {name}: {reason}"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
@@ -62383,6 +62441,11 @@ msgstr "Це не кеш. Кожен зникає, коли видалено о�
 msgid "They can join this room and chat. They cannot start the game, because the room gives everybody in it {announced}, which nothing outside your network can dial."
 msgstr "Вони можуть приєднатися до цієї кімнати й спілкуватися. Почати гру вони не можуть, бо кімната дає всім адресу {announced}, на яку ніщо поза вашою мережею не може підключитися."
 
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "they come from a features file of your own"
+msgstr "вони з вашого власного файлу об’єктів"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Thigh swing"
@@ -64291,6 +64354,11 @@ msgstr "Цей юніт не має зброї."
 msgid "This unit has none of the pieces it moves."
 msgstr "Цей юніт не має жодного з елементів, які рухає ця анімація."
 
+#: src/lego/styleFromUnit.ts
+#, fuzzy
+msgid "This unit is built from a parts library that generated units do not use, so no style can be made from it."
+msgstr "Цей юніт побудовано з бібліотеки деталей, яку згенеровані юніти не використовують, тож створити з нього стиль неможливо."
+
 #: src/lego/gameUnits.ts
 #: src/lego/unitGame.ts
 #, fuzzy
@@ -64317,7 +64385,7 @@ msgstr "Цей юніт рухається, але не називає клас�
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr "У цього юніта більше немає скелета, на якому його згенеровано, тому його не можна перегенерувати."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr "Цей юніт виконує власний скрипт, тож не має дій для показу. Його рух на вкладці «Скрипт»."
@@ -64684,7 +64752,7 @@ msgid "Time: unknown"
 msgstr "Час: невідомо"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Timeline"
 msgstr "Шкала часу"
@@ -70010,6 +70078,11 @@ msgstr "Записано в {dest}: {done}."
 msgid "Wrote nothing into {dest}."
 msgstr "У {dest} нічого не записано."
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Wrote some of the features as Lua"
+msgstr "Деякі об’єкти записано як Lua"
+
 #: src/play/applyTweakMutatorRoute.ts
 #, fuzzy
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
@@ -70019,11 +70092,6 @@ msgstr "Архів записано в {archiveDir}, але пересканув
 #, fuzzy
 msgid "Wrote the features as Lua"
 msgstr "Об’єкти записано як Lua"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Wrote the features that are turned sideways as Lua"
-msgstr "Об’єкти, повернуті боком, записано як Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

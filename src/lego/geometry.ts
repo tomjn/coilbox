@@ -19,6 +19,7 @@ import {
   cutOutHiddenPixels,
   paintTeamColourIfMasked,
   releaseSpringTexture,
+  restoreFullyTransparent,
   springTexture,
 } from "../lib/springTexture";
 import { textureArrived } from "../lib/textureArrival";
@@ -43,7 +44,13 @@ export function partMaterial(atlas: LegoAtlas): THREE.MeshStandardMaterial {
   if (cached) return cached.material;
 
   // The callback is the one a view drawn on demand needs: see textureArrival.ts.
-  const texture = new THREE.TextureLoader().load(textureUrl, textureArrived);
+  // A sheet can have an alpha of 0 in nearly every pixel, because alpha is the
+  // team colour, and macOS's decoder drops the colour when it is every one.
+  const texture = new THREE.TextureLoader().load(
+    textureUrl,
+    (loaded) =>
+      void restoreFullyTransparent(loaded, textureUrl).then(textureArrived),
+  );
   texture.colorSpace = THREE.SRGBColorSpace;
   // Some parts reach a neighbouring atlas column through negative u, so the
   // texture has to repeat. Clamping would smear those parts' edge pixels.

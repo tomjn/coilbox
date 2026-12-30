@@ -16,7 +16,7 @@ vi.mock("../lego/mutator", () => ({
   writePreparedMutator: vi.fn(),
 }));
 vi.mock("../lego/bindings", () => ({ legoScratchRemove: vi.fn() }));
-vi.mock("../lego/pack", () => ({ loadPack: vi.fn() }));
+vi.mock("../lego/pack", () => ({ loadPackFor: vi.fn() }));
 vi.mock("../lego/rawGeometry", () => ({ loadRawGeometryIfAny: vi.fn() }));
 vi.mock("../workshop/config", () => ({ loadUnitDefs: vi.fn() }));
 vi.mock("../lib/storedSetting", () => ({ readStoredSetting: vi.fn() }));
@@ -30,7 +30,7 @@ import {
   prepareUnit,
   writePreparedMutator,
 } from "../lego/mutator";
-import { type LoadedPack, loadPack } from "../lego/pack";
+import { type LoadedPack, loadPackFor } from "../lego/pack";
 import { loadRawGeometryIfAny } from "../lego/rawGeometry";
 import { readStoredSetting } from "../lib/storedSetting";
 import type { PlayTarget } from "../play/config";
@@ -108,7 +108,7 @@ beforeEach(() => {
   vi.mocked(prepareUnit).mockImplementation(async (_ctx, unit) =>
     prepared(unit.project.unitName),
   );
-  vi.mocked(loadPack).mockResolvedValue(pack);
+  vi.mocked(loadPackFor).mockResolvedValue(pack);
   vi.mocked(loadRawGeometryIfAny).mockResolvedValue(null);
   vi.mocked(readStoredSetting).mockReturnValue([]);
   vi.mocked(legoScratchRemove).mockResolvedValue({ removed: true });

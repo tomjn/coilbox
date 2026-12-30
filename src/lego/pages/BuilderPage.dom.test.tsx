@@ -120,7 +120,10 @@ vi.mock("../pack", async () => {
   const actual = await vi.importActual<typeof import("../pack")>("../pack");
   return {
     ...actual,
-    loadPack: () => packLoad,
+    loadPackFor: (document: unknown) => {
+      packAsked(document);
+      return packLoad;
+    },
     projectPackProblems: () => [],
   };
 });
@@ -132,6 +135,7 @@ let pendingSaves: LegoProject[] = [];
 /** What the parts library read answers with, swapped per test: the wait, the
  *  failure and the success all take different paths through the guard. */
 let packLoad: Promise<unknown>;
+const packAsked = vi.fn();
 const SWATCHES = [
   { id: "grey", uv: { min: [0, 0], max: [0.1, 0.1] }, tile: 1.56 },
 ];
@@ -140,7 +144,13 @@ const loadedPack = (parts: unknown[] = [], swatches: unknown[] = SWATCHES) =>
     manifest: { categories: [], swatches } as never,
     library: {
       packs: [],
-      atlases: [{ tex1: "atlas.png", packId: "lego", folder: null }],
+      atlases: [
+        {
+          tex1: "atlas.png",
+          packId: "lego",
+          file: { name: "atlas.png", folder: null },
+        },
+      ],
       dir: "",
       problems: [],
     },
@@ -1072,6 +1082,7 @@ describe("the reroll action for a selected piece", () => {
       {
         parts,
         byId: new Map(parts.map((part) => [part.id, part])),
+        library: {},
       } as never,
       "s",
       { modules: [], seed: 7 },
@@ -1823,5 +1834,107 @@ describe("the side panel with a wide Script drawer (#5412)", () => {
     expect(aside.className).toContain("min-w-0");
     expect(aside.className).toContain("max-w-full");
     expect(aside.className).toContain("overflow-x-clip");
+  });
+});
+
+describe("a unit built from the second of two libraries (#7490)", () => {
+  const block = {
+    id: "wall",
+    name: "wall",
+    shape: "block",
+    shapeId: "wall",
+    category: "grey",
+    colourway: "grey",
+    material: "",
+    tags: ["block", "beam"],
+    sourceNames: [],
+    packId: "coilbox-indoor",
+    bbox: { min: [-1, -1, -1], max: [1, 1, 1] },
+    pivot: [0, 0, 0],
+  };
+  const wall = {
+    ...unit().pieces[0],
+    id: "bay",
+    name: "bay",
+    parentId: "base",
+    partId: "wall",
+  };
+  const indoorUnit = () =>
+    unit({ packId: "coilbox-indoor", pieces: [...unit().pieces, wall] });
+  /** What a piece of a unit of the first library is on the clipboard. */
+  const fromLego = unit({
+    packId: "lego",
+    rootPieceId: "gun",
+    pieces: [{ ...wall, id: "gun", parentId: null, partId: "x" }],
+  });
+
+  beforeEach(() => {
+    packAsked.mockClear();
+    packLoad = loadedPack([block]).then((pack) => ({
+      ...pack,
+      manifest: {
+        ...(pack.manifest as object),
+        id: "coilbox-indoor",
+        name: "Indoor",
+      },
+      byId: new Map([[block.id, block]]),
+      library: {
+        ...pack.library,
+        later: true,
+        packs: [{ id: "coilbox-indoor" }],
+        others: [{ name: "Lego blocks", packs: ["lego"] }],
+      },
+    }));
+  });
+
+  it("is opened with the library its document names", async () => {
+    show(indoorUnit());
+    await screen.findByRole("button", { name: "Script" });
+    expect(packAsked).toHaveBeenCalledExactlyOnceWith({
+      packId: "coilbox-indoor",
+    });
+  });
+
+  it("does not take a piece copied from a unit of the first", async () => {
+    const readText = vi
+      .spyOn(navigator.clipboard, "readText")
+      .mockResolvedValue(serializeClipboardPiece(fromLego, "other"));
+    show(indoorUnit());
+    await screen.findByRole("button", { name: "Script" });
+    const insert = vi.spyOn(doc.current, "insert");
+    fireEvent.keyDown(window, { key: "v", ctrlKey: true, metaKey: true });
+
+    await waitFor(() => expect(notice).toHaveBeenCalledTimes(1));
+    expect(notice.mock.calls[0][0]).toMatchObject({
+      title: "Couldn't paste",
+      body: "It is made of parts from Lego blocks, and this unit is built from Indoor. A unit takes parts from one library.",
+    });
+    expect(insert).not.toHaveBeenCalled();
+    readText.mockRestore();
+  });
+
+  it("does not take a compound part of the first", async () => {
+    modules = [{ ...fromLego, id: "mod", name: "turret" }];
+    show(indoorUnit());
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Pick the turret module" }),
+    );
+    expect(notice.mock.calls[0][0]).toMatchObject({
+      title: "Add compound part",
+      body: expect.stringContaining("made of parts from Lego blocks"),
+    });
+    expect(doc.current.edit).not.toHaveBeenCalled();
+  });
+
+  it("makes no weapon or build arm of parts that only look like it", async () => {
+    show(indoorUnit());
+    for (const name of ["Add a weapon", "Add a build arm"]) {
+      notice.mockClear();
+      fireEvent.click(await screen.findByRole("button", { name }));
+      expect(notice.mock.calls[0][0]).toMatchObject({
+        body: "This parts library has no block and beam to make one from.",
+      });
+    }
+    expect(doc.current.edit).not.toHaveBeenCalled();
   });
 });

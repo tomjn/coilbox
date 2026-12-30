@@ -146,6 +146,14 @@ msgid "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{ba
 msgstr ""
 
 #: src/lego/pack.ts
+msgid "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
+msgstr ""
+
+#: src/lego/pack.ts
+msgid "\"{folder}\" has a pack.json that holds no pack."
+msgstr ""
+
+#: src/lego/pack.ts
 msgid "\"{folder}\" has no pack id."
 msgstr ""
 
@@ -158,11 +166,19 @@ msgid "\"{folder}\" names no base pack, so it cannot be added to one. An extensi
 msgstr ""
 
 #: src/lego/pack.ts
+msgid "\"{folder}\" names no texture, so its parts have nothing to draw with."
+msgstr ""
+
+#: src/lego/pack.ts
 msgid "\"{folder}\" names no texture, so there is no atlas to use. An atlas pack sets \"textures.tex1\" to the name of the PNG it ships."
 msgstr ""
 
 #: src/lego/pack.ts
 msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base pack is \"{baseId}\"."
+msgstr ""
+
+#: src/lego/pack.ts
+msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
 msgstr ""
 
 #: src/lego/pack.ts
@@ -431,6 +447,11 @@ msgstr ""
 msgid "{ \"id\": \"…\" }, or leave empty"
 msgstr ""
 
+#. placeholder {0}: dropped.length
+#: src/lego/pack.ts
+msgid "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
+msgstr ""
+
 #. placeholder {0}: rest.length
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 msgid "{0, plural, one {(and # more)} other {(and # more)}}"
@@ -684,7 +705,7 @@ msgid "{0, plural, one {# feature is outside the map.} other {# features are out
 msgstr ""
 
 #. placeholder {0}: wrong.length
-#: src/mapconv/useWrongGround.ts
+#: src/mapconv/useMapFileProblems.ts
 msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
 msgstr ""
 
@@ -737,6 +758,11 @@ msgstr ""
 #: src/content/pages/components/AiRecordSection.tsx
 #: src/content/pages/components/PlayerPicker.tsx
 msgid "{0, plural, one {# game} other {# games}}"
+msgstr ""
+
+#. placeholder {0}: lost.length
+#: src/mapconv/useMapFileProblems.ts
+msgid "{0, plural, one {# geothermal vent can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place it with Lua: {why}.} other {# geothermal vents can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place them with Lua: {why}.}}"
 msgstr ""
 
 #. placeholder {0}: scenery.grass.length
@@ -13476,7 +13502,7 @@ msgstr ""
 msgid "Brightest spot: {legend}."
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Bring the model back"
 msgstr ""
 
@@ -14481,6 +14507,7 @@ msgstr ""
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 msgid "Category"
 msgstr ""
@@ -22314,7 +22341,7 @@ msgstr ""
 msgid "Fill the window"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Fill the window with this panel"
 msgstr ""
 
@@ -22382,6 +22409,7 @@ msgstr ""
 msgid "Filter versions…"
 msgstr ""
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 msgid "Filters"
 msgstr ""
@@ -22391,6 +22419,7 @@ msgid "Filters and sorting"
 msgstr ""
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 msgid "Filters: {filters}"
 msgstr ""
 
@@ -24776,11 +24805,11 @@ msgstr ""
 msgid "Hide the map's trees and rocks"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Hide the parts"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Hide the script"
 msgstr ""
 
@@ -24796,7 +24825,7 @@ msgstr ""
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Hide the timeline"
 msgstr ""
 
@@ -26422,7 +26451,7 @@ msgstr ""
 msgid "Invalid regex: {regexError}"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Inventory"
 msgstr ""
 
@@ -26632,6 +26661,10 @@ msgstr ""
 
 #: src/multiplayer/follow/FollowIndicator.tsx
 msgid "It is locked, so you were not moved. You join if it is unlocked."
+msgstr ""
+
+#: src/lego/libraries.ts
+msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
 msgstr ""
 
 #: src/i18n/uiError.ts
@@ -28068,6 +28101,8 @@ msgstr ""
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/NewUnitPopover.tsx
+#: src/lego/pages/PartsPage.tsx
 msgid "Library"
 msgstr ""
 
@@ -36193,6 +36228,10 @@ msgstr ""
 msgid "Parse error"
 msgstr ""
 
+#: src/lego/inventoryCategory.ts
+msgid "Part categories"
+msgstr ""
+
 #: src/lego/pages/components/DetailPanel.tsx
 msgid "Part id"
 msgstr ""
@@ -36247,6 +36286,7 @@ msgstr ""
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr ""
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 msgid "Parts pack"
 msgstr ""
@@ -40319,6 +40359,10 @@ msgstr ""
 msgid "Reroll compound part"
 msgstr ""
 
+#: src/lego/libraries.ts
+msgid "Reroll does not work on a unit built from {ours}."
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "Reroll part"
 msgstr ""
@@ -41951,7 +41995,7 @@ msgid "script"
 msgstr ""
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Script"
 msgstr ""
 
@@ -43795,7 +43839,7 @@ msgstr ""
 msgid "Show the nanoframe"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Show the parts"
 msgstr ""
 
@@ -43803,7 +43847,7 @@ msgstr ""
 msgid "Show the player's name"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Show the script"
 msgstr ""
 
@@ -43819,7 +43863,7 @@ msgstr ""
 msgid "Show the texture"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Show the timeline"
 msgstr ""
 
@@ -46911,6 +46955,10 @@ msgstr ""
 
 #: src/home/config.ts
 msgid "the \"{kind}\" zone"
+msgstr ""
+
+#: src/lego/pack.ts
+msgid "The {name} library could not be loaded: {reason}"
 msgstr ""
 
 #: src/content/pages/components/LivingValueChart.tsx
@@ -50618,6 +50666,10 @@ msgstr ""
 msgid "They can join this room and chat. They cannot start the game, because the room gives everybody in it {announced}, which nothing outside your network can dial."
 msgstr ""
 
+#: src/mapconv/useMapFileProblems.ts
+msgid "they come from a features file of your own"
+msgstr ""
+
 #: src/lego/animPresets.ts
 msgid "Thigh swing"
 msgstr ""
@@ -52153,6 +52205,10 @@ msgstr ""
 msgid "This unit has none of the pieces it moves."
 msgstr ""
 
+#: src/lego/styleFromUnit.ts
+msgid "This unit is built from a parts library that generated units do not use, so no style can be made from it."
+msgstr ""
+
 #: src/lego/gameUnits.ts
 #: src/lego/unitGame.ts
 msgid "This unit is for no game. Choose a game first."
@@ -52174,7 +52230,7 @@ msgstr ""
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr ""
 
@@ -52470,7 +52526,7 @@ msgid "Time: unknown"
 msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Timeline"
 msgstr ""
 
@@ -56797,16 +56853,16 @@ msgstr ""
 msgid "Wrote nothing into {dest}."
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote some of the features as Lua"
+msgstr ""
+
 #: src/play/applyTweakMutatorRoute.ts
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote the features as Lua"
-msgstr ""
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Wrote the features that are turned sideways as Lua"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
