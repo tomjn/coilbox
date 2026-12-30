@@ -50,7 +50,7 @@ end
 
 local floor, ceil, sqrt, abs = math.floor, math.ceil, math.sqrt, math.abs
 local max, min, huge = math.max, math.min, math.huge
-local sin, cos, rad = math.sin, math.cos, math.rad
+local sin, cos, rad, atan2 = math.sin, math.cos, math.rad, math.atan2
 
 -- ---------------------------------------------------------------------------
 -- The grid of rooms
@@ -359,6 +359,12 @@ end
 -- what hits the near side still hurts who stands beside it.
 local function hurts(grid, shot, ex, ey, ez, vx, vy, vz)
 	local leaving = true
+	-- A tall unit is higher than the walls. What hits its head is no fight between
+	-- aircraft, so it counts at the height of its feet.
+	local top = grid.height + grid.ceiling
+	if vy <= top and ey > top then
+		ey = vy
+	end
 	if shot then
 		local at = stopped(grid, shot.x, shot.y, shot.z, ex, ey, ez, shot.flight)
 		if at then
@@ -366,7 +372,7 @@ local function hurts(grid, shot, ex, ey, ez, vx, vy, vz)
 			-- One elmo back, so that it is on the near side.
 			at = max(0, at - 1 / max(1, sqrt(dx * dx + dz * dz)))
 			ex, ez = shot.x + dx * at, shot.z + dz * at
-			ey = min(ey, grid.height + grid.ceiling - 1)
+			ey = min(ey, top - 1)
 		end
 		leaving = false
 	end
@@ -389,6 +395,8 @@ local PLANE_GAP = 800
 local TURN = 28.6
 local TURN_EXTRA = 1.15
 local TURN_MOST = rad(6)
+-- How far the nose goes to the new course in one frame.
+local NOSE_MOST = rad(25)
 -- How fast a gunship may still fly at the edge: the root of this times the
 -- distance.
 local BRAKE = 0.8
@@ -1513,12 +1521,40 @@ local function goRound(unitID, unit, frame, x, z, gx, gz)
 			if #corners > 0 then
 				counts.ways = counts.ways + 1
 				insertMoves(unitID, corners)
+				corners.goal = { x = gx, z = gz }
+				unit.way = corners
 			end
 			return
 		end
 	end
 	counts.noWay = counts.noWay + 1
 	unit.noWay = frame + NO_WAY
+end
+
+-- Takes the order for a corner away when what comes after it can be reached in a
+-- straight line. A plane with a wide turn would else fly past the corner and come round
+-- for it again.
+local function passCorner(unitID, unit, x, z, tag, gx, gz)
+	local way = unit.way
+	local first = way[1]
+	if abs(first.x - gx) > 1 or abs(first.z - gz) > 1 then
+		-- The engine is done with it, or somebody gave another order.
+		table.remove(way, 1)
+		if #way == 0 then
+			unit.way = nil
+		end
+		return false
+	end
+	local next = way[2] or way.goal
+	if not lineFree(fieldAt(unit, x, z), x, z, next.x, next.z, EDGE + 12) then
+		return false
+	end
+	table.remove(way, 1)
+	if #way == 0 then
+		unit.way = nil
+	end
+	Spring.GiveOrderToUnit(unitID, CMD.REMOVE, { tag }, 0)
+	return true
 end
 
 -- A bomber flies over its target. When that is close to the edge it has to come
@@ -1606,6 +1642,9 @@ local function sweepAircraft(unitID, unit, frame, x, z)
 		Spring.GiveOrderToUnit(unitID, CMD.REMOVE, { tag }, 0)
 		return
 	end
+	if unit.way and passCorner(unitID, unit, x, z, tag, gx, gz) then
+		return
+	end
 	if unit.bomber and id == CMD.ATTACK then
 		bombingRun(unitID, unit, frame, x, z, tag, gx, gz)
 		if select(3, spGetUnitCurrentCommand(unitID)) ~= tag then
@@ -1664,10 +1703,16 @@ local function holdAtEdge(unitID, unit)
 	turn, unit.side = planeTurn(d, nx, nz, vx, vz, -right[2], right[1], right[3], unit.side)
 	if turn ~= 0 then
 		counts.turns = counts.turns + 1
-		-- About the vertical, the speed and the body together, so that the plane keeps
-		-- its bank, its climb and its speed.
+		-- About the vertical, so that the plane keeps its bank, its climb and its speed.
 		local c, s = cos(turn), sin(turn)
-		Spring.SetUnitVelocity(unitID, vx * c - vz * s, vy, vx * s + vz * c)
+		vx, vz = vx * c - vz * s, vx * s + vz * c
+		Spring.SetUnitVelocity(unitID, vx, vy, vz)
+		-- The nose goes to where the plane flies and not just as far as the speed turned.
+		-- The engine yaws it to the goal in every frame, some planes by more than the turn
+		-- here, and pulls the speed after the nose.
+		local yaw = atan2(front[1] * vz - front[3] * vx, front[1] * vx + front[3] * vz)
+		yaw = max(-NOSE_MOST, min(NOSE_MOST, yaw))
+		c, s = cos(yaw), sin(yaw)
 		Spring.SetUnitDirection(
 			unitID,
 			front[1] * c - front[3] * s,

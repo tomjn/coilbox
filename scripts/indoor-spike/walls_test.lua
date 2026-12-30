@@ -827,6 +827,16 @@ do
 	check("and damage that is no weapon", victim.health, 380)
 	check("the answer to the engine's question whether the game draws it", w.gadget:Explosion(1, 0, 0, 0, nil, -1), false)
 
+	-- A gunship outside hits the head of a tall unit in the room, which is higher than the wall.
+	w.add(22, 4, 0, 256, 10, { y = 550 })
+	w.add(23, 2, 1, 256, 200)
+	shot(w, 64, 22, 1, nil, nil, { at = 23 })
+	check("a shot from the air at a tall unit in the room flies while that part is off", w.deleted[64], nil)
+	w.gadget:Explosion(1, 256, 470, 200, 22, 64)
+	w.units[23].health = 900
+	w.gadget:UnitDamaged(23, 2, 1, 100, false, 1, 64, 22)
+	check("and what hits its head is given back", w.units[23].health, 1000)
+
 	-- A bomber that falls, and bursts over the room.
 	w.add(5, 5, 0, 256, 220, { y = 420 })
 	w.add(6, 1, 1, 256, 230, { health = 1000 })
@@ -886,6 +896,16 @@ do
 	w.sweep()
 	check("an order to the other side gets corners", #w.orders >= 1, true)
 	check("put in front of it", w.orders[1].cmd == 1 and w.orders[1].params[1] == 0 and w.orders[1].params[2] == 10, true)
+	-- The corner goes when the way to what comes after it is free.
+	local corner = w.orders[#w.orders].params
+	w.orders = {}
+	ship.order = { id = 10, tag = 5, corner[4], 400, corner[6] }
+	w.sweep()
+	check("before the corner is passed its order stays", #w.orders, 0)
+	ship.x, ship.z = corner[4], corner[6]
+	w.sweep()
+	check("at it, it goes", #w.orders >= 1 and w.orders[1].cmd == 2 and w.orders[1].params[1] == 5, true)
+	ship.x, ship.z = 1536, 900
 	w.orders = {}
 	ship.order = { id = 10, 2800, 400, 900 }
 	w.sweep()
@@ -897,6 +917,30 @@ do
 	check("a plane near the edge turns away", plane.vz < 7, true)
 	near("and keeps its speed", math.sqrt(plane.vx ^ 2 + plane.vz ^ 2), 14, 0.05)
 	near("its body turns with it", plane.fz, plane.vz / 14, 0.05)
+
+	-- A scout with the figures of fedswift, moved as CStrafeAirMoveType::UpdateAirPhysics does: it
+	-- yaws its nose to its goal by 5.2 degrees a frame and thrusts along it by 1.2.
+	do
+		local scout = w.add(15, 5, 0, 1300, 1100, { y = 500, vx = 4, vz = 8, fx = 0.42, fz = 0.91 })
+		local nearest = 1e9
+		for _ = 1, 400 do
+			w.frame = w.frame + 1
+			g:GameFrame(w.frame)
+			local gx, gz = 1536 - scout.x, 1536 - scout.z
+			local pull = math.atan2(scout.fx * gz - scout.fz * gx, scout.fx * gx + scout.fz * gz)
+			local t = math.max(-0.09, math.min(0.09, pull))
+			scout.fx, scout.fz = scout.fx * math.cos(t) - scout.fz * math.sin(t), scout.fx * math.sin(t) + scout.fz * math.cos(t)
+			scout.vx = (scout.vx + scout.fx * 1.2) * 0.879
+			scout.vz = (scout.vz + scout.fz * 1.2) * 0.879
+			scout.x, scout.z = scout.x + scout.vx, scout.z + scout.vz
+			nearest = math.min(nearest, lib.distanceAt(field, scout.x, scout.z))
+		end
+		check("a scout that pulls at the wall with its nose stays off it", nearest > 30, true)
+		if nearest <= 30 then
+			print("  it came to " .. nearest)
+		end
+		scout.x, scout.z = 200, 200
+	end
 
 	-- A wreck at the edge.
 	local wreck = w.add(9, 5, 0, 1536, 22 * 64 - 60, { y = 500, scripted = true, vy = -4 })
