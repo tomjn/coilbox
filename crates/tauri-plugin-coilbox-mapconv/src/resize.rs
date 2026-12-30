@@ -254,6 +254,7 @@ impl Map {
             paint: None,
             sea_floor: None,
             blend: 0,
+            shine: false,
             patches: None,
         });
         Placed {

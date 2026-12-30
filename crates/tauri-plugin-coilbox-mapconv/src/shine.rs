@@ -128,6 +128,11 @@ impl Over<'_> {
         self.all_materials().any(|material| material.shine)
     }
 
+    /// Whether anything on the map can shine, by its shine map in `opts` or by itself.
+    fn can_shine(&self, opts: &CompileOpts) -> bool {
+        opts.shinemap.is_some() || self.has_shine() || self.tiles.is_some_and(|tiles| tiles.shine)
+    }
+
     /// The cover and the rules with all materials in one list, each once. `None` is for a map
     /// with none.
     fn with_all(&self) -> Option<GroundMaterials> {
@@ -185,7 +190,7 @@ fn shrink(picture: &Ground, over: Over) -> RgbImage {
 /// The mean colours of `ground` for [`apply`], where the map has shine. Compile has the ground in
 /// memory, and reading its file again would take longer than all else here.
 pub fn small_ground(ground: &Ground, opts: &CompileOpts, over: Over) -> Option<RgbImage> {
-    (opts.shinemap.is_some() || over.has_shine()).then(|| shrink(ground, over))
+    over.can_shine(opts).then(|| shrink(ground, over))
 }
 
 /// The texture for the ground whose mean colours are `small`, or nothing where none of it shines.
@@ -408,7 +413,7 @@ pub fn apply(
     let path = maps_dir(out_dir).join(SHINE_FILE);
     let record = root.join(RECORD_FILE);
     let last = Record::read(&record);
-    let made = if opts.shinemap.is_some() || over.has_shine() {
+    let made = if over.can_shine(opts) {
         let shine = match &opts.shinemap {
             Some(map) => {
                 let map = out_dir.join(map);

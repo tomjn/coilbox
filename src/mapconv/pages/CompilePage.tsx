@@ -1113,7 +1113,10 @@ export default function CompilePage() {
     // The ground of an imported map with neither is painted already.
     const paint = tiles || tileLook ? seaPaint(look) : undefined;
     return {
-      tiles: tiles && { ...tiles, paint },
+      tiles: tiles && {
+        ...{ ...tiles, paint },
+        ...(mapDoc.doc.tileLook?.shine && { shine: true as const }),
+      },
       patches: placedPatches(),
       materials: coverMaterials(mapDoc.doc, docFolder, rules),
       ventMark: ventMark && { ...ventMark, ...(paint && { paint }) },
@@ -4030,8 +4033,11 @@ export default function CompilePage() {
     withSeaFloor(next, tileLook, matched, importPainted);
   /** Gives the map what the tiles of a set were made for: its light, sky and water, and
    *  the note of it in the document. One step for undo. */
-  const matchTiles = (set: string, settings: LookSettings) =>
-    giveLook(withFloor({ set, settings }, true), true);
+  const matchTiles = (set: string, settings: LookSettings) => {
+    const shine = settings.planet.toLowerCase() === "metal";
+    const next = { set, settings, ...(shine && { shine }) };
+    giveLook(withFloor(next, true), true);
+  };
   /** Gives the map the sky, fog and water of a world, and leaves its ground alone. With no
    *  world it takes out the look that the map has, and what Match did to its ground. */
   function pickWorld(world: World | null) {
@@ -4042,7 +4048,10 @@ export default function CompilePage() {
     }
     const ownGround = !last || last.ownGround;
     const given = { set: "", settings: world.look };
-    const next = ownGround ? { ...given, ownGround } : given;
+    // The shine of the tiles is their ground's.
+    const next = ownGround
+      ? { ...given, ownGround }
+      : { ...given, ...(last.shine && { shine: last.shine }) };
     giveLook(withFloor(next, false), false);
   }
   /** Gives the map the ground, sky and water of a Look, over the ones that a Look or a world

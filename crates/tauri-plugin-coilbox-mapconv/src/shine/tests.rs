@@ -139,8 +139,8 @@ fn a_long_map_has_a_coarser_texture() {
     assert_eq!((side(FINE), side(FINE + 1024)), (2048, 1152));
 }
 
-#[test]
-fn tiles_shine_only_where_they_are_of_the_metal_world() {
+/// A project with a hill of Mars at 0, 0 and a flat of the metal world at 512, 0.
+fn tiled() -> (PathBuf, Placed) {
     use crate::tile_ground::tests::{placed, project};
     let folder = project();
     let tiles = placed(&folder, &[("hill", 0, 0, 0.0), ("flat", 512, 0, 0.0)]);
@@ -152,6 +152,44 @@ fn tiles_shine_only_where_they_are_of_the_metal_world() {
         tile["world"] = json!(if is_flat { "Metal" } else { "Mars" });
     }
     std::fs::write(&set, json.to_string()).unwrap();
+    (folder, tiles)
+}
+
+#[test]
+fn metal_tiles_shine_with_no_shine_map_only_where_the_project_says_so() {
+    let (folder, mut tiles) = tiled();
+    // Bright enough to shine wherever it may.
+    let ground = RgbImage::from_pixel(1024, 1024, Rgb(STEEL));
+    ground.save(folder.join("texture.png")).unwrap();
+    let maps = folder.join("maps");
+    std::fs::create_dir_all(&maps).unwrap();
+    std::fs::write(maps.join("mapinfo.lua"), "return { name = 'M' }").unwrap();
+    let mut opts = crate::tile_ground::tests::opts();
+    opts.maintexture = folder.join("texture.png").to_string_lossy().into();
+    let heights = folder.join("heightmap.png");
+    opts.heightmap = Some(heights.to_string_lossy().into());
+    let mut run = |shine: bool| {
+        tiles.shine = shine;
+        let over = Over {
+            tiles: Some(&tiles),
+            ..Over::default()
+        };
+        apply(&opts, None, over, &maps, &Cancel::default()).unwrap();
+        named(&folder)
+    };
+    assert_eq!(run(false), None);
+    assert_eq!(run(true).as_deref(), Some(SHINE_FILE));
+    let made = texture(&folder);
+    let shines = |x: u32, z: u32| made.get_pixel(x / 4, z / 4).0[..3] != [0; 3];
+    assert!(shines(600, 60), "the metal tile");
+    assert!(!shines(100, 100), "the tile of Mars");
+    assert!(!shines(900, 900), "the author's ground");
+    assert_eq!(run(false), None);
+}
+
+#[test]
+fn tiles_shine_only_where_they_are_of_the_metal_world() {
+    let (folder, tiles) = tiled();
     let half = GrayImage::from_fn(2, 1, |x, _| Luma([if x == 0 { 255 } else { 0 }]));
     let dry = |_: u32, _: u32| false;
     let made = with_tiles(half.clone(), (1024, 1024), &tiles, dry).unwrap();
