@@ -18725,6 +18725,11 @@ msgstr "Deaths, Damage dealt, Buildings finished and the two starting unit layer
 msgid "Debrief"
 msgstr "Debrief"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+msgctxt "shape of a brush"
+msgid "Deck"
+msgstr "Deck"
+
 #: src/lego/hoverAirShipPlans.ts
 msgid "Deck height"
 msgstr "Deck height"

@@ -13,7 +13,7 @@ import {
   asShapeOf,
   type BuiltInPaintShape,
   isLoaded,
-  isRound,
+  isStamped,
   type PaintShape,
   SHAPE_SIDE,
 } from "../../brushShapes";
@@ -25,6 +25,7 @@ import { ToolField } from "./ToolField";
 /** As high as a `ToolField`. */
 const LOW = "data-[size=sm]:h-7 px-2 text-xs";
 const PICTURE = 48;
+const MIDDLE = (PICTURE - 1) / 2;
 
 /** A shape from above. The more it does at a place, the lighter that is. */
 function ShapePicture({ shape }: { shape: PaintShape }) {
@@ -38,7 +39,13 @@ function ShapePicture({ shape }: { shape: PaintShape }) {
       Math.round((n / (PICTURE - 1)) * (SHAPE_SIDE - 1));
     for (let z = 0; z < PICTURE; z++)
       for (let x = 0; x < PICTURE; x++) {
-        const grey = 255 * amounts[place(z) * SHAPE_SIDE + place(x)];
+        // Deck fills its square, so it gets an edge to be seen by.
+        const isEdge =
+          shape === "deck" &&
+          Math.max(Math.abs(x - MIDDLE), Math.abs(z - MIDDLE)) > MIDDLE * 0.7;
+        const grey = isEdge
+          ? 0
+          : 255 * amounts[place(z) * SHAPE_SIDE + place(x)];
         image.data.set([grey, grey, grey, 255], (z * PICTURE + x) * 4);
       }
     context.putImageData(image, 0, 0);
@@ -65,7 +72,7 @@ export function BrushShapeFields<Shape extends PaintShape>({
   onChange: (value: ShapeChoice<Shape>) => void;
 }) {
   const { t } = useLingui();
-  const names: Record<BuiltInPaintShape, string> = {
+  const names: Record<BuiltInPaintShape | "deck", string> = {
     disc: t({ message: "Disc", context: "shape of a brush" }),
     round: t({ message: "Round", context: "shape of a brush" }),
     mesa: t({ message: "Mesa", context: "shape of a brush" }),
@@ -75,6 +82,7 @@ export function BrushShapeFields<Shape extends PaintShape>({
     dunes: t({ message: "Dunes", context: "shape of a brush" }),
     channels: t({ message: "Channels", context: "shape of a brush" }),
     rock: t({ message: "Rock", context: "shape of a brush" }),
+    deck: t({ message: "Deck", context: "shape of a brush" }),
   };
   const ways = {
     fixed: t({ message: "Fixed", context: "angle of a brush" }),
@@ -187,7 +195,7 @@ export function BrushShapeFields<Shape extends PaintShape>({
           {failed ?? error}
         </p>
       )}
-      {!isRound(value.shape) && (
+      {isStamped(value.shape) && (
         <div className="flex items-center gap-2">
           <div className="flex w-36">
             <ToolField
@@ -257,11 +265,14 @@ export function BrushSizeFields({
   setRadius,
   strength,
   setStrength,
+  isAtOnce = false,
 }: {
   radius: number;
   setRadius: (radius: number) => void;
   strength: number;
   setStrength: (strength: number) => void;
+  /** Whether it works at once, so that it has no strength. */
+  isAtOnce?: boolean;
 }) {
   const { t } = useLingui();
   return (
@@ -285,7 +296,9 @@ export function BrushSizeFields({
           />
         </div>
       </div>
-      <StrengthField strength={strength} setStrength={setStrength} />
+      {!isAtOnce && (
+        <StrengthField strength={strength} setStrength={setStrength} />
+      )}
     </>
   );
 }

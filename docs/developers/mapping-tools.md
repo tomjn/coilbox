@@ -339,14 +339,22 @@ A shape says how far the ground moves at each place under the brush. The list sh
 - Dunes has rows of sand waves.
 - Channels is raised land with stream beds cut into it.
 - Rock is broken into blocks with cracks between them.
+- Deck is a flat square with straight walls. It is there on a map with metal, for Raise, Lower and Level.
 
 They look like this with Raise. Lower turns them upside down. Smooth, Level and Weather work fastest where the shape is highest.
 
-Every shape but Round has an Angle, clockwise in degrees. The list beside it says where the angle comes from:
+Every shape but Round and Deck has an Angle, clockwise in degrees. The list beside it says where the angle comes from:
 
 - Fixed uses the angle you type.
 - Random gives each stamp an angle of its own. The line on the ground shows the next one.
 - Follow the drag turns the shape along the way you drag, so Ridge makes one long crest. The ground starts to move once you have dragged for half a radius. If you press and do not drag, the shape is put down when you let go.
+
+Deck works at once, so it has no Strength, and holding the pointer longer does nothing more. The square on the ground shows what it will set. It lies on the same plates as [Decks](#decks), and its size goes to whole plates of 128 elmos.
+
+- Raise sets the ground one Step above the place where you press, and Lower one Step below it. Press on the new deck to go up another Step.
+- Level sets it to the Height.
+- Angle is how steep the walls are. Step and Angle are the same ones as for Decks.
+- A drag joins its squares into one deck, whichever way you go.
 
 A round brush works along the whole drag. Any other shape is put down as stamps, half a radius apart, so that it stays sharp. A stamp grows for as long as you hold the pointer near it.
 

@@ -238,6 +238,12 @@ function commonHeights(
     });
 }
 
+/** How far a wall falls with each sample. A step takes whole samples, so that it starts and ends
+ *  on one. */
+export const fallOf = (step: number, angle: number) =>
+  step /
+  Math.max(1, Math.round(step / Math.tan((angle * Math.PI) / 180) / STEP));
+
 /** Whether none of a map can be under water. */
 const hasNoWater = ({ minHeight }: Pick<Heights, "minHeight">) =>
   minHeight >= 0;
@@ -253,11 +259,8 @@ function levelsFrom(
   { heights, step, angle }: DecksJob,
 ): Levels {
   const { minHeight: low, maxHeight: high } = heights;
-  const run = Math.max(
-    1,
-    Math.round(step / Math.tan((angle * Math.PI) / 180) / STEP),
-  );
-  const straight = step / run;
+  const straight = fallOf(step, angle);
+  const run = Math.round(step / straight);
   // A word is not as fine as a height, so what is just under a step counts as one.
   const rest = common - Math.floor((common + 0.5) / step) * step;
   const lift = hasNoWater(heights)

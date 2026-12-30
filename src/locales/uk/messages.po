@@ -23088,6 +23088,12 @@ msgstr "Втрати, Завдана шкода, Завершені будівл
 msgid "Debrief"
 msgstr "Підсумки"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Deck"
+msgstr "Платформа"
+
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
 msgid "Deck height"

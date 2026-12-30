@@ -23088,6 +23088,12 @@ msgstr "Straty, Zadane obrażenia, Ukończone budynki i dwie warstwy jednostek s
 msgid "Debrief"
 msgstr "Podsumowanie"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Deck"
+msgstr "Platforma"
+
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
 msgid "Deck height"

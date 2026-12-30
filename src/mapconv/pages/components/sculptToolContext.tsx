@@ -30,6 +30,8 @@ export interface SculptToolState {
   way: SculptWay;
   setWay: (way: SculptWay) => void;
   shape: ShapeChoice;
+  /** Whether Deck is among the shapes. */
+  hasDeck: boolean;
   setShape: (shape: ShapeChoice) => void;
   /** In elmos. */
   radius: number;
@@ -94,6 +96,7 @@ const NONE: SculptToolState = {
   way: "raise",
   setWay: () => {},
   shape: FIRST_BRUSH,
+  hasDeck: false,
   setShape: () => {},
   radius: FIRST_BRUSH.radius,
   setRadius: () => {},

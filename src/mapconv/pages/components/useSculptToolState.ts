@@ -79,7 +79,7 @@ export function useSculptToolState({
   const { radius, strength, angle, angleWay } = saved;
   const { list, read } = useChosenShape(saved.shape);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the ring is drawn anew once it is read
-  const shape = useMemo<ShapeChoice>(
+  const ownShape = useMemo<ShapeChoice>(
     () => ({ shape: asShape(saved.shape, list), angle, angleWay }),
     [saved.shape, angle, angleWay, list, read],
   );
@@ -114,6 +114,16 @@ export function useSculptToolState({
   const isGone = chosen === "decks" && !decks.canHave;
   if (isGone) setWay("raise");
   const way = isGone ? "raise" : chosen;
+  // Deck sets a height, and is for ground that decks can be made of.
+  const hasDeck =
+    decks.canHave && (way === "raise" || way === "lower" || way === "level");
+  const shape = useMemo<ShapeChoice>(
+    () =>
+      ownShape.shape === "deck" && !hasDeck
+        ? { ...ownShape, shape: "round" }
+        : ownShape,
+    [ownShape, hasDeck],
+  );
   const { weathering, onWeathered, ...weather } = useWeather({
     on: isOpen && way === "weather",
     ...{ ...whole, strength: wholeStrength },
@@ -139,6 +149,7 @@ export function useSculptToolState({
     under: ground.under,
     landforms,
     ...{ way, shape, speed, levelHeight, weathering },
+    deck: { step: decks.step, angle: decks.angle },
     // At the full strength the ground is weathered in a second.
     wear: strength / 100,
     // At the full strength Smooth goes over the ground 50 times a second, which is less
@@ -171,7 +182,7 @@ export function useSculptToolState({
       only: onlyMaterials(painted.order, landformMaterials(landforms)),
     },
     error: (paint.on ? brushError : null) ?? error,
-    ...{ levelHeight, setLevelHeight, shape },
+    ...{ levelHeight, setLevelHeight, shape, hasDeck },
     weather: {
       ...weather,
       strength: wholeStrength,

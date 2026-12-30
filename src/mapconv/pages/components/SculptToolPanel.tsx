@@ -3,7 +3,7 @@ import { Button, cn } from "@picoframe/frame";
 import { Loader2 } from "lucide-react";
 import { CheckField } from "@/components/Field";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { SHAPES } from "../../brushShapes";
+import { SCULPT_SHAPES, SHAPES } from "../../brushShapes";
 import { strokesOf } from "../../strokeHeights";
 import {
   BrushShapeFields,
@@ -66,6 +66,30 @@ function WeatherWholeMap() {
   );
 }
 
+/** How far apart two decks are and how steep their walls are, for the whole map and for a brush. */
+function DeckFields({ hasStep = true }: { hasStep?: boolean }) {
+  const { t } = useLingui();
+  const { decks } = useSculptTool();
+  return (
+    <div className="flex flex-wrap gap-2">
+      {hasStep && (
+        <ToolField
+          label={t({ message: "Step", context: "between two decks" })}
+          unit={t`elmos`}
+          value={String(decks.step)}
+          onCommit={decks.setStep}
+        />
+      )}
+      <ToolField
+        label={t`Angle`}
+        unit={t`degrees`}
+        value={String(decks.angle)}
+        onCommit={decks.setAngle}
+      />
+    </div>
+  );
+}
+
 /** Turn the whole map into decks (issue #7467). Keep and Cancel are in the action bar. */
 function DecksFields() {
   const { t } = useLingui();
@@ -74,20 +98,7 @@ function DecksFields() {
   const isOff = wholeMapOff || whyNot !== null || decks.isTurned;
   return (
     <fieldset aria-label={t`Decks`} className="space-y-2">
-      <div className="flex flex-wrap gap-2">
-        <ToolField
-          label={t({ message: "Step", context: "between two decks" })}
-          unit={t`elmos`}
-          value={String(decks.step)}
-          onCommit={decks.setStep}
-        />
-        <ToolField
-          label={t`Angle`}
-          unit={t`degrees`}
-          value={String(decks.angle)}
-          onCommit={decks.setAngle}
-        />
-      </div>
+      <DeckFields />
       <CheckField
         label={t`Add ramps`}
         checked={decks.addRamps}
@@ -204,11 +215,14 @@ export function SculptToolPanel({ doc }: MapToolPanelProps) {
       ) : (
         <>
           <BrushShapeFields
-            shapes={SHAPES}
+            shapes={tool.hasDeck ? SCULPT_SHAPES : SHAPES}
             value={tool.shape}
             onChange={tool.setShape}
           />
-          <BrushSizeFields {...tool} />
+          <BrushSizeFields {...tool} isAtOnce={tool.shape.shape === "deck"} />
+          {tool.shape.shape === "deck" && (
+            <DeckFields hasStep={tool.way !== "level"} />
+          )}
           {tool.way === "level" && (
             <div className="flex">
               <ToolField

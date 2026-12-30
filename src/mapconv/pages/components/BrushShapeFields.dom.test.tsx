@@ -135,6 +135,22 @@ it("goes from Decks to Raise with the last metal, and stays there", () => {
   expect(result.current.way).toBe("raise");
 });
 
+it("has Deck where decks can be, and is Round elsewhere without forgetting it", () => {
+  const { result, rerender } = mount(memoryStorage());
+  act(() =>
+    result.current.setShape({ shape: "deck", angle: 0, angleWay: "fixed" }),
+  );
+  expect(result.current).toMatchObject({ hasDeck: false });
+  expect(result.current.shape.shape).toBe("round");
+  rerender({ cover: "metal" });
+  expect(result.current).toMatchObject({ hasDeck: true });
+  expect(result.current.shape.shape).toBe("deck");
+  act(() => result.current.setWay("smooth"));
+  expect(result.current.shape.shape).toBe("round");
+  act(() => result.current.setWay("level"));
+  expect(result.current.shape.shape).toBe("deck");
+});
+
 it("is Round where the shape that was kept is not known", () => {
   const storage = memoryStorage();
   const first = mount(storage);
