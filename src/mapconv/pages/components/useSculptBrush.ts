@@ -13,15 +13,20 @@ import type { HeightRect } from "@/lib/mapScene";
 import { amountsOf, isRound, type ShapeName } from "../../brushShapes";
 import { brushPlaces } from "../../brushStamps";
 import {
+  changedPieces,
+  DeckCellSet,
+  type DeckPiece,
   type DeckSquare,
   deckOutline,
+  deckPieces,
   deckSquare,
   deckSquares,
 } from "../../deckBrush";
-import { fallOf } from "../../decks";
+import { fallOf, slantFallOf } from "../../decks";
 import { type Painted, type PaintMoves, PaintStroke } from "../../groundPaint";
 import { hidesGround, kindOver, layLandforms } from "../../landforms";
 import type { Landform, MapPoint } from "../../mapDoc";
+import { symmetryCopies } from "../../placedCopies";
 import type { Heights } from "../../playability";
 import {
   addRect,
@@ -32,7 +37,7 @@ import {
   Stroke,
   type StrokeMoves,
 } from "../../strokeHeights";
-import type { Symmetry } from "../../symmetry";
+import { isLeftOut, type Symmetry } from "../../symmetry";
 import type { Weathering } from "../../useWeather";
 import {
   type BrushWork,
@@ -203,40 +208,59 @@ export function useSculptBrush(opts: SculptBrush): void {
         addRect(done, rect);
     };
 
-    /** The squares that this stroke has set. */
-    const laid = new Set<string>();
-    /** Sets the ground on a square and its copies. */
-    const set = (square: DeckSquare) => {
+    /** The cells that this stroke has set, and those of each copy. */
+    const cells: DeckCellSet[] = [];
+    /** The deck that they are, and that of the copies. */
+    let pieces: DeckPiece[] = [];
+    /** Sets the ground on squares and their copies. */
+    const set = (squares: readonly DeckSquare[]) => {
       const { symmetry, worldWidth, worldHeight, deck, radius } =
         latest.current;
-      const name = `${square.x},${square.z},${square.half}`;
-      if (laid.has(name)) return;
-      laid.add(name);
-      const places = brushPlaces(square, symmetry, worldWidth, worldHeight);
-      // A copy at an angle to the grid goes to the cells nearest to it.
-      const squares = places.map((place) => deckSquare(place, radius));
+      const copies = symmetryCopies(symmetry, worldWidth, worldHeight);
+      let isNew = false;
+      const add = (square: DeckSquare, copy: number) => {
+        cells[copy] ??= new DeckCellSet();
+        if (cells[copy].add(square)) isNew = true;
+      };
+      for (const square of squares) {
+        add(square, 0);
+        copies.forEach((copy, n) => {
+          const place = copy.at(square);
+          if (isLeftOut(place, symmetry, worldWidth, worldHeight)) return;
+          // A copy at an angle to the grid goes to the cells nearest to it.
+          add(deckSquare(place, radius), n + 1);
+        });
+      }
+      if (!isNew) return;
+      const before = pieces;
+      pieces = cells.flatMap((own) => deckPieces(own, radius));
+      const changed = changedPieces(before, pieces);
       // Level goes from any height to any other, so there is no step for a wall to fit.
+      const even = STEP * Math.tan((deck.angle * Math.PI) / 180);
       const fall =
         way === "level"
-          ? STEP * Math.tan((deck.angle * Math.PI) / 180)
-          : fallOf(deck.step, deck.angle);
+          ? { straight: even, slant: even / Math.SQRT2 }
+          : {
+              straight: fallOf(deck.step, deck.angle),
+              slant: slantFallOf(deck.step, deck.angle),
+            };
       const ways = { up: way !== "lower", down: way !== "raise" };
-      for (const rect of stroke.deck(squares, target, fall, ways))
+      for (const rect of stroke.deck(pieces, changed, target, fall, ways))
         addRect(moved, rect);
-      const whole = { amounts: amountsOf("deck"), angle: 0 };
-      for (const rect of paints?.stamp(squares, square.half, whole) ?? [])
+      for (const rect of paints?.deck(pieces, changed) ?? [])
         addRect(done, rect);
     };
 
-    /** Where a round brush last worked. */
-    let from: MapPoint | null = null;
+    /** Where a round brush last worked, or Deck. That starts at the press, which a quick hand has
+     *  left before the first frame. */
+    let from: MapPoint | null = isDeck ? at : null;
     return {
       heightAt: (at) => heightOn(shown, heights, at),
       isAtOnce: isDeck,
       along: (_, to, time) => {
         if (isDeck) {
           const { radius } = latest.current;
-          for (const square of deckSquares(from ?? to, to, radius)) set(square);
+          set(deckSquares(from ?? to, to, radius));
           from = to;
           return;
         }
