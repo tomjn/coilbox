@@ -10,7 +10,7 @@ import type { ShapeChoice } from "../../brushStamps";
 import { landformMaterials, onlyMaterials } from "../../landformPaint";
 import { hidesGround } from "../../landforms";
 import type { Landform, MapPoint } from "../../mapDoc";
-import type { LaidMaterials } from "../../materialsAt";
+import { type LaidMaterials, METAL } from "../../materialsAt";
 import type { SquareOwners } from "../../tileGround";
 import { useChosenShape } from "../../useBrushShapes";
 import { useClimb } from "../../useClimb";
@@ -77,11 +77,16 @@ export function useSculptToolState({
   const [chosen, setWay] = useState<SculptToolState["way"]>("raise");
   const [saved, setSaved] = useSetting<SavedBrush>(BRUSH_SETTING, FIRST_BRUSH);
   const { radius, strength, angle, angleWay } = saved;
-  const { list, read } = useChosenShape(saved.shape);
+  // Ground that is all metal is built and not grown, so it starts with Deck. Round that nobody
+  // picked is no choice.
+  const isPicked = saved.isPicked || saved.shape !== FIRST_BRUSH.shape;
+  const isMetal = METAL.some((kind) => kind === madeOf.cover);
+  const first = isPicked || !isMetal ? saved.shape : "deck";
+  const { list, read } = useChosenShape(first);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the ring is drawn anew once it is read
   const ownShape = useMemo<ShapeChoice>(
-    () => ({ shape: asShape(saved.shape, list), angle, angleWay }),
-    [saved.shape, angle, angleWay, list, read],
+    () => ({ shape: asShape(first, list), angle, angleWay }),
+    [first, angle, angleWay, list, read],
   );
   const [levelHeight, setLevelHeight] = useState<number | null>(null);
   // With the range it was on, so that it goes once the author changes that.
@@ -189,7 +194,7 @@ export function useSculptToolState({
       setStrength: (n) => setWholeStrength(Math.min(100, Math.max(1, n))),
     },
     decks,
-    setShape: (next) => setSaved({ ...saved, ...next }),
+    setShape: (next) => setSaved({ ...saved, ...next, isPicked: true }),
     reached: tells && held?.on === range ? held.end : null,
     // It hides nothing once it is deleted, or set to raise the ground.
     covered:

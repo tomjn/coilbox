@@ -339,7 +339,7 @@ A shape says how far the ground moves at each place under the brush. The list sh
 - Dunes has rows of sand waves.
 - Channels is raised land with stream beds cut into it.
 - Rock is broken into blocks with cracks between them.
-- Deck is a flat square with straight walls. It is there on a map with metal, for Raise, Lower and Level.
+- Deck is a flat square with straight walls. It is there on a map with metal, for Raise, Lower and Level. On a map that is covered with metal the brush starts with it, until you pick a shape.
 
 They look like this with Raise. Lower turns them upside down. Smooth, Level and Weather work fastest where the shape is highest.
 

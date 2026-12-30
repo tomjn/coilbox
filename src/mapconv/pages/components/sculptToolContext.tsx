@@ -80,6 +80,9 @@ export interface SculptToolState {
 
 /** What is kept of the brush between projects. */
 export interface SavedBrush extends ShapeChoice {
+  /** Whether the author has picked the shape. Absent where only its size or strength was set,
+   *  and in what was saved before there was a Deck. */
+  isPicked?: boolean;
   radius: number;
   strength: number;
 }
