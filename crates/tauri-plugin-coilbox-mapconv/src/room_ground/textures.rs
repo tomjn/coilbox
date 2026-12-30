@@ -30,6 +30,9 @@ pub(crate) const GLOW_RECORD: &str = "coilbox-glow.txt";
 /// Raise this when the same rooms would give another glow than before.
 const GLOW_RULE: u32 = 1;
 
+/// Raise this when the same rooms would give another relief than before.
+const RELIEF_RULE: u32 = 1;
+
 /// The elmos to a texel of the relief, and to one of shine and glow.
 const FINE: u32 = 2;
 const COARSE: u32 = 4;
@@ -86,6 +89,22 @@ fn drawn(
         out
     });
     RgbaImage::from_raw(width, height, parts.concat()).expect("there are bytes for each texel")
+}
+
+/// The hash of all that [`relief`] goes by.
+pub(crate) fn relief_from(rooms: &Rooms, size: (u32, u32), land: &RgbaImage) -> String {
+    // The project's folder can move.
+    let rooms = Rooms {
+        folder: String::new(),
+        ..rooms.clone()
+    };
+    name_of(
+        format!(
+            "{RELIEF_RULE} {size:?} {rooms:?} {}",
+            name_of(land.as_raw())
+        )
+        .as_bytes(),
+    )
 }
 
 /// The relief of the rooms on a map of `size`, over `land`, which has that of the land at any

@@ -7,8 +7,8 @@ use super::edges::Near;
 use super::plates::{Cut, Plate, Plates};
 use super::styles::{Metal, Palette};
 use super::{
-    hash, smooth, Place, Pool, Rooms, Spot, SpotKind, DARK, DROP, END, FLOOR, HEXAGONS, LAND,
-    SECOND, SOLID,
+    hash, smooth, Place, Rooms, Spot, SpotKind, DARK, DROP, END, FLOOR, HEXAGONS, LAND, SECOND,
+    SOLID, SQUARE,
 };
 
 const OF_FLOORS: Cut = Cut {
@@ -165,8 +165,12 @@ fn hexagon_at((x, z): Place) -> Hexagon {
 
 /// How much of a light there is at a part of its reach: all in the middle, and none from 1 on.
 fn falls(part: f64) -> f64 {
-    ((1.0 - part) / 0.75).clamp(0.0, 1.0)
+    (1.0 - part).clamp(0.0, 1.0).powi(2)
 }
+
+/// How much of its colour the brightest light adds. The engine adds it to ground that the sun is
+/// on and cuts off what is over white, so more than this burns a bright floor out.
+const LIT: f64 = 0.5;
 
 impl Spot {
     /// The light on the floor round it, and how far it reaches.
@@ -181,8 +185,51 @@ impl Spot {
 }
 
 /// The light at a metal spot and at a vent, at its brightest.
-const VIOLET: Colour = [70.0, 34.0, 112.0];
-const ORANGE: Colour = [118.0, 58.0, 18.0];
+const VIOLET: Colour = [150.0, 80.0, 255.0];
+const ORANGE: Colour = [255.0, 130.0, 45.0];
+
+/// A light on the ground.
+struct Lamp {
+    colour: Colour,
+    at: Place,
+    reach: f64,
+    strength: f64,
+}
+
+/// The lights of `rooms`, and for each square which of them reach it.
+fn lamps(rooms: &Rooms, palette: &Palette) -> (Vec<Lamp>, Vec<Vec<usize>>) {
+    let [first, second] = palette.lights;
+    let pools = rooms.pools.iter().map(|pool| Lamp {
+        colour: if pool.second { second } else { first },
+        at: (pool.x, pool.z),
+        reach: pool.reach,
+        strength: pool.strength,
+    });
+    let spots = rooms.spots.iter().map(|spot| {
+        let (colour, reach) = spot.light();
+        Lamp {
+            colour,
+            at: (spot.x, spot.z),
+            reach,
+            strength: 1.0,
+        }
+    });
+    let lamps: Vec<Lamp> = pools.chain(spots).collect();
+    let mut near = vec![Vec::new(); rooms.across * rooms.down];
+    for (index, lamp) in lamps.iter().enumerate() {
+        // Below 0 becomes 0, and a light beyond the map has no squares.
+        let reached = |middle: f64, count: usize| {
+            let square = |at: f64| (at / SQUARE as f64) as usize;
+            square(middle - lamp.reach)..(square(middle + lamp.reach) + 1).min(count)
+        };
+        for row in reached(lamp.at.1, rooms.down) {
+            for column in reached(lamp.at.0, rooms.across) {
+                near[row * rooms.across + column].push(index);
+            }
+        }
+    }
+    (lamps, near)
+}
 
 /// What the ground of rooms is drawn from.
 pub(super) struct Picture<'a> {
@@ -193,20 +240,27 @@ pub(super) struct Picture<'a> {
     drops: Plates,
     /// Whether any floor has hexagons.
     has_hexagons: bool,
+    lamps: Vec<Lamp>,
+    /// Which of the lights reach each square.
+    near: Vec<Vec<usize>>,
 }
 
 impl<'a> Picture<'a> {
     /// For a map with a ground picture of `size`.
     pub fn new(rooms: &'a Rooms, size: (u32, u32)) -> Self {
         let plates = |cut: &Cut| Plates::new(cut, rooms.seed, size);
+        let palette = rooms.style.palette();
+        let (lamps, near) = lamps(rooms, &palette);
         Self {
             rooms,
-            palette: rooms.style.palette(),
+            palette,
             floors: plates(&OF_FLOORS),
             solid: plates(&OF_SOLID),
             drops: plates(&OF_DROPS),
             has_hexagons: !rooms.spots.is_empty()
                 || rooms.floors.iter().any(|&laid| laid & HEXAGONS != 0),
+            lamps,
+            near,
         }
     }
 
@@ -316,7 +370,7 @@ impl<'a> Picture<'a> {
                     _ => 0.0,
                 };
                 if let Some((one, _)) = self.hexagon(place) {
-                    height -= 0.5 + 0.9 * groove(1.5, one.inside);
+                    height -= 0.5 + 0.9 * groove(2.0, one.inside);
                 }
                 let (distance, beyond) = near.nearest(FLOOR, place);
                 if matches!(beyond, SOLID | DROP | END) {
@@ -348,11 +402,10 @@ impl<'a> Picture<'a> {
     /// slanted seam steps.
     pub fn slope(&self, (x, z): Place, wide: f64, near: &Near) -> (f64, f64) {
         let half = wide / 2.0;
-        let rise = |a: Place, b: Place| (self.relief(b, near) - self.relief(a, near)) / wide;
-        (
-            rise((x - half, z), (x + half, z)),
-            rise((x, z - half), (x, z + half)),
-        )
+        // Along both halves of the pixel, because a seam can cross one of them alone.
+        let [a, b, c, d] = [(-half, -half), (half, -half), (-half, half), (half, half)]
+            .map(|(east, south)| self.relief((x + east, z + south), near));
+        ((b - a + d - c) / 2.0 / wide, (c - a + d - b) / 2.0 / wide)
     }
 
     /// The light that falls on a place, which is added to the colour of the ground.
@@ -363,31 +416,14 @@ impl<'a> Picture<'a> {
             _ => return [0.0; 3],
         };
         let mut light = [0.0; 3];
-        let mut add = |colour: Colour, from: Place, reach: f64, strength: f64| {
-            let share = falls((x - from.0).hypot(z - from.1) / reach) * strength * much;
-            for (sum, part) in light.iter_mut().zip(colour) {
-                *sum += part * share;
+        for &at in &self.near[quarter / 4] {
+            let lamp = &self.lamps[at];
+            let far = (x - lamp.at.0).hypot(z - lamp.at.1);
+            let share = falls(far / lamp.reach) * lamp.strength * much;
+            for (sum, part) in light.iter_mut().zip(lamp.colour) {
+                // Where two lights fall, each takes a part of what the other leaves.
+                *sum += (255.0 - *sum) * (part / 255.0 * share * LIT);
             }
-        };
-        for Pool {
-            x,
-            z,
-            reach,
-            strength,
-            second,
-        } in &self.rooms.pools
-        {
-            let [first, other] = self.palette.lights;
-            add(
-                if *second { other } else { first },
-                (*x, *z),
-                *reach,
-                *strength,
-            );
-        }
-        for spot in &self.rooms.spots {
-            let (colour, reach) = spot.light();
-            add(colour, (spot.x, spot.z), reach, 1.0);
         }
         light
     }

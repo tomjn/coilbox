@@ -418,6 +418,7 @@ fn with_tiles(
 }
 
 /// What [`apply`] wrote, a line each in [`RECORD_FILE`].
+#[derive(Default)]
 pub(crate) struct Record {
     /// The hash of the texture.
     pub texture: String,

@@ -50,9 +50,11 @@ use crate::material_ground::{GroundMaterials, Material};
 use crate::project_files::{self, Aside};
 use crate::room_ground::{textures, Rooms};
 use crate::rough;
+use crate::shine::Record;
 use crate::smf;
 use crate::strokes::Squares;
 use crate::tile_ground::{self, lay_details, Placed};
+use crate::tile_look::{self, is_as_written};
 use crate::Cancel;
 
 /// The distribution's channels, in the order the engine pairs them with
@@ -82,7 +84,7 @@ pub const DNTS_SIZE: u32 = 512;
 
 /// Bumped whenever a texture's recipe changes, so a cache made by an older
 /// build is not reused.
-const DNTS_VERSION: u32 = 4;
+const DNTS_VERSION: u32 = 5;
 
 /// Elmos between heightmap vertices.
 const SQUARE: f64 = 8.0;
@@ -616,13 +618,14 @@ fn surface(kind: Dnts, u: f64, v: f64) -> (f64, f64) {
             (h + 0.2 * brushed(u, v).0, 0.47 + 0.04 * h)
         }
         Dnts::Hull => {
-            // Three rows of panels, each shifted against the one above.
-            let row = (v * 3.0).floor().rem_euclid(3.0);
-            let across = u * 2.0 + 0.37 * row;
+            // One panel with a thin seam round it and a bolt in each corner. More seams than that
+            // look like bricks.
             let side = |at: f64| (at - at.round()).abs();
-            let seam = (side(across) / 2.0).min(side(v * 3.0) / 3.0);
-            let h = smoothstep(0.003, 0.009, seam);
-            (h + 0.25 * brushed(u, v).0, 0.46 + 0.04 * h)
+            let (across, down) = (side(u), side(v));
+            let bolt = (across - 0.07).hypot(down - 0.07);
+            let h = smoothstep(0.002, 0.008, across.min(down))
+                + 0.3 * (1.0 - smoothstep(0.008, 0.014, bolt));
+            (0.5 * h + 0.5 * brushed(v, u).0, 0.48 + 0.02 * h)
         }
     }
 }
@@ -1660,7 +1663,8 @@ fn splat_edits(
     out
 }
 
-/// Beside the map's folders while what [`write_splats`] wrote is for a map with rooms.
+/// Beside the map's folders while what [`write_splats`] wrote is for a map with rooms. It has the
+/// hash of the relief and of what that was made from.
 pub(crate) const ROOMS_RECORD: &str = "coilbox-rooms-detail.txt";
 
 /// Takes away what [`write_splats`] wrote for a map that had rooms and has none now, with its
@@ -1893,6 +1897,9 @@ pub fn write_splats(
     // Also when there is nothing to write, because textures are deleted from it below.
     project_files::make_folder(project, &maps)?;
 
+    let record = project.join(ROOMS_RECORD);
+    let mut relief = None;
+
     // Everything is written aside first, so a failure leaves the map as it was.
     let mut aside = Aside::default();
     let mut files = Vec::new();
@@ -1906,17 +1913,35 @@ pub fn write_splats(
         let normals = (!has(OwnImage::DetailNormals)).then(|| {
             let land = detail_normals(&map, &dist, detail_density(&map), rocks);
             let size = ((map.w as u32 - 1) * PIXEL, (map.h as u32 - 1) * PIXEL);
-            match rooms {
-                Some(rooms) => dds(&textures::relief(rooms, size, &land)),
-                None => dds(&land),
+            let Some(rooms) = rooms else {
+                return Some(dds(&land));
+            };
+            let from = textures::relief_from(rooms, size, &land);
+            let last = Record::read(&record).filter(|last| {
+                last.from.as_ref() == Some(&from)
+                    && is_as_written(&maps.join(DETAIL_NORMALS), &last.texture)
+            });
+            if last.is_some() {
+                relief = last;
+                return None;
             }
+            let bytes = dds(&textures::relief(rooms, size, &land));
+            relief = Some(Record {
+                texture: tile_look::hash(&bytes),
+                from: Some(from),
+            });
+            Some(bytes)
         });
         thin_on_steep(&mut dist, &map, rocks);
         if !has(OwnImage::Distribution) {
             aside.picture(project, &place(DISTRIBUTION), &dist.into())?;
         }
         if let Some(normals) = normals {
-            aside.write(project, &place(DETAIL_NORMALS), &normals)?;
+            let path = place(DETAIL_NORMALS);
+            // Without any, the relief that is there is that of the same rooms.
+            if let Some(normals) = normals {
+                aside.write(project, &path, &normals)?;
+            }
         }
     }
     // One at a time, because each can take gigabytes while it converts.
@@ -1934,9 +1959,10 @@ pub fn write_splats(
     if after != src {
         aside.write(project, &info, after.as_bytes())?;
     }
-    let record = project.join(ROOMS_RECORD);
     if rooms.is_some() {
-        aside.write(project, &record, b"rooms\n")?;
+        let Record { texture, from } = relief.unwrap_or_default();
+        let lines = format!("{texture}\n{}\n", from.unwrap_or_default());
+        aside.write(project, &record, lines.as_bytes())?;
     }
     aside.put_in_place()?;
     if rooms.is_none() && record.is_file() {
@@ -2817,6 +2843,20 @@ pub(crate) mod tests {
             let (_, levels) = load_like_the_engine(&normals);
             assert_eq!(levels[0].dimensions(), (512, 512));
             assert_eq!(levels[0].get_pixel(100, 100)[3], 255);
+
+            // The relief is not made again until the rooms change.
+            let written = || {
+                let file = std::fs::metadata(maps.join(DETAIL_NORMALS)).unwrap();
+                file.modified().unwrap()
+            };
+            let first_time = written();
+            write(&Choices::default(), Some(&rooms));
+            assert_eq!(written(), first_time);
+            let mut other = rooms.clone();
+            other.seed += 1;
+            write(&Choices::default(), Some(&other));
+            assert_ne!(written(), first_time);
+            assert_ne!(std::fs::read(maps.join(DETAIL_NORMALS)).unwrap(), normals);
 
             // An author's own texture stays, and the relief is there all the same.
             let mut own = Choices::default();
