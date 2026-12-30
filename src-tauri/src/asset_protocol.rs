@@ -37,6 +37,9 @@
 //!     parts pack, portable-first so a distribution can ship its own)
 //!   - `coilbox://localhost/legopacks/<name>/<file>` → `<data_dir>/lego/packs/<name>/<file>`
 //!     (extension parts packs, which add parts to the base pack's atlas)
+//!   - `coilbox://localhost/legoshipped/<name>/<file>` →
+//!     `<resource_dir>/legoparts/packs/<name>/<file>` (the other parts packs that
+//!     ship with coilbox, never a distribution's)
 //!   - `coilbox://localhost/lego/<file>`      → `<data_dir>/lego/thumbs/<file>`
 //!   - `coilbox://localhost/legogeom/<file>`  → `<data_dir>/lego/geometry/<file>`
 //!     (the meshes of a unit imported from somebody else's `.s3o`)
@@ -106,7 +109,8 @@ fn percent_decode(seg: &str) -> Option<String> {
 /// Split a URI path (`/portable/images/my%20art.jpg`) into decoded, safe segments.
 /// Empty pieces are skipped; a segment that decodes to `.`/`..` or still contains a
 /// separator is rejected outright (returns `None`), so the result can never escape a
-/// root when joined.
+/// root when joined. So is one of nothing but dots and spaces, because Windows drops
+/// the spaces from `.. `.
 ///
 /// A colon counts as a separator here. On Windows `PathBuf::push` clears the buffer
 /// and starts over whenever the pushed component carries a drive prefix, so a
@@ -126,13 +130,7 @@ fn safe_segments(path: &str) -> Option<Vec<String>> {
             continue;
         }
         let dec = percent_decode(raw)?;
-        if dec == "."
-            || dec == ".."
-            || dec.contains('/')
-            || dec.contains('\\')
-            || dec.contains(':')
-            || dec.is_empty()
-        {
+        if dec.trim_matches(['.', ' ']).is_empty() || dec.contains(['/', '\\', ':']) {
             return None;
         }
         out.push(dec);
@@ -171,6 +169,7 @@ fn resolve_path(
     data_dir: impl FnOnce() -> Option<PathBuf>,
     legopack_base: impl FnOnce() -> Option<PathBuf>,
     extra_packs_base: impl FnOnce() -> Option<PathBuf>,
+    shipped_packs_base: impl FnOnce() -> Option<PathBuf>,
     plugin_cache_dir: impl FnOnce(&str) -> Option<PathBuf>,
 ) -> Option<PathBuf> {
     let (root, rest) = segments.split_first()?;
@@ -252,13 +251,19 @@ fn resolve_path(
             }
             Some(rest.iter().fold(legopack_base()?, |p, s| p.join(s)))
         }
-        "legopacks" => {
-            // legopacks/<name>/<file...>: one installed extension pack.
+        "legopacks" | "legoshipped" => {
+            // <root>/<name>/<file...>: one pack a player added, or one that
+            // ships with coilbox beside the base pack.
             let (name, file) = rest.split_first()?;
             if file.is_empty() {
                 return None;
             }
-            let base = extra_packs_base()?.join(name);
+            let packs = if root == "legopacks" {
+                extra_packs_base()
+            } else {
+                shipped_packs_base()
+            };
+            let base = packs?.join(name);
             Some(file.iter().fold(base, |p, s| p.join(s)))
         }
         // The unit builder's three flat folders under `<data_dir>/lego`, each
@@ -522,6 +527,7 @@ fn resolve_request<R: Runtime>(app: &AppHandle<R>, path: &str) -> Option<(Vec<St
         || coilbox_portable::data_dir(app).ok(),
         || tauri_plugin_coilbox_lego::legopack_dir(app),
         || tauri_plugin_coilbox_lego::extra_packs_dir(app),
+        || tauri_plugin_coilbox_lego::shipped_packs_dir(app),
         |root| match root {
             "unitsyncthumb" => tauri_plugin_coilbox_unitsync::thumb_cache_dir(app),
             "unitsyncheader" => tauri_plugin_coilbox_unitsync::header_cache_dir(app),
@@ -660,6 +666,7 @@ mod tests {
             || Some(PathBuf::from("/data")),
             || None,
             || None,
+            || None,
             |_| None,
         )
     }
@@ -677,6 +684,7 @@ mod tests {
             || None,
             || None,
             || None,
+            || None,
             |_| None,
         );
         assert_eq!(got, Some(PathBuf::from("/pkg/.coilbox/images/x.jpg")));
@@ -686,7 +694,7 @@ mod tests {
     fn resolve_portable_none_without_root() {
         let s = segs(&["portable", "x.jpg"]);
         assert_eq!(
-            resolve_path(&s, None, || None, || None, || None, |_| None),
+            resolve_path(&s, None, || None, || None, || None, || None, |_| None),
             None
         );
     }
@@ -719,7 +727,7 @@ mod tests {
         // Nothing resolves without an app-data dir.
         let s = segs(&["campaignimage", "camp-1", "a.jpg"]);
         assert_eq!(
-            resolve_path(&s, None, || None, || None, || None, |_| None),
+            resolve_path(&s, None, || None, || None, || None, || None, |_| None),
             None
         );
     }
@@ -746,6 +754,7 @@ mod tests {
                 &segments,
                 None,
                 || Some(tmp.clone()),
+                || None,
                 || None,
                 || None,
                 |_| None,
@@ -812,7 +821,7 @@ mod tests {
         // and nothing resolves without an app-data dir
         let s = segs(&["scenario", "sc-1", "abc.ogg"]);
         assert_eq!(
-            resolve_path(&s, None, || None, || None, || None, |_| None),
+            resolve_path(&s, None, || None, || None, || None, || None, |_| None),
             None
         );
     }
@@ -876,6 +885,7 @@ mod tests {
                 &segments,
                 None,
                 || Some(tmp.clone()),
+                || None,
                 || None,
                 || None,
                 |_| None,
@@ -974,19 +984,66 @@ mod tests {
         let base = || Some(PathBuf::from("/res/legoparts"));
         let s = segs(&["legopack", "parts.bin.gz"]);
         assert_eq!(
-            resolve_path(&s, None, || None, base, || None, |_| None),
+            resolve_path(&s, None, || None, base, || None, || None, |_| None),
             Some(PathBuf::from("/res/legoparts/parts.bin.gz"))
         );
         // no file segment, and no pack installed
         let bare = segs(&["legopack"]);
         assert_eq!(
-            resolve_path(&bare, None, || None, base, || None, |_| None),
+            resolve_path(&bare, None, || None, base, || None, || None, |_| None),
             None
         );
         assert_eq!(
-            resolve_path(&s, None, || None, || None, || None, |_| None),
+            resolve_path(&s, None, || None, || None, || None, || None, |_| None),
             None
         );
+    }
+
+    #[test]
+    fn resolve_pack_roots_serve_one_folder_per_pack() {
+        let fetch = |url: &str| {
+            resolve_path(
+                &safe_segments(url)?,
+                None,
+                || Some(PathBuf::from("/data")),
+                || Some(PathBuf::from("/dist/legoparts")),
+                || Some(PathBuf::from("/data/lego/packs")),
+                || Some(PathBuf::from("/res/legoparts/packs")),
+                |_| None,
+            )
+        };
+        // A shipped pack and a player's with the same folder name.
+        assert_eq!(
+            fetch("/legoshipped/indoor/pack.json"),
+            Some(PathBuf::from("/res/legoparts/packs/indoor/pack.json"))
+        );
+        assert_eq!(
+            fetch("/legopacks/indoor/pack.json"),
+            Some(PathBuf::from("/data/lego/packs/indoor/pack.json"))
+        );
+        for root in ["legoshipped", "legopacks"] {
+            for crafted in [
+                "",
+                "/indoor",
+                "/../pack.json",
+                "/indoor/../../pack.json",
+                "/%2e%2e/pack.json",
+                "/indoor/..%2fpack.json",
+                "/indoor/..%5cpack.json",
+                "/..%20/pack.json",
+                "/indoor/..%20/..%20/pack.json",
+                "/%20/pack.json",
+                "/C%3A/pack.json",
+                "/C%3Aindoor/pack.json",
+                "/indoor/pack.json%3Astream",
+            ] {
+                let url = format!("/{root}{crafted}");
+                assert_eq!(fetch(&url), None, "{url} must not be served");
+            }
+        }
+        // Without a shipped folder there is nothing to serve.
+        let s = segs(&["legoshipped", "indoor", "pack.json"]);
+        assert_eq!(under_data(&s), None);
     }
 
     #[test]
@@ -1017,6 +1074,7 @@ mod tests {
                 || Some(PathBuf::from("/data")),
                 || None,
                 || None,
+                || None,
                 |_| None
             ),
             None
@@ -1028,6 +1086,7 @@ mod tests {
         resolve_path(
             segments,
             None,
+            || None,
             || None,
             || None,
             || None,
@@ -1074,7 +1133,7 @@ mod tests {
         // And nothing resolves without the plugin's cache dir.
         let s = segs(&["unitsyncthumb", "abc-0.png"]);
         assert_eq!(
-            resolve_path(&s, None, || None, || None, || None, |_| None),
+            resolve_path(&s, None, || None, || None, || None, || None, |_| None),
             None
         );
     }
