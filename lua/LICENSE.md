@@ -15,11 +15,11 @@ This Lua runs inside the Recoil engine and calls its Lua API. Recoil is licensed
 
 ## Files that take in GPL code
 
-The choice of licences applies to code that coilbox wrote itself. A file that takes in GPL code from somewhere else can only be offered under the GPL, so it must say "GPL only" in its own header. No file under `lua/` does so today.
+The choice of licences applies to code that coilbox wrote itself. A file that takes in GPL code from somewhere else can only be offered under the GPL, so it must say "GPL only" in its own header. One file does so today, `protected-ground/luarules/gadgets/coilbox_protected_ground.lua`.
 
 ## The `license` field
 
-Each gadget and widget names its licence in its `GetInfo` table. The text is the same in every file:
+Each gadget and widget names its licence in its `GetInfo` table. The text is the same in every other file:
 
 ```lua
 license = "MIT or GNU GPL, v2 or later",
