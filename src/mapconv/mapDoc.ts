@@ -408,6 +408,89 @@ export interface Path extends LandformBase {
 
 export type Landform = Ramp | Path;
 
+/** What a shape of a room lays: floor, the solid part of a building, a drop, or the ground of the
+ *  map again. */
+export const ROOM_LAYS = ["floor", "solid", "drop", "land"] as const;
+
+export const DOOR_STATES = ["open", "shut", "barrier", "broken"] as const;
+
+/** A door in a side of a room, or across a hall. It is in its shape, so it goes along with it. */
+export interface RoomDoor {
+  /** Unique in the document. */
+  id: string;
+  name?: string;
+  /** The id of the corner that its side starts at, or of the point that its stretch of a hall
+   *  starts at. */
+  from: string;
+  /** `cut` for the side that a cut corner makes, and not the one after it. */
+  on?: string;
+  /** To the middle of the door, from that corner itself also where it is cut, in whole steps of
+   *  half a square. For `cut` it counts from the start of that side. */
+  at: number;
+  /** How wide the way through is, in elmos. More than 0. */
+  width: number;
+  /** One of {@link DOOR_STATES}. One that this version does not know counts as open. */
+  state: string;
+  /** Any field this version does not know. */
+  [unknown: string]: unknown;
+}
+
+interface RoomShapeBase {
+  /** Unique in the document. */
+  id: string;
+  name?: string;
+  /** The same on a shape and the copies that a symmetry made of it. Absent for one on its own. */
+  group?: string;
+  /** Any field this version does not know. */
+  [unknown: string]: unknown;
+}
+
+interface LaidShape extends RoomShapeBase {
+  /** One of {@link ROOM_LAYS}. One that this version does not know lays nothing. */
+  is: string;
+  /** How much solid is laid round a floor, in elmos. Absent for none. */
+  border?: number;
+  doors?: RoomDoor[];
+}
+
+export interface RoomCorner extends MapPoint {
+  /** Unique in the shape. A mirrored copy has the ids of its original. */
+  id: string;
+  /** How far a square corner is cut back along both of its sides, in elmos. */
+  cut?: number;
+}
+
+/** A shape with an outline: its corners in order. */
+export interface Room extends LaidShape {
+  kind: "room";
+  corners: RoomCorner[];
+}
+
+/** A line of two points or more, with a width. */
+export interface Hall extends LaidShape {
+  kind: "hall";
+  points: (MapPoint & { id: string })[];
+  /** Across a straight stretch. A slanted one is 1.41 times as wide. More than 0. */
+  width: number;
+}
+
+/** A kind that this version does not know. It is kept, and lays nothing. */
+export interface UnknownShape extends RoomShapeBase {
+  kind: string;
+}
+
+export type RoomShape = Room | Hall | UnknownShape;
+
+/** The rooms, halls and decks of a map. What they lay is worked out in `roomGrid.ts`. */
+export interface Rooms {
+  /** How high the floors are, in elmos above the water. */
+  height: number;
+  /** From the bottom to the top. */
+  shapes: RoomShape[];
+  /** Any field this version does not know. */
+  [unknown: string]: unknown;
+}
+
 export interface MapDoc {
   /** The file's format version. A file from a newer coilbox keeps its own. */
   version: number;
@@ -448,6 +531,8 @@ export interface MapDoc {
   strokes?: Strokes;
   /** The ramps and paths, from the bottom to the top. All are over the strokes. */
   landforms?: Landform[];
+  /** Absent until a room is drawn. */
+  rooms?: Rooms;
   /** Absent until the author matches the map to a tile set. */
   tileLook?: TileLook;
   /** How far from a join of two tiles the ground is blended, in elmos, or 0 for not at
@@ -933,6 +1018,71 @@ function landform(v: unknown, path: string): Landform {
   };
 }
 
+function roomDoor(v: unknown, path: string): RoomDoor {
+  const raw = record(v, path);
+  const at = number(raw.at, `${path}.at`);
+  return {
+    ...raw,
+    id: text(raw.id, `${path}.id`),
+    ...texts(raw, path, "name", "on"),
+    from: text(raw.from, `${path}.from`),
+    at: Number.isInteger(at) ? at : fail(`${path}.at`, "a whole number"),
+    ...lengths(raw, path, false, "width"),
+    state: text(raw.state, `${path}.state`),
+  };
+}
+
+function roomShape(v: unknown, path: string): RoomShape {
+  const raw = record(v, path);
+  const base = {
+    ...raw,
+    id: text(raw.id, `${path}.id`),
+    kind: text(raw.kind, `${path}.kind`),
+    ...texts(raw, path, "name", "group"),
+  };
+  // A later version has more kinds, and its maps have to open.
+  if (base.kind !== "room" && base.kind !== "hall") return base;
+  const laid = {
+    ...base,
+    is: text(raw.is, `${path}.is`),
+    ...(raw.border !== undefined && lengths(raw, path, true, "border")),
+    ...(raw.doors !== undefined && {
+      doors: each(raw.doors, `${path}.doors`, roomDoor),
+    }),
+  };
+  const place = (one: unknown, at: string) => {
+    const from = record(one, at);
+    return { ...point(from, at), id: text(from.id, `${at}.id`) };
+  };
+  if (base.kind === "hall")
+    return {
+      ...laid,
+      kind: "hall",
+      points: each(raw.points, `${path}.points`, place),
+      ...lengths(raw, path, false, "width"),
+    };
+  return {
+    ...laid,
+    kind: "room",
+    corners: each(raw.corners, `${path}.corners`, (one, at) => {
+      const from = record(one, at);
+      return {
+        ...place(from, at),
+        ...(from.cut !== undefined && lengths(from, at, true, "cut")),
+      };
+    }),
+  };
+}
+
+function rooms(v: unknown, path: string): Rooms {
+  const raw = record(v, path);
+  return {
+    ...raw,
+    height: number(raw.height, `${path}.height`),
+    shapes: each(raw.shapes, `${path}.shapes`, roomShape),
+  };
+}
+
 const isTones = (v: unknown): v is Tones => {
   const hasThree = (one: unknown, is: (part: unknown) => boolean) =>
     Array.isArray(one) && one.length === 3 && one.every(is);
@@ -1214,6 +1364,9 @@ export function parseMapDoc(source: string | null): MapDocParse {
         ...(top.landforms === undefined
           ? {}
           : { landforms: each(top.landforms, "landforms", landform) }),
+        ...(top.rooms === undefined
+          ? {}
+          : { rooms: rooms(top.rooms, "rooms") }),
         ...(top.tileLook === undefined
           ? {}
           : { tileLook: tileLook(top.tileLook, "tileLook") }),
