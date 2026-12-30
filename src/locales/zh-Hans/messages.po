@@ -16315,11 +16315,6 @@ msgstr "此场景中的蓝图"
 msgid "Blueprints of buildings you can put down anywhere. A blueprint has no map and no team, so the same one works in a mission, in a skirmish, and in somebody else's game."
 msgstr "可以放在任何地方的建筑蓝图。蓝图没有地图和队伍，因此同一个蓝图可以用在任务、遭遇战和别人的游戏中。"
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "Blur the texture"
-msgstr "模糊纹理"
-
 #: src/conquest/mapEditor/LocationPanel.tsx
 #, fuzzy
 msgid "Blurb"
@@ -54905,6 +54900,11 @@ msgstr "平滑"
 msgctxt "the ground"
 msgid "Smooth"
 msgstr "平滑"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
+msgid "Smooth the heights"
+msgstr "平滑高度"
 
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy

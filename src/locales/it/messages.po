@@ -16315,11 +16315,6 @@ msgstr "Schemi in questo scenario"
 msgid "Blueprints of buildings you can put down anywhere. A blueprint has no map and no team, so the same one works in a mission, in a skirmish, and in somebody else's game."
 msgstr "Schemi di edifici che puoi piazzare ovunque. Uno schema non ha mappa né squadra, quindi lo stesso funziona in una missione, in una schermaglia e nella partita di qualcun altro."
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "Blur the texture"
-msgstr "Sfoca la texture"
-
 #: src/conquest/mapEditor/LocationPanel.tsx
 #, fuzzy
 msgid "Blurb"
@@ -54905,6 +54900,11 @@ msgstr "Leviga"
 msgctxt "the ground"
 msgid "Smooth"
 msgstr "Leviga"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
+msgid "Smooth the heights"
+msgstr "Leviga le altezze"
 
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
