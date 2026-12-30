@@ -765,6 +765,12 @@ msgstr "{0, plural, one {# визначення такої форми} few {# в
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr "{0, plural, one {# знищений юніт не має вартості в металі в цьому списку юнітів і не рахується.} few {# знищені юніти не мають вартості в металі в цьому списку юнітів і не рахуються.} many {# знищених юнітів не мають вартості в металі в цьому списку юнітів і не рахуються.} other {# знищеного юніта не має вартості в металі в цьому списку юнітів і не рахується.}}"
 
+#. placeholder {0}: lost.doors
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# door} other {# doors}}"
+msgstr "{0, plural, one {# двері} few {# дверей} many {# дверей} other {# дверей}}"
+
 #. placeholder {0}: state.report.groups.length
 #: src/content/pages/components/DuplicateContent.tsx
 #, fuzzy
@@ -1243,6 +1249,12 @@ msgstr "{0, plural, one {Збігається # повтор, {matchBytes}.} few
 #, fuzzy
 msgid "{0, plural, one {# replay} other {# replays}}"
 msgstr "{0, plural, one {# повтор} few {# повтори} many {# повторів} other {# повтору}}"
+
+#. placeholder {0}: lost.rooms
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# room} other {# rooms}}"
+msgstr "{0, plural, one {# кімната} few {# кімнати} many {# кімнат} other {# кімнати}}"
 
 #. placeholder {0}: family.duplicates
 #: src/content/pages/components/MapAggregate.tsx

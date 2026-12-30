@@ -765,6 +765,12 @@ msgstr "{0, plural, one {# def με αυτό το σχήμα} other {# defs με
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr "{0, plural, one {# μονάδα που καταστράφηκε δεν έχει κόστος μετάλλου σε αυτή τη λίστα μονάδων και δεν μετρά.} other {# μονάδες που καταστράφηκαν δεν έχουν κόστος μετάλλου σε αυτή τη λίστα μονάδων και δεν μετρούν.}}"
 
+#. placeholder {0}: lost.doors
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# door} other {# doors}}"
+msgstr "{0, plural, one {# πόρτα} other {# πόρτες}}"
+
 #. placeholder {0}: state.report.groups.length
 #: src/content/pages/components/DuplicateContent.tsx
 #, fuzzy
@@ -1243,6 +1249,12 @@ msgstr "{0, plural, one {# επανάληψη ταιριάζει, {matchBytes}.}
 #, fuzzy
 msgid "{0, plural, one {# replay} other {# replays}}"
 msgstr "{0, plural, one {# επανάληψη} other {# επαναλήψεις}}"
+
+#. placeholder {0}: lost.rooms
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# room} other {# rooms}}"
+msgstr "{0, plural, one {# δωμάτιο} other {# δωμάτια}}"
 
 #. placeholder {0}: family.duplicates
 #: src/content/pages/components/MapAggregate.tsx
