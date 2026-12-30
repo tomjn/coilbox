@@ -7216,6 +7216,11 @@ msgstr "{queuedCount, plural, one {# w kolejce} few {# w kolejce} many {# w kole
 msgid "{radius} elmos"
 msgstr "{radius} elmo"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{rampsOff, plural, one {# ramp has an end that does not meet the ground.} other {# ramps have an end that does not meet the ground.}}"
+msgstr "{rampsOff, plural, one {# rampa ma koniec, który nie styka się z gruntem.} few {# rampy mają koniec, który nie styka się z gruntem.} many {# ramp ma koniec, który nie styka się z gruntem.} other {# rampy ma koniec, który nie styka się z gruntem.}}"
+
 #: src/content/pages/components/CommandRateChart.tsx
 #, fuzzy
 msgid "{rate} a minute"
@@ -7785,6 +7790,11 @@ msgstr "Nie udało się usunąć {skippedCount}: {firstSkipped}"
 #, fuzzy
 msgid "{skippedTotal} cannot be deleted and will be left alone."
 msgstr "Nie można usunąć: {skippedTotal}, zostaną nietknięte."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{sloped, plural, one {# start or metal spot is not on flat ground.} other {# starts or metal spots are not on flat ground.}}"
+msgstr "{sloped, plural, one {# pozycja startowa lub punkt metalu nie leży na płaskim gruncie.} few {# pozycje startowe lub punkty metalu nie leżą na płaskim gruncie.} many {# pozycji startowych lub punktów metalu nie leży na płaskim gruncie.} other {# pozycji startowej lub punktu metalu nie leży na płaskim gruncie.}}"
 
 #: src/workshop/project.ts
 #, fuzzy
@@ -14040,6 +14050,7 @@ msgstr "i zremiksuj go ponownie, aby uzyskać wersję uruchamianą na {gameType}
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SymmetrySection.tsx
 #, fuzzy
 msgid "Angle"
@@ -23072,6 +23083,27 @@ msgstr "Podsumowanie"
 msgid "Deck height"
 msgstr "Wysokość pokładu"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Decks"
+msgstr "Platformy"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Decks"
+msgstr "Platformy"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Decks lie along the map, and this symmetry is at an angle to it."
+msgstr "Platformy biegną wzdłuż mapy, a ta symetria leży do niej pod kątem."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Decks preview"
+msgstr "Podgląd platform"
+
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
 msgid "Declared by {modname}"
@@ -23319,6 +23351,7 @@ msgid "Defs this shape"
 msgstr "Definicje tego kształtu"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "degrees"
 msgstr "stopni"
@@ -37424,6 +37457,11 @@ msgstr "Więcej opcji"
 msgid "More scenario actions"
 msgstr "Więcej akcji scenariusza"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "More than half of the water is gone."
+msgstr "Zniknęła ponad połowa wody."
+
 #: src/home/zones/ResumeRail.tsx
 #, fuzzy
 msgid "More to pick up"
@@ -40233,6 +40271,11 @@ msgstr "Bez panoramy, grafiki bocznej, lektora i przerywnika"
 #, fuzzy
 msgid "No parent (top level)"
 msgstr "Bez rodzica (najwyższy poziom)"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "No part of the metal is wide enough for a deck."
+msgstr "Żadna część metalu nie jest dość szeroka na platformę."
 
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -56158,6 +56201,12 @@ msgstr "Najbardziej stromy teren"
 msgid "Step"
 msgstr "Krok"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "between two decks"
+msgid "Step"
+msgstr "Stopień"
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "step {number} of the build order"
@@ -65355,6 +65404,11 @@ msgstr "Obróć zaznaczoną łatę"
 #, fuzzy
 msgid "Turn the selected tiles"
 msgstr "Obróć zaznaczone kafelki"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Turn the whole map into decks"
+msgstr "Zamień całą mapę w platformy"
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy

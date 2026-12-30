@@ -7216,6 +7216,11 @@ msgstr "{queuedCount, plural, other {已排队 # 个}}"
 msgid "{radius} elmos"
 msgstr "{radius} elmo"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{rampsOff, plural, one {# ramp has an end that does not meet the ground.} other {# ramps have an end that does not meet the ground.}}"
+msgstr "{rampsOff, plural, other {有 # 个坡道的一端与地面不相接。}}"
+
 #: src/content/pages/components/CommandRateChart.tsx
 #, fuzzy
 msgid "{rate} a minute"
@@ -7785,6 +7790,11 @@ msgstr "{skippedCount} 个无法删除：{firstSkipped}"
 #, fuzzy
 msgid "{skippedTotal} cannot be deleted and will be left alone."
 msgstr "{skippedTotal} 个无法删除，将保持不变。"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{sloped, plural, one {# start or metal spot is not on flat ground.} other {# starts or metal spots are not on flat ground.}}"
+msgstr "{sloped, plural, other {有 # 个出生点或金属点不在平地上。}}"
 
 #: src/workshop/project.ts
 #, fuzzy
@@ -14040,6 +14050,7 @@ msgstr "然后重新改编，即可得到可在 {gameType} 上运行的版本。
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SymmetrySection.tsx
 #, fuzzy
 msgid "Angle"
@@ -23072,6 +23083,27 @@ msgstr "战后报告"
 msgid "Deck height"
 msgstr "甲板高度"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Decks"
+msgstr "平台"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Decks"
+msgstr "平台"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Decks lie along the map, and this symmetry is at an angle to it."
+msgstr "平台与地图的边平行，而此对称是斜的。"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Decks preview"
+msgstr "平台预览"
+
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
 msgid "Declared by {modname}"
@@ -23319,6 +23351,7 @@ msgid "Defs this shape"
 msgstr "适合此形状的定义"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "degrees"
 msgstr "度"
@@ -37424,6 +37457,11 @@ msgstr "更多选项"
 msgid "More scenario actions"
 msgstr "更多场景操作"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "More than half of the water is gone."
+msgstr "超过一半的水消失了。"
+
 #: src/home/zones/ResumeRail.tsx
 #, fuzzy
 msgid "More to pick up"
@@ -40233,6 +40271,11 @@ msgstr "无全景、侧边图像、旁白或过场动画"
 #, fuzzy
 msgid "No parent (top level)"
 msgstr "无父级（顶层）"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "No part of the metal is wide enough for a deck."
+msgstr "金属没有足够宽的部分来做平台。"
 
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -56158,6 +56201,12 @@ msgstr "最陡地面"
 msgid "Step"
 msgstr "步长"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "between two decks"
+msgid "Step"
+msgstr "级高"
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "step {number} of the build order"
@@ -65355,6 +65404,11 @@ msgstr "旋转选中的贴片"
 #, fuzzy
 msgid "Turn the selected tiles"
 msgstr "旋转选中的图块"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Turn the whole map into decks"
+msgstr "将整张地图变成平台"
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy

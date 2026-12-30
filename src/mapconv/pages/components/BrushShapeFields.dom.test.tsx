@@ -93,13 +93,14 @@ const mount = (storage = memoryStorage()) => {
   const materials = { brush: null, brushError: null, pictures: new Map() };
   const map = { worldWidth: 1024, worldHeight: 1024, handle: null };
   return renderHook(
-    () =>
+    (props: { cover?: string }) =>
       useSculptToolState({
         ...{ ground, sculpted, ...map, whyNot: null, flat: false },
         ...{ active: false, symmetry: "none", paint, materials },
-        ...{ tiles: null, madeOf },
+        ...{ tiles: null, madeOf: { ...madeOf, ...props } },
       }),
     {
+      initialProps: {},
       wrapper: ({ children }) => (
         <PersistentStoreProvider storage={storage}>
           {children}
@@ -119,6 +120,17 @@ it("is kept with the radius and the strength for the next project", () => {
   first.unmount();
   const next = mount(storage).result.current;
   expect(next).toMatchObject({ shape, radius: 400, strength: 20 });
+});
+
+it("goes from Decks to Raise with the last metal, and stays there", () => {
+  const { result, rerender } = mount(memoryStorage());
+  rerender({ cover: "metal" });
+  act(() => result.current.setWay("decks"));
+  expect(result.current.way).toBe("decks");
+  rerender({ cover: "grass" });
+  expect(result.current.way).toBe("raise");
+  rerender({ cover: "metal" });
+  expect(result.current.way).toBe("raise");
 });
 
 it("is Round where the shape that was kept is not known", () => {

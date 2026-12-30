@@ -37,7 +37,14 @@ import {
 /** How far apart a round brush works within one frame, as a share of the radius. */
 const ROUND_SPACING = 0.25;
 
-export type SculptWay = "raise" | "lower" | "smooth" | "level" | "weather";
+/** Decks is for the whole map at once and has no brush. */
+export type SculptWay =
+  | "raise"
+  | "lower"
+  | "smooth"
+  | "level"
+  | "weather"
+  | "decks";
 
 export interface SculptBrush extends GroundBrush<ShapeName> {
   /** What a stroke is copied by. */

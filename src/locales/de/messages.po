@@ -7216,6 +7216,11 @@ msgstr "{queuedCount, plural, one {# eingereiht} other {# eingereiht}}"
 msgid "{radius} elmos"
 msgstr "{radius} Elmos"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{rampsOff, plural, one {# ramp has an end that does not meet the ground.} other {# ramps have an end that does not meet the ground.}}"
+msgstr "{rampsOff, plural, one {# Rampe hat ein Ende, das den Boden nicht trifft.} other {# Rampen haben ein Ende, das den Boden nicht trifft.}}"
+
 #: src/content/pages/components/CommandRateChart.tsx
 #, fuzzy
 msgid "{rate} a minute"
@@ -7785,6 +7790,11 @@ msgstr "{skippedCount} konnten nicht gelöscht werden: {firstSkipped}"
 #, fuzzy
 msgid "{skippedTotal} cannot be deleted and will be left alone."
 msgstr "{skippedTotal} können nicht gelöscht werden und bleiben unberührt."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{sloped, plural, one {# start or metal spot is not on flat ground.} other {# starts or metal spots are not on flat ground.}}"
+msgstr "{sloped, plural, one {# Startposition oder Metallplatz liegt nicht auf ebenem Boden.} other {# Startpositionen oder Metallplätze liegen nicht auf ebenem Boden.}}"
 
 #: src/workshop/project.ts
 #, fuzzy
@@ -14040,6 +14050,7 @@ msgstr "und remixen Sie ihn erneut, um einen zu erhalten, der auf {gameType} lä
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SymmetrySection.tsx
 #, fuzzy
 msgid "Angle"
@@ -23072,6 +23083,27 @@ msgstr "Nachbesprechung"
 msgid "Deck height"
 msgstr "Deckhöhe"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Decks"
+msgstr "Decks"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Decks"
+msgstr "Decks"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Decks lie along the map, and this symmetry is at an angle to it."
+msgstr "Decks verlaufen entlang der Karte, und diese Symmetrie liegt schräg dazu."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Decks preview"
+msgstr "Deck-Vorschau"
+
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
 msgid "Declared by {modname}"
@@ -23319,6 +23351,7 @@ msgid "Defs this shape"
 msgstr "Defs dieser Form"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "degrees"
 msgstr "Grad"
@@ -37424,6 +37457,11 @@ msgstr "Weitere Optionen"
 msgid "More scenario actions"
 msgstr "Weitere Szenario-Aktionen"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "More than half of the water is gone."
+msgstr "Mehr als die Hälfte des Wassers ist weg."
+
 #: src/home/zones/ResumeRail.tsx
 #, fuzzy
 msgid "More to pick up"
@@ -40233,6 +40271,11 @@ msgstr "Kein Panorama, keine Seitengrafik, kein Sprecher und keine Zwischenseque
 #, fuzzy
 msgid "No parent (top level)"
 msgstr "Kein übergeordnetes Element (oberste Ebene)"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "No part of the metal is wide enough for a deck."
+msgstr "Kein Teil des Metalls ist breit genug für ein Deck."
 
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -56158,6 +56201,12 @@ msgstr "Steilster Boden"
 msgid "Step"
 msgstr "Schritt"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "between two decks"
+msgid "Step"
+msgstr "Stufe"
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "step {number} of the build order"
@@ -65355,6 +65404,11 @@ msgstr "Ausgewählten Patch drehen"
 #, fuzzy
 msgid "Turn the selected tiles"
 msgstr "Ausgewählte Kacheln drehen"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Turn the whole map into decks"
+msgstr "Ganze Karte in Decks verwandeln"
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy

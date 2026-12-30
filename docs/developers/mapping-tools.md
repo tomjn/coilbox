@@ -254,6 +254,8 @@ Level brings the ground to the height in the Height field. Type one, or hold Shi
 
 [Weather](#weather) wears the ground as rain does.
 
+[Decks](#decks) turns all metal ground into flat decks at once. It has no brush, and is in the panel only on a map with metal.
+
 The ground moves most in the middle of the brush and not at all at its edge. It stops at Min height and Max height. To go further, change those under Terrain first. On a map with a heightmap that stretches the heightmap over the new range, so the ground that is there moves too. On a map with no heightmap the ground lies at Min height, so Lower works only on ground that you have raised. When a stroke stops at either one, the panel says which.
 
 One stroke, from when you press the button until you let go, is one step for undo. Press Escape during a stroke to give it up. Clear sculpting takes away everything you sculpted, and undo brings it back.
@@ -291,6 +293,29 @@ With Mirror what I place on, every side gets the same gullies. On a map whose si
 Where all the land is metal or terrain tiles, Weather the whole map is off, the panel says why and the brush does nothing.
 
 Coilbox works out the weathering each time the ground changes, and on a map with metal also when its materials or paint change. A stroke starts only once that is done. The panel shows when it is at work. A 32 by 32 map can take half a minute if all of it is rough. More strokes of Weather do not have to wait for that.
+
+#### Decks
+
+Decks turns hills and lakes of metal into flat decks with straight slopes between them, as on Core Prime in Total Annihilation. Sculpt the ground roughly first, then do this once.
+
+1. Select the Sculpt tool, and then Decks.
+2. Set the Step, which is how far apart two decks are in elmos. It starts at 116.
+3. Set the Angle of the slopes, from 20 to 80 degrees. It starts at 57, which is too steep for a unit with the engine's default `maxSlope`.
+4. Select Turn the whole map into decks. The 3D view shows a preview. You can still change the Step and the Angle.
+5. Select Keep or Cancel in the bar at the bottom. Keep is one step for undo. Choosing another tool or way drops the preview, and so does any change of the ground.
+
+The deck that most of the dry ground is on stays as high as it is, and the others are whole steps above or below it. Water changes that in two ways, on a map with a Min height below 0. Land comes to lie at least a quarter of a step above the water, so low land rises to that and is then less than a step below the next deck. If most of the dry ground is that low, all the decks rise with it. The floor of a lake comes to lie at least half a step below the water.
+
+Edges run along the plates of Metal or at 45 degrees to them. A deck is at least 384 elmos wide, and so is the land between a lake and a deck above the lowest. Ground that is narrower goes down by a step or joins the deck beside it, and a narrow stream is filled. The panel says so if more than half of the water goes.
+
+- Each start position and metal spot gets flat ground, on its own side of the water. The panel counts those that have no room for it, for example two that are close together with a high wall between them.
+- Ramps and paths keep their own heights. The panel counts the ramps with an end that no longer meets the ground. Decks makes no ramps itself. After you select Keep, look at the [Passable](#layers) layer, and move those ramps or draw new [ones](#ramps).
+- Ground that is not metal stays as it is, and so do terrain tiles. The metal beside it comes to it in one slope, 256 elmos wide. A start or a metal spot on that slope does not stand flat, and the panel counts it.
+- A picture of your own does not count as metal, whatever it shows. Metal that only a ramp or a path has does not count either.
+
+With Mirror what I place on, every side gets the same decks. On a map whose sides differ, they are those of the side that changes most. Decks is off with a symmetry of three or more sides or at an angle of your own, because its copies do not lie on the plates.
+
+Doing it again with the same Step and Angle changes nothing.
 
 #### Brush shapes
 
@@ -750,7 +775,7 @@ You can change any part afterwards in its own section: [Materials](#materials), 
 
 A material is a small picture that repeats over the ground. Coilbox has nine: Grass, Dry grass, Soil, Sand, Rock, Snow, Sea bed, Metal and Ribbed metal. You can add pictures of your own.
 
-Metal is a floor of plates of many sizes, with patches of rust that run on over several of them. It does not repeat, however large the map is. Ribbed metal is darker, and suits slopes. In a game both shine where the sun is mirrored in them, and rust and seams shine less. They do not shine under water, and the 3D view does not show it. Compile writes the shine to `maps/coilbox_shine.dds`. Neither wears under [Weather](#weather).
+Metal is a floor of plates of many sizes, with patches of rust that run on over several of them. It does not repeat, however large the map is. Ribbed metal is darker, and suits slopes. In a game both shine where the sun is mirrored in them, and rust and seams shine less. They do not shine under water, and the 3D view does not show it. Compile writes the shine to `maps/coilbox_shine.dds`. Neither wears under [Weather](#weather). [Decks](#decks) gives them flat levels and straight slopes.
 
 To cover the ground with one:
 

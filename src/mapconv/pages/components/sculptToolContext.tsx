@@ -6,7 +6,9 @@
 import { createContext, useContext } from "react";
 
 import type { ShapeChoice } from "../../brushStamps";
+import { FIRST_ANGLE, FIRST_STEP } from "../../decks";
 import type { Landform } from "../../mapDoc";
+import type { DecksState } from "../../useDecks";
 import type { MaterialsState } from "../../useMaterials";
 import type { WeatherState } from "../../useWeather";
 import type { SculptWay } from "./useSculptBrush";
@@ -56,8 +58,10 @@ export interface SculptToolState {
     strength: number;
     setStrength: (strength: number) => void;
   };
-  /** Whether it is off, because another preview is on the view or is being made. */
-  weatherOff?: boolean;
+  /** Turn the whole map into decks. */
+  decks: DecksState;
+  /** Whether both are off, because another preview is on the view or is being made. */
+  wholeMapOff?: boolean;
   /** The end of the range that held the last stroke back. */
   reached: "min" | "max" | null;
   /** What lies over some of the ground of the last stroke. */
@@ -110,6 +114,14 @@ const NONE: SculptToolState = {
     ...{ asked: false, preview: null },
     ...{ show: () => {}, keep: () => {}, cancel: () => {} },
     ...{ strength: 100, setStrength: () => {} },
+  },
+  decks: {
+    ...{ canHave: false, isTurned: false, isHeld: false },
+    ...{ step: FIRST_STEP, setStep: () => {} },
+    ...{ angle: FIRST_ANGLE, setAngle: () => {} },
+    ...{ asked: false, busy: false, error: null, preview: null },
+    ...{ sloped: 0, rampsOff: 0, isDrier: false },
+    ...{ show: () => {}, keep: () => {}, cancel: () => {} },
   },
   reached: null,
   covered: null,
