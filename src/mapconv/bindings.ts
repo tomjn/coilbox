@@ -391,6 +391,8 @@ export const mcCompile = defineCommand<
       paint?: SeaPaint;
       /** How far their joins are blended, in elmos. */
       blend: BlendWidth;
+      /** Whether those of the metal world shine on a map with no shine map. */
+      shine?: true;
     };
     /**
      * The patches, from the bottom to the top, which go over the tiles. If any has heights,

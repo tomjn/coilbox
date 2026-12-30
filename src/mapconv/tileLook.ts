@@ -65,6 +65,21 @@ const OVER_THE_GROUND = [
   "splatDetailNormalTex4",
 ].map((key) => ["resources", key]);
 
+/** `patch` without the edit that takes out the shine that Compile made for the map. Compile
+ *  takes that out itself where the map no longer has any. */
+export const keepingShine = (
+  patch: LookPatch,
+  file: MapinfoFile,
+): LookPatch => {
+  const path = ["resources", "specularTex"];
+  if (String(rawIn(file, path)).toLowerCase() !== SHINE) return patch;
+  const id = settingId(path);
+  return {
+    ...patch,
+    other: patch.other.filter((edit) => settingId(edit.path) !== id),
+  };
+};
+
 const isNumber = (
   v: unknown,
   from: number,

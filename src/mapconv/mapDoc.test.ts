@@ -195,6 +195,12 @@ describe("parseMapDoc", () => {
     expect(read({ ...look, ownGround: 1 })).toEqual({
       error: "tileLook.ownGround must be true or left out",
     });
+    expect(read({ ...look, shine: true })).toMatchObject({
+      doc: { tileLook: { shine: true } },
+    });
+    expect(read({ ...look, shine: false })).toEqual({
+      error: "tileLook.shine must be true or left out",
+    });
     for (const importType of ["Lava", "Cloud"])
       expect(read({ ...look, importType })).toMatchObject({
         doc: { tileLook: { importType } },

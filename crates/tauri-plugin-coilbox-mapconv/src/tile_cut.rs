@@ -352,6 +352,7 @@ impl Cut {
             paint: None,
             sea_floor,
             blend: self.blend,
+            shine: false,
             // The paint is that of `painted`.
             patches: Some(patch_ground::Placed {
                 folder,

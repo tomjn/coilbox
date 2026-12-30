@@ -1866,6 +1866,54 @@ describe("matching the map to its tiles", () => {
     await screen.findByText(text);
   });
 
+  it("turns on the shine of metal tiles, and undo takes it out", async () => {
+    const metal = { planet: "metal", water: null };
+    const tiles = [inSet("metal", "wet", "t1")];
+    await setupWith([world("metal", "Metal", metal, wet)], tiles);
+    match();
+    await waitFor(() => expect(saved()?.tileLook?.shine).toBe(true));
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(saved()?.tileLook).toBeUndefined());
+    fireEvent.click(button("Redo"));
+    await waitFor(() => expect(saved()?.tileLook?.shine).toBe(true));
+    expect((await compile()).tiles.shine).toBe(true);
+  });
+
+  it("does not turn it on by itself for a map that was matched before", async () => {
+    const settings = { planet: "metal", water: null };
+    m.project = [world("metal", "Metal", settings, wet)];
+    m.installed = m.project as InstalledSet[];
+    m.doc = {
+      tiles: [inSet("metal", "wet", "t1")],
+      tileLook: { set: "metal", settings },
+    };
+    await setup();
+    await matchable();
+    expect((await compile()).tiles).not.toHaveProperty("shine");
+  });
+
+  it("turns it on when such a map is matched again", async () => {
+    const settings = { planet: "metal", water: null };
+    m.project = [world("metal", "Metal", settings, wet)];
+    m.installed = m.project as InstalledSet[];
+    m.doc = {
+      tiles: [inSet("metal", "wet", "t1")],
+      tileLook: { set: "metal", settings },
+    };
+    await setup();
+    await matchable();
+    match();
+    await waitFor(() => expect(saved()?.tileLook?.shine).toBe(true));
+  });
+
+  it("leaves it off for the tiles of another world", async () => {
+    const tiles = [inSet("arch", "wet", "t1")];
+    await setupWith([world("arch", "Archipelago", ARCHIPELAGO, wet)], tiles);
+    match();
+    await waitFor(() => expect(saved()?.tileLook?.set).toBe("arch"));
+    expect((await compile()).tiles).not.toHaveProperty("shine");
+  });
+
   it("asks the installed set where the project's copy says nothing", async () => {
     m.installed = [
       world("arch", "Archipelago", ARCHIPELAGO, wet) as InstalledSet,
@@ -2146,7 +2194,8 @@ describe("picking a world in Sky and light", () => {
   });
 
   it("keeps the ground that Match gave the map", async () => {
-    m.doc = { tileLook: { set: "lava", settings: LAVA, uncrossable: 2 } };
+    const look = { set: "lava", settings: LAVA, uncrossable: 2, shine: true };
+    m.doc = { tileLook: look };
     await setup(false);
     fireEvent.click(button("Sky and light"));
     await pickWorld("Gelidus, ice");
@@ -2154,6 +2203,7 @@ describe("picking a world in Sky and light", () => {
       expect(saved()?.tileLook?.settings).toMatchObject({ planet: "ice" }),
     );
     expect(saved()?.tileLook?.ownGround).toBeUndefined();
+    expect(saved()?.tileLook?.shine).toBe(true);
   });
 
   const paintFloor = () =>

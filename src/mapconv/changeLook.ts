@@ -26,6 +26,7 @@ import {
   type FileTypes,
   hasType,
   inEffect,
+  keepingShine,
   LAVA_TYPE,
   type LookPatch,
   type LookSettings,
@@ -259,7 +260,7 @@ export function changeLook(
 
   // Its light on the ground is part of its sky.
   const setsGround = ground && !!settings && !lookSky(settings.planet);
-  const all = settings && lookPatch(settings, ground);
+  const all = settings && keepingShine(lookPatch(settings, ground), file);
   const patch =
     all && old && lookSky(settings.planet)
       ? withoutChanged(all, lookPatch(old, !last?.ownGround), {
@@ -294,7 +295,10 @@ export function changeLook(
                 : lookPatch(settings, false),
             ),
             ground: setsGround
-              ? { ...part(groundPatch(settings)), detail: own }
+              ? {
+                  ...part(keepingShine(groundPatch(settings), file)),
+                  detail: own,
+                }
               : ground
                 ? null
                 : (known?.ground ?? null),
