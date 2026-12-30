@@ -69,3 +69,7 @@ src-tauri/gen/schemas/
 # part of the project.
 /TACHYON-TESTING.md
 /.impeccable/
+
+# The texture sheets and pictures scripts/indoor-kit makes. Its README says how.
+scripts/indoor-kit/data/
+scripts/indoor-kit/out/

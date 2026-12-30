@@ -831,6 +831,12 @@ msgstr "{0, plural, one {# objeto de las reglas} other {# objetos de las reglas}
 msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
 msgstr "{0, plural, one {# objeto del mapa está fuera del mapa.} other {# objetos del mapa están fuera del mapa.}}"
 
+#. placeholder {0}: wrong.length
+#: src/mapconv/useWrongGround.ts
+#, fuzzy
+msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, one {# objeto del mapa girado de lado bloquea el terreno equivocado, porque está en el archivo del mapa. Coilbox no puede colocarlo con Lua: {why}.} other {# objetos del mapa girados de lado bloquean el terreno equivocado, porque están en el archivo del mapa. Coilbox no puede colocarlos con Lua: {why}.}}"
+
 #. placeholder {0}: lost.features
 #. placeholder {0}: scenery.features.length
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -60042,6 +60048,11 @@ msgstr "El mapa tiene {0} objetos. Por encima de {1}, una partida se vuelve lent
 msgid "The map has fewer than two start positions."
 msgstr "El mapa tiene menos de dos posiciones iniciales."
 
+#: src/mapconv/turnedFeatures.ts
+#, fuzzy
+msgid "the map has its own {file}"
+msgstr "el mapa tiene su propio archivo {file}"
+
 #: src/scenario/pages/components/ShortcutsList.tsx
 #, fuzzy
 msgid "The map has its own keys for stepping through what is placed, moving it, turning it and deleting it. Focus the map and press <0>?</0> to hear them."
@@ -69991,6 +70002,11 @@ msgstr "Se escribió el archivo comprimido en {archiveDir}, pero el nuevo análi
 #, fuzzy
 msgid "Wrote the features as Lua"
 msgstr "Se escribieron los objetos del mapa como Lua"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Wrote the features that are turned sideways as Lua"
+msgstr "Se escribieron como Lua los objetos del mapa girados de lado"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

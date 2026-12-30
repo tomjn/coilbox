@@ -27,6 +27,7 @@ import { PLANE } from "../groundPaint";
 import type { MapDoc, MapFeature } from "../mapDoc";
 import type { Heights } from "../playability";
 import { TestPlayStopped } from "../testPlay";
+import { facesSideways } from "../turnedFeatures";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 import type { PaintBrush } from "./components/usePaintBrush";
@@ -52,6 +53,9 @@ const m = vi.hoisted(() => ({
   /** What Test play and Publish run. */
   stages: {} as { compile: () => Promise<unknown> },
   cancel: vi.fn(),
+  readTypes: vi.fn(async () => new Map<string, unknown>()),
+  /** What Lua places. */
+  withLua: [] as MapFeature[],
   stamps: vi.fn(),
   /** The folder of the project, where that is not the one the map is written to. */
   home: undefined as undefined | string,
@@ -111,6 +115,11 @@ vi.mock("../bindings", () => ({
     m.written.push(asked.features);
     return { path: "/m/coilbox-features.txt" };
   },
+  mcWriteFeaturePlacer: async (asked: { features: MapFeature[] }) => {
+    m.withLua = asked.features;
+    return { written: [], removed: [], kept: null };
+  },
+  mcResizeLeft: async () => ({ places: [], scripts: [] }),
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcSuggestSources: async () => ({}),
   mcReadTeams: async () => ({ teams: [] }),
@@ -149,7 +158,7 @@ vi.mock("@/content/useGameUnits", () => ({
 vi.mock("../useCompileFeatures", () => ({
   useCompileFeatures: (asked: typeof m.shown) => {
     m.shown = asked;
-    return m.files;
+    return { readTypes: m.readTypes, ...m.files };
   },
 }));
 vi.mock("../drafts", () => ({ useCompileDraft: () => [m.draft, () => {}] }));
@@ -615,6 +624,25 @@ describe("Compile", () => {
     const [{ opts, tileFeatures }] = m.compile.mock.calls[0];
     expect(opts.features).toBe("/m/coilbox-features.txt");
     expect(tileFeatures.names).toEqual(["fir", "oak"]);
+  });
+
+  it("has Lua place those of a rule that are long and turned sideways", async () => {
+    await withRule();
+    const long = { footprintX: 8, footprintZ: 2, blocking: true };
+    m.readTypes.mockResolvedValueOnce(
+      new Map([
+        ["fir", long],
+        ["oak", long],
+      ]),
+    );
+    await setup();
+    await waitFor(() => expect(shown().length).toBeGreaterThan(5));
+    await waitFor(() => expect(isOff()).toBe(false));
+    fireEvent.click(compile());
+    await waitFor(() => expect(m.withLua.length).toBeGreaterThan(0));
+    const all = shown() as MapFeature[];
+    expect(m.withLua).toEqual(all.filter((f) => facesSideways(f.rot)));
+    expect(m.written[0]).toEqual(all.filter((f) => !facesSideways(f.rot)));
   });
 
   /** A rule that has its trees between 10 and 40 elmos above the water. */

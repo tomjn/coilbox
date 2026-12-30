@@ -1,0 +1,5685 @@
+{
+  "note": "Generated from pieces.js by the kit shot. Sizes and triangles are measured.",
+  "profiles": {
+    "plinth": [[10, 0, 0], [10, 5, 5], [7, 9, 10], [-3, 9, 20]],
+    "back": [[-3, 9, 32], [-3, 40, 0]],
+    "rim": [
+      [-3, 40, 20],
+      [5, 40, 26],
+      [8, 44, 31],
+      [8, 47, 34],
+      [5, 49, 38],
+      [5, 51, 40],
+      [9, 53, 44],
+      [9, 55.5, 47],
+      [7.5, 57, 49],
+      [2, 57, 58],
+      [1, 55, 60],
+      [-7, 55, 80],
+      [-8, 57, 82],
+      [-13, 57, 92],
+      [-14.5, 55.5, 94],
+      [-14.5, 46, 96]
+    ],
+    "kerb": [
+      [6, 0, 56],
+      [6, 3, 54],
+      [3, 6, 50],
+      [-36, 6, 28],
+      [-39, 3, 24],
+      [-39, -52, 0]
+    ],
+    "bulwark": [
+      [15, 46, 96],
+      [15, 55, 92],
+      [13.5, 57, 90],
+      [5, 57, 82],
+      [4, 55, 80],
+      [-3, 55, 60],
+      [-5, 57, 58],
+      [-9, 57, 48],
+      [-11, 54, 44]
+    ],
+    "skirt": [[-11, 54, 0], [-24, 16, 40], [-44, -18, 64]],
+    "under": [[-44, -18, 64], [-26, -70, 8]]
+  },
+  "pieces": {
+    "wall-plain-a": {
+      "group": "wall",
+      "core": true,
+      "size": [70, 57, 25],
+      "blocks": "ridge",
+      "note": "straight bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 64,
+          "panel": "run",
+          "u0": 0
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 64,
+          "panel": "run",
+          "u0": 0
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 64,
+          "panel": "bay-plain-a"
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 12, 8],
+          "y": [9, 40],
+          "side": "pilaster",
+          "pos": [0, 0, 1],
+          "noTop": true
+        }
+      ],
+      "tris": 46
+    },
+    "wall-plain-b": {
+      "group": "wall",
+      "core": true,
+      "size": [70, 57, 25],
+      "blocks": "ridge",
+      "note": "straight bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 64,
+          "panel": "run",
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 64,
+          "panel": "run",
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 64,
+          "panel": "bay-plain-b"
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 12, 8],
+          "y": [9, 40],
+          "side": "pilaster",
+          "pos": [0, 0, 1],
+          "noTop": true
+        }
+      ],
+      "tris": 46
+    },
+    "wall-vent": {
+      "group": "wall",
+      "core": true,
+      "size": [70, 57, 25],
+      "blocks": "ridge",
+      "note": "straight bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 64,
+          "panel": "run",
+          "u0": 0
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 64,
+          "panel": "run",
+          "u0": 0
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 64,
+          "panel": "bay-vent"
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 12, 8],
+          "y": [9, 40],
+          "side": "pilaster",
+          "pos": [0, 0, 1],
+          "noTop": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 46, 2.4],
+          "y": [0, 1.6],
+          "side": "trim-dark",
+          "pos": [35, 14, -0.5],
+          "rot": [-38, 0, 0],
+          "bottom": true,
+          "rep": {
+            "n": 5,
+            "d": [0, 4.6, 0]
+          }
+        }
+      ],
+      "tris": 106
+    },
+    "wall-screen": {
+      "group": "wall",
+      "core": true,
+      "size": [70, 57, 25],
+      "blocks": "ridge",
+      "note": "straight bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 64,
+          "panel": "run",
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 64,
+          "panel": "run",
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 64,
+          "panel": "bay-screen"
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 12, 8],
+          "y": [9, 40],
+          "side": "pilaster",
+          "pos": [0, 0, 1],
+          "noTop": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 44, 9],
+          "y": [9, 17],
+          "side": "trim-face",
+          "top": "console-top",
+          "taper": [1, 0.55, 0, -2],
+          "pos": [35, 0, 3]
+        }
+      ],
+      "tris": 56
+    },
+    "wall-light": {
+      "group": "wall",
+      "core": true,
+      "size": [70, 57, 25],
+      "blocks": "ridge",
+      "note": "straight bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 64,
+          "panel": "run",
+          "u0": 0
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 64,
+          "panel": "run",
+          "u0": 0
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 64,
+          "panel": "bay-light"
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 12, 8],
+          "y": [9, 40],
+          "side": "pilaster",
+          "pos": [0, 0, 1],
+          "noTop": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 46, 6],
+          "y": [30, 33],
+          "side": "trim",
+          "c": 1,
+          "pos": [35, 0, 0.5],
+          "bottom": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 46, 5],
+          "y": [15, 17.5],
+          "side": "trim",
+          "c": 1,
+          "pos": [35, 0, 0]
+        }
+      ],
+      "tris": 84
+    },
+    "wall-conduit": {
+      "group": "wall",
+      "core": true,
+      "size": [70, 57, 25],
+      "blocks": "ridge",
+      "note": "straight bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 64,
+          "panel": "run",
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 64,
+          "panel": "run",
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 64,
+          "panel": "bay-conduit"
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 12, 8],
+          "y": [9, 40],
+          "side": "pilaster",
+          "pos": [0, 0, 1],
+          "noTop": true
+        },
+        {
+          "g": "lathe",
+          "prof": [[2.3, 0], [2.3, 52]],
+          "segs": 6,
+          "panel": "pipe",
+          "pos": [9, 17, 0],
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "lathe",
+          "prof": [[2.3, 0], [2.3, 52]],
+          "segs": 6,
+          "panel": "pipe",
+          "pos": [9, 25, 0],
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "lathe",
+          "prof": [[1.6, 0], [1.6, 52]],
+          "segs": 6,
+          "panel": "cable",
+          "pos": [9, 32.5, 0],
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 4, 6],
+          "y": [12, 37],
+          "side": "trim",
+          "pos": [22, 0, 0.5]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 4, 6],
+          "y": [12, 37],
+          "side": "trim",
+          "pos": [50, 0, 0.5]
+        }
+      ],
+      "tris": 102
+    },
+    "wall-locker": {
+      "group": "wall",
+      "core": false,
+      "size": [70, 57, 25],
+      "blocks": "ridge",
+      "note": "straight bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 64,
+          "panel": "run",
+          "u0": 0
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 64,
+          "panel": "run",
+          "u0": 0
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 64,
+          "panel": "bay-locker"
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 12, 8],
+          "y": [9, 40],
+          "side": "pilaster",
+          "pos": [0, 0, 1],
+          "noTop": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 40, 9],
+          "y": [9, 19],
+          "side": "trim-face",
+          "top": "ammo",
+          "c": 1,
+          "pos": [35, 0, 3]
+        }
+      ],
+      "tris": 64
+    },
+    "wall-half": {
+      "group": "wall",
+      "core": true,
+      "size": [32, 57, 25],
+      "blocks": "ridge",
+      "note": "half bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 32,
+          "panel": "run",
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 32,
+          "panel": "run",
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 32,
+          "panel": "bay-plain-b"
+        }
+      ],
+      "tris": 38
+    },
+    "wall-d-plain": {
+      "group": "wall",
+      "core": true,
+      "size": [97, 57, 25],
+      "blocks": "ridge",
+      "note": "bay for a 45 degree run",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 90.5097,
+          "panel": "run",
+          "u0": 0
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 90.5097,
+          "panel": "run",
+          "u0": 0
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 90.5097,
+          "panel": "bay-wide-plain"
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 12, 8],
+          "y": [9, 40],
+          "side": "pilaster",
+          "pos": [0, 0, 1],
+          "noTop": true
+        }
+      ],
+      "tris": 46
+    },
+    "wall-d-light": {
+      "group": "wall",
+      "core": true,
+      "size": [97, 57, 25],
+      "blocks": "ridge",
+      "note": "lit bay for a 45 degree run",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 90.5097,
+          "panel": "run",
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 90.5097,
+          "panel": "run",
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 90.5097,
+          "panel": "bay-wide-light"
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 12, 8],
+          "y": [9, 40],
+          "side": "pilaster",
+          "pos": [0, 0, 1],
+          "noTop": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 70, 6],
+          "y": [30, 33],
+          "side": "trim",
+          "c": 1,
+          "pos": [48, 0, 0.5],
+          "bottom": true
+        }
+      ],
+      "tris": 66
+    },
+    "wall-d-half": {
+      "group": "wall",
+      "core": true,
+      "size": [45, 57, 25],
+      "blocks": "ridge",
+      "note": "half bay for a 45 degree run",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 45.2548,
+          "panel": "run",
+          "u0": 16
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 45.2548,
+          "panel": "run",
+          "u0": 16
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 45.2548,
+          "panel": "bay-wide-plain"
+        }
+      ],
+      "tris": 38
+    },
+    "buttress": {
+      "group": "wall",
+      "core": true,
+      "size": [26, 66, 34],
+      "blocks": "no",
+      "note": "stands over a wall every few bays and at ends",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["box", 20, 30],
+          "y": [0, 61],
+          "side": "buttress",
+          "c": 3,
+          "top": "cap",
+          "taper": [1, 0.86, 0, -1],
+          "pos": [0, 0, -1],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 26, 9],
+          "y": [0, 13],
+          "side": "trim-dark",
+          "c": 2.5,
+          "pos": [0, 0, 13.5]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 5, 20],
+          "y": [61, 66],
+          "side": "trim",
+          "c": 1.5,
+          "pos": [0, 0, -3]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 3, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-light",
+          "side": "trim",
+          "pos": [0, 30, 12.6],
+          "rot": [72, 0, 0]
+        }
+      ],
+      "tris": 92
+    },
+    "pier": {
+      "group": "wall",
+      "core": true,
+      "size": [30, 62, 30],
+      "blocks": "no",
+      "note": "post on every outward corner",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["ngon", 13, 8, 22.5],
+          "y": [0, 62],
+          "side": "buttress",
+          "c": 3,
+          "top": "cap",
+          "turn": 22.5,
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 16.5, 8, 22.5],
+          "y": [0, 9],
+          "side": "trim-dark",
+          "c": 2.5,
+          "turn": 22.5
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 15, 8, 22.5],
+          "y": [44, 50],
+          "side": "trim",
+          "c": 1.5,
+          "turn": 22.5,
+          "bottom": true
+        }
+      ],
+      "tris": 120
+    },
+    "wall-corner-in-o90": {
+      "group": "wall",
+      "core": true,
+      "size": [47, 57, 47],
+      "blocks": "ridge",
+      "handed": false,
+      "note": "inward corner, 90 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 32,
+          "panel": "run",
+          "pos": [-32, 0, 0],
+          "kb": -0.9999999999999999,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 32,
+          "panel": "run",
+          "rot": [0, -90, 0],
+          "ka": 0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 32,
+          "panel": "run",
+          "pos": [-32, 0, 0],
+          "kb": -0.9999999999999999,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 32,
+          "panel": "run",
+          "rot": [0, -90, 0],
+          "ka": 0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 32,
+          "panel": "bay-plain-b",
+          "pos": [-32, 0, 0],
+          "kb": -0.9999999999999999,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 32,
+          "panel": "bay-plain-b",
+          "rot": [0, -90, 0],
+          "ka": 0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 7, 8, 22.5],
+          "y": [9, 44],
+          "side": "pilaster",
+          "turn": 22.5,
+          "pos": [1.414213562373095, 0, 1.414213562373095],
+          "noTop": true
+        }
+      ],
+      "tris": 92
+    },
+    "wall-corner-in-d90": {
+      "group": "wall",
+      "core": false,
+      "size": [60, 57, 60],
+      "blocks": "ridge",
+      "handed": false,
+      "note": "inward corner, 90 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 45.2548,
+          "panel": "run",
+          "pos": [-45.2548, 0, 0],
+          "kb": -0.9999999999999999,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 45.2548,
+          "panel": "run",
+          "rot": [0, -90, 0],
+          "ka": 0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 45.2548,
+          "panel": "run",
+          "pos": [-45.2548, 0, 0],
+          "kb": -0.9999999999999999,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 45.2548,
+          "panel": "run",
+          "rot": [0, -90, 0],
+          "ka": 0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 45.2548,
+          "panel": "bay-plain-b",
+          "pos": [-45.2548, 0, 0],
+          "kb": -0.9999999999999999,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 45.2548,
+          "panel": "bay-plain-b",
+          "rot": [0, -90, 0],
+          "ka": 0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 7, 8, 22.5],
+          "y": [9, 44],
+          "side": "pilaster",
+          "turn": 22.5,
+          "pos": [1.414213562373095, 0, 1.414213562373095],
+          "noTop": true
+        }
+      ],
+      "tris": 92
+    },
+    "wall-corner-in-od45": {
+      "group": "wall",
+      "core": true,
+      "size": [74, 57, 54],
+      "blocks": "ridge",
+      "handed": "pair with do45",
+      "note": "inward corner, 45 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 32,
+          "panel": "run",
+          "pos": [-32, 0, 0],
+          "kb": -0.41421356237309503,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 45.2548,
+          "panel": "run",
+          "rot": [0, -45, 0],
+          "ka": 0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 32,
+          "panel": "run",
+          "pos": [-32, 0, 0],
+          "kb": -0.41421356237309503,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 45.2548,
+          "panel": "run",
+          "rot": [0, -45, 0],
+          "ka": 0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 32,
+          "panel": "bay-plain-b",
+          "pos": [-32, 0, 0],
+          "kb": -0.41421356237309503,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 45.2548,
+          "panel": "bay-plain-b",
+          "rot": [0, -45, 0],
+          "ka": 0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 7, 8, 22.5],
+          "y": [9, 44],
+          "side": "pilaster",
+          "turn": 22.5,
+          "pos": [0.7653668647301795, 0, 1.8477590650225735],
+          "noTop": true
+        }
+      ],
+      "tris": 92
+    },
+    "wall-corner-in-do45": {
+      "group": "wall",
+      "core": true,
+      "size": [78, 57, 44],
+      "blocks": "ridge",
+      "handed": "pair with od45",
+      "note": "inward corner, 45 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 45.2548,
+          "panel": "run",
+          "pos": [-45.2548, 0, 0],
+          "kb": -0.41421356237309503,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 32,
+          "panel": "run",
+          "rot": [0, -45, 0],
+          "ka": 0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 45.2548,
+          "panel": "run",
+          "pos": [-45.2548, 0, 0],
+          "kb": -0.41421356237309503,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 32,
+          "panel": "run",
+          "rot": [0, -45, 0],
+          "ka": 0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 45.2548,
+          "panel": "bay-plain-b",
+          "pos": [-45.2548, 0, 0],
+          "kb": -0.41421356237309503,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 32,
+          "panel": "bay-plain-b",
+          "rot": [0, -45, 0],
+          "ka": 0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 7, 8, 22.5],
+          "y": [9, 44],
+          "side": "pilaster",
+          "turn": 22.5,
+          "pos": [0.7653668647301795, 0, 1.8477590650225735],
+          "noTop": true
+        }
+      ],
+      "tris": 92
+    },
+    "wall-corner-out-o90": {
+      "group": "wall",
+      "core": true,
+      "size": [47, 62, 47],
+      "blocks": "ridge",
+      "handed": false,
+      "note": "outward corner, 90 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 32,
+          "panel": "run",
+          "pos": [-32, 0, 0],
+          "kb": 0.9999999999999999,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 32,
+          "panel": "run",
+          "rot": [0, 90, 0],
+          "ka": -0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 32,
+          "panel": "run",
+          "pos": [-32, 0, 0],
+          "kb": 0.9999999999999999,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 32,
+          "panel": "run",
+          "rot": [0, 90, 0],
+          "ka": -0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 32,
+          "panel": "bay-plain-b",
+          "pos": [-32, 0, 0],
+          "kb": 0.9999999999999999,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 32,
+          "panel": "bay-plain-b",
+          "rot": [0, 90, 0],
+          "ka": -0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "piece",
+          "name": "pier"
+        }
+      ],
+      "tris": 196
+    },
+    "wall-corner-out-d90": {
+      "group": "wall",
+      "core": false,
+      "size": [60, 62, 60],
+      "blocks": "ridge",
+      "handed": false,
+      "note": "outward corner, 90 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 45.2548,
+          "panel": "run",
+          "pos": [-45.2548, 0, 0],
+          "kb": 0.9999999999999999,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 45.2548,
+          "panel": "run",
+          "rot": [0, 90, 0],
+          "ka": -0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 45.2548,
+          "panel": "run",
+          "pos": [-45.2548, 0, 0],
+          "kb": 0.9999999999999999,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 45.2548,
+          "panel": "run",
+          "rot": [0, 90, 0],
+          "ka": -0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 45.2548,
+          "panel": "bay-plain-b",
+          "pos": [-45.2548, 0, 0],
+          "kb": 0.9999999999999999,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 45.2548,
+          "panel": "bay-plain-b",
+          "rot": [0, 90, 0],
+          "ka": -0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "piece",
+          "name": "pier"
+        }
+      ],
+      "tris": 196
+    },
+    "wall-corner-out-od45": {
+      "group": "wall",
+      "core": true,
+      "size": [71, 62, 57],
+      "blocks": "ridge",
+      "handed": "pair with do45",
+      "note": "outward corner, 45 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 32,
+          "panel": "run",
+          "pos": [-32, 0, 0],
+          "kb": 0.41421356237309503,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 45.2548,
+          "panel": "run",
+          "rot": [0, 45, 0],
+          "ka": -0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 32,
+          "panel": "run",
+          "pos": [-32, 0, 0],
+          "kb": 0.41421356237309503,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 45.2548,
+          "panel": "run",
+          "rot": [0, 45, 0],
+          "ka": -0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 32,
+          "panel": "bay-plain-b",
+          "pos": [-32, 0, 0],
+          "kb": 0.41421356237309503,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 45.2548,
+          "panel": "bay-plain-b",
+          "rot": [0, 45, 0],
+          "ka": -0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "piece",
+          "name": "pier"
+        }
+      ],
+      "tris": 196
+    },
+    "wall-corner-out-do45": {
+      "group": "wall",
+      "core": true,
+      "size": [75, 62, 48],
+      "blocks": "ridge",
+      "handed": "pair with od45",
+      "note": "outward corner, 45 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 45.2548,
+          "panel": "run",
+          "pos": [-45.2548, 0, 0],
+          "kb": 0.41421356237309503,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 32,
+          "panel": "run",
+          "rot": [0, 45, 0],
+          "ka": -0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 45.2548,
+          "panel": "run",
+          "pos": [-45.2548, 0, 0],
+          "kb": 0.41421356237309503,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 32,
+          "panel": "run",
+          "rot": [0, 45, 0],
+          "ka": -0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 45.2548,
+          "panel": "bay-plain-b",
+          "pos": [-45.2548, 0, 0],
+          "kb": 0.41421356237309503,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 32,
+          "panel": "bay-plain-b",
+          "rot": [0, 45, 0],
+          "ka": -0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "piece",
+          "name": "pier"
+        }
+      ],
+      "tris": 196
+    },
+    "edge-corner-in-o90": {
+      "group": "edge",
+      "core": true,
+      "size": [71, 77, 71],
+      "blocks": "drop",
+      "handed": false,
+      "note": "inward corner, 90 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 32,
+          "panel": "kerb",
+          "pos": [-32, 0, 0],
+          "kb": -0.9999999999999999,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 32,
+          "panel": "kerb",
+          "rot": [0, -90, 0],
+          "ka": 0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "piece",
+          "name": "bollard",
+          "pos": [-11.31370849898476, 0, -11.31370849898476],
+          "rot": [0, 0, 0]
+        }
+      ],
+      "tris": 96
+    },
+    "edge-corner-in-d90": {
+      "group": "edge",
+      "core": false,
+      "size": [84, 77, 84],
+      "blocks": "drop",
+      "handed": false,
+      "note": "inward corner, 90 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 45.2548,
+          "panel": "kerb",
+          "pos": [-45.2548, 0, 0],
+          "kb": -0.9999999999999999,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 45.2548,
+          "panel": "kerb",
+          "rot": [0, -90, 0],
+          "ka": 0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "piece",
+          "name": "bollard",
+          "pos": [-11.31370849898476, 0, -11.31370849898476],
+          "rot": [0, 0, 0]
+        }
+      ],
+      "tris": 96
+    },
+    "edge-corner-in-od45": {
+      "group": "edge",
+      "core": true,
+      "size": [92, 77, 75],
+      "blocks": "drop",
+      "handed": "pair with do45",
+      "note": "inward corner, 45 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 32,
+          "panel": "kerb",
+          "pos": [-32, 0, 0],
+          "kb": -0.41421356237309503,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 45.2548,
+          "panel": "kerb",
+          "rot": [0, -45, 0],
+          "ka": 0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "piece",
+          "name": "bollard",
+          "pos": [-6.122934917841436, 0, -14.782072520180588],
+          "rot": [0, 0, 0]
+        }
+      ],
+      "tris": 96
+    },
+    "edge-corner-in-do45": {
+      "group": "edge",
+      "core": true,
+      "size": [95, 77, 66],
+      "blocks": "drop",
+      "handed": "pair with od45",
+      "note": "inward corner, 45 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 45.2548,
+          "panel": "kerb",
+          "pos": [-45.2548, 0, 0],
+          "kb": -0.41421356237309503,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 32,
+          "panel": "kerb",
+          "rot": [0, -45, 0],
+          "ka": 0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "piece",
+          "name": "bollard",
+          "pos": [-6.122934917841436, 0, -14.782072520180588],
+          "rot": [0, 0, 0]
+        }
+      ],
+      "tris": 96
+    },
+    "edge-corner-out-o90": {
+      "group": "edge",
+      "core": true,
+      "size": [87, 341, 57],
+      "blocks": "drop",
+      "handed": false,
+      "note": "outward corner, 90 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 32,
+          "panel": "kerb",
+          "pos": [-32, 0, 0],
+          "kb": 0.9999999999999999,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 32,
+          "panel": "kerb",
+          "rot": [0, 90, 0],
+          "ka": -0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "piece",
+          "name": "edge-tower",
+          "pos": [9.899494936611664, 0, -9.899494936611664],
+          "rot": [0, 45, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 30, 30, 7],
+          "y": [-290, 3],
+          "c": 2,
+          "taper": [1.5, 1.5],
+          "top": "cap",
+          "side": "armour",
+          "pos": [24.041630560342615, 0, -24.041630560342615],
+          "rot": [0, 45, 0]
+        }
+      ],
+      "tris": 172
+    },
+    "edge-corner-out-d90": {
+      "group": "edge",
+      "core": false,
+      "size": [94, 341, 57],
+      "blocks": "drop",
+      "handed": false,
+      "note": "outward corner, 90 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 45.2548,
+          "panel": "kerb",
+          "pos": [-45.2548, 0, 0],
+          "kb": 0.9999999999999999,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 45.2548,
+          "panel": "kerb",
+          "rot": [0, 90, 0],
+          "ka": -0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "piece",
+          "name": "edge-tower",
+          "pos": [9.899494936611664, 0, -9.899494936611664],
+          "rot": [0, 45, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 30, 30, 7],
+          "y": [-290, 3],
+          "c": 2,
+          "taper": [1.5, 1.5],
+          "top": "cap",
+          "side": "armour",
+          "pos": [24.041630560342615, 0, -24.041630560342615],
+          "rot": [0, 45, 0]
+        }
+      ],
+      "tris": 172
+    },
+    "edge-corner-out-od45": {
+      "group": "edge",
+      "core": true,
+      "size": [70, 341, 66],
+      "blocks": "drop",
+      "handed": "pair with do45",
+      "note": "outward corner, 45 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 32,
+          "panel": "kerb",
+          "pos": [-32, 0, 0],
+          "kb": 0.41421356237309503,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 45.2548,
+          "panel": "kerb",
+          "rot": [0, 45, 0],
+          "ka": -0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "piece",
+          "name": "edge-tower",
+          "pos": [5.357568053111256, 0, -12.934313455158014],
+          "rot": [0, 22.5, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 30, 30, 7],
+          "y": [-290, 3],
+          "c": 2,
+          "taper": [1.5, 1.5],
+          "top": "cap",
+          "side": "armour",
+          "pos": [13.01123670041305, 0, -31.411904105383748],
+          "rot": [0, 22.5, 0]
+        }
+      ],
+      "tris": 172
+    },
+    "edge-corner-out-do45": {
+      "group": "edge",
+      "core": true,
+      "size": [84, 341, 63],
+      "blocks": "drop",
+      "handed": "pair with od45",
+      "note": "outward corner, 45 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 45.2548,
+          "panel": "kerb",
+          "pos": [-45.2548, 0, 0],
+          "kb": 0.41421356237309503,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 32,
+          "panel": "kerb",
+          "rot": [0, 45, 0],
+          "ka": -0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "piece",
+          "name": "edge-tower",
+          "pos": [5.357568053111256, 0, -12.934313455158014],
+          "rot": [0, 22.5, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 30, 30, 7],
+          "y": [-290, 3],
+          "c": 2,
+          "taper": [1.5, 1.5],
+          "top": "cap",
+          "side": "armour",
+          "pos": [13.01123670041305, 0, -31.411904105383748],
+          "rot": [0, 22.5, 0]
+        }
+      ],
+      "tris": 172
+    },
+    "hull-corner-in-o90": {
+      "group": "hull",
+      "core": true,
+      "size": [76, 131, 76],
+      "blocks": "ridge",
+      "handed": false,
+      "note": "inward corner, 90 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 32,
+          "panel": "run",
+          "pos": [-32, 0, 0],
+          "kb": -0.9999999999999999,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 32,
+          "panel": "run",
+          "rot": [0, -90, 0],
+          "ka": 0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 32,
+          "panel": "armour",
+          "pos": [-32, 0, 0],
+          "kb": -0.9999999999999999,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 32,
+          "panel": "armour",
+          "rot": [0, -90, 0],
+          "ka": 0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 32,
+          "panel": "armour",
+          "pos": [-32, 0, 0],
+          "kb": -0.9999999999999999,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 32,
+          "panel": "armour",
+          "rot": [0, -90, 0],
+          "ka": 0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 9, 8, 22.5],
+          "y": [40, 61],
+          "side": "buttress",
+          "c": 2.5,
+          "top": "cap",
+          "turn": 22.5,
+          "pos": [0.7071067811865475, 0, 0.7071067811865475],
+          "sideFit": true
+        }
+      ],
+      "tris": 82
+    },
+    "hull-corner-in-d90": {
+      "group": "hull",
+      "core": false,
+      "size": [89, 131, 89],
+      "blocks": "ridge",
+      "handed": false,
+      "note": "inward corner, 90 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 45.2548,
+          "panel": "run",
+          "pos": [-45.2548, 0, 0],
+          "kb": -0.9999999999999999,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 45.2548,
+          "panel": "run",
+          "rot": [0, -90, 0],
+          "ka": 0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 45.2548,
+          "panel": "armour",
+          "pos": [-45.2548, 0, 0],
+          "kb": -0.9999999999999999,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 45.2548,
+          "panel": "armour",
+          "rot": [0, -90, 0],
+          "ka": 0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 45.2548,
+          "panel": "armour",
+          "pos": [-45.2548, 0, 0],
+          "kb": -0.9999999999999999,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 45.2548,
+          "panel": "armour",
+          "rot": [0, -90, 0],
+          "ka": 0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 9, 8, 22.5],
+          "y": [40, 61],
+          "side": "buttress",
+          "c": 2.5,
+          "top": "cap",
+          "turn": 22.5,
+          "pos": [0.7071067811865475, 0, 0.7071067811865475],
+          "sideFit": true
+        }
+      ],
+      "tris": 82
+    },
+    "hull-corner-in-od45": {
+      "group": "hull",
+      "core": true,
+      "size": [95, 131, 87],
+      "blocks": "ridge",
+      "handed": "pair with do45",
+      "note": "inward corner, 45 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 32,
+          "panel": "run",
+          "pos": [-32, 0, 0],
+          "kb": -0.41421356237309503,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 45.2548,
+          "panel": "run",
+          "rot": [0, -45, 0],
+          "ka": 0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 32,
+          "panel": "armour",
+          "pos": [-32, 0, 0],
+          "kb": -0.41421356237309503,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 45.2548,
+          "panel": "armour",
+          "rot": [0, -45, 0],
+          "ka": 0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 32,
+          "panel": "armour",
+          "pos": [-32, 0, 0],
+          "kb": -0.41421356237309503,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 45.2548,
+          "panel": "armour",
+          "rot": [0, -45, 0],
+          "ka": 0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 9, 8, 22.5],
+          "y": [40, 61],
+          "side": "buttress",
+          "c": 2.5,
+          "top": "cap",
+          "turn": 22.5,
+          "pos": [0.3826834323650897, 0, 0.9238795325112867],
+          "sideFit": true
+        }
+      ],
+      "tris": 82
+    },
+    "hull-corner-in-do45": {
+      "group": "hull",
+      "core": true,
+      "size": [99, 131, 77],
+      "blocks": "ridge",
+      "handed": "pair with od45",
+      "note": "inward corner, 45 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 45.2548,
+          "panel": "run",
+          "pos": [-45.2548, 0, 0],
+          "kb": -0.41421356237309503,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 32,
+          "panel": "run",
+          "rot": [0, -45, 0],
+          "ka": 0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 45.2548,
+          "panel": "armour",
+          "pos": [-45.2548, 0, 0],
+          "kb": -0.41421356237309503,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 32,
+          "panel": "armour",
+          "rot": [0, -45, 0],
+          "ka": 0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 45.2548,
+          "panel": "armour",
+          "pos": [-45.2548, 0, 0],
+          "kb": -0.41421356237309503,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 32,
+          "panel": "armour",
+          "rot": [0, -45, 0],
+          "ka": 0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 9, 8, 22.5],
+          "y": [40, 61],
+          "side": "buttress",
+          "c": 2.5,
+          "top": "cap",
+          "turn": 22.5,
+          "pos": [0.3826834323650897, 0, 0.9238795325112867],
+          "sideFit": true
+        }
+      ],
+      "tris": 82
+    },
+    "hull-corner-out-o90": {
+      "group": "hull",
+      "core": true,
+      "size": [59, 131, 59],
+      "blocks": "ridge",
+      "handed": false,
+      "note": "outward corner, 90 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 32,
+          "panel": "run",
+          "pos": [-32, 0, 0],
+          "kb": 0.9999999999999999,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 32,
+          "panel": "run",
+          "rot": [0, 90, 0],
+          "ka": -0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 32,
+          "panel": "armour",
+          "pos": [-32, 0, 0],
+          "kb": 0.9999999999999999,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 32,
+          "panel": "armour",
+          "rot": [0, 90, 0],
+          "ka": -0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 32,
+          "panel": "armour",
+          "pos": [-32, 0, 0],
+          "kb": 0.9999999999999999,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 32,
+          "panel": "armour",
+          "rot": [0, 90, 0],
+          "ka": -0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 12, 8, 22.5],
+          "y": [40, 61],
+          "side": "buttress",
+          "c": 2.5,
+          "top": "cap",
+          "turn": 22.5,
+          "pos": [-0.7071067811865475, 0, 0.7071067811865475],
+          "sideFit": true
+        }
+      ],
+      "tris": 82
+    },
+    "hull-corner-out-d90": {
+      "group": "hull",
+      "core": false,
+      "size": [60, 131, 60],
+      "blocks": "ridge",
+      "handed": false,
+      "note": "outward corner, 90 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 45.2548,
+          "panel": "run",
+          "pos": [-45.2548, 0, 0],
+          "kb": 0.9999999999999999,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 45.2548,
+          "panel": "run",
+          "rot": [0, 90, 0],
+          "ka": -0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 45.2548,
+          "panel": "armour",
+          "pos": [-45.2548, 0, 0],
+          "kb": 0.9999999999999999,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 45.2548,
+          "panel": "armour",
+          "rot": [0, 90, 0],
+          "ka": -0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 45.2548,
+          "panel": "armour",
+          "pos": [-45.2548, 0, 0],
+          "kb": 0.9999999999999999,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 45.2548,
+          "panel": "armour",
+          "rot": [0, 90, 0],
+          "ka": -0.9999999999999999,
+          "u0": 64
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 12, 8, 22.5],
+          "y": [40, 61],
+          "side": "buttress",
+          "c": 2.5,
+          "top": "cap",
+          "turn": 22.5,
+          "pos": [-0.7071067811865475, 0, 0.7071067811865475],
+          "sideFit": true
+        }
+      ],
+      "tris": 82
+    },
+    "hull-corner-out-od45": {
+      "group": "hull",
+      "core": true,
+      "size": [75, 131, 78],
+      "blocks": "ridge",
+      "handed": "pair with do45",
+      "note": "outward corner, 45 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 32,
+          "panel": "run",
+          "pos": [-32, 0, 0],
+          "kb": 0.41421356237309503,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 45.2548,
+          "panel": "run",
+          "rot": [0, 45, 0],
+          "ka": -0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 32,
+          "panel": "armour",
+          "pos": [-32, 0, 0],
+          "kb": 0.41421356237309503,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 45.2548,
+          "panel": "armour",
+          "rot": [0, 45, 0],
+          "ka": -0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 32,
+          "panel": "armour",
+          "pos": [-32, 0, 0],
+          "kb": 0.41421356237309503,
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 45.2548,
+          "panel": "armour",
+          "rot": [0, 45, 0],
+          "ka": -0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 12, 8, 22.5],
+          "y": [40, 61],
+          "side": "buttress",
+          "c": 2.5,
+          "top": "cap",
+          "turn": 22.5,
+          "pos": [-0.3826834323650897, 0, 0.9238795325112867],
+          "sideFit": true
+        }
+      ],
+      "tris": 82
+    },
+    "hull-corner-out-do45": {
+      "group": "hull",
+      "core": true,
+      "size": [78, 131, 69],
+      "blocks": "ridge",
+      "handed": "pair with od45",
+      "note": "outward corner, 45 degree turn",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 45.2548,
+          "panel": "run",
+          "pos": [-45.2548, 0, 0],
+          "kb": 0.41421356237309503,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 32,
+          "panel": "run",
+          "rot": [0, 45, 0],
+          "ka": -0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 45.2548,
+          "panel": "armour",
+          "pos": [-45.2548, 0, 0],
+          "kb": 0.41421356237309503,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 32,
+          "panel": "armour",
+          "rot": [0, 45, 0],
+          "ka": -0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 45.2548,
+          "panel": "armour",
+          "pos": [-45.2548, 0, 0],
+          "kb": 0.41421356237309503,
+          "u0": 18.745199999999997
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 32,
+          "panel": "armour",
+          "rot": [0, 45, 0],
+          "ka": -0.41421356237309503,
+          "u0": 64
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 12, 8, 22.5],
+          "y": [40, 61],
+          "side": "buttress",
+          "c": 2.5,
+          "top": "cap",
+          "turn": 22.5,
+          "pos": [-0.3826834323650897, 0, 0.9238795325112867],
+          "sideFit": true
+        }
+      ],
+      "tris": 82
+    },
+    "bollard": {
+      "group": "edge",
+      "core": true,
+      "size": [14, 25, 14],
+      "blocks": "no",
+      "note": "post on deck edge corners",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["cbox", 14, 14, 3],
+          "y": [0, 24],
+          "side": "pilaster",
+          "c": 2.5,
+          "top": "cap"
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 3.2, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-energy",
+          "side": "trim",
+          "pos": [0, 24, 0]
+        }
+      ],
+      "tris": 76
+    },
+    "edge-tower": {
+      "group": "edge",
+      "core": true,
+      "size": [34, 51, 34],
+      "blocks": "no",
+      "note": "tower on outward deck corners",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["cbox", 28, 28, 6],
+          "y": [0, 46],
+          "side": "buttress",
+          "c": 3.5,
+          "top": "cap",
+          "taper": [0.82, 0.82],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 34, 34, 8],
+          "y": [0, 10],
+          "side": "trim-dark",
+          "c": 3
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 18, 18, 4],
+          "y": [46, 51],
+          "side": "trim",
+          "c": 1.5,
+          "top": "lens-light"
+        }
+      ],
+      "tris": 114
+    },
+    "edge-rail": {
+      "group": "edge",
+      "core": true,
+      "size": [67, 76, 45],
+      "blocks": "drop",
+      "note": "deck edge bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 64,
+          "panel": "kerb",
+          "u0": 64
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 6, 8, 1.5],
+          "y": [6, 24],
+          "side": "pilaster",
+          "c": 1.5,
+          "top": "c-trim",
+          "pos": [0, 0, -12]
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 6, 8, 1.5],
+          "y": [6, 24],
+          "side": "pilaster",
+          "c": 1.5,
+          "top": "c-trim",
+          "pos": [32, 0, -12]
+        },
+        {
+          "g": "lathe",
+          "prof": [[1.3, 0], [1.3, 64]],
+          "segs": 5,
+          "panel": "trim",
+          "pos": [0, 21, -12],
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "lathe",
+          "prof": [[1.1, 0], [1.1, 64]],
+          "segs": 5,
+          "panel": "trim-accent",
+          "pos": [0, 14, -12],
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 56, 3],
+          "y": [6, 7.2],
+          "side": "strip-energy",
+          "top": "strip-energy",
+          "pos": [32, 0, -24],
+          "c": 0.4
+        }
+      ],
+      "tris": 124
+    },
+    "edge-low": {
+      "group": "edge",
+      "core": true,
+      "size": [64, 65, 45],
+      "blocks": "drop",
+      "note": "deck edge bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 64,
+          "panel": "kerb",
+          "u0": 0
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 60, 14],
+          "y": [6, 13],
+          "side": "trim-face",
+          "c": 2.5,
+          "top": "grille-strip",
+          "pos": [32, 0, -13]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 56, 2.4],
+          "y": [6, 7],
+          "side": "strip-light",
+          "top": "strip-light",
+          "pos": [32, 0, 0.5],
+          "c": 0.3
+        }
+      ],
+      "tris": 46
+    },
+    "edge-machine": {
+      "group": "edge",
+      "core": true,
+      "size": [64, 116, 58],
+      "blocks": "drop",
+      "note": "deck edge bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 64,
+          "panel": "kerb",
+          "u0": 0
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 54, 36],
+          "y": [6, 58],
+          "side": "machine-front",
+          "c": 3.5,
+          "top": "machine-top",
+          "taper": [0.94, 0.72, 0, -3],
+          "pos": [32, 0, -18],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 60, 42],
+          "y": [6, 14],
+          "side": "trim-dark",
+          "c": 2.5,
+          "pos": [32, 0, -19]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 22, 14],
+          "y": [58, 64],
+          "side": "grille-strip",
+          "c": 1.5,
+          "top": "c-hull",
+          "pos": [24, 0, -22]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 40, 16],
+          "y": [-30, 30],
+          "side": "armour",
+          "c": 3,
+          "top": "c-hull",
+          "bottom": true,
+          "taper": [0.8, 0.5, 0, 4],
+          "pos": [32, 0, -44]
+        },
+        {
+          "g": "lathe",
+          "prof": [[4.5, 0], [4.5, 30], [3, 33], [0, 34]],
+          "segs": 8,
+          "panel": "pipe",
+          "pos": [59, 6, -6]
+        }
+      ],
+      "tris": 132
+    },
+    "edge-window": {
+      "group": "edge",
+      "core": true,
+      "size": [68, 108, 45],
+      "blocks": "drop",
+      "note": "deck edge bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 64,
+          "panel": "kerb",
+          "u0": 64
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 8, 16],
+          "y": [6, 56],
+          "side": "pilaster",
+          "c": 2,
+          "top": "cap",
+          "pos": [0, 0, -12]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 56, 4],
+          "y": [0, 46],
+          "side": "window",
+          "c": 1,
+          "top": "c-trim",
+          "sideFit": true,
+          "bottom": true,
+          "pos": [32, 8, -7],
+          "rot": [-13, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 60, 12],
+          "y": [6, 10],
+          "side": "trim-dark",
+          "c": 1.5,
+          "pos": [32, 0, -10]
+        }
+      ],
+      "tris": 66
+    },
+    "edge-console": {
+      "group": "edge",
+      "core": true,
+      "size": [64, 94, 45],
+      "blocks": "drop",
+      "note": "deck edge bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 64,
+          "panel": "kerb",
+          "u0": 0
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 46, 16],
+          "y": [6, 22],
+          "side": "trim-face",
+          "top": "console-top",
+          "taper": [1, 0.55, 0, -3.5],
+          "pos": [32, 0, -10]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 40, 2],
+          "y": [0, 20],
+          "side": "screen-a",
+          "sideFit": true,
+          "top": "c-black",
+          "bottom": true,
+          "pos": [32, 22, -19],
+          "rot": [-12, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 60, 26],
+          "y": [6, 9],
+          "side": "trim-dark",
+          "c": 1.5,
+          "pos": [32, 0, -14]
+        }
+      ],
+      "tris": 50
+    },
+    "edge-mast": {
+      "group": "edge",
+      "core": false,
+      "size": [67, 127, 45],
+      "blocks": "drop",
+      "note": "deck edge bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 64,
+          "panel": "kerb",
+          "u0": 64
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 12, 12, 3],
+          "y": [6, 70],
+          "side": "buttress",
+          "c": 2,
+          "top": "cap",
+          "taper": [0.6, 0.6],
+          "pos": [32, 0, -14],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 18, 10],
+          "y": [0, 6],
+          "side": "trim-dark",
+          "c": 1.5,
+          "top": "c-hull",
+          "bottom": "g-light",
+          "pos": [32, 68, -6],
+          "rot": [-24, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 6, 8, 1.5],
+          "y": [6, 20],
+          "side": "pilaster",
+          "c": 1.5,
+          "top": "c-trim",
+          "pos": [0, 0, -12]
+        },
+        {
+          "g": "lathe",
+          "prof": [[1.3, 0], [1.3, 64]],
+          "segs": 5,
+          "panel": "trim",
+          "pos": [0, 18, -12],
+          "rot": [0, 0, -90]
+        }
+      ],
+      "tris": 116
+    },
+    "edge-tanks": {
+      "group": "edge",
+      "core": false,
+      "size": [64, 105, 45],
+      "blocks": "drop",
+      "note": "deck edge bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 64,
+          "panel": "kerb",
+          "u0": 0
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 60, 24],
+          "y": [6, 12],
+          "side": "trim-dark",
+          "c": 2,
+          "pos": [32, 0, -14]
+        },
+        {
+          "g": "lathe",
+          "prof": [[9, 0], [9, 34], [7, 38], [0, 39]],
+          "segs": 10,
+          "panel": "tank",
+          "rep": 2,
+          "pos": [18, 12, -14],
+          "smooth": true
+        },
+        {
+          "g": "lathe",
+          "prof": [[9, 0], [9, 34], [7, 38], [0, 39]],
+          "segs": 10,
+          "panel": "tank",
+          "rep": 2,
+          "pos": [46, 12, -14],
+          "smooth": true
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 10.5, 10, 0],
+          "y": [48, 53],
+          "side": "trim",
+          "c": 1.5,
+          "pos": [18, 0, -14],
+          "bottom": true
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 10.5, 10, 0],
+          "y": [48, 53],
+          "side": "trim",
+          "c": 1.5,
+          "pos": [46, 0, -14],
+          "bottom": true
+        }
+      ],
+      "tris": 260
+    },
+    "edge-pipes": {
+      "group": "edge",
+      "core": false,
+      "size": [64, 80, 45],
+      "blocks": "drop",
+      "note": "deck edge bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 64,
+          "panel": "kerb",
+          "u0": 0
+        },
+        {
+          "g": "lathe",
+          "prof": [[5, 0], [5, 64]],
+          "segs": 8,
+          "panel": "pipe",
+          "pos": [0, 13, -18],
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "lathe",
+          "prof": [[3.4, 0], [3.4, 64]],
+          "segs": 8,
+          "panel": "pipe",
+          "pos": [0, 22, -9],
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "lathe",
+          "prof": [[2, 0], [2, 64]],
+          "segs": 6,
+          "panel": "cable",
+          "pos": [0, 9, -5],
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 8, 22],
+          "y": [6, 28],
+          "side": "trim-dark",
+          "c": 2,
+          "pos": [16, 0, -13]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 8, 22],
+          "y": [6, 28],
+          "side": "trim-dark",
+          "c": 2,
+          "pos": [48, 0, -13]
+        }
+      ],
+      "tris": 90
+    },
+    "edge-crates": {
+      "group": "edge",
+      "core": false,
+      "size": [64, 102, 45],
+      "blocks": "drop",
+      "note": "deck edge bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 64,
+          "panel": "kerb",
+          "u0": 64
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 26, 24],
+          "y": [6, 30],
+          "side": "crate",
+          "c": 1.5,
+          "top": "crate",
+          "sideFit": true,
+          "pos": [16, 0, -14]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 22, 22],
+          "y": [6, 26],
+          "side": "crate",
+          "c": 1.5,
+          "top": "crate",
+          "sideFit": true,
+          "pos": [46, 0, -15],
+          "rot": [0, 12, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 20, 20],
+          "y": [30, 50],
+          "side": "crate",
+          "c": 1.5,
+          "top": "crate",
+          "sideFit": true,
+          "pos": [17, 0, -15],
+          "rot": [0, -8, 0]
+        }
+      ],
+      "tris": 64
+    },
+    "edge-barrier": {
+      "group": "edge",
+      "core": false,
+      "size": [67, 92, 45],
+      "blocks": "drop",
+      "note": "deck edge bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 64,
+          "panel": "kerb",
+          "u0": 0
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 6, 8, 1.5],
+          "y": [6, 40],
+          "side": "pilaster",
+          "c": 1.5,
+          "top": "c-trim",
+          "pos": [0, 0, -12]
+        },
+        {
+          "g": "plane",
+          "size": [58, 30],
+          "panel": "barrier",
+          "fx": true,
+          "pos": [32, 22, -12],
+          "rot": [90, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 56, 5],
+          "y": [6, 8],
+          "side": "strip-energy",
+          "top": "strip-energy",
+          "pos": [32, 0, -12],
+          "c": 0.4
+        }
+      ],
+      "tris": 68
+    },
+    "edge-half": {
+      "group": "edge",
+      "core": true,
+      "size": [32, 58, 45],
+      "blocks": "drop",
+      "note": "half bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 32,
+          "panel": "kerb",
+          "u0": 32
+        }
+      ],
+      "tris": 10
+    },
+    "edge-d-rail": {
+      "group": "edge",
+      "core": true,
+      "size": [94, 76, 45],
+      "blocks": "drop",
+      "note": "railed bay for a 45 degree run",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 90.5097,
+          "panel": "kerb",
+          "u0": 0
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 6, 8, 1.5],
+          "y": [6, 24],
+          "side": "pilaster",
+          "c": 1.5,
+          "top": "c-trim",
+          "pos": [0, 0, -12]
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 6, 8, 1.5],
+          "y": [6, 24],
+          "side": "pilaster",
+          "c": 1.5,
+          "top": "c-trim",
+          "pos": [45.2548, 0, -12]
+        },
+        {
+          "g": "lathe",
+          "prof": [[1.3, 0], [1.3, 90.5097]],
+          "segs": 5,
+          "panel": "trim",
+          "pos": [0, 21, -12],
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "lathe",
+          "prof": [[1.1, 0], [1.1, 90.5097]],
+          "segs": 5,
+          "panel": "trim-accent",
+          "pos": [0, 14, -12],
+          "rot": [0, 0, -90]
+        }
+      ],
+      "tris": 106
+    },
+    "edge-d-low": {
+      "group": "edge",
+      "core": true,
+      "size": [91, 65, 45],
+      "blocks": "drop",
+      "note": "low bay for a 45 degree run",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 90.5097,
+          "panel": "kerb",
+          "u0": 16
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 84, 14],
+          "y": [6, 13],
+          "side": "trim-face",
+          "c": 2.5,
+          "top": "grille-strip",
+          "pos": [45.2548, 0, -13]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 80, 2.4],
+          "y": [6, 7],
+          "side": "strip-light",
+          "top": "strip-light",
+          "pos": [45.2548, 0, 0.5],
+          "c": 0.3
+        }
+      ],
+      "tris": 46
+    },
+    "edge-d-machine": {
+      "group": "edge",
+      "core": false,
+      "size": [91, 104, 46],
+      "blocks": "drop",
+      "note": "machine bay for a 45 degree run",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 90.5097,
+          "panel": "kerb",
+          "u0": 32
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 70, 36],
+          "y": [6, 52],
+          "side": "machine-front",
+          "c": 3.5,
+          "top": "machine-top",
+          "taper": [0.94, 0.72, 0, -3],
+          "pos": [45.2548, 0, -18],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 80, 42],
+          "y": [6, 14],
+          "side": "trim-dark",
+          "c": 2.5,
+          "pos": [45.2548, 0, -19]
+        },
+        {
+          "g": "lathe",
+          "prof": [[5, 0], [5, 34], [3.4, 38], [0, 39]],
+          "segs": 8,
+          "panel": "pipe",
+          "pos": [8, 6, -8]
+        }
+      ],
+      "tris": 94
+    },
+    "edge-d-window": {
+      "group": "edge",
+      "core": false,
+      "size": [95, 108, 45],
+      "blocks": "drop",
+      "note": "glazed bay for a 45 degree run",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 90.5097,
+          "panel": "kerb",
+          "u0": 48
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 8, 16],
+          "y": [6, 56],
+          "side": "pilaster",
+          "c": 2,
+          "top": "cap",
+          "pos": [0, 0, -12]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 8, 16],
+          "y": [6, 56],
+          "side": "pilaster",
+          "c": 2,
+          "top": "cap",
+          "pos": [45.2548, 0, -12]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 38, 4],
+          "y": [0, 46],
+          "side": "window",
+          "c": 1,
+          "top": "c-trim",
+          "sideFit": true,
+          "bottom": true,
+          "pos": [22.6274, 8, -7],
+          "rot": [-13, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 38, 4],
+          "y": [0, 46],
+          "side": "window",
+          "c": 1,
+          "top": "c-trim",
+          "sideFit": true,
+          "bottom": true,
+          "pos": [67.88220000000001, 8, -7],
+          "rot": [-13, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 84, 12],
+          "y": [6, 10],
+          "side": "trim-dark",
+          "c": 1.5,
+          "pos": [45.2548, 0, -10]
+        }
+      ],
+      "tris": 114
+    },
+    "edge-d-half": {
+      "group": "edge",
+      "core": true,
+      "size": [45, 58, 45],
+      "blocks": "drop",
+      "note": "half bay for a 45 degree run",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "kerb",
+          "len": 45.2548,
+          "panel": "kerb",
+          "u0": 48
+        }
+      ],
+      "tris": 10
+    },
+    "hull-plain": {
+      "group": "hull",
+      "core": true,
+      "size": [64, 127, 59],
+      "blocks": "ridge",
+      "note": "outer hull bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 64,
+          "panel": "run",
+          "u0": 0
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 64,
+          "panel": "armour",
+          "u0": 0
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 64,
+          "panel": "armour",
+          "u0": 0
+        }
+      ],
+      "tris": 22
+    },
+    "hull-rib": {
+      "group": "hull",
+      "core": true,
+      "size": [64, 128, 67],
+      "blocks": "ridge",
+      "note": "outer hull bay with a rib",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 64,
+          "panel": "run",
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 64,
+          "panel": "armour",
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 64,
+          "panel": "armour",
+          "u0": 64
+        },
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [
+              [-9, 58],
+              [-13, 56],
+              [-30, 14],
+              [-52, -20],
+              [-46, -26],
+              [-22, 4],
+              [-4, 44],
+              [-2, 58]
+            ]
+          ],
+          "y": [-3, 3],
+          "c": 1,
+          "side": "trim",
+          "top": "c-trim",
+          "bottom": true,
+          "pos": [32, 0, 0],
+          "rot": [-90, -90, 0]
+        }
+      ],
+      "tris": 66
+    },
+    "hull-light": {
+      "group": "hull",
+      "core": false,
+      "size": [64, 128, 67],
+      "blocks": "ridge",
+      "note": "outer hull bay with a lamp",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 64,
+          "panel": "run",
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 64,
+          "panel": "armour",
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 64,
+          "panel": "armour",
+          "u0": 32
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 5, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-energy",
+          "side": "trim",
+          "pos": [32, 36, -18.5],
+          "rot": [-72, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [
+              [-9, 58],
+              [-13, 56],
+              [-30, 14],
+              [-52, -20],
+              [-46, -26],
+              [-22, 4],
+              [-4, 44],
+              [-2, 58]
+            ]
+          ],
+          "y": [-3, 3],
+          "c": 1,
+          "side": "trim",
+          "top": "c-trim",
+          "bottom": true,
+          "pos": [4, 0, 0],
+          "rot": [-90, -90, 0]
+        }
+      ],
+      "tris": 104
+    },
+    "hull-half": {
+      "group": "hull",
+      "core": true,
+      "size": [32, 127, 59],
+      "blocks": "ridge",
+      "note": "half bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 32,
+          "panel": "run",
+          "u0": 16
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 32,
+          "panel": "armour",
+          "u0": 16
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 32,
+          "panel": "armour",
+          "u0": 16
+        }
+      ],
+      "tris": 22
+    },
+    "hull-d-plain": {
+      "group": "hull",
+      "core": true,
+      "size": [91, 128, 67],
+      "blocks": "ridge",
+      "note": "outer hull bay for a 45 degree run",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 90.5097,
+          "panel": "run",
+          "u0": 0
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 90.5097,
+          "panel": "armour",
+          "u0": 0
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 90.5097,
+          "panel": "armour",
+          "u0": 0
+        },
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [
+              [-9, 58],
+              [-13, 56],
+              [-30, 14],
+              [-52, -20],
+              [-46, -26],
+              [-22, 4],
+              [-4, 44],
+              [-2, 58]
+            ]
+          ],
+          "y": [-3, 3],
+          "c": 1,
+          "side": "trim",
+          "top": "c-trim",
+          "bottom": true,
+          "pos": [45.2548, 0, 0],
+          "rot": [-90, -90, 0]
+        }
+      ],
+      "tris": 66
+    },
+    "hull-d-half": {
+      "group": "hull",
+      "core": true,
+      "size": [45, 127, 59],
+      "blocks": "ridge",
+      "note": "half bay for a 45 degree run",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "bulwark",
+          "len": 45.2548,
+          "panel": "run",
+          "u0": 80
+        },
+        {
+          "g": "strip",
+          "prof": "skirt",
+          "len": 45.2548,
+          "panel": "armour",
+          "u0": 80
+        },
+        {
+          "g": "strip",
+          "prof": "under",
+          "len": 45.2548,
+          "panel": "armour",
+          "u0": 80
+        }
+      ],
+      "tris": 22
+    },
+    "door-96-open": {
+      "group": "door",
+      "core": true,
+      "size": [133, 67, 52],
+      "blocks": "jambs",
+      "note": "96 clear in a 128 hall",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["cbox", 16, 46, 4],
+          "y": [0, 66],
+          "side": "buttress",
+          "c": 3.5,
+          "top": "cap",
+          "taper": [1, 0.88],
+          "pos": [-56, 0, 0],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 21, 52, 4],
+          "y": [0, 11],
+          "side": "trim-dark",
+          "c": 2.5,
+          "pos": [-56, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 16, 46, 4],
+          "y": [0, 66],
+          "side": "buttress",
+          "c": 3.5,
+          "top": "cap",
+          "taper": [1, 0.88],
+          "pos": [56, 0, 0],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 21, 52, 4],
+          "y": [0, 11],
+          "side": "trim-dark",
+          "c": 2.5,
+          "pos": [56, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 96, 40],
+          "y": [0, 0.9],
+          "side": "trim",
+          "top": "trim-dark",
+          "c": 0.5
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 96, 5],
+          "y": [0, 1.3],
+          "side": "hazard",
+          "top": "hazard",
+          "pos": [0, 0, 20]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 96, 5],
+          "y": [0, 1.3],
+          "side": "hazard",
+          "top": "hazard",
+          "pos": [0, 0, -20]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 4, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-green",
+          "side": "trim",
+          "pos": [-56, 66, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 4, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-green",
+          "side": "trim",
+          "pos": [56, 66, 0]
+        }
+      ],
+      "tris": 266
+    },
+    "door-96-barrier": {
+      "group": "door",
+      "core": false,
+      "size": [133, 67, 52],
+      "blocks": "jambs, a mission may block it",
+      "note": "energy barrier",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["cbox", 16, 46, 4],
+          "y": [0, 66],
+          "side": "buttress",
+          "c": 3.5,
+          "top": "cap",
+          "taper": [1, 0.88],
+          "pos": [-56, 0, 0],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 21, 52, 4],
+          "y": [0, 11],
+          "side": "trim-dark",
+          "c": 2.5,
+          "pos": [-56, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 16, 46, 4],
+          "y": [0, 66],
+          "side": "buttress",
+          "c": 3.5,
+          "top": "cap",
+          "taper": [1, 0.88],
+          "pos": [56, 0, 0],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 21, 52, 4],
+          "y": [0, 11],
+          "side": "trim-dark",
+          "c": 2.5,
+          "pos": [56, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 96, 40],
+          "y": [0, 0.9],
+          "side": "trim",
+          "top": "trim-dark",
+          "c": 0.5
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 96, 5],
+          "y": [0, 1.3],
+          "side": "hazard",
+          "top": "hazard",
+          "pos": [0, 0, 20]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 96, 5],
+          "y": [0, 1.3],
+          "side": "hazard",
+          "top": "hazard",
+          "pos": [0, 0, -20]
+        },
+        {
+          "g": "plane",
+          "size": [96, 44],
+          "panel": "barrier",
+          "fx": true,
+          "repU": 2,
+          "pos": [0, 24, 0],
+          "rot": [90, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 4, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-energy",
+          "side": "trim",
+          "pos": [-56, 66, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 4, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-energy",
+          "side": "trim",
+          "pos": [56, 66, 0]
+        }
+      ],
+      "tris": 270
+    },
+    "door-96-blast": {
+      "group": "door",
+      "core": false,
+      "size": [133, 67, 52],
+      "blocks": "jambs",
+      "note": "blast door, leaves half drawn",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["cbox", 16, 46, 4],
+          "y": [0, 66],
+          "side": "buttress",
+          "c": 3.5,
+          "top": "cap",
+          "taper": [1, 0.88],
+          "pos": [-56, 0, 0],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 21, 52, 4],
+          "y": [0, 11],
+          "side": "trim-dark",
+          "c": 2.5,
+          "pos": [-56, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 16, 46, 4],
+          "y": [0, 66],
+          "side": "buttress",
+          "c": 3.5,
+          "top": "cap",
+          "taper": [1, 0.88],
+          "pos": [56, 0, 0],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 21, 52, 4],
+          "y": [0, 11],
+          "side": "trim-dark",
+          "c": 2.5,
+          "pos": [56, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 96, 40],
+          "y": [0, 0.9],
+          "side": "trim",
+          "top": "trim-dark",
+          "c": 0.5
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 96, 5],
+          "y": [0, 1.3],
+          "side": "hazard",
+          "top": "hazard",
+          "pos": [0, 0, 20]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 96, 5],
+          "y": [0, 1.3],
+          "side": "hazard",
+          "top": "hazard",
+          "pos": [0, 0, -20]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 28.799999999999997, 14],
+          "y": [0, 54],
+          "side": "door-blast",
+          "c": 2,
+          "top": "trim",
+          "sideFit": true,
+          "pos": [-37.6, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 28.799999999999997, 14],
+          "y": [0, 54],
+          "side": "door-blast",
+          "c": 2,
+          "top": "trim",
+          "sideFit": true,
+          "pos": [37.6, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 4, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-warn",
+          "side": "trim",
+          "pos": [-56, 66, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 4, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-warn",
+          "side": "trim",
+          "pos": [56, 66, 0]
+        }
+      ],
+      "tris": 302
+    },
+    "door-96-shut": {
+      "group": "door",
+      "core": true,
+      "size": [133, 67, 52],
+      "blocks": "all of it",
+      "note": "shut",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["cbox", 16, 46, 4],
+          "y": [0, 66],
+          "side": "buttress",
+          "c": 3.5,
+          "top": "cap",
+          "taper": [1, 0.88],
+          "pos": [-56, 0, 0],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 21, 52, 4],
+          "y": [0, 11],
+          "side": "trim-dark",
+          "c": 2.5,
+          "pos": [-56, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 16, 46, 4],
+          "y": [0, 66],
+          "side": "buttress",
+          "c": 3.5,
+          "top": "cap",
+          "taper": [1, 0.88],
+          "pos": [56, 0, 0],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 21, 52, 4],
+          "y": [0, 11],
+          "side": "trim-dark",
+          "c": 2.5,
+          "pos": [56, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 96, 40],
+          "y": [0, 0.9],
+          "side": "trim",
+          "top": "trim-dark",
+          "c": 0.5
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 96, 5],
+          "y": [0, 1.3],
+          "side": "hazard",
+          "top": "hazard",
+          "pos": [0, 0, 20]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 96, 5],
+          "y": [0, 1.3],
+          "side": "hazard",
+          "top": "hazard",
+          "pos": [0, 0, -20]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 48, 14],
+          "y": [0, 54],
+          "side": "door-blast",
+          "c": 2,
+          "top": "trim",
+          "sideFit": true,
+          "pos": [-24, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 48, 14],
+          "y": [0, 54],
+          "side": "door-blast",
+          "c": 2,
+          "top": "trim",
+          "sideFit": true,
+          "pos": [24, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 4, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-red",
+          "side": "trim",
+          "pos": [-56, 66, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 4, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-red",
+          "side": "trim",
+          "pos": [56, 66, 0]
+        }
+      ],
+      "tris": 302
+    },
+    "door-192-open": {
+      "group": "door",
+      "core": true,
+      "size": [261, 67, 52],
+      "blocks": "jambs",
+      "note": "192 clear in a 256 hall",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["cbox", 32, 46, 4],
+          "y": [0, 66],
+          "side": "buttress",
+          "c": 3.5,
+          "top": "cap",
+          "taper": [1, 0.88],
+          "pos": [-112, 0, 0],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 37, 52, 4],
+          "y": [0, 11],
+          "side": "trim-dark",
+          "c": 2.5,
+          "pos": [-112, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 32, 46, 4],
+          "y": [0, 66],
+          "side": "buttress",
+          "c": 3.5,
+          "top": "cap",
+          "taper": [1, 0.88],
+          "pos": [112, 0, 0],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 37, 52, 4],
+          "y": [0, 11],
+          "side": "trim-dark",
+          "c": 2.5,
+          "pos": [112, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 192, 40],
+          "y": [0, 0.9],
+          "side": "trim",
+          "top": "trim-dark",
+          "c": 0.5
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 192, 5],
+          "y": [0, 1.3],
+          "side": "hazard",
+          "top": "hazard",
+          "pos": [0, 0, 20]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 192, 5],
+          "y": [0, 1.3],
+          "side": "hazard",
+          "top": "hazard",
+          "pos": [0, 0, -20]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 4, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-green",
+          "side": "trim",
+          "pos": [-112, 66, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 4, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-green",
+          "side": "trim",
+          "pos": [112, 66, 0]
+        }
+      ],
+      "tris": 266
+    },
+    "door-192-barrier": {
+      "group": "door",
+      "core": false,
+      "size": [261, 67, 52],
+      "blocks": "jambs, a mission may block it",
+      "note": "energy barrier",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["cbox", 32, 46, 4],
+          "y": [0, 66],
+          "side": "buttress",
+          "c": 3.5,
+          "top": "cap",
+          "taper": [1, 0.88],
+          "pos": [-112, 0, 0],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 37, 52, 4],
+          "y": [0, 11],
+          "side": "trim-dark",
+          "c": 2.5,
+          "pos": [-112, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 32, 46, 4],
+          "y": [0, 66],
+          "side": "buttress",
+          "c": 3.5,
+          "top": "cap",
+          "taper": [1, 0.88],
+          "pos": [112, 0, 0],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 37, 52, 4],
+          "y": [0, 11],
+          "side": "trim-dark",
+          "c": 2.5,
+          "pos": [112, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 192, 40],
+          "y": [0, 0.9],
+          "side": "trim",
+          "top": "trim-dark",
+          "c": 0.5
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 192, 5],
+          "y": [0, 1.3],
+          "side": "hazard",
+          "top": "hazard",
+          "pos": [0, 0, 20]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 192, 5],
+          "y": [0, 1.3],
+          "side": "hazard",
+          "top": "hazard",
+          "pos": [0, 0, -20]
+        },
+        {
+          "g": "plane",
+          "size": [192, 44],
+          "panel": "barrier",
+          "fx": true,
+          "repU": 4,
+          "pos": [0, 24, 0],
+          "rot": [90, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 4, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-energy",
+          "side": "trim",
+          "pos": [-112, 66, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 4, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-energy",
+          "side": "trim",
+          "pos": [112, 66, 0]
+        }
+      ],
+      "tris": 274
+    },
+    "door-192-blast": {
+      "group": "door",
+      "core": false,
+      "size": [261, 67, 52],
+      "blocks": "jambs",
+      "note": "blast door, leaves half drawn",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["cbox", 32, 46, 4],
+          "y": [0, 66],
+          "side": "buttress",
+          "c": 3.5,
+          "top": "cap",
+          "taper": [1, 0.88],
+          "pos": [-112, 0, 0],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 37, 52, 4],
+          "y": [0, 11],
+          "side": "trim-dark",
+          "c": 2.5,
+          "pos": [-112, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 32, 46, 4],
+          "y": [0, 66],
+          "side": "buttress",
+          "c": 3.5,
+          "top": "cap",
+          "taper": [1, 0.88],
+          "pos": [112, 0, 0],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 37, 52, 4],
+          "y": [0, 11],
+          "side": "trim-dark",
+          "c": 2.5,
+          "pos": [112, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 192, 40],
+          "y": [0, 0.9],
+          "side": "trim",
+          "top": "trim-dark",
+          "c": 0.5
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 192, 5],
+          "y": [0, 1.3],
+          "side": "hazard",
+          "top": "hazard",
+          "pos": [0, 0, 20]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 192, 5],
+          "y": [0, 1.3],
+          "side": "hazard",
+          "top": "hazard",
+          "pos": [0, 0, -20]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 57.599999999999994, 14],
+          "y": [0, 54],
+          "side": "door-blast",
+          "c": 2,
+          "top": "trim",
+          "sideFit": true,
+          "pos": [-71.2, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 57.599999999999994, 14],
+          "y": [0, 54],
+          "side": "door-blast",
+          "c": 2,
+          "top": "trim",
+          "sideFit": true,
+          "pos": [71.2, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 4, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-warn",
+          "side": "trim",
+          "pos": [-112, 66, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 4, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-warn",
+          "side": "trim",
+          "pos": [112, 66, 0]
+        }
+      ],
+      "tris": 302
+    },
+    "door-192-shut": {
+      "group": "door",
+      "core": true,
+      "size": [261, 67, 52],
+      "blocks": "all of it",
+      "note": "shut",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["cbox", 32, 46, 4],
+          "y": [0, 66],
+          "side": "buttress",
+          "c": 3.5,
+          "top": "cap",
+          "taper": [1, 0.88],
+          "pos": [-112, 0, 0],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 37, 52, 4],
+          "y": [0, 11],
+          "side": "trim-dark",
+          "c": 2.5,
+          "pos": [-112, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 32, 46, 4],
+          "y": [0, 66],
+          "side": "buttress",
+          "c": 3.5,
+          "top": "cap",
+          "taper": [1, 0.88],
+          "pos": [112, 0, 0],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 37, 52, 4],
+          "y": [0, 11],
+          "side": "trim-dark",
+          "c": 2.5,
+          "pos": [112, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 192, 40],
+          "y": [0, 0.9],
+          "side": "trim",
+          "top": "trim-dark",
+          "c": 0.5
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 192, 5],
+          "y": [0, 1.3],
+          "side": "hazard",
+          "top": "hazard",
+          "pos": [0, 0, 20]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 192, 5],
+          "y": [0, 1.3],
+          "side": "hazard",
+          "top": "hazard",
+          "pos": [0, 0, -20]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 96, 14],
+          "y": [0, 54],
+          "side": "door-blast",
+          "c": 2,
+          "top": "trim",
+          "sideFit": true,
+          "pos": [-48, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 96, 14],
+          "y": [0, 54],
+          "side": "door-blast",
+          "c": 2,
+          "top": "trim",
+          "sideFit": true,
+          "pos": [48, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 4, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-red",
+          "side": "trim",
+          "pos": [-112, 66, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 4, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-red",
+          "side": "trim",
+          "pos": [112, 66, 0]
+        }
+      ],
+      "tris": 302
+    },
+    "medallion-round": {
+      "group": "floor",
+      "core": true,
+      "size": [190, 1, 190],
+      "blocks": "no",
+      "note": "inlaid medallion",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["ngon", 95, 40, 0],
+          "y": [0, 1.4],
+          "c": 0.84,
+          "top": "med-a",
+          "side": "trim",
+          "topMap": "world",
+          "topOff": [96, 96],
+          "off": 96
+        }
+      ],
+      "tris": 198
+    },
+    "medallion-grand": {
+      "group": "floor",
+      "core": false,
+      "size": [320, 2, 320],
+      "blocks": "no",
+      "note": "flagship: large medallion for a main room",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["ngon", 160, 48, 0],
+          "y": [0, 1.6],
+          "c": 0.8,
+          "top": "med-a",
+          "side": "trim"
+        }
+      ],
+      "tris": 238
+    },
+    "medallion-oct": {
+      "group": "floor",
+      "core": true,
+      "size": [186, 1, 186],
+      "blocks": "no",
+      "note": "inlaid glyph",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["ngon", 93, 8, 0],
+          "y": [0, 1.4],
+          "c": 0.84,
+          "top": "med-b",
+          "side": "trim",
+          "topMap": "world",
+          "topOff": [96, 96],
+          "off": 96
+        }
+      ],
+      "tris": 38
+    },
+    "ring-set": {
+      "group": "floor",
+      "core": true,
+      "size": [254, 2, 254],
+      "blocks": "no",
+      "note": "round set piece: rings, light ring, wedge plates",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["ngon", 127, 48, 0],
+          "y": [0, 1.8],
+          "c": 1,
+          "top": "ring-set",
+          "side": "trim",
+          "topMap": "world",
+          "topOff": [128, 128],
+          "off": 128
+        }
+      ],
+      "tris": 238
+    },
+    "pad": {
+      "group": "floor",
+      "core": true,
+      "size": [95, 3, 95],
+      "blocks": "no",
+      "note": "round pad",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["ngon", 47.5, 24, 0],
+          "y": [0, 3],
+          "c": 1,
+          "top": "pad",
+          "side": "trim",
+          "topMap": "world",
+          "topOff": [48, 48],
+          "off": 48
+        }
+      ],
+      "tris": 118
+    },
+    "hatch": {
+      "group": "floor",
+      "core": true,
+      "size": [96, 1, 96],
+      "blocks": "no",
+      "note": "recessed floor hatch",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["box", 96, 96],
+          "y": [0, 1],
+          "side": "trim-dark",
+          "top": "hatch",
+          "c": 0.5
+        }
+      ],
+      "tris": 18
+    },
+    "hatch-big": {
+      "group": "floor",
+      "core": false,
+      "size": [192, 1, 192],
+      "blocks": "no",
+      "note": "vehicle lift hatch",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["box", 192, 192],
+          "y": [0, 1.2],
+          "side": "trim-dark",
+          "top": "hatch",
+          "c": 0.6
+        }
+      ],
+      "tris": 18
+    },
+    "grille": {
+      "group": "floor",
+      "core": true,
+      "size": [128, 1, 128],
+      "blocks": "no",
+      "note": "floor grille plate",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["box", 128, 128],
+          "y": [0, 0.8],
+          "side": "trim-dark",
+          "top": "grille",
+          "c": 0.4
+        }
+      ],
+      "tris": 18
+    },
+    "grating": {
+      "group": "floor",
+      "core": false,
+      "size": [128, 1, 128],
+      "blocks": "no",
+      "note": "open grating plate",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["box", 128, 128],
+          "y": [0, 0.8],
+          "side": "trim-dark",
+          "top": "grating",
+          "c": 0.4
+        }
+      ],
+      "tris": 18
+    },
+    "emblem": {
+      "group": "floor",
+      "core": false,
+      "size": [96, 0, 96],
+      "blocks": "no",
+      "note": "painted insignia plate",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["box", 96, 96],
+          "y": [0, 0.3],
+          "side": "c-floor-dark",
+          "top": "emblem"
+        }
+      ],
+      "tris": 10
+    },
+    "cable-trunk": {
+      "group": "floor",
+      "core": false,
+      "size": [128, 3, 12],
+      "blocks": "no",
+      "note": "cable trunk along a floor",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["box", 128, 12],
+          "y": [0, 3],
+          "side": "trim-dark",
+          "top": "cable",
+          "c": 0.8
+        }
+      ],
+      "tris": 18
+    },
+    "light-post": {
+      "group": "prop",
+      "core": true,
+      "size": [10, 38, 10],
+      "blocks": "yes",
+      "note": "lamp",
+      "parts": [
+        {
+          "g": "lathe",
+          "prof": [[5, 0], [4.2, 3], [2.2, 5], [2.2, 31], [4.2, 33], [4.2, 38]],
+          "segs": 8,
+          "panel": "trim",
+          "cap": "lens-light"
+        }
+      ],
+      "tris": 88
+    },
+    "console": {
+      "group": "prop",
+      "core": true,
+      "size": [44, 33, 22],
+      "blocks": "yes",
+      "note": "console",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["box", 44, 18],
+          "y": [0, 16],
+          "side": "trim-face",
+          "top": "console-top",
+          "taper": [1, 0.55, 0, -4],
+          "c": 0
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 38, 2],
+          "y": [0, 18],
+          "side": "screen-b",
+          "sideFit": true,
+          "top": "c-black",
+          "bottom": true,
+          "pos": [0, 15, -8],
+          "rot": [-14, 0, 0]
+        }
+      ],
+      "tris": 22
+    },
+    "stasis-cell": {
+      "group": "prop",
+      "core": false,
+      "size": [28, 45, 28],
+      "blocks": "yes",
+      "note": "flagship: stasis cell",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["ngon", 15, 8, 22.5],
+          "y": [0, 7],
+          "side": "trim",
+          "c": 2,
+          "turn": 22.5
+        },
+        {
+          "g": "lathe",
+          "prof": [[10, 7], [11.5, 13], [11.5, 34], [8, 42], [0, 45]],
+          "segs": 10,
+          "panel": "tank",
+          "smooth": true,
+          "rep": 2
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 12.5, 8, 22.5],
+          "y": [33, 36],
+          "side": "trim",
+          "c": 1,
+          "turn": 22.5,
+          "bottom": true
+        }
+      ],
+      "tris": 162
+    },
+    "core": {
+      "group": "prop",
+      "core": false,
+      "size": [248, 378, 248],
+      "blocks": "no",
+      "note": "flagship: crystal core hung in a shaft",
+      "parts": [
+        {
+          "g": "lathe",
+          "prof": [[0, -70], [26, -14], [30, 18], [12, 62], [0, 78]],
+          "segs": 6,
+          "panel": "g-energy",
+          "smooth": false
+        },
+        {
+          "g": "lathe",
+          "prof": [[44, -4], [50, -4], [50, 4], [44, 4]],
+          "segs": 16,
+          "panel": "trim"
+        },
+        {
+          "g": "lathe",
+          "prof": [[36, -40], [40, -40], [40, -34], [36, -34]],
+          "segs": 16,
+          "panel": "trim-accent"
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 74, 6],
+          "y": [0, 5],
+          "side": "trim",
+          "c": 1.5,
+          "bottom": true,
+          "pos": [87, -2, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 74, 6],
+          "y": [0, 5],
+          "side": "trim",
+          "c": 1.5,
+          "bottom": true,
+          "pos": [-87, -2, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 6, 74],
+          "y": [0, 5],
+          "side": "trim",
+          "c": 1.5,
+          "bottom": true,
+          "pos": [0, -2, 87]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 6, 74],
+          "y": [0, 5],
+          "side": "trim",
+          "c": 1.5,
+          "bottom": true,
+          "pos": [0, -2, -87]
+        },
+        {
+          "g": "plane",
+          "size": [30, 300],
+          "panel": "beam",
+          "fx": true,
+          "pos": [0, -150, 0],
+          "rot": [90, 0, 0]
+        },
+        {
+          "g": "plane",
+          "size": [30, 300],
+          "panel": "beam",
+          "fx": true,
+          "pos": [0, -150, 0],
+          "rot": [90, 90, 0]
+        }
+      ],
+      "tris": 324
+    },
+    "server": {
+      "group": "prop",
+      "core": false,
+      "size": [28, 40, 46],
+      "blocks": "yes",
+      "note": "research: rack",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["box", 24, 42],
+          "y": [0, 40],
+          "side": "machine-front",
+          "c": 2,
+          "top": "machine-top",
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 28, 46],
+          "y": [0, 5],
+          "side": "trim-dark",
+          "c": 1.5
+        }
+      ],
+      "tris": 36
+    },
+    "tank-big": {
+      "group": "prop",
+      "core": false,
+      "size": [40, 58, 38],
+      "blocks": "yes",
+      "note": "research: specimen tank",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["ngon", 20, 10, 0],
+          "y": [0, 9],
+          "side": "trim",
+          "c": 2.5
+        },
+        {
+          "g": "lathe",
+          "prof": [[15, 9], [15, 46]],
+          "segs": 12,
+          "panel": "tank",
+          "smooth": true,
+          "rep": 3
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 18, 10, 0],
+          "y": [46, 54],
+          "side": "trim",
+          "c": 2.5,
+          "bottom": true
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 8, 8, 0],
+          "y": [54, 58],
+          "side": "trim-accent",
+          "c": 1.5
+        }
+      ],
+      "tris": 166
+    },
+    "holo-table": {
+      "group": "prop",
+      "core": false,
+      "size": [55, 46, 55],
+      "blocks": "yes",
+      "note": "research: projection table",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["ngon", 30, 8, 22.5],
+          "y": [0, 12],
+          "side": "trim-face",
+          "c": 2.5,
+          "top": "pad",
+          "turn": 22.5,
+          "taper": [0.9, 0.9]
+        },
+        {
+          "g": "lathe",
+          "prof": [[4, 13], [22, 46]],
+          "segs": 8,
+          "panel": "beam",
+          "fx": true
+        },
+        {
+          "g": "lathe",
+          "prof": [[14, 30], [0, 44]],
+          "segs": 6,
+          "panel": "g-energy",
+          "fx": true
+        }
+      ],
+      "tris": 66
+    },
+    "lab-panel": {
+      "group": "prop",
+      "core": false,
+      "size": [66, 58, 21],
+      "blocks": "yes",
+      "note": "research: leaning glazed panel round a set piece",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["box", 10, 18],
+          "y": [0, 58],
+          "side": "pilaster",
+          "c": 2.5,
+          "top": "cap",
+          "pos": [-32, 0, 0],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 56, 4],
+          "y": [0, 50],
+          "side": "window",
+          "c": 1,
+          "top": "c-trim",
+          "sideFit": true,
+          "bottom": true,
+          "pos": [0, 6, 3],
+          "rot": [-16, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 58, 14],
+          "y": [0, 7],
+          "side": "trim-dark",
+          "c": 2,
+          "pos": [0, 0, 0]
+        }
+      ],
+      "tris": 56
+    },
+    "crates": {
+      "group": "prop",
+      "core": true,
+      "size": [58, 46, 31],
+      "blocks": "yes",
+      "note": "crate stack",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["box", 28, 28],
+          "y": [0, 26],
+          "side": "crate",
+          "c": 1.5,
+          "top": "crate",
+          "sideFit": true,
+          "pos": [-14, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 24, 24],
+          "y": [0, 22],
+          "side": "crate",
+          "c": 1.5,
+          "top": "crate",
+          "sideFit": true,
+          "pos": [15, 0, 2],
+          "rot": [0, 14, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 22, 22],
+          "y": [26, 46],
+          "side": "crate",
+          "c": 1.5,
+          "top": "crate",
+          "sideFit": true,
+          "pos": [-12, 0, -1],
+          "rot": [0, -10, 0]
+        }
+      ],
+      "tris": 54
+    },
+    "ammo-rack": {
+      "group": "prop",
+      "core": false,
+      "size": [54, 18, 26],
+      "blocks": "yes",
+      "note": "military: shell rack",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["box", 50, 22],
+          "y": [0, 18],
+          "side": "trim-face",
+          "c": 1.5,
+          "top": "ammo",
+          "topTurn": 0
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 54, 26],
+          "y": [0, 4],
+          "side": "trim-dark",
+          "c": 1
+        }
+      ],
+      "tris": 36
+    },
+    "lamp-mast": {
+      "group": "prop",
+      "core": false,
+      "size": [20, 71, 21],
+      "blocks": "yes",
+      "note": "military: sodium flood lamp",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["cbox", 12, 12, 3],
+          "y": [0, 66],
+          "side": "buttress",
+          "c": 2,
+          "top": "cap",
+          "taper": [0.5, 0.5],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 16, 16, 4],
+          "y": [0, 8],
+          "side": "trim-dark",
+          "c": 2
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 20, 12],
+          "y": [0, 6],
+          "side": "trim-dark",
+          "c": 1.5,
+          "top": "c-hull",
+          "bottom": "g-light",
+          "pos": [0, 64, 8],
+          "rot": [-26, 0, 0]
+        }
+      ],
+      "tris": 96
+    },
+    "pipe-span": {
+      "group": "prop",
+      "core": false,
+      "size": [256, 26, 44],
+      "blocks": "no",
+      "note": "pipes slung beside a bridge",
+      "parts": [
+        {
+          "g": "lathe",
+          "prof": [[9, 0], [9, 256]],
+          "segs": 10,
+          "panel": "pipe",
+          "pos": [-128, 0, -10],
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "lathe",
+          "prof": [[6, 0], [6, 256]],
+          "segs": 8,
+          "panel": "pipe",
+          "pos": [-128, 3, 8],
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "lathe",
+          "prof": [[2.4, 0], [2.4, 256]],
+          "segs": 6,
+          "panel": "cable",
+          "pos": [-128, 10, 18],
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 10, 44],
+          "y": [-12, 14],
+          "side": "trim-dark",
+          "c": 2,
+          "bottom": true,
+          "pos": [-96, 0, 2],
+          "rep": {
+            "n": 4,
+            "d": [64, 0, 0]
+          }
+        }
+      ],
+      "tris": 128
+    },
+    "gantry": {
+      "group": "prop",
+      "core": false,
+      "size": [392, 86, 26],
+      "blocks": "legs only",
+      "note": "military: crane gantry across a 384 bay",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["cbox", 12, 16, 3],
+          "y": [0, 76],
+          "side": "buttress",
+          "sideFit": true,
+          "pos": [-190, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 12, 16, 3],
+          "y": [0, 76],
+          "side": "buttress",
+          "sideFit": true,
+          "pos": [190, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 392, 9],
+          "y": [76, 86],
+          "side": "hazard",
+          "c": 1.5,
+          "top": "rail",
+          "bottom": true,
+          "pos": [0, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 34, 26],
+          "y": [66, 78],
+          "side": "machine-front",
+          "c": 2,
+          "top": "machine-top",
+          "bottom": true,
+          "sideFit": true,
+          "pos": [60, 0, 0]
+        },
+        {
+          "g": "lathe",
+          "prof": [[1.2, 40], [1.2, 66]],
+          "segs": 5,
+          "panel": "trim",
+          "pos": [60, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 10, 10],
+          "y": [34, 40],
+          "side": "hazard",
+          "c": 1.5,
+          "bottom": true,
+          "pos": [60, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 4, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-warn",
+          "side": "trim",
+          "pos": [-190, 76, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 4, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-warn",
+          "side": "trim",
+          "pos": [190, 76, 0]
+        }
+      ],
+      "tris": 190
+    },
+    "pylon": {
+      "group": "outside",
+      "core": false,
+      "size": [32, 104, 32],
+      "blocks": "yes",
+      "note": "military: perimeter pylon",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["cbox", 26, 26, 6],
+          "y": [0, 84],
+          "side": "buttress",
+          "c": 3,
+          "top": "cap",
+          "taper": [0.55, 0.55],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 32, 32, 7],
+          "y": [0, 12],
+          "side": "trim-dark",
+          "c": 3
+        },
+        {
+          "g": "lathe",
+          "prof": [[1.2, 84], [0.8, 104]],
+          "segs": 5,
+          "panel": "trim"
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 5, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-red",
+          "side": "trim",
+          "pos": [0, 84, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 16, 10],
+          "y": [0, 5],
+          "side": "trim-dark",
+          "c": 1.5,
+          "bottom": "g-light",
+          "pos": [0, 70, 12],
+          "rot": [-30, 0, 0]
+        }
+      ],
+      "tris": 144
+    },
+    "emergency-lamp": {
+      "group": "prop",
+      "core": false,
+      "size": [10, 22, 10],
+      "blocks": "yes",
+      "note": "dim: emergency lamp",
+      "parts": [
+        {
+          "g": "lathe",
+          "prof": [[5, 0], [4, 3], [2, 5], [2, 16], [4, 18], [4, 22]],
+          "segs": 8,
+          "panel": "trim-dark",
+          "cap": "lens-red"
+        }
+      ],
+      "tris": 88
+    },
+    "hull-plate-a": {
+      "group": "top",
+      "core": true,
+      "size": [250, 3, 200],
+      "blocks": "no",
+      "note": "raised hull plate, any angle",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [
+              [-120, -40],
+              [-40, -120],
+              [90, -120],
+              [130, -80],
+              [130, 10],
+              [60, 80],
+              [-120, 80]
+            ]
+          ],
+          "y": [0, 2.6],
+          "c": 1.2,
+          "top": "hull",
+          "side": "trim-dark",
+          "topMap": "world",
+          "topOff": [190, 128],
+          "topAng": 0
+        }
+      ],
+      "tris": 33
+    },
+    "hull-plate-b": {
+      "group": "top",
+      "core": true,
+      "size": [180, 3, 130],
+      "blocks": "no",
+      "note": "raised hull plate, any angle",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [[-80, -60], [40, -60], [100, 0], [100, 70], [-20, 70], [-80, 10]]
+          ],
+          "y": [0, 3.4],
+          "c": 1.2,
+          "top": "hull",
+          "side": "trim-dark",
+          "topMap": "world",
+          "topOff": [100, 100],
+          "topAng": 0
+        }
+      ],
+      "tris": 28
+    },
+    "hull-plate-c": {
+      "group": "top",
+      "core": true,
+      "size": [300, 2, 54],
+      "blocks": "no",
+      "note": "raised hull plate, any angle",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [
+              [-150, -24],
+              [110, -24],
+              [150, 16],
+              [150, 30],
+              [-120, 30],
+              [-150, 0]
+            ]
+          ],
+          "y": [0, 2],
+          "c": 1.2,
+          "top": "hull",
+          "side": "trim-dark",
+          "topMap": "world",
+          "topOff": [190, 60],
+          "topAng": 0
+        }
+      ],
+      "tris": 28
+    },
+    "hull-plate-d": {
+      "group": "top",
+      "core": false,
+      "size": [100, 4, 100],
+      "blocks": "no",
+      "note": "raised hull plate, any angle",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [
+              [-50, -20],
+              [-20, -50],
+              [30, -50],
+              [50, -30],
+              [50, 30],
+              [20, 50],
+              [-30, 50],
+              [-50, 20]
+            ]
+          ],
+          "y": [0, 4],
+          "c": 1.2,
+          "top": "hull",
+          "side": "trim-dark",
+          "topMap": "world",
+          "topOff": [300, 190],
+          "topAng": 0
+        }
+      ],
+      "tris": 38
+    },
+    "hull-plate-e": {
+      "group": "top",
+      "core": false,
+      "size": [200, 3, 130],
+      "blocks": "no",
+      "note": "raised hull plate, any angle",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [
+              [-100, -70],
+              [-30, -70],
+              [40, 0],
+              [100, 0],
+              [100, 60],
+              [10, 60],
+              [-60, -10],
+              [-100, -10]
+            ]
+          ],
+          "y": [0, 3],
+          "c": 1.2,
+          "top": "hull",
+          "side": "trim-dark",
+          "topMap": "world",
+          "topOff": [130, 150],
+          "topAng": 0
+        }
+      ],
+      "tris": 38
+    },
+    "hull-plate-f": {
+      "group": "top",
+      "core": false,
+      "size": [130, 2, 130],
+      "blocks": "no",
+      "note": "raised hull plate, any angle",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [[-70, -30], [-10, -90], [60, -20], [60, 40], [-70, 40]]
+          ],
+          "y": [0, 2.2],
+          "c": 1.2,
+          "top": "hull",
+          "side": "trim-dark",
+          "topMap": "world",
+          "topOff": [250, 120],
+          "topAng": 0
+        }
+      ],
+      "tris": 23
+    },
+    "hull-plate-g": {
+      "group": "top",
+      "core": false,
+      "size": [104, 2, 32],
+      "blocks": "no",
+      "note": "raised hull plate, any angle",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [[-52, -16], [36, -16], [52, 0], [52, 16], [-40, 16], [-52, 4]]
+          ],
+          "y": [0, 2.4],
+          "c": 1.2,
+          "top": "hull",
+          "side": "trim-dark",
+          "topMap": "world",
+          "topOff": [120, 200],
+          "topAng": 0
+        }
+      ],
+      "tris": 28
+    },
+    "hull-plate-h": {
+      "group": "top",
+      "core": false,
+      "size": [60, 3, 60],
+      "blocks": "no",
+      "note": "raised hull plate, any angle",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["poly", [[-30, 0], [0, -30], [30, 0], [0, 30]]],
+          "y": [0, 3.2],
+          "c": 1.2,
+          "top": "hull",
+          "side": "trim-dark",
+          "topMap": "world",
+          "topOff": [320, 70],
+          "topAng": 0
+        }
+      ],
+      "tris": 18
+    },
+    "roof-fan": {
+      "group": "top",
+      "core": true,
+      "size": [60, 7, 60],
+      "blocks": "no",
+      "note": "fan housing",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["ngon", 30, 12, 0],
+          "y": [0, 7],
+          "side": "trim-dark",
+          "c": 2,
+          "top": "fan"
+        }
+      ],
+      "tris": 58
+    },
+    "roof-hatch": {
+      "group": "top",
+      "core": true,
+      "size": [48, 3, 48],
+      "blocks": "no",
+      "note": "hatch",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["box", 48, 48],
+          "y": [0, 3],
+          "side": "trim-dark",
+          "c": 1,
+          "top": "hatch-s"
+        }
+      ],
+      "tris": 18
+    },
+    "roof-duct": {
+      "group": "top",
+      "core": true,
+      "size": [182, 12, 22],
+      "blocks": "no",
+      "note": "duct run",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["box", 160, 16],
+          "y": [0, 10],
+          "side": "trim-dark",
+          "c": 2.5,
+          "top": "grille-strip"
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 22, 22],
+          "y": [0, 12],
+          "side": "trim-face",
+          "c": 2.5,
+          "top": "cap",
+          "pos": [-80, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 22, 22],
+          "y": [0, 12],
+          "side": "trim-face",
+          "c": 2.5,
+          "top": "cap",
+          "pos": [80, 0, 0]
+        }
+      ],
+      "tris": 54
+    },
+    "roof-fins": {
+      "group": "top",
+      "core": false,
+      "size": [68, 14, 48],
+      "blocks": "no",
+      "note": "cooling fins",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["box", 4, 44],
+          "y": [0, 14],
+          "side": "trim-accent",
+          "c": 1.5,
+          "top": "c-accent",
+          "pos": [-28, 0, 0],
+          "rep": {
+            "n": 8,
+            "d": [8, 0, 0]
+          }
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 68, 48],
+          "y": [0, 3],
+          "side": "trim-dark",
+          "c": 1
+        }
+      ],
+      "tris": 162
+    },
+    "roof-antenna": {
+      "group": "top",
+      "core": false,
+      "size": [18, 70, 17],
+      "blocks": "no",
+      "note": "antenna",
+      "parts": [
+        {
+          "g": "lathe",
+          "prof": [[7, 0], [5, 5], [1.4, 8], [0.8, 68], [0, 70]],
+          "segs": 6,
+          "panel": "trim"
+        },
+        {
+          "g": "lathe",
+          "prof": [[0.5, 40], [9, 46]],
+          "segs": 10,
+          "panel": "trim-accent"
+        }
+      ],
+      "tris": 68
+    },
+    "roof-pipes": {
+      "group": "top",
+      "core": false,
+      "size": [192, 9, 26],
+      "blocks": "no",
+      "note": "pipe run",
+      "parts": [
+        {
+          "g": "lathe",
+          "prof": [[3.4, 0], [3.4, 192]],
+          "segs": 8,
+          "panel": "pipe",
+          "pos": [-96, 5, -6],
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "lathe",
+          "prof": [[3.4, 0], [3.4, 192]],
+          "segs": 8,
+          "panel": "pipe",
+          "pos": [-96, 5, 3],
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "lathe",
+          "prof": [[1.8, 0], [1.8, 192]],
+          "segs": 6,
+          "panel": "cable",
+          "pos": [-96, 3, 9.5],
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 8, 26],
+          "y": [0, 9],
+          "side": "trim-dark",
+          "c": 1.5,
+          "pos": [-72, 0, 1],
+          "rep": {
+            "n": 4,
+            "d": [48, 0, 0]
+          }
+        }
+      ],
+      "tris": 116
+    },
+    "engine": {
+      "group": "outside",
+      "core": false,
+      "size": [554, 147, 147],
+      "blocks": "no",
+      "note": "flagship: main engine. The plume is an effect, not part of the model",
+      "parts": [
+        {
+          "g": "lathe",
+          "prof": [
+            [30, 0],
+            [58, 16],
+            [66, 44],
+            [66, 150],
+            [56, 178],
+            [62, 190],
+            [62, 232],
+            [50, 256],
+            [47, 256]
+          ],
+          "segs": 16,
+          "panel": "armour",
+          "rep": 4,
+          "rot": [0, 0, -90],
+          "cap": "nozzle"
+        },
+        {
+          "g": "lathe",
+          "prof": [[66.5, 60], [70, 62], [70, 74], [66.5, 76]],
+          "segs": 16,
+          "panel": "trim",
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "lathe",
+          "prof": [[66.5, 126], [70, 128], [70, 140], [66.5, 142]],
+          "segs": 16,
+          "panel": "trim",
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "lathe",
+          "prof": [[62.5, 200], [66, 204], [66, 222], [62.5, 226]],
+          "segs": 16,
+          "panel": "trim-accent",
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [[40, 60], [150, 66], [200, 92], [150, 100], [60, 86]]
+          ],
+          "y": [-4, 4],
+          "c": 1.5,
+          "top": "fin",
+          "side": "trim",
+          "bottom": "fin",
+          "rot": [45, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [[40, 60], [150, 66], [200, 92], [150, 100], [60, 86]]
+          ],
+          "y": [-4, 4],
+          "c": 1.5,
+          "top": "fin",
+          "side": "trim",
+          "bottom": "fin",
+          "rot": [135, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [[40, 60], [150, 66], [200, 92], [150, 100], [60, 86]]
+          ],
+          "y": [-4, 4],
+          "c": 1.5,
+          "top": "fin",
+          "side": "trim",
+          "bottom": "fin",
+          "rot": [225, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [[40, 60], [150, 66], [200, 92], [150, 100], [60, 86]]
+          ],
+          "y": [-4, 4],
+          "c": 1.5,
+          "top": "fin",
+          "side": "trim",
+          "bottom": "fin",
+          "rot": [315, 0, 0]
+        },
+        {
+          "g": "plane",
+          "size": [84, 300],
+          "panel": "plume",
+          "fx": true,
+          "pos": [404, 0, 0],
+          "rot": [0, 90, 0]
+        },
+        {
+          "g": "plane",
+          "size": [84, 300],
+          "panel": "plume",
+          "fx": true,
+          "pos": [404, 0, 0],
+          "rot": [0, 90, 90]
+        },
+        {
+          "g": "plane",
+          "size": [40, 150],
+          "panel": "plume",
+          "fx": true,
+          "pos": [330, 0, 0],
+          "rot": [0, 90, 45]
+        }
+      ],
+      "tris": 670
+    },
+    "fin": {
+      "group": "outside",
+      "core": false,
+      "size": [400, 23, 252],
+      "blocks": "no",
+      "handed": "pair with fin-r",
+      "note": "flagship: hull fin",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [
+              [0, -10],
+              [40, -22.673340986386414],
+              [80, -40.750670900404714],
+              [120, -60.82560516330588],
+              [160, -81.35047448015278],
+              [200, -101.14058673863798],
+              [240, -119.1986373517009],
+              [280, -134.67851454804878],
+              [320, -146.8849248717537],
+              [360, -155.28339209040846],
+              [400, -159.51170604163278],
+              [400, -135.51170604163278],
+              [360, -118.92122518921178],
+              [320, -101.36114215295875],
+              [280, -80.90763905302703],
+              [240, -57.723555011480244],
+              [200, -32.34135089375362],
+              [160, -5.516369616132813],
+              [120, 21.811569275397673],
+              [80, 48.49723718129074],
+              [40, 73.02161628314306],
+              [0, 92]
+            ]
+          ],
+          "y": [-14, 4],
+          "c": 2.5,
+          "top": "fin",
+          "side": "trim",
+          "bottom": "c-hull"
+        },
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [
+              [14, 8.5],
+              [36, 1.529662457487472],
+              [58, -8.412868995222595],
+              [80, -19.454082839818234],
+              [102, -30.742760964084034],
+              [124.00000000000001, -41.627322706250894],
+              [146, -51.559250543435496],
+              [168, -60.07318300142684],
+              [190, -66.78670867946454],
+              [212.00000000000003, -71.40586564972466],
+              [234.00000000000003, -73.73143832289803],
+              [234.00000000000003, -60.53143832289804],
+              [212.00000000000003, -51.40667385406648],
+              [190, -41.74862818412732],
+              [168, -30.499201479164867],
+              [146, -17.747955256314135],
+              [124.00000000000001, -3.7877429915644925],
+              [102, 10.965996711126952],
+              [80, 25.996363101468724],
+              [58, 40.67348044970991],
+              [36, 54.161888955728685],
+              [14, 64.6]
+            ]
+          ],
+          "y": [4, 9],
+          "c": 2,
+          "top": "c-accent",
+          "side": "trim-accent"
+        }
+      ],
+      "tris": 236
+    },
+    "fin-r": {
+      "group": "outside",
+      "core": false,
+      "size": [400, 23, 252],
+      "blocks": "no",
+      "handed": "pair with fin",
+      "note": "flagship: hull fin, other hand",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [
+              [0, 10],
+              [40, 22.673340986386414],
+              [80, 40.750670900404714],
+              [120, 60.82560516330588],
+              [160, 81.35047448015278],
+              [200, 101.14058673863798],
+              [240, 119.1986373517009],
+              [280, 134.67851454804878],
+              [320, 146.8849248717537],
+              [360, 155.28339209040846],
+              [400, 159.51170604163278],
+              [400, 135.51170604163278],
+              [360, 118.92122518921178],
+              [320, 101.36114215295875],
+              [280, 80.90763905302703],
+              [240, 57.723555011480244],
+              [200, 32.34135089375362],
+              [160, 5.516369616132813],
+              [120, -21.811569275397673],
+              [80, -48.49723718129074],
+              [40, -73.02161628314306],
+              [0, -92]
+            ]
+          ],
+          "y": [-14, 4],
+          "c": 2.5,
+          "top": "fin",
+          "side": "trim",
+          "bottom": "c-hull"
+        },
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [
+              [14, -8.5],
+              [36, -1.529662457487472],
+              [58, 8.412868995222595],
+              [80, 19.454082839818234],
+              [102, 30.742760964084034],
+              [124.00000000000001, 41.627322706250894],
+              [146, 51.559250543435496],
+              [168, 60.07318300142684],
+              [190, 66.78670867946454],
+              [212.00000000000003, 71.40586564972466],
+              [234.00000000000003, 73.73143832289803],
+              [234.00000000000003, 60.53143832289804],
+              [212.00000000000003, 51.40667385406648],
+              [190, 41.74862818412732],
+              [168, 30.499201479164867],
+              [146, 17.747955256314135],
+              [124.00000000000001, 3.7877429915644925],
+              [102, -10.965996711126952],
+              [80, -25.996363101468724],
+              [58, -40.67348044970991],
+              [36, -54.161888955728685],
+              [14, -64.6]
+            ]
+          ],
+          "y": [4, 9],
+          "c": 2,
+          "top": "c-accent",
+          "side": "trim-accent"
+        }
+      ],
+      "tris": 236
+    },
+    "dome": {
+      "group": "outside",
+      "core": false,
+      "size": [195, 120, 193],
+      "blocks": "no",
+      "note": "flagship: observatory dome",
+      "parts": [
+        {
+          "g": "lathe",
+          "prof": [[70, -40], [84, -10], [84, 8], [72, 14]],
+          "segs": 20,
+          "panel": "armour",
+          "rep": 4
+        },
+        {
+          "g": "lathe",
+          "prof": [[72, 14], [68, 40], [52, 62], [28, 76], [0, 80]],
+          "segs": 20,
+          "panel": "glass",
+          "smooth": true,
+          "rep": 10
+        },
+        {
+          "g": "lathe",
+          "prof": [[86, -2], [92, 0], [92, 6], [86, 8]],
+          "segs": 20,
+          "panel": "trim"
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 10, 30],
+          "y": [8, 30],
+          "side": "pilaster",
+          "c": 2,
+          "top": "cap",
+          "taper": [0.8, 0.5, 0, -6],
+          "sideFit": true,
+          "pos": [0, 0, 86],
+          "rot": [0, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 10, 30],
+          "y": [8, 30],
+          "side": "pilaster",
+          "c": 2,
+          "top": "cap",
+          "taper": [0.8, 0.5, 0, -6],
+          "sideFit": true,
+          "pos": [81.7908604013832, 0, 26.575461516245483],
+          "rot": [0, 72, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 10, 30],
+          "y": [8, 30],
+          "side": "pilaster",
+          "c": 2,
+          "top": "cap",
+          "taper": [0.8, 0.5, 0, -6],
+          "sideFit": true,
+          "pos": [50.5495316971527, 0, -69.57546151624547],
+          "rot": [0, 144, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 10, 30],
+          "y": [8, 30],
+          "side": "pilaster",
+          "c": 2,
+          "top": "cap",
+          "taper": [0.8, 0.5, 0, -6],
+          "sideFit": true,
+          "pos": [-50.54953169715268, 0, -69.5754615162455],
+          "rot": [0, 216, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 10, 30],
+          "y": [8, 30],
+          "side": "pilaster",
+          "c": 2,
+          "top": "cap",
+          "taper": [0.8, 0.5, 0, -6],
+          "sideFit": true,
+          "pos": [-81.79086040138321, 0, 26.57546151624546],
+          "rot": [0, 288, 0]
+        }
+      ],
+      "tris": 490
+    },
+    "dock-arm": {
+      "group": "outside",
+      "core": false,
+      "size": [342, 37, 64],
+      "blocks": "no",
+      "note": "docking arm",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["box", 300, 22],
+          "y": [-18, 0],
+          "side": "armour",
+          "c": 3,
+          "top": "trim-dark",
+          "bottom": true,
+          "pos": [150, 0, 0]
+        },
+        {
+          "g": "lathe",
+          "prof": [[4, 0], [4, 300]],
+          "segs": 8,
+          "panel": "pipe",
+          "pos": [0, 3, -7],
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "lathe",
+          "prof": [[2.4, 0], [2.4, 300]],
+          "segs": 6,
+          "panel": "cable",
+          "pos": [0, 2, 6],
+          "rot": [0, 0, -90]
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 64, 64, 14],
+          "y": [-24, 6],
+          "side": "buttress",
+          "c": 3,
+          "top": "pad",
+          "sideFit": true,
+          "bottom": true,
+          "pos": [310, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 10, 30],
+          "y": [-22, 12],
+          "side": "trim",
+          "c": 2,
+          "bottom": true,
+          "pos": [60, 0, 0],
+          "rep": {
+            "n": 4,
+            "d": [60, 0, 0]
+          }
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 3, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-warn",
+          "side": "trim",
+          "pos": [150, 12, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 3, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "lens-warn",
+          "side": "trim",
+          "pos": [270, 12, 0]
+        }
+      ],
+      "tris": 248
+    }
+  }
+}

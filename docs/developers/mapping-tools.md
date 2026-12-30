@@ -585,9 +585,23 @@ Vent mark is a small picture Compile stamps onto the ground texture under each g
 
 Write the features decides how the features reach the game:
 
-- In the map file stores them in the compiled map. A feature name can be at most 31 characters.
+- In the map file stores them in the compiled map. A feature name can be at most 31 characters. Long features that are turned sideways go in with Lua. See [Long features that are turned](#long-features-that-are-turned).
 - With Lua, when the match starts writes Lua into the map's `LuaGaia` folder that places them when the match starts. A tree can then move without a compile, and names can be any length.
 - Do not write them leaves the features out.
+
+##### Long features that are turned
+
+A fence or a pipe can be longer than it is wide. The engine does not turn the ground that a feature in the map file blocks. After a quarter turn, units would stop beside the model and walk through its ends. Compile leaves such a feature out of the map file and writes it as Lua, which places it when the match starts. The rest stay in the map file, and a map without such a feature gets no Lua for this.
+
+Compile does this for a feature that you placed or that a rule of [Automatic features](#automatic-features) made, if all of these are true:
+
+- It blocks units, and its footprint is not square.
+- It faces nearer to east or west than to north or south. Of the four angles in between, 45 and 225 degrees count as sideways, and 135 and 315 do not.
+- Coilbox can read its type, from the game that the Features tool uses or from the map. A feature whose type it cannot read stays in the map file.
+
+If the map has a feature placer list, a `LuaGaia/main.lua` or a `LuaGaia/draw.lua` of your own, coilbox does not write over it. All features then stay in the map file, and the list of problems says how many block the wrong ground and which file is the reason. If you do not need that file, delete it and compile again.
+
+`src/mapconv/turnedFeatures.ts` makes the choice. It follows the engine's `GetFacingFromHeading`, which `Spring.CreateFeature` uses to turn the footprint. `CFeatureHandler::LoadFeaturesFromMap` has every feature of a map file face south. Once a compile has written such Lua, `coilbox-map.json` has `"turnedFeatures": true` under `outputs`, so that a later compile takes the Lua away when it is no longer needed.
 
 ### Start boxes
 
