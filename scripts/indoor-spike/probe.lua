@@ -1873,10 +1873,17 @@ if gadgetHandler:IsSyncedCode() then
 
 	-- =========================================================================
 	-- The pictures. The unsynced half holds the camera. This half sets the scene and says when.
-	local function shot(name, x, z, dist, pitch, heading)
+	local function shot(name, x, z, dist, pitch, heading, frames)
 		SendToUnsynced("spike_shot", name, x, z, dist, pitch, heading or 0)
 		-- Time for the camera, the pictures of the units and the file.
-		wait(75)
+		wait(frames or 75)
+	end
+
+	local answer
+	function gadget:RecvLuaMsg(message)
+		if message == "spike go" or message == "spike stop" then
+			answer = message
+		end
 	end
 
 	local function windowScript()
@@ -1887,14 +1894,69 @@ if gadgetHandler:IsSyncedCode() then
 		local crew = {
 			{ "fedcommander", 0, a.room1.x + 60, a.room1.z + 90 },
 			{ "fedak", 0, a.room1.x - 40, a.room1.z + 120 },
+			{ "fedcommander", 0, a.room1.x + 90, a.z0 + 64 + 45, "north" },
 			{ "fedak", 0, a.room1.x + 10, a.room1.z + 160 },
 			{ "lozreaper", 1, a.room2.x + 60, a.room2.z },
 			{ "fedak", 1, a.hallDoor.x + 80, a.hallDoor.z },
 		}
 		for _, c in ipairs(crew) do
-			make(c[1], c[2], c[3], c[4], "east")
+			make(c[1], c[2], c[3], c[4], c[5] or "east")
 		end
+		-- The game's weather sets a sun and a light of its own, and its rain and haze hide the floor.
+		SendToUnsynced(
+			"spike_command",
+			"luaui disablewidget GFX Rain",
+			"luaui disablewidget GFX Fog",
+			"luaui disablewidget GFX Heat Shimmer",
+			"luaui disablewidget Weather"
+		)
 		wait(120)
+		shot("00-test", a.hallDoor.x, a.hallDoor.z, 1500, 60)
+		if ONLY and ONLY.first then
+			return
+		end
+		if ONLY and ONLY.sheen then
+			-- The floor again, on a map that the engine's full ground shader takes.
+			local g = S.G[6]
+			shot("30-room", a.room1.x + 100, a.room1.z, 750, 48, 25)
+			shot("31-both-rooms", a.hallDoor.x, a.hallDoor.z, 1500, 60)
+			shot("32-floors-play", g.x + 128, g.z, 1100, 60)
+			-- Straight at the sun, where the ground throws its light back.
+			shot("33-floors-at-sun", g.x + 128, g.z, 1000, 45, -122.7)
+			shot("34-room-at-sun", a.room1.x, a.room1.z, 700, 45, -122.7)
+			SendToUnsynced("spike_sun", 0.7, 0.35, -0.45)
+			wait(20)
+			shot("35-floors-at-low-sun", g.x + 128, g.z, 1000, 23, 57.3)
+			SendToUnsynced("spike_sun", -0.7, 0.85, 0.45)
+			shot("36-space", (S.E[1].x + S.E[2].x) / 2, S.E[1].deckZ + 150, 1200, 50)
+			clear()
+			local cx = (a.x0 + a.x1) / 2
+			for _, flight in ipairs({ { "37-falcon", "fedfalcon" }, { "38-condor", "fedcondor" } }) do
+				local id = make(flight[2], 0, cx, a.z0 - 900)
+				SendToUnsynced("spike_view", cx, a.z0 - 150, 1300, 50)
+				wait(20)
+				moveTo(id, cx, a.z0 + 200)
+				waitFor(function()
+					local _, _, z = place(id)
+					return z and z > a.z0 - 560
+				end, 600)
+				for n = 1, 5 do
+					shot(string.format("%s-%d", flight[1], n), cx, a.z0 - 150, 1300, 50, nil, 45)
+				end
+				clear()
+			end
+			return
+		end
+		-- Somebody looks at it before the rest, because a dialog of the game would be on all of them.
+		SendToUnsynced("spike_ask")
+		say("waiting for a look at the test picture")
+		local answered = waitFor(function()
+			return answer ~= nil
+		end, 5400)
+		if not answered or answer ~= "spike go" then
+			say("the test picture was refused, or nobody looked")
+			return
+		end
 		shot("01-room-play", a.hallDoor.x, a.hallDoor.z, 1500, 60)
 		shot("02-room-mockup", a.room1.x + 100, a.room1.z, 750, 48, 25)
 		shot("03-corner-low", a.room1.x - 170, a.room1.z - 170, 420, 25, -20)
@@ -1924,11 +1986,47 @@ if gadgetHandler:IsSyncedCode() then
 		shot("14-space-above", (S.E[1].x + S.E[2].x) / 2, S.E[1].deckZ + 100, 1500, 60)
 		shot("15-space-low", S.E[1].x, S.E[1].deckZ + 60, 500, 25, 0)
 		shot("15b-deck-from-below", S.D.x0 + 100, S.D.z1, 600, 18, 0)
+		-- From over space, along the unseen ground, at the edge of the deck.
+		shot("15c-space-edge", S.E[1].x, S.E[1].deckZ + 64, 420, 12, 0)
+		shot("15d-space-edge-high-patch", S.E[2].x, S.E[2].deckZ + 64, 420, 12, 0)
+		shot("20-commander-at-wall", a.room1.x + 90, a.z0 + 64 + 45, 260, 20, 25)
 		for n = 4, 7 do
 			local lane = S.C[n]
 			shot(string.format("16-lane-%d", lane.id), lane.x, lane.z, 260, 35, 30)
 		end
 		clear()
+		-- What the team of a tall commander sees over a wall, without the gadget and with it.
+		SendToUnsynced("spike_command", "specteam 0", "specfullview 0", "togglelos")
+		for _, on in ipairs({ false, true }) do
+			if on then
+				parts("all")
+			else
+				parts()
+			end
+			make("fedcommander_up4", 0, wall.x, wall.z + wall.half + 72, "north")
+			for n = -2, 2 do
+				make("fedak", 1, wall.x + n * 60, wall.z - 170, "south")
+			end
+			wait(90)
+			shot(on and "21-sight-with-gadget" or "21-sight-without", wall.x, wall.z - 20, 800, 55)
+			clear()
+		end
+		SendToUnsynced("spike_command", "togglelos", "specfullview 3")
+		-- Aircraft on their way to the other side, from above, with their orders.
+		do
+			local cx = (a.x0 + a.x1) / 2
+			local ids = {}
+			for n, name in ipairs({ "fedcondor", "fedcrow", "lozlocust", "fedcondor", "lozdragonfly", "fedcrow" }) do
+				ids[n] = make(name, 0, cx + (n - 3.5) * 170, 420)
+				moveTo(ids[n], cx + (n - 3.5) * 170, a.z1 + 400)
+			end
+			wait(75)
+			SendToUnsynced("spike_lines", unpack(ids))
+			shot("22-way-round-1", cx, (a.z0 + a.z1) / 2, 2300, 75)
+			shot("22-way-round-2", cx, (a.z0 + a.z1) / 2, 2300, 75)
+			SendToUnsynced("spike_lines")
+			clear()
+		end
 		-- How a turn at the edge looks.
 		for _, flight in ipairs({ { "17-falcon", "fedfalcon", 0 }, { "18-sparrow", "fedsparrow", 1 }, { "19-condor", "fedcondor", 0 } }) do
 			local cx = (a.x0 + a.x1) / 2
@@ -2047,6 +2145,9 @@ else
 	local over, quit = nil, false
 	local lap, lapName
 	local pending, rate
+	local lines = {}
+	-- True while the probe waits for `spike_answer.txt` in the engine's write folder.
+	local asking = false
 	local HALF = math.pi / 2
 
 	-- `pitch` is how far the camera is above the horizon and `heading` how far it looks to the right
@@ -2079,17 +2180,28 @@ else
 			look(x, z, dist, pitch, heading)
 			-- The name goes to the log now. An echo in the frame of a picture has frozen the engine.
 			Spring.Echo("FIXTURE picture " .. name)
-			pending = { draws = 0, wait = name:find("^1[789]") and 2 or 25 }
+			pending = { draws = 0, wait = (name:find("^1[789]") or name:find("^3[78]")) and 2 or 25 }
+		end)
+		gadgetHandler:AddSyncAction("spike_view", function(_, x, z, dist, pitch)
+			look(x, z, dist, pitch, 0)
 		end)
 		gadgetHandler:AddSyncAction("spike_sun", function(_, x, y, z)
 			Spring.SetSunDirection(x, y, z)
 		end)
-		gadgetHandler:AddSyncAction("spike_command", function(_, text)
-			Spring.SendCommands(text)
+		gadgetHandler:AddSyncAction("spike_command", function(_, ...)
+			for _, text in ipairs({ ... }) do
+				Spring.SendCommands(text)
+			end
+		end)
+		gadgetHandler:AddSyncAction("spike_ask", function()
+			asking = true
 		end)
 		gadgetHandler:AddSyncAction("spike_rate", function(_, name, x, z, dist)
 			look(x, z, dist, 60, 0)
 			rate = { name = name, since = Spring.GetTimer(), draws = 0 }
+		end)
+		gadgetHandler:AddSyncAction("spike_lines", function(_, ...)
+			lines = { ... }
 		end)
 		gadgetHandler:AddSyncAction("spike_over", function()
 			over = Spring.GetTimer()
@@ -2103,7 +2215,16 @@ else
 		end
 	end
 
-	function gadget:DrawScreen()
+	function gadget:DrawWorld()
+		for _, id in ipairs(lines) do
+			if Spring.ValidUnitID(id) then
+				Spring.DrawUnitCommands(id)
+			end
+		end
+	end
+
+	-- The engine calls this one with the interface hidden too.
+	function gadget:DrawScreenPost()
 		if pending then
 			pending.draws = pending.draws + 1
 			if pending.draws == pending.wait then
@@ -2132,6 +2253,20 @@ else
 			return
 		end
 		local now = Spring.GetTimer()
+		if asking then
+			local file = io and io.open("spike_answer.txt", "r")
+			local said
+			if file then
+				said = file:read("*l")
+				file:close()
+			elseif VFS.FileExists("spike_answer.txt", VFS.RAW) then
+				said = VFS.LoadFile("spike_answer.txt", VFS.RAW):match("%a+")
+			end
+			if said then
+				Spring.SendLuaRulesMsg("spike " .. said)
+				asking = false
+			end
+		end
 		if over and Spring.DiffTimers(now, over) > (WINDOW and 3 or 0) then
 			quit = true
 			Spring.SendCommands("quitforce")

@@ -15,6 +15,8 @@
 	{
 		// The game would end when a side has no unit left.
 		deathmode=neverend;
+		// Metal where the map has it. By itself the game puts it anywhere, also on the floor of a room.
+		placementalgo=map_defined;
 		// headless for the measurements, window for the pictures.
 		spike_mode=@MODE@;
 		// The groups of the probe to run, with commas between, or all.
@@ -23,9 +25,11 @@
 	[player0]
 	{
 		team=0;
-		spectator=0;
+		// The game asks a player for a faction and a start place. It does not ask one who watches.
+		spectator=@WATCHES@;
 		name=probe;
 	}
+@AIS@
 	[team0]
 	{
 		allyteam=0;

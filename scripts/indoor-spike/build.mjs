@@ -62,7 +62,6 @@ const ground = pictures(land);
 png(`${SOURCE}colour.png`, ground.colour, MAP, MAP, true);
 for (const [name, data] of [
   ["specular", ground.shine],
-  ["reflect", ground.mirror],
   ["glow", ground.glow],
   ["normal", ground.normal],
 ])
@@ -228,7 +227,7 @@ writeFileSync(
 		detailTex = "cis_detail.png",
 		specularTex = "cis_specular.png",
 		detailNormalTex = "cis_normal.png",
-		skyReflectModTex = "cis_reflect.png",
+		-- No skyReflectModTex: engine 2026.11.08 then drops its full ground shader (README.md).
 		lightEmissionTex = "cis_glow.png",
 	},
 	lighting = {

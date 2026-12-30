@@ -23,6 +23,8 @@ mod duplicates;
 mod engine;
 #[cfg(all(test, unix))]
 mod indoor_spike;
+#[cfg(all(test, unix))]
+mod indoor_window;
 mod install3do;
 mod keybinds;
 mod launchers;

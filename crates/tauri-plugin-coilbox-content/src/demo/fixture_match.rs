@@ -372,6 +372,19 @@ pub fn play(setup: &Setup, game_archive: &str, map_archive: &str, fixture: &Fixt
         std::fs::write(write.join("springsettings.cfg"), settings).unwrap();
     }
     let link = |from: &Path, to: &Path| std::os::unix::fs::symlink(from, to).unwrap();
+    // What the engine draws with, which a headless one does without.
+    let window = std::env::var_os("COILBOX_FIXTURE_WINDOW").is_some();
+    if window {
+        for name in [
+            "fonts",
+            "LuaUI",
+            "luaui.lua",
+            "cmdcolors.txt",
+            "ctrlpanel.txt",
+        ] {
+            link(&setup.engine_dir().join(name), &data.join(name));
+        }
+    }
     link(&setup.base, &data.join("base"));
     // The engine finds skirmish AIs such as NullAI in an `AI/` folder in a data
     // folder, and isolation leaves out its own. Without them every AI a start
@@ -469,13 +482,13 @@ pub fn play(setup: &Setup, game_archive: &str, map_archive: &str, fixture: &Fixt
         "engine: {}\ngame:   {base_name}\nmap:    {map_name}",
         setup.engine.display()
     );
-    let (ok, log) = engine(
-        setup,
-        &data,
-        &write,
-        &[script_path.to_str().unwrap()],
-        &dir.path().join("match.log"),
-    );
+    let match_log = dir.path().join("match.log");
+    let (ok, log) = if window {
+        crate::indoor_window::in_window(setup, &data, &write, &script_path, &match_log)
+    } else {
+        let args = [script_path.to_str().unwrap()];
+        engine(setup, &data, &write, &args, &match_log)
+    };
     assert!(ok, "the engine exited nonzero. Its log:\n{log}");
     // A game may restart the engine once while it loads. Each start records a
     // replay named by its time, so the match is the last.

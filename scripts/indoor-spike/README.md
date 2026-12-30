@@ -33,11 +33,13 @@ You need Splinter Faction, the map Tumult and a Recoil engine under `~/.spring`,
    cargo nextest run -p tauri-plugin-coilbox-content --run-ignored only --no-capture --test-threads 1 -E 'test(indoor_spike_headless)'
    ```
 
-5. Take the pictures. This opens a window of 1600 by 900, so ask the person at the machine first.
+5. Take the pictures. This opens a window that stays behind the others, takes neither mouse nor keyboard and makes no sound. It needs a Mac and `swiftc`. Ask the person at the machine first.
 
    ```sh
    cargo nextest run -p tauri-plugin-coilbox-content --run-ignored only --no-capture --test-threads 1 -E 'test(indoor_spike_window)'
    ```
+
+   It takes one picture and waits up to 5,400 frames for an answer. Look at that picture. Then write `go` or `stop` to `spike_answer.txt` in the engine's write folder, which the log names. `COILBOX_SPIKE_ONLY=sheen` before the command takes only the pictures of the floor and of turning aircraft, and asks nothing.
 
 To repeat a part of step 4, name its groups: `COILBOX_SPIKE_ONLY='rule,flights'` before the command. The names are the ones after `==` in the log.
 
@@ -100,3 +102,26 @@ Seen in 2026.11.08 with Splinter Faction 0.2.26, headless, on 30 December 2026: 
 - A building that levels its ground does nothing to a ridge beside a flat floor. Beside a floor with a step of 4 it turns the outer 16 elmos of the ridge into a ramp, and that stays when the building is gone. Nobody saw or walked through, also at a ridge 24 wide.
 
 Three of the six wrong results are sight over a diagonal wall. The formula in `expect.mjs` is not exact there, and in each case the engine showed less than it foretold. The other three are `fedfalcon`, which takes too long to arrive or to land.
+
+## What the pictures showed
+
+Seen in two runs in a window on 30 December 2026.
+
+- `skyReflectModTex` breaks the ground. With that texture in `mapinfo.lua`, engine 2026.11.08 logs `SMFShaderGLSL-Forward-Adv is not valid` and draws the ground with its plain shader. There is then no sheen, no normal map, no glow and no cast shadow on the ground. A second type of sampler in the shader is enough to do it, on every graphics card but AMD and Intel. The map here has no such texture any more.
+- In Splinter Faction's shader for features, red of the second texture is glow, green is metal and blue is roughness. A feature gets that shader only with `cuspbr` in its `customparams`, and its own normal map only with `normaltex`. Without `cuspbr` the metal is white.
+- Splinter Faction's weather replaces the sun and the light of the map in every frame. The probe switches four of its widgets off for the pictures.
+
+## Open a window that disturbs nobody
+
+`crates/tauri-plugin-coilbox-content/src/indoor_window.rs` does all of this.
+
+1. Make an app of its own round the engine: `EngineWindow.app/Contents/Info.plist` with an ordinary bundle, without `LSUIElement` and `LSBackgroundOnly`, and `Contents/MacOS/EngineWindow`, a shell script that runs `exec <engine>/spring "$@"`.
+2. Start it with `open -g -n -W -a EngineWindow.app`, with `--env SDL_MAC_BACKGROUND_APP=1 --env SDL_WINDOW_ACTIVATE_WHEN_SHOWN=0 --env SDL_WINDOW_ACTIVATE_WHEN_RAISED=0`, and after `--args` the engine's own arguments and `--background-window`.
+3. Run `window/guard.swift` beside it. Once a second it looks whether the engine is in front, or its window on the space of a full screen app, and stops the engine if so.
+4. Make the only human a spectator and give each team a NullAI. Otherwise Splinter Faction's faction picker is on every picture.
+5. Put `Sound = 0`, all `snd_vol*` at 0 and `SFInitialSettingsVersion = 1` in the settings file. Without the last one Splinter Faction writes settings of its own, turns the sound up and loads twice.
+6. Take the pictures in `DrawScreenPost`. The engine leaves `DrawScreen` out when the interface is hidden.
+
+The reason for the app: SDL gives a bare program that is started with `SDL_MAC_BACKGROUND_APP` no ordinary activation policy, and macOS then lays its window over a full screen app. Without the variable, SDL brings the program to the front. `open` gives it the policy from the bundle, and `-g` leaves the app in front alone.
+
+In both runs the guard saw the engine never in front and its window never on the screen, and the engine still drew every picture. No full screen app was in front during either run, so that case is not tested.
