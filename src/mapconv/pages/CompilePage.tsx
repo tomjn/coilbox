@@ -428,6 +428,7 @@ import {
   useProjectPictures,
 } from "./components/projectPictures";
 import { RampToolProvider } from "./components/rampToolContext";
+import { RoomToolProvider } from "./components/roomToolContext";
 import { SeaFloorSwitch } from "./components/SeaFloorSwitch";
 import { type HeightPair, SeaLevelControl } from "./components/SeaLevelControl";
 import { Section } from "./components/Section";
@@ -465,6 +466,7 @@ import { usePatchToolState } from "./components/usePatchToolState";
 import { usePathToolState } from "./components/usePathToolState";
 import { usePointToolState } from "./components/usePointToolState";
 import { useRampToolState } from "./components/useRampToolState";
+import { useRoomToolState } from "./components/useRoomToolState";
 import { useSculptToolState } from "./components/useSculptToolState";
 import { useSettingsPanel } from "./components/useSettingsPanel";
 import { useSizeOutline } from "./components/useSizeOutline";
@@ -3564,6 +3566,20 @@ export default function CompilePage() {
     active: tool.id === "path" && mapDoc.ready,
     bare: patchTool.bare,
   });
+  // Drawing and changing rooms, halls and their doors under the Rooms tool.
+  const roomTool = useRoomToolState({
+    active: tool.id === "rooms" && mapDoc.ready,
+    handle: sceneHandle,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    symmetry: mirrorOn ? symmetry : "none",
+    groundAt,
+    folder: docFolder,
+    doc: mapDoc.doc,
+    change: changeDoc,
+    heights: patchTool.heights,
+    focusOn,
+  });
   // The run takes a while, so what it replaces is read when it ends.
   const current = useRef({ doc: mapDoc.doc, mapinfo, advanced, library });
   current.current = { doc: mapDoc.doc, mapinfo, advanced, library };
@@ -4577,7 +4593,9 @@ export default function CompilePage() {
       const { sizeX, sizeZ } = library.sizeOf(tile);
       const middle = { x: tile.x + sizeX / 2, z: tile.z + sizeZ / 2 };
       focusOn(middle, Math.max(sizeX, sizeZ) / 2);
-    } else if (where.patch) patchTool.tool.pick(where.patch);
+    } else if (where.room)
+      roomTool.pick({ shape: where.room, door: where.door });
+    else if (where.patch) patchTool.tool.pick(where.patch);
     else if (where.at) focusOn(where.at);
     setShown({ ...where });
   }
@@ -5060,14 +5078,16 @@ export default function CompilePage() {
                                       <PaintToolProvider value={paintTool}>
                                         <RampToolProvider value={rampTool}>
                                           <PathToolProvider value={pathTool}>
-                                            <ProjectPicturesProvider
-                                              value={pictures}
-                                            >
-                                              <tool.panel
-                                                doc={mapDoc.doc}
-                                                change={changeDoc}
-                                              />
-                                            </ProjectPicturesProvider>
+                                            <RoomToolProvider value={roomTool}>
+                                              <ProjectPicturesProvider
+                                                value={pictures}
+                                              >
+                                                <tool.panel
+                                                  doc={mapDoc.doc}
+                                                  change={changeDoc}
+                                                />
+                                              </ProjectPicturesProvider>
+                                            </RoomToolProvider>
                                           </PathToolProvider>
                                         </RampToolProvider>
                                       </PaintToolProvider>

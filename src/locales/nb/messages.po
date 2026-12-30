@@ -765,6 +765,30 @@ msgstr "{0, plural, one {# definisjon med denne formen} other {# definisjoner me
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr "{0, plural, one {# ødelagt enhet har ingen metallkostnad i denne enhetslisten og teller ingenting.} other {# ødelagte enheter har ingen metallkostnad i denne enhetslisten og teller ingenting.}}"
 
+#. placeholder {0}: grid.lostDoors.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door has no wall to stand in.} other {# doors have no wall to stand in.}}"
+msgstr "{0, plural, one {# dør har ingen vegg å stå i.} other {# dører har ingen vegg å stå i.}}"
+
+#. placeholder {0}: twice.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door is in the same place as another.} other {# doors are in the same place as another.}}"
+msgstr "{0, plural, one {# dør er på samme sted som en annen.} other {# dører er på samme sted som en annen.}}"
+
+#. placeholder {0}: short.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door is wider than its wall or hall.} other {# doors are wider than their wall or hall.}}"
+msgstr "{0, plural, one {# dør er bredere enn veggen eller gangen sin.} other {# dører er bredere enn veggen eller gangen sin.}}"
+
+#. placeholder {0}: nowhere.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door leads nowhere. There is a drop, a wall or the end of the map behind it.} other {# doors lead nowhere. There is a drop, a wall or the end of the map behind them.}}"
+msgstr "{0, plural, one {# dør fører ingen steder. Bak den er det et stup, en vegg eller slutten på kartet.} other {# dører fører ingen steder. Bak dem er det et stup, en vegg eller slutten på kartet.}}"
+
 #. placeholder {0}: lost.doors
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
@@ -1249,6 +1273,18 @@ msgstr "{0, plural, one {# reprise passer, {matchBytes}.} other {# repriser pass
 #, fuzzy
 msgid "{0, plural, one {# replay} other {# replays}}"
 msgstr "{0, plural, one {# reprise} other {# repriser}}"
+
+#. placeholder {0}: closed.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# room has no way in. Join it with a hall or a door.} other {# rooms have no way in. Join them with halls or doors.}}"
+msgstr "{0, plural, one {# rom har ingen vei inn. Koble det til med en gang eller en dør.} other {# rom har ingen vei inn. Koble dem til med ganger eller dører.}}"
+
+#. placeholder {0}: outside.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# room or hall is partly outside the map.} other {# rooms or halls are partly outside the map.}}"
+msgstr "{0, plural, one {# rom eller gang er delvis utenfor kartet.} other {# rom eller ganger er delvis utenfor kartet.}}"
 
 #. placeholder {0}: lost.rooms
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -1739,6 +1775,12 @@ msgstr "{0, plural, one {Erstatte dette flissettet? Kart som bruker det, beholde
 msgid "{0, plural, one {Replays: {matches} of this map. # has something on this layer, {events}{inWindow}.} other {Replays: {matches} of this map. # have something on this layer, {events}{inWindow}.}}"
 msgstr "{0, plural, one {Repriser: {matches} av dette kartet. # har noe på dette kartlaget, {events}{inWindow}.} other {Repriser: {matches} av dette kartet. # har noe på dette kartlaget, {events}{inWindow}.}}"
 
+#. placeholder {0}: thin.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {Rooms touch at # corner, with no wall between them there. Units see through it.} other {Rooms touch at # corners, with no wall between them there. Units see through them.}}"
+msgstr "{0, plural, one {Rom møtes i # hjørne, uten vegg mellom. Enheter ser gjennom der.} other {Rom møtes i # hjørner, uten vegg mellom. Enheter ser gjennom der.}}"
+
 #. placeholder {0}: players.length
 #: src/content/pages/components/PlayerPicker.tsx
 #, fuzzy
@@ -1775,6 +1817,12 @@ msgstr "{0, plural, one {Den # kampen på dette kartet i biblioteket ditt er med
 #, fuzzy
 msgid "{0, plural, one {the first # minute} other {the first # minutes}}"
 msgstr "{0, plural, one {det første # minuttet} other {de første # minuttene}}"
+
+#. placeholder {0}: high.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {The ground is higher than the floor at # deck edge.} other {The ground is higher than the floor at # deck edges.}}"
+msgstr "{0, plural, one {Bakken er høyere enn gulvet ved # dekkskant.} other {Bakken er høyere enn gulvet ved # dekkskanter.}}"
 
 #. placeholder {0}: window.minutes
 #: src/content/mapAggregate.ts
@@ -1829,6 +1877,12 @@ msgstr "{0, plural, one {Kvoten for denne timen for {game} gikk tom med # enhet 
 #, fuzzy
 msgid "{0, plural, one {This pack needs # tweakdefs slot, but this game only declares {available}.} other {This pack needs # tweakdefs slots, but this game only declares {available}.}}"
 msgstr "{0, plural, one {Denne pakken trenger # tweakdefs-plass, men dette spillet oppgir bare {available}.} other {Denne pakken trenger # tweakdefs-plasser, men dette spillet oppgir bare {available}.}}"
+
+#. placeholder {0}: loose.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {Units can get past # door. There is open floor or another door right beside it.} other {Units can get past # doors. There is open floor or another door right beside each.}}"
+msgstr "{0, plural, one {Enheter kan komme forbi # dør. Det er åpent gulv eller en annen dør rett ved siden av.} other {Enheter kan komme forbi # dører. Det er åpent gulv eller en annen dør rett ved siden av hver.}}"
 
 #. placeholder {0}: errors.length
 #: src/content/pages/components/states.tsx
@@ -3275,6 +3329,11 @@ msgstr "{done} av {total}: {member}"
 #, fuzzy
 msgid "{downloaded} of {total}"
 msgstr "{downloaded} av {total}"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "{draftCorners, plural, one {# corner} other {# corners}}"
+msgstr "{draftCorners, plural, one {# hjørne} other {# hjørner}}"
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -6343,6 +6402,11 @@ msgstr "{name}, {whose}"
 msgid "{name}, corner {0}"
 msgstr "{name}, hjørne {0}"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "{name}, corner {number}"
+msgstr "{name}, hjørne {number}"
+
 #. placeholder {0}: kind.from
 #: src/mapconv/pages/components/PointFields.tsx
 msgid "{name}, from {0}"
@@ -7413,6 +7477,16 @@ msgstr "{role} dreier rundt {letter}, og hvilerotasjonen til denne delen der er 
 #, fuzzy
 msgid "{roleId, select, buildarm_nano {nano emit point} aim {aim point} flare {muzzle flare} turret {turret} barrel {barrel} buildarm_base {build arm base} buildarm_arm {build arm} wheel {wheel} other {{label}}}"
 msgstr "{roleId, select, buildarm_nano {nanoutslippspunkt} aim {siktepunkt} flare {munningsflamme} turret {tårn} barrel {løp} buildarm_base {byggearmfot} buildarm_arm {byggearm} wheel {hjul} other {{label}}}"
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{room} is from a newer coilbox, and this one leaves it out."
+msgstr "{room} er fra et nyere coilbox, og dette utelater det."
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{room} is too narrow for the {unit} of {side}, which is {width} elmos wide."
+msgstr "{room} er for smal for {unit} fra {side}, som er {width} elmo bred."
 
 #: src/runlite/unitLimit.ts
 #, fuzzy
@@ -10398,6 +10472,16 @@ msgstr "en annen størrelse enn kartet på denne siden"
 msgid "a different size from this page's map, so it is left out"
 msgstr "en annen størrelse enn kartet på denne siden, så den er utelatt"
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "A door has a state of a newer coilbox. This one makes it an open door."
+msgstr "En dør har en tilstand fra et nyere coilbox. Dette gjør den til en åpen dør."
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "A door of {room} is too narrow for the {unit} of {side}, which is {width} elmos wide."
+msgstr "En dør i {room} er for smal for {unit} fra {side}, som er {width} elmo bred."
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "A dot is where a player's start was set before the game. The engine can move a start into its start box, so the commander may have appeared a short way off."
@@ -10620,6 +10704,11 @@ msgstr "Et hint til bevegelseskoden for fly om sirkelen dette flyet trenger. Dob
 #, fuzzy
 msgid "A hip on two legs, walking."
 msgstr "En hofte på to ben, gående."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "A hole in a floor, or the open space round a deck."
+msgstr "Et hull i et gulv, eller det åpne rommet rundt et dekk."
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -15611,6 +15700,12 @@ msgstr "Løpslengde"
 msgid "Barrel lift"
 msgstr "Løpsløft"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Barrier"
+msgstr "Barriere"
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "Bars"
@@ -16674,6 +16769,12 @@ msgstr "Kringkast"
 #, fuzzy
 msgid "Broadcast (dialog)"
 msgstr "Kringkast (dialog)"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Broken"
+msgstr "Ødelagt"
 
 #: src/lego/pages/components/PieceTree.tsx
 #, fuzzy
@@ -19041,6 +19142,7 @@ msgstr "Fjern forming"
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "Clear selection"
@@ -21465,6 +21567,7 @@ msgstr "Kopierer enhetens egen {placeCount, plural, one {tekstur} other {tekstur
 #: src/direct/ReachablePorts.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/lego/pages/components/ScriptTab.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/scenario/pages/components/MissionLuaView.tsx
 #: src/uberstress/pages/components/SeedSqlForm.tsx
 #: src/workshop/pages/components/DecodedSlotCard.tsx
@@ -21662,6 +21765,12 @@ msgstr "Core-vrak"
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
+msgid "Corners"
+msgstr "Hjørner"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "how far they are cut"
 msgid "Corners"
 msgstr "Hjørner"
 
@@ -22844,6 +22953,12 @@ msgstr "Tilpasset kart"
 msgid "Custom parameters"
 msgstr "Egendefinerte parametere"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "corners"
+msgid "Cut {cut}"
+msgstr "Skrå {cut}"
+
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
@@ -23106,11 +23221,23 @@ msgstr "Tap, Skade gjort, Ferdige bygninger og de to startenhet-kartlagene"
 msgid "Debrief"
 msgstr "Oppsummering"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a floor"
+msgid "Deck"
+msgstr "Dekk"
+
 #: src/mapconv/pages/components/BrushShapeFields.tsx
 #, fuzzy
 msgctxt "shape of a brush"
 msgid "Deck"
 msgstr "Plattform"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgctxt "a floor"
+msgid "Deck {number}"
+msgstr "Dekk {number}"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -24473,6 +24600,17 @@ msgstr "Ferdig."
 msgid "Door"
 msgstr "Dør"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Door"
+msgstr "Dør"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Door in {name}"
+msgstr "Dør i {name}"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Doors"
@@ -24954,6 +25092,11 @@ msgstr "Dra for å legge til kartobjekter. Shift-dra fjerner dem."
 msgid "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
 msgstr "Dra for å tegne et rektangel, eller trykk på «Legg til område» og klikk på hvert hjørne. Dra et hjørne for å flytte det."
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Drag to draw a room, or click each of its corners. Draw a hall from one room to another, and click a wall or a hall to put a door there."
+msgstr "Dra for å tegne et rom, eller klikk på hvert av hjørnene. Tegn en gang fra et rom til et annet, og klikk på en vegg eller en gang for å sette en dør der."
+
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 #, fuzzy
 msgid "Drag to move {label}, or use the arrow keys. Home sends it to the top and End to the bottom."
@@ -25139,6 +25282,17 @@ msgstr "Kjører framover langs en bane, sakker ned i svinger og stopper ved slut
 #, fuzzy
 msgid "Driving along a path"
 msgstr "Kjører langs en bane"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "in a floor"
+msgid "Drop"
+msgstr "Stup"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Drop {number}"
+msgstr "Stup {number}"
 
 #: src/animation/pages/CobPage.tsx
 #, fuzzy
@@ -25725,6 +25879,7 @@ msgstr "Ellipsoide"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/StartTable.tsx
@@ -27661,6 +27816,11 @@ msgstr "Finner fliser som passer…"
 msgid "Finds the map files on this computer that the hub does not have yet, so you can choose which to upload. Reading each one takes a while on a large library."
 msgstr "Finner kartfilene på denne datamaskinen som huben ikke har ennå, så du kan velge hvilke du vil laste opp. Å lese hver av dem tar en stund i et stort bibliotek."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Finish (Enter)"
+msgstr "Ferdig (Enter)"
+
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
 msgid "Finish or cancel downloads first"
@@ -28113,6 +28273,26 @@ msgstr "Flyter"
 #, fuzzy
 msgid "Floats on water"
 msgstr "Flyter på vann"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor height"
+msgstr "Gulvhøyde"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor or wall"
+msgstr "Gulv eller vegg"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor with walls round it. Over another room it joins the two."
+msgstr "Gulv med vegger rundt. Over et annet rom slår det de to sammen."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor without walls."
+msgstr "Gulv uten vegger."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -30052,6 +30232,17 @@ msgstr "Halv"
 #, fuzzy
 msgid "Half turn"
 msgstr "Halv omdreining"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Hall"
+msgstr "Gang"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Hall {number}"
+msgstr "Gang {number}"
 
 #: src/scenario/pages/components/SetupPanel.tsx
 #, fuzzy
@@ -33811,6 +34002,17 @@ msgstr "Lanczos"
 msgctxt "ground on a map"
 msgid "Land"
 msgstr "Terreng"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "round rooms"
+msgid "Land"
+msgstr "Land"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Land {number}"
+msgstr "Land {number}"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -37616,12 +37818,14 @@ msgstr "Flytt {missionTitle} opp"
 
 #: src/mapconv/pages/components/LandformList.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "Move {name} down"
 msgstr "Flytt {name} ned"
 
 #: src/mapconv/pages/components/LandformList.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "Move {name} up"
 msgstr "Flytt {name} opp"
@@ -38094,6 +38298,7 @@ msgstr "mysql-program"
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OverlayFields.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
@@ -43358,6 +43563,12 @@ msgstr "Opkoder"
 msgid "Open"
 msgstr "Åpne"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Open"
+msgstr "Åpen"
+
 #: src/multiplayer/battles/BattleList.tsx
 #, fuzzy
 msgctxt "battles to join"
@@ -47175,6 +47386,11 @@ msgstr "Hev eller senk"
 msgid "Raise or lower this tile to meet the tiles beside it."
 msgstr "Hev eller senk denne flisen så den møter flisene ved siden av."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Raise the floors to {RAISED_FLOORS}"
+msgstr "Hev gulvene til {RAISED_FLOORS}"
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Raised area"
@@ -50452,6 +50668,17 @@ msgstr "rullehastighet per elmo per frame flyfart"
 msgid "Rolling resistance"
 msgstr "Rullemotstand"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Room"
+msgstr "Rom"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Room {number}"
+msgstr "Rom {number}"
+
 #: src/direct/room.ts
 #, fuzzy
 msgid "Room at {host}"
@@ -50487,10 +50714,25 @@ msgstr "Plass til å bygge"
 msgid "Room to build is the share of the ground within {elmos} elmos of the start where the building fits. A circle of that size has room for one of each of the game's buildings."
 msgstr "Plass til å bygge er andelen av bakken innen {elmos} elmos fra starten der bygningen får plass. En sirkel av den størrelsen har plass til én av hver av spillets bygninger."
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Rooms"
+msgstr "Rom"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Rooms get no copies in this symmetry."
+msgstr "Rom får ingen kopier i denne symmetrien."
+
 #: src/direct/LanRooms.tsx
 #, fuzzy
 msgid "Rooms on this network will not be listed, but you can still join one by address."
 msgstr "Rom på dette nettverket vises ikke, men du kan fortsatt bli med i et via adresse."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Rooms, the top one first"
+msgstr "Rom, det øverste først"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -52209,6 +52451,7 @@ msgstr "Seismisk signatur"
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
 msgid "Select"
@@ -54128,6 +54371,12 @@ msgstr "Krymp med"
 msgid "Shrubs"
 msgstr "Busker"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Shut"
+msgstr "Lukket"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Shuts the doors when the build stops, and an action that plays once never goes back to rest."
@@ -54925,6 +55174,17 @@ msgstr "Solfanger (en bygning)"
 msgid "Solid"
 msgstr "Massiv"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "of a building"
+msgid "Solid"
+msgstr "Massivt"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Solid {number}"
+msgstr "Massivt {number}"
+
 #: src/lego/pages/components/DrawModeMenu.tsx
 #, fuzzy
 msgid "Solid with edges"
@@ -55492,6 +55752,12 @@ msgstr "Spritetekstur for våpnene AircraftBomb, Cannon, EMG og Flame, hovedstr�
 #, fuzzy
 msgid "Sprite-only. Lower is more transparent; 0 makes the projectile invisible."
 msgstr "Bare for sprites. Lavere er mer gjennomsiktig, 0 gjør prosjektilet usynlig."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "corners"
+msgid "Square"
+msgstr "Rette"
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -56159,6 +56425,12 @@ msgstr "Velkomstbilde ved oppstart"
 msgid "State"
 msgstr "Tilstand"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "of a door"
+msgid "State"
+msgstr "Tilstand"
+
 #: src/conquest/model.ts
 #, fuzzy
 msgid "state.json has no conquests object"
@@ -56354,6 +56626,11 @@ msgstr "Slutt å legge til"
 #, fuzzy
 msgid "Stop and return to the built pose"
 msgstr "Stopp og gå tilbake til den bygde posituren"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Stop drawing"
+msgstr "Slutt å tegne"
 
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
@@ -59115,6 +59392,11 @@ msgstr "Bakkedetaljene til flisen {tile} fra {set} er skadet. Slett den eller pl
 msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
 msgstr "Bakken er malt med {MOST_PAINTED} materialer, som er det meste den kan ha."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "The ground of the map again."
+msgstr "Bakken på kartet igjen."
+
 #: src/mapconv/groundSize.ts
 #, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -59759,6 +60041,11 @@ msgstr "Høyden i verden (i elmos) som helt hvitt tilsvarer – kartets høyeste
 #, fuzzy
 msgid "The incursion at {nodeName} is repelled."
 msgstr "Innfallet ved {nodeName} er slått tilbake."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "The inside of walls. Over a room it cuts a piece out."
+msgstr "Innsiden av vegger. Over et rom skjærer det bort en bit."
 
 #: src/content/pages/components/UnitListNotes.tsx
 #, fuzzy
@@ -66510,6 +66797,11 @@ msgstr "ukjent"
 msgid "Unknown"
 msgstr "Ukjent"
 
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Unknown {number}"
+msgstr "Ukjent {number}"
+
 #: src/deeplink/parse.ts
 #, fuzzy
 msgid "Unknown action \"{shownAction}\"."
@@ -67909,6 +68201,17 @@ msgstr "Mur"
 msgid "Wall must be above 0 and below the radius."
 msgstr "Veggen må være over 0 og under radiusen."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Wall thickness"
+msgstr "Veggtykkelse"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a floor"
+msgid "Walled"
+msgstr "Med vegger"
+
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
@@ -68550,6 +68853,11 @@ msgstr "Det oppdragsmotoren leser, kompilert fra dette dokumentet. Det skrives i
 #, fuzzy
 msgid "What the path does to the ground"
 msgstr "Hva stien gjør med bakken"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "What the pointer does"
+msgstr "Hva pekeren gjør"
 
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #, fuzzy
@@ -69233,6 +69541,7 @@ msgstr "bredde"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Width"
