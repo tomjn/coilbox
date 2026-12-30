@@ -6,7 +6,7 @@ This document says how the kit is built, what it looks like and what it costs. T
 
 ## Decisions
 
-1. Wide floors are ground, because the engine gives ground a normal map and a sheen in every game. Everything raised, inlaid or glowing is a map feature with a 3D model.
+1. Wide floors are ground, because the engine gives ground a normal map and a sheen in every game. Flat inlays and the pools of light on a floor are part of that ground. Everything raised, and every object that gives light of its own, is a map feature with a 3D model.
 2. The pieces have a LEGO library and a texture sheet of their own. The parts coilbox already has draw dark lines on every panel, which look like ink.
 3. Solid walls block sight. Players can see across open decks.
 4. Missions can open and shut doors.
@@ -22,7 +22,7 @@ This document says how the kit is built, what it looks like and what it costs. T
 
 ## What makes the look
 
-- No drawn lines. Every panel is authored as height. The normal map, soft shading in hollows, bright edges, wear, reflection and gloss are all worked out from that one height picture.
+- No drawn lines. Every panel is authored as height. The normal map, the soft shading in hollows and the bright edges are worked out from that one height picture. The style and the material of each surface give its colour, wear, reflection and gloss. The height only says where wear and grime gather, on edges and in hollows.
 - Floors and the tops of the mass are ground, not features. The engine's ground already has a normal map, a specular map and glow, so a plain floor gets a real sheen and costs no features.
 - There are two kinds of room edge. Ships and bunkers have a wall against solid mass. Bases and labs can have a deck edge instead, a row of separate machines over a drop, with no wall top at all.
 - Walls are 57 elmos high with a moulded profile, and can run at 45 degrees.
@@ -66,7 +66,7 @@ Ground carries everything flat:
 
 The mockup bakes these at 1 pixel per elmo with one small repeating normal map. The product should use the ground's four detail textures for plain floor, hexagons, plate and rock.
 
-Features carry everything raised, moulded or glowing: walls, deck edges, hull sides, doors, medallions (round or eight sided floor inlays), pads, hatches, grilles, props, the fittings on the mass top and the pieces outside.
+Features carry everything raised or moulded, and every object that gives light of its own: walls, deck edges, hull sides, doors, medallions (round or eight sided plates that lie on the floor), pads, hatches, grilles, props, the fittings on the mass top and the pieces outside.
 
 The ground also does the blocking:
 
@@ -85,25 +85,25 @@ Diagonal walls have the same profile on 90.5 bays. The ridge of ground follows t
 
 ## Pieces
 
-There are 114 pieces. 65 are core, the set to build first. Triangles are measured, with no hidden faces removed. `scripts/indoor-kit/pieces.json` holds every piece with its measured size and triangles.
+There are 114 pieces. 65 are core, the set to build first. The other 49 come later. Triangles are measured, with no hidden faces removed. `scripts/indoor-kit/pieces.json` holds every piece with its measured size and triangles.
 
 "Handed" means a piece has a mirrored twin. 14 pieces are handed, as 7 pairs.
 
-| Group | Pieces | Size | Triangles | Handed |
-|---|---|---|---|---|
-| Wall bays | plain-a, plain-b, vent, screen, light, conduit, half (core), locker (later) | 64 x 57 x 25 | 38 to 106 | no |
-| Wall diagonal bays | d-plain, d-light, d-half | 90.5 long | 38 to 66 | no |
-| Wall corners | in and out, for 90 straight, 90 diagonal, and two 45 degree turns | arms as above | 92 to 196 | the two 45 degree turns are a pair |
-| Buttress, pier | core | 26 x 66 x 34, 30 x 62 x 30 | 92, 120 | no |
-| Deck edge bays | rail, low, machine, window, console (core), mast, tanks, pipes, crates, barrier (later) | 64 wide, up to 76 above the floor | 46 to 260 | no |
-| Deck edge diagonal | d-rail, d-low, d-half (core), d-machine, d-window (later) | 90.5 long | 10 to 114 | no |
-| Deck edge corners, bollard (short corner post), tower | as walls | | 76 to 172 | 45 degree pair |
-| Outer hull | plain, rib, half, d-plain, d-half (core), light (later), corners | 64 x 127 x 59 | 22 to 104 | 45 degree pair |
-| Doors | 96 and 192 clear: open, shut (core), barrier, blast (later) | 128 or 256 wide | 266 to 302 | no |
-| Floor | medallion-round, medallion-oct, ring-set, pad, hatch, grille (core), medallion-grand, hatch-big, grating, emblem, cable-trunk | 96 to 320 | 10 to 238 | no |
-| Props | light-post, console, crates (core), stasis-cell, core, server, tank-big, holo-table, lab-panel, ammo-rack, lamp-mast, gantry, pipe-span, emergency-lamp | | 22 to 324 | no |
-| Mass top | hull-plate-a to h, roof-fan, hatch, duct, fins, antenna, pipes | 48 to 300 | 18 to 162 | no |
-| Outside | engine, fin and fin-r, dome, dock-arm, pylon | up to 554 | 144 to 670 | fin pair |
+| Group | Core | Later | Size | Triangles | Handed |
+|---|---|---|---|---|---|
+| Wall bays | plain-a, plain-b, vent, screen, light, conduit, half | locker | 64 x 57 x 25 | 38 to 106 | no |
+| Wall diagonal bays | d-plain, d-light, d-half | none | 90.5 long | 38 to 66 | no |
+| Wall corners | in and out, for 90 straight and two 45 degree turns | in and out, for 90 diagonal | arms as above | 92 to 196 | the two 45 degree turns are a pair |
+| Buttress, pier | both | none | 26 x 66 x 34, 30 x 62 x 30 | 92, 120 | no |
+| Deck edge bays | rail, low, machine, window, console, half | mast, tanks, pipes, crates, barrier | 64 wide, up to 76 above the floor | 10 to 260 | no |
+| Deck edge diagonal | d-rail, d-low, d-half | d-machine, d-window | 90.5 long | 10 to 114 | no |
+| Deck edge corners, bollard (short corner post), tower | corners as walls, bollard, tower | corners as walls | | 76 to 172 | 45 degree pair |
+| Outer hull | plain, rib, half, d-plain, d-half, corners as walls | light, corners as walls | 64 x 127 x 59 | 22 to 104 | 45 degree pair |
+| Doors | 96 and 192 clear: open, shut | 96 and 192 clear: barrier, blast | 128 or 256 wide | 266 to 302 | no |
+| Floor | medallion-round, medallion-oct, ring-set, pad, hatch, grille | medallion-grand, hatch-big, grating, emblem, cable-trunk | 96 to 320 | 10 to 238 | no |
+| Props | light-post, console, crates | stasis-cell, core, server, tank-big, holo-table, lab-panel, ammo-rack, lamp-mast, gantry, pipe-span, emergency-lamp | | 22 to 324 | no |
+| Mass top | hull-plate-a to c, roof-fan, hatch, duct | hull-plate-d to h, roof-fins, antenna, pipes | 48 to 300 | 18 to 162 | no |
+| Outside | none | engine, fin and fin-r, dome, dock-arm, pylon | up to 554 | 144 to 670 | fin pair |
 
 ## Parts and the sheet
 
