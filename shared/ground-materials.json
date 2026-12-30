@@ -352,12 +352,25 @@
       {
         "name": "a wall that faces north west",
         "faces": [[1, 1, -400]],
-        "places": [[220, 220, true], [300, 150, true], [150, 300, true], [198, 198, true], [194, 194, false], [100, 100, false], [300, 300, false]]
+        "places": [
+          [220, 220, true],
+          [300, 150, true],
+          [150, 300, true],
+          [198, 198, true],
+          [194, 194, false],
+          [100, 100, false],
+          [300, 300, false]
+        ]
       },
       {
         "name": "a wall that faces north east",
         "faces": [[-1.5, 1.5, 40]],
-        "places": [[250, 250, true], [290, 260, true], [200, 300, false], [400, 100, false]]
+        "places": [
+          [250, 250, true],
+          [290, 260, true],
+          [200, 300, false],
+          [400, 100, false]
+        ]
       },
       {
         "name": "a wall that faces west",
@@ -372,7 +385,12 @@
       {
         "name": "a corner between a wall that faces west and one that faces north west",
         "faces": [[1.5, 0, -300], [1.06, 1.06, -430]],
-        "places": [[230, 400, false], [230, 300, false], [240, 190, true], [260, 170, true]]
+        "places": [
+          [230, 400, false],
+          [230, 300, false],
+          [240, 190, true],
+          [260, 170, true]
+        ]
       },
       {
         "name": "a slope that is too gentle to have a direction",
