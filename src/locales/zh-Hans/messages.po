@@ -60051,7 +60051,7 @@ msgstr "地图的出生点少于两个。"
 #: src/mapconv/turnedFeatures.ts
 #, fuzzy
 msgid "the map has its own {file}"
-msgstr "地图有自己的 {file}"
+msgstr "地图有自己的文件 {file}"
 
 #: src/scenario/pages/components/ShortcutsList.tsx
 #, fuzzy

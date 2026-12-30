@@ -534,6 +534,24 @@ describe("a long feature that is turned sideways", () => {
     ).toBeTruthy();
   });
 
+  it("leaves the map as it is on Do not write them, until the next compile writes neither", async () => {
+    await ready({ features: [fence(0), fence(90)] });
+    compile();
+    await waitFor(() => expect(m.placed).toHaveLength(1));
+    expect(m.written).toHaveLength(1);
+    await act(async () => {});
+    chooseFeatures();
+    fireEvent.click(way("Do not write them"));
+    await act(async () => {});
+    expect(m.removed).toEqual([]);
+    compile();
+    await waitFor(() => expect(m.removed).toEqual(["/m"]));
+    expect(m.compiled).toHaveLength(2);
+    expect(m.compiled[1].features).toBe("/m/own-features.txt");
+    expect(m.written).toHaveLength(1);
+    expect(m.placed).toHaveLength(1);
+  });
+
   it("keeps its Lua when the way goes to Lua and back without a compile", async () => {
     const features = [fence(0), fence(90)];
     await ready({ features });

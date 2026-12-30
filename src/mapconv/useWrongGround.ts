@@ -5,9 +5,9 @@ import { useEffect, useState } from "react";
 import type { MapFeature } from "./mapDoc";
 import type { Problem } from "./problems";
 import {
+  blocksWrongGround,
   type Footprint,
   facesSideways,
-  splitFeatures,
   whyNoLua,
 } from "./turnedFeatures";
 import { PROBLEMS_DELAY_MS } from "./useProblems";
@@ -37,15 +37,17 @@ export function useWrongGround({
     let live = true;
     const id = setTimeout(async () => {
       // Asked first, because the types can take a scan of the installed games.
-      const split =
-        features.some((f) => facesSideways(f.rot)) &&
-        (await whyNoLua(outDir, folder)) !== null
-          ? await splitFeatures(features, outDir, folder, readTypes).catch(
-              () => null,
-            )
-          : null;
+      const why = features.some((f) => facesSideways(f.rot))
+        ? await whyNoLua(outDir, folder)
+        : null;
+      const wrong =
+        why === null
+          ? []
+          : await readTypes().then(
+              (types) => blocksWrongGround(features, types),
+              () => [],
+            );
       if (!live) return;
-      const { wrong = [], why = null } = split ?? {};
       setProblem(
         wrong.length === 0
           ? null

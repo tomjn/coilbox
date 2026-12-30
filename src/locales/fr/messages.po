@@ -60051,7 +60051,7 @@ msgstr "La carte a moins de deux positions de départ."
 #: src/mapconv/turnedFeatures.ts
 #, fuzzy
 msgid "the map has its own {file}"
-msgstr "la carte a son propre {file}"
+msgstr "la carte a son propre fichier {file}"
 
 #: src/scenario/pages/components/ShortcutsList.tsx
 #, fuzzy

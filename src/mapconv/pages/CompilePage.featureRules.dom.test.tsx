@@ -640,10 +640,9 @@ describe("Compile", () => {
     await waitFor(() => expect(isOff()).toBe(false));
     fireEvent.click(compile());
     await waitFor(() => expect(m.withLua.length).toBeGreaterThan(0));
-    const inFile = m.written[0] as MapFeature[];
-    expect(m.withLua.every((f) => facesSideways(f.rot))).toBe(true);
-    expect(inFile.some((f) => facesSideways(f.rot))).toBe(false);
-    expect(inFile.length + m.withLua.length).toBe(shown().length);
+    const all = shown() as MapFeature[];
+    expect(m.withLua).toEqual(all.filter((f) => facesSideways(f.rot)));
+    expect(m.written[0]).toEqual(all.filter((f) => !facesSideways(f.rot)));
   });
 
   /** A rule that has its trees between 10 and 40 elmos above the water. */

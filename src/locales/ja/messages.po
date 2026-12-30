@@ -60051,7 +60051,7 @@ msgstr "マップの開始位置が 2 か所未満です。"
 #: src/mapconv/turnedFeatures.ts
 #, fuzzy
 msgid "the map has its own {file}"
-msgstr "マップに独自の {file} があります"
+msgstr "マップに独自のファイル {file} があります"
 
 #: src/scenario/pages/components/ShortcutsList.tsx
 #, fuzzy

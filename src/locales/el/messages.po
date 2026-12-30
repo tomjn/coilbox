@@ -60051,7 +60051,7 @@ msgstr "Ο χάρτης έχει λιγότερες από δύο θέσεις �
 #: src/mapconv/turnedFeatures.ts
 #, fuzzy
 msgid "the map has its own {file}"
-msgstr "ο χάρτης έχει δικό του {file}"
+msgstr "ο χάρτης έχει δικό του αρχείο {file}"
 
 #: src/scenario/pages/components/ShortcutsList.tsx
 #, fuzzy

@@ -60051,7 +60051,7 @@ msgstr "El mapa tiene menos de dos posiciones iniciales."
 #: src/mapconv/turnedFeatures.ts
 #, fuzzy
 msgid "the map has its own {file}"
-msgstr "el mapa tiene su propio {file}"
+msgstr "el mapa tiene su propio archivo {file}"
 
 #: src/scenario/pages/components/ShortcutsList.tsx
 #, fuzzy
