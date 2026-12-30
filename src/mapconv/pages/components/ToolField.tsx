@@ -80,3 +80,31 @@ export function ToolField({
     </label>
   );
 }
+
+/** A name in the panel of a tool, in the same row as the numbers. It can be emptied. */
+export function NameField({
+  label,
+  value,
+  onCommit,
+}: {
+  label: string;
+  value: string;
+  onCommit: (text: string) => void;
+}) {
+  const id = useId();
+  const { wrap, input } = useCommitDraft<HTMLLabelElement>({ value, onCommit });
+  return (
+    <label
+      ref={wrap}
+      htmlFor={id}
+      className="flex h-7 min-w-32 flex-1 cursor-text items-center gap-1.5 rounded-md border border-input bg-background px-2 text-xs focus-within:ring-1 focus-within:ring-ring"
+    >
+      <span className="shrink-0 text-muted-foreground">{label}</span>
+      <Input
+        {...input}
+        id={id}
+        className="h-full w-10 grow rounded-none border-0 bg-transparent p-0 text-xs shadow-none focus-visible:ring-0"
+      />
+    </label>
+  );
+}

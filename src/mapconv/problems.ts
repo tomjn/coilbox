@@ -31,6 +31,7 @@ import { planOverlays, unusedFiles } from "./overlayPlan";
 import { largestSide, patchesOf } from "./patchEdits";
 import type { CutOff, Heights } from "./playability";
 import { kindOf } from "./pointKinds";
+import { roomProblems, type StartUnit } from "./roomProblems";
 import { SQUARE } from "./strokeHeights";
 import type { Join } from "./tileFit";
 import type { LookMismatch } from "./tileLook";
@@ -67,7 +68,8 @@ export interface ProblemPlace {
     | "patches"
     | "sculpt"
     | "paint"
-    | "points";
+    | "points"
+    | "rooms";
   /** The point overlay to select, by its place in the list. */
   overlay?: number;
   /** The point of that overlay to select and turn the camera to. */
@@ -76,6 +78,9 @@ export interface ProblemPlace {
   tile?: string;
   /** The patch to select. */
   patch?: string;
+  /** The room, hall or deck to select, and its door. */
+  room?: string;
+  door?: string;
   /** A place on the map to turn the camera to. */
   at?: MapPoint;
 }
@@ -166,6 +171,9 @@ export interface ProblemInputs {
   /** The features that the chosen game and the map have, in small letters, or null
    *  while that is not known. */
   featureNames?: ReadonlySet<string> | null;
+  /** The widest unit that a side of the chosen game starts with, or null while it is not
+   *  known. */
+  startUnit?: StartUnit | null;
 }
 
 /**
@@ -983,6 +991,7 @@ function overlayProblems({
 
 /** Everything wrong with the map, errors first. */
 export function findProblems(inputs: ProblemInputs): Problem[] {
+  const { heights } = inputs;
   const all = [
     ...featureNameProblems(inputs),
     ...unfitSpotProblems(inputs),
@@ -996,6 +1005,11 @@ export function findProblems(inputs: ProblemInputs): Problem[] {
     ...placeProblems(inputs),
     ...unbuildableProblems(inputs),
     ...overlayProblems(inputs),
+    ...roomProblems({
+      ...{ doc: inputs.doc, texture: inputs.texture },
+      groundAt: heights ? (at) => heightAt(heights, at) : null,
+      startUnit: inputs.startUnit,
+    }),
     ...fileProblems(inputs),
   ];
   return [

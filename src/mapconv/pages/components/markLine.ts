@@ -56,10 +56,18 @@ const besideWhite = (
   { colour: WHITE, width: white, dashed },
   { colour, width: 3 },
 ];
+const door = (white: number): readonly Stroke[] => [
+  { colour: EDGE, width: white + 3 },
+  { colour: WHITE, width: white },
+  { colour: null, width: 6 },
+];
 const COPY_DASH = { length: 40, share: 0.6, pixels: 14 };
 
 /** The marks, each drawn over those before it. */
 export const MARKS = {
+  /** The walls of rooms, and where a floor ends over a drop. */
+  wall: { strokes: line(0x7dbbfd, 5, 9) },
+  deckEdge: { strokes: line(0xfbbf24, 2, 5) },
   axis: {
     strokes: line(AXIS, 2, 4, true),
     dash: { length: 107, share: 0.6, pixels: 24 },
@@ -85,6 +93,9 @@ export const MARKS = {
   },
   selected: { strokes: line(WHITE, 4, 7) },
   boxSelected: { strokes: besideWhite(null, 9, 12), also: "corners" },
+  /** A door, in the colour of its state. */
+  door: { strokes: door(9) },
+  doorSelected: { strokes: door(15) },
   previewCopy: { strokes: line(GREEN, 2, 4, true), dash: COPY_DASH },
   /** What a click would place, or where a drag would put it. */
   preview: { strokes: line(GREEN, 2, 4) },
