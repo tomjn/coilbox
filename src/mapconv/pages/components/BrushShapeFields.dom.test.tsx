@@ -17,6 +17,9 @@ import { forgetBrushShapes } from "../../useBrushShapes";
 import { BrushShapeFields } from "./BrushShapeFields";
 import { useSculptToolState } from "./useSculptToolState";
 
+vi.mock("../../useClimb", () => ({
+  useClimb: () => ({ climb: 22, isReading: false }),
+}));
 vi.mock("./useSculptBrush", () => ({ useSculptBrush: () => {} }));
 const commands = vi.hoisted(() => ({
   mcListBrushShapes: vi.fn(),
@@ -97,6 +100,7 @@ const mount = (storage = memoryStorage()) => {
       useSculptToolState({
         ...{ ground, sculpted, ...map, whyNot: null, flat: false },
         ...{ active: false, symmetry: "none", paint, materials },
+        ...{ game: { name: "", onChange: () => {} } },
         ...{ tiles: null, madeOf: { ...madeOf, ...props } },
       }),
     {

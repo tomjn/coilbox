@@ -8,6 +8,7 @@
  */
 
 import { t } from "@lingui/core/macro";
+import type { DeckRamp } from "./deckRamps";
 import { type LandformMaterials, withLandformMaterials } from "./landformPaint";
 import { isOnMiddle, nearestOnPath } from "./landforms";
 import type {
@@ -77,6 +78,25 @@ export function withLandforms(
     }),
   });
 }
+
+/** The document with ramps between its decks (issue #7467), each with its copies. */
+export const withDeckRamps = (
+  doc: MapDoc,
+  ramps: readonly DeckRamp[],
+  map: MapSides,
+): MapDoc =>
+  ramps.reduce(
+    (now, ramp) =>
+      addLandform(
+        now,
+        {
+          ...{ id: crypto.randomUUID(), kind: "ramp", ...ramp },
+          ...{ side: 0, runIn: 0, runOut: 0 },
+        },
+        map,
+      ),
+    doc,
+  );
 
 /** The landform with each of its points put through `to`. */
 export const withPoints = (
@@ -330,7 +350,7 @@ const held = (at: number, side: number) => Math.min(side, Math.max(0, at));
 
 /** What can be changed about a ramp. */
 export type RampChange = Partial<
-  Pick<Ramp, "from" | "to" | "width" | "side" | "runIn" | "runOut">
+  Pick<Ramp, "from" | "to" | "width" | "side" | "runIn" | "runOut" | "bank">
 >;
 
 /** The ramp with a change. An end that is moved is held to the map. */

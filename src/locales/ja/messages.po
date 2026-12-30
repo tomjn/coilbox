@@ -3135,6 +3135,11 @@ msgstr "{counts}、建設順"
 msgid "{currentName} (not installed)"
 msgstr "{currentName}（未インストール）"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{cutOff, plural, one {Tanks cannot reach # deck.} other {Tanks cannot reach # decks.}}"
+msgstr "{cutOff, plural, other {戦車が到達できないデッキが # 個あります。}}"
+
 #: src/content/pages/components/ReplayAwards.tsx
 #, fuzzy
 msgid "{damage} damage"
@@ -12741,6 +12746,11 @@ msgstr "点を追加"
 #, fuzzy
 msgid "Add private note"
 msgstr "非公開のメモを追加"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Add ramps"
+msgstr "スロープを追加"
 
 #: src/downloads/pages/SettingsSection.tsx
 #, fuzzy
@@ -23351,6 +23361,7 @@ msgid "Defs this shape"
 msgstr "この形に合う定義"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/RampToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "degrees"
@@ -54126,6 +54137,11 @@ msgstr "側"
 msgctxt "view"
 msgid "Side"
 msgstr "側面"
+
+#: src/mapconv/pages/components/RampToolPanel.tsx
+#, fuzzy
+msgid "Side angle"
+msgstr "側面の角度"
 
 #: src/campaign/media.ts
 #, fuzzy

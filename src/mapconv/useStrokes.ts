@@ -118,6 +118,8 @@ export interface NewStrokes {
   painted?: { squares: Squares; order: string[]; material: Material | null };
   rulesOff?: Squares;
   featuresOff?: Squares;
+  /** What else the document gets in the same step. */
+  also?: (doc: MapDoc) => MapDoc;
 }
 
 /** A stroke of paint, with its material as the project has it. */
@@ -153,6 +155,8 @@ interface Waiting {
   rules?: PaintMoves;
   /** The same of the rules of Automatic features. */
   features?: PaintMoves;
+  /** What else the document gets with it. It shows once the stroke has been written. */
+  also?: NewStrokes["also"];
   /** Does it, where it is not a stroke. */
   step?: () => void;
 }
@@ -234,9 +238,14 @@ export interface SculptedGround {
   featuresDamaged: Record<string, string>;
   /** Why the last stroke was not kept. */
   error: string | null;
-  /** Adds a stroke, which can lay down paint too, and answers what `changes` is with it. That
-   *  is another array once something else is sculpted, as after an undo. */
-  add: (moves: StrokeMoves, paint?: PaintLaid) => Int32Array | null;
+  /** Adds a stroke, which can lay down paint and change more of the document in the same step
+   *  too, and answers what `changes` is with it. That is another array once something else is
+   *  sculpted, as after an undo. */
+  add: (
+    moves: StrokeMoves,
+    paint?: PaintLaid,
+    also?: NewStrokes["also"],
+  ) => Int32Array | null;
   /** Adds a stroke of paint. */
   paint: (stroke: PaintLaid) => void;
   /** Adds a stroke that keeps a rule off or lets it back in. */
@@ -517,6 +526,7 @@ function strokesWith(
     ...(one.features && {
       featuresOff: renamed(there.featuresOff ?? NONE, names.featuresOff),
     }),
+    ...(one.also && { also: one.also }),
   };
 }
 
@@ -734,7 +744,9 @@ export function useStrokes({
   }, [folder, ready, of, samples, revision, strokes, turn]);
 
   const wait = useCallback(
-    (stroke: Pick<Waiting, "moves" | "paint" | "rules" | "features">) => {
+    (
+      stroke: Pick<Waiting, "moves" | "paint" | "rules" | "features" | "also">,
+    ) => {
       if (!samples) return;
       const one: Waiting = { of, folder, samples, kind: "change", ...stroke };
       pending.current = [...pending.current, one];
@@ -745,8 +757,8 @@ export function useStrokes({
     [of, folder, samples],
   );
   const add = useCallback(
-    (moves: StrokeMoves, paint?: PaintLaid) => {
-      if (moves.size > 0 || paint) wait({ moves, paint });
+    (moves: StrokeMoves, paint?: PaintLaid, also?: NewStrokes["also"]) => {
+      if (moves.size > 0 || paint || also) wait({ moves, paint, also });
       return shown.current.heights;
     },
     [wait],

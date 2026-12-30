@@ -303,21 +303,31 @@ Decks turns hills and lakes of metal into flat decks with straight slopes betwee
 1. Select the Sculpt tool, and then Decks.
 2. Set the Step, which is how far apart two decks are in elmos. It starts at 116.
 3. Set the Angle of the slopes, from 20 to 80 degrees. It starts at 57, which is too steep for a unit with the engine's default `maxSlope`.
-4. Select Turn the whole map into decks. The 3D view shows a preview. You can still change the Step and the Angle.
-5. Select Keep or Cancel in the bar at the bottom. Keep is one step for undo. Choosing another tool or way drops the preview, and so does any change of the ground.
+4. Leave Add ramps on to get ramps between the decks.
+5. Select Turn the whole map into decks. The 3D view shows a preview. You can still change the settings.
+6. Select Keep or Cancel in the bar at the bottom. Keep is one step for undo. Choosing another tool or way drops the preview, and so does any change of the ground.
 
 The deck that most of the dry ground is on stays as high as it is, and the others are whole steps above or below it. Water changes that in two ways, on a map with a Min height below 0. Land comes to lie at least a quarter of a step above the water, so low land rises to that and is then less than a step below the next deck. If most of the dry ground is that low, all the decks rise with it. The floor of a lake comes to lie at least half a step below the water.
 
 Edges run along the plates of Metal or at 45 degrees to them. A deck is at least 384 elmos wide, and so is the land between a lake and a deck above the lowest. Ground that is narrower goes down by a step or joins the deck beside it, and a narrow stream is filled. The panel says so if more than half of the water goes.
 
 - Each start position and metal spot gets flat ground, on its own side of the water. The panel counts those that have no room for it, for example two that are close together with a high wall between them.
-- Ramps and paths keep their own heights. The panel counts the ramps with an end that no longer meets the ground. Decks makes no ramps itself. After you select Keep, look at the [Passable](#layers) layer, and move those ramps or draw new [ones](#ramps).
+- Ramps and paths keep their own heights. The panel counts the ramps with an end that no longer meets the ground. Move those, or delete them and run Decks again.
 - Ground that is not metal stays as it is, and so do terrain tiles. The metal beside it comes to it in one slope, 256 elmos wide. A start or a metal spot on that slope does not stand flat, and the panel counts it.
 - A picture of your own does not count as metal, whatever it shows. Metal that only a ramp or a path has does not count either.
 
-With Mirror what I place on, every side gets the same decks. On a map whose sides differ, they are those of the side that changes most. Decks is off with a symmetry of three or more sides or at an angle of your own, because its copies do not lie on the plates.
+Add ramps puts [ramps](#ramps) between the decks, so that tanks can drive from deck to deck where there is room for one. It uses as few as it can. A deck as large as 36 cells of 128 by 128 elmos, whatever its shape, gets a second way up where there is room.
 
-Doing it again with the same Step and Angle changes nothing. If you sculpt on after Keep, do it again, and only the ground near what you sculpted changes.
+- A ramp goes straight up a wall and is 192 elmos wide, or 160 where there is no room for more. Its sides slope as the walls do. It stands in front of the wall, and is cut into the deck only where nothing else fits. The largest units can get stuck in such a slot.
+- It needs a straight piece of wall, with 64 elmos more on each side of it. A deck that is too high for a ramp from the ground can get one from a lower deck.
+- It is as steep as 22 degrees, or less if the slowest tank of the game under Playability needs that.
+- It stays off starts, metal spots, ground that is not metal, and your own ramps and paths.
+- The panel counts the decks that tanks cannot reach. A small Step, a narrow deck or a crowded map leaves less room for ramps.
+- They are ordinary ramps once you select Keep. Select the Ramp tool to move, widen or delete one, or to set the angle of its sides.
+
+With Mirror what I place on, every side gets the same decks and ramps. On a map whose sides differ, they are those of the side that changes most. Decks is off with a symmetry of three or more sides or at an angle of your own, because its copies do not lie on the plates.
+
+Doing it again with the same Step and Angle changes nothing. The rare exception is a map with a symmetry where all the land on the metal lies on the slopes beside other ground. If you sculpt on after Keep, do it again, and only the ground near what you sculpted changes.
 
 #### Brush shapes
 
@@ -376,7 +386,7 @@ A ramp is an even slope from one point of the ground to another, such as a way u
 2. Drag an end to move it, or drag the middle to move the whole ramp. The heights of the ends stay as they are.
 3. For exact values, type X, Z and Height for the Start and the End in the panel. Height is in elmos above the sea.
 
-Width is how wide the flat middle is. It has the slope that the stage shows, from end to end. Side slope width is how far beside the middle the ramp takes to reach the ground, and 0 makes a hard edge. Run in and Run out are the same before the start and after the end.
+Width is how wide the flat middle is. It has the slope that the stage shows, from end to end. Side slope width is how far beside the middle the ramp takes to reach the ground, and 0 makes a hard edge. A ramp that [Decks](#decks) made has Side angle instead, and its sides are flat walls at that angle. Run in and Run out are the same before the start and after the end.
 
 Material is what the middle is made of, such as sand for a road. Side material is for the sides, the run in and the run out. Both are None at first, and the lists have the same [materials](#materials) as Paint. A material goes with the ramp when you change it, and the ground that the ramp leaves looks as it did before. A ramp over another ramp or a path covers the materials there too, also where its own is None. [Paint](#paint) lies over them, so you can paint on a ramp.
 
