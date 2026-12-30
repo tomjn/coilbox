@@ -12,7 +12,7 @@ import { layLandforms } from "../../landforms";
 import type { Path, Ramp } from "../../mapDoc";
 import { heightsOf } from "../../playability";
 import type { StrokeMoves } from "../../strokeHeights";
-import { heightOn, withMoves } from "../../strokeHeights";
+import { heightOn, layChanges, withMoves } from "../../strokeHeights";
 import {
   pixel,
   pointer,
@@ -286,6 +286,33 @@ describe("Deck", () => {
     for (const x of [128, 256, 280])
       expect(moved(1024 - x, 256)).toBe(moved(x, 256));
     expect(moved(1024 - 256, 256)).toBeCloseTo(48, 1);
+  });
+
+  it("has straight walls at a slant on both sides, up and down", () => {
+    for (const [way, by] of [
+      ["raise", 48],
+      ["lower", -48],
+    ] as const) {
+      const { send, moved, show, onStroke, ground } = mount({
+        ...{ ...DECK, radius: 64, way, symmetry: "northSouth" },
+      });
+      send("pointerdown", 200, 180);
+      for (let n = 1; n <= 3; n++) {
+        send("pointermove", 200 + n * 128, 180 + n * 128);
+        frame(16);
+      }
+      const last = show.mock.calls.at(-1)?.[0].slice();
+      send("pointerup", 584, 564);
+      // In the middle of two notches of the stair, on the edge of the wall that fills them.
+      for (const [x, z] of [
+        [448, 192],
+        [576, 320],
+      ])
+        for (const at of [z, 1024 - z]) expect(moved(x, at)).toBeCloseTo(by, 1);
+      // What was shown last is what is kept.
+      const all = withMoves(null, [onStroke.mock.calls[0][0]], ground);
+      expect(all && layChanges(ground.words, all, -100, 100)).toEqual(last);
+    }
   });
 
   it("shows the square that it will set", () => {

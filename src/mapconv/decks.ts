@@ -246,6 +246,12 @@ export const fallOf = (step: number, angle: number) =>
   step /
   Math.max(1, Math.round(step / Math.tan((angle * Math.PI) / 180) / STEP));
 
+/** The same for each sample along a diagonal to a wall at 45 degrees. */
+export function slantFallOf(step: number, angle: number): number {
+  const run = Math.round(step / fallOf(step, angle));
+  return step / Math.round(run * Math.SQRT2);
+}
+
 /** Whether none of a map can be under water. */
 const hasNoWater = ({ minHeight }: Pick<Heights, "minHeight">) =>
   minHeight >= 0;
@@ -262,7 +268,6 @@ function levelsFrom(
 ): Levels {
   const { minHeight: low, maxHeight: high } = heights;
   const straight = fallOf(step, angle);
-  const run = Math.round(step / straight);
   // A word is not as fine as a height, so what is just under a step counts as one.
   const rest = common - Math.floor((common + 0.5) / step) * step;
   const lift = hasNoWater(heights)
@@ -300,7 +305,7 @@ function levelsFrom(
     // The shore is on the slope, that far into the cells of the basin.
     wetShare: clamp(0.5 - first / straight / SIDE, 0.1, 0.5),
     straight,
-    slant: step / Math.round(run * Math.SQRT2),
+    slant: slantFallOf(step, angle),
   };
 }
 
