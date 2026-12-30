@@ -347,6 +347,50 @@ describe("ramps between decks", () => {
       expect(boxOf(held)).toEqual([128, 256, 0, 256]);
     });
 
+    /** The pieces of a line by their two ends, whichever comes first. */
+    const piecesOf = (line: readonly MapPoint[]) => {
+      const pieces: string[] = [];
+      for (let n = 0; n < line.length; n += 2)
+        pieces.push(
+          [line[n], line[n + 1]]
+            .map(({ x, z }) => `${x},${z}`)
+            .sort()
+            .join(" "),
+        );
+      return pieces.sort();
+    };
+
+    test("lies on that of a deck that stands on it", () => {
+      const rows = ["000000", "0◢11◣0", "011110", "011110", "0◥11◤0", "000000"];
+      const cells = cellsFrom(...rows);
+      const on = (level: string) =>
+        [...rows.join("")].flatMap((one, n) => (one === level ? [n] : []));
+      const [upper, lower] = [on("1"), on("0")].map((deck) =>
+        edgeOf(deck, cells),
+      );
+      expect(isClosed(upper)).toBe(true);
+      expect(lengthOf(upper)).toBeCloseTo(4 * SLANT + 8 * 128, 6);
+      expect(isClosed(lower)).toBe(true);
+      // The edge of the map, and the line of the upper one.
+      expect(lengthOf(lower)).toBeCloseTo(24 * 128 + lengthOf(upper), 6);
+      expect(piecesOf(lower)).toEqual(expect.arrayContaining(piecesOf(upper)));
+    });
+
+    test("lies on that of the deck above on a hill of two", () => {
+      const map = mapOf((x, z) => {
+        const away = Math.hypot(x - 1024, z - 1024);
+        return away < 384 ? 292 : away < 832 ? 176 : 60;
+      });
+      const { cutOffEdges } = built(map, { addRamps: false });
+      const lines = cutOffEdges.toSorted((a, b) => boxOf(a)[0] - boxOf(b)[0]);
+      expect(lines).toHaveLength(2);
+      const [lower, upper] = lines;
+      for (const line of lines) expect(isClosed(line)).toBe(true);
+      // Its corners are cut.
+      expect(lengthOf(upper) % 128).toBeGreaterThan(0);
+      expect(piecesOf(lower)).toEqual(expect.arrayContaining(piecesOf(upper)));
+    });
+
     test("is there with Add ramps off too, and gone where a ramp goes up", () => {
       const without = built(HILL, { addRamps: false });
       expect(without.cutOffEdges).toHaveLength(without.cutOff);

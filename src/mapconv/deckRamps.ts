@@ -159,13 +159,20 @@ function decksOf({ cells, held }: RampJob): number[][] {
 }
 
 /** The line round a deck, as pieces of two places each. It goes across the cells that are half
- *  on it. */
+ *  on it, also where the other half is a deck that stands on this one. So the lines of the two
+ *  lie on each other. */
 export function edgeOf(
   deck: readonly number[],
   { across, down, ...cells }: DeckCells,
 ) {
-  const { high, corner } = cells;
+  const { high, low, corner } = cells;
   const level = high[deck[0]];
+  /** The way to the corner of a cell that is on the deck, or null where not just half of it is. */
+  const cornerOn = (cell: number) => {
+    if (corner[cell] < 0) return null;
+    if (high[cell] === level) return CORNERS[corner[cell]];
+    return low[cell] === level ? CORNERS[(corner[cell] + 2) % 4] : null;
+  };
   /** The cells of the deck, and those that are half on it, which are added on the way. */
   const own = new Set(deck);
   const pieces: MapPoint[] = [];
@@ -174,11 +181,10 @@ export function edgeOf(
   };
   for (const cell of own) {
     const [x, z] = [cell % across, Math.floor(cell / across)];
-    const half = corner[cell];
-    const [east, south] = half < 0 ? [0, 0] : CORNERS[half];
+    const half = cornerOn(cell);
     // From corner to corner, past the one that is on the deck.
-    if (half >= 0 && half % 2 === 0) add([x + 1, z], [x, z + 1]);
-    else if (half >= 0) add([x, z], [x + 1, z + 1]);
+    if (half && half[0] === half[1]) add([x + 1, z], [x, z + 1]);
+    else if (half) add([x, z], [x + 1, z + 1]);
     for (const [toX, toZ] of [
       [1, 0],
       [0, 1],
@@ -186,18 +192,16 @@ export function edgeOf(
       [0, -1],
     ]) {
       // Half a cell has two sides on the deck.
-      if (half >= 0 && toX !== east && toZ !== south) continue;
+      if (half && toX !== half[0] && toZ !== half[1]) continue;
       const [nextX, nextZ] = [x + toX, z + toZ];
       const isOn = nextX >= 0 && nextZ >= 0 && nextX < across && nextZ < down;
       const next = isOn ? nextZ * across + nextX : -1;
       if (isOn && corner[next] < 0 && own.has(next)) continue;
-      if (isOn && corner[next] >= 0 && high[next] === level) {
-        const [nextEast, nextSouth] = CORNERS[corner[next]];
-        // The half that is on it is on this side.
-        if (nextEast === -toX || nextSouth === -toZ) {
-          own.add(next);
-          continue;
-        }
+      const nextHalf = isOn ? cornerOn(next) : null;
+      // The half that is on it is on this side.
+      if (nextHalf && (nextHalf[0] === -toX || nextHalf[1] === -toZ)) {
+        own.add(next);
+        continue;
       }
       // Along that side of the cell.
       const [sideX, sideZ] = [x + Math.max(0, toX), z + Math.max(0, toZ)];
