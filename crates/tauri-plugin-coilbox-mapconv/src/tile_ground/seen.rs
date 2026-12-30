@@ -5,6 +5,7 @@ use image::DynamicImage;
 
 use super::*;
 use crate::patch_ground::Water;
+use crate::walls::Walls;
 
 /// How many pixels in from a side its colour is taken.
 const DEEP: usize = 8;
@@ -104,6 +105,9 @@ fn along_sides<T>(
             Ok::<_, String>(Water::new(paint, words.clone(), range, size))
         })
         .transpose()?;
+    let walls = patches.filter(|patches| patches.follows_walls());
+    let size = (picture.width(), picture.height());
+    let walls = walls.and_then(|_| Walls::of(&words, range, size));
     let ground = Ground::new(picture);
     let (across, down) = (land.owners.across, land.owners.down);
     let side = |columns: Range<usize>, rows: Range<usize>, pixels: [Range<usize>; 2]| {
@@ -119,7 +123,7 @@ fn along_sides<T>(
             cancel,
         )?;
         if let Some(patches) = patches {
-            patches.draw(&mut part, water.as_ref(), cancel)?;
+            patches.draw(&mut part, water.as_ref(), walls.as_ref(), cancel)?;
         }
         Ok::<_, String>(read(&part, pixels))
     };

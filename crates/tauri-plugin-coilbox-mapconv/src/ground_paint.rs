@@ -16,6 +16,7 @@ use crate::landforms::Landform;
 use crate::material_ground::{Material, Pattern};
 use crate::patch_ground::{mix, origin, Water};
 use crate::strokes::{self, Kind, Squares, PAINT_SIDE, PLANE};
+use crate::walls::Walls;
 use crate::Cancel;
 
 /// The elmos between two amounts.
@@ -271,7 +272,7 @@ pub(crate) fn draw(
     folder: &Path,
     layers: Layers,
     list: &[Material],
-    water: Option<&Water>,
+    (water, walls): (Option<&Water>, Option<&Walls>),
     cancel: &Cancel,
 ) -> Result<(), String> {
     let (left, top) = origin(ground);
@@ -313,7 +314,7 @@ pub(crate) fn draw(
                         for (x, pixel) in (left..).zip(line.chunks_exact_mut(channels)) {
                             if let Some(shares) = shares.at(f64::from(x) + 0.5) {
                                 let layers = shares.zip(patterns.iter().copied());
-                                paint(pixel, (x, y), layers, water);
+                                paint(pixel, (x, y), layers, (water, walls));
                             }
                         }
                     }
@@ -330,10 +331,10 @@ fn paint<'a>(
     pixel: &mut [u8],
     (x, y): (u32, u32),
     layers: impl Iterator<Item = (f64, &'a Pattern)>,
-    water: Option<&Water>,
+    (water, walls): (Option<&Water>, Option<&Walls>),
 ) {
     let layers = layers.filter(|&(share, _)| share > 0.0);
-    let layers = layers.map(|(share, pattern)| (share, pattern.at(x, y)));
+    let layers = layers.map(|(share, pattern)| (share, pattern.at(x, y, walls)));
     if let Some((share, colour)) = together(layers) {
         let sea = water.and_then(|water| water.sea_at(x, y));
         mix(pixel, colour, share, sea);

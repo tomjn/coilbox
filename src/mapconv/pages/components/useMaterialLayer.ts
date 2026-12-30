@@ -30,6 +30,8 @@ export interface StageMaterials {
   map: THREE.DataArrayTexture;
   /** The first of the 16 layers of the material that has cells, or null for none. */
   cells: number | null;
+  /** The layer of the one that is turned on slanted walls, or null for none. */
+  walls: number | null;
   /** The one that covers the author's ground, or null for none. */
   cover: { layer: number; lie: THREE.Matrix2 } | null;
   /** How much paint there is, and what the rules read. Null with neither. */
@@ -207,6 +209,7 @@ export function useMaterialLayer(
       if (celled < 0 || n < celled) return n;
       return n === celled ? list.length - 1 : n - 1;
     };
+    const turned = list.findIndex(({ turns }) => turns);
     const own = Array.from(
       { length: (paint?.layers ?? 0) * PLANES },
       (_, n) => planes[n] ?? -1,
@@ -214,6 +217,7 @@ export function useMaterialLayer(
     stage.setMaterials({
       map: made.map,
       cells: celled < 0 ? null : list.length - 1,
+      walls: turned < 0 ? null : layerOf(turned),
       cover: cover < 0 ? null : { layer: layerOf(cover), lie: lieOf(cover) },
       amounts: paint?.texture ?? null,
       paint:

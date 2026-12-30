@@ -1905,6 +1905,8 @@ export interface GroundMaterials {
   > & {
     /** Where the ground detail follows the materials. */
     detail?: Detail;
+    /** Whether it is turned on slanted walls. */
+    turns?: boolean;
   })[];
   /** The id of the one that covers the author's ground picture. */
   cover?: string;
