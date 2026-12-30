@@ -314,7 +314,7 @@ Edges run along the plates of Metal or at 45 degrees to them. A deck is at least
 - Ground that is not metal stays as it is, and so do terrain tiles. The metal beside it comes to it in one slope, 256 elmos wide. A start or a metal spot on that slope does not stand flat, and the panel counts it.
 - A picture of your own does not count as metal, whatever it shows. Metal that only a ramp or a path has does not count either.
 
-Add ramps puts [ramps](#ramps) between the decks, so that tanks can drive from each deck to the others. It uses as few as it can, and a deck of 36 plates or more gets a second way up where there is room.
+Add ramps puts [ramps](#ramps) between the decks, so that tanks can drive from each deck to the others. It uses as few as it can, and a deck of 768 by 768 elmos or more gets a second way up where there is room.
 
 - A ramp goes straight up a wall and is 192 elmos wide, or 160 where there is no room for more. It stands in front of the wall, or is cut into the deck. A deck that is too high for a ramp from the ground gets one from a lower deck.
 - It is as steep as 22 degrees, or less if the slowest tank of the game under Playability needs that.
@@ -324,7 +324,7 @@ Add ramps puts [ramps](#ramps) between the decks, so that tanks can drive from e
 
 With Mirror what I place on, every side gets the same decks and ramps. On a map whose sides differ, they are those of the side that changes most. Decks is off with a symmetry of three or more sides or at an angle of your own, because its copies do not lie on the plates.
 
-Doing it again with the same Step and Angle changes nothing. If you sculpt on after Keep, do it again, and only the ground near what you sculpted changes.
+Doing it again with the same Step and Angle changes nothing. The rare exception is a map with a symmetry where all the land on the metal lies on the slopes beside other ground. If you sculpt on after Keep, do it again, and only the ground near what you sculpted changes.
 
 #### Brush shapes
 
