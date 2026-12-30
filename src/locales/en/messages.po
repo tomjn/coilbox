@@ -13477,7 +13477,7 @@ msgstr "Brightest"
 msgid "Brightest spot: {legend}."
 msgstr "Brightest spot: {legend}."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Bring the model back"
 msgstr "Bring the model back"
 
@@ -14482,6 +14482,7 @@ msgstr "Categories, comma separated"
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 msgid "Category"
 msgstr "Category"
@@ -22315,7 +22316,7 @@ msgstr "Fill the map"
 msgid "Fill the window"
 msgstr "Fill the window"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Fill the window with this panel"
 msgstr "Fill the window with this panel"
 
@@ -22383,6 +22384,7 @@ msgstr "Filter versions"
 msgid "Filter versions…"
 msgstr "Filter versions…"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 msgid "Filters"
 msgstr "Filters"
@@ -22392,6 +22394,7 @@ msgid "Filters and sorting"
 msgstr "Filters and sorting"
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 msgid "Filters: {filters}"
 msgstr "Filters: {filters}"
 
@@ -24777,11 +24780,11 @@ msgstr "Hide the ground grid"
 msgid "Hide the map's trees and rocks"
 msgstr "Hide the map's trees and rocks"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Hide the parts"
 msgstr "Hide the parts"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Hide the script"
 msgstr "Hide the script"
 
@@ -24797,7 +24800,7 @@ msgstr "Hide the side panel"
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr "Hide the sidebar and open it from a menu button instead."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Hide the timeline"
 msgstr "Hide the timeline"
 
@@ -26423,7 +26426,7 @@ msgstr "Invalid file reference: {reference}"
 msgid "Invalid regex: {regexError}"
 msgstr "Invalid regex: {regexError}"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Inventory"
 msgstr "Inventory"
 
@@ -36248,6 +36251,7 @@ msgstr "parts blob does not start with the expected magic"
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr "parts blob is version {version}, this build understands {supported}"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 msgid "Parts pack"
 msgstr "Parts pack"
@@ -41952,7 +41956,7 @@ msgid "script"
 msgstr "script"
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Script"
 msgstr "Script"
 
@@ -43796,7 +43800,7 @@ msgstr "Show the map's trees and rocks"
 msgid "Show the nanoframe"
 msgstr "Show the nanoframe"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Show the parts"
 msgstr "Show the parts"
 
@@ -43804,7 +43808,7 @@ msgstr "Show the parts"
 msgid "Show the player's name"
 msgstr "Show the player's name"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Show the script"
 msgstr "Show the script"
 
@@ -43820,7 +43824,7 @@ msgstr "Show the side panel"
 msgid "Show the texture"
 msgstr "Show the texture"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Show the timeline"
 msgstr "Show the timeline"
 
@@ -52171,7 +52175,7 @@ msgstr "This unit moves but names no movement class, so the engine drops it at l
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 
@@ -52467,7 +52471,7 @@ msgid "Time: unknown"
 msgstr "Time: unknown"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Timeline"
 msgstr "Timeline"
 

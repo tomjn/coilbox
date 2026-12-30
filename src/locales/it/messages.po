@@ -16655,7 +16655,7 @@ msgstr "Più chiaro"
 msgid "Brightest spot: {legend}."
 msgstr "Punto più luminoso: {legend}."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Bring the model back"
 msgstr "Riporta il modello"
@@ -17876,6 +17876,7 @@ msgstr "Categorie, separate da virgole"
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 #, fuzzy
 msgid "Category"
@@ -27484,7 +27485,7 @@ msgstr "Riempi la mappa"
 msgid "Fill the window"
 msgstr "Riempi la finestra"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Fill the window with this panel"
 msgstr "Riempi la finestra con questo pannello"
@@ -27569,6 +27570,7 @@ msgstr "Filtra le versioni"
 msgid "Filter versions…"
 msgstr "Filtra le versioni…"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #, fuzzy
 msgid "Filters"
@@ -27580,6 +27582,7 @@ msgid "Filters and sorting"
 msgstr "Filtri e ordinamento"
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Filters: {filters}"
 msgstr "Filtri: {filters}"
@@ -30519,12 +30522,12 @@ msgstr "Nascondi la griglia del terreno"
 msgid "Hide the map's trees and rocks"
 msgstr "Nascondi gli alberi e le rocce della mappa"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the parts"
 msgstr "Nascondi i componenti"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the script"
 msgstr "Nascondi lo script"
@@ -30544,7 +30547,7 @@ msgstr "Nascondi il pannello laterale"
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr "Nascondi la barra laterale e aprila invece da un pulsante di menu."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the timeline"
 msgstr "Nascondi la timeline"
@@ -32545,7 +32548,7 @@ msgstr "Riferimento a file non valido: {reference}"
 msgid "Invalid regex: {regexError}"
 msgstr "Espressione regolare non valida: {regexError}"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Inventory"
 msgstr "Inventario"
@@ -44667,6 +44670,7 @@ msgstr "il blob dei componenti non inizia con il magic number previsto"
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr "il blob dei componenti è alla versione {version}, questa build comprende {supported}"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 #, fuzzy
 msgid "Parts pack"
@@ -51675,7 +51679,7 @@ msgid "script"
 msgstr "script"
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Script"
 msgstr "Script"
@@ -53947,7 +53951,7 @@ msgstr "Mostra gli alberi e le rocce della mappa"
 msgid "Show the nanoframe"
 msgstr "Mostra la nanostruttura"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the parts"
 msgstr "Mostra i componenti"
@@ -53957,7 +53961,7 @@ msgstr "Mostra i componenti"
 msgid "Show the player's name"
 msgstr "Mostra il nome del giocatore"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the script"
 msgstr "Mostra lo script"
@@ -53976,7 +53980,7 @@ msgstr "Mostra il pannello laterale"
 msgid "Show the texture"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the timeline"
 msgstr "Mostra la timeline"
@@ -64312,7 +64316,7 @@ msgstr "Questa unità si muove ma non nomina una classe di movimento, quindi il 
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr "Questa unità non ha più lo scheletro su cui è stata generata, quindi non si può fare il reroll."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr "Questa unità esegue il proprio script, quindi non ha azioni da mostrare. Il suo movimento è nella scheda Script."
@@ -64679,7 +64683,7 @@ msgid "Time: unknown"
 msgstr "Tempo: sconosciuto"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Timeline"
 msgstr "Timeline"

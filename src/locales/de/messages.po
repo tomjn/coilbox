@@ -16655,7 +16655,7 @@ msgstr "Hellster Punkt"
 msgid "Brightest spot: {legend}."
 msgstr "Hellste Stelle: {legend}."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Bring the model back"
 msgstr "Modell zurückholen"
@@ -17876,6 +17876,7 @@ msgstr "Kategorien, durch Kommas getrennt"
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 #, fuzzy
 msgid "Category"
@@ -27484,7 +27485,7 @@ msgstr "Karte füllen"
 msgid "Fill the window"
 msgstr "Fenster füllen"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Fill the window with this panel"
 msgstr "Fenster mit diesem Bereich füllen"
@@ -27569,6 +27570,7 @@ msgstr "Versionen filtern"
 msgid "Filter versions…"
 msgstr "Versionen filtern…"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #, fuzzy
 msgid "Filters"
@@ -27580,6 +27582,7 @@ msgid "Filters and sorting"
 msgstr "Filter und Sortierung"
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Filters: {filters}"
 msgstr "Filter: {filters}"
@@ -30519,12 +30522,12 @@ msgstr "Bodenraster ausblenden"
 msgid "Hide the map's trees and rocks"
 msgstr "Bäume und Felsen der Karte ausblenden"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the parts"
 msgstr "Bauteile ausblenden"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the script"
 msgstr "Skript ausblenden"
@@ -30544,7 +30547,7 @@ msgstr "Seitenbereich ausblenden"
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr "Seitenleiste ausblenden und stattdessen über eine Menü-Schaltfläche öffnen."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the timeline"
 msgstr "Zeitleiste ausblenden"
@@ -32545,7 +32548,7 @@ msgstr "Ungültiger Dateiverweis: {reference}"
 msgid "Invalid regex: {regexError}"
 msgstr "Ungültiger Regex: {regexError}"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Inventory"
 msgstr "Inventar"
@@ -44667,6 +44670,7 @@ msgstr "Bauteil-Blob beginnt nicht mit der erwarteten Kennung"
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr "Bauteil-Blob hat Version {version}, diese Version versteht {supported}"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 #, fuzzy
 msgid "Parts pack"
@@ -51675,7 +51679,7 @@ msgid "script"
 msgstr "Skript"
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Script"
 msgstr "Skript"
@@ -53947,7 +53951,7 @@ msgstr "Bäume und Felsen der Karte zeigen"
 msgid "Show the nanoframe"
 msgstr "Nanorahmen zeigen"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the parts"
 msgstr "Bauteile zeigen"
@@ -53957,7 +53961,7 @@ msgstr "Bauteile zeigen"
 msgid "Show the player's name"
 msgstr "Namen des Spielers zeigen"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the script"
 msgstr "Skript zeigen"
@@ -53976,7 +53980,7 @@ msgstr "Seitenleiste zeigen"
 msgid "Show the texture"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the timeline"
 msgstr "Zeitleiste anzeigen"
@@ -64312,7 +64316,7 @@ msgstr "Diese Einheit bewegt sich, nennt aber keine Bewegungsklasse, also verwir
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr "Diese Einheit hat das Skelett, auf dem sie generiert wurde, nicht mehr, daher lässt sie sich nicht neu würfeln."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr "Diese Einheit führt ihr eigenes Skript aus und hat daher keine Aktionen zum Anzeigen. Ihre Bewegung steht im Tab Skript."
@@ -64679,7 +64683,7 @@ msgid "Time: unknown"
 msgstr "Zeit: unbekannt"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Timeline"
 msgstr "Zeitleiste"

@@ -16655,7 +16655,7 @@ msgstr "Lysest"
 msgid "Brightest spot: {legend}."
 msgstr "Lyseste punkt: {legend}."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Bring the model back"
 msgstr "Hent modellen tilbake"
@@ -17876,6 +17876,7 @@ msgstr "Kategorier, kommaseparert"
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 #, fuzzy
 msgid "Category"
@@ -27484,7 +27485,7 @@ msgstr "Fyll kartet"
 msgid "Fill the window"
 msgstr "Fyll vinduet"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Fill the window with this panel"
 msgstr "Fyll vinduet med dette panelet"
@@ -27569,6 +27570,7 @@ msgstr "Filtrer versjoner"
 msgid "Filter versions…"
 msgstr "Filtrer versjoner…"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #, fuzzy
 msgid "Filters"
@@ -27580,6 +27582,7 @@ msgid "Filters and sorting"
 msgstr "Filtre og sortering"
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Filters: {filters}"
 msgstr "Filtre: {filters}"
@@ -30519,12 +30522,12 @@ msgstr "Skjul bakkerutenettet"
 msgid "Hide the map's trees and rocks"
 msgstr "Skjul trærne og steinene på kartet"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the parts"
 msgstr "Skjul komponentene"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the script"
 msgstr "Skjul skriptet"
@@ -30544,7 +30547,7 @@ msgstr "Skjul sidepanelet"
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr "Skjul sidepanelet og åpne det fra en menyknapp i stedet."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the timeline"
 msgstr "Skjul tidslinjen"
@@ -32545,7 +32548,7 @@ msgstr "Ugyldig filreferanse: {reference}"
 msgid "Invalid regex: {regexError}"
 msgstr "Ugyldig regulært uttrykk: {regexError}"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Inventory"
 msgstr "Inventar"
@@ -44667,6 +44670,7 @@ msgstr "komponentbloben starter ikke med forventet magisk verdi"
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr "komponentbloben er versjon {version}, denne versjonen forstår {supported}"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 #, fuzzy
 msgid "Parts pack"
@@ -51675,7 +51679,7 @@ msgid "script"
 msgstr "skript"
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Script"
 msgstr "Skript"
@@ -53947,7 +53951,7 @@ msgstr "Vis trærne og steinene på kartet"
 msgid "Show the nanoframe"
 msgstr "Vis nanorammen"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the parts"
 msgstr "Vis komponentene"
@@ -53957,7 +53961,7 @@ msgstr "Vis komponentene"
 msgid "Show the player's name"
 msgstr "Vis spillerens navn"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the script"
 msgstr "Vis skriptet"
@@ -53976,7 +53980,7 @@ msgstr "Vis sidepanelet"
 msgid "Show the texture"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the timeline"
 msgstr "Vis tidslinjen"
@@ -64312,7 +64316,7 @@ msgstr "Denne enheten beveger seg, men oppgir ingen bevegelsesklasse, så motore
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr "Denne enheten har ikke lenger skjelettet den ble generert på, så den kan ikke trekkes på nytt."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr "Denne enheten kjører sitt eget skript, så den har ingen handlinger å vise. Bevegelsen ligger i Skript-fanen."
@@ -64679,7 +64683,7 @@ msgid "Time: unknown"
 msgstr "Tid: ukjent"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Timeline"
 msgstr "Tidslinje"

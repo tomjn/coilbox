@@ -16655,7 +16655,7 @@ msgstr "Найсвітліше"
 msgid "Brightest spot: {legend}."
 msgstr "Найяскравіша точка: {legend}."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Bring the model back"
 msgstr "Повернути модель"
@@ -17876,6 +17876,7 @@ msgstr "Категорії через кому"
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 #, fuzzy
 msgid "Category"
@@ -27484,7 +27485,7 @@ msgstr "Заповнити мапу"
 msgid "Fill the window"
 msgstr "Заповнити вікно"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Fill the window with this panel"
 msgstr "Розгорнути цю панель на все вікно"
@@ -27569,6 +27570,7 @@ msgstr "Фільтрувати версії"
 msgid "Filter versions…"
 msgstr "Фільтрувати версії…"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #, fuzzy
 msgid "Filters"
@@ -27580,6 +27582,7 @@ msgid "Filters and sorting"
 msgstr "Фільтри й сортування"
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Filters: {filters}"
 msgstr "Фільтри: {filters}"
@@ -30519,12 +30522,12 @@ msgstr "Сховати сітку на землі"
 msgid "Hide the map's trees and rocks"
 msgstr "Сховати дерева й скелі мапи"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the parts"
 msgstr "Сховати деталі"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the script"
 msgstr "Сховати скрипт"
@@ -30544,7 +30547,7 @@ msgstr "Сховати бічну панель"
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr "Ховати бічну панель і відкривати її кнопкою меню."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the timeline"
 msgstr "Сховати шкалу часу"
@@ -32545,7 +32548,7 @@ msgstr "Неправильне посилання на файл: {reference}"
 msgid "Invalid regex: {regexError}"
 msgstr "Неправильний regex: {regexError}"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Inventory"
 msgstr "Інвентар"
@@ -44667,6 +44670,7 @@ msgstr "blob деталей не починається з очікуваної 
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr "blob деталей має версію {version}, ця збірка розуміє {supported}"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 #, fuzzy
 msgid "Parts pack"
@@ -51675,7 +51679,7 @@ msgid "script"
 msgstr "скрипт"
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Script"
 msgstr "Скрипт"
@@ -53947,7 +53951,7 @@ msgstr "Показати дерева й скелі мапи"
 msgid "Show the nanoframe"
 msgstr "Показувати нанокаркас"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the parts"
 msgstr "Показати деталі"
@@ -53957,7 +53961,7 @@ msgstr "Показати деталі"
 msgid "Show the player's name"
 msgstr "Показувати ім’я гравця"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the script"
 msgstr "Показати скрипт"
@@ -53976,7 +53980,7 @@ msgstr "Показати бічну панель"
 msgid "Show the texture"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the timeline"
 msgstr "Показати шкалу часу"
@@ -64312,7 +64316,7 @@ msgstr "Цей юніт рухається, але не називає клас�
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr "У цього юніта більше немає скелета, на якому його згенеровано, тому його не можна перегенерувати."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr "Цей юніт виконує власний скрипт, тож не має дій для показу. Його рух на вкладці «Скрипт»."
@@ -64679,7 +64683,7 @@ msgid "Time: unknown"
 msgstr "Час: невідомо"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Timeline"
 msgstr "Шкала часу"
