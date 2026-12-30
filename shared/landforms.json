@@ -8057,6 +8057,37 @@
         }
       ],
       "words": [[25, 16, 39976], [25, 10, 43909]]
+    },
+    {
+      "name": "the sides of a ramp with a bank, on ground higher than its top and lower than its foot",
+      "columns": 41,
+      "rows": 33,
+      "range": [-1000, 1000],
+      "word": 16384,
+      "step": 885,
+      "landforms": [
+        {
+          "id": "r",
+          "kind": "ramp",
+          "from": { "x": 64, "z": 128, "height": 0 },
+          "to": { "x": 264, "z": 128, "height": 100 },
+          "width": 64,
+          "side": 0,
+          "runIn": 0,
+          "runOut": 0,
+          "bank": 1.5
+        }
+      ],
+      "words": [
+        [12, 26, 30933],
+        [30, 26, 38010],
+        [12, 29, 27004],
+        [30, 29, 42934],
+        [12, 32, 27004],
+        [30, 32, 42934],
+        [12, 3, 27004],
+        [30, 3, 42934]
+      ]
     }
   ],
   "amounts": [

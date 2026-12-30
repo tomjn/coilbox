@@ -55,7 +55,7 @@ const mount = (more: object = {}) => {
   let last = {
     ...{ on: true, heights: FIRST, materials: METAL, materialsReady: true },
     ...{
-      placesReady: true,
+      isRead: true,
       climb: 22,
       saving: false,
       map: { width: 512, height: 512 },
@@ -116,17 +116,17 @@ it("shows the last one while another angle is worked out, and does not keep it",
 });
 
 it("waits until the starts and the metal spots have been read", async () => {
-  const { result, change, shown, add } = mount({ placesReady: false });
+  const { result, change, shown, add } = mount({ isRead: false });
   act(() => result.current.show());
   expect(result.current).toMatchObject({ asked: true, busy: true });
   await new Promise((done) => setTimeout(done, 20));
   expect(m.jobs).toHaveLength(0);
-  change({ placesReady: true, places: [{ x: 1, z: 2 }] });
+  change({ isRead: true, places: [{ x: 1, z: 2 }] });
   await shown();
   expect(m.jobs).toHaveLength(1);
   expect(m.jobs[0]).toMatchObject({ places: [{ x: 1, z: 2 }] });
   // While they are read again the last ones may be wrong.
-  change({ placesReady: false });
+  change({ isRead: false });
   expect(result.current.busy).toBe(true);
   act(() => result.current.keep());
   expect(add).not.toHaveBeenCalled();

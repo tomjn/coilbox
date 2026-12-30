@@ -314,7 +314,7 @@ Edges run along the plates of Metal or at 45 degrees to them. A deck is at least
 - Ground that is not metal stays as it is, and so do terrain tiles. The metal beside it comes to it in one slope, 256 elmos wide. A start or a metal spot on that slope does not stand flat, and the panel counts it.
 - A picture of your own does not count as metal, whatever it shows. Metal that only a ramp or a path has does not count either.
 
-Add ramps puts [ramps](#ramps) between the decks, so that tanks can drive from each deck to the others. It uses as few as it can, and a deck of 768 by 768 elmos or more gets a second way up where there is room.
+Add ramps puts [ramps](#ramps) between the decks, so that tanks can drive from deck to deck where there is room for one. It uses as few as it can. A deck as large as 36 cells of 128 by 128 elmos, whatever its shape, gets a second way up where there is room.
 
 - A ramp goes straight up a wall and is 192 elmos wide, or 160 where there is no room for more. Its sides slope as the walls do. It stands in front of the wall, and is cut into the deck only where nothing else fits. The largest units can get stuck in such a slot.
 - It needs a straight piece of wall, with 64 elmos more on each side of it. A deck that is too high for a ramp from the ground can get one from a lower deck.

@@ -17,7 +17,9 @@ import { forgetBrushShapes } from "../../useBrushShapes";
 import { BrushShapeFields } from "./BrushShapeFields";
 import { useSculptToolState } from "./useSculptToolState";
 
-vi.mock("../../useClimb", () => ({ useClimb: () => 22 }));
+vi.mock("../../useClimb", () => ({
+  useClimb: () => ({ climb: 22, isReading: false }),
+}));
 vi.mock("./useSculptBrush", () => ({ useSculptBrush: () => {} }));
 const commands = vi.hoisted(() => ({
   mcListBrushShapes: vi.fn(),
