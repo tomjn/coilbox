@@ -831,6 +831,12 @@ msgstr "{0, plural, other {规则生成 # 个物体}}"
 msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
 msgstr "{0, plural, other {# 个地图物体位于地图之外。}}"
 
+#. placeholder {0}: wrong.length
+#: src/mapconv/useWrongGround.ts
+#, fuzzy
+msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, other {# 个横向放置的地图物体阻挡了错误的地面，因为它们存储在地图文件中。Coilbox 无法用 Lua 放置它们：{why}。}}"
+
 #. placeholder {0}: lost.features
 #. placeholder {0}: scenery.features.length
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -60042,6 +60048,11 @@ msgstr "地图上有 {0} 个物体。超过 {1} 个时，对局会变慢。"
 msgid "The map has fewer than two start positions."
 msgstr "地图的出生点少于两个。"
 
+#: src/mapconv/turnedFeatures.ts
+#, fuzzy
+msgid "the map has its own {file}"
+msgstr "地图有自己的 {file}"
+
 #: src/scenario/pages/components/ShortcutsList.tsx
 #, fuzzy
 msgid "The map has its own keys for stepping through what is placed, moving it, turning it and deleting it. Focus the map and press <0>?</0> to hear them."
@@ -69991,6 +70002,11 @@ msgstr "已将归档写入 {archiveDir}，但重新扫描没有找到它。"
 #, fuzzy
 msgid "Wrote the features as Lua"
 msgstr "已将地图物体写入为 Lua"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Wrote the features that are turned sideways as Lua"
+msgstr "已将横向放置的地图物体写入为 Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

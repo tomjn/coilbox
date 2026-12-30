@@ -678,6 +678,11 @@ msgstr "{0, plural, one {# feature from the rules} other {# features from the ru
 msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
 msgstr "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
 
+#. placeholder {0}: wrong.length
+#: src/mapconv/useWrongGround.ts
+msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
+
 #. placeholder {0}: lost.features
 #. placeholder {0}: scenery.features.length
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -48726,6 +48731,10 @@ msgstr "The map has {0} features. A match gets slow above {1}."
 msgid "The map has fewer than two start positions."
 msgstr "The map has fewer than two start positions."
 
+#: src/mapconv/turnedFeatures.ts
+msgid "the map has its own {file}"
+msgstr "the map has its own {file}"
+
 #: src/scenario/pages/components/ShortcutsList.tsx
 msgid "The map has its own keys for stepping through what is placed, moving it, turning it and deleting it. Focus the map and press <0>?</0> to hear them."
 msgstr "The map has its own keys for stepping through what is placed, moving it, turning it and deleting it. Focus the map and press <0>?</0> to hear them."
@@ -56782,6 +56791,10 @@ msgstr "Wrote the archive to {archiveDir} but the rescan did not find it."
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote the features as Lua"
 msgstr "Wrote the features as Lua"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the features that are turned sideways as Lua"
+msgstr "Wrote the features that are turned sideways as Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote the map options"

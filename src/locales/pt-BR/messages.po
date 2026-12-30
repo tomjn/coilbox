@@ -831,6 +831,12 @@ msgstr "{0, plural, one {# objeto das regras} other {# objetos das regras}}"
 msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
 msgstr "{0, plural, one {# objeto do mapa está fora do mapa.} other {# objetos do mapa estão fora do mapa.}}"
 
+#. placeholder {0}: wrong.length
+#: src/mapconv/useWrongGround.ts
+#, fuzzy
+msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, one {# objeto do mapa virado de lado bloqueia o terreno errado, porque está no arquivo do mapa. O Coilbox não pode colocá-lo com Lua: {why}.} other {# objetos do mapa virados de lado bloqueiam o terreno errado, porque estão no arquivo do mapa. O Coilbox não pode colocá-los com Lua: {why}.}}"
+
 #. placeholder {0}: lost.features
 #. placeholder {0}: scenery.features.length
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -60042,6 +60048,11 @@ msgstr "O mapa tem {0} objetos. Acima de {1}, uma partida fica lenta."
 msgid "The map has fewer than two start positions."
 msgstr "O mapa tem menos de duas posições iniciais."
 
+#: src/mapconv/turnedFeatures.ts
+#, fuzzy
+msgid "the map has its own {file}"
+msgstr "o mapa tem o próprio {file}"
+
 #: src/scenario/pages/components/ShortcutsList.tsx
 #, fuzzy
 msgid "The map has its own keys for stepping through what is placed, moving it, turning it and deleting it. Focus the map and press <0>?</0> to hear them."
@@ -69991,6 +70002,11 @@ msgstr "O arquivo compactado foi gravado em {archiveDir}, mas a nova verificaç�
 #, fuzzy
 msgid "Wrote the features as Lua"
 msgstr "Objetos do mapa gravados como Lua"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Wrote the features that are turned sideways as Lua"
+msgstr "Objetos do mapa virados de lado gravados como Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
