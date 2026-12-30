@@ -43,6 +43,7 @@ export function useSculptToolState({
   tiles,
   madeOf,
   places = NO_PLACES,
+  placesReady = true,
   paint,
   materials,
   active,
@@ -64,6 +65,8 @@ export function useSculptToolState({
   madeOf: LaidMaterials;
   /** The starts and the metal spots, which stay flat on a deck. */
   places?: readonly MapPoint[];
+  /** Whether both have been read. */
+  placesReady?: boolean;
   paint: Omit<PaintAsWell, "only" | "pictures">;
   materials: Pick<MaterialsState, "brush" | "brushError" | "pictures">;
 }): SculptToolState {
@@ -98,10 +101,12 @@ export function useSculptToolState({
     ...{ symmetry: view.symmetry, add: sculpted.add },
   };
   const decks = useDecks({
-    ...{ ...whole, places, on: isOpen && chosen === "decks" },
+    ...{ ...whole, places, placesReady, on: isOpen && chosen === "decks" },
   });
-  // It goes from the list with the last metal of the map.
-  const way = chosen === "decks" && !decks.canHave ? "raise" : chosen;
+  // It goes from the list with the last metal of the map, and does not come back with the next.
+  const isGone = chosen === "decks" && !decks.canHave;
+  if (isGone) setWay("raise");
+  const way = isGone ? "raise" : chosen;
   const { weathering, onWeathered, ...weather } = useWeather({
     on: isOpen && way === "weather",
     ...{ ...whole, strength: wholeStrength },

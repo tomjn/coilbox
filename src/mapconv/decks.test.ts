@@ -331,6 +331,7 @@ describe("what is not metal", () => {
       squares.fill(0, row * across, row * across + 8);
     const tiles = { across, down, squares } as unknown as SquareOwners;
     const { moves } = decks(jobOf(ROUGH, { tiles }));
+    // Each of them is 8 heights along a side.
     for (let z = 0; z <= 64; z++)
       for (let x = 0; x <= 64; x++) expect(movedAt(moves, x, z)).toBe(0);
     expect(moves.some((move) => move !== 0)).toBe(true);
@@ -545,6 +546,32 @@ test("a small pit in the floor of a lake is filled, and a large one stays", () =
   };
   expect(floor(256)).toBeCloseTo(floor(0), 1);
   expect(floor(512)).toBeCloseTo(floor(0) - FIRST_STEP, 1);
+});
+
+describe("low land", () => {
+  const middle = (map: Heights, more?: Partial<DecksJob>) =>
+    elmos(built(map, more))[128 * SIDE + 128];
+
+  test("a map without water stays as low as it is", () => {
+    const dry = mapOf(() => 5, SIDE, 0, 500);
+    expect(middle(dry)).toBeCloseTo(5, 1);
+    expect(middle(dry, { step: 1000 })).toBeCloseTo(5, 1);
+    expect(middle(mapOf(() => 0, SIDE, 0, 500))).toBe(0);
+    // It would be a shore on a map that can have water.
+    expect(middle(mapOf(() => 5))).toBeGreaterThan(FIRST_STEP / 4 - 1);
+  });
+
+  test("the next deck is a whole step above a plain that rises", () => {
+    const wide = hill(1024, 1024, 900, 190);
+    const map = mapOf((x, z) => 5 + wide(x, z));
+    const ground = elmos(built(map));
+    const plain = ground[SIDE - 1];
+    const second = [...ground].filter(
+      (height) => Math.abs(height - plain - FIRST_STEP) < NEAR,
+    );
+    expect(plain).toBeGreaterThan(20);
+    expect(second.length).toBeGreaterThan(1000);
+  });
 });
 
 test("it says when most of the water is gone", () => {

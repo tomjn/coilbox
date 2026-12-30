@@ -47,6 +47,7 @@ const mount = (more: object = {}) => {
   const add = vi.fn((_: StrokeMoves) => {});
   let last = {
     ...{ on: true, heights: FIRST, materials: METAL, materialsReady: true },
+    placesReady: true,
     ...{ symmetry: "none" as Symmetry, places: [] as MapPoint[], ...more },
   };
   const hook = renderHook(
@@ -100,6 +101,23 @@ it("shows the last one while another angle is worked out, and does not keep it",
   expect(add).not.toHaveBeenCalled();
   await waitFor(() => expect(result.current.busy).toBe(false));
   expect(m.jobs[1]).toMatchObject({ angle: 30 });
+});
+
+it("waits until the starts and the metal spots have been read", async () => {
+  const { result, change, shown, add } = mount({ placesReady: false });
+  act(() => result.current.show());
+  expect(result.current).toMatchObject({ asked: true, busy: true });
+  await new Promise((done) => setTimeout(done, 20));
+  expect(m.jobs).toHaveLength(0);
+  change({ placesReady: true, places: [{ x: 1, z: 2 }] });
+  await shown();
+  expect(m.jobs).toHaveLength(1);
+  expect(m.jobs[0]).toMatchObject({ places: [{ x: 1, z: 2 }] });
+  // While they are read again the last ones may be wrong.
+  change({ placesReady: false });
+  expect(result.current.busy).toBe(true);
+  act(() => result.current.keep());
+  expect(add).not.toHaveBeenCalled();
 });
 
 it("holds the step and the angle to what makes sense", () => {

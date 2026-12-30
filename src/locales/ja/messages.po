@@ -23097,7 +23097,7 @@ msgstr "デッキ"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks lie along the map, and this symmetry is at an angle to it."
-msgstr "デッキはマップの辺に沿いますが、この対称は斜めです。"
+msgstr "デッキはマップの辺に平行ですが、この対称は斜めです。"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

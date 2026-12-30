@@ -30,7 +30,7 @@ import {
   changeRule,
   coverOf,
   coverWith,
-  isFormerMetal,
+  isFormer,
   isMaterialKind,
   listedMaterial,
   type MaterialChange,
@@ -72,7 +72,7 @@ export interface MaterialsState {
   error: string | null;
   /** Asks for a picture and puts it in the list. Answers its id, or null for none. */
   add: () => Promise<string | null>;
-  /** These take the id of a material in the list or the kind of one of coilbox's own. A Metal
+  /** These take the id of a material in the list or the kind of one of coilbox's own. A metal
    *  from before that is not on the map comes back as the one of today. One that is on the map
    *  stays as it is, so that a stroke does not change ground elsewhere. A Look changes it. */
   cover: (id: string | null) => void;
@@ -81,8 +81,8 @@ export interface MaterialsState {
   rule: (name: RuleName, by: Partial<AutoGround[RuleName]>) => void;
   /** Changes the document with a material, which `next` puts to use. */
   use: (id: string, next: (doc: MapDoc, material: Material) => MapDoc) => void;
-  /** Copies those of coilbox's own that the project has not, and the Metal of today for a
-   *  project with the one from before. When it has them all, `then` gets the copies by kind and
+  /** Copies those of coilbox's own that the project has not, and the metals of today for a
+   *  project with those from before. When it has them all, `then` gets the copies by kind and
    *  the document as it is by then. If one cannot be copied nothing is done, and `copyError`
    *  says why. */
   withKinds: (
@@ -95,10 +95,10 @@ export interface MaterialsState {
   remove: (id: string, instead?: string) => void;
 }
 
-/** The project's copies that the document does not name yet, by their ids. */
+/** The pictures of coilbox's own that were copied before the document names them. */
 interface Copies {
   folder: string;
-  made: ReadonlyMap<string, Material>;
+  made: ReadonlyMap<MaterialKind, string>;
 }
 const NO_COPIES: Copies["made"] = new Map();
 
@@ -166,19 +166,30 @@ export function useMaterials({
   );
   const { materials, strokes, autoGround, landforms } = doc;
   const [copies, setCopies] = useState<Copies>({ folder, made: new Map() });
-  const known = copies.folder === folder ? copies.made : NO_COPIES;
+  const copied = copies.folder === folder ? copies.made : NO_COPIES;
+  // Of the document as it is now, which Undo may have taken back since the copy was made.
+  const known = useMemo(
+    () =>
+      new Map<string, Material>(
+        [...copied].map(([kind, picture]) => [
+          kind,
+          newMaterial(doc, kind, picture),
+        ]),
+      ),
+    [copied, doc],
+  );
   const find = (id: string): Material | undefined =>
     listedMaterial(doc, id) ?? known.get(id);
   const own = brush === null ? undefined : find(brush);
+  const ownPath = own?.picture;
   const paths = useMemo(
     () => [
-      ...new Set(
-        [...(materials?.list ?? []), ...(own ? [own] : [])].map(
-          ({ picture }) => picture,
-        ),
-      ),
+      ...new Set([
+        ...(materials?.list ?? []).map(({ picture }) => picture),
+        ...(ownPath === undefined ? [] : [ownPath]),
+      ]),
     ],
-    [materials, own],
+    [materials, ownPath],
   );
   const pictures = useReadPictures({
     ...{ folder, paths, revision },
@@ -335,12 +346,11 @@ export function useMaterials({
     copy({ builtIn: brush }).then(
       (picture) => {
         if (!live) return;
-        const made = newMaterial(latest.current.doc, brush, picture);
         setCopies((last) => ({
           folder,
           made: new Map(last.folder === folder ? last.made : []).set(
             brush,
-            made,
+            picture,
           ),
         }));
       },
@@ -379,9 +389,7 @@ export function useMaterials({
     const made = new Map(
       kinds.flatMap((kind) => {
         const own = materialsOf(doc).find(({ id }) => id === kind);
-        return own && !isFormerMetal(own)
-          ? [[kind as string, own] as const]
-          : [];
+        return own && !isFormer(own) ? [[kind as string, own] as const] : [];
       }),
     );
     if (made.size === kinds.length) {

@@ -23097,7 +23097,7 @@ msgstr "Piattaforme"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks lie along the map, and this symmetry is at an angle to it."
-msgstr "Le piattaforme seguono i lati della mappa e questa simmetria è inclinata."
+msgstr "Le piattaforme sono parallele ai lati della mappa e questa simmetria è inclinata."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

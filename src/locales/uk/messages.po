@@ -23086,23 +23086,23 @@ msgstr "Висота палуби"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks"
-msgstr "Палуби"
+msgstr "Платформи"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgctxt "the ground"
 msgid "Decks"
-msgstr "Палуби"
+msgstr "Платформи"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks lie along the map, and this symmetry is at an angle to it."
-msgstr "Палуби йдуть уздовж мапи, а ця симетрія лежить під кутом до неї."
+msgstr "Платформи йдуть уздовж мапи, а ця симетрія лежить під кутом до неї."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Decks preview"
-msgstr "Попередній перегляд палуб"
+msgstr "Попередній перегляд платформ"
 
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
@@ -40275,7 +40275,7 @@ msgstr "Без батьківської (верхній рівень)"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "No part of the metal is wide enough for a deck."
-msgstr "Жодна частина металу не досить широка для палуби."
+msgstr "Жодна частина металу не досить широка для платформи."
 
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -65408,7 +65408,7 @@ msgstr "Повернути вибрані плитки"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Turn the whole map into decks"
-msgstr "Перетворити всю мапу на палуби"
+msgstr "Перетворити всю мапу на платформи"
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy

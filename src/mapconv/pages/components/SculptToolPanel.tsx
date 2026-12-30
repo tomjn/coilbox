@@ -92,7 +92,7 @@ function DecksFields() {
         size="sm"
         variant="outline"
         className="h-7 px-2"
-        disabled={isOff || decks.asked}
+        disabled={isOff || decks.asked || decks.isHeld}
         onClick={decks.show}
       >
         {decks.busy && <Loader2 className="motion-safe:animate-spin" />}

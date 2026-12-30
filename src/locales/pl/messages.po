@@ -23086,23 +23086,23 @@ msgstr "Wysokość pokładu"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks"
-msgstr "Pokłady"
+msgstr "Platformy"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgctxt "the ground"
 msgid "Decks"
-msgstr "Pokłady"
+msgstr "Platformy"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks lie along the map, and this symmetry is at an angle to it."
-msgstr "Pokłady biegną wzdłuż mapy, a ta symetria leży do niej pod kątem."
+msgstr "Platformy biegną wzdłuż mapy, a ta symetria leży do niej pod kątem."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Decks preview"
-msgstr "Podgląd pokładów"
+msgstr "Podgląd platform"
 
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
@@ -40275,7 +40275,7 @@ msgstr "Bez rodzica (najwyższy poziom)"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "No part of the metal is wide enough for a deck."
-msgstr "Żadna część metalu nie jest dość szeroka na pokład."
+msgstr "Żadna część metalu nie jest dość szeroka na platformę."
 
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -65408,7 +65408,7 @@ msgstr "Obróć zaznaczone kafelki"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Turn the whole map into decks"
-msgstr "Zamień całą mapę w pokłady"
+msgstr "Zamień całą mapę w platformy"
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy

@@ -70,6 +70,7 @@ export function useDecks({
   materials: ground,
   materialsReady,
   places: allPlaces,
+  placesReady,
   add,
 }: {
   /** Whether Decks is chosen and the ground can be sculpted. */
@@ -85,6 +86,8 @@ export function useDecks({
   materialsReady: boolean;
   /** The starts and the metal spots. */
   places: readonly MapPoint[];
+  /** Whether both have been read. The decks wait for that. */
+  placesReady: boolean;
   add: (moves: StrokeMoves) => void;
 }): DecksState {
   const [step, setStep] = useState(FIRST_STEP);
@@ -124,11 +127,11 @@ export function useDecks({
     if (!canAsk) setAskedOf(null);
   }, [canAsk]);
   const isExact = made !== null && made.of === bare && made.setting === setting;
-  const needed = asked && !isExact;
+  const needed = asked && !(isExact && placesReady);
   // The first is worked out at once, and the next when the author has stopped typing.
   const isNext = made !== null && made.of === bare;
   useEffect(() => {
-    if (!needed || !bare || !setting) return;
+    if (!needed || !placesReady || !bare || !setting) return;
     const abort = new AbortController();
     const start = () =>
       decksOffThread({ heights: sentHeights(bare), ...setting }, abort.signal)
@@ -147,7 +150,7 @@ export function useDecks({
       clearTimeout(timer);
       abort.abort();
     };
-  }, [needed, bare, setting, isNext]);
+  }, [needed, placesReady, bare, setting, isNext]);
 
   const shown = asked && made?.of === bare && !made.isHeld ? made : null;
   const moves = shown?.moves ?? null;
@@ -163,7 +166,7 @@ export function useDecks({
   const cancel = useCallback(() => setAskedOf(null), []);
   const keep = () => {
     // Not the last one while another step or angle is worked out.
-    if (!moves || !under || !isExact) return;
+    if (!moves || !under || needed) return;
     setAskedOf(null);
     add(squaresWith(moves, under));
   };

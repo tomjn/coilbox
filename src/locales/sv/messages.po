@@ -23086,23 +23086,23 @@ msgstr "Däckshöjd"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks"
-msgstr "Däck"
+msgstr "Plattformar"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgctxt "the ground"
 msgid "Decks"
-msgstr "Däck"
+msgstr "Plattformar"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks lie along the map, and this symmetry is at an angle to it."
-msgstr "Däck följer kartans sidor, och den här symmetrin ligger på snedden."
+msgstr "Plattformar ligger parallellt med kartans sidor, och den här symmetrin ligger på snedden."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Decks preview"
-msgstr "Förhandsvisning av däck"
+msgstr "Förhandsvisning av plattformar"
 
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
@@ -40275,7 +40275,7 @@ msgstr "Ingen förälder (översta nivån)"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "No part of the metal is wide enough for a deck."
-msgstr "Ingen del av metallen är bred nog för ett däck."
+msgstr "Ingen del av metallen är bred nog för en plattform."
 
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -65408,7 +65408,7 @@ msgstr "Vrid de markerade plattorna"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Turn the whole map into decks"
-msgstr "Gör hela kartan till däck"
+msgstr "Gör hela kartan till plattformar"
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy

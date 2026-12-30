@@ -423,11 +423,12 @@ fn sanitize_rel(reference: &str) -> Option<PathBuf> {
 /// `mapinfo.lua`) and return it as a raw-bytes `data:` URL for the 3D preview's
 /// sky. Locates `mapinfo.lua` near `path` (same search as `mc_read_mapinfo`), reads
 /// its skybox reference, resolves the referenced file within the map directory, and
-/// base64-wraps it. Returns `{ dataUrl }` — `dataUrl` is null when the map declares
+/// base64-wraps it. Returns `{ dataUrl, name }`, where `name` is the reference as
+/// written. Both are null when the map declares
 /// no skybox or the file is missing/oversized, so the preview keeps its flat sky.
 #[tauri::command]
 async fn mc_read_skybox(path: String) -> CliResult {
-    let result = tauri::async_runtime::spawn_blocking(move || -> Option<String> {
+    let result = tauri::async_runtime::spawn_blocking(move || -> Option<(String, String)> {
         let p = PathBuf::from(&path);
         let base = if p.is_dir() {
             p.clone()
@@ -448,7 +449,8 @@ async fn mc_read_skybox(path: String) -> CliResult {
                 break;
             }
         }
-        let rel = sanitize_rel(&reference?)?;
+        let name = reference?;
+        let rel = sanitize_rel(&name)?;
 
         // Resolve the referenced file relative to the mapinfo dir (then its
         // neighbours), read it, and wrap as a data URL.
@@ -466,10 +468,9 @@ async fn mc_read_skybox(path: String) -> CliResult {
             if let Ok(meta) = std::fs::metadata(&candidate) {
                 if meta.is_file() && meta.len() <= SKYBOX_MAX_BYTES {
                     if let Ok(bytes) = std::fs::read(&candidate) {
-                        return Some(format!(
-                            "data:application/octet-stream;base64,{}",
-                            base64_encode(&bytes)
-                        ));
+                        let bytes = base64_encode(&bytes);
+                        let url = format!("data:application/octet-stream;base64,{bytes}");
+                        return Some((name, url));
                     }
                 }
             }
@@ -478,7 +479,10 @@ async fn mc_read_skybox(path: String) -> CliResult {
     })
     .await;
     match result {
-        Ok(url) => CliResult::ok(json!({ "dataUrl": url })),
+        Ok(found) => {
+            let (name, url) = found.unzip();
+            CliResult::ok(json!({ "dataUrl": url, "name": name }))
+        }
         Err(e) => CliResult::err(format!("skybox task failed: {e}")),
     }
 }
@@ -1626,7 +1630,12 @@ fn prepare(
     minimap::check_lobby_pictures(&opts, cwd)?;
     // After the check above, which is about the author's own files.
     let opts = heightmap::apply(opts, height_convert, cwd)?;
-    shine::apply(&opts, tiles.as_ref(), cwd, cancel)?;
+    let over = shine::Over {
+        tiles: tiles.as_ref(),
+        patches: patches.as_ref(),
+        materials: materials.as_ref(),
+    };
+    shine::apply(&opts, over, cwd, cancel)?;
     let written = sidecar::compiled_files(&opts.out_suffix);
     project_files::clear_links(written.map(|name| cwd.join(name)))?;
     Ok(opts)

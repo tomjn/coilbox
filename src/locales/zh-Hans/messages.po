@@ -23097,7 +23097,7 @@ msgstr "平台"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks lie along the map, and this symmetry is at an angle to it."
-msgstr "平台沿地图的边排列，而此对称是斜的。"
+msgstr "平台与地图的边平行，而此对称是斜的。"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

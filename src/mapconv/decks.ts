@@ -213,10 +213,15 @@ function commonHeights(
     });
 }
 
+/** Whether none of a map can be under water. */
+const hasNoWater = ({ minHeight }: Pick<Heights, "minHeight">) =>
+  minHeight >= 0;
+
 /**
  * The levels where a deck at the height `common` stays as high as it is, and the others are whole
  * steps from it. None is close to the water, or the shore would run where the ground happens to
- * dip under it: land is a quarter of a step above it, and a basin half a step below.
+ * dip under it: land is a quarter of a step above it, and a basin half a step below. A map whose
+ * lowest height is not under the water has no shore, and nothing on it has to rise.
  */
 function levelsFrom(
   common: number,
@@ -229,9 +234,13 @@ function levelsFrom(
   );
   const straight = step / run;
   // A word is not as fine as a height, so what is just under a step counts as one.
-  const over = common - Math.floor((common + 0.5) / step) * step;
-  const lift = Math.max(0, Math.ceil((step / 4 - 0.5 - over) / straight));
-  const first = Math.min(high, over + lift * straight);
+  const rest = common - Math.floor((common + 0.5) / step) * step;
+  const lift = hasNoWater(heights)
+    ? 0
+    : Math.max(0, Math.ceil((step / 4 - 0.5 - rest) / straight));
+  const first = Math.min(high, rest + lift * straight);
+  // The others rise with the lowest one where that is the one to keep.
+  const over = common + 0.5 < step ? first : rest;
   // The slope from the lowest deck to the basin is whole samples wide too.
   const deep =
     Math.ceil((first + step / 2 - 0.5) / straight) * straight - first;
@@ -785,8 +794,9 @@ export function decks(job: DecksJob): Decks {
 
   const world = [(width - 1) * STEP, (height - 1) * STEP] as const;
   const copies = symmetryCopies(symmetry, ...world);
+  const isAllDry = hasNoWater(map);
   const places = job.places.flatMap((place) => {
-    const isDry = heightOn(map.words, map, place) > 0;
+    const isDry = isAllDry || heightOn(map.words, map, place) > 0;
     return [place, ...copies.map((copy) => copy.at(place))].map(({ x, z }) => ({
       x,
       z,
@@ -939,7 +949,7 @@ export function decks(job: DecksJob): Decks {
         for (let x = x0; x <= x1; x++) {
           const own = before[z * width + x];
           sum += Math.round(own * 1024);
-          if (own <= 0) wet++;
+          if (own <= 0 && !isAllDry) wet++;
         }
       const count = (SIDE + 1) * (SIDE + 1);
       means[cell] = sum / 1024 / count;
@@ -990,20 +1000,18 @@ export function decks(job: DecksJob): Decks {
   };
 
   let ground = before;
+  let words = map.words;
   if (!isDecks(before)) {
     const next = made();
     for (let at = 0; at < moves.length; at++)
       moves[at] = Math.round((next[at] - before[at]) * PER_ELMO);
     // As it is once this is kept.
-    ground = elmosOf({
-      ...map,
-      words: layChanges(map.words, moves, low, high),
-    });
+    words = layChanges(map.words, moves, low, high);
+    ground = elmosOf({ ...map, words });
   }
 
   const wet = (heights: Float64Array) =>
     heights.reduce((sum, own) => sum + (own <= 0 ? 1 : 0), 0);
-  const words = layChanges(map.words, moves, low, high);
   const isOff = ({ x, z, height: own }: Ramp["from"]) => {
     const word = heightOn(words, map, { x, z });
     return Math.abs(word - own) > APART;

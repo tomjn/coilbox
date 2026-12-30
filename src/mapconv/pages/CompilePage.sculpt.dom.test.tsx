@@ -927,7 +927,10 @@ describe("Turn the whole map into decks", () => {
   };
   const ask = async () => {
     fireEvent.click(panel().getByRole("button", ASK));
-    await screen.findByText("Decks preview");
+    // Cancel is there from the start, and Compile is not.
+    expect(screen.getByText("Decks preview")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Compile" })).toBeNull();
+    await waitFor(() => expect(button("Keep").disabled).toBe(false));
   };
 
   it("is there on a map with metal only", async () => {

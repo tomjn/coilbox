@@ -23097,7 +23097,7 @@ msgstr "Plateformes"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks lie along the map, and this symmetry is at an angle to it."
-msgstr "Les plateformes suivent les bords de la carte, et cette symétrie est en biais."
+msgstr "Les plateformes sont parallèles aux bords de la carte, et cette symétrie est en biais."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

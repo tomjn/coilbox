@@ -311,6 +311,9 @@ export interface Material {
   /** How many cells its picture has along each side. `materialCells.ts` picks one for each
    *  place, and works with 16 only. Absent for a picture that repeats whole. */
   cells?: number;
+  /** Whether the engine's sun gleams on it in a game, as on metal. Absent for one from before
+   *  materials could, which does not. */
+  shine?: boolean;
   /** Any field this version does not know. */
   [unknown: string]: unknown;
 }
@@ -924,6 +927,12 @@ function material(v: unknown, path: string): Material {
       DETAILS.find((detail) => detail === raw.detail) ??
       fail(`${path}.detail`, `one of ${DETAILS.join(", ")}`),
     ...numbers(raw, path, "cells"),
+    ...(raw.shine !== undefined && {
+      shine:
+        typeof raw.shine === "boolean"
+          ? raw.shine
+          : fail(`${path}.shine`, "true or false"),
+    }),
   };
 }
 

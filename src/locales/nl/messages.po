@@ -23086,23 +23086,23 @@ msgstr "Dekhoogte"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks"
-msgstr "Dekken"
+msgstr "Platforms"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgctxt "the ground"
 msgid "Decks"
-msgstr "Dekken"
+msgstr "Platforms"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks lie along the map, and this symmetry is at an angle to it."
-msgstr "Dekken lopen langs de kaart en deze symmetrie staat daar schuin op."
+msgstr "Platforms lopen langs de kaart en deze symmetrie staat daar schuin op."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Decks preview"
-msgstr "Voorbeeld van dekken"
+msgstr "Voorbeeld van platforms"
 
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
@@ -40275,7 +40275,7 @@ msgstr "Geen ouder (bovenste niveau)"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "No part of the metal is wide enough for a deck."
-msgstr "Geen deel van het metaal is breed genoeg voor een dek."
+msgstr "Geen deel van het metaal is breed genoeg voor een platform."
 
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -65408,7 +65408,7 @@ msgstr "De geselecteerde tegels draaien"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Turn the whole map into decks"
-msgstr "De hele kaart in dekken veranderen"
+msgstr "De hele kaart in platforms veranderen"
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy
