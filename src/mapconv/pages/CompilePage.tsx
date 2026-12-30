@@ -217,6 +217,7 @@ import {
   coverMaterials,
   coverOf,
   detailMaterials,
+  followsWalls,
   groundMaterials,
   laidMaterials,
   strokesOnto,
@@ -1181,6 +1182,7 @@ export default function CompilePage() {
     const materials = laidMaterials(mapDoc.doc).map((one) => ({
       ...one,
       name: materialName(one),
+      ...(followsWalls(one) && { turns: true }),
     }));
     if (!docFolder || (patches.length + landforms.length === 0 && !strokes))
       return undefined;

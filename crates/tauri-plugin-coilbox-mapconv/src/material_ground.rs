@@ -20,6 +20,7 @@ use crate::project::TOO_MANY_PIXELS;
 use crate::strokes::{self, Kind, Squares};
 use crate::tile_ground::height_of;
 use crate::vent_mark::inside;
+use crate::walls::{self, Walls};
 use crate::Cancel;
 
 /// The rows of pixels that are drawn before the next squares are read. A square is as high.
@@ -54,6 +55,10 @@ pub struct Material {
     /// is the same either way.
     #[serde(default, skip_serializing)]
     pub shine: bool,
+    /// Whether it is turned to follow a wall, as [`Walls`] has it. The page says so for Ribbed
+    /// metal.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub turns: bool,
 }
 
 /// A kind of ground detail, in the order of the channels of a splat distribution, or none.
@@ -135,7 +140,7 @@ impl Material {
             picture.into_rgb8(),
             self.tile_size,
             self.angle,
-            self.cells.is_some(),
+            (self.cells.is_some(), self.turns),
         ))
     }
 }
@@ -161,17 +166,20 @@ pub(crate) struct Pattern {
     size: (f64, f64),
     /// Whether it is a grid of cells, one of which shows at each place, and does not repeat.
     has_cells: bool,
-    sin: f64,
-    cos: f64,
+    turn: Turn,
+    /// How it is turned on a slanted wall, where it follows those.
+    on_slanted: Option<Turn>,
 }
 
+/// The sine and the cosine of how far a picture is turned.
+type Turn = (f64, f64);
+
 impl Pattern {
-    fn new(pixels: RgbImage, tile_size: f64, angle: f64, has_cells: bool) -> Self {
+    fn new(pixels: RgbImage, tile_size: f64, angle: f64, (has_cells, turns): (bool, bool)) -> Self {
         let (width, height) = pixels.dimensions();
         let size = (tile_size, tile_size * f64::from(height) / f64::from(width));
         let side = |pixels: u32, elmos: f64| f64::from(pixels).min(elmos.ceil()) as u32;
         let small = (side(width, size.0), side(height, size.1));
-        let (sin, cos) = sin_cos(angle);
         Self {
             pixels: if has_cells {
                 let own = width / CELLS;
@@ -188,16 +196,19 @@ impl Pattern {
             },
             size,
             has_cells,
-            sin,
-            cos,
+            turn: sin_cos(angle),
+            on_slanted: turns.then(|| sin_cos(angle + 45.0)),
         }
     }
 
-    /// The colour of the ground at a pixel of the whole map.
-    pub fn at(&self, x: u32, y: u32) -> [f64; 3] {
+    /// The colour of the ground at a pixel of the whole map, which has these `walls`.
+    pub fn at(&self, x: u32, y: u32, walls: Option<&Walls>) -> [f64; 3] {
         let (x, z) = (f64::from(x) + 0.5, f64::from(y) + 0.5);
-        let across = x * self.cos + z * self.sin;
-        let down = z * self.cos - x * self.sin;
+        let slanted = self.on_slanted.zip(walls);
+        let slanted = slanted.filter(|(_, walls)| walls.is_slanted(x, z));
+        let (sin, cos) = slanted.map_or(self.turn, |(turn, _)| turn);
+        let across = x * cos + z * sin;
+        let down = z * cos - x * sin;
         // The pixels on both sides of the place, and how far it is from the first.
         let ((west, east, across), (north, south, down)) = if self.has_cells {
             self.in_cell(across, down)
@@ -356,6 +367,11 @@ impl GroundMaterials {
         rules.map(|(on, material)| self.find(material.as_ref().filter(|_| on)))
     }
 
+    /// Whether what it draws goes by the heights of the map.
+    pub(crate) fn needs_heights(&self) -> bool {
+        self.has_rules() || self.laid().any(|material| material.turns)
+    }
+
     /// Whether a rule lays a material on the ground.
     pub(crate) fn has_rules(&self) -> bool {
         self.ruling().iter().any(Option::is_some)
@@ -404,7 +420,7 @@ impl GroundMaterials {
 
     /// Covers `ground`, which can be a part of the map, and lays the rules on it. `heights` are
     /// how far each sample of the finished map is above the water, and are only read where a
-    /// rule is on. A hole in the ground stays one.
+    /// rule is on or a material follows walls. A hole in the ground stays one.
     ///
     /// # Errors
     ///
@@ -426,6 +442,9 @@ impl GroundMaterials {
         let (left, top) = origin(ground);
         let (width, height) = ground.size;
         let mut rules = Rules::new(self, heights, ground.map, left..left + width)?;
+        let turns = self.laid().any(|material| material.turns);
+        let walls = turns.then(|| Walls::new(heights, ground.map)).flatten();
+        let walls = walls.as_ref();
         if cover.is_none() && rules.is_none() {
             return Ok(());
         }
@@ -454,7 +473,7 @@ impl GroundMaterials {
                                     continue;
                                 }
                                 let mut colour = match cover {
-                                    Some(cover) => cover.at(x, y),
+                                    Some(cover) => cover.at(x, y, walls),
                                     None => std::array::from_fn(|n| f64::from(pixel[n])),
                                 };
                                 if let Some(rules) = &rules {
@@ -463,7 +482,7 @@ impl GroundMaterials {
                                     for (amount, pattern) in amounts.iter().zip(patterns).rev() {
                                         let on = pattern.as_ref().filter(|_| *amount > 0.0);
                                         if let Some(pattern) = on {
-                                            let own = pattern.at(x, y);
+                                            let own = pattern.at(x, y, walls);
                                             for (under, own) in colour.iter_mut().zip(own) {
                                                 *under += (own - *under) * amount;
                                             }
@@ -485,7 +504,7 @@ impl GroundMaterials {
 /// The cover and the rules as the first layer on the ground.
 pub(crate) struct Covered<'a> {
     pub materials: &'a GroundMaterials,
-    /// Those of the finished map, which the rules go by. A cover alone needs none.
+    /// Those of the finished map, for [`GroundMaterials::needs_heights`].
     pub heights: Option<&'a MapHeights>,
 }
 
@@ -500,7 +519,13 @@ impl Layer for Covered<'_> {
             Ok::<_, String>(serde_json::json!([material, stamp.map(|(_, stamp)| stamp)]))
         };
         keys.all(&("materials", of(materials.covering())?))?;
-        let Some((rules, heights)) = materials.rules.as_ref().zip(*heights) else {
+        let Some(heights) = *heights else {
+            return Ok(());
+        };
+        if materials.laid().any(|material| material.turns) {
+            keys.heights(heights, walls::REACH)?;
+        }
+        let Some(rules) = &materials.rules else {
             return Ok(());
         };
         let ruling = materials.ruling().map(of);

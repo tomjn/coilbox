@@ -90,6 +90,7 @@ import {
   PAINT_CHUNK,
   PAINT_DEFINE,
   RULES_DEFINE,
+  WALLS_DEFINE,
 } from "../../materialShader";
 import { COPIES_NAME, WATER_NAME } from "../../minimapRender";
 import { clearOfFog } from "../../noFog";
@@ -1208,6 +1209,7 @@ export function MapPreview3D({
           value: null,
         };
         const cellLayer = { value: 0 };
+        const wallLayer = { value: 0 };
         const paintMap: { value: THREE.DataArrayTexture | null } = {
           value: null,
         };
@@ -1268,6 +1270,7 @@ export function MapPreview3D({
           shader.uniforms.coverLie = coverLie;
           shader.uniforms.materialMap = materialMap;
           shader.uniforms.cellLayer = cellLayer;
+          shader.uniforms.wallLayer = wallLayer;
           shader.uniforms.paintMap = paintMap;
           shader.uniforms.paintLayers = paintLayers;
           shader.uniforms.paintLies = paintLies;
@@ -2094,20 +2097,23 @@ float dntsMix = 0.0;
         };
         const setMaterials: Stage["setMaterials"] = (materials) => {
           if (cancelled) return;
-          const { cover, paint, rules, cells } = materials ?? {
-            ...{ cover: null, paint: null, rules: null, cells: null },
+          const { cover, paint, rules, cells, walls } = materials ?? {
+            ...{ cover: null, paint: null, rules: null },
+            ...{ cells: null, walls: null },
           };
           const {
             [COVER_DEFINE]: covers,
             [PAINT_DEFINE]: paints,
             [RULES_DEFINE]: ruled,
             [CELLS_DEFINE]: celled,
+            [WALLS_DEFINE]: walled,
             ...others
           } = material.defines ?? {};
           if (
             (covers === undefined) !== (cover === null) ||
             (ruled === undefined) !== (rules === null) ||
             (celled === undefined) !== (cells === null) ||
+            (walled === undefined) !== (walls === null) ||
             paints !== paint?.layers
           ) {
             material.defines = {
@@ -2116,11 +2122,13 @@ float dntsMix = 0.0;
               ...(paint && { [PAINT_DEFINE]: paint.layers }),
               ...(rules && { [RULES_DEFINE]: "" }),
               ...(cells !== null && { [CELLS_DEFINE]: "" }),
+              ...(walls !== null && { [WALLS_DEFINE]: "" }),
             };
             material.needsUpdate = true;
           }
           materialMap.value = materials?.map ?? null;
           cellLayer.value = cells ?? 0;
+          wallLayer.value = walls ?? 0;
           if (cover) {
             coverLayer.value = cover.layer;
             coverLie.value = cover.lie;
