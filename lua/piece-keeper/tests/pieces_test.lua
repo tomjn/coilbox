@@ -147,6 +147,7 @@ local function newWorld(rows)
 	function world.load(path)
 		local globals = {
 			ipairs = ipairs,
+			math = math,
 			pairs = pairs,
 			tostring = tostring,
 			gadgetHandler = {
@@ -288,6 +289,36 @@ do
 	check("a post that came back is still looked after", world.features[world.all(POST)[1]].blocking, true)
 end
 
+-- A piece that a mission moved comes back where it was moved to.
+do
+	local world = furnished()
+	world.run(100)
+	local wall = world.features[world.wall]
+	wall.x, wall.y, wall.z, wall.heading = 500, 40, 616, -16384
+	world.run(200)
+	world.spring.DestroyFeature(world.wall)
+	world.run(202)
+	local back = world.features[world.all(WALL)[1]] or {}
+	check("a moved wall is back at its new x", back.x, 500)
+	check("at its new height", back.y, 40)
+	check("at its new z", back.z, 616)
+	check("with its new heading", back.heading, -16384)
+	check("and not in its old place too", #world.all(WALL), 1)
+end
+
+-- Pieces of one kind above each other.
+do
+	local world = furnished()
+	local above = world.spring.CreateFeature(WALL, 90.51, 60, 200, 8192)
+	world.run(100)
+	world.spring.DestroyFeature(world.wall)
+	world.run(102)
+	check("a wall comes back under another", #world.all(WALL), 2)
+	world.spring.DestroyFeature(above)
+	world.run(104)
+	check("and one over another", #world.all(WALL), 2)
+end
+
 -- The game puts the piece back itself.
 do
 	local world = furnished()
@@ -330,6 +361,37 @@ do
 	world.run(500)
 	check("three more for another wall", world.made, 7)
 	check("the log says nothing new", #world.echoed, 1)
+end
+
+-- The same with no height. The engine lifts it to the ground, which is at 10.
+do
+	local world = newWorld()
+	world.load(KEEPER)
+	world.spring.CreateFeature(WALL, 700, 10, 700, 0)
+	world.run(1)
+	world.spring.DestroyFeature(world.all(WALL)[1])
+	world.run(2)
+	world.spring.CreateFeature(WALL, 700, 0, 700, 0)
+	world.run(10)
+	check("no second wall when the game gives no height", #world.all(WALL), 1)
+end
+
+-- A game that deletes a piece and makes it again itself, over and over.
+do
+	local world = furnished()
+	world.run(100)
+	world.made = 0
+	world.game = function(frame)
+		local wall = world.all(WALL)[1]
+		if wall then
+			world.spring.DestroyFeature(wall)
+		else
+			world.spring.CreateFeature(WALL, 90.51, 12, 200, 8192)
+		end
+	end
+	world.run(400)
+	check("only the game makes it", world.made, 150)
+	check("and nothing is said", #world.echoed, 0)
 end
 
 -- Deleted again and again, but with time between.

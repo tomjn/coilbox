@@ -72,12 +72,19 @@ local function lose(piece)
 	end
 end
 
---- Whether the game, or a save it loaded, already put `piece` back.
+--- Whether the game, or a save it loaded, already put `piece` back. Another of
+--- its kind can stand above or below it.
 local function stands(piece)
 	local x, z = piece.x, piece.z
+	-- The engine lifts a new feature out of the ground only later in the frame.
+	local ground = Spring.GetGroundHeight(x, z)
+	local height = math.max(piece.y, ground)
 	for _, id in ipairs(Spring.GetFeaturesInRectangle(x - 1, z - 1, x + 1, z + 1)) do
 		if Spring.GetFeatureDefID(id) == piece.defID and Spring.GetFeatureHeading(id) == piece.heading then
-			return true
+			local _, y = Spring.GetFeaturePosition(id)
+			if math.abs(math.max(y, ground) - height) <= 1 then
+				return true
+			end
 		end
 	end
 	return false
