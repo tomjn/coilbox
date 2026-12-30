@@ -503,7 +503,10 @@ describe("shapes over each other", () => {
     );
     expect([at(grid, 5.5, 5.2), at(grid, 9.5, 9.2)]).toEqual([DROP, LAND]);
     const decks = chains.filter(({ runs }) => edgeKind(runs[0]) === "deck");
-    expect(decks.map(({ runs }) => runs[0].outer)).toEqual([DROP, LAND]);
+    expect(decks.map(({ runs }) => runs[0].outer)).toEqual([DROP]);
+    // The way out to land is open, and gets no rail.
+    const open = chains.filter(({ runs }) => edgeKind(runs[0]) === "open");
+    expect(open.map(({ runs }) => runs.length)).toEqual([4]);
     // Round a hole the floor is on the right, so it goes the other way.
     expect(placesOf(decks[0])).toHaveLength(4);
     expect(placesOf(decks[0])).toContain("6,4 4,4");
@@ -636,6 +639,67 @@ describe("doors", () => {
     expect(at(grid, 6.5, 7.2)).toBe(SOLID);
   });
 
+  it("opens an outer wall to the land outside", () => {
+    const wide = door({ from: "c2", at: 6 });
+    const { grid, chains } = lay(room1([wide]));
+    expect(grid.doors[0].trouble).toBeUndefined();
+    expect([6.5, 7.5].map((z) => at(grid, 6.5, z))).toEqual([FLOOR, FLOOR]);
+    expect(at(grid, 7.5, 6.5)).toBe(LAND);
+    const open = chains
+      .flatMap(({ runs }) => runs)
+      .filter((run) => edgeKind(run) === "open");
+    expect(open.map(({ from, to }) => [from, to].map(squares))).toEqual([
+      ["7,6", "7,8"],
+    ]);
+  });
+
+  it("opens nothing at the end of the map", () => {
+    const { grid } = lay(
+      box("a", [11, 4, 15, 10], {
+        ...inside,
+        doors: [door({ from: "c2", at: 6 })],
+      }),
+    );
+    expect(grid.doors[0].trouble).toBe("nowhere");
+    expect(at(grid, 15.5, 6.5)).toBe(SOLID);
+  });
+
+  it("is loose in a side that has no wall beside it", () => {
+    const east = door({ from: "c2", at: 6 });
+    const beside = lay(room1([east]), box("b", [6, 4, 12, 10]));
+    expect(beside.grid.doors[0].trouble).toBe("loose");
+    const { border: _, ...bare } = room1([east]);
+    expect(lay(bare).grid.doors[0].trouble).toBe("loose");
+    // The opening that a later door makes counts too.
+    const two = lay(
+      room1([
+        door({ from: "c2", at: 4 }),
+        door({ id: "e", from: "c2", at: 8 }),
+      ]),
+    );
+    expect(two.grid.doors.map(({ trouble }) => trouble)).toEqual([
+      "loose",
+      "loose",
+    ]);
+  });
+
+  it("stands at the end of a hall that leads to land", () => {
+    const passage = hall(
+      "h",
+      [
+        [2, 5],
+        [9, 5],
+      ],
+      { doors: [door({ at: 14 })] },
+    );
+    const walls = [
+      box("n", [2, 3, 10, 4], { is: "solid" }),
+      box("s", [2, 6, 10, 7], { is: "solid" }),
+    ];
+    const { grid } = lay(...walls, passage);
+    expect(grid.doors[0].trouble).toBeUndefined();
+  });
+
   it("opens a slanted wall, and goes up to one", () => {
     const { grid } = lay(
       box("s", [0, 0, 16, 16], { is: "solid" }),
@@ -763,13 +827,21 @@ describe("solid that is too thin to hide the ground in it", () => {
     expect(thinSolid(grid)).toEqual([]);
   });
 
-  it("is a slanted wall of one step, and not one of two", () => {
-    expect(LEAST_SOLID).toBeGreaterThan(STEP * Math.SQRT2);
-    expect(LEAST_SOLID).toBeLessThanOrEqual(2 * STEP * Math.SQRT2);
-    const thin = lay(solid, slanted("a", 4), slanted("b", 9)).grid;
-    expect(thinSolid(thin).length).toBeGreaterThan(0);
-    const thick = lay(solid, slanted("a", 4), slanted("b", 10)).grid;
-    expect(thinSolid(thick)).toEqual([]);
+  it("is not the thinnest slanted wall either", () => {
+    expect(LEAST_SOLID).toBeLessThanOrEqual(STEP * Math.SQRT2);
+    const { grid } = lay(solid, slanted("a", 4), slanted("b", 9));
+    expect(at(grid, 7.8, 7.3)).toBe(SOLID);
+    expect(thinSolid(grid)).toEqual([]);
+  });
+
+  it("is not a corner where a floor touches land or a drop", () => {
+    const { grid } = lay(
+      solid,
+      box("a", [3, 3, 5, 5]),
+      box("b", [5, 5, 7, 7], { is: "land" }),
+      box("c", [1, 5, 3, 7], { is: "drop" }),
+    );
+    expect(thinSolid(grid)).toEqual([]);
   });
 });
 
@@ -806,7 +878,7 @@ function edgesByHand({ across, down, state }: RoomGrid) {
 
 describe("random rooms over each other", () => {
   const size = { width: 24 * SQUARE, height: 20 * SQUARE };
-  const seeds = Array.from({ length: 300 }, (_, n) => n + 1);
+  const seeds = Array.from({ length: 1000 }, (_, n) => n + 1);
   const all = seeds.map((seed) => {
     const rooms = randomRooms(seed, size);
     const grid = roomGrid(rooms, size);
@@ -865,7 +937,7 @@ describe("random rooms over each other", () => {
           if (next) expect(next.from, `seed ${seed}`).toEqual(run.to);
         }
         if (closed) continue;
-        // An open chain ends where at least two others do.
+        // An open chain ends where another starts or ends.
         add(runs[0].from, 1);
         add(runs[runs.length - 1].to, 1);
       }
@@ -873,7 +945,7 @@ describe("random rooms over each other", () => {
         const [x, z] = place.split(",").map(Number);
         const isAtEnd = x === 0 || z === 0 || x === 24 || z === 20;
         if (!isAtEnd)
-          expect(count, `seed ${seed} at ${place}`).toBeGreaterThan(2);
+          expect(count, `seed ${seed} at ${place}`).toBeGreaterThan(1);
       }
     }
   });
@@ -902,19 +974,33 @@ describe("random rooms over each other", () => {
       }
   });
 
-  it("puts the ends of a door that is in order at solid, or on a deck's edge", () => {
-    let count = 0;
+  it("has something at both ends of a door in order, and not of a loose one", () => {
+    const counts = { order: 0, loose: 0 };
     for (const { seed, grid } of all)
-      for (const { from, to, trouble } of grid.doors) {
-        if (trouble) continue;
-        count++;
-        const x = (from.x + to.x) / 2;
-        const z = (from.z + to.z) / 2;
-        const around = [-6, 6].flatMap((u) =>
-          [-3, 3].map((v) => stateAt(grid, { x: x + u, z: z + v })),
-        );
-        expect(around, `seed ${seed}`).toEqual([FLOOR, FLOOR, FLOOR, FLOOR]);
+      for (const { id, from, to, trouble } of grid.doors) {
+        if (trouble && trouble !== "loose") continue;
+        counts[trouble ?? "order"]++;
+        const long = Math.hypot(to.x - from.x, to.z - from.z);
+        /** Whether all is floor or land round an end, past the line of the door. */
+        const isFree = (end: MapPoint, other: MapPoint) => {
+          const on = {
+            x: (end.x - other.x) / long,
+            z: (end.z - other.z) / long,
+          };
+          return Array.from({ length: 32 }, (_, n) => {
+            const angle = ((n + 0.5) / 32) * 2 * Math.PI;
+            return { x: Math.cos(angle), z: Math.sin(angle) };
+          })
+            .filter(({ x, z }) => x * on.x + z * on.z > 0.05)
+            .every(({ x, z }) =>
+              [FLOOR, LAND].includes(
+                stateAt(grid, { x: end.x + x * 6, z: end.z + z * 6 }),
+              ),
+            );
+        };
+        const isLoose = isFree(from, to) || isFree(to, from);
+        expect(isLoose, `seed ${seed}, door ${id}`).toBe(trouble === "loose");
       }
-    expect(count).toBeGreaterThan(20);
+    expect(Math.min(...Object.values(counts))).toBeGreaterThan(100);
   });
 });

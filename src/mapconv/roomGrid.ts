@@ -36,19 +36,19 @@ export const END = 4;
 export const WALL_TOP = 57;
 
 /**
- * The least of solid between two floors, in elmos. The ground inside a wall slopes from 5 to 13
- * elmos behind its line, and the top has to be flat for 24 elmos or units see through it. The
- * thinnest straight wall of the grid is 64 thick. The thinnest slanted one is 45.25, which is too
- * thin: {@link thinSolid} finds those.
+ * The least of solid between two floors, in elmos. The ground inside a wall is at its full height
+ * from 11 elmos behind its line, and the thinnest slanted wall of the grid, 45.25 elmos, then has
+ * a top wide enough to stop sight and shots. The thinnest straight wall is 64. Only where two
+ * floors touch at a corner is there less, and {@link thinSolid} finds those places.
  */
-export const LEAST_SOLID = 13 + 24 + 13;
+export const LEAST_SOLID = 45;
 
 export type DoorTrouble =
-  /** Nothing to go to is behind it. */
+  /** A drop or the end of the map is behind it, or something stands in it. */
   | "nowhere"
   /** Its frame is wider than its side, its hall or the opening behind it. */
   | "short"
-  /** There is floor beside its frame, so one can walk round it. */
+  /** There is floor or land beside its frame, so one can walk round it. */
   | "loose";
 
 /** A door where it stands. */
@@ -346,8 +346,11 @@ function quartersOf(
   });
 }
 
-/** Opens the solid behind a door in a side of a room. Gives false where nothing to go to is
- *  behind it, and then opens nothing. */
+/** Whether one can walk there: on a floor, or on the land outside. */
+const isWalkable = (state: number) => state === FLOOR || state === LAND;
+
+/** Opens the solid behind a door in a side of a room, up to a floor or the land outside. Gives
+ *  false where a drop or the end of the map comes first, and then opens nothing. */
 function openedAt(
   grid: RoomGrid,
   row: (n: number) => number[],
@@ -360,11 +363,9 @@ function openedAt(
   for (let depth = 0; ; depth++) {
     const quarters = row(depth);
     const walls = quarters.filter((n) => is(n) === SOLID);
-    const isClear =
-      walls.length === 0 && quarters.every((n) => is(n) === FLOOR);
-    if (isClear) break;
-    const other = quarters.some((n) => is(n) !== SOLID && is(n) !== FLOOR);
-    // Past the first floor it goes on only through a slanted wall, of which each row has less.
+    if (quarters.every((n) => isWalkable(is(n)))) break;
+    const other = quarters.some((n) => is(n) !== SOLID && !isWalkable(is(n)));
+    // Past the first place to walk on it goes on only through a slanted wall, of which each row has less.
     if (met !== null && (other || walls.length >= last)) {
       solid.length = met;
       break;
@@ -380,6 +381,7 @@ function openedAt(
 
 /** Puts the doors in their places and opens the solid behind those in the sides of rooms. */
 function placeDoors(grid: RoomGrid, shapes: readonly RoomShape[]) {
+  const placed: (() => DoorPlace)[] = [];
   for (const [n, shape] of shapes.entries()) {
     if ((!isRoom(shape) && !isHall(shape)) || !shape.doors?.length) continue;
     const sides = doorSides(shape);
@@ -389,13 +391,34 @@ function placeDoors(grid: RoomGrid, shapes: readonly RoomShape[]) {
         grid.lostDoors.push(door.id);
         continue;
       }
-      const placed = isHall(shape)
-        ? acrossHall(grid, side, door, shape.width)
+      const place = isHall(shape)
+        ? () => acrossHall(grid, side, door, shape.width)
         : inSide(grid, side, door, n, signedArea(shape.corners) > 0);
-      grid.doors.push({ shape: shape.id, ...placed });
+      placed.push(() => ({ shape: shape.id, ...place() }));
     }
   }
+  // An opening can be beside a door that is before it in the list, so all are made first.
+  grid.doors = placed.map((place) => place());
 }
+
+/** Whether one can walk round the end of a door: all is floor or land there, from the one side of
+ *  the door to the other. `on` is the way in which the door would go on. */
+const isLoose = (grid: RoomGrid, end: MapPoint, on: MapPoint) => {
+  const aside = leftOf(on);
+  return [
+    [4, 8],
+    [8, 4],
+    [8, -4],
+    [4, -8],
+  ].every(([far, by]) =>
+    isWalkable(
+      stateAt(grid, {
+        x: end.x + on.x * far + aside.x * by,
+        z: end.z + on.z * far + aside.z * by,
+      }),
+    ),
+  );
+};
 
 function inSide(
   grid: RoomGrid,
@@ -403,7 +426,7 @@ function inSide(
   door: RoomDoor,
   shape: number,
   clockwise: boolean,
-) {
+): () => Omit<DoorPlace, "shape"> {
   const { at, fits } = heldAt(side, door.at, door.width);
   const half = passageWidth(door.width) / SQUARE;
   const left = leftOf(side.dir);
@@ -421,9 +444,17 @@ function inSide(
       grid.roofed[quarter] = 1;
       grid.shape[quarter] = shape;
     });
-  const isWhole = fits && row(0).every(isFloor);
   const ends = [placeOn(side, at - half), placeOn(side, at + half)];
-  return doorPlace(door, side, ends, leads ? !isWhole && "short" : "nowhere");
+  const back = leftOf(leftOf(side.dir));
+  return () => {
+    let trouble: DoorTrouble | false = false;
+    if (!leads) trouble = "nowhere";
+    else if (!fits || !row(0).every((n) => isWalkable(grid.state[n])))
+      trouble = "short";
+    else if (isLoose(grid, ends[0], back) || isLoose(grid, ends[1], side.dir))
+      trouble = "loose";
+    return doorPlace(door, side, ends, trouble);
+  };
 }
 
 function acrossHall(grid: RoomGrid, side: Side, door: RoomDoor, width: number) {
@@ -434,27 +465,28 @@ function acrossHall(grid: RoomGrid, side: Side, door: RoomDoor, width: number) {
     x: middle.x + left.x * by,
     z: middle.z + left.z * by,
   }));
-  /** What is beside a place, `out` elmos to the left and a bit along the hall. */
-  const beside = (at: MapPoint, out: number) =>
-    [8, -8].map((along) =>
+  const length = isSlanted(side.dir) ? width * Math.SQRT2 : width;
+  let trouble: DoorTrouble | false = false;
+  // What is before and behind it, from side to side in the middle of each step.
+  const free = Array.from({ length: width / STEP }, (_, n) => {
+    const out = (n + 0.5) * STEP - reach;
+    const both = [8, -8].map((along) =>
       stateAt(grid, {
-        x: at.x + left.x * out + side.dir.x * along,
-        z: at.z + left.z * out + side.dir.z * along,
+        x: middle.x + left.x * out + side.dir.x * along,
+        z: middle.z + left.z * out + side.dir.z * along,
       }),
     );
-  const length = isSlanted(side.dir) ? width * Math.SQRT2 : width;
-  const isFloor = (state: number) => state === FLOOR;
-  let trouble: DoorTrouble | false = false;
-  // From side to side, in the middle of each step.
-  const free = Array.from({ length: width / STEP }, (_, n) =>
-    beside(middle, (n + 0.5) * STEP - reach).every(isFloor),
-  );
+    return both.every(isWalkable) && both.includes(FLOOR);
+  });
   const half = free.length / 2;
   if (!free[Math.floor(half)] || !free[Math.ceil(half) - 1])
     trouble = "nowhere";
   else if (door.width + POSTS > length || !free.every(Boolean))
     trouble = "short";
-  else if ([4, -4].some((out, n) => beside(ends[n], out).every(isFloor)))
+  else if (
+    isLoose(grid, ends[0], left) ||
+    isLoose(grid, ends[1], leftOf(leftOf(left)))
+  )
     trouble = "loose";
   return doorPlace(door, side, ends, trouble);
 }
@@ -552,14 +584,16 @@ export interface Chain {
 
 /**
  * What an edge is. A wall is between floor and solid. A deck edge is where a floor ends over a
- * drop, at land, or at the end of the map: `outer` says which. A hull is the outside of solid, and
- * a cliff is between a drop and land.
+ * drop or at the end of the map, and something has to stand there that holds. Where a floor meets
+ * land the edge is open, because that is the way out. A hull is the outside of solid, and a cliff
+ * is between a drop and land.
  */
 export function edgeKind({
   inner,
   outer,
-}: Pick<Run, "inner" | "outer">): "wall" | "deck" | "hull" | "cliff" {
-  if (inner === FLOOR) return outer === SOLID ? "wall" : "deck";
+}: Pick<Run, "inner" | "outer">): "wall" | "deck" | "open" | "hull" | "cliff" {
+  if (inner === FLOOR && outer === SOLID) return "wall";
+  if (inner === FLOOR) return outer === LAND ? "open" : "deck";
   return inner === SOLID ? "hull" : "cliff";
 }
 
@@ -761,44 +795,25 @@ export function roomRuns(
   return chains;
 }
 
-/**
- * The middles of places where solid is thinner than {@link LEAST_SOLID}: a slanted wall that is
- * one step thick, and a corner that two parts of floor, drop or land have in common.
- */
+/** The corners where two floors touch, with solid between them on both sides. A unit can see
+ *  through there. */
 export function thinSolid(grid: RoomGrid): MapPoint[] {
   const found: MapPoint[] = [];
-  const isSolid = (n: number) => n >= 0 && grid.state[n] === SOLID;
-  for (let n = 0; n < grid.state.length; n++) {
-    const q = n & 3;
-    // Two quarters across the south or the east side of a square, as seen from one of them.
-    if (q !== 1 && q !== 2) continue;
-    if (!isSolid(n)) continue;
-    const [over, next, before] = besides(grid, n);
-    if (!isSolid(over)) continue;
-    const [, overNext, overBefore] = besides(grid, over);
-    const isThin =
-      (!isSolid(next) && !isSolid(overNext)) ||
-      (!isSolid(before) && !isSolid(overBefore));
-    if (!isThin) continue;
-    const square = n >> 2;
-    const i = square % grid.across;
-    const j = (square - i) / grid.across;
-    found.push({
-      x: (i + (q === 1 ? 1 : 0.5)) * SQUARE,
-      z: (j + (q === 1 ? 0.5 : 1)) * SQUARE,
-    });
-  }
   for (let z = 1; z < 2 * grid.down; z++)
     for (let x = 1 + ((z + 1) & 1); x < 2 * grid.across; x += 2) {
       const turn = x & 1 ? 2 : 1;
-      let parts = 0;
+      const round: number[] = [];
       for (let way = turn - 1; way < 8; way += turn)
-        if (
-          besideWay(grid, x, z, way) === SOLID &&
-          besideWay(grid, x, z, way - turn) !== SOLID
-        )
-          parts++;
-      if (parts > 1) found.push({ x: x * STEP, z: z * STEP });
+        round.push(besideWay(grid, x, z, way));
+      // Begins at solid, so that no part is cut in two.
+      const first = round.indexOf(SOLID);
+      if (first < 0) continue;
+      const parts = [...round.slice(first), ...round.slice(0, first)]
+        .map((state) => (state === SOLID ? "s" : state === FLOOR ? "f" : "-"))
+        .join("")
+        .split(/s+/)
+        .filter((part) => part.includes("f"));
+      if (parts.length > 1) found.push({ x: x * STEP, z: z * STEP });
     }
   return found;
 }
