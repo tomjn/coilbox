@@ -7216,6 +7216,11 @@ msgstr "{queuedCount, plural, one {# i kö} other {# i kö}}"
 msgid "{radius} elmos"
 msgstr "{radius} elmo"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{rampsOff, plural, one {# ramp has an end that does not meet the ground.} other {# ramps have an end that does not meet the ground.}}"
+msgstr "{rampsOff, plural, one {# ramp har en ände som inte möter marken.} other {# ramper har en ände som inte möter marken.}}"
+
 #: src/content/pages/components/CommandRateChart.tsx
 #, fuzzy
 msgid "{rate} a minute"
@@ -7785,6 +7790,11 @@ msgstr "{skippedCount} kunde inte tas bort: {firstSkipped}"
 #, fuzzy
 msgid "{skippedTotal} cannot be deleted and will be left alone."
 msgstr "{skippedTotal} kan inte tas bort och lämnas orörda."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{sloped, plural, one {# start or metal spot is not on flat ground.} other {# starts or metal spots are not on flat ground.}}"
+msgstr "{sloped, plural, one {# startposition eller metallplats ligger inte på plan mark.} other {# startpositioner eller metallplatser ligger inte på plan mark.}}"
 
 #: src/workshop/project.ts
 #, fuzzy
@@ -14040,6 +14050,7 @@ msgstr "och remixa den igen för att få en som spelas på {gameType}."
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SymmetrySection.tsx
 #, fuzzy
 msgid "Angle"
@@ -23072,6 +23083,27 @@ msgstr "Genomgång"
 msgid "Deck height"
 msgstr "Däckshöjd"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Decks"
+msgstr "Plattformar"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Decks"
+msgstr "Plattformar"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Decks lie along the map, and this symmetry is at an angle to it."
+msgstr "Plattformar ligger parallellt med kartans sidor, och den här symmetrin ligger på snedden."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Decks preview"
+msgstr "Förhandsvisning av plattformar"
+
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
 msgid "Declared by {modname}"
@@ -23319,6 +23351,7 @@ msgid "Defs this shape"
 msgstr "Definitioner med den här formen"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "degrees"
 msgstr "grader"
@@ -37424,6 +37457,11 @@ msgstr "Fler alternativ"
 msgid "More scenario actions"
 msgstr "Fler scenarioåtgärder"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "More than half of the water is gone."
+msgstr "Mer än hälften av vattnet är borta."
+
 #: src/home/zones/ResumeRail.tsx
 #, fuzzy
 msgid "More to pick up"
@@ -40233,6 +40271,11 @@ msgstr "Inget panorama, ingen sidografik, berättarröst eller mellansekvens"
 #, fuzzy
 msgid "No parent (top level)"
 msgstr "Ingen förälder (översta nivån)"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "No part of the metal is wide enough for a deck."
+msgstr "Ingen del av metallen är bred nog för en plattform."
 
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -56158,6 +56201,12 @@ msgstr "Brantaste mark"
 msgid "Step"
 msgstr "Steg"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "between two decks"
+msgid "Step"
+msgstr "Steg"
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "step {number} of the build order"
@@ -65355,6 +65404,11 @@ msgstr "Vrid den markerade lappen"
 #, fuzzy
 msgid "Turn the selected tiles"
 msgstr "Vrid de markerade plattorna"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Turn the whole map into decks"
+msgstr "Gör hela kartan till plattformar"
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy

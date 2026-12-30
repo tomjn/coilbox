@@ -7216,6 +7216,11 @@ msgstr "{queuedCount, plural, one {# i kø} other {# i kø}}"
 msgid "{radius} elmos"
 msgstr "{radius} elmo"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{rampsOff, plural, one {# ramp has an end that does not meet the ground.} other {# ramps have an end that does not meet the ground.}}"
+msgstr "{rampsOff, plural, one {# rampe har en ende som ikke møter bakken.} other {# ramper har en ende som ikke møter bakken.}}"
+
 #: src/content/pages/components/CommandRateChart.tsx
 #, fuzzy
 msgid "{rate} a minute"
@@ -7785,6 +7790,11 @@ msgstr "{skippedCount} kunne ikke slettes: {firstSkipped}"
 #, fuzzy
 msgid "{skippedTotal} cannot be deleted and will be left alone."
 msgstr "{skippedTotal} kan ikke slettes og blir latt være."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{sloped, plural, one {# start or metal spot is not on flat ground.} other {# starts or metal spots are not on flat ground.}}"
+msgstr "{sloped, plural, one {# startposisjon eller metallplass er ikke på flat bakke.} other {# startposisjoner eller metallplasser er ikke på flat bakke.}}"
 
 #: src/workshop/project.ts
 #, fuzzy
@@ -14040,6 +14050,7 @@ msgstr "og remiks den på nytt for å få en som spilles på {gameType}."
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SymmetrySection.tsx
 #, fuzzy
 msgid "Angle"
@@ -23072,6 +23083,27 @@ msgstr "Oppsummering"
 msgid "Deck height"
 msgstr "Dekkshøyde"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Decks"
+msgstr "Plattformer"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Decks"
+msgstr "Plattformer"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Decks lie along the map, and this symmetry is at an angle to it."
+msgstr "Plattformer ligger parallelt med sidene av kartet, og denne symmetrien ligger på skrå."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Decks preview"
+msgstr "Forhåndsvisning av plattformer"
+
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
 msgid "Declared by {modname}"
@@ -23319,6 +23351,7 @@ msgid "Defs this shape"
 msgstr "Definisjoner med denne formen"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "degrees"
 msgstr "grader"
@@ -37424,6 +37457,11 @@ msgstr "Flere valg"
 msgid "More scenario actions"
 msgstr "Flere scenariohandlinger"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "More than half of the water is gone."
+msgstr "Mer enn halvparten av vannet er borte."
+
 #: src/home/zones/ResumeRail.tsx
 #, fuzzy
 msgid "More to pick up"
@@ -40233,6 +40271,11 @@ msgstr "Ikke noe panorama, sidegrafikk, voiceover eller mellomsekvens"
 #, fuzzy
 msgid "No parent (top level)"
 msgstr "Ingen forelder (øverste nivå)"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "No part of the metal is wide enough for a deck."
+msgstr "Ingen del av metallet er bred nok til en plattform."
 
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -56158,6 +56201,12 @@ msgstr "Bratteste bakke"
 msgid "Step"
 msgstr "Steg"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "between two decks"
+msgid "Step"
+msgstr "Trinn"
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "step {number} of the build order"
@@ -65355,6 +65404,11 @@ msgstr "Drei den valgte lappen"
 #, fuzzy
 msgid "Turn the selected tiles"
 msgstr "Drei de valgte flisene"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Turn the whole map into decks"
+msgstr "Gjør hele kartet om til plattformer"
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy

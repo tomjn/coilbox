@@ -7216,6 +7216,11 @@ msgstr "{queuedCount, plural, one {У черзі: #} few {У черзі: #} many
 msgid "{radius} elmos"
 msgstr "{radius} ельмо"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{rampsOff, plural, one {# ramp has an end that does not meet the ground.} other {# ramps have an end that does not meet the ground.}}"
+msgstr "{rampsOff, plural, one {# рампа має кінець, що не сходиться із землею.} few {# рампи мають кінець, що не сходиться із землею.} many {# рамп мають кінець, що не сходиться із землею.} other {# рампи мають кінець, що не сходиться із землею.}}"
+
 #: src/content/pages/components/CommandRateChart.tsx
 #, fuzzy
 msgid "{rate} a minute"
@@ -7785,6 +7790,11 @@ msgstr "Не вдалося видалити {skippedCount}: {firstSkipped}"
 #, fuzzy
 msgid "{skippedTotal} cannot be deleted and will be left alone."
 msgstr "Не можна видалити: {skippedTotal}. Їх буде залишено як є."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{sloped, plural, one {# start or metal spot is not on flat ground.} other {# starts or metal spots are not on flat ground.}}"
+msgstr "{sloped, plural, one {# стартова позиція або точка металу не на рівній землі.} few {# стартові позиції або точки металу не на рівній землі.} many {# стартових позицій або точок металу не на рівній землі.} other {# стартової позиції або точки металу не на рівній землі.}}"
 
 #: src/workshop/project.ts
 #, fuzzy
@@ -14040,6 +14050,7 @@ msgstr "і зробіть ремікс знову, щоб отримати то�
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SymmetrySection.tsx
 #, fuzzy
 msgid "Angle"
@@ -23072,6 +23083,27 @@ msgstr "Підсумки"
 msgid "Deck height"
 msgstr "Висота палуби"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Decks"
+msgstr "Платформи"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Decks"
+msgstr "Платформи"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Decks lie along the map, and this symmetry is at an angle to it."
+msgstr "Платформи йдуть уздовж мапи, а ця симетрія лежить під кутом до неї."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Decks preview"
+msgstr "Попередній перегляд платформ"
+
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
 msgid "Declared by {modname}"
@@ -23319,6 +23351,7 @@ msgid "Defs this shape"
 msgstr "Визначення цієї форми"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "degrees"
 msgstr "градуси"
@@ -37424,6 +37457,11 @@ msgstr "Більше параметрів"
 msgid "More scenario actions"
 msgstr "Інші дії зі сценарієм"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "More than half of the water is gone."
+msgstr "Зникло більше половини води."
+
 #: src/home/zones/ResumeRail.tsx
 #, fuzzy
 msgid "More to pick up"
@@ -40233,6 +40271,11 @@ msgstr "Без панорами, бічної графіки, озвучення
 #, fuzzy
 msgid "No parent (top level)"
 msgstr "Без батьківської (верхній рівень)"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "No part of the metal is wide enough for a deck."
+msgstr "Жодна частина металу не досить широка для платформи."
 
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -56158,6 +56201,12 @@ msgstr "Найкрутіша земля"
 msgid "Step"
 msgstr "Крок"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgctxt "between two decks"
+msgid "Step"
+msgstr "Крок"
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "step {number} of the build order"
@@ -65355,6 +65404,11 @@ msgstr "Повернути вибрану латку"
 #, fuzzy
 msgid "Turn the selected tiles"
 msgstr "Повернути вибрані плитки"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Turn the whole map into decks"
+msgstr "Перетворити всю мапу на платформи"
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy

@@ -7,20 +7,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { errorText } from "@/lib/helpers";
 import { HEIGHTS_DELAY_MS } from "./heightsDelay";
-import { layLandforms } from "./landforms";
 import type { Landform } from "./mapDoc";
 import { hasMetal, type LaidMaterials, METAL } from "./materialsAt";
-import { type Heights, heightsOf, sentHeights } from "./playability";
+import { type Heights, sentHeights } from "./playability";
 import { weatherOffThread } from "./playabilityJobs";
-import {
-  layChanges,
-  SQUARE,
-  type StrokeMoves,
-  squareOf,
-} from "./strokeHeights";
+import type { StrokeMoves } from "./strokeHeights";
 import type { Symmetry } from "./symmetry";
 import type { SquareOwners } from "./tileGround";
 import type { Weathered } from "./weather";
+import { groundWith, squaresWith } from "./wholeMapMoves";
 
 /** How far each height moves, in 1/64 of an elmo, from the changes there were then. */
 export interface Weathering {
@@ -56,7 +51,9 @@ const isSame = (a: Heights, b: Heights) =>
     a.words.every((word, at) => word === b.words[at]));
 
 /** The materials where some are metal, as the same object until something in them changes. */
-function useMetalGround(ground: LaidMaterials): LaidMaterials | undefined {
+export function useMetalGround(
+  ground: LaidMaterials,
+): LaidMaterials | undefined {
   const { cover, rulesOff, floorIsPainted, patches, landforms, paint } = ground;
   // Another list of materials makes new rules that say the same.
   const last = useRef(ground.rules);
@@ -209,12 +206,7 @@ export function useWeather({
   );
   const preview = useMemo(() => {
     if (!scaled || !under) return null;
-    const { width, height, minHeight: low, maxHeight: high } = under;
-    // As the ground is laid once it is kept, or it would be rounded twice.
-    const all = changes ? scaled.map((move, at) => move + changes[at]) : scaled;
-    const words = layChanges(under.words, all, low, high);
-    layLandforms(words, under, { low, high }, landforms);
-    return heightsOf({ words, width, height }, low, high);
+    return groundWith(scaled, under, changes, landforms);
   }, [scaled, under, changes, landforms]);
 
   const show = useCallback(() => {
@@ -224,16 +216,8 @@ export function useWeather({
   const cancel = useCallback(() => setAskedOf(null), []);
   const keep = () => {
     if (!scaled || !under) return;
-    const { width, height } = under;
-    const squares = new Map<string, Int32Array>();
-    for (let row = 0; row * SQUARE < height; row++)
-      for (let column = 0; column * SQUARE < width; column++) {
-        const key = `${column},${row}`;
-        const square = squareOf(scaled, key, under);
-        if (square.some((move) => move !== 0)) squares.set(key, square);
-      }
     setAskedOf(null);
-    add(squares);
+    add(squaresWith(scaled, under));
   };
   const onWeathered = (after: Int32Array | null, laid?: string | null) => {
     // The last result does not hold metal that is new.

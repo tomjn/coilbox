@@ -5859,6 +5859,10 @@ msgstr "{queuedCount, plural, one {# queued} other {# queued}}"
 msgid "{radius} elmos"
 msgstr "{radius} elmos"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "{rampsOff, plural, one {# ramp has an end that does not meet the ground.} other {# ramps have an end that does not meet the ground.}}"
+msgstr "{rampsOff, plural, one {# ramp has an end that does not meet the ground.} other {# ramps have an end that does not meet the ground.}}"
+
 #: src/content/pages/components/CommandRateChart.tsx
 msgid "{rate} a minute"
 msgstr "{rate} a minute"
@@ -6315,6 +6319,10 @@ msgstr "{skippedCount} could not be deleted: {firstSkipped}"
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 msgid "{skippedTotal} cannot be deleted and will be left alone."
 msgstr "{skippedTotal} cannot be deleted and will be left alone."
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "{sloped, plural, one {# start or metal spot is not on flat ground.} other {# starts or metal spots are not on flat ground.}}"
+msgstr "{sloped, plural, one {# start or metal spot is not on flat ground.} other {# starts or metal spots are not on flat ground.}}"
 
 #: src/workshop/project.ts
 msgid "{slots, plural, one {# slot} other {# slots}}"
@@ -11355,6 +11363,7 @@ msgstr "and remix it again to get one that plays on {gameType}."
 #: src/mapconv/pages/components/MaterialsSection.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/SymmetrySection.tsx
 msgid "Angle"
 msgstr "Angle"
@@ -18712,6 +18721,23 @@ msgstr "Debrief"
 msgid "Deck height"
 msgstr "Deck height"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "Decks"
+msgstr "Decks"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgctxt "the ground"
+msgid "Decks"
+msgstr "Decks"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "Decks lie along the map, and this symmetry is at an angle to it."
+msgstr "Decks lie along the map, and this symmetry is at an angle to it."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Decks preview"
+msgstr "Decks preview"
+
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 msgid "Declared by {modname}"
 msgstr "Declared by {modname}"
@@ -18913,6 +18939,7 @@ msgid "Defs this shape"
 msgstr "Defs this shape"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/SculptToolPanel.tsx
 msgid "degrees"
 msgstr "degrees"
 
@@ -30385,6 +30412,10 @@ msgstr "More options"
 msgid "More scenario actions"
 msgstr "More scenario actions"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "More than half of the water is gone."
+msgstr "More than half of the water is gone."
+
 #: src/home/zones/ResumeRail.tsx
 msgid "More to pick up"
 msgstr "More to pick up"
@@ -32658,6 +32689,10 @@ msgstr "No panorama, side graphic, voiceover or cutscene"
 #: src/workshop/pages/components/CollectionsPanel.tsx
 msgid "No parent (top level)"
 msgstr "No parent (top level)"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "No part of the metal is wide enough for a deck."
+msgstr "No part of the metal is wide enough for a deck."
 
 #: src/lego/pages/PartsPage.tsx
 msgid "No parts pack installed: {reason}"
@@ -45590,6 +45625,11 @@ msgstr "Steepest ground"
 msgid "Step"
 msgstr "Step"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgctxt "between two decks"
+msgid "Step"
+msgstr "Step"
+
 #: src/placement/TerrainControls.tsx
 msgid "step {number} of the build order"
 msgstr "step {number} of the build order"
@@ -53014,6 +53054,10 @@ msgstr "Turn the selected patch"
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Turn the selected tiles"
 msgstr "Turn the selected tiles"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "Turn the whole map into decks"
+msgstr "Turn the whole map into decks"
 
 #: src/lego/pages/components/JointLimitFields.tsx
 msgid "Turn to"

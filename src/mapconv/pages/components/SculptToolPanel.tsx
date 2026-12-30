@@ -1,4 +1,4 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
 import { Loader2 } from "lucide-react";
 import { CheckField } from "@/components/Field";
@@ -16,13 +16,13 @@ import { useSculptTool } from "./sculptToolContext";
 import { TOGGLE } from "./ToolButtons";
 import { ToolField } from "./ToolField";
 
-const WAYS = ["raise", "lower", "smooth", "level", "weather"] as const;
+const WAYS = ["raise", "lower", "smooth", "level", "weather", "decks"] as const;
 
 /** Weather the whole map at once (issue #7425), with a strength of its own. Keep and Cancel
  *  are in the action bar. */
 function WeatherWholeMap() {
   const { t } = useLingui();
-  const { weather, weatherOff, whyNot } = useSculptTool();
+  const { weather, wholeMapOff, whyNot } = useSculptTool();
   const { asked, preview, strength, setStrength } = weather;
   const isWaiting = asked && !preview;
   return (
@@ -35,7 +35,7 @@ function WeatherWholeMap() {
         size="sm"
         variant="outline"
         className="h-7 px-2"
-        disabled={weatherOff || whyNot !== null || asked || weather.isHeld}
+        disabled={wholeMapOff || whyNot !== null || asked || weather.isHeld}
         onClick={weather.show}
       >
         {isWaiting && <Loader2 className="motion-safe:animate-spin" />}
@@ -66,6 +66,84 @@ function WeatherWholeMap() {
   );
 }
 
+/** Turn the whole map into decks (issue #7467). Keep and Cancel are in the action bar. */
+function DecksFields() {
+  const { t } = useLingui();
+  const { decks, wholeMapOff, whyNot } = useSculptTool();
+  const { sloped, rampsOff } = decks;
+  const isOff = wholeMapOff || whyNot !== null || decks.isTurned;
+  return (
+    <fieldset aria-label={t`Decks`} className="space-y-2">
+      <div className="flex flex-wrap gap-2">
+        <ToolField
+          label={t({ message: "Step", context: "between two decks" })}
+          unit={t`elmos`}
+          value={String(decks.step)}
+          onCommit={decks.setStep}
+        />
+        <ToolField
+          label={t`Angle`}
+          unit={t`degrees`}
+          value={String(decks.angle)}
+          onCommit={decks.setAngle}
+        />
+      </div>
+      <Button
+        size="sm"
+        variant="outline"
+        className="h-7 px-2"
+        disabled={isOff || decks.asked || decks.isHeld}
+        onClick={decks.show}
+      >
+        {decks.busy && <Loader2 className="motion-safe:animate-spin" />}
+        <Trans>Turn the whole map into decks</Trans>
+      </Button>
+      <div role="status" className="space-y-1 text-xs text-muted-foreground">
+        {decks.isTurned && (
+          <p>
+            <Trans>
+              Decks lie along the map, and this symmetry is at an angle to it.
+            </Trans>
+          </p>
+        )}
+        {decks.isHeld && (
+          <p>
+            <Trans>No part of the metal is wide enough for a deck.</Trans>
+          </p>
+        )}
+        {sloped > 0 && (
+          <p>
+            <Plural
+              value={sloped}
+              one="# start or metal spot is not on flat ground."
+              other="# starts or metal spots are not on flat ground."
+            />
+          </p>
+        )}
+        {rampsOff > 0 && (
+          <p>
+            <Plural
+              value={rampsOff}
+              one="# ramp has an end that does not meet the ground."
+              other="# ramps have an end that does not meet the ground."
+            />
+          </p>
+        )}
+        {decks.isDrier && (
+          <p>
+            <Trans>More than half of the water is gone.</Trans>
+          </p>
+        )}
+      </div>
+      {decks.error && (
+        <p role="alert" className="break-words text-xs text-destructive">
+          {decks.error}
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
 /** The Sculpt tool's panel (issue #7354): what the brush does, its shape, its size and
  *  its strength. */
 export function SculptToolPanel({ doc }: MapToolPanelProps) {
@@ -78,7 +156,9 @@ export function SculptToolPanel({ doc }: MapToolPanelProps) {
     smooth: t({ message: "Smooth", context: "the ground" }),
     level: t({ message: "Level", context: "the ground" }),
     weather: t({ message: "Weather", context: "the ground" }),
+    decks: t({ message: "Decks", context: "the ground" }),
   };
+  const ways = WAYS.filter((way) => way !== "decks" || tool.decks.canHave);
   return (
     <div className="space-y-2">
       <ToggleGroup
@@ -95,7 +175,7 @@ export function SculptToolPanel({ doc }: MapToolPanelProps) {
           if (way) tool.setWay(way);
         }}
       >
-        {WAYS.map((way) => (
+        {ways.map((way) => (
           <ToggleGroupItem
             key={way}
             value={way}
@@ -105,35 +185,43 @@ export function SculptToolPanel({ doc }: MapToolPanelProps) {
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <BrushShapeFields
-        shapes={SHAPES}
-        value={tool.shape}
-        onChange={tool.setShape}
-      />
-      <BrushSizeFields {...tool} />
-      {tool.way === "level" && (
-        <div className="flex">
-          <ToolField
-            label={t`Height`}
-            unit={t`elmos`}
-            value={tool.levelHeight === null ? "" : String(tool.levelHeight)}
-            onCommit={tool.setLevelHeight}
-            onEmpty={() => tool.setLevelHeight(null)}
+      {tool.way === "decks" ? (
+        <DecksFields />
+      ) : (
+        <>
+          <BrushShapeFields
+            shapes={SHAPES}
+            value={tool.shape}
+            onChange={tool.setShape}
           />
-        </div>
-      )}
-      {tool.way === "weather" && <WeatherWholeMap />}
-      <CheckField
-        label={t`Paint as well`}
-        checked={tool.paint.on}
-        onChange={tool.paint.setOn}
-      />
-      {tool.paint.on && (
-        <MaterialList
-          doc={doc}
-          tool={tool.paint}
-          chosen={tool.paint.material}
-        />
+          <BrushSizeFields {...tool} />
+          {tool.way === "level" && (
+            <div className="flex">
+              <ToolField
+                label={t`Height`}
+                unit={t`elmos`}
+                value={
+                  tool.levelHeight === null ? "" : String(tool.levelHeight)
+                }
+                onCommit={tool.setLevelHeight}
+                onEmpty={() => tool.setLevelHeight(null)}
+              />
+            </div>
+          )}
+          {tool.way === "weather" && <WeatherWholeMap />}
+          <CheckField
+            label={t`Paint as well`}
+            checked={tool.paint.on}
+            onChange={tool.paint.setOn}
+          />
+          {tool.paint.on && (
+            <MaterialList
+              doc={doc}
+              tool={tool.paint}
+              chosen={tool.paint.material}
+            />
+          )}
+        </>
       )}
       {tool.reached && (
         <p role="status" className="text-xs text-muted-foreground">

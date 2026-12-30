@@ -893,3 +893,102 @@ describe("Weather the whole map", () => {
     );
   });
 });
+
+describe("Turn the whole map into decks", () => {
+  const METAL = {
+    ...{ id: "metal", builtIn: "metal", picture: ".materials/metal.png" },
+    ...{ tileSize: 512, angle: 0, detail: "rock" },
+  };
+  const OF_METAL = { materials: { list: [METAL], cover: "metal" } };
+  const ASK = { name: "Turn the whole map into decks" };
+  const way = () => panel().queryByRole("radio", { name: "Decks" });
+  const words = () => m.view.heightWords?.words as Uint16Array;
+  /** A wide hill in the middle of a map of metal, which has been written. */
+  const withHill = async (doc: object = {}) => {
+    m.doc = { ...OF_METAL, ...doc };
+    await setup();
+    await waitFor(() => expect(m.brush?.active).toBe(true));
+    await act(async () => {
+      const { under, bare, changes, onStroke } = m.brush as SculptBrush;
+      if (!bare || !under) throw new Error("no ground");
+      const stroke = new Stroke(under, changes, bare.words);
+      stroke.stamp([{ x: 512, z: 512 }], 480, 45);
+      onStroke(stroke.moves(), null);
+    });
+    await waitFor(() => expect(saved()?.strokes?.heights).toBeTruthy());
+    fireEvent.click(way() as HTMLElement);
+    set("Step", "30");
+  };
+  const set = (name: string, value: string) => {
+    const field = panel().getByRole("textbox", { name });
+    fireEvent.change(field, { target: { value } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    fireEvent.blur(field);
+  };
+  const ask = async () => {
+    fireEvent.click(panel().getByRole("button", ASK));
+    // Cancel is there from the start, and Compile is not.
+    expect(screen.getByText("Decks preview")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Compile" })).toBeNull();
+    await waitFor(() => expect(button("Keep").disabled).toBe(false));
+  };
+
+  it("is there on a map with metal only", async () => {
+    m.doc = {};
+    await setup();
+    await waitFor(() => expect(m.brush?.active).toBe(true));
+    expect(way()).toBeNull();
+    cleanup();
+    m.doc = OF_METAL;
+    await setup();
+    await waitFor(() => expect(way()).not.toBeNull());
+  });
+
+  it("shows a preview without a brush, and Cancel leaves no trace", async () => {
+    await withHill();
+    const before = words().slice();
+    const writes = m.write.mock.calls.length;
+    expect(m.brush?.active).toBe(false);
+    expect(panel().queryByRole("textbox", { name: "Radius" })).toBeNull();
+    await ask();
+    expect(words()).not.toEqual(before);
+    expect(screen.queryByRole("button", { name: "Compile" })).toBeNull();
+    fireEvent.click(button("Cancel"));
+    expect(words()).toEqual(before);
+    expect(button("Compile")).toBeTruthy();
+    expect(m.write).toHaveBeenCalledTimes(writes);
+  });
+
+  it("is kept as it was shown, as one step", async () => {
+    await withHill();
+    m.write.mockResolvedValue({ heights: { "0,0": OTHER } });
+    await ask();
+    const shown = words().slice();
+    fireEvent.click(button("Keep"));
+    expect(screen.queryByText("Decks preview")).toBeNull();
+    expect(words()).toEqual(shown);
+    await waitFor(() => expect(saved()?.strokes?.heights?.["0,0"]).toBe(OTHER));
+    m.read.mockResolvedValue({ file: "", squares: [], damaged: [] });
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(saved()?.strokes?.heights?.["0,0"]).toBe(NAME));
+  });
+
+  it("changes with the angle, and goes with another way", async () => {
+    await withHill();
+    await ask();
+    const steep = words().slice();
+    set("Angle", "20");
+    await waitFor(() => expect(words()).not.toEqual(steep));
+    fireEvent.click(panel().getByRole("radio", { name: "Raise" }));
+    expect(screen.queryByText("Decks preview")).toBeNull();
+    expect(m.brush?.active).toBe(true);
+  });
+
+  it("is off with a symmetry at an angle, and says why", async () => {
+    await withHill({ symmetry: "ring3" });
+    expect(await panel().findByText(/^Decks lie along the map/)).toBeTruthy();
+    expect(panel().getByRole<HTMLButtonElement>("button", ASK).disabled).toBe(
+      true,
+    );
+  });
+});

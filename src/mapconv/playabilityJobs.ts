@@ -1,3 +1,4 @@
+import { type Decks, type DecksJob, decks } from "./decks";
 import { type SpotJob, spotFaults } from "./extractorSpots";
 import { type FeatureJob, featuresOf, type MadeFeatures } from "./featureRules";
 import {
@@ -169,6 +170,22 @@ export function weatherOffThread(
     weather,
     () =>
       new Worker(new URL("./weather.worker.ts", import.meta.url), {
+        type: "module",
+      }),
+    signal,
+  );
+}
+
+/** {@link decks} off the main thread. */
+export function decksOffThread(
+  job: DecksJob,
+  signal?: AbortSignal,
+): Promise<Decks> {
+  return offThread(
+    job,
+    decks,
+    () =>
+      new Worker(new URL("./decks.worker.ts", import.meta.url), {
         type: "module",
       }),
     signal,
