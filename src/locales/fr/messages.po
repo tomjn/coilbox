@@ -831,6 +831,12 @@ msgstr "{0, plural, one {# élément de décor issu des règles} other {# élém
 msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
 msgstr "{0, plural, one {# élément de décor est hors de la carte.} other {# éléments de décor sont hors de la carte.}}"
 
+#. placeholder {0}: wrong.length
+#: src/mapconv/useWrongGround.ts
+#, fuzzy
+msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, one {# élément de décor tourné de côté bloque le mauvais terrain, car il est dans le fichier de carte. Coilbox ne peut pas le placer avec Lua : {why}.} other {# éléments de décor tournés de côté bloquent le mauvais terrain, car ils sont dans le fichier de carte. Coilbox ne peut pas les placer avec Lua : {why}.}}"
+
 #. placeholder {0}: lost.features
 #. placeholder {0}: scenery.features.length
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -60042,6 +60048,11 @@ msgstr "La carte a {0} éléments de décor. Au-delà de {1}, une partie devient
 msgid "The map has fewer than two start positions."
 msgstr "La carte a moins de deux positions de départ."
 
+#: src/mapconv/turnedFeatures.ts
+#, fuzzy
+msgid "the map has its own {file}"
+msgstr "la carte a son propre fichier {file}"
+
 #: src/scenario/pages/components/ShortcutsList.tsx
 #, fuzzy
 msgid "The map has its own keys for stepping through what is placed, moving it, turning it and deleting it. Focus the map and press <0>?</0> to hear them."
@@ -69991,6 +70002,11 @@ msgstr "Archive écrite dans {archiveDir} mais la nouvelle analyse ne l’a pas 
 #, fuzzy
 msgid "Wrote the features as Lua"
 msgstr "Éléments de décor écrits en Lua"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Wrote the features that are turned sideways as Lua"
+msgstr "Éléments de décor tournés de côté écrits en Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

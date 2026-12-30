@@ -831,6 +831,12 @@ msgstr "{0, plural, one {# αντικείμενο από τους κανόνες
 msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
 msgstr "{0, plural, one {# αντικείμενο βρίσκεται εκτός χάρτη.} other {# αντικείμενα βρίσκονται εκτός χάρτη.}}"
 
+#. placeholder {0}: wrong.length
+#: src/mapconv/useWrongGround.ts
+#, fuzzy
+msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, one {# αντικείμενο που είναι στραμμένο στο πλάι μπλοκάρει λάθος έδαφος, επειδή βρίσκεται στο αρχείο χάρτη. Το Coilbox δεν μπορεί να το τοποθετήσει με Lua: {why}.} other {# αντικείμενα που είναι στραμμένα στο πλάι μπλοκάρουν λάθος έδαφος, επειδή βρίσκονται στο αρχείο χάρτη. Το Coilbox δεν μπορεί να τα τοποθετήσει με Lua: {why}.}}"
+
 #. placeholder {0}: lost.features
 #. placeholder {0}: scenery.features.length
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -60042,6 +60048,11 @@ msgstr "Ο χάρτης έχει {0} αντικείμενα. Πάνω από {1}
 msgid "The map has fewer than two start positions."
 msgstr "Ο χάρτης έχει λιγότερες από δύο θέσεις εκκίνησης."
 
+#: src/mapconv/turnedFeatures.ts
+#, fuzzy
+msgid "the map has its own {file}"
+msgstr "ο χάρτης έχει δικό του αρχείο {file}"
+
 #: src/scenario/pages/components/ShortcutsList.tsx
 #, fuzzy
 msgid "The map has its own keys for stepping through what is placed, moving it, turning it and deleting it. Focus the map and press <0>?</0> to hear them."
@@ -69991,6 +70002,11 @@ msgstr "Η αρχειοθήκη γράφτηκε στο {archiveDir} αλλά η
 #, fuzzy
 msgid "Wrote the features as Lua"
 msgstr "Τα αντικείμενα χάρτη γράφτηκαν ως Lua"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Wrote the features that are turned sideways as Lua"
+msgstr "Τα αντικείμενα χάρτη που είναι στραμμένα στο πλάι γράφτηκαν ως Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

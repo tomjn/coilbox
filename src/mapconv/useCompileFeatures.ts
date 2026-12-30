@@ -10,9 +10,9 @@
  */
 
 import { useSetting } from "@picoframe/frame";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { GameItem, UnitModelResult } from "@/content/bindings";
-import { useUnitsyncScan } from "@/content/config";
+import { primeScan, useUnitsyncScan } from "@/content/config";
 import { withoutGeneratedGames } from "@/lib/generatedGames";
 import { errorText } from "@/lib/helpers";
 import type { FeatureModelSource } from "@/lib/mapFeatures/featurePictures";
@@ -22,13 +22,17 @@ import {
   type MapFeatureSet,
 } from "@/lib/mapFeatures/featuresLayer";
 import { useGameFeatures } from "@/lib/mapFeatures/useGameFeatures";
-import { readModels } from "@/lib/mapFeatures/useMapFeatureSet";
+import {
+  readFeatureDefs,
+  readModels,
+} from "@/lib/mapFeatures/useMapFeatureSet";
 import { usePreferredTarget } from "@/play/config";
 import { withinGameFilter } from "@/profile/gameScope";
 import type { PickerFeature } from "@/scenario/pages/components/featureChoices";
 import {
   type CustomFeature,
   type CustomFeatures,
+  mcReadCustomFeatures,
   mcReadFeatures,
   mcResizeLeft,
 } from "./bindings";
@@ -36,6 +40,7 @@ import { withGeoVent } from "./featureEdits";
 import { readCustomFeatures } from "./featureModels";
 import type { MapFeature } from "./mapDoc";
 import { normalRot } from "./symmetry";
+import type { Footprint } from "./turnedFeatures";
 
 /** The setting that holds the game the features are drawn from. */
 export const FEATURE_GAME_SETTING = "mapconv.featureGame";
@@ -157,6 +162,9 @@ export interface CompileFeatures {
   gameNames: string[];
   /** The game's types are still being read. */
   typesLoading: boolean;
+  /** Reads the types of the chosen game and of the map, by name in small letters, whether or
+   *  not the view wants them. Those that cannot be read are left out. */
+  readTypes: () => Promise<ReadonlyMap<string, Footprint>>;
   /** Where the pictures in the type picker are read from. */
   source: FeatureModelSource | null;
 }
@@ -192,9 +200,27 @@ export function useFeatureGame(wanted: boolean) {
     "play.skirmish",
     null,
   );
+  const enginePath = target?.enginePath;
+  const dataDir = target?.dataDir;
+  const skirmishGame = skirmish?.gameName;
+  /** Reads the types of that game, scanning the games where that has not been done. */
+  const readGameTypes = useCallback(async () => {
+    if (!enginePath || !dataDir) return [];
+    const found = await primeScan(enginePath, dataDir);
+    const game = chooseFeatureGame(
+      withinGameFilter(withoutGeneratedGames(found.games)),
+      chosen,
+      skirmishGame,
+    );
+    if (!game) return [];
+    const archive = game.primaryArchive.name;
+    return (await readFeatureDefs(enginePath, dataDir, archive, undefined))
+      .features;
+  }, [enginePath, dataDir, chosen, skirmishGame]);
   return {
     games,
-    gameName: chooseFeatureGame(games, chosen, skirmish?.gameName)?.name ?? "",
+    readGameTypes,
+    gameName: chooseFeatureGame(games, chosen, skirmishGame)?.name ?? "",
     chooseGame: setChosen,
     scanning: scan.loading,
     /** Why the games could not be read. */
@@ -414,7 +440,22 @@ export function useCompileFeatures({
     [pointFeatures],
   );
 
-  const { games, gameName, chooseGame, scanning } = useFeatureGame(needGame);
+  const { games, gameName, chooseGame, scanning, readGameTypes } =
+    useFeatureGame(needGame);
+  const readTypes = useCallback(async () => {
+    const [ofGame, ofMap] = await Promise.all([
+      readGameTypes().catch(() => []),
+      folder
+        ? mcReadCustomFeatures({ folder }).then(
+            (r) => r.features,
+            () => [],
+          )
+        : [],
+    ]);
+    return new Map<string, Footprint>(
+      [...ofGame, ...ofMap].map((type) => [type.name.toLowerCase(), type]),
+    );
+  }, [readGameTypes, folder]);
   const defs = useGameFeatures(
     gameName,
     undefined,
@@ -479,6 +520,7 @@ export function useCompileFeatures({
     customErrors: custom.errors,
     gameNames,
     typesLoading: scanning || defs.loading,
+    readTypes,
     source,
   };
 }

@@ -182,7 +182,7 @@ vi.mock("../useTileGround", () => ({
 }));
 vi.mock("../useProblems", () => {
   const none = { problems: [], spotFaults: new Map() };
-  return { useProblems: () => none };
+  return { useProblems: () => none, PROBLEMS_DELAY_MS: 0 };
 });
 vi.mock("@/downloads/config", () => ({
   useWriteRoot: () => ({ path: "/spring/maps" }),

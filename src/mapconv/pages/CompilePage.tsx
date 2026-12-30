@@ -190,6 +190,7 @@ import {
   groundMarks,
   type Landform,
   type MapDoc,
+  type MapFeature,
   type MapPatch,
   type MapPoint,
   type Material,
@@ -321,6 +322,7 @@ import {
   skyBoxIn,
   withOwnSky,
 } from "../tileLook";
+import { type FeatureSplit, splitFeatures } from "../turnedFeatures";
 import {
   type CompileFeatures,
   useCompileFeatures,
@@ -341,6 +343,7 @@ import { useProjectTiles } from "../useProjectTiles";
 import { useShore } from "../useShore";
 import { hasAny, useStrokes } from "../useStrokes";
 import { useTileGround, useTileHeightFile } from "../useTileGround";
+import { useWrongGround } from "../useWrongGround";
 import { shownWorld, type World, worldOf } from "../worlds";
 import {
   type AdvancedCompileOpts,
@@ -710,6 +713,13 @@ export default function CompilePage() {
   const [result, setResult] = useState<Compiled | null>(null);
   // What `result` was compiled from, so Test play knows when to compile again.
   const compiledFrom = useRef<string | null>(null);
+  // The features that the last compile left for Lua, with the map file holding the rest.
+  // `wrote` says that one since the page opened left some, which undo does not take back.
+  const besideFile = useRef<{
+    outDir: string;
+    features: MapFeature[];
+    wrote: boolean;
+  } | null>(null);
   const [test, setTest] = useState<TestPlayState>({ state: "idle" });
   // Test play is changing the map's files or the installed archive.
   const testing = test.state === "running" && test.step !== "launch";
@@ -1003,6 +1013,13 @@ export default function CompilePage() {
     };
   }
 
+  /** How the features go into the map file, and what Lua places besides. */
+  async function featureSplit(): Promise<FeatureSplit | null> {
+    return featureWay === "smf"
+      ? splitFeatures(allFeatures, outDir, docFolder, features.readTypes)
+      : null;
+  }
+
   /**
    * What a compile reads: the form, the placed features and the source files
    * as they are on disk, since a repainted image keeps its name. Null when the
@@ -1010,6 +1027,7 @@ export default function CompilePage() {
    */
   async function compileInputs(
     ground = placedGround(),
+    split?: FeatureSplit | null,
   ): Promise<string | null> {
     const opts = buildOpts();
     const { ventMark, tiles, patches, materials, tileLook, tileFeatures } =
@@ -1043,7 +1061,7 @@ export default function CompilePage() {
     ].filter((p): p is string => !!p);
     try {
       const { stamps } = await mcFileStamps({ paths });
-      const placed = featureWay === "smf" ? allFeatures : null;
+      const placed = split === undefined ? await featureSplit() : split;
       const metalPlaced = drawnMetal ? metalCells(drawnMetal.grid) : null;
       return JSON.stringify([
         opts,
@@ -1307,7 +1325,8 @@ export default function CompilePage() {
       // Read first, so an image saved during the compile is compiled again.
       compiledFrom.current = null;
       const ground = placedGround();
-      const inputs = await compileInputs(ground);
+      const split = await featureSplit();
+      const inputs = await compileInputs(ground, split);
       // Refused before anything is written, so the spot can be put right.
       const metalImage = placedMetalImage();
       if (featuresFromDoc && ruledWhyNot) throw new Error(ruledWhyNot);
@@ -1317,8 +1336,8 @@ export default function CompilePage() {
       if (featuresFromDoc === "lua") {
         // Lua places them, so the map file holds none.
         compileOpts = { ...opts, features: undefined };
-      } else if (featuresFromDoc === "smf") {
-        const placed = allFeatures;
+      } else if (split) {
+        const placed = split.inFile;
         const written =
           placed.length > 0
             ? (await mcWriteFeatures({ folder: docFolder, features: placed }))
@@ -1348,8 +1367,21 @@ export default function CompilePage() {
       // The rows are filled before the result shows, so Write mapinfo.lua is
       // never pressed while they still describe an earlier folder.
       await loadTeams(outDir);
+      const withLua = split?.withLua ?? [];
+      besideFile.current = {
+        outDir,
+        features: withLua,
+        wrote: withLua.length > 0 || leftSomeForLua(outDir),
+      };
+      // Kept, so that a later compile takes the list away though all features are gone.
+      if (withLua.length > 0)
+        mapDoc.amend((now) =>
+          now.outputs.turnedFeatures === true
+            ? now
+            : { ...now, outputs: { ...now.outputs, turnedFeatures: true } },
+        );
       // A compile carries on past a file that failed, which shows its own error.
-      for (const file of keptFiles()) {
+      for (const file of keptFiles(outDir)) {
         if (file.wanted) await file.write(outDir);
         else if (file.asked !== undefined) await file.remove?.(outDir);
       }
@@ -1452,6 +1484,36 @@ export default function CompilePage() {
         setError: setPlacerError,
       },
       () => mcWriteFeaturePlacer({ outDir: dir, features: allFeatures }),
+    );
+  }
+
+  /** What the last compile into `dir` left out of the map file, for Lua to place. */
+  function leftForLua(dir: string): MapFeature[] {
+    const { current } = besideFile;
+    return current?.outDir === dir ? current.features : [];
+  }
+
+  /** Whether any compile into `dir` did since the page opened. */
+  const leftSomeForLua = (dir: string) =>
+    besideFile.current?.outDir === dir && besideFile.current.wrote;
+
+  /** Writes those. They are nowhere else in the map, so a list that stays unwritten is a
+   *  failure. */
+  function writeLeftForLua(dir: string) {
+    return writeKeptFile(
+      {
+        setWriting: setWritingPlacer,
+        setFile: setPlacer,
+        setError: setPlacerError,
+      },
+      async () => {
+        const done = await mcWriteFeaturePlacer({
+          outDir: dir,
+          features: leftForLua(dir),
+        });
+        if (done.kept) throw new Error(done.kept);
+        return done;
+      },
     );
   }
 
@@ -1562,13 +1624,16 @@ export default function CompilePage() {
   /** The kept files, in the order they are written. `asked` is what the project
    *  says about the file, so only a project that has chosen can have one to take
    *  away. */
-  function keptFiles() {
+  function keptFiles(dir: string) {
     const { outputs } = mapDoc.doc;
     return [
       {
-        wanted: featureWay === "lua",
-        asked: outputs.features,
-        write: writeFeatureLua,
+        wanted: featureWay === "lua" || leftForLua(dir).length > 0,
+        asked:
+          outputs.features ??
+          outputs.turnedFeatures ??
+          (leftSomeForLua(dir) || undefined),
+        write: featureWay === "lua" ? writeFeatureLua : writeLeftForLua,
         remove: removeFeatureLua,
       },
       {
@@ -1598,7 +1663,7 @@ export default function CompilePage() {
   /** Writes every kept file the project wants, stopping at the first that
    *  fails. Resolves to whether they all ran. */
   async function writeKeptFiles(dir: string): Promise<boolean> {
-    for (const file of keptFiles())
+    for (const file of keptFiles(dir))
       if (file.wanted && !(await file.write(dir))) return false;
     return true;
   }
@@ -2430,7 +2495,10 @@ export default function CompilePage() {
       last.way === "lua" &&
       featureWay !== undefined &&
       featureWay !== "lua";
-    if (left && wroteHere) void removeFeatureLua(outDir);
+    if (!left || !wroteHere) return;
+    // The compiled map still counts on Lua for these.
+    if (leftForLua(outDir).length > 0) void writeLeftForLua(outDir);
+    else void removeFeatureLua(outDir);
   }, [docFolder, featureWay]);
   const writesBoxes =
     mapDoc.ready && docFolder !== "" && mapDoc.doc.outputs.startBoxes === true;
@@ -4424,6 +4492,13 @@ export default function CompilePage() {
     extractorRadius,
   });
   useEffect(() => setSpotFaults(foundFaults), [foundFaults]);
+  const wrongGround = useWrongGround({
+    features: featureWay === "smf" ? allFeatures : null,
+    outDir,
+    folder: docFolder,
+    readTypes: features.readTypes,
+    version: filesVersion,
+  });
   // An error turns Package and Publish off. What is missing for a compile does not,
   // as a map compiled before can still be packaged.
   const found: Problem[] = [
@@ -4449,6 +4524,7 @@ export default function CompilePage() {
           },
         ]
       : []),
+    ...(wrongGround ? [wrongGround] : []),
     ...problems,
   ];
   const releaseBlocked = found.some((p) => p.level === "error");
@@ -5713,7 +5789,13 @@ export default function CompilePage() {
                       )}
                       {placer && placer.written.length > 0 && (
                         <p className="mt-2 text-sm">
-                          <Trans>Wrote the features as Lua</Trans>
+                          {featureWay === "lua" ? (
+                            <Trans>Wrote the features as Lua</Trans>
+                          ) : (
+                            <Trans>
+                              Wrote the features that are turned sideways as Lua
+                            </Trans>
+                          )}
                         </p>
                       )}
                       {layoutFile && layoutFile.written.length > 0 && (

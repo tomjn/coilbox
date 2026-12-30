@@ -41,6 +41,8 @@ const m = vi.hoisted(() => ({
   overlayFiles: [] as OverlayFile[],
   skipped: [] as unknown[],
   reads: 0,
+  types: new Map<string, unknown>(),
+  left: { places: [] as string[], scripts: [] as string[] },
 }));
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
@@ -103,6 +105,10 @@ vi.mock("../bindings", () => ({
       skipped: m.skipped,
     };
   },
+  mcResizeLeft: async () => m.left,
+  mcFileStamps: async ({ paths }: { paths: string[] }) => ({
+    stamps: paths.map(() => 1),
+  }),
   mcInstallMap: async () => ({ installed: true }),
   mcOpenPath: async () => {},
   mcPackMap: async () => ({}),
@@ -144,6 +150,7 @@ vi.mock("../useCompileFeatures", () => ({
     customErrors: [],
     gameNames: [],
     typesLoading: false,
+    readTypes: async () => m.types,
     source: null,
   }),
 }));
@@ -279,6 +286,8 @@ afterEach(() => {
   m.skipped = [];
   m.writeError = null;
   m.reads = 0;
+  m.types = new Map();
+  m.left = { places: [], scripts: [] };
 });
 
 describe("the Write the features choice", () => {
@@ -437,6 +446,124 @@ describe("Compile", () => {
     compile();
     expect(await screen.findByText(new RegExp(long))).toBeTruthy();
     expect(m.compiled).toEqual([]);
+  });
+});
+
+describe("a long feature that is turned sideways", () => {
+  const fence = (rot: number): MapFeature => ({
+    name: "Fence",
+    x: 100,
+    z: 200,
+    rot,
+  });
+  const type = (footprintX: number, footprintZ: number) => ({
+    footprintX,
+    footprintZ,
+    blocking: true,
+  });
+  const ready = async (doc: object) => {
+    m.types = new Map([
+      ["fence", type(8, 2)],
+      ["rock", type(2, 2)],
+    ]);
+    await setup(doc);
+    await waitFor(() => expect(featuresField().disabled).toBe(true));
+  };
+
+  it("is placed by Lua, and the map file has the rest", async () => {
+    const features = [fence(0), fence(90), rock(3, 4, 90), fence(180)];
+    await ready({ features });
+    compile();
+    await waitFor(() => expect(m.placed).toHaveLength(1));
+    expect(m.written).toEqual([
+      { folder: "/m", features: [features[0], features[2], features[3]] },
+    ]);
+    expect(m.placed).toEqual([{ outDir: "/m", features: [features[1]] }]);
+    expect(m.compiled[0].features).toBe("/m/coilbox-features.txt");
+    await waitFor(() => expect(m.saved.length).toBeGreaterThan(0));
+    expect(JSON.parse(m.saved[m.saved.length - 1]).outputs).toEqual({
+      turnedFeatures: true,
+    });
+  });
+
+  it("has no features file where Lua places all there is", async () => {
+    await ready({ features: [fence(270)] });
+    compile();
+    await waitFor(() => expect(m.placed).toHaveLength(1));
+    expect(m.written).toEqual([]);
+    expect(m.compiled[0].features).toBeUndefined();
+  });
+
+  it("writes no Lua for square features, or for a type nothing is known of", async () => {
+    const features = [rock(1, 2, 90), { ...fence(90), name: "unknown" }];
+    await ready({ features });
+    compile();
+    await waitFor(() => expect(m.compiled).toHaveLength(1));
+    await act(async () => {});
+    expect(m.written).toEqual([{ folder: "/m", features }]);
+    expect(m.placed).toEqual([]);
+    expect(m.removed).toEqual([]);
+  });
+
+  it("has its Lua taken away once the project has no features", async () => {
+    await setup({ features: [], outputs: { turnedFeatures: true } });
+    compile();
+    await waitFor(() => expect(m.removed).toEqual(["/m"]));
+    expect(m.placed).toEqual([]);
+  });
+
+  it("stays in the map file beside an author's list, and the problems say so", async () => {
+    m.left = { places: ["mapconfig/featureplacer/set.lua"], scripts: [] };
+    const features = [fence(90)];
+    await ready({ features });
+    compile();
+    await waitFor(() => expect(m.compiled).toHaveLength(1));
+    expect(m.written).toEqual([{ folder: "/m", features }]);
+    expect(m.placed).toEqual([]);
+    fireEvent.click(await screen.findByRole("button", { name: /problem/i }));
+    const said = await screen.findByText(/blocks the wrong ground/);
+    expect(said.textContent).toContain("mapconfig/featureplacer/set.lua");
+  });
+
+  it("says why when its Lua cannot be written after all", async () => {
+    m.kept = "set.lua was not written by coilbox";
+    await ready({ features: [fence(90)] });
+    compile();
+    expect(
+      await screen.findByText("set.lua was not written by coilbox"),
+    ).toBeTruthy();
+  });
+
+  it("leaves the map as it is on Do not write them, until the next compile writes neither", async () => {
+    await ready({ features: [fence(0), fence(90)] });
+    compile();
+    await waitFor(() => expect(m.placed).toHaveLength(1));
+    expect(m.written).toHaveLength(1);
+    await act(async () => {});
+    chooseFeatures();
+    fireEvent.click(way("Do not write them"));
+    await act(async () => {});
+    expect(m.removed).toEqual([]);
+    compile();
+    await waitFor(() => expect(m.removed).toEqual(["/m"]));
+    expect(m.compiled).toHaveLength(2);
+    expect(m.compiled[1].features).toBe("/m/own-features.txt");
+    expect(m.written).toHaveLength(1);
+    expect(m.placed).toHaveLength(1);
+  });
+
+  it("keeps its Lua when the way goes to Lua and back without a compile", async () => {
+    const features = [fence(0), fence(90)];
+    await ready({ features });
+    compile();
+    await waitFor(() => expect(m.placed).toHaveLength(1));
+    await act(async () => {});
+    chooseFeatures();
+    fireEvent.click(way("With Lua, when the match starts"));
+    fireEvent.click(way("In the map file"));
+    await waitFor(() => expect(m.placed).toHaveLength(2));
+    expect(m.placed[1]).toEqual({ outDir: "/m", features: [features[1]] });
+    expect(m.removed).toEqual([]);
   });
 });
 

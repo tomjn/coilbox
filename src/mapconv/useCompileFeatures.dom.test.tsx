@@ -19,6 +19,9 @@ const m = vi.hoisted(() => ({
   read: vi.fn(),
   left: vi.fn(),
   models: vi.fn(),
+  scan: vi.fn(),
+  gameDefs: vi.fn(),
+  own: vi.fn(),
   defs: {
     features: [] as unknown[],
     loading: false,
@@ -44,6 +47,7 @@ vi.mock("@picoframe/frame", () => ({
   ],
 }));
 vi.mock("./bindings", () => ({
+  mcReadCustomFeatures: m.own,
   mcReadFeatures: m.read,
   mcResizeLeft: m.left,
 }));
@@ -56,6 +60,7 @@ vi.mock("@/play/config", () => ({
   }),
 }));
 vi.mock("@/content/config", () => ({
+  primeScan: m.scan,
   useUnitsyncScan: (engine?: string) => ({
     data: engine ? { games: m.games } : undefined,
     loading: false,
@@ -74,6 +79,7 @@ vi.mock("@/lib/mapFeatures/useGameFeatures", () => ({
   },
 }));
 vi.mock("@/lib/mapFeatures/useMapFeatureSet", () => ({
+  readFeatureDefs: m.gameDefs,
   readModels: (...args: unknown[]) => m.models(...args),
 }));
 
@@ -158,6 +164,40 @@ describe("featuresFromSpots", () => {
   it("is the inverse of docFeatureSpots", () => {
     const doc = [{ name: "tree", x: 1, z: 2, rot: 135 }];
     expect(featuresFromSpots(docFeatureSpots(doc))).toEqual(doc);
+  });
+});
+
+describe("readTypes", () => {
+  const game = (name: string) => ({
+    name,
+    primaryArchive: { name: `${name}.sdz` },
+  });
+
+  it("reads the chosen game and the map with the layer off, the map's own first", async () => {
+    m.settings = { "mapconv.featureGame": "Beta" };
+    m.read.mockResolvedValue({ features: [], errors: [] });
+    m.scan.mockResolvedValue({ games: [game("Alpha"), game("Beta")] });
+    m.gameDefs.mockResolvedValue({ features: [type("fence"), type("rock")] });
+    const own = { ...type("Fence"), footprintX: 8 };
+    m.own.mockResolvedValue({ features: [own] });
+    const { result } = run(false);
+    const types = await result.current.readTypes();
+    expect(m.gameDefs).toHaveBeenCalledWith(
+      "/engine",
+      "/data",
+      "Beta.sdz",
+      undefined,
+    );
+    expect([...types.keys()]).toEqual(["fence", "rock"]);
+    expect(types.get("fence")).toBe(own);
+  });
+
+  it("answers with what can be read", async () => {
+    m.read.mockResolvedValue({ features: [], errors: [] });
+    m.scan.mockRejectedValue(new Error("no engine"));
+    m.own.mockResolvedValue({ features: [type("fence")] });
+    const { result } = run(false);
+    expect([...(await result.current.readTypes()).keys()]).toEqual(["fence"]);
   });
 });
 
