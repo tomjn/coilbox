@@ -23,6 +23,7 @@ vi.mock("./pages/components/usePlayabilityGame", () => ({
 beforeEach(() => {
   m.defs = { defs: null, defsFor: null, status: "idle" };
   m.selected = { enginePath: "/e", rootPath: "/r" };
+  m.isScanning = false;
 });
 
 const read = (on = true) =>
