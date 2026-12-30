@@ -40,6 +40,7 @@ vi.mock("./config", () => ({
 }));
 // A finished decompile, so the Decompile page shows its Recompile button.
 vi.mock("./drafts", () => ({
+  useCompileDraft: () => [{}, () => {}],
   useDecompileDraft: () => [
     { inputPath: "/maps/a.smf", result: { directory: "/maps/a.sdd" } },
     () => {},

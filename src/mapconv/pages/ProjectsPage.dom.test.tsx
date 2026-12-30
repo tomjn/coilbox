@@ -23,6 +23,7 @@ const extra = vi.hoisted(() => ({
   }[],
   cardPicture: vi.fn(),
   imageInfo: vi.fn(),
+  keep: vi.fn(),
   /** What is on disk: each path's stamp. */
   disk: {} as Record<string, string>,
 }));
@@ -46,6 +47,7 @@ vi.mock("../bindings", () => ({
 }));
 vi.mock("../projectMapinfo", () => ({
   useKeptForm: () => () => undefined,
+  useKeepNewProject: () => extra.keep,
 }));
 vi.mock("@/content/bindings", () => ({ unitsyncArchiveTree: vi.fn() }));
 vi.mock("@/content/config", () => ({
@@ -89,6 +91,7 @@ afterEach(() => {
   extra.listed = [];
   extra.cardPicture.mockReset();
   extra.imageInfo.mockReset();
+  extra.keep.mockReset();
   extra.disk = {};
 });
 
@@ -349,7 +352,7 @@ describe("starting a blank map", () => {
     fireEvent.click(screen.getByRole("button", { name: "make blank" }));
     expect(JSON.parse(screen.getByRole("status").textContent ?? "")).toEqual({
       seedOutDir: "/maps/Flat/maps",
-      newProject: true,
+      openProject: true,
       seedOpts: {
         maintexture: "/maps/Flat/texture.png",
         heightmap: "/maps/Flat/heightmap.png",
@@ -381,7 +384,7 @@ describe("starting a blank map", () => {
     ).toMatchObject(extra.project);
   });
 
-  it("passes a new map's info on to the Compile page", () => {
+  it("keeps a new map's info for its project", () => {
     extra.project = { mapinfo: { name: "Flat", description: "Old sand." } };
     render(
       <MemoryRouter>
@@ -392,8 +395,10 @@ describe("starting a blank map", () => {
       </MemoryRouter>,
     );
     fireEvent.click(screen.getByRole("button", { name: "make blank" }));
-    expect(
-      JSON.parse(screen.getByRole("status").textContent ?? "").mapinfo,
-    ).toEqual({ name: "Flat", description: "Old sand." });
+    expect(extra.keep).toHaveBeenCalledWith(
+      "/maps/Flat/maps",
+      { name: "Flat", description: "Old sand." },
+      expect.objectContaining({ maintexture: "/maps/Flat/texture.png" }),
+    );
   });
 });

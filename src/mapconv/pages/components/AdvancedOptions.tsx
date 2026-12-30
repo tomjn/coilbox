@@ -3,7 +3,7 @@ import { Button, Input } from "@picoframe/frame";
 import { Camera, Loader2 } from "lucide-react";
 import { CheckField, Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
-import type { HeightFilter } from "../../bindings";
+import type { CompileOpts, HeightFilter } from "../../bindings";
 import { type HeightSource, isRawHeightmap } from "../../heightSource";
 import { FieldHelp, WIKI } from "./Help";
 import { PathField } from "./PathField";
@@ -52,6 +52,29 @@ export const defaultAdvanced: AdvancedCompileOpts = {
   noclamp: false,
   smooth: false,
 };
+
+/** The fields that a project's compile options fill in. */
+export function advancedOf(o: CompileOpts): AdvancedCompileOpts {
+  return {
+    heightmap: o.heightmap ?? "",
+    heightFilter: o.heightFilter ?? "nearest",
+    metalmap: o.metalmap ?? "",
+    typemap: o.typemap ?? "",
+    minimap: o.minimap ?? "",
+    vegmap: o.vegmap ?? "",
+    shinemap: o.shinemap ?? "",
+    features: o.features ?? "",
+    mip1: o.mip1 ?? "",
+    mip2: o.mip2 ?? "",
+    mip3: o.mip3 ?? "",
+    maxh: o.maxh != null ? String(o.maxh) : "",
+    minh: o.minh != null ? String(o.minh) : "",
+    th: o.th != null ? String(o.th) : "",
+    ccount: o.ccount != null ? String(o.ccount) : "",
+    noclamp: o.noclamp,
+    smooth: o.smooth,
+  };
+}
 
 interface Props {
   value: AdvancedCompileOpts;
