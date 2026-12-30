@@ -86,6 +86,20 @@ const rough: HeightAt = (x, z) =>
   9 * Math.sin(x / 61 + z / 97) * Math.sin(z / 73 - x / 131);
 const ROUGH = mapOf(rough);
 
+/** Many hills and hollows. */
+const BUMPS = (() => {
+  const random = mulberry32(21);
+  const all = Array.from({ length: 14 }, () =>
+    hill(
+      random() * 2048,
+      random() * 2048,
+      250 + random() * 400,
+      random() * 480 - 160,
+    ),
+  );
+  return mapOf((x, z) => all.reduce((sum, one) => sum + one(x, z), 60));
+})();
+
 /** Whether a cell lies in a square of three by three that has a height, but for its corners. */
 function isInSquare(
   ground: Float64Array,
@@ -262,12 +276,51 @@ describe("twice is the same as once", () => {
     ["starts and spots", ROUGH, { places: [{ x: 560, z: 900 }] }],
     ["metal beside soil", ROUGH, { materials: soil }],
     ["a half turn", ROUGH, { symmetry: "centre" }],
+    ["a step larger than the hills", BUMPS, { step: 1000 }],
+    ["a sea without land", mapOf((x) => -80 - x / 20), {}],
+    [
+      "a strip of metal between soil, which is all bank but for its middle",
+      BUMPS,
+      { materials: soilOn((x) => x < 704 || x > 1344) },
+    ],
   ])("%s", (_, map, more) => {
     const once = built(map, more);
     const { moves } = decks(jobOf(once, more));
     expect(
       moves.reduce((most, move) => Math.max(most, Math.abs(move)), 0),
     ).toBe(0);
+  });
+});
+
+describe("a new hill on decks", () => {
+  test.each([
+    [300, 300],
+    [1750, 300],
+    [300, 1750],
+    [1750, 1750],
+    [1100, 1000],
+  ])("at %d, %d changes nothing far from it", (x, z) => {
+    for (const map of [ROUGH, BUMPS]) {
+      const own = hill(x, z, 300, 200);
+      const once = elmos(built(map));
+      const changed = mapOf(
+        (atX, atZ) => once[(atZ / STEP) * SIDE + atX / STEP] + own(atX, atZ),
+      );
+      const { moves } = decks(jobOf(changed));
+      let [near, far] = [0, 0];
+      moves.forEach((move, at) => {
+        const away = Math.hypot(
+          (at % SIDE) * STEP - x,
+          Math.floor(at / SIDE) * STEP - z,
+        );
+        if (away > 900) far = Math.max(far, Math.abs(move));
+        else near = Math.max(near, Math.abs(move));
+      });
+      expect(near).toBeGreaterThan(20 * PER_ELMO);
+      expect(far).toBe(0);
+      const again = decks(jobOf(laid(changed, moves))).moves;
+      expect(again.every((move) => move === 0)).toBe(true);
+    }
   });
 });
 
