@@ -184,7 +184,7 @@ export function InventoryControls({
       onValueChange={(value) => view.setCategory(categoryFromValue(value))}
       colours={colours}
       disabled={units}
-      className={narrow ? "w-full" : medium ? "w-36" : undefined}
+      className={narrow ? "w-full" : medium ? "w-40" : undefined}
     />
   );
   const packs = hasPacks ? (
