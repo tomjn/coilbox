@@ -151,6 +151,10 @@ pub struct Placed {
     /// [`tile_blend::WIDTHS`], and 0 for not at all.
     #[serde(default)]
     pub blend: u32,
+    /// Whether the tiles of the metal world shine on a map with no shine map (#7028). With one
+    /// they always do.
+    #[serde(default)]
+    pub shine: bool,
     /// The patches over the tiles. What is under water is painted for the heights that these
     /// leave, and [`write_heights`] writes those.
     #[serde(default)]

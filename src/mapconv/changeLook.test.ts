@@ -448,6 +448,19 @@ describe("a map that was matched to its tiles", () => {
     expect(page.says.settings["water.fresnelmin"]).toBe(0.3);
   });
 
+  it("keeps the shine that Compile made, and takes out another one", () => {
+    const shiny = (name: string) => {
+      const path = ["resources", "specularTex"];
+      const other = [{ path, kind: "text", raw: name }];
+      const typed = { ...own, other } as MapinfoDraft;
+      const page = new Page(defaultMapinfoDraft, write(EMPTY, typed));
+      page.pick(match("lava"), true);
+      return page.says.settings["resources.speculartex"];
+    };
+    expect(shiny("coilbox_shine.dds")).toBe("coilbox_shine.dds");
+    expect(shiny("mine.dds")).toBeUndefined();
+  });
+
   it("has nothing to do when it is matched again", () => {
     const page = new Page(own, EMPTY);
     page.pick(match("lava"), true);

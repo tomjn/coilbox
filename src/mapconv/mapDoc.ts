@@ -180,6 +180,9 @@ export interface TileLook {
   settings: unknown;
   /** The number of the terrain type that lava and cloud have, where the map has any. */
   uncrossable?: number;
+  /** Whether the metal tiles on the map shine, as they do on an import. Match map sets it for
+   *  tiles of the metal world. */
+  shine?: true;
   /** Whether the look left the ground's light and detail as they were, as one that was
    *  picked in Sky and light does. */
   ownGround?: true;
@@ -1005,7 +1008,7 @@ function tileBlend(v: unknown, path: string): BlendWidth {
 function tileLook(v: unknown, path: string): TileLook {
   const raw = record(v, path);
   const type = raw.uncrossable;
-  for (const key of ["ownGround", "madeType"])
+  for (const key of ["ownGround", "madeType", "shine"])
     if (raw[key] !== undefined && raw[key] !== true)
       fail(`${path}.${key}`, "true or left out");
   if (raw.seaFloor !== undefined && typeof raw.seaFloor !== "boolean")
