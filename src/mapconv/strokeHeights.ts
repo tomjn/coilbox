@@ -10,6 +10,7 @@ import type { HeightRect } from "@/lib/mapScene";
 import type { Squares } from "./bindings";
 import { amountAt, roundAmount } from "./brushShapes";
 import type { BrushPlace } from "./brushStamps";
+import type { DeckSquare } from "./deckBrush";
 import { aroundCell, GENTLE, slopeAt } from "./gentleSlopes";
 import type { MapDoc, MapPoint } from "./mapDoc";
 import type { Heights } from "./playability";
@@ -314,6 +315,50 @@ export class Stroke {
     return this.over(places, radius, shape, (at, share) => {
       const most = share * by;
       return Math.min(most, Math.max(-most, to - this.heightAt(at)));
+    });
+  }
+
+  /**
+   * Has the ground at `to` on some squares, with walls round them that fall by `fall` for each
+   * sample. `up` says whether lower ground is raised to that, and `down` whether higher ground
+   * is cut. It is the same however often and in which order the squares come.
+   */
+  deck(
+    squares: readonly DeckSquare[],
+    to: number,
+    fall: number,
+    { up, down }: { up: boolean; down: boolean },
+  ): HeightRect[] {
+    const { width, height, minHeight: low, maxHeight: high } = this.under;
+    if (high <= low) return [];
+    // Past that a wall is out of the range.
+    const most = Math.max(up ? to - low : 0, down ? high - to : 0);
+    const reach = Math.max(0, Math.ceil(most / fall));
+    return squares.flatMap(({ x, z, half }) => {
+      const [west, east] = [(x - half) / STEP, (x + half) / STEP];
+      const [north, south] = [(z - half) / STEP, (z + half) / STEP];
+      const rect = {
+        x0: Math.max(0, Math.ceil(west - reach)),
+        z0: Math.max(0, Math.ceil(north - reach)),
+        x1: Math.min(width, Math.floor(east + reach) + 1),
+        z1: Math.min(height, Math.floor(south + reach) + 1),
+      };
+      if (rect.x0 >= rect.x1 || rect.z0 >= rect.z1) return [];
+      for (let row = rect.z0; row < rect.z1; row++)
+        for (let column = rect.x0; column < rect.x1; column++) {
+          const away = Math.max(
+            ...[0, west - column, column - east, north - row, row - south],
+          );
+          const at = row * width + column;
+          const own = this.heightAt(at);
+          const least = up ? to - away * fall : low;
+          const highest = down ? to + away * fall : high;
+          const by = Math.min(highest, Math.max(least, own)) - own;
+          // Less is only rounding, which would add up.
+          if (Math.abs(by) > 1 / PER_ELMO / 8) this.move(at, by);
+        }
+      this.touch(rect);
+      return [rect];
     });
   }
 

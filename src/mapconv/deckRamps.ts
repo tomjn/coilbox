@@ -127,13 +127,13 @@ const withLandforms = (ground: Heights, landforms: readonly Landform[]) => {
   return heightsOf({ words, width, height }, low, high);
 };
 
-/** The middles of the land cells that are flat, by the deck that they are part of. */
-function decksOf({ cells, held }: RampJob): MapPoint[][] {
+/** The land cells that are flat, by the deck that they are part of. */
+function decksOf({ cells, held }: RampJob): number[][] {
   const { across, low, high } = cells;
   const seen = new Uint8Array(low.length);
   const isDeck = (cell: number) =>
     !held[cell] && low[cell] >= 0 && low[cell] === high[cell];
-  const decks: MapPoint[][] = [];
+  const decks: number[][] = [];
   low.forEach((level, first) => {
     if (seen[first] || !isDeck(first)) return;
     const deck = [first];
@@ -153,14 +153,58 @@ function decksOf({ cells, held }: RampJob): MapPoint[][] {
         deck.push(to);
       }
     }
-    decks.push(
-      deck.map((cell) => ({
-        x: ((cell % across) + 0.5) * CELL,
-        z: (Math.floor(cell / across) + 0.5) * CELL,
-      })),
-    );
+    decks.push(deck);
   });
   return decks;
+}
+
+/** The line round a deck, as pieces of two places each. It goes across the cells that are half
+ *  on it. */
+export function edgeOf(
+  deck: readonly number[],
+  { across, down, ...cells }: DeckCells,
+) {
+  const { high, corner } = cells;
+  const level = high[deck[0]];
+  /** The cells of the deck, and those that are half on it, which are added on the way. */
+  const own = new Set(deck);
+  const pieces: MapPoint[] = [];
+  const add = (...places: [number, number][]) => {
+    for (const [x, z] of places) pieces.push({ x: x * CELL, z: z * CELL });
+  };
+  for (const cell of own) {
+    const [x, z] = [cell % across, Math.floor(cell / across)];
+    const half = corner[cell];
+    const [east, south] = half < 0 ? [0, 0] : CORNERS[half];
+    // From corner to corner, past the one that is on the deck.
+    if (half >= 0 && half % 2 === 0) add([x + 1, z], [x, z + 1]);
+    else if (half >= 0) add([x, z], [x + 1, z + 1]);
+    for (const [toX, toZ] of [
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+    ]) {
+      // Half a cell has two sides on the deck.
+      if (half >= 0 && toX !== east && toZ !== south) continue;
+      const [nextX, nextZ] = [x + toX, z + toZ];
+      const isOn = nextX >= 0 && nextZ >= 0 && nextX < across && nextZ < down;
+      const next = isOn ? nextZ * across + nextX : -1;
+      if (isOn && corner[next] < 0 && own.has(next)) continue;
+      if (isOn && corner[next] >= 0 && high[next] === level) {
+        const [nextEast, nextSouth] = CORNERS[corner[next]];
+        // The half that is on it is on this side.
+        if (nextEast === -toX || nextSouth === -toZ) {
+          own.add(next);
+          continue;
+        }
+      }
+      // Along that side of the cell.
+      const [sideX, sideZ] = [x + Math.max(0, toX), z + Math.max(0, toZ)];
+      add([sideX, sideZ], [sideX + Math.abs(toZ), sideZ + Math.abs(toX)]);
+    }
+  }
+  return pieces;
 }
 
 /** The middle of each piece of wall below a deck, with the way out from it. */
@@ -363,6 +407,8 @@ export interface PlannedRamps {
   ramps: DeckRamp[];
   /** How many decks a wide unit cannot get to from the rest. */
   cutOff: number;
+  /** The line round each of those, as pieces of two places each. */
+  cutOffEdges: MapPoint[][];
 }
 
 /** A ramp as a landform, for the ground alone. */
@@ -490,13 +536,18 @@ export function planRamps(job: RampJob): PlannedRamps {
         if (isNew(ramp) && take(ramp, size.landing)) isMore = true;
     }
 
+  const { across } = job.cells;
+  const middleIn = (cell: number): MapPoint => ({
+    x: ((cell % across) + 0.5) * CELL,
+    z: (Math.floor(cell / across) + 0.5) * CELL,
+  });
   const decks = decksOf(job);
   const old = landforms.filter((one): one is Ramp => one.kind === "ramp");
   // A wide deck with one way up is easy to close.
   for (const deck of job.add ? decks : []) {
     if (deck.length < WIDE_DECK) continue;
     const isOn = (at: MapPoint) =>
-      deck.some((cell) => apart(cell, at) < CELL * Math.SQRT1_2);
+      deck.some((cell) => apart(middleIn(cell), at) < CELL * Math.SQRT1_2);
     const ways = [...all, ...old].filter((ramp) =>
       isOn(ramp.from.height > ramp.to.height ? footOf(ramp) : topOf(ramp)),
     );
@@ -518,8 +569,8 @@ export function planRamps(job: RampJob): PlannedRamps {
   const cellsIn = new Map<number, number>();
   const partsWith = decks.map((deck) => {
     const own = new Map<number, number>();
-    for (const at of deck) {
-      const part = partNow(at);
+    for (const cell of deck) {
+      const part = partNow(middleIn(cell));
       if (part < 0) continue;
       own.set(part, (own.get(part) ?? 0) + 1);
       cellsIn.set(part, (cellsIn.get(part) ?? 0) + 1);
@@ -530,8 +581,21 @@ export function planRamps(job: RampJob): PlannedRamps {
     (most, one) => (one[1] > most[1] ? one : most),
     [-1, 0],
   );
+  // Where water parts the sides of a symmetry, each has its own.
+  const home = new Set([main]);
+  for (const deck of decks)
+    for (const cell of deck) {
+      const at = middleIn(cell);
+      if (partNow(at) !== main) continue;
+      for (const copy of copies) home.add(partNow(copy.at(at)));
+    }
+  const cutOff = decks.filter((_, n) => {
+    const parts = [...partsWith[n].keys()];
+    return parts.length > 0 && !parts.some((part) => home.has(part));
+  });
   return {
     ramps,
-    cutOff: partsWith.filter((own) => own.size > 0 && !own.has(main)).length,
+    cutOff: cutOff.length,
+    cutOffEdges: cutOff.map((deck) => edgeOf(deck, job.cells)),
   };
 }

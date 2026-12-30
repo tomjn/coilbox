@@ -23088,6 +23088,12 @@ msgstr "Bajas, Daño causado, Edificios terminados y las dos capas de unidades i
 msgid "Debrief"
 msgstr "Informe final"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Deck"
+msgstr "Plataforma"
+
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
 msgid "Deck height"

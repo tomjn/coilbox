@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import type { DeckRamp } from "./deckRamps";
+import type { DeckCells } from "./deckOutlines";
+import { type DeckRamp, edgeOf } from "./deckRamps";
 import { type DecksJob, decks } from "./decks";
 import { NO_PAINT } from "./groundPaint";
 import { layLandforms, rampAngle } from "./landforms";
@@ -264,5 +265,123 @@ describe("ramps between decks", () => {
     const { ramps, cutOff } = built(map);
     expect(ramps).toEqual([]);
     expect(cutOff).toBe(1);
+  });
+
+  describe("the line round a deck that tanks cannot reach", () => {
+    /** The corners of the box round a line. */
+    const boxOf = (line: readonly MapPoint[]) => {
+      const xs = line.map(({ x }) => x);
+      const zs = line.map(({ z }) => z);
+      return [xs, zs].flatMap((all) => [Math.min(...all), Math.max(...all)]);
+    };
+    /** Whether each end of a piece is the end of one other. */
+    const isClosed = (line: readonly MapPoint[]) => {
+      const counts = new Map<string, number>();
+      for (const { x, z } of line)
+        counts.set(`${x},${z}`, (counts.get(`${x},${z}`) ?? 0) + 1);
+      return [...counts.values()].every((count) => count % 2 === 0);
+    };
+    /** The line across a cell, from corner to corner. */
+    const SLANT = 128 * Math.SQRT2;
+    const lengthOf = (line: readonly MapPoint[]) => {
+      let length = 0;
+      for (let n = 0; n < line.length; n += 2)
+        length += Math.hypot(
+          line[n + 1].x - line[n].x,
+          line[n + 1].z - line[n].z,
+        );
+      return length;
+    };
+    /** A small high deck in a moat, with a wide low one beside it. */
+    const moat = (x: number, z: number) => {
+      const away = Math.max(Math.abs(x - 512), Math.abs(z - 1024));
+      return away < 320 ? 640 : away < 704 ? -120 : 60;
+    };
+
+    test("is there for that deck alone, closed and on its edge", () => {
+      const { cutOff, cutOffEdges } = built(mapOf(moat));
+      expect(cutOff).toBe(1);
+      expect(cutOffEdges).toHaveLength(1);
+      const [line] = cutOffEdges;
+      expect(isClosed(line)).toBe(true);
+      // Four cells wide, with each corner cut.
+      expect(lengthOf(line)).toBeCloseTo(4 * SLANT + 8 * 128, 6);
+      const [west, east, north, south] = boxOf(line);
+      expect(Math.abs((west + east) / 2 - 512)).toBeLessThanOrEqual(64);
+      expect(Math.abs((north + south) / 2 - 1024)).toBeLessThanOrEqual(64);
+      expect(east - west).toBeLessThanOrEqual(768);
+    });
+
+    /** The cells of a map from a picture. A number is a level, and a triangle is the half of a
+     *  cell that is on level 1. */
+    const cellsFrom = (...rows: string[]): DeckCells => {
+      const all = rows.flatMap((row) => [...row]);
+      const halves = ["◤", "◥", "◢", "◣"];
+      const corner = Int8Array.from(all, (one) => halves.indexOf(one));
+      const of = (half: number) =>
+        Int32Array.from(all, (one, n) => (corner[n] < 0 ? Number(one) : half));
+      return {
+        ...{ across: rows[0].length, down: rows.length, corner },
+        ...{ high: of(1), low: of(0) },
+      };
+    };
+
+    test("goes along held ground of the same height", () => {
+      // The cell in the middle is the deck, and the one east of it is soil.
+      const line = edgeOf([4], cellsFrom("000", "011", "000"));
+      expect(isClosed(line)).toBe(true);
+      expect(lengthOf(line)).toBe(4 * 128);
+      expect(boxOf(line)).toEqual([128, 256, 128, 256]);
+    });
+
+    test("goes round the half cells at the edge of the map and beside held ground", () => {
+      const atEdge = edgeOf([2, 3], cellsFrom("◢◣", "11"));
+      expect(isClosed(atEdge)).toBe(true);
+      // Two slants, the sides at the edge of the map and the foot.
+      expect(lengthOf(atEdge)).toBeCloseTo(2 * SLANT + 4 * 128, 6);
+      expect(boxOf(atEdge)).toEqual([0, 256, 0, 256]);
+      // The deck is the cell in the middle, and the one in the north east is soil.
+      const held = edgeOf([4], cellsFrom("0◢1", "010", "000"));
+      expect(isClosed(held)).toBe(true);
+      expect(lengthOf(held)).toBeCloseTo(SLANT + 4 * 128, 6);
+      expect(boxOf(held)).toEqual([128, 256, 0, 256]);
+    });
+
+    test("is there with Add ramps off too, and gone where a ramp goes up", () => {
+      const without = built(HILL, { addRamps: false });
+      expect(without.cutOffEdges).toHaveLength(without.cutOff);
+      expect(without.cutOff).toBeGreaterThan(0);
+      for (const line of without.cutOffEdges) {
+        expect(isClosed(line)).toBe(true);
+        expect(lengthOf(line)).toBeGreaterThan(8 * 128);
+      }
+      expect(built(HILL).cutOffEdges).toEqual([]);
+    });
+
+    test("is there again on ground that is decks already", () => {
+      const once = built(mapOf(moat));
+      const again = decks(jobOf(once.bare));
+      expect(again.cutOff).toBe(1);
+      expect(again.moves.every((move) => move === 0)).toBe(true);
+      expect(again.cutOffEdges).toEqual(once.cutOffEdges);
+    });
+
+    test("is on every side of a symmetry", () => {
+      const map = mapOf((x, z) => moat(Math.min(x, SPAN - x), z));
+      const { cutOffEdges } = built(map, { symmetry: "eastWest" });
+      // The two high decks, and the strip of land that the water parts from the other.
+      expect(cutOffEdges).toHaveLength(3);
+      const boxes = cutOffEdges.map((line) => boxOf(line).join());
+      for (const [west, east, north, south] of cutOffEdges.map(boxOf))
+        expect(boxes).toContain(
+          [SPAN - east, SPAN - west, north, south].join(),
+        );
+    });
+
+    test("is round neither side where water parts them", () => {
+      const map = mapOf((x) => (Math.abs(x - SPAN / 2) < 320 ? -120 : 60));
+      expect(built(map, { symmetry: "eastWest" }).cutOffEdges).toEqual([]);
+      expect(built(map).cutOffEdges).toHaveLength(1);
+    });
   });
 });

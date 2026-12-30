@@ -89,6 +89,8 @@ export interface Decks {
   ramps: DeckRamp[];
   /** How many decks no tank gets to from the others. */
   cutOff: number;
+  /** The line round each of those, as pieces of two places each. */
+  cutOffEdges: MapPoint[][];
   /** How many of the author's ramps have an end that does not meet the ground. */
   rampsOff: number;
   /** Whether more than half of the water is gone. */
@@ -238,6 +240,12 @@ function commonHeights(
     });
 }
 
+/** How far a wall falls with each sample. A step takes whole samples, so that it starts and ends
+ *  on one. */
+export const fallOf = (step: number, angle: number) =>
+  step /
+  Math.max(1, Math.round(step / Math.tan((angle * Math.PI) / 180) / STEP));
+
 /** Whether none of a map can be under water. */
 const hasNoWater = ({ minHeight }: Pick<Heights, "minHeight">) =>
   minHeight >= 0;
@@ -253,11 +261,8 @@ function levelsFrom(
   { heights, step, angle }: DecksJob,
 ): Levels {
   const { minHeight: low, maxHeight: high } = heights;
-  const run = Math.max(
-    1,
-    Math.round(step / Math.tan((angle * Math.PI) / 180) / STEP),
-  );
-  const straight = step / run;
+  const straight = fallOf(step, angle);
+  const run = Math.round(step / straight);
   // A word is not as fine as a height, so what is just under a step counts as one.
   const rest = common - Math.floor((common + 0.5) / step) * step;
   const lift = hasNoWater(heights)
@@ -857,7 +862,8 @@ export function decks(job: DecksJob): Decks {
   const { heights: map, symmetry, landforms } = job;
   const { width, height, minHeight: low, maxHeight: high } = map;
   const none = {
-    ...{ ramps: [], cutOff: 0, sloped: 0, rampsOff: 0, isDrier: false },
+    ...{ ramps: [], cutOff: 0, cutOffEdges: [] },
+    ...{ sloped: 0, rampsOff: 0, isDrier: false },
   };
   const moves = new Int32Array(map.words.length);
   const grid: Grid = {

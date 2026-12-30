@@ -23088,6 +23088,12 @@ msgstr "Morts, Dégâts infligés, Bâtiments terminés et les deux calques d’
 msgid "Debrief"
 msgstr "Débriefing"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Deck"
+msgstr "Plateforme"
+
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
 msgid "Deck height"

@@ -23,13 +23,16 @@ export const SHAPES = [
   "rock",
 ] as const;
 export type BuiltInShape = (typeof SHAPES)[number];
+/** With the one that sets flat ground at once (issue #7467), which `deckBrush.ts` works out. It
+ *  only sculpts. */
+export const SCULPT_SHAPES = [...SHAPES, "deck"] as const;
 /** One of coilbox's own, or the `id` of a loaded one. */
-export type ShapeName = BuiltInShape | (string & {});
+export type ShapeName = (typeof SCULPT_SHAPES)[number] | (string & {});
 
 /** The shapes of a brush that paints. Disc has a hard edge. */
 export const PAINT_SHAPES = ["disc", ...SHAPES] as const;
 export type BuiltInPaintShape = (typeof PAINT_SHAPES)[number];
-export type PaintShape = BuiltInPaintShape | (string & {});
+export type PaintShape = BuiltInPaintShape | "deck" | (string & {});
 
 /** Whether a name is that of a loaded shape. */
 export const isLoaded = (name: string) => /^[0-9a-f]{32,64}$/.test(name);
@@ -51,12 +54,16 @@ export const asShapeOf = <T extends string>(
 export const asShape = (
   name: string,
   list: readonly { id: string }[] | null = null,
-): ShapeName => asShapeOf(SHAPES, name, list);
+): ShapeName => asShapeOf(SCULPT_SHAPES, name, list);
 
 /** Whether a brush is the same all round, so that it has no angle and is not put down as
  *  stamps. */
 export const isRound = (shape: PaintShape): shape is "disc" | "round" =>
   shape === "disc" || shape === "round";
+
+/** Whether a brush is put down as stamps, each at an angle. */
+export const isStamped = (shape: PaintShape) =>
+  !isRound(shape) && shape !== "deck";
 
 /** From 0 at `from` to 1 at `to`, level at both. */
 function smooth(from: number, to: number, at: number) {
@@ -188,6 +195,7 @@ export const roundAmount = (awaySquared: number) => {
 
 function make(name: PaintShape): Float32Array {
   const amounts = new Float32Array(SHAPE_SIDE * SHAPE_SIDE);
+  if (name === "deck") return amounts.fill(1);
   const place = (n: number) => (2 * n) / (SHAPE_SIDE - 1) - 1;
   let most = 0;
   for (let z = 0; z < SHAPE_SIDE; z++)

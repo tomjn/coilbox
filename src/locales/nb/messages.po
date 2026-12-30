@@ -23088,6 +23088,12 @@ msgstr "Tap, Skade gjort, Ferdige bygninger og de to startenhet-kartlagene"
 msgid "Debrief"
 msgstr "Oppsummering"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Deck"
+msgstr "Plattform"
+
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
 msgid "Deck height"

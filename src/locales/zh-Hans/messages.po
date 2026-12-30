@@ -23088,6 +23088,12 @@ msgstr "损失、造成的伤害、已完成的建筑和两个初始单位图层
 msgid "Debrief"
 msgstr "战后报告"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Deck"
+msgstr "平台"
+
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
 msgid "Deck height"

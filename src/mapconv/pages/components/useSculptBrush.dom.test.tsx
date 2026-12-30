@@ -78,6 +78,7 @@ function mount(change: Partial<SculptBrush> = {}) {
     ...{ handle, active: true, worldWidth: WORLD, worldHeight: WORLD },
     ...{ symmetry: "none", heights: ground, under: ground, changes: null },
     ...{ paint: null, weathering: null, wear: 1 },
+    deck: { step: 48, angle: 45 },
     ...{ radius: 80, speed: 64, way: "raise", passes: 30, levelHeight: null },
     ...{ onStroke, onReached: vi.fn(), onPickHeight: vi.fn() },
     ...{ bare: change.heights ?? ground, landforms: [], onCovered: vi.fn() },
@@ -97,7 +98,7 @@ function mount(change: Partial<SculptBrush> = {}) {
   };
   return {
     ...{ hook, props, dom, controls, show, near, render, onStroke, ground },
-    ...{ send, moved, scene, showPaint, dropPaint },
+    ...{ send, moved, scene, camera, showPaint, dropPaint },
   };
 }
 
@@ -161,6 +162,156 @@ describe("a press that is held", () => {
     send("pointerup", 200, 304);
     expect(moved(200, 304)).toBeGreaterThan(6);
     expect(moved(824, 304)).toBe(moved(200, 304));
+  });
+});
+
+describe("Deck", () => {
+  const DECK = {
+    shape: { shape: "deck", angle: 0, angleWay: "fixed" },
+    // Two cells of 128.
+    radius: 128,
+  } as const;
+
+  it("sets a square of cells one step higher at once, with straight walls", () => {
+    const { send, moved } = mount(DECK);
+    send("pointerdown", 540, 490);
+    // Without a frame, as for a quick click, and then for long.
+    send("pointerup", 540, 490);
+    // From 384 to 640 each way.
+    for (const [x, z] of [
+      [384, 384],
+      [512, 512],
+      [640, 640],
+    ])
+      expect(moved(x, z)).toBeCloseTo(48, 1);
+    // At 45 degrees it falls by 8 for each 8, and a corner by the further of the two.
+    expect(moved(664, 512)).toBeCloseTo(24, 1);
+    expect(moved(664, 656)).toBeCloseTo(24, 1);
+    expect(moved(688, 512)).toBe(0);
+  });
+
+  it("does no more however long it is held", () => {
+    const { send, moved } = mount(DECK);
+    send("pointerdown", 512, 512);
+    for (let n = 0; n < 20; n++) frame(50);
+    send("pointerup", 512, 512);
+    expect(moved(512, 512)).toBeCloseTo(48, 1);
+  });
+
+  it("stays on its cells when the ground leaps up under a hand that shakes", () => {
+    const { send, moved, camera } = mount({
+      ...{ ...DECK, radius: 64 },
+      deck: { step: 96, angle: 80 },
+    });
+    // From the south at 45 degrees on 576, 560, where 96 higher is 96 further south.
+    const [x, z] = [(576 - 512) * SCALE, (560 - 512) * SCALE];
+    camera.position.set(x, 1000 * SCALE, z + 1000 * SCALE);
+    camera.lookAt(x, 0, z);
+    camera.updateMatrixWorld();
+    send("pointerdown", 512, 512);
+    frame(16);
+    send("pointermove", 513, 512);
+    frame(16);
+    send("pointerup", 513, 512);
+    expect(moved(576, 576)).toBeCloseTo(96, 1);
+    expect(moved(576, 704)).toBe(0);
+    expect(moved(576, 448)).toBe(0);
+  });
+
+  it("cuts one step down with Lower, and goes to the height of Level both ways", () => {
+    const low = mount({ ...DECK, way: "lower" });
+    low.send("pointerdown", 512, 512);
+    low.send("pointerup", 512, 512);
+    expect(low.moved(512, 512)).toBeCloseTo(-48, 1);
+    expect(low.moved(664, 512)).toBeCloseTo(-24, 1);
+    for (const levelHeight of [-30, 30]) {
+      const { send, moved } = mount({ ...DECK, way: "level", levelHeight });
+      send("pointerdown", 512, 512);
+      send("pointerup", 512, 512);
+      expect(moved(512, 512)).toBeCloseTo(levelHeight, 1);
+    }
+  });
+
+  it("has walls at the angle with Level, whatever the step", () => {
+    // Raise with a step of 10 has a wall that is one sample wide, which is 51 degrees.
+    const deck = { step: 10, angle: 30 };
+    const { send, moved } = mount({
+      ...{ ...DECK, deck, way: "level", levelHeight: 40 },
+    });
+    send("pointerdown", 512, 512);
+    send("pointerup", 512, 512);
+    const fall = Math.tan(Math.PI / 6);
+    expect(moved(640, 512)).toBeCloseTo(40, 1);
+    expect(moved(664, 512)).toBeCloseTo(40 - 24 * fall, 1);
+    expect(moved(688, 512)).toBeCloseTo(40 - 48 * fall, 1);
+  });
+
+  it("makes the same ground of a drag, whichever way and at whatever speed", () => {
+    const drag = (places: [number, number][]) => {
+      const { send, onStroke, ground } = mount(DECK);
+      send("pointerdown", ...places[0]);
+      for (const place of places) {
+        send("pointermove", ...place);
+        frame(16);
+      }
+      send("pointerup", ...places[places.length - 1]);
+      return withMoves(null, [onStroke.mock.calls[0][0]], ground);
+    };
+    const slow = Array.from({ length: 40 }, (_, n): [number, number] => [
+      256 + n * 13,
+      512,
+    ]);
+    const once = drag(slow);
+    expect(drag(slow.toReversed())).toEqual(once);
+    expect(
+      drag([
+        [256, 512],
+        [763, 512],
+      ]),
+    ).toEqual(once);
+    // At a slant, where the way is in each second cell for 12 elmos only.
+    const slanted = Array.from({ length: 40 }, (_, n): [number, number] => [
+      250 + n * 13,
+      238 + n * 13,
+    ]);
+    const both = drag([slanted[0], slanted[39]]);
+    expect(drag(slanted)).toEqual(both);
+    expect(drag(slanted.toReversed())).toEqual(both);
+  });
+
+  it("is on the cells of the other side too", () => {
+    const { send, moved } = mount({ ...DECK, symmetry: "eastWest" });
+    send("pointerdown", 200, 304);
+    send("pointerup", 200, 304);
+    for (const x of [128, 256, 280])
+      expect(moved(1024 - x, 256)).toBe(moved(x, 256));
+    expect(moved(1024 - 256, 256)).toBeCloseTo(48, 1);
+  });
+
+  it("shows the square that it will set", () => {
+    const { send, scene } = mount(DECK);
+    send("pointermove", 540, 490);
+    const box = new THREE.Box3().setFromObject(
+      scene.getObjectByName("map-sculpt-brush") as THREE.Object3D,
+    );
+    expect(box.max.x - box.min.x).toBeCloseTo(256 * SCALE, 1);
+    expect(box.max.z - box.min.z).toBeCloseTo(256 * SCALE, 1);
+  });
+
+  it("lays its material down on the square", () => {
+    const onStroke = vi.fn((_: StrokeMoves, __: PaintMoves | null) => {});
+    const { send } = mount({
+      ...{ ...DECK, onStroke },
+      paint: { painted: NO_PAINT, material: "a", strength: 1, ready: true },
+    });
+    send("pointerdown", 512, 512);
+    send("pointerup", 512, 512);
+    const amounts = onStroke.mock.calls[0][1]?.amounts.get("0,0");
+    // Values are 4 elmos apart, and the square starts at 384.
+    const at = (x: number, z: number) =>
+      amounts?.[Math.floor(z / 4) * 128 + Math.floor(x / 4)] ?? 0;
+    expect(at(390, 390)).toBeGreaterThan(0);
+    expect(at(376, 450)).toBe(0);
   });
 });
 

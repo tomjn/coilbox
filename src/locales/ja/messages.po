@@ -23088,6 +23088,12 @@ msgstr "損失、与えたダメージ、完成した建物、開始時のユニ
 msgid "Debrief"
 msgstr "結果報告"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Deck"
+msgstr "デッキ"
+
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
 msgid "Deck height"

@@ -4,8 +4,8 @@
  * press, and Escape. What a stroke does is its {@link BrushWork}, which is the Sculpt tool's
  * or the Paint tool's.
  *
- * A round brush works along the way of the pointer at every frame. Any other shape is put
- * down as stamps, which `brushStamps.ts` places (issue #7355).
+ * A round brush works along the way of the pointer at every frame, and so does Deck. Any other
+ * shape is put down as stamps, which `brushStamps.ts` places (issue #7355).
  *
  * It stands down when something else took the press, as a start position's marker does.
  */
@@ -16,7 +16,13 @@ import * as THREE from "three";
 import { mulberry32 } from "@/conquest/rng";
 import type { MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
-import { isRead, isRound, outlineOf, type PaintShape } from "../../brushShapes";
+import {
+  isRead,
+  isRound,
+  isStamped,
+  outlineOf,
+  type PaintShape,
+} from "../../brushShapes";
 import {
   type ShapeChoice,
   STAMP_EVERY,
@@ -54,6 +60,9 @@ export const brushPlace = ({ x, z }: MapPoint): MapPoint => ({
 export interface BrushWork {
   /** How high the ground is with the stroke on it, where that changes it. */
   heightAt?: (at: MapPoint) => number;
+  /** Whether the pointer goes by the ground from before the stroke. Ground that leaps up under it
+   *  would put it on another place. */
+  isAtOnce?: boolean;
   /** Works with a round brush on the way from one place to another, for so many seconds. */
   along: (from: MapPoint, to: MapPoint, time: number) => void;
   /** Works with a stamp of a shape for so many seconds. */
@@ -97,6 +106,8 @@ interface BrushHooks {
   name: string;
   /** What the brush works on. A stroke is given up when that becomes another. */
   on: unknown;
+  /** The line round what it works on at a place, for a brush that lies on a grid. */
+  outlineAt?: ((at: MapPoint) => MapPoint[]) | null;
   /** Whether a press with Shift held takes something from under the pointer. */
   picks: boolean;
   /** Whether a stroke can start on the ground as it is now. */
@@ -179,6 +190,9 @@ export function useGroundBrush<Shape extends PaintShape>(
           );
         const outline = () => {
           const { shape } = latest.current.shape;
+          const grid = latest.current.outlineAt?.(at);
+          if (grid)
+            return piecesOf(grid.map(({ x, z }) => place(x - at.x, z - at.z)));
           // Round's place until the picture of a loaded one is read.
           if (isRound(shape) || !isRead(shape)) return circle(radius);
           const angle = angleNow();
@@ -218,7 +232,10 @@ export function useGroundBrush<Shape extends PaintShape>(
       const { worldWidth: w, worldHeight: h, heightAt } = latest.current;
       shift = event.shiftKey;
       hover = heightAt
-        ? pointerOnGround(event, handle, raycaster, w, h, groundAt)
+        ? pointerOnGround(
+            ...[event, handle, raycaster, w, h],
+            stroke?.isAtOnce ? heightAt : groundAt,
+          )
         : null;
     };
 
@@ -297,7 +314,7 @@ export function useGroundBrush<Shape extends PaintShape>(
         draw();
         return;
       }
-      if (!isRound(latest.current.shape.shape))
+      if (isStamped(latest.current.shape.shape))
         trail = new StampTrail(nextAngle);
       last = performance.now();
       frame = requestAnimationFrame(onFrame);

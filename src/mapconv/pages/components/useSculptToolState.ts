@@ -10,7 +10,7 @@ import type { ShapeChoice } from "../../brushStamps";
 import { landformMaterials, onlyMaterials } from "../../landformPaint";
 import { hidesGround } from "../../landforms";
 import type { Landform, MapPoint } from "../../mapDoc";
-import type { LaidMaterials } from "../../materialsAt";
+import { type LaidMaterials, METAL } from "../../materialsAt";
 import type { SquareOwners } from "../../tileGround";
 import { useChosenShape } from "../../useBrushShapes";
 import { useClimb } from "../../useClimb";
@@ -24,6 +24,7 @@ import {
   type SavedBrush,
   type SculptToolState,
 } from "./sculptToolContext";
+import { useDeckMarks } from "./useDeckMarks";
 import { type SculptBrush, useSculptBrush } from "./useSculptBrush";
 
 /** The smallest radius, in elmos, which is the space between two heights. */
@@ -77,11 +78,16 @@ export function useSculptToolState({
   const [chosen, setWay] = useState<SculptToolState["way"]>("raise");
   const [saved, setSaved] = useSetting<SavedBrush>(BRUSH_SETTING, FIRST_BRUSH);
   const { radius, strength, angle, angleWay } = saved;
-  const { list, read } = useChosenShape(saved.shape);
+  // Ground that is all metal is built and not grown, so it starts with Deck. Round that nobody
+  // picked is no choice.
+  const isPicked = saved.isPicked || saved.shape !== FIRST_BRUSH.shape;
+  const isMetal = METAL.some((kind) => kind === madeOf.cover);
+  const first = isPicked || !isMetal ? saved.shape : "deck";
+  const { list, read } = useChosenShape(first);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the ring is drawn anew once it is read
-  const shape = useMemo<ShapeChoice>(
-    () => ({ shape: asShape(saved.shape, list), angle, angleWay }),
-    [saved.shape, angle, angleWay, list, read],
+  const ownShape = useMemo<ShapeChoice>(
+    () => ({ shape: asShape(first, list), angle, angleWay }),
+    [first, angle, angleWay, list, read],
   );
   const [levelHeight, setLevelHeight] = useState<number | null>(null);
   // With the range it was on, so that it goes once the author changes that.
@@ -115,6 +121,20 @@ export function useSculptToolState({
   const isGone = chosen === "decks" && !decks.canHave;
   if (isGone) setWay("raise");
   const way = isGone ? "raise" : chosen;
+  useDeckMarks({
+    ...{ handle: view.handle, worldWidth, worldHeight },
+    ...{ edges: decks.cutOffEdges, heights: decks.preview },
+  });
+  // Deck sets a height, and is for ground that decks can be made of.
+  const hasDeck =
+    decks.canHave && (way === "raise" || way === "lower" || way === "level");
+  const shape = useMemo<ShapeChoice>(
+    () =>
+      ownShape.shape === "deck" && !hasDeck
+        ? { ...ownShape, shape: "round" }
+        : ownShape,
+    [ownShape, hasDeck],
+  );
   const { weathering, onWeathered, ...weather } = useWeather({
     on: isOpen && way === "weather",
     ...{ ...whole, strength: wholeStrength },
@@ -140,6 +160,7 @@ export function useSculptToolState({
     under: ground.under,
     landforms,
     ...{ way, shape, speed, levelHeight, weathering },
+    deck: { step: decks.step, angle: decks.angle },
     // At the full strength the ground is weathered in a second.
     wear: strength / 100,
     // At the full strength Smooth goes over the ground 50 times a second, which is less
@@ -172,14 +193,14 @@ export function useSculptToolState({
       only: onlyMaterials(painted.order, landformMaterials(landforms)),
     },
     error: (paint.on ? brushError : null) ?? error,
-    ...{ levelHeight, setLevelHeight, shape },
+    ...{ levelHeight, setLevelHeight, shape, hasDeck },
     weather: {
       ...weather,
       strength: wholeStrength,
       setStrength: (n) => setWholeStrength(Math.min(100, Math.max(1, n))),
     },
     decks,
-    setShape: (next) => setSaved({ ...saved, ...next }),
+    setShape: (next) => setSaved({ ...saved, ...next, isPicked: true }),
     reached: tells && held?.on === range ? held.end : null,
     // It hides nothing once it is deleted, or set to raise the ground.
     covered:

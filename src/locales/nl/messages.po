@@ -23088,6 +23088,12 @@ msgstr "Verliezen, Toegebrachte schade, Voltooide gebouwen en de twee kaartlagen
 msgid "Debrief"
 msgstr "Nabespreking"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Deck"
+msgstr "Platform"
+
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
 msgid "Deck height"

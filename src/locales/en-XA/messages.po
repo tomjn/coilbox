@@ -18724,6 +18724,11 @@ msgstr ""
 msgid "Debrief"
 msgstr ""
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+msgctxt "shape of a brush"
+msgid "Deck"
+msgstr ""
+
 #: src/lego/hoverAirShipPlans.ts
 msgid "Deck height"
 msgstr ""

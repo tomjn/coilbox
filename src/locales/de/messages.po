@@ -23088,6 +23088,12 @@ msgstr "Verluste, Verursachter Schaden, Gebäude fertiggestellt und die beiden S
 msgid "Debrief"
 msgstr "Nachbesprechung"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Deck"
+msgstr "Deck"
+
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
 msgid "Deck height"

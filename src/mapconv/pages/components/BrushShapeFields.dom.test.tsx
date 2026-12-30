@@ -9,13 +9,16 @@ import {
   renderHook,
   screen,
 } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SHAPES } from "../../brushShapes";
 import type { ShapeChoice } from "../../brushStamps";
+import { deckSquare } from "../../deckBrush";
 import { NO_PAINT } from "../../groundPaint";
+import type { LaidMaterials } from "../../materialsAt";
 import { forgetBrushShapes } from "../../useBrushShapes";
 import { BrushShapeFields } from "./BrushShapeFields";
-import { useSculptToolState } from "./useSculptToolState";
+import { FIRST_BRUSH } from "./sculptToolContext";
+import { BRUSH_SETTING, useSculptToolState } from "./useSculptToolState";
 
 vi.mock("../../useClimb", () => ({
   useClimb: () => ({ climb: 22, isReading: false }),
@@ -96,7 +99,7 @@ const mount = (storage = memoryStorage()) => {
   const materials = { brush: null, brushError: null, pictures: new Map() };
   const map = { worldWidth: 1024, worldHeight: 1024, handle: null };
   return renderHook(
-    (props: { cover?: string }) =>
+    (props: Partial<LaidMaterials>) =>
       useSculptToolState({
         ...{ ground, sculpted, ...map, whyNot: null, flat: false },
         ...{ active: false, symmetry: "none", paint, materials },
@@ -135,6 +138,90 @@ it("goes from Decks to Raise with the last metal, and stays there", () => {
   expect(result.current.way).toBe("raise");
   rerender({ cover: "metal" });
   expect(result.current.way).toBe("raise");
+});
+
+describe("the first shape", () => {
+  const shapeOf = ({ result }: ReturnType<typeof mount>) =>
+    result.current.shape.shape;
+
+  it("is Deck on ground that is all metal, and saves nothing", () => {
+    const storage = memoryStorage();
+    const save = vi.spyOn(storage, "set");
+    const first = mount(storage);
+    expect(shapeOf(first)).toBe("round");
+    for (const cover of ["metal", "metalRibs"]) {
+      first.rerender({ cover });
+      expect(shapeOf(first)).toBe("deck");
+    }
+    first.rerender({ cover: "grass" });
+    expect(shapeOf(first)).toBe("round");
+    first.unmount();
+    expect(shapeOf(mount(storage))).toBe("round");
+    expect(save).not.toHaveBeenCalled();
+    expect(storage.get(BRUSH_SETTING)).toBeNull();
+  });
+
+  it("is Round where only some of the ground is metal", () => {
+    const hook = mount(memoryStorage());
+    const patches = [
+      { ...{ x: 512, z: 512, sizeX: 512, sizeZ: 512, angle: 0 }, blend: 0 },
+    ];
+    // Paint of metal on a map of grass.
+    const paint = {
+      order: ["metal"],
+      squares: new Map([["0,0", new Uint8Array(128 * 128).fill(255)]]),
+    };
+    hook.rerender({ cover: "grass", paint });
+    expect(hook.result.current.hasDeck).toBe(true);
+    expect(shapeOf(hook)).toBe("round");
+    // Soil on a map of metal is still a map of metal.
+    hook.rerender({ cover: "metal", patches });
+    expect(shapeOf(hook)).toBe("deck");
+  });
+
+  it("is what the author picked, Round too, also on the next map", () => {
+    const storage = memoryStorage();
+    const first = mount(storage);
+    first.rerender({ cover: "metal" });
+    act(() =>
+      first.result.current.setShape({
+        ...{ shape: "round", angle: 0, angleWay: "fixed" },
+      }),
+    );
+    expect(shapeOf(first)).toBe("round");
+    first.unmount();
+    const next = mount(storage);
+    next.rerender({ cover: "metal" });
+    expect(shapeOf(next)).toBe("round");
+  });
+
+  it("is still open once only the size or the strength was set", () => {
+    const hook = mount(memoryStorage());
+    act(() => hook.result.current.setRadius(40));
+    act(() => hook.result.current.setStrength(20));
+    expect(shapeOf(hook)).toBe("round");
+    hook.rerender({ cover: "metal" });
+    expect(shapeOf(hook)).toBe("deck");
+    // However small the radius, it is one whole cell.
+    expect(deckSquare({ x: 60, z: 60 }, 8).half).toBe(64);
+    expect(deckSquare({ x: 60, z: 60 }, FIRST_BRUSH.radius).half).toBe(128);
+  });
+});
+
+it("has Deck where decks can be, and is Round elsewhere without forgetting it", () => {
+  const { result, rerender } = mount(memoryStorage());
+  act(() =>
+    result.current.setShape({ shape: "deck", angle: 0, angleWay: "fixed" }),
+  );
+  expect(result.current).toMatchObject({ hasDeck: false });
+  expect(result.current.shape.shape).toBe("round");
+  rerender({ cover: "metal" });
+  expect(result.current).toMatchObject({ hasDeck: true });
+  expect(result.current.shape.shape).toBe("deck");
+  act(() => result.current.setWay("smooth"));
+  expect(result.current.shape.shape).toBe("round");
+  act(() => result.current.setWay("level"));
+  expect(result.current.shape.shape).toBe("deck");
 });
 
 it("is Round where the shape that was kept is not known", () => {

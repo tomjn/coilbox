@@ -322,7 +322,7 @@ Add ramps puts [ramps](#ramps) between the decks, so that tanks can drive from d
 - It needs a straight piece of wall, with 64 elmos more on each side of it. A deck that is too high for a ramp from the ground can get one from a lower deck.
 - It is as steep as 22 degrees, or less if the slowest tank of the game under Playability needs that.
 - It stays off starts, metal spots, ground that is not metal, and your own ramps and paths.
-- The panel counts the decks that tanks cannot reach. A small Step, a narrow deck or a crowded map leaves less room for ramps.
+- The panel counts the decks that tanks cannot reach, and the preview has a red line round each of them. It has that with Add ramps off too. To see it again after Keep, select Turn the whole map into decks once more. That changes nothing while the settings are the same. Where water parts the two sides of a symmetry, neither side counts as cut off. A small Step, a narrow deck or a crowded map leaves less room for ramps.
 - They are ordinary ramps once you select Keep. Select the Ramp tool to move, widen or delete one, or to set the angle of its sides.
 
 With Mirror what I place on, every side gets the same decks and ramps. On a map whose sides differ, they are those of the side that changes most. Decks is off with a symmetry of three or more sides or at an angle of your own, because its copies do not lie on the plates.
@@ -341,16 +341,24 @@ A shape says how far the ground moves at each place under the brush. The list sh
 - Dunes has rows of sand waves.
 - Channels is raised land with stream beds cut into it.
 - Rock is broken into blocks with cracks between them.
+- Deck is a flat square with straight walls. It is there on a map with metal, for Raise, Lower and Level. On a map that is covered with metal the brush starts with it, until you pick a shape.
 
 They look like this with Raise. Lower turns them upside down. Smooth, Level and Weather work fastest where the shape is highest.
 
-Every shape but Round has an Angle, clockwise in degrees. The list beside it says where the angle comes from:
+Every shape but Round and Deck has an Angle, clockwise in degrees. The list beside it says where the angle comes from:
 
 - Fixed uses the angle you type.
 - Random gives each stamp an angle of its own. The line on the ground shows the next one.
 - Follow the drag turns the shape along the way you drag, so Ridge makes one long crest. The ground starts to move once you have dragged for half a radius. If you press and do not drag, the shape is put down when you let go.
 
-A round brush works along the whole drag. Any other shape is put down as stamps, half a radius apart, so that it stays sharp. A stamp grows for as long as you hold the pointer near it.
+Deck works at once, and holding the pointer longer does nothing more. It has a Strength only while Paint as well is on, for how much of the material it lays down. The square on the ground shows what it will set. It lies on the same plates as [Decks](#decks), and its size goes to whole plates of 128 elmos.
+
+- Raise sets the ground one Step above the place where you press, and Lower one Step below it. Press on the new deck to go up another Step.
+- Level sets it to the Height.
+- Angle is how steep the walls are. Step and Angle are the same ones as for Decks.
+- A drag joins its squares into one deck, whichever way you go.
+
+A round brush works along the whole drag, and Deck sets every plate that the drag crosses. Any other shape is put down as stamps, half a radius apart, so that it stays sharp. A stamp grows for as long as you hold the pointer near it.
 
 Add shape loads a shape of your own from a PNG. White is full strength, and black and transparent do nothing. The picture keeps its proportions. A shape whose white reaches the edge of its picture has a hard edge there. The shape joins the list for Sculpt and Paint in every project. Remove takes the selected one out of the list. A project keeps the strokes and not the shape, so it opens and compiles the same on a computer without it.
 

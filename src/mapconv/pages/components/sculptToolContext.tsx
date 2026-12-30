@@ -30,6 +30,8 @@ export interface SculptToolState {
   way: SculptWay;
   setWay: (way: SculptWay) => void;
   shape: ShapeChoice;
+  /** Whether Deck is among the shapes. */
+  hasDeck: boolean;
   setShape: (shape: ShapeChoice) => void;
   /** In elmos. */
   radius: number;
@@ -78,6 +80,9 @@ export interface SculptToolState {
 
 /** What is kept of the brush between projects. */
 export interface SavedBrush extends ShapeChoice {
+  /** Whether the author has picked the shape. Absent where only its size or strength was set,
+   *  and in what was saved before there was a Deck. */
+  isPicked?: boolean;
   radius: number;
   strength: number;
 }
@@ -94,6 +99,7 @@ const NONE: SculptToolState = {
   way: "raise",
   setWay: () => {},
   shape: FIRST_BRUSH,
+  hasDeck: false,
   setShape: () => {},
   radius: FIRST_BRUSH.radius,
   setRadius: () => {},
@@ -119,7 +125,8 @@ const NONE: SculptToolState = {
     ...{ canHave: false, isTurned: false, isHeld: false },
     ...{ step: FIRST_STEP, setStep: () => {} },
     ...{ angle: FIRST_ANGLE, setAngle: () => {} },
-    ...{ addRamps: true, setAddRamps: () => {}, cutOff: 0 },
+    ...{ addRamps: true, setAddRamps: () => {} },
+    ...{ cutOff: 0, cutOffEdges: [] },
     ...{ asked: false, busy: false, error: null, preview: null },
     ...{ sloped: 0, rampsOff: 0, isDrier: false },
     ...{ show: () => {}, keep: () => {}, cancel: () => {} },

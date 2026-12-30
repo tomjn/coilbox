@@ -12,6 +12,13 @@ import { useMemo, useRef } from "react";
 import type { HeightRect } from "@/lib/mapScene";
 import { amountsOf, isRound, type ShapeName } from "../../brushShapes";
 import { brushPlaces } from "../../brushStamps";
+import {
+  type DeckSquare,
+  deckOutline,
+  deckSquare,
+  deckSquares,
+} from "../../deckBrush";
+import { fallOf } from "../../decks";
 import { type Painted, type PaintMoves, PaintStroke } from "../../groundPaint";
 import { hidesGround, kindOver, layLandforms } from "../../landforms";
 import type { Landform, MapPoint } from "../../mapDoc";
@@ -21,6 +28,7 @@ import {
   heightOn,
   PER_ELMO,
   SQUARE,
+  STEP,
   Stroke,
   type StrokeMoves,
 } from "../../strokeHeights";
@@ -72,6 +80,8 @@ export interface SculptBrush extends GroundBrush<ShapeName> {
   wear: number;
   /** The height that Level goes to, or null for the one where the stroke starts. */
   levelHeight: number | null;
+  /** How far apart two decks are in elmos, and how steep their walls are in degrees. */
+  deck: { step: number; angle: number };
   /** What a stroke lays down as well, or null for nothing. */
   paint: {
     /** The paint now. */
@@ -123,6 +133,12 @@ export function useSculptBrush(opts: SculptBrush): void {
       // Shift only takes the height. Off the ground there is none to go to.
       if (shiftKey || to === null) return null;
       target = to;
+    }
+    const isDeck = opts.shape.shape === "deck";
+    if (isDeck && way !== "level") {
+      if (!at) return null;
+      const by = way === "raise" ? opts.deck.step : -opts.deck.step;
+      target = heightOn(bare.words, bare, at) + by;
     }
     if (paint && !paint.ready) return IDLE;
     const { weathering } = opts;
@@ -187,11 +203,43 @@ export function useSculptBrush(opts: SculptBrush): void {
         addRect(done, rect);
     };
 
+    /** The squares that this stroke has set. */
+    const laid = new Set<string>();
+    /** Sets the ground on a square and its copies. */
+    const set = (square: DeckSquare) => {
+      const { symmetry, worldWidth, worldHeight, deck, radius } =
+        latest.current;
+      const name = `${square.x},${square.z},${square.half}`;
+      if (laid.has(name)) return;
+      laid.add(name);
+      const places = brushPlaces(square, symmetry, worldWidth, worldHeight);
+      // A copy at an angle to the grid goes to the cells nearest to it.
+      const squares = places.map((place) => deckSquare(place, radius));
+      // Level goes from any height to any other, so there is no step for a wall to fit.
+      const fall =
+        way === "level"
+          ? STEP * Math.tan((deck.angle * Math.PI) / 180)
+          : fallOf(deck.step, deck.angle);
+      const ways = { up: way !== "lower", down: way !== "raise" };
+      for (const rect of stroke.deck(squares, target, fall, ways))
+        addRect(moved, rect);
+      const whole = { amounts: amountsOf("deck"), angle: 0 };
+      for (const rect of paints?.stamp(squares, square.half, whole) ?? [])
+        addRect(done, rect);
+    };
+
     /** Where a round brush last worked. */
     let from: MapPoint | null = null;
     return {
       heightAt: (at) => heightOn(shown, heights, at),
+      isAtOnce: isDeck,
       along: (_, to, time) => {
+        if (isDeck) {
+          const { radius } = latest.current;
+          for (const square of deckSquares(from ?? to, to, radius)) set(square);
+          from = to;
+          return;
+        }
         if (time <= 0) return;
         const start = from ?? to;
         from = to;
@@ -262,6 +310,10 @@ export function useSculptBrush(opts: SculptBrush): void {
     ground: heights,
     heightAt: heights && ((at) => heightOn(heights.words, heights, at)),
     picks: opts.way === "level",
+    outlineAt:
+      opts.shape.shape === "deck"
+        ? (at) => deckOutline(deckSquare(at, opts.radius))
+        : null,
     canStart: () => !!heights && !!bare && !!under,
     start,
   });
