@@ -259,6 +259,18 @@ describe("the shine of a material", () => {
     expect(sent({ ...CLAY, shine: false })).not.toHaveProperty("shine");
   });
 
+  it("has to be true or false in the file", () => {
+    const read = (shine: unknown) =>
+      parseMapDoc(
+        JSON.stringify({ materials: { list: [{ ...CLAY, shine }] } }),
+      );
+    expect(read(false)).toHaveProperty("doc.materials.list.0.shine", false);
+    for (const shine of ["yes", 1, null])
+      expect(read(shine)).toEqual({
+        error: expect.stringContaining("materials.list[0].shine"),
+      });
+  });
+
   it("does not come by itself to a metal from before", () => {
     for (const kind of ["metal", "metalRibs"] as const) {
       const before = from(kind);

@@ -4290,6 +4290,54 @@ mod tests {
     }
 
     #[test]
+    fn the_metal_look_has_its_grain_unless_the_map_has_a_detail_texture() {
+        let named = |info: &str, planet: Option<&str>| {
+            let dir = temp_dir("metal-grain");
+            let maps = dir.join("maps");
+            std::fs::create_dir_all(&maps).unwrap();
+            image::RgbImage::new(512, 512)
+                .save(dir.join("t.png"))
+                .unwrap();
+            std::fs::write(maps.join("mapinfo.lua"), info).unwrap();
+            let compile = |planet: Option<&str>| {
+                let look = planet.map(|planet| {
+                    json!({ "folder": dir, "planet": planet, "water": null,
+                            "uncrossable": null, "ownGround": true })
+                });
+                let opts = json!({ "maintexture": dir.join("t.png"), "outSuffix": "m" });
+                let made = Made {
+                    metal_image: None,
+                    vent_mark: None,
+                    height_convert: None,
+                    tiles: None,
+                    patches: None,
+                    materials: None,
+                    look: serde_json::from_value(json!(look)).unwrap(),
+                };
+                let opts = serde_json::from_value(opts).unwrap();
+                prepare(opts, made, &maps, &Cancel::default()).unwrap();
+                let src = std::fs::read_to_string(maps.join("mapinfo.lua")).unwrap();
+                let has = maps.join(tile_look::GRAIN_FILE).is_file();
+                (mapinfo::resource_name(&maps, &src, "detailTex"), has)
+            };
+            let first = compile(planet);
+            (first, compile(None))
+        };
+        let grain = || Some(tile_look::GRAIN_FILE.to_string());
+        let bare = "return { name = 'M' }";
+        // It goes with the look, and so does its name.
+        let steel = named(bare, Some("coilbox metal"));
+        assert_eq!(steel, ((grain(), true), (None, false)));
+        assert_eq!(named(bare, Some("coilbox desert")).0, (None, false));
+        assert_eq!(named(bare, None).0, (None, false));
+        // The author's own stays.
+        let own = "return { resources = { detailTex = 'own.png' } }";
+        let own = named(own, Some("coilbox metal"));
+        let name = || Some("own.png".to_string());
+        assert_eq!(own, ((name(), true), (name(), false)));
+    }
+
+    #[test]
     fn a_map_that_names_no_detail_texture_has_none_of_its_own() {
         let dir = map_with_grain("detail-none", "return { resources = {} }");
         assert_eq!(read_map_texture(&dir, "detailTex"), None);

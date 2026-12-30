@@ -464,8 +464,8 @@ fn a_link_where_a_file_of_the_look_goes_is_replaced() {
     use crate::project_files::links::Outside;
     let folder = shore();
     let outside = Outside::holding(&format!("{MARKER}\nreturn {{}}\n"));
-    // No look has both skies.
-    let own = [ta_sky::LOOK_SPACE_FILE];
+    // Those of the Metal look, which no other look has.
+    let own = [ta_sky::LOOK_SPACE_FILE, "maps/metal_detail.png"];
     outside.link(&folder, &own);
     write(&folder, Some(&look(&folder, "coilbox metal", None, None))).unwrap();
     outside.is_replaced(&folder, &own);
