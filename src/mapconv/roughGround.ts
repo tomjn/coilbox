@@ -72,6 +72,9 @@ export function roughShore(
  * `roughLayer` answers for a place in the layers of stone how far it is up from the foot of its
  * own and down from the top, how wide the ledge there is, and how much of it there is. `own` is
  * how light the stone is.
+ *
+ * Where the ground is steeper than 45 degrees, `roughColour` reads the picture as sharp as at 45,
+ * because Compile has no smaller pictures to read there.
  */
 export const ROUGH_CHUNK = `
 uniform float laidRough[ GROUND_LAID ];
@@ -163,8 +166,8 @@ vec3 roughColour( float layer, mat2 lie, vec2 place, vec2 stepX, vec2 stepY ) {
   if ( side < 1.0 ) colour += ( 1.0 - side ) * roughRead( layer, lie, place, stepX, stepY );
   if ( steep <= 0.0 ) return colour;
   float height = ruleHeight( place );
-  float upX = - dot( rise, stepX );
-  float upY = - dot( rise, stepY );
+  float upX = - dot( rise, stepX ) / max( slope, 1.0 );
+  float upY = - dot( rise, stepY ) / max( slope, 1.0 );
   float east = smoothstep( 0.35, 0.65, rise.x * rise.x / max( dot( rise, rise ), 1e-6 ) );
   if ( side * east > 0.0 )
     colour += side * east * roughRead( layer, lie, vec2( place.y, - height ), vec2( stepX.y, upX ), vec2( stepY.y, upY ) );

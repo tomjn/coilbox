@@ -105,13 +105,16 @@ impl Material {
     }
 
     /// The path of its picture in the project in `folder`, and the stamp of that. With cells it
-    /// has the number of the rule that lays them too, so that ground of an earlier rule is drawn
-    /// again.
+    /// has the number of the rule that lays them too, and so has one that lies by `rough.rs`, so
+    /// that ground of an earlier rule is drawn again.
     pub(crate) fn stamp(&self, folder: &Path) -> Result<(PathBuf, String), String> {
         let file = inside(folder, &self.picture).map_err(|e| self.fail(e))?;
         let mut stamp = stamp(&file).map_err(|e| self.fail(e))?;
         if self.cells.is_some() {
             stamp.push_str(&format!(" {RULE}"));
+        }
+        if self.rough || self.tones.is_some() {
+            stamp.push_str(&format!(" rough {}", rough::RULE));
         }
         Ok((file, stamp))
     }

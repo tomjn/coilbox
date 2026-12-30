@@ -8,6 +8,10 @@
 
 use crate::splat::{hash, smooth, smoothstep, unit};
 
+/// The number of this rule. Raise it when ground would be drawn another way than before, so that
+/// what was drawn by an earlier one is drawn again.
+pub(crate) const RULE: u32 = 1;
+
 /// Noise from 0 to 1, whose shapes are about `side` elmos wide.
 pub(crate) fn noise(x: f64, z: f64, side: f64, seed: u32) -> f64 {
     let (x, z) = (x / side, z / side);

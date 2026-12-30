@@ -29,6 +29,7 @@ import {
 } from "vitest";
 import type { MapAppearance } from "../bindings";
 import type { MapDoc, Material } from "../mapDoc";
+import { builtInMaterial } from "../materialEdits";
 import type { ShownMaterials } from "../materialLayers";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
@@ -157,10 +158,7 @@ const CLAY: Material = {
   ...{ id: "clay", name: "Red clay", picture: ".materials/clay.png" },
   ...{ tileSize: 256, angle: 30, detail: "ground" },
 };
-const SAND: Material = {
-  ...{ id: "sand", builtIn: "sand", picture: ".materials/sand.png" },
-  ...{ tileSize: 512, angle: 0, detail: "shore" },
-};
+const SAND = builtInMaterial("sand", ".materials/sand.png");
 const docWith = (materials: object) => ({ version: 1, materials });
 
 configure({ asyncUtilTimeout: 4000 });
@@ -280,7 +278,9 @@ describe("Cover the whole map", () => {
     await waitFor(() => expect(saved()?.cover).toBe("sand"));
     expect(m.view.materials).toBe(before);
     await act(async () => come());
-    expect(m.view.materials?.list).toEqual([{ tileSize: 512, angle: 0 }]);
+    expect(m.view.materials?.list).toEqual([
+      { tileSize: 512, angle: 0, tones: SAND.tones },
+    ]);
   });
 
   it("says why a copy cannot be made, and changes nothing", async () => {
@@ -604,7 +604,7 @@ describe("Look", () => {
     await pick("Snow");
     await waitFor(() => expect(doc().groundLook).toBe("snow"));
     expect(saved()?.cover).toBe("clay");
-    expect(doc().autoGround?.shore.material).toBe("rock");
+    expect(doc().autoGround?.shore.material).toBe("soil");
   });
 
   it("changes nothing where a material cannot be copied, and says why", async () => {

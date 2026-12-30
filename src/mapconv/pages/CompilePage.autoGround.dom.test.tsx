@@ -26,6 +26,7 @@ import {
 import { RULES_ON } from "../autoGround";
 import { type PaintSquares, PLANE } from "../groundPaint";
 import { emptyMapDoc, type MapDoc, type Material } from "../mapDoc";
+import { builtInMaterial } from "../materialEdits";
 import type { ShownMaterials } from "../materialLayers";
 import type { MaterialsState } from "../useMaterials";
 import CompilePage from "./CompilePage";
@@ -179,13 +180,9 @@ vi.mock("./components/PathField", async () => {
 });
 
 const NAME = "a".repeat(64);
-const builtIn = (kind: string, detail: Material["detail"]): Material => ({
-  ...{ id: kind, builtIn: kind, picture: `.materials/${kind}.png` },
-  ...{ tileSize: 512, angle: 0, detail },
-});
-const ROCK = builtIn("rock", "rock");
-const SAND = builtIn("sand", "shore");
-const SEABED = builtIn("seabed", "shore");
+const [ROCK, SAND, SEABED] = (["rock", "sand", "seabed"] as const).map((kind) =>
+  builtInMaterial(kind, `.materials/${kind}.png`),
+);
 const ruled = (more: object = {}) => ({
   ...{ materials: { list: [ROCK, SAND, SEABED] }, autoGround: RULES_ON },
   ...more,
@@ -373,6 +370,7 @@ describe("what Compile and ground detail are given", () => {
       list: [ROCK, SAND, SEABED].map(({ id, picture }, n) => ({
         ...{ id, name: ["Rock", "Sand", "Sea bed"][n] },
         ...{ picture, tileSize: 512, angle: 0 },
+        ...[{ rough: true }, { tones: SAND.tones }, {}][n],
       })),
     });
     expect(asked.patches).toBeUndefined();
