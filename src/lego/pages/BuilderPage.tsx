@@ -5,7 +5,6 @@ import {
   Bone,
   ChevronDown,
   ChevronRight,
-  ChevronUp,
   Copy,
   Crosshair,
   Dices,
@@ -13,8 +12,6 @@ import {
   FlipHorizontal2,
   FlipVertical2,
   ImageIcon,
-  Maximize2,
-  Minimize2,
   Palette,
   PanelRightClose,
   PanelRightOpen,
@@ -302,7 +299,7 @@ import { GamePanel } from "./components/GamePanel";
 import { GameUnitBrowser } from "./components/GameUnitBrowser";
 import { createHoverStore } from "./components/hoverStore";
 import { ImportDrawer } from "./components/ImportDrawer";
-import { InventoryFilters, InventoryGrids } from "./components/Inventory";
+import { InventoryGrids } from "./components/Inventory";
 import { JoinedTo } from "./components/JoinedTo";
 import { JointLimitFields } from "./components/JointLimitFields";
 import { LoadoutPicker } from "./components/LoadoutPicker";
@@ -329,6 +326,7 @@ import { SetPanel } from "./components/SetPanel";
 import { ShapeFields } from "./components/ShapeFields";
 import { SmoothingAngleField } from "./components/SmoothingAngleField";
 import { SplitPiece } from "./components/SplitPiece";
+import { StripHeader } from "./components/StripHeader";
 import { StripResizer } from "./components/StripResizer";
 import { SwapModuleDrawer } from "./components/SwapModuleDrawer";
 import { SwapPartDrawer } from "./components/SwapPartDrawer";
@@ -3460,129 +3458,28 @@ function Builder({ id }: { id: string | undefined }) {
                 />
               ) : null}
 
-              <div className="flex items-center gap-2 px-2 py-1">
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  onClick={() => {
-                    setStripOpen(!stripOpen);
-                    // Reopening to a drawer still covering the whole window
-                    // would read as the model having gone missing.
-                    setStripFull(false);
-                  }}
-                  aria-expanded={stripOpen}
-                  aria-label={
-                    stripOpen
-                      ? effectiveStrip === "script"
-                        ? t`Hide the script`
-                        : effectiveStrip === "timeline"
-                          ? t`Hide the timeline`
-                          : t`Hide the parts`
-                      : effectiveStrip === "script"
-                        ? t`Show the script`
-                        : effectiveStrip === "timeline"
-                          ? t`Show the timeline`
-                          : t`Show the parts`
-                  }
-                >
-                  {stripOpen ? (
-                    <ChevronDown size={16} />
-                  ) : (
-                    <ChevronUp size={16} />
-                  )}
-                </Button>
-
-                <ButtonGroup>
-                  {imported ? null : (
-                    <Button
-                      size="sm"
-                      variant={strip === "inventory" ? "default" : "outline"}
-                      onClick={() => {
-                        setStrip("inventory");
-                        setStripOpen(true);
-                      }}
-                      aria-pressed={strip === "inventory"}
-                    >
-                      <Trans>Inventory</Trans>
-                    </Button>
-                  )}
-                  <Button
-                    size="sm"
-                    variant={
-                      effectiveStrip === "script" ? "default" : "outline"
-                    }
-                    onClick={() => {
-                      setStrip("script");
-                      setStripOpen(true);
-                    }}
-                    aria-pressed={effectiveStrip === "script"}
-                  >
-                    <Trans>Script</Trans>
-                  </Button>
-                  <TooltipProvider delayDuration={300}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <TipButton
-                          size="sm"
-                          variant={
-                            effectiveStrip === "timeline"
-                              ? "default"
-                              : "outline"
-                          }
-                          disabled={timelineOff}
-                          onClick={() => {
-                            setStrip("timeline");
-                            setStripOpen(true);
-                          }}
-                          aria-pressed={effectiveStrip === "timeline"}
-                        >
-                          <Trans>Timeline</Trans>
-                        </TipButton>
-                      </TooltipTrigger>
-                      {timelineOff ? (
-                        <TooltipContent side="top">
-                          <Trans>
-                            This unit runs its own script, so it has no actions
-                            to show. Its motion is in the Script tab.
-                          </Trans>
-                        </TooltipContent>
-                      ) : null}
-                    </Tooltip>
-                  </TooltipProvider>
-                </ButtonGroup>
-
-                {stripOpen && effectiveStrip === "inventory" && pack ? (
-                  <InventoryFilters
-                    onLoadModuleFile={moduleFiles.loadFile}
-                    view={inventoryView}
-                    pack={pack}
-                    compounds={compounds}
-                    showGameUnits
-                    className="flex-1"
-                  />
-                ) : null}
-
-                {stripOpen ? (
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="ml-auto"
-                    onClick={() => setStripFull(!stripFull)}
-                    aria-pressed={stripFull}
-                    aria-label={
-                      stripFull
-                        ? t`Bring the model back`
-                        : t`Fill the window with this panel`
-                    }
-                  >
-                    {stripFull ? (
-                      <Minimize2 size={16} />
-                    ) : (
-                      <Maximize2 size={16} />
-                    )}
-                  </Button>
-                ) : null}
-              </div>
+              <StripHeader
+                tab={effectiveStrip}
+                onTab={(tab) => {
+                  setStrip(tab);
+                  setStripOpen(true);
+                }}
+                hasInventory={!imported}
+                timelineOff={timelineOff}
+                open={stripOpen}
+                onToggleOpen={() => {
+                  setStripOpen(!stripOpen);
+                  // Reopening to a drawer still covering the whole window
+                  // would read as the model having gone missing.
+                  setStripFull(false);
+                }}
+                full={stripFull}
+                onToggleFull={() => setStripFull(!stripFull)}
+                view={inventoryView}
+                pack={pack}
+                compounds={compounds}
+                onLoadModuleFile={moduleFiles.loadFile}
+              />
 
               {/* Flex, not block: the picker sizes itself with flex-1 and its contents
                 are absolutely positioned, so in a block parent it collapses to
