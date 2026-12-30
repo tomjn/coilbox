@@ -66,6 +66,7 @@ const BLOB_HEADER_SIZE = 32;
  * @param {object} options
  * @param {string} options.outDir
  * @param {string} options.packId
+ * @param {string} options.name what coilbox calls the pack on screen
  * @param {string} options.version
  * @param {object} options.source provenance: file names and hashes
  * @param {string} options.licence
@@ -76,6 +77,7 @@ const BLOB_HEADER_SIZE = 32;
 export function writePack({
   outDir,
   packId,
+  name,
   version,
   source,
   licence,
@@ -145,6 +147,7 @@ export function writePack({
   const manifest = {
     schemaVersion: PACK_SCHEMA_VERSION,
     id: packId,
+    name,
     version,
     source,
     licence,

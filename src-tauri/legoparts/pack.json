@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "splinterfaction-legosv2",
+  "name": "Lego blocks",
   "version": "2026.07.28",
   "source": {
     "obj": "legosv2.obj",
