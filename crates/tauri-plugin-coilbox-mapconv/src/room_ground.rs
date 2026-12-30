@@ -30,10 +30,11 @@ const DROP: u8 = 3;
 /// What is beside the map. No quarter is this.
 const END: u8 = 4;
 
-/// What a floor is laid with. The page sends these numbers.
+/// What a floor is laid with, where it is not light. The page sends these numbers.
 const DARK: u8 = 1;
 const SECOND: u8 = 2;
-const HEXAGONS: u8 = 3;
+/// Added to one of the others for a floor that has hexagons in it.
+const HEXAGONS: u8 = 4;
 
 /// A place of the map in elmos.
 type Place = (f64, f64);
@@ -94,9 +95,10 @@ impl Rooms {
             ));
         }
         let quarters = self.across * self.down * 4;
-        let right = [&self.state, &self.floors]
-            .iter()
-            .all(|all| all.len() == quarters && all.iter().all(|&one| one < END));
+        let right = self.state.len() == quarters
+            && self.floors.len() == quarters
+            && self.state.iter().all(|&state| state < END)
+            && self.floors.iter().all(|&laid| laid & !HEXAGONS <= SECOND);
         let places = self.raised.iter().flatten().copied();
         let mut places = places.chain(self.spots.iter().map(|spot| (spot.x, spot.z)));
         let finite = self.height.is_finite() && self.drop.is_finite();

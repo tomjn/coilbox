@@ -434,6 +434,10 @@ fn a_spot_and_a_painted_floor_have_hexagons() {
     rooms.floors[(2 * SQUARES + 2) * 4..][..4].fill(HEXAGONS);
     let field = drawn(&rooms);
     assert!(differs(&field, 160, 160) && !differs(&field, 512, 512));
+    // They are darker in a dark floor.
+    rooms.floors[(2 * SQUARES + 2) * 4..][..4].fill(DARK + HEXAGONS);
+    let dark = drawn(&rooms);
+    assert!(dark.get_pixel(160, 160)[0] < field.get_pixel(160, 160)[0]);
 }
 
 fn project(tag: &str) -> std::path::PathBuf {

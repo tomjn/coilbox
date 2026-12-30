@@ -50045,6 +50045,10 @@ msgstr "The texture file has changed."
 msgid "The texture has not been read yet, so the metal map cannot be drawn."
 msgstr "The texture has not been read yet, so the metal map cannot be drawn."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The texture has not been read yet, so the rooms cannot be laid."
+msgstr "The texture has not been read yet, so the rooms cannot be laid."
+
 #: src/lego/sandboxReload.ts
 msgid "The texture is in a file the game did not start with, so relaunch to see it."
 msgstr "The texture is in a file the game did not start with, so relaunch to see it."

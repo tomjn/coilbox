@@ -101,14 +101,15 @@ struct Picture<'a> {
     floors: Plates,
     solid: Plates,
     drops: Plates,
+    /// Whether any floor has hexagons.
+    has_hexagons: bool,
 }
 
 impl Picture<'_> {
     /// How bright a hexagon that covers a place is, or `None` where the floor has none. All of
     /// one is there or none of it, by its middle, so the edge of a field of them is ragged.
     fn hexagon(&self, place: Place) -> Option<f64> {
-        let has_field = !self.rooms.spots.is_empty() || self.rooms.floors.contains(&HEXAGONS);
-        if !has_field {
+        if !self.has_hexagons {
             return None;
         }
         let one = hexagon_at(place);
@@ -119,13 +120,13 @@ impl Picture<'_> {
         }
         let far = SPOT.0 + (SPOT.1 - SPOT.0) * own;
         let is_near = |spot: &Spot| (spot.x - one.middle.0).hypot(spot.z - one.middle.1) < far;
-        let there = self.rooms.floors[at] == HEXAGONS || self.rooms.spots.iter().any(is_near);
+        let there = self.rooms.floors[at] & HEXAGONS != 0 || self.rooms.spots.iter().any(is_near);
         there.then_some(0.86 + own * 0.2)
     }
 
     fn floor(&self, quarter: usize, place: Place, near: &Near) -> Colour {
         let palette = &self.palette;
-        let mut colour = match self.rooms.floors[quarter] {
+        let mut colour = match self.rooms.floors[quarter] & !HEXAGONS {
             DARK => palette.dark,
             SECOND => palette.second,
             _ => palette.light,
@@ -239,6 +240,8 @@ impl Layer for Floors<'_> {
             floors: plates(&OF_FLOORS),
             solid: plates(&OF_SOLID),
             drops: plates(&OF_DROPS),
+            has_hexagons: !rooms.spots.is_empty()
+                || rooms.floors.iter().any(|&laid| laid & HEXAGONS != 0),
         };
         let edges = Edges::new(rooms);
         let first = origin(ground).1 as usize / SQUARE;

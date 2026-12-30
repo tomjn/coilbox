@@ -7,7 +7,8 @@ import type { Rooms } from "./mapDoc";
 import { FLOOR, LAND, roomGrid } from "./roomGrid";
 import { isHall } from "./roomShapes";
 
-/** What a floor is laid with, as `room_ground.rs` has it. */
+/** What a floor is laid with, as `room_ground.rs` has it. That also has a second metal, 2, and
+ *  hexagons, which add 4 to any of them. Issue #7505 lets an author choose those. */
 export const LIGHT = 0;
 export const DARK = 1;
 
