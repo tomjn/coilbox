@@ -1,10 +1,13 @@
 // One function per picture. render.html?shot=<name> runs one. final.mjs lists the names and sizes.
 import * as THREE from "three";
 import { LAYOUTS } from "./layouts.js";
+import { label, stage } from "./page.js";
 import { Batch } from "./parts.js";
 import { PIECES, PROFS } from "./pieces.js";
+import { RESOURCE_SHOTS } from "./resource-shots.js";
 import {
   addUnits,
+  backdrop,
   buildWorld,
   featureMaterial,
   fxMaterial,
@@ -15,22 +18,11 @@ import {
   makeRenderer,
   piece,
   render,
-  spaceBackdrop,
 } from "./scene.js";
 import { STYLES } from "./styles.mjs";
 import { CELL } from "./world.js";
 
-const stage = () => document.getElementById("stage");
 const Q = new URLSearchParams(location.search);
-function label(text, x, y, cls = "") {
-  const d = document.createElement("div");
-  d.className = `label ${cls}`;
-  d.style.left = `${x}px`;
-  d.style.top = `${y}px`;
-  d.innerHTML = text;
-  stage().appendChild(d);
-  return d;
-}
 const setStage = (w, h) => {
   stage().style.width = `${w}px`;
   stage().style.height = `${h}px`;
@@ -71,23 +63,7 @@ async function view(o) {
   const scene = new THREE.Scene();
   scene.add(world.group);
   lightScene(scene, renderer, world, o.light || {});
-  const sc = world.style.scene;
-  if (sc.void === "space") scene.background = spaceBackdrop(w, h);
-  else {
-    const c = document.createElement("canvas");
-    c.width = 4;
-    c.height = 256;
-    const x = c.getContext("2d"),
-      g = x.createLinearGradient(0, 0, 0, 256),
-      col = new THREE.Color(world.style.ground.deep);
-    g.addColorStop(0, `#${col.clone().multiplyScalar(0.35).getHexString()}`);
-    g.addColorStop(0.45, `#${col.clone().multiplyScalar(1.15).getHexString()}`);
-    g.addColorStop(1, `#${col.getHexString()}`);
-    x.fillStyle = g;
-    x.fillRect(0, 0, 4, 256);
-    scene.background = new THREE.CanvasTexture(c);
-    scene.background.colorSpace = THREE.SRGBColorSpace;
-  }
+  scene.background = backdrop(world.style, w, h);
   if (o.units !== false)
     addUnits(scene, o.units || LAYOUTS[o.layout].units || []);
   const cam = new THREE.PerspectiveCamera(o.fov || 35, w / h, 20, 30000);
@@ -109,6 +85,7 @@ async function view(o) {
 const num = (k, d) => Number(Q.get(k) || d);
 
 const SHOTS = {
+  ...RESOURCE_SHOTS,
   async flagship() {
     const w = await view({
       layout: "flagship",

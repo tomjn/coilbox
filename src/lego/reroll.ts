@@ -41,6 +41,7 @@ import {
   repairCandidate,
 } from "./generateChecked";
 import { pieceStamp, withStamps } from "./generatedStamps";
+import { rerollLibraryRefusal } from "./libraries";
 import { withoutDanglingTwins } from "./mirror";
 import type { LegoGenerated, LegoPiece, LegoProject } from "./model";
 import type { LoadedPack } from "./pack";
@@ -509,6 +510,8 @@ export function rerollUnit(
   if (!generated) {
     return { status: "failed", message: t`This unit was not generated.` };
   }
+  const refusal = rerollLibraryRefusal(options.pack);
+  if (refusal) return { status: "failed", message: refusal };
   const plan = bodyPlanById(generated.plan);
   if (!plan || !project.skeleton) {
     return {

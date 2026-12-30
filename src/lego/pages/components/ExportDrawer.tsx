@@ -51,7 +51,7 @@ import {
   languageUnitsFile,
   type TextHome,
 } from "@/workshop/unitText";
-import { exportTextureName, unitAtlas } from "../../atlas";
+import { exportTextureName, packFileRef, unitAtlas } from "../../atlas";
 import {
   type BlenderTextureRef,
   type BlenderTextureWritten,
@@ -828,7 +828,7 @@ export function ExportDrawer({
   // the same answer to the same question. A mixed unit's is its sheet.
   async function glbColourUrl(
     sheet: CombinedSheet | null,
-    { blender, installed, atlas, atlasFile }: ReturnType<typeof textureFacts>,
+    { blender, installed, atlasFile }: ReturnType<typeof textureFacts>,
   ): Promise<string | null> {
     if (sheet) return (await decodedTexture(sheet.blender.colour)).dataUrl;
     if (blender) {
@@ -840,7 +840,7 @@ export function ExportDrawer({
     // Through Rust rather than the asset URL: an atlas with no alpha channel
     // reads in the bake as all team colour (#4173).
     const { dataUrl } = await legoAtlasPng({
-      atlas: { name: atlas, pack: installed.folder, writeAs: atlasFile },
+      atlas: packFileRef(installed.file, atlasFile),
     });
     return dataUrl;
   }
@@ -892,7 +892,7 @@ export function ExportDrawer({
   async function exportOne(target: ExportTarget): Promise<Done> {
     const project = target.unit;
     const facts = textureFacts(project, pack, raw);
-    const { imported, heldBack, sheetFrom, blender, atlas, atlasFile } = facts;
+    const { imported, heldBack, sheetFrom, blender, atlasFile } = facts;
     const { installed } = facts;
     const writesLanguage = home === "language" && !gameNames(project.unitName);
     if (heldBack) throw new Error(heldBack);
@@ -952,11 +952,7 @@ export function ExportDrawer({
           ? {
               atlas:
                 !imported && installed
-                  ? {
-                      name: atlas,
-                      pack: installed.folder,
-                      writeAs: atlasFile,
-                    }
+                  ? packFileRef(installed.file, atlasFile)
                   : null,
               stored: imported ? imported.place : [],
             }
@@ -1135,7 +1131,7 @@ export function ExportDrawer({
             mtl: objBuild.mtl,
             atlas:
               !pictures && installed
-                ? { name: atlas, pack: installed.folder, writeAs: atlasFile }
+                ? packFileRef(installed.file, atlasFile)
                 : null,
             // The colour texture as well this time: an `.mtl` names a file
             // beside it rather than carrying the picture the way a `.glb`

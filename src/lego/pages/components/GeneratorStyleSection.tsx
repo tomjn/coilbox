@@ -20,16 +20,16 @@ import {
   saveStyleToFile,
   type useGeneratorStyles,
 } from "../../generatorStyles";
-import { colourwayLabel, type LoadedPack } from "../../pack";
+import { colourwayLabel, type LoadedPack, packColourways } from "../../pack";
 
 /** The select's value for "no style" and for "no preference". Not a style id,
  *  a colourway or a shape, since none starts with `@`. */
 export const NONE = "@none";
 
-/** The colourways the pack's parts come in, in its category order. */
+/** The colourways the pack's parts come in, in the pack's order. */
 function colourways(pack: LoadedPack): string[] {
   const used = new Set(pack.parts.map((p) => p.colourway));
-  return pack.manifest.categories
+  return packColourways(pack)
     .map((c) => c.id)
     .filter((id) => used.has(id) && id !== "mixed");
 }

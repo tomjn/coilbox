@@ -60,12 +60,24 @@ vi.mock("../bindings", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../bindings")>()),
   legoOpenPath: (args: { path: string }) => legoOpenPath(args),
 }));
-vi.mock("../pack", () => ({
-  loadPack: () =>
-    Promise.resolve({
-      manifest: { id: "lego", version: "1" },
-      library: { atlases: [] },
-    }),
+const LEGO = {
+  manifest: { id: "lego", name: "Lego blocks", version: "1" },
+  library: { packs: [{ id: "lego" }], atlases: [{ tex1: "atlas.png" }] },
+};
+const INDOOR = {
+  manifest: { id: "coilbox-indoor", name: "Indoor", version: "3" },
+  library: {
+    packs: [{ id: "coilbox-indoor" }],
+    atlases: [
+      { tex1: "indoor.png", packId: "coilbox-indoor" },
+      { tex1: "rust.png", packId: "indoor-rust" },
+    ],
+  },
+};
+let installed: unknown[] = [LEGO];
+vi.mock("../pack", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../pack")>()),
+  loadLibraries: () => Promise.resolve({ all: installed }),
 }));
 vi.mock("./components/useTestGame", () => ({
   useTestGame: () => ({
@@ -132,6 +144,7 @@ const ROSTER = [2, 1].map((tier) => ({
 }));
 
 beforeEach(() => {
+  installed = [LEGO];
   saved.projects = [];
   saved.unread = [];
   saved.beingSaved = undefined;
@@ -152,6 +165,69 @@ function show() {
     </MemoryRouter>,
   );
 }
+
+describe("ProjectsPage library choice (#7490)", () => {
+  const open = () =>
+    fireEvent.click(screen.getAllByRole("button", { name: /New model/ })[0]);
+  const startFirstPlan = () => {
+    fireEvent.click(
+      screen.getByRole("button", { name: new RegExp(BODY_PLANS[0].label) }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+  };
+  const choose = async (list: string, option: string) => {
+    fireEvent.click(await screen.findByRole("combobox", { name: list }));
+    fireEvent.click(await screen.findByRole("option", { name: option }));
+  };
+
+  it("has no new control with one library, and saves its pack", async () => {
+    show();
+    await act(async () => {});
+    open();
+    expect(screen.queryByRole("combobox", { name: "Library" })).toBeNull();
+    startFirstPlan();
+    await waitFor(() => expect(saveProject).toHaveBeenCalledTimes(1));
+    expect(saveProject.mock.calls[0][0]).toMatchObject({
+      packId: "lego",
+      packVersion: "1",
+    });
+    expect(saveProject.mock.calls[0][0]).not.toHaveProperty("atlas");
+  });
+
+  it("starts with the first of two", async () => {
+    installed = [LEGO, INDOOR];
+    show();
+    await act(async () => {});
+    open();
+    expect(screen.getByRole("combobox", { name: "Library" }).textContent).toBe(
+      "Lego blocks",
+    );
+    startFirstPlan();
+    await waitFor(() => expect(saveProject).toHaveBeenCalledTimes(1));
+    expect(saveProject.mock.calls[0][0].packId).toBe("lego");
+  });
+
+  it("builds from the chosen library, in one of its own atlases", async () => {
+    installed = [LEGO, INDOOR];
+    show();
+    await act(async () => {});
+    expect(screen.queryByRole("combobox", { name: "Atlas" })).toBeNull();
+    open();
+    await choose("Library", "Indoor");
+    fireEvent.keyDown(document.activeElement ?? document.body, {
+      key: "Escape",
+    });
+    await choose("Atlas", "indoor-rust");
+    open();
+    startFirstPlan();
+    await waitFor(() => expect(saveProject).toHaveBeenCalledTimes(1));
+    expect(saveProject.mock.calls[0][0]).toMatchObject({
+      packId: "coilbox-indoor",
+      packVersion: "3",
+      atlas: "rust.png",
+    });
+  });
+});
 
 describe("ProjectsPage game choice", () => {
   it("has no game dropdown in the header", () => {

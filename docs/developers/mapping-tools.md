@@ -634,7 +634,7 @@ Vent mark is a small picture Compile stamps onto the ground texture under each g
 
 Write the features decides how the features reach the game:
 
-- In the map file stores them in the compiled map. A feature name can be at most 31 characters. Long features that are turned sideways go in with Lua. See [Long features that are turned](#long-features-that-are-turned).
+- In the map file stores them in the compiled map. A feature name can be at most 31 characters. Long features that are turned sideways go in with Lua, and so do geothermal vents on a map with Lua of its own. See [Long features that are turned](#long-features-that-are-turned) and [Vents on a map with Lua](#vents-on-a-map-with-lua).
 - With Lua, when the match starts writes Lua into the map's `LuaGaia` folder that places them when the match starts. A tree can then move without a compile, and names can be any length.
 - Do not write them leaves the features out.
 
@@ -650,7 +650,27 @@ Compile does this for a feature that you placed or that a rule of [Automatic fea
 
 If the map has a feature placer list, a `LuaGaia/main.lua` or a `LuaGaia/draw.lua` of your own, coilbox does not write over it. All features then stay in the map file, and the list of problems says how many block the wrong ground and which file is the reason. If you do not need that file, delete it and compile again.
 
-`src/mapconv/turnedFeatures.ts` makes the choice. It follows the engine's `GetFacingFromHeading`, which `Spring.CreateFeature` uses to turn the footprint. `CFeatureHandler::LoadFeaturesFromMap` has every feature of a map file face south. Once a compile has written such Lua, `coilbox-map.json` has `"turnedFeatures": true` under `outputs`, so that a later compile takes the Lua away when it is no longer needed.
+`src/mapconv/turnedFeatures.ts` makes the choice. It follows the engine's `GetFacingFromHeading`, which `Spring.CreateFeature` uses to turn the footprint. `CFeatureHandler::LoadFeaturesFromMap` has every feature of a map file face south. Once a compile has written such Lua, `coilbox-map.json` has `"turnedFeatures": true` under `outputs`, so that a later compile takes the Lua away when it is no longer needed. It has that too when only vents are written as Lua.
+
+##### Vents on a map with Lua
+
+If a map has a `LuaGaia/main.lua`, the engine also runs the gadgets that the game has in its own `LuaGaia` folder. It does not do that for any other map. Splinter Faction has a gadget there that deletes every vent of the map file when the match starts.
+
+So on a map that has a `LuaGaia/main.lua`, Compile leaves the vents out of the map file and writes them as Lua. They then appear after the game's gadget has looked. Coilbox writes that file when:
+
+- it places a long feature that is turned sideways
+- the map has the look of a world with lava, or with ground that only aircraft can cross
+- the map has features from terrain tiles that burn, float or are marks on the ground
+- the map was imported from Total Annihilation with any of these, or with ground that glows
+- you added gadgets of your own and had coilbox write what loads them
+
+Point overlays bring no `LuaGaia`. A map without any stays as it was, with its vents in the map file.
+
+A vent is a feature whose definition has `geoThermal`, so also one that you made yourself. If coilbox cannot read the definition, it goes by `geovent` in the name, as the engine does.
+
+Coilbox cannot move the vents if the map has a feature placer list, a `LuaGaia/main.lua` or a `LuaGaia/draw.lua` of your own, or if they come from a features file that you chose in Source maps. The list of problems then says that some games delete them.
+
+`mc_compile` makes the choice after it has written the map's gadgets, with `runs_without_list` in `placer.rs`. Code that writes another gadget into `LuaGaia/Gadgets/` has to do so before `leave_vents` runs. The gadget in `lua/feature-placer` sets the rules parameter `customGeovent` to 1 on each vent. The game's gadget passes over vents with that mark, so they also stay after `/luagaia reload`. `/luarules reload` does not start `LuaGaia` again. A saved game brings back the features with their marks, and the gadgets do not start afresh.
 
 ### Start boxes
 

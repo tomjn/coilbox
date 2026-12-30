@@ -64,7 +64,7 @@ import {
   type LegoProject,
   normalisePieceName,
 } from "../../model";
-import { loadPack } from "../../pack";
+import { loadLibraries, loadPack } from "../../pack";
 import { ownMeshFor, projectFromImport, type RawImport } from "../../rawImport";
 
 /** The own mesh record an import writes, when the caller says the file is the
@@ -165,7 +165,14 @@ export async function readModel(options: {
   if (/\.glb$/i.test(path)) return readGlb(options);
   if (isAssimpModel(path) || isDiskAssimpModel(path)) return readDae(options);
 
-  const [model, pack] = await Promise.all([legoReadS3o({ path }), loadPack()]);
+  const [model, { all }] = await Promise.all([
+    legoReadS3o({ path }),
+    loadLibraries(),
+  ]);
+  // An export names its atlas, and no two libraries have an atlas in common.
+  const pack =
+    all.find((one) => recoveredAtlas(model.texture1, one.library.atlases)) ??
+    all[0];
   const name = options.name ?? baseName(path);
   const unitName = normalisePieceName(options.unitName ?? name);
   const recovery = recoverProject(model, pack, {

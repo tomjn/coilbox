@@ -156,6 +156,15 @@ export function legoExtraPackUrl(pack: string, file: string): string {
 }
 
 /**
+ * URL for a file in a parts pack that ships with coilbox beside the first
+ * library, under `legoshipped/<pack>/<file>`. `pack` is the pack's folder name,
+ * which is what `legoPacks` lists under `shipped`.
+ */
+export function legoShippedPackUrl(pack: string, file: string): string {
+  return schemeUrl("legoshipped", `${pack}/${file}`);
+}
+
+/**
  * URL for a texture the unit-model viewer copied out of a game archive, under
  * `unitmodel/<file>`. Raw archive bytes rather than anything decoded: a game's
  * shared unit atlas can be a 64 MiB compressed DDS, which the webview uploads

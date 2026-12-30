@@ -18,6 +18,7 @@ function packWith(
   over: { packs?: string[]; problems?: string[] } = {},
 ): LoadedPack {
   return {
+    manifest: { id: "lego" },
     library: {
       packs: (over.packs ?? ["lego"]).map((id) => ({ id })),
       problems: over.problems ?? [],
@@ -34,7 +35,14 @@ const state = vi.hoisted(() => ({
   saveCompound: vi.fn(),
 }));
 
-vi.mock("../pack", () => ({ loadPack: () => state.load() }));
+vi.mock("@picoframe/frame", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@picoframe/frame")>()),
+  useSetting: (_key: string, fallback: unknown) => [fallback, () => {}],
+}));
+vi.mock("../pack", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../pack")>()),
+  loadLibraries: () => state.load().then((pack) => ({ all: [pack] })),
+}));
 vi.mock("../projects", () => ({
   deleteCompound: () => Promise.resolve(),
   documentBeingSaved: () => state.beingSaved,
@@ -133,6 +141,7 @@ describe("the page frame", () => {
     const one = render(<PartsPage />);
     await screen.findByText("pick part");
     expect(screen.queryByLabelText("Parts pack")).toBeNull();
+    expect(screen.queryByLabelText("Library")).toBeNull();
     one.unmount();
 
     state.load = () => Promise.resolve(packWith({ packs: ["lego", "extras"] }));

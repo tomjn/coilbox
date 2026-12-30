@@ -16,6 +16,34 @@ legoparts/
 
 Coilbox looks for `.coilbox/legoparts/` beside the executable first, then the bundled copy. Dropping a pack into the portable path replaces the built-in one. On Windows the bundled copy is one level deeper, in `.coilbox/resources/legoparts/`, which the installer rewrites on every update, so `.coilbox/legoparts/` stays yours.
 
+## Several libraries
+
+A library is a base pack with the extension packs and atlas packs that name it. There can be more than one. The first is the pack in `legoparts/`, and the others ship with coilbox, one folder each in `legoparts/packs/`:
+
+```
+legoparts/
+  pack.json  parts.bin.gz  atlas.png  LICENCE.txt
+  packs/
+    indoor/
+      pack.json  ...
+```
+
+A pack in `legoparts/packs/` is a library of its own when it has neither `extends` nor `reskins`. With one of those it extends or redraws the library it names, as a pack in the player's folder does.
+
+Only coilbox itself can ship another library for now. A pack in the player's folder with neither field is skipped, and the Lego parts screen says why. It can extend or redraw any library, not only the first. A pack in `.coilbox/legoparts/` replaces the first library and leaves the others as they are.
+
+A unit is built from one library, chosen when the unit is created. The unit records it in `packId`, and it cannot change. A part, a shape or a compound part from another library cannot be added to it or pasted into it, because the unit's s3o names one texture. A piece with a mesh of its own can go into any unit. The generator, the built in compound parts, **Reroll** and the **Weapon** and **Build arm** buttons use the first library only.
+
+These have to be unique over all libraries:
+
+- The pack ids of the base packs.
+- The file name of every atlas, because atlases of two libraries can end up in one game's `unittextures/`.
+- The id of every swatch and round panel. A later library's swatch with an id that is taken is dropped and reported.
+
+Part ids only have to be unique in their own library.
+
+`name` in `pack.json` is what the library is called where you choose one. A library without a `name` is called by its id.
+
 ## Extension packs
 
 A pack can add parts to another pack's atlas. That is an extension pack, and it is how a game adds its own pieces without reworking the texture or losing access to the ones already there.
@@ -52,9 +80,9 @@ A pack that extends nothing, extends a pack that is not installed, or names a te
 
 A pack that brings its own atlas *instead of* parts is a different thing. See atlas packs below.
 
-**Part ids have to be unique across packs.** Ids are global, and the first pack to claim one keeps it: the base pack loads first, then extension packs by folder name. A later pack's part whose id is already taken is skipped and reported. Nothing silently changes what an id draws, which is what would otherwise break every saved unit that used it. Content-hash ids, as `scripts/legopack/` generates, give this for free.
+**Part ids have to be unique across a library's packs.** The first pack to claim one keeps it: the base pack loads first, then extension packs by folder name. A later pack's part whose id is already taken is skipped and reported. Nothing silently changes what an id draws, which is what would otherwise break every saved unit that used it. Content-hash ids, as `scripts/legopack/` generates, give this for free.
 
-Parts from every loaded pack sit in one grid, filtered by pack alongside the existing search and category. A unit is free to mix them.
+Parts from every pack of a library sit in one grid, filtered by pack alongside the existing search and category. A unit is free to mix them.
 
 A unit records the base pack it was built against. Opening one whose pack is not installed still works: the pieces keep their names, hierarchy and transforms, and any piece whose part is missing draws nothing and is counted in the warnings above the viewport.
 
@@ -85,7 +113,7 @@ An atlas pack is an extension pack's mirror image. It ships a texture and no par
 
 - `reskins` names the parts pack whose atlas this one replaces, by id.
 - `textures.tex1` is the PNG the pack ships, and it must not be the name any other installed atlas uses. Two atlases with the same file name would land on top of each other in a game's `unittextures/`.
-- It has no `parts` and no `geometry`. A pack that brings both an atlas and parts is skipped: that would be a second parts library, and a unit cannot mix two.
+- It has no `parts` and no `geometry`. A pack that brings both an atlas and parts is skipped: that would be a second [library](#several-libraries), and a unit cannot mix two.
 - **It has to keep the base atlas's UV layout.** Nothing can check this. Every part's UVs are the base pack's, so a redrawn sheet that moves anything leaves those parts sampling the wrong pixels. Resizing the sheet is fine, since UVs are normalised.
 - **It has to keep the base pack's swatches plain.** Generated shapes tile the [swatches](#swatches) the base pack lists, so they are part of the layout too. Keep each swatch, and 8 pixels round it, a plain surface that looks right repeated and mirrored. Paint alpha there to give shapes team colour. Keep each of its [round panels](#round-panels) round and in place too.
 
@@ -103,6 +131,7 @@ The manifest is the index. Search and filtering run entirely against it, so a pi
 {
   "schemaVersion": 1,
   "id": "splinterfaction-legosv2",
+  "name": "Lego blocks",
   "version": "2026.07.28",
   "source": { "wings": "legosv2.wings", "wingsSha256": "...", "atlas": "...", "atlasSha256": "..." },
   "licence": "...",
@@ -136,6 +165,15 @@ The manifest is the index. Search and filtering run entirely against it, so a pi
 ```
 
 `vFirst` and `vCount` are in vertices, `iFirst` and `iCount` in indices. `uvIncomplete` counts faces the original model never unwrapped, and is absent when there are none.
+
+`categories` are the picker's own cut of the parts. In the bundled pack they are the colourways, and each part's `category` is its `colourway`. A pack whose categories say what a part is, such as a wall or a lamp, lists its colourways apart:
+
+```json
+"categories": [{ "id": "wall", "label": "Walls" }],
+"colourways": [{ "id": "hull", "label": "Hull" }]
+```
+
+`colourways` is optional. Its labels name the colourways of parts and swatches, and its order is the order they are listed in. The category menu then shows no colour chips. In a library where one pack has the field and another does not, the other's categories count as colourways.
 
 Parts are recentred on their own bounding box, so a part's origin is its middle. `pivot` shifts that when the middle is wrong, which is what a wheel wants.
 

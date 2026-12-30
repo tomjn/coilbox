@@ -1,5 +1,9 @@
+import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { teamColourPending } from "../lib/springTexture";
+import {
+  restoreFullyTransparent,
+  teamColourPending,
+} from "../lib/springTexture";
 import type { LegoAtlas } from "./atlas";
 import {
   disposeSharedMaterial,
@@ -8,6 +12,8 @@ import {
   partMaterial,
 } from "./geometry";
 import type { LegoImported } from "./model";
+
+vi.mock("../lib/springTexture", { spy: true });
 
 // TextureLoader starts an image load through the DOM the moment a material is
 // built. Vitest's node test environment has no document, and the load itself
@@ -22,7 +28,12 @@ globalThis.document = {
 } as unknown as Document;
 
 function atlas(tex1: string, overrides: Partial<LegoAtlas> = {}): LegoAtlas {
-  return { tex1, packId: "test-pack", folder: null, ...overrides };
+  return {
+    tex1,
+    packId: "test-pack",
+    file: { name: tex1, folder: null },
+    ...overrides,
+  };
 }
 
 describe("materialCacheKey", () => {
@@ -46,7 +57,11 @@ describe("materialCacheKey", () => {
 
   it("tells the base pack's atlas from one installed as a pack", () => {
     expect(materialCacheKey(atlas("atlas.png"))).not.toBe(
-      materialCacheKey(atlas("atlas.png", { folder: "desert" })),
+      materialCacheKey(
+        atlas("atlas.png", {
+          file: { name: "atlas.png", folder: "desert" },
+        }),
+      ),
     );
   });
 });
@@ -54,6 +69,17 @@ describe("materialCacheKey", () => {
 describe("partMaterial", () => {
   afterEach(() => {
     disposeSharedMaterial();
+  });
+
+  it("puts back the colour of a sheet that is all alpha 0 before it is drawn", async () => {
+    const load = vi.spyOn(THREE.TextureLoader.prototype, "load");
+    const restore = vi.mocked(restoreFullyTransparent).mockResolvedValueOnce();
+    partMaterial(atlas("indoor.png"));
+    const [url, onLoad] = load.mock.calls[0];
+    const texture = new THREE.Texture<HTMLImageElement>();
+    onLoad?.(texture);
+    expect(restore).toHaveBeenCalledExactlyOnceWith(texture, url);
+    load.mockRestore();
   });
 
   it("returns the same material for the same atlas", () => {

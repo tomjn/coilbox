@@ -192,6 +192,7 @@ vi.mock("../useCompileFeatures", () => {
     fromFiles: [],
     inFeaturesFile: [],
     types: [],
+    readTypes: async () => new Map(),
     typesLoading: false,
     source: null,
     custom: [],

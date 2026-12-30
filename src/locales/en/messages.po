@@ -146,6 +146,14 @@ msgid "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{ba
 msgstr "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{baseId}\"."
 
 #: src/lego/pack.ts
+msgid "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
+msgstr "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
+
+#: src/lego/pack.ts
+msgid "\"{folder}\" has a pack.json that holds no pack."
+msgstr "\"{folder}\" has a pack.json that holds no pack."
+
+#: src/lego/pack.ts
 msgid "\"{folder}\" has no pack id."
 msgstr "\"{folder}\" has no pack id."
 
@@ -158,12 +166,20 @@ msgid "\"{folder}\" names no base pack, so it cannot be added to one. An extensi
 msgstr "\"{folder}\" names no base pack, so it cannot be added to one. An extension pack sets \"extends\" to the id of the pack whose atlas it uses, and an atlas pack sets \"reskins\" to the id of the pack whose atlas it replaces."
 
 #: src/lego/pack.ts
+msgid "\"{folder}\" names no texture, so its parts have nothing to draw with."
+msgstr "\"{folder}\" names no texture, so its parts have nothing to draw with."
+
+#: src/lego/pack.ts
 msgid "\"{folder}\" names no texture, so there is no atlas to use. An atlas pack sets \"textures.tex1\" to the name of the PNG it ships."
 msgstr "\"{folder}\" names no texture, so there is no atlas to use. An atlas pack sets \"textures.tex1\" to the name of the PNG it ships."
 
 #: src/lego/pack.ts
 msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base pack is \"{baseId}\"."
 msgstr "\"{folder}\" reskins \"{reskinned}\", and the installed base pack is \"{baseId}\"."
+
+#: src/lego/pack.ts
+msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
+msgstr "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
 
 #: src/lego/pack.ts
 msgid "\"{folder}\" ships its atlas as \"{tex1}\", which is what \"{owner}\" already calls its own. Two atlases in one game folder need different file names."
@@ -430,6 +446,11 @@ msgstr "(you)"
 #: src/multiplayer/ConsoleDrawer.tsx
 msgid "{ \"id\": \"…\" }, or leave empty"
 msgstr "{ \"id\": \"…\" }, or leave empty"
+
+#. placeholder {0}: dropped.length
+#: src/lego/pack.ts
+msgid "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
+msgstr "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
 
 #. placeholder {0}: rest.length
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -704,7 +725,7 @@ msgid "{0, plural, one {# feature is outside the map.} other {# features are out
 msgstr "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
 
 #. placeholder {0}: wrong.length
-#: src/mapconv/useWrongGround.ts
+#: src/mapconv/useMapFileProblems.ts
 msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
 msgstr "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
 
@@ -758,6 +779,11 @@ msgstr "{0, plural, one {# game indexed} other {# games indexed}}"
 #: src/content/pages/components/PlayerPicker.tsx
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr "{0, plural, one {# game} other {# games}}"
+
+#. placeholder {0}: lost.length
+#: src/mapconv/useMapFileProblems.ts
+msgid "{0, plural, one {# geothermal vent can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place it with Lua: {why}.} other {# geothermal vents can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, one {# geothermal vent can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place it with Lua: {why}.} other {# geothermal vents can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place them with Lua: {why}.}}"
 
 #. placeholder {0}: scenery.grass.length
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -26795,6 +26821,10 @@ msgstr "It is in the style list under Generate on the Models page."
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "It is locked, so you were not moved. You join if it is unlocked."
 
+#: src/lego/libraries.ts
+msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
+msgstr "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
+
 #: src/i18n/uiError.ts
 msgid "It is no longer installed."
 msgstr "It is no longer installed."
@@ -28238,6 +28268,8 @@ msgstr "Level wall"
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/NewUnitPopover.tsx
+#: src/lego/pages/PartsPage.tsx
 msgid "Library"
 msgstr "Library"
 
@@ -36371,6 +36403,10 @@ msgstr "Parent piece"
 msgid "Parse error"
 msgstr "Parse error"
 
+#: src/lego/inventoryCategory.ts
+msgid "Part categories"
+msgstr "Part categories"
+
 #: src/lego/pages/components/DetailPanel.tsx
 msgid "Part id"
 msgstr "Part id"
@@ -40501,6 +40537,10 @@ msgstr "Reroll"
 #: src/lego/pages/BuilderPage.tsx
 msgid "Reroll compound part"
 msgstr "Reroll compound part"
+
+#: src/lego/libraries.ts
+msgid "Reroll does not work on a unit built from {ours}."
+msgstr "Reroll does not work on a unit built from {ours}."
 
 #: src/lego/pages/BuilderPage.tsx
 msgid "Reroll part"
@@ -47146,6 +47186,10 @@ msgstr "That's a coilbox file, but not a scenario."
 msgid "the \"{kind}\" zone"
 msgstr "the \"{kind}\" zone"
 
+#: src/lego/pack.ts
+msgid "The {name} library could not be loaded: {reason}"
+msgstr "The {name} library could not be loaded: {reason}"
+
 #: src/content/pages/components/LivingValueChart.tsx
 msgid "The {resourceName} cost of each line's finished, living units every {periodSec} seconds, stacked by what each unit is for. A unit counts from the moment it is finished until it is destroyed, and moves with it when it is given away or captured. A unit still being built counts nothing. Costs and kinds come from the unit definitions of the run that analysed the replay, and every panel has the same scale. Metal and energy are never added together."
 msgstr "The {resourceName} cost of each line's finished, living units every {periodSec} seconds, stacked by what each unit is for. A unit counts from the moment it is finished until it is destroyed, and moves with it when it is given away or captured. A unit still being built counts nothing. Costs and kinds come from the unit definitions of the run that analysed the replay, and every panel has the same scale. Metal and energy are never added together."
@@ -50855,6 +50899,10 @@ msgstr "They are not a cache. Each goes when the last replay that uses it is del
 msgid "They can join this room and chat. They cannot start the game, because the room gives everybody in it {announced}, which nothing outside your network can dial."
 msgstr "They can join this room and chat. They cannot start the game, because the room gives everybody in it {announced}, which nothing outside your network can dial."
 
+#: src/mapconv/useMapFileProblems.ts
+msgid "they come from a features file of your own"
+msgstr "they come from a features file of your own"
+
 #: src/lego/animPresets.ts
 msgid "Thigh swing"
 msgstr "Thigh swing"
@@ -52389,6 +52437,10 @@ msgstr "This unit has no weapons."
 #: src/lego/presetToAction.ts
 msgid "This unit has none of the pieces it moves."
 msgstr "This unit has none of the pieces it moves."
+
+#: src/lego/styleFromUnit.ts
+msgid "This unit is built from a parts library that generated units do not use, so no style can be made from it."
+msgstr "This unit is built from a parts library that generated units do not use, so no style can be made from it."
 
 #: src/lego/gameUnits.ts
 #: src/lego/unitGame.ts
@@ -57052,6 +57104,10 @@ msgstr "Wrote into {dest}: {done}."
 msgid "Wrote nothing into {dest}."
 msgstr "Wrote nothing into {dest}."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote some of the features as Lua"
+msgstr "Wrote some of the features as Lua"
+
 #: src/play/applyTweakMutatorRoute.ts
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
 msgstr "Wrote the archive to {archiveDir} but the rescan did not find it."
@@ -57059,10 +57115,6 @@ msgstr "Wrote the archive to {archiveDir} but the rescan did not find it."
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote the features as Lua"
 msgstr "Wrote the features as Lua"
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Wrote the features that are turned sideways as Lua"
-msgstr "Wrote the features that are turned sideways as Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote the map options"

@@ -58,7 +58,8 @@ vi.mock("@picoframe/frame", async (importOriginal) => {
     },
   };
 });
-vi.mock("../../pack", () => ({
+vi.mock("../../pack", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../pack")>()),
   loadPack: () =>
     Promise.resolve({
       manifest: { id: "lego", version: "1", categories: [] },

@@ -181,6 +181,16 @@ msgstr "\"{folder}\" erweitert \"{extended}\", installiert ist aber das Basispak
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
+msgstr "\"{folder}\" erweitert \"{extended}\", installiert sind aber die Basispakete {installed}."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" has a pack.json that holds no pack."
+msgstr "\"{folder}\" hat eine pack.json, die kein Paket enthält."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" has no pack id."
 msgstr "\"{folder}\" hat keine Paket-ID."
 
@@ -196,6 +206,11 @@ msgstr "\"{folder}\" nennt kein Basispaket und kann daher keinem hinzugefügt we
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" names no texture, so its parts have nothing to draw with."
+msgstr "\"{folder}\" nennt keine Textur, seine Bauteile lassen sich also nicht darstellen."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" names no texture, so there is no atlas to use. An atlas pack sets \"textures.tex1\" to the name of the PNG it ships."
 msgstr "\"{folder}\" nennt keine Textur, daher gibt es keinen Atlas. Ein Atlas-Paket setzt \"textures.tex1\" auf den Namen der mitgelieferten PNG-Datei."
 
@@ -203,6 +218,11 @@ msgstr "\"{folder}\" nennt keine Textur, daher gibt es keinen Atlas. Ein Atlas-P
 #, fuzzy
 msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base pack is \"{baseId}\"."
 msgstr "\"{folder}\" gibt \"{reskinned}\" ein neues Aussehen, installiert ist aber das Basispaket \"{baseId}\"."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
+msgstr "\"{folder}\" gestaltet \"{reskinned}\" um, installiert sind aber die Basispakete {ids}."
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -535,6 +555,12 @@ msgstr "(Sie)"
 msgid "{ \"id\": \"…\" }, or leave empty"
 msgstr "{ \"id\": \"…\" }, oder leer lassen"
 
+#. placeholder {0}: dropped.length
+#: src/lego/pack.ts
+#, fuzzy
+msgid "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
+msgstr "{0, plural, one {\"{packId}\" gibt # Farbmuster mit einer ID an, die schon eine andere Bibliothek verwendet. Formen können es nicht nutzen: {ids}.} other {\"{packId}\" gibt # Farbmuster mit IDs an, die schon eine andere Bibliothek verwendet. Formen können sie nicht nutzen: {ids}.}}"
+
 #. placeholder {0}: rest.length
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 #, fuzzy
@@ -862,7 +888,7 @@ msgid "{0, plural, one {# feature is outside the map.} other {# features are out
 msgstr "{0, plural, one {# Kartenobjekt liegt außerhalb der Karte.} other {# Kartenobjekte liegen außerhalb der Karte.}}"
 
 #. placeholder {0}: wrong.length
-#: src/mapconv/useWrongGround.ts
+#: src/mapconv/useMapFileProblems.ts
 #, fuzzy
 msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
 msgstr "{0, plural, one {# quer gedrehtes Kartenobjekt blockiert den falschen Boden, weil es in der Kartendatei steht. Coilbox kann es nicht mit Lua platzieren: {why}.} other {# quer gedrehte Kartenobjekte blockieren den falschen Boden, weil sie in der Kartendatei stehen. Coilbox kann sie nicht mit Lua platzieren: {why}.}}"
@@ -926,6 +952,12 @@ msgstr "{0, plural, one {# Partie indiziert} other {# Partien indiziert}}"
 #, fuzzy
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr "{0, plural, one {# Partie} other {# Partien}}"
+
+#. placeholder {0}: lost.length
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# geothermal vent can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place it with Lua: {why}.} other {# geothermal vents can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, one {# Geothermalquelle kann in manchen Spielen fehlen, etwa in Splinter Faction. Sie löschen die Quellen der Kartendatei auf einer Karte mit einer LuaGaia/main.lua. Coilbox kann sie nicht mit Lua platzieren: {why}.} other {# Geothermalquellen können in manchen Spielen fehlen, etwa in Splinter Faction. Sie löschen die Quellen der Kartendatei auf einer Karte mit einer LuaGaia/main.lua. Coilbox kann sie nicht mit Lua platzieren: {why}.}}"
 
 #. placeholder {0}: scenery.grass.length
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -33003,6 +33035,11 @@ msgstr "Es steht in der Stilliste unter Generieren auf der Seite Modelle."
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "Sie ist gesperrt, daher wurden Sie nicht verschoben. Sie treten bei, sobald sie entsperrt ist."
 
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
+msgstr "Es besteht aus Bauteilen von {theirs}, und diese Einheit ist aus {ours} gebaut. Eine Einheit nimmt Bauteile aus nur einer Bibliothek."
+
 #: src/i18n/uiError.ts
 #, fuzzy
 msgid "It is no longer installed."
@@ -34783,6 +34820,8 @@ msgstr "Wand einebnen"
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/NewUnitPopover.tsx
+#: src/lego/pages/PartsPage.tsx
 #, fuzzy
 msgid "Library"
 msgstr "Bibliothek"
@@ -44814,6 +44853,11 @@ msgstr "Elternteil"
 msgid "Parse error"
 msgstr "Parse-Fehler"
 
+#: src/lego/inventoryCategory.ts
+#, fuzzy
+msgid "Part categories"
+msgstr "Bauteil-Kategorien"
+
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
 msgid "Part id"
@@ -49884,6 +49928,11 @@ msgstr "Neu würfeln"
 #, fuzzy
 msgid "Reroll compound part"
 msgstr "Zusammengesetztes Bauteil neu würfeln"
+
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "Reroll does not work on a unit built from {ours}."
+msgstr "Neu würfeln geht bei einer Einheit aus {ours} nicht."
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -58071,6 +58120,11 @@ msgstr "Das ist eine coilbox-Datei, aber kein Szenario."
 msgid "the \"{kind}\" zone"
 msgstr "die Zone \"{kind}\""
 
+#: src/lego/pack.ts
+#, fuzzy
+msgid "The {name} library could not be loaded: {reason}"
+msgstr "Die Bibliothek {name} konnte nicht geladen werden: {reason}"
+
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
 msgid "The {resourceName} cost of each line's finished, living units every {periodSec} seconds, stacked by what each unit is for. A unit counts from the moment it is finished until it is destroyed, and moves with it when it is given away or captured. A unit still being built counts nothing. Costs and kinds come from the unit definitions of the run that analysed the replay, and every panel has the same scale. Metal and energy are never added together."
@@ -62669,6 +62723,11 @@ msgstr "Sie sind kein Cache. Jede verschwindet, wenn die letzte Wiederholung gel
 msgid "They can join this room and chat. They cannot start the game, because the room gives everybody in it {announced}, which nothing outside your network can dial."
 msgstr "Sie können diesem Raum beitreten und chatten. Sie können das Spiel nicht starten, weil der Raum allen darin {announced} gibt, was außerhalb Ihres Netzwerks niemand erreichen kann."
 
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "they come from a features file of your own"
+msgstr "sie kommen aus deiner eigenen Objektdatei"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Thigh swing"
@@ -64576,6 +64635,11 @@ msgstr "Diese Einheit hat keine Waffen."
 #, fuzzy
 msgid "This unit has none of the pieces it moves."
 msgstr "Diese Einheit hat keines der Teile, die sie bewegt."
+
+#: src/lego/styleFromUnit.ts
+#, fuzzy
+msgid "This unit is built from a parts library that generated units do not use, so no style can be made from it."
+msgstr "Diese Einheit ist aus einer Bauteil-Bibliothek gebaut, die generierte Einheiten nicht verwenden. Daraus lässt sich kein Stil erstellen."
 
 #: src/lego/gameUnits.ts
 #: src/lego/unitGame.ts
@@ -70318,6 +70382,11 @@ msgstr "In {dest} geschrieben: {done}."
 msgid "Wrote nothing into {dest}."
 msgstr "Nichts in {dest} geschrieben."
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Wrote some of the features as Lua"
+msgstr "Einige der Kartenobjekte als Lua geschrieben"
+
 #: src/play/applyTweakMutatorRoute.ts
 #, fuzzy
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
@@ -70327,11 +70396,6 @@ msgstr "Das Archiv wurde nach {archiveDir} geschrieben, aber der neue Scan hat e
 #, fuzzy
 msgid "Wrote the features as Lua"
 msgstr "Kartenobjekte als Lua geschrieben"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Wrote the features that are turned sideways as Lua"
-msgstr "Quer gedrehte Kartenobjekte als Lua geschrieben"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

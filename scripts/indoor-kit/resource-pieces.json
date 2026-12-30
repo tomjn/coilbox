@@ -1,0 +1,683 @@
+{
+  "note": "Generated from resource-pieces.js by the resource-pieces shot. Sizes and triangles are measured. A spot is its apron, four clamps and its lode heads or stacks.",
+  "clear": 76,
+  "clampAt": 96,
+  "heads": {
+    "1": [["s", -32, -96, 0], ["s", -96, -32, 70]],
+    "2": [
+      ["m", -32, -96, 0],
+      ["s", 32, -96, 40],
+      ["m", -96, -32, 110],
+      ["m", 96, -32, 200]
+    ],
+    "3": [
+      ["l", -32, -104, 0],
+      ["m", 32, -96, 60],
+      ["l", -104, -32, 100],
+      ["m", -96, 32, 160],
+      ["l", 104, -32, 230],
+      ["s", 96, 32, 300]
+    ]
+  },
+  "stacks": [[-32, -96], [32, -96]],
+  "spots": {
+    "metal-poor": {
+      "features": 7,
+      "tris": 598,
+      "pieces": {
+        "res-apron-1": 1,
+        "res-clamp-1": 4,
+        "res-head-s": 2
+      }
+    },
+    "metal-normal": {
+      "features": 9,
+      "tris": 836,
+      "pieces": {
+        "res-apron-2": 1,
+        "res-clamp-2": 4,
+        "res-head-m": 3,
+        "res-head-s": 1
+      }
+    },
+    "metal-rich": {
+      "features": 11,
+      "tris": 1110,
+      "pieces": {
+        "res-apron-3": 1,
+        "res-clamp-3": 4,
+        "res-head-l": 3,
+        "res-head-m": 2,
+        "res-head-s": 1
+      }
+    },
+    "vent": {
+      "features": 7,
+      "tris": 678,
+      "pieces": {
+        "res-apron-vent": 1,
+        "res-clamp-vent": 4,
+        "res-stack": 2
+      }
+    }
+  },
+  "pieces": {
+    "res-apron-1": {
+      "group": "resource",
+      "core": true,
+      "blocks": "no",
+      "rule": "flat: 0.9 high, inside the clear square",
+      "note": "iris apron, poor: the aperture is 26 across",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [
+              [-54, -76],
+              [54, -76],
+              [76, -54],
+              [76, 54],
+              [54, 76],
+              [-54, 76],
+              [-76, 54],
+              [-76, -54]
+            ]
+          ],
+          "y": [0, 0.9],
+          "c": 0.45,
+          "top": "r-apron-1",
+          "side": "trim-dark"
+        }
+      ],
+      "size": [152, 0.9, 152],
+      "tris": 38
+    },
+    "res-apron-2": {
+      "group": "resource",
+      "core": true,
+      "blocks": "no",
+      "rule": "flat: 0.9 high, inside the clear square",
+      "note": "iris apron, normal: the aperture is 42 across",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [
+              [-54, -76],
+              [54, -76],
+              [76, -54],
+              [76, 54],
+              [54, 76],
+              [-54, 76],
+              [-76, 54],
+              [-76, -54]
+            ]
+          ],
+          "y": [0, 0.9],
+          "c": 0.45,
+          "top": "r-apron-2",
+          "side": "trim-dark"
+        }
+      ],
+      "size": [152, 0.9, 152],
+      "tris": 38
+    },
+    "res-apron-3": {
+      "group": "resource",
+      "core": true,
+      "blocks": "no",
+      "rule": "flat: 0.9 high, inside the clear square",
+      "note": "iris apron, rich: the aperture is 60 across",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [
+              [-54, -76],
+              [54, -76],
+              [76, -54],
+              [76, 54],
+              [54, 76],
+              [-54, 76],
+              [-76, 54],
+              [-76, -54]
+            ]
+          ],
+          "y": [0, 0.9],
+          "c": 0.45,
+          "top": "r-apron-3",
+          "side": "trim-dark"
+        }
+      ],
+      "size": [152, 0.9, 152],
+      "tris": 38
+    },
+    "res-apron-vent": {
+      "group": "resource",
+      "core": true,
+      "blocks": "no",
+      "rule": "flat: 0.9 high, inside the clear square. This is the geothermal feature",
+      "note": "vent apron: louvred diamond over the heat",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": [
+            "poly",
+            [
+              [-54, -76],
+              [54, -76],
+              [76, -54],
+              [76, 54],
+              [54, 76],
+              [-54, 76],
+              [-76, 54],
+              [-76, -54]
+            ]
+          ],
+          "y": [0, 0.9],
+          "c": 0.45,
+          "top": "r-apron-vent",
+          "side": "trim-dark"
+        }
+      ],
+      "size": [152, 0.9, 152],
+      "tris": 38
+    },
+    "res-clamp-1": {
+      "group": "resource",
+      "core": true,
+      "blocks": "yes",
+      "rule": "outside the clear square, on a diagonal",
+      "note": "corner clamp with 1 of 3 pips lit",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["cbox", 32, 32, 8],
+          "y": [0, 6],
+          "side": "trim-dark",
+          "c": 2.2
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 25, 25, 6],
+          "y": [6, 16],
+          "side": "r-clamp-side",
+          "c": 2.6,
+          "top": "r-clamp-1",
+          "taper": [0.8, 0.8, 0, 1.5],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 15, 9],
+          "y": [0, 3.2],
+          "side": "trim",
+          "c": 1.2,
+          "pos": [0, 0, -17]
+        }
+      ],
+      "size": [32, 16, 37.5],
+      "tris": 94
+    },
+    "res-clamp-2": {
+      "group": "resource",
+      "core": true,
+      "blocks": "yes",
+      "rule": "outside the clear square, on a diagonal",
+      "note": "corner clamp with 2 of 3 pips lit",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["cbox", 32, 32, 8],
+          "y": [0, 6],
+          "side": "trim-dark",
+          "c": 2.2
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 25, 25, 6],
+          "y": [6, 16],
+          "side": "r-clamp-side",
+          "c": 2.6,
+          "top": "r-clamp-2",
+          "taper": [0.8, 0.8, 0, 1.5],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 15, 9],
+          "y": [0, 3.2],
+          "side": "trim",
+          "c": 1.2,
+          "pos": [0, 0, -17]
+        }
+      ],
+      "size": [32, 16, 37.5],
+      "tris": 94
+    },
+    "res-clamp-3": {
+      "group": "resource",
+      "core": true,
+      "blocks": "yes",
+      "rule": "outside the clear square, on a diagonal",
+      "note": "corner clamp with 3 of 3 pips lit",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["cbox", 32, 32, 8],
+          "y": [0, 6],
+          "side": "trim-dark",
+          "c": 2.2
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 25, 25, 6],
+          "y": [6, 16],
+          "side": "r-clamp-side",
+          "c": 2.6,
+          "top": "r-clamp-3",
+          "taper": [0.8, 0.8, 0, 1.5],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 15, 9],
+          "y": [0, 3.2],
+          "side": "trim",
+          "c": 1.2,
+          "pos": [0, 0, -17]
+        }
+      ],
+      "size": [32, 16, 37.5],
+      "tris": 94
+    },
+    "res-clamp-vent": {
+      "group": "resource",
+      "core": true,
+      "blocks": "yes",
+      "rule": "outside the clear square, on a diagonal",
+      "note": "corner clamp for a vent, hazard striped",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["cbox", 32, 32, 8],
+          "y": [0, 6],
+          "side": "trim-dark",
+          "c": 2.2
+        },
+        {
+          "g": "prism",
+          "shape": ["cbox", 25, 25, 6],
+          "y": [6, 16],
+          "side": "r-clamp-side",
+          "c": 2.6,
+          "top": "r-clamp-vent",
+          "taper": [0.8, 0.8, 0, 1.5],
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 15, 9],
+          "y": [0, 3.2],
+          "side": "trim",
+          "c": 1.2,
+          "pos": [0, 0, -17]
+        }
+      ],
+      "size": [32, 16, 37.5],
+      "tris": 94
+    },
+    "res-head-s": {
+      "group": "resource",
+      "core": true,
+      "blocks": "yes",
+      "rule": "outside the clear square",
+      "note": "small lode head",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["ngon", 12, 8, 22.5],
+          "y": [0, 4],
+          "side": "trim-dark",
+          "c": 1.6,
+          "top": "r-collar",
+          "turn": 22.5
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 10, 9],
+          "y": [-5, 20],
+          "side": "r-ore",
+          "c": 1.6,
+          "top": "r-ore",
+          "topMap": "world",
+          "topOff": [30, 32],
+          "taper": [0.72, 0.72],
+          "pos": [-1, 0, 0],
+          "rot": [14, 20, -9]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 7.5, 7],
+          "y": [-5, 12],
+          "side": "r-ore",
+          "c": 1.2,
+          "top": "r-ore",
+          "topMap": "world",
+          "topOff": [41, 36],
+          "taper": [0.72, 0.72],
+          "pos": [4.5, 0, 2],
+          "rot": [-20, 50, 12]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 6, 6],
+          "y": [-5, 9],
+          "side": "r-ore",
+          "c": 0.96,
+          "top": "r-ore",
+          "topMap": "world",
+          "topOff": [24, 24],
+          "taper": [0.72, 0.72],
+          "pos": [-4, 0, -4],
+          "rot": [24, -30, -10]
+        }
+      ],
+      "size": [22.2, 26.5, 22.2],
+      "tris": 92
+    },
+    "res-head-m": {
+      "group": "resource",
+      "core": true,
+      "blocks": "yes",
+      "rule": "outside the clear square",
+      "note": "lode head",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["ngon", 16, 8, 22.5],
+          "y": [0, 5],
+          "side": "trim-dark",
+          "c": 2,
+          "top": "r-collar",
+          "turn": 22.5
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 13.5, 12],
+          "y": [-5, 33],
+          "side": "r-ore",
+          "c": 1.6,
+          "top": "r-ore",
+          "topMap": "world",
+          "topOff": [30, 30],
+          "taper": [0.72, 0.72],
+          "pos": [-1, 0, -1],
+          "rot": [13, 15, -10]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 10.5, 9.5],
+          "y": [-5, 22],
+          "side": "r-ore",
+          "c": 1.6,
+          "top": "r-ore",
+          "topMap": "world",
+          "topOff": [45, 36],
+          "taper": [0.72, 0.72],
+          "pos": [6.5, 0, 2],
+          "rot": [-24, 55, 20]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 9, 8],
+          "y": [-5, 15],
+          "side": "r-ore",
+          "c": 1.44,
+          "top": "r-ore",
+          "topMap": "world",
+          "topOff": [20, 42],
+          "taper": [0.72, 0.72],
+          "pos": [-6, 0, 5],
+          "rot": [22, -25, -16]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 6.5, 6.5],
+          "y": [-5, 10],
+          "side": "r-ore",
+          "c": 1.04,
+          "top": "r-ore",
+          "topMap": "world",
+          "topOff": [36, 16],
+          "taper": [0.72, 0.72],
+          "pos": [2, 0, -8],
+          "rot": [-26, 10, 6]
+        }
+      ],
+      "size": [29.6, 40.7, 29.6],
+      "tris": 110
+    },
+    "res-head-l": {
+      "group": "resource",
+      "core": true,
+      "blocks": "yes",
+      "rule": "outside the clear square",
+      "note": "large lode head",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["ngon", 20, 8, 22.5],
+          "y": [0, 6],
+          "side": "trim-dark",
+          "c": 2.4,
+          "top": "r-collar",
+          "turn": 22.5
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 17, 15],
+          "y": [-5, 45],
+          "side": "r-ore",
+          "c": 1.6,
+          "top": "r-ore",
+          "topMap": "world",
+          "topOff": [30, 28],
+          "taper": [0.72, 0.72],
+          "pos": [-1, 0, -2],
+          "rot": [12, 12, -9]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 13, 12],
+          "y": [-5, 33],
+          "side": "r-ore",
+          "c": 1.6,
+          "top": "r-ore",
+          "topMap": "world",
+          "topOff": [49, 38],
+          "taper": [0.72, 0.72],
+          "pos": [8.5, 0, 3],
+          "rot": [-24, 50, 22]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 11.5, 10],
+          "y": [-5, 24],
+          "side": "r-ore",
+          "c": 1.6,
+          "top": "r-ore",
+          "topMap": "world",
+          "topOff": [14, 44],
+          "taper": [0.72, 0.72],
+          "pos": [-9, 0, 6],
+          "rot": [30, -30, -24]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 9, 8],
+          "y": [-5, 16],
+          "side": "r-ore",
+          "c": 1.44,
+          "top": "r-ore",
+          "topMap": "world",
+          "topOff": [38, 10],
+          "taper": [0.72, 0.72],
+          "pos": [3, 0, -11],
+          "rot": [-27, 15, 4]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 7, 6.5],
+          "y": [-5, 11],
+          "side": "r-ore",
+          "c": 1.12,
+          "top": "r-ore",
+          "topMap": "world",
+          "topOff": [12, 16],
+          "taper": [0.72, 0.72],
+          "pos": [-10, 0, -8],
+          "rot": [20, 70, 22]
+        }
+      ],
+      "size": [37, 53.9, 43.8],
+      "tris": 128
+    },
+    "res-trunk": {
+      "group": "resource",
+      "core": true,
+      "blocks": "no",
+      "rule": "outside the clear square, 2.2 high",
+      "note": "feed trunk from a spot to a wall, 64 long",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["box", 64, 14],
+          "y": [0, 2.2],
+          "side": "trim-dark",
+          "top": "r-cable",
+          "c": 0.8
+        }
+      ],
+      "size": [64, 2.2, 14],
+      "tris": 18
+    },
+    "res-trunk-end": {
+      "group": "resource",
+      "core": true,
+      "blocks": "no",
+      "rule": "against a wall",
+      "note": "junction where a trunk meets the wall",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["cbox", 30, 18, 4],
+          "y": [0, 12],
+          "side": "r-clamp-side",
+          "c": 2,
+          "top": "c-trim",
+          "sideFit": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 34, 22],
+          "y": [0, 4],
+          "side": "trim-dark",
+          "c": 1.4
+        },
+        {
+          "g": "prism",
+          "shape": ["ngon", 3, 8, 22.5],
+          "y": [0, 1.2],
+          "c": 0.6,
+          "top": "r-lens-lode",
+          "side": "trim",
+          "pos": [0, 12, 0]
+        }
+      ],
+      "size": [34, 13.2, 22],
+      "tris": 94
+    },
+    "res-stack": {
+      "group": "resource",
+      "core": true,
+      "blocks": "yes",
+      "rule": "outside the clear square",
+      "note": "relief stack beside a vent",
+      "parts": [
+        {
+          "g": "prism",
+          "shape": ["ngon", 12, 8, 22.5],
+          "y": [0, 5],
+          "side": "trim-dark",
+          "c": 2,
+          "turn": 22.5
+        },
+        {
+          "g": "lathe",
+          "prof": [[8.5, 5], [6.5, 9], [6, 28], [8.5, 31], [8.5, 35]],
+          "segs": 10,
+          "panel": "r-stack",
+          "cap": "r-stack-top",
+          "rep": 2
+        },
+        {
+          "g": "plane",
+          "size": [22, 70],
+          "panel": "r-steam",
+          "fx": true,
+          "pos": [0, 70, 0],
+          "rot": [90, 0, 0]
+        },
+        {
+          "g": "plane",
+          "size": [22, 70],
+          "panel": "r-steam",
+          "fx": true,
+          "pos": [0, 70, 0],
+          "rot": [90, 90, 0]
+        }
+      ],
+      "size": [22.2, 105, 22.2],
+      "tris": 132
+    },
+    "res-plume": {
+      "group": "resource",
+      "core": true,
+      "blocks": "no",
+      "rule": "an effect, not geometry: the engine draws smoke over a geothermal feature",
+      "note": "steam over a vent",
+      "parts": [
+        {
+          "g": "plane",
+          "size": [70, 190],
+          "panel": "r-steam",
+          "fx": true,
+          "pos": [0, 96, 0],
+          "rot": [90, 0, 0]
+        },
+        {
+          "g": "plane",
+          "size": [70, 190],
+          "panel": "r-steam",
+          "fx": true,
+          "pos": [0, 96, 0],
+          "rot": [90, 90, 0]
+        },
+        {
+          "g": "plane",
+          "size": [70, 190],
+          "panel": "r-steam",
+          "fx": true,
+          "pos": [0, 96, 0],
+          "rot": [90, 45, 0]
+        }
+      ],
+      "size": [70, 190, 70],
+      "tris": 6
+    }
+  }
+}
