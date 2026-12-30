@@ -25,23 +25,35 @@ export function climbOf(classes: readonly MoveClassSpec[]): number {
   return Math.min(FIRST_CLIMB, ...slopes.filter((slope) => slope > 0));
 }
 
-/** The units of the game are read once `on`. Until then it is {@link FIRST_CLIMB}. */
+/** The units of the game are read once `on`, and `isReading` until that is over. Where they cannot
+ *  be read it stays {@link FIRST_CLIMB}. */
 export function useClimb(
   game: { name: string; onChange: (next: (prev: string) => string) => void },
   on: boolean,
-): number {
+): { climb: number; isReading: boolean } {
   const chosen = usePlayabilityGame(game.name, game.onChange);
   const archive = chosen.game?.primaryArchive.name;
-  const { defs, defsFor } = useUnitDefs(
+  const wanted = on ? archive : undefined;
+  const { defs, defsFor, status } = useUnitDefs(
     chosen.selected?.enginePath,
     chosen.selected?.rootPath,
-    on ? archive : undefined,
+    wanted,
   );
-  return useMemo(
+  const climb = useMemo(
     () =>
       defs && defsFor === archive
         ? climbOf(moveClassSpecs(defs.moveDefs))
         : FIRST_CLIMB,
     [defs, defsFor, archive],
   );
+  // The status is of the last game in the render that asks for another.
+  const isAsked =
+    wanted !== undefined &&
+    !!chosen.selected?.enginePath &&
+    !!chosen.selected.rootPath;
+  const isOver =
+    status === "error" || (status === "ready" && defsFor === wanted);
+  // Which games there are has to be read before that.
+  const isScanning = on && chosen.scan.loading;
+  return { climb, isReading: isScanning || (isAsked && !isOver) };
 }

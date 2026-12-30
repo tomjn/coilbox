@@ -84,7 +84,7 @@ export function useDecks({
   materials: ground,
   materialsReady,
   places: allPlaces,
-  placesReady,
+  isRead,
   climb,
   saving,
   map: { width, height },
@@ -103,8 +103,8 @@ export function useDecks({
   materialsReady: boolean;
   /** The starts and the metal spots. */
   places: readonly MapPoint[];
-  /** Whether both have been read. The decks wait for that. */
-  placesReady: boolean;
+  /** Whether both have been read, and the units of the game. The decks wait for that. */
+  isRead: boolean;
   /** The steepest that every tank climbs, in degrees. */
   climb: number;
   /** Whether a stroke is still to be written. */
@@ -152,11 +152,11 @@ export function useDecks({
     if (!canAsk) setAskedOf(null);
   }, [canAsk]);
   const isExact = made !== null && made.of === bare && made.setting === setting;
-  const needed = asked && !(isExact && placesReady);
+  const needed = asked && !(isExact && isRead);
   // The first is worked out at once, and the next when the author has stopped typing.
   const isNext = made !== null && made.of === bare;
   useEffect(() => {
-    if (!needed || !placesReady || !bare || !setting) return;
+    if (!needed || !isRead || !bare || !setting) return;
     const abort = new AbortController();
     const start = () =>
       decksOffThread({ heights: sentHeights(bare), ...setting }, abort.signal)
@@ -175,7 +175,7 @@ export function useDecks({
       clearTimeout(timer);
       abort.abort();
     };
-  }, [needed, placesReady, bare, setting, isNext]);
+  }, [needed, isRead, bare, setting, isNext]);
 
   const shown = asked && made?.of === bare && !made.isHeld ? made : null;
   const moves = shown?.moves ?? null;

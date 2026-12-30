@@ -110,9 +110,10 @@ export function useSculptToolState({
     materialsReady: sculpted.paintReady && sculpted.rulesReady,
     ...{ symmetry: view.symmetry, add: sculpted.add },
   };
+  const { climb, isReading } = useClimb(game, isOpen && chosen === "decks");
   const decks = useDecks({
-    ...{ ...whole, places, placesReady, on: isOpen && chosen === "decks" },
-    climb: useClimb(game, isOpen && chosen === "decks"),
+    ...{ ...whole, places, climb, on: isOpen && chosen === "decks" },
+    isRead: placesReady && !isReading,
     saving: sculpted.saving,
     map: { width: worldWidth, height: worldHeight },
   });

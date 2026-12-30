@@ -299,7 +299,8 @@ export function visitRamp(
   const length = rampLength(ramp);
   const [ux, uz] = [(to.x - from.x) / length, (to.z - from.z) / length];
   const half = width / 2;
-  const out = half + Math.max(rampSide(ramp), margin);
+  const reach = rampSide(ramp);
+  const out = half + Math.max(reach, margin);
   for (let z = rect.z0; z < rect.z1; z++) {
     const pz = z * step + edge - from.z;
     // The part of the row that the ramp and its sides cross, and a sample more each way. Most
@@ -323,6 +324,8 @@ export function visitRamp(
       const own = from.height + (rise * along) / length;
       const past = d - half;
       if (bank !== undefined && past > 0 && s >= 0 && s <= length) {
+        // Further out it would cut into walls and basins that it does not touch.
+        if (past > reach && inside <= -margin) continue;
         const drop = past * bank;
         const ground = groundAt ? groundAt(x, z) : lower;
         const target = Math.min(own + drop, Math.max(own - drop, ground));

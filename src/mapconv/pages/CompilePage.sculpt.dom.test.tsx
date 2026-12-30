@@ -44,6 +44,7 @@ const m = vi.hoisted(() => ({
   write: vi.fn(),
   read: vi.fn(),
   brush: null as null | SculptBrush,
+  climb: { climb: 22, isReading: false },
   /** What the 3D view is given. */
   view: {} as {
     heightWords?: HeightWords | null;
@@ -68,6 +69,7 @@ vi.mock("@/lib/beforeExit", () => ({
     return () => m.closing.delete(flush);
   },
 }));
+vi.mock("../useClimb", () => ({ useClimb: () => m.climb }));
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
 vi.mock("../bindings", () => ({
   mcInspectProject: () => Promise.reject(new Error("not mocked")),
@@ -973,7 +975,7 @@ describe("Turn the whole map into decks", () => {
     await waitFor(() => expect(saved()?.strokes?.heights?.["0,0"]).toBe(NAME));
   });
 
-  it("keeps the ramps in the same step, which can be moved after it", async () => {
+  it("keeps the ramps in the same step, and undo takes both back", async () => {
     await withHill();
     m.write.mockResolvedValue({ heights: { "0,0": OTHER } });
     await ask();
@@ -986,6 +988,19 @@ describe("Turn the whole map into decks", () => {
     fireEvent.click(button("Undo"));
     await waitFor(() => expect(saved()?.strokes?.heights?.["0,0"]).toBe(NAME));
     expect(saved()?.landforms).toBeUndefined();
+  });
+
+  it("waits for the units of the game, which say how steep a ramp can be", async () => {
+    await withHill();
+    m.climb = { climb: 22, isReading: true };
+    // Another render takes that up.
+    set("Step", "31");
+    fireEvent.click(panel().getByRole("button", ASK));
+    await act(() => new Promise((done) => setTimeout(done, 300)));
+    expect(button("Keep").disabled).toBe(true);
+    m.climb = { climb: 14, isReading: false };
+    set("Step", "30");
+    await waitFor(() => expect(button("Keep").disabled).toBe(false));
   });
 
   it("changes with the angle, and goes with another way", async () => {

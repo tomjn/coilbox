@@ -54147,7 +54147,7 @@ msgstr "Збоку"
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #, fuzzy
 msgid "Side angle"
-msgstr "Кут боків"
+msgstr "Кут бічного схилу"
 
 #: src/campaign/media.ts
 #, fuzzy
