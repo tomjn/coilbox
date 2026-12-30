@@ -348,7 +348,11 @@ export function planRamps(job: RampJob): PlannedRamps {
     .sort((a, b) => b - a);
   const tan = Math.tan((climb * Math.PI) / 180);
 
-  const choicesNow = ({ width, landing, tried }: Size) => {
+  /** The best place at each wall, of those that are wanted. */
+  const choicesNow = (
+    { width, landing, tried }: Size,
+    isWanted: (ramp: DeckRamp) => boolean,
+  ) => {
     const choices: Choice[] = [];
     const seen = new Set<string>();
     for (const { at, way, level } of wallsOf(job, tried))
@@ -368,7 +372,7 @@ export function planRamps(job: RampJob): PlannedRamps {
             to: out(-start, heightOf(level)),
             width,
           };
-          if (!fits(ramp, landing)) continue;
+          if (!isWanted(ramp) || !fits(ramp, landing)) continue;
           let room = 0;
           while (room < 3 && fits(ramp, landing, (room + 1) * SIDES)) room++;
           if (best && best.room >= room) continue;
@@ -424,40 +428,37 @@ export function planRamps(job: RampJob): PlannedRamps {
     }
     return true;
   };
+  /** Whether a ramp joins two parts that no other does. */
+  const isNew = (ramp: DeckRamp) => {
+    const [foot, top] = [partOf(footOf(ramp)), partOf(topOf(ramp))];
+    return foot >= 0 && top >= 0 && partIn(foot) !== partIn(top);
+  };
   // Again while one was laid, for a wall whose best place that one took has others.
   for (const size of job.add ? SIZES : [])
     for (let isMore = true; isMore; ) {
       isMore = false;
-      for (const { ramp } of choicesNow(size)) {
-        const [foot, top] = [partOf(footOf(ramp)), partOf(topOf(ramp))];
-        if (foot < 0 || top < 0 || partIn(foot) === partIn(top)) continue;
-        if (take(ramp, size.landing)) isMore = true;
-      }
+      for (const { ramp } of choicesNow(size, isNew))
+        if (isNew(ramp) && take(ramp, size.landing)) isMore = true;
     }
 
   const decks = decksOf(job);
+  const old = landforms.filter((one): one is Ramp => one.kind === "ramp");
   // A wide deck with one way up is easy to close.
-  let choices = job.add ? choicesNow(SIZES[0]) : [];
-  for (const deck of decks) {
+  for (const deck of job.add ? decks : []) {
     if (deck.length < WIDE_DECK) continue;
     const isOn = (at: MapPoint) =>
       deck.some((cell) => apart(cell, at) < CELL * Math.SQRT1_2);
-    const there = [
-      ...all,
-      ...landforms.filter((one): one is Ramp => one.kind === "ramp"),
-    ];
-    const ways = there.filter(({ from, to }) =>
-      isOn(from.height > to.height ? from : to),
+    const ways = [...all, ...old].filter((ramp) =>
+      isOn(ramp.from.height > ramp.to.height ? footOf(ramp) : topOf(ramp)),
     );
     if (ways.length !== 1) continue;
-    const isLaid = choices.some(
-      ({ ramp, isSlanted }) =>
-        !isSlanted &&
-        isOn(topOf(ramp)) &&
-        apart(middleOf(ramp), middleOf(ways[0])) > SECOND_APART &&
-        take(ramp, SIZES[0].landing),
+    const isSecond = (ramp: DeckRamp) =>
+      apart(middleOf(ramp), middleOf(ways[0])) > SECOND_APART &&
+      partOf(footOf(ramp)) >= 0 &&
+      isOn(topOf(ramp));
+    choicesNow(SIZES[0], isSecond).some(
+      ({ ramp, isSlanted }) => !isSlanted && take(ramp, SIZES[0].landing),
     );
-    if (isLaid) choices = choicesNow(SIZES[0]);
   }
 
   const partNow = partsOf(

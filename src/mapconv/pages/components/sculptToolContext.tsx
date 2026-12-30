@@ -119,6 +119,7 @@ const NONE: SculptToolState = {
     ...{ canHave: false, isTurned: false, isHeld: false },
     ...{ step: FIRST_STEP, setStep: () => {} },
     ...{ angle: FIRST_ANGLE, setAngle: () => {} },
+    ...{ addRamps: true, setAddRamps: () => {}, cutOff: 0 },
     ...{ asked: false, busy: false, error: null, preview: null },
     ...{ sloped: 0, rampsOff: 0, isDrier: false },
     ...{ show: () => {}, keep: () => {}, cancel: () => {} },

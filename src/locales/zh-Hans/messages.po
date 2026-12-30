@@ -3135,6 +3135,11 @@ msgstr "{counts}，按建造顺序"
 msgid "{currentName} (not installed)"
 msgstr "{currentName}（未安装）"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{cutOff, plural, one {Tanks cannot reach # deck.} other {Tanks cannot reach # decks.}}"
+msgstr "{cutOff, plural, other {坦克无法到达 # 个平台。}}"
+
 #: src/content/pages/components/ReplayAwards.tsx
 #, fuzzy
 msgid "{damage} damage"
@@ -12741,6 +12746,11 @@ msgstr "添加点"
 #, fuzzy
 msgid "Add private note"
 msgstr "添加私人备注"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Add ramps"
+msgstr "添加坡道"
 
 #: src/downloads/pages/SettingsSection.tsx
 #, fuzzy
@@ -23097,7 +23107,7 @@ msgstr "平台"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks lie along the map, and this symmetry is at an angle to it."
-msgstr "平台沿地图的边排列，而此对称是斜的。"
+msgstr "平台与地图的边平行，而此对称是斜的。"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

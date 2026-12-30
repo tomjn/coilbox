@@ -3135,6 +3135,11 @@ msgstr "{counts}, em ordem de construção"
 msgid "{currentName} (not installed)"
 msgstr "{currentName} (não instalado)"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{cutOff, plural, one {Tanks cannot reach # deck.} other {Tanks cannot reach # decks.}}"
+msgstr "{cutOff, plural, one {Os tanques não alcançam # plataforma.} other {Os tanques não alcançam # plataformas.}}"
+
 #: src/content/pages/components/ReplayAwards.tsx
 #, fuzzy
 msgid "{damage} damage"
@@ -12741,6 +12746,11 @@ msgstr "Adicionar pontos"
 #, fuzzy
 msgid "Add private note"
 msgstr "Adicionar nota privada"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Add ramps"
+msgstr "Adicionar rampas"
 
 #: src/downloads/pages/SettingsSection.tsx
 #, fuzzy
@@ -23097,7 +23107,7 @@ msgstr "Plataformas"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks lie along the map, and this symmetry is at an angle to it."
-msgstr "As plataformas seguem os lados do mapa, e esta simetria está em ângulo."
+msgstr "As plataformas são paralelas aos lados do mapa, e esta simetria está em ângulo."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

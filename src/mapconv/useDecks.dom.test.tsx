@@ -2,18 +2,23 @@
 /** When the ground is turned into decks, and what is kept of it (issue #7467). */
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import type { DeckRamp } from "./deckRamps";
 import { type DecksJob, FIRST_ANGLE, FIRST_STEP } from "./decks";
 import { NO_PAINT } from "./groundPaint";
-import type { MapPoint } from "./mapDoc";
+import { emptyMapDoc, type MapPoint } from "./mapDoc";
 import type { LaidMaterials } from "./materialsAt";
-import { heightsOf } from "./playability";
+import { type Heights, heightsOf } from "./playability";
 import type { StrokeMoves } from "./strokeHeights";
 import type { Symmetry } from "./symmetry";
 import { useDecks } from "./useDecks";
+import type { NewStrokes, PaintLaid } from "./useStrokes";
 
 const m = vi.hoisted(() => ({
   jobs: [] as unknown[],
-  answer: { isHeld: false, sloped: 0, rampsOff: 0, isDrier: false },
+  answer: {
+    ...{ isHeld: false, sloped: 0, rampsOff: 0, isDrier: false },
+    ...{ ramps: [] as DeckRamp[], cutOff: 0 },
+  },
   error: null as Error | null,
 }));
 vi.mock("./playabilityJobs", () => ({
@@ -44,9 +49,17 @@ const PLAIN: LaidMaterials = {
 const METAL: LaidMaterials = { ...PLAIN, cover: "metal" };
 
 const mount = (more: object = {}) => {
-  const add = vi.fn((_: StrokeMoves) => {});
+  const add = vi.fn(
+    (_: StrokeMoves, __?: PaintLaid, ___?: NewStrokes["also"]) => {},
+  );
   let last = {
     ...{ on: true, heights: FIRST, materials: METAL, materialsReady: true },
+    ...{
+      placesReady: true,
+      climb: 22,
+      saving: false,
+      map: { width: 512, height: 512 },
+    },
     ...{ symmetry: "none" as Symmetry, places: [] as MapPoint[], ...more },
   };
   const hook = renderHook(
@@ -100,6 +113,55 @@ it("shows the last one while another angle is worked out, and does not keep it",
   expect(add).not.toHaveBeenCalled();
   await waitFor(() => expect(result.current.busy).toBe(false));
   expect(m.jobs[1]).toMatchObject({ angle: 30 });
+});
+
+it("waits until the starts and the metal spots have been read", async () => {
+  const { result, change, shown, add } = mount({ placesReady: false });
+  act(() => result.current.show());
+  expect(result.current).toMatchObject({ asked: true, busy: true });
+  await new Promise((done) => setTimeout(done, 20));
+  expect(m.jobs).toHaveLength(0);
+  change({ placesReady: true, places: [{ x: 1, z: 2 }] });
+  await shown();
+  expect(m.jobs).toHaveLength(1);
+  expect(m.jobs[0]).toMatchObject({ places: [{ x: 1, z: 2 }] });
+  // While they are read again the last ones may be wrong.
+  change({ placesReady: false });
+  expect(result.current.busy).toBe(true);
+  act(() => result.current.keep());
+  expect(add).not.toHaveBeenCalled();
+});
+
+it("adds the ramps in the step that the decks are kept in, with their copies", async () => {
+  const ramp = {
+    from: { x: 104, z: 304, height: 10 },
+    to: { x: 104, z: 200, height: 40 },
+    width: 192,
+  };
+  m.answer = { ...ANSWER, ramps: [ramp], cutOff: 2 };
+  const { result, shown, add } = mount({ symmetry: "eastWest", climb: 14 });
+  await shown();
+  expect(m.jobs[0]).toMatchObject({ addRamps: true, climb: 14 });
+  expect(result.current.cutOff).toBe(2);
+  // The top of the ramp is at 40 elmos of 100 on both sides.
+  const { words } = result.current.preview as Heights;
+  for (const x of [104, 512 - 104])
+    expect(words[25 * 65 + x / 8]).toBe(Math.round(0.4 * 65535));
+  act(() => result.current.keep());
+  const also = add.mock.calls[0][2];
+  const doc = also?.(emptyMapDoc());
+  expect(doc?.landforms).toHaveLength(2);
+  expect(doc?.landforms?.[0]).toMatchObject({ ...ramp, kind: "ramp", side: 0 });
+  expect(doc?.landforms?.[1]).toMatchObject({ from: { x: 408, z: 304 } });
+});
+
+it("asks for no ramps with Add ramps off", async () => {
+  const { result, shown, add } = mount();
+  act(() => result.current.setAddRamps(false));
+  await shown();
+  expect(m.jobs[0]).toMatchObject({ addRamps: false });
+  act(() => result.current.keep());
+  expect(add.mock.calls[0][2]).toBeUndefined();
 });
 
 it("holds the step and the angle to what makes sense", () => {

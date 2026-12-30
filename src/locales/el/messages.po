@@ -3135,6 +3135,11 @@ msgstr "{counts}, με σειρά κατασκευής"
 msgid "{currentName} (not installed)"
 msgstr "{currentName} (δεν είναι εγκατεστημένο)"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{cutOff, plural, one {Tanks cannot reach # deck.} other {Tanks cannot reach # decks.}}"
+msgstr "{cutOff, plural, one {Τα άρματα δεν φτάνουν σε # πλατφόρμα.} other {Τα άρματα δεν φτάνουν σε # πλατφόρμες.}}"
+
 #: src/content/pages/components/ReplayAwards.tsx
 #, fuzzy
 msgid "{damage} damage"
@@ -12741,6 +12746,11 @@ msgstr "Προσθήκη σημείων"
 #, fuzzy
 msgid "Add private note"
 msgstr "Προσθήκη ιδιωτικής σημείωσης"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Add ramps"
+msgstr "Προσθήκη ραμπών"
 
 #: src/downloads/pages/SettingsSection.tsx
 #, fuzzy
@@ -23086,23 +23096,23 @@ msgstr "Ύψος καταστρώματος"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks"
-msgstr "Καταστρώματα"
+msgstr "Πλατφόρμες"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgctxt "the ground"
 msgid "Decks"
-msgstr "Καταστρώματα"
+msgstr "Πλατφόρμες"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks lie along the map, and this symmetry is at an angle to it."
-msgstr "Τα καταστρώματα ακολουθούν τις πλευρές του χάρτη, και αυτή η συμμετρία είναι υπό γωνία."
+msgstr "Οι πλατφόρμες είναι παράλληλες με τις πλευρές του χάρτη, και αυτή η συμμετρία είναι υπό γωνία."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Decks preview"
-msgstr "Προεπισκόπηση καταστρωμάτων"
+msgstr "Προεπισκόπηση πλατφορμών"
 
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
@@ -40275,7 +40285,7 @@ msgstr "Χωρίς γονικό (ανώτερο επίπεδο)"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "No part of the metal is wide enough for a deck."
-msgstr "Κανένα μέρος του μετάλλου δεν είναι αρκετά πλατύ για κατάστρωμα."
+msgstr "Κανένα μέρος του μετάλλου δεν είναι αρκετά πλατύ για πλατφόρμα."
 
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -65408,7 +65418,7 @@ msgstr "Περιστροφή των επιλεγμένων πλακιδίων"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Turn the whole map into decks"
-msgstr "Μετατροπή όλου του χάρτη σε καταστρώματα"
+msgstr "Μετατροπή όλου του χάρτη σε πλατφόρμες"
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy

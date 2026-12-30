@@ -3135,6 +3135,11 @@ msgstr "{counts}, dans l’ordre de construction"
 msgid "{currentName} (not installed)"
 msgstr "{currentName} (non installé)"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{cutOff, plural, one {Tanks cannot reach # deck.} other {Tanks cannot reach # decks.}}"
+msgstr "{cutOff, plural, one {Les chars ne peuvent pas atteindre # plateforme.} other {Les chars ne peuvent pas atteindre # plateformes.}}"
+
 #: src/content/pages/components/ReplayAwards.tsx
 #, fuzzy
 msgid "{damage} damage"
@@ -12741,6 +12746,11 @@ msgstr "Ajouter des points"
 #, fuzzy
 msgid "Add private note"
 msgstr "Ajouter une note privée"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Add ramps"
+msgstr "Ajouter des rampes"
 
 #: src/downloads/pages/SettingsSection.tsx
 #, fuzzy
@@ -23097,7 +23107,7 @@ msgstr "Plateformes"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks lie along the map, and this symmetry is at an angle to it."
-msgstr "Les plateformes suivent les bords de la carte, et cette symétrie est en biais."
+msgstr "Les plateformes sont parallèles aux bords de la carte, et cette symétrie est en biais."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

@@ -1,8 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { mulberry32 } from "@/conquest/rng";
+import type { DeckRamp } from "./deckRamps";
 import { ANGLES, type DecksJob, decks, FIRST_ANGLE, FIRST_STEP } from "./decks";
 import { NO_PAINT, PAINT_SQUARE } from "./groundPaint";
-import type { MapPoint } from "./mapDoc";
+import type { MapPoint, Ramp } from "./mapDoc";
 import type { LaidMaterials } from "./materialsAt";
 import { symmetryCopies } from "./placedCopies";
 import { type Heights, heightsOf } from "./playability";
@@ -43,7 +44,8 @@ const elmos = ({ words, minHeight, maxHeight }: Heights) =>
   );
 const jobOf = (heights: Heights, more: Partial<DecksJob> = {}): DecksJob => ({
   ...{ heights, tiles: null, materials: METAL_GROUND, symmetry: "none" },
-  ...{ places: [], ramps: [], step: FIRST_STEP, angle: FIRST_ANGLE },
+  ...{ places: [], landforms: [], step: FIRST_STEP, angle: FIRST_ANGLE },
+  ...{ addRamps: false, climb: 22 },
   ...more,
 });
 const laid = (map: Heights, moves: Int32Array) =>
@@ -85,6 +87,24 @@ const rough: HeightAt = (x, z) =>
   lake(x, z) +
   9 * Math.sin(x / 61 + z / 97) * Math.sin(z / 73 - x / 131);
 const ROUGH = mapOf(rough);
+
+const sharp = (ramp: DeckRamp, n: number): Ramp => ({
+  ...{ id: `${n}`, kind: "ramp", ...ramp, side: 0, runIn: 0, runOut: 0 },
+});
+
+/** Many hills and hollows. */
+const BUMPS = (() => {
+  const random = mulberry32(21);
+  const all = Array.from({ length: 14 }, () =>
+    hill(
+      random() * 2048,
+      random() * 2048,
+      250 + random() * 400,
+      random() * 480 - 160,
+    ),
+  );
+  return mapOf((x, z) => all.reduce((sum, one) => sum + one(x, z), 60));
+})();
 
 /** Whether a cell lies in a square of three by three that has a height, but for its corners. */
 function isInSquare(
@@ -262,12 +282,51 @@ describe("twice is the same as once", () => {
     ["starts and spots", ROUGH, { places: [{ x: 560, z: 900 }] }],
     ["metal beside soil", ROUGH, { materials: soil }],
     ["a half turn", ROUGH, { symmetry: "centre" }],
+    ["a step larger than the hills", BUMPS, { step: 1000 }],
+    ["a sea without land", mapOf((x) => -80 - x / 20), {}],
+    [
+      "a strip of metal between soil, which is all bank but for its middle",
+      BUMPS,
+      { materials: soilOn((x) => x < 704 || x > 1344) },
+    ],
   ])("%s", (_, map, more) => {
     const once = built(map, more);
     const { moves } = decks(jobOf(once, more));
     expect(
       moves.reduce((most, move) => Math.max(most, Math.abs(move)), 0),
     ).toBe(0);
+  });
+});
+
+describe("a new hill on decks", () => {
+  test.each([
+    [300, 300],
+    [1750, 300],
+    [300, 1750],
+    [1750, 1750],
+    [1100, 1000],
+  ])("at %d, %d changes nothing far from it", (x, z) => {
+    for (const map of [ROUGH, BUMPS]) {
+      const own = hill(x, z, 300, 200);
+      const once = elmos(built(map));
+      const changed = mapOf(
+        (atX, atZ) => once[(atZ / STEP) * SIDE + atX / STEP] + own(atX, atZ),
+      );
+      const { moves } = decks(jobOf(changed));
+      let [near, far] = [0, 0];
+      moves.forEach((move, at) => {
+        const away = Math.hypot(
+          (at % SIDE) * STEP - x,
+          Math.floor(at / SIDE) * STEP - z,
+        );
+        if (away > 900) far = Math.max(far, Math.abs(move));
+        else near = Math.max(near, Math.abs(move));
+      });
+      expect(near).toBeGreaterThan(20 * PER_ELMO);
+      expect(far).toBe(0);
+      const again = decks(jobOf(laid(changed, moves))).moves;
+      expect(again.every((move) => move === 0)).toBe(true);
+    }
   });
 });
 
@@ -331,6 +390,7 @@ describe("what is not metal", () => {
       squares.fill(0, row * across, row * across + 8);
     const tiles = { across, down, squares } as unknown as SquareOwners;
     const { moves } = decks(jobOf(ROUGH, { tiles }));
+    // Each of them is 8 heights along a side.
     for (let z = 0; z <= 64; z++)
       for (let x = 0; x <= 64; x++) expect(movedAt(moves, x, z)).toBe(0);
     expect(moves.some((move) => move !== 0)).toBe(true);
@@ -547,6 +607,32 @@ test("a small pit in the floor of a lake is filled, and a large one stays", () =
   expect(floor(512)).toBeCloseTo(floor(0) - FIRST_STEP, 1);
 });
 
+describe("low land", () => {
+  const middle = (map: Heights, more?: Partial<DecksJob>) =>
+    elmos(built(map, more))[128 * SIDE + 128];
+
+  test("a map without water stays as low as it is", () => {
+    const dry = mapOf(() => 5, SIDE, 0, 500);
+    expect(middle(dry)).toBeCloseTo(5, 1);
+    expect(middle(dry, { step: 1000 })).toBeCloseTo(5, 1);
+    expect(middle(mapOf(() => 0, SIDE, 0, 500))).toBe(0);
+    // It would be a shore on a map that can have water.
+    expect(middle(mapOf(() => 5))).toBeGreaterThan(FIRST_STEP / 4 - 1);
+  });
+
+  test("the next deck is a whole step above a plain that rises", () => {
+    const wide = hill(1024, 1024, 900, 190);
+    const map = mapOf((x, z) => 5 + wide(x, z));
+    const ground = elmos(built(map));
+    const plain = ground[SIDE - 1];
+    const second = [...ground].filter(
+      (height) => Math.abs(height - plain - FIRST_STEP) < NEAR,
+    );
+    expect(plain).toBeGreaterThan(20);
+    expect(second.length).toBeGreaterThan(1000);
+  });
+});
+
 test("it says when most of the water is gone", () => {
   // A stream one cell wide.
   const stream = mapOf((x) => (x > 900 && x < 1000 ? -60 : 60));
@@ -557,11 +643,11 @@ test("it says when most of the water is gone", () => {
 test("it counts the ramps that no longer meet the ground", () => {
   const top = rough(560, 620);
   const end = (x: number, z: number, height: number) => ({ x, z, height });
-  const ramps = [
+  const landforms = [
     // From the plain to the top of the hill as it was, and one along the plain.
     { from: end(560, 1300, 60), to: end(560, 620, top) },
     { from: end(200, 1700, 60), to: end(400, 1700, 60) },
-  ];
+  ].map((ends, n) => sharp({ ...ends, width: 160 }, n));
   const map = mapOf((x, z) => 60 + knoll(x, z));
-  expect(decks(jobOf(map, { ramps })).rampsOff).toBe(1);
+  expect(decks(jobOf(map, { landforms })).rampsOff).toBe(1);
 });

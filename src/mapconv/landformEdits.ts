@@ -8,6 +8,7 @@
  */
 
 import { t } from "@lingui/core/macro";
+import type { DeckRamp } from "./deckRamps";
 import { type LandformMaterials, withLandformMaterials } from "./landformPaint";
 import { isOnMiddle, nearestOnPath } from "./landforms";
 import type {
@@ -77,6 +78,26 @@ export function withLandforms(
     }),
   });
 }
+
+/** The document with ramps between its decks (issue #7467), each with its copies. Their sides
+ *  are sharp, and they are as the ground is but for their shape. */
+export const withDeckRamps = (
+  doc: MapDoc,
+  ramps: readonly DeckRamp[],
+  map: MapSides,
+): MapDoc =>
+  ramps.reduce(
+    (now, ramp) =>
+      addLandform(
+        now,
+        {
+          ...{ id: crypto.randomUUID(), kind: "ramp", ...ramp },
+          ...{ side: 0, runIn: 0, runOut: 0 },
+        },
+        map,
+      ),
+    doc,
+  );
 
 /** The landform with each of its points put through `to`. */
 export const withPoints = (

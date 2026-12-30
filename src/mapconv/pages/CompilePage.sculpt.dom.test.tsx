@@ -927,7 +927,10 @@ describe("Turn the whole map into decks", () => {
   };
   const ask = async () => {
     fireEvent.click(panel().getByRole("button", ASK));
-    await screen.findByText("Decks preview");
+    // Cancel is there from the start, and Compile is not.
+    expect(screen.getByText("Decks preview")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Compile" })).toBeNull();
+    await waitFor(() => expect(button("Keep").disabled).toBe(false));
   };
 
   it("is there on a map with metal only", async () => {
@@ -968,6 +971,21 @@ describe("Turn the whole map into decks", () => {
     m.read.mockResolvedValue({ file: "", squares: [], damaged: [] });
     fireEvent.click(button("Undo"));
     await waitFor(() => expect(saved()?.strokes?.heights?.["0,0"]).toBe(NAME));
+  });
+
+  it("keeps the ramps in the same step, which can be moved after it", async () => {
+    await withHill();
+    m.write.mockResolvedValue({ heights: { "0,0": OTHER } });
+    await ask();
+    fireEvent.click(button("Keep"));
+    await waitFor(() => expect(saved()?.strokes?.heights?.["0,0"]).toBe(OTHER));
+    const ramps = saved()?.landforms ?? [];
+    expect(ramps.length).toBeGreaterThan(0);
+    expect(ramps[0]).toMatchObject({ kind: "ramp", name: "Ramp 1", side: 0 });
+    m.read.mockResolvedValue({ file: "", squares: [], damaged: [] });
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(saved()?.strokes?.heights?.["0,0"]).toBe(NAME));
+    expect(saved()?.landforms).toBeUndefined();
   });
 
   it("changes with the angle, and goes with another way", async () => {

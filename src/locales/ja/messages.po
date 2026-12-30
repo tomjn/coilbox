@@ -3135,6 +3135,11 @@ msgstr "{counts}、建設順"
 msgid "{currentName} (not installed)"
 msgstr "{currentName}（未インストール）"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{cutOff, plural, one {Tanks cannot reach # deck.} other {Tanks cannot reach # decks.}}"
+msgstr "{cutOff, plural, other {戦車が到達できないデッキが # 個あります。}}"
+
 #: src/content/pages/components/ReplayAwards.tsx
 #, fuzzy
 msgid "{damage} damage"
@@ -12741,6 +12746,11 @@ msgstr "点を追加"
 #, fuzzy
 msgid "Add private note"
 msgstr "非公開のメモを追加"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Add ramps"
+msgstr "スロープを追加"
 
 #: src/downloads/pages/SettingsSection.tsx
 #, fuzzy
@@ -23097,7 +23107,7 @@ msgstr "デッキ"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks lie along the map, and this symmetry is at an angle to it."
-msgstr "デッキはマップの辺に沿いますが、この対称は斜めです。"
+msgstr "デッキはマップの辺に平行ですが、この対称は斜めです。"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

@@ -296,26 +296,35 @@ Coilbox works out the weathering each time the ground changes, and on a map with
 
 #### Decks
 
-Decks turns hills and lakes of metal into flat decks with straight slopes between them, as on Core Prime in Total Annihilation. Sculpt the ground roughly first, then do this once.
+Decks turns hills and lakes of metal into flat decks with straight slopes between them, as on Core Prime in Total Annihilation. Sculpt the ground roughly first.
 
 1. Select the Sculpt tool, and then Decks.
 2. Set the Step, which is how far apart two decks are in elmos. It starts at 116.
 3. Set the Angle of the slopes, from 20 to 80 degrees. It starts at 57, which is too steep for a unit with the engine's default `maxSlope`.
-4. Select Turn the whole map into decks. The 3D view shows a preview. You can still change the Step and the Angle.
-5. Select Keep or Cancel in the bar at the bottom. Keep is one step for undo. Choosing another tool or way drops the preview, and so does any change of the ground.
+4. Leave Add ramps on to get ramps between the decks.
+5. Select Turn the whole map into decks. The 3D view shows a preview. You can still change the settings.
+6. Select Keep or Cancel in the bar at the bottom. Keep is one step for undo. Choosing another tool or way drops the preview, and so does any change of the ground.
 
-The deck that most of the dry ground is on stays as high as it is, and the others are whole steps above or below it. Land comes to lie at least a quarter of a step above the water, and the floor of a lake at least half a step below it.
+The deck that most of the dry ground is on stays as high as it is, and the others are whole steps above or below it. Water changes that in two ways, on a map with a Min height below 0. Land comes to lie at least a quarter of a step above the water, so low land rises to that and is then less than a step below the next deck. If most of the dry ground is that low, all the decks rise with it. The floor of a lake comes to lie at least half a step below the water.
 
 Edges run along the plates of Metal or at 45 degrees to them. A deck is at least 384 elmos wide, and so is the land between a lake and a deck above the lowest. Ground that is narrower goes down by a step or joins the deck beside it, and a narrow stream is filled. The panel says so if more than half of the water goes.
 
 - Each start position and metal spot gets flat ground, on its own side of the water. The panel counts those that have no room for it, for example two that are close together with a high wall between them.
-- Ramps and paths keep their own heights. The panel counts the ramps with an end that no longer meets the ground. Decks makes no ramps itself. After you select Keep, look at the [Passable](#layers) layer, and move those ramps or draw new [ones](#ramps).
+- Ramps and paths keep their own heights. The panel counts the ramps with an end that no longer meets the ground. Move those, or delete them and run Decks again.
 - Ground that is not metal stays as it is, and so do terrain tiles. The metal beside it comes to it in one slope, 256 elmos wide. A start or a metal spot on that slope does not stand flat, and the panel counts it.
 - A picture of your own does not count as metal, whatever it shows. Metal that only a ramp or a path has does not count either.
 
-With Mirror what I place on, every side gets the same decks. On a map whose sides differ, they are those of the side that changes most. Decks is off with a symmetry of three or more sides or at an angle of your own, because its copies do not lie on the plates.
+Add ramps puts [ramps](#ramps) between the decks, so that tanks can drive from each deck to the others. It uses as few as it can, and a deck of 36 plates or more gets a second way up where there is room.
 
-Doing it again with the same Step and Angle changes nothing.
+- A ramp goes straight up a wall and is 192 elmos wide, or 160 where there is no room for more. It stands in front of the wall, or is cut into the deck. A deck that is too high for a ramp from the ground gets one from a lower deck.
+- It is as steep as 22 degrees, or less if the slowest tank of the game under Playability needs that.
+- It stays off starts, metal spots, ground that is not metal, and your own ramps and paths.
+- The panel counts the decks that tanks cannot reach. A small Step, a narrow deck or a crowded map leaves less room for ramps.
+- They are ordinary ramps once you select Keep. Select the Ramp tool to move, widen or delete one.
+
+With Mirror what I place on, every side gets the same decks and ramps. On a map whose sides differ, they are those of the side that changes most. Decks is off with a symmetry of three or more sides or at an angle of your own, because its copies do not lie on the plates.
+
+Doing it again with the same Step and Angle changes nothing. If you sculpt on after Keep, do it again, and only the ground near what you sculpted changes.
 
 #### Brush shapes
 
@@ -634,7 +643,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Automatic ground puts rock on slopes, sand at the shore and a sea bed under water. See [Automatic ground](#automatic-ground).
 - Automatic features places trees and rocks by the shape of the land and its materials. See [Automatic features](#automatic-features).
 - Ground detail chooses the small detail textures repeated over the ground up close, each with a tile size and strength. You can also bring your own detail distribution, normal map and specular map. Write ground detail turns them into the DDS files the engine reads. A terrain tile can carry its own distribution, which is then used where the tile shows, unless you brought one of your own.
-- Source maps is the type map, vegetation map, shine map and features file. A shine map says where the ground shines like metal: white shines most and black does not shine. Compile makes `maps/coilbox_shine.dds` from it and the ground picture, so bright plates shine more than rust and dark seams. A terrain tile on top shines only if its world is Metal and it is above the water. A patch shines where the ground under it does. Clear the field to have no shine. The 3D view does not show it.
+- Source maps is the type map, vegetation map, shine map and features file. A shine map says where the ground shines like metal: white shines most and black does not shine. Compile makes `maps/coilbox_shine.dds` from it and the ground picture, so bright plates shine more than rust and dark seams. A terrain tile on top shines only if its world is Metal and it is above the water. A patch does not shine, and takes away the shine of the ground under it. A material on top shines only if it is Metal, Ribbed metal or one of your own with `"shine": true` in `coilbox-map.json`. If you clear the field, the shine that this map gave goes, and that of the materials stays. The 3D view does not show it.
 - Output is the output folder and the output name, which is the file name of the `.smf` and `.smt`. Another output folder changes only where the map is written. What you placed stays in the project's own folder, and Mapping projects opens the project with the folder you chose. If that folder has no `mapinfo.lua`, coilbox starts the new one from the one it wrote last, or from the project's own. Files that you added under Files stay in the old folder. If the folder belongs to another project too, or is not there, the panel says so. Coilbox does not compile into a chosen folder that is missing.
 - Compression tuning is the compression type, Threshold, Compare count and Blur the texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a decompiled map and on one with terrain tiles, a mark on the ground, patches, a painted sea floor, a cover from Materials, a rule of Automatic ground, paint, or a ramp or path with a material. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
 
@@ -766,16 +775,16 @@ You can change any part afterwards in its own section: [Materials](#materials), 
 - The first look you pick replaces the cover and the materials of Automatic ground that you had, and turns its three rules on. The numbers of the rules stay.
 - Another look replaces what the last look or World set. If you have changed a part since then, such as the cover or the fog colour, that part stays as you have it. A rule that you turned off stays off.
 - Plain takes the look's sky and water out and brings your own back.
-- The Metal look has stars, in a picture that Compile writes to `maps/metal_space.dds`. The 3D view shows them after Compile and Write mapinfo.lua. Another look takes the picture away again. Write sky is not there for this look, because it has its sky already.
+- The Metal look has stars, in the picture `maps/metal_space.dds`. Picking the look does not write it yet. Compile writes the picture, and Write mapinfo.lua writes the setting that names it. The 3D view shows the stars after both. After you pick another look, the next Compile takes the picture away and the next Write mapinfo.lua takes out the setting. Write sky is not there for this look, because it has its sky already.
 - A look and a World in Sky and light set the same sky, fog and water, so the one you pick last counts. A World leaves the ground of a look alone.
-- A map made with an earlier coilbox has the old Metal, which was one small pattern. Pick the Metal look to get the plates of today, also where you painted Metal. The angle and the ground detail that you set stay, and so does how large you made the plates.
+- A map made with an earlier coilbox has the old Metal, which was one small pattern. Its Metal and Ribbed metal do not shine in a game. Pick the Metal look to get the plates and the shine of today, also where you painted Metal. The angle and the ground detail that you set stay, and so does how large you made the plates. Rock was the first ground detail of Metal, so Rock becomes None.
 - The water of a look does no damage, and there is no water past the edge of the map. The sea floor under it is your own ground, so Paint the sea floor is not there.
 
 ### Materials
 
 A material is a small picture that repeats over the ground. Coilbox has nine: Grass, Dry grass, Soil, Sand, Rock, Snow, Sea bed, Metal and Ribbed metal. You can add pictures of your own.
 
-Metal is a floor of plates of many sizes, with patches of rust that run on over several of them. It does not repeat, however large the map is. Ribbed metal is darker, and suits slopes. Neither wears under [Weather](#weather). [Decks](#decks) gives them flat levels and straight slopes.
+Metal is a floor of plates of many sizes, with patches of rust that run on over several of them. It does not repeat, however large the map is. Ribbed metal is darker, and suits slopes. In a game both shine where the sun is mirrored in them, and rust and seams shine less. They do not shine under water, and the 3D view does not show it. Compile writes the shine to `maps/coilbox_shine.dds`. Neither wears under [Weather](#weather). [Decks](#decks) gives them flat levels and straight slopes.
 
 To cover the ground with one:
 
@@ -801,6 +810,8 @@ Add material takes a PNG, BMP, TGA, JPEG or TIFF. It works best with a picture m
 Coilbox keeps a copy of each material that you use, add or change in `.materials/` in the project folder, which is not part of the map's package. So you can move the project to another computer, and a later coilbox with another Sand does not change your map. An old Metal that is on the map stays until you pick the Metal look. If it is not on the map, choosing Metal brings the one of today. A copy that you no longer use stays until you next open the project, so that undo works. If a copy that shows on the map cannot be read, the problems list names it and Compile stops.
 
 The picture of a material can also be a grid of 16 by 16 cells, which has `"cells": 16` in `coilbox-map.json`. The map then shows one of the 256 cells at each place, so that the ground does not repeat. A row of the picture is a state, which says which corners of the cell are rusty, and the 16 cells of a row are its designs. The picture has to be square, with sides that divide by 16, and only one material on a map can have cells. If one cannot be used, the 3D view repeats its whole picture, the problems list says why and Compile stops. Of coilbox's own, Metal has cells.
+
+`"shine": true` in `coilbox-map.json` makes a material shine, also one of your own. `"shine": false` keeps Metal or Ribbed metal dull, also after you pick the Metal look.
 
 Compile writes the covered ground to `coilbox-ground.png`.
 

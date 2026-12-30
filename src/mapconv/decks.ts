@@ -46,6 +46,11 @@ export const ANGLES = { least: 20, most: 80 } as const;
 /** The flat ground that a start or a metal spot keeps to each side, in elmos. The largest
  *  extractor is six build squares wide. */
 const FLAT = 48;
+/** So many cells from where the ground has changed, decks that are there already can change with
+ *  it. Two outlines come together again within that. */
+const NEARBY = 3;
+/** One in so many heights is enough to tell where the ground lies. */
+const SOME = 4;
 /** So many times the edges are looked over that a slope hides. */
 const TURNS = 6;
 /** A ramp whose end is further than this from the ground has a step there, in elmos. */
@@ -185,24 +190,34 @@ interface Levels {
 /** How many of the most common heights can be those of decks that are there already. */
 const MOST_COMMON = 8;
 
-/** The heights that most of the dry ground has, the most common first. */
+/** The heights that most of the dry ground has, the most common first. Those of the sea floor
+ *  where nothing is dry. */
 function commonHeights(
-  { words, minHeight: low, maxHeight: high }: Heights,
+  map: Heights,
   held: Uint8Array,
+  banks: Banks | null,
   grid: Grid,
 ): number[] {
+  const { words, minHeight: low, maxHeight: high } = map;
   const heightOf = (word: number) => low + (word / 65535) * (high - low);
   const counts = new Uint32Array(65536);
   for (let cell = 0; cell < held.length; cell++) {
     if (held[cell]) continue;
     const { x0, z0, x1, z1 } = rectOf(cell, grid);
     for (let z = z0; z < z1; z++)
-      for (let x = x0; x < x1; x++) counts[words[z * grid.width + x]]++;
+      for (let x = x0; x < x1; x++) {
+        const at = z * grid.width + x;
+        if (!banks || banks.share[at] === 0) counts[words[at]]++;
+      }
   }
+  // Where all of it is a bank, that is all there is to go by.
+  if (banks && counts.every((count) => count === 0))
+    return commonHeights(map, held, null, grid);
+  const isDry = counts.some((count, word) => count > 0 && heightOf(word) > 0);
   /** The words in each {@link STEP} elmos that are there, and how often they are. */
   const bins = new Map<number, { words: number[]; count: number }>();
   for (let word = 0; word < counts.length; word++) {
-    if (counts[word] === 0 || heightOf(word) <= 0) continue;
+    if (counts[word] === 0 || heightOf(word) > 0 !== isDry) continue;
     const at = Math.floor(heightOf(word) / STEP);
     const bin = bins.get(at) ?? { words: [], count: 0 };
     bin.words.push(word);
@@ -223,10 +238,15 @@ function commonHeights(
     });
 }
 
+/** Whether none of a map can be under water. */
+const hasNoWater = ({ minHeight }: Pick<Heights, "minHeight">) =>
+  minHeight >= 0;
+
 /**
  * The levels where a deck at the height `common` stays as high as it is, and the others are whole
  * steps from it. None is close to the water, or the shore would run where the ground happens to
- * dip under it: land is a quarter of a step above it, and a basin half a step below.
+ * dip under it: land is a quarter of a step above it, and a basin half a step below. A map whose
+ * lowest height is not under the water has no shore, and nothing on it has to rise.
  */
 function levelsFrom(
   common: number,
@@ -239,12 +259,18 @@ function levelsFrom(
   );
   const straight = step / run;
   // A word is not as fine as a height, so what is just under a step counts as one.
-  const over = common - Math.floor((common + 0.5) / step) * step;
-  const lift = Math.max(0, Math.ceil((step / 4 - 0.5 - over) / straight));
-  const first = Math.min(high, over + lift * straight);
+  const rest = common - Math.floor((common + 0.5) / step) * step;
+  const lift = hasNoWater(heights)
+    ? 0
+    : Math.max(0, Math.ceil((step / 4 - 0.5 - rest) / straight));
+  const first = Math.min(high, rest + lift * straight);
+  // The others rise with the lowest one where that is the one to keep.
+  const over = common + 0.5 < step ? first : rest;
   // The slope from the lowest deck to the basin is whole samples wide too.
   const deep =
-    Math.ceil((first + step / 2 - 0.5) / straight) * straight - first;
+    common < 0
+      ? -common - Math.floor((0.5 - common - step / 2) / step) * step
+      : Math.ceil((first + step / 2 - 0.5) / straight) * straight - first;
   const least = Math.max(0, Math.ceil((low - over - 0.5) / step));
   const most = Math.max(least, Math.floor((high - over + 0.5) / step));
   const deepest = Math.min(-1, -1 - Math.floor((-low - deep + 0.5) / step));
@@ -271,6 +297,22 @@ function levelsFrom(
     straight,
     slant: step / Math.round(run * Math.SQRT2),
   };
+}
+
+/** Of the levels that each common height gives, those that fit most. */
+function levelsOf(
+  common: number[],
+  job: DecksJob,
+  countOf: (levels: Levels) => number,
+): Levels {
+  let best = levelsFrom(common[0] ?? 0, job);
+  let most = countOf(best);
+  for (const height of common.slice(1)) {
+    const levels = levelsFrom(height, job);
+    const count = countOf(levels);
+    if (count > most) [best, most] = [levels, count];
+  }
+  return best;
 }
 
 /** How much of a cell is on a level or above it. */
@@ -311,13 +353,16 @@ class Surface {
   lay(into: Float64Array, rect: Rect) {
     const { levels, lowest, highest, width } = this;
     const { across, down } = this.cells;
+    /** How far a level reaches until it is down on another. */
+    const reachTo = (level: number, under: number) =>
+      Math.ceil(
+        (levels.heightOf(level) - levels.heightOf(under)) / levels.straight,
+      );
     const ground = levels.heightOf(lowest);
     for (let z = rect.z0; z <= rect.z1; z++)
       into.fill(ground, z * width + rect.x0, z * width + rect.x1 + 1);
     for (let level = lowest + 1; level <= highest; level++) {
-      const reach = Math.ceil(
-        (levels.heightOf(level) - ground) / levels.straight,
-      );
+      const reach = reachTo(level, lowest);
       const from = (at: number) => Math.max(0, Math.floor((at - reach) / SIDE));
       const to = (at: number, count: number) =>
         Math.min(count - 1, Math.floor((at + reach) / SIDE));
@@ -332,9 +377,30 @@ class Surface {
           const piece = { level, column, row };
           if (share === ALL_ON && this.isInside(piece))
             this.layFlat(into, rect, piece);
-          else this.layPiece(into, rect, piece, reach, share);
+          else {
+            // Its slope ends on the lowest deck near it. Further out the slope of that is higher.
+            let [own, under] = [0, level];
+            for (let next = level - 1; next < under; ) {
+              under = next;
+              own = reachTo(level, under);
+              next = this.lowestIn(piece, Math.ceil(own / SIDE), under);
+            }
+            this.layPiece(into, rect, piece, own, share);
+          }
         }
     }
+  }
+
+  /** The lowest level so many cells round one, or `least` where that is lower. */
+  private lowestIn({ column, row }: Piece, wide: number, least: number) {
+    const { across, down, low } = this.cells;
+    const south = Math.min(down - 1, row + wide);
+    const east = Math.min(across - 1, column + wide);
+    let lowest = least;
+    for (let z = Math.max(0, row - wide); z <= south; z++)
+      for (let x = Math.max(0, column - wide); x <= east; x++)
+        if (low[z * across + x] < lowest) lowest = low[z * across + x];
+    return lowest;
   }
 
   private isInside({ level, column, row }: Piece): boolean {
@@ -500,42 +566,44 @@ function banksOf(before: Float64Array, held: DeckCells, grid: Grid): Banks {
   };
 }
 
+/** The middle of a cell in elmos. */
+const middleIn = (cell: number, { across }: Grid): MapPoint => ({
+  x: ((cell % across) + 0.5) * CELL,
+  z: (Math.floor(cell / across) + 0.5) * CELL,
+});
+const cellIn = ({ x, z }: MapPoint, { across, down }: Grid) =>
+  clamp(Math.floor(z / CELL), 0, down - 1) * across +
+  clamp(Math.floor(x / CELL), 0, across - 1);
+
 /** Has the levels of the side whose ground moves most on every side. */
 function onEverySide(
   cells: Int32Array,
   movesOf: (cell: number) => number,
   symmetry: Symmetry,
-  { width, height, across, down }: Grid,
+  grid: Grid,
 ) {
   if (symmetry === "none") return;
   const world = {
-    worldWidth: (width - 1) * STEP,
-    worldHeight: (height - 1) * STEP,
+    worldWidth: (grid.width - 1) * STEP,
+    worldHeight: (grid.height - 1) * STEP,
   };
-  const middleOf = (cell: number): MapPoint => ({
-    x: ((cell % across) + 0.5) * CELL,
-    z: (Math.floor(cell / across) + 0.5) * CELL,
-  });
-  const cellAt = ({ x, z }: MapPoint) =>
-    clamp(Math.floor(z / CELL), 0, down - 1) * across +
-    clamp(Math.floor(x / CELL), 0, across - 1);
   let most = -1;
   let inside = (_: MapPoint) => 0;
   for (const rule of keepRules(symmetry, world)) {
     const far = insideRule(rule);
     let sum = 0;
     for (let cell = 0; cell < cells.length; cell++)
-      if (far(middleOf(cell)) > 0) sum += movesOf(cell);
+      if (far(middleIn(cell, grid)) > 0) sum += movesOf(cell);
     if (sum > most) [most, inside] = [sum, far];
   }
   const copies = symmetryCopies(symmetry, world.worldWidth, world.worldHeight);
   const own = cells.slice();
   for (let cell = 0; cell < cells.length; cell++) {
-    const middle = middleOf(cell);
+    const middle = middleIn(cell, grid);
     let furthest = Number.NEGATIVE_INFINITY;
     for (const at of [middle, ...copies.map((copy) => copy.at(middle))]) {
       const far = inside(at);
-      const level = own[cellAt(at)];
+      const level = own[cellIn(at, grid)];
       // Two that are as far lie on the line between two sides.
       if (far > furthest + 1e-6) [furthest, cells[cell]] = [far, level];
       else if (far > furthest - 1e-6)
@@ -722,6 +790,19 @@ function inFlatSquares(cells: Int32Array, grid: Grid): Int32Array {
   return kept;
 }
 
+/** The decks that stay as they are. */
+interface Still {
+  is: Uint8Array;
+  levels: Int32Array;
+  /** Those whose outline stays too. The slants that run on into what changes are drawn anew. */
+  isWhole: Uint8Array;
+}
+function layStill(cells: Int32Array, still?: Still) {
+  still?.is.forEach((is, cell) => {
+    if (is) cells[cell] = still.levels[cell];
+  });
+}
+
 /**
  * Gives each cell that is in no flat square of three by three the level of the nearest one that
  * is. That takes out crumbs, slits and ledges that are too narrow to use. Decks run on under
@@ -733,9 +814,11 @@ function widened(
   held: Uint8Array,
   pads: readonly Pad[],
   grid: Grid,
+  still?: Still,
 ): Int32Array {
   let cells: Int32Array = first.slice();
   layPads(cells, pads, grid);
+  layStill(cells, still);
   // It ends after a few turns. A pad that breaks a deck can start it again for ever.
   for (let turn = 0; turn < 20; turn++) {
     const kept = inFlatSquares(cells, grid);
@@ -757,6 +840,7 @@ function widened(
       )
         kept[cell] = shown[cell];
     layPads(kept, pads, grid);
+    layStill(kept, still);
     const isSame = kept.every((level, cell) => level === cells[cell]);
     cells = kept;
     if (isSame) break;
@@ -787,8 +871,6 @@ export function decks(job: DecksJob): Decks {
   /** Those that are held whole. */
   const held = Uint8Array.from(heldCells.low);
   if (held.every((is) => is === 1)) return { moves, isHeld: true, ...none };
-  const common = commonHeights(map, held, grid);
-  const levels = levelsFrom(common[0] ?? 0, job);
   const whole: Rect = { x0: 0, z0: 0, x1: width - 1, z1: height - 1 };
   const before = elmosOf(map);
   const isAnyHeld = held.some((is) => is === 1);
@@ -797,8 +879,9 @@ export function decks(job: DecksJob): Decks {
 
   const world = [(width - 1) * STEP, (height - 1) * STEP] as const;
   const copies = symmetryCopies(symmetry, ...world);
+  const isAllDry = hasNoWater(map);
   const places = job.places.flatMap((place) => {
-    const isDry = heightOn(map.words, map, place) > 0;
+    const isDry = isAllDry || heightOn(map.words, map, place) > 0;
     return [place, ...copies.map((copy) => copy.at(place))].map(({ x, z }) => ({
       x,
       z,
@@ -807,6 +890,7 @@ export function decks(job: DecksJob): Decks {
   });
 
   const banks = isAnyHeld ? banksOf(before, heldCells, grid) : null;
+  const common = commonHeights(map, held, banks, grid);
   /** The levels of `cells` as ground. */
   const laid = (cells: DeckCells, levels: Levels) => {
     const ground = new Float64Array(before.length);
@@ -836,7 +920,7 @@ export function decks(job: DecksJob): Decks {
     });
   };
 
-  /** The decks that the ground has, or null where it is plainly other ground. */
+  /** The decks that the ground has. What is other ground gives some that are not over it. */
   const cellsIn = (ground: Float64Array, levels: Levels) => {
     const { across, down } = grid;
     const cells: DeckCells = {
@@ -845,12 +929,10 @@ export function decks(job: DecksJob): Decks {
       low: new Int32Array(held.length).fill(NONE),
       corner: new Int8Array(held.length).fill(-1),
     };
-    const isOne = held.every((_, cell) => {
-      if (held[cell]) return true;
+    for (let cell = 0; cell < held.length; cell++) {
+      if (held[cell]) continue;
       const { x0, z0, x1, z1 } = rectOf(cell, grid);
       let least = Number.POSITIVE_INFINITY;
-      let most = Number.NEGATIVE_INFINITY;
-      let isBank = false;
       /** The lowest place of each half, by the corner that it is at. */
       const halves = CORNERS.map(() => Number.POSITIVE_INFINITY);
       for (let z = z0; z <= z1; z++)
@@ -859,13 +941,11 @@ export function decks(job: DecksJob): Decks {
           let height = ground[at] + same;
           const share = banks?.share[at] ?? 0;
           if (banks && share > 0) {
-            isBank = true;
             if (share === 1) continue;
             // As high as the deck is there without the bank. That makes the rounding more.
             height = (height - share * banks.height[at]) / (1 - share);
           }
           if (height < least) least = height;
-          if (height > most) most = height;
           CORNERS.forEach(([east, south], corner) => {
             const past =
               (east < 0 ? x - x0 : x1 - x) + (south < 0 ? z - z0 : z1 - z);
@@ -874,13 +954,6 @@ export function decks(job: DecksJob): Decks {
           });
         }
       const low = levels.under(least);
-      // A flat cell between two levels tells other ground apart soon.
-      if (
-        !isBank &&
-        most - least <= same &&
-        least - levels.heightOf(low) > 3 * same
-      )
-        return false;
       const tops = halves.map((height) =>
         height === Number.POSITIVE_INFINITY ? low : levels.under(height),
       );
@@ -888,37 +961,109 @@ export function decks(job: DecksJob): Decks {
       cells.low[cell] = cells.high[cell] = low;
       // With two of them it is not one edge that runs across, but what a slope covers.
       if (high === low || tops.filter((top) => top === high).length > 1)
-        return true;
+        continue;
       cells.high[cell] = high;
       cells.corner[cell] = tops.indexOf(high);
-      return true;
-    });
-    if (!isOne) return null;
+    }
     runOn(cells);
     return cells;
   };
 
   const isSame = (a: Float64Array, b: Float64Array) =>
     a.every((height, at) => Math.abs(height - b[at]) <= same);
-  /** The decks of ground that is decks already, or null. Doing it again would move some edges by
-   *  a cell. */
-  const decksIn = (ground: Float64Array) => {
-    for (const height of common) {
-      const levels = levelsFrom(height, job);
-      const cells = cellsIn(ground, levels);
-      if (cells && isSame(laid(cells, levels), ground))
-        return { cells, levels };
+  /** Which cells are as high in one as in the other, those that are held too. */
+  const sameIn = (a: Float64Array, b: Float64Array) =>
+    held.map((is, cell) => {
+      if (is) return 1;
+      const { x0, z0, x1, z1 } = rectOf(cell, grid);
+      for (let z = z0; z <= z1; z++)
+        for (let at = z * width + x0; at <= z * width + x1; at++)
+          if (Math.abs(a[at] - b[at]) > same) return 0;
+      return 1;
+    });
+  /** How much of the ground is at a level. */
+  const countOn = ({ heightOf, under }: Levels) => {
+    let count = 0;
+    held.forEach((is, cell) => {
+      if (is) return;
+      const { x0, z0, x1, z1 } = rectOf(cell, grid);
+      for (let z = z0; z < z1; z += SOME)
+        for (let x = x0; x < x1; x += SOME) {
+          const own = before[z * width + x] + same;
+          if (own - heightOf(under(own)) <= 2 * same) count++;
+        }
+    });
+    return count;
+  };
+  /** The decks that are there already, and which cells are part of them. */
+  const old = levelsOf(common, job, countOn);
+  const there = cellsIn(before, old);
+  const isThere = sameIn(laid(there, old), before);
+  const isDone = isThere.every((is) => is === 1);
+  /** Whether the map is decks that were changed in some places: most cells beside another level
+   *  are as a deck has them. */
+  const isChanged = (() => {
+    let [walls, all] = [0, 0];
+    held.forEach((is, cell) => {
+      const { low } = there;
+      if (is || besides(cell, grid).every((to) => low[to] === low[cell]))
+        return;
+      all++;
+      walls += isThere[cell];
+    });
+    return !isDone && 2 * walls > all;
+  })();
+  const levels = isDone || isChanged ? old : levelsFrom(common[0] ?? 0, job);
+  /** A cell and those that the symmetry copies it to. */
+  const copiesOf = (cell: number) => {
+    const middle = middleIn(cell, grid);
+    return [cell, ...copies.map((copy) => cellIn(copy.at(middle), grid))];
+  };
+  /** The decks that stay: all but those that change with the ground beside them. There `next` is
+   *  not as `last`, which is what the decks that are there would become. */
+  const stillOf = (last: DeckCells, next: DeckCells): Still => {
+    const still = new Uint8Array(held.length).fill(1);
+    const seen = new Uint8Array(held.length);
+    let ring = [...held.keys()].filter((cell) => !isThere[cell]);
+    ring = ring.flatMap((cell) => copiesOf(cell));
+    for (const cell of ring) seen[cell] = 1;
+    for (let far = 0; far <= NEARBY; far++) {
+      const further: number[] = [];
+      for (const cell of ring) {
+        const isSame =
+          last.high[cell] === next.high[cell] &&
+          last.low[cell] === next.low[cell] &&
+          last.corner[cell] === next.corner[cell];
+        if (isSame && far > 0) continue;
+        still[cell] = 0;
+        for (const to of besides(cell, grid)) {
+          if (seen[to]) continue;
+          seen[to] = 1;
+          further.push(to);
+        }
+      }
+      ring = further;
     }
-    return null;
+    const isWhole = still.slice();
+    const isSlant = (cell: number) => isWhole[cell] && there.corner[cell] >= 0;
+    const slants = [...held.keys()].filter(
+      (cell) => isSlant(cell) && besides(cell, grid).some((to) => !still[to]),
+    );
+    for (const cell of slants) isWhole[cell] = 0;
+    for (const cell of slants)
+      for (const to of besides(cell, grid))
+        if (isSlant(to)) {
+          isWhole[to] = 0;
+          slants.push(to);
+        }
+    return { is: still, levels: there.high, isWhole };
   };
   /** The ground of decks that can be told from it again. A slope of a high deck can hide the
    *  edge of a lower one, and that is then left out. */
   const settled = (first: DeckCells) => {
     let ground = laid(first, levels);
     for (let turn = 0; turn < TURNS; turn++) {
-      const cells = cellsIn(ground, levels);
-      if (!cells) return ground;
-      const next = laid(cells, levels);
+      const next = laid(cellsIn(ground, levels), levels);
       if (isSame(next, ground)) return ground;
       ground = next;
     }
@@ -944,34 +1089,14 @@ export function decks(job: DecksJob): Decks {
     z1: Math.min(height - 1, Math.ceil((z + FLAT) / STEP)),
   });
 
-  const made = () => {
-    const means = new Float64Array(held.length);
-    const cells = Int32Array.from(held, (_, cell) => {
-      const { x0, z0, x1, z1 } = rectOf(cell, grid);
-      // From both ends, so that a mirrored cell comes to the very same sum.
-      let sum = 0;
-      let wet = 0;
-      for (let z = z0; z <= z1; z++)
-        for (let x = x0; x <= x1; x++) {
-          const own = before[z * width + x];
-          sum += Math.round(own * 1024);
-          if (own <= 0) wet++;
-        }
-      const count = (SIDE + 1) * (SIDE + 1);
-      means[cell] = sum / 1024 / count;
-      return levels.nearest(means[cell], wet > levels.wetShare * count);
-    });
-    onEverySide(
-      cells,
-      (cell) => Math.abs(levels.heightOf(cells[cell]) - means[cell]),
-      symmetry,
-      grid,
-    );
+  /** The levels of the ground as decks with straight edges, and flat round each place. */
+  const outlined = (cells: Int32Array, still?: Still): DeckCells => {
     const without = widened(
       withShores(nested(cells, grid), grid),
       held,
       [],
       grid,
+      still,
     );
     /** The level of a place, on its own side of the water. */
     const levelAt = ({ x, z, isDry }: (typeof places)[number]) => {
@@ -991,52 +1116,89 @@ export function decks(job: DecksJob): Decks {
       ...{ place, level: levelAt(place), wide: 1 },
     }));
     for (let turn = 0; ; turn++) {
-      const next = widened(without, held, pads, grid);
-      const isPad = layPads(next, pads, grid);
-      const outlined = straightened(next, isPad, grid.across, grid.down);
-      runOn(outlined);
-      const surface = new Surface(outlined, levels, width);
+      const next = widened(without, held, pads, grid, still);
+      const isFixed = layPads(next, pads, grid);
+      layStill(next, still);
+      still?.isWhole.forEach((is, cell) => {
+        if (is) isFixed[cell] = 1;
+      });
+      const edged = straightened(next, isFixed, grid.across, grid.down);
+      still?.isWhole.forEach((is, cell) => {
+        if (!is) return;
+        edged.high[cell] = there.high[cell];
+        edged.low[cell] = there.low[cell];
+        edged.corner[cell] = there.corner[cell];
+      });
+      runOn(edged);
+      const surface = new Surface(edged, levels, width);
       const steep = pads.filter(({ place }) => {
         surface.lay(near, roundOf(place));
         return !isFlatIn(near, place);
       });
-      if (steep.length === 0 || turn === WIDEST - 1) return settled(outlined);
+      if (steep.length === 0 || turn === WIDEST - 1) return edged;
       for (const pad of steep) pad.wide++;
     }
   };
 
+  const made = () => {
+    const means = new Float64Array(held.length);
+    const cells = Int32Array.from(held, (is, cell) => {
+      if (isChanged && isThere[cell] && !is) {
+        means[cell] = levels.heightOf(there.high[cell]);
+        return there.high[cell];
+      }
+      const { x0, z0, x1, z1 } = rectOf(cell, grid);
+      // From both ends, so that a mirrored cell comes to the very same sum.
+      let sum = 0;
+      let wet = 0;
+      for (let z = z0; z <= z1; z++)
+        for (let x = x0; x <= x1; x++) {
+          const own = before[z * width + x];
+          sum += Math.round(own * 1024);
+          if (own <= 0 && !isAllDry) wet++;
+        }
+      const count = (SIDE + 1) * (SIDE + 1);
+      means[cell] = sum / 1024 / count;
+      return levels.nearest(means[cell], wet > levels.wetShare * count);
+    });
+    onEverySide(
+      cells,
+      (cell) => Math.abs(levels.heightOf(cells[cell]) - means[cell]),
+      symmetry,
+      grid,
+    );
+    const next = outlined(cells);
+    if (!isChanged) return settled(next);
+    return settled(outlined(cells, stillOf(outlined(there.high), next)));
+  };
+
   let ground = before;
-  let found = decksIn(before);
-  if (!found) {
+  let words = map.words;
+  if (!isDone) {
     const next = made();
     for (let at = 0; at < moves.length; at++)
-      moves[at] = Math.round((next[at] - before[at]) * PER_ELMO);
+      // Decks that stay do so to the last bit.
+      if (!isChanged || Math.abs(next[at] - before[at]) > same / 2)
+        moves[at] = Math.round((next[at] - before[at]) * PER_ELMO);
     // As it is once this is kept.
-    ground = elmosOf({
-      ...map,
-      words: layChanges(map.words, moves, low, high),
-    });
-    const cells = cellsIn(ground, levels);
-    found = cells && { cells, levels };
+    words = layChanges(map.words, moves, low, high);
+    ground = elmosOf({ ...map, words });
   }
 
   const wet = (heights: Float64Array) =>
     heights.reduce((sum, own) => sum + (own <= 0 ? 1 : 0), 0);
-  const words = layChanges(map.words, moves, low, high);
   const isOff = ({ x, z, height: own }: Ramp["from"]) => {
     const word = heightOn(words, map, { x, z });
     return Math.abs(word - own) > APART;
   };
-  const { levels: own, cells } = found ?? { levels, cells: null };
-  const planned = cells
-    ? planRamps({
-        ...{ cells, held, landforms, places, symmetry, same },
-        heightOf: (level) => clamp(own.heightOf(level), low, high),
-        ground: { ...map, words },
-        climb: job.climb,
-        add: job.addRamps,
-      })
-    : { ramps: [], cutOff: 0 };
+  const planned = planRamps({
+    ...{ held, landforms, places, symmetry, same },
+    cells: isDone ? there : cellsIn(ground, levels),
+    heightOf: (level) => clamp(levels.heightOf(level), low, high),
+    ground: { ...map, words },
+    climb: job.climb,
+    add: job.addRamps,
+  });
   const ramps = landforms.filter((one): one is Ramp => one.kind === "ramp");
   return {
     ...{ moves, isHeld: false, ...planned },

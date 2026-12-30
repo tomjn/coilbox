@@ -2574,6 +2574,10 @@ msgstr "{counts}, in build order"
 msgid "{currentName} (not installed)"
 msgstr "{currentName} (not installed)"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "{cutOff, plural, one {Tanks cannot reach # deck.} other {Tanks cannot reach # decks.}}"
+msgstr "{cutOff, plural, one {Tanks cannot reach # deck.} other {Tanks cannot reach # decks.}}"
+
 #: src/content/pages/components/ReplayAwards.tsx
 msgid "{damage} damage"
 msgstr "{damage} damage"
@@ -10303,6 +10307,10 @@ msgstr "Add points"
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 msgid "Add private note"
 msgstr "Add private note"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+msgid "Add ramps"
+msgstr "Add ramps"
 
 #: src/downloads/pages/SettingsSection.tsx
 msgid "Add repository"

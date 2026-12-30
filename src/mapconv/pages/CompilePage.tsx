@@ -90,6 +90,7 @@ import {
   type MapAppearance,
   type MapinfoRead,
   type MapinfoSetting,
+  type MapSkybox,
   mcCancel,
   mcCompile,
   mcFileStamps,
@@ -695,7 +696,8 @@ export default function CompilePage() {
     height: number;
   } | null>(null);
   const [appearance, setAppearance] = useState<MapAppearance | null>(null);
-  const [skyboxSrc, setSkyboxSrc] = useState<string | null>(null);
+  /** The picture of the sky that the map's own mapinfo.lua names. */
+  const [skybox, setSkybox] = useState<MapSkybox | null>(null);
   const detailSrc = useFolderDetailTexture(maintexture || undefined);
   const splats = useFolderSplats(maintexture || undefined);
 
@@ -1758,7 +1760,7 @@ export default function CompilePage() {
       // The file names the map's picture of the sky, which a new project has
       // had no file to name until now.
       mcReadSkybox({ path: compiled.outDir })
-        .then((r) => setSkyboxSrc(r.dataUrl ?? null))
+        .then(setSkybox)
         .catch(() => {});
       return true;
     } catch (e) {
@@ -2051,16 +2053,15 @@ export default function CompilePage() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: pickId reads the look again when the same file is picked twice, as Recompile does after clearing the height fields
   useEffect(() => {
     setAppearance(null);
-    setSkyboxSrc(null);
+    setSkybox(null);
     if (!maintexture) return;
     let live = true;
     mcReadSkybox({ path: maintexture })
       .then(async (r) => {
         // A project has its mapinfo.lua in the output folder.
         const found =
-          r.dataUrl ??
-          (outDir ? (await mcReadSkybox({ path: outDir })).dataUrl : null);
-        if (live) setSkyboxSrc(found ?? null);
+          r.dataUrl || !outDir ? r : await mcReadSkybox({ path: outDir });
+        if (live) setSkybox(found);
       })
       .catch(() => {});
     mcReadMapinfo({ path: maintexture })
@@ -2739,6 +2740,11 @@ export default function CompilePage() {
   const noFog = useNoFog(mapinfo, folderInfo, docFolder, setMapinfo);
   // What the form says of the sky goes before what the files have.
   const formSky = skyBoxIn(mapinfo);
+  // The files can still have the picture of the last sky, until the next one is written.
+  const isShownSky =
+    formSky === undefined ||
+    String(formSky).toLowerCase() === skybox?.name?.toLowerCase();
+  const skyboxSrc = (isShownSky && skybox?.dataUrl) || null;
   const ownSky =
     formSky === undefined
       ? hasOwnSky(appearance?.skyBox) || hasOwnSky(outSky)
@@ -3324,6 +3330,20 @@ export default function CompilePage() {
     patches: mapDoc.doc.patches ?? NO_PATCHES,
     ...{ landforms: ownLandformPaint.current, paint: painted },
   };
+  // The 3D view stands on those heights too, and keeps the last ones while new
+  // ones are on their way. With none to keep it waits, so it never draws the
+  // unstretched heightmap first. It reads the file itself only when the heights
+  // cannot be worked out.
+  const viewHeights = useRef<Heights | null>(null);
+  const viewHeightsPending =
+    advanced.heightmap.trim() !== "" &&
+    !sourceHeights.heights &&
+    !sourceHeights.error;
+  if (!viewHeightsPending) viewHeights.current = sourceHeights.heights;
+  const [measureGame, setMeasureGame] = useState("");
+  const gameChoice = { name: measureGame, onChange: setMeasureGame };
+  /** The spots that only a picture has are not known yet. */
+  const readingSpots = savedSpots.length === 0 && metal.reading === true;
   const sculptTool = useSculptToolState({
     handle: sceneHandle,
     active: tool.id === "sculpt" && mapDoc.ready,
@@ -3339,6 +3359,8 @@ export default function CompilePage() {
       ...placedStarts,
       ...(savedSpots.length > 0 ? savedSpots : metalSpots),
     ].map(({ x, z }) => ({ x, z })),
+    placesReady: !readingStarts && !readingSpots,
+    game: gameChoice,
     flat: !advanced.heightmap.trim(),
     paint: {
       ...{ on: paintsAsWell, setOn: setPaintsAsWell, material: paintMaterial },
@@ -3350,7 +3372,7 @@ export default function CompilePage() {
   // Weather the whole map and Decks have a preview too. Only one of the three can be open.
   const { weather, decks } = sculptTool;
   const previewing =
-    make.preview !== null || weather.preview !== null || decks.preview !== null;
+    make.preview !== null || weather.preview !== null || decks.asked;
   const { features: ownFeatures, overlays: ownOverlays } = mapDoc.doc;
   // The game puts features on the points too.
   const allPlaced = useMemo(
@@ -3371,7 +3393,7 @@ export default function CompilePage() {
       !!readHeights.reading ||
       tileGround.reading ||
       patchTool.reading ||
-      (savedSpots.length === 0 && metal.reading === true) ||
+      readingSpots ||
       (raised && raisedNow !== raisedStill) ||
       !(sculpted.ready && sculpted.paintReady) ||
       !(sculpted.rulesReady && sculpted.featuresReady) ||
@@ -4315,18 +4337,6 @@ export default function CompilePage() {
     [metal.grid, extractorRadius, maxMetal],
   );
 
-  // The 3D view stands on those heights too, and keeps the last ones while new
-  // ones are on their way. With none to keep it waits, so it never draws the
-  // unstretched heightmap first. It reads the file itself only when the heights
-  // cannot be worked out.
-  const viewHeights = useRef<Heights | null>(null);
-  const viewHeightsPending =
-    advanced.heightmap.trim() !== "" &&
-    !sourceHeights.heights &&
-    !sourceHeights.error;
-  if (!viewHeightsPending) viewHeights.current = sourceHeights.heights;
-  const [measureGame, setMeasureGame] = useState("");
-  const gameChoice = { name: measureGame, onChange: setMeasureGame };
   const extractor = useExtractorChoice(
     gameChoice,
     tool.id === "metal" ||
@@ -4881,7 +4891,7 @@ export default function CompilePage() {
                         worldWidth={textureInfo?.width ?? 0}
                         worldHeight={textureInfo?.height ?? 0}
                         appearance={look}
-                        skyboxSrc={formSky === null ? null : skyboxSrc}
+                        skyboxSrc={skyboxSrc}
                         detailSrc={groundPreview.closeUpSrc ?? detailSrc}
                         splats={groundPreview.splats ?? splats}
                         onScene={setSceneHandle}
@@ -5908,7 +5918,8 @@ export default function CompilePage() {
                 </Button>
               </>
             )}
-            {decks.preview && (
+            {/* Also while the first one is worked out, which takes some seconds on a large map. */}
+            {decks.asked && (
               <>
                 <span className="min-w-0 truncate text-xs text-muted-foreground">
                   <Trans>Decks preview</Trans>

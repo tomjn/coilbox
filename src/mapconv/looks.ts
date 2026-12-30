@@ -103,8 +103,8 @@ export const kindsOf = ({ cover, rules }: Look): MaterialKind[] => [
  * which are on. What differs from the ground of the last Look is the author's and stays. With
  * no last Look all of it is set. The numbers of the rules stay.
  *
- * `copies` has the materials of the Look, for those that the list has not. A copy of the Metal
- * that coilbox had before gets the new picture everywhere on the map.
+ * `copies` has the materials of the Look, for those that the list has not. A metal from
+ * before gets the picture and the shine of today everywhere on the map.
  */
 export function withGroundLook(
   before: MapDoc,

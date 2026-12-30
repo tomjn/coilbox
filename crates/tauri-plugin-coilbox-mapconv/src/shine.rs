@@ -1,6 +1,7 @@
 //! The shine of metal ground under the engine's sun (#6548). A shine map says where the
-//! ground of a map shines. An import from Total Annihilation's metal world starts with one.
-//! Compile makes the engine's specular texture of it and of the ground's own picture.
+//! author's ground shines, and an import from Total Annihilation's metal world starts with
+//! one. Materials, terrain tiles and patches on it shine or not by themselves (#7452). Compile
+//! makes the engine's specular texture of that and of the ground's own picture.
 
 use std::path::Path;
 
@@ -8,7 +9,11 @@ use image::imageops::FilterType;
 use image::{GrayImage, Luma, Rgb, RgbImage, Rgba, RgbaImage};
 
 use crate::archive::{archive_root, maps_dir};
+use crate::material_ground::{GroundMaterials, Material};
+use crate::patch_ground::{self, Lie};
+use crate::patch_heights::alpha_at;
 use crate::sidecar::CompileOpts;
+use crate::strokes::Squares;
 use crate::tile_ground::{self, Placed};
 use crate::tile_look::{hash, is_as_written};
 use crate::{heightmap, mapinfo_write, project_files, splat, ta_tiles, Cancel};
@@ -25,36 +30,126 @@ pub(crate) const RECORD_FILE: &str = "coilbox-shine.txt";
 /// 89 MB.
 const FINE: u32 = 8192;
 
-/// The engine adds the texture to the ground where the sun is mirrored. At this much of the
-/// ground's own colour the art still reads there.
-const STRENGTH: f32 = 0.6;
+/// How a kind of metal ground shines, by the colour of its picture.
+struct Gleam {
+    /// The engine adds the texture to the ground where the sun is mirrored. This is how much of
+    /// the ground's own colour that is, where it shines fully.
+    strength: f32,
+    /// Ground as dark as the first does not shine, such as seams and painted shadow, and ground
+    /// as bright as the second shines fully.
+    light: (f32, f32),
+    /// The same for how much colour it has. Rust has the most, and keeps `rust` of its shine.
+    colour: (f32, f32),
+    rust: f32,
+    /// How sharp the highlight is. The engine's exponent is 16 times this.
+    sharp: f32,
+}
 
-/// Ground as dark as the first does not shine, such as seams and painted shadow, and ground
-/// as bright as the second shines fully.
-const LIGHT: (f32, f32) = (0.1, 0.45);
+/// The ground and the tiles of Total Annihilation's metal world. At this strength the art still
+/// reads in the shine.
+const TA: Gleam = Gleam {
+    strength: 0.6,
+    light: (0.1, 0.45),
+    colour: (0.08, 0.3),
+    rust: 0.5,
+    sharp: 1.0,
+};
 
-/// The same for how much colour it has. Rust has the most, and shines half as much.
-const COLOUR: (f32, f32) = (0.08, 0.3);
-const RUST: f32 = 0.5;
+/// Coilbox's own metal materials.
+const PLATES: Gleam = Gleam {
+    strength: 0.6,
+    light: (0.1, 0.45),
+    colour: (0.08, 0.3),
+    rust: 0.5,
+    sharp: 1.0,
+};
 
 fn smooth(value: f32, (from, to): (f32, f32)) -> f32 {
     let part = ((value - from) / (to - from)).clamp(0.0, 1.0);
     part * part * (3.0 - 2.0 * part)
 }
 
-/// The texel for ground of this colour, which `shine` from 0 to 1 is the map's word on. The
-/// engine takes a sharper highlight for a higher alpha, and this is the sharpest.
-fn texel(Rgb(ground): Rgb<u8>, shine: f32) -> Rgba<u8> {
-    let [r, g, b] = ground.map(|part| f32::from(part) / 255.0);
-    let light = 0.3 * r + 0.59 * g + 0.11 * b;
-    let colour = r.max(g).max(b) - r.min(g).min(b);
-    let much = STRENGTH * shine * smooth(light, LIGHT) * (1.0 - RUST * smooth(colour, COLOUR));
-    let [r, g, b] = [r, g, b].map(|part| (part * much * 255.0).round() as u8);
-    Rgba([r, g, b, 255])
+impl Gleam {
+    /// What the engine adds to ground of this colour, of which `much` from 0 to 1 is of this
+    /// kind.
+    fn on(&self, ground: [f32; 3], much: f32) -> [f32; 3] {
+        let [r, g, b] = ground;
+        let light = 0.3 * r + 0.59 * g + 0.11 * b;
+        let colour = r.max(g).max(b) - r.min(g).min(b);
+        let much = self.strength * much * smooth(light, self.light);
+        let much = much * (1.0 - (1.0 - self.rust) * smooth(colour, self.colour));
+        ground.map(|part| part * much)
+    }
 }
 
-/// The texture for `ground`, or nothing where none of it shines.
-fn draw(ground: &RgbImage, shine: &GrayImage) -> Option<RgbaImage> {
+/// The texel for ground of this colour, by how much of it is each kind of metal.
+fn texel(Rgb(ground): Rgb<u8>, kinds: [(&Gleam, f32); 2]) -> Rgba<u8> {
+    let ground = ground.map(|part| f32::from(part) / 255.0);
+    let (mut all, mut whole, mut sharp) = ([0.0; 3], 0.0, 0.0);
+    for (kind, much) in kinds.into_iter().filter(|(_, much)| *much > 0.0) {
+        for (all, part) in all.iter_mut().zip(kind.on(ground, much)) {
+            *all += part;
+        }
+        whole += much;
+        sharp += kind.sharp * much;
+    }
+    let sharp = if whole > 0.0 { sharp / whole } else { 1.0 };
+    let [r, g, b] = all.map(|part| (part * 255.0).round() as u8);
+    Rgba([r, g, b, (sharp * 255.0).round() as u8])
+}
+
+/// What lies on the author's ground and says itself whether it shines.
+#[derive(Clone, Copy, Default)]
+pub struct Over<'a> {
+    pub tiles: Option<&'a Placed>,
+    /// These have the materials of paint, ramps and paths.
+    pub patches: Option<&'a patch_ground::Placed>,
+    /// The cover and the rules, with their materials and no others.
+    pub materials: Option<&'a GroundMaterials>,
+}
+
+impl Over<'_> {
+    /// The materials of the cover and the rules, and those of paint, ramps and paths.
+    fn all_materials(&self) -> impl Iterator<Item = &Material> {
+        let laid = self.materials.into_iter().flat_map(|all| &all.list);
+        laid.chain(self.patches.into_iter().flat_map(|all| &all.materials))
+    }
+
+    /// Whether a material on the map shines.
+    fn has_shine(&self) -> bool {
+        self.all_materials().any(|material| material.shine)
+    }
+
+    /// The cover and the rules with all materials in one list, each once. `None` is for a map
+    /// with none.
+    fn with_all(&self) -> Option<GroundMaterials> {
+        let mut list: Vec<Material> = Vec::new();
+        for material in self.all_materials() {
+            if list.iter().all(|one| one.id != material.id) {
+                list.push(material.clone());
+            }
+        }
+        let laid = self.materials;
+        let folder = laid.map(|all| &all.folder);
+        let folder = folder.or(self.patches.map(|all| &all.folder))?;
+        Some(GroundMaterials {
+            folder: folder.clone(),
+            list,
+            cover: laid.and_then(|all| all.cover.clone()),
+            rules: laid.and_then(|all| all.rules.clone()),
+            rules_off: laid.map_or_else(Squares::default, |all| all.rules_off.clone()),
+        })
+    }
+
+    /// Whether anything but tiles lies on the ground.
+    fn is_laid(&self) -> bool {
+        self.materials.is_some() || self.patches.is_some_and(|patches| patches.has_art())
+    }
+}
+
+/// The texture for `ground`, or nothing where none of it shines. `shine` is for the author's
+/// ground and the tiles, and `laid` is [`splat::shining`] for what else lies on it.
+fn draw(ground: &RgbImage, shine: &GrayImage, laid: Option<RgbaImage>) -> Option<RgbaImage> {
     let step = if ground.width().max(ground.height()) > FINE {
         8
     } else {
@@ -64,37 +159,130 @@ fn draw(ground: &RgbImage, shine: &GrayImage) -> Option<RgbaImage> {
     let small = image::imageops::thumbnail(ground, size.0, size.1);
     // Its cells have hard edges, as the tiles of the game's ground do.
     let shine = image::imageops::resize(shine, size.0, size.1, FilterType::Nearest);
+    // The edges of paint and of slopes are soft.
+    let laid =
+        laid.map(|laid| image::imageops::resize(&laid, size.0, size.1, FilterType::Triangle));
     let made = RgbaImage::from_fn(size.0, size.1, |x, y| {
-        let Luma([much]) = *shine.get_pixel(x, y);
-        texel(*small.get_pixel(x, y), f32::from(much) / 255.0)
+        let part = |much: u8| f32::from(much) / 255.0;
+        let own = part(shine.get_pixel(x, y)[0]);
+        let (plates, left) = laid.as_ref().map_or((0.0, 1.0), |laid| {
+            let Rgba([shines, dull, ..]) = *laid.get_pixel(x, y);
+            (part(shines), (1.0 - part(shines) - part(dull)).max(0.0))
+        });
+        texel(
+            *small.get_pixel(x, y),
+            [(&TA, own * left), (&PLATES, plates)],
+        )
     });
     let shines = made.pixels().any(|pixel| pixel.0[..3] != [0; 3]);
     shines.then_some(made)
 }
 
-/// Whether a place in pixels of the ground is under water, by the heights in `opts`, which
-/// have the tiles and the patches. Nowhere is where the map has no heights.
-fn water(
+/// The heights in `opts`, which have the tiles and the patches, as the compiled map has them.
+/// `None` is for a map with no heightmap.
+fn heights(
     opts: &CompileOpts,
     size: (u32, u32),
     out_dir: &Path,
-) -> Result<impl Fn(u32, u32) -> bool, String> {
-    let columns = size.0 as usize / 8 + 1;
-    let samples = (columns, size.1 as usize / 8 + 1);
+) -> Result<Option<splat::Heights>, String> {
     let range = opts.minh.zip(opts.maxh);
-    let found = match opts.heightmap.as_ref().zip(range) {
-        Some((heights, range)) => {
-            let source = heightmap::read(&out_dir.join(heights), size)?;
-            Some((tile_ground::compiled(&source, samples, opts.noclamp), range))
-        }
-        None => None,
+    let Some((path, range)) = opts.heightmap.as_ref().zip(range) else {
+        return Ok(None);
     };
-    Ok(move |x: u32, z: u32| {
-        found.as_ref().is_some_and(|(words, range)| {
-            let word = words[z as usize / 8 * columns + x as usize / 8];
-            tile_ground::height_of(word, *range) <= 0.0
-        })
-    })
+    let (w, h) = (size.0 as usize / 8 + 1, size.1 as usize / 8 + 1);
+    let source = heightmap::read(&out_dir.join(path), size)?;
+    let words = tile_ground::compiled(&source, (w, h), opts.noclamp);
+    let elmos = words.into_iter();
+    let elmos = elmos
+        .map(|word| tile_ground::height_of(word, range))
+        .collect();
+    Ok(Some(splat::Heights { w, h, elmos }))
+}
+
+/// Whether a place in pixels of the ground is under water. Nowhere is where the map has no
+/// heights.
+fn is_wet(heights: Option<&splat::Heights>, x: u32, z: u32) -> bool {
+    heights.is_some_and(|map| map.elmos[z as usize / 8 * map.w + x as usize / 8] <= 0.0)
+}
+
+/// Takes the shine away under the patches on `picture`, which is that of [`splat::shining`].
+/// Nothing is known of what is on their pictures.
+fn lay_patches(patches: &patch_ground::Placed, picture: &mut RgbaImage) -> Result<(), String> {
+    /// The elmos to a pixel.
+    const STEP: u32 = 8;
+    let (width, height) = picture.dimensions();
+    for patch in &patches.patches {
+        let lie = Lie::new(patch);
+        let (columns, rows) = lie.covers((0, 0), (width * STEP, height * STEP));
+        if columns.is_empty() || rows.is_empty() {
+            continue;
+        }
+        let alpha = patch.alpha(Path::new(&patches.folder))?;
+        let on = |elmos: std::ops::Range<usize>| {
+            elmos.start as u32 / STEP..(elmos.end as u32).div_ceil(STEP)
+        };
+        for (x, y) in on(rows).flat_map(|y| on(columns.clone()).map(move |x| (x, y))) {
+            let middle = |at: u32| f64::from(at * STEP + STEP / 2);
+            let place = lie.place(middle(x), middle(y));
+            if !lie.holds(place) {
+                continue;
+            }
+            let alpha = alpha.as_ref();
+            let alpha = alpha.map_or(1.0, |alpha| alpha_at(alpha, place, lie.size));
+            let share = alpha * lie.share(place);
+            let Rgba([shines, dull, ..]) = picture.get_pixel_mut(x, y);
+            let left = |part: u8| f64::from(part) * (1.0 - share);
+            *dull = (left(*dull) + 255.0 * share).round() as u8;
+            *shines = left(*shines).floor() as u8;
+        }
+    }
+    Ok(())
+}
+
+/// What the materials and the patches on the ground say of its shine. None of it shines under
+/// water.
+fn laid(
+    over: Over,
+    heights: Option<&splat::Heights>,
+    size: (u32, u32),
+    low: f64,
+) -> Result<RgbaImage, String> {
+    // Without a heightmap the ground is level at its lowest, as `mapcompile` has it.
+    let level;
+    let map = match heights {
+        Some(map) => map,
+        None => {
+            let (w, h) = (size.0 as usize / 8 + 1, size.1 as usize / 8 + 1);
+            level = splat::Heights {
+                w,
+                h,
+                elmos: vec![low; w * h],
+            };
+            &level
+        }
+    };
+    let strokes = over.patches.and_then(|patches| patches.painted());
+    let painted = strokes.map(|strokes| splat::Painted {
+        order: strokes.order.clone(),
+        squares: strokes.paint.clone(),
+    });
+    let materials = over.with_all();
+    let ground = splat::Over {
+        tiles: over.tiles,
+        materials: materials.as_ref(),
+        painted: painted.as_ref(),
+        landforms: over.patches.map_or(&[], |patches| &patches.landforms),
+    };
+    let mut picture = splat::shining(map, ground, |picture| match over.patches {
+        Some(patches) => lay_patches(patches, picture),
+        None => Ok(()),
+    })?;
+    for (x, y, Rgba([shines, dull, ..])) in picture.enumerate_pixels_mut() {
+        if is_wet(Some(map), x * 8, y * 8) {
+            *dull += std::mem::take(shines);
+        }
+    }
+    Ok(picture)
 }
 
 /// `shine` with the terrain tiles over it. Only those of the metal world shine, and only
@@ -131,38 +319,48 @@ fn with_tiles(
 }
 
 /// Writes the texture of the ground in `opts`, which has its tiles and marks, and names it
-/// in the `mapinfo.lua` that is there. Without a shine map, the one that an earlier compile
-/// wrote goes. `mapcompile` runs in `out_dir`.
+/// in the `mapinfo.lua` that is there. Where nothing on the map can shine, the one that an
+/// earlier compile wrote goes. `mapcompile` runs in `out_dir`.
 pub fn apply(
     opts: &CompileOpts,
-    tiles: Option<&Placed>,
+    over: Over,
     out_dir: &Path,
     cancel: &Cancel,
 ) -> Result<(), String> {
     let root = archive_root(out_dir);
     let path = maps_dir(out_dir).join(SHINE_FILE);
     let record = root.join(RECORD_FILE);
-    let made = match &opts.shinemap {
-        None => None,
-        Some(map) => {
-            let map = out_dir.join(map);
-            let shine = crate::open_image(&map)
-                .map_err(|e| format!("could not read {}: {e}", map.display()))?
-                .into_luma8();
-            let source = out_dir.join(&opts.maintexture);
-            let ground = crate::open_image(&source)
-                .map_err(|e| format!("could not read {}: {e}", source.display()))?
-                .into_rgb8();
-            cancel.check()?;
-            let shine = match tiles {
-                Some(tiles) => {
-                    let size = ground.dimensions();
-                    with_tiles(shine, size, tiles, water(opts, size, out_dir)?)?
-                }
-                None => shine,
-            };
-            draw(&ground, &shine)
-        }
+    let made = if opts.shinemap.is_some() || over.has_shine() {
+        let shine = match &opts.shinemap {
+            Some(map) => {
+                let map = out_dir.join(map);
+                crate::open_image(&map)
+                    .map_err(|e| format!("could not read {}: {e}", map.display()))?
+                    .into_luma8()
+            }
+            None => GrayImage::new(1, 1),
+        };
+        let source = out_dir.join(&opts.maintexture);
+        let ground = crate::open_image(&source)
+            .map_err(|e| format!("could not read {}: {e}", source.display()))?
+            .into_rgb8();
+        cancel.check()?;
+        let size = ground.dimensions();
+        let map = match over.tiles.is_some() || over.is_laid() {
+            true => heights(opts, size, out_dir)?,
+            false => None,
+        };
+        let shine = match over.tiles {
+            Some(tiles) => with_tiles(shine, size, tiles, |x, z| is_wet(map.as_ref(), x, z))?,
+            None => shine,
+        };
+        let laid = over
+            .is_laid()
+            .then(|| laid(over, map.as_ref(), size, opts.minh.unwrap_or(1.0)));
+        cancel.check()?;
+        draw(&ground, &shine, laid.transpose()?)
+    } else {
+        None
     };
     cancel.check()?;
     if let Some(made) = made {

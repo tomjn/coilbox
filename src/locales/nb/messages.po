@@ -3135,6 +3135,11 @@ msgstr "{counts}, i byggerekkefølge"
 msgid "{currentName} (not installed)"
 msgstr "{currentName} (ikke installert)"
 
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "{cutOff, plural, one {Tanks cannot reach # deck.} other {Tanks cannot reach # decks.}}"
+msgstr "{cutOff, plural, one {Stridsvogner når ikke # plattform.} other {Stridsvogner når ikke # plattformer.}}"
+
 #: src/content/pages/components/ReplayAwards.tsx
 #, fuzzy
 msgid "{damage} damage"
@@ -12741,6 +12746,11 @@ msgstr "Legg til punkter"
 #, fuzzy
 msgid "Add private note"
 msgstr "Legg til privat merknad"
+
+#: src/mapconv/pages/components/SculptToolPanel.tsx
+#, fuzzy
+msgid "Add ramps"
+msgstr "Legg til ramper"
 
 #: src/downloads/pages/SettingsSection.tsx
 #, fuzzy
@@ -23086,23 +23096,23 @@ msgstr "Dekkshøyde"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks"
-msgstr "Dekk"
+msgstr "Plattformer"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgctxt "the ground"
 msgid "Decks"
-msgstr "Dekk"
+msgstr "Plattformer"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Decks lie along the map, and this symmetry is at an angle to it."
-msgstr "Dekk følger sidene av kartet, og denne symmetrien ligger på skrå."
+msgstr "Plattformer ligger parallelt med sidene av kartet, og denne symmetrien ligger på skrå."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Decks preview"
-msgstr "Forhåndsvisning av dekk"
+msgstr "Forhåndsvisning av plattformer"
 
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
@@ -40275,7 +40285,7 @@ msgstr "Ingen forelder (øverste nivå)"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "No part of the metal is wide enough for a deck."
-msgstr "Ingen del av metallet er bred nok til et dekk."
+msgstr "Ingen del av metallet er bred nok til en plattform."
 
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -65408,7 +65418,7 @@ msgstr "Drei de valgte flisene"
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Turn the whole map into decks"
-msgstr "Gjør hele kartet om til dekk"
+msgstr "Gjør hele kartet om til plattformer"
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy

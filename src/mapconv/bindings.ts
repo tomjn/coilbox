@@ -192,16 +192,23 @@ export const mcReadMapinfo = defineCommand<{ path: string }, MapAppearance>(
   "mc_read_mapinfo",
 );
 
+/** The picture of a map's sky. */
+export interface MapSkybox {
+  dataUrl?: string | null;
+  /** What the map's mapinfo.lua calls it. */
+  name?: string | null;
+}
+
 /**
  * Read a map's `atmosphere.skyBox` DDS (a loose file next to `mapinfo.lua`,
  * searched the same way as `mc_read_mapinfo`) as a raw-bytes `data:` URL for the
  * 3D preview's sky. `dataUrl` is null when the map declares no skybox or the file
  * is missing.
  */
-export const mcReadSkybox = defineCommand<
-  { path: string },
-  { dataUrl?: string | null }
->("coilbox-mapconv", "mc_read_skybox");
+export const mcReadSkybox = defineCommand<{ path: string }, MapSkybox>(
+  "coilbox-mapconv",
+  "mc_read_skybox",
+);
 
 /**
  * One of a map folder's own `resources` textures, such as `detailTex`, decoded
@@ -1892,7 +1899,7 @@ export interface GroundMaterials {
   /** `name` is what the author sees it called, for the errors. */
   list: (Pick<
     Material,
-    "id" | "name" | "picture" | "tileSize" | "angle" | "cells"
+    "id" | "name" | "picture" | "tileSize" | "angle" | "cells" | "shine"
   > & {
     /** Where the ground detail follows the materials. */
     detail?: Detail;

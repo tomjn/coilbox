@@ -70,7 +70,7 @@ function WeatherWholeMap() {
 function DecksFields() {
   const { t } = useLingui();
   const { decks, wholeMapOff, whyNot } = useSculptTool();
-  const { sloped, rampsOff } = decks;
+  const { sloped, rampsOff, cutOff } = decks;
   const isOff = wholeMapOff || whyNot !== null || decks.isTurned;
   return (
     <fieldset aria-label={t`Decks`} className="space-y-2">
@@ -88,11 +88,16 @@ function DecksFields() {
           onCommit={decks.setAngle}
         />
       </div>
+      <CheckField
+        label={t`Add ramps`}
+        checked={decks.addRamps}
+        onChange={decks.setAddRamps}
+      />
       <Button
         size="sm"
         variant="outline"
         className="h-7 px-2"
-        disabled={isOff || decks.asked}
+        disabled={isOff || decks.asked || decks.isHeld}
         onClick={decks.show}
       >
         {decks.busy && <Loader2 className="motion-safe:animate-spin" />}
@@ -117,6 +122,15 @@ function DecksFields() {
               value={sloped}
               one="# start or metal spot is not on flat ground."
               other="# starts or metal spots are not on flat ground."
+            />
+          </p>
+        )}
+        {cutOff > 0 && (
+          <p>
+            <Plural
+              value={cutOff}
+              one="Tanks cannot reach # deck."
+              other="Tanks cannot reach # decks."
             />
           </p>
         )}

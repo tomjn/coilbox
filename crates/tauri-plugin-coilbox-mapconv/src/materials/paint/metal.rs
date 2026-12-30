@@ -63,6 +63,15 @@ struct Plate {
     drift: f64,
 }
 
+impl Plate {
+    /// Whether it is longer from north to south. The parts of a plate on a corner have other
+    /// sides each, so all count as longer from west to east.
+    fn is_tall(&self) -> bool {
+        let [_, _, width, height] = self.lie;
+        height > width && self.id != ON_CORNER
+    }
+}
+
 /// The id of the first plate that is a design's own.
 const FIRST_OWN: u32 = 8;
 /// That of the plates on the corners.
@@ -250,7 +259,7 @@ fn clean(design: u32) -> (Canvas, Vec<f64>) {
         let plate = &plates[top[n]];
         let seed = 900 + plate.id * 16;
         let [_, _, width, height] = plate.lie;
-        let upright = height > width || (height == width && plate.id.is_multiple_of(2));
+        let upright = plate.is_tall() || (height == width && plate.id.is_multiple_of(2));
         // Rolled one way: long along it and fine across it.
         let roll = |fine, long, more| {
             let cells = if upright { (fine, long) } else { (long, fine) };
@@ -289,9 +298,8 @@ fn scratches(canvas: &mut Canvas, plates: &[Plate], top: &[usize], random: &mut 
         let at = (random.within(10.0, far), random.within(10.0, far));
         let own = top[at.1 as usize * CELL + at.0 as usize];
         let (dx, dy) = random.direction();
-        let [_, _, width, height] = plates[own].lie;
         // Most lie more or less as the plate was rolled.
-        let way = if height > width {
+        let way = if plates[own].is_tall() {
             (dx * 0.25, dy)
         } else {
             (dx, dy * 0.25)

@@ -62,20 +62,31 @@ export const builtInMaterial = (
   ...{ tileSize: kind === "metal" ? METAL_SIZE : MATERIAL_SIZE, angle: 0 },
   detail: BUILT_IN[kind],
   ...(kind === "metal" && { cells: CELLS }),
+  ...((kind === "metal" || kind === "metalRibs") && { shine: true }),
 });
 
 /** Whether it is a copy of the Metal that coilbox had before its picture had cells (#7452). */
 export const isFormerMetal = ({ id, builtIn, cells }: Material): boolean =>
   id === "metal" && builtIn === "metal" && cells === undefined;
 
-/** A copy of the Metal from before with the picture of `first`, the one of today. The author's
- *  own angle and detail stay, and so does how large the plates are, by a size that the author
- *  changed. The detail was Rock at first. */
+/** Whether it is one of those, or a Metal or Ribbed metal from before they shone. */
+export const isFormer = (material: Material): boolean =>
+  isFormerMetal(material) ||
+  (material.builtIn === material.id &&
+    ["metal", "metalRibs"].includes(material.id) &&
+    material.shine === undefined);
+
+/** A copy of one from before with the picture and the shine of `first`, the one of today. The
+ *  author's own angle and detail stay, and so does how large the plates are, by a size that the
+ *  author changed. The detail of Metal was Rock at first. */
 const renewed = (former: Material, first: Material): Material => ({
   ...former,
-  ...{ picture: first.picture, cells: first.cells },
-  tileSize: (former.tileSize * METAL_SIZE) / MATERIAL_SIZE,
-  detail: former.detail === "rock" ? first.detail : former.detail,
+  ...{ picture: first.picture, shine: first.shine },
+  ...(isFormerMetal(former) && {
+    cells: first.cells,
+    tileSize: (former.tileSize * METAL_SIZE) / MATERIAL_SIZE,
+    detail: former.detail === "rock" ? first.detail : former.detail,
+  }),
 });
 
 export const addedMaterial = (name: string, picture: string): Material => ({
@@ -86,13 +97,11 @@ export const addedMaterial = (name: string, picture: string): Material => ({
 export const materialsOf = (doc: MapDoc): Material[] =>
   doc.materials?.list ?? [];
 
-/** The material with this id that the document has. A Metal from before that is not on the map
- *  counts as none, so that who puts Metal on the map again gets the one of today. */
+/** The material with this id that the document has. One from before ({@link isFormer}) that is
+ *  not on the map counts as none, so that who puts it on the map again gets the one of today. */
 export function listedMaterial(doc: MapDoc, id: string): Material | undefined {
   const own = materialsOf(doc).find((one) => one.id === id);
-  return own && isFormerMetal(own) && !isMaterialUsed(doc, id)
-    ? undefined
-    : own;
+  return own && isFormer(own) && !isMaterialUsed(doc, id) ? undefined : own;
 }
 
 /** One of coilbox's own for a document that has not got it. `picture` is the project's copy. */
@@ -103,16 +112,16 @@ export function newMaterial(
 ): Material {
   const first = builtInMaterial(kind, picture);
   const own = materialsOf(doc).find(({ id }) => id === kind);
-  return own && isFormerMetal(own) ? renewed(own, first) : first;
+  return own && isFormer(own) ? renewed(own, first) : first;
 }
 
-/** The document with the picture of `first` in place of a Metal from before, on the map too. */
+/** The document with `first` in place of the same one from before, on the map too. */
 export const withRenewed = (
   doc: MapDoc,
   first: Material | undefined,
 ): MapDoc => {
   const own = materialsOf(doc).find(({ id }) => id === first?.id);
-  return first && own && isFormerMetal(own)
+  return first && own && isFormer(own)
     ? {
         ...doc,
         materials: {
@@ -164,7 +173,9 @@ export function usedMaterials(doc: MapDoc): Material[] {
 /** Whether it is one of coilbox's own that the author changed nothing about. */
 function isAsAtFirst(material: Material): boolean {
   if (!isMaterialKind(material.id)) return false;
-  const now = builtInMaterial(material.id, material.picture);
+  const { shine, ...plain } = builtInMaterial(material.id, material.picture);
+  // One from before shines nowhere.
+  const now = isFormer(material) ? plain : { ...plain, shine };
   const { cells: _, ...rest } = now;
   const first: Record<string, unknown> = isFormerMetal(material)
     ? {
@@ -224,13 +235,11 @@ const listWith = (doc: MapDoc, material: Material): Material[] => {
     : [...list, material];
 };
 
-/** Whether the list has a material with the id of this one, and not as a Metal from before in
- *  place of the one of today. */
+/** Whether the list has a material with the id of this one, and not one from before in place of
+ *  the one of today. */
 const isListed = (doc: MapDoc, material: Material): boolean =>
   materialsOf(doc).some(
-    (one) =>
-      one.id === material.id &&
-      (!isFormerMetal(one) || isFormerMetal(material)),
+    (one) => one.id === material.id && (!isFormer(one) || isFormer(material)),
   );
 
 /** The document with the material in the list where it has none with that id. The next change
@@ -326,13 +335,14 @@ function withKeptOff(
 /** The document with what a stroke makes of its own strokes. */
 export function strokesOnto(
   doc: MapDoc,
-  { heights, painted, rulesOff, featuresOff }: NewStrokes,
+  { heights, painted, rulesOff, featuresOff, also }: NewStrokes,
 ): MapDoc {
   let next = doc;
   if (heights) next = withStrokes(next, heights);
   if (painted) next = paintWith(next, painted);
   if (rulesOff) next = withRulesOff(next, rulesOff);
   if (featuresOff) next = withKeptOff(next, "featuresOff", featuresOff);
+  if (also) next = also(next);
   return next;
 }
 
@@ -445,10 +455,11 @@ export function removeMaterial(
 
 /** A material as Compile takes it, with what the author sees it called. */
 const sent = (material: Material) => {
-  const { id, picture, tileSize, angle, cells } = material;
+  const { id, picture, tileSize, angle, cells, shine } = material;
   return {
     ...{ id, name: materialName(material), picture, tileSize, angle },
     ...(cells !== undefined && { cells }),
+    ...(shine && { shine }),
   };
 };
 

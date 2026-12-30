@@ -13,6 +13,7 @@ import type { Landform, MapPoint } from "../../mapDoc";
 import type { LaidMaterials } from "../../materialsAt";
 import type { SquareOwners } from "../../tileGround";
 import { useChosenShape } from "../../useBrushShapes";
+import { useClimb } from "../../useClimb";
 import { useDecks } from "../../useDecks";
 import type { MaterialsState } from "../../useMaterials";
 import type { SculptedGround } from "../../useStrokes";
@@ -43,6 +44,8 @@ export function useSculptToolState({
   tiles,
   madeOf,
   places = NO_PLACES,
+  placesReady = true,
+  game,
   paint,
   materials,
   active,
@@ -64,6 +67,10 @@ export function useSculptToolState({
   madeOf: LaidMaterials;
   /** The starts and the metal spots, which stay flat on a deck. */
   places?: readonly MapPoint[];
+  /** Whether both have been read. */
+  placesReady?: boolean;
+  /** The game whose tanks the ramps between decks are for. */
+  game: Parameters<typeof useClimb>[0];
   paint: Omit<PaintAsWell, "only" | "pictures">;
   materials: Pick<MaterialsState, "brush" | "brushError" | "pictures">;
 }): SculptToolState {
@@ -98,10 +105,15 @@ export function useSculptToolState({
     ...{ symmetry: view.symmetry, add: sculpted.add },
   };
   const decks = useDecks({
-    ...{ ...whole, places, on: isOpen && chosen === "decks" },
+    ...{ ...whole, places, placesReady, on: isOpen && chosen === "decks" },
+    climb: useClimb(game, isOpen && chosen === "decks"),
+    saving: sculpted.saving,
+    map: { width: worldWidth, height: worldHeight },
   });
-  // It goes from the list with the last metal of the map.
-  const way = chosen === "decks" && !decks.canHave ? "raise" : chosen;
+  // It goes from the list with the last metal of the map, and does not come back with the next.
+  const isGone = chosen === "decks" && !decks.canHave;
+  if (isGone) setWay("raise");
+  const way = isGone ? "raise" : chosen;
   const { weathering, onWeathered, ...weather } = useWeather({
     on: isOpen && way === "weather",
     ...{ ...whole, strength: wholeStrength },
