@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { describeError } from "@/i18n/uiError";
 import type { LegoProject } from "@/lego/model";
-import { loadPack } from "@/lego/pack";
+import { loadPackFor } from "@/lego/pack";
 import { useLegoProjects } from "@/lego/projects";
 import { loadRawGeometryIfAny } from "@/lego/rawGeometry";
 import { legoThumbUrl } from "@/lib/assetUrl";
@@ -198,7 +198,7 @@ export function CampaignUnits({
 
   const source = async (project: LegoProject): Promise<UnitSource> => ({
     project,
-    pack: await loadPack(),
+    pack: await loadPackFor(project),
     raw: await loadRawGeometryIfAny(project.id),
     workshopProjects,
   });

@@ -146,6 +146,14 @@ msgid "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{ba
 msgstr ""
 
 #: src/lego/pack.ts
+msgid "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
+msgstr ""
+
+#: src/lego/pack.ts
+msgid "\"{folder}\" has a pack.json that holds no pack."
+msgstr ""
+
+#: src/lego/pack.ts
 msgid "\"{folder}\" has no pack id."
 msgstr ""
 
@@ -158,11 +166,19 @@ msgid "\"{folder}\" names no base pack, so it cannot be added to one. An extensi
 msgstr ""
 
 #: src/lego/pack.ts
+msgid "\"{folder}\" names no texture, so its parts have nothing to draw with."
+msgstr ""
+
+#: src/lego/pack.ts
 msgid "\"{folder}\" names no texture, so there is no atlas to use. An atlas pack sets \"textures.tex1\" to the name of the PNG it ships."
 msgstr ""
 
 #: src/lego/pack.ts
 msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base pack is \"{baseId}\"."
+msgstr ""
+
+#: src/lego/pack.ts
+msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
 msgstr ""
 
 #: src/lego/pack.ts
@@ -429,6 +445,11 @@ msgstr ""
 
 #: src/multiplayer/ConsoleDrawer.tsx
 msgid "{ \"id\": \"…\" }, or leave empty"
+msgstr ""
+
+#. placeholder {0}: dropped.length
+#: src/lego/pack.ts
+msgid "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
 msgstr ""
 
 #. placeholder {0}: rest.length
@@ -26642,6 +26663,10 @@ msgstr ""
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr ""
 
+#: src/lego/libraries.ts
+msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
+msgstr ""
+
 #: src/i18n/uiError.ts
 msgid "It is no longer installed."
 msgstr ""
@@ -28076,6 +28101,8 @@ msgstr ""
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/NewUnitPopover.tsx
+#: src/lego/pages/PartsPage.tsx
 msgid "Library"
 msgstr ""
 
@@ -36201,6 +36228,10 @@ msgstr ""
 msgid "Parse error"
 msgstr ""
 
+#: src/lego/inventoryCategory.ts
+msgid "Part categories"
+msgstr ""
+
 #: src/lego/pages/components/DetailPanel.tsx
 msgid "Part id"
 msgstr ""
@@ -40326,6 +40357,10 @@ msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 msgid "Reroll compound part"
+msgstr ""
+
+#: src/lego/libraries.ts
+msgid "Reroll does not work on a unit built from {ours}."
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -46922,6 +46957,10 @@ msgstr ""
 msgid "the \"{kind}\" zone"
 msgstr ""
 
+#: src/lego/pack.ts
+msgid "The {name} library could not be loaded: {reason}"
+msgstr ""
+
 #: src/content/pages/components/LivingValueChart.tsx
 msgid "The {resourceName} cost of each line's finished, living units every {periodSec} seconds, stacked by what each unit is for. A unit counts from the moment it is finished until it is destroyed, and moves with it when it is given away or captured. A unit still being built counts nothing. Costs and kinds come from the unit definitions of the run that analysed the replay, and every panel has the same scale. Metal and energy are never added together."
 msgstr ""
@@ -52160,6 +52199,10 @@ msgstr ""
 
 #: src/lego/presetToAction.ts
 msgid "This unit has none of the pieces it moves."
+msgstr ""
+
+#: src/lego/styleFromUnit.ts
+msgid "This unit is built from a parts library that generated units do not use, so no style can be made from it."
 msgstr ""
 
 #: src/lego/gameUnits.ts

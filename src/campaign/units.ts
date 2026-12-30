@@ -10,7 +10,7 @@
  * built once, on attach, with nothing taken from any game, because the game it
  * launches on is chosen mission by mission. A unit with legs or wheels takes its
  * movement class from that game at launch (issue #4542). It carries its atlas only when the
- * atlas is not the bundled one, and the textures of an imported or mixed unit
+ * atlas does not ship with coilbox, and the textures of an imported or mixed unit
  * always, so a mission launches without the parts pack.
  *
  * Each mission launches through a mutator written at launch,
@@ -43,7 +43,7 @@ import {
   prepareUnit,
   writePreparedMutator,
 } from "../lego/mutator";
-import { type LoadedPack, loadPack } from "../lego/pack";
+import { type LoadedPack, loadPackFor } from "../lego/pack";
 import { buildPlayerLimitGadget } from "../lego/playerLimit";
 import { loadRawGeometryIfAny, type RawGeometry } from "../lego/rawGeometry";
 import { movedUnitDef, renderUnitDef } from "../lego/unitDef";
@@ -90,7 +90,7 @@ export interface CampaignUnitCopy {
   built: PreparedUnit;
   /**
    * Whether the copy's folder holds the unit's textures. False for a unit on
-   * the bundled atlas, which every install of coilbox has.
+   * an atlas that ships with coilbox, which every install of coilbox has.
    */
   carriesTextures: boolean;
 }
@@ -154,10 +154,11 @@ export async function copyUnit(
     { project, pack, raw },
   );
   const textures = built.payload.textures;
-  // The base pack's atlas has no pack folder, and ships with coilbox.
-  const atlas = textures?.atlas?.pack
-    ? { pack: textures.atlas.pack, name: textures.atlas.name }
-    : null;
+  // The first library's atlas has no pack folder, and ships with coilbox, as
+  // do the packs that say so.
+  const from = textures?.atlas;
+  const atlas =
+    from?.pack && !from.shipped ? { pack: from.pack, name: from.name } : null;
   const stored = (textures?.stored ?? []).map((t) => t.key);
   const copy: CampaignUnitCopy = {
     formatVersion: 1,
@@ -298,7 +299,7 @@ export async function unitSourceFor(
 ): Promise<UnitSource> {
   return {
     project,
-    pack: await loadPack(),
+    pack: await loadPackFor(project),
     raw: await loadRawGeometryIfAny(project.id),
     workshopProjects,
   };
@@ -485,7 +486,9 @@ export async function loadUnitCopies(
  */
 export function atlasPackNeeded(stored: StoredCopy): string | null {
   const atlas = stored.copy.built.payload.textures?.atlas;
-  if (!atlas?.pack || stored.files.includes(atlas.name)) return null;
+  // A pack that ships with coilbox is never missing.
+  if (!atlas?.pack || atlas.shipped) return null;
+  if (stored.files.includes(atlas.name)) return null;
   return atlas.pack;
 }
 
@@ -521,10 +524,14 @@ export function launchedUnit(stored: StoredCopy): PreparedUnit {
       ...copy.built.payload,
       textures: {
         ...textures,
-        atlas: textures.atlas && {
-          ...textures.atlas,
-          pack: atlasPackNeeded(stored) ?? null,
-        },
+        atlas:
+          textures.atlas && stored.files.includes(textures.atlas.name)
+            ? {
+                name: textures.atlas.name,
+                pack: null,
+                writeAs: textures.atlas.writeAs,
+              }
+            : textures.atlas,
         sourceDir: dir,
       },
     },

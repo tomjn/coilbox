@@ -181,6 +181,16 @@ msgstr "\"{folder}\" 扩展了 \"{extended}\"，而已安装的基础包是 \"{b
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
+msgstr "\"{folder}\" 扩展了 \"{extended}\"，而已安装的基础包是 {installed}。"
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" has a pack.json that holds no pack."
+msgstr "\"{folder}\" 的 pack.json 中没有零件包。"
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" has no pack id."
 msgstr "\"{folder}\" 没有包 id。"
 
@@ -196,6 +206,11 @@ msgstr "\"{folder}\" 没有指定基础包，因此无法添加到任何包中�
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" names no texture, so its parts have nothing to draw with."
+msgstr "\"{folder}\" 没有指定纹理，因此其零件无法绘制。"
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" names no texture, so there is no atlas to use. An atlas pack sets \"textures.tex1\" to the name of the PNG it ships."
 msgstr "\"{folder}\" 没有指定纹理，因此没有可用的图集。图集包会把 \"textures.tex1\" 设为它附带的 PNG 的名称。"
 
@@ -203,6 +218,11 @@ msgstr "\"{folder}\" 没有指定纹理，因此没有可用的图集。图集�
 #, fuzzy
 msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base pack is \"{baseId}\"."
 msgstr "\"{folder}\" 为 \"{reskinned}\" 换肤，而已安装的基础包是 \"{baseId}\"。"
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
+msgstr "\"{folder}\" 更换了 \"{reskinned}\" 的外观，而已安装的基础包是 {ids}。"
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -534,6 +554,12 @@ msgstr "（你）"
 #, fuzzy
 msgid "{ \"id\": \"…\" }, or leave empty"
 msgstr "{ \"id\": \"…\" }，或留空"
+
+#. placeholder {0}: dropped.length
+#: src/lego/pack.ts
+#, fuzzy
+msgid "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
+msgstr "{0, plural, other {\"{packId}\" 声明了 # 个色板，其 id 已被另一个库使用，因此形状无法使用：{ids}。}}"
 
 #. placeholder {0}: rest.length
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -32818,6 +32844,11 @@ msgstr "它位于“模型”页面“生成”下的风格列表中。"
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "房间已锁定，所以你没有被移入。解锁后你就会加入。"
 
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
+msgstr "它由 {theirs} 的零件组成，而此单位由 {ours} 构建。一个单位只能使用一个库中的零件。"
+
 #: src/i18n/uiError.ts
 #, fuzzy
 msgid "It is no longer installed."
@@ -34587,6 +34618,8 @@ msgstr "平整墙"
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/NewUnitPopover.tsx
+#: src/lego/pages/PartsPage.tsx
 #, fuzzy
 msgid "Library"
 msgstr "库"
@@ -44609,6 +44642,11 @@ msgstr "父部件"
 msgid "Parse error"
 msgstr "解析错误"
 
+#: src/lego/inventoryCategory.ts
+#, fuzzy
+msgid "Part categories"
+msgstr "零件类别"
+
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
 msgid "Part id"
@@ -49674,6 +49712,11 @@ msgstr "重新随机"
 #, fuzzy
 msgid "Reroll compound part"
 msgstr "重新随机组合零件"
+
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "Reroll does not work on a unit built from {ours}."
+msgstr "由 {ours} 构建的单位无法重新随机。"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -57800,6 +57843,11 @@ msgstr "这是 coilbox 文件，但不是场景。"
 msgid "the \"{kind}\" zone"
 msgstr "\"{kind}\" 区域"
 
+#: src/lego/pack.ts
+#, fuzzy
+msgid "The {name} library could not be loaded: {reason}"
+msgstr "无法加载 {name} 库：{reason}"
+
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
 msgid "The {resourceName} cost of each line's finished, living units every {periodSec} seconds, stacked by what each unit is for. A unit counts from the moment it is finished until it is destroyed, and moves with it when it is given away or captured. A unit still being built counts nothing. Costs and kinds come from the unit definitions of the run that analysed the replay, and every panel has the same scale. Metal and energy are never added together."
@@ -64300,6 +64348,11 @@ msgstr "此单位没有武器。"
 #, fuzzy
 msgid "This unit has none of the pieces it moves."
 msgstr "此单位没有它要移动的任何部件。"
+
+#: src/lego/styleFromUnit.ts
+#, fuzzy
+msgid "This unit is built from a parts library that generated units do not use, so no style can be made from it."
+msgstr "此单位由生成单位不使用的零件库构建，因此无法用它创建样式。"
 
 #: src/lego/gameUnits.ts
 #: src/lego/unitGame.ts

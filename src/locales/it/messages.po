@@ -181,6 +181,16 @@ msgstr "«{folder}» estende «{extended}», e il pacchetto base installato è �
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
+msgstr "«{folder}» estende «{extended}», e i pacchetti base installati sono {installed}."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" has a pack.json that holds no pack."
+msgstr "«{folder}» ha un pack.json che non contiene alcun pacchetto."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" has no pack id."
 msgstr "«{folder}» non ha un id di pacchetto."
 
@@ -196,6 +206,11 @@ msgstr "«{folder}» non indica alcun pacchetto base, quindi non può esservi ag
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" names no texture, so its parts have nothing to draw with."
+msgstr "«{folder}» non indica alcuna texture, quindi i suoi componenti non si possono disegnare."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" names no texture, so there is no atlas to use. An atlas pack sets \"textures.tex1\" to the name of the PNG it ships."
 msgstr "«{folder}» non indica alcuna texture, quindi non c’è un atlante da usare. Un pacchetto atlante imposta \"textures.tex1\" sul nome del PNG che include."
 
@@ -203,6 +218,11 @@ msgstr "«{folder}» non indica alcuna texture, quindi non c’è un atlante da 
 #, fuzzy
 msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base pack is \"{baseId}\"."
 msgstr "«{folder}» cambia l’aspetto di «{reskinned}», e il pacchetto base installato è «{baseId}»."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
+msgstr "«{folder}» cambia l’aspetto di «{reskinned}», e i pacchetti base installati sono {ids}."
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -534,6 +554,12 @@ msgstr "(tu)"
 #, fuzzy
 msgid "{ \"id\": \"…\" }, or leave empty"
 msgstr "{ \"id\": \"…\" }, o lascia vuoto"
+
+#. placeholder {0}: dropped.length
+#: src/lego/pack.ts
+#, fuzzy
+msgid "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
+msgstr "{0, plural, one {«{packId}» indica # campione con un id già usato da un’altra libreria, quindi le forme non possono usarlo: {ids}.} many {«{packId}» indica # campioni con id già usati da un’altra libreria, quindi le forme non possono usarli: {ids}.} other {«{packId}» indica # campioni con id già usati da un’altra libreria, quindi le forme non possono usarli: {ids}.}}"
 
 #. placeholder {0}: rest.length
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -32818,6 +32844,11 @@ msgstr "È nell’elenco degli stili sotto Genera nella pagina Modelli."
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "È bloccata, quindi non ti abbiamo spostato. Entri se viene sbloccata."
 
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
+msgstr "È fatto di componenti di {theirs}, e questa unità è costruita con {ours}. Un’unità prende i componenti da una sola libreria."
+
 #: src/i18n/uiError.ts
 #, fuzzy
 msgid "It is no longer installed."
@@ -34587,6 +34618,8 @@ msgstr "Livella parete"
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/NewUnitPopover.tsx
+#: src/lego/pages/PartsPage.tsx
 #, fuzzy
 msgid "Library"
 msgstr "Libreria"
@@ -44609,6 +44642,11 @@ msgstr "Pezzo genitore"
 msgid "Parse error"
 msgstr "Errore di analisi"
 
+#: src/lego/inventoryCategory.ts
+#, fuzzy
+msgid "Part categories"
+msgstr "Categorie di componenti"
+
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
 msgid "Part id"
@@ -49674,6 +49712,11 @@ msgstr "Reroll"
 #, fuzzy
 msgid "Reroll compound part"
 msgstr "Reroll del componente composto"
+
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "Reroll does not work on a unit built from {ours}."
+msgstr "Il reroll non funziona su un’unità costruita con {ours}."
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -57800,6 +57843,11 @@ msgstr "È un file di coilbox, ma non uno scenario."
 msgid "the \"{kind}\" zone"
 msgstr "la zona «{kind}»"
 
+#: src/lego/pack.ts
+#, fuzzy
+msgid "The {name} library could not be loaded: {reason}"
+msgstr "Impossibile caricare la libreria {name}: {reason}"
+
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
 msgid "The {resourceName} cost of each line's finished, living units every {periodSec} seconds, stacked by what each unit is for. A unit counts from the moment it is finished until it is destroyed, and moves with it when it is given away or captured. A unit still being built counts nothing. Costs and kinds come from the unit definitions of the run that analysed the replay, and every panel has the same scale. Metal and energy are never added together."
@@ -64300,6 +64348,11 @@ msgstr "Questa unità non ha armi."
 #, fuzzy
 msgid "This unit has none of the pieces it moves."
 msgstr "Questa unità non ha nessuno dei pezzi che muove questa preimpostazione."
+
+#: src/lego/styleFromUnit.ts
+#, fuzzy
+msgid "This unit is built from a parts library that generated units do not use, so no style can be made from it."
+msgstr "Questa unità è costruita con una libreria di componenti che le unità generate non usano, quindi non se ne può ricavare uno stile."
 
 #: src/lego/gameUnits.ts
 #: src/lego/unitGame.ts

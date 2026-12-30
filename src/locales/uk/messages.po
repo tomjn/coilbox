@@ -181,6 +181,16 @@ msgstr "\"{folder}\" розширює \"{extended}\", а встановлени�
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
+msgstr "\"{folder}\" розширює \"{extended}\", а встановлені базові пакети: {installed}."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" has a pack.json that holds no pack."
+msgstr "\"{folder}\" має pack.json, у якому немає пакета."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" has no pack id."
 msgstr "\"{folder}\" не має id пакета."
 
@@ -196,6 +206,11 @@ msgstr "\"{folder}\" не називає базового пакета, тому
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" names no texture, so its parts have nothing to draw with."
+msgstr "\"{folder}\" не вказує текстуру, тож його деталі неможливо намалювати."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" names no texture, so there is no atlas to use. An atlas pack sets \"textures.tex1\" to the name of the PNG it ships."
 msgstr "\"{folder}\" не називає текстури, тому немає атласу, який можна використати. Пакет атласу задає в \"textures.tex1\" назву PNG, який він постачає."
 
@@ -203,6 +218,11 @@ msgstr "\"{folder}\" не називає текстури, тому немає �
 #, fuzzy
 msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base pack is \"{baseId}\"."
 msgstr "\"{folder}\" змінює вигляд \"{reskinned}\", а встановлений базовий пакет – \"{baseId}\"."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
+msgstr "\"{folder}\" змінює вигляд \"{reskinned}\", а встановлені базові пакети: {ids}."
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -534,6 +554,12 @@ msgstr "(ви)"
 #, fuzzy
 msgid "{ \"id\": \"…\" }, or leave empty"
 msgstr "{ \"id\": \"…\" } або залиште порожнім"
+
+#. placeholder {0}: dropped.length
+#: src/lego/pack.ts
+#, fuzzy
+msgid "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
+msgstr "{0, plural, one {\"{packId}\" вказує # зразок з id, який уже використовує інша бібліотека, тож форми не можуть його взяти: {ids}.} few {\"{packId}\" вказує # зразки з id, які вже використовує інша бібліотека, тож форми не можуть їх узяти: {ids}.} many {\"{packId}\" вказує # зразків з id, які вже використовує інша бібліотека, тож форми не можуть їх узяти: {ids}.} other {\"{packId}\" вказує # зразка з id, які вже використовує інша бібліотека, тож форми не можуть їх узяти: {ids}.}}"
 
 #. placeholder {0}: rest.length
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -32818,6 +32844,11 @@ msgstr "Він у списку стилів у розділі «Згенерув
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "Кімнату заблоковано, тож вас не переміщено. Ви приєднаєтеся, коли її розблокують."
 
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
+msgstr "Це складено з деталей бібліотеки {theirs}, а цей юніт побудовано з бібліотеки {ours}. Юніт бере деталі з однієї бібліотеки."
+
 #: src/i18n/uiError.ts
 #, fuzzy
 msgid "It is no longer installed."
@@ -34587,6 +34618,8 @@ msgstr "Вирівняти стіну"
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/NewUnitPopover.tsx
+#: src/lego/pages/PartsPage.tsx
 #, fuzzy
 msgid "Library"
 msgstr "Бібліотека"
@@ -44609,6 +44642,11 @@ msgstr "Батьківський елемент"
 msgid "Parse error"
 msgstr "Помилка розбору"
 
+#: src/lego/inventoryCategory.ts
+#, fuzzy
+msgid "Part categories"
+msgstr "Категорії деталей"
+
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
 msgid "Part id"
@@ -49674,6 +49712,11 @@ msgstr "Перегенерувати"
 #, fuzzy
 msgid "Reroll compound part"
 msgstr "Перегенерувати складену деталь"
+
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "Reroll does not work on a unit built from {ours}."
+msgstr "Перегенерація не працює для юніта, побудованого з бібліотеки {ours}."
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -57800,6 +57843,11 @@ msgstr "Це файл coilbox, але не сценарій."
 msgid "the \"{kind}\" zone"
 msgstr "зона \"{kind}\""
 
+#: src/lego/pack.ts
+#, fuzzy
+msgid "The {name} library could not be loaded: {reason}"
+msgstr "Не вдалося завантажити бібліотеку {name}: {reason}"
+
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
 msgid "The {resourceName} cost of each line's finished, living units every {periodSec} seconds, stacked by what each unit is for. A unit counts from the moment it is finished until it is destroyed, and moves with it when it is given away or captured. A unit still being built counts nothing. Costs and kinds come from the unit definitions of the run that analysed the replay, and every panel has the same scale. Metal and energy are never added together."
@@ -64300,6 +64348,11 @@ msgstr "Цей юніт не має зброї."
 #, fuzzy
 msgid "This unit has none of the pieces it moves."
 msgstr "Цей юніт не має жодного з елементів, які рухає ця анімація."
+
+#: src/lego/styleFromUnit.ts
+#, fuzzy
+msgid "This unit is built from a parts library that generated units do not use, so no style can be made from it."
+msgstr "Цей юніт побудовано з бібліотеки деталей, яку згенеровані юніти не використовують, тож створити з нього стиль неможливо."
 
 #: src/lego/gameUnits.ts
 #: src/lego/unitGame.ts

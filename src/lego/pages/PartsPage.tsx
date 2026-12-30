@@ -1,15 +1,21 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@picoframe/frame";
+import { Button, useSetting } from "@picoframe/frame";
 import { FileUp, ToyBrick } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { OptionSelect } from "@/components/OptionSelect";
 import { PageHeader } from "@/components/PageHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorBanner } from "@/content/pages/components/states";
 import { changeCompound } from "../changeCompound";
 import { useInventoryView } from "../inventory";
 import { withLabels } from "../moduleFilter";
-import { type LoadedPack, loadPack } from "../pack";
+import {
+  type LegoLibraries,
+  libraryName,
+  libraryOf,
+  loadLibraries,
+} from "../pack";
 import { deleteCompound, saveCompound, useModules } from "../projects";
 import { useModuleFiles } from "../useModuleFiles";
 import { useSharedModuleImport, useShareModule } from "../useModuleShare";
@@ -23,7 +29,7 @@ import { CELL, GAP, LABEL } from "./components/TileGrid";
 
 type Status =
   | { state: "loading" }
-  | { state: "ready"; pack: LoadedPack }
+  | { state: "ready"; libraries: LegoLibraries }
   | { state: "missing"; message: string };
 
 /**
@@ -32,6 +38,9 @@ type Status =
  * Search covers the generated name, the tags and the original object names from
  * the source file, so a part is findable whether you know what it looks like or
  * where it came from.
+ *
+ * With more than one parts library the page shows one at a time, because a unit
+ * is built from one and a part is only of use to a unit of its own library.
  */
 export default function PartsPage() {
   const { t } = useLingui();
@@ -40,8 +49,8 @@ export default function PartsPage() {
 
   useEffect(() => {
     let live = true;
-    loadPack().then(
-      (pack) => live && setStatus({ state: "ready", pack }),
+    loadLibraries().then(
+      (libraries) => live && setStatus({ state: "ready", libraries }),
       (error: unknown) =>
         live &&
         setStatus({
@@ -54,16 +63,25 @@ export default function PartsPage() {
     };
   }, []);
 
-  const pack = status.state === "ready" ? status.pack : null;
+  const [libraryId, setLibraryId] = useSetting("lego.parts.library", "");
+  const libraries = status.state === "ready" ? status.libraries : null;
+  const pack = libraries ? libraryOf(libraries, libraryId) : null;
   // The built in modules first, then the user's own.
   const compounds = useModules(pack);
-  const moduleFiles = useModuleFiles(pack, compounds);
+  const moduleFiles = useModuleFiles(compounds);
   const shareModule = useShareModule();
-  useSharedModuleImport(pack, status.state !== "loading", compounds);
+  useSharedModuleImport(status.state !== "loading", compounds);
   const view = useInventoryView(pack, compounds);
   // The whole page scrolls as one, parts then modules (#4468), so the grids
   // scroll with this rather than in boxes of their own.
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  /** The filters name things of the library that was shown. */
+  function showLibrary(id: string) {
+    setLibraryId(id);
+    view.setCategory(null);
+    view.partFilter.setPackId(null);
+  }
 
   return (
     <div ref={scrollRef} className="h-full overflow-y-auto">
@@ -77,6 +95,19 @@ export default function PartsPage() {
           actions={
             pack ? (
               <>
+                {libraries && libraries.all.length > 1 ? (
+                  <OptionSelect
+                    size="sm"
+                    ariaLabel={t`Library`}
+                    value={pack.manifest.id}
+                    onValueChange={showLibrary}
+                    options={libraries.all.map((library) => ({
+                      value: library.manifest.id,
+                      label: libraryName(library),
+                    }))}
+                    className="w-44"
+                  />
+                ) : null}
                 <PackSelect
                   pack={pack}
                   packId={view.partFilter.packId}
@@ -107,6 +138,7 @@ export default function PartsPage() {
               showPacks={false}
             />
             <InventoryGrids
+              key={pack.manifest.id}
               view={view}
               pack={pack}
               compounds={compounds}

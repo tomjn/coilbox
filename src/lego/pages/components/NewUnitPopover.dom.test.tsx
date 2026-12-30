@@ -239,4 +239,52 @@ describe("NewUnitPopover", () => {
     }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
   });
+
+  const library = () => ({
+    value: "lego",
+    onChange: vi.fn(),
+    options: [
+      { value: "lego", label: "Lego blocks" },
+      { value: "indoor", label: "Indoor" },
+    ],
+  });
+
+  it("offers the libraries above the game when there are several", async () => {
+    const choice = library();
+    render(
+      <NewUnitPopover
+        plans={BODY_PLANS}
+        label="New unit"
+        library={choice}
+        game={{ value: "", onChange: () => {}, options: [] }}
+        onChoose={() => {}}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /New unit/ }));
+
+    const [first, second] = screen.getAllByRole("combobox");
+    expect(first).toBe(screen.getByRole("combobox", { name: "Library" }));
+    expect(second).toBe(screen.getByRole("combobox", { name: "Game" }));
+    expect(first.textContent).toBe("Lego blocks");
+    fireEvent.click(first);
+    fireEvent.click(await screen.findByRole("option", { name: "Indoor" }));
+    expect(choice.onChange).toHaveBeenCalledExactlyOnceWith("indoor");
+  });
+
+  it("asks for the library even when there are no plans", () => {
+    const onChoose = vi.fn();
+    render(
+      <NewUnitPopover
+        plans={[]}
+        label="New unit"
+        library={library()}
+        onChoose={onChoose}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /New unit/ }));
+    expect(onChoose).not.toHaveBeenCalled();
+    expect(screen.queryByText("Describe it instead")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Blank/ }));
+    expect(onChoose).toHaveBeenCalledExactlyOnceWith(null);
+  });
 });

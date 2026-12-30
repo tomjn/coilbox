@@ -11,6 +11,7 @@ import { describeError } from "@/i18n/uiError";
 
 import type { NotifyInput } from "@/notify/notify";
 import { legoReadTextFile, legoWriteTextFile } from "./bindings";
+import type { KnownParts } from "./libraries";
 import type { LegoProject } from "./model";
 import {
   needsChoice,
@@ -60,7 +61,7 @@ export async function saveModuleToFile(
  */
 export async function loadModuleFromFile(
   existing: LegoProject[],
-  knownPartIds: ReadonlySet<string>,
+  knownParts: KnownParts,
 ): Promise<NotifyInput | null> {
   const picked = await open({
     title: t`Load a compound part`,
@@ -82,7 +83,7 @@ export async function loadModuleFromFile(
   } catch (error) {
     return failed(message(error));
   }
-  const parsed = parseModuleFile(text, knownPartIds);
+  const parsed = parseModuleFile(text, knownParts);
   if (!parsed.ok) return failed(parsed.reason);
 
   const { project, missingParts } = parsed.piece;

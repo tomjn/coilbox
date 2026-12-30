@@ -181,6 +181,16 @@ msgstr "«{folder}» utvider «{extended}», og den installerte basispakken er �
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
+msgstr "«{folder}» utvider «{extended}», og de installerte basispakkene er {installed}."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" has a pack.json that holds no pack."
+msgstr "«{folder}» har en pack.json som ikke inneholder noen pakke."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" has no pack id."
 msgstr "«{folder}» har ingen pakke-id."
 
@@ -196,6 +206,11 @@ msgstr "«{folder}» oppgir ingen basispakke, så den kan ikke legges til i en. 
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" names no texture, so its parts have nothing to draw with."
+msgstr "«{folder}» oppgir ingen tekstur, så komponentene kan ikke tegnes."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" names no texture, so there is no atlas to use. An atlas pack sets \"textures.tex1\" to the name of the PNG it ships."
 msgstr "«{folder}» oppgir ingen tekstur, så det finnes ikke noe atlas å bruke. En atlaspakke setter \"textures.tex1\" til navnet på PNG-filen den har med."
 
@@ -203,6 +218,11 @@ msgstr "«{folder}» oppgir ingen tekstur, så det finnes ikke noe atlas å bruk
 #, fuzzy
 msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base pack is \"{baseId}\"."
 msgstr "«{folder}» gir nytt utseende til «{reskinned}», og den installerte basispakken er «{baseId}»."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
+msgstr "«{folder}» gir «{reskinned}» nytt utseende, og de installerte basispakkene er {ids}."
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -534,6 +554,12 @@ msgstr "(deg)"
 #, fuzzy
 msgid "{ \"id\": \"…\" }, or leave empty"
 msgstr "{ \"id\": \"…\" }, eller la stå tomt"
+
+#. placeholder {0}: dropped.length
+#: src/lego/pack.ts
+#, fuzzy
+msgid "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
+msgstr "{0, plural, one {«{packId}» oppgir # fargeprøve med en ID et annet bibliotek allerede bruker, så former kan ikke bruke den: {ids}.} other {«{packId}» oppgir # fargeprøver med ID-er et annet bibliotek allerede bruker, så former kan ikke bruke dem: {ids}.}}"
 
 #. placeholder {0}: rest.length
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -32818,6 +32844,11 @@ msgstr "Den ligger i stillisten under Generer på siden Modeller."
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "Den er låst, så du ble ikke flyttet. Du blir med hvis den låses opp."
 
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
+msgstr "Den er laget av komponenter fra {theirs}, og denne enheten er bygget av {ours}. En enhet tar komponenter fra ett bibliotek."
+
 #: src/i18n/uiError.ts
 #, fuzzy
 msgid "It is no longer installed."
@@ -34587,6 +34618,8 @@ msgstr "Jevn mur"
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/NewUnitPopover.tsx
+#: src/lego/pages/PartsPage.tsx
 #, fuzzy
 msgid "Library"
 msgstr "Bibliotek"
@@ -44609,6 +44642,11 @@ msgstr "Overordnet del"
 msgid "Parse error"
 msgstr "Tolkefeil"
 
+#: src/lego/inventoryCategory.ts
+#, fuzzy
+msgid "Part categories"
+msgstr "Komponentkategorier"
+
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
 msgid "Part id"
@@ -49674,6 +49712,11 @@ msgstr "Trekk på nytt"
 #, fuzzy
 msgid "Reroll compound part"
 msgstr "Trekk sammensatt komponent på nytt"
+
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "Reroll does not work on a unit built from {ours}."
+msgstr "En enhet bygget av {ours} kan ikke trekkes på nytt."
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -57800,6 +57843,11 @@ msgstr "Det er en coilbox-fil, men ikke et scenario."
 msgid "the \"{kind}\" zone"
 msgstr "sonen «{kind}»"
 
+#: src/lego/pack.ts
+#, fuzzy
+msgid "The {name} library could not be loaded: {reason}"
+msgstr "Biblioteket {name} kunne ikke lastes inn: {reason}"
+
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
 msgid "The {resourceName} cost of each line's finished, living units every {periodSec} seconds, stacked by what each unit is for. A unit counts from the moment it is finished until it is destroyed, and moves with it when it is given away or captured. A unit still being built counts nothing. Costs and kinds come from the unit definitions of the run that analysed the replay, and every panel has the same scale. Metal and energy are never added together."
@@ -64300,6 +64348,11 @@ msgstr "Denne enheten har ingen våpen."
 #, fuzzy
 msgid "This unit has none of the pieces it moves."
 msgstr "Denne enheten har ingen av delene den flytter."
+
+#: src/lego/styleFromUnit.ts
+#, fuzzy
+msgid "This unit is built from a parts library that generated units do not use, so no style can be made from it."
+msgstr "Denne enheten er bygget av et komponentbibliotek som genererte enheter ikke bruker, så det kan ikke lages en stil av den."
 
 #: src/lego/gameUnits.ts
 #: src/lego/unitGame.ts

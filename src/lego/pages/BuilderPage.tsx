@@ -115,6 +115,7 @@ import { importScript, importSummary } from "../importScript";
 import { inferRoles, type RoleFindings } from "../inferRoles";
 import { useInventoryView } from "../inventory";
 import { withLimits } from "../jointLimits";
+import { libraryRefusal } from "../libraries";
 import {
   addMeshes,
   clearUnusedMeshes,
@@ -189,7 +190,7 @@ import { checkOverlap, overlapProblems } from "../overlap";
 import {
   type LegoPartInfo,
   type LoadedPack,
-  loadPack,
+  loadPackFor,
   partUnit,
   projectPackProblems,
 } from "../pack";
@@ -502,7 +503,7 @@ function Builder({ id }: { id: string | undefined }) {
   );
   // The built in modules first, then the user's own.
   const compounds = useModules(pack);
-  const moduleFiles = useModuleFiles(pack, compounds);
+  const moduleFiles = useModuleFiles(compounds);
   const moduleNames = useMemo(
     () => new Map(compounds.map((module) => [module.id, module.name])),
     [compounds],
@@ -810,9 +811,20 @@ function Builder({ id }: { id: string | undefined }) {
   const { queueTwin, place } = symmetry;
   const inventoryView = useInventoryView(pack, compounds);
 
+  // The library the unit was built from, so not before the unit has been read.
+  // An open unit keeps the one it has until the next has loaded.
+  const packId = draft?.packId;
   useEffect(() => {
-    loadPack().then(setPack, () => setPackFailed(true));
-  }, []);
+    if (packId === undefined) return;
+    let live = true;
+    loadPackFor({ packId }).then(
+      (loaded) => live && setPack(loaded),
+      () => live && setPackFailed(true),
+    );
+    return () => {
+      live = false;
+    };
+  }, [packId]);
 
   const moduleOffers = useMemo(
     () =>
@@ -1077,7 +1089,7 @@ function Builder({ id }: { id: string | undefined }) {
    * part to hover yet, adds it to the selected piece straight away.
    */
   function startPlacingModule(module: LegoProject, now: boolean) {
-    if (refuseLifted(module)) return;
+    if (refuseModule(module)) return;
     setPlacingAnchor(false);
     // A module's meshes go into the unit first, so it has faces to join by and
     // a ghost to draw, like any module.
@@ -1268,7 +1280,11 @@ function Builder({ id }: { id: string | undefined }) {
     start: (item) => {
       if (!draft || !pack) return false;
       // A refused module is left to the click that follows, which says why.
-      if (item.kind === "module" && liftedModuleRefusal(draft, item.module))
+      if (
+        item.kind === "module" &&
+        (liftedModuleRefusal(draft, item.module) ??
+          libraryRefusal(pack, item.module))
+      )
         return false;
       if (item.kind === "shape" && !newShape(draft, item.shape, pack))
         return false;
@@ -1399,7 +1415,9 @@ function Builder({ id }: { id: string | undefined }) {
   /** The build arm module: arm, nozzle and nano point with their presets. */
   function addArm() {
     if (!draft || !pack) return;
-    const parts = pickArmParts(pack.parts);
+    // Both picks go by names and sizes, which in another library are something
+    // else's.
+    const parts = pack.library.later ? null : pickArmParts(pack.parts);
     if (!parts) {
       void notify({
         title: t`Could not add a build arm`,
@@ -1423,7 +1441,7 @@ function Builder({ id }: { id: string | undefined }) {
   /** The weapon module: turret, barrel and flare with their presets. */
   function addWeapon() {
     if (!draft || !pack) return;
-    const parts = pickWeaponParts(pack.parts);
+    const parts = pack.library.later ? null : pickWeaponParts(pack.parts);
     if (!parts) {
       void notify({
         title: t`Could not add a weapon`,
@@ -1577,14 +1595,18 @@ function Builder({ id }: { id: string | undefined }) {
   }
 
   /**
-   * Whether a module holding pieces lifted from a game has to stay out of this
-   * unit, saying why when it does. See `liftedModuleRefusal`.
+   * Whether a module has to stay out of this unit, saying why when it does: it
+   * holds pieces lifted from a game, or it is made of another library's parts.
+   * See `liftedModuleRefusal` and `libraryRefusal`.
    */
-  function refuseLifted(
+  function refuseModule(
     module: LegoProject,
     title = t`Add compound part`,
   ): boolean {
-    const refused = draft ? liftedModuleRefusal(draft, module) : null;
+    const refused =
+      draft && pack
+        ? (liftedModuleRefusal(draft, module) ?? libraryRefusal(pack, module))
+        : null;
     if (refused) void notify({ title, body: refused, level: "warning" });
     return refused !== null;
   }
@@ -1875,7 +1897,7 @@ function Builder({ id }: { id: string | undefined }) {
     title = t`Swap compound part`,
   ) {
     setSwappingModule(false);
-    if (!draft || !pack || refuseLifted(module, title)) return;
+    if (!draft || !pack || refuseModule(module, title)) return;
     if (holdsMeshes(module)) {
       void takeInLifted(module, title).then((placed) => {
         const now = docRef.current.project;
@@ -2152,8 +2174,9 @@ function Builder({ id }: { id: string | undefined }) {
       return;
     }
 
-    const knownPartIds = new Set(pack.parts.map((part) => part.id));
-    const result = parseClipboardPiece(text, knownPartIds);
+    // The unit's own library, because a piece from another is refused below.
+    const known = new Set(pack.byId.keys());
+    const result = parseClipboardPiece(text, known);
     if (!result.ok) {
       void notify({
         title: t`Couldn't paste`,
@@ -2163,9 +2186,9 @@ function Builder({ id }: { id: string | undefined }) {
       return;
     }
     // Pasting is the other way pieces lifted from a game get into a unit, so it
-    // meets the same refusal as adding the module from the inventory.
+    // meets the same refusals as adding the module from the inventory.
     const pasted = pastedForUnit(result.piece, draft.id);
-    if (refuseLifted(pasted, t`Couldn't paste`)) return;
+    if (refuseModule(pasted, t`Couldn't paste`)) return;
     try {
       const raw = await pasteIntoUnit(
         draft.id,

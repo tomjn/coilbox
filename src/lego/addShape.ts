@@ -34,6 +34,23 @@ export function newShape(
 }
 
 /**
+ * A shape as the inventory shows it, before a unit gives it a colourway: in the
+ * library's first swatch.
+ */
+export function shapeOnShow(
+  info: ShapeKind,
+  pack: Pick<LoadedPack, "manifest">,
+): LegoShape {
+  const swatch = pack.manifest.swatches?.[0]?.id;
+  return {
+    kind: info.kind,
+    size: info.size,
+    ...(swatch ? { swatch } : {}),
+    ...(info.options ? { options: info.options } : {}),
+  };
+}
+
+/**
  * The project with a new shape of this kind added under `parentId`, at the
  * parent's origin unless given a `position` in the parent's axes, or null when
  * `newShape` is. A round shape landing at or under a wheel is turned to spin
