@@ -43,9 +43,12 @@ it("is there while the preview is, and goes with it", () => {
   hook.rerender({ ...props, heights: null });
   expect(line()).toBeUndefined();
   expect(render).toHaveBeenCalled();
+  hook.rerender(props);
+  expect(line()).toBeDefined();
   hook.rerender({ ...props, edges: [] });
   expect(line()).toBeUndefined();
   hook.rerender(props);
+  expect(line()).toBeDefined();
   hook.unmount();
   expect(line()).toBeUndefined();
 });

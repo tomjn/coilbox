@@ -160,46 +160,49 @@ function decksOf({ cells, held }: RampJob): number[][] {
 
 /** The line round a deck, as pieces of two places each. It goes across the cells that are half
  *  on it. */
-function edgeOf(
+export function edgeOf(
   deck: readonly number[],
   { across, down, ...cells }: DeckCells,
 ) {
   const { high, corner } = cells;
   const level = high[deck[0]];
+  /** The cells of the deck, and those that are half on it, which are added on the way. */
   const own = new Set(deck);
   const pieces: MapPoint[] = [];
   const add = (...places: [number, number][]) => {
     for (const [x, z] of places) pieces.push({ x: x * CELL, z: z * CELL });
   };
-  const halves = new Set<number>();
-  for (const cell of deck) {
+  for (const cell of own) {
     const [x, z] = [cell % across, Math.floor(cell / across)];
+    const half = corner[cell];
+    const [east, south] = half < 0 ? [0, 0] : CORNERS[half];
+    // From corner to corner, past the one that is on the deck.
+    if (half >= 0 && half % 2 === 0) add([x + 1, z], [x, z + 1]);
+    else if (half >= 0) add([x, z], [x + 1, z + 1]);
     for (const [toX, toZ] of [
       [1, 0],
       [0, 1],
       [-1, 0],
       [0, -1],
     ]) {
+      // Half a cell has two sides on the deck.
+      if (half >= 0 && toX !== east && toZ !== south) continue;
       const [nextX, nextZ] = [x + toX, z + toZ];
       const isOn = nextX >= 0 && nextZ >= 0 && nextX < across && nextZ < down;
       const next = isOn ? nextZ * across + nextX : -1;
-      if (own.has(next)) continue;
-      const [east, south] = CORNERS[corner[next]] ?? [0, 0];
-      // The half that is on it is on this side.
-      if (high[next] === level && (east === -toX || south === -toZ)) {
-        halves.add(next);
-        continue;
+      if (isOn && corner[next] < 0 && own.has(next)) continue;
+      if (isOn && corner[next] >= 0 && high[next] === level) {
+        const [nextEast, nextSouth] = CORNERS[corner[next]];
+        // The half that is on it is on this side.
+        if (nextEast === -toX || nextSouth === -toZ) {
+          own.add(next);
+          continue;
+        }
       }
       // Along that side of the cell.
       const [sideX, sideZ] = [x + Math.max(0, toX), z + Math.max(0, toZ)];
       add([sideX, sideZ], [sideX + Math.abs(toZ), sideZ + Math.abs(toX)]);
     }
-  }
-  for (const cell of halves) {
-    const [x, z] = [cell % across, Math.floor(cell / across)];
-    // From corner to corner, past the one that is on the deck.
-    if (corner[cell] % 2 === 0) add([x + 1, z], [x, z + 1]);
-    else add([x, z], [x + 1, z + 1]);
   }
   return pieces;
 }
