@@ -42,7 +42,7 @@ local function start(isHard, options)
 	options = options or {}
 	local size = options.size or 512
 	local last = size / 8
-	local world = { echoed = {}, calls = {}, units = {}, GG = options.GG or {} }
+	local world = { echoed = {}, calls = {}, reads = 0, units = {}, GG = options.GG or {} }
 	local now = ffi.new("float[?]", (last + 1) ^ 2)
 	local original = ffi.new("float[?]", (last + 1) ^ 2)
 	local function at(px, pz)
@@ -80,6 +80,7 @@ local function start(isHard, options)
 		end
 	end
 
+	local readNow = read(now)
 	local call
 	local function set(x, z, change)
 		assert(call, "only inside SetHeightMapFunc")
@@ -126,7 +127,10 @@ local function start(isHard, options)
 				local hard = isHard(math.floor(x / 16), math.floor(z / 16))
 				return ORDERS[options.order or "engine"](hard and HARD or 1)
 			end,
-			GetGroundHeight = read(now),
+			GetGroundHeight = function(x, z)
+				world.reads = world.reads + 1
+				return readNow(x, z)
+			end,
 			GetGroundOrigHeight = read(original),
 			SetHeightMap = function(x, z, height)
 				set(x, z, function()
@@ -160,7 +164,13 @@ local function start(isHard, options)
 				return world.units[id].facing or 0
 			end,
 			GetUnitPosition = function(id)
-				return world.units[id].x, 0, world.units[id].z
+				local unit = world.units[id]
+				if unit then
+					return unit.x, 0, unit.z
+				end
+			end,
+			GetUnitIsDead = function(id)
+				return world.units[id] and world.units[id].dead or false
 			end,
 		},
 	}
@@ -194,6 +204,17 @@ local function start(isHard, options)
 		for frame = 1, 30 do
 			world.gadget:GameFrame(frame)
 		end
+	end
+	--- Runs the gadget for some frames, and answers the most points it read in one and the most
+	--- changes it made in one.
+	function world.frames(count)
+		local reads, calls = 0, 0
+		for _ = 1, count do
+			world.reads, world.calls = 0, {}
+			world.gadget:GameFrame()
+			reads, calls = math.max(reads, world.reads), math.max(calls, #world.calls)
+		end
+		return reads, calls
 	end
 	return world
 end
@@ -360,6 +381,123 @@ do -- One second is enough for all of a map, a part of it in each frame.
 	end
 	check("points left after a second", left, 0)
 	check("the 81 blocks are shared out over 30 frames", most, 3)
+end
+
+-- A map of 16 by 16 has 4225 blocks, so one time round takes 14 frames, and
+-- 16 times take 212.
+local LARGE = { size = 8192 }
+local BUDGET = 320 * 16
+
+do -- The points of a frame do not grow with the map.
+	local world = start(everywhere, LARGE)
+	check("no frame reads more than its budget", world.frames(230) <= BUDGET, true)
+
+	-- 32 elmos are four points. It is seen however it lies to the blocks.
+	for shift = 0, 3 do
+		for pz = 500, 503 do
+			for px = 500, 503 do
+				world.dig(px + shift, pz + 3 - shift, -10)
+			end
+		end
+		world.frames(16)
+		local worst = 0
+		for pz = 500, 506 do
+			for px = 500, 506 do
+				worst = math.max(worst, world.off(px, pz))
+			end
+		end
+		check(("a change 32 wide goes back in one time round, moved by %d"):format(shift), worst, 0)
+	end
+end
+
+do -- One point alone is found when all points have been read.
+	local world = start(everywhere, LARGE)
+	-- The start that comes last.
+	world.dig(512, 515, -10)
+	world.frames(190)
+	check("one point is not seen at first", world.off(512, 515), 10)
+	world.frames(30)
+	check("and goes back within the 16 times round", world.off(512, 515), 0)
+end
+
+do -- The little of a change that lies in the next block goes back with the rest.
+	local world = start(everywhere, LARGE)
+	for pz = 504, 511 do
+		for px = 504, 511 do
+			world.dig(px, pz, -10)
+		end
+	end
+	-- These come late in the starts of their blocks.
+	world.dig(512, 511, -10)
+	world.dig(511, 512, -10)
+	world.dig(512, 512, -10)
+	world.dig(512, 509, -10)
+	world.frames(16)
+	check("the point to the east", world.off(512, 511), 0)
+	check("the point to the south", world.off(511, 512), 0)
+	check("the point at the corner", world.off(512, 512), 0)
+end
+
+do -- A building on a large map.
+	local world = start(everywhere, LARGE)
+	local function level()
+		for pz = 160, 168 do
+			for px = 153, 167 do
+				world.set(px, pz, 50)
+			end
+		end
+	end
+	-- After 60 frames the blocks that come next are far to the south of it.
+	world.frames(60)
+	world.units[1] = { def = FACTORY, x = 1280, z = 1312 }
+	level()
+	world.gadget:UnitFinished(1, FACTORY)
+	world.frames(1)
+	check("round a finished building it goes back in the next frame", world.off(153, 164), 0)
+	check("under it the ground stays level", world.height(160, 164), 50)
+	world.gadget:UnitFinished(1, TANK)
+	world.frames(1)
+	check("a unit that can move has nothing checked", #world.calls, 0)
+
+	check("a building does not raise what a frame reads", world.frames(230) <= BUDGET, true)
+	check("under it the ground is still level", world.height(160, 164), 50)
+	world.dig(160, 164, -5)
+	world.frames(230)
+	check("and may change again", world.height(160, 164), 45)
+
+	-- A dying unit is still there while its death is played.
+	world.units[1].dead = true
+	world.gadget:UnitDestroyed(1, FACTORY)
+	world.frames(1)
+	check("when it dies the ground goes back in the next frame", world.off(160, 164), 0)
+	check("and at its corner", world.off(154, 161), 0)
+
+	-- Lua can move a building with no word to the gadget.
+	world.units[1] = { def = FACTORY, x = 1280, z = 1312 }
+	level()
+	world.frames(230)
+	check("a new building holds the ground", world.height(160, 164), 50)
+	world.units[1].x = 4096
+	world.frames(16)
+	check("ground that a building was moved away from goes back", world.off(160, 164), 0)
+end
+
+do -- Many changes at once are shared out.
+	local world = start(everywhere, LARGE)
+	for n = 1, 40 do
+		for pz = 0, 7 do
+			for px = 0, 7 do
+				world.dig(n * 16 + 4 + px, 500 + pz, -10)
+			end
+		end
+	end
+	local _, calls = world.frames(30)
+	check("the most changes in a frame", calls, 10)
+	local worst = 0
+	for n = 1, 40 do
+		worst = math.max(worst, world.off(n * 16 + 7, 503))
+	end
+	check("and all go back", worst, 0)
 end
 
 do -- What is read at the edge of the map is part the point before it.
