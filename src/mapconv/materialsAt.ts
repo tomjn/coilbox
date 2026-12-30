@@ -16,15 +16,20 @@ import {
   type AutoGround,
   type MapPatch,
   type MapPoint,
+  type Material,
   OWN_GROUND,
   RULES,
 } from "./mapDoc";
 import { fadeShare } from "./patchArt";
 import type { Heights } from "./playability";
+import { roughShore, roughSlope } from "./roughGround";
 import { shoreNear, smooth } from "./shore";
 import { heightOn } from "./strokeHeights";
 import { NO_TILE, type SquareOwners, TILE_GRID } from "./tileGround";
 import { turnOf } from "./tileTurn";
+
+/** What says how the edge of a material goes in and out. */
+export type RoughEdge = Pick<Material, "id" | "rough" | "gaps">;
 
 /** What the ground of a map is made of. */
 export interface GroundParts {
@@ -33,6 +38,8 @@ export interface GroundParts {
   cover?: string;
   /** Those of `workingRules`. */
   rules?: AutoGround;
+  /** The materials whose edges `roughGround.ts` breaks. */
+  rough?: readonly RoughEdge[];
   /** Where those are kept off. */
   rulesOff: Painted["squares"];
   /** Which terrain tile is where, or null without any. */
@@ -73,11 +80,21 @@ const BESIDE = 8;
 export function ruleAmounts(
   { slopes, shore }: Pick<AutoGround, "slopes" | "shore">,
   { near, height, angle }: { near: number; height: number; angle: number },
+  /** The place, and the materials whose edges are broken. */
+  { x, z, rough }: { x: number; z: number; rough: readonly RoughEdge[] } = {
+    ...{ x: 0, z: 0, rough: [] },
+  },
 ): [number, number, number] {
+  const cliff = rough.find(({ id }) => id === slopes.material);
+  const beach = rough.find(({ id }) => id === shore.material);
+  const gaps = beach?.gaps ?? (beach?.rough ? 0 : undefined);
   return [
-    smooth(slopes.from, slopes.to, angle),
-    near *
-      (1 - smooth(shore.height * 0.75, shore.height, height)) *
+    cliff?.rough
+      ? roughSlope(slopes, angle, x, z)
+      : smooth(slopes.from, slopes.to, angle),
+    (gaps !== undefined && near > 0
+      ? roughShore({ near, height, top: shore.height }, gaps, x, z)
+      : near * (1 - smooth(shore.height * 0.75, shore.height, height))) *
       (1 - smooth(shore.steepest - 5, shore.steepest, angle)),
     smooth(0, 4, -height),
   ];
@@ -137,10 +154,14 @@ export function shareOf(
     const south = heightAt(x, z + BESIDE) - heightAt(x, z - BESIDE);
     const rise = Math.hypot(east, south) / (2 * BESIDE);
     const [column, row] = valueAt(x, z, across, down);
-    const amounts = ruleAmounts(rules, {
-      near: near ? near[row * across + column] / 255 : 0,
-      ...{ height, angle: (Math.atan(rise) * 180) / Math.PI },
-    });
+    const amounts = ruleAmounts(
+      rules,
+      {
+        near: near ? near[row * across + column] / 255 : 0,
+        ...{ height, angle: (Math.atan(rise) * 180) / Math.PI },
+      },
+      { ...{ x, z }, rough: ground.rough ?? [] },
+    );
     const off = squareAt(rulesOff, valueAt(x, z, across, down));
     let share = under;
     for (const { n, share: own } of laid) {

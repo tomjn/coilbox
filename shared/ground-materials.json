@@ -398,5 +398,43 @@
         "places": [[250, 250, false]]
       }
     ]
+  },
+  "roughNoise": {
+    "about": "The noise that rough materials and tones go by (#7483), by `src/mapconv/roughGround.ts` and `rough.rs`. Each of `cases` is [x, z, side, seed, noise], with the place and the side of its shapes in elmos.",
+    "cases": [
+      [0.5, 0.5, 37, 12, 0.914557744],
+      [100.5, 2000.5, 83, 13, 0.931390839],
+      [8191.5, 4096.5, 310, 11, 0.401481275],
+      [16383.5, 16383.5, 9, 19, 0.630061598],
+      [740.5, 111.5, 640, 31, 0.938791384],
+      [48, 96, 48, 33, 0.098759111]
+    ]
+  },
+  "roughSlope": {
+    "about": "How much there is of a slope of a rough material. Each of `cases` is [from, to, angle, x, z, amount], with the angles in degrees and the place in elmos.",
+    "cases": [
+      [30, 40, 28, 100.5, 2000.5, 0],
+      [30, 40, 34, 740.5, 111.5, 0.420458983],
+      [30, 40, 37, 8191.5, 4096.5, 0.746420379],
+      [30, 40, 44, 48, 96, 1],
+      [20, 20, 20, 300.5, 700.5, 0],
+      [20, 20, 23, 5000.5, 90.5, 1],
+      [0, 60, 31, 16383.5, 16383.5, 0.575670231]
+    ]
+  },
+  "roughShore": {
+    "about": "How much there is of a shore of a rough material, or of one with gaps. Each of `cases` is [near, height, top, gaps, x, z, amount], with the heights and the place in elmos.",
+    "cases": [
+      [1, 3, 16, 0, 100.5, 2000.5, 0.455337959],
+      [1, 6, 16, 0, 740.5, 111.5, 0],
+      [0.6, 2, 16, 0, 8191.5, 4096.5, 0.180912771],
+      [1, 1, 16, 0.4, 48, 96, 0.777968205],
+      [1, 2, 16, 0.4, 3000.5, 1200.5, 0.907261457],
+      [0.8, 1, 16, 0.4, 5000.5, 90.5, 0.8],
+      [1, 0.5, 40, 0.9, 16383.5, 16383.5, 0],
+      [1, 0, 0, 0, 300.5, 700.5, 1],
+      [1, 1, 0, 0, 300.5, 700.5, 0],
+      [0, 1, 16, 0, 48, 96, 0]
+    ]
   }
 }

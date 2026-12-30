@@ -53,6 +53,7 @@ mod placer;
 mod project;
 mod project_files;
 mod resize;
+mod rough;
 mod sea_floor;
 mod shine;
 mod sidecar;
@@ -1441,6 +1442,11 @@ fn bare_heights(
     Ok(Some(MapHeights::new(words, range, size)))
 }
 
+/// How many squares of the ground `mapcompile` compares each one with on a map with tones, in
+/// place of its own 64. Tones make nearly every square one of its own. On the ground of each look
+/// the `.smt` has the same size at 64, at 8 and at 1.
+const TONED_COUNT: i64 = 8;
+
 /// Writes the files of `made` and answers the options that name them. `mapcompile`
 /// runs in `cwd`, so a relative path starts there.
 fn prepare(
@@ -1527,7 +1533,7 @@ fn prepare(
     let (mut opts, tiled) = tile_ground::apply(opts, tiles.as_ref(), size, cwd, cancel)?;
     // Only heights that something goes by are read.
     let patches_go_by = patches.as_ref().is_some_and(|patches| {
-        patches.have_heights() || patches.paint.is_some() || patches.follows_walls()
+        patches.have_heights() || patches.paint.is_some() || patches.goes_by_heights()
     });
     let under = match tiled {
         Some(tiled) => Some(tiled),
@@ -1616,8 +1622,12 @@ fn prepare(
         // Where it cannot be written, an old picture stays and nothing is wrong with the map.
         let _ = old_ground::note_marked(folder);
     }
-    let (opts, drawn) = ground_pass::apply(opts, &layers, folder, prints, cwd, cancel)?;
+    let toned = materials.as_ref().is_some_and(|all| all.has_tones());
+    let (mut opts, drawn) = ground_pass::apply(opts, &layers, folder, prints, cwd, cancel)?;
     drop(layers);
+    if toned && tiles.is_none() && opts.th == Some(0.0) {
+        opts.ccount = opts.ccount.or(Some(TONED_COUNT));
+    }
     let over = shine::Over {
         tiles: tiles.as_ref(),
         patches: patches.as_ref(),
@@ -1994,9 +2004,10 @@ async fn mc_ground_textures<R: Runtime>(
 /// `mc_ground_weights` makes the splat distribution and detail normal map
 /// `mc_write_splats` would, from the heightmap picture, for the 3D preview. `tiles` are
 /// those that the picture was made with, and `materials`, `painted` and `landforms` are as it
-/// takes them.
+/// takes them. `textures` are the author's choices of the four, for the ones that are not coilbox's.
 /// Returns `{ distribution, detailNormals }` as `data:` URLs.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 async fn mc_ground_weights(
     heightmap: String,
     min_height: f64,
@@ -2005,6 +2016,7 @@ async fn mc_ground_weights(
     materials: Option<material_ground::GroundMaterials>,
     painted: Option<splat::Painted>,
     landforms: Option<Vec<landforms::Landform>>,
+    textures: [splat::Source; 4],
 ) -> CliResult {
     let result = tauri::async_runtime::spawn_blocking(move || {
         let map = splat::picture_heights(Path::new(&heightmap), min_height, max_height)?;
@@ -2017,8 +2029,11 @@ async fn mc_ground_weights(
             painted: painted.as_ref(),
             landforms: landforms.as_deref().unwrap_or_default(),
         };
-        let distribution = splat::distribution(&map, over)?;
-        let normals = splat::detail_normals(&map, &distribution, splat::detail_density(&map));
+        let mut distribution = splat::distribution(&map, over)?;
+        let rocks = splat::rocks(textures);
+        let per = splat::detail_density(&map);
+        let normals = splat::detail_normals(&map, &distribution, per, rocks);
+        splat::thin_on_steep(&mut distribution, &map, rocks);
         Ok::<_, String>(json!({
             "detailNormals": preview_url(normals)?,
             "distribution": preview_url(distribution)?,

@@ -692,7 +692,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Ground detail chooses the small detail textures repeated over the ground up close, each with a tile size and strength. You can also bring your own detail distribution, normal map and specular map. Write ground detail turns them into the DDS files the engine reads. A terrain tile can carry its own distribution, which is then used where the tile shows, unless you brought one of your own.
 - Source maps is the type map, vegetation map, shine map and features file. A shine map says where the ground shines like metal: white shines most and black does not shine. Compile makes `maps/coilbox_shine.dds` from it and the ground picture, so bright plates shine more than rust and dark seams. A terrain tile on top shines only if its world is Metal and it is above the water. Such tiles shine with no shine map too, after [Match map](#match-map). A patch does not shine, and takes away the shine of the ground under it. A material on top shines only if it is Metal, Ribbed metal or one of your own with `"shine": true` in `coilbox-map.json`. If you clear the field, the shine that this map gave goes, and that of the materials stays. The 3D view does not show it.
 - Output is the output folder and the output name, which is the file name of the `.smf` and `.smt`. Another output folder changes only where the map is written. What you placed stays in the project's own folder, and Mapping projects opens the project with the folder you chose. If that folder has no `mapinfo.lua`, coilbox starts the new one from the one it wrote last, or from the project's own. Files that you added under Files stay in the old folder. If the folder belongs to another project too, or is not there, the panel says so. Coilbox does not compile into a chosen folder that is missing.
-- Compression tuning is the compression type, Threshold, Compare count and Blur the texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a decompiled map and on one with terrain tiles, a mark on the ground, patches, a painted sea floor, a cover from Materials, a rule of Automatic ground, paint, or a ramp or path with a material. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
+- Compression tuning is the compression type, Threshold, Compare count and Blur the texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a decompiled map and on one with terrain tiles, a mark on the ground, patches, a painted sea floor, a cover from Materials, a rule of Automatic ground, paint, or a ramp or path with a material. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in. Compare count is how many squares before it the compiler compares each one with. An empty field means 64. It means 8 where the cover or the material of a rule that is on has tones, because hardly two squares of such ground are alike. That is so only with a threshold of 0 and no terrain tiles. Tones that are only in paint, or on a ramp or a path, do not count.
 
 Select the question mark beside a field to read what it does. Many also have Learn more, which opens the matching page of the Spring mapping wiki, and name the option that the compiler has for the field.
 
@@ -812,7 +812,7 @@ A look sets the ground, the sky, the fog, the sun and the water of the map in on
 | Plain | None | Rock | Sand | Sea bed | Your own |
 | Temperate | Grass | Rock | Soil | Sea bed | Blue sky and blue water |
 | Desert | Sand | Rock | Sand | Sea bed | Pale sky, a low warm sun and green water |
-| Snow | Snow | Rock | Rock | Sea bed | Cold light and dark water |
+| Snow | Snow | Rock | Soil | Sea bed | Cold light and dark water |
 | Metal | Metal | Ribbed metal | Metal | Ribbed metal | Nearly black sky and dark water |
 
 You can change any part afterwards in its own section: [Materials](#materials), [Automatic ground](#automatic-ground), Sky and light, and Water. No look is marked as chosen once the map differs from it.
@@ -825,6 +825,9 @@ You can change any part afterwards in its own section: [Materials](#materials), 
 - The Metal look has stars, in the picture `maps/metal_space.dds`. Picking the look does not write it yet. Compile writes the picture, and Write mapinfo.lua writes the setting that names it. The 3D view shows the stars after both. The look also has a fine grain of steel, which you see close up. Compile writes it to `maps/metal_detail.png` and names it as the map's detail texture, unless you have one of your own. While the map has what Write ground detail makes, the engine does not draw the grain. After you pick another look, the next Compile takes the picture away and the next Write mapinfo.lua takes out the setting. Write sky is not there for this look, because it has its sky already.
 - A look and a World in Sky and light set the same sky, fog and water, so the one you pick last counts. A World leaves the ground of a look alone.
 - A map made with an earlier coilbox has the old Metal, which was one small pattern. Its Metal and Ribbed metal do not shine in a game. Pick the Metal look to get the plates and the shine of today, also where you painted Metal. The angle and the ground detail that you set stay, and so does how large you made the plates. Rock was the first ground detail of Metal, so Rock becomes None.
+- A map made with an earlier coilbox keeps the Rock, Soil, Grass and Sand it has until you ask for those of today. See [Old rock and soil](#old-rock-and-soil).
+- Temperate has a lighter Rock than the others. Snow has a pale Soil like frozen gravel, and its shore has gaps where snow reaches the water. Plain has a narrower and uneven sand shore. If you pick another look, coilbox's materials change to suit that one.
+- A new Blank map with the Plain look starts with a neutral sky and fog under Sky and light. They are yours to change, and a map you already have does not get them.
 - The water of a look does no damage, and there is no water past the edge of the map. The sea floor under it is your own ground, so Paint the sea floor is not there.
 
 ### Materials
@@ -832,6 +835,10 @@ You can change any part afterwards in its own section: [Materials](#materials), 
 A material is a small picture that repeats over the ground. Coilbox has nine: Grass, Dry grass, Soil, Sand, Rock, Snow, Sea bed, Metal and Ribbed metal. You can add pictures of your own.
 
 Metal is the deck of a ship: large plates and small panels, channels with pipes and gratings between them, and hatches, vents and ribs. Patches of rust run on over several plates. It does not repeat, however large the map is. Ribbed metal is darker, with long ribbed panels, and suits slopes. On a flat wall that faces between the four directions, such as north east, its panels turn by 45 degrees to follow the wall. On round hills they do not turn. In a game both shine where the sun is mirrored in them, and rust and seams shine less. They do not shine under water, and the 3D view does not show it. Compile writes the shine to `maps/coilbox_shine.dds`. Neither wears under [Weather](#weather). [Decks](#decks) gives them flat levels and straight slopes.
+
+Rock and Soil follow the shape of the land. On ground steeper than about 45 degrees their picture is laid on from the side, so it is not pulled into strips. Layers of stone run along a slope at a height, with ledges and breaks. On level ground you see only the picture. Compile gives the detail normals the same layers.
+
+Grass and Sand change their tone over the map, in patches a few hundred elmos wide. High ground is lighter and low ground is darker. Slopes that are too gentle for rock look bare. Each square of such ground is different, so a map that they cover takes longer to compile and to pack, and its `.smt` is as large as that of a map with a painted ground picture.
 
 To cover the ground with one:
 
@@ -850,17 +857,40 @@ Shore has grains with small pebbles spread evenly between them, which suit a bea
 
 The Ground detail is grass, sand or snow. Coilbox picks it by the colour of the material that covers the map, or of your ground picture without one.
 
-The first picture always starts at the north west corner of the map. If you add ground at the west or the north side, the pattern moves on your old ground.
+The first picture always starts at the north west corner of the map. If you add ground at the west or the north side, the pattern moves on your old ground. So do the layers of Rock and the tones of Grass and Sand.
 
 Add material takes a PNG, BMP, TGA, JPEG or TIFF. It works best with a picture made to repeat, because the edges of any other one show as lines. A picture with more pixels than the map's ground picture is refused. Remove takes one that you added out of the list. If it covers the map, is painted on it or is that of a ramp or path, coilbox asks which material goes in its place.
 
-Coilbox keeps a copy of each material that you use, add or change in `.materials/` in the project folder, which is not part of the map's package. So you can move the project to another computer, and a later coilbox with another Sand does not change your map. An old Metal that is on the map stays until you pick the Metal look. If it is not on the map, choosing Metal brings the one of today. A copy that you no longer use stays until you next open the project, so that undo works. If a copy that shows on the map cannot be read, the problems list names it and Compile stops.
+Coilbox keeps a copy of each material that you use, add or change in `.materials/` in the project folder, which is not part of the map's package. So you can move the project to another computer, and a later coilbox with another Sand does not change your map. An old Metal, Rock, Soil, Grass or Sand that is on the map stays until you pick a look that has it. If it is not on the map, choosing it brings the one of today. A copy that you no longer use stays until you next open the project, so that undo works. If a copy that shows on the map cannot be read, the problems list names it and Compile stops.
 
 The picture of a material can also be a grid of 16 by 16 cells, which has `"cells": 16` in `coilbox-map.json`. The map then shows one of the 256 cells at each place, so that the ground does not repeat. A row of the picture is a state, which says which corners of the cell are rusty, and the 16 cells of a row are its designs. Counted from 0, design 0 is a channel with pipes from west to east, 1 is a walkway of grating from north to south, and 2 is where they cross. Designs 3 and 4 are the west and the east half of one long plate. Designs 5 to 8 are the quarters of one large plate: north west, north east, south west and south east. Each of 9 to 15 stands alone, and no two of the same of 13 to 15 lie side by side. The picture has to be square, with sides that divide by 16, and only one material on a map can have cells. If one cannot be used, the 3D view repeats its whole picture, the problems list says why and Compile stops. Of coilbox's own, Metal has cells.
 
 `"shine": true` in `coilbox-map.json` makes a material shine, also one of your own. `"shine": false` keeps Metal or Ribbed metal dull, also after you pick the Metal look.
 
+Three more settings in `coilbox-map.json` say how a material lies. You can use them for your own materials too:
+
+- `"rough": true` makes it follow the land as Rock and Soil do.
+- `"tones"` is three lists of red, green and blue, such as `[[0.9, 0.9, 0.8], [1.1, 1.1, 1.1], [0.7, 0.7, 0.6]]`. The colour of the picture is multiplied by them: the first on low ground, the second on high ground and the third on bare slopes. Each number is above 0, and 1 changes nothing.
+- `"gaps"` is from 0 to 1 and says about how much of a shore made of it is missing. With 0 the shore only gets an uneven edge.
+
+A look leaves the tones and gaps that you changed as they are.
+
 Compile writes the covered ground to `coilbox-ground.png`.
+
+#### Old rock and soil
+
+A map made with coilbox 1.43.0 or earlier has a Rock and a Soil with a dark line round every stone. Nothing changes on such a map until you ask for it. To get the ones of today:
+
+1. Open Look in the panel.
+2. Pick a look that has the material. All looks but Metal have Rock. Temperate and Snow have Soil.
+
+The new pictures then show wherever the old ones did, also where you painted them. The tile size, the angle and the ground detail that you set stay.
+
+The first look you pick also sets the cover, the materials of [Automatic ground](#automatic-ground) and, but for Plain, the sky and the water. If you want only the new Rock, pick Plain and then choose your own cover and your own materials for the rules again. Undo takes all of it back.
+
+Grass and Sand from before stay plain in the same way, and get their tones when you pick a look that has them.
+
+The ground detail called Rock and Pebbles is new too, and no copy of it is in the project. So a map from before gets it the next time you select Write ground detail. Rock has grit in place of stones with a line round them, and there is less of it on steep ground, where it was pulled into streaks. Pebbles has earth with stones that lie apart. This also counts for maps with no look and for imported ones.
 
 ### Automatic ground
 
@@ -884,6 +914,8 @@ Shore has four numbers:
 - On land and Into the water are how far it reaches from the waterline along the ground, in elmos. It fades out over the second half of that. Both are 64 at first.
 - Greatest height is how far above the water it goes, in elmos. It is 16 at first.
 - Steepest ground is the angle where it stops. It is 32 at first, so a cliff at the sea has no sand.
+
+With Rock or Soil on Slopes, the edge goes in and out by some degrees round these angles, and what lies above the cliff lies on some of its ledges too. A shore of Rock or Soil has an uneven edge as well, and is never higher or wider than these numbers say.
 
 Sea bed fades in from the waterline and covers the ground fully from 4 elmos deep. It is off while Paint the sea floor is on, under Sky and light, because that covers the same ground. The section also says when the map has no ground under water.
 

@@ -32,6 +32,10 @@ export interface StageMaterials {
   cells: number | null;
   /** The layer of the one that is turned on slanted walls, or null for none. */
   walls: number | null;
+  /** For each layer whether its material is rough, its tones, which are 0 for one without, and
+   *  the gaps in a shore of it, which are -1 for one with a smooth edge. Null where no material
+   *  has any of these. */
+  laid: { rough: number[]; tones: number[]; gaps: number[] } | null;
   /** The one that covers the author's ground, or null for none. */
   cover: { layer: number; lie: THREE.Matrix2 } | null;
   /** How much paint there is, and what the rules read. Null with neither. */
@@ -60,6 +64,29 @@ export interface MaterialStage {
   setMaterials: (materials: StageMaterials | null) => void;
   /** Have the water mirror the ground as it is now. */
   reflect: () => void;
+}
+
+function laidOf(
+  list: ShownMaterials["list"],
+  layerOf: (n: number) => number,
+  count: number,
+): StageMaterials["laid"] {
+  if (
+    !list.some(({ rough, tones, gaps }) => rough || tones || gaps !== undefined)
+  )
+    return null;
+  const laid = {
+    rough: new Array<number>(count).fill(0),
+    tones: new Array<number>(count * 9).fill(0),
+    gaps: new Array<number>(count).fill(-1),
+  };
+  for (const [n, { rough, tones, gaps }] of list.entries()) {
+    if (rough) laid.rough[layerOf(n)] = 1;
+    laid.gaps[layerOf(n)] = gaps ?? (rough ? 0 : -1);
+    for (const [at, part] of (tones ?? []).flat().entries())
+      laid.tones[layerOf(n) * 9 + at] = part;
+  }
+  return laid;
 }
 
 /** A picture in one colour. */
@@ -218,6 +245,7 @@ export function useMaterialLayer(
       map: made.map,
       cells: celled < 0 ? null : list.length - 1,
       walls: turned < 0 ? null : layerOf(turned),
+      laid: laidOf(list, layerOf, made.map.image.depth),
       cover: cover < 0 ? null : { layer: layerOf(cover), lie: lieOf(cover) },
       amounts: paint?.texture ?? null,
       paint:

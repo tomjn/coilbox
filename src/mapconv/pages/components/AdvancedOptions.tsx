@@ -526,9 +526,11 @@ export function CompressionOptions({
   onChange,
   disabled,
   keepsSquares,
-}: Props & { keepsSquares: boolean }) {
+  hasTones,
+}: Props & { keepsSquares: boolean; hasTones: boolean }) {
   const { t } = useLingui();
   // What Compile uses for an empty field.
+  const count = hasTones && !Number(value.th) ? "8" : "64";
   const threshold = keepsSquares ? "0" : "0.8";
   const set = (p: Partial<AdvancedCompileOpts>) => onChange({ ...value, ...p });
   return (
@@ -564,7 +566,7 @@ export function CompressionOptions({
             value={value.ccount}
             onChange={(e) => set({ ccount: e.target.value })}
             disabled={disabled}
-            placeholder="64"
+            placeholder={count}
           />
         </Field>
       </div>

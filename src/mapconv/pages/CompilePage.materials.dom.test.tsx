@@ -29,6 +29,7 @@ import {
 } from "vitest";
 import type { MapAppearance } from "../bindings";
 import type { MapDoc, Material } from "../mapDoc";
+import { builtInMaterial } from "../materialEdits";
 import type { ShownMaterials } from "../materialLayers";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
@@ -157,10 +158,7 @@ const CLAY: Material = {
   ...{ id: "clay", name: "Red clay", picture: ".materials/clay.png" },
   ...{ tileSize: 256, angle: 30, detail: "ground" },
 };
-const SAND: Material = {
-  ...{ id: "sand", builtIn: "sand", picture: ".materials/sand.png" },
-  ...{ tileSize: 512, angle: 0, detail: "shore" },
-};
+const SAND = builtInMaterial("sand", ".materials/sand.png");
 const docWith = (materials: object) => ({ version: 1, materials });
 
 configure({ asyncUtilTimeout: 4000 });
@@ -280,7 +278,9 @@ describe("Cover the whole map", () => {
     await waitFor(() => expect(saved()?.cover).toBe("sand"));
     expect(m.view.materials).toBe(before);
     await act(async () => come());
-    expect(m.view.materials?.list).toEqual([{ tileSize: 512, angle: 0 }]);
+    expect(m.view.materials?.list).toEqual([
+      { tileSize: 512, angle: 0, tones: SAND.tones },
+    ]);
   });
 
   it("says why a copy cannot be made, and changes nothing", async () => {
@@ -362,6 +362,22 @@ describe("a Metal from before", () => {
     expect(section().getAllByRole("button", { name: "Metal" })).toHaveLength(1);
     choose("Cover the whole map", "Metal");
     await waitFor(() => expect(metals()).toEqual([{ ...TODAY, angle: 30 }]));
+  });
+});
+
+describe("a Rock from before", () => {
+  it("is shown in the list with the picture that the map has", async () => {
+    const before: Material = {
+      ...{ id: "rock", builtIn: "rock", picture: ".materials/old.png" },
+      ...{ tileSize: 512, angle: 0, detail: "rock" },
+    };
+    m.read.mockImplementation(async (_: string, path: string) => ({
+      ...{ image: { src: path }, width: 512, height: 512 },
+    }));
+    m.doc = docWith({ list: [CLAY, before], cover: "rock" });
+    await setup();
+    const shown = () => row("Rock").querySelector("img")?.getAttribute("src");
+    await waitFor(() => expect(shown()).toBe(before.picture));
   });
 });
 
@@ -604,7 +620,7 @@ describe("Look", () => {
     await pick("Snow");
     await waitFor(() => expect(doc().groundLook).toBe("snow"));
     expect(saved()?.cover).toBe("clay");
-    expect(doc().autoGround?.shore.material).toBe("rock");
+    expect(doc().autoGround?.shore.material).toBe("soil");
   });
 
   it("changes nothing where a material cannot be copied, and says why", async () => {

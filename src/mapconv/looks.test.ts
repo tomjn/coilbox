@@ -17,6 +17,7 @@ import {
 import {
   emptyMapDoc,
   type MapDoc,
+  type Material,
   parseMapDoc,
   RULES,
   serializeMapDoc,
@@ -37,6 +38,7 @@ import {
   coverWith,
   laidMaterials,
   MATERIAL_KINDS,
+  materialsOf,
 } from "./materialEdits";
 import { seaFloorOf } from "./seaFloor";
 import {
@@ -152,6 +154,61 @@ describe("the ground of a Look", () => {
     expect(coverOf(give(covered, "metal"))?.id).toBe("grass");
     // A Look with no metal in it leaves what is painted.
     expect(metalIn(give(painted(former), "desert"))).toEqual([former]);
+  });
+
+  /** One of coilbox's own as it was in 1.43.0. */
+  const old = (kind: "rock" | "soil") => {
+    const { rough: _, tones: __, ...rest } = own(kind);
+    return { ...rest, picture: ".materials/old.png" } as Material;
+  };
+  const listed = (doc: MapDoc, id: string) =>
+    doc.materials?.list.find((one) => one.id === id);
+
+  it("brings the Rock of today to a map from before, which has not got the Look till then", () => {
+    const start = blank();
+    const list = (start.materials?.list ?? []).map((one) =>
+      one.id === "rock" ? old("rock") : one,
+    );
+    const doc = { ...start, materials: { list } };
+    const page = {
+      draft: defaultMapinfoDraft,
+      ...{ ground: undefined, file: { form: null, settings: [] } },
+    };
+    expect(shownLook(start, page)).toBe(PLAIN);
+    expect(shownLook(doc, page)).toBeUndefined();
+    expect(listed(give(doc, "plain"), "rock")).toEqual(own("rock"));
+  });
+
+  it("keeps a rock shore that the author chose on Snow", () => {
+    const snow = changeRule(give(blank(), "snow"), "shore", {}, own("rock"));
+    expect(give(snow, "snow").autoGround?.shore.material).toBe("rock");
+  });
+
+  it("keeps a rock that the author made not rough, through two looks", () => {
+    const start = give(blank(), "plain");
+    const smooth = materialsOf(start).map((one) =>
+      one.id === "rock" ? { ...one, rough: false } : one,
+    );
+    const mine = { ...start, materials: { list: smooth } };
+    const given = give(mine, "temperate", "snow");
+    expect(listed(given, "rock")?.rough).toBe(false);
+  });
+
+  it("lays a material as the Look has it, and as another has it after that", () => {
+    const snow = give(blank(), "snow");
+    expect(listed(snow, "soil")?.gaps).toBeGreaterThan(0);
+    expect(listed(snow, "soil")?.tones).toBeDefined();
+    expect(listed(give(snow, "temperate"), "soil")).toEqual(own("soil"));
+    expect(listed(give(snow, "temperate"), "rock")?.tones).toBeDefined();
+    expect(listed(give(snow, "temperate", "snow"), "rock")).toEqual(
+      own("rock"),
+    );
+    // What the author wrote in the file stays.
+    const list = (snow.materials?.list ?? []).map((one) =>
+      one.id === "soil" ? { ...one, gaps: 0.9 } : one,
+    );
+    const mine = { ...snow, materials: { ...snow.materials, list } };
+    expect(listed(give(mine, "temperate"), "soil")?.gaps).toBe(0.9);
   });
 
   it("leaves everything else as it is", () => {
@@ -284,6 +341,8 @@ describe("the sky of a Look", () => {
     expect(sun).toEqual(["-0.5265", "0.5736", "0.6275"]);
     const desert = step(metal, sky("desert"), forgets);
     expect(other(desert.draft, "atmosphere.skybox")).toBeNull();
+    expect(other(desert.draft, "water.reflectiondistortion")).toBe("0.3");
+    expect(other(metal.draft, "water.reflectiondistortion")).toBeNull();
     const again = step(desert, sky("metal"), forgets);
     expect(again.draft).toEqual(metal.draft);
     const prime = step(metal, world("metal"), forgets);

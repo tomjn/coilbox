@@ -42,7 +42,7 @@ export const LOOK_SKIES = {
   "coilbox temperate": {
     skyColor: "#3f7fc4",
     fogColor: "#a4c4de",
-    fogStart: "0.3",
+    fogStart: "0.5",
     fogEnd: "1",
     cloudColor: "#e2e7ea",
     cloudDensity: "0.45",
@@ -62,7 +62,7 @@ export const LOOK_SKIES = {
   "coilbox desert": {
     skyColor: "#6fa6cf",
     fogColor: "#e6cfa6",
-    fogStart: "0.2",
+    fogStart: "0.55",
     fogEnd: "1",
     cloudColor: "#f3e3c8",
     cloudDensity: "0.15",
@@ -81,9 +81,9 @@ export const LOOK_SKIES = {
   },
   "coilbox snow": {
     skyColor: "#6f9ac8",
-    fogColor: "#bccfe2",
-    fogStart: "0.1",
-    fogEnd: "0.9",
+    fogColor: "#9eb5d1",
+    fogStart: "0.5",
+    fogEnd: "1",
     cloudColor: "#eef3f8",
     cloudDensity: "0.6",
     sunColor: "#e8f0ff",
@@ -122,6 +122,18 @@ export const LOOK_SKIES = {
     ...SAFE_WATER,
   },
 } satisfies Record<string, LookSky>;
+
+/** The sky and fog that a new Blank map starts with where its Look has none, in place of the
+ *  engine's own, which are violet and hide the map from above (issue #7485). They are the
+ *  author's from then on, so no other map gets them. */
+export const PLAIN_SKY: Partial<LookSky> = {
+  skyColor: "#5f7894",
+  fogColor: "#b3c0ca",
+  fogStart: "0.5",
+  fogEnd: "1",
+  cloudColor: "#e4e6e8",
+  cloudDensity: "0.5",
+};
 
 export type LookPlanet = keyof typeof LOOK_SKIES;
 

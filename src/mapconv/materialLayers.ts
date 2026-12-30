@@ -13,7 +13,10 @@ export interface ShownMaterials {
   /** One for each of `list`. Another list where any of them is another picture. */
   pictures: readonly ReadPicture[];
   /** At most one of them has `cells`, which its picture can be cut into. */
-  list: readonly (Pick<Material, "tileSize" | "angle" | "cells"> & {
+  list: readonly (Pick<
+    Material,
+    "tileSize" | "angle" | "cells" | "rough" | "tones" | "gaps"
+  > & {
     /** Whether it is turned on slanted walls. At most one of them is. */
     turns?: true;
   })[];

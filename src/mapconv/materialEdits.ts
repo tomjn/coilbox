@@ -48,6 +48,76 @@ const BUILT_IN: Record<MaterialKind, Detail> = {
   metal: "none",
   metalRibs: "none",
 };
+/** What some of them have since issues #7483 and #7484. */
+const LAID: Partial<Record<string, Pick<Material, "rough" | "tones">>> = {
+  rock: { rough: true },
+  soil: { rough: true },
+  grass: {
+    tones: [
+      [1.15, 1.2, 1.1],
+      [1.75, 1.5, 1.5],
+      [2, 1.2, 1.75],
+    ],
+  },
+  sand: {
+    tones: [
+      [0.89, 0.875, 0.85],
+      [1.05, 1.05, 1.065],
+      [0.72, 0.68, 0.64],
+    ],
+  },
+};
+type Lay = Pick<Material, "tones" | "gaps">;
+/** What a Look changes about coilbox's own materials, by its id and theirs. */
+const LOOK_LAYS: Record<string, Partial<Record<string, Lay>>> = {
+  // A narrower shore than the even one.
+  plain: { sand: { ...LAID.sand, gaps: 0 } },
+  // The same stone is dark as a cliff between so much green.
+  temperate: {
+    rock: {
+      tones: [
+        [1.3, 1.3, 1.28],
+        [1.3, 1.3, 1.28],
+        [1.3, 1.3, 1.28],
+      ],
+    },
+  },
+  // Frozen gravel, with snow down to the water in places.
+  snow: {
+    soil: {
+      tones: [
+        [1.55, 1.95, 2.6],
+        [1.85, 2.25, 2.9],
+        [1.6, 2, 2.6],
+      ],
+      gaps: 0.4,
+    },
+  },
+};
+const isLaidAs = ({ tones, gaps }: Lay, lay: Lay = {}) =>
+  String(tones) === String(lay.tones) && gaps === lay.gaps;
+/** Whether its tones and its gaps are coilbox's, of one Look or another, and not the author's. */
+const isLaidByUs = (material: Material) =>
+  [LAID, ...Object.values(LOOK_LAYS)].some((lays) =>
+    isLaidAs(material, lays[material.id]),
+  );
+
+/** The document with coilbox's own materials as the Look with this id has them. Tones and gaps
+ *  that the author changed stay, and so do one from before and one that is not to be rough. */
+export function withLays(doc: MapDoc, look: string): MapDoc {
+  if (!doc.materials) return doc;
+  const list = doc.materials.list.map((one) => {
+    if (one.builtIn !== one.id || isFormer(one) || !isLaidByUs(one)) return one;
+    const lay: Lay = {
+      ...(LAID[one.id]?.tones && { tones: LAID[one.id]?.tones }),
+      ...LOOK_LAYS[look]?.[one.id],
+    };
+    if (isLaidAs(one, lay)) return one;
+    const { tones: _, gaps: __, ...rest } = one;
+    return { ...rest, ...lay } as Material;
+  });
+  return { ...doc, materials: { ...doc.materials, list } };
+}
 export const MATERIAL_KINDS = Object.keys(BUILT_IN) as MaterialKind[];
 
 export const isMaterialKind = (id: string): id is MaterialKind =>
@@ -63,25 +133,39 @@ export const builtInMaterial = (
   detail: BUILT_IN[kind],
   ...(kind === "metal" && { cells: CELLS }),
   ...((kind === "metal" || kind === "metalRibs") && { shine: true }),
+  ...LAID[kind],
 });
 
 /** Whether it is a copy of the Metal that coilbox had before its picture had cells (#7452). */
 export const isFormerMetal = ({ id, builtIn, cells }: Material): boolean =>
   id === "metal" && builtIn === "metal" && cells === undefined;
 
-/** Whether it is one of those, or a Metal or Ribbed metal from before they shone. */
-export const isFormer = (material: Material): boolean =>
-  isFormerMetal(material) ||
-  (material.builtIn === material.id &&
-    ["metal", "metalRibs"].includes(material.id) &&
-    material.shine === undefined);
+/** Whether it is one of those, a Metal or Ribbed metal from before they shone, or a Rock, Soil,
+ *  Grass or Sand from before they lay as `roughGround.ts` says. */
+export const isFormer = (material: Material): boolean => {
+  if (material.builtIn !== material.id) return false;
+  if (["metal", "metalRibs"].includes(material.id))
+    return isFormerMetal(material) || material.shine === undefined;
+  const { rough, tones } = LAID[material.id] ?? {};
+  return (
+    (rough !== undefined && material.rough === undefined) ||
+    (tones !== undefined && material.tones === undefined)
+  );
+};
 
-/** A copy of one from before with the picture and the shine of `first`, the one of today. The
+/** Whether its picture is not the one that coilbox has for it today. */
+export const hasFormerPicture = (material: Material): boolean =>
+  isFormerMetal(material) ||
+  (isFormer(material) && LAID[material.id]?.rough === true);
+
+/** A copy of one from before with the picture, the shine and the lie of `first`, the one of today. The
  *  author's own angle and detail stay, and so does how large the plates are, by a size that the
  *  author changed. The detail of Metal was Rock at first. */
 const renewed = (former: Material, first: Material): Material => ({
   ...former,
-  ...{ picture: first.picture, shine: first.shine },
+  picture: first.picture,
+  ...(first.shine !== undefined && { shine: first.shine }),
+  ...LAID[former.id],
   ...(isFormerMetal(former) && {
     cells: first.cells,
     tileSize: (former.tileSize * METAL_SIZE) / MATERIAL_SIZE,
@@ -173,9 +257,10 @@ export function usedMaterials(doc: MapDoc): Material[] {
 /** Whether it is one of coilbox's own that the author changed nothing about. */
 function isAsAtFirst(material: Material): boolean {
   if (!isMaterialKind(material.id)) return false;
-  const { shine, ...plain } = builtInMaterial(material.id, material.picture);
-  // One from before shines nowhere.
-  const now = isFormer(material) ? plain : { ...plain, shine };
+  const today = builtInMaterial(material.id, material.picture);
+  // One from before has none of these.
+  const { shine, rough, tones, gaps, ...plain } = today;
+  const now: Partial<Material> = isFormer(material) ? plain : today;
   const { cells: _, ...rest } = now;
   const first: Record<string, unknown> = isFormerMetal(material)
     ? {
@@ -185,7 +270,11 @@ function isAsAtFirst(material: Material): boolean {
       }
     : now;
   const keys = new Set([...Object.keys(first), ...Object.keys(material)]);
-  return [...keys].every((key) => first[key] === material[key]);
+  const isLay = (key: string) => key === "tones" || key === "gaps";
+  return (
+    [...keys].every((key) => isLay(key) || first[key] === material[key]) &&
+    (isFormer(material) || isLaidByUs(material))
+  );
 }
 
 /** Whether it stays in the list of a document that uses these. */
@@ -458,6 +547,20 @@ export function removeMaterial(
 export const followsWalls = ({ id, builtIn }: Material): boolean =>
   id === "metalRibs" && builtIn === id;
 
+/** How it follows the land, for the 3D view and for Compile. One that is laid by cells or turned
+ *  on slanted walls does not. Only a file changed by hand has both. */
+export const layOf = (
+  material: Material,
+): Pick<Material, "rough" | "tones" | "gaps"> => {
+  const { cells, rough, tones, gaps } = material;
+  if (cells !== undefined || followsWalls(material)) return {};
+  return {
+    ...(rough && { rough }),
+    ...(tones && { tones }),
+    ...(gaps !== undefined && { gaps }),
+  };
+};
+
 /** A material as Compile takes it, with what the author sees it called. */
 const sent = (material: Material) => {
   const { id, picture, tileSize, angle, cells, shine } = material;
@@ -466,6 +569,7 @@ const sent = (material: Material) => {
     ...(cells !== undefined && { cells }),
     ...(shine && { shine }),
     ...(followsWalls(material) && { turns: true }),
+    ...layOf(material),
   };
 };
 

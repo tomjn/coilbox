@@ -7,7 +7,7 @@ import type {
   UnitModelPiece,
   UnitModelResult,
 } from "@/content/bindings";
-import type { groundChoices } from "./groundDetail";
+import type { groundChoices, LayerTexture } from "./groundDetail";
 import type {
   AutoGround,
   Detail,
@@ -670,6 +670,8 @@ export const mcGroundWeights = defineCommand<
     heightmap: string;
     minHeight: number;
     maxHeight: number;
+    /** Which of the four are coilbox's rock counts. */
+    textures: LayerTexture[];
     tiles?: DetailTiles;
   } & DetailMaterials,
   { distribution: string; detailNormals: string }
@@ -1912,7 +1914,16 @@ export interface GroundMaterials {
   /** `name` is what the author sees it called, for the errors. */
   list: (Pick<
     Material,
-    "id" | "name" | "picture" | "tileSize" | "angle" | "cells" | "shine"
+    | "id"
+    | "name"
+    | "picture"
+    | "tileSize"
+    | "angle"
+    | "cells"
+    | "shine"
+    | "rough"
+    | "tones"
+    | "gaps"
   > & {
     /** Where the ground detail follows the materials. */
     detail?: Detail;

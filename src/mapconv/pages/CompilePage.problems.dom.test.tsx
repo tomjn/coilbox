@@ -472,4 +472,35 @@ describe("the threshold of an empty field", () => {
     await act(async () => {});
     expect(threshold().placeholder).toBe("0.8");
   });
+
+  it("comes with fewer squares to compare on ground with tones", async () => {
+    const count = () =>
+      screen.getByRole("spinbutton", {
+        name: /Compare count/,
+      }) as HTMLInputElement;
+    const grass = {
+      ...{ id: "grass", picture: ".materials/a.png", tileSize: 512 },
+      ...{ angle: 0, detail: "ground" },
+    };
+    const tones = [
+      [1, 1, 1],
+      [2, 2, 2],
+      [1, 1, 1],
+    ];
+    const covered = (material: object) =>
+      JSON.stringify({
+        version: 1,
+        materials: { list: [material], cover: "grass" },
+      });
+    m.docText = covered(grass);
+    show(compression);
+    await waitFor(() => expect(threshold().placeholder).toBe("0"));
+    expect(count().placeholder).toBe("64");
+    cleanup();
+    m.docText = covered({ ...grass, tones });
+    show(compression);
+    await waitFor(() => expect(count().placeholder).toBe("8"));
+    fireEvent.change(threshold(), { target: { value: "0.5" } });
+    expect(count().placeholder).toBe("64");
+  });
 });

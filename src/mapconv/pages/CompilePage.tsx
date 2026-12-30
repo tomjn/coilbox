@@ -3384,9 +3384,17 @@ export default function CompilePage() {
   // The preview of Make symmetric shows those of another document.
   const ownLandformPaint = useRef(landformPaint.painted);
   if (!mirroredDoc) ownLandformPaint.current = landformPaint.painted;
+  const roughEdges = useMemo(
+    () =>
+      (ownMaterials?.list ?? []).filter(
+        ({ rough, gaps }) => rough || gaps !== undefined,
+      ),
+    [ownMaterials],
+  );
   /** What the author's document has the ground made of, beside the tiles. */
   const ownGround = {
     ...{ cover: coverOf(mapDoc.doc)?.id, rules, rulesOff, floorIsPainted },
+    rough: roughEdges,
     patches: mapDoc.doc.patches ?? NO_PATCHES,
     ...{ landforms: ownLandformPaint.current, paint: painted },
   };
@@ -5655,6 +5663,14 @@ export default function CompilePage() {
                           isPainted(mapDoc.doc) ||
                           madeOf !== undefined ||
                           seaFloor !== null
+                        }
+                        hasTones={
+                          !hasTiles &&
+                          !!coverMaterials(
+                            mapDoc.doc,
+                            docFolder,
+                            rules,
+                          )?.list.some((one) => one.tones)
                         }
                       />
                     </div>
