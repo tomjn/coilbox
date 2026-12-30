@@ -16643,7 +16643,7 @@ msgstr "Πιο φωτεινό"
 msgid "Brightest spot: {legend}."
 msgstr "Φωτεινότερο σημείο: {legend}."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Bring the model back"
 msgstr "Επαναφορά του μοντέλου"
@@ -17864,6 +17864,7 @@ msgstr "Κατηγορίες, χωρισμένες με κόμμα"
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 #, fuzzy
 msgid "Category"
@@ -27472,7 +27473,7 @@ msgstr "Γέμισμα του χάρτη"
 msgid "Fill the window"
 msgstr "Γέμισμα του παραθύρου"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Fill the window with this panel"
 msgstr "Γέμισμα του παραθύρου με αυτό το πάνελ"
@@ -27557,6 +27558,7 @@ msgstr "Φίλτρο εκδόσεων"
 msgid "Filter versions…"
 msgstr "Φίλτρο εκδόσεων…"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #, fuzzy
 msgid "Filters"
@@ -27568,6 +27570,7 @@ msgid "Filters and sorting"
 msgstr "Φίλτρα και ταξινόμηση"
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Filters: {filters}"
 msgstr "Φίλτρα: {filters}"
@@ -30507,12 +30510,12 @@ msgstr "Απόκρυψη του πλέγματος εδάφους"
 msgid "Hide the map's trees and rocks"
 msgstr "Απόκρυψη των δέντρων και των βράχων του χάρτη"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the parts"
 msgstr "Απόκρυψη των εξαρτημάτων"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the script"
 msgstr "Απόκρυψη του script"
@@ -30532,7 +30535,7 @@ msgstr "Απόκρυψη του πλαϊνού πάνελ"
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr "Απόκρυψη της πλαϊνής στήλης και άνοιγμά της από κουμπί μενού."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the timeline"
 msgstr "Απόκρυψη της χρονογραμμής"
@@ -32533,7 +32536,7 @@ msgstr "Μη έγκυρη αναφορά αρχείου: {reference}"
 msgid "Invalid regex: {regexError}"
 msgstr "Μη έγκυρη κανονική έκφραση: {regexError}"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Inventory"
 msgstr "Απόθεμα"
@@ -44655,6 +44658,7 @@ msgstr "το blob εξαρτημάτων δεν ξεκινά με την ανα�
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr "το blob εξαρτημάτων είναι έκδοση {version}, αυτή η έκδοση κατανοεί {supported}"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 #, fuzzy
 msgid "Parts pack"
@@ -51663,7 +51667,7 @@ msgid "script"
 msgstr "script"
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Script"
 msgstr "Script"
@@ -53935,7 +53939,7 @@ msgstr "Εμφάνιση των δέντρων και των βράχων του
 msgid "Show the nanoframe"
 msgstr "Εμφάνιση του νανοσκελετού"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the parts"
 msgstr "Εμφάνιση των εξαρτημάτων"
@@ -53945,7 +53949,7 @@ msgstr "Εμφάνιση των εξαρτημάτων"
 msgid "Show the player's name"
 msgstr "Εμφάνιση του ονόματος του παίκτη"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the script"
 msgstr "Εμφάνιση του script"
@@ -53964,7 +53968,7 @@ msgstr "Εμφάνιση του πλαϊνού πλαισίου"
 msgid "Show the texture"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the timeline"
 msgstr "Εμφάνιση της χρονογραμμής"
@@ -64300,7 +64304,7 @@ msgstr "Αυτή η μονάδα κινείται αλλά δεν ορίζει �
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr "Αυτή η μονάδα δεν έχει πια τον σκελετό πάνω στον οποίο δημιουργήθηκε, οπότε δεν μπορεί να δημιουργηθεί ξανά."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr "Αυτή η μονάδα εκτελεί το δικό της script, οπότε δεν έχει ενέργειες να δείξει. Η κίνησή της βρίσκεται στην καρτέλα Script."
@@ -64667,7 +64671,7 @@ msgid "Time: unknown"
 msgstr "Χρόνος: άγνωστος"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Timeline"
 msgstr "Χρονογραμμή"

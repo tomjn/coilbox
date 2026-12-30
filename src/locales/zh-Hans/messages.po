@@ -16643,7 +16643,7 @@ msgstr "最亮"
 msgid "Brightest spot: {legend}."
 msgstr "最亮处：{legend}。"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Bring the model back"
 msgstr "恢复模型"
@@ -17864,6 +17864,7 @@ msgstr "类别，以逗号分隔"
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 #, fuzzy
 msgid "Category"
@@ -27472,7 +27473,7 @@ msgstr "填满地图"
 msgid "Fill the window"
 msgstr "填满窗口"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Fill the window with this panel"
 msgstr "用此面板填满窗口"
@@ -27557,6 +27558,7 @@ msgstr "筛选版本"
 msgid "Filter versions…"
 msgstr "筛选版本…"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #, fuzzy
 msgid "Filters"
@@ -27568,6 +27570,7 @@ msgid "Filters and sorting"
 msgstr "筛选与排序"
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Filters: {filters}"
 msgstr "筛选条件：{filters}"
@@ -30507,12 +30510,12 @@ msgstr "隐藏地面网格"
 msgid "Hide the map's trees and rocks"
 msgstr "隐藏地图的树木和岩石"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the parts"
 msgstr "隐藏零件"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the script"
 msgstr "隐藏脚本"
@@ -30532,7 +30535,7 @@ msgstr "隐藏侧面板"
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr "隐藏侧边栏，改为从菜单按钮打开。"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the timeline"
 msgstr "隐藏时间轴"
@@ -32533,7 +32536,7 @@ msgstr "无效的文件引用：{reference}"
 msgid "Invalid regex: {regexError}"
 msgstr "无效的正则表达式：{regexError}"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Inventory"
 msgstr "物品栏"
@@ -44655,6 +44658,7 @@ msgstr "零件 blob 的开头不是预期的魔数"
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr "零件 blob 的版本为 {version}，此版本支持 {supported}"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 #, fuzzy
 msgid "Parts pack"
@@ -51663,7 +51667,7 @@ msgid "script"
 msgstr "脚本"
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Script"
 msgstr "脚本"
@@ -53935,7 +53939,7 @@ msgstr "显示地图的树木和岩石"
 msgid "Show the nanoframe"
 msgstr "显示纳米框架"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the parts"
 msgstr "显示零件"
@@ -53945,7 +53949,7 @@ msgstr "显示零件"
 msgid "Show the player's name"
 msgstr "显示玩家名称"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the script"
 msgstr "显示脚本"
@@ -53964,7 +53968,7 @@ msgstr "显示侧面板"
 msgid "Show the texture"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the timeline"
 msgstr "显示时间轴"
@@ -64300,7 +64304,7 @@ msgstr "此单位会移动但没有指定移动类型，所以引擎会在加载
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr "此单位已不再有生成它时所用的骨架，因此无法重新随机。"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr "此单位运行自己的脚本，因此没有可显示的动作。它的动作在“脚本”标签页中。"
@@ -64667,7 +64671,7 @@ msgid "Time: unknown"
 msgstr "时间：未知"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Timeline"
 msgstr "时间轴"

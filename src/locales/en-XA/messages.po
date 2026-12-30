@@ -13466,7 +13466,7 @@ msgstr ""
 msgid "Brightest spot: {legend}."
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Bring the model back"
 msgstr ""
 
@@ -14471,6 +14471,7 @@ msgstr ""
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 msgid "Category"
 msgstr ""
@@ -22304,7 +22305,7 @@ msgstr ""
 msgid "Fill the window"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Fill the window with this panel"
 msgstr ""
 
@@ -22372,6 +22373,7 @@ msgstr ""
 msgid "Filter versions…"
 msgstr ""
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 msgid "Filters"
 msgstr ""
@@ -22381,6 +22383,7 @@ msgid "Filters and sorting"
 msgstr ""
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 msgid "Filters: {filters}"
 msgstr ""
 
@@ -24766,11 +24769,11 @@ msgstr ""
 msgid "Hide the map's trees and rocks"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Hide the parts"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Hide the script"
 msgstr ""
 
@@ -24786,7 +24789,7 @@ msgstr ""
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Hide the timeline"
 msgstr ""
 
@@ -26412,7 +26415,7 @@ msgstr ""
 msgid "Invalid regex: {regexError}"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Inventory"
 msgstr ""
 
@@ -36237,6 +36240,7 @@ msgstr ""
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr ""
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 msgid "Parts pack"
 msgstr ""
@@ -41941,7 +41945,7 @@ msgid "script"
 msgstr ""
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Script"
 msgstr ""
 
@@ -43785,7 +43789,7 @@ msgstr ""
 msgid "Show the nanoframe"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Show the parts"
 msgstr ""
 
@@ -43793,7 +43797,7 @@ msgstr ""
 msgid "Show the player's name"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Show the script"
 msgstr ""
 
@@ -43809,7 +43813,7 @@ msgstr ""
 msgid "Show the texture"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Show the timeline"
 msgstr ""
 
@@ -52160,7 +52164,7 @@ msgstr ""
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr ""
 
@@ -52456,7 +52460,7 @@ msgid "Time: unknown"
 msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 msgid "Timeline"
 msgstr ""
 
