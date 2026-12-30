@@ -930,10 +930,12 @@ local function lowerEye(unitID, unit)
 		return
 	end
 	local down = eye - EYE
-	-- The engine takes a unit for buried when its middle and its radius are under
-	-- the ground.
+	-- The middle may go under the ground: shots and blasts go by the volume, which
+	-- stays. Under the water it may not. The engine takes a unit for submerged when its
+	-- middle and its radius are, and then many weapons cannot hit it.
 	local radius = Spring.GetUnitRadius(unitID) or 0
-	if middle - down + radius < 4 then
+	local _, y = spGetUnitPosition(unitID)
+	if y + middle - down + radius < 4 then
 		if not unit.tooHigh then
 			unit.tooHigh = true
 			counts.eyesTooHigh = counts.eyesTooHigh + 1
@@ -1104,6 +1106,32 @@ local function isProjectile(id)
 	return id and id >= 0 and id < 2 ^ 24
 end
 
+-- Lua of a game can hurt who is near a blast for some seconds after it, as burning ground
+-- does. The engine then says whose blast it was, and not which. So each unit keeps its
+-- blasts for a while, the last one in each square of 64.
+local BURNS = 600
+
+local function keepBlast(owner, blast)
+	owner.blasts = owner.blasts or {}
+	owner.blasts[floor(blast.x / 64) + floor(blast.z / 64) * 1024] = blast
+end
+
+-- Whether damage in a unit's name that is from no weapon can have come to x, y, z.
+local function burns(attackerID, unitID, x, y, z)
+	if not covered(attackerID, unitID, nil) then
+		return true
+	end
+	local now = Spring.GetGameFrame()
+	for square, blast in pairs(units[attackerID].blasts or {}) do
+		if now - blast.frame > BURNS then
+			units[attackerID].blasts[square] = nil
+		elseif not blast.wreck and hurts(grid, blast.shot, blast.x, blast.y, blast.z, x, y + 10, z) then
+			return true
+		end
+	end
+	return false
+end
+
 -- The names of the explosions that a unit makes when it dies.
 local function isDeath(weaponDefID, unitDefID)
 	local def, weapon = UnitDefs[unitDefID], WeaponDefs[weaponDefID]
@@ -1176,6 +1204,9 @@ function gadget:Explosion(weaponDefID, x, y, z, ownerID, projectileID)
 		end
 	end
 	local blast = { x = x, y = y, z = z, shot = shot, wreck = wreck, frame = Spring.GetGameFrame(), owner = ownerID }
+	if owner then
+		keepBlast(owner, blast)
+	end
 	if isProjectile(projectileID) then
 		blasts[projectileID] = blast
 	else
@@ -1192,11 +1223,18 @@ end
 -- game has. The engine looks whether a unit is dead after this call, so nobody
 -- dies of a hit that is given back.
 function gadget:UnitDamaged(unitID, _, _, damage, paralyzer, weaponDefID, projectileID, attackerID)
-	if not parts.damage or not weaponDefID or weaponDefID < 0 or damage <= 0 then
+	if not parts.damage or damage <= 0 then
 		return
 	end
 	local x, y, z = spGetUnitPosition(unitID)
 	if not x then
+		return
+	end
+	local named = attackerID and attackerID ~= unitID and units[attackerID] ~= nil
+	-- The engine's own causes, such as a fall or a crash, are below 0 too. They have no
+	-- attacker, or one that is right beside the unit.
+	local noWeapon = not weaponDefID or weaponDefID < 0
+	if noWeapon and not named then
 		return
 	end
 	local blast
@@ -1209,13 +1247,15 @@ function gadget:UnitDamaged(unitID, _, _, damage, paralyzer, weaponDefID, projec
 		end
 	end
 	local free = true
-	if blast then
+	if noWeapon then
+		free = burns(attackerID, unitID, x, y, z)
+	elseif blast then
 		if blast.wreck and kindAt(grid, x, z) == ROOF then
 			free = false
 		else
 			free = hurts(grid, blast.shot, blast.x, blast.y, blast.z, x, y + 10, z)
 		end
-	elseif attackerID and attackerID ~= unitID and units[attackerID] then
+	elseif named then
 		free = not covered(attackerID, unitID, nil)
 	end
 	if free then
@@ -1287,9 +1327,13 @@ local function approach(unitID, unit)
 		return
 	end
 	local ux, uy, uz = spGetUnitPosition(unitID)
-	if stopped(grid, ux, uy + 10, uz, x, y + 10, z, nil) then
-		Spring.SetUnitMoveGoal(unitID, x, y, z, 32)
+	-- It stays where it is when one of its weapons can get there.
+	for n = 1, #unit.weapons do
+		if not stopped(grid, ux, uy + 10, uz, x, y + 10, z, flightFrom(unitID, unit.weapons[n][2])) then
+			return
+		end
 	end
+	Spring.SetUnitMoveGoal(unitID, x, y, z, 32)
 end
 
 -- Units that leave the ground --------------------------------------------------
@@ -1325,6 +1369,13 @@ end
 
 local function fieldOf(unit)
 	return unit.plane and planeField or gunshipField
+end
+
+-- The field for where an aircraft is now. A plane can start in a gap that is closed to
+-- planes. Until it is out, the walls of the gap are its edge.
+local function fieldAt(unit, x, z)
+	local field = fieldOf(unit)
+	return distanceAt(field, x, z) > 0 and field or gunshipField
 end
 
 -- Whether a place is in or above a building.
@@ -1452,6 +1503,7 @@ local function goRound(unitID, unit, frame, x, z, gx, gz)
 	if not gx then
 		return
 	end
+	field = fieldAt(unit, x, z)
 	if lineFree(field, x, z, gx, gz, EDGE) or (unit.noWay and frame < unit.noWay) then
 		return
 	end
@@ -1568,20 +1620,24 @@ end
 
 -- The edge, in every frame. The furthest that an aircraft has to look ahead.
 local function holdAtEdge(unitID, unit)
-	local field = fieldOf(unit)
 	local x, y, z = spGetUnitPosition(unitID)
 	if not x or Spring.GetUnitTransporter(unitID) then
 		return
 	end
+	local field = fieldAt(unit, x, z)
 	local d = distanceAt(field, x, z) - EDGE
 	if d > unit.reach then
-		unit.side = nil
+		unit.side, unit.climb = nil, nil
 		return
 	end
 	local vx, vy, vz = spGetUnitVelocity(unitID)
 	local steered = MoveCtrl.IsEnabled(unitID)
+	-- Lua that lets an aircraft fall adds to its speed down in every frame, also while it
+	-- still climbs from before. Lua cannot read the engine's own mark for a crash then.
+	local drops = steered and unit.climb ~= nil and vy < unit.climb - 0.02
+	unit.climb = steered and vy or nil
 	if d <= EARLY then
-		local falls = steered and vy < -0.5
+		local falls = steered and (vy < -0.5 or drops)
 		if not falls and not steered then
 			falls = Spring.GetUnitMoveTypeData(unitID).aircraftState == "crashing"
 		end

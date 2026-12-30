@@ -116,6 +116,9 @@ local function newWorld(roomsData)
 			deathExplosion = "crash",
 		},
 		{ name = "airplant", weapons = {}, isFactory = true, buildOptions = { 5 }, speed = 0 },
+		-- A small bot with its eye high over its middle, and a launcher.
+		{ name = "periscope", weapons = {}, losHeight = 50, speed = 60 },
+		{ name = "launcher", weapons = { { weaponDef = 3 } }, losHeight = 20, speed = 60 },
 	}
 	local WeaponDefs = {
 		{ name = "beam", type = "BeamLaser" },
@@ -233,8 +236,8 @@ local function newWorld(roomsData)
 		SetUnitMidAndAimPos = function(id, _, my, _, _, ay)
 			unit(id).mid, unit(id).aim = my, ay
 		end,
-		GetUnitRadius = function()
-			return 30
+		GetUnitRadius = function(id)
+			return unit(id).radius or 30
 		end,
 		GetUnitSensorRadius = function()
 			return 600
@@ -585,6 +588,40 @@ do
 	near("a plane beside a straight wall is not kept off further", lib.distanceAt(lib.newField(bay, lib.PLANE_GAP), 1536, 34 * 64 + 100), 100, 12)
 end
 
+-- A plane in a bay that is closed to planes is still kept off its walls.
+do
+	local w = newWorld(data(48, 48, function(u, v)
+		if u > 15 and u < 33 and v > 20 and v < 34 then
+			if u > 19.3 and u < 28.7 and v < 31 then
+				return "."
+			end
+			return v > 32 and "r" or "s"
+		end
+		return "."
+	end))
+	local plane = w.add(1, 5, 0, 1536, 1600, { y = 550, vx = 14, vz = 0, fx = 1, fz = 0 })
+	local gap = lib.newField(lib.newGrid(data(48, 48, function(u, v)
+		return u > 15 and u < 33 and v > 20 and v < 34 and not (u > 19.3 and u < 28.7 and v < 31) and "r" or "."
+	end)))
+	local nearest = 1e9
+	for _ = 1, 200 do
+		w.frame = w.frame + 1
+		w.gadget:GameFrame(w.frame)
+		plane.x, plane.z = plane.x + plane.vx, plane.z + plane.vz
+		nearest = math.min(nearest, lib.distanceAt(gap, plane.x, plane.z))
+	end
+	-- Ordered to a place behind the wall of the bay.
+	plane.x, plane.z, plane.vx, plane.vz = 1536, 1700, 0, -14
+	plane.order = { id = 10, 2600, 400, 1700 }
+	w.orders = {}
+	w.sweep()
+	check("it is sent out by the mouth of the bay", w.orders[1] ~= nil and w.orders[1].params[6] < 1500, true)
+	check("a plane that starts in a closed bay stays off its walls", nearest > 0, true)
+	if nearest <= 0 then
+		print("  it came to " .. nearest)
+	end
+end
+
 -- Planes, flown with their own turn towards a goal behind the wall. This repeats
 -- what each does, not the engine: the turn that a plane makes by itself is its
 -- speed through the circle that it needs from head on (the table in the plan).
@@ -684,6 +721,15 @@ do
 	check("and so does the one for the pointer", world.sent[1][3], 47)
 	near("a small unit keeps its own", bot.mid, 12, 0.01)
 	near("an eye that would have to go under the ground stays", tower.mid, 40, 0.01)
+	-- Splinter Faction puts the eye of every walker 50 over its middle, so the middle of a
+	-- small one has to go under the ground.
+	local small = world.add(4, 7, 0, 280, 280, { mid = 13, radius = 13 })
+	world.sweep()
+	near("the middle of a small unit with a high eye goes under the ground", small.mid, -14, 0.01)
+	near("and its volume stays where it was", small.mid + small.volume, 13, 0.01)
+	local wet = world.add(5, 7, 0, 280, 300, { mid = 13, radius = 13, y = -20 })
+	world.sweep()
+	near("not where the engine would take it for under water", wet.mid, 13, 0.01)
 	world.sweep()
 	near("it is lowered once", tall.volume, 47, 0.01)
 	world.ask("part", "eyes", false)
@@ -725,6 +771,13 @@ do
 	w.sweep()
 	check("one that it was ordered to shoot at stays", w.units[1].target, 2)
 	check("and it walks there", w.units[1].goal and w.units[1].goal[2], 30)
+	-- From the land in the south into the second room, through its open side.
+	w.add(7, 8, 0, 768, 540).order = { id = 20, 8 }
+	w.add(8, 1, 1, 768, 300)
+	w.add(9, 1, 0, 768, 530).order = { id = 20, 8 }
+	w.sweep()
+	check("a launcher walks up to an opening that its missiles do not fit through", w.units[7].goal ~= nil, true)
+	check("a bot shoots through it from where it is", w.units[9].goal, nil)
 
 	shot(w, 50, 1, 1, nil, nil, { at = 2 })
 	check("a shot at a unit behind the wall is taken away", w.deleted[50], true)
@@ -754,6 +807,22 @@ do
 	w.gadget:Explosion(1, 256, 400, 32, 4, 61)
 	w.gadget:UnitDamaged(2, 1, 1, 100, false, 1, 61, 4)
 	check("damage on open land stays", victim.health, 380)
+	-- Burning ground: Lua of a game hurts who is near a blast, in the attacker's name and with no
+	-- weapon. This one burst outside, at the other side of the wall.
+	w.add(20, 1, 0, 400, 30)
+	w.add(21, 1, 1, 256, 200)
+	shot(w, 62, 20, 1, 256, 40)
+	w.gadget:Explosion(1, 256, 400, 40, 20, 62)
+	w.gadget:UnitDamaged(21, 1, 1, 70, false, -1, -1, 20)
+	check("burning ground does not burn through a wall", w.units[21].health, 1070)
+	w.gadget:UnitDamaged(2, 1, 1, 70, false, -1, -1, 20)
+	check("it does burn on its own side", w.units[2].health, 380)
+	w.units[20].x, w.units[20].z = 300, 300
+	shot(w, 63, 20, 1, 256, 220)
+	w.gadget:Explosion(1, 256, 400, 220, 20, 63)
+	w.units[20].x, w.units[20].z = 400, 30
+	w.gadget:UnitDamaged(21, 1, 1, 70, false, -1, -1, 20)
+	check("and in the room when it burst there, wherever its owner is now", w.units[21].health, 1070)
 	w.gadget:UnitDamaged(2, 1, 1, 100, false, -3, -1, nil)
 	check("and damage that is no weapon", victim.health, 380)
 	check("the answer to the engine's question whether the game draws it", w.gadget:Explosion(1, 0, 0, 0, nil, -1), false)
@@ -836,6 +905,18 @@ do
 	local scene = w.add(10, 5, 0, 1536, 22 * 64 - 60, { y = 500, scripted = true, vy = 0 })
 	w.sweep()
 	check("an aircraft in a scene is left alone", scene.dead, nil)
+
+	-- One that starts to fall as it flies level along, or still climbs.
+	local hit = w.add(14, 5, 0, 1536, 22 * 64 - 100, { y = 500, scripted = true, vy = 0.9, vz = 8 })
+	w.sweep()
+	hit.dead = nil
+	for n = 1, 4 do
+		hit.vy = 0.9 - 0.12 * n
+		hit.z = hit.z + 8
+		w.frame = w.frame + 1
+		g:GameFrame(w.frame)
+	end
+	check("a wreck that has only begun to fall bursts there too", hit.dead, true)
 
 	-- Idle beside the building.
 	ship.order, ship.z, ship.vz = nil, 22 * 64 - 150, 0
