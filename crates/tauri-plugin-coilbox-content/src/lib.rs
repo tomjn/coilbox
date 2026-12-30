@@ -21,6 +21,8 @@ mod container_file;
 mod demo;
 mod duplicates;
 mod engine;
+#[cfg(all(test, unix))]
+mod indoor_spike;
 mod install3do;
 mod keybinds;
 mod launchers;

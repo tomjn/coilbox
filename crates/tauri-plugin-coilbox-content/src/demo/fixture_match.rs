@@ -367,6 +367,10 @@ pub fn play(setup: &Setup, game_archive: &str, map_archive: &str, fixture: &Fixt
         std::fs::create_dir_all(data.join(sub)).unwrap();
     }
     std::fs::create_dir_all(&write).unwrap();
+    // The engine's settings, for a run in a window (issue #7488).
+    if let Ok(settings) = std::env::var("COILBOX_FIXTURE_SETTINGS") {
+        std::fs::write(write.join("springsettings.cfg"), settings).unwrap();
+    }
     let link = |from: &Path, to: &Path| std::os::unix::fs::symlink(from, to).unwrap();
     link(&setup.base, &data.join("base"));
     // The engine finds skirmish AIs such as NullAI in an `AI/` folder in a data

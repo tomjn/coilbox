@@ -34,10 +34,9 @@ const OUT = `${REPO}docs/reports/indoor-spike/`;
 const MAPS = `${OUT}coilbox-indoor-spike.sdd/`;
 const SOURCE = `${OUT}source/`;
 const NAME = "coilbox_indoor_spike";
-/** The map compiler of coilbox, a finished program. */
+/** The map compiler of coilbox. `bun tauri dev` puts it there. */
 const COMPILER =
-  process.env.MAPCOMPILE ??
-  "/Users/tomjn/dev/coilbox/src-tauri/mapconv/mapcompile";
+  process.env.MAPCOMPILE ?? `${REPO}src-tauri/mapconv/mapcompile`;
 
 for (const folder of [
   "",

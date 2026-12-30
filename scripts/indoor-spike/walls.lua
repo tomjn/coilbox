@@ -994,6 +994,11 @@ end
 local allyTeams = {}
 
 local function hideOrShow(unitID, unit, x, y, z)
+	-- A game may hide what a transport carries in the same way.
+	if Spring.GetUnitTransporter(unitID) then
+		unit.hidden = nil
+		return
+	end
 	local inRoom = kindAt(grid, x, z) == ROOF and y < grid.height + grid.ceiling
 	for _, ally in ipairs(allyTeams) do
 		if ally ~= unit.ally then
@@ -1521,9 +1526,9 @@ local function bombingRun(unitID, unit, frame, x, z, tag, gx, gz)
 	run.flying, run.nearest = frame, huge
 end
 
--- How long an aircraft may try to unload in a building before its order goes. The
--- game may have changed the order after the gadget saw it.
-local UNLOAD_LIMIT = 300
+-- How long an aircraft may try to do something in a building before its order goes. An
+-- attack goes at once.
+local STUCK_LIMIT = 300
 
 local function sweepAircraft(unitID, unit, frame, x, z)
 	if not gunshipField or MoveCtrl.IsEnabled(unitID) then
@@ -1534,12 +1539,14 @@ local function sweepAircraft(unitID, unit, frame, x, z)
 	if not gx or target == unitID then
 		return
 	end
-	if REFUSED[id] and built(gx, gz) then
-		if REFUSED[id]:find("^UNLOAD") then
+	if not PLACES[id] and built(gx, gz) then
+		-- Orders of the game's own come here too. Splinter Faction puts one in place of
+		-- the engine's for loading and unloading.
+		if not REFUSED[id] or REFUSED[id]:find("^UNLOAD") then
 			if unit.stuckTag ~= tag then
 				unit.stuckTag, unit.stuckSince = tag, frame
 			end
-			if frame - unit.stuckSince < UNLOAD_LIMIT then
+			if frame - unit.stuckSince < STUCK_LIMIT then
 				return
 			end
 		end
@@ -1553,7 +1560,10 @@ local function sweepAircraft(unitID, unit, frame, x, z)
 			return
 		end
 	end
-	goRound(unitID, unit, frame, x, z, gx, gz)
+	-- The one number of an order of the game's own need not be a unit.
+	if not target or REFUSED[id] or id == CMD.GUARD then
+		goRound(unitID, unit, frame, x, z, gx, gz)
+	end
 end
 
 -- The edge, in every frame. The furthest that an aircraft has to look ahead.
