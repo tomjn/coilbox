@@ -765,6 +765,12 @@ msgstr "{0, plural, one {# definicja o tym kształcie} few {# definicje o tym ks
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr "{0, plural, one {# zniszczona jednostka nie ma na tej liście kosztu metalu i się nie liczy.} few {# zniszczone jednostki nie mają na tej liście kosztu metalu i się nie liczą.} many {# zniszczonych jednostek nie ma na tej liście kosztu metalu i się nie liczy.} other {# zniszczonej jednostki nie ma na tej liście kosztu metalu i się nie liczy.}}"
 
+#. placeholder {0}: lost.doors
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# door} other {# doors}}"
+msgstr "{0, plural, one {# drzwi} few {# drzwi} many {# drzwi} other {# drzwi}}"
+
 #. placeholder {0}: state.report.groups.length
 #: src/content/pages/components/DuplicateContent.tsx
 #, fuzzy
@@ -832,7 +838,7 @@ msgid "{0, plural, one {# feature is outside the map.} other {# features are out
 msgstr "{0, plural, one {# obiekt jest poza mapą.} few {# obiekty są poza mapą.} many {# obiektów jest poza mapą.} other {# obiektu jest poza mapą.}}"
 
 #. placeholder {0}: wrong.length
-#: src/mapconv/useWrongGround.ts
+#: src/mapconv/useMapFileProblems.ts
 #, fuzzy
 msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
 msgstr "{0, plural, one {# obiekt obrócony bokiem blokuje niewłaściwy teren, bo jest w pliku mapy. Coilbox nie może umieścić go przez Lua: {why}.} few {# obiekty obrócone bokiem blokują niewłaściwy teren, bo są w pliku mapy. Coilbox nie może umieścić ich przez Lua: {why}.} many {# obiektów obróconych bokiem blokuje niewłaściwy teren, bo są w pliku mapy. Coilbox nie może umieścić ich przez Lua: {why}.} other {# obiektu obróconego bokiem blokuje niewłaściwy teren, bo jest w pliku mapy. Coilbox nie może umieścić ich przez Lua: {why}.}}"
@@ -896,6 +902,12 @@ msgstr "{0, plural, one {# gra w indeksie} few {# gry w indeksie} many {# gier w
 #, fuzzy
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr "{0, plural, one {# gra} few {# gry} many {# gier} other {# gry}}"
+
+#. placeholder {0}: lost.length
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# geothermal vent can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place it with Lua: {why}.} other {# geothermal vents can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, one {# gejzer może zniknąć w niektórych grach, na przykład w Splinter Faction. Usuwają one gejzery z pliku mapy na mapie z plikiem LuaGaia/main.lua. Coilbox nie może umieścić go przez Lua: {why}.} few {# gejzery mogą zniknąć w niektórych grach, na przykład w Splinter Faction. Usuwają one gejzery z pliku mapy na mapie z plikiem LuaGaia/main.lua. Coilbox nie może umieścić ich przez Lua: {why}.} many {# gejzerów może zniknąć w niektórych grach, na przykład w Splinter Faction. Usuwają one gejzery z pliku mapy na mapie z plikiem LuaGaia/main.lua. Coilbox nie może umieścić ich przez Lua: {why}.} other {# gejzera może zniknąć w niektórych grach, na przykład w Splinter Faction. Usuwają one gejzery z pliku mapy na mapie z plikiem LuaGaia/main.lua. Coilbox nie może umieścić ich przez Lua: {why}.}}"
 
 #. placeholder {0}: scenery.grass.length
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -1243,6 +1255,12 @@ msgstr "{0, plural, one {Pasuje # powtórka, {matchBytes}.} few {Pasują # powt�
 #, fuzzy
 msgid "{0, plural, one {# replay} other {# replays}}"
 msgstr "{0, plural, one {# powtórka} few {# powtórki} many {# powtórek} other {# powtórki}}"
+
+#. placeholder {0}: lost.rooms
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# room} other {# rooms}}"
+msgstr "{0, plural, one {# pomieszczenie} few {# pomieszczenia} many {# pomieszczeń} other {# pomieszczenia}}"
 
 #. placeholder {0}: family.duplicates
 #: src/content/pages/components/MapAggregate.tsx
@@ -16643,7 +16661,7 @@ msgstr "Najjaśniejszy"
 msgid "Brightest spot: {legend}."
 msgstr "Najjaśniejsze miejsce: {legend}."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Bring the model back"
 msgstr "Przywróć model"
@@ -17864,6 +17882,7 @@ msgstr "Kategorie oddzielone przecinkami"
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 #, fuzzy
 msgid "Category"
@@ -27472,7 +27491,7 @@ msgstr "Wypełnij mapę"
 msgid "Fill the window"
 msgstr "Wypełnij okno"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Fill the window with this panel"
 msgstr "Wypełnij okno tym panelem"
@@ -27557,6 +27576,7 @@ msgstr "Filtruj wersje"
 msgid "Filter versions…"
 msgstr "Filtruj wersje…"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #, fuzzy
 msgid "Filters"
@@ -27568,6 +27588,7 @@ msgid "Filters and sorting"
 msgstr "Filtry i sortowanie"
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Filters: {filters}"
 msgstr "Filtry: {filters}"
@@ -30507,12 +30528,12 @@ msgstr "Ukryj siatkę podłoża"
 msgid "Hide the map's trees and rocks"
 msgstr "Ukryj drzewa i skały mapy"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the parts"
 msgstr "Ukryj części"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the script"
 msgstr "Ukryj skrypt"
@@ -30532,7 +30553,7 @@ msgstr "Ukryj panel boczny"
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr "Ukryj pasek boczny i otwieraj go przyciskiem menu."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the timeline"
 msgstr "Ukryj oś czasu"
@@ -32533,7 +32554,7 @@ msgstr "Nieprawidłowe odwołanie do pliku: {reference}"
 msgid "Invalid regex: {regexError}"
 msgstr "Nieprawidłowe wyrażenie regularne: {regexError}"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Inventory"
 msgstr "Ekwipunek"
@@ -44655,6 +44676,7 @@ msgstr "blob części nie zaczyna się od oczekiwanej sygnatury"
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr "blob części ma wersję {version}, ta wersja rozumie {supported}"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 #, fuzzy
 msgid "Parts pack"
@@ -51663,7 +51685,7 @@ msgid "script"
 msgstr "skrypt"
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Script"
 msgstr "Skrypt"
@@ -53935,7 +53957,7 @@ msgstr "Pokaż drzewa i skały mapy"
 msgid "Show the nanoframe"
 msgstr "Pokaż szkielet budowy"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the parts"
 msgstr "Pokaż części"
@@ -53945,7 +53967,7 @@ msgstr "Pokaż części"
 msgid "Show the player's name"
 msgstr "Pokaż nazwę gracza"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the script"
 msgstr "Pokaż skrypt"
@@ -53964,7 +53986,7 @@ msgstr "Pokaż panel boczny"
 msgid "Show the texture"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the timeline"
 msgstr "Pokaż oś czasu"
@@ -62366,6 +62388,11 @@ msgstr "To nie jest pamięć podręczna. Każda lista znika, gdy usuniesz ostatn
 msgid "They can join this room and chat. They cannot start the game, because the room gives everybody in it {announced}, which nothing outside your network can dial."
 msgstr "Mogą dołączyć do tego pokoju i czatować. Nie mogą rozpocząć gry, bo pokój podaje wszystkim w nim adres {announced}, którego nic spoza Twojej sieci nie wybierze."
 
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "they come from a features file of your own"
+msgstr "pochodzą z twojego własnego pliku obiektów"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Thigh swing"
@@ -64300,7 +64327,7 @@ msgstr "Ta jednostka się porusza, ale nie wskazuje klasy ruchu, więc silnik po
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr "Ta jednostka nie ma już szkieletu, na którym została wygenerowana, więc nie można jej ponownie wylosować."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr "Ta jednostka uruchamia własny skrypt, więc nie ma akcji do pokazania. Jej ruch jest na karcie Skrypt."
@@ -64667,7 +64694,7 @@ msgid "Time: unknown"
 msgstr "Czas: nieznany"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Timeline"
 msgstr "Oś czasu"
@@ -69993,6 +70020,11 @@ msgstr "Zapisano w {dest}: {done}."
 msgid "Wrote nothing into {dest}."
 msgstr "Niczego nie zapisano w {dest}."
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Wrote some of the features as Lua"
+msgstr "Zapisano część obiektów jako Lua"
+
 #: src/play/applyTweakMutatorRoute.ts
 #, fuzzy
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
@@ -70002,11 +70034,6 @@ msgstr "Zapisano archiwum w {archiveDir}, ale ponowne skanowanie go nie znalazł
 #, fuzzy
 msgid "Wrote the features as Lua"
 msgstr "Zapisano obiekty jako Lua"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Wrote the features that are turned sideways as Lua"
-msgstr "Zapisano obiekty obrócone bokiem jako Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

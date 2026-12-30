@@ -432,3 +432,98 @@ it("keeps the number of sides of a ring", () => {
   if (!("doc" in read)) throw new Error(read.error);
   expect(JSON.parse(serializeMapDoc(read.doc)).symmetry).toBe("ring5");
 });
+
+describe("rooms", () => {
+  const later = { fromLater: { a: [1] } };
+  const door = {
+    id: "d",
+    from: "c1",
+    on: "cut",
+    at: 2,
+    width: 96,
+    state: "open",
+  };
+  const room = {
+    ...{
+      id: "a",
+      kind: "room",
+      is: "floor",
+      border: 64,
+      name: "Lab",
+      ...later,
+    },
+    corners: [
+      { id: "c1", x: 0, z: 0, cut: 64, ...later },
+      { id: "c2", x: 256, z: 0 },
+      { id: "c3", x: 256, z: 256 },
+    ],
+    doors: [{ ...door, ...later }],
+  };
+  const hall = {
+    ...{ id: "b", kind: "hall", is: "solid", width: 128, group: "g" },
+    points: [
+      { id: "c1", x: 0, z: 0 },
+      { id: "c2", x: 256, z: 0 },
+    ],
+  };
+  const read = (shapes: unknown[], over: object = {}) =>
+    parseMapDoc(JSON.stringify({ rooms: { height: 8, shapes, ...over } }));
+  const errorOf = (shape: object, over?: object) => {
+    const made = read([shape], over);
+    return "error" in made ? made.error : null;
+  };
+
+  it("are the same after saving and reading, with fields of a later version", () => {
+    const rooms = { height: 8, shapes: [room, hall], seed: 3 };
+    const doc = { ...emptyMapDoc(), rooms };
+    expect(parseMapDoc(serializeMapDoc(doc))).toEqual({ doc });
+  });
+
+  it("keep a kind, a lay and a state that this version does not know", () => {
+    const shapes = [
+      { id: "r", kind: "ramp", from: [1, 2], level: 1 },
+      { ...room, is: "glass", doors: [{ ...door, state: "melted" }] },
+    ];
+    const made = read(shapes);
+    expect(made).toMatchObject({ doc: { rooms: { shapes } } });
+    if (!("doc" in made)) throw new Error(made.error);
+    const saved = JSON.parse(serializeMapDoc(made.doc));
+    expect(saved.rooms.shapes).toEqual(shapes);
+  });
+
+  it("are not written where a file has none", () => {
+    const text = serializeMapDoc(emptyMapDoc());
+    expect(text).not.toContain("rooms");
+    expect(parseMapDoc(text)).toEqual({ doc: emptyMapDoc() });
+  });
+
+  it("name the field that is wrong", () => {
+    const [first, ...others] = room.corners;
+    const { x: _, ...noX } = first;
+    expect(errorOf({ ...room, corners: [...others, noX] })).toBe(
+      "rooms.shapes[0].corners[2].x must be a number",
+    );
+    const withDoor = (over: object) => ({
+      ...room,
+      doors: [{ ...door, ...over }],
+    });
+    expect(errorOf(withDoor({ at: 1.5 }))).toBe(
+      "rooms.shapes[0].doors[0].at must be a whole number",
+    );
+    expect(errorOf(withDoor({ width: 0 }))).toBe(
+      "rooms.shapes[0].doors[0].width must be above 0",
+    );
+    expect(errorOf({ ...room, kind: 4 })).toBe(
+      "rooms.shapes[0].kind must be text",
+    );
+    expect(errorOf({ ...room, border: -1 })).toBe(
+      "rooms.shapes[0].border must be 0 or more",
+    );
+    expect(errorOf({ ...hall, width: "wide" })).toBe(
+      "rooms.shapes[0].width must be a number",
+    );
+    expect(errorOf(room, { height: null })).toBe(
+      "rooms.height must be a number",
+    );
+  });
+});

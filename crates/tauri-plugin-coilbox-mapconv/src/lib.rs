@@ -1669,7 +1669,8 @@ fn prepare(
 }
 
 /// `mc_compile` — run `mapcompile` in `out_dir`, streaming output. Success means
-/// exit 0 AND `<out_dir>/<outSuffix>.smf` exists.
+/// exit 0 AND `<out_dir>/<outSuffix>.smf` exists. With `without_vents`, those features are
+/// compiled in place of `opts.features` where the map starts LuaGaia, and `ventsLeft` says so.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 async fn mc_compile<R: Runtime>(
@@ -1685,6 +1686,7 @@ async fn mc_compile<R: Runtime>(
     materials: Option<material_ground::GroundMaterials>,
     tile_look: Option<tile_look::Look>,
     tile_features: Option<tile_features::Placed>,
+    without_vents: Option<features::WithoutVents>,
     out_dir: String,
     run_id: String,
     on_log: Channel<LogLine>,
@@ -1714,7 +1716,9 @@ async fn mc_compile<R: Runtime>(
             look: tile_look,
         };
         let opts = prepare(opts, made, &cwd, &cancel)?;
-        tile_features::write(archive::archive_root(&cwd), tile_features.as_ref())?;
+        let root = archive::archive_root(&cwd);
+        tile_features::write(root, tile_features.as_ref())?;
+        let (opts, vents_left) = features::leave_vents(opts, root, without_vents.as_ref())?;
         let args = build_compile_args(&opts);
         let log = on_log.clone();
         let done = run_blocking(bin, args, Some(cwd.clone()), run_id, reg, on_log, &cancel)?;
@@ -1728,16 +1732,20 @@ async fn mc_compile<R: Runtime>(
                 });
             }
         }
-        Ok::<_, String>(done)
+        Ok::<_, String>((done.0, vents_left))
     })
     .await;
     flags.lock().unwrap().remove(&run);
 
     Ok(match result {
-        Ok(Ok((status, _))) => {
+        Ok(Ok((status, vents_left))) => {
             let smf = out_dir.join(format!("{suffix}.smf"));
             if status.success() && smf.exists() {
-                CliResult::ok(json!({ "smfPath": smf.to_string_lossy(), "outSuffix": suffix }))
+                CliResult::ok(json!({
+                    "smfPath": smf.to_string_lossy(),
+                    "outSuffix": suffix,
+                    "ventsLeft": vents_left,
+                }))
             } else if status.success() {
                 CliResult::err(format!(
                     "mapcompile finished but {} was not written",

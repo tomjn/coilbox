@@ -7,6 +7,7 @@ import {
   type MapPatch,
   type MapPoint,
   type PlacedTile,
+  type Room,
 } from "./mapDoc";
 import {
   type KeepRule,
@@ -511,5 +512,55 @@ describe("mirrorDoc in a ring", () => {
     }
     const corner = [{ x: "1000", z: "1000" }];
     expect(mirrorStartRows(corner, ring(3, 0))).toEqual(corner);
+  });
+});
+
+describe("rooms", () => {
+  const room = (id: string, x: number, over = {}): Room => ({
+    ...{ id, kind: "room", is: "floor" },
+    corners: [
+      { id: "c1", x, z: 128 },
+      { id: "c2", x: x + 256, z: 128 },
+      { id: "c3", x: x + 256, z: 384 },
+      { id: "c4", x, z: 384 },
+    ],
+    ...over,
+  });
+  const door = { id: "d", from: "c4", at: 4, width: 96, state: "open" };
+  const docWith = (...shapes: Room[]): MapDoc => ({
+    ...emptyMapDoc(),
+    rooms: { height: 9, shapes },
+  });
+  const made = (doc: MapDoc, rule: KeepRule = WEST) =>
+    mirrorDoc(doc, rule, NO_TILES);
+  const shapesOf = (doc: MapDoc) => (doc.rooms?.shapes ?? []) as Room[];
+
+  it("of the kept side get a copy, and those of the other side go", () => {
+    const doc = docWith(room("a", 64, { doors: [door] }), room("b", 640));
+    const once = made(doc);
+    const [own, copy, ...more] = shapesOf(once);
+    expect(more).toEqual([]);
+    expect(own).toEqual(room("a", 64, { doors: [door], group: "a" }));
+    expect(copy.corners[0]).toEqual({ id: "c1", x: 960, z: 128 });
+    expect(copy.doors).toEqual([{ ...door, id: expect.any(String) }]);
+    expect(once.rooms?.height).toBe(9);
+    expect(made(once)).toBe(once);
+  });
+
+  it("across the middle are one, or two that make one floor", () => {
+    const even = docWith(room("a", 384));
+    expect(made(even)).toBe(even);
+    const odd = shapesOf(made(docWith(room("a", 320))));
+    expect(odd.map(({ corners }) => corners[0].x)).toEqual([320, 704]);
+  });
+
+  it("all stay in a ring, and turn with a quarter turn", () => {
+    const doc = docWith(room("a", 64), room("b", 640));
+    const ring: KeepRule = {
+      ...{ symmetry: ringOf(3), slice: 0 },
+      ...{ worldWidth: 1024, worldHeight: 1024 },
+    };
+    expect(made(doc, ring)).toBe(doc);
+    expect(shapesOf(made(docWith(room("a", 64)), QUARTER))).toHaveLength(4);
   });
 });

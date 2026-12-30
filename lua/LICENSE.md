@@ -15,7 +15,7 @@ This Lua runs inside the Recoil engine and calls its Lua API. Recoil is licensed
 
 ## Files that take in GPL code
 
-The choice of licences applies to code that coilbox wrote itself. A file that takes in GPL code from somewhere else can only be offered under the GPL, so it must say "GPL only" in its own header. One file does so today, `protected-ground/luarules/gadgets/coilbox_protected_ground.lua`.
+The choice of licences applies to code that coilbox wrote itself. A file that takes in GPL code from somewhere else can only be offered under the GPL, so it must say "GPL only" in its own header. Two files do so today, `indoor-walls/luagaia/gadgets/coilbox_walls.lua` and `protected-ground/luarules/gadgets/coilbox_protected_ground.lua`. Parts of the first come from the Persepolis map, whose Lua is under the GPL alone.
 
 ## The `license` field
 
