@@ -88,6 +88,7 @@ function main() {
   const written = writePack({
     outDir,
     packId: "splinterfaction-legosv2",
+    name: "Lego blocks",
     version: args.version ?? "1",
     source: {
       obj: basename(args.obj),

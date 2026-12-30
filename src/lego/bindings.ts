@@ -17,12 +17,18 @@ import type { SheetImage } from "./textureSheet";
 /**
  * Which atlas to place, where to read it from, and what to call it. The three
  * travel together because a texture's file name does not say which pack ships
- * it: `pack` is an atlas pack's folder, or null for the base pack's own atlas.
+ * it: `pack` is a pack's folder, or null for the first library's own atlas.
  */
 export interface AtlasRef {
   /** The file name in the pack that ships it, which is what to read. */
   name: string;
   pack: string | null;
+  /**
+   * Set when `pack` is one of the packs that ship with coilbox, `shipped` in
+   * {@link legoPacks}, rather than one the player added. An error without a
+   * `pack`.
+   */
+  shipped?: true;
   /**
    * The file name to write it as, which is what the s3o names. Derived by
    * `exportTextureName`, so a pack's generic name cannot land on a game's own
@@ -39,6 +45,12 @@ export interface AtlasRef {
  */
 export interface ExportTextures {
   atlas: AtlasRef | null;
+  /**
+   * More files of a pack to place, such as its second texture and its normal
+   * map. Copied as they are, where the atlas is given the alpha the engine reads
+   * as team colour. Reported in `textures` and `texturesKept`.
+   */
+  also?: AtlasRef[];
   stored: StoredTextureRef[];
   /**
    * A folder to read every texture from instead of its pack or the store, by
@@ -218,9 +230,9 @@ export const legoExport = defineCommand<
     unitDefFields: FieldChange[];
     /** True when a texture of that name was already there and was left alone. */
     textureKept: boolean;
-    /** Stored textures written, for an imported unit. */
+    /** The stored textures and the files in `also` that were written. */
     textures: string[];
-    /** Stored textures already there under that name, and left alone. */
+    /** Those already there under that name, and left alone. */
     texturesKept: string[];
     /** The weapon files written. */
     weapons: string[];
@@ -503,12 +515,12 @@ export interface ScratchSandbox {
 }
 
 /**
- * The extension parts packs installed, by folder name and in load order, plus
- * the folder they live in so the UI can say where to put one.
+ * The packs beside the first library, by folder name and in load order. `names`
+ * are the player's, in the folder `dir`, and `shipped` come with coilbox.
  */
 export const legoPacks = defineCommand<
   Record<string, never>,
-  { dir: string; names: string[] }
+  { dir: string; names: string[]; shipped: string[] }
 >("coilbox-lego", "lego_packs");
 
 /**
@@ -840,7 +852,7 @@ export const legoTexturePng = defineCommand<
  * alpha comes back as it is. The `.glb` export bakes team colour in by it.
  */
 export const legoAtlasPng = defineCommand<
-  { atlas: { name: string; pack: string | null; writeAs: string } },
+  { atlas: AtlasRef },
   { dataUrl: string }
 >("coilbox-lego", "lego_atlas_png");
 

@@ -240,6 +240,7 @@ describe("writePack", () => {
       writePack({
         outDir,
         packId: "probe",
+        name: "Lego blocks",
         version: "1",
         source: {},
         licence: "",
@@ -256,6 +257,7 @@ describe("writePack", () => {
           "utf8",
         ),
       );
+      expect(written.name).toBe(bundled.name);
       expect(written.swatches).toEqual(SWATCHES);
       expect(bundled.swatches).toEqual(SWATCHES);
       expect(written.roundPanels).toEqual(ROUND_PANELS);

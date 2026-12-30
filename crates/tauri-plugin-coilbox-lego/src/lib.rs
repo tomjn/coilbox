@@ -346,16 +346,13 @@ fn bundled_pack_dir(resource_dir: &Path, is_dir: impl Fn(&Path) -> bool) -> Opti
         .find(|dir| is_dir(dir))
 }
 
-/// Where the parts pack lives, in order of precedence:
+/// Where the first parts pack lives, in order of precedence:
 ///
 /// 1. `.coilbox/legoparts` beside the executable, so a distribution can ship its
 ///    own parts library without a rebuild. The installer's own copy goes a level
 ///    deeper, under `.coilbox/resources`, so this stays the distribution's to
 ///    fill in and an update never overwrites it.
-/// 2. The bundled copy under the resource directory.
-/// 3. The source tree, in debug builds only. `bundle.resources` is assembled by
-///    `tauri build`, so under `tauri dev` there is nothing beside the binary and
-///    the pack would otherwise be missing for the whole of development.
+/// 2. Coilbox's own copy, see [`own_pack_dir`].
 ///
 /// Public because the app serves the same folder over `coilbox://`, and the
 /// pack's location belongs with the rest of the pack's code.
@@ -364,15 +361,16 @@ pub fn legopack_dir<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
     if let Some(dir) = portable.filter(|dir| dir.is_dir()) {
         return Some(dir);
     }
+    own_pack_dir(app)
+}
 
-    let resources = coilbox_portable::resource_dir(app);
-    if let Some(dir) = resources
-        .as_deref()
-        .and_then(|d| bundled_pack_dir(d, |dir| dir.is_dir()))
-    {
-        return Some(dir);
-    }
-
+/// The `legoparts` folder that ships with coilbox, whatever a distribution puts
+/// in place of the first pack.
+///
+/// A debug build reads the source tree. The build script copies the folder
+/// beside the binary too, but never deletes from that copy, so a pack taken out
+/// of the source would stay in it.
+fn own_pack_dir<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
     if cfg!(debug_assertions) {
         let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../src-tauri/legoparts")
@@ -382,7 +380,18 @@ pub fn legopack_dir<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
             return Some(dir);
         }
     }
-    resources.map(|d| d.join("legoparts"))
+    let resources = coilbox_portable::resource_dir(app)?;
+    bundled_pack_dir(&resources, |dir| dir.is_dir()).or_else(|| Some(resources.join("legoparts")))
+}
+
+/// Where the other packs that ship with coilbox live, one folder per pack.
+///
+/// Always coilbox's own, so a distribution that replaces the first pack keeps
+/// the rest.
+///
+/// Public because the app serves the same folder over `coilbox://`.
+pub fn shipped_packs_dir<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
+    own_pack_dir(app).map(|dir| dir.join("packs"))
 }
 
 /// Where extension parts packs live: one folder per pack under
@@ -398,8 +407,8 @@ pub fn extra_packs_dir<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
     lego_dir(app).ok().map(|dir| dir.join("packs"))
 }
 
-/// Folder names of the extension packs installed, sorted so the load order the
-/// frontend applies is the same on every run.
+/// Folder names of the packs in `dir`, sorted so the load order the frontend
+/// applies is the same on every run.
 ///
 /// A pack is a folder holding a `pack.json`. Anything else in there is skipped
 /// rather than reported: the folder is a user's own, and a stray file in it is
@@ -421,7 +430,8 @@ fn installed_packs(dir: &Path) -> Vec<String> {
     names
 }
 
-/// `lego_packs` lists the extension parts packs installed beside the base pack.
+/// `lego_packs` lists the packs beside the first one: `names` are the player's,
+/// and `shipped` the ones that come with coilbox.
 ///
 /// The folder is reported whether or not it exists, because "where do I put a
 /// pack" is a question the UI has to be able to answer.
@@ -430,8 +440,12 @@ async fn lego_packs<R: Runtime>(app: AppHandle<R>) -> CliResult {
     let Some(dir) = extra_packs_dir(&app) else {
         return CliResult::err("could not resolve the parts pack folder".to_string());
     };
-    let names = installed_packs(&dir);
-    CliResult::ok(json!({ "dir": dir.to_string_lossy(), "names": names }))
+    let shipped = shipped_packs_dir(&app).map(|dir| installed_packs(&dir));
+    CliResult::ok(json!({
+        "dir": dir.to_string_lossy(),
+        "names": installed_packs(&dir),
+        "shipped": shipped.unwrap_or_default(),
+    }))
 }
 
 /// A unit name becomes a file name and a Lua identifier, so it is held to the
@@ -480,17 +494,17 @@ fn valid_atlas_name(name: &str) -> bool {
         && name.to_ascii_lowercase().ends_with(".png")
 }
 
-/// An installed pack's folder name, never a path. It comes from the frontend,
-/// which read it out of `lego_packs`, and it becomes a directory to read from.
+/// A pack's folder name, never a path. It comes from the frontend, which read
+/// it out of `lego_packs`, and it becomes a directory to read from. A colon is
+/// refused because `D:x` is a path on Windows, and a name of dots and spaces
+/// because Windows drops the spaces from `.. `.
 fn valid_pack_folder(name: &str) -> bool {
-    !name.is_empty()
+    !name.trim_matches(['.', ' ']).is_empty()
         && name.len() <= 128
-        && !name.contains(['/', '\\'])
-        && name != "."
-        && name != ".."
+        && !name.contains(['/', '\\', ':'])
 }
 
-/// Which atlas to place, which installed pack ships it, and what to call it in
+/// Which atlas to place, which pack ships it, and what to call it in
 /// the game folder. The three travel together because a texture's file name
 /// does not say where to read it from, and what a pack calls its atlas is not
 /// what an export writes.
@@ -499,32 +513,84 @@ fn valid_pack_folder(name: &str) -> bool {
 struct AtlasRef {
     /// The texture's file name in the pack that ships it.
     name: String,
-    /// The atlas pack's folder, or `None` for the base pack's own atlas.
+    /// The pack's folder, or `None` for the first pack.
     pack: Option<String>,
+    /// Whether that folder is among the packs that ship with coilbox rather
+    /// than the player's.
+    #[serde(default)]
+    shipped: bool,
     /// The file name to write it as, which is what the s3o names. The frontend
     /// derives it, since the same name has to go into the model header.
     write_as: String,
 }
 
-/// Where an atlas file is read from: the base pack, or the atlas pack that
-/// ships it. `pack` is a folder under the extension packs directory.
-fn atlas_source<R: Runtime>(app: &AppHandle<R>, atlas: &AtlasRef) -> Result<PathBuf, String> {
+/// The folders a pack can be in.
+#[derive(Debug, PartialEq)]
+enum PackRoot {
+    /// The first pack, which is a folder of its own.
+    First,
+    /// The packs a player added.
+    Player,
+    /// The packs that ship with coilbox beside the first.
+    Shipped,
+}
+
+/// Which folder an atlas is under, and its path from there. Both names come
+/// from the frontend and are checked here.
+fn atlas_place(atlas: &AtlasRef) -> Result<(PackRoot, PathBuf), String> {
     if !valid_atlas_name(&atlas.name) {
         return Err(format!("invalid texture name: {}", atlas.name));
     }
-    match &atlas.pack {
-        None => legopack_dir(app)
-            .map(|dir| dir.join(&atlas.name))
-            .ok_or_else(|| "no parts pack is installed".to_string()),
-        Some(folder) => {
-            if !valid_pack_folder(folder) {
-                return Err(format!("invalid pack folder: {folder}"));
-            }
-            extra_packs_dir(app)
-                .map(|dir| dir.join(folder).join(&atlas.name))
-                .ok_or_else(|| "could not resolve the parts pack folder".to_string())
+    let Some(folder) = &atlas.pack else {
+        if atlas.shipped {
+            return Err(format!("no pack folder given for {}", atlas.name));
+        }
+        return Ok((PackRoot::First, PathBuf::from(&atlas.name)));
+    };
+    if !valid_pack_folder(folder) {
+        return Err(format!("invalid pack folder: {folder}"));
+    }
+    let root = if atlas.shipped {
+        PackRoot::Shipped
+    } else {
+        PackRoot::Player
+    };
+    Ok((root, Path::new(folder).join(&atlas.name)))
+}
+
+/// Where an atlas file is read from: the first pack, or the pack that ships it.
+fn atlas_source<R: Runtime>(app: &AppHandle<R>, atlas: &AtlasRef) -> Result<PathBuf, String> {
+    let (root, path) = atlas_place(atlas)?;
+    let dir = match root {
+        PackRoot::First => legopack_dir(app).ok_or("no parts pack is installed")?,
+        PackRoot::Player => {
+            extra_packs_dir(app).ok_or("could not resolve the parts pack folder")?
+        }
+        PackRoot::Shipped => {
+            shipped_packs_dir(app).ok_or("could not resolve the shipped parts packs")?
+        }
+    };
+    Ok(dir.join(path))
+}
+
+/// Where an export reads an atlas from: `source_dir`, a campaign's copy of the
+/// unit, when that holds it, and `from_pack` otherwise. A copy leaves out what
+/// ships with coilbox.
+fn export_source(
+    source_dir: Option<&Path>,
+    atlas: &AtlasRef,
+    from_pack: impl FnOnce(&AtlasRef) -> Result<PathBuf, String>,
+) -> Result<PathBuf, String> {
+    if let Some(dir) = source_dir {
+        if !valid_atlas_name(&atlas.name) {
+            return Err(format!("invalid texture name: {}", atlas.name));
+        }
+        let carried = dir.join(&atlas.name);
+        if carried.is_file() {
+            return Ok(carried);
         }
     }
+    from_pack(atlas)
 }
 
 /// Where an atlas is written: `dir` joined with the name the s3o gives it.
@@ -2289,6 +2355,20 @@ struct SheetNames {
 /// frontend's own limit is `SHEET_MAX_SIDE` in `src/lego/textureSheet.ts`.
 const SHEET_MAX_SIDE: u32 = 4096;
 
+/// What tells one sheet picture from another. A shipped pack and a player's can
+/// have the same folder name, so which of the two it is counts too.
+fn sheet_image_id(image: &SheetImage) -> String {
+    match (&image.atlas, &image.key) {
+        (Some(atlas), _) => format!(
+            "atlas:{}:{}:{}",
+            atlas.shipped,
+            atlas.pack.as_deref().unwrap_or(""),
+            atlas.name
+        ),
+        (None, key) => format!("key:{}", key.as_deref().unwrap_or("")),
+    }
+}
+
 /// The index of `image` in `decoded`, decoding it the first time it is asked
 /// for. Keyed by what it names, so two regions on one picture share one decode.
 fn decode_once<R: Runtime>(
@@ -2297,14 +2377,7 @@ fn decode_once<R: Runtime>(
     decoded: &mut Vec<(String, image::RgbaImage)>,
     image: &SheetImage,
 ) -> Result<usize, String> {
-    let id = match (&image.atlas, &image.key) {
-        (Some(atlas), _) => format!(
-            "atlas:{}:{}",
-            atlas.pack.as_deref().unwrap_or(""),
-            atlas.name
-        ),
-        (None, key) => format!("key:{}", key.as_deref().unwrap_or("")),
-    };
+    let id = sheet_image_id(image);
     if let Some(at) = decoded.iter().position(|(seen, _)| *seen == id) {
         return Ok(at);
     }
@@ -2436,6 +2509,11 @@ struct StoredTextureRef {
 #[serde(rename_all = "camelCase")]
 struct ExportTextures {
     atlas: Option<AtlasRef>,
+    /// More files of a pack to place beside the atlas, such as its second
+    /// texture and its normal map. Copied as they are, because only the first
+    /// texture's alpha is the team colour.
+    #[serde(default)]
+    also: Vec<AtlasRef>,
     #[serde(default)]
     stored: Vec<StoredTextureRef>,
     /// A folder every texture is read from instead of its pack or the store,
@@ -2581,6 +2659,34 @@ fn write_engine_atlas(source: &Path, target: &Path) -> Result<(), String> {
     std::fs::write(target, written).map_err(|e| format!("could not write the texture: {e}"))
 }
 
+/// Copy a pack's other files into `into`, each under its own name and none over
+/// a file that has to stay (see [`keep_existing`]). Answers the paths written
+/// and the names kept.
+fn place_also(
+    into: &Path,
+    files: &[(PathBuf, &AtlasRef)],
+    scratch: bool,
+    overwrite: bool,
+) -> Result<(Vec<String>, Vec<String>), String> {
+    let mut written = Vec::new();
+    let mut kept = Vec::new();
+    for (source, file) in files {
+        let target = atlas_target(into, file)?;
+        if keep_existing(&target, scratch, overwrite) {
+            kept.push(file.write_as.clone());
+            continue;
+        }
+        let bytes = std::fs::read(source)
+            .map_err(|e| format!("could not read {}: {e}", source.display()))?;
+        std::fs::create_dir_all(into)
+            .map_err(|e| format!("could not create {}: {e}", into.display()))?;
+        std::fs::write(&target, bytes)
+            .map_err(|e| format!("could not write {}: {e}", target.display()))?;
+        written.push(target.to_string_lossy().to_string());
+    }
+    Ok((written, kept))
+}
+
 /// What one export writes besides the model, as far as it decides which files.
 #[derive(Default)]
 struct ExportParts<'a> {
@@ -2608,6 +2714,9 @@ fn export_targets(
         let into = root.join("unittextures");
         if let Some(atlas) = &textures.atlas {
             targets.push(atlas_target(&into, atlas)?);
+        }
+        for file in &textures.also {
+            targets.push(atlas_target(&into, file)?);
         }
         for stored in &textures.stored {
             targets.push(stored_texture_target(&into, &stored.write_as)?);
@@ -2658,7 +2767,8 @@ fn refuse_ways_out(root: &Path, targets: &[PathBuf]) -> Result<(), String> {
 /// re-exporting a second unit does not add a second PNG. `atlas.pack` says
 /// which installed pack ships it, since a unit may sample an atlas pack's
 /// texture rather than the base pack's, and `atlas.write_as` is what it is
-/// called once written.
+/// called once written. `textures.also` is more files of a pack, placed by the
+/// same rule and reported with the stored textures.
 /// The unit script and the unit definition both land under their own folder.
 /// The texture is written once and then left alone (see [`keep_existing`]).
 /// The script and the definition follow the re-export rule in [`reexport`]
@@ -2734,6 +2844,27 @@ async fn lego_export<R: Runtime>(
         return CliResult::err(e);
     }
 
+    // Where each pack file is read from, before anything is written, so a name
+    // that will not do leaves nothing behind.
+    let source_dir =
+        match texture_source_dir(textures.as_ref().and_then(|t| t.source_dir.as_deref())) {
+            Ok(dir) => dir,
+            Err(e) => return CliResult::err(e),
+        };
+    let source_of = |file| {
+        export_source(source_dir.as_deref(), file, |f| atlas_source(&app, f)).map(|p| (p, file))
+    };
+    let atlas = textures.as_ref().and_then(|t| t.atlas.as_ref());
+    let atlas = match atlas.map(source_of).transpose() {
+        Ok(atlas) => atlas,
+        Err(e) => return CliResult::err(e),
+    };
+    let also = textures.iter().flat_map(|t| &t.also).map(source_of);
+    let also = match also.collect::<Result<Vec<_>, _>>() {
+        Ok(also) => also,
+        Err(e) => return CliResult::err(e),
+    };
+
     let bytes = match model.into_s3o() {
         Ok(bytes) => bytes,
         Err(e) => return CliResult::err(e),
@@ -2758,32 +2889,9 @@ async fn lego_export<R: Runtime>(
     // with a game's own by accident, so a file already there is either a copy
     // an earlier export made or one the author put there, and neither is ours
     // to overwrite.
-    let source_dir =
-        match texture_source_dir(textures.as_ref().and_then(|t| t.source_dir.as_deref())) {
-            Ok(dir) => dir,
-            Err(e) => return CliResult::err(e),
-        };
     let mut texture_path = None;
     let mut texture_kept = false;
-    if let Some(atlas) = textures.as_ref().and_then(|t| t.atlas.as_ref()) {
-        let source = match &source_dir {
-            // A campaign copy that does not hold its atlas falls back to the
-            // pack it was built from, which the install gate has checked for.
-            Some(dir) if valid_atlas_name(&atlas.name) => {
-                let carried = dir.join(&atlas.name);
-                if carried.is_file() || atlas.pack.is_none() {
-                    Ok(carried)
-                } else {
-                    atlas_source(&app, atlas)
-                }
-            }
-            Some(_) => Err(format!("invalid texture name: {}", atlas.name)),
-            None => atlas_source(&app, atlas),
-        };
-        let source = match source {
-            Ok(path) => path,
-            Err(e) => return CliResult::err(e),
-        };
+    if let Some((source, atlas)) = atlas {
         let into = root.join("unittextures");
         if let Err(e) = std::fs::create_dir_all(&into) {
             return CliResult::err(format!("could not create {}: {e}", into.display()));
@@ -2800,14 +2908,18 @@ async fn lego_export<R: Runtime>(
             texture_path = Some(target.to_string_lossy().to_string());
         }
     }
+    let into = root.join("unittextures");
+    let (mut stored_paths, mut stored_kept) =
+        match place_also(&into, &also, scratch, overwrite_texture) {
+            Ok(placed) => placed,
+            Err(e) => return CliResult::err(e),
+        };
 
     // An imported unit draws with its own textures rather than a pack's atlas,
     // and an `.s3o` names two: the one it is painted with, and the mask marking
     // the regions the engine paints in the player's colour. Both follow the
     // same write-once rule as the atlas, and for the same reason: the name they
     // land under is the game's own, so a file already there is the game's.
-    let mut stored_paths = Vec::new();
-    let mut stored_kept = Vec::new();
     let stored = textures.map(|t| t.stored).unwrap_or_default();
     if !stored.is_empty() {
         let store = match (&source_dir, lego_dir(&app)) {
@@ -4913,6 +5025,7 @@ mod tests {
         let atlas = |write_as: &str| AtlasRef {
             name: "atlas.png".to_string(),
             pack: None,
+            shipped: false,
             write_as: write_as.to_string(),
         };
         assert_eq!(
@@ -6000,7 +6113,163 @@ mod tests {
         assert!(!valid_pack_folder(".."));
         assert!(!valid_pack_folder("../legoparts"));
         assert!(!valid_pack_folder("nested/pack"));
+        assert!(!valid_pack_folder("nested\\pack"));
         assert!(!valid_pack_folder(""));
+        // Paths on Windows only.
+        assert!(!valid_pack_folder("D:"));
+        assert!(!valid_pack_folder("D:pack"));
+        assert!(!valid_pack_folder(".. "));
+        assert!(!valid_pack_folder(". ."));
+    }
+
+    fn atlas_ref(value: serde_json::Value) -> AtlasRef {
+        serde_json::from_value(value).expect("atlas")
+    }
+
+    #[test]
+    fn a_shipped_pack_and_a_players_of_the_same_name_are_two_packs() {
+        let players = json!({ "name": "a.png", "pack": "indoor", "writeAs": "coilbox_a.png" });
+        let mut shipped = players.clone();
+        shipped["shipped"] = json!(true);
+        let path = PathBuf::from("indoor/a.png");
+        assert_eq!(
+            atlas_place(&atlas_ref(players.clone())),
+            Ok((PackRoot::Player, path.clone()))
+        );
+        assert_eq!(
+            atlas_place(&atlas_ref(shipped.clone())),
+            Ok((PackRoot::Shipped, path))
+        );
+
+        // A sheet decodes each picture once, and these are two pictures.
+        let id = |atlas: &serde_json::Value| {
+            sheet_image_id(&serde_json::from_value(json!({ "atlas": atlas })).expect("image"))
+        };
+        assert_ne!(id(&players), id(&shipped));
+    }
+
+    #[test]
+    fn an_atlas_without_a_pack_is_the_first_packs() {
+        let first = json!({ "name": "atlas.png", "pack": null, "writeAs": "coilbox_atlas.png" });
+        assert_eq!(
+            atlas_place(&atlas_ref(first.clone())),
+            Ok((PackRoot::First, PathBuf::from("atlas.png")))
+        );
+        let mut shipped = first;
+        shipped["shipped"] = json!(true);
+        assert!(atlas_place(&atlas_ref(shipped)).is_err());
+    }
+
+    #[test]
+    fn an_atlas_cannot_be_read_from_outside_the_packs() {
+        for (pack, name) in [
+            ("..", "a.png"),
+            (".. ", "a.png"),
+            ("../..", "a.png"),
+            ("..\\..", "a.png"),
+            ("/etc", "a.png"),
+            ("D:", "a.png"),
+            ("D:x", "a.png"),
+            ("", "a.png"),
+            ("indoor", "../a.png"),
+            ("indoor", "..\\a.png"),
+            ("indoor", "/a.png"),
+            ("indoor", "D:a.png"),
+            ("indoor", "pack.json"),
+        ] {
+            for shipped in [false, true] {
+                let atlas = json!({
+                    "name": name, "pack": pack, "shipped": shipped, "writeAs": "coilbox_a.png",
+                });
+                assert!(
+                    atlas_place(&atlas_ref(atlas)).is_err(),
+                    "{pack} {name} {shipped}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn an_export_reads_a_campaigns_copy_and_then_the_pack() {
+        let copy = tempfile::tempdir().expect("tempdir");
+        std::fs::write(copy.path().join("carried.png"), "copy").expect("write");
+        let from_pack = |atlas: &AtlasRef| Ok(Path::new("/packs").join(&atlas.name));
+        let source = |dir: Option<&Path>, name: &str| {
+            let atlas = json!({ "name": name, "pack": null, "writeAs": "coilbox_a.png" });
+            export_source(dir, &atlas_ref(atlas), from_pack)
+        };
+        let dir = Some(copy.path());
+        assert_eq!(
+            source(dir, "carried.png"),
+            Ok(copy.path().join("carried.png"))
+        );
+        assert_eq!(
+            source(dir, "first.png"),
+            Ok(PathBuf::from("/packs/first.png"))
+        );
+        assert_eq!(
+            source(None, "carried.png"),
+            Ok(PathBuf::from("/packs/carried.png"))
+        );
+        assert!(source(dir, "../carried.png").is_err());
+    }
+
+    #[test]
+    fn the_other_files_of_a_pack_are_copied_as_they_are_and_never_over_a_games() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let into = dir.path().join("unittextures");
+        let source = dir.path().join("shine.png");
+        // No alpha, which an atlas would be given one of 0 for.
+        let mut bytes = std::io::Cursor::new(Vec::new());
+        image::RgbImage::from_pixel(2, 1, image::Rgb([1, 2, 3]))
+            .write_to(&mut bytes, image::ImageFormat::Png)
+            .expect("png");
+        let bytes = bytes.into_inner();
+        std::fs::write(&source, &bytes).expect("write");
+
+        let textures: ExportTextures = serde_json::from_value(json!({
+            "atlas": null,
+            "also": [{
+                "name": "shine.png", "pack": "indoor", "shipped": true,
+                "writeAs": "coilbox_shine.png",
+            }],
+        }))
+        .expect("textures");
+        let files = [(source, &textures.also[0])];
+        let target = into.join("coilbox_shine.png");
+
+        let (written, kept) = place_also(&into, &files, false, false).expect("placed");
+        assert_eq!(written, [target.to_string_lossy().to_string()]);
+        assert!(kept.is_empty());
+        assert_eq!(std::fs::read(&target).expect("read"), bytes);
+
+        std::fs::write(&target, "the game's own").expect("write");
+        let (written, kept) = place_also(&into, &files, false, false).expect("placed");
+        assert!(written.is_empty());
+        assert_eq!(kept, ["coilbox_shine.png"]);
+        assert_eq!(std::fs::read(&target).expect("read"), b"the game's own");
+
+        place_also(&into, &files, false, true).expect("placed");
+        assert_eq!(std::fs::read(&target).expect("read"), bytes);
+    }
+
+    #[test]
+    fn an_export_refuses_a_bad_name_for_another_file_of_a_pack() {
+        for write_as in ["../a.png", "..\\a.png", "D:a.png", "a.lua", ""] {
+            let textures: ExportTextures = serde_json::from_value(json!({
+                "atlas": null,
+                "also": [{ "name": "a.png", "pack": null, "writeAs": write_as }],
+            }))
+            .expect("textures");
+            let parts = ExportParts {
+                textures: Some(&textures),
+                ..Default::default()
+            };
+            assert!(
+                export_targets(Path::new("/game"), "tank", &parts).is_err(),
+                "{write_as}"
+            );
+        }
     }
 
     /// `read_texture` is the composer's file-reading half: a real file on disk
@@ -6228,6 +6497,7 @@ mod tests {
     fn an_export_stays_in_the_game() {
         let textures: ExportTextures = serde_json::from_value(json!({
             "atlas": { "name": "a.png", "writeAs": "coilbox_a.png" },
+            "also": [{ "name": "c.png", "writeAs": "coilbox_c.png" }],
             "stored": [{ "key": "b.png", "writeAs": "tank_b.png" }],
         }))
         .expect("textures");
@@ -6251,6 +6521,7 @@ mod tests {
             "objects3d/coilbox",
             "unittextures",
             "unittextures/coilbox_a.png",
+            "unittextures/coilbox_c.png",
             "unittextures/tank_b.png",
             "scripts",
             "scripts/tank.lua",
@@ -6277,7 +6548,7 @@ mod tests {
         std::os::unix::fs::symlink("models", game.join("objects3d")).unwrap();
         let linked = tmp.path().join("linked.sdd");
         std::os::unix::fs::symlink(&game, &linked).unwrap();
-        assert_eq!(all(&linked).expect("targets").len(), 11);
+        assert_eq!(all(&linked).expect("targets").len(), 12);
         // A part that is not exported does not matter.
         let (_tmp, game, _) = game_sharing("scripts");
         export_targets(&game, "tank", &ExportParts::default()).expect("no script");
