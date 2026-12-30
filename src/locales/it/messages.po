@@ -765,6 +765,12 @@ msgstr "{0, plural, one {# def con questa forma} other {# def con questa forma}}
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr "{0, plural, one {# unità distrutta non ha un costo in metallo in questo elenco delle unità e non conta nulla.} other {# unità distrutte non hanno un costo in metallo in questo elenco delle unità e non contano nulla.}}"
 
+#. placeholder {0}: lost.doors
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# door} other {# doors}}"
+msgstr "{0, plural, one {# porta} other {# porte}}"
+
 #. placeholder {0}: state.report.groups.length
 #: src/content/pages/components/DuplicateContent.tsx
 #, fuzzy
@@ -1243,6 +1249,12 @@ msgstr "{0, plural, one {# replay corrisponde, {matchBytes}.} other {# replay co
 #, fuzzy
 msgid "{0, plural, one {# replay} other {# replays}}"
 msgstr "{0, plural, one {# replay} other {# replay}}"
+
+#. placeholder {0}: lost.rooms
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# room} other {# rooms}}"
+msgstr "{0, plural, one {# stanza} other {# stanze}}"
 
 #. placeholder {0}: family.duplicates
 #: src/content/pages/components/MapAggregate.tsx

@@ -765,6 +765,12 @@ msgstr "{0, plural, one {# definicja o tym kształcie} few {# definicje o tym ks
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr "{0, plural, one {# zniszczona jednostka nie ma na tej liście kosztu metalu i się nie liczy.} few {# zniszczone jednostki nie mają na tej liście kosztu metalu i się nie liczą.} many {# zniszczonych jednostek nie ma na tej liście kosztu metalu i się nie liczy.} other {# zniszczonej jednostki nie ma na tej liście kosztu metalu i się nie liczy.}}"
 
+#. placeholder {0}: lost.doors
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# door} other {# doors}}"
+msgstr "{0, plural, one {# drzwi} few {# drzwi} many {# drzwi} other {# drzwi}}"
+
 #. placeholder {0}: state.report.groups.length
 #: src/content/pages/components/DuplicateContent.tsx
 #, fuzzy
@@ -1243,6 +1249,12 @@ msgstr "{0, plural, one {Pasuje # powtórka, {matchBytes}.} few {Pasują # powt�
 #, fuzzy
 msgid "{0, plural, one {# replay} other {# replays}}"
 msgstr "{0, plural, one {# powtórka} few {# powtórki} many {# powtórek} other {# powtórki}}"
+
+#. placeholder {0}: lost.rooms
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# room} other {# rooms}}"
+msgstr "{0, plural, one {# pomieszczenie} few {# pomieszczenia} many {# pomieszczeń} other {# pomieszczenia}}"
 
 #. placeholder {0}: family.duplicates
 #: src/content/pages/components/MapAggregate.tsx

@@ -623,6 +623,11 @@ msgstr ""
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr ""
 
+#. placeholder {0}: lost.doors
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# door} other {# doors}}"
+msgstr ""
+
 #. placeholder {0}: state.report.groups.length
 #: src/content/pages/components/DuplicateContent.tsx
 msgid "{0, plural, one {# duplicate} other {# duplicates}}"
@@ -1023,6 +1028,11 @@ msgstr ""
 #: src/content/pages/components/ReplaySetsManager.tsx
 #: src/content/pages/StorageSection.tsx
 msgid "{0, plural, one {# replay} other {# replays}}"
+msgstr ""
+
+#. placeholder {0}: lost.rooms
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# room} other {# rooms}}"
 msgstr ""
 
 #. placeholder {0}: family.duplicates
