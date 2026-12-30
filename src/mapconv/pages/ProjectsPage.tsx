@@ -32,8 +32,9 @@ import {
   useImagesVersion,
 } from "../imageFiles";
 import { homeOf } from "../projectHome";
-import { useKeptForm } from "../projectMapinfo";
+import { useKeepNewProject, useKeptForm } from "../projectMapinfo";
 import { cardPictures, type MapProject, useMapProjects } from "../projects";
+import { advancedOf } from "./components/AdvancedOptions";
 import {
   type NewProject,
   NewProjectDrawer,
@@ -49,6 +50,7 @@ export default function ProjectsPage() {
   const { t } = useLingui();
   const { projects, upsertProject, removeProject } = useMapProjects();
   const keptForm = useKeptForm();
+  const keepNewProject = useKeepNewProject();
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -160,24 +162,23 @@ export default function ProjectsPage() {
       noclamp: p.heightmap !== undefined && !p.ownHeightmap,
       smooth: false,
     };
-    upsertProject({
+    const project = {
       folderPath: p.folder,
       name: p.name,
-      kind: "compile",
+      kind: "compile" as const,
       previewPath: p.texture,
       compiledPicture: undefined,
       compileOpts,
       outDir,
+    };
+    keepNewProject(outDir, p.mapinfo ?? {}, {
+      maintexture: p.texture,
+      outSuffix: p.name,
+      advanced: advancedOf(compileOpts),
+      groundAfterCompile: p.groundDetail ? outDir : undefined,
     });
-    navigate("/mapconv/compile", {
-      state: {
-        seedOpts: compileOpts,
-        seedOutDir: outDir,
-        newProject: true,
-        ...(p.groundDetail ? { groundDetail: true } : {}),
-        ...(p.mapinfo ? { mapinfo: p.mapinfo } : {}),
-      },
-    });
+    upsertProject(project);
+    navigate("/mapconv/compile", { state: projectState(project) });
   }
 
   // A card's picture can be saved again in another program (issue #7348).
@@ -311,7 +312,9 @@ export default function ProjectsPage() {
  * Decompile to Recompile path, which seeds the texture from the folder. Both
  * are only for a folder the page has kept no settings for.
  */
-function projectState(p: MapProject) {
+function projectState(
+  p: Pick<MapProject, "folderPath" | "outDir" | "kind" | "compileOpts">,
+) {
   return p.kind === "compile" && p.compileOpts
     ? {
         openProject: true,

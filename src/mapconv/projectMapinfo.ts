@@ -1,8 +1,11 @@
 import { useSetting } from "@picoframe/frame";
 import { useEffect, useRef } from "react";
 import { onBeforeExit } from "@/lib/beforeExit";
-import { settingsWritten } from "@/lib/storedSetting";
-import type { FormDraft } from "./drafts";
+import {
+  readStoredSettingIfInstalled,
+  settingsWritten,
+} from "@/lib/storedSetting";
+import { type FormDraft, useCompileDraft } from "./drafts";
 import { type GroundDetail, readSavedGroundDetail } from "./groundDetail";
 import {
   defaultMapinfoDraft,
@@ -37,6 +40,23 @@ export function useKeptForm() {
 export function useWrittenFolders(): string[] {
   const [saved] = useSetting<Record<string, Saved>>(KEY, {});
   return Object.values(saved).flatMap(({ form }) => form?.outDir || []);
+}
+
+/**
+ * Keeps what a new project starts with when it is made, so it has that however it is opened
+ * first (issue #7479). It takes the place of everything kept for an earlier project in the
+ * same folder, and of the draft, which can be of that one too.
+ */
+export function useKeepNewProject() {
+  const [saved, setSaved] = useSetting<Record<string, Saved>>(KEY, {});
+  const [, setDraft] = useCompileDraft();
+  return (home: string, start: Partial<MapinfoDraft>, form: FormDraft) => {
+    const mapinfo = readSavedMapinfo(start);
+    // Making a map takes a while, and other projects can have changed since the last render.
+    const now = readStoredSettingIfInstalled(KEY, saved);
+    setSaved({ ...now, [home]: { mapinfo, form } });
+    setDraft({ ...form, outDir: home, mapinfo });
+  };
 }
 
 /**

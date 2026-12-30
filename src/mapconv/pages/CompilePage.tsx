@@ -344,6 +344,7 @@ import { useTileGround, useTileHeightFile } from "../useTileGround";
 import { shownWorld, type World, worldOf } from "../worlds";
 import {
   type AdvancedCompileOpts,
+  advancedOf,
   CompressionOptions,
   defaultAdvanced,
   HeightmapField,
@@ -2098,8 +2099,8 @@ export default function CompilePage() {
   }, [maintexture, pickId]);
 
   // Seed from incoming navigation state (once, on mount):
-  // - `seedOpts`: a Projects "Compile" action — restore the full form from a
-  //   project's remembered options.
+  // - `seedOpts`: a project opened from Mapping projects, or just made there. The
+  //   form is what was kept for it, or its remembered options where nothing was.
   // - `recompileDir`: the Decompile page's "Recompile" (or a decompiled
   //   project) — seed the texture (+ siblings via pickTexture) and output folder.
   // biome-ignore lint/correctness/useExhaustiveDependencies: run once on mount for the incoming navigation state
@@ -2108,21 +2109,15 @@ export default function CompilePage() {
       recompileDir?: string;
       seedOpts?: CompileOpts;
       seedOutDir?: string;
-      newProject?: boolean;
-      groundDetail?: boolean;
-      /** What a new project's map info starts with. */
-      mapinfo?: Partial<MapinfoDraft>;
       openProject?: boolean;
     } | null;
     const opened = st?.seedOpts ? st.seedOutDir : st?.recompileDir;
-    if (st && opened && !st.openProject) {
+    if (st?.recompileDir && !st.openProject) {
       // Coming back to this history entry opens the project as it was left,
       // where starting it again would undo the work done since.
       navigate(".", {
         replace: true,
-        state: st.seedOpts
-          ? { openProject: true, seedOpts: st.seedOpts, seedOutDir: opened }
-          : { openProject: true, recompileDir: opened },
+        state: { openProject: true, recompileDir: st.recompileDir },
       });
     }
     if (st?.openProject && opened && openKept(opened, !st.seedOpts)) return;
@@ -2140,36 +2135,11 @@ export default function CompilePage() {
         setHome(st.seedOutDir);
       }
       if (st.openProject && st.seedOutDir) openMapinfo(st.seedOutDir);
-      if (st.newProject) {
-        // Nothing an earlier map set may be written into this one.
-        setMapinfo(readSavedMapinfo(st.mapinfo));
-        setGroundDetail(undefined);
-        setGivenLook(null);
-        if (st.groundDetail) setGroundAfterCompile(st.seedOutDir);
-      }
       setMapinfoSeed(null);
       autoNoclampFor.current = null;
       fileHeights.current = undefined;
       if (o.compressionType) setCt(String(o.compressionType));
-      setAdvanced({
-        heightmap: o.heightmap ?? "",
-        heightFilter: o.heightFilter ?? "nearest",
-        metalmap: o.metalmap ?? "",
-        typemap: o.typemap ?? "",
-        minimap: o.minimap ?? "",
-        vegmap: o.vegmap ?? "",
-        shinemap: o.shinemap ?? "",
-        features: o.features ?? "",
-        mip1: o.mip1 ?? "",
-        mip2: o.mip2 ?? "",
-        mip3: o.mip3 ?? "",
-        maxh: o.maxh != null ? String(o.maxh) : "",
-        minh: o.minh != null ? String(o.minh) : "",
-        th: o.th != null ? String(o.th) : "",
-        ccount: o.ccount != null ? String(o.ccount) : "",
-        noclamp: o.noclamp,
-        smooth: o.smooth,
-      });
+      setAdvanced(advancedOf(o));
       return;
     }
     const dir = st?.recompileDir;

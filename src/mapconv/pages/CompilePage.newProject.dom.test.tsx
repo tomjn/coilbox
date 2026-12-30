@@ -22,6 +22,9 @@ import ProjectsPage from "./ProjectsPage";
 const m = vi.hoisted(() => ({
   draft: {} as Record<string, unknown>,
   project: {} as Record<string, unknown>,
+  settings: {} as Record<string, unknown>,
+  /** The Compile page has not opened yet, as while its code is loading. */
+  slow: false,
 }));
 
 vi.mock("./components/MapPreview3D", () => ({ MapPreview3D: () => null }));
@@ -30,7 +33,17 @@ vi.mock("@picoframe/frame", async () => {
   const { useState } = await import("react");
   return {
     ...(await vi.importActual<Record<string, unknown>>("@picoframe/frame")),
-    useSetting: (_key: string, fallback: unknown) => useState(fallback),
+    // The settings outlive the page, so they are kept in the test.
+    useSetting: (key: string, fallback: unknown) => {
+      const [value, set] = useState(m.settings[key] ?? fallback);
+      return [
+        value,
+        (next: unknown) => {
+          m.settings[key] = next;
+          set(next);
+        },
+      ];
+    },
   };
 });
 vi.mock("../bindings", () => ({
@@ -54,6 +67,10 @@ vi.mock("../bindings", () => ({
   mcCompile: async () => ({}),
   mcInstallMap: async () => ({ installed: true }),
   mcOpenPath: async () => {},
+  mcCardPicture: async () => ({ thumbFile: null, thumb: null }),
+  mcFileStamps: async ({ paths }: { paths: string[] }) => ({
+    stamps: paths.map(() => null),
+  }),
   mcPackMap: async () => ({}),
   mcReadTeams: async () => ({ teams: [] }),
   mcWriteMapinfo: async () => ({}),
@@ -117,13 +134,6 @@ vi.mock("../drafts", async () => {
     },
   };
 });
-vi.mock("../projects", () => ({
-  useMapProjects: () => ({
-    projects: [],
-    upsertProject: () => {},
-    removeProject: () => {},
-  }),
-}));
 vi.mock("../metalGrid", () => ({
   useImageMetalGrid: () => ({ grid: null, error: null, settled: false }),
 }));
@@ -236,6 +246,8 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   m.project = {};
+  m.settings = {};
+  m.slow = false;
 });
 
 describe("starting a new project after another map", () => {
@@ -319,5 +331,124 @@ describe("starting a new project after another map", () => {
     expect(m.draft.mapinfo).toEqual(defaultMapinfoDraft);
     expect(m.draft.ground).toBeUndefined();
     expect(m.draft.outSuffix).toBe("Flat");
+  });
+});
+
+const Compile = () => (m.slow ? null : <CompilePage />);
+
+describe("a new project that is left before its page has opened (#7479)", () => {
+  const LOOK = {
+    name: "Flat",
+    version: "1.0",
+    fogColor: "#8fb4d8",
+    other: [{ path: ["water", "surfaceAlpha"], raw: 0.4 }],
+  };
+  const show = () =>
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <Link to="/">projects</Link>
+        <Link to="/elsewhere">elsewhere</Link>
+        <Back />
+        <Routes>
+          <Route path="/" element={<ProjectsPage />} />
+          <Route path="/elsewhere" element={null} />
+          <Route path="/mapconv/compile" element={<Compile />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+  const go = (name: string) =>
+    fireEvent.click(screen.getByRole("link", { name }));
+  const createAndLeave = async () => {
+    m.slow = true;
+    fireEvent.click(screen.getByRole("button", { name: "make blank" }));
+    go("elsewhere");
+    m.slow = false;
+    await settle();
+  };
+  const openCard = async () => {
+    go("projects");
+    go("Flat");
+    await settle();
+  };
+  const rename = async (name: string) => {
+    fireEvent.change(screen.getByRole("textbox", { name: /^Name/ }), {
+      target: { value: name },
+    });
+    await settle();
+  };
+
+  it("has its name, version, sky and water when its card opens it", async () => {
+    m.draft = OLD;
+    m.project = { mapinfo: LOOK, groundDetail: true };
+    show();
+    await createAndLeave();
+    await openCard();
+    expect(m.draft.mapinfo).toEqual({ ...defaultMapinfoDraft, ...LOOK });
+    expect(m.draft).toMatchObject({
+      outDir: "/maps/Flat/maps",
+      outSuffix: "Flat",
+      maintexture: "/maps/Flat/texture.png",
+      groundAfterCompile: "/maps/Flat/maps",
+      openSections: ["mapinfo"],
+      advanced: {
+        ...defaultAdvanced,
+        heightmap: "/maps/Flat/heightmap.png",
+        minh: "0",
+        maxh: "200",
+        noclamp: true,
+      },
+    });
+    expect(m.draft.ground).toBeUndefined();
+  });
+
+  it("keeps what the author typed when it is opened again", async () => {
+    m.draft = OLD;
+    m.project = { mapinfo: LOOK };
+    show();
+    await createAndLeave();
+    await openCard();
+    await rename("Typed");
+    await openCard();
+    expect(m.draft.mapinfo).toMatchObject({ ...LOOK, name: "Typed" });
+  });
+
+  it("keeps what the author typed when Back goes to where it was left", async () => {
+    m.draft = OLD;
+    m.project = { mapinfo: LOOK };
+    show();
+    await createAndLeave();
+    await openCard();
+    await rename("Typed");
+    const back = () =>
+      fireEvent.click(screen.getByRole("button", { name: "back" }));
+    // The projects, the other page, and the page that never opened.
+    back();
+    back();
+    back();
+    await settle();
+    expect(screen.getByRole("textbox", { name: /^Name/ })).toBeTruthy();
+    expect(m.draft.mapinfo).toMatchObject({ ...LOOK, name: "Typed" });
+  });
+
+  it("leaves nothing for the next new project in its folder", async () => {
+    m.draft = OLD;
+    m.project = { mapinfo: LOOK, groundDetail: true };
+    show();
+    await createAndLeave();
+    await openCard();
+    await rename("Typed");
+    go("projects");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Remove Flat from projects" }),
+    );
+    m.project = { mapinfo: { name: "Flat", version: "1.0" } };
+    await createAndLeave();
+    await openCard();
+    expect(m.draft.mapinfo).toEqual({
+      ...defaultMapinfoDraft,
+      name: "Flat",
+      version: "1.0",
+    });
+    expect(m.draft.groundAfterCompile).toBeUndefined();
   });
 });
