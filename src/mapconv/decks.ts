@@ -11,7 +11,8 @@
  */
 
 import { CORNERS, type DeckCells, LEAST, straightened } from "./deckOutlines";
-import type { MapPoint, Ramp } from "./mapDoc";
+import { type DeckRamp, planRamps } from "./deckRamps";
+import type { Landform, MapPoint, Ramp } from "./mapDoc";
 import {
   hasMetal,
   type LaidMaterials,
@@ -60,7 +61,12 @@ export interface DecksJob {
   symmetry: Symmetry;
   /** The starts and the metal spots, which stay flat. */
   places: readonly MapPoint[];
-  ramps: readonly Pick<Ramp, "from" | "to">[];
+  /** The ramps and paths that are there. */
+  landforms: readonly Landform[];
+  /** Whether ramps are added between the decks, and the steepest that every tank climbs, in
+   *  degrees. */
+  addRamps: boolean;
+  climb: number;
   /** How far apart two decks are, in elmos. */
   step: number;
   /** How steep the slopes are, in degrees. */
@@ -74,7 +80,11 @@ export interface Decks {
   isHeld: boolean;
   /** How many of the places do not stand flat. */
   sloped: number;
-  /** How many of the ramps have an end that does not meet the ground. */
+  /** The ramps between the decks, without their copies. */
+  ramps: DeckRamp[];
+  /** How many decks no tank gets to from the others. */
+  cutOff: number;
+  /** How many of the author's ramps have an end that does not meet the ground. */
   rampsOff: number;
   /** Whether more than half of the water is gone. */
   isDrier: boolean;
@@ -760,9 +770,11 @@ const elmosOf = ({ words, minHeight: low, maxHeight: high }: Heights) =>
 
 /** Works out how the ground of a map becomes decks. */
 export function decks(job: DecksJob): Decks {
-  const { heights: map, symmetry, ramps } = job;
+  const { heights: map, symmetry, landforms } = job;
   const { width, height, minHeight: low, maxHeight: high } = map;
-  const none = { sloped: 0, rampsOff: 0, isDrier: false };
+  const none = {
+    ...{ ramps: [], cutOff: 0, sloped: 0, rampsOff: 0, isDrier: false },
+  };
   const moves = new Int32Array(map.words.length);
   const grid: Grid = {
     ...{ width, height },
@@ -888,13 +900,17 @@ export function decks(job: DecksJob): Decks {
 
   const isSame = (a: Float64Array, b: Float64Array) =>
     a.every((height, at) => Math.abs(height - b[at]) <= same);
-  /** Whether the ground is decks already. Doing it again would move some edges by a cell. */
-  const isDecks = (before: Float64Array) =>
-    common.some((height) => {
+  /** The decks of ground that is decks already, or null. Doing it again would move some edges by
+   *  a cell. */
+  const decksIn = (ground: Float64Array) => {
+    for (const height of common) {
       const levels = levelsFrom(height, job);
-      const cells = cellsIn(before, levels);
-      return cells !== null && isSame(laid(cells, levels), before);
-    });
+      const cells = cellsIn(ground, levels);
+      if (cells && isSame(laid(cells, levels), ground))
+        return { cells, levels };
+    }
+    return null;
+  };
   /** The ground of decks that can be told from it again. A slope of a high deck can hide the
    *  edge of a lower one, and that is then left out. */
   const settled = (first: DeckCells) => {
@@ -990,7 +1006,8 @@ export function decks(job: DecksJob): Decks {
   };
 
   let ground = before;
-  if (!isDecks(before)) {
+  let found = decksIn(before);
+  if (!found) {
     const next = made();
     for (let at = 0; at < moves.length; at++)
       moves[at] = Math.round((next[at] - before[at]) * PER_ELMO);
@@ -999,6 +1016,8 @@ export function decks(job: DecksJob): Decks {
       ...map,
       words: layChanges(map.words, moves, low, high),
     });
+    const cells = cellsIn(ground, levels);
+    found = cells && { cells, levels };
   }
 
   const wet = (heights: Float64Array) =>
@@ -1008,8 +1027,19 @@ export function decks(job: DecksJob): Decks {
     const word = heightOn(words, map, { x, z });
     return Math.abs(word - own) > APART;
   };
+  const { levels: own, cells } = found ?? { levels, cells: null };
+  const planned = cells
+    ? planRamps({
+        ...{ cells, held, landforms, places, symmetry, same },
+        heightOf: (level) => clamp(own.heightOf(level), low, high),
+        ground: { ...map, words },
+        climb: job.climb,
+        add: job.addRamps,
+      })
+    : { ramps: [], cutOff: 0 };
+  const ramps = landforms.filter((one): one is Ramp => one.kind === "ramp");
   return {
-    ...{ moves, isHeld: false },
+    ...{ moves, isHeld: false, ...planned },
     sloped: job.places.filter((place) => !isFlatIn(ground, place)).length,
     rampsOff: ramps.filter(({ from, to }) => isOff(from) || isOff(to)).length,
     isDrier: 2 * wet(ground) < wet(before),
