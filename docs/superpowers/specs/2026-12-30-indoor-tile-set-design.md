@@ -242,7 +242,7 @@ Frame rate at 2560 x 1440 on an M1 Pro on battery, with 95 triangles for each fe
 | 2,075 | 61 | 56 |
 | 8,300 | 46 | 38 |
 
-The first figure is lower than the second, so these are good to about 10 pictures a second. They were taken with the engine's plain ground shader. The full one costs more, and how much was not measured.
+At playing height, the map was slower with 653 features than with 2,075, so each figure can be off by about 10. They were taken with the engine's plain ground shader. The full one costs more, and how much was not measured.
 
 ## What a game adds
 
