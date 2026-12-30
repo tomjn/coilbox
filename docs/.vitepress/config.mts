@@ -242,6 +242,10 @@ export default defineConfig({
           items: [
             { text: "Unit builder", link: "/developers/lego-builder" },
             {
+              text: "Change the indoor LEGO texture sheet",
+              link: "/developers/indoor-sheet",
+            },
+            {
               text: "What the engine reloads",
               link: "/developers/engine-reload",
             },

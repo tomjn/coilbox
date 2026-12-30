@@ -165,17 +165,19 @@ Four generators make the parts, and each part is mapped to named panels:
 - lathe: a profile turned round an axis. It makes pipes, posts, tanks, domes and nozzles.
 - plane: a flat panel, for effects.
 
-The sheet is 4096 x 4096 at 4 pixels per elmo and holds 95 panels:
+The sheet is 4096 x 4096 at 4 pixels per elmo and holds 140 panels. `src/lego/indoor/` draws it, and [Change the texture sheet of the indoor LEGO library](../../developers/indoor-sheet.md) describes the pictures:
 
 - walls: wall run, kerb, nine bay faces, pilaster, buttress, cap
 - strips that repeat every 128 elmos: trim, pipe, cable, hazard, rail, grille and five light colours
 - outside: hull plating 384 x 256, armour, fin, nozzle
 - plain surfaces and lamp lenses
-- floors: hexagon, cobble, grille, grating, slab, two medallions, ring set, emblem, pad, hatches, fan
+- floors: grille, grating, two medallions, ring set, emblem, pad, hatches, fan
 - doors and machines: door leaves, screens, machine faces, window, glass, tank, crate, ammunition
-- effect panels, digits, arrow and chevrons
+- effect panels, letters, digits, arrow and chevrons
+- metal spots and vents: four sockets, clamps, raw metal, collar, stack, and their lights
+- a plain panel and a strip in the team colour, which no map piece uses
 
-Texture 1 is colour. Texture 2 holds glow in red, metal in green and roughness in blue. The mockup has gloss in blue, which is the opposite, so its picture has to be inverted. One normal map serves every style.
+Texture 1 is colour. Texture 2 holds glow in red, metal in green and roughness in blue, which is how Splinter Faction reads it. One normal map serves every style.
 
 Splinter Faction reads the second texture this way only for a feature with `cuspbr` in its `customparams`, and the normal map only with `normaltex`. Every piece has both keys. Without `cuspbr` the metal turns white, as if there were no second texture. The engine's own shader uses red and green, ignores blue and has no normal map, so pieces look smoother and paler there.
 
@@ -250,7 +252,7 @@ Rings and circles of crystals were tried and look like a teleporter. Molten meta
 | Features | 7 | 9 | 11 |
 | Triangles | 598 | 836 | 1,110 |
 
-Rich and poor are hard to tell apart from 2,500 elmos in the mockup. The final version has to do better.
+From far away the amount shows by how much of the dark hatch lies under bright metal: nearly none of it for poor, and nearly all for rich.
 
 ### Vents
 
@@ -298,7 +300,7 @@ These are part of the ground, so they are what is left of a spot when features h
 
 Clamps, collars and hatch take the materials of the map's style. Metal, its light and the heat of a vent are the same in every style, but the two lights are at 0.8 strength in dim.
 
-The mockup has 21 panels for this on a second sheet, and takes plain surfaces from the kit's own. [#7492](https://github.com/tomjn/coilbox/issues/7492) draws them all on one sheet. No new part generator is needed.
+This takes 20 panels of the sheet beside the plain ones. No new part generator is needed.
 
 ### Games to test it in
 
@@ -348,13 +350,13 @@ At playing height, the map was slower with 653 features than with 2,075, so each
 
 Splinter Faction changes how every map looks, indoor maps too:
 
-- Its weather sets the sun, the light and the fog in every frame, with day and night. The sun and light of the map are lost. It also rains in rooms, with splashes on the floor. A player can switch the weather off in the graphics options.
+- Its weather sets the sun, the light and the fog in every frame, with day and night. The map's own sun direction is lost, and by day its light is mixed with the game's. It also rains in rooms, with splashes on the floor. A player can switch the weather off in the graphics options, but up to 0.2.26 the rain goes on then, on every map with a `fogStart` below 1.
 - It scatters 20 metal spots at random on small maps, also on the floors of rooms. The host can choose the map's own spots with the option `placementalgo=map_defined`.
 
-A map has no switch of its own for any of these. These ways were read in the game's code and not tried:
+A map has no switch of its own for any of these. [A pull request to the game](https://github.com/SplinterFaction/SplinterFaction/pull/26) adds one for the weather, with a mask that keeps rain and fog out of rooms. It was tried on the test room. The other ways were read in the game's code:
 
-- Sun and light: a gadget in the map could set them again in each frame, after the weather.
-- Metal spots: a gadget in the map could write a list of spots before the game does, and the game would then take that list.
+- Sun and light: a gadget in the map cannot set them again, because the scripts of a map run before the game's weather in each frame. Rooms get their light from surfaces that glow.
+- Metal spots: coilbox can set the option where it starts the game itself (planned, #7528).
 - Rain: a map can switch the widget off, but that changes the player's own settings for all later games, so it should not.
 
 ## Answers from the engine

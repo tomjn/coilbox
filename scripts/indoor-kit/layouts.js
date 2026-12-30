@@ -526,9 +526,9 @@ function military() {
         blob(x, cx, cy, rx, ry, HEX);
     },
     paint(x, style) {
-      const M = style.mats,
-        y = `rgb(${M[7].c.join(",")})`,
-        w = `rgb(${M[15].c.join(",")})`;
+      const M = style.paint,
+        y = `rgb(${M.yellow.join(",")})`,
+        w = `rgb(${M.white.join(",")})`;
       // vehicle bay: bay outlines, numbers, lane arrows, insignia
       for (const [i, p] of [
         rect(21, 18, 24, 21),

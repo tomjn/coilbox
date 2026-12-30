@@ -75,19 +75,44 @@ function chunk(kind: string, data: Uint8Array): Uint8Array {
   return out;
 }
 
-/** An 8 bit RGB or RGBA PNG, or a 16 bit grey one. */
+/** PNG's Paeth filter: each byte less the best guess from those to its left and above, which
+ *  `bytes` has at `-step`, `-row` and `-row - step`. */
+function paeth(
+  bytes: Uint8Array,
+  row: number,
+  step: number,
+  to: Uint8Array,
+): void {
+  for (let i = 0; i < bytes.length; i++) {
+    const x = i % row;
+    const left = x >= step ? bytes[i - step] : 0;
+    const up = i >= row ? bytes[i - row] : 0;
+    const corner = x >= step && i >= row ? bytes[i - row - step] : 0;
+    const a = Math.abs(up - corner);
+    const b = Math.abs(left - corner);
+    const c = Math.abs(left + up - 2 * corner);
+    const guess = a <= b && a <= c ? left : b <= c ? up : corner;
+    if (x === 0) to[i + i / row] = 4;
+    to[i + Math.floor(i / row) + 1] = bytes[i] - guess;
+  }
+}
+
+/** An 8 bit RGB or RGBA PNG, or a 16 bit grey one. `smooth` is for an 8 bit picture with
+ *  few speckles, which it makes smaller. */
 export function png(
   width: number,
   height: number,
   pixels: Uint8Array | Uint16Array,
+  smooth = false,
 ): Uint8Array {
   const grey = pixels instanceof Uint16Array;
   const channels = grey ? 1 : pixels.length / (width * height);
   const across = width * (grey ? 2 : channels);
-  // Each row starts with a byte that says it is not filtered. No filter helps speckle.
+  // Each row starts with a byte that names its filter. 0 is none, which is best for speckle.
   const rows = new Uint8Array((across + 1) * height);
   const view = new DataView(rows.buffer);
-  for (let y = 0; y < height; y++) {
+  if (smooth && !grey) paeth(pixels, across, channels, rows);
+  for (let y = 0; y < height && (grey || !smooth); y++) {
     const at = y * (across + 1) + 1;
     if (grey)
       for (let x = 0; x < width; x++)
