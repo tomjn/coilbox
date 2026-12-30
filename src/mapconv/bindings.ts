@@ -1910,6 +1910,7 @@ export interface GroundMaterials {
     | "shine"
     | "rough"
     | "tones"
+    | "gaps"
   > & {
     /** Where the ground detail follows the materials. */
     detail?: Detail;

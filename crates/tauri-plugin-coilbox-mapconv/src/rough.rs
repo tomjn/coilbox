@@ -113,15 +113,11 @@ pub(crate) fn dust(layer: &Layer, x: f64, z: f64, slope: f64) -> f64 {
     0.9 * on * layer.ledge * here * (1.0 - smoothstep(1.2, 2.2, slope))
 }
 
-/// How far the ground stands out by the layers, in elmos. A pixel of the detail normals is 2 or 4
-/// elmos wide, so a narrow ledge stands out less, or it would be a hard step there.
+/// How far the ground stands out by the layers, in elmos.
 pub(crate) fn relief(layer: &Layer) -> f64 {
-    let half = 0.5 * (layer.below + layer.above);
-    let (up, wide) = (half.min(14.0), half.min(layer.wide.max(10.0)));
-    let face = smoothstep(0.0, up, layer.below);
-    let ledge = 1.0 - smoothstep(0.0, wide, layer.above);
-    let most = 2.5 * layer.inside + 7.0 * layer.ledge;
-    most * (wide / 17.0) * (face - ledge)
+    let face = smoothstep(0.0, 14.0, layer.below);
+    let ledge = 1.0 - smoothstep(0.0, layer.wide, layer.above);
+    (2.5 * layer.inside + 7.0 * layer.ledge) * (face - ledge)
 }
 
 /// How much of a slope that starts at `from` degrees and is whole at `to` there is, at `angle`.

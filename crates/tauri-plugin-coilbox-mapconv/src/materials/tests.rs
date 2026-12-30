@@ -37,9 +37,9 @@ fn coilboxs_own_are_the_same_on_every_computer() {
     let want = [
         (Kind::Grass, "3fd6480bbcc8d8f3"),
         (Kind::DryGrass, "849709ccc16d8e0b"),
-        (Kind::Soil, "93b654d6a1d0a55b"),
+        (Kind::Soil, "777dd7b62b998b94"),
         (Kind::Sand, "eb9776d9670be166"),
-        (Kind::Rock, "81c9a4740c00ee6b"),
+        (Kind::Rock, "23bfe28f0d2b9c15"),
         (Kind::Snow, "c4ff77092ba6c186"),
         (Kind::Seabed, "5c8dc3ba335568e8"),
         (Kind::Metal, "47bee6000707857f"),
@@ -102,8 +102,8 @@ fn small_pictures_are_drawn_once() {
     let files = small(&cache).unwrap();
     let names = serde_json::to_value(&files).unwrap();
     assert_eq!(names.as_object().unwrap().len(), 9);
-    assert_eq!(names["dryGrass"], "material-v3-drygrass.png");
-    assert_eq!(names["metalRibs"], "material-v3-metalribs.png");
+    assert_eq!(names["dryGrass"], "material-v4-drygrass.png");
+    assert_eq!(names["metalRibs"], "material-v4-metalribs.png");
     let size = image::image_dimensions(cache.join(&files[&Kind::DryGrass])).unwrap();
     assert_eq!(size, (128, 128));
     fs::write(cache.join(&files[&Kind::Sand]), "as it was").unwrap();

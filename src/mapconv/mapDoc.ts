@@ -326,6 +326,9 @@ export interface Material {
   /** What its colour is multiplied by, as red, green and blue: on low ground, on high ground,
    *  and on slopes. `roughGround.ts` mixes them. Absent for one that is alike everywhere. */
   tones?: Tones;
+  /** About how much of a shore of it is not there, from 0 to 1. With 0 only its edge goes in
+   *  and out, as that of a rough one does in any case. */
+  gaps?: number;
   /** Any field this version does not know. */
   [unknown: string]: unknown;
 }
@@ -967,6 +970,12 @@ function material(v: unknown, path: string): Material {
       tones: isTones(raw.tones)
         ? raw.tones
         : fail(`${path}.tones`, "three lists of three numbers above 0"),
+    }),
+    ...(raw.gaps !== undefined && {
+      gaps:
+        typeof raw.gaps === "number" && raw.gaps >= 0 && raw.gaps <= 1
+          ? raw.gaps
+          : fail(`${path}.gaps`, "a number from 0 to 1"),
     }),
   };
 }

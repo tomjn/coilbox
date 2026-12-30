@@ -171,6 +171,10 @@ export function lookPatch(
           ? { path: SKY_BOX, kind: "text", raw: LOOK_SPACE }
           : none(SKY_BOX),
         ...NO_WATER_EFFECTS.map((e) => none(e.path)),
+        // Dark boulders lie by its lakes, and waves tear what the water mirrors of them.
+        planet.toLowerCase() === "coilbox desert"
+          ? { path: WAVES, kind: "number", raw: "0.3" }
+          : none(WAVES),
         NO_PLANE,
       ],
     };
@@ -212,6 +216,8 @@ export function lookPatch(
 }
 
 const SKY_BOX = ["atmosphere", "skyBox"];
+/** How far waves bend what the engine's water mirrors. */
+const WAVES = ["water", "reflectionDistortion"];
 
 /** The picture of the sky that the form writes, null where it takes that out, and undefined
  *  where it leaves what the file has. */

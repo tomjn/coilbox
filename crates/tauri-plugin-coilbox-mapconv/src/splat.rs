@@ -1125,13 +1125,38 @@ pub fn detail_normals(map: &Heights, dist: &RgbaImage, per: usize) -> RgbaImage 
             alpha[py * w + px] = (0.8 * rock + 0.35 * ground).min(1.0);
         }
     }
+    // A ledge can be narrower than a pixel, and is a hard step there, which BC3 cannot hold.
+    let bump = (0..3).fold(bump, |bump, _| softened(&bump, (w, h)));
     RgbaImage::from_fn(w as u32, h as u32, |x, y| {
         let (x, y) = (x as usize, y as usize);
         let at = |x: usize, y: usize| bump[y.min(h - 1) * w + x.min(w - 1)];
         let dx = (at(x + 1, y) - at(x.saturating_sub(1), y)) / (2.0 * step);
         let dz = (at(x, y + 1) - at(x, y.saturating_sub(1))) / (2.0 * step);
-        encode(-dx, -dz, alpha[y * w + x])
+        // For the same reason the steepest tilts are less steep. It hardly changes the others.
+        let less = (1.0 + (dx * dx + dz * dz) / (STEEPEST * STEEPEST)).sqrt();
+        encode(-dx / less, -dz / less, alpha[y * w + x])
     })
+}
+
+/// The most that a detail normal can lean, as the rise over the run.
+const STEEPEST: f64 = 0.7;
+
+/// `values` of a picture of `w` by `h`, each mixed with those beside it.
+fn softened(values: &[f64], (w, h): (usize, usize)) -> Vec<f64> {
+    let along = |from: &[f64], step: usize, count: usize| -> Vec<f64> {
+        let mixed = from.iter().enumerate().map(|(at, own)| {
+            let place = at / step % count;
+            let before = if place > 0 { from[at - step] } else { *own };
+            let after = if place + 1 < count {
+                from[at + step]
+            } else {
+                *own
+            };
+            0.25 * before + 0.5 * own + 0.25 * after
+        });
+        mixed.collect()
+    };
+    along(&along(values, 1, w), w, h)
 }
 
 /// The next mip level's size, and each of its pixels as the mean of the up to
@@ -2161,22 +2186,22 @@ mod tests {
     #[test]
     fn a_ramp_tilts_the_detail_normal_away_from_the_rise_after_the_engine_flips_it() {
         // Rock everywhere, height rising toward world +z (down the picture).
-        let m = map(16, 16, |_, y| y * SQUARE * 1.2);
-        let rock = RgbaImage::from_pixel(16, 16, Rgba([255, 0, 0, 0]));
+        let m = map(48, 48, |_, y| y * SQUARE * 1.2);
+        let rock = RgbaImage::from_pixel(48, 48, Rgba([255, 0, 0, 0]));
         let img = detail_normals(&m, &rock, 2);
         let (_, levels) = load_like_the_engine(&dds(&img));
         let (worst, mean) = error(&levels[0], &img);
         assert!(worst <= BOUND_WORST && mean <= BOUND_MEAN, "{worst} {mean}");
-        // Strata are bands across the rise, so the tilt is all along z: red stays
-        // level and green swings to both sides as the bands go up and down.
-        let col: Vec<Rgba<u8>> = (0..img.height())
-            .map(|y| *levels[0].get_pixel(10, y))
-            .collect();
-        let red = col.iter().map(|p| p[0].abs_diff(128)).max().unwrap();
-        let green = col.iter().map(|p| p[1].abs_diff(128)).max().unwrap();
-        assert!(red * 2 < green, "{col:?}");
-        assert!(col.iter().any(|p| p[1] < 110) && col.iter().any(|p| p[1] > 146));
-        assert!(col.iter().all(|p| p[3] > 190));
+        // The layers run across the rise, though they bend, so the tilt is most of all along z:
+        // green swings more than red, and to both sides as the layers go up and down.
+        let swing = |c: usize| -> u32 {
+            let each = levels[0].pixels().map(|p| u32::from(p[c].abs_diff(128)));
+            each.sum()
+        };
+        assert!(swing(0) * 3 < swing(1) * 2, "{} {}", swing(0), swing(1));
+        let mut all = levels[0].pixels();
+        assert!(all.clone().any(|p| p[1] < 110) && all.clone().any(|p| p[1] > 146));
+        assert!(all.all(|p| p[3] > 190));
     }
 
     /// The largest and the mean per channel difference, in 8 bit steps, that

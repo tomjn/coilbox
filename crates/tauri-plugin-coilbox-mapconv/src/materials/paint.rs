@@ -531,7 +531,7 @@ pub fn rock() -> Vec<u8> {
         let tone = 0.52 + 0.62 * light[n] + 0.034 * deep + 0.34 * faces[n].1;
         colour(ROCK, tone + 0.3 * stain + 0.24 * grain)
     });
-    canvas.level(30, 0.88, [124.0, 116.0, 105.0]);
+    canvas.level(14, 0.95, [124.0, 116.0, 105.0]);
     canvas.bytes()
 }
 

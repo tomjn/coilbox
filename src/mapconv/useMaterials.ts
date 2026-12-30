@@ -231,6 +231,7 @@ export function useMaterials({
       ...(followsWalls(one) && { turns: true }),
       ...(one.rough && { rough: true }),
       ...(one.tones && { tones: one.tones }),
+      ...(one.gaps !== undefined && { gaps: one.gaps }),
     })),
     cover: cover ? numberOf(cover.id) : -1,
     planes: planes.map(numberOf),

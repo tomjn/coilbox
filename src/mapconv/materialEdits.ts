@@ -61,12 +61,60 @@ const LAID: Partial<Record<string, Pick<Material, "rough" | "tones">>> = {
   },
   sand: {
     tones: [
-      [0.84, 0.82, 0.78],
-      [1.08, 1.08, 1.1],
+      [0.89, 0.875, 0.85],
+      [1.05, 1.05, 1.065],
       [0.72, 0.68, 0.64],
     ],
   },
 };
+type Lay = Pick<Material, "tones" | "gaps">;
+/** What a Look changes about coilbox's own materials, by its id and theirs. */
+const LOOK_LAYS: Record<string, Partial<Record<string, Lay>>> = {
+  // A narrower shore than the even one.
+  plain: { sand: { ...LAID.sand, gaps: 0 } },
+  // The same stone is dark as a cliff between so much green.
+  temperate: {
+    rock: {
+      tones: [
+        [1.3, 1.3, 1.28],
+        [1.3, 1.3, 1.28],
+        [1.3, 1.3, 1.28],
+      ],
+    },
+  },
+  // Frozen gravel, with snow down to the water in places.
+  snow: {
+    soil: {
+      tones: [
+        [1.55, 1.95, 2.6],
+        [1.85, 2.25, 2.9],
+        [1.6, 2, 2.6],
+      ],
+      gaps: 0.4,
+    },
+  },
+};
+const isLaidAs = ({ tones, gaps }: Lay, lay: Lay = {}) =>
+  String(tones) === String(lay.tones) && gaps === lay.gaps;
+/** Whether its tones and its gaps are coilbox's, of one Look or another, and not the author's. */
+const isLaidByUs = (material: Material) =>
+  [LAID, ...Object.values(LOOK_LAYS)].some((lays) =>
+    isLaidAs(material, lays[material.id]),
+  );
+
+/** The document with coilbox's own materials as the Look with this id has them. Tones and gaps
+ *  that the author changed stay, and so does one from before. */
+export function withLays(doc: MapDoc, look: string): MapDoc {
+  if (!doc.materials) return doc;
+  const list = doc.materials.list.map((one) => {
+    if (one.builtIn !== one.id || isFormer(one) || !isLaidByUs(one)) return one;
+    const lay: Lay = { ...LAID[one.id], ...LOOK_LAYS[look]?.[one.id] };
+    if (isLaidAs(one, lay)) return one;
+    const { tones: _, gaps: __, ...rest } = one;
+    return { ...rest, ...lay } as Material;
+  });
+  return { ...doc, materials: { ...doc.materials, list } };
+}
 export const MATERIAL_KINDS = Object.keys(BUILT_IN) as MaterialKind[];
 
 export const isMaterialKind = (id: string): id is MaterialKind =>
@@ -203,7 +251,7 @@ function isAsAtFirst(material: Material): boolean {
   if (!isMaterialKind(material.id)) return false;
   const today = builtInMaterial(material.id, material.picture);
   // One from before has none of these.
-  const { shine, rough, tones, ...plain } = today;
+  const { shine, rough, tones, gaps, ...plain } = today;
   const now: Partial<Material> = isFormer(material) ? plain : today;
   const { cells: _, ...rest } = now;
   const first: Record<string, unknown> = isFormerMetal(material)
@@ -214,10 +262,10 @@ function isAsAtFirst(material: Material): boolean {
       }
     : now;
   const keys = new Set([...Object.keys(first), ...Object.keys(material)]);
-  return [...keys].every((key) =>
-    key === "tones"
-      ? String(first[key]) === String(material[key])
-      : first[key] === material[key],
+  const isLay = (key: string) => key === "tones" || key === "gaps";
+  return (
+    [...keys].every((key) => isLay(key) || first[key] === material[key]) &&
+    (isFormer(material) || isLaidByUs(material))
   );
 }
 
@@ -493,7 +541,8 @@ export const followsWalls = ({ id, builtIn }: Material): boolean =>
 
 /** A material as Compile takes it, with what the author sees it called. */
 const sent = (material: Material) => {
-  const { id, picture, tileSize, angle, cells, shine, rough, tones } = material;
+  const { id, picture, tileSize, angle, cells, shine } = material;
+  const { rough, tones, gaps } = material;
   return {
     ...{ id, name: materialName(material), picture, tileSize, angle },
     ...(cells !== undefined && { cells }),
@@ -501,6 +550,7 @@ const sent = (material: Material) => {
     ...(followsWalls(material) && { turns: true }),
     ...(rough && { rough }),
     ...(tones && { tones }),
+    ...(gaps !== undefined && { gaps }),
   };
 };
 

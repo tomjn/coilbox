@@ -37,7 +37,7 @@ import { PLAIN_SKY } from "../../lookSkies";
 import { kindsOf, type Look, PLAIN, skyOf, withGroundLook } from "../../looks";
 import { emptyMapDoc, type Material, serializeMapDoc } from "../../mapDoc";
 import type { MapinfoDraft } from "../../mapinfoForm";
-import { builtInMaterial } from "../../materialEdits";
+import { builtInMaterial, withLays } from "../../materialEdits";
 import { toDoFirst, wholeSides, wrongSidesText } from "../../newProjectChecks";
 import { suggestedLocation } from "../../newProjectLocation";
 import { useWrittenFolders } from "../../projectMapinfo";
@@ -456,10 +456,13 @@ export function NewProjectDrawer({
         folder: made.folder,
         text: serializeMapDoc({
           ...(look === PLAIN
-            ? {
-                ...emptyMapDoc(),
-                ...{ materials: { list }, autoGround: RULES_ON },
-              }
+            ? withLays(
+                {
+                  ...emptyMapDoc(),
+                  ...{ materials: { list }, autoGround: RULES_ON },
+                },
+                look.id,
+              )
             : withGroundLook(
                 emptyMapDoc(),
                 look,

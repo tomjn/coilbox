@@ -70,17 +70,18 @@ function laidOf(
   layerOf: (n: number) => number,
   count: number,
 ): StageMaterials["laid"] {
-  if (!list.some(({ rough, tones }) => rough || tones)) return null;
+  if (
+    !list.some(({ rough, tones, gaps }) => rough || tones || gaps !== undefined)
+  )
+    return null;
   const laid = {
     rough: new Array<number>(count).fill(0),
     tones: new Array<number>(count * 9).fill(0),
     gaps: new Array<number>(count).fill(-1),
   };
-  for (const [n, { rough, tones }] of list.entries()) {
-    if (rough) {
-      laid.rough[layerOf(n)] = 1;
-      laid.gaps[layerOf(n)] = 0;
-    }
+  for (const [n, { rough, tones, gaps }] of list.entries()) {
+    if (rough) laid.rough[layerOf(n)] = 1;
+    laid.gaps[layerOf(n)] = gaps ?? (rough ? 0 : -1);
     for (const [at, part] of (tones ?? []).flat().entries())
       laid.tones[layerOf(n) * 9 + at] = part;
   }
