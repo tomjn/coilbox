@@ -76,9 +76,13 @@ vec3 materialAt( float layer, mat2 lie, vec2 place, vec2 stepX, vec2 stepY ) {
     return cellColour( lie * place * ${CELLS}.0, lie * stepX * ${CELLS}.0, lie * stepY * ${CELLS}.0 );
 #endif
 #ifdef ${LAID_DEFINE}
-  if ( laidRough[ int( layer ) ] > 0.5 ) return roughColour( layer, lie, place, stepX, stepY );
-  if ( laidTones[ int( layer ) ][ 0 ].x > 0.0 )
-    return min( roughRead( layer, lie, place, stepX, stepY ) * roughTone( laidTones[ int( layer ) ], place ), 1.0 );
+  bool isLaid = laidRough[ int( layer ) ] > 0.5;
+  bool isToned = laidTones[ int( layer ) ][ 0 ].x > 0.0;
+  if ( isLaid || isToned ) {
+    vec3 colour = isLaid ? roughColour( layer, lie, place, stepX, stepY ) : roughRead( layer, lie, place, stepX, stepY );
+    if ( isToned ) colour *= roughTone( laidTones[ int( layer ) ], place );
+    return min( colour, 1.0 );
+  }
 #endif
   return textureGrad( materialMap, vec3( lie * place, layer ), lie * stepX, lie * stepY ).rgb;
 }
@@ -155,8 +159,9 @@ export const COVER_CHUNK = `
       if ( ruleAmounts.x > 0.0 )
         ruleAmounts.x *= 1.0 - roughDust( groundPlace, ruleAt, length( ruleRise ) );
     }
-    if ( ruleLayers.y >= 0.0 && laidRough[ int( ruleLayers.y ) ] > 0.5 )
-      ruleAmounts.y = roughShore( rulesOff.a, ruleAt, ruleShore.x, groundPlace )
+    float shoreGaps = ruleLayers.y < 0.0 ? - 1.0 : laidGaps[ int( ruleLayers.y ) ];
+    if ( shoreGaps >= 0.0 )
+      ruleAmounts.y = roughShore( rulesOff.a, ruleAt, ruleShore.x, shoreGaps, groundPlace )
         * ( 1.0 - ruleStep( ruleShore.y - 5.0, ruleShore.y, ruleAngle ) );
 #endif
     ruleAmounts *= 1.0 - rulesOff.rgb;

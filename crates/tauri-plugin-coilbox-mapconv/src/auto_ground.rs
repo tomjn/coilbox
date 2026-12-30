@@ -95,9 +95,14 @@ impl Shore {
             * (1.0 - step(self.steepest - 5.0, self.steepest, angle))
     }
 
-    /// The same for a material that is rough, at the place `x`, `z`.
-    fn rough_amount(&self, near: f64, height: f64, angle: f64, x: f64, z: f64) -> f64 {
-        rough::shore_amount(near, height, self.height, x, z)
+    /// The same for a material whose shores have this many `gaps`, at the place `x`, `z`.
+    fn broken_amount(
+        &self,
+        (near, height, angle): (f64, f64, f64),
+        gaps: f64,
+        (x, z): (f64, f64),
+    ) -> f64 {
+        rough::shore_amount((near, height), (self.height, gaps), x, z)
             * (1.0 - step(self.steepest - 5.0, self.steepest, angle))
     }
 }
@@ -234,8 +239,10 @@ pub(crate) struct Rules<'a> {
     rules: &'a AutoGround,
     /// Which of them are on.
     on: [bool; 3],
-    /// Which of them have a material that is rough.
-    rough: [bool; 3],
+    /// Whether the material of the slopes is rough.
+    rough: bool,
+    /// How many gaps the shore has, or none for one with a smooth edge.
+    gaps: Option<f64>,
     /// How far each sample of the whole map is above the water, in elmos, row by row.
     heights: &'a [f64],
     /// The samples across and down the map.
@@ -261,8 +268,9 @@ impl<'a> Rules<'a> {
         sides: Range<u32>,
     ) -> Result<Option<Self>, String> {
         let on = materials.ruling().map(|material| material.is_some());
-        let is_rough = |material: Option<&Material>| material.is_some_and(|one| one.rough);
-        let rough = materials.ruling().map(is_rough);
+        let [slopes, shore, _] = materials.ruling();
+        let rough = slopes.is_some_and(|material| material.rough);
+        let gaps = shore.and_then(Material::shore_gaps);
         let Some(rules) = materials.rules.as_ref().filter(|_| on.contains(&true)) else {
             return Ok(None);
         };
@@ -281,6 +289,7 @@ impl<'a> Rules<'a> {
             rules,
             on,
             rough,
+            gaps,
             heights,
             count,
             near,
@@ -327,6 +336,7 @@ impl<'a> Rules<'a> {
             rules: self.rules,
             on: self.on,
             rough: self.rough,
+            gaps: self.gaps,
             z,
             north: heights(z - STEP),
             heights: heights(z),
@@ -350,7 +360,8 @@ fn between(elmos: f64, count: usize) -> (usize, usize, f64) {
 pub(crate) struct RuleLine<'a> {
     rules: &'a AutoGround,
     on: [bool; 3],
-    rough: [bool; 3],
+    rough: bool,
+    gaps: Option<f64>,
     /// How far it is from the north of the map, in elmos.
     z: f64,
     /// The heights at each sample 8 elmos to the north, on the line, and 8 to the south.
@@ -387,15 +398,16 @@ impl RuleLine<'_> {
         };
         let when = |on: bool, amount: f64| if on { amount } else { 0.0 };
         let (z, rules) = (self.z, self.rules);
-        let slope = if self.rough[0] {
+        let slope = if self.rough {
             rules.slopes.rough_amount(angle, x, z)
         } else {
             rules.slopes.amount(angle)
         };
-        let beach = if near > 0.0 && self.rough[1] {
-            rules.shore.rough_amount(near, height, angle, x, z)
-        } else {
-            rules.shore.amount(near, height, angle)
+        let beach = match self.gaps.filter(|_| near > 0.0) {
+            Some(gaps) => rules
+                .shore
+                .broken_amount((near, height, angle), gaps, (x, z)),
+            None => rules.shore.amount(near, height, angle),
         };
         let mut amounts = [
             when(slopes, slope),

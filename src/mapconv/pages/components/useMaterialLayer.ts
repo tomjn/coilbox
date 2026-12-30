@@ -34,7 +34,7 @@ export interface StageMaterials {
   walls: number | null;
   /** For each layer whether its material is rough, and its tones, which are 0 for one without.
    *  Null where no material has either. */
-  laid: { rough: number[]; tones: number[] } | null;
+  laid: { rough: number[]; tones: number[]; gaps: number[] } | null;
   /** The one that covers the author's ground, or null for none. */
   cover: { layer: number; lie: THREE.Matrix2 } | null;
   /** How much paint there is, and what the rules read. Null with neither. */
@@ -74,9 +74,13 @@ function laidOf(
   const laid = {
     rough: new Array<number>(count).fill(0),
     tones: new Array<number>(count * 9).fill(0),
+    gaps: new Array<number>(count).fill(-1),
   };
   for (const [n, { rough, tones }] of list.entries()) {
-    if (rough) laid.rough[layerOf(n)] = 1;
+    if (rough) {
+      laid.rough[layerOf(n)] = 1;
+      laid.gaps[layerOf(n)] = 0;
+    }
     for (const [at, part] of (tones ?? []).flat().entries())
       laid.tones[layerOf(n) * 9 + at] = part;
   }

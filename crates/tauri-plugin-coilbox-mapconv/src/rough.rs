@@ -10,7 +10,7 @@ use crate::splat::{hash, smooth, smoothstep, unit};
 
 /// The number of this rule. Raise it when ground would be drawn another way than before, so that
 /// what was drawn by an earlier one is drawn again.
-pub(crate) const RULE: u32 = 1;
+pub(crate) const RULE: u32 = 2;
 
 /// Noise from 0 to 1, whose shapes are about `side` elmos wide.
 pub(crate) fn noise(x: f64, z: f64, side: f64, seed: u32) -> f64 {
@@ -46,6 +46,8 @@ pub(crate) struct Layer {
     pub ledge: f64,
     /// How light the stone is, from 0 to 1.
     pub own: f64,
+    /// From 0 at the side of its block to 1 further in.
+    pub inside: f64,
 }
 
 pub(crate) fn layer(x: f64, z: f64, height: f64) -> Layer {
@@ -87,6 +89,7 @@ pub(crate) fn layer(x: f64, z: f64, height: f64) -> Layer {
         above: (foot(last) - at) * THICK,
         wide: 4.0 + 13.0 * unit(hash(last, 2, 15)),
         ledge: smoothstep(0.38, 0.62, ledge) * inside,
+        inside,
         own: 0.6 * unit(hash(first, 0, 16)) + 0.4 * unit(hash(bed, 0, 18)),
     }
 }
@@ -110,11 +113,15 @@ pub(crate) fn dust(layer: &Layer, x: f64, z: f64, slope: f64) -> f64 {
     0.9 * on * layer.ledge * here * (1.0 - smoothstep(1.2, 2.2, slope))
 }
 
-/// How far the ground stands out by the layers, in elmos.
+/// How far the ground stands out by the layers, in elmos. A pixel of the detail normals is 2 or 4
+/// elmos wide, so a narrow ledge stands out less, or it would be a hard step there.
 pub(crate) fn relief(layer: &Layer) -> f64 {
-    let face = smoothstep(0.0, 14.0, layer.below);
-    let ledge = 1.0 - smoothstep(0.0, layer.wide, layer.above);
-    (2.5 + 7.0 * layer.ledge) * (face - ledge)
+    let half = 0.5 * (layer.below + layer.above);
+    let (up, wide) = (half.min(14.0), half.min(layer.wide.max(10.0)));
+    let face = smoothstep(0.0, up, layer.below);
+    let ledge = 1.0 - smoothstep(0.0, wide, layer.above);
+    let most = 2.5 * layer.inside + 7.0 * layer.ledge;
+    most * (wide / 17.0) * (face - ledge)
 }
 
 /// How much of a slope that starts at `from` degrees and is whole at `to` there is, at `angle`.
@@ -124,12 +131,25 @@ pub(crate) fn slope_amount((from, to): (f64, f64), angle: f64, x: f64, z: f64) -
 }
 
 /// How much of a shore there is that ends `top` elmos above the water. `near` is how close the
-/// waterline is, from 0 to 1.
-pub(crate) fn shore_amount(near: f64, height: f64, top: f64, x: f64, z: f64) -> f64 {
+/// waterline is, from 0 to 1, and `gaps` about how much of the shore is not there at all.
+pub(crate) fn shore_amount(
+    (near, height): (f64, f64),
+    (top, gaps): (f64, f64),
+    x: f64,
+    z: f64,
+) -> f64 {
     let bays = 1.7 * noise(x, z, 190.0, 23);
     let small = 0.6 * noise(x, z, 41.0, 24) + 0.3 * noise(x, z, 11.0, 25);
     let wide = top * (bays + small - 0.75).clamp(0.05, 1.0);
-    near * (1.0 - smoothstep(0.3 * wide, wide, height))
+    let there = if gaps > 0.0 {
+        let own = 0.6 * noise(x, z, 95.0, 27) + 0.25 * noise(x, z, 29.0, 28);
+        let own = own + 0.15 * noise(x, z, 9.0, 29);
+        let from = 0.25 + 0.5 * gaps;
+        smoothstep(from - 0.07, from + 0.07, own)
+    } else {
+        1.0
+    };
+    near * there * (1.0 - smoothstep(0.3 * wide, wide, height))
 }
 
 /// What a material with tones multiplies its colour by at a place: something between the first

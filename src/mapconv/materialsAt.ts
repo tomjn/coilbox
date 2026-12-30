@@ -88,7 +88,7 @@ export function ruleAmounts(
       ? roughSlope(slopes, angle, x, z)
       : smooth(slopes.from, slopes.to, angle),
     (isRough(shore.material) && near > 0
-      ? roughShore({ near, height, top: shore.height }, x, z)
+      ? roughShore({ near, height, top: shore.height }, 0, x, z)
       : near * (1 - smooth(shore.height * 0.75, shore.height, height))) *
       (1 - smooth(shore.steepest - 5, shore.steepest, angle)),
     smooth(0, 4, -height),

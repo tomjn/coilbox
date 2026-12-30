@@ -55,19 +55,28 @@ export function roughSlope(
  *  waterline is, from 0 to 1. */
 export function roughShore(
   { near, height, top }: { near: number; height: number; top: number },
+  /** About how much of the shore is not there at all, from 0 to 1. */
+  gaps: number,
   x: number,
   z: number,
 ): number {
   const bays = 1.7 * noise(x, z, 190, 23);
   const small = 0.6 * noise(x, z, 41, 24) + 0.3 * noise(x, z, 11, 25);
   const wide = top * Math.min(1, Math.max(0.05, bays + small - 0.75));
-  return near * (1 - smooth(0.3 * wide, wide, height));
+  const from = 0.25 + 0.5 * gaps;
+  const own =
+    0.6 * noise(x, z, 95, 27) +
+    0.25 * noise(x, z, 29, 28) +
+    0.15 * noise(x, z, 9, 29);
+  const there = gaps > 0 ? smooth(from - 0.07, from + 0.07, own) : 1;
+  return near * there * (1 - smooth(0.3 * wide, wide, height));
 }
 
 /**
  * The rule in the shader, where `ruleHeight` answers the height of a place. `laidRough` says
  * which layers of `materialMap` are rough, and `laidTones` has the tones of each, a column for
- * each tone. They are all 0 for one without any.
+ * each tone. They are all 0 for one without any. `laidGaps` has the gaps in a shore of each, or
+ * -1 for one with a smooth edge.
  *
  * `roughLayer` answers for a place in the layers of stone how far it is up from the foot of its
  * own and down from the top, how wide the ledge there is, and how much of it there is. `own` is
@@ -79,6 +88,7 @@ export function roughShore(
 export const ROUGH_CHUNK = `
 uniform float laidRough[ GROUND_LAID ];
 uniform mat3 laidTones[ GROUND_LAID ];
+uniform float laidGaps[ GROUND_LAID ];
 float roughHash( ivec2 at, uint seed ) {
   uint n = ( uint( at.x ) * 0x8da6b343u ) ^ ( uint( at.y ) * 0xd8163841u ) ^ ( seed * 0xcb1ab31fu );
   n = ( n ^ ( n >> 13 ) ) * 0x5bd1e995u;
@@ -98,10 +108,15 @@ float roughSlope( vec2 slopes, float angle, vec2 place ) {
   float bays = 0.65 * roughNoise( place, 110.0, 21u ) + 0.35 * roughNoise( place, 27.0, 22u ) - 0.5;
   return smoothstep( slopes.x, max( slopes.y, slopes.x + 0.01 ), angle + 16.0 * bays );
 }
-float roughShore( float near, float height, float top, vec2 place ) {
+float roughShore( float near, float height, float top, float gaps, vec2 place ) {
   float bays = 1.7 * roughNoise( place, 190.0, 23u );
   float small = 0.6 * roughNoise( place, 41.0, 24u ) + 0.3 * roughNoise( place, 11.0, 25u );
   float wide = top * clamp( bays + small - 0.75, 0.05, 1.0 );
+  if ( gaps > 0.0 ) {
+    float own = 0.6 * roughNoise( place, 95.0, 27u ) + 0.25 * roughNoise( place, 29.0, 28u ) + 0.15 * roughNoise( place, 9.0, 29u );
+    float from = 0.25 + 0.5 * gaps;
+    near *= smoothstep( from - 0.07, from + 0.07, own );
+  }
   return near * ( 1.0 - smoothstep( 0.3 * wide, wide, height ) );
 }
 vec2 roughRise( vec2 place ) {
@@ -178,7 +193,7 @@ vec3 roughColour( float layer, mat2 lie, vec2 place, vec2 stepX, vec2 stepY ) {
   float lip = ( 1.0 - smoothstep( 0.5 * at.z, at.z, at.y ) ) * at.w;
   float foot = ( 1.0 - smoothstep( 0.0, 11.0, at.x ) ) * ( 0.3 + 0.7 * at.w );
   float shade = 0.8 + 0.4 * own + 0.18 * lip - 0.26 * foot;
-  return min( colour * mix( 1.0, shade, steep ), 1.0 );
+  return colour * mix( 1.0, shade, steep );
 }
 vec3 roughTone( mat3 tones, vec2 place ) {
   float large = roughNoise( place, 640.0, 31u );

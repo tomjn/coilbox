@@ -1213,6 +1213,7 @@ export function MapPreview3D({
         const wallLayer = { value: 0 };
         const laidRough: { value: number[] } = { value: [] };
         const laidTones: { value: number[] } = { value: [] };
+        const laidGaps: { value: number[] } = { value: [] };
         const paintMap: { value: THREE.DataArrayTexture | null } = {
           value: null,
         };
@@ -1276,6 +1277,7 @@ export function MapPreview3D({
           shader.uniforms.wallLayer = wallLayer;
           shader.uniforms.laidRough = laidRough;
           shader.uniforms.laidTones = laidTones;
+          shader.uniforms.laidGaps = laidGaps;
           shader.uniforms.paintMap = paintMap;
           shader.uniforms.paintLayers = paintLayers;
           shader.uniforms.paintLies = paintLies;
@@ -2139,6 +2141,7 @@ float dntsMix = 0.0;
           wallLayer.value = walls ?? 0;
           laidRough.value = laid?.rough ?? [];
           laidTones.value = laid?.tones ?? [];
+          laidGaps.value = laid?.gaps ?? [];
           if (cover) {
             coverLayer.value = cover.layer;
             coverLie.value = cover.lie;

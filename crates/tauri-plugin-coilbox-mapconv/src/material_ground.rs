@@ -66,6 +66,10 @@ pub struct Material {
     /// What its colour is multiplied by from place to place, as [`rough::tone`] says.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tones: Option<[[f64; 3]; 3]>,
+    /// About how much of a shore of it is not there, from 0 to 1. With 0 only its edge goes in
+    /// and out, as that of a rough one does in any case.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gaps: Option<f64>,
 }
 
 /// A kind of ground detail, in the order of the channels of a splat distribution, or none.
@@ -93,6 +97,11 @@ impl Detail {
 }
 
 impl Material {
+    /// The gaps in a shore of it, or none where that has a smooth edge.
+    pub(crate) fn shore_gaps(&self) -> Option<f64> {
+        self.gaps.or(self.rough.then_some(0.0))
+    }
+
     /// Whether how it lies at a place goes by the heights of the map.
     pub(crate) fn goes_by_heights(&self) -> bool {
         self.turns || self.rough || self.tones.is_some()
@@ -113,7 +122,7 @@ impl Material {
         if self.cells.is_some() {
             stamp.push_str(&format!(" {RULE}"));
         }
-        if self.rough || self.tones.is_some() {
+        if self.rough || self.tones.is_some() || self.gaps.is_some() {
             stamp.push_str(&format!(" rough {}", rough::RULE));
         }
         Ok((file, stamp))
@@ -253,10 +262,15 @@ impl Pattern {
         let (east, south) = ground.rise(x, z);
         let slope = (east * east + south * south).sqrt();
         let (steep, side) = (rough::steep(slope), rough::from_side(slope));
-        if steep <= 0.0 && side <= 0.0 {
-            return self.flat_at(x, z, self.turn);
-        }
         let height = ground.height(x, z);
+        let tones = self.tones.as_ref();
+        let tone = tones.map_or([1.0; 3], |all| rough::tone(all, x, z, height, slope));
+        let toned = |colour: [f64; 3], by: f64| -> [f64; 3] {
+            std::array::from_fn(|n| (colour[n] * tone[n] * by).min(255.0))
+        };
+        if steep <= 0.0 && side <= 0.0 {
+            return toned(self.flat_at(x, z, self.turn), 1.0);
+        }
         let of_east = rough::from_east(east, south);
         let parts = [
             (1.0 - side, x, z),
@@ -271,7 +285,7 @@ impl Pattern {
             }
         }
         let shade = 1.0 + (rough::shade(&rough::layer(x, z, height)) - 1.0) * steep;
-        colour.map(|part| (part * shade).min(255.0))
+        toned(colour, shade)
     }
 
     /// The colour of the picture at a place, where it is turned as much.
