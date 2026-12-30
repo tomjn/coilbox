@@ -160,6 +160,106 @@ A glow means the same thing in every style:
 | Red | locked or danger |
 | Green | open or usable |
 
+## Metal spots and vents
+
+Ore painted on the ground makes no sense on the deck of a starship, so a room needs metal spots and geothermal vents of its own. The pictures are in [issue #7518](https://github.com/tomjn/coilbox/issues/7518). `scripts/indoor-kit/` draws them, and `resource-pieces.json` there holds every piece with its measured size and triangles.
+
+A map does not know which game will be played on it, and many games replace a small extractor with a larger one on the same spot. So one spot has to look right under every size.
+
+### The design
+
+The metal lies under the deck. A square hatch stands part open over it, and raw metal has grown out through the hatch and up through the floor around it.
+
+| Part | Size, elmos | Triangles | Blocks | Piece |
+|---|---|---|---|---|
+| Socket: the hatch, with flat plates of metal over its leaves | 152 x 0.9 x 152, corners cut by 22 | 38 | no | `res-apron-1` to `-3` |
+| Corner clamp, four to a spot | 32 x 16 x 37.5 | 94 | yes | `res-clamp-1` to `-3` |
+| Lump of metal in a collar, small | 22 across | 92 | yes | `res-head-s` |
+| Lump, medium | 30 across | 110 | yes | `res-head-m` |
+| Lump, large | 37 to 44 across | 128 | yes | `res-head-l` |
+| Cable trunk to a wall, optional | 64 x 2.2 x 14 | 18 | no | `res-trunk`, `res-trunk-end` |
+
+Rings and circles of crystals were tried and look like a teleporter. Molten metal is orange, which the vent needs. A torn deck needs a real hole, and the ground under a building has to be flat.
+
+### Poor, normal and rich
+
+| | Poor | Normal | Rich |
+|---|---|---|---|
+| Width of the hatch, elmos | 26 | 42 | 60 |
+| Lumps | 2 small | 3 medium, 1 small | 3 large, 2 medium, 1 small |
+| Lit marks on each clamp | 1 | 2 | 3 |
+| Features | 7 | 9 | 11 |
+| Triangles | 598 | 836 | 1,110 |
+
+Rich and poor are hard to tell apart from 2,500 elmos in the mockup. The final version has to do better.
+
+### Vents
+
+A vent has the same outline and clamps. In place of the hatch it has an orange glowing diamond of slats with hazard stripes, and in place of lumps two stacks 35 high. It has 7 features and 678 triangles. Nothing on it is violet, so nobody mistakes it for metal.
+
+Its flat middle is the feature with `geoThermal = true`. The steam over it is the engine's own, and it stops while a geothermal building stands on the vent (`CFeature::EmitGeoSmoke`). The steam over the stacks is an effect, for [#7509](https://github.com/tomjn/coilbox/issues/7509).
+
+### Room for every building
+
+The engine refuses a building when a feature that blocks and cannot be reclaimed stands on its footprint (`TestBuildSquare`). Buildings snap to 16 elmos. One with an even footprint is centred on the spot, and one with an odd footprint is 8 off.
+
+| Footprint, in squares of 16 elmos | Reaches from the spot, elmos |
+|---|---|
+| 2x2 | 16 |
+| 3x3, 4x4 | 32 |
+| 5x5 | 48 |
+| 7x7, 8x8 | 64 |
+| 9x9 | 80 |
+| 10x8 | 80 and 64 |
+
+So nothing blocks within 80 elmos of the spot. Every piece that blocks has a square footprint, stands on a multiple of 8, and blocks the same squares at any angle.
+
+| Piece | Stands at | Footprint, in squares of 16 | Blocks, from the spot |
+|---|---|---|---|
+| Clamp | 96 on both axes | 2x2 | 80 to 112 |
+| Small lump, vent stack | 32 along a side, 96 out | 1x1 | 88 to 104 |
+| Medium lump | 32 along a side, 96 out | 2x2 | 80 to 112 |
+| Large lump | 32 along a side, 104 out | 3x3 | 80 to 128 |
+
+- The first mockup had the clamps at 90. There they would block from 72 on two sides, and Splinter Faction's 9x9 geothermal plant could not be built.
+- Lumps and stacks keep to the back and sides. The fourth side has only its two clamps, so builders can get in.
+- A spot is 226 across its clamps, and 252 with large lumps on both sides.
+- The hatch has no ring around the middle, so nobody sees that a building is 8 off.
+- The clear square of the socket, 152 across, takes the widest model found, which is 132. Nothing in it is higher than 0.9.
+
+### The ground under a spot
+
+- A field of hexagons is whole to 96 elmos from the middle and gone at 168, with a ragged edge.
+- A pool of light, violet for metal and orange for a vent, reaches 136, 162 or 188 from the middle for poor, normal and rich, and 150 for a vent.
+- The floor is flat for 160 to each side, because many buildings level the ground they stand on.
+
+These are part of the ground, so they are what is left of a spot when features have faded.
+
+### Styles and the sheet
+
+Clamps, collars and hatch take the materials of the map's style. Metal, its light and the heat of a vent are the same in every style, but the two lights are at 0.8 strength in dim.
+
+The mockup has 21 panels for this on a second sheet, and takes plain surfaces from the kit's own. [#7492](https://github.com/tomjn/coilbox/issues/7492) draws them all on one sheet. No new part generator is needed.
+
+### Games to test it in
+
+These free games between them cover every footprint above. The sizes were read from their unit files.
+
+| Game | Extractors | Buildings on a vent | Use it for |
+|---|---|---|---|
+| Metal Factions v2.58 | 3x3, 5x5 | 5x5 | Metal, and an upgrade to a larger footprint |
+| Beyond All Reason | 4x4 | 5x5 | The even footprint, centred on the spot |
+| Splinter Faction 0.2.26 | none that need a spot | 7x7, 9x9 | Vents |
+| Total Annihilation Recoil 1.0.0 | 3x3, 5x5 | 4x4 | A second game for metal |
+| Voidborn 0.35 | 2x2 | none | The smallest |
+| Tech Annihilation v4.54 | 3x3, 5x5, 7x7, 10x8 | 3x3 to 8x8 | The largest |
+
+### Still to check in the engine
+
+- Whether the 0.9 high socket shows through a building with a thin base.
+- Whether large units find a way round the clamps and lumps.
+- How the metal and the hatch look without a normal map.
+
 ## Budgets
 
 These are counted from the two mockup layouts, the flagship and the military base.

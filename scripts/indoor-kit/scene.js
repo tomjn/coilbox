@@ -10,11 +10,11 @@ import { buildGround, DEPTH, detailNormal } from "./ground.js";
 import { Batch, buildPiece, setPanels } from "./parts.js";
 import { MASS_H, PIECES, PROFS } from "./pieces.js";
 import { STYLES } from "./styles.mjs";
-import { UNIT_SIZES } from "./units.js";
+import { BUILDING_SIZES, UNIT_SIZES } from "./units.js";
 import { CELL, findChains, makeGrid, placeChains, ST } from "./world.js";
 
 const loader = new THREE.TextureLoader();
-const loadTex = (url, srgb) =>
+export const loadTex = (url, srgb) =>
   new Promise((res, rej) =>
     loader.load(
       url,
@@ -229,7 +229,7 @@ export function makeEnv(renderer, kind) {
   return rt.texture;
 }
 // Our own backdrop for a ship in space: a dim dust band and stars.
-export function spaceBackdrop(w, h) {
+function spaceBackdrop(w, h) {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
@@ -262,6 +262,25 @@ export function spaceBackdrop(w, h) {
     x.arc(r() * w, r() * h, rad, 0, 6.3);
     x.fill();
   }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// What lies behind the map: space, or a haze in the colour of the style's depths.
+export function backdrop(style, w, h) {
+  if (style.scene.void === "space") return spaceBackdrop(w, h);
+  const c = document.createElement("canvas");
+  c.width = 4;
+  c.height = 256;
+  const x = c.getContext("2d"),
+    g = x.createLinearGradient(0, 0, 0, 256),
+    col = new THREE.Color(style.ground.deep);
+  g.addColorStop(0, `#${col.clone().multiplyScalar(0.35).getHexString()}`);
+  g.addColorStop(0.45, `#${col.clone().multiplyScalar(1.15).getHexString()}`);
+  g.addColorStop(1, `#${col.getHexString()}`);
+  x.fillStyle = g;
+  x.fillRect(0, 0, 4, 256);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -590,5 +609,46 @@ export function addUnits(scene, list) {
     m.castShadow = true;
     m.receiveShadow = true;
     scene.add(m);
+  }
+}
+
+// Plain shapes in place of buildings: a base, a band in the team colour and a round top. x and z are in elmos.
+export function addBuildings(scene, list) {
+  for (const b of list) {
+    const [w, h, d] = BUILDING_SIZES[b.name],
+      g = new THREE.Group();
+    const body = new THREE.MeshStandardMaterial({
+        color: "#59636e",
+        roughness: 0.6,
+        metalness: 0.3,
+        envMapIntensity: 0.4,
+      }),
+      band = new THREE.MeshStandardMaterial({
+        color: b.team || "#2f7dff",
+        roughness: 0.6,
+        metalness: 0.1,
+        envMapIntensity: 0.3,
+      });
+    const add = (geo, mat, y) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.y = y;
+      m.castShadow = true;
+      m.receiveShadow = true;
+      g.add(m);
+    };
+    add(new THREE.BoxGeometry(w, h * 0.3, d), body, h * 0.15);
+    add(new THREE.BoxGeometry(w * 0.76, h * 0.06, d * 0.76), band, h * 0.33);
+    add(
+      new THREE.CylinderGeometry(w * 0.26, w * 0.36, h * 0.44, 8),
+      body,
+      h * 0.58,
+    );
+    add(
+      new THREE.CylinderGeometry(w * 0.12, w * 0.2, h * 0.2, 8),
+      body,
+      h * 0.9,
+    );
+    g.position.set(b.x, 0, b.z);
+    scene.add(g);
   }
 }
