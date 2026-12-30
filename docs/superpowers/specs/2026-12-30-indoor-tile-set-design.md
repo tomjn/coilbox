@@ -350,13 +350,13 @@ At playing height, the map was slower with 653 features than with 2,075, so each
 
 Splinter Faction changes how every map looks, indoor maps too:
 
-- Its weather sets the sun, the light and the fog in every frame, with day and night. The sun and light of the map are lost. It also rains in rooms, with splashes on the floor. A player can switch the weather off in the graphics options.
+- Its weather sets the sun, the light and the fog in every frame, with day and night. The map's own sun direction is lost, and by day its light is mixed with the game's. It also rains in rooms, with splashes on the floor. A player can switch the weather off in the graphics options, but up to 0.2.26 the rain goes on then, on every map with a `fogStart` below 1.
 - It scatters 20 metal spots at random on small maps, also on the floors of rooms. The host can choose the map's own spots with the option `placementalgo=map_defined`.
 
-A map has no switch of its own for any of these. These ways were read in the game's code and not tried:
+A map has no switch of its own for any of these. [A pull request to the game](https://github.com/SplinterFaction/SplinterFaction/pull/26) adds one for the weather, with a mask that keeps rain and fog out of rooms. It was tried on the test room. The other ways were read in the game's code:
 
-- Sun and light: a gadget in the map could set them again in each frame, after the weather.
-- Metal spots: a gadget in the map could write a list of spots before the game does, and the game would then take that list.
+- Sun and light: a gadget in the map cannot set them again, because the scripts of a map run before the game's weather in each frame. Rooms get their light from surfaces that glow.
+- Metal spots: coilbox can set the option where it starts the game itself (planned, #7528).
 - Rain: a map can switch the widget off, but that changes the player's own settings for all later games, so it should not.
 
 ## Answers from the engine
