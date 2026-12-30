@@ -1,0 +1,50 @@
+// Static server for the pictures, on 127.0.0.1:8772. /three/ is the repo's own three.js. PUT /put/pieces.json saves the measured pieces.
+import { readFile, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { dirname, extname, join, posix } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const three = join(here, "../../node_modules/three");
+const types = {
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".mjs": "text/javascript",
+  ".json": "application/json",
+  ".png": "image/png",
+};
+createServer(async (req, res) => {
+  let path = "..";
+  try {
+    path =
+      posix
+        .normalize(decodeURIComponent(new URL(req.url, "http://x").pathname))
+        .replace(/^\/+/, "") || "render.html";
+  } catch {
+    // A malformed address is refused below.
+  }
+  if (path.includes("..")) {
+    res.writeHead(400).end();
+    return;
+  }
+  if (req.method === "PUT" && path === "put/pieces.json") {
+    const chunks = [];
+    for await (const c of req) chunks.push(c);
+    await writeFile(join(here, "pieces.json"), Buffer.concat(chunks));
+    res.writeHead(200).end("ok");
+    return;
+  }
+  try {
+    const body = await readFile(
+      path.startsWith("three/") ? join(three, path.slice(6)) : join(here, path),
+    );
+    res
+      .writeHead(200, {
+        "content-type": types[extname(path)] || "application/octet-stream",
+        "cache-control": "no-store",
+      })
+      .end(body);
+  } catch {
+    res.writeHead(404).end("not found");
+  }
+}).listen(8772, "127.0.0.1");

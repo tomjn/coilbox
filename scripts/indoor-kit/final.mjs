@@ -1,0 +1,47 @@
+// Renders the pictures into out/. usage: node final.mjs [name ...]. The server (node serve.mjs) must be running.
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const shot = fileURLToPath(new URL("shot.mjs", import.meta.url));
+
+const SHOTS = [
+  ["01-flagship", "shot=flagship", 1920, 1080, "data/stats-flagship.json"],
+  ["02-military", "shot=military", 1920, 1080, "data/stats-military.json"],
+  ["03-research", "shot=research", 1920, 1080],
+  ["04-dim", "shot=dim", 1920, 1080],
+  ["05-play-military", "shot=play-military", 1920, 1080],
+  ["06-play-flagship", "shot=play-flagship", 1920, 1080],
+  ["07-closeup", "shot=closeup", 1920, 1080],
+  ["08-floors", "shot=floors", 1920, 1080],
+  ["09-kit", "shot=kit", 2560, 1700, "data/stats-kit.json"],
+  ["10-sheet", "shot=sheet", 1920, 1250],
+  ["11-engine", "shot=engine", 1920, 1080],
+];
+const want = process.argv.slice(2);
+try {
+  for (const [name, query, w, h, stats] of SHOTS) {
+    if (want.length && !want.some((x) => name.includes(x))) continue;
+    const out = execFileSync(
+      "node",
+      [
+        shot,
+        query,
+        `out/${name}.png`,
+        String(w),
+        String(h),
+        ...(stats ? [stats] : []),
+      ],
+      { encoding: "utf8" },
+    );
+    console.log(
+      name,
+      out
+        .split("\n")
+        .filter((l) => !/CVE|PCFSoft|launched/.test(l))
+        .join(" ")
+        .slice(0, 400),
+    );
+  }
+} finally {
+  execFileSync("agent-browser", ["--session", "indoor-kit", "close"]);
+}
