@@ -169,18 +169,24 @@ export async function readModel(options: {
     legoReadS3o({ path }),
     loadLibraries(),
   ]);
-  // An export names its atlas, and no two libraries have an atlas in common.
-  const pack =
-    all.find((one) => recoveredAtlas(model.texture1, one.library.atlases)) ??
-    all[0];
+  // An export names its atlas, and no two libraries have an atlas in common. One
+  // whose picture was renamed is tried against each library's parts.
+  const named = all.find((one) =>
+    recoveredAtlas(model.texture1, one.library.atlases),
+  );
   const name = options.name ?? baseName(path);
   const unitName = normalisePieceName(options.unitName ?? name);
-  const recovery = recoverProject(model, pack, {
-    name,
-    unitName,
-    now: new Date().toISOString(),
-    newId: () => crypto.randomUUID(),
-  });
+  const attempts = (named ? [named] : all).map((pack) => ({
+    pack,
+    recovery: recoverProject(model, pack, {
+      name,
+      unitName,
+      now: new Date().toISOString(),
+      newId: () => crypto.randomUUID(),
+    }),
+  }));
+  const { pack, recovery } =
+    attempts.find((attempt) => attempt.recovery.ok) ?? attempts[0];
   if (recovery.ok) {
     const atlases = pack.library.atlases;
     const named = recoveredAtlas(model.texture1, atlases);

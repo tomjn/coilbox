@@ -35,7 +35,7 @@ import type { Quadrant, ViewBands } from "../../quadViews";
 import { getFixedPieceGeometry, type RawGeometry } from "../../rawGeometry";
 import type { Axis } from "../../resizePackBlock";
 import type { Seat } from "../../seat";
-import { getShapeGeometry } from "../../shapes";
+import { getShapeGeometry, shapeIn } from "../../shapes";
 import type { Vec3 } from "../../snapping";
 import { onGround } from "../../standIn";
 import type { CollisionFaceDrag } from "./collisionHandles";
@@ -613,7 +613,7 @@ function pieceGeometry(
   piece: LegoPiece,
 ): THREE.BufferGeometry | null {
   if (raw && piece.meshId) return getFixedPieceGeometry(raw, piece);
-  if (piece.shape) return getShapeGeometry(piece.shape);
+  if (piece.shape) return getShapeGeometry(shapeIn(pack, piece.shape));
   return piece.partId ? getPartGeometry(pack, piece.partId) : null;
 }
 

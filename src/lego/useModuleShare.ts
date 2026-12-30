@@ -13,10 +13,15 @@ import { useRecordHubImport } from "@/hub/imports";
 import { describeError } from "@/i18n/uiError";
 import { notify } from "@/notify/notify";
 import { legoGeometrySave, legoTextureSave } from "./bindings";
-import { everyModule, type KnownParts, knownPartsIn } from "./libraries";
+import {
+  everyModule,
+  knownPartsIn,
+  listedElsewhere,
+  listedInWords,
+} from "./libraries";
 import type { LegoProject } from "./model";
 import { sharedModuleToSave } from "./moduleShare";
-import { loadLibraries } from "./pack";
+import { type LegoLibraries, type LoadedPack, loadLibraries } from "./pack";
 import { saveCompound, useLegoCompounds } from "./projects";
 import { encodeRawGeometry } from "./rawGeometry";
 
@@ -48,6 +53,8 @@ export function useShareModule(): (module: LegoProject) => void {
  * list, built in ones included.
  */
 export function useSharedModuleImport(
+  /** The library on screen. */
+  pack: LoadedPack | null,
   packSettled: boolean,
   modules: LegoProject[],
 ): void {
@@ -57,11 +64,11 @@ export function useSharedModuleImport(
   // The param object, not the code, so the same link opened twice adds twice.
   const done = useRef<object | null>(null);
   const run = useRef<
-    (known: KnownParts, code: string, hubItemId?: string) => void
+    (libraries: LegoLibraries | null, code: string, hubItemId?: string) => void
   >(() => {});
-  run.current = (known, code, hubItemId) => {
+  run.current = (libraries, code, hubItemId) => {
     const existing = everyModule(modules, compounds);
-    const read = sharedModuleToSave(code, existing, known, {
+    const read = sharedModuleToSave(code, existing, knownPartsIn(libraries), {
       id: crypto.randomUUID(),
       now: new Date().toISOString(),
     });
@@ -94,14 +101,25 @@ export function useSharedModuleImport(
           recordHubImport(hubItemId, [saved.id], "/lego/parts");
           const savedName = saved.name;
           const parts = read.missingParts.join(", ");
+          const library = listedElsewhere(libraries, pack, saved);
+          const where = library ? listedInWords(library) : null;
           notify(
             read.missingParts.length > 0
               ? {
                   title: t`Added ${savedName}, with parts missing`,
-                  body: t`No installed pack has the parts for: ${parts}.`,
+                  body: [
+                    t`No installed pack has the parts for: ${parts}.`,
+                    where,
+                  ]
+                    .filter(Boolean)
+                    .join(" "),
                   level: "warning",
                 }
-              : { title: t`Added ${savedName}`, level: "success" },
+              : {
+                  title: t`Added ${savedName}`,
+                  ...(where ? { body: where } : {}),
+                  level: "success",
+                },
           );
         },
         (error: unknown) =>
@@ -120,8 +138,6 @@ export function useSharedModuleImport(
     const { code, hubItemId } = param;
     void loadLibraries()
       .catch(() => null)
-      .then((libraries) =>
-        run.current(knownPartsIn(libraries), code, hubItemId),
-      );
+      .then((libraries) => run.current(libraries, code, hubItemId));
   }, [param, ready]);
 }

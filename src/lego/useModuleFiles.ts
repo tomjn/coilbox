@@ -3,13 +3,19 @@
 import { useMemo } from "react";
 
 import { notify } from "@/notify/notify";
-import { knownPartsIn } from "./libraries";
+import { knownPartsIn, listedElsewhere } from "./libraries";
 import type { LegoProject } from "./model";
 import { loadModuleFromFile, saveModuleToFile } from "./moduleFileIo";
-import { loadLibraries } from "./pack";
+import { type LoadedPack, loadLibraries } from "./pack";
 
-/** `modules` is the page's module list, built in ones included. */
-export function useModuleFiles(modules: LegoProject[]) {
+/**
+ * `pack` is the library on screen, and `modules` its module list, built in ones
+ * included.
+ */
+export function useModuleFiles(
+  pack: LoadedPack | null,
+  modules: LegoProject[],
+) {
   return useMemo(
     () => ({
       saveFile: (module: LegoProject) =>
@@ -18,10 +24,12 @@ export function useModuleFiles(modules: LegoProject[]) {
         void loadLibraries()
           .catch(() => null)
           .then((libraries) =>
-            loadModuleFromFile(modules, knownPartsIn(libraries)),
+            loadModuleFromFile(modules, knownPartsIn(libraries), (module) =>
+              listedElsewhere(libraries, pack, module),
+            ),
           )
           .then((out) => out && notify(out)),
     }),
-    [modules],
+    [pack, modules],
   );
 }

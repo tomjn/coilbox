@@ -176,6 +176,11 @@ msgstr "«{folder}» kaller seg «{id}», som er basispakkens egen id."
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" calls itself \"{id}\", which is the id of a pack for another library."
+msgstr "«{folder}» kaller seg «{id}», som er ID-en til en pakke for et annet bibliotek."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{baseId}\"."
 msgstr "«{folder}» utvider «{extended}», og den installerte basispakken er «{baseId}»."
 
@@ -32846,6 +32851,11 @@ msgstr "Den er låst, så du ble ikke flyttet. Du blir med hvis den låses opp."
 
 #: src/lego/libraries.ts
 #, fuzzy
+msgid "It is made of parts from {library}, so it is in the list of that library."
+msgstr "Den er laget av komponenter fra {library}, så den er i listen til det biblioteket."
+
+#: src/lego/libraries.ts
+#, fuzzy
 msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
 msgstr "Den er laget av komponenter fra {theirs}, og denne enheten er bygget av {ours}. En enhet tar komponenter fra ett bibliotek."
 
@@ -34614,10 +34624,16 @@ msgstr "Jevn ut kantene"
 msgid "Level wall"
 msgstr "Jevn mur"
 
+#: src/lego/pages/components/LibraryPicker.tsx
+#, fuzzy
+msgid "library"
+msgstr "bibliotek"
+
 #: src/content/index.ts
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/LibraryPicker.tsx
 #: src/lego/pages/components/NewUnitPopover.tsx
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -61267,8 +61283,9 @@ msgid "The same seed and rules against this game always produce the same mod."
 msgstr "Samme frø og regler mot dette spillet gir alltid samme mod."
 
 #: src/lego/projects.ts
+#, fuzzy
 msgid "The saved compound parts could not be read."
-msgstr ""
+msgstr "De lagrede sammensatte komponentene kunne ikke leses."
 
 #: src/lego/pages/components/WriteSkeletons.tsx
 #, fuzzy

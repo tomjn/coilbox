@@ -11,7 +11,7 @@ import { describeError } from "@/i18n/uiError";
 
 import type { NotifyInput } from "@/notify/notify";
 import { legoReadTextFile, legoWriteTextFile } from "./bindings";
-import { everyModule, type KnownParts } from "./libraries";
+import { everyModule, type KnownParts, listedInWords } from "./libraries";
 import type { LegoProject } from "./model";
 import {
   needsChoice,
@@ -59,11 +59,13 @@ export async function saveModuleToFile(
  * Ask which file, check it, and add it to the user's modules. `shown` is
  * the module list on screen, built in ones included. The saved ones are read
  * again here, because the list can still be loading and leaves out those of
- * another parts library.
+ * another parts library. `elsewhere` names the library it will be listed with
+ * when that is not the one on screen.
  */
 export async function loadModuleFromFile(
   shown: LegoProject[],
   knownParts: KnownParts,
+  elsewhere: (module: LegoProject) => string | null = () => null,
 ): Promise<NotifyInput | null> {
   const picked = await open({
     title: t`Load a compound part`,
@@ -119,13 +121,21 @@ export async function loadModuleFromFile(
   }
 
   const loadedName = toSave.name;
+  const library = elsewhere(toSave);
+  const where = library ? listedInWords(library) : null;
   if (missingParts.length > 0) {
     const parts = missingParts.join(", ");
     return {
       title: t`Loaded ${loadedName}, with parts missing`,
-      body: t`No installed pack has the parts for: ${parts}.`,
+      body: [t`No installed pack has the parts for: ${parts}.`, where]
+        .filter(Boolean)
+        .join(" "),
       level: "warning",
     };
   }
-  return { title: t`Loaded ${loadedName}`, level: "success" };
+  return {
+    title: t`Loaded ${loadedName}`,
+    ...(where ? { body: where } : {}),
+    level: "success",
+  };
 }

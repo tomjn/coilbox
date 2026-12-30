@@ -176,6 +176,11 @@ msgstr "\"{folder}\" називає себе \"{id}\", а це id самого �
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" calls itself \"{id}\", which is the id of a pack for another library."
+msgstr "\"{folder}\" називає себе \"{id}\", а це id пакета іншої бібліотеки."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{baseId}\"."
 msgstr "\"{folder}\" розширює \"{extended}\", а встановлений базовий пакет – \"{baseId}\"."
 
@@ -32846,6 +32851,11 @@ msgstr "Кімнату заблоковано, тож вас не переміщ
 
 #: src/lego/libraries.ts
 #, fuzzy
+msgid "It is made of parts from {library}, so it is in the list of that library."
+msgstr "Це складено з деталей бібліотеки {library}, тож воно у списку цієї бібліотеки."
+
+#: src/lego/libraries.ts
+#, fuzzy
 msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
 msgstr "Це складено з деталей бібліотеки {theirs}, а цей юніт побудовано з бібліотеки {ours}. Юніт бере деталі з однієї бібліотеки."
 
@@ -34614,10 +34624,16 @@ msgstr "Вирівняти краї"
 msgid "Level wall"
 msgstr "Вирівняти стіну"
 
+#: src/lego/pages/components/LibraryPicker.tsx
+#, fuzzy
+msgid "library"
+msgstr "бібліотека"
+
 #: src/content/index.ts
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/LibraryPicker.tsx
 #: src/lego/pages/components/NewUnitPopover.tsx
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -61267,8 +61283,9 @@ msgid "The same seed and rules against this game always produce the same mod."
 msgstr "Той самий сід і ті самі правила для цієї гри завжди дають той самий мод."
 
 #: src/lego/projects.ts
+#, fuzzy
 msgid "The saved compound parts could not be read."
-msgstr ""
+msgstr "Не вдалося прочитати збережені складені деталі."
 
 #: src/lego/pages/components/WriteSkeletons.tsx
 #, fuzzy

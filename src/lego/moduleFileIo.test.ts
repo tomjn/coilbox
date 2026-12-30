@@ -161,6 +161,25 @@ describe("loadModuleFromFile", () => {
     expect(saveCompound).not.toHaveBeenCalled();
   });
 
+  it("says which library's list it is in when that is not on screen", async () => {
+    open.mockResolvedValue("/tmp/t.json");
+    const load = async (partId: string) => {
+      read.mockResolvedValue({
+        text: serializeModuleFile(module("a", "Turret", partId)),
+      });
+      return loadModuleFromFile([], known, () => "Indoor");
+    };
+    const where =
+      "It is made of parts from Indoor, so it is in the list of that library.";
+    expect(await load("part1")).toMatchObject({
+      level: "success",
+      body: where,
+    });
+    expect((await load("gone"))?.body).toBe(
+      `No installed pack has the parts for: barrel. ${where}`,
+    );
+  });
+
   it("keeps both under a new id when the user does not replace", async () => {
     open.mockResolvedValue("/tmp/t.json");
     read.mockResolvedValue({

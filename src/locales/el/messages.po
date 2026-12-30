@@ -176,6 +176,11 @@ msgstr "Το «{folder}» αυτοαποκαλείται «{id}», που είν
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" calls itself \"{id}\", which is the id of a pack for another library."
+msgstr "Το «{folder}» ονομάζεται «{id}», που είναι το αναγνωριστικό ενός πακέτου άλλης βιβλιοθήκης."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{baseId}\"."
 msgstr "Το «{folder}» επεκτείνει το «{extended}», και το εγκατεστημένο βασικό πακέτο είναι το «{baseId}»."
 
@@ -32846,6 +32851,11 @@ msgstr "Είναι κλειδωμένη, οπότε δεν μετακινηθή�
 
 #: src/lego/libraries.ts
 #, fuzzy
+msgid "It is made of parts from {library}, so it is in the list of that library."
+msgstr "Αποτελείται από εξαρτήματα της βιβλιοθήκης {library}, οπότε βρίσκεται στη λίστα εκείνης της βιβλιοθήκης."
+
+#: src/lego/libraries.ts
+#, fuzzy
 msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
 msgstr "Αποτελείται από εξαρτήματα της βιβλιοθήκης {theirs}, και αυτή η μονάδα είναι φτιαγμένη από τη βιβλιοθήκη {ours}. Μια μονάδα παίρνει εξαρτήματα από μία βιβλιοθήκη."
 
@@ -34614,10 +34624,16 @@ msgstr "Ισοπέδωση των άκρων"
 msgid "Level wall"
 msgstr "Ισοπέδωση τοίχου"
 
+#: src/lego/pages/components/LibraryPicker.tsx
+#, fuzzy
+msgid "library"
+msgstr "βιβλιοθήκη"
+
 #: src/content/index.ts
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/LibraryPicker.tsx
 #: src/lego/pages/components/NewUnitPopover.tsx
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -61267,8 +61283,9 @@ msgid "The same seed and rules against this game always produce the same mod."
 msgstr "Το ίδιο seed και οι ίδιοι κανόνες για αυτό το παιχνίδι παράγουν πάντα το ίδιο mod."
 
 #: src/lego/projects.ts
+#, fuzzy
 msgid "The saved compound parts could not be read."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η ανάγνωση των αποθηκευμένων σύνθετων εξαρτημάτων."
 
 #: src/lego/pages/components/WriteSkeletons.tsx
 #, fuzzy
