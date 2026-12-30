@@ -447,7 +447,8 @@ fn a_part_of_the_map_has_the_same_paint_as_the_whole() {
     for (columns, rows) in [(3..5, 2..5), (0..1, 0..8), (7..8, 7..8)] {
         let mut part = all.part(&columns, &rows);
         let over = placed(&folder, held.clone());
-        over.draw(&mut part, None, &Cancel::default()).unwrap();
+        over.draw(&mut part, None, None, &Cancel::default())
+            .unwrap();
         let part = RgbImage::from_raw(part.size.0, part.size.1, part.pixels.into_vec()).unwrap();
         let (left, top) = (columns.start as u32 * 128, rows.start as u32 * 128);
         is(&part, |x, y| whole.get_pixel(x + left, y + top).0);

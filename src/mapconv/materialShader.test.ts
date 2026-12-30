@@ -9,6 +9,7 @@ import {
   PAINT_CHUNK,
   PAINT_DEFINE,
   RULES_DEFINE,
+  WALLS_DEFINE,
 } from "./materialShader";
 
 const SQUARE = { width: 512, height: 512 };
@@ -114,9 +115,18 @@ describe("the shader of a map with no cells", () => {
     ]);
   });
 
-  it("reads no more textures with cells than without", () => {
+  it("turns the one material that follows walls, and no other", () => {
+    const code = compiled(...all, WALLS_DEFINE);
+    const own = /vec3 materialAt\((.*?)\) \{ (.*?) \}/.exec(code)?.[2];
+    expect(own).toBe(
+      "if ( layer == wallLayer && isSlanted( place ) ) lie = slantedLie( lie ); return textureGrad( materialMap, vec3( lie * place, layer ), lie * stepX, lie * stepY ).rgb;",
+    );
+  });
+
+  it("reads no more textures with cells or on walls than without", () => {
     const textures = (...defined: string[]) =>
       compiled(...defined).match(/uniform sampler\w+ \w+/g);
     expect(textures(...all, CELLS_DEFINE)).toEqual(textures(...all));
+    expect(textures(...all, WALLS_DEFINE)).toEqual(textures(...all));
   });
 });

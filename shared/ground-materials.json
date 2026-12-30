@@ -345,5 +345,58 @@
       [512, 0, 31.5, 32.5, 0, 1, 0],
       [512, 15, 8000.5, 20.5, 241, -65, 248]
     ]
+  },
+  "walls": {
+    "about": "Whether a place is on a flat wall that faces between the four directions, where Ribbed metal is turned (#7471), by the rule in `src/mapconv/slantedWalls.ts`. The map has sides of 512 elmos and a sample for each 8. A sample is as high as the lowest of `faces`, but at least 0 and at most 100. Each of `faces` is [elmos up for each elmo to the east, the same to the south, height in the north west corner]. Each of `places` is [x, z, is slanted].",
+    "cases": [
+      {
+        "name": "a wall that faces north west",
+        "faces": [[1, 1, -400]],
+        "places": [
+          [220, 220, true],
+          [300, 150, true],
+          [150, 300, true],
+          [198, 198, true],
+          [194, 194, false],
+          [100, 100, false],
+          [300, 300, false]
+        ]
+      },
+      {
+        "name": "a wall that faces north east",
+        "faces": [[-1.5, 1.5, 40]],
+        "places": [
+          [250, 250, true],
+          [290, 260, true],
+          [200, 300, false],
+          [400, 100, false]
+        ]
+      },
+      {
+        "name": "a wall that faces west",
+        "faces": [[1.5, 0, -300]],
+        "places": [[230, 250, false], [198, 100, false], [265, 400, false]]
+      },
+      {
+        "name": "a wall at another angle",
+        "faces": [[1.2, 0.6, -300]],
+        "places": [[200, 200, false], [180, 240, false]]
+      },
+      {
+        "name": "a corner between a wall that faces west and one that faces north west",
+        "faces": [[1.5, 0, -300], [1.06, 1.06, -430]],
+        "places": [
+          [230, 400, false],
+          [230, 300, false],
+          [240, 190, true],
+          [260, 170, true]
+        ]
+      },
+      {
+        "name": "a slope that is too gentle to have a direction",
+        "faces": [[0.15, 0.15, -40]],
+        "places": [[250, 250, false]]
+      }
+    ]
   }
 }

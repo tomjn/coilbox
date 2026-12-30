@@ -17,9 +17,9 @@
  * 5. The cell is `state * 16 + design`. So a state is a row of the picture, a design is a
  *    column, and north west is the first of both.
  * 6. The design is by `designAt`, which lays the ground out as a deck. What goes on over the
- *    side of a cell lies beside what it goes on into: designs 0 to 2 are channels from west to
- *    east, from north to south and where the two cross, 3 and 4 are one long plate, and 5 to 8
- *    are one plate of two by two. Each of 9 to 15 stands alone.
+ *    side of a cell lies beside what it goes on into: design 0 is a channel from west to east,
+ *    1 is a walkway from north to south and 2 is where the two cross, 3 and 4 are one long
+ *    plate, and 5 to 8 are one plate of two by two. Each of 9 to 15 stands alone.
  */
 
 import type { MapPoint, Material } from "./mapDoc";

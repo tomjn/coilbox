@@ -453,6 +453,11 @@ export function removeMaterial(
   );
 }
 
+/** Whether it is turned to follow slanted walls (`slantedWalls.ts`). A project's file does not
+ *  say so, because that of every map with Ribbed metal does. */
+export const followsWalls = ({ id, builtIn }: Material): boolean =>
+  id === "metalRibs" && builtIn === id;
+
 /** A material as Compile takes it, with what the author sees it called. */
 const sent = (material: Material) => {
   const { id, picture, tileSize, angle, cells, shine } = material;
@@ -460,6 +465,7 @@ const sent = (material: Material) => {
     ...{ id, name: materialName(material), picture, tileSize, angle },
     ...(cells !== undefined && { cells }),
     ...(shine && { shine }),
+    ...(followsWalls(material) && { turns: true }),
   };
 };
 

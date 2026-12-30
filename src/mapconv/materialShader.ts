@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Material } from "./mapDoc";
 import { CELL_CHUNK, CELLS } from "./materialCells";
+import { SLANTED_CHUNK } from "./slantedWalls";
 import { turnOf } from "./tileTurn";
 
 /** How a material lies on the ground: what takes a place in elmos from the map's north west
@@ -28,9 +29,12 @@ export const PAINT_DEFINE = "GROUND_PAINT";
 /** Defined for a map where a rule of Automatic ground is on. */
 export const RULES_DEFINE = "GROUND_RULES";
 
-/** Defined for a map where a material with `cells` shows. Without one `materialAt` is the read
- *  of `materialMap` that it was before there were cells. */
+/** Defined for a map where a material with `cells` shows. Without one, and without one that is
+ *  turned on walls, `materialAt` is the read of `materialMap` that it was before there were any. */
 export const CELLS_DEFINE = "GROUND_CELLS";
+
+/** Defined for a map where a material shows that is turned on slanted walls. */
+export const WALLS_DEFINE = "GROUND_WALLS";
 
 const ANY = [COVER_DEFINE, PAINT_DEFINE, RULES_DEFINE]
   .map((name) => `defined( ${name} )`)
@@ -45,10 +49,25 @@ const ANY = [COVER_DEFINE, PAINT_DEFINE, RULES_DEFINE]
 export const COVER_UNIFORMS = `
 #if ${ANY}
 uniform sampler2DArray materialMap;
+#if defined( ${RULES_DEFINE} ) || defined( ${WALLS_DEFINE} )
+float ruleHeight( vec2 place ) {
+  vec2 at = vec2( place.x, mapWorld.y - place.y ) / mapWorld;
+  return seaFloor.x + texture2D( reliefMap, at * reliefUv.xy + reliefUv.zw ).x * seaFloor.y;
+}
+#endif
 #ifdef ${CELLS_DEFINE}${CELL_CHUNK}
+#endif
+#ifdef ${WALLS_DEFINE}${SLANTED_CHUNK}
+#endif
+#if defined( ${CELLS_DEFINE} ) || defined( ${WALLS_DEFINE} )
 vec3 materialAt( float layer, mat2 lie, vec2 place, vec2 stepX, vec2 stepY ) {
+#ifdef ${WALLS_DEFINE}
+  if ( layer == wallLayer && isSlanted( place ) ) lie = slantedLie( lie );
+#endif
+#ifdef ${CELLS_DEFINE}
   if ( layer == cellLayer )
     return cellColour( lie * place * ${CELLS}.0, lie * stepX * ${CELLS}.0, lie * stepY * ${CELLS}.0 );
+#endif
   return textureGrad( materialMap, vec3( lie * place, layer ), lie * stepX, lie * stepY ).rgb;
 }
 #else
@@ -68,10 +87,6 @@ float ruleStep( float a, float b, float x ) {
   if ( b <= a ) return x >= b ? 1.0 : 0.0;
   float t = clamp( ( x - a ) / ( b - a ), 0.0, 1.0 );
   return t * t * ( 3.0 - 2.0 * t );
-}
-float ruleHeight( vec2 place ) {
-  vec2 at = vec2( place.x, mapWorld.y - place.y ) / mapWorld;
-  return seaFloor.x + texture2D( reliefMap, at * reliefUv.xy + reliefUv.zw ).x * seaFloor.y;
 }
 #endif
 #ifdef ${COVER_DEFINE}
