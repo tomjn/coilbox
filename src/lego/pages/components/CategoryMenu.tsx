@@ -47,7 +47,8 @@ export function CategoryMenu({
         {/* As wide as "All categories" is in this language, whatever is chosen,
             so nothing beside the menu moves when that changes. */}
         <span className="grid min-w-0 flex-1 text-start">
-          <span className="w-0 min-w-full overflow-hidden *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2">
+          {/* A block, because text straight in a flex box gets no ellipsis. */}
+          <span className="w-0 min-w-full *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate [&_[data-slot=select-value]>span]:me-2 [&_[data-slot=select-value]>span]:align-[-1px]">
             <SelectValue />
           </span>
           <span
