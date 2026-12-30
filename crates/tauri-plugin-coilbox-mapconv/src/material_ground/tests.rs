@@ -246,6 +246,20 @@ fn a_cover_keeps_the_authors_threshold() {
 }
 
 #[test]
+fn ground_with_tones_is_compared_with_fewer_squares() {
+    let folder = project(&picture(64, 64));
+    let mut materials = materials(&folder, 64.0, 0.0);
+    let mut opts = tiles::opts();
+    let count =
+        |opts, materials: &GroundMaterials| run_with(opts, &folder, materials).unwrap().ccount;
+    assert_eq!(count(opts.clone(), &materials), None);
+    materials.list[0].tones = Some([[1.0; 3]; 3]);
+    assert_eq!(count(opts.clone(), &materials), Some(8));
+    opts.ccount = Some(20);
+    assert_eq!(count(opts, &materials), Some(20));
+}
+
+#[test]
 fn the_ground_is_written_again_only_after_a_change() {
     let folder = project(&picture(64, 64));
     let stamp = || crate::file_stamp(folder.join(GROUND_FILE)).unwrap();

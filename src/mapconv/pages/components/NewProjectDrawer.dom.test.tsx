@@ -9,7 +9,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RULES_ON } from "../../autoGround";
 import type { TaScenery } from "../../bindings";
-import { LOOK_SKIES } from "../../lookSkies";
+import { LOOK_SKIES, PLAIN_SKY } from "../../lookSkies";
 import { shownLook } from "../../looks";
 import { defaultMapinfoDraft } from "../../mapinfoForm";
 import type { MapProject } from "../../projects";
@@ -443,7 +443,7 @@ describe("NewProjectDrawer blank map", () => {
       heightmap: "/maps/Flat/heightmap.png",
       minHeight: -300,
       maxHeight: 500,
-      mapinfo: { name: "Flat", version: "1.0" },
+      mapinfo: { name: "Flat", version: "1.0", ...PLAIN_SKY },
     });
   });
 
@@ -523,7 +523,7 @@ describe("NewProjectDrawer blank map", () => {
     expect(shownLook(doc, page)?.id).toBe("desert");
   });
 
-  it("has nothing of the Look where its ground cannot be written", async () => {
+  it("is a plain one, with nothing of the Look, where its ground cannot be written", async () => {
     added.mockRejectedValueOnce(new Error("The disk is full."));
     const onCreated = openBlank();
     await vi.waitFor(() => expect(m.picker).toBe("/maps"));
@@ -532,7 +532,7 @@ describe("NewProjectDrawer blank map", () => {
     fireEvent.click(createButton());
     await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
     expect(onCreated.mock.calls[0][0].mapinfo).toEqual({
-      ...{ name: "Flat", version: "1.0" },
+      ...{ name: "Flat", version: "1.0", ...PLAIN_SKY },
     });
     expect(notified).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Couldn't give the map its look." }),

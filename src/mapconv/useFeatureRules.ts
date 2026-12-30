@@ -72,7 +72,7 @@ export function useFeatureRules({
     ({ types, materials }) => types.length > 0 && materials.length > 0,
   );
   const { cover, floorIsPainted, tiles } = ground;
-  const { rules: laid, patches = NO_PATCHES } = ground;
+  const { rules: laid, rough, patches = NO_PATCHES } = ground;
   const rulesOff = looks ? ground.rulesOff : NO_PAINT.squares;
   const landforms = looks ? ground.landforms : NO_PAINT;
   const paint = looks ? ground.paint : NO_PAINT;
@@ -83,7 +83,7 @@ export function useFeatureRules({
             ...{ rules, roads, off, metal, starts, symmetry },
             placed: placed.map(({ x, z, room }) => ({ x, z, room })),
             ground: {
-              ...{ heights: sentHeights(heights), cover, rules: laid },
+              ...{ heights: sentHeights(heights), cover, rules: laid, rough },
               ...{ rulesOff, tiles, floorIsPainted, patches },
               ...{ landforms, paint },
             },
@@ -100,6 +100,7 @@ export function useFeatureRules({
       placed,
       cover,
       laid,
+      rough,
       rulesOff,
       tiles,
       floorIsPainted,

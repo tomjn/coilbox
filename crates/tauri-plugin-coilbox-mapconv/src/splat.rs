@@ -48,6 +48,7 @@ use crate::landforms::Landform;
 use crate::luapatch::{apply, Key, Mode, Val};
 use crate::material_ground::{GroundMaterials, Material};
 use crate::project_files::{self, Aside};
+use crate::rough;
 use crate::smf;
 use crate::strokes::Squares;
 use crate::tile_ground::{self, lay_details, Placed};
@@ -80,7 +81,7 @@ pub const DNTS_SIZE: u32 = 512;
 
 /// Bumped whenever a texture's recipe changes, so a cache made by an older
 /// build is not reused.
-const DNTS_VERSION: u32 = 3;
+const DNTS_VERSION: u32 = 4;
 
 /// Elmos between heightmap vertices.
 const SQUARE: f64 = 8.0;
@@ -478,33 +479,48 @@ pub(crate) fn voronoi(u: f64, v: f64, cells: i64, seed: u32) -> Cell {
 // ---------------------------------------------------------------------------
 // The DNTS textures.
 
+/// How high the stone at a place stands out, and its tone, both from 0 to 1. `share` of `cells`
+/// have one, and those lie apart. Each has its own size and long side.
+fn stone(u: f64, v: f64, cells: i64, seed: u32, share: f64) -> (f64, f64) {
+    let c = voronoi(u, v, cells, seed);
+    let part = |n: i64| unit(hash(i64::from(c.id), n, seed));
+    let own = part(1) / share;
+    if own > 1.0 {
+        return (0.0, 0.5);
+    }
+    let size = 0.14 + 0.24 * own;
+    let turn = part(2) - 0.5;
+    let (along, across) = (c.dx + turn * c.dy, 1.35 * (c.dy - turn * c.dx));
+    let far = (along * along + across * across).sqrt() / size;
+    // It is flat on top.
+    let round = (1.0 - far * far).max(0.0).sqrt().min(0.75);
+    (round * size / 0.38, unit(c.id))
+}
+
 /// Height (any scale) and brightness (0 to 1, 0.5 leaves the map's colour as it
 /// is) of `kind` at (u, v) in its tile, and how strongly the height bends the
 /// normal.
 fn surface(kind: Dnts, u: f64, v: f64) -> (f64, f64) {
     match kind {
         Dnts::Rock => {
-            let wx = fbm(u, v, 4, 3, 11) - 0.5;
-            let wy = fbm(u, v, 4, 3, 12) - 0.5;
-            let c = voronoi(u + 0.12 * wx, v + 0.12 * wy, 6, 13);
-            let crack = 1.0 - smoothstep(0.0, 0.07, c.f2 - c.f1);
-            let grain = fbm(u, v, 8, 5, 14);
-            // Eight bands down the tile, bent by the same warp as the cracks.
-            let strata = 0.5 + 0.5 * (std::f64::consts::TAU * (v * 8.0 + 0.6 * wx)).sin();
-            let h = 0.6 * grain + 0.25 * strata - 0.5 * crack;
-            let b = 0.5 + 0.35 * (grain - 0.5) + 0.06 * (strata - 0.5) - 0.18 * crack;
-            (h, b)
+            // Grit and small breaks. The large shapes are those of the picture of Rock and of
+            // the layers in the detail normals.
+            let (wx, wy) = (fbm(u, v, 9, 3, 11) - 0.5, fbm(u, v, 9, 3, 12) - 0.5);
+            let c = voronoi(u + 0.09 * wx, v + 0.09 * wy, 13, 13);
+            let other = unit(c.id.wrapping_mul(0x9e37_79b1));
+            let face = c.dx * (unit(c.id) - 0.5) + c.dy * (other - 0.5);
+            let grain = fbm(u, v, 17, 5, 14);
+            let h = 0.75 * grain + 0.55 * face;
+            (h, 0.5 + 0.16 * (grain - 0.5) + 0.08 * face)
         }
         Dnts::Pebbles => {
-            let dome = |cells, seed| {
-                let c = voronoi(u, v, cells, seed);
-                (smoothstep(0.0, 0.4, c.f2 - c.f1).sqrt(), unit(c.id))
-            };
-            let (big, tint) = dome(10, 21);
-            let (small, _) = dome(23, 22);
-            let h = big.max(0.55 * small) + 0.04 * fbm(u, v, 16, 3, 23);
-            let b = 0.5 + 0.12 * (big - 0.6) + 0.14 * (tint - 0.5) * big;
-            (h, b)
+            // Earth with stones that lie apart.
+            let (big, tone) = stone(u, v, 13, 21, 0.45);
+            let (small, _) = stone(u, v, 31, 22, 0.55);
+            let grain = fbm(u, v, 23, 4, 23);
+            let h = 0.6 * big + 0.25 * small + 0.4 * grain;
+            let light = 0.1 * (tone - 0.2) * smoothstep(0.0, 0.2, big);
+            (h, 0.48 + 0.16 * (grain - 0.5) + light)
         }
         Dnts::Grass => {
             let mut blades = 0.0f64;
@@ -555,8 +571,8 @@ fn surface(kind: Dnts, u: f64, v: f64) -> (f64, f64) {
 /// How far a unit of height across one pixel of a 512 tile bends the normal.
 fn strength(kind: Dnts) -> f64 {
     match kind {
-        Dnts::Rock => 9.0,
-        Dnts::Pebbles => 10.0,
+        Dnts::Rock => 4.5,
+        Dnts::Pebbles => 7.0,
         Dnts::Grass => 6.0,
         Dnts::Sand => 4.0,
         Dnts::Snow => 5.0,
@@ -1035,6 +1051,30 @@ fn bytes(channels: [f64; 4]) -> [u8; 4] {
     quantise(channels.map(|part| part / whole), total)
 }
 
+/// Which channels of the distribution have coilbox's own rock.
+pub type Rocks = [bool; 4];
+
+pub fn rocks(textures: [Source; 4]) -> Rocks {
+    textures.map(|texture| texture == Source::Rock)
+}
+
+/// Takes most of the rock's own detail off steep ground. The engine lays it on from above, so
+/// there it is pulled into streaks. It also lays it over the detail normals, which have the
+/// layers of rock, and as much as there is of it hides those. They are made before this.
+pub fn thin_on_steep(dist: &mut RgbaImage, map: &Heights, rocks: Rocks) {
+    let has_rock = |pixel: &Rgba<u8>| (0..4).any(|channel| rocks[channel] && pixel[channel] > 0);
+    for (x, y, pixel) in dist
+        .enumerate_pixels_mut()
+        .filter(|(.., pixel)| has_rock(pixel))
+    {
+        let slope = map.slope(f64::from(x) + 0.5, f64::from(y) + 0.5);
+        let share = 1.0 - 0.75 * smoothstep(0.45, 0.9, slope);
+        for channel in (0..4).filter(|channel| rocks[*channel]) {
+            pixel[channel] = (f64::from(pixel[channel]) * share).round() as u8;
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------
 // The detail normal map.
 
@@ -1050,7 +1090,7 @@ pub fn detail_density(map: &Heights) -> usize {
 
 /// The detail normal map at `per` pixels a square, rows down the picture
 /// running toward world +z, before the flip the DDS needs.
-pub fn detail_normals(map: &Heights, dist: &RgbaImage, per: usize) -> RgbaImage {
+pub fn detail_normals(map: &Heights, dist: &RgbaImage, per: usize, rocks: Rocks) -> RgbaImage {
     let (w, h) = ((map.w - 1) * per, (map.h - 1) * per);
     // Elmos per pixel.
     let step = SQUARE / per as f64;
@@ -1069,35 +1109,75 @@ pub fn detail_normals(map: &Heights, dist: &RgbaImage, per: usize) -> RgbaImage 
         let bottom = at(x0, y0 + 1.0) * (1.0 - tx) + at(x0 + 1.0, y0 + 1.0) * tx;
         top * (1.0 - ty) + bottom * ty
     };
-    let mut bump = vec![0.0; w * h];
-    let mut alpha = vec![0.0; w * h];
+    // Of 32 bits, because the largest maps have 16 million pixels here.
+    let mut stone = vec![0.0f32; w * h];
+    let mut ripples = vec![0.0f32; w * h];
+    let mut alpha = vec![0.0f32; w * h];
     for py in 0..h {
         for px in 0..w {
             let (x, y) = (
                 (px as f64 + 0.5) / per as f64,
                 (py as f64 + 0.5) / per as f64,
             );
-            let (rock, ground) = (weight(x, y, 0), weight(x, y, 2));
+            let of_rock = (0..4).filter(|channel| rocks[*channel]);
+            let rock: f64 = of_rock.map(|channel| weight(x, y, channel)).sum();
+            let ground = if rocks[2] { 0.0 } else { weight(x, y, 2) };
             let height = map.sample(x, y);
             // Wobble over a few dozen squares, so bands bend rather than break up.
             let noise = fbm(x / 64.0, y / 64.0, 4, 3, 81);
-            // Strata follow the contours: bands every 24 elmos of height.
-            let strata = 1.5 * (std::f64::consts::TAU * height / 24.0 + 2.0 * noise).sin();
+            // The same layers as in the picture of rock.
+            let strata = if rock > 0.0 {
+                rough::relief(&rough::layer(x * SQUARE, y * SQUARE, height))
+            } else {
+                0.0
+            };
             // A faint ripple across the ground, 6 elmos apart.
             let (wx, wz) = (x * SQUARE, y * SQUARE);
             let ripple =
                 0.15 * (std::f64::consts::TAU * (0.8 * wx + 0.6 * wz) / 6.0 + 3.0 * noise).sin();
-            bump[py * w + px] = rock * strata + ground * ripple;
-            alpha[py * w + px] = (0.8 * rock + 0.35 * ground).min(1.0);
+            stone[py * w + px] = (rock * strata) as f32;
+            ripples[py * w + px] = (ground * ripple) as f32;
+            alpha[py * w + px] = (0.8 * rock + 0.35 * ground).min(1.0) as f32;
         }
     }
+    // A ledge can be narrower than a pixel, and is a hard step there, which BC3 cannot hold. The
+    // ripple is as fine as that too, but so faint that it can.
+    let stone = (0..3).fold(stone, |stone, _| softened(&stone, (w, h)));
     RgbaImage::from_fn(w as u32, h as u32, |x, y| {
         let (x, y) = (x as usize, y as usize);
-        let at = |x: usize, y: usize| bump[y.min(h - 1) * w + x.min(w - 1)];
-        let dx = (at(x + 1, y) - at(x.saturating_sub(1), y)) / (2.0 * step);
-        let dz = (at(x, y + 1) - at(x, y.saturating_sub(1))) / (2.0 * step);
-        encode(-dx, -dz, alpha[y * w + x])
+        let rise = |of: &[f32]| {
+            let at = |x: usize, y: usize| f64::from(of[y.min(h - 1) * w + x.min(w - 1)]);
+            let dx = (at(x + 1, y) - at(x.saturating_sub(1), y)) / (2.0 * step);
+            let dz = (at(x, y + 1) - at(x, y.saturating_sub(1))) / (2.0 * step);
+            (dx, dz)
+        };
+        let ((dx, dz), (east, south)) = (rise(&stone), rise(&ripples));
+        // For the same reason the steepest tilts are less steep. It hardly changes the others.
+        let less = (1.0 + (dx * dx + dz * dz) / (STEEPEST * STEEPEST)).sqrt();
+        let own = f64::from(alpha[y * w + x]);
+        encode(-dx / less - east, -dz / less - south, own)
     })
+}
+
+/// The most that the layers of rock can lean a detail normal, as the rise over the run.
+const STEEPEST: f64 = 0.7;
+
+/// `values` of a picture of `w` by `h`, each mixed with those beside it.
+fn softened(values: &[f32], (w, h): (usize, usize)) -> Vec<f32> {
+    let along = |from: &[f32], step: usize, count: usize| -> Vec<f32> {
+        let mixed = from.iter().enumerate().map(|(at, own)| {
+            let place = at / step % count;
+            let before = if place > 0 { from[at - step] } else { *own };
+            let after = if place + 1 < count {
+                from[at + step]
+            } else {
+                *own
+            };
+            0.25 * before + 0.5 * own + 0.25 * after
+        });
+        mixed.collect()
+    };
+    along(&along(values, 1, w), w, h)
 }
 
 /// The next mip level's size, and each of its pixels as the mean of the up to
@@ -1662,9 +1742,11 @@ pub fn write_splats(
         files.push(path.clone());
         path
     };
-    if let Some(dist) = dist {
+    if let Some(mut dist) = dist {
+        let rocks = rocks(choices.layers.each_ref().map(|layer| layer.texture));
         let normals = (!has(OwnImage::DetailNormals))
-            .then(|| dds(&detail_normals(&map, &dist, detail_density(&map))));
+            .then(|| dds(&detail_normals(&map, &dist, detail_density(&map), rocks)));
+        thin_on_steep(&mut dist, &map, rocks);
         if !has(OwnImage::Distribution) {
             aside.picture(project, &place(DISTRIBUTION), &dist.into())?;
         }
@@ -2126,22 +2208,22 @@ mod tests {
     #[test]
     fn a_ramp_tilts_the_detail_normal_away_from_the_rise_after_the_engine_flips_it() {
         // Rock everywhere, height rising toward world +z (down the picture).
-        let m = map(16, 16, |_, y| y * SQUARE * 1.2);
-        let rock = RgbaImage::from_pixel(16, 16, Rgba([255, 0, 0, 0]));
-        let img = detail_normals(&m, &rock, 2);
+        let m = map(48, 48, |_, y| y * SQUARE * 1.2);
+        let rock = RgbaImage::from_pixel(48, 48, Rgba([255, 0, 0, 0]));
+        let img = detail_normals(&m, &rock, 2, FIRST);
         let (_, levels) = load_like_the_engine(&dds(&img));
         let (worst, mean) = error(&levels[0], &img);
         assert!(worst <= BOUND_WORST && mean <= BOUND_MEAN, "{worst} {mean}");
-        // Strata are bands across the rise, so the tilt is all along z: red stays
-        // level and green swings to both sides as the bands go up and down.
-        let col: Vec<Rgba<u8>> = (0..img.height())
-            .map(|y| *levels[0].get_pixel(10, y))
-            .collect();
-        let red = col.iter().map(|p| p[0].abs_diff(128)).max().unwrap();
-        let green = col.iter().map(|p| p[1].abs_diff(128)).max().unwrap();
-        assert!(red * 2 < green, "{col:?}");
-        assert!(col.iter().any(|p| p[1] < 110) && col.iter().any(|p| p[1] > 146));
-        assert!(col.iter().all(|p| p[3] > 190));
+        // The layers run across the rise, though they bend, so the tilt is most of all along z:
+        // green swings more than red, and to both sides as the layers go up and down.
+        let swing = |c: usize| -> u32 {
+            let each = levels[0].pixels().map(|p| u32::from(p[c].abs_diff(128)));
+            each.sum()
+        };
+        assert!(swing(0) * 3 < swing(1) * 2, "{} {}", swing(0), swing(1));
+        let mut all = levels[0].pixels();
+        assert!(all.clone().any(|p| p[1] < 110) && all.clone().any(|p| p[1] > 146));
+        assert!(all.all(|p| p[3] > 190));
     }
 
     /// The largest and the mean per channel difference, in 8 bit steps, that
@@ -2158,17 +2240,60 @@ mod tests {
     fn bc3_keeps_a_steep_rock_face_within_the_bound() {
         let m = map(48, 48, |x, y| 60.0 * (x * 0.2).sin() * (y * 0.15).cos());
         let rock = RgbaImage::from_pixel(48, 48, Rgba([255, 0, 0, 0]));
-        let img = detail_normals(&m, &rock, 2);
+        let img = detail_normals(&m, &rock, 2, FIRST);
         let (_, levels) = load_like_the_engine(&dds(&img));
         let (worst, mean) = error(&levels[0], &img);
         assert!(worst <= BOUND_WORST && mean <= BOUND_MEAN, "{worst} {mean}");
+    }
+
+    /// The channels where Rock is unless the author moves it.
+    const FIRST: Rocks = [true, false, false, false];
+
+    #[test]
+    fn grass_and_sand_have_a_ripple_that_bc3_keeps() {
+        let m = map(48, 48, |x, y| x + y);
+        let grass = RgbaImage::from_pixel(48, 48, Rgba([0, 0, 255, 0]));
+        // At the density of a small map, and at that of a large one, which holds less of it.
+        for (per, least) in [(4, 7.0), (2, 1.8)] {
+            let img = detail_normals(&m, &grass, per, FIRST);
+            let (_, levels) = load_like_the_engine(&dds(&img));
+            for img in [&img, &levels[0]] {
+                let lean = |c: u8| f64::from(c.abs_diff(128)).powi(2);
+                let sum: f64 = img.pixels().map(|p| lean(p[0]) + lean(p[1])).sum();
+                let mean = (sum / f64::from(img.width() * img.height())).sqrt();
+                assert!(mean > least, "{per}: {mean}");
+            }
+        }
+    }
+
+    #[test]
+    fn rock_is_known_by_its_texture_and_not_by_its_channel() {
+        let m = map(48, 48, |_, y| y * SQUARE * 1.2);
+        let all = |channel: usize| {
+            let mut pixel = Rgba([0; 4]);
+            pixel[channel] = 255;
+            RgbaImage::from_pixel(48, 48, pixel)
+        };
+        let fourth = rocks([Source::Ground, Source::File, Source::Pebbles, Source::Rock]);
+        assert_eq!(fourth, [false, false, false, true]);
+        assert_eq!(
+            detail_normals(&m, &all(3), 2, fourth),
+            detail_normals(&m, &all(0), 2, FIRST)
+        );
+        let thinned = |channel: usize| {
+            let mut dist = all(channel);
+            thin_on_steep(&mut dist, &m, fourth);
+            dist
+        };
+        assert_eq!(thinned(0), all(0));
+        assert!(thinned(3).pixels().all(|p| p[3] < 100));
     }
 
     #[test]
     fn where_there_is_no_rock_or_ground_the_detail_normals_leave_the_terrain_alone() {
         let m = map(16, 16, |x, y| x * y);
         let pebbles = RgbaImage::from_pixel(16, 16, Rgba([0, 255, 0, 0]));
-        let img = detail_normals(&m, &pebbles, 2);
+        let img = detail_normals(&m, &pebbles, 2, FIRST);
         assert!(img.pixels().all(|p| p.0 == [128, 128, 255, 0]));
     }
 
@@ -2185,7 +2310,7 @@ mod tests {
                 Rgba([0, 0, 255, 0])
             }
         });
-        let img = detail_normals(&m, &dist, 2);
+        let img = detail_normals(&m, &dist, 2, FIRST);
         let (rock, ground) = (img.get_pixel(2, 4)[3], img.get_pixel(29, 4)[3]);
         let (west, east) = (img.get_pixel(15, 4)[3], img.get_pixel(16, 4)[3]);
         assert!(west > east, "{west} {east}");

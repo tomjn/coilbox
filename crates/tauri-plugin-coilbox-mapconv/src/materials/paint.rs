@@ -8,7 +8,7 @@
 //! A map repeats a picture many times, and the eye finds what is only once in it. So
 //! [`Canvas::level`] takes out what is lighter or darker over a large part of the picture.
 
-use crate::splat::{smooth, smoothstep, unit, value, voronoi, Cell};
+use crate::splat::{hash, smooth, smoothstep, unit, value};
 
 mod grain;
 mod metal;
@@ -278,9 +278,62 @@ fn wave(at: f64) -> f64 {
     smooth(1.0 - (2.0 * at - 1.0).abs())
 }
 
-/// How deep the crack is that goes round the cell of a place, from 0 to 1.
-fn crack(cell: &Cell, width: f64) -> f64 {
-    1.0 - smoothstep(0.0, width, cell.f2 - cell.f1)
+/// A flat face of broken stone.
+struct Face {
+    /// How far it stands out at a place, about a half from 0 at the most.
+    height: f64,
+    /// A number of its own, from 0 to 1.
+    own: f64,
+}
+
+/// The face that a place is on, where `cells` are about how many there are across the picture and
+/// down it. Each leans its own way and ends in a step to the next, which is high in one place
+/// and nothing in another. So no face has a line round it.
+fn face(u: f64, v: f64, (across, down): (i64, i64), seed: u32) -> Face {
+    let (x, y) = (u * across as f64, v * down as f64);
+    let (column, row) = (x.floor() as i64, y.floor() as i64);
+    let mut best = (f64::MAX, 0.0, 0);
+    for j in -1..=1 {
+        for i in -1..=1 {
+            let (cx, cy) = (column + i, row + j);
+            let id = hash(cx.rem_euclid(across), cy.rem_euclid(down), seed);
+            let part = |n: u32| unit(id.wrapping_mul(0x9e37_79b1).rotate_left(n));
+            let (dx, dy) = (x - cx as f64 - part(3), y - cy as f64 - part(9));
+            let far = dx * dx + dy * dy - 0.3 * part(15);
+            if far < best.0 {
+                let lean = dx * (part(21) - 0.5) + dy * (part(27) - 0.5);
+                best = (far, 0.7 * lean + 0.5 * (unit(id) - 0.5), id);
+            }
+        }
+    }
+    Face {
+        height: best.1,
+        own: unit(best.2),
+    }
+}
+
+/// `at` for each pixel, by its place from 0 to 1.
+fn each<T>(at: impl Fn(f64, f64) -> T) -> Vec<T> {
+    let place = |n: usize| (n as f64 + 0.5) / SIDE as f64;
+    (0..SIDE * SIDE)
+        .map(|n| at(place(n % SIDE), place(n / SIDE)))
+        .collect()
+}
+
+/// How light each pixel of ground with these heights is, from a half under 0 to a half over it,
+/// with the light from the top of the picture and a little from its left. It bends towards a
+/// half, so that a high step is no black line.
+fn lit(heights: &[f64], steepest: f64) -> Vec<f64> {
+    let at = |x: usize, y: usize| heights[y % SIDE * SIDE + x % SIDE];
+    (0..SIDE * SIDE)
+        .map(|n| {
+            let (x, y) = (n % SIDE, n / SIDE);
+            let down = at(x, y + 1) - at(x, y + SIDE - 1);
+            let across = at(x + 1, y) - at(x + SIDE - 1, y);
+            let rise = (0.85 * down + 0.4 * across) / steepest;
+            0.5 * rise / (1.0 + rise * rise).sqrt()
+        })
+        .collect()
 }
 
 /// How a kind of grass is drawn.
@@ -392,16 +445,19 @@ impl Stones {
 }
 
 pub fn soil() -> Vec<u8> {
-    let mut canvas = Canvas::new(|u, v, _| {
-        let place = bent(u, v, 0.04, 301);
-        let clod = |cells, seed| {
-            let cell = voronoi(place.0, place.1, cells, seed);
-            smoothstep(0.0, 0.6, cell.f2 - cell.f1) * unit(cell.id)
-        };
-        let crumbs = 0.4 * clod(38, 303) + 0.4 * clod(71, 304) + 0.4 * clod(127, 308);
-        let grain = noise(u, v, 128, 2, 305);
-        let damp = noise(place.0, place.1, 24, 5, 306);
-        colour(SOIL, 0.25 + 0.6 * crumbs + 0.3 * grain + 0.5 * damp)
+    // Crumbs that are large where the earth is loose.
+    let heights = each(|u, v| {
+        let place = bent(u, v, 0.05, 301);
+        let loose = smoothstep(-0.2, 0.2, noise(u, v, 13, 3, 302));
+        let crumbs = noise(place.0, place.1, 58, 3, 303);
+        8.0 * noise(place.0, place.1, 21, 3, 304) + (3.0 + 6.0 * loose) * crumbs
+    });
+    let light = lit(&heights, 1.6);
+    let mut canvas = Canvas::new(|u, v, n| {
+        let grain = noise(u, v, 170, 2, 305);
+        let place = bent(u, v, 0.06, 309);
+        let damp = noise(place.0, place.1, 15, 5, 306);
+        colour(SOIL, 0.44 + 0.5 * light[n] + 0.2 * grain + 0.5 * damp)
     });
     let random = &mut Random(307);
     let stones = |count, size, colours, tone, share| Stones {
@@ -411,9 +467,9 @@ pub fn soil() -> Vec<u8> {
         tone,
         share,
     };
-    stones(900, (0.9, 3.0), SOIL, 0.72, 0.7).draw(&mut canvas, random);
-    stones(260, (0.9, 3.4), ROCK, 0.5, 0.6).draw(&mut canvas, random);
-    canvas.level(14, 0.95, [99.0, 78.0, 54.0]);
+    stones(2600, (0.6, 1.5), SOIL, 0.8, 0.5).draw(&mut canvas, random);
+    stones(420, (0.9, 4.2), ROCK, 0.52, 0.8).draw(&mut canvas, random);
+    canvas.level(24, 0.9, [99.0, 80.0, 58.0]);
     canvas.bytes()
 }
 
@@ -444,31 +500,38 @@ pub fn sand() -> Vec<u8> {
     canvas.bytes()
 }
 
+/// Broken stone: large blocks with smaller breaks on them, wider than they are high.
 pub fn rock() -> Vec<u8> {
-    let mut canvas = Canvas::new(|u, v, _| {
-        let (wu, wv) = (noise(u, v, 9, 5, 501), noise(u, v, 9, 5, 502));
-        let slab = voronoi(u + 0.11 * wu, v + 0.11 * wv, 10, 503);
-        let facet = voronoi(u + 0.08 * wu, v + 0.08 * wv, 23, 504);
-        let chip = voronoi(u + 0.03 * wu, v + 0.03 * wv, 61, 505);
-        // Each face leans its own way, so that the light is from no side.
-        let lean = |cell: &Cell, by: f64| {
-            let other = cell.id.wrapping_mul(0x9e37_79b1);
-            by * (cell.dx * (unit(cell.id) - 0.5) + cell.dy * (unit(other) - 0.5))
-        };
-        let faces = lean(&slab, 0.32) + lean(&facet, 0.42) + 0.12 * (unit(facet.id) - 0.5);
-        let grain = noise(u, v, 40, 4, 506);
-        let stain = noise(u, v, 22, 4, 507);
-        // Cracks are open in some places and closed in others.
-        let open = smoothstep(-0.25, 0.25, noise(u, v, 21, 3, 508));
-        let cracks = 0.36 * crack(&slab, 0.05 + 0.02 * open)
-            + 0.3 * open * crack(&facet, 0.09)
-            + 0.07 * crack(&chip, 0.16);
-        // The edge beside a crack is worn and light.
-        let worn = 0.12 * crack(&slab, 0.2) + 0.07 * open * crack(&facet, 0.25);
-        let tone = 0.47 + faces + 0.42 * grain + 0.3 * stain + worn - cracks;
-        colour(ROCK, tone)
+    let faces = each(|u, v| {
+        let (wu, wv) = (noise(u, v, 11, 5, 501), noise(u, v, 11, 5, 502));
+        let at = |by: f64, cells, seed| face(u + by * wu, v + by * wv, cells, seed);
+        let slab = at(0.06, (9, 31), 504);
+        let chip = at(0.04, (27, 71), 505);
+        // Some of it is worn smooth, so that breaks end.
+        let sharp = smoothstep(-0.12, 0.12, noise(u, v, 13, 3, 508));
+        let small = smoothstep(-0.16, 0.1, noise(u, v, 19, 3, 510));
+        let height = 24.0 * noise(u, v, 15, 3, 503)
+            + 17.0 * sharp * slab.height
+            + 6.5 * small * chip.height
+            + 5.0 * noise(u, v, 60, 3, 506);
+        let own = 0.6 * sharp * slab.own + 0.4 * small * chip.own;
+        (height, own - 0.5)
     });
-    canvas.level(14, 0.95, [103.0, 95.0, 85.0]);
+    let heights: Vec<f64> = faces.iter().map(|face| face.0).collect();
+    let light = lit(&heights, 1.9);
+    // What lies deeper than the stone round it gets less light.
+    let mut wide = heights.clone();
+    for in_rows in [true, false, true, false] {
+        wide = box_blur(&wide, 5, in_rows);
+    }
+    let mut canvas = Canvas::new(|u, v, n| {
+        let deep = (heights[n] - wide[n]).clamp(-5.0, 4.0);
+        let stain = noise(u, v, 17, 4, 507);
+        let grain = noise(u, v, 128, 2, 509);
+        let tone = 0.52 + 0.62 * light[n] + 0.034 * deep + 0.34 * faces[n].1;
+        colour(ROCK, tone + 0.3 * stain + 0.24 * grain)
+    });
+    canvas.level(14, 0.95, [124.0, 116.0, 105.0]);
     canvas.bytes()
 }
 

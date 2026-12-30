@@ -33,10 +33,11 @@ import { mapSamples } from "../../generatedLand";
 import { buildLandOffThread } from "../../generatedLandJobs";
 import { tooLargeText, tooLargeToCompile } from "../../groundSize";
 import { isRawHeightmap } from "../../heightSource";
+import { PLAIN_SKY } from "../../lookSkies";
 import { kindsOf, type Look, PLAIN, skyOf, withGroundLook } from "../../looks";
 import { emptyMapDoc, type Material, serializeMapDoc } from "../../mapDoc";
 import type { MapinfoDraft } from "../../mapinfoForm";
-import { builtInMaterial } from "../../materialEdits";
+import { builtInMaterial, withLays } from "../../materialEdits";
 import { toDoFirst, wholeSides, wrongSidesText } from "../../newProjectChecks";
 import { suggestedLocation } from "../../newProjectLocation";
 import { useWrittenFolders } from "../../projectMapinfo";
@@ -455,10 +456,13 @@ export function NewProjectDrawer({
         folder: made.folder,
         text: serializeMapDoc({
           ...(look === PLAIN
-            ? {
-                ...emptyMapDoc(),
-                ...{ materials: { list }, autoGround: RULES_ON },
-              }
+            ? withLays(
+                {
+                  ...emptyMapDoc(),
+                  ...{ materials: { list }, autoGround: RULES_ON },
+                },
+                look.id,
+              )
             : withGroundLook(
                 emptyMapDoc(),
                 look,
@@ -486,7 +490,7 @@ export function NewProjectDrawer({
       ...made,
       minHeight: groundHeight - START_HIGH,
       maxHeight: groundHeight + START_HIGH,
-      ...(sky && { mapinfo: skyInfo(sky) }),
+      mapinfo: sky ? skyInfo(sky) : PLAIN_SKY,
     };
   }
 

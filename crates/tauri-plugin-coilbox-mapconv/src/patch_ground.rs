@@ -632,9 +632,10 @@ impl Placed {
             .collect()
     }
 
-    /// Whether a material that lies on the patches is turned to follow the walls.
-    pub(crate) fn follows_walls(&self) -> bool {
-        self.painted_with().iter().any(|material| material.turns)
+    /// Whether how a material lies on the patches goes by the heights of the map.
+    pub(crate) fn goes_by_heights(&self) -> bool {
+        let mut painted = self.painted_with().into_iter();
+        painted.any(Material::goes_by_heights)
     }
 
     /// Puts the stamps of the files of the patches and the sculpted squares in `files`. Paint
@@ -656,7 +657,7 @@ impl Placed {
     /// which can be a part of the map. The pictures of patches are read one at a time, because
     /// one can be as large as the ground.
     ///
-    /// `walls` are those of the finished map, which count where [`Placed::follows_walls`].
+    /// `walls` are those of the finished map, which count where [`Placed::goes_by_heights`].
     pub(crate) fn draw(
         &self,
         ground: &mut Ground,
@@ -738,7 +739,7 @@ impl Layer for Laid<'_> {
             strokes::key(paint, keys)?;
         }
         landforms::materials::key(&placed.landforms, &placed.materials, keys)?;
-        if let Some(heights) = self.heights.filter(|_| placed.follows_walls()) {
+        if let Some(heights) = self.heights.filter(|_| placed.goes_by_heights()) {
             keys.heights(heights, walls::REACH)?;
         }
         match self.sea() {
@@ -751,7 +752,7 @@ impl Layer for Laid<'_> {
         let water = self.sea().map(|(paint, heights)| {
             Water::new(paint, heights.words.clone(), heights.range, ground.map)
         });
-        let walls = self.heights.filter(|_| self.placed.follows_walls());
+        let walls = self.heights.filter(|_| self.placed.goes_by_heights());
         let walls = walls.and_then(|all| Walls::of(&all.words, all.range, ground.map));
         self.placed
             .draw(ground, water.as_ref(), walls.as_ref(), cancel)

@@ -54,7 +54,8 @@ const isSame = (a: Heights, b: Heights) =>
 export function useMetalGround(
   ground: LaidMaterials,
 ): LaidMaterials | undefined {
-  const { cover, rulesOff, floorIsPainted, patches, landforms, paint } = ground;
+  const { cover, rough, rulesOff, floorIsPainted } = ground;
+  const { patches, landforms, paint } = ground;
   // Another list of materials makes new rules that say the same.
   const last = useRef(ground.rules);
   if (JSON.stringify(last.current) !== JSON.stringify(ground.rules))
@@ -62,11 +63,20 @@ export function useMetalGround(
   const rules = last.current;
   return useMemo(() => {
     const all = {
-      ...{ cover, rules, rulesOff, floorIsPainted },
+      ...{ cover, rules, rough, rulesOff, floorIsPainted },
       ...{ patches, landforms, paint },
     };
     return hasMetal(all) ? all : undefined;
-  }, [cover, rules, rulesOff, floorIsPainted, patches, landforms, paint]);
+  }, [
+    cover,
+    rules,
+    rough,
+    rulesOff,
+    floorIsPainted,
+    patches,
+    landforms,
+    paint,
+  ]);
 }
 
 export interface WeatherState {

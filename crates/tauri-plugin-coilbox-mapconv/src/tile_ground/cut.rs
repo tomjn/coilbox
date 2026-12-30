@@ -266,7 +266,7 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
     // Which pixels show a patch, on a map whose own floor is not painted.
     let mut art = None;
     if let Some(patches) = &placed.patches {
-        let walls = patches.follows_walls().then(|| Walls::new(&elmos, size));
+        let walls = patches.goes_by_heights().then(|| Walls::new(&elmos, size));
         let walls = walls.flatten();
         // There, the picture of a patch goes on the author's as it is. What Compile paints it
         // with is for the water.

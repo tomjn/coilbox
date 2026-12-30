@@ -118,9 +118,12 @@ describe("what Compile and ground detail are given", () => {
     expect(given).toEqual({
       ...{ folder: "/m", cover: "sand", rulesOff: off },
       rules: { ...RULES_ON, seaBed: { ...RULES_ON.seaBed, on: false } },
-      list: [SAND, ROCK].map(({ id, picture }) => ({
-        ...{ id, name: id === "sand" ? "Sand" : "Rock" },
-        picture,
+      list: [
+        { ...{ id: "sand", name: "Sand" }, tones: SAND.tones },
+        { ...{ id: "rock", name: "Rock" }, rough: true },
+      ].map((one, n) => ({
+        ...one,
+        picture: [SAND, ROCK][n].picture,
         tileSize: 512,
         angle: 0,
       })),

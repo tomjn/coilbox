@@ -21,7 +21,9 @@ import {
   changeRule,
   coverOf,
   coverWith,
+  isFormer,
   materialsOf,
+  withLays,
   withRenewed,
 } from "./materialEdits";
 import { lookInEffect, lookSettings, type PageInfo } from "./tileLook";
@@ -66,7 +68,7 @@ export const LOOKS: readonly Look[] = [
     name: msg({ message: "Snow", context: "look of a map" }),
     planet: "coilbox snow",
     cover: "snow",
-    rules: { slopes: "rock", shore: "rock", seaBed: "seabed" },
+    rules: { slopes: "rock", shore: "soil", seaBed: "seabed" },
   },
   {
     id: "metal",
@@ -132,12 +134,16 @@ export function withGroundLook(
       isLasts ? material(look.rules[name]) : undefined,
     );
   }
-  return { ...next, groundLook: look.id };
+  return { ...withLays(next, look.id), groundLook: look.id };
 }
 
-/** Whether the map has the ground that a Look sets. */
-function hasGround(doc: MapDoc, { cover, rules }: Look): boolean {
+/** Whether the map has the ground that a Look sets. It has not while a material of the Look is
+ *  one from before, so that picking the Look brings the one of today. */
+function hasGround(doc: MapDoc, look: Look): boolean {
+  const { cover, rules } = look;
+  const kinds: string[] = kindsOf(look);
   return (
+    !materialsOf(doc).some((one) => kinds.includes(one.id) && isFormer(one)) &&
     (coverOf(doc)?.id ?? null) === cover &&
     RULES.every((name) => {
       const { on, material } = rulesOf(doc)[name];

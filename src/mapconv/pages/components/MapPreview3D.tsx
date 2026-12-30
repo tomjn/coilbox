@@ -87,6 +87,7 @@ import {
   COVER_CHUNK,
   COVER_DEFINE,
   COVER_UNIFORMS,
+  LAID_DEFINE,
   PAINT_CHUNK,
   PAINT_DEFINE,
   RULES_DEFINE,
@@ -1210,6 +1211,9 @@ export function MapPreview3D({
         };
         const cellLayer = { value: 0 };
         const wallLayer = { value: 0 };
+        const laidRough: { value: number[] } = { value: [] };
+        const laidTones: { value: number[] } = { value: [] };
+        const laidGaps: { value: number[] } = { value: [] };
         const paintMap: { value: THREE.DataArrayTexture | null } = {
           value: null,
         };
@@ -1271,6 +1275,9 @@ export function MapPreview3D({
           shader.uniforms.materialMap = materialMap;
           shader.uniforms.cellLayer = cellLayer;
           shader.uniforms.wallLayer = wallLayer;
+          shader.uniforms.laidRough = laidRough;
+          shader.uniforms.laidTones = laidTones;
+          shader.uniforms.laidGaps = laidGaps;
           shader.uniforms.paintMap = paintMap;
           shader.uniforms.paintLayers = paintLayers;
           shader.uniforms.paintLies = paintLies;
@@ -2097,9 +2104,9 @@ float dntsMix = 0.0;
         };
         const setMaterials: Stage["setMaterials"] = (materials) => {
           if (cancelled) return;
-          const { cover, paint, rules, cells, walls } = materials ?? {
+          const { cover, paint, rules, cells, walls, laid } = materials ?? {
             ...{ cover: null, paint: null, rules: null },
-            ...{ cells: null, walls: null },
+            ...{ cells: null, walls: null, laid: null },
           };
           const {
             [COVER_DEFINE]: covers,
@@ -2107,6 +2114,7 @@ float dntsMix = 0.0;
             [RULES_DEFINE]: ruled,
             [CELLS_DEFINE]: celled,
             [WALLS_DEFINE]: walled,
+            [LAID_DEFINE]: laidCount,
             ...others
           } = material.defines ?? {};
           if (
@@ -2114,6 +2122,7 @@ float dntsMix = 0.0;
             (ruled === undefined) !== (rules === null) ||
             (celled === undefined) !== (cells === null) ||
             (walled === undefined) !== (walls === null) ||
+            laidCount !== laid?.rough.length ||
             paints !== paint?.layers
           ) {
             material.defines = {
@@ -2123,12 +2132,16 @@ float dntsMix = 0.0;
               ...(rules && { [RULES_DEFINE]: "" }),
               ...(cells !== null && { [CELLS_DEFINE]: "" }),
               ...(walls !== null && { [WALLS_DEFINE]: "" }),
+              ...(laid && { [LAID_DEFINE]: laid.rough.length }),
             };
             material.needsUpdate = true;
           }
           materialMap.value = materials?.map ?? null;
           cellLayer.value = cells ?? 0;
           wallLayer.value = walls ?? 0;
+          laidRough.value = laid?.rough ?? [];
+          laidTones.value = laid?.tones ?? [];
+          laidGaps.value = laid?.gaps ?? [];
           if (cover) {
             coverLayer.value = cover.layer;
             coverLie.value = cover.lie;

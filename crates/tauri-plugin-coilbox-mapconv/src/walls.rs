@@ -25,6 +25,9 @@ const SAME: f64 = 0.2;
 const BESIDE: f64 = 4.0;
 const RISE: f64 = 1.5;
 
+/// How far on either side the slope of a place is measured, in elmos.
+const SLOPE_OVER: f64 = 8.0;
+
 /// How far from a place the samples are that it goes by, in elmos.
 pub(crate) const REACH: f64 = APART * PLACES as f64 + 8.0;
 
@@ -56,7 +59,8 @@ impl<'a> Walls<'a> {
         })
     }
 
-    fn height(&self, x: f64, z: f64) -> f64 {
+    /// How far a place is above the water.
+    pub fn height(&self, x: f64, z: f64) -> f64 {
         let between = |elmos: f64, count: usize| {
             let at = (elmos / 8.0).clamp(0.0, (count - 1) as f64);
             let first = (at as usize).min(count - 2);
@@ -70,6 +74,15 @@ impl<'a> Walls<'a> {
         };
         let (north, south) = (line(row), line(row + 1));
         north + (south - north) * down
+    }
+
+    /// How far the ground at a place goes up for each elmo to the east and to the south.
+    pub fn rise(&self, x: f64, z: f64) -> (f64, f64) {
+        let over = 2.0 * SLOPE_OVER;
+        (
+            (self.height(x + SLOPE_OVER, z) - self.height(x - SLOPE_OVER, z)) / over,
+            (self.height(x, z + SLOPE_OVER) - self.height(x, z - SLOPE_OVER)) / over,
+        )
     }
 
     /// Whether a place is on a wall that faces north east, south east, south west or north west.

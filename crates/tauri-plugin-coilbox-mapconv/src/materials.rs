@@ -18,7 +18,7 @@ mod paint;
 pub const FOLDER: &str = ".materials";
 
 /// Raise this when a small picture would be another than before.
-const VERSION: u32 = 3;
+const VERSION: u32 = 4;
 
 /// The side of a small picture. It is a piece at full size, because all of a picture that has
 /// nothing in it that stands out is one colour from afar.

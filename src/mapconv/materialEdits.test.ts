@@ -18,6 +18,7 @@ import {
   coverOf,
   coverWith,
   detailMaterials,
+  hasFormerPicture,
   laidMaterials,
   listedMaterial,
   MATERIAL_KINDS,
@@ -104,7 +105,7 @@ describe("a cover", () => {
       list: [
         {
           ...{ id: "sand", name: "Sand", picture: SAND.picture },
-          ...{ tileSize: 512, angle: 0 },
+          ...{ tileSize: 512, angle: 0, tones: SAND.tones },
         },
       ],
       cover: "sand",
@@ -418,5 +419,59 @@ describe("paint", () => {
     ]);
     expect(painted).toEqual({ order, squares });
     expect(detailMaterials(EMPTY, "/m")).toEqual({});
+  });
+});
+
+describe("how a material lies", () => {
+  const KINDS = ["rock", "soil", "grass", "sand"] as const;
+  const from = (kind: (typeof KINDS)[number]) => {
+    const today = builtInMaterial(kind, ".materials/a.png");
+    const { rough: _, tones: __, ...before } = today;
+    return before as Material;
+  };
+
+  it("stays as it was on a map from before, and is no change of the author's", () => {
+    for (const kind of KINDS) {
+      const doc = coverWith(EMPTY, from(kind));
+      expect(materialsOf(doc)).toEqual([from(kind)]);
+      const [given] = coverMaterials(doc, "/m")?.list ?? [];
+      expect(given).not.toHaveProperty("rough");
+      expect(given).not.toHaveProperty("tones");
+      expect(coverWith(doc, null)).toEqual(EMPTY);
+    }
+  });
+
+  it("comes with the look, and the author's own numbers stay", () => {
+    for (const kind of KINDS) {
+      const today = builtInMaterial(kind, ".materials/b.png");
+      const doc = coverWith(EMPTY, { ...from(kind), angle: 30 });
+      expect(materialsOf(withRenewed(doc, today))).toEqual([
+        { ...today, angle: 30 },
+      ]);
+    }
+  });
+
+  it("has another picture today only for rock and soil", () => {
+    const former = KINDS.filter((kind) => hasFormerPicture(from(kind)));
+    expect(former).toEqual(["rock", "soil"]);
+    expect(hasFormerPicture(builtInMaterial("rock", "a.png"))).toBe(false);
+  });
+
+  it("is left out for one with cells and one that turns on slanted walls", () => {
+    for (const kind of ["metal", "metalRibs"] as const) {
+      const lay = { rough: true, tones: builtInMaterial("sand", "").tones };
+      const doc = coverWith(EMPTY, { ...builtInMaterial(kind, "a"), ...lay });
+      const [given] = coverMaterials(doc, "/m")?.list ?? [];
+      expect(given).not.toHaveProperty("rough");
+      expect(given).not.toHaveProperty("tones");
+    }
+  });
+
+  it("is only of those four", () => {
+    const laid = MATERIAL_KINDS.filter((kind) => {
+      const { rough, tones } = builtInMaterial(kind, "a.png");
+      return rough || tones;
+    });
+    expect([...laid].sort()).toEqual([...KINDS].sort());
   });
 });
