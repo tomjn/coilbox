@@ -204,6 +204,10 @@ describe("the list of shapes", () => {
     expect(changeShape(doc, "r", NONE, { is: "solid" })).toBe(doc);
     expect(roomShapesOf(deleteShape(doc, "a", NONE))).toEqual([ramp]);
     expect(shapeCopies(ramp, map("eastWest"))).toEqual([null]);
+    // It keeps its group, also when nothing else is in it.
+    const grouped = docOf({ ...ramp, group: "g" }, rect(1, 1, 4, 4));
+    const next = changeShape(grouped, "a", NONE, { is: "solid" });
+    expect(roomShapesOf(next)[0]).toEqual({ ...ramp, group: "g" });
   });
 
   it("changes what a shape is, and takes out a border of 0", () => {

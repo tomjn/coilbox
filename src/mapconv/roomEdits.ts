@@ -7,6 +7,7 @@
  * comes right after its original in the list, so that a cut above them is over all.
  */
 
+import { isRecord } from "@/lib/isRecord";
 import type {
   Hall,
   MapDoc,
@@ -74,7 +75,9 @@ export function withRoomShapes(
     rooms: {
       ...rooms,
       shapes: shapes.map((one) => {
-        if (one.group === undefined || count.get(one.group) !== 1) return one;
+        // One of a later version may have its others somewhere that this one does not see.
+        const isKept = !isLaid(one) || count.get(one.group ?? "") !== 1;
+        if (one.group === undefined || isKept) return one;
         const { group: _, ...alone } = one;
         return alone as RoomShape;
       }),
@@ -105,7 +108,16 @@ export function mapShape(shape: RoomShape, { at }: PlacedCopy): RoomShape {
     ...at({ x: place.x, z: place.z }),
   });
   if (isRoom(shape)) return { ...shape, corners: shape.corners.map(to) };
-  return isHall(shape) ? { ...shape, points: shape.points.map(to) } : shape;
+  if (isHall(shape)) return { ...shape, points: shape.points.map(to) };
+  // One of a later version goes along if it has its places as these do.
+  const isPlace = (one: unknown): one is MapPoint =>
+    isRecord(one) && typeof one.x === "number" && typeof one.z === "number";
+  const moved = { ...shape };
+  for (const key of ["corners", "points"]) {
+    const all = shape[key];
+    if (Array.isArray(all) && all.every(isPlace)) moved[key] = all.map(to);
+  }
+  return moved;
 }
 
 export const movedShape = (shape: RoomShape, by: MapPoint): RoomShape =>

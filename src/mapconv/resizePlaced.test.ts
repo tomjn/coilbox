@@ -589,6 +589,20 @@ describe("rooms", () => {
     expect(lost).toEqual(NOTHING_LOST);
   });
 
+  it("of a later version move too if they have their places as rooms do", () => {
+    const later = (x: number, z: number) => ({
+      ...{ id: "r", kind: "ramp", level: 1 },
+      points: [{ id: "c1", x, z, rise: 2 }],
+    });
+    const rooms = { height: 9, shapes: [later(64, 128)] };
+    const { doc } = resizeDoc(
+      { ...emptyMapDoc(), rooms },
+      WEST_AND_NORTH,
+      library,
+    );
+    expect(doc.rooms?.shapes).toEqual([later(1088, 640)]);
+  });
+
   it("go with their doors when nothing of them is on the map", () => {
     const shapes = [
       room("a", 0, 0, { doors: [door, { ...door, id: "e" }] }),
