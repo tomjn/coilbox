@@ -70,7 +70,7 @@ function M.newDefs()
 		ship("lozhornet", 58, 200, 0.2),
 		ship("fedairengineer", 61, 150, 0.1),
 		ship("fedcondor", 66, 240, 0.2, { wantedHeight = 125, isTransport = true }),
-		ship("fedeagle", 131, 120, 0.15),
+		ship("fedeagle", 131, 120, 0.15, { radius = 64, mid = 1 }),
 		ship("loztitan", 131, 120, 0.15),
 		plane("fedswift", 34, 285, 203),
 		plane("fedsparrow", 36, 330, 371),
@@ -243,7 +243,8 @@ function M.newWorld(roomsData, options)
 				return nil
 			end
 			if mid then
-				return u.x, u.y, u.z, u.x, u.y + 15, u.z, u.x, u.y + 15, u.z
+				local up = u.y + (UnitDefs[u.def].mid or 15)
+				return u.x, u.y, u.z, u.x, up, u.z, u.x, up, u.z
 			end
 			return u.x, u.y, u.z
 		end,
@@ -277,8 +278,8 @@ function M.newWorld(roomsData, options)
 		GetUnitSensorRadius = function()
 			return 600
 		end,
-		GetUnitRadius = function()
-			return 30
+		GetUnitRadius = function(id)
+			return UnitDefs[unit(id).def].radius or 30
 		end,
 		GetUnitStates = function(id)
 			return { autoland = unit(id).autoland ~= false, ["repeat"] = unit(id).repeats or false }
@@ -696,6 +697,10 @@ function M.newWorld(roomsData, options)
 				if far > 1 then
 					wx, wz = gx / far * want, gz / far * want
 				end
+			end
+			-- When the sphere round it touches the ground, the engine wants it to go up and nowhere else.
+			if u.y + (d.mid or 15) - (d.radius or 30) < height(u.x, u.z) then
+				wx, wz = 0, 0
 			end
 			local ax, az = wx - u.vx, wz - u.vz
 			local a = hyp(ax, az)

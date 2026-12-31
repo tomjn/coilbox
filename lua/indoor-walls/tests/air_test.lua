@@ -778,8 +778,31 @@ do
 			above(what .. " nor do its wings touch one", u.tip, 1.9)
 		end
 	end
+	-- One after another by one door. The later ones take the way that was found for the first, from
+	-- where they see its end.
+	local w = newStation({ hall = "shut", west = "shut", south = "shut" })
+	for n = 1, 4 do
+		w.add(n, "fedswift", (18 + 3 * n) * C, 10 * C, { air = true })
+	end
+	w.run(5)
+	for n = 1, 4 do
+		w.order(n, CMD.MOVE, { (18 + 1.6 * n) * C, 400, 23.5 * C }, 0)
+	end
+	w.run(3000)
+	for n = 1, 4 do
+		check("plane " .. n .. " of four comes in", stateOf(w, n), "parked")
+	end
+	check("and none crosses a wall", w.crossings, 0)
+	-- Beside the map, where a wide turn can take it.
+	w = newStation()
+	w.add(1, "fedfalcon", 24 * C, 4 * C, { air = true })
+	w.units[1].z = -300
+	w.order(1, CMD.MOVE, { MID_A[1], 400, MID_A[2] }, 0)
+	check("a plane beside the map comes in too", w.run(4000, function()
+		return stateOf(w, 1) == "parked"
+	end) ~= nil, true)
 	-- No door, and no room to come in from.
-	local w = newStation(ALL_SHUT)
+	w = newStation(ALL_SHUT)
 	local u = w.add(1, "fedswift", 5 * C, 26 * C, { air = true })
 	w.run(5)
 	w.order(1, CMD.MOVE, { MID_A[1], 400, MID_A[2] }, 0)

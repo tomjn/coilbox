@@ -795,8 +795,9 @@ local function crosses(ax, az, bx, bz)
 	return trace(grid, ax, az, bx, bz, true) ~= nil
 end
 
--- The part that a place is in, or nil in a wall.
+-- The part that a place is in, or nil in a wall. A plane that turns wide can be beside the map.
 local function partAt(x, z)
+	x, z = max(1, min(grid.across * grid.cell - 1, x)), max(1, min(grid.down * grid.cell - 1, z))
 	local best, part = huge, nil
 	for r = 0, 1 do
 		eachInRing(x, z, r, function(n)
@@ -1007,6 +1008,9 @@ local SWEEP = 15
 -- How high aircraft fly in a room, over its floor. At their own height they seem to be over the
 -- next room.
 local LOW = 60
+-- How far over the floor the sphere round a gunship stays, in elmos. When that touches the ground, the
+-- engine only lifts the gunship, and it goes nowhere.
+local FREE = 4
 -- How fast a gunship may still fly at a wall: the root of this times the distance.
 local BRAKE = 0.8
 
@@ -1019,6 +1023,7 @@ local BRAKE = 0.8
 --   look           the frame in which it has to be looked at again
 --   x, z, clear    where it was then, and how far from a wall
 --   low            true while it is set to fly low
+--   lowest         how high it flies then
 --   way            the corners it still has to pass, with its goal in `goal`
 --   search         a search for a way that is not done
 --   held           what the gadget does with a plane that it moves, as `take` says
@@ -1407,8 +1412,12 @@ local function setHeight(unitID, unit, low)
 		own = own * 1.5
 	end
 	local set = unit.plane and MoveCtrl.SetAirMoveTypeData or MoveCtrl.SetGunshipMoveTypeData
+	if low then
+		local _, y, _, _, middle = spGetUnitPosition(unitID, true)
+		unit.lowest = max(min(own, LOW), unit.plane and 0 or (Spring.GetUnitRadius(unitID) or 0) - (middle - y) + FREE)
+	end
 	set(unitID, {
-		wantedHeight = low and min(own, LOW) or own,
+		wantedHeight = low and unit.lowest or own,
 		useSmoothMesh = not low and def.useSmoothMesh == true,
 	})
 	unit.low = low
@@ -1500,7 +1509,7 @@ local function holdGunship(unitID, unit, frame)
 		end
 	end
 	unit.x, unit.z, unit.clear, unit.frames = x, z, clear, 1
-	local isHigh = inRoom and y > grid.height + LOW + 3
+	local isHigh = inRoom and y > grid.height + unit.lowest + 3
 	if clear > unit.need and not isHigh then
 		-- It cannot be at a wall before that.
 		unit.frames = max(1, min(inRoom and CEILING or SWEEP, floor((clear - unit.need) / max(1, unit.speed))))
@@ -1537,7 +1546,7 @@ local function holdGunship(unitID, unit, frame)
 	end
 	-- The engine lifts it over the ground of a wall that it flies at. Nothing has to go over one.
 	if isHigh then
-		local over = y - max(grid.height, spGetGroundHeight(x, z)) - LOW
+		local over = y - max(grid.height, spGetGroundHeight(x, z)) - unit.lowest
 		local down = -min(2, over / 8)
 		if over > 3 and vy > down then
 			vy, less = down, true
@@ -2331,10 +2340,8 @@ local ANGLES = { 0, rad(30), rad(-30), rad(60), rad(-60) }
 -- first place where planes fly, and `way` from there. Gives false when it cannot come in there.
 local function comeIn(unitID, unit, tag, back, goalX, goalZ, fromX, fromZ)
 	local door = back[#back]
-	local inside = back[max(1, #back - 3)]
-	if inside == door then
-		return false
-	end
+	-- A way that another plane found can begin right at the door.
+	local inside = back[2] and back[max(1, #back - 3)] or { x = goalX, z = goalZ }
 	local nx, nz = door.x - inside.x, door.z - inside.z
 	local long = sqrt(nx * nx + nz * nz)
 	nx, nz = nx / long, nz / long
@@ -2845,6 +2852,7 @@ local function addUnit(unitID, unitDefID)
 		speed = (def.speed or 0) / GAME_SPEED,
 		look = 0,
 		low = false,
+		lowest = LOW,
 	}
 	unit.need = min(REACH - 1, unit.margin + unit.speed * unit.speed / BRAKE)
 	-- Further from the edge than this no plane has to turn.
