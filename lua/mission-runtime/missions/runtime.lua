@@ -267,8 +267,24 @@
 -- own orders refused or a player's unheard (issue #7178). The version is how a
 -- game that vendored 24 is offered these fixes.
 
+-- 26 opens and shuts the doors of an indoor map (issue #7510). One format
+-- feature, two actions and one condition:
+--
+--   * a mission may carry `doors`, a list of `{ id, door, starts }`. `door` is
+--     the door's id in the map's mapconfig/coilbox_rooms.lua, and `starts` is
+--     "open", "shut" or "barrier", the state it has when the mission starts
+--   * open_door opens one
+--   * shut_door shuts one, with its leaves or with `as = "barrier"`. With
+--     `ifBlocked = "crush"` it destroys what stands in the doorway, where it
+--     waits for it otherwise
+--   * door_open holds while units can pass one, so for a broken one too
+--
+-- The map brings the gadget that moves its doors. A runtime behind 26 reads past
+-- the list and has no implementation for the rest, so every door stays as the map
+-- has it. So a scenario using any of them asks for 26.
+
 return {
-	version = 25,
+	version = 26,
 
 	-- The compiled mission format this runtime reads.
 	schemaVersion = 1,
@@ -291,6 +307,7 @@ return {
 		"feature_gone",
 		"feature_reclaimed",
 		"feature_destroyed",
+		"door_open",
 	},
 
 	actions = {
@@ -321,5 +338,7 @@ return {
 		"pause_game",
 		"unpause_game",
 		"spawn_base",
+		"open_door",
+		"shut_door",
 	},
 }

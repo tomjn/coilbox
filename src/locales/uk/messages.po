@@ -24672,7 +24672,13 @@ msgstr "Готово · {finished}"
 msgid "Done."
 msgstr "Готово."
 
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "door"
+msgstr "двері"
+
 #: src/lego/animPresets.ts
+#: src/scenario/validate.ts
 #, fuzzy
 msgid "Door"
 msgstr "Двері"
@@ -31134,6 +31140,11 @@ msgstr "Виконується, поки гравець має виділени�
 msgid "Holds while this condition does not. Press to read it the right way up again."
 msgstr "Виконується, поки ця умова не виконується. Натисніть, щоб знову читати її як звичайно."
 
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Holds while units can pass a door. A broken door counts as open."
+msgstr "Виконується, поки юніти можуть пройти крізь двері. Зламані двері вважаються відчиненими."
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "Home"
@@ -31882,6 +31893,11 @@ msgstr "Якщо його там немає, натисніть Enter і вве�
 #, fuzzy
 msgid "If nothing arrives, start again and ask for a new code."
 msgstr "Якщо нічого не прийде, почніть знову й попросіть новий код."
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "if something is in the way"
+msgstr "якщо щось заважає"
 
 #: src/hub/replaySend/ReplayAutoSendControl.tsx
 #, fuzzy
@@ -38772,6 +38788,11 @@ msgstr "Потрібна база, що з’являється з тригер�
 msgid "Needs a dialogue line"
 msgstr "Потрібна репліка"
 
+#: src/scenario/pages/components/triggers.ts
+#, fuzzy
+msgid "Needs a door of the map"
+msgstr "Потрібні двері на карті"
+
 #: src/campaign/pages/components/ScenarioWall.tsx
 #, fuzzy
 msgid "Needs a download"
@@ -39749,6 +39770,11 @@ msgstr "Профіль дистрибуції не завантажено"
 #, fuzzy
 msgid "No domains are blocked."
 msgstr "Жоден домен не заблоковано."
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "no door called \"{inMap}\" on this map"
+msgstr "на цій карті немає дверей із назвою «{inMap}»"
 
 #: src/downloads/pages/components/EngineInstaller.tsx
 #, fuzzy
@@ -44273,6 +44299,11 @@ msgstr "Дебют, перші {cutMinutes} хв"
 #, fuzzy
 msgid "Opening…"
 msgstr "Відкриття…"
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Opens a door of the map."
+msgstr "Відчиняє двері на карті."
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -54555,6 +54586,16 @@ msgctxt "a door"
 msgid "Shut"
 msgstr "Зачинені"
 
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "shut with"
+msgstr "зачинити за допомогою"
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Shuts a door of the map. It waits for a unit in the doorway, or destroys it if you pick crush."
+msgstr "Зачиняє двері на карті. Вони чекають на юніта в проході або знищують його, якщо вибрати crush."
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Shuts the doors when the build stops, and an action that plays once never goes back to rest."
@@ -59602,6 +59643,11 @@ msgstr "Землю пофарбовано {MOST_PAINTED} матеріалами,
 msgid "The ground of the map again."
 msgstr "Знову земля мапи."
 
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "the ground of this map cannot change, so its doors do not move"
+msgstr "ґрунт цієї карти не може змінюватися, тому її двері не рухаються"
+
 #: src/mapconv/groundSize.ts
 #, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -63079,6 +63125,16 @@ msgstr "Ця збірка не постачає музики."
 msgid "This builder has nothing on its menu. Add a unit to give it one."
 msgstr "У меню цього будівельника нічого немає. Додайте юніт, щоб його заповнити."
 
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this building stands in a wall or over a drop"
+msgstr "ця будівля стоїть у стіні або над прірвою"
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this building stands in the doorway of \"{name}\", so that door cannot shut"
+msgstr "ця будівля стоїть у проході «{name}», тому ці двері не можуть зачинитися"
+
 #: src/campaign/units.ts
 #, fuzzy
 msgid "This campaign has no copy of {unitNames}. Attach it again from the unit builder. A campaign that came with a game has to be exported again by its author."
@@ -63339,6 +63395,11 @@ msgstr "Це не повертається."
 #, fuzzy
 msgid "This does not turn. A group's units all face south."
 msgstr "Це не повертається. Юніти групи дивляться на південь."
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this door is broken on the map, so it does not move"
+msgstr "ці двері на карті зламані, тому вони не рухаються"
 
 #: src/operations/pages/OperationsPage.tsx
 #, fuzzy

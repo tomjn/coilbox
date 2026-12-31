@@ -348,6 +348,42 @@ local _, destroyed = salvage("destroyed")
 check("destroying it fails the objective and marks it gone", destroyed == "failed/1", destroyed)
 
 --------------------------------------------------------------------------------
+-- The doors of an indoor map (issue #7510). The map is a stub that moves a door
+-- at once.
+--------------------------------------------------------------------------------
+
+local moved, airlock = {}, nil
+airlock = load({ coilbox_mission = "demo" }, missionFiles(fixture("airlock")), {
+	startPositions = { [0] = { x = 500, z = 500 }, [1] = { x = 100, z = 100 } },
+	gaia = {
+		CoilboxWalls = function(what, id, to, how)
+			assert(what == "moveDoor", what)
+			moved[#moved + 1] = id .. ":" .. to .. (how and how.blocked and ":" .. how.blocked or "")
+			airlock.rulesParams["coilbox_door_" .. id] = to
+			return true
+		end,
+	},
+})
+airlock.env:Initialize()
+airlock.env:GameStart()
+for frame = 1, 30 do
+	airlock.env:GameFrame(frame)
+end
+check("the gate starts shut and stays so", table.concat(moved, " ") == "door-1:shut", table.concat(moved, " "))
+check("and the way in is not open", airlock.GG.CoilboxMission.vars.get("gate_open") == 0)
+airlock.move(airlock.GG.CoilboxMission.units.salvager, 1200, 1000)
+for frame = 31, 60 do
+	airlock.env:GameFrame(frame)
+end
+check("reaching the gate opens it", moved[2] == "door-1:open", moved[2])
+check("and that is the objective", airlock.GG.CoilboxMission.objectives.get("enter") == "complete"
+	and airlock.GG.CoilboxMission.vars.get("gate_open") == 1)
+airlock.env:GameFrame(1800)
+check("it is sealed with a barrier in the end, and the other one shuts",
+	moved[3] == "door-1:barrier:crush" and moved[4] == "door-2:shut:wait",
+	tostring(moved[3]) .. " " .. tostring(moved[4]))
+
+--------------------------------------------------------------------------------
 -- Triggers are synced only.
 --------------------------------------------------------------------------------
 

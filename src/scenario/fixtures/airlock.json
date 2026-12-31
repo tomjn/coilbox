@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 2,
+  "id": "airlock",
+  "name": "Airlock",
+  "description": "A base with an inner gate. Proves a mission can start a door shut, open it when the player reaches it, and shut it again as a barrier that crushes what is in the way.",
+  "runtimeVersion": 26,
+  "setup": {
+    "gameName": "Test Game",
+    "mapName": "Comet Catcher Redux",
+    "participants": [
+      {
+        "id": "player",
+        "kind": "you",
+        "name": "Commander",
+        "side": "arm",
+        "color": [0, 0.6, 1],
+        "allyTeam": 0,
+        "spectator": false
+      },
+      {
+        "id": "raiders",
+        "kind": "ai",
+        "name": "Raiders",
+        "side": "core",
+        "color": [1, 0, 0],
+        "allyTeam": 1,
+        "spectator": false
+      }
+    ],
+    "startPosType": 0,
+    "modOptionValues": {}
+  },
+  "teams": {
+    "player": {
+      "noCommander": true
+    },
+    "raiders": {
+      "noCommander": true
+    }
+  },
+  "zones": [
+    {
+      "id": "approach",
+      "name": "Approach",
+      "shape": "circle",
+      "center": {
+        "x": 1200,
+        "z": 1000
+      },
+      "radius": 150
+    }
+  ],
+  "actors": [
+    {
+      "id": "salvager",
+      "unitDef": "armck",
+      "team": "player",
+      "pos": {
+        "x": 1000,
+        "z": 1000
+      },
+      "facing": 0
+    }
+  ],
+  "doors": [
+    {
+      "id": "gate",
+      "door": "door-1",
+      "starts": "shut"
+    },
+    {
+      "id": "field",
+      "door": "door-2"
+    }
+  ],
+  "groups": [],
+  "blueprints": [],
+  "bases": [],
+  "restrictions": {},
+  "vars": {
+    "gate_open": 0
+  },
+  "triggers": [
+    {
+      "id": "at-the-gate",
+      "enabled": true,
+      "repeat": false,
+      "conditions": {
+        "op": "all",
+        "conditions": [
+          {
+            "type": "units_in_zone",
+            "params": {
+              "zone": "approach",
+              "team": "player"
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "open_door",
+          "params": {
+            "door": "gate"
+          }
+        }
+      ]
+    },
+    {
+      "id": "inside",
+      "enabled": true,
+      "repeat": false,
+      "conditions": {
+        "op": "all",
+        "conditions": [
+          {
+            "type": "door_open",
+            "params": {
+              "door": "gate"
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "set_var",
+          "params": {
+            "name": "gate_open",
+            "value": 1
+          }
+        },
+        {
+          "type": "complete_objective",
+          "params": {
+            "objective": "enter"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sealed",
+      "enabled": true,
+      "repeat": false,
+      "conditions": {
+        "op": "all",
+        "conditions": [
+          {
+            "type": "time_elapsed",
+            "params": {
+              "seconds": 60
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "type": "shut_door",
+          "params": {
+            "door": "gate",
+            "as": "barrier",
+            "ifBlocked": "crush"
+          }
+        },
+        {
+          "type": "shut_door",
+          "params": {
+            "door": "field"
+          }
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "enter",
+      "kind": "primary",
+      "text": "Get into the base.",
+      "hidden": false
+    }
+  ],
+  "dialogue": [],
+  "createdAt": "2026-12-31T00:00:00.000Z",
+  "updatedAt": "2026-12-31T00:00:00.000Z"
+}

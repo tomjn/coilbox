@@ -24672,7 +24672,13 @@ msgstr "完成 · {finished}"
 msgid "Done."
 msgstr "已完成。"
 
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "door"
+msgstr "门"
+
 #: src/lego/animPresets.ts
+#: src/scenario/validate.ts
 #, fuzzy
 msgid "Door"
 msgstr "门"
@@ -31134,6 +31140,11 @@ msgstr "当玩家选中单位时成立：任意单位、某种单位，或你放
 msgid "Holds while this condition does not. Press to read it the right way up again."
 msgstr "当此条件不成立时成立。按下可恢复为正向判断。"
 
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Holds while units can pass a door. A broken door counts as open."
+msgstr "单位能通过门时成立。损坏的门视为打开。"
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "Home"
@@ -31882,6 +31893,11 @@ msgstr "如果没有出现，按 Enter 并输入 <0>/cheat</0>，再输入 <1>/g
 #, fuzzy
 msgid "If nothing arrives, start again and ask for a new code."
 msgstr "如果没有收到，请重新开始并申请新的验证码。"
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "if something is in the way"
+msgstr "如果有东西挡路"
 
 #: src/hub/replaySend/ReplayAutoSendControl.tsx
 #, fuzzy
@@ -38772,6 +38788,11 @@ msgstr "需要一个由触发器出现的基地"
 msgid "Needs a dialogue line"
 msgstr "需要台词"
 
+#: src/scenario/pages/components/triggers.ts
+#, fuzzy
+msgid "Needs a door of the map"
+msgstr "需要地图上的一扇门"
+
 #: src/campaign/pages/components/ScenarioWall.tsx
 #, fuzzy
 msgid "Needs a download"
@@ -39749,6 +39770,11 @@ msgstr "未加载分发配置档案"
 #, fuzzy
 msgid "No domains are blocked."
 msgstr "没有被屏蔽的域名。"
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "no door called \"{inMap}\" on this map"
+msgstr "此地图上没有名为“{inMap}”的门"
 
 #: src/downloads/pages/components/EngineInstaller.tsx
 #, fuzzy
@@ -44273,6 +44299,11 @@ msgstr "开局，前 {cutMinutes} 分钟"
 #, fuzzy
 msgid "Opening…"
 msgstr "正在打开…"
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Opens a door of the map."
+msgstr "打开地图上的一扇门。"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -54555,6 +54586,16 @@ msgctxt "a door"
 msgid "Shut"
 msgstr "关闭"
 
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "shut with"
+msgstr "关闭方式"
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Shuts a door of the map. It waits for a unit in the doorway, or destroys it if you pick crush."
+msgstr "关闭地图上的一扇门。门口有单位时会等待，选择 crush 则会将其摧毁。"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Shuts the doors when the build stops, and an action that plays once never goes back to rest."
@@ -59602,6 +59643,11 @@ msgstr "地面已用 {MOST_PAINTED} 种材质涂绘，这是上限。"
 msgid "The ground of the map again."
 msgstr "恢复为地图的地面。"
 
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "the ground of this map cannot change, so its doors do not move"
+msgstr "此地图的地面无法改变，因此它的门不会移动"
+
 #: src/mapconv/groundSize.ts
 #, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -63079,6 +63125,16 @@ msgstr "此版本没有附带音乐。"
 msgid "This builder has nothing on its menu. Add a unit to give it one."
 msgstr "此建造单位的菜单上没有任何内容。添加一个单位即可为它添加菜单。"
 
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this building stands in a wall or over a drop"
+msgstr "此建筑位于墙内或悬空处"
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this building stands in the doorway of \"{name}\", so that door cannot shut"
+msgstr "此建筑位于“{name}”的门口，因此这扇门无法关闭"
+
 #: src/campaign/units.ts
 #, fuzzy
 msgid "This campaign has no copy of {unitNames}. Attach it again from the unit builder. A campaign that came with a game has to be exported again by its author."
@@ -63339,6 +63395,11 @@ msgstr "这不会旋转。"
 #, fuzzy
 msgid "This does not turn. A group's units all face south."
 msgstr "这不会旋转。组内单位全部朝南。"
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this door is broken on the map, so it does not move"
+msgstr "这扇门在地图上已损坏，因此不会移动"
 
 #: src/operations/pages/OperationsPage.tsx
 #, fuzzy

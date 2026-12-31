@@ -182,6 +182,23 @@ export type ScenarioFeature = {
   difficulty?: DifficultyRange;
 };
 
+/** The states a door can have when a mission starts. */
+export const DOOR_STARTS = ["open", "shut", "barrier"] as const;
+export type DoorStart = (typeof DOOR_STARTS)[number];
+
+/**
+ * A door of an indoor map that the mission opens, shuts or watches (issue
+ * #7510). The map has the door. This gives it a name for triggers.
+ */
+export type ScenarioDoor = {
+  id: string;
+  /** The door's own id in the map, from its `mapconfig/coilbox_rooms.lua`. */
+  door: string;
+  /** The state it has when the mission starts. Absent leaves it as the map has
+   *  it. */
+  starts?: DoorStart;
+};
+
 /**
  * An order for a group, used both as a group's opening orders and as the
  * payload of a `give_orders` action. `target` on a guard or attack order is an
@@ -536,6 +553,9 @@ export interface Scenario {
    * written before features existed loads with none.
    */
   features?: ScenarioFeature[];
+  /** The doors of the map that the mission uses (issue #7510). Absent when there
+   *  are none, as {@link features} is. */
+  doors?: ScenarioDoor[];
   groups: ScenarioGroup[];
   /** The layouts this document's bases are placed from. */
   blueprints: BaseBlueprint[];
@@ -790,6 +810,14 @@ function parseFeature(f: Record<string, unknown>): ScenarioFeature | null {
     ...(name ? { name } : {}),
     ...difficultyOf(f.difficulty),
   };
+}
+
+function parseDoor(d: Record<string, unknown>): ScenarioDoor | null {
+  const did = id(d.id);
+  const door = id(d.door);
+  if (did === undefined || door === undefined) return null;
+  const starts = DOOR_STARTS.find((one) => one === d.starts);
+  return { id: did, door, ...(starts ? { starts } : {}) };
 }
 
 function parseGroupUnits(value: unknown): GroupUnit[] | null {
@@ -1425,6 +1453,7 @@ export function parseScenario(value: unknown): Scenario | null {
   const zones = parseRegistry(value.zones, parseZone);
   const actors = parseRegistry(value.actors, parseActor);
   const features = parseRegistry(value.features, parseFeature);
+  const doors = parseRegistry(value.doors, parseDoor);
   const groups = parseRegistry(value.groups, parseGroup);
   const split = parseBases(value);
   const triggers = parseRegistry(value.triggers, parseTrigger);
@@ -1436,6 +1465,7 @@ export function parseScenario(value: unknown): Scenario | null {
     !zones ||
     !actors ||
     !features ||
+    !doors ||
     !groups ||
     !split ||
     !triggers ||
@@ -1460,6 +1490,7 @@ export function parseScenario(value: unknown): Scenario | null {
     zones,
     actors,
     ...(features.length > 0 ? { features } : {}),
+    ...(doors.length > 0 ? { doors } : {}),
     groups,
     blueprints: split.blueprints,
     bases: split.bases,

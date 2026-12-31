@@ -238,6 +238,13 @@ const FEATURE_VERSION = 22;
  */
 const ACTOR_HEADING_VERSION = 23;
 
+/**
+ * The runtime that first moved the doors of an indoor map (issue #7510). A
+ * runtime behind this reads past the `doors` list, so a door the mission starts
+ * shut stands open.
+ */
+const DOOR_VERSION = 26;
+
 /** Whether any condition counts as holding once it has held. */
 function latchesACondition(scenario: Scenario): boolean {
   return scenario.triggers.some((trigger) =>
@@ -386,6 +393,9 @@ export function requiredRuntimeVersion(
   }
   if (scenario.actors.some((actor) => actor.heading !== undefined)) {
     version = Math.max(version, ACTOR_HEADING_VERSION);
+  }
+  if ((scenario.doors?.length ?? 0) > 0) {
+    version = Math.max(version, DOOR_VERSION);
   }
   return version;
 }

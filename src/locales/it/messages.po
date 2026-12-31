@@ -24672,7 +24672,13 @@ msgstr "Fatto · {finished}"
 msgid "Done."
 msgstr "Fatto."
 
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "door"
+msgstr "porta"
+
 #: src/lego/animPresets.ts
+#: src/scenario/validate.ts
 #, fuzzy
 msgid "Door"
 msgstr "Porta"
@@ -31134,6 +31140,11 @@ msgstr "Vera mentre un giocatore ha un’unità selezionata: qualsiasi unità, u
 msgid "Holds while this condition does not. Press to read it the right way up again."
 msgstr "Vera finché questa condizione non lo è. Premi per leggerla di nuovo nel verso giusto."
 
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Holds while units can pass a door. A broken door counts as open."
+msgstr "Vero finché le unità possono passare per una porta. Una porta rotta conta come aperta."
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "Home"
@@ -31882,6 +31893,11 @@ msgstr "Se non c’è, premi Invio e digita <0>/cheat</0> poi <1>/give {unitName
 #, fuzzy
 msgid "If nothing arrives, start again and ask for a new code."
 msgstr "Se non arriva nulla, ricomincia e chiedi un nuovo codice."
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "if something is in the way"
+msgstr "se qualcosa è in mezzo"
 
 #: src/hub/replaySend/ReplayAutoSendControl.tsx
 #, fuzzy
@@ -38772,6 +38788,11 @@ msgstr "Richiede una base che compare da un trigger"
 msgid "Needs a dialogue line"
 msgstr "Richiede una battuta"
 
+#: src/scenario/pages/components/triggers.ts
+#, fuzzy
+msgid "Needs a door of the map"
+msgstr "Serve una porta della mappa"
+
 #: src/campaign/pages/components/ScenarioWall.tsx
 #, fuzzy
 msgid "Needs a download"
@@ -39749,6 +39770,11 @@ msgstr "Nessun profilo di distribuzione caricato"
 #, fuzzy
 msgid "No domains are blocked."
 msgstr "Nessun dominio è bloccato."
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "no door called \"{inMap}\" on this map"
+msgstr "nessuna porta chiamata \"{inMap}\" su questa mappa"
 
 #: src/downloads/pages/components/EngineInstaller.tsx
 #, fuzzy
@@ -44273,6 +44299,11 @@ msgstr "Apertura, primi {cutMinutes} min"
 #, fuzzy
 msgid "Opening…"
 msgstr "Apertura…"
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Opens a door of the map."
+msgstr "Apre una porta della mappa."
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -54555,6 +54586,16 @@ msgctxt "a door"
 msgid "Shut"
 msgstr "Chiusa"
 
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "shut with"
+msgstr "chiudi con"
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Shuts a door of the map. It waits for a unit in the doorway, or destroys it if you pick crush."
+msgstr "Chiude una porta della mappa. Aspetta l’unità che si trova nel vano, o la distrugge se scegli crush."
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Shuts the doors when the build stops, and an action that plays once never goes back to rest."
@@ -59602,6 +59643,11 @@ msgstr "Il terreno è dipinto con {MOST_PAINTED} materiali, il massimo possibile
 msgid "The ground of the map again."
 msgstr "Di nuovo il terreno della mappa."
 
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "the ground of this map cannot change, so its doors do not move"
+msgstr "il terreno di questa mappa non può cambiare, quindi le sue porte non si muovono"
+
 #: src/mapconv/groundSize.ts
 #, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -63079,6 +63125,16 @@ msgstr "Questa build non include musica."
 msgid "This builder has nothing on its menu. Add a unit to give it one."
 msgstr "Questo costruttore non ha nulla nel suo menu. Aggiungi un’unità per dargliene uno."
 
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this building stands in a wall or over a drop"
+msgstr "questo edificio è dentro un muro o sopra un vuoto"
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this building stands in the doorway of \"{name}\", so that door cannot shut"
+msgstr "questo edificio è nel vano di \"{name}\", quindi quella porta non può chiudersi"
+
 #: src/campaign/units.ts
 #, fuzzy
 msgid "This campaign has no copy of {unitNames}. Attach it again from the unit builder. A campaign that came with a game has to be exported again by its author."
@@ -63339,6 +63395,11 @@ msgstr "Questo non ruota."
 #, fuzzy
 msgid "This does not turn. A group's units all face south."
 msgstr "Questo non ruota. Le unità di un gruppo guardano tutte a sud."
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this door is broken on the map, so it does not move"
+msgstr "questa porta è rotta sulla mappa, quindi non si muove"
 
 #: src/operations/pages/OperationsPage.tsx
 #, fuzzy

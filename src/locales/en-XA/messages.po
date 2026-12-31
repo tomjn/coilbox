@@ -20025,7 +20025,12 @@ msgstr ""
 msgid "Done."
 msgstr ""
 
+#: src/scenario/validate.ts
+msgid "door"
+msgstr ""
+
 #: src/lego/animPresets.ts
+#: src/scenario/validate.ts
 msgid "Door"
 msgstr ""
 
@@ -25277,6 +25282,10 @@ msgstr ""
 msgid "Holds while this condition does not. Press to read it the right way up again."
 msgstr ""
 
+#: src/scenario/triggerTypes.ts
+msgid "Holds while units can pass a door. A broken door counts as open."
+msgstr ""
+
 #: src/i18n/frameStrings.ts
 msgid "Home"
 msgstr ""
@@ -25877,6 +25886,10 @@ msgstr ""
 
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 msgid "If nothing arrives, start again and ask for a new code."
+msgstr ""
+
+#: src/scenario/triggerTypes.ts
+msgid "if something is in the way"
 msgstr ""
 
 #: src/hub/replaySend/ReplayAutoSendControl.tsx
@@ -31485,6 +31498,10 @@ msgstr ""
 msgid "Needs a dialogue line"
 msgstr ""
 
+#: src/scenario/pages/components/triggers.ts
+msgid "Needs a door of the map"
+msgstr ""
+
 #: src/campaign/pages/components/ScenarioWall.tsx
 msgid "Needs a download"
 msgstr ""
@@ -32273,6 +32290,10 @@ msgstr ""
 
 #: src/multiplayer/admin/EmailDomainsSection.tsx
 msgid "No domains are blocked."
+msgstr ""
+
+#: src/scenario/validate.ts
+msgid "no door called \"{inMap}\" on this map"
 msgstr ""
 
 #: src/downloads/pages/components/EngineInstaller.tsx
@@ -35930,6 +35951,10 @@ msgstr ""
 #: src/content/pages/components/OpenInEngineButton.tsx
 #: src/content/pages/MapDetailPage.tsx
 msgid "Opening…"
+msgstr ""
+
+#: src/scenario/triggerTypes.ts
+msgid "Opens a door of the map."
 msgstr ""
 
 #: src/lego/animPresets.ts
@@ -44294,6 +44319,14 @@ msgctxt "a door"
 msgid "Shut"
 msgstr ""
 
+#: src/scenario/triggerTypes.ts
+msgid "shut with"
+msgstr ""
+
+#: src/scenario/triggerTypes.ts
+msgid "Shuts a door of the map. It waits for a unit in the doorway, or destroys it if you pick crush."
+msgstr ""
+
 #: src/lego/animPresets.ts
 msgid "Shuts the doors when the build stops, and an action that plays once never goes back to rest."
 msgstr ""
@@ -48382,6 +48415,10 @@ msgstr ""
 msgid "The ground of the map again."
 msgstr ""
 
+#: src/scenario/validate.ts
+msgid "the ground of this map cannot change, so its doors do not move"
+msgstr ""
+
 #: src/mapconv/groundSize.ts
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
 msgstr ""
@@ -51188,6 +51225,14 @@ msgstr ""
 msgid "This builder has nothing on its menu. Add a unit to give it one."
 msgstr ""
 
+#: src/scenario/validate.ts
+msgid "this building stands in a wall or over a drop"
+msgstr ""
+
+#: src/scenario/validate.ts
+msgid "this building stands in the doorway of \"{name}\", so that door cannot shut"
+msgstr ""
+
 #: src/campaign/units.ts
 msgid "This campaign has no copy of {unitNames}. Attach it again from the unit builder. A campaign that came with a game has to be exported again by its author."
 msgstr ""
@@ -51395,6 +51440,10 @@ msgstr ""
 
 #: src/scenario/pages/components/useMapKeyboard.ts
 msgid "This does not turn. A group's units all face south."
+msgstr ""
+
+#: src/scenario/validate.ts
+msgid "this door is broken on the map, so it does not move"
 msgstr ""
 
 #: src/operations/pages/OperationsPage.tsx
