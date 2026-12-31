@@ -2851,6 +2851,20 @@ float dntsMix = 0.0;
     return (pos: { x: number; z: number }) =>
       groundHeight(field, pos.x, pos.z, worldWidth, worldHeight, min, max);
   }, [groundOn, worldWidth, worldHeight]);
+  const onTop = useRef({ featuresStandOn, groundReader });
+  onTop.current = { featuresStandOn, groundReader };
+  /** The same as `shownHeightAt`, but for a room, which hides the land under it. A new one would
+   *  take the reading from a pointer that is still. */
+  const topHeightAt = useCallback(
+    (at: { x: number; z: number }) => {
+      const { featuresStandOn, groundReader } = onTop.current;
+      const top = featuresStandOn?.(at);
+      return top === undefined || top === groundReader?.(at)
+        ? shownHeightAt(at)
+        : top;
+    },
+    [shownHeightAt],
+  );
   const view = useWholeMapView({
     handle: wholeMap && stage ? stage.handle : null,
     worldWidth,
@@ -3043,7 +3057,7 @@ float dntsMix = 0.0;
           {mapTools && reliefOn && (
             <GroundReadout
               handle={stage.handle}
-              heightAt={shownHeightAt}
+              heightAt={topHeightAt}
               ground={shownGround}
               worldWidth={worldWidth}
               worldHeight={worldHeight}

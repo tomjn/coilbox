@@ -754,6 +754,152 @@ describe("the walls", () => {
   });
 });
 
+describe("the floor of a room", () => {
+  const HANGAR = {
+    rooms: {
+      height: 0,
+      shapes: [room("a", [64, 64, 960, 960], { use: "hangar" })],
+    },
+  };
+  const set = (menu: string, name: string) => {
+    fireEvent.click(panel().getByRole("combobox", { name: menu }));
+    fireEvent.click(screen.getByRole("option", { name }));
+  };
+  const list = () =>
+    panel().getByRole("list", { name: "On the floor" }) as HTMLElement;
+  const row = (name: string | RegExp) =>
+    within(list()).getByRole("button", { name });
+  const type = (label: string, text: string) => {
+    const field = panel().getByLabelText(label);
+    fireEvent.change(field, { target: { value: text } });
+    fireEvent.keyDown(field, { key: "Enter" });
+  };
+  const own = async (check: (shape: Room) => void) =>
+    await saved(({ shapes }) => check(shapes[0] as Room));
+  const bays = ({ marks }: Room) => {
+    const found = marks?.find(({ is }) => is === "bays");
+    if (!found) throw new Error("no bays");
+    return found;
+  };
+
+  it("has rows only for what there is to choose", async () => {
+    await setup({
+      rooms: {
+        height: 0,
+        shapes: [
+          room("a", [64, 64, 192, 192]),
+          { ...room("b", [320, 64, 960, 960]), is: "solid" },
+        ],
+      },
+    });
+    const has = (name: string) =>
+      panel().queryByRole("combobox", { name }) !== null;
+    click(130, 130);
+    expect(["Floor", "Zones", "Markings"].map(has)).toEqual([
+      ...[true, false, false],
+    ]);
+    fireEvent.click(button("Solid 1"));
+    expect(has("Floor")).toBe(false);
+  });
+
+  it("is turned off and given back, each as one step", async () => {
+    await setup(HANGAR);
+    click(200, 200);
+    set("Zones", "None");
+    await own((one) => expect(one.zones).toEqual([]));
+    set("Markings", "None");
+    await own((one) => expect(one.marks).toEqual([]));
+    set("Lighting", "Off");
+    await own((one) => expect(one.lamps).toBe(false));
+    set("Floor", "Dark");
+    await own((one) => expect(one.floor).toBe("dark"));
+    fireEvent.click(undo());
+    fireEvent.click(undo());
+    fireEvent.click(undo());
+    await own((one) => {
+      expect(one).not.toHaveProperty("marks");
+      expect(one.zones).toEqual([]);
+    });
+    set("Zones", "Automatic");
+    await own((one) => expect(one).not.toHaveProperty("zones"));
+  });
+
+  it("has markings that a second click takes, and a drag moves", async () => {
+    await setup(HANGAR);
+    click(200, 200);
+    fireEvent.click(row(/^Parking bays/));
+    type("First number", "7");
+    let at = { x: 0, z: 0 };
+    await own((one) => {
+      at = bays(one);
+      expect(bays(one).text).toBe("7");
+    });
+    key("Escape");
+    const part = () => panel().queryByRole("region", { name: "Room 1" });
+    expect(part()).toBeTruthy();
+    const on: [number, number] = [at.x, at.z];
+    click(...on);
+    expect(part()).toBeNull();
+    expect(row(/^Parking bays 07/).getAttribute("aria-pressed")).toBe("true");
+    drag(on, [at.x + 33, at.z - 25]);
+    await own((one) =>
+      expect(bays(one)).toMatchObject({ x: at.x + 32, z: at.z - 24 }),
+    );
+    key("ArrowLeft");
+    await own((one) => expect(bays(one).x).toBe(at.x + 24));
+    const { turn } = bays(JSON.parse(m.written ?? "").rooms.shapes[0]);
+    key("]");
+    await own((one) => expect(bays(one).turn).not.toBe(turn));
+    fireEvent.click(undo());
+    fireEvent.click(undo());
+    fireEvent.click(undo());
+    await own((one) => expect(bays(one)).toMatchObject(at));
+    key("Delete");
+    await own((one) =>
+      expect(one.marks?.some(({ is }) => is === "bays")).toBe(false),
+    );
+    // The room is still there and is what is selected now.
+    expect(part()).toBeTruthy();
+  });
+
+  it("refuses a text that cannot be painted", async () => {
+    await setup(HANGAR);
+    click(200, 200);
+    fireEvent.click(row(/^Parking bays/));
+    type("First number", "B7");
+    expect(
+      (panel().getByLabelText("First number") as HTMLInputElement).value,
+    ).toBe("01");
+  });
+
+  it("gets another kind of zone", async () => {
+    await setup(HANGAR);
+    click(200, 200);
+    fireEvent.click(row(/^Second metal: Parking bays/));
+    choose("Hexagons");
+    await own((one) => {
+      const plates = one.zones?.filter((zone) => zone.with === "bays") ?? [];
+      expect(plates.length).toBeGreaterThan(0);
+      for (const { is } of plates) expect(is).toBe("hexagons");
+    });
+  });
+
+  it("gets a new marking and a light from the menu", async () => {
+    await setup(HANGAR);
+    click(200, 200);
+    const add = async (name: string) => {
+      fireEvent.pointerDown(button("Add to the floor"), { button: 0 });
+      fireEvent.click(await screen.findByRole("menuitem", { name }));
+    };
+    await add("Code");
+    type("Code", "b4");
+    await own((one) => expect(one.marks?.at(-1)?.text).toBe("B4"));
+    await add("Light");
+    choose("Alarm");
+    await own((one) => expect(one.lights).toMatchObject([{ colour: "alarm" }]));
+  });
+});
+
 describe("the ground of the rooms on the 3D view", () => {
   const asked = (times: number) =>
     waitFor(() => expect(m.grounds).toHaveLength(times), { timeout: 3000 });

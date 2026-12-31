@@ -13070,6 +13070,11 @@ msgstr "セットに追加または削除"
 msgid "Add to queue"
 msgstr "キューに追加"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgid "Add to the floor"
+msgstr "床に追加"
+
 #: src/scenario/pages/components/BaseControls.tsx
 #, fuzzy
 msgid "Add to the queue"
@@ -13438,6 +13443,12 @@ msgstr "制空権"
 #, fuzzy
 msgid "Aircraft"
 msgstr "航空機"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "colour of a light"
+msgid "Alarm"
+msgstr "警報"
 
 #: src/multiplayer/battles/SavedSearchSettings.tsx
 #, fuzzy
@@ -14880,6 +14891,12 @@ msgstr "{x}, {z} 付近、半径 {radius}"
 msgid "Arrived sound"
 msgstr "到着時のサウンド"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "painted on a floor"
+msgid "Arrows"
+msgstr "矢印"
+
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -15296,6 +15313,12 @@ msgctxt "a piece that coilbox picks"
 msgid "Automatic"
 msgstr "自動"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "what is on a floor"
+msgid "Automatic"
+msgstr "自動"
+
 #: src/mapconv/pages/components/PointFields.tsx
 msgid "Automatic ({picked})"
 msgstr ""
@@ -15565,6 +15588,11 @@ msgstr "プロジェクトの詳細に戻る"
 #, fuzzy
 msgid "Back to the randomised mod"
 msgstr "ランダム化した MOD に戻る"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgid "Back to the room"
+msgstr "部屋に戻る"
 
 #: src/direct/HostRoomForm.tsx
 #, fuzzy
@@ -16033,6 +16061,12 @@ msgstr "戦闘"
 #, fuzzy
 msgid "Battles won"
 msgstr "勝利した戦闘"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "how many to park in"
+msgid "Bays"
+msgstr "区画数"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -16579,6 +16613,12 @@ msgstr "すべての AI にボーナス"
 #, fuzzy
 msgid "Border"
 msgstr "境界"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "painted on a floor"
+msgid "Border line"
+msgstr "縁の線"
 
 #: src/content/engineSettingText.ts
 #, fuzzy
@@ -18790,6 +18830,12 @@ msgstr "プロファイル、コンテンツフォルダー、同梱コンテン
 msgid "checksum {checksum}"
 msgstr "チェックサム {checksum}"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "painted on a floor"
+msgid "Chevrons"
+msgstr "山形模様"
+
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
 msgid "Chobby file"
@@ -19781,6 +19827,12 @@ msgstr "COB ツール"
 msgid "Code"
 msgstr "コード"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "painted on a floor"
+msgid "Code"
+msgstr "記号"
+
 #: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
 msgctxt "text style"
@@ -20764,6 +20816,7 @@ msgstr "超巨大"
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/lego/pages/components/TextureView.tsx
 #: src/mapconv/pages/components/OverlayFields.tsx
+#: src/mapconv/pages/components/RoomFloorPart.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
 msgid "Colour"
@@ -23335,6 +23388,12 @@ msgstr "受けたダメージ"
 msgid "Dark"
 msgstr "ダーク"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "a floor"
+msgid "Dark"
+msgstr "暗い"
+
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #, fuzzy
 msgid "Darkest"
@@ -23492,6 +23551,12 @@ msgstr "デッキ端の柱"
 #, fuzzy
 msgid "Deck height"
 msgstr "甲板の高さ"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "colour of a light"
+msgid "Deck lamp"
+msgstr "デッキ灯"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
@@ -26169,6 +26234,7 @@ msgstr "楕円体"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomFloorPart.tsx
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
@@ -26211,6 +26277,12 @@ msgstr "追加するメールアドレス"
 #, fuzzy
 msgid "Email domains"
 msgstr "メールドメイン"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "painted on a floor"
+msgid "Emblem"
+msgstr "紋章"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -26377,6 +26449,12 @@ msgstr "エネルギー"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
+msgid "Energy"
+msgstr "エネルギー"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "colour of a light"
 msgid "Energy"
 msgstr "エネルギー"
 
@@ -28295,6 +28373,12 @@ msgstr "初めてのゲーム"
 msgid "First in the list"
 msgstr "一覧の先頭"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "of parking bays"
+msgid "First number"
+msgstr "最初の番号"
+
 #: src/content/achievements.ts
 #, fuzzy
 msgid "First win"
@@ -28607,6 +28691,12 @@ msgstr "水に浮く"
 msgctxt "an indoor piece"
 msgid "Flood lamp"
 msgstr "投光器"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "of a room"
+msgid "Floor"
+msgstr "床"
 
 #: src/mapconv/indoorNames.ts
 #, fuzzy
@@ -30339,6 +30429,12 @@ msgctxt "ground texture"
 msgid "Grass"
 msgstr "草"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "a floor"
+msgid "Grate"
+msgstr "格子"
+
 #: src/content/unitFieldNotes.ts
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -30995,6 +31091,12 @@ msgstr "ヘルプ：{label}"
 #, fuzzy
 msgid "Here {reasonList}."
 msgstr "ここでは {reasonList}。"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "a floor"
+msgid "Hexagons"
+msgstr "六角形"
 
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #, fuzzy
@@ -32877,6 +32979,12 @@ msgstr "屋内パーツ"
 msgid "Inland sea"
 msgstr "内海"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "a floor"
+msgid "Inlay"
+msgstr "象嵌"
+
 #: src/content/index.ts
 #, fuzzy
 msgid "Input and camera"
@@ -34446,6 +34554,12 @@ msgstr "撃破数"
 msgid "Kind"
 msgstr "種類"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "of a floor"
+msgid "Kind"
+msgstr "種類"
+
 #. placeholder {0}: i + 1
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/PointKinds.tsx
@@ -34547,10 +34661,22 @@ msgstr "陸地マップ"
 msgid "Landing gear"
 msgstr "着陸装置"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "painted on a floor"
+msgid "Landing pad"
+msgstr "着陸場"
+
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Landlocked"
 msgstr "内陸"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "painted on a floor"
+msgid "Lane"
+msgstr "車線"
 
 #: src/general/pages/SettingsSection.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
@@ -35214,6 +35340,7 @@ msgid "length"
 msgstr "長さ"
 
 #: src/hub/preview.ts
+#: src/mapconv/pages/components/RoomFloorPart.tsx
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Length"
@@ -35478,6 +35605,18 @@ msgstr "照明"
 msgid "Light"
 msgstr "ライト"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "a floor"
+msgid "Light"
+msgstr "明るい"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "on a floor"
+msgid "Light"
+msgstr "光"
+
 #: src/mapconv/pages/components/MapCopyFields.tsx
 #, fuzzy
 msgid "Light and shadow painted into the ground fall the wrong way on a mirrored or turned copy."
@@ -35497,6 +35636,12 @@ msgstr "画像に描き込まれた光"
 #, fuzzy
 msgid "Lighter"
 msgstr "より軽い"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "of a floor"
+msgid "Lighting"
+msgstr "照明"
 
 #: src/lego/scriptPlayback.ts
 #, fuzzy
@@ -37084,6 +37229,12 @@ msgstr "視聴済みにする"
 #, fuzzy
 msgid "Markdown supported. Embed bundled media with <0>{mediaExample}</0> — image, audio or video by file extension."
 msgstr "Markdown に対応しています。同梱のメディアは <0>{mediaExample}</0> で埋め込めます。拡張子によって画像、音声、動画になります。"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "on a floor"
+msgid "Markings"
+msgstr "標示"
 
 #: src/lego/environment.ts
 #, fuzzy
@@ -42123,6 +42274,12 @@ msgctxt "what a room is for"
 msgid "None"
 msgstr "なし"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "what is on a floor"
+msgid "None"
+msgstr "なし"
+
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "none across"
@@ -43497,6 +43654,12 @@ msgstr "数値"
 msgid "Number"
 msgstr "数値"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "painted on a floor"
+msgid "Number"
+msgstr "番号"
+
 #: src/mapconv/problems.ts
 msgid "number {number} in the list"
 msgstr ""
@@ -43591,6 +43754,12 @@ msgstr "オフ"
 #: src/play/modOptions.ts
 #: src/profile/SettingsSection.tsx
 #, fuzzy
+msgid "Off"
+msgstr "オフ"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "the lamps of a room"
 msgid "Off"
 msgstr "オフ"
 
@@ -43780,6 +43949,12 @@ msgstr "古い順"
 msgid "On"
 msgstr "オン"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "the lamps of a room"
+msgid "On"
+msgstr "オン"
+
 #: src/direct/share.ts
 #, fuzzy
 msgid "On {interfaceName}"
@@ -43849,6 +44024,11 @@ msgstr "オンまたはオフ"
 #, fuzzy
 msgid "On radar, out of sight"
 msgstr "レーダーに反応、視界外"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgid "On the floor"
+msgstr "床の上"
 
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/pages/components/MapArchivesControl.tsx
@@ -45075,6 +45255,12 @@ msgstr "命令の送信元"
 msgid "Orders the player gave through the engine's own interface, and from a widget calling Spring.GiveOrder. The engine's actions per minute counts these."
 msgstr "プレイヤーがエンジン自体のインターフェースや、Spring.GiveOrder を呼ぶウィジェットから出した命令。エンジンの APM に含まれます。"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "colour of a light"
+msgid "Ordinary"
+msgstr "通常"
+
 #: src/multiplayer/battles/HostCompatChoice.tsx
 #, fuzzy
 msgid "Original game"
@@ -45377,6 +45563,12 @@ msgstr "保持中のポーズで上書き"
 msgid "Overwrite your current config with this copy?"
 msgstr "現在の設定をこのコピーで上書きしますか？"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "what is on a floor"
+msgid "Own"
+msgstr "独自"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Own fall speed"
@@ -45557,6 +45749,12 @@ msgstr "パラメーター {name} は値のない enum です"
 #, fuzzy
 msgid "Parent piece"
 msgstr "親ピース"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "painted on a floor"
+msgid "Parking bays"
+msgstr "駐機区画"
 
 #: src/animation/pages/Bos2LuaPage.tsx
 #: src/animation/pages/CobPage.tsx
@@ -53221,6 +53419,12 @@ msgstr "インストール済みのゲームに含まれるマップを検索し
 msgid "Seasoned"
 msgstr "熟練"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "a floor"
+msgid "Second metal"
+msgstr "第二の金属"
+
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
@@ -55689,6 +55893,12 @@ msgstr "6 本脚"
 msgid "Size"
 msgstr "サイズ"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "of a light"
+msgid "Size"
+msgstr "大きさ"
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Size {sizeText}"
@@ -57921,6 +58131,12 @@ msgstr "取り消し線"
 #, fuzzy
 msgid "Strip it for salvage"
 msgstr "解体してサルベージにする"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "painted on a floor"
+msgid "Stripes"
+msgstr "縞模様"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -66824,6 +67040,12 @@ msgctxt "Conquest turn"
 msgid "Turn"
 msgstr "ターン"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "of a marking"
+msgid "Turn"
+msgstr "回転"
+
 #: src/content/pages/ArchiveDetailPage.tsx
 #: src/content/pages/GameDetailPage.tsx
 #, fuzzy
@@ -68045,6 +68267,12 @@ msgstr "不明"
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #: src/multiplayer/UserBadges.tsx
 #, fuzzy
+msgid "Unknown"
+msgstr "不明"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "on a floor"
 msgid "Unknown"
 msgstr "不明"
 
@@ -70729,6 +70957,12 @@ msgstr "このパネルを開いている間、ビューポートのハンドル
 msgid "Whispers"
 msgstr "ウィスパー"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "paint"
+msgid "White"
+msgstr "白"
+
 #: src/content/mapImage.ts
 #, fuzzy
 msgid "White dots are where one team's start was set before one match. Numbered circles are start positions the matches share."
@@ -71817,6 +72051,12 @@ msgstr "ヨー速度"
 msgid "Yellow"
 msgstr "イエロー"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "paint"
+msgid "Yellow"
+msgstr "黄"
+
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
 msgid "yellow star"
@@ -72636,6 +72876,12 @@ msgstr "ゾーン名"
 #, fuzzy
 msgid "Zones"
 msgstr "ゾーン"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "on a floor"
+msgid "Zones"
+msgstr "区域"
 
 #: src/lego/pages/components/ShortcutSheet.tsx
 #, fuzzy

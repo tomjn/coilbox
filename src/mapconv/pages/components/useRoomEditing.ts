@@ -11,10 +11,10 @@ import * as THREE from "three";
 
 import type { MapScene3D } from "@/lib/mapScene";
 import { isClick } from "@/placement/pointer";
-import type { ScreenPoint } from "../../featureEdits";
+import { type ScreenPoint, turnFor } from "../../featureEdits";
+import type { FloorItem } from "../../floorEdits";
 import type { MapPoint } from "../../mapDoc";
 import { nudgeFor } from "../../metalEdits";
-import { SQUARE } from "../../roomShapes";
 import { LIFT_ELMOS } from "./boxLayer";
 import { onScreen, pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
 import { asPress, keyTaken, onEscape } from "./toolKeys";
@@ -25,7 +25,8 @@ export type RoomPart =
   | { kind: "shape"; shape: string }
   | { kind: "side"; shape: string; from: string; on?: string }
   | { kind: "corner"; shape: string; corner: string }
-  | { kind: "door"; shape: string; door: string };
+  | { kind: "door"; shape: string; door: string }
+  | { kind: "item"; shape: string; item: FloorItem };
 
 export type RoomDrag =
   | { kind: "draw"; from: MapPoint; to: MapPoint }
@@ -74,7 +75,11 @@ export interface RoomEditing {
   onClick: (pointed: Pointed, part: RoomPart | null) => void;
   onFinish: () => void;
   onDraftUndo: () => void;
+  /** How far an arrow key moves the selection, in elmos. */
+  nudge: number;
   onNudge: (by: MapPoint) => void;
+  /** Turn the selection by some degrees. Null where nothing is selected that turns. */
+  onTurn: ((degrees: number) => void) | null;
   onDelete: () => void;
   /** Answers whether there was anything to put down. */
   onEscape: () => boolean;
@@ -263,8 +268,10 @@ export function useRoomEditing(opts: RoomEditing): void {
         return;
       }
       if (!now.hasSelection) return;
-      const step = nudgeFor(event.key, SQUARE);
-      if (step) asPress(event, () => latest.current.onNudge(step));
+      const step = nudgeFor(event.key, now.nudge);
+      const turn = now.onTurn && turnFor(event.key);
+      if (turn) asPress(event, () => latest.current.onTurn?.(turn));
+      else if (step) asPress(event, () => latest.current.onNudge(step));
       // A room is selected once its corner is gone, and a key held down would take it too.
       else if (deletes && !event.repeat) now.onDelete();
       else return;

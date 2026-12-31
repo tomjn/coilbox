@@ -101,7 +101,7 @@ const rightOf = ({ x, z }: MapPoint): MapPoint => ({ x: 0 - z, z: x });
 const turnFrom = (inward: MapPoint) =>
   (Math.round((Math.atan2(-inward.x, inward.z) * 180) / Math.PI) + 360) % 360;
 
-function toLine(at: MapPoint, a: MapPoint, b: MapPoint): number {
+export function toLine(at: MapPoint, a: MapPoint, b: MapPoint): number {
   const [x, z] = [b.x - a.x, b.z - a.z];
   const long = x * x + z * z || 1;
   const t = ((at.x - a.x) * x + (at.z - a.z) * z) / long;
@@ -156,7 +156,7 @@ export function insetBy(
 }
 
 /** Places along a closed line, at most 32 elmos apart. */
-const along = (corners: readonly MapPoint[]): MapPoint[] =>
+export const along = (corners: readonly MapPoint[]): MapPoint[] =>
   corners.flatMap((a, n) => {
     const b = corners[(n + 1) % corners.length];
     const parts = Math.max(1, Math.ceil(awayFrom(a, b) / 32));
@@ -166,7 +166,7 @@ const along = (corners: readonly MapPoint[]): MapPoint[] =>
     }));
   });
 
-const circle = (middle: MapPoint, radius: number): MapPoint[] =>
+export const circle = (middle: MapPoint, radius: number): MapPoint[] =>
   Array.from({ length: 24 }, (_, n) => ({
     x: middle.x + radius * Math.cos((n * Math.PI) / 12),
     z: middle.z + radius * Math.sin((n * Math.PI) / 12),
@@ -210,7 +210,7 @@ const zoneOf = (
   id: string,
 ): FloorZone => ({ id, is, kind: "outline", corners: [...corners] });
 
-const turnedBox = (
+export const turnedBox = (
   middle: MapPoint,
   way: MapPoint,
   long: number,
@@ -349,11 +349,11 @@ function hangar(place: Place): Found {
     const { side, count, at, way } = row;
     const turn = turnFrom(side.inward);
     out.marks.push({
-      ...{ id: "bays", is: "bays", ...at, turn, count, text: "1", ...flip },
+      ...{ id: "bays", is: "bays", ...at, turn, count, text: "1" },
     });
     for (let n = 0; n < count; n++)
-      out.zones.push(
-        zoneOf(
+      out.zones.push({
+        ...zoneOf(
           "metal",
           turnedBox(
             plus(at, way, (n - (count - 1) / 2) * (bay + BAY_GAP)),
@@ -363,7 +363,8 @@ function hangar(place: Place): Found {
           ),
           `bay${n + 1}`,
         ),
-      );
+        with: "bays",
+      });
     const wide = 96;
     const start = plus(at, side.inward, bay / 2 + 40 + wide / 2);
     const back = { x: 0 - way.x, z: 0 - way.z };
@@ -386,15 +387,16 @@ function hangar(place: Place): Found {
           plus(lane, way, ((n + 0.5) / count - 0.5) * lane.long),
         ).some((one) => isCovered(covers, turnedBox(one, way, 60, 40)));
       while (count > 0 && isHidden()) count -= 1;
-      out.zones.push(
-        zoneOf("metal", turnedBox(lane, way, on + off, wide), "lane"),
-      );
+      out.zones.push({
+        ...zoneOf("metal", turnedBox(lane, way, on + off, wide), "lane"),
+        with: "lane",
+      });
       out.marks.push(
         { id: "lane", is: "lane", ...lane, wide },
         ...(count > 0
           ? [
               {
-                ...{ id: "arrows", is: "arrows", ...lane, count },
+                ...{ id: "arrows", is: "arrows", with: "lane", ...lane, count },
                 // They go the other way round in a mirrored copy.
                 ...(!isClockwise && { turn: (turn + 180) % 360 }),
               },
@@ -426,12 +428,47 @@ const signAt = (
   ...{ turn: turnFrom(inward), wide: 48, text, colour },
 });
 
-/** The box round a sign of two letters. A letter is nearly as wide as it is high. */
-const boxOfSign = ({ x, z, turn, wide = 48 }: FloorMark) => {
+const wayOf = (turn: number): MapPoint => {
   const angle = (turn * Math.PI) / 180;
-  const way = { x: Math.cos(angle), z: Math.sin(angle) };
-  return turnedBox({ x, z }, way, wide * 1.9, wide);
+  return { x: Math.cos(angle), z: Math.sin(angle) };
 };
+
+/** The box round a sign of two letters. A letter is nearly as wide as it is high. */
+const boxOfSign = ({ x, z, turn, wide = 48 }: FloorMark) =>
+  turnedBox({ x, z }, wayOf(turn), wide * 1.9, wide);
+
+/** The outline of all that a marking paints. */
+export function outlineOfMark(mark: FloorMark): MapPoint[] {
+  const { is, x, z, turn, count = 1, text = "" } = mark;
+  const { long, wide } = markSize(mark);
+  if (is === "border") return mark.corners ?? [];
+  if (is === "emblem" || is === "landing") return circle({ x, z }, long / 2);
+  if (is === "code")
+    return turnedBox({ x, z }, wayOf(turn), wide * 0.95 * text.length, wide);
+  const all = is === "bays" ? count * (long + BAY_GAP) - BAY_GAP : long;
+  return turnedBox({ x, z }, wayOf(turn), all, wide);
+}
+
+/** The plates under a row of bays or a lane. */
+export function platesOf(mark: FloorMark, is: ZoneKind): FloorZone[] {
+  const { id, x, z, turn } = mark;
+  const { long, wide } = markSize(mark);
+  const way = wayOf(turn);
+  const count = mark.is === "bays" ? Math.max(1, mark.count ?? 1) : 1;
+  return Array.from({ length: count }, (_, n) => ({
+    ...zoneOf(
+      is,
+      turnedBox(
+        plus({ x, z }, way, (n - (count - 1) / 2) * (long + BAY_GAP)),
+        way,
+        long,
+        wide,
+      ),
+      `${id} ${n + 1}`,
+    ),
+    with: id,
+  }));
+}
 
 /** The signs of a room in front of its doors, but for those that something covers. */
 const signsOf = ({ doors, covers, sign }: Place) =>
@@ -782,6 +819,9 @@ export function roomFloors(
   const covers = coversOf({ features, metalSpots });
   const large = covers.filter(({ isSmall }) => !isSmall);
   const counts = new Map<string, number>();
+  /** The number of each room by its group. A mirrored copy has the one of its original, or the
+   *  sign of the copy would change once the author changes something in one of them. */
+  const given = new Map<string, number>();
   const saved = new Map(
     rooms.shapes.flatMap((shape) =>
       isRoom(shape) || isHall(shape)
@@ -800,8 +840,13 @@ export function roomFloors(
     const letter = LETTERS[use ?? "deck"];
     // A hall has no sign, and nor has a room without a use.
     const hasSign = isRoom(shape) && (use || !roofed.has(index));
-    const number = (counts.get(letter) ?? 0) + (hasSign ? 1 : 0);
-    counts.set(letter, number);
+    const pair = `${letter} ${shape.group ?? shape.id}`;
+    const number =
+      given.get(pair) ?? (counts.get(letter) ?? 0) + (hasSign ? 1 : 0);
+    if (hasSign && !given.has(pair)) {
+      counts.set(letter, number);
+      given.set(pair, number);
+    }
     const look = `${rooms.seed ?? 1} floor ${shape.group ?? shape.id}`;
     const isOwn = (at: MapPoint) => {
       const n = quarterAt(grid, at);

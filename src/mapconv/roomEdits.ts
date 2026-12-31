@@ -220,12 +220,24 @@ export const foldedShape = (shape: RoomShape, copy: PlacedCopy): RoomShape =>
 export function withNewIds(shape: RoomShape): RoomShape {
   const id = () => crypto.randomUUID();
   if (!isLaid(shape)) return { ...shape, id: id() };
+  const given = new Map<string, string>();
   const renamed = <T extends { id: string }>(all: T[] | undefined) =>
-    all?.map((one) => ({ ...one, id: id() }));
+    all?.map((one) => {
+      const made = { ...one, id: id() };
+      given.set(one.id, made.id);
+      return made;
+    });
+  /** What moves with a marking goes with the same one in the copy. */
+  const joined = <T extends { with?: string }>(all: T[] | undefined) =>
+    all?.map((one) =>
+      one.with === undefined
+        ? one
+        : { ...one, with: given.get(one.with) ?? one.with },
+    );
+  const [zones, marks] = [renamed(shape.zones), renamed(shape.marks)];
   return tidy({
     ...{ ...shape, id: id(), doors: renamed(shape.doors) },
-    zones: renamed(shape.zones),
-    marks: renamed(shape.marks),
+    ...{ zones: joined(zones), marks: joined(marks) },
     lights: renamed(shape.lights),
   });
 }
@@ -1006,7 +1018,8 @@ export const moveShape = outlineEdit(
 );
 
 export type ShapeChange = Partial<
-  Pick<Laid, "is" | "border" | "name" | "use"> & Pick<Hall, "width">
+  Pick<Laid, "is" | "border" | "name" | "use" | "floor" | "lamps"> &
+    Pick<Hall, "width">
 >;
 
 /** The document with what a shape is changed. A field that is undefined goes, and so does a
