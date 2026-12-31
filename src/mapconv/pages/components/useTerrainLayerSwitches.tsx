@@ -39,6 +39,7 @@ export function useTerrainLayerSwitches({
   handle,
   heights,
   heightsError,
+  withRooms,
   live,
   settling,
   on,
@@ -47,6 +48,8 @@ export function useTerrainLayerSwitches({
   handle: MapScene3D | null;
   heights: Heights | null;
   heightsError: string | null;
+  /** The ground with the rooms of the map, which Passable shows. Null on a map without any. */
+  withRooms: { heights: Heights | null; error: string | null } | null;
   /** The heights of a drag in progress, and whether `heights` is about to be replaced. */
   live?: LiveHeights;
   settling?: boolean;
@@ -74,11 +77,16 @@ export function useTerrainLayerSwitches({
   const [className, setClassName] = useState("");
   const spec = specs?.find((s) => s.name === className) ?? specs?.[0] ?? null;
 
-  const heightsWhyNot = heightsError
-    ? t`Could not read the map's heights: ${heightsError}`
-    : !heights
-      ? t`Reading the heightmap…`
-      : undefined;
+  const whyNotRead = (heights: Heights | null, heightsError: string | null) =>
+    heightsError
+      ? t`Could not read the map's heights: ${heightsError}`
+      : !heights
+        ? t`Reading the heightmap…`
+        : undefined;
+  const heightsWhyNot = whyNotRead(heights, heightsError);
+  const walkedWhyNot = withRooms
+    ? whyNotRead(withRooms.heights, withRooms.error)
+    : heightsWhyNot;
   const slopeError = useTerrainLayer(
     handle,
     heights,
@@ -88,15 +96,16 @@ export function useTerrainLayerSwitches({
   );
   const passableError = useTerrainLayer(
     handle,
-    heights,
-    passableOn && !heightsWhyNot ? spec : null,
-    live,
+    withRooms ? withRooms.heights : heights,
+    passableOn && !walkedWhyNot ? spec : null,
+    // A drag has the heights of the land alone.
+    withRooms ? undefined : live,
     settling,
   );
 
   const unitsError = defs.status === "error" ? defs.error : null;
   const passableWhyNot =
-    heightsWhyNot ??
+    walkedWhyNot ??
     (!game && !scan.loading
       ? t`No game installed.`
       : passableOn && unitsError

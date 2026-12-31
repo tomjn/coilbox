@@ -162,6 +162,8 @@ export interface ProblemInputs {
   /** Files `mapinfo.lua` names that are not there. */
   missing: string[];
   heights: Heights | null;
+  /** The ground without the rooms, where the map has any. Only the checks of the rooms go by it. */
+  land?: Heights | null;
   /** Why the heightmap could not be converted for the compile. */
   heightmapError?: string | null;
   /** The starts some of the game's units cannot leave or reach, indexing
@@ -1036,7 +1038,7 @@ function overlayProblems({
 
 /** Everything wrong with the map, errors first. */
 export function findProblems(inputs: ProblemInputs): Problem[] {
-  const { heights } = inputs;
+  const land = inputs.land ?? inputs.heights;
   const all = [
     ...featureNameProblems(inputs),
     ...unfitSpotProblems(inputs),
@@ -1053,8 +1055,8 @@ export function findProblems(inputs: ProblemInputs): Problem[] {
     ...overlayProblems(inputs),
     ...roomProblems({
       ...{ doc: inputs.doc, texture: inputs.texture },
-      groundAt: heights ? (at) => heightAt(heights, at) : null,
-      lowestGround: heights ? lowestHeight(heights) : null,
+      groundAt: land ? (at) => heightAt(land, at) : null,
+      lowestGround: land ? lowestHeight(land) : null,
       startUnit: inputs.startUnit,
       starts: placedStarts(
         effectiveStarts(

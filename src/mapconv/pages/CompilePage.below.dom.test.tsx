@@ -19,6 +19,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
 import { PLAIN_SKY } from "../lookSkies";
 import type { MapDoc, Rooms } from "../mapDoc";
+import { type Heights, heightsOf } from "../playability";
 import type { PlacedRooms } from "../roomGround";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
@@ -38,6 +39,9 @@ const m = vi.hoisted(() => ({
   handle: null as unknown,
   starry: false,
   compiles: 0,
+  /** The land without the rooms, and what the figures were given last. */
+  land: null as Heights | null,
+  measured: undefined as Heights | null | undefined,
   /** The rooms that the last compile was given. */
   rooms: undefined as PlacedRooms | undefined,
   /** Those that the 3D view asked the ground of. */
@@ -106,6 +110,9 @@ vi.mock("../bindings", () => ({
     m.grounds.push(rooms);
     return { ground: null };
   },
+  mcRoomHeights: async ({ heights }: { heights: string }) => {
+    return { heights, minHeight: -48, maxHeight: 448 };
+  },
   mcWriteMapDoc: async ({ text }: { text: string }) => {
     m.written = text;
   },
@@ -164,7 +171,7 @@ vi.mock("../metalGrid", () => ({
   useImageMetalGrid: () => ({ grid: null, error: null, settled: false }),
 }));
 vi.mock("../sourceHeights", () => ({
-  useSourceHeights: () => ({ heights: null, error: null }),
+  useSourceHeights: () => ({ heights: m.land, error: null }),
 }));
 vi.mock("@/downloads/config", () => ({
   useWriteRoot: () => ({ path: "/spring/maps" }),
@@ -193,7 +200,10 @@ vi.mock("./components/mapDetailTexture", () => ({
 }));
 vi.mock("./components/PlayabilityPanel", () => ({
   CompiledPlayability: () => null,
-  PlayabilityPanel: () => null,
+  PlayabilityPanel: ({ heights }: { heights: Heights | null }) => {
+    m.measured = heights;
+    return null;
+  },
 }));
 vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
 vi.mock("./components/PathField", () => ({
@@ -368,6 +378,16 @@ describe("what is under the rooms", () => {
     expect(m.starry).toBe(true);
     set("Below", "The land");
     expect(m.starry).toBe(false);
+  });
+});
+
+describe("the figures under Playability", () => {
+  it("go by the ground with the rooms on it", async () => {
+    const words = new Uint16Array(129 * 129);
+    m.land = heightsOf({ words, width: 129, height: 129 }, 0, 400);
+    await setup({});
+    const range = { minHeight: -48, maxHeight: 448 };
+    await waitFor(() => expect(m.measured).toMatchObject(range));
   });
 });
 
