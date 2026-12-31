@@ -166,7 +166,6 @@ export function spaceSky(
       n * 3,
     );
   const pixels = new Uint8ClampedArray(width * height * 4).fill(255);
-  const random = randomOf(seed + 1);
   for (let row = 0; row < height; row++) {
     const y = Math.max(
       0,
@@ -178,16 +177,12 @@ export function spaceSky(
       const x = ((column + 0.5) / width) * across - 0.5 + across;
       const [west, east] = [Math.floor(x) % across, Math.floor(x + 1) % across];
       const [u, v] = [x - Math.floor(x), y - north];
-      // Less than one step of colour, so that no two steps meet in a line.
-      const grain = random();
       for (let part = 0; part < 3; part++) {
         const at = (col: number, line: number) =>
           dust[(line * across + col) * 3 + part];
         const top = at(west, north) * (1 - u) + at(east, north) * u;
         const foot = at(west, south) * (1 - u) + at(east, south) * u;
-        pixels[(row * width + column) * 4 + part] = Math.floor(
-          top * (1 - v) + foot * v + grain,
-        );
+        pixels[(row * width + column) * 4 + part] = top * (1 - v) + foot * v;
       }
     }
   }
