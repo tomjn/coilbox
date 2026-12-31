@@ -17,7 +17,7 @@ const frame = vi.hoisted(() => ({ result: true }));
 
 vi.mock("./cameraFraming", () => ({
   applySceneScale: vi.fn(),
-  frameObject: vi.fn(() => frame.result),
+  frameUnit: vi.fn(() => frame.result),
   showFourViews: vi.fn(),
 }));
 vi.mock("./sceneState", () => ({ syncScene: vi.fn() }));

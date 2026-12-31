@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
 
-import { resetFrame } from "./cameraFraming";
+import { newProject } from "../../model";
+import type { LegoShape } from "../../shapes";
+import { frameUnit, resetFrame } from "./cameraFraming";
 import { HOME_CAMERA } from "./ModelViewport";
 import type { SceneState } from "./sceneState";
 
@@ -103,5 +105,50 @@ describe("resetFrame", () => {
     expect(state.camera.position.toArray()).toEqual(HOME_CAMERA);
     expect(state.controls.target.toArray()).toEqual([0, 0, 0]);
     expect(state.render).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("frameUnit", () => {
+  function unit(shape?: LegoShape) {
+    const project = newProject({
+      id: "u",
+      rootPieceId: "root",
+      name: "u",
+      packId: "indoor",
+      packVersion: "1",
+      now: "2026-12-31T00:00:00Z",
+    });
+    return {
+      ...stateWith(referenceAt(200, false)),
+      // The dot at a selected piece's origin, which is no part of the unit.
+      root: new THREE.Group().add(new THREE.Points()),
+      projectRef: {
+        current: {
+          ...project,
+          pieces: project.pieces.map((piece) => ({ ...piece, shape })),
+        },
+      },
+      packRef: { current: { manifest: {}, byId: new Map() } },
+      rawRef: { current: null },
+    } as unknown as SceneState;
+  }
+
+  it("leaves a blank unit to be framed by its first part", () => {
+    const state = unit();
+    const before = state.camera.position.clone();
+    expect(frameUnit(state)).toBe(false);
+    expect(state.camera.position).toEqual(before);
+  });
+
+  it("backs out of a part that is bigger than the opening view", () => {
+    const state = unit({
+      kind: "cylinder",
+      size: [64, 9, 13],
+      options: { axis: 0, sides: 8 },
+    });
+    expect(frameUnit(state)).toBe(true);
+    expect(
+      state.camera.position.distanceTo(state.controls.target),
+    ).toBeGreaterThan(64);
   });
 });

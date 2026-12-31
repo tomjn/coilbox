@@ -184,7 +184,7 @@ export function showPackHandles(state: SceneState) {
     const face = middle(subject.box);
     face[axis] = subject.box[sign > 0 ? "max" : "min"][axis];
     plate.position.copy(inFrame(frame, subject.pivot, face));
-    const side = plateSize(sizes[across[0]], sizes[across[1]]);
+    const side = plateSize(sizes[across[0]], sizes[across[1]], sizes[axis]);
     plate.scale.set(side, side, 1);
   }
 }
