@@ -253,9 +253,13 @@ function M.newWorld(roomsData, options)
 		end,
 		GetUnitVectors = function(id)
 			local u = unit(id)
-			local flat = math.sqrt(1 - u.lean * u.lean)
+			-- Its nose is 1 long and `lean` is how far its right side is up, at right angles to the nose.
 			local long = hyp(u.fx, u.fz)
-			return { u.fx, u.fy, u.fz }, { 0, 1, 0 }, { -u.fz / long * flat, u.lean, u.fx / long * flat }
+			local x, z, up = u.fx / long, u.fz / long, u.lean / long
+			local flat = math.sqrt(1 - up * up)
+			return { u.fx, u.fy, u.fz },
+				{ 0, 1, 0 },
+				{ -z * flat - x * u.fy * up, u.lean, x * flat - z * u.fy * up }
 		end,
 		GetGroundHeight = height,
 		GetUnitTransporter = function(id)
@@ -335,6 +339,8 @@ function M.newWorld(roomsData, options)
 			assert(fx == fx and fz == fz, "a direction that is no number")
 			assert(math.abs(rx * rx + ry * ry + rz * rz - 1) < 0.01, "a right side that is not 1 long")
 			local long = math.sqrt(fx * fx + fy * fy + fz * fz)
+			-- The engine stops with an error on two that are not at right angles.
+			assert(math.abs(fx * rx + fy * ry + fz * rz) / long < 1e-4, "a front and a right side that are not at right angles")
 			u.fx, u.fy, u.fz, u.lean = fx / long, fy / long, fz / long, ry
 		end,
 		GetUnitMoveTypeData = function(id)

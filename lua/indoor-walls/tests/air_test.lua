@@ -1305,6 +1305,18 @@ do
 	end
 end
 
+-- A plane that is taken in a climb and a bank comes level on its way.
+do
+	local w = newStation(ALL_SHUT)
+	local u = w.add(1, "fedswift", MID_A[1], MID_A[2], { air = 60 })
+	u.fx, u.fy, u.fz, u.lean = 0.7, 0.51, 0.5, -0.45
+	w.order(1, CMD.MOVE, { MID_A[1] - 100, 400, MID_A[2] }, 0)
+	w.run(120)
+	check("a plane that is taken in a bank is held", u.scripted, true)
+	near("and its nose is level", u.fy, 0, 0.01)
+	near("and its wings are", u.lean, 0, 0.01)
+end
+
 -- ---------------------------------------------------------------------------
 -- Aircraft that fall
 

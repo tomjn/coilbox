@@ -1822,8 +1822,12 @@ local function turnNose(unitID, held, ux, uz)
 	held.fx, held.fz = fx * c - fz * s, fx * s + fz * c
 	-- What it had of a climb and a bank goes away on the way.
 	held.fy, held.lean = held.fy * 0.93, held.lean * 0.93
-	local flat = sqrt(max(0, 1 - held.lean * held.lean))
-	Spring.SetUnitDirection(unitID, held.fx, held.fy, held.fz, -held.fz * flat, held.lean, held.fx * flat)
+	-- The engine stops with an error when the right side is not at right angles to the nose.
+	fx, fz = held.fx, held.fz
+	local rise = sqrt(1 + held.fy * held.fy)
+	local up = max(-1, min(1, held.lean * rise))
+	local flat, tilt = sqrt(1 - up * up), up * held.fy / rise
+	Spring.SetUnitDirection(unitID, fx, held.fy, fz, -fz * flat - fx * tilt, up / rise, fx * flat - fz * tilt)
 	return abs(off - turn)
 end
 
