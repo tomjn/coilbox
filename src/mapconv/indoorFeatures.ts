@@ -20,6 +20,7 @@ import {
   placedPiece,
 } from "@/lego/indoorPieces";
 import type { PickerFeature } from "@/scenario/pages/components/featureChoices";
+import { indoorName } from "./indoorNames";
 import type { MapFeature, MapPoint } from "./mapDoc";
 import type { RoomPiece } from "./roomPieces";
 
@@ -79,9 +80,12 @@ export function withWholeDoors(
   return [...indices, ...others];
 }
 
+const indoorLabel = (label: string | undefined) => label && indoorName(label);
+
 /** What the name of a feature says on screen. */
 export const featureLabel = (name: string) =>
-  WHOLE_DOORS.get(name)?.label ?? pieceOfFeature(name)?.label ?? name;
+  indoorLabel(WHOLE_DOORS.get(name)?.label ?? pieceOfFeature(name)?.label) ??
+  name;
 
 const originOf = ({ x, z, rot }: MapFeature, piece: IndoorPiece) => {
   const { beside, ahead } = featureOffset(piece, rot);
@@ -162,9 +166,12 @@ function wholeDoors(types: readonly PickerFeature[]): PickerFeature[] {
     const own = parts.flatMap((part) => byName.get(part) ?? []);
     if (own.length < parts.length) return [];
     const thisMap = { ...own[0].thisMap, model: joinedModel(own) };
-    return [{ ...own[0], name, piece: label, thisMap }];
+    return [{ ...own[0], name, piece: indoorName(label), thisMap }];
   });
 }
+
+/** The kinds of pieces that the Rooms tool lays. */
+const BY_ITSELF = new Set(["Wall", "Deck edge", "Hull", "Roof"]);
 
 /** Splits the map's own types into the pieces, as the picker lists them, and the rest. A door is
  *  there as a whole, once for each of its states. */
@@ -176,7 +183,13 @@ export function splitPieces(types: readonly PickerFeature[]) {
     if (!piece) {
       if (!type.name.startsWith(`${INDOOR_PREFIX}block_`)) rest.push(type);
     } else if (type.name === featureName(piece.name) && !isDoorPart(piece))
-      pieces.push({ ...type, piece: piece.label });
+      pieces.push({ ...type, piece: indoorName(piece.label) });
   }
-  return { pieces: [...pieces, ...wholeDoors(types)], rest };
+  // The Rooms tool puts walls and edges on the map by itself, so they come last.
+  const placeOfType = ({ name }: PickerFeature) =>
+    BY_ITSELF.has(pieceOfFeature(name)?.category ?? "") ? 1 : 0;
+  const [own, laid] = [0, 1].map((n) =>
+    pieces.filter((type) => placeOfType(type) === n),
+  );
+  return { pieces: [...own, ...wholeDoors(types), ...laid], rest };
 }

@@ -7,8 +7,10 @@ import {
   blockSizes,
   DOOR_WIDTHS,
   featureName,
+  hasSlanted,
   INDOOR_PIECES,
   indoorPiece,
+  ownFootprint,
   placedPiece,
 } from "../../src/lego/indoorPieces";
 import { engineUv } from "../../src/lego/s3oBuild";
@@ -324,6 +326,62 @@ describe("the floor pieces", () => {
   });
 });
 
+describe("what a prop blocks", () => {
+  const PROPS = INDOOR_PIECES.filter(
+    ({ category, blocks }) => category === "Prop" && blocks,
+  );
+  const SIZE = 16;
+
+  it.each([0, 45, 90])("is what one sees of it, turned by %i", (rot) => {
+    for (const piece of PROPS) {
+      const [itself, ...blocks] = placedPiece(piece.name, { x: 0, z: 0 }, rot);
+      const turn = new THREE.Matrix4().makeRotationY((rot * Math.PI) / 180);
+      const own = ownFootprint(piece);
+      const boxes = blocks.map(({ name, x, z, rot: way }) => {
+        const [a, b] = name.match(/\d+/g)?.map(Number) ?? [];
+        return { x, z, size: way % 180 === 0 ? [a, b] : [b, a] };
+      });
+      if (own && !itself.name.endsWith("_slanted"))
+        boxes.push({
+          ...{ x: 0, z: 0 },
+          size: rot === 90 ? [own[1], own[0]] : own,
+        });
+      const { vertices } = modelOf(piece.name);
+      const seen: THREE.Vector3[] = [];
+      for (let k = 0; k < vertices.length; k += 8) {
+        const at = new THREE.Vector3().fromArray(vertices, k);
+        // Units walk under what is higher, such as the beam of a crane.
+        if (at.y < 33) seen.push(at.applyMatrix4(turn));
+      }
+      const beside = (at: THREE.Vector3, less: number) =>
+        Math.min(
+          ...boxes.map(({ x, z, size: [a, b] }) =>
+            Math.max(
+              Math.abs(at.x - x) - (a * SIZE) / 2,
+              Math.abs(at.z - z) - (b * SIZE) / 2,
+            ),
+          ),
+        ) - less;
+      // A corner of a fallen plate may stick out by a step, and no solid body does.
+      const most = piece.tags.includes("wreckage") ? 24 : 12;
+      for (const at of seen)
+        expect(beside(at, most), `${piece.name} sticks out`).toBeLessThan(0);
+      const reach = (axis: "x" | "z", sign: number) =>
+        Math.max(...seen.map((at) => at[axis] * sign));
+      for (const { x, z, size } of boxes)
+        for (const [axis, at, wide] of [
+          ["x", x, size[0]],
+          ["z", z, size[1]],
+        ] as const)
+          for (const sign of [-1, 1])
+            expect(
+              at * sign + (wide * SIZE) / 2 - reach(axis, sign),
+              `${piece.name} blocks where nothing is`,
+            ).toBeLessThan(12);
+    }
+  });
+});
+
 describe("the outside of a base on land", () => {
   it("leaves room for units that walk beside it", () => {
     const names = INDOOR_PIECES.map(({ name }) => name);
@@ -400,7 +458,9 @@ describe("the definitions", () => {
 
   it("has one for each piece, each slanted one and each rectangle", () => {
     expect(Object.keys(defs)).toHaveLength(
-      INDOOR_PIECES.length + 1 + blockSizes().length,
+      INDOOR_PIECES.length +
+        INDOOR_PIECES.filter(hasSlanted).length +
+        blockSizes().length,
     );
     for (const [name, def] of Object.entries(defs)) {
       for (const key of Object.keys(def))

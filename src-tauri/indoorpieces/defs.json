@@ -4062,6 +4062,39 @@
       "coilbox_blocks": "1"
     }
   },
+  "cbi_server_slanted": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Server rack",
+    "object": "cbi_server.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      28,
+      40,
+      46
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
   "cbi_tank_big": {
     "upright": true,
     "reclaimable": false,
@@ -4073,7 +4106,7 @@
     "metal": 0,
     "energy": 0,
     "damage": 1000000,
-    "description": "Specimen tank",
+    "description": "Large specimen tank",
     "object": "cbi_tank_big.s3o",
     "blocking": true,
     "footprintx": 3,
@@ -4094,6 +4127,73 @@
       "normaltex": "unittextures/cbi_normal.dds",
       "coilbox_piece": "1",
       "coilbox_blocks": "1"
+    }
+  },
+  "cbi_tank_pair": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Specimen tanks",
+    "object": "cbi_tank_pair.s3o",
+    "blocking": true,
+    "footprintx": 4,
+    "footprintz": 2,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      60,
+      47,
+      24
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_tank_pair_slanted": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Specimen tanks",
+    "object": "cbi_tank_pair.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      60,
+      47,
+      24
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
     }
   },
   "cbi_holo_table": {
@@ -4164,6 +4264,39 @@
       "coilbox_blocks": "1"
     }
   },
+  "cbi_lab_panel_slanted": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Leaning glass panel",
+    "object": "cbi_lab_panel.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      66,
+      58,
+      20.8775
+    ],
+    "collisionvolumeoffsets": [
+      -4,
+      0,
+      -1.4387
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
   "cbi_crates": {
     "upright": true,
     "reclaimable": false,
@@ -4198,6 +4331,39 @@
       "coilbox_blocks": "1"
     }
   },
+  "cbi_crates_slanted": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Crate stack",
+    "object": "cbi_crates.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      57.5466,
+      48,
+      30.5466
+    ],
+    "collisionvolumeoffsets": [
+      0.7733,
+      0,
+      1.2733
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
   "cbi_ammo_rack": {
     "upright": true,
     "reclaimable": false,
@@ -4230,6 +4396,39 @@
       "normaltex": "unittextures/cbi_normal.dds",
       "coilbox_piece": "1",
       "coilbox_blocks": "1"
+    }
+  },
+  "cbi_ammo_rack_slanted": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Shell rack",
+    "object": "cbi_ammo_rack.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      54,
+      18,
+      26
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
     }
   },
   "cbi_lamp_mast": {
@@ -4364,6 +4563,138 @@
       "normaltex": "unittextures/cbi_normal.dds",
       "coilbox_piece": "1",
       "coilbox_blocks": "1"
+    }
+  },
+  "cbi_fallen_plates": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Fallen plates",
+    "object": "cbi_fallen_plates.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      123.4268,
+      51.6436,
+      113.2434
+    ],
+    "collisionvolumeoffsets": [
+      2.173,
+      0,
+      1.7563
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_fallen_girder": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Fallen girder",
+    "object": "cbi_fallen_girder.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      130.627,
+      45.7701,
+      84.5316
+    ],
+    "collisionvolumeoffsets": [
+      0.0196,
+      0,
+      13.8989
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wrecked_machine": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wrecked machine",
+    "object": "cbi_wrecked_machine.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      98.4021,
+      58.1014,
+      85.5416
+    ],
+    "collisionvolumeoffsets": [
+      8.8544,
+      0,
+      -9.1701
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_toppled_crates": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Toppled crates",
+    "object": "cbi_toppled_crates.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      71.762,
+      49.8713,
+      59.6315
+    ],
+    "collisionvolumeoffsets": [
+      -0.0376,
+      0,
+      8.1842
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
     }
   },
   "cbi_medallion_round": {
@@ -5979,6 +6310,37 @@
       "coilbox_blocks": "1"
     }
   },
+  "cbi_block_1x2": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Part of an indoor piece that blocks",
+    "blocking": true,
+    "footprintx": 1,
+    "footprintz": 2,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      16,
+      64,
+      32
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      32,
+      0
+    ],
+    "customparams": {
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
   "cbi_block_1x3": {
     "upright": true,
     "reclaimable": false,
@@ -6030,6 +6392,68 @@
       16,
       64,
       64
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      32,
+      0
+    ],
+    "customparams": {
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_block_1x6": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Part of an indoor piece that blocks",
+    "blocking": true,
+    "footprintx": 1,
+    "footprintz": 6,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      16,
+      64,
+      96
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      32,
+      0
+    ],
+    "customparams": {
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_block_2x1": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Part of an indoor piece that blocks",
+    "blocking": true,
+    "footprintx": 2,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      32,
+      64,
+      16
     ],
     "collisionvolumeoffsets": [
       0,
@@ -6103,6 +6527,37 @@
       "coilbox_blocks": "1"
     }
   },
+  "cbi_block_2x5": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Part of an indoor piece that blocks",
+    "blocking": true,
+    "footprintx": 2,
+    "footprintz": 5,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      32,
+      64,
+      80
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      32,
+      0
+    ],
+    "customparams": {
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
   "cbi_block_2x8": {
     "upright": true,
     "reclaimable": false,
@@ -6134,6 +6589,68 @@
       "coilbox_blocks": "1"
     }
   },
+  "cbi_block_3x4": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Part of an indoor piece that blocks",
+    "blocking": true,
+    "footprintx": 3,
+    "footprintz": 4,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      48,
+      64,
+      64
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      32,
+      0
+    ],
+    "customparams": {
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_block_3x6": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Part of an indoor piece that blocks",
+    "blocking": true,
+    "footprintx": 3,
+    "footprintz": 6,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      48,
+      64,
+      96
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      32,
+      0
+    ],
+    "customparams": {
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
   "cbi_block_4x1": {
     "upright": true,
     "reclaimable": false,
@@ -6154,6 +6671,99 @@
       64,
       64,
       16
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      32,
+      0
+    ],
+    "customparams": {
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_block_4x5": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Part of an indoor piece that blocks",
+    "blocking": true,
+    "footprintx": 4,
+    "footprintz": 5,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      64,
+      64,
+      80
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      32,
+      0
+    ],
+    "customparams": {
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_block_5x1": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Part of an indoor piece that blocks",
+    "blocking": true,
+    "footprintx": 5,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      80,
+      64,
+      16
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      32,
+      0
+    ],
+    "customparams": {
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_block_8x2": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Part of an indoor piece that blocks",
+    "blocking": true,
+    "footprintx": 8,
+    "footprintz": 2,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      128,
+      64,
+      32
     ],
     "collisionvolumeoffsets": [
       0,

@@ -708,11 +708,12 @@ Vent mark is a small picture Compile stamps onto the ground texture under each g
 
 #### Indoor pieces
 
-Coilbox brings the indoor pieces itself, so a map with them needs no files of yours. You place, turn and move them like any other feature, with four differences:
+Coilbox brings the indoor pieces itself, so a map with them needs no files of yours. You place, turn and move them like any other feature, with five differences:
 
+- The list has them under Indoor pieces in the language of the app, and the search finds them by that name. Props, floor pieces and doors come first. The walls, edges and roof parts that the Rooms tool lays by itself come last.
 - A piece goes on a grid of 8 elmos, so that two wall bays meet.
 - A door is in the list once for each width and state. It goes down as a frame, its leaf or barrier and its lamps, and you select and move these together. A shut door that you place by hand does not raise the ground under it, and one of the Rooms tool does.
-- A door has posts that units cannot walk through, and a slanted console blocks in small squares. Coilbox adds these when it writes the map. They move with the piece, and you do not see them on the stage.
+- A door has posts that units cannot walk through, and many props block in small squares, always at 45 degrees. Coilbox adds these when it writes the map. They move with the piece, and you do not see them on the stage.
 - Pieces always go into the map with Lua, also with In the map file. A map file holds whole elmos, and walls at 45 degrees would have gaps.
 
 The parts of a ship go beside its hull, and each has its own place:

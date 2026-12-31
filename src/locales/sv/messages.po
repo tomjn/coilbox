@@ -16192,6 +16192,12 @@ msgstr "Under noll landar flygplanet. Noll eller över håller det i luften och 
 msgid "bench"
 msgstr "bench"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "bench"
+msgstr "bänk"
+
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Bench"
@@ -16826,6 +16832,12 @@ msgstr "Sänd ut"
 msgid "Broadcast (dialog)"
 msgstr "Sänd ut (dialogruta)"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "broken"
+msgstr "trasig"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgctxt "a door"
@@ -17419,6 +17431,12 @@ msgstr "Salvospridning"
 msgid "Busy week"
 msgstr "Hektisk vecka"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "buttress"
+msgstr "stödpelare"
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "By"
@@ -17485,6 +17503,12 @@ msgstr "Efter storlek"
 #, fuzzy
 msgid "By unit"
 msgstr "Efter enhet"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Cable trunk"
+msgstr "Kabelkanal"
 
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
@@ -19069,6 +19093,12 @@ msgstr "Gör anspråk på min spelarsida på hubben"
 #, fuzzy
 msgid "Claimed. This is your hub page."
 msgstr "Anspråket är godkänt. Det här är din hubbsida."
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Clamp"
+msgstr "Klämma"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
@@ -21318,6 +21348,18 @@ msgstr "Erövring vunnen"
 msgid "Conquests won"
 msgstr "Vunna erövringar"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "console"
+msgstr "konsol"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Console"
+msgstr "Konsol"
+
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
 msgid "Contact and network"
@@ -21332,6 +21374,12 @@ msgstr "Kontakt! Plundrare på väg från norra passet."
 #, fuzzy
 msgid "Contacting {fetching} and checking what it sends back."
 msgstr "Kontaktar {fetching} och kontrollerar vad den skickar tillbaka."
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "containment vessel"
+msgstr "inneslutningskärl"
 
 #: src/multiplayer/battle/battleOptions.ts
 #, fuzzy
@@ -21530,6 +21578,12 @@ msgstr "Konverterar dess geometri och texturrutor till en egen enhet, så att en
 #, fuzzy
 msgid "Cooldown is a number of seconds"
 msgstr "Nedkylning är ett antal sekunder"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Cooling fins"
+msgstr "Kylflänsar"
 
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #, fuzzy
@@ -22637,6 +22691,12 @@ msgstr "Täck kartan med den här plattan, under plattorna du har placerat."
 msgid "Cover the whole map"
 msgstr "Täck hela kartan"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Crane gantry"
+msgstr "Portalkran"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crash drag"
@@ -22646,6 +22706,12 @@ msgstr "Kraschmotstånd"
 #, fuzzy
 msgid "Crash effects"
 msgstr "Krascheffekter"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Crate stack"
+msgstr "Lådstapel"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -22672,6 +22738,12 @@ msgstr "Bonus för kraterstyrka"
 #, fuzzy
 msgid "Crater strength multiplier"
 msgstr "Multiplikator för kraterstyrka"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "crates"
+msgstr "lådor"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
@@ -22916,6 +22988,12 @@ msgstr "Krossmotstånd"
 #, fuzzy
 msgid "crystal"
 msgstr "kristall"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "crystal core"
+msgstr "kristallkärna"
 
 #: src/skins/readSkin.ts
 #, fuzzy
@@ -23304,11 +23382,41 @@ msgctxt "a floor"
 msgid "Deck {number}"
 msgstr "Däck {number}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck corner post"
+msgstr "Hörnstolpe för däck"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck corner tower"
+msgstr "Hörntorn för däck"
+
 #: src/mapconv/pages/components/RoomBayPart.tsx
 #, fuzzy
 msgctxt "a bay"
 msgid "Deck edge"
 msgstr "Plattformskant"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck edge"
+msgstr "Däckskant"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck edge corner"
+msgstr "Hörn på däckskant"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck edge post"
+msgstr "Stolpe på däckskant"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -24604,6 +24712,12 @@ msgstr "Skriv dem inte"
 msgid "Dock and repair"
 msgstr "Docka och reparera"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Docking arm"
+msgstr "Dockningsarm"
+
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #, fuzzy
 msgid "Does it build?"
@@ -24682,6 +24796,18 @@ msgstr "Dörr"
 msgctxt "a tool"
 msgid "Door"
 msgstr "Dörr"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Door"
+msgstr "Dörr"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Door filler"
+msgstr "Dörrutfyllnad"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
@@ -26004,6 +26130,12 @@ msgstr "E-postdomäner"
 msgid "Emerald"
 msgstr "Smaragd"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Emergency lamp"
+msgstr "Nödlampa"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Emits a wake and moves no piece."
@@ -26071,6 +26203,12 @@ msgstr "Aktivera UPnP eller NAT-PMP i din router, eller vidarebefordra <0/> manu
 #, fuzzy
 msgid "Enable UPnP or NAT-PMP in your router, or forward <0/> to <1>{lan}</1>."
 msgstr "Aktivera UPnP eller NAT-PMP i din router, eller vidarebefordra <0/> till <1>{lan}</1>."
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "end"
+msgstr "ände"
 
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #, fuzzy
@@ -26154,6 +26292,12 @@ msgstr "energi"
 #, fuzzy
 msgid "Energy"
 msgstr "Energi"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "energy barrier"
+msgstr "energibarriär"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/UnitStatsTable.tsx
@@ -27481,6 +27625,18 @@ msgstr "Misslyckades. Öppna reprisen för att se varför."
 msgid "Failing"
 msgstr "Sviktande"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Fallen girder"
+msgstr "Nedfallen balk"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Fallen plates"
+msgstr "Nedfallna plåtar"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Falls back to the collision volume's offset."
@@ -28359,6 +28515,36 @@ msgstr "Flyter"
 msgid "Floats on water"
 msgstr "Flyter på vatten"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Flood lamp"
+msgstr "Strålkastare"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor emblem"
+msgstr "Golvemblem"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor grating"
+msgstr "Gallerdurk"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor grille"
+msgstr "Golvgaller"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor hatch"
+msgstr "Golvlucka"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "Floor height"
@@ -28368,6 +28554,12 @@ msgstr "Golvhöjd"
 #, fuzzy
 msgid "Floor or wall"
 msgstr "Golv eller vägg"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor rings"
+msgstr "Golvringar"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
@@ -30312,6 +30504,12 @@ msgstr "kanon, tung"
 msgid "Half"
 msgstr "Halv"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "half bay"
+msgstr "halvt fack"
+
 #: src/mapconv/pages/components/MapCopyFields.tsx
 #: src/mapconv/symmetryText.ts
 #, fuzzy
@@ -31758,6 +31956,12 @@ msgctxt "a bay"
 msgid "Hull"
 msgstr "Yttervägg"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull fin"
+msgstr "Skrovfena"
+
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
 msgid "Hull height"
@@ -31773,10 +31977,46 @@ msgstr "Skrovet lutar in i svängar"
 msgid "Hull length"
 msgstr "Skrovets längd"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull plate"
+msgstr "Skrovplåt"
+
 #: src/runlite/pages/components/RunEndScreen.tsx
 #, fuzzy
 msgid "Hull remaining"
 msgstr "Återstående skrov"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side"
+msgstr "Skrovsida"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side corner"
+msgstr "Hörn på skrovsida"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side end at a deck"
+msgstr "Slut på skrovsida vid däck"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side post"
+msgstr "Stolpe på skrovsida"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side start at a deck"
+msgstr "Början på skrovsida vid däck"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -32883,6 +33123,12 @@ msgstr "inbjuden"
 #, fuzzy
 msgid "Invulnerable"
 msgstr "Osårbar"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "inward"
+msgstr "inåt"
 
 #: src/multiplayer/admin/BansSection.tsx
 #: src/multiplayer/admin/ChannelsSection.tsx
@@ -34116,6 +34362,24 @@ msgctxt "what a room is for"
 msgid "Lab"
 msgstr "Laboratorium"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "lamp"
+msgstr "lampa"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "lamp mast"
+msgstr "lampmast"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Lamp post"
+msgstr "Lyktstolpe"
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Lanczos"
@@ -34179,6 +34443,12 @@ msgstr "Inlästa språkpaket: {loadedList}"
 msgid "Lap ends"
 msgstr "Varvet slutar"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "large"
+msgstr "stor"
+
 #: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
@@ -34189,6 +34459,18 @@ msgstr "Stor"
 #, fuzzy
 msgid "Large beam laser texturing"
 msgstr "Texturering för stor strållaser"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Large medallion"
+msgstr "Stor medaljong"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Large specimen tank"
+msgstr "Stor provtank"
 
 #: src/content/libraryMaps.ts
 #: src/content/pages/ReplaysPage.tsx
@@ -34471,6 +34753,12 @@ msgstr "Lutning vid full kraft"
 msgid "Lean per shot"
 msgstr "Lutning per skott"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Leaning glass panel"
+msgstr "Lutande glasskiva"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Leans away from each shot, which no fixed pose can hold."
@@ -34677,6 +34965,12 @@ msgstr "Lämnar spår"
 
 #: src/lego/connectors.ts
 #, fuzzy
+msgid "left"
+msgstr "vänster"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
 msgid "left"
 msgstr "vänster"
 
@@ -35047,6 +35341,12 @@ msgstr "Lyfter."
 #, fuzzy
 msgid "Lifts the fog over a zone for a team, for a set time or the rest of the mission."
 msgstr "Lyfter dimman över en zon för ett lag, under en angiven tid eller resten av uppdraget."
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "light"
+msgstr "ljus"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -35548,6 +35848,12 @@ msgstr "Låst. Vinn en erövring på nivå {top}."
 msgid "Locked. Win a conquest."
 msgstr "Låst. Vinn en erövring."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "locker"
+msgstr "skåp"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
 msgid "Locks every loadout that holds it"
@@ -35996,6 +36302,12 @@ msgstr "Lua-enhetsskript"
 msgid "lualibs/cob_vars.lua was already there and has been left alone."
 msgstr "lualibs/cob_vars.lua fanns redan och har lämnats orörd."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "machine"
+msgstr "maskin"
+
 #: src/content/achievements.ts
 #, fuzzy
 msgid "Machine breaker"
@@ -36016,6 +36328,12 @@ msgstr "Skapad med coilbox"
 #, fuzzy
 msgid "Made with coilbox {0}"
 msgstr "Skapad med coilbox {0}"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Main engine"
+msgstr "Huvudmotor"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -37011,6 +37329,12 @@ msgstr "Median"
 msgid "median {median}"
 msgstr "median {median}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "medium"
+msgstr "medel"
+
 #: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
@@ -37183,6 +37507,12 @@ msgstr "Metallkostnad per skott"
 msgid "Metal excess"
 msgstr "Metallöverskott"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Metal feed trunk"
+msgstr "Matarkanal för metall"
+
 #: src/content/pages/components/AdvantageChart.tsx
 #, fuzzy
 msgid "Metal income"
@@ -37252,6 +37582,12 @@ msgstr "Mottagen metall"
 #, fuzzy
 msgid "Metal sent"
 msgstr "Skickad metall"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Metal spot"
+msgstr "Metallplats"
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
@@ -41761,6 +42097,12 @@ msgstr "Inga."
 msgid "None. Channels you join are added here; add one to auto-join it on connect."
 msgstr "Inga. Kanaler som du går med i läggs till här. Lägg till en för att gå med i den automatiskt vid anslutning."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "normal"
+msgstr "normal"
+
 #: src/play/scenarioDifficulty.ts
 #: src/scenario/pages/components/DifficultyRangeFields.tsx
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
@@ -43036,6 +43378,18 @@ msgstr "Mål"
 msgid "Objects"
 msgstr "Föremål"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Observatory dome"
+msgstr "Observationskupol"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Octagon medallion"
+msgstr "Åttkantig medaljong"
+
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
 msgid "of {campaignsStarted} started"
@@ -43459,6 +43813,12 @@ msgstr "En grå textur som blandas över hela marken. Motorn ritar den bara när
 msgid "One height"
 msgstr "En höjd"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "one light"
+msgstr "ett ljus"
+
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
 #, fuzzy
 msgid "One line for a single payload, or several for a whole set of slots."
@@ -43699,6 +44059,12 @@ msgstr "Opal"
 #, fuzzy
 msgid "Opcodes"
 msgstr "Opkoder"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "open"
+msgstr "öppen"
 
 #: src/content/pages/components/EngineRow.tsx
 #: src/content/pages/components/FolderRow.tsx
@@ -44649,6 +45015,36 @@ msgctxt "a bay"
 msgid "Outer armour"
 msgstr "Yttre pansar"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour"
+msgstr "Yttre pansar"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour corner"
+msgstr "Hörn på yttre pansar"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour end at a deck"
+msgstr "Slut på yttre pansar vid däck"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour post"
+msgstr "Stolpe på yttre pansar"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour start at a deck"
+msgstr "Början på yttre pansar vid däck"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -44677,6 +45073,12 @@ msgstr "utdatanamn"
 #, fuzzy
 msgid "Output name"
 msgstr "Utdatanamn"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "outward"
+msgstr "utåt"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -45415,6 +45817,12 @@ msgstr "Per volym"
 msgid "Performance mode"
 msgstr "Prestandaläge"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Perimeter pylon"
+msgstr "Perimeterpylon"
+
 #. placeholder {0}: option.perk.label
 #: src/runlite/progress.ts
 #, fuzzy
@@ -45809,6 +46217,18 @@ msgstr "Fäst"
 msgid "Pinned to {pinned}"
 msgstr "Låst till {pinned}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "pipes"
+msgstr "rör"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Pipes beside a bridge"
+msgstr "Rör bredvid en bro"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Pitch speed"
@@ -45936,6 +46356,12 @@ msgstr "Placerar den redigerade {unitLabel} när spelet startar, så det finns i
 msgid "Placing this copies it into the scenario, so what you share carries the layout rather than pointing at your library. It arrives with nothing a trigger can address and nothing queued."
 msgstr "Att placera den här kopierar den in i scenariot, så det du delar innehåller layouten i stället för att peka på ditt bibliotek. Den kommer utan något som en utlösare kan peka ut och utan något i kö."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "plain"
+msgstr "enkel"
+
 #: src/content/keyboardLayout.ts
 #: src/lego/environment.ts
 #, fuzzy
@@ -45978,6 +46404,12 @@ msgstr "Planterar skogen…"
 #, fuzzy
 msgid "Plants"
 msgstr "Växter"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "plate"
+msgstr "platta"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -46511,6 +46943,12 @@ msgstr "Riktar byggarmen mot det som enheten bygger och håller den där tills j
 #, fuzzy
 msgid "Pond"
 msgstr "Damm"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "poor"
+msgstr "fattig"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -47079,6 +47517,12 @@ msgstr "Projektilens genomskinlighet"
 msgid "Projectiles per shot"
 msgstr "Projektiler per skott"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Projection table"
+msgstr "Projektionsbord"
+
 #: src/mapconv/index.ts
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
@@ -47522,6 +47966,12 @@ msgstr "Radie Z"
 msgid "Radius Z must be above 0."
 msgstr "Radie Z måste vara över 0."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "rail"
+msgstr "räcke"
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "Rainbow"
@@ -47771,6 +48221,12 @@ msgstr "Takt"
 #, fuzzy
 msgid "Rating"
 msgstr "Rating"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Raw metal"
+msgstr "Råmetall"
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -50673,11 +51129,23 @@ msgstr "Skriver om…"
 msgid "RGB colour, with the team-colour mask packed into its alpha. This is <0>{colourName}</0>, what the unit is painted with."
 msgstr "RGB-färg, med lagfärgsmasken packad i dess alfa. Det här är <0>{colourName}</0>, det som enheten målas med."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "rib"
+msgstr "revben"
+
 #: src/mapconv/materialText.ts
 #, fuzzy
 msgctxt "ground texture"
 msgid "Ribbed metal"
 msgstr "Räfflad metall"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "rich"
+msgstr "rik"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -50692,6 +51160,12 @@ msgstr "Bergsrygg"
 
 #: src/lego/connectors.ts
 #, fuzzy
+msgid "right"
+msgstr "höger"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
 msgid "right"
 msgstr "höger"
 
@@ -50717,6 +51191,12 @@ msgstr "Ring"
 msgctxt "alert a player"
 msgid "Ring"
 msgstr "Ring"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "ring of glass"
+msgstr "glasring"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
@@ -50852,6 +51332,36 @@ msgstr "rollhastighet per elmo per bildruta i flyghastighet"
 msgid "Rolling resistance"
 msgstr "Rullmotstånd"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof antenna"
+msgstr "Takantenn"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof duct"
+msgstr "Takkanal"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof fan"
+msgstr "Takfläkt"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof hatch"
+msgstr "Taklucka"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof pipes"
+msgstr "Takrör"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgctxt "a tool"
@@ -50984,6 +51494,18 @@ msgstr "Ungefär samma som ett verkansområde på noll men utan det värdets bie
 msgctxt "shape of a brush"
 msgid "Round"
 msgstr "Rund"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Round medallion"
+msgstr "Rund medaljong"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Round pad"
+msgstr "Rund platta"
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #, fuzzy
@@ -52084,6 +52606,12 @@ msgstr "Spanare"
 #, fuzzy
 msgid "Scouting"
 msgstr "Spaning"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "screen"
+msgstr "skärm"
 
 #: src/content/pages/components/BrandingScreenshots.tsx
 #, fuzzy
@@ -53287,6 +53815,12 @@ msgstr "Servermeddelande"
 msgid "Server message from {serverName}"
 msgstr "Servermeddelande från {serverName}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Server rack"
+msgstr "Serverskåp"
+
 #: src/multiplayer/battles/HostBattleForm.tsx
 #, fuzzy
 msgid "Server relay"
@@ -53439,6 +53973,12 @@ msgstr "Ange lägsta motorversion…"
 #, fuzzy
 msgid "Set name"
 msgstr "Uppsättningens namn"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Set piece"
+msgstr "Mittstycke"
 
 #: src/content/pages/components/EngineRow.tsx
 #, fuzzy
@@ -53804,6 +54344,12 @@ msgstr "Delar lag med {sharedName} — laginställningarna kommer från den för
 #, fuzzy
 msgid "Sharing"
 msgstr "Delning"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Shell rack"
+msgstr "Granatställ"
 
 #: src/workshop/weaponSlots.ts
 #, fuzzy
@@ -54555,6 +55101,12 @@ msgstr "Krymp med"
 msgid "Shrubs"
 msgstr "Buskar"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "shut"
+msgstr "stängd"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgctxt "a door"
@@ -54817,6 +55369,12 @@ msgstr "Att logga ut påverkar bara den här datorn. Det tar inte bort något so
 msgid "Signs in with your browser"
 msgstr "Loggar in med din webbläsare"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "silo hatch"
+msgstr "silolucka"
+
 #: src/lego/pages/components/GameFitSection.tsx
 #, fuzzy
 msgid "Similar units use {suggestions}."
@@ -55071,6 +55629,48 @@ msgstr "Himmel och ljus"
 msgid "Sky colour"
 msgstr "Himmelsfärg"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "slanted"
+msgstr "sned"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted deck edge"
+msgstr "Sned däckskant"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted hull side"
+msgstr "Sned skrovsida"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted outer armour"
+msgstr "Snett yttre pansar"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "slanted to straight"
+msgstr "från sned till rak"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted wall bay"
+msgstr "Snett väggfack"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted wall half bay"
+msgstr "Halvt snett väggfack"
+
 #: src/mapconv/worlds.ts
 #, fuzzy
 msgid "slate"
@@ -55202,6 +55802,12 @@ msgstr "Saktar ned en enhet medan den slirar."
 #, fuzzy
 msgid "SM3 map, not supported since Spring 95.0"
 msgstr "SM3-karta, stöds inte sedan Spring 95.0"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "small"
+msgstr "liten"
 
 #: src/conquest/unlocks.ts
 #: src/lego/generate.ts
@@ -55665,6 +56271,12 @@ msgstr "Talare"
 #, fuzzy
 msgid "Speaker of line {n}"
 msgstr "Talare för replik {n}"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Specimen tanks"
+msgstr "Provtankar"
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/battleFilters.ts
@@ -56608,6 +57220,12 @@ msgstr "Starter, största glapp"
 msgid "Startup splash"
 msgstr "Startbild"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Stasis cell"
+msgstr "Stasiscell"
+
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -56987,10 +57605,22 @@ msgstr "Fäller in landningsstället vid start och fäller ned det vid landning,
 msgid "strafes past its target"
 msgstr "flyger förbi sitt mål under anfall"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "straight"
+msgstr "rak"
+
 #: src/lego/drive.ts
 #, fuzzy
 msgid "Straight ahead"
 msgstr "Rakt fram"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "straight to slanted"
+msgstr "från rak till sned"
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -57531,6 +58161,12 @@ msgstr "Stridsvagn"
 #, fuzzy
 msgid "Tank speed"
 msgstr "Stridsvagnsfart"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "tanks"
+msgstr "tankar"
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -65028,6 +65664,12 @@ msgstr "Hotnivå"
 msgid "Three enemy factions"
 msgstr "Tre fientliga fraktioner"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "three lights"
+msgstr "tre ljus"
+
 #: src/lego/buildPicture.ts
 #, fuzzy
 msgid "Three-quarter, left"
@@ -65406,6 +66048,12 @@ msgstr "Vy ovanifrån, utan perspektiv"
 #, fuzzy
 msgid "Topic text"
 msgstr "Ämnestext"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Toppled crates"
+msgstr "Omkullvälta lådor"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -66168,6 +66816,12 @@ msgstr "Två fientliga fraktioner"
 #, fuzzy
 msgid "Two legs"
 msgstr "Två ben"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "two lights"
+msgstr "två ljus"
 
 #: src/multiplayer/battles/zerokBattle.ts
 #, fuzzy
@@ -67989,10 +68643,40 @@ msgstr "Vegetationskarta"
 msgid "vehicle"
 msgstr "fordon"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vehicle lift hatch"
+msgstr "Lucka för fordonshiss"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "vent"
+msgstr "ventil"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vent"
+msgstr "Gaskälla"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vent clamp"
+msgstr "Klämma för gaskälla"
+
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
 msgid "Vent mark"
 msgstr "Källmärke"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vent stack"
+msgstr "Skorsten"
 
 #: src/account/pages/SettingsSection.tsx
 #: src/multiplayer/VerificationCodeDialog.tsx
@@ -68451,6 +69135,36 @@ msgstr "Vägg"
 msgctxt "shape of the ground"
 msgid "Wall"
 msgstr "Mur"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall bay"
+msgstr "Väggfack"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall buttress"
+msgstr "Väggstöd"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall corner"
+msgstr "Vägghörn"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall corner post"
+msgstr "Hörnstolpe för vägg"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall half bay"
+msgstr "Halvt väggfack"
 
 #: src/lego/roundShape.ts
 #, fuzzy
@@ -69771,6 +70485,12 @@ msgstr "Varför {label} inte kan skrivas på plats"
 msgid "Why?"
 msgstr "Varför?"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "wide"
+msgstr "bred"
+
 #: src/blueprint/pages/components/BlueprintWidgetButton.tsx
 #: src/hub/api.ts
 #: src/widgets/pages/AddWidgetDrawer.tsx
@@ -69936,6 +70656,12 @@ msgstr "Vind"
 #, fuzzy
 msgid "Wind generation cap"
 msgstr "Tak för vindproduktion"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "window"
+msgstr "fönster"
 
 #: src/content/replayTrack/fault.ts
 #, fuzzy
@@ -70289,6 +71015,12 @@ msgstr "Vrak {name}, {0}"
 #, fuzzy
 msgid "Wreck pose"
 msgstr "Vrakpose"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wrecked machine"
+msgstr "Förstörd maskin"
 
 #: src/content/pages/components/ReplayBattles.tsx
 #, fuzzy
