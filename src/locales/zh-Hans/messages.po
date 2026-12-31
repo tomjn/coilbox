@@ -44679,6 +44679,12 @@ msgstr "结果未知：无法读取回放。"
 msgid "Outcome unknown — the winner couldn't be determined."
 msgstr "结果未知：无法确定胜者。"
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Outer armour"
+msgstr "外部装甲"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy

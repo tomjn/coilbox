@@ -44679,6 +44679,12 @@ msgstr "Issue inconnue : la rediffusion n’a pas pu être lue."
 msgid "Outcome unknown — the winner couldn't be determined."
 msgstr "Issue inconnue : le vainqueur n’a pas pu être déterminé."
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Outer armour"
+msgstr "Blindage extérieur"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy

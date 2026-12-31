@@ -44679,6 +44679,12 @@ msgstr "結果不明 — リプレイを読み込めませんでした。"
 msgid "Outcome unknown — the winner couldn't be determined."
 msgstr "結果不明 — 勝者を特定できませんでした。"
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Outer armour"
+msgstr "外部装甲"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy

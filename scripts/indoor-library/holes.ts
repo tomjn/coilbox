@@ -32,8 +32,10 @@ function viewsOf({ name, category }: IndoorPiece): [number, number][] {
     [0, 50],
   ];
   if (category === "Wall") return inside;
-  if (category === "Deck edge" || category === "Hull")
-    return [...inside, [180, 50]];
+  // Over space one looks at the foot of these from low down, too.
+  if (/^(edge|hull)-(?!tower$|plate-)/.test(name))
+    return [...inside, [180, 50], [180, -30]];
+  if (category === "Deck edge") return [...inside, [180, 50]];
   const round = [0, 45, 90, 135, 180, 225, 270, 315];
   return [[0, 90], ...round.map((v): [number, number] => [v, 50])];
 }
@@ -99,13 +101,16 @@ function neighboursOf(
       ),
     ]);
   }
-  if (!/^(wall|edge|hull)-/.test(piece.name) || piece.name === "edge-tower")
+  if (
+    !/^(wall|edge|hull|rampart)-/.test(piece.name) ||
+    piece.name === "edge-tower"
+  )
     return [];
   if (piece.category === "Roof") return [];
   const slanted = /^\w+-d-/.test(piece.name);
   const own = slanted ? SLANTED : STRAIGHT;
   // One end of these is at a deck, and is seen.
-  const end = piece.name.match(/^hull-(start|end)-([od])$/);
+  const end = piece.name.match(/^(?:hull|rampart)-(start|end)-([od])$/);
   if (end)
     return BESIDE.map((n) => {
       const step = end[2] === "d" ? SLANTED : STRAIGHT;

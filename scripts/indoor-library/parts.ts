@@ -173,6 +173,7 @@ const PLAIN_OF: Record<string, string> = {
   "machine-front": "c-face",
   "door-blast": "c-face",
   armour: "c-face",
+  "bay-vent": "c-face",
   "clamp-side": "c-face",
   "grille-strip": "c-hull",
   crate: "c-accent",
@@ -334,6 +335,29 @@ const STRIPS: StripFamily[] = [
     tags: ["edge", "ship"],
   },
   {
+    // The ground under a deck falls from 2 to 26 outside its line, so the web is in front of it
+    // however deep the drop is.
+    shape: "deck-girder",
+    category: "deck",
+    colourway: "face",
+    panel: "armour",
+    plain: "c-hull",
+    profile: [
+      [-27, -59, 0],
+      [-27, -82, 21],
+      [-34, -87, 30],
+      [-34, -95, 38],
+      [-31, -98, 42],
+      [-2, -98],
+      [-2, -51],
+      [-38, -51],
+      [-38, -55],
+    ],
+    drawn: 4,
+    on: { "+y": [-20, -51], "-y": [-16, -98] },
+    tags: ["edge", "ship", "beam"],
+  },
+  {
     shape: "hull-rim",
     category: "hull",
     colourway: "trim",
@@ -369,6 +393,42 @@ const STRIPS: StripFamily[] = [
     drawn: 3,
     on: { "+y": [-11, 54], "-y": [-26, -70] },
     tags: ["ship", "armour", "panel"],
+  },
+  // The outside of a base on land. Units walk beside it, so it stays within 18 of its line.
+  {
+    shape: "rampart-side",
+    category: "hull",
+    colourway: "face",
+    panel: "armour",
+    plain: "c-hull",
+    profile: [
+      [-10, 54, 0],
+      [-8, 49, 5],
+      [-13, 17, 38],
+      [2, 17],
+      [2, 54],
+    ],
+    drawn: 2,
+    on: { "+y": [-4, 54], "-y": [-4, 17] },
+    tags: ["base", "armour", "panel"],
+  },
+  {
+    shape: "rampart-foot",
+    category: "hull",
+    colourway: "trim",
+    panel: "run",
+    plain: "c-trim",
+    profile: [
+      [-12, 21, 19],
+      [-18, 15, 27],
+      [-18, 1, 41],
+      [-17, -30, 58],
+      [2, -30],
+      [2, 21],
+    ],
+    drawn: 3,
+    on: { "+y": [-4, 21], "-y": [-8, -30] },
+    tags: ["base", "plinth"],
   },
 ];
 
@@ -989,6 +1049,27 @@ one(
   { joints: TOP, tags: ["ship", "tower"] },
 );
 one(
+  "deck",
+  "face",
+  "deck-foot-112",
+  cutBox(30, 112, 30, 7, along("armour"), {
+    top: whole("cap"),
+    taper: [1.5, 1.5],
+  }),
+  { joints: TOP, tags: ["ship", "support"] },
+);
+// It holds the skirt from outside, and leans back into the ground under the deck.
+one(
+  "deck",
+  "face",
+  "deck-strut-100",
+  cutBox(20, 100, 24, 5, middle("buttress"), {
+    top: whole("cap"),
+    taper: [1.3, 1.15, 0, -14],
+  }),
+  { joints: BOX, tags: ["ship", "support", "bracket"] },
+);
+one(
   "post",
   "trim",
   "bollard-24",
@@ -1017,6 +1098,13 @@ one(
   "deck-post-62",
   cutBox(30, 62, 48, 5, plain("c-hull"), { top: whole("cap") }),
   { tags: ["post", "end"] },
+);
+one(
+  "deck",
+  "face",
+  "deck-post-50",
+  cutBox(26, 50, 40, 5, along("armour"), { top: plain("c-hull") }),
+  { tags: ["post", "end", "support"] },
 );
 for (const wide of [60, 84])
   one(
@@ -1605,6 +1693,59 @@ one(
     { chamfer: 1.5 },
   ),
   { turn: "rib", tags: ["ship", "end", "corner"] },
+);
+one(
+  "hull",
+  "face",
+  "rampart-buttress-80",
+  cutBox(26, 80, 26, 5, middle("buttress"), {
+    top: whole("cap"),
+    taper: [0.85, 0.7, 0, 5],
+  }),
+  { tags: ["base", "support", "corner"] },
+);
+one(
+  "hull",
+  "face",
+  "rampart-post-92",
+  cutBox(24, 92, 42, 5, middle("buttress"), { top: whole("cap") }),
+  { tags: ["base", "end", "corner"] },
+);
+one(
+  "hull",
+  "accent",
+  "rampart-plate-44",
+  cutBox(44, 24, 6, 2, plain("c-accent"), { chamfer: 2 }),
+  { joints: BOX, tags: ["base", "armour", "panel"] },
+);
+one(
+  "hull",
+  "face",
+  "rampart-vent-52",
+  box(52, 26, 7, middle("bay-vent"), {
+    top: plain("c-hull"),
+    bottom: plain("c-hull"),
+    ends: plain("c-hull"),
+    chamfer: 1.5,
+  }),
+  { joints: BOX, tags: ["base", "vent"] },
+);
+one(
+  "outside",
+  "face",
+  "engine-mount-116",
+  cutBox(44, 116, 128, 12, middle("armour"), { top: whole("machine-top") }),
+  { joints: BOX, tags: ["ship", "support"] },
+);
+one(
+  "outside",
+  "face",
+  "fin-root-36",
+  cutBox(46, 36, 126, 12, middle("armour"), {
+    top: plain("c-face"),
+    taper: [0.7, 0.9],
+  }),
+  { joints: BOX, tags: ["ship", "support"] },
 );
 one(
   "outside",

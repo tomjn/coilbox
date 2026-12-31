@@ -5,10 +5,13 @@
 
 import { INDOOR_PIECES } from "@/lego/indoorPieces";
 
-export type PieceKind = "wall" | "deck" | "hull";
+/** A rampart is the outside of solid that faces land. */
+export type PieceKind = "wall" | "deck" | "hull" | "rampart";
 
 /** What the names of the pieces of each kind of edge start with. */
-export const FAMILY = { wall: "wall", deck: "edge", hull: "hull" } as const;
+export const FAMILY = {
+  ...{ wall: "wall", deck: "edge", hull: "hull", rampart: "rampart" },
+} as const;
 
 type Mix = Record<PieceKind, readonly string[]> & {
   /** On slanted edges, which have fewer bays. */
@@ -28,6 +31,7 @@ const MIXES = {
     ],
     slantedDeck: ["machine", "rail", "window", "machine", "low"],
     hull: ["rib", "plain", "plain", "light"],
+    rampart: ["buttress", "plate", "vent", "buttress", "plain", "light"],
   },
   flagship: {
     wall: [
@@ -37,6 +41,7 @@ const MIXES = {
     deck: ["rail", "barrier", "rail", "low"],
     slantedDeck: ["rail", "low"],
     hull: ["rib", "plain", "rib", "light"],
+    rampart: ["buttress", "light", "plain", "buttress", "plate", "light"],
   },
   research: {
     wall: ["plain-a", "light", "screen", "light", "vent", "plain-b", "conduit"],
@@ -46,6 +51,7 @@ const MIXES = {
     ],
     slantedDeck: ["window", "machine", "window", "rail"],
     hull: ["rib", "plain", "light", "plain"],
+    rampart: ["buttress", "vent", "light", "plain", "buttress", "vent"],
   },
 } satisfies Record<string, Mix>;
 
@@ -87,7 +93,9 @@ export function bayPiece(
   bay: string,
 ): string {
   const family = FAMILY[kind];
-  const plain = { wall: "plain-a", deck: "rail", hull: "plain" }[kind];
+  const plain = {
+    ...{ wall: "plain-a", deck: "rail", hull: "plain", rampart: "plain" },
+  }[kind];
   const wanted = slanted
     ? [bay, bay.replace(/-[ab]$/, ""), plain.replace(/-a$/, "")]
     : [bay, plain];
@@ -115,9 +123,13 @@ export function mixFor(
   use: string | undefined,
 ): readonly string[] {
   const own: Mix = MIXES[style as keyof typeof MIXES] ?? MIXES.military;
-  const ofUse = kind === "hull" ? undefined : USES[use as RoomUse]?.[kind];
+  const ofUse =
+    kind === "hull" || kind === "rampart"
+      ? undefined
+      : USES[use as RoomUse]?.[kind];
   if (!slanted) return ofUse ?? own[kind];
   if (kind === "wall") return ["plain", "light"];
   if (kind === "hull") return ["plain"];
+  if (kind === "rampart") return ["buttress", "plain", "vent"];
   return ofUse?.filter((bay) => NAMES.has(`edge-d-${bay}`)) ?? own.slantedDeck;
 }

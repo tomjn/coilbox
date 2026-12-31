@@ -1006,14 +1006,14 @@
         {
           "part": "deck-kerb-in90-32",
           "at": [3.5, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         {
           "part": "deck-kerb-in90-32",
           "at": [16.5, -23, -3.5],
           "turn": [0, -90, 0],
           "mirror": true,
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         {
           "part": "bollard-24",
@@ -1024,6 +1024,23 @@
           "part": "lens-6-energy",
           "at": [-11.3137, 24.6, -11.3137],
           "hide": ["-y"]
+        },
+        {
+          "part": "deck-girder-in90-32",
+          "at": [3, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "deck-girder-in90-32",
+          "at": [20, -74.5, -3],
+          "turn": [0, -90, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "deck-strut-100",
+          "at": [-29.7369, -70, -29.7369],
+          "turn": [0, 45, 0]
         }
       ]
     },
@@ -1038,14 +1055,14 @@
         {
           "part": "deck-kerb-in90-d32",
           "at": [-3.1274, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         {
           "part": "deck-kerb-in90-d32",
           "at": [16.5, -23, 3.1274],
           "turn": [0, -90, 0],
           "mirror": true,
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         {
           "part": "bollard-24",
@@ -1056,6 +1073,23 @@
           "part": "lens-6-energy",
           "at": [-11.3137, 24.6, -11.3137],
           "hide": ["-y"]
+        },
+        {
+          "part": "deck-girder-in90-d32",
+          "at": [-3.6274, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "deck-girder-in90-d32",
+          "at": [20, -74.5, 3.6274],
+          "turn": [0, -90, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "deck-strut-100",
+          "at": [-29.7369, -70, -29.7369],
+          "turn": [0, 45, 0]
         }
       ]
     },
@@ -1070,20 +1104,37 @@
         {
           "part": "deck-kerb-in45-32",
           "at": [-7.9228, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         {
           "part": "deck-kerb-in45-d32",
           "at": [21.9558, -23, -1.3787],
           "turn": [0, -45, 0],
           "mirror": true,
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         { "part": "bollard-24", "at": [-6.1229, 12, -14.7821], "hide": ["-y"] },
         {
           "part": "lens-6-energy",
           "at": [-6.1229, 24.6, -14.7821],
           "hide": ["-y"]
+        },
+        {
+          "part": "deck-girder-in45-32",
+          "at": [-8.1299, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "deck-girder-in45-d32",
+          "at": [24.5771, -74.5, -3.7071],
+          "turn": [0, -45, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "deck-strut-100",
+          "at": [-11.1411, -70, -26.8972],
+          "turn": [0, 22.5, 0]
         }
       ]
     },
@@ -1098,20 +1149,37 @@
         {
           "part": "deck-kerb-in45-d32",
           "at": [-14.5502, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         {
           "part": "deck-kerb-in45-32",
           "at": [17.2696, -23, -6.065],
           "turn": [0, -45, 0],
           "mirror": true,
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         { "part": "bollard-24", "at": [-6.1229, 12, -14.7821], "hide": ["-y"] },
         {
           "part": "lens-6-energy",
           "at": [-6.1229, 24.6, -14.7821],
           "hide": ["-y"]
+        },
+        {
+          "part": "deck-girder-in45-d32",
+          "at": [-14.7573, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "deck-girder-in45-32",
+          "at": [19.8909, -74.5, -8.3934],
+          "turn": [0, -45, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "deck-strut-100",
+          "at": [-11.1411, -70, -26.8972],
+          "turn": [0, 22.5, 0]
         }
       ]
     },
@@ -1149,14 +1217,24 @@
         {
           "part": "lamp-cap-18",
           "at": [9.8995, 48.5, -9.8995],
-          "turn": [0, 45, 0],
-          "hide": ["-y"]
+          "turn": [0, 45, 0]
         },
         {
-          "part": "deck-leg-293",
-          "at": [24.0416, -143.5, -24.0416],
-          "turn": [0, 45, 0],
-          "hide": ["-y"]
+          "part": "deck-girder-out90-32",
+          "at": [-17, -74.5, -17],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "deck-girder-out90-32",
+          "at": [-17, -74.5, -17],
+          "turn": [0, 90, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "deck-foot-112",
+          "at": [24.0416, -53, -24.0416],
+          "turn": [0, 45, 0]
         }
       ]
     },
@@ -1170,14 +1248,14 @@
         {
           "part": "deck-kerb-out90-d32",
           "at": [-19.6274, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         {
           "part": "deck-kerb-out90-d32",
           "at": [-16.5, -23, -19.6274],
           "turn": [0, 90, 0],
           "mirror": true,
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         {
           "part": "tower-46",
@@ -1194,14 +1272,24 @@
         {
           "part": "lamp-cap-18",
           "at": [9.8995, 48.5, -9.8995],
-          "turn": [0, 45, 0],
-          "hide": ["-y"]
+          "turn": [0, 45, 0]
         },
         {
-          "part": "deck-leg-293",
-          "at": [24.0416, -143.5, -24.0416],
-          "turn": [0, 45, 0],
-          "hide": ["-y"]
+          "part": "deck-girder-out90-d32",
+          "at": [-23.6274, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "deck-girder-out90-d32",
+          "at": [-20, -74.5, -23.6274],
+          "turn": [0, 90, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "deck-foot-112",
+          "at": [24.0416, -53, -24.0416],
+          "turn": [0, 45, 0]
         }
       ]
     },
@@ -1215,14 +1303,14 @@
         {
           "part": "deck-kerb-out45-32",
           "at": [-14.7574, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         {
           "part": "deck-kerb-out45-d32",
           "at": [3.454, -23, -26.7886],
           "turn": [0, 45, 0],
           "mirror": true,
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         {
           "part": "tower-46",
@@ -1239,14 +1327,24 @@
         {
           "part": "lamp-cap-18",
           "at": [5.3576, 48.5, -12.9343],
-          "turn": [0, 22.5, 0],
-          "hide": ["-y"]
+          "turn": [0, 22.5, 0]
         },
         {
-          "part": "deck-leg-293",
-          "at": [13.0112, -143.5, -31.4119],
-          "turn": [0, 22.5, 0],
-          "hide": ["-y"]
+          "part": "deck-girder-out45-32",
+          "at": [-16.4143, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "deck-girder-out45-d32",
+          "at": [2.1507, -74.5, -30.435],
+          "turn": [0, 45, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "deck-foot-112",
+          "at": [13.0113, -53, -31.4119],
+          "turn": [0, 22.5, 0]
         }
       ]
     },
@@ -1260,14 +1358,14 @@
         {
           "part": "deck-kerb-out45-d32",
           "at": [-21.3848, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         {
           "part": "deck-kerb-out45-32",
           "at": [-1.2322, -23, -22.1023],
           "turn": [0, 45, 0],
           "mirror": true,
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         {
           "part": "tower-46",
@@ -1284,14 +1382,24 @@
         {
           "part": "lamp-cap-18",
           "at": [5.3576, 48.5, -12.9343],
-          "turn": [0, 22.5, 0],
-          "hide": ["-y"]
+          "turn": [0, 22.5, 0]
         },
         {
-          "part": "deck-leg-293",
-          "at": [13.0112, -143.5, -31.4119],
-          "turn": [0, 22.5, 0],
-          "hide": ["-y"]
+          "part": "deck-girder-out45-d32",
+          "at": [-23.0417, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "deck-girder-out45-32",
+          "at": [-2.5355, -74.5, -25.7487],
+          "turn": [0, 45, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "deck-foot-112",
+          "at": [13.0113, -53, -31.4119],
+          "turn": [0, 22.5, 0]
         }
       ]
     },
@@ -1312,9 +1420,10 @@
       "tags": ["end"],
       "forward": 8,
       "parts": [
-        { "part": "deck-post-62", "at": [0, -22, -17.5], "hide": ["-y"] },
+        { "part": "deck-post-62", "at": [0, -22, -17.5] },
         { "part": "bollard-24", "at": [0, 21, -14], "hide": ["-y"] },
-        { "part": "lens-6-energy", "at": [0, 33.6, -14], "hide": ["-y"] }
+        { "part": "lens-6-energy", "at": [0, 33.6, -14], "hide": ["-y"] },
+        { "part": "deck-post-50", "at": [0, -77, -20] }
       ]
     },
     {
@@ -1339,7 +1448,7 @@
         {
           "part": "deck-kerb-64",
           "at": [32, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         { "part": "rail-post-18", "at": [0, 15, -12], "hide": ["-y"] },
         { "part": "rail-post-18", "at": [32, 15, -12], "hide": ["-y"] },
@@ -1357,6 +1466,24 @@
           "part": "light-strip-56-energy",
           "at": [32, 6.5, -24],
           "hide": ["-y"]
+        },
+        {
+          "part": "deck-girder-64",
+          "at": [32, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        { "part": "deck-strut-100", "at": [32, -70, -26.9] },
+        {
+          "part": "light-strip-16-main",
+          "at": [12, -68, -27.5],
+          "turn": [-90, 0, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "light-strip-16-main",
+          "at": [52, -68, -27.5],
+          "turn": [-90, 0, 0],
+          "hide": ["-y"]
         }
       ]
     },
@@ -1371,10 +1498,21 @@
         {
           "part": "deck-kerb-64",
           "at": [32, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         { "part": "deck-bench-60", "at": [32, 9.5, -13], "hide": ["-y"] },
-        { "part": "light-strip-56-main", "at": [32, 6.5, 0.5], "hide": ["-y"] }
+        { "part": "light-strip-56-main", "at": [32, 6.5, 0.5], "hide": ["-y"] },
+        {
+          "part": "deck-girder-64",
+          "at": [32, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "light-strip-32-main",
+          "at": [32, -68, -27.5],
+          "turn": [-90, 0, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -1388,13 +1526,19 @@
         {
           "part": "deck-kerb-64",
           "at": [32, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         { "part": "machine-54x52", "at": [32, 32, -18], "hide": ["-y"] },
-        { "part": "block-60x8x42-hull", "at": [32, 10, -19], "hide": ["-y"] },
+        { "part": "block-60x8x42-hull", "at": [32, 10, -19] },
         { "part": "grille-box-22", "at": [24, 61, -22], "hide": ["-y"] },
         { "part": "armour-keel-60", "at": [32, 0, -44] },
-        { "part": "pipe-stub-34", "at": [59, 23, -6], "hide": ["-y"] }
+        { "part": "pipe-stub-34", "at": [59, 23, -6], "hide": ["-y"] },
+        {
+          "part": "deck-girder-64",
+          "at": [32, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        { "part": "deck-strut-100", "at": [32, -70, -26.9] }
       ]
     },
     {
@@ -1408,7 +1552,7 @@
         {
           "part": "deck-kerb-64",
           "at": [32, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         { "part": "window-post-50", "at": [0, 31, -12], "hide": ["-y"] },
         {
@@ -1416,7 +1560,15 @@
           "at": [32, 31.3849, -12.3988],
           "turn": [-13, 0, 0]
         },
-        { "part": "block-60x4x12-hull", "at": [32, 8, -10], "hide": ["-y"] }
+        { "part": "block-60x4x12-hull", "at": [32, 8, -10], "hide": ["-y"] },
+        {
+          "part": "deck-girder-64",
+          "at": [32, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        { "part": "pipe-12x32", "at": [32, -68, -33.5], "hide": ["-x", "+x"] },
+        { "part": "block-16x16x8-hull", "at": [8, -68, -31], "hide": ["+z"] },
+        { "part": "block-16x16x8-hull", "at": [56, -68, -31], "hide": ["+z"] }
       ]
     },
     {
@@ -1430,7 +1582,7 @@
         {
           "part": "deck-kerb-64",
           "at": [32, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         { "part": "console-desk-44", "at": [32, 14, -10], "hide": ["-y"] },
         {
@@ -1438,7 +1590,18 @@
           "at": [32, 31.7815, -21.0791],
           "turn": [-12, 0, 0]
         },
-        { "part": "block-60x3x26-hull", "at": [32, 7.5, -14], "hide": ["-y"] }
+        { "part": "block-60x3x26-hull", "at": [32, 7.5, -14], "hide": ["-y"] },
+        {
+          "part": "deck-girder-64",
+          "at": [32, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "light-strip-32-main",
+          "at": [32, -68, -27.5],
+          "turn": [-90, 0, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -1452,7 +1615,7 @@
         {
           "part": "deck-kerb-64",
           "at": [32, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         { "part": "mast-66", "at": [32, 39, -14], "hide": ["-y"] },
         {
@@ -1465,7 +1628,13 @@
           "part": "rod-64-trim",
           "at": [32, 17.8759, -12],
           "hide": ["-x", "+x"]
-        }
+        },
+        {
+          "part": "deck-girder-64",
+          "at": [32, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        { "part": "deck-strut-100", "at": [32, -70, -26.9] }
       ]
     },
     {
@@ -1479,13 +1648,21 @@
         {
           "part": "deck-kerb-64",
           "at": [32, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         { "part": "block-60x6x24-hull", "at": [32, 9, -14], "hide": ["-y"] },
         { "part": "tank-domed-39", "at": [18, 31.5, -14], "hide": ["-y"] },
         { "part": "tank-domed-39", "at": [46, 31.5, -14], "hide": ["-y"] },
         { "part": "decagon-collar-21x5-trim", "at": [18, 50.5, -14] },
-        { "part": "decagon-collar-21x5-trim", "at": [46, 50.5, -14] }
+        { "part": "decagon-collar-21x5-trim", "at": [46, 50.5, -14] },
+        {
+          "part": "deck-girder-64",
+          "at": [32, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        { "part": "pipe-12x32", "at": [32, -68, -33.5], "hide": ["-x", "+x"] },
+        { "part": "block-16x16x8-hull", "at": [8, -68, -31], "hide": ["+z"] },
+        { "part": "block-16x16x8-hull", "at": [56, -68, -31], "hide": ["+z"] }
       ]
     },
     {
@@ -1499,7 +1676,7 @@
         {
           "part": "deck-kerb-64",
           "at": [32, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         { "part": "pipe-10x64", "at": [32, 13, -18], "hide": ["-x", "+x"] },
         { "part": "pipe-7x64", "at": [32, 22, -9], "hide": ["-x", "+x"] },
@@ -1515,7 +1692,15 @@
           "at": [48, 17, -13],
           "turn": [0, 90, 0],
           "hide": ["-y"]
-        }
+        },
+        {
+          "part": "deck-girder-64",
+          "at": [32, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        { "part": "pipe-12x32", "at": [32, -68, -33.5], "hide": ["-x", "+x"] },
+        { "part": "block-16x16x8-hull", "at": [8, -68, -31], "hide": ["+z"] },
+        { "part": "block-16x16x8-hull", "at": [56, -68, -31], "hide": ["+z"] }
       ]
     },
     {
@@ -1529,7 +1714,7 @@
         {
           "part": "deck-kerb-64",
           "at": [32, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         { "part": "crate-24", "at": [16, 18, -14], "hide": ["-y"] },
         {
@@ -1538,12 +1723,13 @@
           "turn": [0, 12, 0],
           "hide": ["-y"]
         },
+        { "part": "crate-20", "at": [17, 40, -15], "turn": [0, -8, 0] },
         {
-          "part": "crate-20",
-          "at": [17, 40, -15],
-          "turn": [0, -8, 0],
-          "hide": ["-y"]
-        }
+          "part": "deck-girder-64",
+          "at": [32, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        { "part": "deck-strut-100", "at": [32, -70, -26.9] }
       ]
     },
     {
@@ -1560,12 +1746,23 @@
         {
           "part": "deck-kerb-64",
           "at": [32, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         { "part": "rail-post-34", "at": [0, 23, -12], "hide": ["-y"] },
         {
           "part": "light-strip-56-energy",
           "at": [32, 6.5, -12],
+          "hide": ["-y"]
+        },
+        {
+          "part": "deck-girder-64",
+          "at": [32, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "light-strip-32-main",
+          "at": [32, -68, -27.5],
+          "turn": [-90, 0, 0],
           "hide": ["-y"]
         }
       ]
@@ -1581,12 +1778,17 @@
         {
           "part": "deck-kerb-32",
           "at": [16, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         { "part": "rail-post-18", "at": [3, 15, -12], "hide": ["-y"] },
         { "part": "rail-post-18", "at": [29, 15, -12], "hide": ["-y"] },
         { "part": "rod-32-trim", "at": [16, 20.8759, -12] },
-        { "part": "rod-32-accent", "at": [16, 13.895, -12] }
+        { "part": "rod-32-accent", "at": [16, 13.895, -12] },
+        {
+          "part": "deck-girder-32",
+          "at": [16, -74.5, -20],
+          "hide": ["-x", "+x"]
+        }
       ]
     },
     {
@@ -1600,7 +1802,7 @@
         {
           "part": "deck-kerb-d64",
           "at": [45.2549, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         { "part": "rail-post-18", "at": [0, 15, -12], "hide": ["-y"] },
         { "part": "rail-post-18", "at": [45.2548, 15, -12], "hide": ["-y"] },
@@ -1613,6 +1815,24 @@
           "part": "rod-d64-accent",
           "at": [45.2549, 13.895, -12],
           "hide": ["-x", "+x"]
+        },
+        {
+          "part": "deck-girder-d64",
+          "at": [45.2549, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        { "part": "deck-strut-100", "at": [45.2548, -70, -26.9] },
+        {
+          "part": "light-strip-16-main",
+          "at": [20, -68, -27.5],
+          "turn": [-90, 0, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "light-strip-16-main",
+          "at": [70.5, -68, -27.5],
+          "turn": [-90, 0, 0],
+          "hide": ["-y"]
         }
       ]
     },
@@ -1627,12 +1847,23 @@
         {
           "part": "deck-kerb-d64",
           "at": [45.2549, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         { "part": "deck-bench-84", "at": [45.2548, 9.5, -13], "hide": ["-y"] },
         {
           "part": "light-strip-80-main",
           "at": [45.2548, 6.5, 0.5],
+          "hide": ["-y"]
+        },
+        {
+          "part": "deck-girder-d64",
+          "at": [45.2549, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "light-strip-32-main",
+          "at": [45.2548, -68, -27.5],
+          "turn": [-90, 0, 0],
           "hide": ["-y"]
         }
       ]
@@ -1648,15 +1879,17 @@
         {
           "part": "deck-kerb-d64",
           "at": [45.2549, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         { "part": "machine-70x46", "at": [45.2548, 29, -18], "hide": ["-y"] },
+        { "part": "block-80x8x42-hull", "at": [45.2548, 10, -19] },
+        { "part": "pipe-stub-39", "at": [8, 25.5, -8], "hide": ["-y"] },
         {
-          "part": "block-80x8x42-hull",
-          "at": [45.2548, 10, -19],
-          "hide": ["-y"]
+          "part": "deck-girder-d64",
+          "at": [45.2549, -74.5, -20],
+          "hide": ["-x", "+x"]
         },
-        { "part": "pipe-stub-39", "at": [8, 25.5, -8], "hide": ["-y"] }
+        { "part": "deck-strut-100", "at": [45.2548, -70, -26.9] }
       ]
     },
     {
@@ -1670,7 +1903,7 @@
         {
           "part": "deck-kerb-d64",
           "at": [45.2549, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         { "part": "window-post-50", "at": [0, 31, -12], "hide": ["-y"] },
         { "part": "window-post-50", "at": [45.2548, 31, -12], "hide": ["-y"] },
@@ -1688,6 +1921,26 @@
           "part": "block-84x4x12-hull",
           "at": [45.2548, 8, -10],
           "hide": ["-y"]
+        },
+        {
+          "part": "deck-girder-d64",
+          "at": [45.2549, -74.5, -20],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "pipe-12x64",
+          "at": [45.2548, -68, -33.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "block-16x16x8-hull",
+          "at": [5.254800000000003, -68, -31],
+          "hide": ["+z"]
+        },
+        {
+          "part": "block-16x16x8-hull",
+          "at": [85.2548, -68, -31],
+          "hide": ["+z"]
         }
       ]
     },
@@ -1702,12 +1955,17 @@
         {
           "part": "deck-kerb-d32",
           "at": [22.6274, -23, -16.5],
-          "hide": ["-x", "+x", "-y"]
+          "hide": ["-x", "+x"]
         },
         { "part": "rail-post-18", "at": [9.6274, 15, -12], "hide": ["-y"] },
         { "part": "rail-post-18", "at": [35.6274, 15, -12], "hide": ["-y"] },
         { "part": "rod-32-trim", "at": [22.6274, 20.8759, -12] },
-        { "part": "rod-32-accent", "at": [22.6274, 13.895, -12] }
+        { "part": "rod-32-accent", "at": [22.6274, 13.895, -12] },
+        {
+          "part": "deck-girder-d32",
+          "at": [22.6274, -74.5, -20],
+          "hide": ["-x", "+x"]
+        }
       ]
     },
     {
@@ -1888,13 +2146,9 @@
           "at": [-21.5, -8, -21.5],
           "turn": [0, 90, 0],
           "mirror": true,
-          "hide": ["-x", "+x"]
+          "hide": ["+x"]
         },
-        {
-          "part": "octagon-pillar-24x21",
-          "at": [-0.7071, 50.5, 0.7071],
-          "hide": ["-y"]
-        }
+        { "part": "octagon-pillar-24x21", "at": [-0.7071, 50.5, 0.7071] }
       ]
     },
     {
@@ -1929,11 +2183,7 @@
           "mirror": true,
           "hide": ["-x", "+x"]
         },
-        {
-          "part": "octagon-pillar-24x21",
-          "at": [-0.7071, 50.5, 0.7071],
-          "hide": ["-y"]
-        }
+        { "part": "octagon-pillar-24x21", "at": [-0.7071, 50.5, 0.7071] }
       ]
     },
     {
@@ -2018,9 +2268,7 @@
       "label": "Hull side post",
       "category": "Hull",
       "tags": ["end"],
-      "parts": [
-        { "part": "hull-post-134", "at": [0, -7, -15.5], "hide": ["-y"] }
-      ]
+      "parts": [{ "part": "hull-post-134", "at": [0, -7, -15.5] }]
     },
     {
       "name": "hull-end-o",
@@ -2190,6 +2438,755 @@
           "part": "hull-side-d32",
           "at": [22.6274, -8, -27.5],
           "hide": ["-x", "+x"]
+        }
+      ]
+    },
+    {
+      "name": "rampart-corner-in-o90",
+      "label": "Outer armour corner, inward, 90",
+      "category": "Hull",
+      "tags": [],
+      "parts": [
+        {
+          "part": "hull-rim-in90-32",
+          "at": [-10.5, 51.5, 2],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "hull-rim-in90-32",
+          "at": [-2, 51.5, 10.5],
+          "turn": [0, -90, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-side-in90-32",
+          "at": [-9.5, 35.5, -5.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-in90-32",
+          "at": [-7, -4.5, -8],
+          "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "rampart-side-in90-32",
+          "at": [5.5, 35.5, 9.5],
+          "turn": [0, -90, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-in90-32",
+          "at": [8, -4.5, 7],
+          "turn": [0, -90, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "rampart-buttress-80",
+          "at": [12.6967, 20, -12.6967],
+          "turn": [0, -45, 0],
+          "hide": ["-y"]
+        }
+      ]
+    },
+    {
+      "name": "rampart-corner-in-d90",
+      "label": "Outer armour corner, inward, slanted, 90",
+      "category": "Hull",
+      "tags": [],
+      "parts": [
+        {
+          "part": "hull-rim-in90-d32",
+          "at": [-17.1274, 51.5, 2],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "hull-rim-in90-d32",
+          "at": [-2, 51.5, 17.1274],
+          "turn": [0, -90, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-side-in90-d32",
+          "at": [-16.1274, 35.5, -5.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-in90-d32",
+          "at": [-13.6274, -4.5, -8],
+          "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "rampart-side-in90-d32",
+          "at": [5.5, 35.5, 16.1274],
+          "turn": [0, -90, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-in90-d32",
+          "at": [8, -4.5, 13.6274],
+          "turn": [0, -90, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "rampart-buttress-80",
+          "at": [12.6967, 20, -12.6967],
+          "turn": [0, -45, 0],
+          "hide": ["-y"]
+        }
+      ]
+    },
+    {
+      "name": "rampart-corner-in-od45",
+      "label": "Outer armour corner, inward, straight to slanted",
+      "category": "Hull",
+      "tags": [],
+      "parts": [
+        {
+          "part": "hull-rim-in45-32",
+          "at": [-13.7218, 51.5, 2],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "hull-rim-in45-d32",
+          "at": [12.9749, 51.5, 15.8033],
+          "turn": [0, -45, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-side-in45-32",
+          "at": [-13.3076, 35.5, -5.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-in45-32",
+          "at": [-12.2721, -4.5, -8],
+          "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "rampart-side-in45-d32",
+          "at": [17.9853, 35.5, 10.2071],
+          "turn": [0, -45, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-in45-d32",
+          "at": [19.0208, -4.5, 7.7071],
+          "turn": [0, -45, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "rampart-buttress-80",
+          "at": [4.5857, 20, -11.0709],
+          "turn": [0, -22.5, 0],
+          "hide": ["-y"]
+        }
+      ]
+    },
+    {
+      "name": "rampart-corner-in-do45",
+      "label": "Outer armour corner, inward, slanted to straight",
+      "category": "Hull",
+      "tags": [],
+      "parts": [
+        {
+          "part": "hull-rim-in45-d32",
+          "at": [-20.3492, 51.5, 2],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "hull-rim-in45-32",
+          "at": [8.2886, 51.5, 11.117],
+          "turn": [0, -45, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-side-in45-d32",
+          "at": [-19.935, 35.5, -5.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-in45-d32",
+          "at": [-18.8995, -4.5, -8],
+          "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "rampart-side-in45-32",
+          "at": [13.299, 35.5, 5.5208],
+          "turn": [0, -45, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-in45-32",
+          "at": [14.3345, -4.5, 3.0208],
+          "turn": [0, -45, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "rampart-buttress-80",
+          "at": [4.5857, 20, -11.0709],
+          "turn": [0, -22.5, 0],
+          "hide": ["-y"]
+        }
+      ]
+    },
+    {
+      "name": "rampart-corner-out-o90",
+      "label": "Outer armour corner, outward, 90",
+      "category": "Hull",
+      "along": -8,
+      "tags": [],
+      "open": true,
+      "parts": [
+        {
+          "part": "hull-rim-out90-32",
+          "at": [-8.5, 51.5, 2],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "hull-rim-out90-32",
+          "at": [2, 51.5, -8.5],
+          "turn": [0, 90, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-side-out90-32",
+          "at": [-15, 35.5, -5.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-out90-32",
+          "at": [-15, -4.5, -8],
+          "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "rampart-side-out90-32",
+          "at": [-5.5, 35.5, -15],
+          "turn": [0, 90, 0],
+          "mirror": true,
+          "hide": ["+x"]
+        },
+        {
+          "part": "rampart-foot-out90-32",
+          "at": [-8, -4.5, -15],
+          "turn": [0, 90, 0],
+          "mirror": true,
+          "hide": ["+x", "-y"]
+        },
+        { "part": "octagon-pillar-24x21", "at": [-0.7071, 50.5, 0.7071] }
+      ]
+    },
+    {
+      "name": "rampart-corner-out-d90",
+      "label": "Outer armour corner, outward, slanted, 90",
+      "category": "Hull",
+      "along": -11.3137,
+      "tags": [],
+      "open": true,
+      "parts": [
+        {
+          "part": "hull-rim-out90-d32",
+          "at": [-15.1274, 51.5, 2],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "hull-rim-out90-d32",
+          "at": [2, 51.5, -15.1274],
+          "turn": [0, 90, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-side-out90-d32",
+          "at": [-21.6274, 35.5, -5.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-out90-d32",
+          "at": [-21.6274, -4.5, -8],
+          "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "rampart-side-out90-d32",
+          "at": [-5.5, 35.5, -21.6274],
+          "turn": [0, 90, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-out90-d32",
+          "at": [-8, -4.5, -21.6274],
+          "turn": [0, 90, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y"]
+        },
+        { "part": "octagon-pillar-24x21", "at": [-0.7071, 50.5, 0.7071] }
+      ]
+    },
+    {
+      "name": "rampart-corner-out-od45",
+      "label": "Outer armour corner, outward, straight to slanted",
+      "category": "Hull",
+      "tags": [],
+      "open": true,
+      "parts": [
+        {
+          "part": "hull-rim-out45-32",
+          "at": [-12.8934, 51.5, 2],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "hull-rim-out45-d32",
+          "at": [15.2175, 51.5, -12.3891],
+          "turn": [0, 45, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-side-out45-32",
+          "at": [-15.5858, 35.5, -5.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-out45-32",
+          "at": [-15.5858, -4.5, -8],
+          "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "rampart-side-out45-d32",
+          "at": [11.818, 35.5, -19.5961],
+          "turn": [0, 45, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-out45-d32",
+          "at": [10.0503, -4.5, -21.3639],
+          "turn": [0, 45, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "octagon-pillar-24x21",
+          "at": [-0.3827, 50.5, 0.9239],
+          "hide": ["-y"]
+        }
+      ]
+    },
+    {
+      "name": "rampart-corner-out-do45",
+      "label": "Outer armour corner, outward, slanted to straight",
+      "category": "Hull",
+      "along": -11.3137,
+      "tags": [],
+      "open": true,
+      "parts": [
+        {
+          "part": "hull-rim-out45-d32",
+          "at": [-19.5208, 51.5, 2],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "hull-rim-out45-32",
+          "at": [10.5312, 51.5, -7.7028],
+          "turn": [0, 45, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-side-out45-d32",
+          "at": [-22.2132, 35.5, -5.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-out45-d32",
+          "at": [-22.2132, -4.5, -8],
+          "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "rampart-side-out45-32",
+          "at": [7.1317, 35.5, -14.9099],
+          "turn": [0, 45, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-out45-32",
+          "at": [5.364, -4.5, -16.6777],
+          "turn": [0, 45, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "octagon-pillar-24x21",
+          "at": [-0.3827, 50.5, 0.9239],
+          "hide": ["-y"]
+        }
+      ]
+    },
+    {
+      "name": "rampart-post",
+      "label": "Outer armour post",
+      "category": "Hull",
+      "tags": ["end"],
+      "parts": [
+        { "part": "rampart-post-92", "at": [0, 16, -4], "hide": ["-y"] }
+      ]
+    },
+    {
+      "name": "rampart-end-o",
+      "label": "Outer armour end at a deck, straight",
+      "category": "Hull",
+      "along": -16,
+      "tags": ["end"],
+      "open": true,
+      "parts": [
+        { "part": "hull-rim-out90-32", "at": [-8.5, 51.5, 2], "hide": ["-x"] },
+        {
+          "part": "rampart-side-out90-32",
+          "at": [-15, 35.5, -5.5],
+          "hide": ["-x"]
+        },
+        {
+          "part": "rampart-foot-out90-32",
+          "at": [-15, -4.5, -8],
+          "hide": ["-x", "-y"]
+        }
+      ]
+    },
+    {
+      "name": "rampart-end-d",
+      "label": "Outer armour end at a deck, slanted",
+      "category": "Hull",
+      "along": -22.6274,
+      "tags": ["end"],
+      "open": true,
+      "parts": [
+        {
+          "part": "hull-rim-out90-d32",
+          "at": [-15.1274, 51.5, 2],
+          "hide": ["-x"]
+        },
+        {
+          "part": "rampart-side-out90-d32",
+          "at": [-21.6274, 35.5, -5.5],
+          "hide": ["-x"]
+        },
+        {
+          "part": "rampart-foot-out90-d32",
+          "at": [-21.6274, -4.5, -8],
+          "hide": ["-x", "-y"]
+        }
+      ]
+    },
+    {
+      "name": "rampart-start-o",
+      "label": "Outer armour start at a deck, straight",
+      "category": "Hull",
+      "along": 16,
+      "tags": ["end"],
+      "open": true,
+      "parts": [
+        {
+          "part": "hull-rim-out90-32",
+          "at": [8.5, 51.5, 2],
+          "mirror": true,
+          "hide": ["-x"]
+        },
+        {
+          "part": "rampart-side-out90-32",
+          "at": [15, 35.5, -5.5],
+          "mirror": true,
+          "hide": ["-x"]
+        },
+        {
+          "part": "rampart-foot-out90-32",
+          "at": [15, -4.5, -8],
+          "mirror": true,
+          "hide": ["-x", "-y"]
+        }
+      ]
+    },
+    {
+      "name": "rampart-start-d",
+      "label": "Outer armour start at a deck, slanted",
+      "category": "Hull",
+      "along": 22.6274,
+      "tags": ["end"],
+      "open": true,
+      "parts": [
+        {
+          "part": "hull-rim-out90-d32",
+          "at": [15.1274, 51.5, 2],
+          "mirror": true,
+          "hide": ["-x"]
+        },
+        {
+          "part": "rampart-side-out90-d32",
+          "at": [21.6274, 35.5, -5.5],
+          "mirror": true,
+          "hide": ["-x"]
+        },
+        {
+          "part": "rampart-foot-out90-d32",
+          "at": [21.6274, -4.5, -8],
+          "mirror": true,
+          "hide": ["-x", "-y"]
+        }
+      ]
+    },
+    {
+      "name": "rampart-plain",
+      "label": "Outer armour, plain",
+      "category": "Hull",
+      "along": 32,
+      "tags": [],
+      "parts": [
+        { "part": "hull-rim-64", "at": [32, 51.5, 2], "hide": ["-x", "+x"] },
+        {
+          "part": "rampart-side-64",
+          "at": [32, 35.5, -5.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-64",
+          "at": [32, -4.5, -8],
+          "hide": ["-x", "+x", "-y"]
+        }
+      ]
+    },
+    {
+      "name": "rampart-buttress",
+      "label": "Outer armour, buttress",
+      "category": "Hull",
+      "along": 32,
+      "tags": ["pillar"],
+      "parts": [
+        { "part": "hull-rim-64", "at": [32, 51.5, 2], "hide": ["-x", "+x"] },
+        {
+          "part": "rampart-side-64",
+          "at": [32, 35.5, -5.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-64",
+          "at": [32, -4.5, -8],
+          "hide": ["-x", "+x", "-y"]
+        },
+        { "part": "rampart-buttress-80", "at": [32, 20, -10.5], "hide": ["-y"] }
+      ]
+    },
+    {
+      "name": "rampart-plate",
+      "label": "Outer armour, plate",
+      "category": "Hull",
+      "along": 32,
+      "tags": [],
+      "parts": [
+        { "part": "hull-rim-64", "at": [32, 51.5, 2], "hide": ["-x", "+x"] },
+        {
+          "part": "rampart-side-64",
+          "at": [32, 35.5, -5.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-64",
+          "at": [32, -4.5, -8],
+          "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "rampart-plate-44",
+          "at": [30, 32, -12.1562],
+          "turn": [8.8807, 0, 0]
+        }
+      ]
+    },
+    {
+      "name": "rampart-vent",
+      "label": "Outer armour, vent",
+      "category": "Hull",
+      "along": 32,
+      "tags": [],
+      "parts": [
+        { "part": "hull-rim-64", "at": [32, 51.5, 2], "hide": ["-x", "+x"] },
+        {
+          "part": "rampart-side-64",
+          "at": [32, 35.5, -5.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-64",
+          "at": [32, -4.5, -8],
+          "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "rampart-vent-52",
+          "at": [32, 32, -11.6562],
+          "turn": [8.8807, 0, 0]
+        }
+      ]
+    },
+    {
+      "name": "rampart-light",
+      "label": "Outer armour, lamp",
+      "category": "Hull",
+      "along": 32,
+      "tags": ["light"],
+      "parts": [
+        { "part": "hull-rim-64", "at": [32, 51.5, 2], "hide": ["-x", "+x"] },
+        {
+          "part": "rampart-side-64",
+          "at": [32, 35.5, -5.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-64",
+          "at": [32, -4.5, -8],
+          "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "light-strip-56-main",
+          "at": [32, 50, -9.6],
+          "turn": [-90, 0, 0],
+          "hide": ["-y"]
+        }
+      ]
+    },
+    {
+      "name": "rampart-half",
+      "label": "Outer armour, half bay",
+      "category": "Hull",
+      "along": 16,
+      "tags": [],
+      "parts": [
+        { "part": "hull-rim-32", "at": [16, 51.5, 2], "hide": ["-x", "+x"] },
+        {
+          "part": "rampart-side-32",
+          "at": [16, 35.5, -5.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-32",
+          "at": [16, -4.5, -8],
+          "hide": ["-x", "+x", "-y"]
+        }
+      ]
+    },
+    {
+      "name": "rampart-d-plain",
+      "label": "Slanted outer armour, plain",
+      "category": "Hull",
+      "along": 45.2548,
+      "tags": [],
+      "parts": [
+        {
+          "part": "hull-rim-d64",
+          "at": [45.2549, 51.5, 2],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-side-d64",
+          "at": [45.2549, 35.5, -5.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-d64",
+          "at": [45.2549, -4.5, -8],
+          "hide": ["-x", "+x", "-y"]
+        }
+      ]
+    },
+    {
+      "name": "rampart-d-buttress",
+      "label": "Slanted outer armour, buttress",
+      "category": "Hull",
+      "along": 45.2548,
+      "tags": ["pillar"],
+      "parts": [
+        {
+          "part": "hull-rim-d64",
+          "at": [45.2549, 51.5, 2],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-side-d64",
+          "at": [45.2549, 35.5, -5.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-d64",
+          "at": [45.2549, -4.5, -8],
+          "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "rampart-buttress-80",
+          "at": [45.2548, 20, -10.5],
+          "hide": ["-y"]
+        }
+      ]
+    },
+    {
+      "name": "rampart-d-vent",
+      "label": "Slanted outer armour, vent",
+      "category": "Hull",
+      "along": 45.2548,
+      "tags": [],
+      "parts": [
+        {
+          "part": "hull-rim-d64",
+          "at": [45.2549, 51.5, 2],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-side-d64",
+          "at": [45.2549, 35.5, -5.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-d64",
+          "at": [45.2549, -4.5, -8],
+          "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "rampart-vent-52",
+          "at": [45.2548, 32, -11.6562],
+          "turn": [8.8807, 0, 0]
+        }
+      ]
+    },
+    {
+      "name": "rampart-d-half",
+      "label": "Slanted outer armour, half bay",
+      "category": "Hull",
+      "along": 22.6274,
+      "tags": [],
+      "parts": [
+        {
+          "part": "hull-rim-d32",
+          "at": [22.6274, 51.5, 2],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-side-d32",
+          "at": [22.6274, 35.5, -5.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "rampart-foot-d32",
+          "at": [22.6274, -4.5, -8],
+          "hide": ["-x", "+x", "-y"]
         }
       ]
     },
@@ -3749,34 +4746,36 @@
       "label": "Main engine",
       "category": "Outside",
       "tags": ["flagship", "ship"],
+      "open": true,
       "effects": [
-        { "name": "plume", "at": [404, 0, 0], "size": [300, 84, 84] }
+        { "name": "plume", "at": [428, -54, 0], "size": [300, 84, 84] }
       ],
       "parts": [
-        { "part": "engine-nozzle-256", "at": [128, 0, 0] },
-        { "part": "engine-band-140", "at": [68, 0, 0] },
-        { "part": "engine-band-140", "at": [134, 0, 0] },
-        { "part": "engine-band-132-accent", "at": [213, 0, 0] },
+        { "part": "engine-nozzle-256", "at": [152, -54, 0] },
+        { "part": "engine-band-140", "at": [92, -54, 0] },
+        { "part": "engine-band-140", "at": [158, -54, 0] },
+        { "part": "engine-band-132-accent", "at": [237, -54, 0] },
         {
           "part": "engine-fin-160",
-          "at": [120, -56.5685, 56.5685],
+          "at": [144, -110.5685, 56.5685],
           "turn": [45, 0, 0]
         },
         {
           "part": "engine-fin-160",
-          "at": [120, -56.5685, -56.5685],
+          "at": [144, -110.5685, -56.5685],
           "turn": [135, 0, 0]
         },
         {
           "part": "engine-fin-160",
-          "at": [120, 56.5685, -56.5685],
+          "at": [144, 2.5685, -56.5685],
           "turn": [-135, 0, 0]
         },
         {
           "part": "engine-fin-160",
-          "at": [120, 56.5685, 56.5685],
+          "at": [144, 2.5685, 56.5685],
           "turn": [-45, 0, 0]
-        }
+        },
+        { "part": "engine-mount-116", "at": [60, -54, 0] }
       ]
     },
     {
@@ -3784,13 +4783,15 @@
       "label": "Hull fin, left",
       "category": "Outside",
       "tags": ["flagship", "ship"],
+      "open": true,
       "parts": [
-        { "part": "hull-fin-400", "at": [200, -5, -33.7559] },
+        { "part": "hull-fin-400", "at": [230, -37, -33.7559] },
         {
           "part": "hull-fin-inlay-220",
-          "at": [124, 6.5, -4.5657],
+          "at": [154, -25.5, -4.5657],
           "hide": ["-y"]
-        }
+        },
+        { "part": "fin-root-36", "at": [48, -38, 41] }
       ]
     },
     {
@@ -3798,20 +4799,22 @@
       "label": "Hull fin, right",
       "category": "Outside",
       "tags": ["flagship", "ship"],
+      "open": true,
       "parts": [
         {
           "part": "hull-fin-400",
-          "at": [200, -5, 33.7559],
+          "at": [230, -37, 33.7559],
           "turn": [-180, 0, -180],
           "mirror": true
         },
         {
           "part": "hull-fin-inlay-220",
-          "at": [124, 6.5, 4.5657],
+          "at": [154, -25.5, 4.5657],
           "turn": [-180, 0, -180],
           "mirror": true,
           "hide": ["-y"]
-        }
+        },
+        { "part": "fin-root-36", "at": [48, -38, -41] }
       ]
     },
     {
@@ -3855,39 +4858,41 @@
       "label": "Docking arm",
       "category": "Outside",
       "tags": ["ship"],
+      "open": true,
       "parts": [
-        { "part": "armour-beam-128", "at": [64, -9, 0], "hide": ["+x"] },
-        { "part": "armour-beam-128", "at": [192, -9, 0], "hide": ["-x", "+x"] },
-        { "part": "armour-beam-32", "at": [272, -9, 0], "hide": ["-x", "+x"] },
-        { "part": "pipe-7x128", "at": [64, 3, -7], "hide": ["+x"] },
-        { "part": "pipe-7x128", "at": [192, 3, -7], "hide": ["-x", "+x"] },
-        { "part": "pipe-7x32", "at": [272, 3, -7], "hide": ["-x", "+x"] },
-        { "part": "cable-4x128", "at": [64, 2, 6], "hide": ["+x"] },
-        { "part": "cable-4x128", "at": [192, 2, 6], "hide": ["-x", "+x"] },
-        { "part": "cable-4x32", "at": [272, 2, 6], "hide": ["-x", "+x"] },
-        { "part": "dock-pad-64", "at": [310, -9, 0] },
+        { "part": "armour-beam-128", "at": [104, -9, 0], "hide": ["+x"] },
+        { "part": "armour-beam-128", "at": [232, -9, 0], "hide": ["-x", "+x"] },
+        { "part": "armour-beam-32", "at": [312, -9, 0], "hide": ["-x", "+x"] },
+        { "part": "pipe-7x128", "at": [104, 3, -7], "hide": ["+x"] },
+        { "part": "pipe-7x128", "at": [232, 3, -7], "hide": ["-x", "+x"] },
+        { "part": "pipe-7x32", "at": [312, 3, -7], "hide": ["-x", "+x"] },
+        { "part": "cable-4x128", "at": [104, 2, 6], "hide": ["+x"] },
+        { "part": "cable-4x128", "at": [232, 2, 6], "hide": ["-x", "+x"] },
+        { "part": "cable-4x32", "at": [312, 2, 6], "hide": ["-x", "+x"] },
+        { "part": "dock-pad-64", "at": [350, -9, 0] },
         {
           "part": "block-30x34x10-trim",
-          "at": [60, -5, 0],
+          "at": [100, -5, 0],
           "turn": [0, 90, 0]
         },
         {
           "part": "block-30x34x10-trim",
-          "at": [120, -5, 0],
+          "at": [160, -5, 0],
           "turn": [0, 90, 0]
         },
         {
           "part": "block-30x34x10-trim",
-          "at": [180, -5, 0],
+          "at": [220, -5, 0],
           "turn": [0, 90, 0]
         },
         {
           "part": "block-30x34x10-trim",
-          "at": [240, -5, 0],
+          "at": [280, -5, 0],
           "turn": [0, 90, 0]
         },
-        { "part": "lens-6-amber", "at": [150, 12.6, 0], "hide": ["-y"] },
-        { "part": "lens-6-amber", "at": [270, 12.6, 0], "hide": ["-y"] }
+        { "part": "lens-6-amber", "at": [190, 12.6, 0], "hide": ["-y"] },
+        { "part": "lens-6-amber", "at": [310, 12.6, 0], "hide": ["-y"] },
+        { "part": "armour-keel-60", "at": [72, -46, 0], "turn": [0, 90, 0] }
       ]
     },
     {
