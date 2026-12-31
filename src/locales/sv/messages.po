@@ -49218,6 +49218,12 @@ msgstr "röd jätte"
 msgid "Red giant"
 msgstr "Röd jätte"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "red light"
+msgstr "rött ljus"
+
 #: src/mapconv/worlds.ts
 #, fuzzy
 msgid "red planet"

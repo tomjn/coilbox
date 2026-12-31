@@ -43,7 +43,7 @@ import {
   thinSolid,
 } from "./roomGrid";
 import { bayPiece, FAMILY, mixFor, type PieceKind } from "./roomMixes";
-import { isHall, isRoom, sameSide, signedArea } from "./roomShapes";
+import { isHall, isRoom, outlineOf, sameSide, signedArea } from "./roomShapes";
 
 /** The steps of a side of a shape that a bay is on. */
 export type BaySide = Pick<RunSide, "shape" | "from" | "on" | "at" | "steps">;
@@ -249,6 +249,30 @@ function sideOf(run: Run, { at, steps }: Slot, isBack: boolean) {
   return a ?? b;
 }
 
+/** Whether a light on a side of a room is red. In a dim base it is on sides that follow each other,
+ *  up to half of the way round. The rest of the room stays dark, so that a red unit is easy to
+ *  find in it. A hall has none. */
+function isRedSide(
+  shape: RoomShape | undefined,
+  { from, on }: BaySide,
+  chance: number,
+): boolean {
+  if (!shape || !isRoom(shape)) return false;
+  const { sides } = outlineOf(shape);
+  const longs = sides.map(
+    ({ start, end, dir }) => (end - start) * Math.hypot(dir.x, dir.z),
+  );
+  let left = longs.reduce((sum, long) => sum + long, 0) / 2;
+  const first = Math.floor(chance * sides.length);
+  for (let n = 0; n < sides.length; n++) {
+    const at = (first + n) % sides.length;
+    left -= longs[at];
+    if (left < 0) return false;
+    if (sameSide(sides[at], { from, on })) return true;
+  }
+  return false;
+}
+
 interface Base {
   rooms: Rooms;
   grid: RoomGrid;
@@ -382,9 +406,19 @@ function dressChain(
       const next = mix.at((first + count) % mix.length);
       last = next === last ? mix.at((first + count + 1) % mix.length) : next;
       if (isGone) return null;
+      const isRed =
+        rooms.style === "dim" &&
+        kind === "wall" &&
+        last?.endsWith("light") &&
+        side &&
+        isRedSide(shape, side, chance(`${looks.get(side.shape)} red`));
       // Something has to hold on a deck edge.
       const own = choice === "none" ? NO_BAY[kind] : choice;
-      return bayPiece(kind, run.slanted, own ?? last ?? mix[0]);
+      return bayPiece(
+        kind,
+        run.slanted,
+        own ?? (isRed ? "alarm" : last) ?? mix[0],
+      );
     });
 
     for (const [k, { slot, side }] of bays.entries()) {

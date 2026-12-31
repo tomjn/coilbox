@@ -15,6 +15,7 @@ const TEXTS: Record<string, MessageDescriptor> = {
   vent: msg({ message: "vent", context: "an indoor piece" }),
   screen: msg({ message: "screen", context: "an indoor piece" }),
   light: msg({ message: "light", context: "an indoor piece" }),
+  "red light": msg({ message: "red light", context: "an indoor piece" }),
   pipes: msg({ message: "pipes", context: "an indoor piece" }),
   locker: msg({ message: "locker", context: "an indoor piece" }),
   "Wall half bay": msg({

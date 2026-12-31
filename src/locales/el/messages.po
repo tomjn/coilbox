@@ -49218,6 +49218,12 @@ msgstr "κόκκινος γίγαντας"
 msgid "Red giant"
 msgstr "Κόκκινος γίγαντας"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "red light"
+msgstr "κόκκινο φως"
+
 #: src/mapconv/worlds.ts
 #, fuzzy
 msgid "red planet"

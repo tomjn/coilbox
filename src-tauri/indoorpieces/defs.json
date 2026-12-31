@@ -164,6 +164,39 @@
       "coilbox_piece": "1"
     }
   },
+  "cbi_wall_alarm": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall bay, red light",
+    "object": "cbi_wall_alarm.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      70,
+      57,
+      24.5
+    ],
+    "collisionvolumeoffsets": [
+      -3,
+      0,
+      -10.25
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
   "cbi_wall_conduit": {
     "upright": true,
     "reclaimable": false,
@@ -309,6 +342,39 @@
     "damage": 1000000,
     "description": "Slanted wall bay, light",
     "object": "cbi_wall_d_light.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      96.5098,
+      57,
+      24.5
+    ],
+    "collisionvolumeoffsets": [
+      -2.9999,
+      0,
+      -10.25
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_d_alarm": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Slanted wall bay, red light",
+    "object": "cbi_wall_d_alarm.s3o",
     "blocking": false,
     "footprintx": 1,
     "footprintz": 1,

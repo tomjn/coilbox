@@ -39961,6 +39961,11 @@ msgstr ""
 msgid "Red giant"
 msgstr ""
 
+#: src/mapconv/indoorNames.ts
+msgctxt "an indoor piece"
+msgid "red light"
+msgstr ""
+
 #: src/mapconv/worlds.ts
 msgid "red planet"
 msgstr ""

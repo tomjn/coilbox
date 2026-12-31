@@ -755,6 +755,18 @@ for (const [id, word, panel] of LIGHTS) {
       }),
     });
 }
+// The lit front of the red light bays of a dim base.
+for (const long of [40, 64])
+  add({
+    id: `light-plate-${long}-red`,
+    name: `red light plate ${long}`,
+    category: "light",
+    colourway: "glow-red",
+    shape: "light-plate",
+    tags: ["lamp"],
+    joints: BOX,
+    args: box(long, 10, 3, along("strip-red")),
+  });
 add({
   id: "lamp-cap-18",
   category: "light",

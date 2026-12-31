@@ -159,6 +159,39 @@
       ]
     },
     {
+      "name": "wall-alarm",
+      "label": "Wall bay, red light",
+      "category": "Wall",
+      "along": 32,
+      "tags": ["lamp"],
+      "forward": 8,
+      "parts": [
+        {
+          "part": "wall-foot-64",
+          "at": [32, 4.5, 3.5],
+          "hide": ["-x", "+x", "-y", "-z"]
+        },
+        {
+          "part": "wall-rim-64",
+          "at": [32, 48.5, -2.75],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "wall-panel-plain-64",
+          "at": [32, 24.5, -5],
+          "hide": ["-x", "+x", "-y", "+y", "-z"]
+        },
+        { "part": "wall-pillar-31", "at": [0, 24.5, 1], "hide": ["-y", "+y"] },
+        { "part": "block-46x3x6-trim", "at": [35, 31.5, 0.5] },
+        { "part": "block-46x3x6-trim", "at": [35, 16.5, 0], "hide": ["-y"] },
+        {
+          "part": "light-plate-40-red",
+          "at": [35, 23.75, -1.5],
+          "hide": ["-z"]
+        }
+      ]
+    },
+    {
       "name": "wall-conduit",
       "label": "Wall bay, pipes",
       "category": "Wall",
@@ -302,6 +335,38 @@
         },
         { "part": "wall-pillar-31", "at": [0, 24.5, 1], "hide": ["-y", "+y"] },
         { "part": "block-70x3x6-trim", "at": [48, 31.5, 0.5] }
+      ]
+    },
+    {
+      "name": "wall-d-alarm",
+      "label": "Slanted wall bay, red light",
+      "category": "Wall",
+      "along": 45.2548,
+      "tags": ["lamp"],
+      "forward": 8,
+      "parts": [
+        {
+          "part": "wall-foot-d64",
+          "at": [45.2549, 4.5, 3.5],
+          "hide": ["-x", "+x", "-y", "-z"]
+        },
+        {
+          "part": "wall-rim-d64",
+          "at": [45.2549, 48.5, -2.75],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "wall-panel-plain-d64",
+          "at": [45.2549, 24.5, -5],
+          "hide": ["-x", "+x", "-y", "+y", "-z"]
+        },
+        { "part": "wall-pillar-31", "at": [0, 24.5, 1], "hide": ["-y", "+y"] },
+        { "part": "block-70x3x6-trim", "at": [48, 31.5, 0.5] },
+        {
+          "part": "light-plate-64-red",
+          "at": [48, 23.75, -1.5],
+          "hide": ["-z"]
+        }
       ]
     },
     {
