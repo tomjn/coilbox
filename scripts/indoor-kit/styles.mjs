@@ -51,7 +51,8 @@ export const STYLES = {
       rock: "#8a7a64",
     },
     scene: {
-      void: "depth",
+      void: "decks",
+      haze: "#2c373d",
       sun: ["#ffe2bd", 3.4],
       sunDir: [-0.7, 0.85, 0.45],
       hemi: ["#aebfd2", "#2b2520", 0.5],
@@ -82,7 +83,8 @@ export const STYLES = {
       deep: "#2b6272",
     },
     scene: {
-      void: "depth",
+      void: "haze",
+      haze: "#2d525d",
       sun: ["#eaf6ff", 2.0],
       sunDir: [-0.6, 0.9, 0.45],
       hemi: ["#cfe6f5", "#1c2a36", 0.5],
@@ -115,7 +117,8 @@ export const STYLES = {
       wet: true,
     },
     scene: {
-      void: "depth",
+      void: "haze",
+      haze: "#23222b",
       sun: ["#a9c0e6", 2.0],
       sunDir: [0.6, 0.8, 0.5],
       hemi: ["#6f80a0", "#1a1210", 0.7],
