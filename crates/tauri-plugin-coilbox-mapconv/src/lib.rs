@@ -1620,14 +1620,14 @@ fn prepare(
             heights,
         }));
     }
-    if let Some(rooms) = &rooms {
-        layers.push(Box::new(room_ground::Floors { rooms }));
-    }
     if let Some(placed) = patches.as_ref().filter(|placed| placed.has_art()) {
         layers.push(Box::new(patch_ground::Laid {
             placed,
             heights: known,
         }));
+    }
+    if let Some(rooms) = &rooms {
+        layers.push(Box::new(room_ground::Floors { rooms }));
     }
     let of_marks = vent_mark.as_ref().map(|marks| marks.folder.clone());
     let marked = vent_mark.map(|wanted| vent_mark::Marked::read(wanted, &opts, cwd, size));

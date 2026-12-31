@@ -253,6 +253,13 @@ fn the_name_goes_from_a_mapinfo_with_an_error_after_it() {
 fn laid_ground(
     change: impl FnOnce(&mut serde_json::Value, &mut serde_json::Value, &mut serde_json::Value),
 ) -> Option<RgbaImage> {
+    ground_with(change, None)
+}
+
+fn ground_with(
+    change: impl FnOnce(&mut serde_json::Value, &mut serde_json::Value, &mut serde_json::Value),
+    rooms: Option<&Rooms>,
+) -> Option<RgbaImage> {
     let dir = project();
     std::fs::create_dir_all(dir.join(".materials")).unwrap();
     let steel = RgbImage::from_pixel(8, 8, Rgb(STEEL));
@@ -286,7 +293,7 @@ fn laid_ground(
         tiles: None,
         patches: Some(&patches),
         materials: (!laid.is_empty()).then_some(&materials),
-        rooms: None,
+        rooms,
     };
     apply(&opts, None, over, &dir.join("maps"), &Cancel::default()).unwrap();
     named(&dir).map(|_| texture(&dir))
@@ -432,6 +439,26 @@ fn metal_painted_where_no_material_covers_the_map_shines() {
     })
     .unwrap();
     assert!(at(&made, 600, 100) && !at(&made, 100, 100));
+}
+
+#[test]
+fn a_floor_shines_the_same_with_metal_painted_on_it() {
+    // A floor in the northern quarter, and land in the south. The paint is on both.
+    let state: Vec<u8> = (0..16 * 16 * 4).map(|n| u8::from(n / 64 < 4)).collect();
+    let rooms = json!({
+        "folder": "", "across": 16, "down": 16, "floors": vec![0; state.len()],
+        "state": state, "height": 60, "drop": 20, "style": "military",
+    });
+    let rooms: Rooms = serde_json::from_value(rooms).unwrap();
+    let made = |order: &str| {
+        let change = |_: &mut _, _: &mut _, patches: &mut serde_json::Value| {
+            patches["strokes"]["order"] = json!([order]);
+        };
+        ground_with(change, Some(&rooms)).unwrap()
+    };
+    let (metal, sand) = (made("metal"), made("sand"));
+    assert_eq!(metal.get_pixel(150, 25), sand.get_pixel(150, 25));
+    assert_ne!(metal.get_pixel(150, 100), sand.get_pixel(150, 100));
 }
 
 #[test]

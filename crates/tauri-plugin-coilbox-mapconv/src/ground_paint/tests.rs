@@ -538,6 +538,16 @@ fn what_cannot_be_read_is_named() {
 
 /// The distribution of a map of level ground, 20 elmos high, that is 1024 elmos a side.
 fn detail(folder: &Path, tiled: &tile_ground::Placed, cover: bool, held: &Strokes) -> RgbaImage {
+    detail_with(folder, tiled, cover, held, None)
+}
+
+fn detail_with(
+    folder: &Path,
+    tiled: &tile_ground::Placed,
+    cover: bool,
+    held: &Strokes,
+    rooms: Option<&crate::room_ground::Rooms>,
+) -> RgbaImage {
     let map = splat::Heights {
         w: 129,
         h: 129,
@@ -558,9 +568,28 @@ fn detail(folder: &Path, tiled: &tile_ground::Placed, cover: bool, held: &Stroke
         materials: Some(&all),
         painted: Some(&painted),
         landforms: &[],
-        rooms: None,
+        rooms,
     };
     splat::distribution(&map, over).unwrap()
+}
+
+#[test]
+fn paint_on_a_floor_leaves_the_ground_detail_of_the_room() {
+    let folder = project();
+    let bare = tiles::placed(&folder, &[]);
+    // A floor in the west half, and land in the east.
+    let state: Vec<u8> = (0..16 * 16 * 4).map(|n| u8::from(n / 4 % 16 < 8)).collect();
+    let rooms = json!({
+        "folder": "", "across": 16, "down": 16, "floors": vec![0; state.len()],
+        "state": state, "height": 60, "drop": 20, "style": "military",
+    });
+    let rooms = serde_json::from_value(rooms).unwrap();
+    let all = || square(1, |_, _, _| 255);
+    let rock = painted(&folder, &["rock"], &[("0,0", all()), ("1,0", all())]);
+    let detail = |held: &Strokes| detail_with(&folder, &bare, true, held, Some(&rooms));
+    let (without, with) = (detail(&Strokes::default()), detail(&rock));
+    assert_eq!(with.get_pixel(30, 30), without.get_pixel(30, 30));
+    assert_ne!(with.get_pixel(90, 30), without.get_pixel(90, 30));
 }
 
 #[test]

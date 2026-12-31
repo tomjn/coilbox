@@ -3,8 +3,8 @@
 //!
 //! The page works out what each quarter of a square is, in `src/mapconv/roomGrid.ts`. Here only
 //! squares and edges are known, and no shapes. `heights.rs` puts the rooms on the heightmap after
-//! everything else that changes it. `below.rs` has what is under a drop. `floor.rs` is the layer of `ground_pass.rs` over the painted
-//! sea floor, so patches and paint lie on a floor. `scripts/indoor-kit/ground.js` is the picture
+//! everything else that changes it. `below.rs` has what is under a drop. `floor.rs` is the layer of `ground_pass.rs` over
+//! patches, paths and paint, as the 3D view has it. `scripts/indoor-kit/ground.js` is the picture
 //! that both follow. `textures.rs` makes relief, shine and glow of the same rule, which
 //! `picture.rs` has.
 
