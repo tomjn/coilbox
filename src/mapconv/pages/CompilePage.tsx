@@ -2853,12 +2853,17 @@ export default function CompilePage() {
     };
   }, [rooms, madePieces, textureInfo, roundSpots, sceneHandle, groundAt]);
   // What stands in a room is on the floor that the view shows there, and not on the land under it.
+  // A new one moves all of it, so it is the same until the rooms lie elsewhere.
+  const { grid, height, bottom, below } = pieceView ?? {};
   const standsAt = useMemo(
     () =>
-      groundAt && pieceView && roomsDressed
-        ? groundWithRooms(pieceView, groundAt)
+      groundAt && roomsDressed && grid && below && height !== undefined
+        ? groundWithRooms(
+            { grid, height, bottom: bottom ?? height, below },
+            groundAt,
+          )
         : groundAt,
-    [groundAt, pieceView, roomsDressed],
+    [groundAt, roomsDressed, grid, height, bottom, below],
   );
   // A field left blank keeps what the folder's mapinfo.lua already sets, and
   // a new file gets the writer's default.

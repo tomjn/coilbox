@@ -592,21 +592,27 @@ function useStandingLayer(
   const visibleRef = useRef(visible);
   visibleRef.current = visible;
   const [layer, setLayer] = useState<FeaturesLayer | null>(null);
-  useEffect(() => {
-    if (!stage || !ground || !set) return;
-    const built = createFeaturesLayer(
-      stage.handle,
+  const heights = useMemo(
+    () =>
       standOn
         ? { groundAt: standOn, worldWidth, worldHeight }
-        : {
+        : ground && {
             field: ground.field,
             minHeight: ground.min,
             maxHeight: ground.max,
             worldWidth,
             worldHeight,
           },
-      { posts },
-    );
+    [ground, standOn, worldWidth, worldHeight],
+  );
+  const heightsRef = useRef(heights);
+  heightsRef.current = heights;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the size is a trigger
+  useEffect(() => {
+    if (!stage || !ground || !set || !heightsRef.current) return;
+    const built = createFeaturesLayer(stage.handle, heightsRef.current, {
+      posts,
+    });
     built.root.visible = visibleRef.current;
     void built.draw(set);
     setLayer(built);
@@ -615,7 +621,11 @@ function useStandingLayer(
       setLayer(null);
       stage.handle.render();
     };
-  }, [stage, ground, set, posts, standOn, worldWidth, worldHeight]);
+  }, [stage, ground, set, posts, worldWidth, worldHeight]);
+  // Rooms that change move what stands in them, and nothing goes off the view for it.
+  useEffect(() => {
+    if (heights) layer?.stand(heights);
+  }, [layer, heights]);
   useEffect(() => {
     layer?.setVisible(visible);
   }, [layer, visible]);
@@ -1370,12 +1380,6 @@ vMapUv = ( mapTransform * vec3( vGround.xy, 1 ) ).xy;
                 "#include <begin_vertex>",
                 `#include <begin_vertex>
 if ( fineGrid > 0.5 ) transformed.xz = vec2( vGround.x - 0.5, 0.5 - vGround.y ) * planeSize;`,
-              )
-              .replace(
-                "#include <displacementmap_vertex>",
-                `#ifdef USE_DISPLACEMENTMAP
-transformed.y += texture2D( displacementMap, vGround.xy * reliefUv.xy + reliefUv.zw ).x * displacementScale + displacementBias;
-#endif`,
               );
             // The coarse grid goes on under the fine one for a pixel, or its smoothed edge
             // would let what is behind the ground through.
@@ -1411,8 +1415,21 @@ if ( vGround.z < 0.5 && insideFineGrid( vGround.xy, groundPixel ) ) discard;`,
               );
           }
           const place = fineGrid ? "vGround" : "uv";
+          const heightAt = fineGrid
+            ? "vGround.xy * reliefUv.xy + reliefUv.zw"
+            : "uv";
           shader.vertexShader = shader.vertexShader
-            .replace("#include <common>", `#include <common>${CUT_VERTEX_HEAD}`)
+            .replace(
+              "#include <common>",
+              `#include <common>\nuniform sampler2D reliefMap;${CUT_VERTEX_HEAD}`,
+            )
+            // `displacementMap` is the same texture, and would be one more of the 16.
+            .replace(
+              "#include <displacementmap_vertex>",
+              `#ifdef USE_DISPLACEMENTMAP
+transformed.y += texture2D( reliefMap, ${heightAt} ).x * displacementScale + displacementBias;
+#endif`,
+            )
             .replace(
               "#include <project_vertex>",
               `${cutVertexChunk(place)}#include <project_vertex>`,

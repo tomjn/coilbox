@@ -654,10 +654,15 @@ describe("the textures the ground's shader reads", () => {
       fragmentShader: ShaderLib.standard.fragmentShader,
     } as unknown as WebGLProgramParametersWithUniforms;
     ground()?.onBeforeCompile(shader, {} as WebGLRenderer);
-    // three adds the ground's picture, its light table and the heights that lift the
-    // ground. Paint takes the last of the 16.
-    expect(shader.fragmentShader.match(/^uniform sampler/gm)?.length).toBe(
-      16 - 3,
+    // three adds the ground's picture and its light table. The rooms take the last of the
+    // 16, because the heights that lift the ground are those of its relief.
+    const own = (text: string) => text.match(/^uniform sampler.*$/gm) ?? [];
+    expect(own(shader.fragmentShader)).toHaveLength(16 - 2);
+    const [, body] = shader.vertexShader.split("void main() {");
+    expect(body).not.toContain("displacementMap,");
+    expect(body).not.toContain("#include <displacementmap_vertex>");
+    expect(own(shader.fragmentShader)).toEqual(
+      expect.arrayContaining(own(shader.vertexShader)),
     );
 
     const drawn = () => {
