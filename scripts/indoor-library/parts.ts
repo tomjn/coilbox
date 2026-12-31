@@ -334,6 +334,29 @@ const STRIPS: StripFamily[] = [
     tags: ["edge", "ship"],
   },
   {
+    // The ground under a deck falls from 2 to 26 outside its line, so the web is in front of it
+    // however deep the drop is.
+    shape: "deck-girder",
+    category: "deck",
+    colourway: "face",
+    panel: "armour",
+    plain: "c-hull",
+    profile: [
+      [-27, -59, 0],
+      [-27, -82, 21],
+      [-34, -87, 30],
+      [-34, -95, 38],
+      [-31, -98, 42],
+      [-2, -98],
+      [-2, -51],
+      [-38, -51],
+      [-38, -55],
+    ],
+    drawn: 4,
+    on: { "+y": [-20, -51], "-y": [-16, -98] },
+    tags: ["edge", "ship", "beam"],
+  },
+  {
     shape: "hull-rim",
     category: "hull",
     colourway: "trim",
@@ -989,6 +1012,27 @@ one(
   { joints: TOP, tags: ["ship", "tower"] },
 );
 one(
+  "deck",
+  "face",
+  "deck-foot-112",
+  cutBox(30, 112, 30, 7, along("armour"), {
+    top: whole("cap"),
+    taper: [1.5, 1.5],
+  }),
+  { joints: TOP, tags: ["ship", "support"] },
+);
+// It holds the skirt from outside, and leans back into the ground under the deck.
+one(
+  "deck",
+  "face",
+  "deck-strut-100",
+  cutBox(20, 100, 24, 5, middle("buttress"), {
+    top: whole("cap"),
+    taper: [1.3, 1.15, 0, -14],
+  }),
+  { joints: BOX, tags: ["ship", "support", "bracket"] },
+);
+one(
   "post",
   "trim",
   "bollard-24",
@@ -1017,6 +1061,13 @@ one(
   "deck-post-62",
   cutBox(30, 62, 48, 5, plain("c-hull"), { top: whole("cap") }),
   { tags: ["post", "end"] },
+);
+one(
+  "deck",
+  "face",
+  "deck-post-50",
+  cutBox(26, 50, 40, 5, along("armour"), { top: plain("c-hull") }),
+  { tags: ["post", "end", "support"] },
 );
 for (const wide of [60, 84])
   one(
