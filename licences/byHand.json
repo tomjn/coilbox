@@ -489,7 +489,7 @@
     },
     {
       "name": "mapcompile and mapdecompile (SpringMapConvNG)",
-      "version": "1.4.4",
+      "version": "1.4.6",
       "licence": "GPL-2.0-or-later",
       "url": "https://github.com/tomjn/SpringMapConvNG",
       "files": [
@@ -531,12 +531,12 @@
         },
         {
           "name": "JasPer",
-          "version": "4.2.9",
+          "version": "4.2.9, 4.3.1",
           "licence": "JasPer-2.0",
           "url": "https://github.com/jasper-software/jasper",
           "files": [
             "src-tauri/mapconv/jasper.dll",
-            "src-tauri/mapconv/libs/libjasper.7.0.0.dylib"
+            "src-tauri/mapconv/libs/libjasper.8.0.1.dylib"
           ],
           "texts": ["jasper"]
         },
@@ -549,7 +549,7 @@
         },
         {
           "name": "libjpeg-turbo",
-          "version": "3.2.1",
+          "version": "3.2.1, 3.2.2",
           "licence": "IJG AND BSD-3-Clause",
           "url": "https://libjpeg-turbo.org/",
           "files": [
@@ -592,7 +592,7 @@
         },
         {
           "name": "Little CMS",
-          "version": "2.19",
+          "version": "2.19, 2.20",
           "licence": "MIT",
           "url": "https://www.littlecms.com/",
           "files": [
@@ -1039,13 +1039,13 @@
       "from": "https://raw.githubusercontent.com/madler/zlib/v1.3.1/LICENSE"
     },
     "springmapconvng": {
-      "from": "https://raw.githubusercontent.com/tomjn/SpringMapConvNG/1.4.4/LICENSE"
+      "from": "https://raw.githubusercontent.com/tomjn/SpringMapConvNG/1.4.6/LICENSE"
     },
     "devil": {
       "from": "https://raw.githubusercontent.com/DentonW/DevIL/v1.8.0/LICENSE"
     },
     "fpng": {
-      "from": "https://raw.githubusercontent.com/tomjn/SpringMapConvNG/1.4.4/src/third_party/fpng.cpp",
+      "from": "https://raw.githubusercontent.com/tomjn/SpringMapConvNG/1.4.6/src/third_party/fpng.cpp",
       "start": "This is free and unencumbered software",
       "end": "For more information, please refer to"
     },
@@ -1053,16 +1053,16 @@
       "from": "https://raw.githubusercontent.com/AcademySoftwareFoundation/Imath/v3.2.3/LICENSE.md"
     },
     "jasper": {
-      "from": "https://raw.githubusercontent.com/jasper-software/jasper/version-4.2.9/LICENSE.txt"
+      "from": "https://raw.githubusercontent.com/jasper-software/jasper/version-4.3.1/LICENSE.txt"
     },
     "libdeflate": {
       "from": "https://raw.githubusercontent.com/ebiggers/libdeflate/v1.27/COPYING"
     },
     "libjpeg-turbo": {
-      "from": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.2.1/LICENSE.md"
+      "from": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.2.2/LICENSE.md"
     },
     "libjpeg-turbo-ijg": {
-      "from": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.2.1/README.ijg"
+      "from": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.2.2/README.ijg"
     },
     "libpng": {
       "from": "https://raw.githubusercontent.com/pnggroup/libpng/v1.6.59/LICENSE"
@@ -1077,10 +1077,10 @@
       "from": "https://raw.githubusercontent.com/webmproject/libwebp/v1.6.0/PATENTS"
     },
     "lcms2": {
-      "from": "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.19/LICENSE"
+      "from": "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.20/LICENSE"
     },
     "lodepng": {
-      "from": "https://raw.githubusercontent.com/tomjn/SpringMapConvNG/1.4.4/src/third_party/lodepng.h",
+      "from": "https://raw.githubusercontent.com/tomjn/SpringMapConvNG/1.4.6/src/third_party/lodepng.h",
       "start": "LodePNG version",
       "end": "distribution."
     },
@@ -1091,7 +1091,7 @@
       "from": "https://raw.githubusercontent.com/aous72/OpenJPH/0.32.0/LICENSE"
     },
     "stb-dxt": {
-      "from": "https://raw.githubusercontent.com/tomjn/SpringMapConvNG/1.4.4/src/third_party/stb_dxt.h",
+      "from": "https://raw.githubusercontent.com/tomjn/SpringMapConvNG/1.4.6/src/third_party/stb_dxt.h",
       "start": "This software is available under 2 licenses",
       "end": "WITH THE SOFTWARE OR THE USE"
     },
