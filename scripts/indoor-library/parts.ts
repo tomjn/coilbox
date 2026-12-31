@@ -424,15 +424,20 @@ function addStrip(
       length: long,
       panel: family.panel,
       plain: family.plain,
-      // The cut end is at the panel's seam, so the two arms of a corner mirror each other.
+      // The cut end is at the panel's seam, so the two arms of a corner mirror each other. On the
+      // wide panel the other end is at the middle, so the halves of a bay make one whole panel.
       ...(degrees
-        ? { start: 64 - long, shear: -inwards * TANGENT[degrees as Turn] }
+        ? {
+            start: family.panel === WIDE_PLAIN ? 48 : 64 - long,
+            shear: -inwards * TANGENT[degrees as Turn],
+          }
         : {}),
       // Its front would run to a spike in front of the pillar.
       ...(way === "out" && degrees === 135 ? { blunt: true } : {}),
     },
   });
 }
+const WIDE_PLAIN = "bay-wide-plain";
 const RUNS = ["16", "32", "64", "128", "d32", "d64"];
 const MITRES: (readonly ["in" | "out", Turn])[] = [
   ["in", 45],
@@ -447,17 +452,13 @@ const WALL_MITRES = [...MITRES, ["in", 135], ["out", 135]] as typeof MITRES;
 
 for (const family of [...STRIPS, wallPanel("plain", "bay-plain-b")]) {
   const isPanel = family.shape.startsWith("wall-panel");
-  for (const size of RUNS)
-    addStrip(
-      // A diagonal bay has a panel of its own, because a panel of 64 would start again on it.
-      isPanel && size.startsWith("d")
-        ? wallPanel("plain", "bay-wide-plain")
-        : family,
-      size,
-    );
+  // A diagonal bay has a panel of its own, because a panel of 64 would start again on it.
+  const familyOf = (size: string) =>
+    isPanel && size.startsWith("d") ? wallPanel("plain", WIDE_PLAIN) : family;
+  for (const size of RUNS) addStrip(familyOf(size), size);
   const mitres = family.shape.startsWith("wall-") ? WALL_MITRES : MITRES;
   for (const mitre of mitres)
-    for (const size of ["32", "d32"]) addStrip(family, size, mitre);
+    for (const size of ["32", "d32"]) addStrip(familyOf(size), size, mitre);
 }
 for (const [kind, panel] of [
   ["ribbed", "bay-plain-a"],

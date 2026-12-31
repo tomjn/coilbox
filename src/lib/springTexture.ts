@@ -253,6 +253,12 @@ function shade(
         .replace(
           "#include <metalnessmap_fragment>",
           "float metalnessFactor = texture2D( alphaMap, vAlphaMapUv ).g;",
+        )
+        .replace(
+          "#include <opaque_fragment>",
+          `float most = max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) );
+if ( most > 1.0 ) outgoingLight = mix( outgoingLight / most, vec3( 1.0 ), min( 1.0, ( most - 1.0 ) * ${METAL_FADE} ) );
+#include <opaque_fragment>`,
         );
     }
     if (cutOut) {
@@ -356,6 +362,11 @@ export function paintTeamColourIfMasked(
  *  here that adds its colour once. Worked out from pictures of the same lamp with 0.12 and 0.35
  *  of its glow, in version 0.2.26, which gave 4.4 and 5.5. */
 const METAL_GLOW = 5;
+
+/** How far a colour goes to white for each time over that it is brighter than the screen can
+ *  show. Without it an amber lamp turns yellow here. Red lamps with four strengths of glow in
+ *  Splinter Faction 0.2.26 fit this. */
+const METAL_FADE = 0.06;
 
 /** The surroundings light every side of a material as well, and the map's own light does that
  *  already. */

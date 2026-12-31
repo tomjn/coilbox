@@ -18,6 +18,8 @@ import {
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as THREE from "three";
+import layout from "../../src/lego/indoor/layout.json";
+import { PLACES } from "../../src/lego/indoor/sheet";
 import {
   blockName,
   blockSizes,
@@ -99,6 +101,35 @@ function trianglesOf(made: BuiltPart, hide: readonly PartSide[]): number[] {
   return kept;
 }
 
+/**
+ * What turns a triangle's texture round in its panel, or null for one that is the right way round.
+ * The new place across the sheet is this less the old one. Splinter Faction takes it that no
+ * texture is mirrored, and lights the bumps of one that is from below.
+ */
+function acrossOf(
+  made: BuiltPart,
+  corners: readonly number[],
+  mirror: boolean,
+): number | null {
+  const [a, b, c] = corners.map((corner) =>
+    made.vertices.subarray(corner * 8 + 6, corner * 8 + 8),
+  );
+  const turn = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  if (mirror ? turn <= 0 : turn >= 0) return null;
+  const middle = [6, 7].map(
+    (k) =>
+      corners.reduce((sum, corner) => sum + made.vertices[corner * 8 + k], 0) /
+      3,
+  );
+  const [x, y] = [middle[0] * layout.elmos, (1 - middle[1]) * layout.elmos];
+  const panel = Object.values(PLACES).find(
+    ([left, top, wide, high]) =>
+      x >= left && x <= left + wide && y >= top && y <= top + high,
+  );
+  if (!panel) throw new Error(`${made.part.id} has a face beside the panels`);
+  return (2 * panel[0] + panel[2]) / layout.elmos;
+}
+
 /** A piece as one mesh, with its origin where the feature has it. With `whole` it has the faces
  *  that nobody sees too. */
 export function meshOf(
@@ -116,9 +147,10 @@ export function meshOf(
     const matrix = matrixOf(placed);
     // It has turns and mirrors only, so normals turn as places do.
     const turn = new THREE.Matrix3().setFromMatrix4(matrix);
-    const next = new Map<number, number>();
-    const corner = (from: number): number => {
-      const known = next.get(from);
+    const next = new Map<string, number>();
+    const corner = (from: number, across: number | null): number => {
+      const key = `${from} ${across}`;
+      const known = next.get(key);
       if (known !== undefined) return known;
       const own = made.vertices.subarray(from * 8, from * 8 + 8);
       at.fromArray(own).applyMatrix4(matrix);
@@ -128,18 +160,20 @@ export function meshOf(
       const to = vertices.length / 8;
       vertices.push(
         ...[...at.toArray(), ...normal.toArray()].map(round),
-        own[6],
+        across === null ? own[6] : across - own[6],
         // A part counts from the foot of the sheet, and the engine from the top (`engineUv`).
         1 - own[7],
       );
-      next.set(from, to);
+      next.set(key, to);
       return to;
     };
     const kept = trianglesOf(made, whole ? [] : (placed.hide ?? []));
     // A mirror turns the triangles round.
     const order = placed.mirror ? [0, 2, 1] : [0, 1, 2];
-    for (let k = 0; k < kept.length; k += 3)
-      for (const c of order) indices.push(corner(kept[k + c]));
+    for (let k = 0; k < kept.length; k += 3) {
+      const across = acrossOf(made, kept.slice(k, k + 3), !!placed.mirror);
+      for (const c of order) indices.push(corner(kept[k + c], across));
+    }
   }
   return {
     vertices: Float32Array.from(vertices),

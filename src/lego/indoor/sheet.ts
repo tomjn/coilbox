@@ -272,6 +272,13 @@ export function normalBytes(surface: Surface): Uint8Array {
 }
 
 /**
+ * How much of the glow of a panel is in the second texture, in every style. Splinter Faction adds
+ * it about 5 times over, and at full strength amber, green and cyan lamps all turn white there. In
+ * 0.2.26 this is the most at which green does not look like cyan: at 0.28 it does (issue #7495).
+ */
+const GLOW_IN_GAMES = 0.2;
+
+/**
  * RGBA: glow, metal, roughness, and an alpha of 255, because the engine cuts out what is
  * under half in some passes.
  *
@@ -283,7 +290,7 @@ export function tex2Bytes(surface: Surface): Uint8Array {
   for (let at = 0; at < surface.w * surface.h; at++) {
     const l = Math.min(1, length(surface, at)) || 1;
     const dull = Math.min(1, surface.dull[at] + (2 * (1 - l)) / l);
-    out[at * 4] = byte(surface.glow[at] * 255);
+    out[at * 4] = byte(surface.glow[at] * GLOW_IN_GAMES * 255);
     out[at * 4 + 1] = byte(surface.metal[at] * 255);
     out[at * 4 + 2] = byte(Math.sqrt(Math.sqrt(dull)) * 255);
     out[at * 4 + 3] = 255;

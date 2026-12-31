@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
+import layout from "../../src/lego/indoor/layout.json";
+import { PLACES } from "../../src/lego/indoor/sheet";
 import {
   blockSizes,
   featureName,
@@ -105,6 +107,27 @@ describe("the models", () => {
     }
   });
 
+  it("have no texture that is mirrored, which would turn its bumps over in a game", () => {
+    const [ab, ac, normal] = [0, 1, 2].map(() => new THREE.Vector3());
+    for (const { name } of INDOOR_PIECES) {
+      const { vertices, indices } = modelOf(name);
+      let mirrored = 0;
+      for (let k = 0; k < indices.length; k += 3) {
+        const [a, b, c] = [0, 1, 2].map((n) => indices[k + n] * 8);
+        const from = new THREE.Vector3().fromArray(vertices, a);
+        ab.fromArray(vertices, b).sub(from);
+        ac.fromArray(vertices, c).sub(from);
+        normal.fromArray(vertices, a + 3);
+        const to = (at: number, k: number) =>
+          vertices[at + k] - vertices[a + k];
+        const turn = to(b, 6) * to(c, 7) - to(b, 7) * to(c, 6);
+        // Down the sheet is a higher number, so the right way round is below 0.
+        if (ab.cross(ac).dot(normal) * turn > 1e-9) mirrored++;
+      }
+      expect(mirrored, name).toBe(0);
+    }
+  });
+
   it.each([
     "wall-plain-a",
     "door-96-open",
@@ -125,6 +148,20 @@ describe("the models", () => {
     });
     const { vertices } = meshOf(indoorPiece(name), parts, true);
     expect(vertices.length / 8).toBe(wanted.length);
+    /** A face that the mockup has mirrored is turned round in its panel. */
+    const sameAcross = (u: number, v: number, own: number) =>
+      Math.abs(u - own) < 1e-5 ||
+      Object.values(PLACES).some(([left, top, wide, high]) => {
+        const [x, y] = [u * layout.elmos, v * layout.elmos];
+        const inside =
+          x > left - 0.01 &&
+          x < left + wide + 0.01 &&
+          y > top - 0.01 &&
+          y < top + high + 0.01;
+        return (
+          inside && Math.abs((2 * left + wide) / layout.elmos - u - own) < 1e-5
+        );
+      });
     let missing = 0;
     for (let k = 0; k < vertices.length; k += 8) {
       const near = wanted.some(
@@ -132,8 +169,8 @@ describe("the models", () => {
           Math.abs(x - vertices[k]) < 0.001 &&
           Math.abs(y - vertices[k + 1]) < 0.001 &&
           Math.abs(z - vertices[k + 2]) < 0.001 &&
-          Math.abs(u - vertices[k + 6]) < 1e-5 &&
-          Math.abs(v - vertices[k + 7]) < 1e-5,
+          Math.abs(v - vertices[k + 7]) < 1e-5 &&
+          sameAcross(u, v, vertices[k + 6]),
       );
       if (!near) missing++;
     }

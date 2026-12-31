@@ -5,7 +5,7 @@ import { resolveConnections } from "./connectors";
 import { indoorModules } from "./indoorModules";
 import { featureName, INDOOR_PIECES } from "./indoorPieces";
 import { newProject, parseLegoProjectJson } from "./model";
-import { categoriesInUse } from "./moduleFilter";
+import { categoriesInUse, filterModules } from "./moduleFilter";
 import { insertModule } from "./moduleMount";
 import type { LoadedPack } from "./pack";
 import { bakedPieces, buildS3o, unitBounds } from "./s3oBuild";
@@ -49,6 +49,14 @@ describe("the indoor pieces as compound parts", () => {
       "Roof",
       "Wall",
     ]);
+  });
+
+  it("give the doors alone for a search for a door", () => {
+    const found = filterModules(modules, "door", null);
+    expect(found.length).toBeGreaterThan(0);
+    expect(new Set(found.map((module) => module.category))).toEqual(
+      new Set(["Door"]),
+    );
   });
 
   it("are documents that coilbox reads back as they are", () => {
