@@ -400,6 +400,9 @@ describe("the light of a style", () => {
     await compile();
     expect(m.info.skyColor).toEqual([1, 0, 0]);
     expect(m.sky).toBeNull();
+    // It is off until the project's file has been read again, which Compile does not wait for.
+    const take = button("Use the light of this style") as HTMLElement;
+    await waitFor(() => expect(take.hasAttribute("disabled")).toBe(false));
     fireEvent.click(button("Use the light of this style") as HTMLElement);
     expect(button("Use the light of this style")).toBeNull();
     expect(m.starry).toBe(true);
