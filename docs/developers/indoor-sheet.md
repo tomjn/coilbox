@@ -46,7 +46,7 @@ A style paints the whole sheet again. The panels stay where they are and keep th
 | Style | Folder in `legoparts/packs/` | Size | What it is made of |
 |---|---|---|---|
 | Military | `indoor` | 10.0 MB with the normal map | Paint worn to bare steel, and grime |
-| Flagship | `indoor-flagship` | 9.0 MB | Bronze and gold, rubbed by hand |
+| Flagship | `indoor-flagship` | 9.1 MB | Bronze and gold, rubbed by hand |
 | Research outpost | `indoor-research` | 6.5 MB | White glaze, smooth and glossy |
 | Dim | `indoor-dim` | 10.1 MB | Dirty paint that water runs down, with streaks from edges and bolts |
 
