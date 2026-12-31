@@ -89,6 +89,12 @@ The barriers, engine plumes and holograms of an indoor map are drawn in a game b
    node scripts/indoor-kit/effects-shot.mjs "views=barrier,engines" energy.mp4
    ```
 
+3. Print how much of each effect changes over time.
+
+   ```sh
+   node scripts/indoor-kit/effects-motion.mjs
+   ```
+
 The views are at the end of `effects.js`. `x`, `z`, `dist`, `pitch`, `head` and `style` work as above.
 
 A game may refuse a shader that runs here, because the engine uses another version of the language. Check it in the engine too.

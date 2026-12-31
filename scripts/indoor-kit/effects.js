@@ -213,12 +213,12 @@ async function view(o, left, w, h) {
   stage().appendChild(renderer.domElement);
   renderer.domElement.style.left = `${left}px`;
   if (o.label) label(o.label, left + 12, 12);
-  return (seconds) => {
+  return (seconds, bare) => {
     renderer.clear();
     renderer.render(back, camera);
     renderer.render(scene, camera);
     mesh.material.uniforms.timeInfo.value.z = seconds;
-    if (!o.without) renderer.render(mesh, camera);
+    if (!o.without && !bare) renderer.render(mesh, camera);
   };
 }
 
@@ -250,6 +250,16 @@ const VIEWS = {
     ...{ layout: "flagship", style: "flagship", label: "A barrier, from low" },
     ...{ x: DOOR[0], z: DOOR[1], dist: 330, pitch: 27, head: 14 },
     units: atDoor(...DOOR),
+  },
+  // These two are 540 high with as many pixels to an elmo as a screen of 1080 has.
+  play: {
+    ...{ layout: "flagship", style: "flagship", label: "Playing height" },
+    ...{ x: DOOR[0], z: DOOR[1], dist: 1400, pitch: 60, fov: 17.9 },
+    units: atDoor(...DOOR),
+  },
+  "play-engines": {
+    ...{ layout: "flagship", style: "flagship", label: "Engines" },
+    ...{ x: 4.5, z: 35, dist: 1700, pitch: 60, fov: 17.9 },
   },
   engines: {
     ...{ layout: "flagship", style: "flagship", label: "Engines" },
@@ -285,6 +295,55 @@ const VIEWS = {
   },
 };
 
+/** How much an effect moves, over the pixels that it changes at all: the share of them that differ by 10 or more of 255 from the first picture, the largest difference, and how bright they are. The columns `from` to `to` count, for a view with two effects. */
+function motionOf(draw, w, h, [from, to]) {
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const c = canvas.getContext("2d", { willReadFrequently: true });
+  const shot = (seconds, bare) => {
+    draw(seconds, bare);
+    c.drawImage(document.querySelector("#stage canvas"), 0, 0, w, h);
+    return c.getImageData(0, 0, w, h).data;
+  };
+  const differs = (a, b, k) =>
+    Math.max(...[0, 1, 2].map((n) => Math.abs(a[k + n] - b[k + n])));
+  const bare = shot(20, true);
+  // Six seconds, a fifth of a second apart.
+  const shots = Array.from({ length: 31 }, (_, n) => shot(20 + n / 5));
+  const area = [];
+  for (let k = 0; k < bare.length; k += 4) {
+    const x = (k / 4) % w;
+    if (x < from || x >= to) continue;
+    if (shots.some((one) => differs(one, bare, k) >= 10)) area.push(k);
+  }
+  const changed = shots.map((one) =>
+    area.map((k) => differs(one, shots[0], k)),
+  );
+  const share = (n) =>
+    (100 * changed[n].filter((by) => by >= 10).length) / area.length;
+  const bright = shots.map(
+    (one) =>
+      area.reduce((sum, k) => sum + one[k] + one[k + 1] + one[k + 2], 0) /
+      (3 * area.length),
+  );
+  let step = 0;
+  for (let n = 1; n < shots.length; n++)
+    for (const k of area)
+      step = Math.max(step, differs(shots[n], shots[n - 1], k));
+  return {
+    step,
+    pixels: area.length,
+    after: { 0.2: share(1), 0.4: share(2), 1: share(5) },
+    most: Math.max(...shots.map((_, n) => share(n))),
+    largest: Math.max(
+      ...changed.map((one) => one.reduce((a, b) => Math.max(a, b), 0)),
+    ),
+    bright: [Math.min(...bright), Math.max(...bright)],
+    mean: bright.reduce((a, b) => a + b) / bright.length,
+  };
+}
+
 export async function run(q) {
   await loadKit();
   data = await (await fetch("data/effects.json")).json();
@@ -316,8 +375,9 @@ export async function run(q) {
     stage().querySelectorAll("canvas")[n].style.top =
       `${Math.floor(n / across) * h}px`;
   }
-  window.drawAt = (seconds) => {
-    for (const draw of all) draw(seconds);
+  window.drawAt = (seconds, bare = false) => {
+    for (const draw of all) draw(seconds, bare);
   };
+  window.motion = (from, to) => motionOf(all[0], w, h, [from ?? 0, to ?? w]);
   window.drawAt(Number(q.get("at") || 20));
 }
