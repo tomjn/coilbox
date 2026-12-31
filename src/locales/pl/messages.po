@@ -30373,6 +30373,11 @@ msgstr ""
 msgid "Glow (greyscale, optional)"
 msgstr "Poświata (skala szarości, opcjonalnie)"
 
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
+msgid "Glow and metal from the second texture"
+msgstr "Blask i metal z drugiej tekstury"
+
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
 msgid "Glow into red, reflectivity into green. Blue is not read by the engine. Neither map here supplies alpha, the one-bit visibility cutout the engine also reads from this texture, so if this unit already has one, its existing cutout carries over into the result rather than being erased. A cutout that cannot be carried over, because the new size does not match it, is refused rather than guessed at. With no existing texture, alpha is written fully opaque. This is <0>{shadingName}</0>, the model's second texture."
@@ -42499,6 +42504,11 @@ msgstr "Normalny"
 msgctxt "metal spot"
 msgid "Normal"
 msgstr "Zwykły"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
+msgid "Normal map"
+msgstr "Mapa normalnych"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #, fuzzy

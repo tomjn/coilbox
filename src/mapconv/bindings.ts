@@ -1535,6 +1535,15 @@ export interface CustomFeature {
   /** Coilbox wrote the file, so the form can change it. */
   owned: boolean;
   file: string;
+  /** How it asks a game to light its model. */
+  light?: {
+    /** The normal map's path under the map's root. */
+    normal?: string | null;
+    /** The second texture has glow, metal and roughness. */
+    pbr: boolean;
+    /** The game a map is played in decides it, so the form cannot. */
+    byGame: boolean;
+  };
 }
 
 export interface CustomFeatures {
@@ -1561,6 +1570,10 @@ export interface CustomFeatureRequest {
   texture1: string;
   texture2: string;
   clearAlpha: boolean;
+  /** The file of the normal map, empty for none. Absent keeps what the feature has. */
+  normal?: string;
+  /** Whether the second texture has glow, metal and roughness. Absent keeps it. */
+  pbr?: boolean;
   /** The feature being edited, or none. */
   replaces?: string;
 }
@@ -1571,6 +1584,10 @@ export interface FeatureModelInfo {
   texture2: string;
   found1?: string | null;
   found2?: string | null;
+  /** The normal map that the unit builder exported with the model. */
+  normal?: string | null;
+  /** The unit builder wrote the second texture with glow, metal and roughness. */
+  pbr?: boolean;
 }
 
 /** A batch of a model whose points and triangles are in the cache. */

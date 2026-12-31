@@ -20,6 +20,7 @@ import { useCompileFeatures } from "./useCompileFeatures";
 const m = vi.hoisted(() => ({
   custom: [] as unknown[],
   hasAlpha: true,
+  model: {} as Record<string, unknown>,
   save: vi.fn(async () => "my_rock"),
 }));
 
@@ -41,6 +42,7 @@ vi.mock("./bindings", () => ({
     texture2: "",
     found1: "/src/rock.tga",
     found2: null,
+    ...m.model,
   }),
   mcTextureHasAlpha: async () => m.hasAlpha,
   mcSaveCustomFeature: m.save,
@@ -94,6 +96,7 @@ afterEach(() => {
   cleanup();
   m.custom = [];
   m.hasAlpha = true;
+  m.model = {};
   m.save.mockClear();
 });
 
@@ -171,6 +174,89 @@ describe("Add your own", () => {
         }),
       ),
     );
+  });
+});
+
+describe("glow, metal and the normal map", () => {
+  const two = { texture2: "coilbox_a-tex2.png", found2: "/src/tex2.png" };
+  const NORMAL = "unittextures/coilbox_indoor-normal.png";
+  const field = () => screen.getByRole("textbox", { name: "Normal map" });
+  const glow = () => screen.getByRole("switch", { name: /^Glow and metal/ });
+  const sent = async (press: string) => {
+    const button = () => screen.getByRole("button", { name: press });
+    await waitFor(() =>
+      expect((button() as HTMLButtonElement).disabled).toBe(false),
+    );
+    fireEvent.click(button());
+    await waitFor(() => expect(m.save).toHaveBeenCalled());
+    const [call] = m.save.mock.calls[0] as unknown as [
+      { feature: Record<string, unknown> },
+    ];
+    return call.feature;
+  };
+  async function edit(light: CustomFeature["light"]) {
+    m.model = two;
+    render(
+      <CustomFeatureDrawer
+        folder="/proj"
+        edited={{ ...feature("bay"), light }}
+        features={[]}
+        gameNames={[]}
+        onClose={() => {}}
+        onSaved={() => {}}
+      />,
+    );
+    await screen.findByRole("textbox", { name: /^Texture coilbox_a/ });
+  }
+
+  it("come with a model that the unit builder exported", async () => {
+    m.model = { ...two, normal: "/src/normal.png", pbr: true };
+    form().pick();
+    await screen.findByDisplayValue("/src/normal.png");
+    expect(glow().getAttribute("aria-checked")).toBe("true");
+    expect(await sent("Add feature")).toMatchObject({
+      normal: "/src/normal.png",
+      pbr: true,
+    });
+  });
+
+  it("are off for another model until the author says so", async () => {
+    m.model = two;
+    form().pick();
+    await waitFor(() =>
+      expect(glow().getAttribute("aria-checked")).toBe("false"),
+    );
+    fireEvent.click(glow());
+    fireEvent.change(field(), { target: { value: "/src/mine.dds" } });
+    expect(await sent("Add feature")).toMatchObject({
+      normal: "/src/mine.dds",
+      pbr: true,
+    });
+  });
+
+  it("stay as they are when an edit does not touch them", async () => {
+    await edit({ normal: NORMAL, pbr: true, byGame: false });
+    expect((field() as HTMLInputElement).value).toBe(`/proj/${NORMAL}`);
+    expect(glow().getAttribute("aria-checked")).toBe("true");
+    const { normal, pbr } = await sent("Save feature");
+    expect([normal, pbr]).toEqual([undefined, undefined]);
+  });
+
+  it("go when an edit takes them out", async () => {
+    await edit({ normal: NORMAL, pbr: true, byGame: false });
+    fireEvent.click(glow());
+    fireEvent.change(field(), { target: { value: "" } });
+    expect(await sent("Save feature")).toMatchObject({
+      normal: "",
+      pbr: false,
+    });
+  });
+
+  it("are not offered for a model that each game has its own of", async () => {
+    await edit({ normal: null, pbr: true, byGame: true });
+    expect(screen.queryByRole("switch", { name: /^Glow/ })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Normal map" })).toBeNull();
+    expect((await sent("Save feature")).pbr).toBeUndefined();
   });
 });
 
