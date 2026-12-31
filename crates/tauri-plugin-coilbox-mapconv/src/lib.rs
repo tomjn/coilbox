@@ -1736,7 +1736,8 @@ async fn mc_compile<R: Runtime>(
     if let Err(e) = coilbox_portable::refuse_read_only(&out_dir) {
         return Ok(CliResult::err(e));
     }
-    let pieces = indoor_pieces::Shipped::find(&app);
+    let style = tile_features.as_ref().map(|placed| placed.style);
+    let pieces = indoor_pieces::Shipped::find(&app, style.unwrap_or_default());
     let suffix = opts.out_suffix.clone();
     let reg = reg.inner().clone();
     let cwd = out_dir.clone();
@@ -2307,13 +2308,13 @@ async fn blocking_json<T: serde::Serialize + Send + 'static>(
 }
 
 /// `mc_read_custom_features` reads the map's own feature definitions, those that came
-/// with its terrain tiles, and the models they name (`custom_features::Project`). With
-/// `pieces`, those of indoor maps too.
+/// with its terrain tiles, and the models they name (`custom_features::Project`). With a
+/// style in `pieces`, those of indoor maps too, in that style.
 #[tauri::command]
 async fn mc_read_custom_features<R: Runtime>(
     app: AppHandle<R>,
     folder: String,
-    pieces: Option<bool>,
+    pieces: Option<room_ground::Style>,
 ) -> CliResult {
     let Some(cache) = tauri_plugin_coilbox_unitsync::model_texture_dir(&app) else {
         return CliResult::err("no cache folder for model textures".to_string());
@@ -2321,9 +2322,7 @@ async fn mc_read_custom_features<R: Runtime>(
     let Some(thumbs) = thumb_cache_dir(&app) else {
         return CliResult::err("no cache folder for models".to_string());
     };
-    let pieces = pieces
-        .unwrap_or(false)
-        .then(|| indoor_pieces::Shipped::find(&app));
+    let pieces = pieces.map(|style| indoor_pieces::Shipped::find(&app, style));
     blocking_json(move || {
         let folder = Path::new(&folder);
         Ok(custom_features::read(

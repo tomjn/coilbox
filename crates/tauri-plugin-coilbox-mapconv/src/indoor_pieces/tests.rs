@@ -6,15 +6,13 @@ use super::*;
 use crate::custom_features;
 use crate::test_dir::temp_dir;
 
-/// The pieces that ship, with a small sheet of one shade for each level of its second picture.
-pub(crate) fn shipped(library: &Path) -> Shipped {
+/// The pieces that ship, with a small sheet of one shade for each level of its second picture. The
+/// colours of the other styles are a little lighter.
+pub(crate) fn shipped(packs: &Path) -> Shipped {
     let flat = |across: u32, down: u32, shade: u8, name: &str| {
         let picture = RgbaImage::from_pixel(across, down, Rgba([shade, shade, shade, 255]));
-        picture.save(library.join(name)).unwrap();
+        picture.save(packs.join(name)).unwrap();
     };
-    flat(16, 16, 90, "indoor-military.png");
-    flat(8, 8, 128, "indoor-normal.png");
-    flat(8, 8, 200, "indoor-military-tex2.png");
     let small = RgbaImage::from_fn(6, 4, |x, y| {
         let shade = match (x, y) {
             (0..4, _) => 150,
@@ -25,17 +23,33 @@ pub(crate) fn shipped(library: &Path) -> Shipped {
         };
         Rgba([shade, shade, shade, 255])
     });
-    small
-        .save(library.join("indoor-military-tex2-mips.png"))
-        .unwrap();
+    for (style, shade) in STYLES.into_iter().zip([90, 110, 130, 150]) {
+        let [colour, other, normal] = sheets(style);
+        let folder = packs.join(&colour.source);
+        fs::create_dir_all(folder.parent().unwrap()).unwrap();
+        flat(16, 16, shade, &colour.source);
+        flat(8, 8, 200, &other.source);
+        small.save(packs.join(other.small.unwrap())).unwrap();
+        if style == Style::Military {
+            flat(8, 8, 128, &normal.source);
+        }
+    }
     Shipped {
-        library: library.to_path_buf(),
-        ..Shipped::within(None, Some(&source_dir()), None)
+        packs: packs.to_path_buf(),
+        ..Shipped::within(None, Some(&source_dir()), None, Style::Military)
     }
 }
 
-fn sheet(name: &str) -> &'static Sheet {
-    SHEETS.iter().find(|sheet| sheet.name == name).unwrap()
+const STYLES: [Style; 4] = [
+    Style::Military,
+    Style::Flagship,
+    Style::Research,
+    Style::Dim,
+];
+
+fn sheet(name: &str) -> Sheet {
+    let mut all = sheets(Style::Military).into_iter();
+    all.find(|sheet| sheet.name == name).unwrap()
 }
 
 /// The first colour of each level of a square DDS.
@@ -58,14 +72,15 @@ fn levels(bytes: &[u8]) -> Vec<u8> {
 #[test]
 fn every_shipped_model_can_be_read() {
     let shipped = shipped(&temp_dir("pieces-library"));
+    let [colour, other, _] = sheets(Style::Military);
     let mut count = 0;
     for entry in fs::read_dir(shipped.pieces.join(MODELS)).unwrap() {
         let path = entry.unwrap().path();
         let model = coilbox_s3o::read(&fs::read(&path).unwrap());
         let model = model.unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         assert!(!model.root.triangles().is_empty(), "{}", path.display());
-        assert_eq!(model.texture1, SHEETS[0].name);
-        assert_eq!(model.texture2, SHEETS[1].name);
+        assert_eq!(model.texture1, colour.name);
+        assert_eq!(model.texture2, other.name);
         count += 1;
     }
     assert!(count > 0);
@@ -78,12 +93,12 @@ fn every_shipped_model_can_be_read() {
 #[test]
 fn the_second_picture_has_the_copies_that_come_with_it() {
     let shipped = shipped(&temp_dir("pieces-library"));
-    let found = levels(&shipped.made(sheet("cbi_other.dds")).unwrap());
+    let found = levels(&shipped.made(&sheet("cbi_other.dds")).unwrap());
     assert_eq!(found.len(), 4);
     for (got, want) in found.iter().zip([200u8, 150, 100, 50]) {
         assert!(got.abs_diff(want) <= 4, "{found:?}");
     }
-    let colour = levels(&shipped.made(sheet("cbi_color.dds")).unwrap());
+    let colour = levels(&shipped.made(&sheet("cbi_color.dds")).unwrap());
     assert_eq!(colour.len(), 5);
 }
 
@@ -93,15 +108,23 @@ fn a_picture_is_made_once() {
     let mut shipped = shipped(&folder);
     let cache = temp_dir("pieces-cache");
     shipped.cache = Some(cache.clone());
-    let sheet = sheet("cbi_color.dds");
+    let sheet = &sheet("cbi_color.dds");
     let first = shipped.picture(sheet).unwrap();
     let kept: Vec<_> = fs::read_dir(&cache).unwrap().map(|e| e.unwrap()).collect();
     assert_eq!(kept.len(), 1);
     fs::write(kept[0].path(), "from the cache").unwrap();
     assert_eq!(shipped.picture(sheet).unwrap(), b"from the cache");
+    // One for each style.
+    let dim = Shipped {
+        style: Style::Dim,
+        ..shipped.clone()
+    };
+    let [colour, ..] = sheets(dim.style);
+    assert_ne!(dim.picture(&colour).unwrap(), b"from the cache");
+    assert_eq!(shipped.picture(sheet).unwrap(), b"from the cache");
     // Another sheet, as a new version of coilbox can have, gives another picture.
     let other = RgbaImage::from_pixel(16, 16, Rgba([9, 9, 9, 255]));
-    other.save(folder.join("indoor-military.png")).unwrap();
+    other.save(folder.join(&sheet.source)).unwrap();
     let next = shipped.picture(sheet).unwrap();
     assert_ne!(next, first);
     assert_ne!(next, b"from the cache");
@@ -115,7 +138,7 @@ fn the_folders_are_found_where_each_build_has_them() {
         root
     };
     let (app, windows) = (made(""), made(".coilbox/resources"));
-    let find = |root: &Path| Shipped::within(Some(root), None, None).pieces;
+    let find = |root: &Path| Shipped::within(Some(root), None, None, Style::Dim).pieces;
     assert_eq!(find(&app), app.join("indoorpieces"));
     assert_eq!(
         find(&windows),
@@ -123,9 +146,9 @@ fn the_folders_are_found_where_each_build_has_them() {
     );
     // A debug build does not take the copy.
     let source = source_dir();
-    let debug = Shipped::within(Some(&app), Some(&source), None);
+    let debug = Shipped::within(Some(&app), Some(&source), None, Style::Dim);
     assert_eq!(debug.pieces, source.join("indoorpieces"));
-    assert!(debug.library.join("pack.json").is_file());
+    assert!(debug.packs.join("indoor/pack.json").is_file());
 }
 
 #[test]
@@ -156,4 +179,21 @@ fn the_view_gets_every_piece_with_its_pictures() {
     let mut consoles = both.features.iter().filter(|one| one.name == "cbi_console");
     assert_eq!(consoles.next().unwrap().description, "mine");
     assert!(consoles.next().is_none());
+}
+
+/// Every picture that `sheets` names ships, in the sizes that `made` takes.
+#[test]
+fn every_style_has_its_pictures() {
+    let packs = Shipped::within(None, Some(&source_dir()), None, Style::Military).packs;
+    for sheet in STYLES.into_iter().flat_map(sheets) {
+        let size = |name: &str| {
+            let path = packs.join(name);
+            image::image_dimensions(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+        };
+        let (side, down) = size(&sheet.source);
+        assert_eq!(side, down);
+        if let Some(small) = &sheet.small {
+            assert_eq!(size(small), (side / 4 * 3, side / 2));
+        }
+    }
 }

@@ -23,6 +23,7 @@ const SHOTS = [
   ["16-resource-styles", "shot=resource-styles", 1920, 1080],
   ["17-resource-amounts", "shot=resource-amounts", 1920, 1080],
   ["18-resource-pieces", "shot=resource-pieces", 460, 400],
+  ["19-piece-styles", "shot=piece-styles", 1920, 1600],
 ];
 const want = process.argv.slice(2);
 try {

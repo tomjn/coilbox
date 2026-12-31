@@ -17,6 +17,7 @@ use crate::custom_features::{
 use crate::indoor_pieces::{self, Shipped};
 use crate::placer::{self, on_disk, quoted, Placement};
 use crate::project_files;
+use crate::room_ground::Style;
 use crate::ta_keys::{self, by_game};
 use crate::ta_models;
 use crate::tile_defs::{
@@ -85,6 +86,9 @@ pub struct Placed {
     pub folder: PathBuf,
     /// The name of each, once.
     pub names: Vec<String>,
+    /// The look of the indoor pieces among them.
+    #[serde(default)]
+    pub style: Style,
 }
 
 /// The hash of what was written, by path in the map's folder. The paths can come from

@@ -48,6 +48,29 @@ fn a_map_with_a_wall_bay_gets_all_it_needs_and_loses_it_with_the_bay() {
 }
 
 #[test]
+fn another_style_writes_other_pictures_and_nothing_else() {
+    let project = project();
+    let wall = names(&["cbi_wall_plain_a"]);
+    compile(&project, &wall).unwrap();
+    let read = || -> BTreeMap<String, Vec<u8>> {
+        let all = files(&project).into_iter();
+        all.map(|path| (path.clone(), fs::read(project.join(path)).unwrap()))
+            .collect()
+    };
+    let before = read();
+    compile_in(&project, &wall, Style::Dim).unwrap();
+    let after = read();
+    assert!(before.keys().eq(after.keys()));
+    let changed: Vec<&String> = before
+        .iter()
+        .filter(|(path, bytes)| after[*path] != **bytes)
+        .map(|(path, _)| path)
+        .collect();
+    // The second picture of the small sheet is the same in every style.
+    assert_eq!(changed, [RECORD_FILE, COLOUR]);
+}
+
+#[test]
 fn a_piece_of_the_author_s_stays() {
     let project = project();
     let own = "return { cbi_wall_plain_a = { description = 'mine', object = 'mine.s3o' } }";

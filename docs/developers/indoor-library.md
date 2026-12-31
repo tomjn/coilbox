@@ -1,6 +1,6 @@
 # Change the library of indoor and starship parts
 
-The unit builder's second parts library holds walls, deck edges, doors, pipes, lamps, floor plates and the outside of ships. A script makes the parts from a table, so no part is modelled by hand. This page is for people working on the coilbox code, who want to add or change a part. The parts take their surfaces from the [indoor texture sheet](indoor-sheet.md).
+The unit builder's second parts library holds walls, deck edges, doors, pipes, lamps, floor plates and the outside of ships. A script makes the parts from a table, so no part is modelled by hand. This page is for people working on the coilbox code, who want to add or change a part. The parts take their surfaces from the [indoor texture sheet](indoor-sheet.md), which there is in four styles.
 
 The library is under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
@@ -87,4 +87,4 @@ Rules for a piece:
 - Set `open` where units can stand inside the box round a piece, such as in a doorway. In some games shots hit that box even if the feature does not block.
 - To put a piece on a map, use `placedPiece`. It gives the feature in its right place and those that block beside it.
 
-All models name the pictures `cbi_color.dds`, `cbi_other.dds` and `cbi_normal.dds`. They do not ship with the models. Compile makes them from the pictures of the library, in `crates/tauri-plugin-coilbox-mapconv/src/indoor_pieces.rs`, and keeps them in the cache.
+All models name the pictures `cbi_color.dds`, `cbi_other.dds` and `cbi_normal.dds`. They do not ship with the models. Compile makes them from the pictures of the style that the rooms have, in `crates/tauri-plugin-coilbox-mapconv/src/indoor_pieces.rs`, and keeps those of each style in the cache. They have the same names in every style, so a map changes its style without other models.

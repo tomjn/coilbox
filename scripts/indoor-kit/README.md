@@ -48,7 +48,7 @@ node scripts/indoor-kit/final.mjs 12-mining-hall 14-resource-sizes
 
 ## What else you can draw
 
-`final.mjs` without a name draws all 18 pictures. A name picks every picture that contains it. The list is at the top of `final.mjs`.
+`final.mjs` without a name draws all 19 pictures. A name picks every picture that contains it. The list is at the top of `final.mjs`.
 
 To look round a layout yourself, open `http://127.0.0.1:8772/render.html?shot=zoom&layout=military&x=27&z=22&dist=1400` in a browser. `x` and `z` are the place to look at in cells of 64 elmos, and `dist` is how far away the camera is in elmos. `layout` is `flagship` or `military`. `style`, `pitch` and `head` change the style, the camera's angle above the horizon and its heading.
 
@@ -56,7 +56,9 @@ To see the mining hall in another style, open `http://127.0.0.1:8772/render.html
 
 To build the pieces from the parts of the unit builder's library in place of the mockup's own, run `bun scripts/indoor-library/build.ts --kit` and add `&library=1` to any of these addresses.
 
-The blue and red blocks stand in for units, to show the scale. Grey shapes with a blue band stand in for buildings. Their sizes are in `units.js`.
+To compare the styles on five pieces, draw `19-piece-styles`. With `&sky=dusk` in the address, all four stand in the same light. `&style=` also works with `shot=closeup`.
+
+The blue and red blocks stand in for units, to show the scale. Add `&teams=1` to make every second one red, so that both teams stand on both floors. Grey shapes with a blue band stand in for buildings. Their sizes are in `units.js`.
 
 ## After you change a piece
 

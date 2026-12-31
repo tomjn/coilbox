@@ -30,8 +30,8 @@ const m = vi.hoisted(() => ({
     gameArchive: "game.sdd" as string | undefined,
   },
   asked: [] as string[],
-  /** Whether the pieces of indoor maps were asked for. */
-  pieces: undefined as boolean | undefined,
+  /** The style in which the pieces of indoor maps were asked for. */
+  pieces: undefined as string | undefined,
   games: [{ name: "Alpha" }, { name: "Beta" }] as { name: string }[],
   custom: { features: [], models: {}, errors: [] } as {
     features: { name: string; object?: string }[];
@@ -54,7 +54,7 @@ vi.mock("./bindings", () => ({
   mcResizeLeft: m.left,
 }));
 vi.mock("./featureModels", () => ({
-  readCustomFeatures: async (_folder: string, pieces: boolean) => {
+  readCustomFeatures: async (_folder: string, pieces?: string) => {
     m.pieces = pieces;
     return m.custom;
   },
@@ -196,7 +196,7 @@ describe("readTypes", () => {
         expect.objectContaining({ name: "cbi_console", piece: "Console" }),
       ),
     );
-    expect(m.pieces).toBe(true);
+    expect(m.pieces).toBe("military");
     const names = rooms.result.current.types.map((one) => one.name);
     expect(names).not.toContain("cbi_block_1x1");
 
@@ -204,10 +204,24 @@ describe("readTypes", () => {
     const placed = [{ name: "cbi_console", x: 0, z: 0, rot: 0 }];
     const none = run(false, placed, true);
     await waitFor(() => expect(none.result.current.custom).toHaveLength(2));
-    expect(m.pieces).toBe(true);
+    expect(m.pieces).toBe("military");
     expect(none.result.current.types.some((one) => one.piece)).toBe(false);
     run(false, [], true);
-    await waitFor(() => expect(m.pieces).toBe(false));
+    await waitFor(() => expect(m.pieces).toBeUndefined());
+  });
+
+  it("leaves out the walls that the last compile wrote on a map with rooms", async () => {
+    m.read.mockResolvedValue({
+      features: [spot("cbi_console"), spot("tree")],
+      errors: [],
+    });
+    const rooms = run(false, [], false, true);
+    await waitFor(() => expect(rooms.result.current.placed).toHaveLength(1));
+    expect(rooms.result.current.placed[0].type).toBe("tree");
+    // Those that the Features tool offers to take over.
+    expect(rooms.result.current.fromFiles).toHaveLength(1);
+    const bare = run(false);
+    await waitFor(() => expect(bare.result.current.placed).toHaveLength(2));
   });
 
   it("leaves out the walls that the last compile wrote on a map with rooms", async () => {

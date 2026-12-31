@@ -4,10 +4,40 @@
  * `scripts/indoor-kit/` reads it too.
  */
 
+import type { RawAtlasManifest } from "../pack";
+import { PPE } from "./field";
+import layout from "./layout.json";
 import styles from "./styles.json";
 
 export type StyleName = keyof typeof styles;
 export const STYLE_NAMES = Object.keys(styles) as StyleName[];
+
+/** The folder that a style ships in, under `legoparts/packs/`. The military style is the
+ *  library's own. */
+export const packFolder = (name: StyleName) =>
+  name === "military" ? "indoor" : `indoor-${name}`;
+
+/** Its colour, its second texture and the smaller copies of that. */
+export const picturesOf = (name: StyleName) => [
+  `indoor-${name}.png`,
+  `indoor-${name}-tex2.png`,
+  `indoor-${name}-tex2-mips.png`,
+];
+
+/** The manifest of a style that is an atlas pack for the library. */
+export function stylePack(name: StyleName): RawAtlasManifest {
+  const [tex1, tex2] = picturesOf(name);
+  const side = layout.elmos * PPE;
+  return {
+    schemaVersion: 1,
+    id: `coilbox-indoor-${name}`,
+    reskins: "coilbox-indoor",
+    version: "1",
+    licence: "CC0-1.0",
+    atlas: { width: side, height: side },
+    textures: { tex1, tex2 },
+  };
+}
 
 /** The numbers that panels are drawn with. */
 export const MAT = {
@@ -49,6 +79,8 @@ interface StyleMaterial {
   glow?: number;
   /** How much smoother a lighter plate of it is than a darker one. */
   uneven?: number;
+  /** How much its gloss changes from place to place, for metal that is rubbed by hand. */
+  burnished?: number;
 }
 
 /** Raw metal and its light, heat, and the team colour are the same in every style. The
@@ -73,6 +105,7 @@ export interface Material {
   paint: boolean;
   glow: number;
   uneven: number;
+  burnished: number;
   /** Grime gathers in its hollows. */
   dirty: boolean;
 }
@@ -82,6 +115,12 @@ export interface Style {
   grime: number;
   grimeRgb: readonly [number, number, number];
   edgeLight: number;
+  /** How uneven its colour and gloss are, where 1 is worn paint and 0 is a clean glaze. */
+  grain: number;
+  /** How much of it is under water. */
+  wet: number;
+  /** How bright its outer walls are beside the same paint inside, where there is less light. */
+  outside: number;
   /** By the number in `MAT`. */
   materials: Material[];
 }
@@ -93,7 +132,7 @@ const rgb = (hex: string): [number, number, number] => [
 ];
 
 export function styleOf(name: StyleName): Style {
-  const { wear, grime, grimeColour, edgeLight, materials } = styles[name];
+  const { grimeColour, materials, ...numbers } = styles[name];
   const all: Record<string, StyleMaterial> = { ...materials, ...SAME };
   // The lights of a base in lockdown are weaker.
   if (name === "dim")
@@ -104,10 +143,8 @@ export function styleOf(name: StyleName): Style {
     ] as const)
       all[light] = { ...all[light], glow };
   return {
-    wear,
-    grime,
+    ...numbers,
     grimeRgb: rgb(grimeColour),
-    edgeLight,
     materials: Object.keys(MAT).map((key) => {
       const one = all[key];
       return {
@@ -117,6 +154,7 @@ export function styleOf(name: StyleName): Style {
         paint: one.paint ?? false,
         glow: one.glow ?? 1,
         uneven: one.uneven ?? 0,
+        burnished: one.burnished ?? 0,
         dirty: !(key in SAME),
       };
     }),

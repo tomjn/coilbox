@@ -66,6 +66,7 @@ tiled("kerb", 128, 56, M.hull, (c) => {
 });
 const bay = (name: string, w: number, fn: (c: Canvas) => void) =>
   panel(name, w, 32, M.face, (c) => {
+    c.f.upright = true;
     c.down(B(w / 2, 16, w / 2 - 3, 13, 2), 1.2, 1.2);
     fn(c);
   });
@@ -152,6 +153,7 @@ panel("pilaster", 16, 32, M.trim, (c) => {
   c.glow(B(8, 16, 0.9, 7), M.energy, 0.55, 0.2);
 });
 panel("buttress", 32, 64, M.face, (c) => {
+  c.f.upright = true;
   frame(c, 2, 0.6, M.trim);
   c.up(B(16, 44, 9, 14, 2), 1, 1, M.accent);
   c.down(B(16, 14, 9, 6, 1.5), 1, 1, M.recess);
@@ -255,6 +257,8 @@ panel("hull", 384, 256, M.hull, (c) => {
   }
 });
 tiled("armour", 128, 64, M.face, (c) => {
+  c.f.upright = true;
+  c.f.outside = true;
   for (const y of [0, 22, 44, 64]) c.groove(-2, y, 130, y, 0.9, 0.9);
   for (const [x, y] of [
     [34, 11],
@@ -612,6 +616,7 @@ panel("fan", 64, 64, M.hull, (c) => {
 
 // ================= DOORS =================
 panel("door-blast", 128, 64, M.face, (c) => {
+  c.f.upright = true;
   frame(c, 3, 1, M.trim);
   for (let i = 0; i < 4; i++)
     c.up(
@@ -639,6 +644,7 @@ panel("door-blast", 128, 64, M.face, (c) => {
   for (let x = 12; x < 128; x += 20) c.bolt(x, 5.5, 1.2, M.bare);
 });
 panel("door-light", 96, 48, M.trim, (c) => {
+  c.f.upright = true;
   frame(c, 2.5, 0.8);
   c.down(B(48, 24, 40, 16, 3), 1, 1, M.face);
   c.down(B(48, 24, 14, 6, 2), 0.8, 0.8, M.glass, { glow: 0.3 });
@@ -687,6 +693,7 @@ panel("console-top", 48, 24, M.hull, (c) => {
     }
 });
 panel("machine-front", 64, 64, M.face, (c) => {
+  c.f.upright = true;
   frame(c, 2.5, 0.9, M.trim);
   c.down(B(32, 44, 24, 13, 2), 1.4, 1.2, M.recess);
   for (let y = 34; y < 56; y += 4)
@@ -746,6 +753,7 @@ panel("tank", 32, 64, M.glass, (c) => {
     );
 });
 panel("crate", 32, 32, M.accent, (c) => {
+  c.f.upright = true;
   frame(c, 2.5, 1, M.face);
   c.groove(4, 4, 28, 28, 0.8, 0.6);
   c.p(B(16, 8, 7, 2), { mat: M.white });
