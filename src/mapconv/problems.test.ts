@@ -85,6 +85,27 @@ describe("findProblems", () => {
     expect(findProblems(good())).toEqual([]);
   });
 
+  it("says what Maximum metal keeps every wide spot in one place", () => {
+    const spot = (x: number, metal: number) => ({ x, z: 64, metal });
+    expect(
+      findProblems(
+        good({
+          doc: doc({ metalSpots: [spot(64, 2), spot(512, 4)] }),
+          wideSpots: [
+            { index: 0, needs: 0.25 },
+            { index: 1, needs: 0.5 },
+          ],
+        }),
+      ),
+    ).toEqual([
+      {
+        level: "warning",
+        text: "Spot 2 at X 512, Z 64 gives 4 metal over so much ground that a game can find several spots there. Set Maximum metal to 0.5 or more. 1 more spot has the same problem.",
+        where: { tool: "metal", at: spot(512, 4) },
+      },
+    ]);
+  });
+
   it("lists a terrain tile that cannot be read once, and points at it", () => {
     const tile = (id: string, x: number) => ({
       id,

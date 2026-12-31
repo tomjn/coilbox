@@ -25,7 +25,7 @@ import {
   type PointOverlay,
 } from "./mapDoc";
 import { materialName } from "./materialText";
-import type { UnfitSpot } from "./metalImage";
+import type { UnfitSpot, WideSpot } from "./metalImage";
 import { keyProblem } from "./overlayEdits";
 import { isWaiting, whyLeft } from "./overlayFiles";
 import { planOverlays, unusedFiles } from "./overlayPlan";
@@ -125,6 +125,8 @@ export interface ProblemInputs {
   doc: MapDoc;
   /** The spots the metal map drawn from them cannot hold. */
   unfitSpots: UnfitSpot[];
+  /** The spots that a game can find as several. */
+  wideSpots?: WideSpot[];
   /** The document's features are written into the map file. */
   featuresInSmf: boolean;
   /** The placed terrain tiles that cannot be read. */
@@ -571,6 +573,29 @@ function unfitSpotProblems({ doc, unfitSpots }: ProblemInputs): Problem[] {
   });
 }
 
+/** A warning that names the spot which needs the most, so that what it says to
+ *  set is enough for all of them. */
+function wideSpotProblems({ doc, wideSpots = [] }: ProblemInputs): Problem[] {
+  const [first, ...rest] = [...wideSpots].sort((a, b) => b.needs - a.needs);
+  const spot = first && doc.metalSpots[first.index];
+  if (!spot) return [];
+  const number = first.index + 1;
+  const x = Math.round(spot.x);
+  const z = Math.round(spot.z);
+  const metal = Math.round(spot.metal * 100) / 100;
+  const { needs } = first;
+  return [
+    {
+      level: "warning",
+      text: withSameProblem(
+        t`Spot ${number} at X ${x}, Z ${z} gives ${metal} metal over so much ground that a game can find several spots there. Set Maximum metal to ${needs} or more.`,
+        rest.length,
+      ),
+      where: { tool: "metal", at: spot },
+    },
+  ];
+}
+
 /** Why none of the game's extractors can be built on one spot. */
 function unbuildableText(
   spot: MetalSpot,
@@ -1015,6 +1040,7 @@ export function findProblems(inputs: ProblemInputs): Problem[] {
   const all = [
     ...featureNameProblems(inputs),
     ...unfitSpotProblems(inputs),
+    ...wideSpotProblems(inputs),
     ...tileProblems(inputs),
     ...materialProblems(inputs),
     ...patchProblems(inputs),

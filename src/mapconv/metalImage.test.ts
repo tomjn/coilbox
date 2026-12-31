@@ -6,8 +6,14 @@ import {
   type MetalImageRules,
   MISREAD_BYTES,
   metalCells,
+  SPOTS_MAX_METAL,
 } from "./metalImage";
-import { EXTRACTS_METAL, findSpots, METAL_CELL } from "./metalSpots";
+import {
+  EXTRACTS_METAL,
+  findSpots,
+  METAL_CELL,
+  type MetalGrid,
+} from "./metalSpots";
 
 const RULES: MetalImageRules = {
   worldWidth: 8192,
@@ -164,12 +170,19 @@ describe("drawMetalImage", () => {
     "says what Max metal a spot at %f, %f with %f metal needs in a radius of %f",
     (x, z, metal, extractorRadius) => {
       const spots = [{ x, z, metal }];
-      const at = (maxMetal: number) =>
-        drawMetalImage(spots, { ...RULES, extractorRadius, maxMetal }).unfit;
-      const needs = at(1e-9)[0].needs ?? 0;
+      const at = (maxMetal: number) => {
+        const { unfit, wide } = drawMetalImage(spots, {
+          ...RULES,
+          extractorRadius,
+          maxMetal,
+        });
+        return [...unfit, ...wide].map((spot) => spot.needs);
+      };
+      const needs = at(1e-9)[0] ?? 0;
+      // Enough for the spot to be written, and in a disc that is not wide.
       expect(at(needs)).toEqual([]);
       // Rounded up to two digits, so no more than a tenth over the least.
-      expect(at(needs * 0.89)).toEqual([{ index: 0, why: "low", needs }]);
+      expect(at(needs * 0.89)).toEqual([needs]);
       expect(String(needs)).toMatch(/^[0.]*\d\.?\d?0*$/);
     },
   );
@@ -203,6 +216,86 @@ describe("drawMetalImage", () => {
       { index: 0, why: "empty" },
       { index: 1, why: "outside" },
     ]);
+  });
+});
+
+describe("a spot stays one spot in a game", () => {
+  const rules = { ...RULES, worldWidth: 2048, worldHeight: 2048 };
+
+  /** How many spots Splinter Faction 0.2.26 finds, by the rules of its
+   *  `map_defined` placement: columns first, a mean of at least 0.1 metal over 3
+   *  by 3 cells, and 9 cells from every one before it. */
+  function found({ bytes, width, height }: MetalGrid, maxMetal: number) {
+    const spots: [number, number][] = [];
+    for (let x = 1; x < width - 1; x++)
+      for (let z = 1; z < height - 1; z++) {
+        if (spots.some(([a, b]) => Math.hypot(x - a, z - b) < 9)) continue;
+        let sum = 0;
+        for (let dx = -1; dx <= 1; dx++)
+          for (let dz = -1; dz <= 1; dz++)
+            sum += bytes[(z + dz) * width + x + dx] * maxMetal;
+        if (sum / 9 >= 0.1) spots.push([x, z]);
+      }
+    return spots.length;
+  }
+
+  const PLACES = [0, 3, 4, 8, 11].flatMap((dx) =>
+    [0, 4, 8, 14].map((dz) => ({ x: 1024 + dx, z: 1024 + dz })),
+  );
+
+  it("from 0.5 to 10 metal at the value for spots, with the metal that was typed", () => {
+    for (const at of PLACES)
+      for (let metal = 0.5; metal <= 10; metal += 0.25) {
+        const maxMetal = SPOTS_MAX_METAL;
+        const { grid, unfit, wide } = drawMetalImage([{ ...at, metal }], {
+          ...rules,
+          maxMetal,
+        });
+        expect([unfit, wide]).toEqual([[], []]);
+        expect(found(grid, maxMetal)).toBe(1);
+        const [spot] = docSpots(findSpots(grid), maxMetal);
+        expect(Math.abs(spot.metal - metal)).toBeLessThanOrEqual(0.0007);
+      }
+  });
+
+  it("is said to be wide exactly where Splinter Faction finds several", () => {
+    let wides = 0;
+    for (const at of PLACES)
+      for (const maxMetal of [0.02, 0.5, 1, 1.25, 2])
+        for (const metal of [0.2, 0.5, 1, 2, 4, 8.5, 10, 12, 20]) {
+          const { grid, wide } = drawMetalImage([{ ...at, metal }], {
+            ...rules,
+            maxMetal,
+          });
+          expect(wide.length > 0).toBe(found(grid, maxMetal) > 1);
+          if (wide.length === 0) continue;
+          wides++;
+          const { needs } = wide[0];
+          expect(needs).toBeGreaterThan(maxMetal);
+          const mended = drawMetalImage([{ ...at, metal }], {
+            ...rules,
+            maxMetal: needs,
+          });
+          expect([mended.unfit, mended.wide]).toEqual([[], []]);
+          expect(found(mended.grid, needs)).toBe(1);
+        }
+    expect(wides).toBeGreaterThan(0);
+  });
+
+  it("does not run into a neighbour", () => {
+    const spots = [
+      { x: 960, z: 1024, metal: 2 },
+      { x: 1056, z: 1024, metal: 2 },
+    ];
+    const at = { ...rules, maxMetal: SPOTS_MAX_METAL };
+    const { grid, unfit, wide } = drawMetalImage(spots, at);
+    expect([unfit, wide]).toEqual([[], []]);
+    const read = docSpots(findSpots(grid), at.maxMetal);
+    expect(read).toHaveLength(2);
+    for (const [i, { x, z, metal }] of read.entries()) {
+      expect([x, z]).toEqual([spots[i].x, spots[i].z]);
+      expect(metal).toBeCloseTo(2, 2);
+    }
   });
 });
 

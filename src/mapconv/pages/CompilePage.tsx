@@ -244,7 +244,13 @@ import {
   placeSpot,
 } from "../metalEdits";
 import { useImageMetalGrid } from "../metalGrid";
-import { drawMetalImage, metalCells, type UnfitSpot } from "../metalImage";
+import {
+  drawMetalImage,
+  metalCells,
+  SPOTS_MAX_METAL,
+  type UnfitSpot,
+  type WideSpot,
+} from "../metalImage";
 import { ENGINE_EXTRACTOR_RADIUS, findSpots, METAL_CELL } from "../metalSpots";
 import { makeMinimap } from "../minimapRender";
 import { mirrorDoc, mirrorStartRows, rowPoint } from "../mirrorPlaced";
@@ -591,6 +597,7 @@ const OVER_SKY = "over sky";
 /** Drawn when no spot is. A constant, so the layer is not redrawn for it. */
 const NO_SPOTS: MetalSpot[] = [];
 const NO_UNFIT: UnfitSpot[] = [];
+const NO_WIDE: WideSpot[] = [];
 
 /** What a compile wrote, and from what. */
 interface Compiled {
@@ -604,6 +611,8 @@ interface Compiled {
   detail: DetailMaterials;
   /** The rooms in it, whose seams are in the ground detail. */
   rooms?: PlacedRooms;
+  /** The Maximum metal its spots were drawn for, where the map had no `mapinfo.lua`. */
+  spotsMaxMetal?: number;
   at: Date;
 }
 
@@ -1505,6 +1514,7 @@ export default function CompilePage() {
         },
         detail: detailMaterials(mapDoc.doc, docFolder, rules),
         rooms: ground.rooms,
+        ...(metalImage && spotsChoose && { spotsMaxMetal: maxMetal }),
         at: new Date(),
       };
       setResult(compiled);
@@ -1925,12 +1935,15 @@ export default function CompilePage() {
     setMapinfoError(null);
     try {
       // No heights: the writer reads them from the .smf the compile wrote.
+      const form = toMapinfoForm(info);
+      // The writer's own default is not what the spots were drawn for.
+      if (folderInfo === null) form.maxMetal ??= compiled.spotsMaxMetal;
       setMapinfoResult(
         await mcWriteMapinfo({
           opts: {
             outDir: compiled.outDir,
             outSuffix: compiled.outSuffix,
-            info: toMapinfoForm(info),
+            info: form,
             seedFrom,
             other: toSettingEdits(info.other),
           },
@@ -3036,8 +3049,17 @@ export default function CompilePage() {
     hasDrop(laidRooms) &&
     !ownSky &&
     (chosenBelow(rooms) === "space" || !choseSky(mapDoc.doc, pageInfo));
-  const maxMetal =
+  // What a metal map of the author's own is read with, also while spots replace it.
+  const imageMaxMetal =
     typedInfo.maxMetal ?? folderInfo?.maxMetal ?? NUMBER_DEFAULTS.maxMetal;
+  // A map with a mapinfo.lua keeps what that says, or the engine's where it says
+  // nothing, because its author may never have it written again.
+  const spotsChoose =
+    metalFromSpots && folderInfo === null && formFile.error === null;
+  const emptyMaxMetal = spotsChoose
+    ? SPOTS_MAX_METAL
+    : (folderInfo?.maxMetal ?? NUMBER_DEFAULTS.maxMetal);
+  const maxMetal = typedInfo.maxMetal ?? emptyMaxMetal;
   const extractorRadius =
     [typedInfo.extractorRadius, folderInfo?.extractorRadius].find(
       (r) => r != null && r > 0,
@@ -3147,8 +3169,8 @@ export default function CompilePage() {
       : null;
   // With the metal a second, which each spot of the view shows.
   const foundSpots = useMemo(
-    () => docSpots(metalSpots, maxMetal),
-    [metalSpots, maxMetal],
+    () => docSpots(metalSpots, imageMaxMetal),
+    [metalSpots, imageMaxMetal],
   );
   // The spots the author has saved are the ones drawn. A project with none shows
   // the metal map's own, except under the Metal tool, which edits the saved ones
@@ -4777,9 +4799,9 @@ export default function CompilePage() {
   const measuredSpots = useMemo(
     () =>
       metal.grid
-        ? docSpots(findSpots(metal.grid, extractorRadius), maxMetal)
+        ? docSpots(findSpots(metal.grid, extractorRadius), imageMaxMetal)
         : [],
-    [metal.grid, extractorRadius, maxMetal],
+    [metal.grid, extractorRadius, imageMaxMetal],
   );
 
   const extractor = useExtractorChoice(
@@ -4858,6 +4880,7 @@ export default function CompilePage() {
     texture: textureInfo,
     doc: mapDoc.doc,
     unfitSpots: drawnMetal?.unfit ?? NO_UNFIT,
+    wideSpots: drawnMetal?.wide ?? NO_WIDE,
     featuresInSmf: featureWay === "smf",
     // The compile takes this file only while the document places nothing.
     featuresFile:
@@ -5637,6 +5660,7 @@ export default function CompilePage() {
                         fromSpots={metalFromSpots}
                       />
                       <MetalOptions
+                        emptyMaxMetal={emptyMaxMetal}
                         value={mapinfo}
                         onChange={setMapinfo}
                         disabled={running}

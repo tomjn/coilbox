@@ -56673,6 +56673,11 @@ msgstr "Σημείο {0}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "Spot {number} at X {x}, Z {z} gives {metal} metal over so much ground that a game can find several spots there. Set Maximum metal to {needs} or more."
+msgstr "Το σημείο {number} στο X {x}, Z {z} απλώνει {metal} μέταλλο σε τόσο έδαφος, που ένα παιχνίδι μπορεί να βρει εκεί πολλά σημεία. Ορίστε το Μέγιστο μέταλλο σε {needs} ή περισσότερο."
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} gives {metal} metal, and Extractor radius is too small for it."
 msgstr "Το σημείο {number} στο X {x}, Z {z} δίνει {metal} μέταλλο, και η Ακτίνα εξαγωγέα είναι πολύ μικρή για αυτό."
 

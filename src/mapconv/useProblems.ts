@@ -40,6 +40,7 @@ export function useProblems({
   texture,
   doc,
   unfitSpots,
+  wideSpots,
   featuresInSmf,
   featuresFile,
   ground,
@@ -75,6 +76,7 @@ export function useProblems({
   | "texture"
   | "doc"
   | "unfitSpots"
+  | "wideSpots"
   | "featuresInSmf"
   | "heights"
   | "heightmapError"
@@ -302,6 +304,7 @@ export function useProblems({
           texture: { width: textureWidth, height: textureHeight },
           doc,
           unfitSpots,
+          wideSpots,
           featuresInSmf,
           facts,
           missing: current?.missing ?? [],
@@ -337,6 +340,7 @@ export function useProblems({
     textureHeight,
     doc,
     unfitSpots,
+    wideSpots,
     featuresInSmf,
     facts,
     current,

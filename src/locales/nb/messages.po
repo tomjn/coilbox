@@ -56673,6 +56673,11 @@ msgstr "Plass {0}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "Spot {number} at X {x}, Z {z} gives {metal} metal over so much ground that a game can find several spots there. Set Maximum metal to {needs} or more."
+msgstr "Plass {number} ved X {x}, Z {z} sprer {metal} metall over så mye bakke at et spill kan finne flere plasser der. Sett Maksimalt metall til {needs} eller mer."
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} gives {metal} metal, and Extractor radius is too small for it."
 msgstr "Plass {number} ved X {x}, Z {z} gir {metal} metall, og Utvinnerradius er for liten for den."
 
