@@ -25,6 +25,7 @@
     "tiles:own": "bun scripts/build-own-tiles.ts",
     "indoor:sheet": "bun scripts/build-indoor-sheet.ts",
     "indoor:library": "bun scripts/indoor-library/build.ts",
+    "indoor:pieces": "bun scripts/indoor-library/pieces.ts",
     "lego:reference": "bun scripts/reference-model.mjs",
     "clean": "bash scripts/clean.sh",
     "check": "bash scripts/check.sh",

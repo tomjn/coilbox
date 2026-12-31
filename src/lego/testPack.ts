@@ -7,10 +7,13 @@ import {
   type PackSource,
 } from "./pack";
 
-/** The first library's own pack, as the loader reads it off disk. */
-export function bundledSource(): PackSource {
+/** Where the indoor library is, as `folder` below. */
+export const INDOOR = "packs/indoor/";
+
+/** The first library's own pack, or the one in `folder`, as the loader reads it off disk. */
+export function bundledSource(folder = ""): PackSource {
   // From where the tests run, because a DOM test has no file URL to start at.
-  const dir = `${process.cwd()}/src-tauri/legoparts/`;
+  const dir = `${process.cwd()}/src-tauri/legoparts/${folder}`;
   const manifest = JSON.parse(
     readFileSync(`${dir}pack.json`, "utf8"),
   ) as LegoPackManifest;
@@ -25,8 +28,8 @@ export function bundledSource(): PackSource {
   return { manifest, vertices, indices };
 }
 
-export function bundledPack(): LoadedPack {
-  const source = bundledSource();
+export function bundledPack(folder = ""): LoadedPack {
+  const source = bundledSource(folder);
   const { manifest, vertices, indices } = source;
   const merged = mergePacks([source]);
   return {
