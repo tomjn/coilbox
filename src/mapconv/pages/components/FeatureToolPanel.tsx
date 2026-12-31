@@ -18,6 +18,7 @@ import {
 } from "../../featureEdits";
 import { renameInRules } from "../../featureRuleEdits";
 import { featureLabel } from "../../indoorFeatures";
+import { indoorSpots } from "../../indoorSpots";
 import {
   type FeaturesOutput,
   featuresOutput,
@@ -25,7 +26,7 @@ import {
   type MapFeature,
   marksOf,
 } from "../../mapDoc";
-import { type MirrorRule, withMarks } from "../../metalEdits";
+import { type MirrorRule, withIndoor, withMarks } from "../../metalEdits";
 import { renameKindFeature } from "../../overlayEdits";
 import { hasLaidRooms } from "../../roomGround";
 import { normalRot } from "../../symmetry";
@@ -35,6 +36,7 @@ import { CustomFeatureDrawer } from "./CustomFeatureDrawer";
 import { useFeatureTool } from "./featureToolContext";
 import { ImageScatterFields } from "./ImageScatterFields";
 import { ImportFeaturesFields } from "./ImportFeaturesFields";
+import { IndoorSpotFields } from "./IndoorSpotFields";
 import { MarkField } from "./MarkField";
 import type { MapToolPanelProps } from "./mapTools";
 import { PathField } from "./PathField";
@@ -131,6 +133,11 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
       onCommit={commitAngle}
     />
   );
+  const size = { width: rule.worldWidth, height: rule.worldHeight };
+  const inside =
+    one &&
+    isVent(one.name) &&
+    indoorSpots(doc, size).find((spot) => spot.of === one);
   const markField = isVent(one ? one.name : tool.chosen) && (
     <MarkField
       doc={doc}
@@ -292,7 +299,21 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
                 />
                 {angleField}
               </div>
-              {markField}
+              {inside ? (
+                <IndoorSpotFields
+                  spot={inside}
+                  onChange={(indoor) => {
+                    setFeatures(
+                      withIndoor(features, selected[0], indoor, rule, (f) =>
+                        isVent(f.name),
+                      ),
+                    );
+                    tool.select(selected);
+                  }}
+                />
+              ) : (
+                markField
+              )}
             </>
           )}
           <div className="flex flex-wrap gap-1.5">

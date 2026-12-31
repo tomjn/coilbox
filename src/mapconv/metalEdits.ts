@@ -14,8 +14,9 @@
 import { median } from "@/lib/median";
 import { clampToMap } from "@/placement/pointer";
 
-import type { MapPoint, Mark, MetalSpot } from "./mapDoc";
+import type { IndoorLook, MapPoint, Mark, MetalSpot } from "./mapDoc";
 import { EXTRACTS_METAL, METAL_CELL } from "./metalSpots";
+import { copiedLook, copyWays } from "./placedCopies";
 import {
   changeThing,
   copiesAt,
@@ -169,6 +170,42 @@ export function withMarks<T extends { marks?: Mark[] }>(
   });
 }
 
+/** `list` with `indoor` on the spot or vent at `index` and, turned as it lies, on its copies.
+ *  `isCopy` says what a copy of it can be, where the list has other things too. */
+export function withIndoor<T extends MapPoint & { indoor?: IndoorLook }>(
+  list: T[],
+  index: number,
+  indoor: IndoorLook,
+  rule: MirrorRule,
+  isCopy: (thing: T) => boolean = () => true,
+): T[] {
+  const thing = list[index];
+  if (!thing) return list;
+  const { symmetry, worldWidth, worldHeight } = rule;
+  const looks = new Map([[index, indoor]]);
+  const others = list.flatMap((one, n) =>
+    n === index || isCopy(one) ? [n] : [],
+  );
+  const ways = rule.on
+    ? copyWays(thing, symmetry, worldWidth, worldHeight)
+    : [];
+  copiesAt(
+    others.map((n) => list[n]),
+    others.indexOf(index),
+    thing,
+    rule,
+  ).forEach((at, n) => {
+    if (at !== null) looks.set(others[at], copiedLook(indoor, ways[n]));
+  });
+  return list.map((one, n) => {
+    const look = looks.get(n);
+    if (!look) return one;
+    const next: T = { ...one, indoor: look };
+    if (Object.keys(look).length === 0) next.indoor = undefined;
+    return next;
+  });
+}
+
 /** `list` with `marks` on every spot in place of its own. */
 export function withAllMarks<T extends { marks?: Mark[] }>(
   list: T[],
@@ -210,11 +247,13 @@ export function sameMetal(a: MetalSpot[], b: MetalSpot[]): boolean {
 }
 
 /** `found`, spots with no marks, each with those of the spot of `spots` that is
- *  at the same place. */
+ *  at the same place, and with what the author chose for it in a room. */
 export function keepMarks(found: MetalSpot[], spots: MetalSpot[]): MetalSpot[] {
   return found.map((s) => {
-    const marks = spots.find((old) => near(old, s))?.marks;
-    return marks ? { ...s, marks } : s;
+    const { marks, indoor } = spots.find((old) => near(old, s)) ?? {};
+    return marks || indoor
+      ? { ...s, ...(marks && { marks }), ...(indoor && { indoor }) }
+      : s;
   });
 }
 

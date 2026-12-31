@@ -4,6 +4,7 @@
  */
 
 import { plural, t } from "@lingui/core/macro";
+import { indoorSpotProblems } from "./indoorSpotProblems";
 import {
   DOOR_STATES,
   type MapDoc,
@@ -154,12 +155,15 @@ export function roomProblems({
   texture,
   groundAt,
   startUnit,
+  hasMetal = true,
 }: {
   doc: MapDoc;
   texture: { width: number; height: number } | null;
   /** The height of the author's ground, or null while it is not known. */
   groundAt: ((at: MapPoint) => number) | null;
   startUnit?: StartUnit | null;
+  /** Whether the map gets any metal. */
+  hasMetal?: boolean;
 }): Problem[] {
   const { rooms } = doc;
   if (!rooms || !texture) return [];
@@ -331,6 +335,8 @@ export function roomProblems({
       }),
       { room: lost.id, door: grid.lostDoors[0], at: middleOfShape(lost) },
     );
+
+  out.push(...indoorSpotProblems(doc, texture, hasMetal));
 
   // What a later version saved.
   const strange = shapes.find((one) => layOf(one) === null);

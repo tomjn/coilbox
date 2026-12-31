@@ -8563,6 +8563,10 @@ msgstr "A factory opening its yard and waiting for its own script to be ready be
 msgid "a feature"
 msgstr "a feature"
 
+#: src/mapconv/indoorSpotProblems.ts
+msgid "A feature or another spot is in the way at {names}."
+msgstr "A feature or another spot is in the way at {names}."
+
 #: src/blueprint/pages/components/ImportPackForm.tsx
 msgid "A file of blueprints is what the community gallery hands you, and what a game writes its own saved bases into. Coilbox reads every blueprint in it, draws each one, and keeps only the ones you tick. The file itself is never written to."
 msgstr "A file of blueprints is what the community gallery hands you, and what a game writes its own saved bases into. Coilbox reads every blueprint in it, draws each one, and keeps only the ones you tick. The file itself is never written to."
@@ -12355,6 +12359,11 @@ msgstr "Automatic features: {groundWhyNot}"
 msgid "Automatic ground"
 msgstr "Automatic ground"
 
+#. placeholder {0}: looks[automatic]
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgid "Automatic: {0}"
+msgstr "Automatic: {0}"
+
 #: src/campaign/pages/components/MediaPlayer.tsx
 msgid "Autoplay"
 msgstr "Autoplay"
@@ -14168,6 +14177,10 @@ msgstr "By size"
 #: src/workshop/pages/components/ProjectChecks.tsx
 msgid "By unit"
 msgstr "By unit"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgid "Cable to the wall"
+msgstr "Cable to the wall"
 
 #: src/mapconv/indoorNames.ts
 msgctxt "an indoor piece"
@@ -26455,6 +26468,10 @@ msgstr "In a 1v1 each start is a team of one, so a position's record is the reco
 msgid "In a free for all every player is a team of one, so there is no team to split by. A position's record is not controlled for how many players there were or who they were."
 msgstr "In a free for all every player is a team of one, so there is no team to split by. A position's record is not controlled for how many players there were or who they were."
 
+#: src/mapconv/indoorSpotProblems.ts
+msgid "In a hall or a doorway, where a building closes the way: {names}."
+msgstr "In a hall or a doorway, where a building closes the way: {names}."
+
 #: src/hub/maps/pictureSweep.ts
 msgid "in a loose working folder"
 msgstr "in a loose working folder"
@@ -29244,6 +29261,11 @@ msgstr "Longest length"
 msgid "Longest time without a kill"
 msgstr "Longest time without a kill"
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgctxt "metal spot"
+msgid "Look"
+msgstr "Look"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/LookPicker.tsx
 msgctxt "of a map"
@@ -30550,6 +30572,10 @@ msgstr "Metal sent"
 msgctxt "an indoor piece"
 msgid "Metal spot"
 msgstr "Metal spot"
+
+#: src/mapconv/indoorSpotProblems.ts
+msgid "metal spot {number}"
+msgstr "metal spot {number}"
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "Metal spots"
@@ -34220,6 +34246,11 @@ msgstr "normal"
 #: src/play/scenarioDifficulty.ts
 #: src/scenario/pages/components/DifficultyRangeFields.tsx
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
+msgid "Normal"
+msgstr "Normal"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgctxt "metal spot"
 msgid "Normal"
 msgstr "Normal"
 
@@ -38154,6 +38185,11 @@ msgctxt "an indoor piece"
 msgid "poor"
 msgstr "poor"
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgctxt "metal spot"
+msgid "Poor"
+msgstr "Poor"
+
 #: src/content/unitFieldNotes.ts
 msgid "Poor targets"
 msgstr "Poor targets"
@@ -41579,6 +41615,11 @@ msgstr "Ribbed metal"
 msgctxt "an indoor piece"
 msgid "rich"
 msgstr "rich"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgctxt "metal spot"
+msgid "Rich"
+msgstr "Rich"
 
 #: src/mapconv/ownTiles/names.ts
 msgid "Ridge"
@@ -49788,6 +49829,10 @@ msgstr "The map has no two locations joined by a link."
 msgid "The map has no version."
 msgstr "The map has no version."
 
+#: src/mapconv/indoorSpotProblems.ts
+msgid "The map has rooms and no metal. Metal Factions leaves out its rules for the ground on a map without metal."
+msgstr "The map has rooms and no metal. Metal Factions leaves out its rules for the ground on a map without metal."
+
 #. placeholder {0}: units.width
 #. placeholder {1}: units.height
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -51500,6 +51545,10 @@ msgstr "There is no game name to download."
 #: src/downloads/downloadMap.ts
 msgid "There is no map name to download."
 msgstr "There is no map name to download."
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgid "There is no room for a cable between the spot and the wall behind it."
+msgstr "There is no room for a cable between the spot and the wall behind it."
 
 #: src/deeplink/build.ts
 msgid "There is no URL to share."
@@ -53583,6 +53632,10 @@ msgstr "Toggle sidebar"
 msgid "too big for any tweak slot"
 msgstr "too big for any tweak slot"
 
+#: src/mapconv/indoorSpotProblems.ts
+msgid "Too close to a wall or an edge: {names}. A spot needs {AROUND_SPOT} elmos of floor to each side."
+msgstr "Too close to a wall or an edge: {names}. A spot needs {AROUND_SPOT} elmos of floor to each side."
+
 #: src/content/pages/components/FilePreview.tsx
 msgid "Too large to preview ({fileSize})."
 msgstr "Too large to preview ({fileSize})."
@@ -54124,6 +54177,10 @@ msgstr "turn speed per elmo a frame of flying speed"
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Turn the next tile"
 msgstr "Turn the next tile"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgid "Turn the open side"
+msgstr "Turn the open side"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 msgid "Turn the selected patch"
@@ -54863,6 +54920,10 @@ msgstr "Units can cross the map's cloud, because no terrain type stops them."
 #: src/mapconv/problems.ts
 msgid "Units can cross the map's lava, because no terrain type stops them."
 msgstr "Units can cross the map's lava, because no terrain type stops them."
+
+#: src/mapconv/indoorSpotProblems.ts
+msgid "Units cannot get to the open side of {names}."
+msgstr "Units cannot get to the open side of {names}."
 
 #: src/content/metricLabels.ts
 msgid "Units captured"
@@ -55791,6 +55852,10 @@ msgstr "vent"
 msgctxt "an indoor piece"
 msgid "Vent"
 msgstr "Vent"
+
+#: src/mapconv/indoorSpotProblems.ts
+msgid "vent {number}"
+msgstr "vent {number}"
 
 #: src/mapconv/indoorNames.ts
 msgctxt "an indoor piece"
