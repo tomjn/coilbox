@@ -1,7 +1,9 @@
 //! The colours and metals of the styles, from `ground` and `scene` in `scripts/indoor-kit/styles.mjs`.
 //!
-//! The flagship and the dim style have other numbers here. The engine adds the sun's reflection to
-//! the colour in full for bare metal, and a pale floor of it was white towards the sun.
+//! All but the military style have other numbers here, which were chosen in a game. The engine adds
+//! the sun's reflection to the colour in full for bare metal, and a pale floor was white towards the
+//! sun. The light floors and `STYLE_SKIES` in `src/mapconv/lookSkies.ts` go together: a floor that is
+//! brighter hides the light of its lamps.
 
 use serde::{Deserialize, Serialize};
 
@@ -17,6 +19,9 @@ pub enum Style {
 
 type Colour = [f64; 3];
 
+/// The colour of what is locked, in every style.
+const ALARM: u32 = 0xff3a24;
+
 /// A colour from 0 to 255, how much of it is bare metal, and how rough it is, both from 0 to 1.
 #[derive(Clone, Copy)]
 pub(super) struct Metal(pub Colour, pub f64, pub f64);
@@ -31,8 +36,14 @@ pub(super) struct Palette {
     pub hull: Metal,
     /// The bottom of a drop.
     pub deep: Colour,
-    /// The colours of light on a floor.
-    pub lights: [Colour; 2],
+    /// The colours of light on a floor: ordinary, energy, alarm, and that of the posts of a deck.
+    pub lights: [Colour; 4],
+    /// How much light the strongest lamp of each of those gives, where 1 is that of the sun.
+    pub powers: [f64; 4],
+    /// How soon light gets less with the distance from its lamp.
+    pub fade: f64,
+    /// Whether water stands on the floors.
+    pub wet: bool,
 }
 
 fn colour(hex: u32) -> Colour {
@@ -42,17 +53,18 @@ fn colour(hex: u32) -> Colour {
 
 impl Style {
     pub(super) fn palette(self) -> Palette {
-        let (metals, deep, lights) = match self {
+        let (metals, deep, lights, powers) = match self {
             Self::Flagship => (
                 [
-                    (0xb8955c, 0.4, 0.4),
+                    (0x8a7045, 0.4, 0.4),
                     (0x54402b, 0.6, 0.4),
                     (0x8f7143, 0.5, 0.45),
                     (0xc89a48, 0.5, 0.35),
                     (0x534330, 0.5, 0.44),
                 ],
                 0x000000,
-                [0xffe6b0, 0x58f2e2],
+                [0xffe6b0, 0x58f2e2, ALARM, 0xffe6b0],
+                [1.0; 4],
             ),
             Self::Military => (
                 [
@@ -63,29 +75,33 @@ impl Style {
                     (0x454b51, 0.7, 0.5),
                 ],
                 0x56646c,
-                [0xffb45e, 0x86d6ff],
+                [0xffb45e, 0x86d6ff, ALARM, 0xffb45e],
+                [2.6; 4],
             ),
             Self::Research => (
                 [
-                    (0xb4bec6, 0.3, 0.3),
+                    (0x99a2a8, 0.3, 0.3),
                     (0x2c394b, 0.7, 0.26),
                     (0x7f8f9f, 0.5, 0.35),
                     (0xe6ebef, 0.4, 0.3),
                     (0x3f4a56, 0.7, 0.45),
                 ],
                 0x2b6272,
-                [0xdff8ff, 0x47f3ff],
+                [0xdff8ff, 0x47f3ff, ALARM, 0xdff8ff],
+                [1.0; 4],
             ),
             Self::Dim => (
                 [
-                    (0x2d3236, 0.9, 0.2),
+                    (0x1f2326, 0.9, 0.2),
                     (0x15191d, 1.0, 0.12),
                     (0x272b2f, 0.8, 0.4),
                     (0x45494c, 0.9, 0.4),
                     (0x202428, 0.7, 0.5),
                 ],
                 0x2a2024,
-                [0xff3a24, 0x35c8b4],
+                // The ordinary lamps are weak, or the floor is brown.
+                [0x6b4a3c, 0x35c8b4, ALARM, 0x9db6e0],
+                [4.6, 6.4, 28.0, 4.7],
             ),
         };
         let [light, dark, second, trim, hull] =
@@ -98,6 +114,9 @@ impl Style {
             hull,
             deep: colour(deep),
             lights: lights.map(colour),
+            powers,
+            fade: if self == Self::Dim { 1.0 } else { 1.35 },
+            wet: self == Self::Dim,
         }
     }
 }

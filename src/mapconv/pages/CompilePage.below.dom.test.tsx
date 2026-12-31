@@ -19,6 +19,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
 import { PLAIN_SKY } from "../lookSkies";
 import type { MapDoc, Rooms } from "../mapDoc";
+import type { PlacedRooms } from "../roomGround";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 
@@ -37,6 +38,8 @@ const m = vi.hoisted(() => ({
   handle: null as unknown,
   starry: false,
   compiles: 0,
+  /** The rooms that the last compile was given. */
+  rooms: undefined as PlacedRooms | undefined,
   /** What `mapinfo.lua` has. */
   info: {} as Record<string, unknown>,
   skyBox: undefined as string | undefined,
@@ -71,8 +74,9 @@ vi.mock("../bindings", () => ({
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcSuggestSources: async () => ({}),
   mcCancel: async () => {},
-  mcCompile: async () => {
+  mcCompile: async ({ rooms }: { rooms?: PlacedRooms }) => {
     m.compiles += 1;
+    m.rooms = rooms;
     return { smfPath: "/m/m.smf", outSuffix: "m" };
   },
   mcInstallMap: async () => ({ installed: true }),
@@ -458,5 +462,25 @@ describe("the stars that Compile writes", () => {
     expect(m.starry).toBe(false);
     await compile();
     expect([m.sky, m.skyBox]).toEqual([null, "my_sky.dds"]);
+  });
+});
+
+describe("the light of the rooms", () => {
+  it("goes to Compile from the lamps that are on the map", async () => {
+    await setup({ style: "dim" }, PLAIN_SKY, { outputs: { features: "lua" } });
+    await compile();
+    const lights = m.rooms?.lights ?? [];
+    expect(lights.length).toBeGreaterThan(0);
+    // A deck alone has the lamps of its edge.
+    expect(new Set(lights.map(({ colour }) => colour))).toEqual(
+      new Set(["edge"]),
+    );
+  });
+
+  it("is none where the project does not write its features", async () => {
+    await setup({ style: "dim" });
+    await compile();
+    expect(m.rooms?.state).toBeTruthy();
+    expect(m.rooms?.lights).toBeUndefined();
   });
 });
