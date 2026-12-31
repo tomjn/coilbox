@@ -117,12 +117,15 @@ function paramAccessibleName(
     : coreT`${typeLabel} ${friendly}, ${name}`;
 }
 
-/** The number a `default` in a parameter's spec substitutes when the box is
+/** The value a `default` in a parameter's spec substitutes when the field is
  *  left empty, as a placeholder ("default 1"), or a plain word saying the
- *  field can be left out when no fixed number is known (`min` and `max` mean
+ *  field can be left out when no fixed value is known (`min` and `max` mean
  *  unbounded, not a particular number). Required fields show nothing, since
  *  there is nothing to leave out. */
-function numberPlaceholder(optional: boolean, defaultValue?: number): string {
+function emptyPlaceholder(
+  optional: boolean,
+  defaultValue?: number | string,
+): string {
   if (!optional) return "";
   return defaultValue === undefined
     ? coreT`optional`
@@ -591,7 +594,7 @@ function ParamControl({
           label={label}
           value={asNumber(value)}
           optional={spec.optional === true}
-          placeholder={numberPlaceholder(spec.optional === true, spec.default)}
+          placeholder={emptyPlaceholder(spec.optional === true, spec.default)}
           onChange={onChange}
         />
       );
@@ -622,7 +625,11 @@ function ParamControl({
           value={asString(value)}
           onValueChange={onChange}
           options={(spec.values ?? []).map((v) => ({ value: v, label: v }))}
-          placeholder={t`Pick a ${friendly}`}
+          placeholder={
+            spec.optional
+              ? emptyPlaceholder(true, spec.default)
+              : t`Pick a ${friendly}`
+          }
           ariaLabel={label}
         />
       );
@@ -799,7 +806,7 @@ function AmountField({
           label={label}
           value={asNumber(value)}
           optional={optional}
-          placeholder={numberPlaceholder(optional)}
+          placeholder={emptyPlaceholder(optional)}
           onChange={onChange}
         />
       ) : (
