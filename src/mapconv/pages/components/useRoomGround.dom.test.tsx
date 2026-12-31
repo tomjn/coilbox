@@ -33,7 +33,7 @@ vi.mock("../../bindings", () => ({
 
 const groundOf = (name: string): RoomGround => ({
   ...{ colour: `${name} colour`, light: null },
-  ...{ surface: `${name} surface`, relief: `${name} relief` },
+  ...{ surface: `${name} surface`, relief: `${name} relief`, lower: [] },
 });
 /** The names of the textures that are on the graphics card. */
 let there: Set<string>;

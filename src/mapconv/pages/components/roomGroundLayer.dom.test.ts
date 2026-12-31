@@ -37,8 +37,11 @@ const A = box("a", [2, 2, 6, 6]);
 const B = box("b", [9, 9, 13, 13]);
 const DROP = DROP_ALL(SQUARES, SQUARES);
 
-const picturesOf = (view: GroundView): RoomPictures => ({
-  view,
+const picturesOf = (
+  view: GroundView,
+  lower: RoomPictures["lower"] = [],
+): RoomPictures => ({
+  ...{ view, lower },
   ...{ colour: new THREE.Texture(), light: null },
   ...{ surface: new THREE.Texture(), relief: new THREE.Texture() },
 });
@@ -118,6 +121,57 @@ describe("the ground of rooms", () => {
     expect(sides).toHaveLength(32);
     for (const one of sides)
       expect([one.low, one.high]).toEqual([BOTTOM, FLOORS + OVER]);
+  });
+
+  it("has the lower decks, with a slope from each to the bottom of the drop", () => {
+    const layer = layerOf();
+    const view = viewOf([DROP, A], "decks");
+    // Four squares wide, with its corners cut.
+    const outline = [
+      ...([
+        [9, 10],
+        [10, 9],
+        [12, 9],
+        [13, 10],
+      ] as const),
+      ...([
+        [13, 12],
+        [12, 13],
+        [10, 13],
+        [9, 12],
+      ] as const),
+    ].map(([x, z]): [number, number] => [x * SQUARE, z * SQUARE]);
+    layer.setPictures(picturesOf(view, [{ outline, height: 210 }]));
+    layer.draw(view, null);
+    const up = new THREE.Vector3();
+    const facesIn = () => facesOf(layer.mesh);
+    const top = facesIn().filter((one) => one.isFlat && one.low === 210);
+    expect(top).toHaveLength(6);
+    const slope = facesIn().filter(
+      (one) => !one.isFlat && isIn(one, [7, 7, 15, 15]),
+    );
+    expect(slope.length).toBeGreaterThanOrEqual(8 * 2 * 4 - 16);
+    expect(Math.min(...slope.map((one) => one.low))).toBe(BOTTOM);
+    expect(slope.every((one) => one.high <= 210 && one.hasPicture)).toBe(true);
+    // All of it looks up or out, and none of it is inside out.
+    const { geometry } = layer.mesh;
+    const at = geometry.getAttribute("position");
+    const { array } = geometry.index as THREE.BufferAttribute;
+    const corner = (n: number) =>
+      new THREE.Vector3().fromBufferAttribute(at, array[n]);
+    for (let n = 0; n < array.length; n += 3) {
+      const [a, b, c] = [corner(n), corner(n + 1), corner(n + 2)];
+      if (Math.max(a.y, b.y, c.y) > 210 || Math.min(a.x, b.x) < 8 * SQUARE)
+        continue;
+      up.crossVectors(b.sub(a), c.sub(a));
+      expect(up.y).toBeGreaterThanOrEqual(0);
+    }
+
+    // None where a room is now, or where the author picked another below.
+    layer.draw(viewOf([DROP, A, B], "decks"), null);
+    expect(facesIn().some((one) => one.low === 210)).toBe(false);
+    layer.draw({ ...view, below: "haze" }, null);
+    expect(facesIn().some((one) => one.low === 210)).toBe(false);
   });
 
   it("leaves space open until the pictures say what one sees there", () => {

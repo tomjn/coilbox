@@ -245,6 +245,32 @@ pub(super) struct OnLower {
     pub on: f64,
 }
 
+/// A lower deck for the 3D view, which has no heightmap with it.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub(crate) struct ShownDeck {
+    /// The corners in order, in elmos.
+    outline: Vec<Place>,
+    height: f64,
+}
+
+/// The lower decks of a map as places and heights. Around each the ground goes down over [`SIDE`].
+pub(super) fn shown_decks(rooms: &Rooms) -> Vec<ShownDeck> {
+    let bottom = rooms.bottom(rooms.lowest.unwrap_or(f64::NEG_INFINITY));
+    let all = LowerDecks::new(rooms).all.into_iter();
+    all.map(|LowerDeck { mut outline, share }| {
+        // A bridge has two corners in one place, because nothing is cut off it.
+        outline.dedup();
+        if outline.first() == outline.last() {
+            outline.pop();
+        }
+        ShownDeck {
+            outline,
+            height: rooms.height - (rooms.height - bottom) * share,
+        }
+    })
+    .collect()
+}
+
 impl LowerDecks {
     pub fn new(rooms: &Rooms) -> Self {
         let all = if rooms.has_lower_decks() {

@@ -869,6 +869,42 @@ fn lower_decks_are_flat_and_far_from_every_edge_and_from_the_floor() {
 }
 
 #[test]
+fn the_3d_view_gets_the_lower_decks_where_the_ground_has_them() {
+    let rooms = Rooms {
+        lowest: Some(20.0),
+        ..deck_over(Below::Decks)
+    };
+    let show = |rooms: &Rooms| {
+        let made = shown(rooms, (SIDE, SIDE), &Cancel::default()).unwrap();
+        serde_json::to_value(made.lower).unwrap()
+    };
+    let decks = show(&rooms);
+    let decks = decks.as_array().unwrap();
+    assert!(!decks.is_empty());
+    let words = vec![0; SAMPLES * SAMPLES];
+    let range = (20.0, 448.0);
+    let (words, range) = rooms
+        .raise(&words, SAMPLES, range, &Cancel::default())
+        .unwrap();
+    for deck in decks {
+        let outline: Vec<Place> = serde_json::from_value(deck["outline"].clone()).unwrap();
+        assert!(outline.len() >= 4);
+        let next = outline.iter().cycle().skip(1);
+        assert!(outline.iter().zip(next).all(|(a, b)| a != b));
+        for (x, z) in outline {
+            let word = words[z as usize / 8 * SAMPLES + x as usize / 8];
+            let own = height_of(word, range);
+            assert!((own - deck["height"].as_f64().unwrap()).abs() < 0.1);
+        }
+    }
+    let high = Rooms {
+        lowest: Some(250.0),
+        ..rooms
+    };
+    assert_eq!(show(&high), json!([]));
+}
+
+#[test]
 fn ground_that_is_too_high_has_no_lower_decks_in_its_picture_either() {
     let mut rooms = deck_over(Below::Decks);
     let deep = drawn(&rooms);
