@@ -4,7 +4,7 @@ Mapping tools is where you make a map for the engine. You start a project, shape
 
 Coilbox compiles maps with SpringMapConvNG, which comes with coilbox, so there is nothing else to install.
 
-This page says what each part of the tools is for and what it writes. To follow one map from start to finish, read [Make a map from start to finish](make-a-map.md). To make the ground of a map in coilbox, read [Shape and paint the ground of a map](sculpt-and-paint.md). To start from a Total Annihilation or TA: Kingdoms map, read [Turn a Total Annihilation map into a Recoil map](import-ta-map.md). If you use PyMapConv today, [Coming from PyMapConv](from-pymapconv.md) says where each of its options is in coilbox. The detail of the map format belongs to the engine's own guides, listed under [Map making guides](#map-making-guides) at the end.
+This page says what each part of the tools is for and what it writes. To follow one map from start to finish, read [Make a map from start to finish](make-a-map.md). To make the ground of a map in coilbox, read [Shape and paint the ground of a map](sculpt-and-paint.md). To make a base or a starship, read [Make a map of rooms](make-an-indoor-map.md). To start from a Total Annihilation or TA: Kingdoms map, read [Turn a Total Annihilation map into a Recoil map](import-ta-map.md). If you use PyMapConv today, [Coming from PyMapConv](from-pymapconv.md) says where each of its options is in coilbox. The detail of the map format belongs to the engine's own guides, listed under [Map making guides](#map-making-guides) at the end.
 
 ## Turn on Mapping tools
 
@@ -482,7 +482,7 @@ With Mirror what I place on, a path gets its copies, with their rough edges mirr
 
 ### Rooms
 
-The Rooms tool draws the inside of a base or a starship: rooms, the halls that join them, open decks over a drop, and doors. You draw where the floors are, and coilbox works out where the walls and deck edges stand.
+The Rooms tool draws the inside of a base or a starship: rooms, the halls that join them, open decks over a drop, and doors. You draw where the floors are, and coilbox works out where the walls and deck edges stand. To follow one small map from an empty project to a match, read [Make a map of rooms](make-an-indoor-map.md).
 
 Compile makes the ground of the rooms:
 
@@ -526,7 +526,6 @@ What they do not do:
 - For an aircraft, the fog lifts over the floor of the next room. The units there stay hidden.
 - In a game with a coarse map of sight, such as Metal Factions, the fog lifts over the floor behind a shut door. The units there stay hidden.
 - A plane that is parked in a room does not fight.
-- A door of 320 has no frame yet, so it is an open way whatever its State is. Units still walk through a barrier.
 
 Splinter Faction has rain, fog and night. Compile asks it to keep them out of a map with rooms, in `custom.weather` of `mapinfo.lua`:
 
@@ -680,6 +679,7 @@ The rooms are the `rooms` field of `coilbox-map.json`. What they come to is work
 - `room_weather.rs` writes `custom.weather` and the mask. `coilbox-room-weather.json` beside the map says whether the one in the file is coilbox's.
 - `mc_room_ground` draws the colour, light, shine and relief of the rooms for the 3D view from the rule that Compile draws with, at 4 elmos to a pixel and at most 2,048 pixels to a side. It writes nothing. It answers with the outline and height of each lower deck too, which `roomGroundLayer.ts` draws with their slopes.
 - `src/mapconv/minimapRender.ts` draws the rooms on the minimap with a layer of its own from `createRoomPiecesLayer`, so what that layer draws for the view is on the minimap too. It lifts the layer over all land, so that no hill beside a room covers its walls. The ground does not reflect the sun there, because that hangs on where the camera is.
+- `room_ground/small.rs` draws the rooms on the minimap that Compile makes. The ground is on it already, made smaller, and this adds what the ground does not have: the light of the lamps, a line along each wall and deck edge, the doors, and a dot at each metal spot and vent. The widths are in pixels of a minimap of 256, so a small minimap shows them on a map of any size. Floors are lighter than in the game there, and solid is darker, because in some styles both have nearly one colour. `Marks` in `styles.rs` has the numbers. Both minimaps have the same doors, so a change to their measures or to their colour in dim goes in `small.rs` or `styles.rs`, and in `minimapRender.ts`.
 - `src/mapconv/floorSnap.ts` works out where the corners of a zone go, and the middles that a medallion goes to.
 - `src/mapconv/floorEdits.ts` has the changes to a floor. A zone or a marking whose `with` is the id of a marking moves, turns and goes with that one. A copy in the same group as its original has the same number in its signs, or a change to one would change the sign of the other. `flatFloor.ts` draws what the pictures of the ground do not have yet.
 - A shape can also hold what an author chose for its floor: `floor`, `zones`, `marks`, `lights` and `lamps`, which is `false` where the lamps light nothing. `lights` are there beside those of the lamps. Their places are those of the map, so `mapShape` moves and mirrors them with the shape. Without a list coilbox picks, and an empty list is for none.
@@ -841,7 +841,7 @@ To have trees and rocks that follow the land when you change it, use [Automatic 
 
 Import features brings in placements from other tools: a PyMapConv feature map with its feature list, a PyMapConv placement file, or a SpringBoard `model.lua`. Imported features are added to what is already there.
 
-Add your own makes a feature from an `.s3o` model of your own. The map carries the model, and the picker lists it under This map.
+Add your own makes a feature from an `.s3o` model of your own. [Make your own piece for an indoor map](make-an-indoor-piece.md) follows one from the unit builder to a room. The map carries the model, and the picker lists it under This map.
 
 On a map with [rooms](#rooms), Pick a feature starts with a group called Indoor pieces. It has the walls, doors, deck edges, machines and other parts of a base or a starship. See [Indoor pieces](#indoor-pieces).
 
@@ -996,7 +996,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Playability measures the map with a game's units: how much of it each kind of unit can reach, the narrowest points between starts, and where buildings fit. With two or more start positions it also compares them. See [Compare the starts](#compare-the-starts).
 - Files lists every file the map's package will hold, and lets you add and remove files. Files that `mapinfo.lua` names but cannot find are listed at the top.
 - Other settings lists every other `mapinfo.lua` setting, so you can change one without editing the file.
-- Ground texture is the main texture, the minimap and the mip levels. Make from the 3D view makes a 1024 pixel minimap from the stage, With features or without. On a map with rooms it always has their floors, solid, walls, deck edges and doors, whatever layers are on. Each door is as it is when the map starts, between two wide stripes that can still be seen on a small minimap. Props, what stands on the solid and what stands round metal spots and vents come With features.
+- Ground texture is the main texture, the minimap and the mip levels. Make from the 3D view makes a 1024 pixel minimap from the stage, With features or without. On a map with rooms it always has their floors, solid, walls, deck edges and doors, whatever layers are on. Each door is as it is when the map starts, between two wide stripes on dark ground that can still be seen on a small minimap. Props, what stands on the solid and what stands round metal spots and vents come With features. Without a minimap file Compile makes one from the ground. On a map with rooms that one has the walls, the doors, the light of the lamps and the metal spots too, but no props and not the state of a door.
 - Materials covers the map with a picture that repeats, such as grass or sand. See [Materials](#materials).
 - Automatic ground puts rock on slopes, sand at the shore and a sea bed under water. See [Automatic ground](#automatic-ground).
 - Automatic features places trees and rocks by the shape of the land and its materials. See [Automatic features](#automatic-features).
