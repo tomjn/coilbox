@@ -498,6 +498,13 @@ The list of problems warns about these, and stops nothing:
 
 The rooms are the `rooms` field of `coilbox-map.json`. What they come to is worked out again after each change, in `src/mapconv/roomGrid.ts`. The gaps between walls are filled in `src/mapconv/solidGaps.ts`.
 
+`src/mapconv/roomPieces.ts` works out which pieces stand on the edges of the rooms: bays, corners, posts, doors and roof parts. Nothing calls it yet. It reads the same grid as the ground, so a wall piece is where the wall of the ground is.
+
+- A corner piece takes one step of 32 elmos, or 45.25 on a slant, of each edge that meets there. A bay takes two. Whole bays and at most one half bay fill the rest. Where an edge is too short for the corners at both ends, one of them becomes a post.
+- Which bays there are comes from the style and the use of the room, in `src/mapconv/roomMixes.ts`. The choice hangs on the seed, the shape and the step of its side, so a room keeps its bays when another one moves.
+- `src/mapconv/roomChains.ts` joins edges that look like one, such as a hull that goes on from a drop to land. Where two floors touch in a point it follows the solid between them.
+- A shape can hold `use` and `bays`, the bays that the author chose, and `rooms` can hold `style` and `seed`.
+
 ### Metal
 
 The Metal tool places metal spots. Type an amount in Metal first, then click the ground to place a spot. Drag a spot to move it, and press Delete to remove the selected spot.

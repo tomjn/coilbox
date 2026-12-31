@@ -1,15 +1,20 @@
 import { describe, expect, it } from "vitest";
-// @ts-expect-error The code of the mockup has no types.
-import { LAYOUTS } from "../../scripts/indoor-kit/layouts.js";
 import {
   findChains,
-  grow,
   makeGrid,
-  oct,
-  rect,
   // @ts-expect-error The code of the mockup has no types.
 } from "../../scripts/indoor-kit/world.js";
-import type { Hall, MapPoint, Room, RoomDoor, RoomShape } from "./mapDoc";
+import {
+  BORDER,
+  box,
+  flagshipShapes,
+  hall,
+  LAYOUTS,
+  militaryShapes,
+  type Pair,
+  room,
+} from "./layoutRooms";
+import type { MapPoint, RoomDoor, RoomShape } from "./mapDoc";
 import { randomRooms } from "./randomRooms";
 import {
   type Chain,
@@ -30,36 +35,6 @@ import {
 } from "./roomGrid";
 import { isSound, outlineOf, SQUARE, STEP } from "./roomShapes";
 
-type Pair = [number, number];
-
-/** A room from corners in squares. */
-const room = (id: string, corners: Pair[], over: Partial<Room> = {}): Room => ({
-  ...{ id, kind: "room", is: "floor" },
-  corners: corners.map(([x, z], n) => ({
-    ...{ id: `c${n + 1}`, x: x * SQUARE, z: z * SQUARE },
-  })),
-  ...over,
-});
-const box = (
-  id: string,
-  [x, z, x1, z1]: number[],
-  over: Partial<Room> & { cut?: number } = {},
-): Room => {
-  const { cut, ...rest } = over;
-  const made = room(id, rect(x, z, x1, z1), rest);
-  if (!cut) return made;
-  return {
-    ...made,
-    corners: made.corners.map((one) => ({ ...one, cut: cut * SQUARE })),
-  };
-};
-const hall = (id: string, points: Pair[], over: Partial<Hall> = {}): Hall => ({
-  ...{ id, kind: "hall", is: "floor", width: 128 },
-  points: points.map(([x, z], n) => ({
-    ...{ id: `c${n + 1}`, x: x * SQUARE, z: z * SQUARE },
-  })),
-  ...over,
-});
 const door = (over: Partial<RoomDoor>): RoomDoor => ({
   ...{ id: "d", from: "c1", at: 0, width: 96, state: "open" },
   ...over,
@@ -76,202 +51,6 @@ const squares = ({ x, z }: MapPoint) => `${x / SQUARE},${z / SQUARE}`;
 /** Where each run starts and ends, in squares. */
 const placesOf = ({ runs }: Chain) =>
   runs.map(({ from, to }) => `${squares(from)} ${squares(to)}`);
-
-const BORDER = 2 * SQUARE;
-const DROP_ALL = (across: number, down: number) =>
-  box("drop", [0, 0, across, down], { is: "drop" });
-
-/** The rooms of the mockup's military base, with its cut corners as cuts. */
-function militaryShapes(): RoomShape[] {
-  const cutBox = (id: string, [x, z, w, h, cut]: number[], over = {}) =>
-    box(id, [x - w, z - h, x + w, z + h], { cut, ...over });
-  const inside = { border: BORDER };
-  return [
-    DROP_ALL(72, 46),
-    box("top", [22, 13, 34, 16], { is: "solid" }),
-    cutBox("bay", [27, 22, 7, 5, 2], inside),
-    cutBox("mag", [28, 9, 4, 3, 1], inside),
-    hall(
-      "neck",
-      [
-        [28, 12],
-        [28, 17],
-      ],
-      inside,
-    ),
-    box("gate", [16, 20, 20, 24], inside),
-    hall(
-      "east",
-      [
-        [34, 23],
-        [36, 23],
-      ],
-      inside,
-    ),
-    box("sdoor", [30, 27, 32, 29]),
-    cutBox("hub", [45, 23, 5, 4, 1]),
-    cutBox("command", [46, 10, 6, 4, 2]),
-    cutBox("gen", [58, 25, 4, 4, 2]),
-    cutBox("south", [45, 36, 6, 4, 2]),
-    cutBox("pad", [8, 14, 4, 4, 2]),
-    cutBox("comms", [58, 10, 3, 3, 1]),
-    cutBox("fuel", [31, 36, 4, 3, 1]),
-    box("b1", [36, 22, 40, 24]),
-    box("b2", [45, 14, 47, 19]),
-    hall("b3", [
-      [50, 24],
-      [54, 24],
-    ]),
-    box("b4", [44, 27, 46, 32]),
-    hall("b5", [
-      [55, 28],
-      [50, 33],
-    ]),
-    box("b6", [52, 9, 55, 11]),
-    box("b7", [35, 35, 39, 37]),
-    box("b8", [30, 29, 32, 33]),
-    box("rock", [14, 19, 16, 25], { is: "land" }),
-  ];
-}
-
-function flagshipShapes(): RoomShape[] {
-  const { OX, OY } = LAYOUTS.flagship;
-  const by = ([x, z]: Pair): Pair => [x + OX, z + OY];
-  const poly = (id: string, corners: Pair[], over: Partial<Room> = {}) =>
-    room(id, corners.map(by), over);
-  const solid = { is: "solid" };
-  const inside = { border: BORDER };
-  const cutBox = (id: string, [x, z, w, h, cut]: number[]) =>
-    box(id, [...by([x - w, z - h]), ...by([x + w, z + h])], { cut, ...inside });
-  const passage = (id: string, points: Pair[], over = {}) =>
-    hall(id, points.map(by), over);
-  // The mockup makes the solid round a slanted hall in a way of its own.
-  const [spine, bow] = [
-    [
-      [11.5, 29.5],
-      [13.5, 31.5],
-      [20.5, 24.5],
-      [18.5, 22.5],
-    ],
-    [
-      [44, 14],
-      [46, 16],
-      [49, 13],
-      [47, 11],
-    ],
-  ].map((corners) => grow(corners, 2) as Pair[]);
-  return [
-    DROP_ALL(72, 46),
-    poly("spine solid", spine, solid),
-    poly("bow solid", bow, solid),
-    poly(
-      "nose",
-      [
-        [58, 4],
-        [62, 7],
-        [62, 11],
-        [58, 14],
-      ],
-      solid,
-    ),
-    poly("tail", rect(0, 28, 3, 38), solid),
-    poly(
-      "fin",
-      [
-        [30, 2],
-        [36, 2],
-        [40, 6],
-        [40, 12],
-        [32, 12],
-      ],
-      solid,
-    ),
-    poly(
-      "keel",
-      [
-        [4, 21],
-        [9, 21],
-        [9, 27],
-        [6, 27],
-      ],
-      solid,
-    ),
-    cutBox("engine", [9, 33, 5, 4, 2]),
-    passage("spine", [
-      [12.5, 30.5],
-      [19.5, 23.5],
-    ]),
-    cutBox("atrium", [24, 19, 6, 6, 3]),
-    cutBox("gallery", [24, 7, 6, 3, 1]),
-    passage(
-      "neck",
-      [
-        [24, 10],
-        [24, 13],
-      ],
-      inside,
-    ),
-    passage(
-      "east",
-      [
-        [30, 19],
-        [36, 19],
-      ],
-      inside,
-    ),
-    cutBox("reactor", [41, 19, 5, 5, 2]),
-    passage("bow", [
-      [45, 15],
-      [48, 12],
-    ]),
-    cutBox("bridge", [52, 9, 5, 4, 2]),
-    passage(
-      "south",
-      [
-        [24, 25],
-        [24, 31],
-      ],
-      inside,
-    ),
-    cutBox("stasis", [24, 34, 7, 3, 1]),
-    cutBox("hangar", [44, 33, 6, 4, 2]),
-    passage(
-      "drop",
-      [
-        [41, 24],
-        [41, 29],
-      ],
-      inside,
-    ),
-    cutBox("armoury", [13, 17, 3, 3, 1]),
-    passage(
-      "west",
-      [
-        [16, 19],
-        [18, 19],
-      ],
-      inside,
-    ),
-    passage(
-      "link",
-      [
-        [31, 34],
-        [38, 34],
-      ],
-      inside,
-    ),
-    passage(
-      "aft",
-      [
-        [14, 34],
-        [17, 34],
-      ],
-      inside,
-    ),
-    poly("shaft", oct(41, 19, 2, 2, 1), { is: "drop" }),
-    poly("mouth", rect(50, 31, 54, 35), { is: "drop" }),
-  ];
-}
 
 describe("the layouts of the mockup", () => {
   // Its names in the order void, mass, floor, rock.
@@ -376,7 +155,7 @@ describe("the edges of one shape", () => {
     expect(chains[0].runs[0]).toEqual({
       ...{ inner: FLOOR, outer: LAND, slanted: false, steps: 8 },
       ...{ from: { x: 128, z: 192 }, to: { x: 384, z: 192 } },
-      sides: [{ shape: "a", from: "c1", at: 0, steps: 8 }],
+      sides: [{ shape: "a", from: "c1", at: 0, steps: 8, into: 0 }],
     });
   });
 
@@ -390,8 +169,20 @@ describe("the edges of one shape", () => {
       chains[0].runs.map(({ sides, slanted }) => [slanted, sides]),
     ).toEqual(
       [2, 3, 4, 1].flatMap((next, n) => [
-        [false, [{ shape: "a", from: `c${n + 1}`, at: 2, steps: 4 }]],
-        [true, [{ shape: "a", from: `c${next}`, on: "cut", at: 0, steps: 2 }]],
+        [false, [{ shape: "a", from: `c${n + 1}`, at: 2, steps: 4, into: 0 }]],
+        [
+          true,
+          [
+            {
+              shape: "a",
+              from: `c${next}`,
+              on: "cut",
+              at: 0,
+              steps: 2,
+              into: 0,
+            },
+          ],
+        ],
       ]),
     );
   });
@@ -433,7 +224,15 @@ describe("the edges of one shape", () => {
     );
     const [run] = chains[0].runs.filter(({ sides }) => sides[0].on === "right");
     expect(run.sides).toEqual([
-      { shape: "a", from: "c1", on: "right", at: 0, steps: 8 },
+      {
+        shape: "a",
+        from: "c1",
+        on: "right",
+        at: 0,
+        steps: 8,
+        into: 0,
+        back: true,
+      },
     ]);
     expect(at(grid, 5.5, 6.4)).toBe(FLOOR);
   });
@@ -457,12 +256,20 @@ describe("the edges of one shape", () => {
     );
     const outer = chains[0].runs.find(({ from }) => squares(from) === "2,3");
     expect(outer?.sides).toEqual([
-      { shape: "a", from: "c1", on: "left", at: 0, steps: 14 },
+      { shape: "a", from: "c1", on: "left", at: 0, steps: 14, into: 0 },
     ]);
     // The longer side of the bend is on the right of the second stretch.
     const right = chains[0].runs.find(({ from }) => squares(from) === "7,10");
     expect(right?.sides).toEqual([
-      { shape: "a", from: "c2", on: "right", at: 2, steps: 10 },
+      {
+        shape: "a",
+        from: "c2",
+        on: "right",
+        at: 2,
+        steps: 10,
+        into: 0,
+        back: true,
+      },
     ]);
   });
 });
@@ -531,7 +338,7 @@ describe("shapes over each other", () => {
     const { chains } = lay(box("a", [2, 2, 8, 4]), solid);
     const wall = chains.find(({ runs }) => edgeKind(runs[0]) === "wall");
     expect(wall?.runs[0].sides).toEqual([
-      { shape: "s", from: "c3", at: 0, steps: 4 },
+      { shape: "s", from: "c3", at: 0, steps: 4, into: 0, back: true },
     ]);
   });
 
@@ -604,6 +411,8 @@ describe("doors", () => {
       {
         ...{ id: "d", shape: "a", state: "open", slanted: false },
         ...{ from: { x: 384, z: 384 }, to: { x: 384, z: 512 } },
+        // Half a square into the opening, whose first square is east of the side.
+        ...{ middle: { x: 416, z: 448 } },
         ...{ clear: 96, top: 57 },
       },
     ]);
@@ -710,6 +519,7 @@ describe("doors", () => {
     expect(grid.doors[0].trouble).toBeUndefined();
     expect(squares(grid.doors[0].from)).toBe("7.5,5.5");
     expect(squares(grid.doors[0].to)).toBe("5.5,7.5");
+    expect(squares(grid.doors[0].middle)).toBe("6.75,6.75");
     for (const by of [6.6, 7.4, 8.3, 9.4])
       expect(at(grid, by, by + 0.1)).toBe(FLOOR);
     expect(at(grid, 8.6, 6)).toBe(SOLID);
@@ -776,6 +586,7 @@ describe("doors", () => {
       {
         ...{ id: "d", shape: "h", state: "open", slanted: false },
         ...{ from: { x: 288, z: 256 }, to: { x: 288, z: 384 } },
+        ...{ middle: { x: 288, z: 320 } },
         ...{ clear: 96, top: 57 },
       },
     ]);
