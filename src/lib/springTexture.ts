@@ -210,6 +210,8 @@ interface SpringShading {
   cutOut?: boolean;
   /** The second texture has metal in green and roughness in blue. */
   metal?: boolean;
+  /** The engine's own shader reads the second texture. */
+  engine?: boolean;
 }
 
 const shading = new WeakMap<THREE.Material, SpringShading>();
@@ -228,7 +230,7 @@ function shade(
 ): void {
   const shaded: SpringShading = { ...shading.get(material), ...change };
   shading.set(material, shaded);
-  const { teamColour, invertMask, cutOut, metal } = shaded;
+  const { teamColour, invertMask, cutOut, metal, engine } = shaded;
   const team = invertMask ? "team-inverted" : "team";
 
   material.onBeforeCompile = (shader) => {
@@ -270,17 +272,32 @@ if ( most > 1.0 ) outgoingLight = mix( outgoingLight / most, vec3( 1.0 ), min( 1
         "diffuseColor.a = texture2D( alphaMap, vAlphaMapUv ).a;",
       );
       // Its red is light the model gives off by itself.
-      shader.fragmentShader = shader.fragmentShader.replace(
-        "#include <emissivemap_fragment>",
-        "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * texture2D( alphaMap, vAlphaMapUv ).r" +
-          (metal ? ` * ${METAL_GLOW.toFixed(1)};` : ";"),
-      );
+      if (!engine)
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <emissivemap_fragment>",
+          "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * texture2D( alphaMap, vAlphaMapUv ).r" +
+            (metal ? ` * ${METAL_GLOW.toFixed(1)};` : ";"),
+        );
+    }
+    if (engine) {
+      // Lit white first, because the engine mixes the light with what it mirrors and only then
+      // colours it. The surroundings are no light of their own there.
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          "#include <alphatest_fragment>",
+          "#include <alphatest_fragment>\nvec3 skin = diffuseColor.rgb;\ndiffuseColor.rgb = vec3( 1.0 );",
+        )
+        .replace("#include <lights_fragment_maps>", "")
+        .replace(
+          "#include <opaque_fragment>",
+          `${ENGINE_LIGHT}\n#include <opaque_fragment>`,
+        );
     }
   };
   // Without a key of its own three reuses the unpatched program it compiled for
   // another material with the same parameters.
   material.customProgramCacheKey = () =>
-    `coilbox-spring:${teamColour ? team : ""}:${cutOut ? "cutout" : ""}${metal ? ":metal" : ""}`;
+    `coilbox-spring:${teamColour ? team : ""}:${cutOut ? "cutout" : ""}${metal ? ":metal" : ""}${engine ? ":engine" : ""}`;
 }
 
 /**
@@ -368,23 +385,56 @@ const METAL_GLOW = 5;
  *  Splinter Faction 0.2.26 fit this. */
 const METAL_FADE = 0.06;
 
+/**
+ * `ModelFragProgGL4.glsl` of the engine, from its `shadingMode == 0`. It works in the colours of
+ * the screen, and three in linear ones. The sun of the map views is 2 times 2.2 the map's diffuse
+ * light, and the engine's highlight has the colour of that light. 250 is 2.5 times the engine's
+ * `specularExponent`.
+ */
+const ENGINE_LIGHT = `vec4 other = texture2D( alphaMap, vAlphaMapUv );
+vec3 engineLight = pow( totalDiffuse, vec3( 1.0 / 2.2 ) );
+#ifdef ENVMAP_TYPE_PMREM
+	engineLight = mix( engineLight, pow( getIBLRadiance( geometryViewDir, normal, 0.0 ), vec3( 1.0 / 2.2 ) ), other.g );
+#endif
+engineLight += other.r;
+vec3 engineShine = vec3( 0.0 );
+#if NUM_DIR_LIGHTS > 0
+	vec3 toSun = directionalLights[ 0 ].direction;
+	float halfway = saturate( dot( normal, normalize( toSun + geometryViewDir ) ) );
+	engineShine = directionalLights[ 0 ].color / 4.4 * other.g * 4.0
+		* min( pow( halfway, 250.0 ) + 0.3 * pow( halfway, 6.0 ), 1.0 )
+		* smoothstep( 0.0, 0.35, dot( normal, toSun ) );
+#endif
+outgoingLight = pow( pow( skin, vec3( 1.0 / 2.2 ) ) * engineLight + engineShine, vec3( 2.2 ) );`;
+
 /** The surroundings light every side of a material as well, and the map's own light does that
  *  already. */
 const METAL_SURROUNDINGS = 0.5;
 
 /**
  * Light a material as Splinter Faction lights a feature with `cuspbr`: metal and
- * roughness from its second texture, and bumps from `normal`. Call it after
- * {@link cutOutHiddenPixels}, with a second texture from {@link linearTexture}.
+ * roughness from its second texture, and bumps from `normal`, which Zero-K leaves out. Call it
+ * after {@link cutOutHiddenPixels}, with a second texture from {@link linearTexture}.
  */
 export function lightAsMetal(
   material: THREE.MeshStandardMaterial,
-  normal: THREE.Texture,
+  normal?: THREE.Texture,
 ): void {
-  material.normalMap = normal;
+  if (normal) material.normalMap = normal;
   material.envMapIntensity = METAL_SURROUNDINGS;
   // A second texture that does not load leaves a plain material.
   if (material.alphaMap) shade(material, { metal: true });
+}
+
+/**
+ * Light a material as the engine lights one in a game that leaves its models to it: the red of the
+ * second texture is glow, and its green mirrors the sky and the sun. It has no bumps and no
+ * roughness. Call it after {@link cutOutHiddenPixels}, with a second texture from
+ * {@link linearTexture}.
+ */
+export function lightAsEngine(material: THREE.MeshStandardMaterial): void {
+  // A second texture that does not load leaves a plain material.
+  if (material.alphaMap) shade(material, { engine: true });
 }
 
 /** Below this the engine draws nothing. One bit, not a gradient. */
@@ -433,7 +483,7 @@ export function cutOutHiddenPixels(
     material.alphaMap = null;
     material.alphaTest = 0;
     material.needsUpdate = true;
-    shade(material, { cutOut: false, metal: false });
+    shade(material, { cutOut: false, metal: false, engine: false });
     // Out of the notification this is answering, so the views that have already
     // been told about it this time round get told again.
     queueMicrotask(textureArrived);

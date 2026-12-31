@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { UnitModelResult } from "@/content/bindings";
+import { MIRRORS } from "@/content/unitModel";
 import { featureName, INDOOR_PIECES } from "@/lego/indoorPieces";
 import type { MapScene3D } from "@/lib/mapScene";
 import { box, hall } from "../../layoutRooms";
@@ -20,19 +21,25 @@ import {
 const SIDE = 40 * SQUARE;
 const SCALE = 0.01;
 
-function model(): UnitModelResult {
+function model(second?: string): UnitModelResult {
   const group = {
     ...{ positions: [0, 0, 0, 1, 0, 0, 1, 1, 0], indices: [0, 1, 2] },
     ...{ normals: [0, 0, 1, 0, 0, 1, 0, 0, 1], uvs: [0, 0, 1, 0, 1, 1] },
   };
+  const root = { name: "a", offset: [0, 0, 0], groups: [group], children: [] };
   return {
     ...{ format: "s3o", path: "a.s3o", radius: 0, height: 0, mid: [0, 0, 0] },
-    root: { name: "a", offset: [0, 0, 0], groups: [group], children: [] },
+    root,
     ...{ textures: [], paletteFaces: 0, errors: [] },
+    ...(second && {
+      textures: [{ name: "a", file: "a.dds" }],
+      texture2: { name: "b", file: "b.dds" },
+      root: { ...root, groups: [{ ...group, texture: "a" }] },
+    }),
   } as unknown as UnitModelResult;
 }
-const modelsOf = (): PieceModels =>
-  new Map(INDOOR_PIECES.map(({ name }) => [featureName(name), model()]));
+const modelsOf = (second?: string): PieceModels =>
+  new Map(INDOOR_PIECES.map(({ name }) => [featureName(name), model(second)]));
 
 function viewOf(shapes: RoomShape[], style: RoomStyle = "military"): PieceView {
   const rooms: Rooms = { height: 64, shapes, style };
@@ -113,6 +120,29 @@ describe("the pieces of rooms on the view", () => {
     expect(drawn()).toBe(0);
     layer.setModels(modelsOf());
     expect(drawn()).toBe(view.pieces.length);
+  });
+
+  it("are lit as the chosen game does, with no more to draw", () => {
+    layer.setModels(modelsOf("s3o"));
+    layer.draw(viewOf([A, B]));
+    const before = copies();
+    const materials = () => new Set(copies().map(({ material }) => material));
+    const count = { drawn: drawn(), materials: materials().size };
+    const mirrored = () =>
+      copies().filter(
+        ({ material }) => (material as THREE.Material).userData[MIRRORS],
+      ).length;
+    expect(mirrored()).toBe(0);
+    const models = modelsOf("s3o");
+    layer.setModels(models, "engine");
+    expect(copies()).toHaveLength(before.length);
+    expect(copies().some((one) => before.includes(one))).toBe(false);
+    expect({ drawn: drawn(), materials: materials().size }).toEqual(count);
+    expect(mirrored()).toBe(before.length);
+    // The same again builds nothing.
+    const engine = copies();
+    layer.setModels(models, "engine");
+    expect(copies()).toEqual(engine);
   });
 
   it("of a room in hand are hidden, and come back in the picture after", async () => {

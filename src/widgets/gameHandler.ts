@@ -64,6 +64,31 @@ async function fileOwners(
   return owner;
 }
 
+/**
+ * Reads the text files of a game by their paths in small letters. It answers null for one that no
+ * archive of the game has, and throws when the archives or the file cannot be read.
+ */
+export async function gameTextReader(
+  enginePath: string,
+  dataDir: string,
+  game: GameItem,
+): Promise<(path: string) => Promise<string | null>> {
+  const owner = await fileOwners(enginePath, dataDir, game);
+  if (owner.size === 0) throw new Error(`${game.name} has no files`);
+  const places = new Map<string, { file: string; archive: string }>();
+  for (const [file, archive] of owner)
+    if (!places.has(file.toLowerCase()))
+      places.set(file.toLowerCase(), { file, archive });
+  return async (path) => {
+    const place = places.get(path);
+    if (!place) return null;
+    const read = await unitsyncArchiveFile({ enginePath, dataDir, ...place });
+    if (read.kind !== "text" || read.text === undefined)
+      throw new Error(read.failure ?? `${path} is not a text`);
+    return read.text;
+  };
+}
+
 export async function handlerOf(
   enginePath: string,
   dataDir: string,
