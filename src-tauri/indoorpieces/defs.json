@@ -2342,6 +2342,765 @@
       "coilbox_piece": "1"
     }
   },
+  "cbi_rampart_corner_in_o90": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Outer armour corner, inward, 90",
+    "object": "cbi_rampart_corner_in_o90.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      59.9349,
+      90,
+      59.9349
+    ],
+    "collisionvolumeoffsets": [
+      -2.0325,
+      0,
+      2.0325
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_corner_in_d90": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Outer armour corner, inward, slanted, 90",
+    "object": "cbi_rampart_corner_in_d90.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      73.1897,
+      90,
+      73.1897
+    ],
+    "collisionvolumeoffsets": [
+      -8.6599,
+      0,
+      8.6599
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_corner_in_od45": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Outer armour corner, inward, straight to slanted",
+    "object": "cbi_rampart_corner_in_od45.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      76.7279,
+      90,
+      69.2575
+    ],
+    "collisionvolumeoffsets": [
+      6.364,
+      0,
+      7.9779
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_corner_in_do45": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Outer armour corner, inward, slanted to straight",
+    "object": "cbi_rampart_corner_in_do45.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      80.6101,
+      90,
+      59.8849
+    ],
+    "collisionvolumeoffsets": [
+      -4.9497,
+      0,
+      3.2916
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_corner_out_o90": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Outer armour corner, outward, 90",
+    "object": "cbi_rampart_corner_out_o90.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -0.5,
+      36,
+      2
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_corner_out_d90": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Outer armour corner, outward, slanted, 90",
+    "object": "cbi_rampart_corner_out_d90.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -3.8137,
+      36,
+      2
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_corner_out_od45": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Outer armour corner, outward, straight to slanted",
+    "object": "cbi_rampart_corner_out_od45.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -12.8934,
+      36,
+      2
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_corner_out_do45": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Outer armour corner, outward, slanted to straight",
+    "object": "cbi_rampart_corner_out_do45.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -8.2071,
+      36,
+      2
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_post": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Outer armour post",
+    "object": "cbi_rampart_post.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      24,
+      92,
+      42
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      -4
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_end_o": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Outer armour end at a deck, straight",
+    "object": "cbi_rampart_end_o.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      7.5,
+      38,
+      2
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_end_d": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Outer armour end at a deck, slanted",
+    "object": "cbi_rampart_end_d.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      7.5,
+      38,
+      2
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_start_o": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Outer armour start at a deck, straight",
+    "object": "cbi_rampart_start_o.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -7.5,
+      38,
+      2
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_start_d": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Outer armour start at a deck, slanted",
+    "object": "cbi_rampart_start_d.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -7.5,
+      38,
+      2
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_plain": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Outer armour, plain",
+    "object": "cbi_rampart_plain.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      64,
+      87,
+      33
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      -1.5
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_buttress": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Outer armour, buttress",
+    "object": "cbi_rampart_buttress.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      64,
+      90,
+      39.05
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      -4.525
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_plate": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Outer armour, plate",
+    "object": "cbi_rampart_plate.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      64,
+      87,
+      33
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      -1.5
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_vent": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Outer armour, vent",
+    "object": "cbi_rampart_vent.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      64,
+      87,
+      33
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      -1.5
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_light": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Outer armour, lamp",
+    "object": "cbi_rampart_light.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      64,
+      87,
+      33
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      -1.5
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_half": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Outer armour, half bay",
+    "object": "cbi_rampart_half.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      32,
+      87,
+      33
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      -1.5
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_d_plain": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Slanted outer armour, plain",
+    "object": "cbi_rampart_d_plain.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      90.5098,
+      87,
+      33
+    ],
+    "collisionvolumeoffsets": [
+      0.0001,
+      0,
+      -1.5
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_d_buttress": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Slanted outer armour, buttress",
+    "object": "cbi_rampart_d_buttress.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      90.5098,
+      90,
+      39.05
+    ],
+    "collisionvolumeoffsets": [
+      0.0001,
+      0,
+      -4.525
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_d_vent": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Slanted outer armour, vent",
+    "object": "cbi_rampart_d_vent.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      90.5098,
+      87,
+      33
+    ],
+    "collisionvolumeoffsets": [
+      0.0001,
+      0,
+      -1.5
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_rampart_d_half": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Slanted outer armour, half bay",
+    "object": "cbi_rampart_d_half.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      45.2548,
+      87,
+      33
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      -1.5
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
   "cbi_door_96_frame": {
     "upright": true,
     "reclaimable": false,
@@ -4484,12 +5243,12 @@
     "footprintz": 1,
     "collisionvolumetype": "box",
     "collisionvolumescales": [
-      256,
-      147.0782,
-      147.0782
+      2,
+      2,
+      2
     ],
     "collisionvolumeoffsets": [
-      128,
+      152,
       0,
       0
     ],
@@ -4517,13 +5276,13 @@
     "footprintz": 1,
     "collisionvolumetype": "box",
     "collisionvolumescales": [
-      400,
-      23,
-      251.5116
+      2,
+      2,
+      2
     ],
     "collisionvolumeoffsets": [
-      200,
-      0,
+      230,
+      1,
       -33.7559
     ],
     "customparams": {
@@ -4550,13 +5309,13 @@
     "footprintz": 1,
     "collisionvolumetype": "box",
     "collisionvolumescales": [
-      400,
-      23,
-      251.5116
+      2,
+      2,
+      2
     ],
     "collisionvolumeoffsets": [
-      200,
-      0,
+      230,
+      1,
       33.7559
     ],
     "customparams": {
@@ -4616,13 +5375,13 @@
     "footprintz": 1,
     "collisionvolumetype": "box",
     "collisionvolumescales": [
-      342,
-      37.2,
-      64
+      2,
+      2,
+      2
     ],
     "collisionvolumeoffsets": [
-      171,
-      0,
+      104,
+      22.4,
       0
     ],
     "customparams": {

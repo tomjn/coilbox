@@ -62,7 +62,7 @@ function rectangle(x0: number, z0: number, x1: number, z1: number) {
 
 describe("the description of the indoor pieces", () => {
   it("has every piece of the mockup, and those that close a gap which it leaves", () => {
-    expect(INDOOR_PIECES).toHaveLength(153);
+    expect(INDOOR_PIECES).toHaveLength(176);
     expect(indoorPiece("door-filler").parts).toHaveLength(1);
     expect(() => indoorPiece("nothing")).toThrow("nothing");
   });

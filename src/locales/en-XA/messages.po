@@ -36256,6 +36256,11 @@ msgstr ""
 msgid "Outcome unknown — the winner couldn't be determined."
 msgstr ""
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+msgctxt "a bay"
+msgid "Outer armour"
+msgstr ""
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 msgid "Output"

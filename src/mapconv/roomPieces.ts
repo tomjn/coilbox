@@ -32,6 +32,7 @@ import {
   type DoorPlace,
   edgeKind,
   FLOOR,
+  isRampart,
   passageWidth,
   quarterAt,
   type RoomGrid,
@@ -107,13 +108,19 @@ export interface RoomPieces {
 }
 
 /** What is there in place of a bay that an author took away. A wall has nothing then. */
-const NO_BAY = { wall: "plain-a", deck: "rail", hull: "plain" } as const;
-const POST = { wall: "pier", deck: "edge-post", hull: "hull-post" } as const;
+const NO_BAY = {
+  ...{ wall: "plain-a", deck: "rail", hull: "plain", rampart: "plain" },
+} as const;
+const POST = {
+  ...{ wall: "pier", deck: "edge-post" },
+  ...{ hull: "hull-post", rampart: "rampart-post" },
+} as const;
 /** What stands where an edge ends, and how far in from there. */
 const END = {
   wall: { piece: "buttress", inset: 10 },
   deck: { piece: "edge-post", inset: 14 },
   hull: { piece: "hull-post", inset: 10 },
+  rampart: { piece: "rampart-post", inset: 10 },
 } as const;
 
 /** Half the depth of the raised ground under a leaf or a filler. They are 40 deep, and the ground
@@ -122,7 +129,8 @@ const RAISED = 12;
 
 const kindOf = (run: Run): PieceKind | null => {
   const kind = edgeKind(run);
-  return kind === "open" || kind === "cliff" ? null : kind;
+  if (kind === "open" || kind === "cliff") return null;
+  return isRampart(run) ? "rampart" : kind;
 };
 
 /** The ways that the open edges of floors go from each place where one starts or ends: over a drop,
@@ -256,8 +264,7 @@ function dressChain(
   out: RoomPieces,
 ) {
   const { closed, runs } = chain;
-  const kind = kindOf(runs[0]);
-  if (!kind) return;
+  if (!kindOf(runs[0])) return;
   const seed = String(rooms.seed ?? 1);
   const chance = (name: string) => hashString(`${seed} ${name}`) / 2 ** 32;
   const corners = runs.map((run, n) => {
@@ -265,9 +272,14 @@ function dressChain(
     return before ? cornerOf(before, run) : null;
   });
   const posts = postsOf(chain, corners);
-  const isFit = (corner: Corner) => corner.turn <= (kind === "wall" ? 135 : 90);
+  const isFit = (corner: Corner, run: Run) =>
+    corner.turn <= (kindOf(run) === "wall" ? 135 : 90);
+  /** Whether one kind of edge ends at the start of a run and another starts. */
+  const isSeam = (n: number) =>
+    !!corners[n] &&
+    kindOf(runs[n]) !== kindOf(runs[(n + runs.length - 1) % runs.length]);
   for (const [n, corner] of corners.entries())
-    if (corner && !isFit(corner)) posts.add(n);
+    if (corner && (!isFit(corner, runs[n]) || isSeam(n))) posts.add(n);
   const ownerAt = (run: Run, step: number) => {
     const at = placeAt(run.from, wayOf(run), step * stepLength(run), 1);
     const quarter = quarterAt(grid, at);
@@ -275,6 +287,8 @@ function dressChain(
   };
 
   for (const [n, run] of runs.entries()) {
+    const kind = kindOf(run);
+    if (!kind) continue;
     const way = wayOf(run);
     const rot = turnOf(way);
     const size = stepLength(run);
@@ -302,7 +316,12 @@ function dressChain(
       // A post looks to the inner side from between its two edges.
       const half = ((corner.isInward ? 1 : -1) * corner.turn) / 2;
       put(
-        isPost ? POST[kind] : `${FAMILY[kind]}-corner-${corner.name}`,
+        // That of a hull is deep enough for the end of a rampart too.
+        isPost
+          ? isSeam(n)
+            ? POST.hull
+            : POST[kind]
+          : `${FAMILY[kind]}-corner-${corner.name}`,
         "corner",
         0,
         {
@@ -315,13 +334,15 @@ function dressChain(
     let end = run.steps - (hasNext && !posts.has(after) ? 1 : 0);
     const letter = run.slanted ? "d" : "o";
     const isCut = (isStart: boolean) =>
-      kind === "hull" && end > start && isCutEnd(ways, run, isStart);
+      (kind === "hull" || kind === "rampart") &&
+      end > start &&
+      isCutEnd(ways, run, isStart);
     if (!corner && isCut(true)) {
-      put(`hull-start-${letter}`, "end", 0);
+      put(`${FAMILY[kind]}-start-${letter}`, "end", 0);
       start++;
     } else if (!corner) put(END[kind].piece, "end", END[kind].inset);
     if (!hasNext && isCut(false)) {
-      put(`hull-end-${letter}`, "end", run.steps * size);
+      put(`${FAMILY[kind]}-end-${letter}`, "end", run.steps * size);
       end--;
     } else if (!hasNext)
       put(END[kind].piece, "end", run.steps * size - END[kind].inset);

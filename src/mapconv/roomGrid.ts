@@ -580,6 +580,10 @@ export function edgeKind({
   return inner === SOLID ? "hull" : "cliff";
 }
 
+/** Whether a hull is beside land, where units walk past it and it stands on the ground. */
+export const isRampart = (run: Pick<Run, "inner" | "outer">): boolean =>
+  edgeKind(run) === "hull" && run.outer === LAND;
+
 /** The eight ways from a corner of the grid, clockwise from east. */
 const WAYS = [
   { x: 1, z: 0 },

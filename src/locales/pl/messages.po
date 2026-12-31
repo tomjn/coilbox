@@ -44674,6 +44674,12 @@ msgstr "Wynik nieznany — nie udało się odczytać powtórki."
 msgid "Outcome unknown — the winner couldn't be determined."
 msgstr "Wynik nieznany — nie udało się ustalić zwycięzcy."
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Outer armour"
+msgstr "Pancerz zewnętrzny"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy

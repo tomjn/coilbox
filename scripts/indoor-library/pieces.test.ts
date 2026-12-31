@@ -208,6 +208,8 @@ describe("the models", () => {
     ["edge-low", "edge-rail", 64, 0, 64, 0],
     ["edge-d-low", "edge-d-rail", 90.5097, 45, 64, -64],
     ["hull-plain", "hull-rib", 64, 180, -64, 0],
+    ["rampart-plain", "rampart-vent", 64, 180, -64, 0],
+    ["rampart-d-plain", "rampart-d-half", 90.5097, 45, 64, -64],
     ["hull-d-plain", "hull-d-half", 90.5097, 45, 64, -64],
   ])(
     "let %s and then %s share an edge, at %d and %i degrees",
@@ -267,6 +269,30 @@ describe("a deck edge", () => {
       for (let k = 0; k < vertices.length; k += 8)
         if (vertices[k + 1] < -90) out = Math.min(out, vertices[k + 2]);
       expect(out + forward, name).toBeLessThan(-30);
+    }
+  });
+});
+
+describe("the outside of a base on land", () => {
+  it("leaves room for units that walk beside it", () => {
+    const names = INDOOR_PIECES.map(({ name }) => name);
+    for (const name of names) {
+      if (!/^rampart-(?!corner-|start-|end-)/.test(name)) continue;
+      const { min } = boxOf(modelOf(name));
+      expect(min[2], name).toBeGreaterThanOrEqual(-25);
+    }
+  });
+});
+
+describe("the outside pieces of a ship", () => {
+  it("stand on the solid and reach the hull", () => {
+    // The solid is 48 high, and the hull goes from 57 to -70. Its edge is 24 from the origin.
+    for (const name of ["engine", "fin", "fin-r"]) {
+      const { min, max } = boxOf(modelOf(name));
+      expect(min[0], name).toBeGreaterThanOrEqual(24);
+      expect(min[0], name).toBeLessThan(24 + 26);
+      expect(max[1], name).toBeLessThan(70);
+      expect(defs[featureName(name)].collisionvolumescales).toEqual([2, 2, 2]);
     }
   });
 });
@@ -369,7 +395,7 @@ describe("the definitions", () => {
         .collisionvolumeoffsets as number[];
       if (!piece.open) expect(Math.abs(x), piece.name).toBeLessThanOrEqual(16);
       // The cut end of a hull is as slanted as a corner.
-      if (!/-corner-|^hull-(start|end)-/.test(piece.name))
+      if (!/-corner-|^\w+-(start|end)-/.test(piece.name))
         expect(Math.abs(x), piece.name).toBeLessThanOrEqual(3.01);
     }
   });

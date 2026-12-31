@@ -36257,6 +36257,11 @@ msgstr "Outcome unknown — the replay couldn't be read."
 msgid "Outcome unknown — the winner couldn't be determined."
 msgstr "Outcome unknown — the winner couldn't be determined."
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+msgctxt "a bay"
+msgid "Outer armour"
+msgstr "Outer armour"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 msgid "Output"

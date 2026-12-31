@@ -44674,6 +44674,12 @@ msgstr "Esito sconosciuto: impossibile leggere il replay."
 msgid "Outcome unknown — the winner couldn't be determined."
 msgstr "Esito sconosciuto: impossibile determinare il vincitore."
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Outer armour"
+msgstr "Corazza esterna"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
