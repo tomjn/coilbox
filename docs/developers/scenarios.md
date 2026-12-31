@@ -346,7 +346,7 @@ Both work in a multiplayer mission and in a replay. With no team set, any player
 
 `gift_units` and `release_group` are separate on purpose. A mission that hands over a rescued convoy gifts it and releases it in the same trigger. One that lends an escort gifts it now and releases it when the loan ends, which one flag on the gift could not say. Releasing a group the mission still has orders for is the mission's own bug, and it is reported in the infolog rather than refused. A scenario using `release_group` needs mission runtime 3.
 
-`open_door`, `shut_door` and `door_open` work on a map that has rooms made in coilbox. Add the doors to the scenario first, as [Doors](#doors) says. A door needs 19 frames, about two thirds of a second, before units can pass. The door of a cargo hall, which is 320 wide, is slower and needs 38. Either way `door_open` holds from then on. So send a group through from a second trigger that waits for `door_open`. A scenario that uses doors needs mission runtime 26.
+`open_door`, `shut_door` and `door_open` work on a map that has rooms made in coilbox. Add the doors to the scenario first, as [Doors](#doors) says. A door needs 19 frames, about two thirds of a second, before units can pass, and `door_open` holds from then on. So send a group through from a second trigger that waits for `door_open`. A scenario that uses doors needs mission runtime 26.
 
 `camera_pan` and `map_marker` with no participant named reach everyone, which is what a single player scenario wants. Naming one is for a co-op or head-to-head mission, where yanking both players' cameras to one side's ambush shows the other player what is coming. A scenario that names one needs mission runtime 3.
 
