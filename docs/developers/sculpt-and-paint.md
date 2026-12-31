@@ -129,6 +129,8 @@ The paint covers the start of the road too. Take it away there:
 
 Erase takes away only paint, so the road shows again.
 
+The Paint tool can also keep part of the ground from being changed in a match, by craters or by Zero-K's terraforming. [Protect the ground](mapping-tools.md#protect-the-ground) says how. This map does not need it.
+
 ![A round area of dry grass with the start of the road clear in it, and the Paint panel with Erase and Disc chosen.](/screenshots/sculpt-and-paint/07-paint.jpg)
 
 ## 9. Add metal and start positions

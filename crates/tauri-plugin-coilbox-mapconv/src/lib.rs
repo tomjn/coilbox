@@ -1723,6 +1723,7 @@ async fn mc_compile<R: Runtime>(
     tile_look: Option<tile_look::Look>,
     tile_features: Option<tile_features::Placed>,
     rooms: Option<room_ground::Rooms>,
+    protected_ground: Option<protected_ground::Painted>,
     without_vents: Option<features::WithoutVents>,
     out_dir: String,
     run_id: String,
@@ -1757,6 +1758,8 @@ async fn mc_compile<R: Runtime>(
         };
         let has_rooms = made.rooms.as_ref().is_some_and(|rooms| !rooms.is_empty());
         let rooms = made.rooms.clone().filter(|_| has_rooms);
+        // Read first, so that a square that cannot be read stops the compile.
+        let painted = protected_ground.unwrap_or_default().read()?;
         let wants_smooth = opts.smooth;
         let opts = prepare(opts, made, &cwd, &cancel)?;
         if wants_smooth && !opts.smooth {
@@ -1792,12 +1795,14 @@ async fn mc_compile<R: Runtime>(
                     line: format!("The lobby pictures were not written: {e}"),
                 });
             }
-            let is_protected = |x, z| rooms.as_ref().is_some_and(|rooms| rooms.makes_ground(x, z));
+            let is_protected = |x, z| {
+                painted.has(x, z) || rooms.as_ref().is_some_and(|rooms| rooms.makes_ground(x, z))
+            };
             let has_doors = rooms.as_ref().is_some_and(room_walls::has_doors);
             let said =
                 match protected_ground::write(&cwd, &opts.out_suffix, is_protected, has_doors) {
                     Ok(left) => left,
-                    Err(e) => Some(format!("The ground of the rooms is not protected: {e}")),
+                    Err(e) => Some(format!("The ground is not protected: {e}")),
                 };
             if let Some(line) = said {
                 let stream = "err".into();
@@ -3937,17 +3942,20 @@ fn stroke_groups(
     paint: Option<strokes::Squares>,
     rules_off: Option<strokes::Squares>,
     features_off: Option<strokes::Squares>,
+    protected: Option<strokes::Squares>,
 ) -> strokes::Groups {
     strokes::Groups {
         heights: heights.unwrap_or_default(),
         paint: paint.unwrap_or_default(),
         rules_off: rules_off.unwrap_or_default(),
         features_off: features_off.unwrap_or_default(),
+        protected: protected.unwrap_or_default(),
     }
 }
 
 /// `mc_write_strokes` writes squares into the project's `.strokes/`: sculpted `heights`,
-/// `paint`, and where the rules of automatic ground and the features placed by rule are off.
+/// `paint`, where the rules of automatic ground and the features placed by rule are off, and
+/// the ground that is `protected`.
 /// Each has the values of its squares by their keys, as base64. Returns `strokes::Written`,
 /// the name of each square by its key, or null for one with nothing in it.
 #[tauri::command]
@@ -3957,8 +3965,9 @@ async fn mc_write_strokes(
     paint: Option<strokes::Squares>,
     rules_off: Option<strokes::Squares>,
     features_off: Option<strokes::Squares>,
+    protected: Option<strokes::Squares>,
 ) -> CliResult {
-    let groups = stroke_groups(heights, paint, rules_off, features_off);
+    let groups = stroke_groups(heights, paint, rules_off, features_off, protected);
     blocking_json(move || strokes::write(&folder, &groups)).await
 }
 
@@ -3972,9 +3981,10 @@ async fn mc_read_strokes<R: Runtime>(
     paint: Option<strokes::Squares>,
     rules_off: Option<strokes::Squares>,
     features_off: Option<strokes::Squares>,
+    protected: Option<strokes::Squares>,
 ) -> CliResult {
     let cache = thumb_cache_dir(&app);
-    let groups = stroke_groups(heights, paint, rules_off, features_off);
+    let groups = stroke_groups(heights, paint, rules_off, features_off, protected);
     blocking_json(move || {
         let cache = cache.ok_or("no cache directory to write the squares to")?;
         strokes::read_to_cache(&folder, &groups, &cache)

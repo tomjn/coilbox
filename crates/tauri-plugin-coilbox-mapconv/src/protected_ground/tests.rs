@@ -123,6 +123,73 @@ fn protected_squares_get_types_of_their_own_and_the_rest_stays() {
     );
 }
 
+/// What the page sends for a map with one painted square of strokes, whose amounts are `at`.
+fn painted(folder: &Path, key: &str, at: impl Fn(usize, usize) -> u8) -> Painted {
+    let amounts = (0..strokes::PLANE).map(|n| at(n % PAINT_SIDE, n / PAINT_SIDE));
+    let engine = base64::engine::general_purpose::STANDARD;
+    let square = base64::Engine::encode(&engine, amounts.collect::<Vec<u8>>());
+    let groups = strokes::Groups {
+        protected: Squares::from([(key.to_string(), square)]),
+        ..strokes::Groups::default()
+    };
+    let written = strokes::write(folder, &groups).unwrap().protected;
+    let name = written[key].clone().unwrap();
+    Painted {
+        folder: folder.to_path_buf(),
+        squares: Squares::from([(key.to_string(), name)]),
+    }
+}
+
+#[test]
+fn painted_ground_is_protected_in_squares_of_16_elmos() {
+    let map = Map::new("painted");
+    map.compile(&halves(0, 7));
+    map.mapinfo(ROCK_AND_MUD);
+    // The columns 2 and 3 of the map, and less than half of an amount beside them.
+    let sent = painted(&map.root, "0,0", |x, _| match x {
+        8..16 => 255,
+        16..20 => 127,
+        _ => 0,
+    });
+    let cells = sent.read().unwrap();
+    assert_eq!(map.protect(|x, z| cells.has(x, z)), None);
+    let mut want = halves(0, 7);
+    for (at, kind) in want.iter_mut().enumerate() {
+        if matches!(at % SIDE, 2 | 3) {
+            *kind = if *kind == 0 { 254 } else { 253 };
+        }
+    }
+    assert_eq!(map.types(), want);
+}
+
+#[test]
+fn one_amount_of_half_or_more_protects_its_square_and_no_other() {
+    let folder = temp_dir("mapconv-protected-one-amount");
+    let sent = painted(&folder, "2,1", |x, z| u8::from((x, z) == (127, 4)) * 128);
+    let cells = sent.read().unwrap();
+    // 32 of them along a side of a square of strokes.
+    assert!(cells.has(2 * 32 + 31, 32 + 1));
+    let all = (0..128).flat_map(|z| (0..128).map(move |x| (x, z)));
+    assert_eq!(all.filter(|&(x, z)| cells.has(x, z)).count(), 1);
+}
+
+#[test]
+fn a_painted_square_that_cannot_be_read_is_an_error_that_names_it() {
+    let folder = temp_dir("mapconv-protected-lost");
+    let lost = |name: &str| Painted {
+        folder: folder.clone(),
+        squares: Squares::from([("1,0".to_string(), name.to_string())]),
+    };
+    let error = lost(&"0".repeat(64)).read().unwrap_err();
+    assert!(
+        error.starts_with("Square 1,0 of the protected ground: "),
+        "{error}"
+    );
+    assert!(lost("../a").read().is_err());
+    // A map with none needs no folder.
+    assert!(!Painted::default().read().unwrap().has(0, 0));
+}
+
 #[test]
 fn a_second_compile_uses_the_same_rows_and_follows_a_change() {
     let map = Map::new("again");

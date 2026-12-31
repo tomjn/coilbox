@@ -48,12 +48,17 @@ const store = (of: string, text: string) => {
 };
 type Asked = Partial<Record<StrokeKind, Squares>>;
 const each = <T,>(
-  { heights, paint, rulesOff, featuresOff }: Asked,
+  { heights, paint, rulesOff, featuresOff, protected: kept }: Asked,
   make: (of: string, key: string, value: string) => T,
 ) =>
-  Object.entries({ heights, paint, rulesOff, featuresOff }).flatMap(
-    ([of, squares]) =>
-      Object.entries(squares ?? {}).map(([key, value]) => make(of, key, value)),
+  Object.entries({
+    heights,
+    paint,
+    rulesOff,
+    featuresOff,
+    protected: kept,
+  }).flatMap(([of, squares]) =>
+    Object.entries(squares ?? {}).map(([key, value]) => make(of, key, value)),
   );
 
 beforeEach(() => {
@@ -83,6 +88,7 @@ beforeEach(() => {
   m.write.mockImplementation(async (asked: Asked) => {
     const names: Record<string, Record<string, string | null>> = {
       ...{ heights: {}, paint: {}, rulesOff: {}, featuresOff: {} },
+      protected: {},
     };
     each(asked, (of, key, text) => {
       names[of][key] = store(of, text);
@@ -319,6 +325,7 @@ it("remakes nothing on a map that is not sculpted", async () => {
   await waitFor(() =>
     expect(answer.all).toEqual({
       ...{ heights: {}, paint: {}, rulesOff: {}, featuresOff: {} },
+      protected: {},
     }),
   );
   expect(heights).not.toHaveBeenCalled();
@@ -379,6 +386,7 @@ function mountWithHistory(start: Strokes = {}) {
       painted,
       rulesOff,
       featuresOff,
+      protected: kept,
     }: NewStrokes) => {
       const next: Strokes = {
         ...strokes,
@@ -386,6 +394,7 @@ function mountWithHistory(start: Strokes = {}) {
         ...(painted && { paint: painted.squares, order: painted.order }),
         ...(rulesOff && { rulesOff }),
         ...(featuresOff && { featuresOff }),
+        ...(kept && { protected: kept }),
       };
       const place = (to: Strokes) => () => setStrokes(to);
       place(next)();
@@ -689,6 +698,25 @@ it("keeps the rules of Automatic features off apart from those of Automatic grou
   expect(now().strokes.featuresOff).toEqual({});
 });
 
+it("keeps the ground that is protected apart from the rules, with files of its own", async () => {
+  const { now } = mountWithHistory();
+  const amounts = new Map([["0,0", new Float32Array(PLANE).fill(1)]]);
+  act(() => now().keepOff({ material: "protected", alone: "add", amounts }));
+  expect(now().protected.get("0,0")?.[0]).toBe(255);
+  await idle(now);
+  const [asked] = m.write.mock.calls[0];
+  expect(Object.keys(asked)).toEqual(["folder", "protected"]);
+  expect(Object.keys(now().strokes)).toEqual(["protected"]);
+  expect([now().rulesOff.size, now().featuresOff.size]).toEqual([0, 0]);
+  act(() => now().history.undo());
+  await waitFor(() => expect(now().protected.size).toBe(0));
+  act(() => now().history.redo());
+  await waitFor(() => expect(now().protected.size).toBe(1));
+  act(() => now().keepOff({ material: "protected", alone: "take", amounts }));
+  await idle(now);
+  expect(now().strokes.protected).toEqual({});
+});
+
 describe("paint and heights together", () => {
   /** The first value of a square, as {@link nameOf} has it, is `value`. */
   const bytes = (value: number, planes = 1) => {
@@ -760,6 +788,7 @@ describe("paint and heights together", () => {
         paint: { "1,0": "0=7", "0,1": "0=200" },
         rulesOff: { "1,0": "0=1" },
         featuresOff: { "1,1": "0=2" },
+        protected: {},
       }),
     );
     expect(m.write).toHaveBeenCalledTimes(1);

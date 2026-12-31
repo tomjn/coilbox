@@ -120,6 +120,7 @@ The code that draws the texture sheet is in `src/lego/indoor/`. [Change the text
 | `world.js` | Turns a layout into a grid, finds its edges and puts pieces along them |
 | `lights.js` | Which pieces give light, and how it falls on the floor |
 | `ground.js` | The height and the pictures of the ground, with the water in the dim style |
+| `below.js` | What is under the drops: the haze, and the lower decks of the military style |
 | `scene.js` | Puts the ground, pieces and light together in three.js |
 | `shots.js`, `render.html` | One function for each picture, and the page that runs it |
 | `resource-shots.js` | The pictures of metal spots and vents |

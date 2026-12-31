@@ -3088,6 +3088,11 @@ msgstr "{count, plural, one {No se puede leer un cuadrado del terreno pintado: {
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "{count, plural, one {A square of the protected ground cannot be read: {why}} other {# squares of the protected ground cannot be read: {why}}}"
+msgstr "{count, plural, one {No se puede leer un cuadrado del suelo protegido: {why}} other {No se pueden leer # cuadrados del suelo protegido: {why}}}"
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "{count, plural, one {A square of where Automatic features are kept off cannot be read: {why}} other {# squares of where Automatic features are kept off cannot be read: {why}}}"
 msgstr "{count, plural, one {No se puede leer un cuadrado donde se excluyen los objetos automáticos: {why}} other {No se pueden leer # cuadrados donde se excluyen los objetos automáticos: {why}}}"
 
@@ -40680,6 +40685,11 @@ msgstr "Sin juego generado y sin volver a analizar: el lanzamiento lleva los cam
 msgid "No GitHub repo declared for source \"{sourceKey}\"."
 msgstr "No hay ningún repositorio de GitHub declarado para el origen \"{sourceKey}\"."
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "No ground is painted as protected."
+msgstr "No hay suelo pintado como protegido."
+
 #: src/conquest/handmade/library.ts
 #, fuzzy
 msgid "No hand-made map with the id \"{id}\" is installed, and no installed game carries one. A game update may have removed it."
@@ -47740,6 +47750,17 @@ msgstr "Proporciones"
 #, fuzzy
 msgid "Propose a skeleton"
 msgstr "Proponer un esqueleto"
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Protect the ground"
+msgstr "Proteger el suelo"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Protected ground"
+msgstr "Suelo protegido"
 
 #: src/multiplayer/ConsoleDrawer.tsx
 #, fuzzy
@@ -57695,6 +57716,11 @@ msgstr "Dejar de colocar {what}"
 msgid "Stop placing a part, a compound part or a connector"
 msgstr "Dejar de colocar una pieza, una pieza compuesta o un conector"
 
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Stop protecting it"
+msgstr "Dejar de protegerlo"
+
 #: src/content/pages/components/FolderRow.tsx
 #, fuzzy
 msgid "Stop reading this folder. Nothing in it is deleted."
@@ -60499,6 +60525,11 @@ msgstr "La imagen del suelo mide {width} × {height}px, demasiado para compilarl
 #, fuzzy
 msgid "The ground under the building is levelled when it goes up. Only matters for a building."
 msgstr "El terreno bajo el edificio se nivela al levantarlo. Solo importa para un edificio."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The ground under these is not protected, because their size is not known: {names}"
+msgstr "El suelo bajo estos elementos no está protegido, porque no se conoce su tamaño: {names}"
 
 #: src/runlite/handmadeMap.ts
 #, fuzzy
@@ -63494,6 +63525,11 @@ msgstr "Las ruedas de la izquierda y de la derecha no están alineadas de delant
 #, fuzzy
 msgid "The whole folder goes, freeing {freedBytes}. You would have to download this version again to replay a game recorded on it."
 msgstr "Se elimina toda la carpeta y se liberan {freedBytes}. Tendrías que volver a descargar esta versión para reproducir una partida grabada con ella."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The whole map is protected already, because Terrain is not deformable is on."
+msgstr "Todo el mapa ya está protegido, porque «El terreno no es deformable» está activado."
 
 #: src/content/mapAggregate.ts
 #, fuzzy

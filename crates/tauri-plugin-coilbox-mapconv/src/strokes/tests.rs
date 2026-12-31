@@ -425,6 +425,29 @@ fn where_features_are_kept_off_is_a_square_of_one_plane() {
     assert_eq!(read_bytes(&folder, Kind::FeaturesOff, &name).unwrap(), off);
 }
 
+#[test]
+fn protected_ground_is_a_square_of_one_plane_with_a_name_of_its_own() {
+    let folder = temp_dir("strokes-protected");
+    let cells = vec![255; PLANE];
+    let engine = base64::engine::general_purpose::STANDARD;
+    let sent = Groups {
+        protected: Squares::from([("3,1".to_string(), engine.encode(&cells))]),
+        ..Groups::default()
+    };
+    let written = serde_json::to_value(write(&folder, &sent).unwrap()).unwrap();
+    let name = written["protected"]["3,1"].as_str().unwrap().to_string();
+    assert_eq!(written["featuresOff"], json!({}));
+
+    let names = Groups {
+        protected: Squares::from([("3,1".to_string(), name)]),
+        ..Groups::default()
+    };
+    let seen = read_to_cache(&folder, &names, &temp_dir("strokes-protected-cache")).unwrap();
+    assert_eq!(seen.squares, [found(Kind::Protected, "3,1", PLANE)]);
+    let json = serde_json::to_value(&seen).unwrap();
+    assert_eq!(json["squares"][0]["of"], "protected");
+}
+
 #[cfg(unix)]
 #[test]
 fn a_link_out_of_the_project_is_neither_read_nor_written_through() {

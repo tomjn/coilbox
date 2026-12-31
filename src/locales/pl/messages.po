@@ -3088,6 +3088,11 @@ msgstr "{count, plural, one {Nie można odczytać kwadratu pomalowanego terenu: 
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "{count, plural, one {A square of the protected ground cannot be read: {why}} other {# squares of the protected ground cannot be read: {why}}}"
+msgstr "{count, plural, one {Nie można odczytać # kwadratu chronionego terenu: {why}} few {Nie można odczytać # kwadratów chronionego terenu: {why}} many {Nie można odczytać # kwadratów chronionego terenu: {why}} other {Nie można odczytać # kwadratu chronionego terenu: {why}}}"
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "{count, plural, one {A square of where Automatic features are kept off cannot be read: {why}} other {# squares of where Automatic features are kept off cannot be read: {why}}}"
 msgstr "{count, plural, one {Nie można odczytać kwadratu, w którym wykluczono automatyczne obiekty: {why}} few {Nie można odczytać # kwadratów, w których wykluczono automatyczne obiekty: {why}} many {Nie można odczytać # kwadratów, w których wykluczono automatyczne obiekty: {why}} other {Nie można odczytać # kwadratu, w których wykluczono automatyczne obiekty: {why}}}"
 
@@ -40680,6 +40685,11 @@ msgstr "Bez wygenerowanej gry i bez ponownego skanowania: uruchomienie niesie zm
 msgid "No GitHub repo declared for source \"{sourceKey}\"."
 msgstr "Brak repozytorium GitHub zadeklarowanego dla źródła \"{sourceKey}\"."
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "No ground is painted as protected."
+msgstr "Żaden teren nie jest zamalowany jako chroniony."
+
 #: src/conquest/handmade/library.ts
 #, fuzzy
 msgid "No hand-made map with the id \"{id}\" is installed, and no installed game carries one. A game update may have removed it."
@@ -47740,6 +47750,17 @@ msgstr "Proporcje"
 #, fuzzy
 msgid "Propose a skeleton"
 msgstr "Zaproponuj szkielet"
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Protect the ground"
+msgstr "Chroń teren"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Protected ground"
+msgstr "Chroniony teren"
 
 #: src/multiplayer/ConsoleDrawer.tsx
 #, fuzzy
@@ -57695,6 +57716,11 @@ msgstr "Przestań umieszczać: {what}"
 msgid "Stop placing a part, a compound part or a connector"
 msgstr "Przestań umieszczać część, część złożoną lub złącze"
 
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Stop protecting it"
+msgstr "Przestań chronić"
+
 #: src/content/pages/components/FolderRow.tsx
 #, fuzzy
 msgid "Stop reading this folder. Nothing in it is deleted."
@@ -60499,6 +60525,11 @@ msgstr "Obraz gruntu ma {width} × {height} px, czyli jest za duży do kompilacj
 #, fuzzy
 msgid "The ground under the building is levelled when it goes up. Only matters for a building."
 msgstr "Teren pod budynkiem jest wyrównywany, gdy budynek powstaje. Ma znaczenie tylko dla budynku."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The ground under these is not protected, because their size is not known: {names}"
+msgstr "Teren pod tymi obiektami nie jest chroniony, ponieważ ich rozmiar jest nieznany: {names}"
 
 #: src/runlite/handmadeMap.ts
 #, fuzzy
@@ -63494,6 +63525,11 @@ msgstr "Koła po lewej i prawej nie są na tym samym poziomie od przodu do tyłu
 #, fuzzy
 msgid "The whole folder goes, freeing {freedBytes}. You would have to download this version again to replay a game recorded on it."
 msgstr "Cały folder zostanie usunięty, co zwolni {freedBytes}. Aby odtworzyć grę nagraną na tej wersji, trzeba będzie pobrać ją ponownie."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The whole map is protected already, because Terrain is not deformable is on."
+msgstr "Cała mapa jest już chroniona, ponieważ włączono „Teren się nie odkształca”."
 
 #: src/content/mapAggregate.ts
 #, fuzzy

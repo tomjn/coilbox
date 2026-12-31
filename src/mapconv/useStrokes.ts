@@ -21,15 +21,23 @@ import {
 } from "./bindings";
 import {
   featuresOffAs,
+  inWholeSquares,
   NO_PAINT,
   orderWith,
   type Painted,
   type PaintMoves,
   type PaintSquares,
+  PROTECTED,
+  protectedAs,
   rulesOffAs,
   withPaint,
 } from "./groundPaint";
-import type { MapDoc, Material, Strokes } from "./mapDoc";
+import {
+  STROKE_KINDS as KINDS,
+  type MapDoc,
+  type Material,
+  type Strokes,
+} from "./mapDoc";
 import { strokesOnto } from "./materialEdits";
 import { groundFaultText } from "./problems";
 import { newSquares, type Resculpted } from "./sculptedEdits";
@@ -46,13 +54,13 @@ const NONE: Squares = {};
 const NO_MOVES: StrokeMoves = new Map();
 const NO_ORDER: readonly string[] = [];
 
-const KINDS = ["heights", "paint", "rulesOff", "featuresOff"] as const;
 /** Something for each kind. */
 const forKinds = <T>(make: (of: StrokeKind) => T): Record<StrokeKind, T> => ({
   heights: make("heights"),
   paint: make("paint"),
   rulesOff: make("rulesOff"),
   featuresOff: make("featuresOff"),
+  protected: make("protected"),
 });
 
 /** Squares of every kind in one list, by "kind column,row". */
@@ -89,10 +97,13 @@ interface Ground {
   rulesOff: PaintSquares;
   /** Where the rules of Automatic features are. */
   featuresOff: PaintSquares;
+  /** The ground that can never be deformed. */
+  protected: PaintSquares;
 }
 const BARE: Ground = {
   ...{ heights: null, paint: NO_PAINT },
   ...{ rulesOff: NO_PAINT.squares, featuresOff: NO_PAINT.squares },
+  protected: NO_PAINT.squares,
 };
 
 /** What was read of the document's squares. */
@@ -118,6 +129,7 @@ export interface NewStrokes {
   painted?: { squares: Squares; order: string[]; material: Material | null };
   rulesOff?: Squares;
   featuresOff?: Squares;
+  protected?: Squares;
   /** What else the document gets in the same step. */
   also?: (doc: MapDoc) => MapDoc;
 }
@@ -155,6 +167,8 @@ interface Waiting {
   rules?: PaintMoves;
   /** The same of the rules of Automatic features. */
   features?: PaintMoves;
+  /** Where it protects the ground, or stops that. */
+  protect?: PaintMoves;
   /** What else the document gets with it. It shows once the stroke has been written. */
   also?: NewStrokes["also"];
   /** Does it, where it is not a stroke. */
@@ -173,14 +187,16 @@ function withWaiting(
     map,
   );
   let { paint, rulesOff, featuresOff } = ground;
+  let kept = ground.protected;
   for (const one of waiting) {
     if (one.paint) paint = withPaint(paint, one.paint.moves);
     if (one.rules)
       rulesOff = withPaint(rulesOffAs(rulesOff), one.rules).squares;
     if (one.features)
       featuresOff = withPaint(featuresOffAs(featuresOff), one.features).squares;
+    if (one.protect) kept = withPaint(protectedAs(kept), one.protect).squares;
   }
-  return { heights, paint, rulesOff, featuresOff };
+  return { heights, paint, rulesOff, featuresOff, protected: kept };
 }
 
 /** What still waits once the stroke before it was not kept. The undo that was meant for that
@@ -224,6 +240,9 @@ export interface SculptedGround {
   /** The same of the rules of Automatic features. */
   featuresOff: PaintSquares;
   featuresReady: boolean;
+  /** The same of the ground that can never be deformed. */
+  protected: PaintSquares;
+  protectedReady: boolean;
   /** Whether a stroke is being written, or something waits for one. */
   saving: boolean;
   /** Whether an undo waits, so that there will be something to redo. */
@@ -236,6 +255,8 @@ export interface SculptedGround {
   rulesDamaged: Record<string, string>;
   /** And of the rules of Automatic features. */
   featuresDamaged: Record<string, string>;
+  /** And of the ground that can never be deformed. */
+  protectedDamaged: Record<string, string>;
   /** Why the last stroke was not kept. */
   error: string | null;
   /** Adds a stroke, which can lay down paint and change more of the document in the same step
@@ -248,7 +269,8 @@ export interface SculptedGround {
   ) => Int32Array | null;
   /** Adds a stroke of paint. */
   paint: (stroke: PaintLaid) => void;
-  /** Adds a stroke that keeps a rule off or lets it back in. */
+  /** Adds a stroke that keeps a rule off or lets it back in, or that protects ground or stops
+   *  that. */
   keepOff: (moves: PaintMoves) => void;
   /** Takes away all that was sculpted. */
   clear: () => void;
@@ -460,6 +482,7 @@ async function readHeld(
           : NO_PAINT,
       rulesOff: bytesOf("rulesOff", ground.rulesOff),
       featuresOff: bytesOf("featuresOff", ground.featuresOff),
+      protected: bytesOf("protected", ground.protected),
     },
   };
 }
@@ -494,6 +517,7 @@ async function writeStroke(
     paint: bytesOf(one.paint?.moves, ground.paint.squares),
     rulesOff: bytesOf(one.rules, ground.rulesOff),
     featuresOff: bytesOf(one.features, ground.featuresOff),
+    protected: bytesOf(one.protect, ground.protected),
   });
   return { names, ground };
 }
@@ -525,6 +549,9 @@ function strokesWith(
     }),
     ...(one.features && {
       featuresOff: renamed(there.featuresOff ?? NONE, names.featuresOff),
+    }),
+    ...(one.protect && {
+      protected: renamed(there.protected ?? NONE, names.protected),
     }),
     ...(one.also && { also: one.also }),
   };
@@ -745,7 +772,10 @@ export function useStrokes({
 
   const wait = useCallback(
     (
-      stroke: Pick<Waiting, "moves" | "paint" | "rules" | "features" | "also">,
+      stroke: Pick<
+        Waiting,
+        "moves" | "paint" | "rules" | "features" | "protect" | "also"
+      >,
     ) => {
       if (!samples) return;
       const one: Waiting = { of, folder, samples, kind: "change", ...stroke };
@@ -771,7 +801,11 @@ export function useStrokes({
     (off: PaintMoves) =>
       wait({
         moves: NO_MOVES,
-        ...(off.material === "features" ? { features: off } : { rules: off }),
+        ...(off.material === "features"
+          ? { features: off }
+          : off.material === PROTECTED
+            ? { protect: off }
+            : { rules: off }),
       }),
     [wait],
   );
@@ -867,7 +901,9 @@ export function useStrokes({
           );
           const kept: Squares = {};
           const changed = new Map<string, Uint8Array>();
-          for (const [key, square] of make.bytes(squares)) {
+          const made = make.bytes(squares);
+          const all = kind === "protected" ? inWholeSquares(made) : made;
+          for (const [key, square] of all) {
             const name = nameOf.get(square);
             if (name) kept[key] = name;
             else changed.set(key, square);
@@ -878,6 +914,7 @@ export function useStrokes({
           ...{ heights: sculpted, paint: bytesOf("paint") },
           rulesOff: bytesOf("rulesOff"),
           featuresOff: bytesOf("featuresOff"),
+          protected: bytesOf("protected"),
         };
         if (KINDS.some((kind) => all[kind].changed.size > 0)) await cleaned();
         const written = await writeAll(
@@ -906,10 +943,7 @@ export function useStrokes({
     !hasAny(strokes?.[of]) || (isRead && hasAny(only(of, held.current.names)));
   const ground = isRead ? shown.current : BARE;
   const faults = isRead ? held.current.damaged : NONE;
-  const [damaged, paintDamaged, rulesDamaged, featuresDamaged] = useMemo(
-    () => KINDS.map((of) => only(of, faults)),
-    [faults],
-  );
+  const damaged = useMemo(() => forKinds((of) => only(of, faults)), [faults]);
   return {
     changes: ground.heights,
     ready: has("heights"),
@@ -919,9 +953,15 @@ export function useStrokes({
     rulesReady: has("rulesOff"),
     featuresOff: ground.featuresOff,
     featuresReady: has("featuresOff"),
+    protected: ground.protected,
+    protectedReady: has("protected"),
     saving: isRead && pending.current.length > 0,
     undoing: isRead && pending.current.some((one) => one.kind === "undo"),
-    ...{ damaged, paintDamaged, rulesDamaged, featuresDamaged },
+    damaged: damaged.heights,
+    paintDamaged: damaged.paint,
+    rulesDamaged: damaged.rulesOff,
+    featuresDamaged: damaged.featuresOff,
+    protectedDamaged: damaged.protected,
     error,
     ...{ add, paint, keepOff, clear, inTurn, settled, remake },
   };
