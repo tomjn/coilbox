@@ -615,20 +615,22 @@ do
 		u.nearest, u.tip = 1e9, 1e9
 
 		w.order(2, CMD.MOVE, { 5 * C, 400, 40 * C }, 0)
-		local top, slow, last = 0, 0, 0
+		local top, slow, last, fastest = 0, 0, 0, 0
 		local frames = w.run(1500, function()
 			if heldOf(w, 2) and station(u.x / C, u.z / C) == "r" then
 				slow = math.max(slow, math.sqrt(u.vx ^ 2 + u.vz ^ 2))
 				top = math.max(top, u.y - 400)
 			end
 			last = heldOf(w, 2) and math.sqrt(u.vx ^ 2 + u.vz ^ 2) or last
+			fastest = math.max(fastest, last)
 			return not heldOf(w, 2)
 		end)
 		check(name .. " is moved out", frames ~= nil, true)
 		check(name .. " no higher than 60 in the building", top <= 60.01, true)
-		check(name .. " at 4 elmos a frame there", slow <= 4.01, true)
-		above(name .. " faster outside, without a stop before it takes off", last, 5)
-		above(name .. " and the engine has it at that speed", math.sqrt(u.vx ^ 2 + u.vz ^ 2), 5)
+		near(name .. " at 6 elmos a frame there", slow, 6, 0.01)
+		above(name .. " faster outside", fastest, 7)
+		near(name .. " with no shorter step at the end", last, fastest, 0.01)
+		above(name .. " and the engine has it at that speed", math.sqrt(u.vx ^ 2 + u.vz ^ 2), fastest - 0.01)
 		above(name .. " and its wings touch no wall", u.tip, 1.9)
 		above(name .. " to a place where planes fly", w.ask("wall", u.x, u.z, true), 64)
 		check(name .. " with its order", #u.queue >= 1, true)

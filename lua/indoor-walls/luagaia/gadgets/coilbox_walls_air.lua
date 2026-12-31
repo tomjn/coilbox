@@ -1722,7 +1722,7 @@ end
 -- Planes that the gadget moves --------------------------------------------------
 
 -- How fast a plane is moved, in elmos a frame, and by how much that changes in a frame.
-local PACE = 4
+local PACE = 6
 local GAIN = 0.15
 -- How many times as fast it gets on its run before it takes off.
 local RUN = 2
@@ -1894,6 +1894,11 @@ local function moveOn(unitID, unit, x, y, z)
 		held.speed = max(want, held.speed - SLOW)
 	end
 	local go = min(held.speed, long)
+	if held.leaves and not way[2] and long <= held.speed then
+		-- It flies on from here, so its last step is a whole one. The engine gets the speed of that.
+		go = held.speed
+		way[1] = nil
+	end
 	-- No step goes through a door that has just shut.
 	if trace(grid, x, z, x + dx * (go + 1), z + dz * (go + 1), false, kindAt(grid, x, z) == SOLID) then
 		held.speed, go = 0, 0
