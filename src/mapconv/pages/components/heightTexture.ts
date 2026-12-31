@@ -2,6 +2,10 @@
  * The texture that lifts the ground of the 3D view, with every height of the map in it (issue
  * #7354). A map of 32 by 32 units has over four million, so a change writes and uploads only
  * the rectangle that it is in.
+ *
+ * On a map with rooms it has a second channel: how much higher or lower the land is with the rooms
+ * on it, in elmos (issue #7615). The rules of Automatic ground add it. Nothing else reads it, and
+ * without rooms it reads as 0.
  */
 
 import * as THREE from "three";
@@ -131,13 +135,19 @@ class HeldField implements HeightField {
   }
 }
 
+/** A list of 32 bit numbers as twice as many words, to compare. */
+const wordsOf = ({ buffer, byteOffset, length }: Float32Array) =>
+  new Uint16Array(buffer, byteOffset, length * 2);
+
 export class HeightTexture {
   readonly texture: THREE.DataTexture;
   private readonly width: number;
   private readonly height: number;
   /** What the texture has, from the north west. */
   private readonly held: Uint16Array;
-  private readonly data: Float32Array;
+  private data: Float32Array;
+  /** What the second channel has, from the north west, or null while there is none. */
+  private lifted: Float32Array | null = null;
   /** On the same array, to upload a part from. It is never drawn, or three would copy from
    *  its own upload of it. */
   private readonly source: THREE.DataTexture;
@@ -152,7 +162,8 @@ export class HeightTexture {
     this.data = new Float32Array(width * height);
     this.texture = reliefTexture(this.data, width, height, THREE.LinearFilter);
     this.source = reliefTexture(this.data, width, height, THREE.LinearFilter);
-    this.write(words, { x0: 0, z0: 0, x1: width, z1: height });
+    this.held.set(words);
+    this.fill({ x0: 0, z0: 0, x1: width, z1: height });
     this.texture.needsUpdate = true;
   }
 
@@ -172,7 +183,13 @@ export class HeightTexture {
       z1: Math.min(height, z1),
     };
     if (rect.x0 >= rect.x1 || rect.z0 >= rect.z1) return;
-    this.write(words, rect);
+    this.hold(words, rect);
+    this.upload(rect);
+  }
+
+  private upload(rect: HeightRect) {
+    const { height } = this;
+    this.fill(rect);
     const from = new THREE.Vector2(rect.x0, height - rect.z1);
     const to = new THREE.Vector2(rect.x1, height - rect.z0);
     this.renderer.copyTextureToTexture(
@@ -181,6 +198,32 @@ export class HeightTexture {
       new THREE.Box2(from, to),
       from,
     );
+  }
+
+  /** Takes what rooms add to each height, in elmos from the north west, or null for no rooms. */
+  lift(next: Float32Array | null) {
+    const { width, height } = this;
+    const lifted = next?.length === width * height ? next : null;
+    const last = this.lifted;
+    if (lifted === last) return;
+    this.lifted = lifted;
+    if (lifted && last) {
+      const rect = changedRect(wordsOf(last), wordsOf(lifted), width * 2);
+      if (!rect) return;
+      const [x0, x1] = [rect.x0 >> 1, (rect.x1 + 1) >> 1];
+      this.upload({ x0, x1, z0: rect.z0, z1: rect.z1 });
+      return;
+    }
+    // The other number of channels needs another texture on the graphics card.
+    this.data = new Float32Array(width * height * (lifted ? 2 : 1));
+    this.fill({ x0: 0, z0: 0, x1: width, z1: height });
+    const data = this.data as Float32Array<ArrayBuffer>;
+    for (const one of [this.texture, this.source]) {
+      one.dispose();
+      one.image = { data, width, height };
+      one.format = lifted ? THREE.RGFormat : THREE.RedFormat;
+    }
+    this.texture.needsUpdate = true;
   }
 
   /** The height that is shown at a place now, in elmos. */
@@ -213,17 +256,26 @@ export class HeightTexture {
     this.source.dispose();
   }
 
+  private hold(words: Uint16Array, { x0, z0, x1, z1 }: HeightRect) {
+    const { held, width } = this;
+    for (let row = z0; row < z1; row++) {
+      const from = row * width;
+      for (let at = from + x0; at < from + x1; at++) held[at] = words[at];
+    }
+  }
+
   /** Divided by 65536, as the engine does (`heightGrid.ts`). */
-  private write(words: Uint16Array, { x0, z0, x1, z1 }: HeightRect) {
-    const { held, data, width, height } = this;
+  private fill({ x0, z0, x1, z1 }: HeightRect) {
+    const { held, data, lifted, width, height } = this;
     for (let row = z0; row < z1; row++) {
       const from = row * width;
       const to = (height - 1 - row) * width;
-      for (let x = x0; x < x1; x++) {
-        const word = words[from + x];
-        held[from + x] = word;
-        data[to + x] = word / 65536;
-      }
+      if (lifted)
+        for (let x = x0; x < x1; x++) {
+          data[(to + x) * 2] = held[from + x] / 65536;
+          data[(to + x) * 2 + 1] = lifted[from + x];
+        }
+      else for (let x = x0; x < x1; x++) data[to + x] = held[from + x] / 65536;
     }
   }
 }

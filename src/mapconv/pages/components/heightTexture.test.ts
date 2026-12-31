@@ -1,4 +1,4 @@
-import type * as THREE from "three";
+import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
 import { changedRect, HeightTexture } from "./heightTexture";
 
@@ -109,6 +109,53 @@ describe("the height texture", () => {
     expect(shown()).toEqual([9, 10, 11, 6, 7, 8, 3, 50, 50, 0, 50, 50]);
     own.lay(words);
     expect(shown()).toEqual(before);
+  });
+
+  it("has what rooms add beside each height, and a stroke leaves that alone", () => {
+    const { own, words, copy } = made();
+    const lift = Float32Array.from(words, (n) => -n);
+    const dispose = vi.fn();
+    own.texture.addEventListener("dispose", dispose);
+    own.lift(lift);
+    expect([own.texture.format, dispose.mock.calls.length]).toEqual([
+      ...[THREE.RGFormat, 1],
+    ]);
+    const pairs = () => {
+      const data = own.texture.image.data as Float32Array;
+      return Array.from({ length: 12 }, (_, n) => [
+        ...[data[n * 2] * 65536, data[n * 2 + 1]],
+      ]);
+    };
+    expect(pairs().slice(0, 4)).toEqual([
+      ...[9, 10, 11, 6].map((n) => [n, -n]),
+    ]);
+    own.show(new Uint16Array(12).fill(50), { x0: 0, z0: 3, x1: 1, z1: 4 });
+    expect(pairs()[0]).toEqual([50, -9]);
+    expect(copy).toHaveBeenCalledTimes(1);
+  });
+
+  it("uploads only where the lift changed, and goes back without rooms", () => {
+    const { own, copy, shown } = made();
+    const before = shown();
+    own.lift(new Float32Array(12));
+    own.lift(new Float32Array(12));
+    expect(copy).not.toHaveBeenCalled();
+    const next = new Float32Array(12);
+    next[4] = 7.5;
+    own.lift(next);
+    const [, , rect] = copy.mock.calls[0];
+    expect([rect.min.toArray(), rect.max.toArray()]).toEqual([
+      ...[
+        [1, 2],
+        [2, 3],
+      ],
+    ]);
+    own.lift(null);
+    expect(own.texture.format).toBe(THREE.RedFormat);
+    expect(shown()).toEqual(before);
+    // That of another map.
+    own.lift(new Float32Array(5));
+    expect(own.texture.format).toBe(THREE.RedFormat);
   });
 
   it("gives the heights from the north when they are asked for", () => {

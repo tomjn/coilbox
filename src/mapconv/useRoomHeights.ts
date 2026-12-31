@@ -14,6 +14,23 @@ import type { PlacedRooms } from "./roomGround";
 interface Ground {
   heights: Heights | null;
   error: string | null;
+  /** The land that the rooms were laid on for these heights. */
+  land?: Heights;
+}
+
+/** How much higher or lower the rooms make each sample of the land, in elmos. It is 0 where they
+ *  leave it as it is, also where a wider range rounds it otherwise. */
+export function liftOf(land: Heights, made: Heights): Float32Array {
+  const scale = (of: Heights) => (of.maxHeight - of.minHeight) / 65536;
+  const [from, to] = [scale(land), scale(made)];
+  const least = Math.abs(from) + Math.abs(to);
+  const lift = new Float32Array(land.words.length);
+  for (let at = 0; at < lift.length; at++) {
+    const own = land.minHeight + land.words[at] * from;
+    const rise = made.minHeight + made.words[at] * to - own;
+    if (Math.abs(rise) > least) lift[at] = rise;
+  }
+  return lift;
 }
 
 /** What is asked of Rust for the rooms on `land`, on a map of a size in elmos. */
@@ -72,7 +89,8 @@ export function useRoomHeights(
         const { width, height } = under;
         const { minHeight, maxHeight } = answer;
         const grid = { words, width, height };
-        next = { heights: heightsOf(grid, minHeight, maxHeight), error: null };
+        const heights = heightsOf(grid, minHeight, maxHeight);
+        next = { heights, error: null, land: under };
       } catch (error) {
         next = { heights: null, error: errorText(error) };
       }

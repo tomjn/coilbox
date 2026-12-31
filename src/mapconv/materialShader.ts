@@ -47,7 +47,7 @@ const ANY = [COVER_DEFINE, PAINT_DEFINE, RULES_DEFINE]
 
 /**
  * The rules read the height of the ground from `reliefMap`, so they follow a stroke of the
- * Sculpt brush. `rulesPlane` is the layer of `paintMap` that has where each rule is kept off
+ * Sculpt brush. What rooms make of the land is added to that, as Compile does. `rulesPlane` is the layer of `paintMap` that has where each rule is kept off
  * and, in the last channel, how close the waterline is. `ruleLayers` has the materials of
  * Slopes, Shore and Sea bed, and one that is off is below 0.
  */
@@ -57,7 +57,8 @@ uniform sampler2DArray materialMap;
 #if defined( ${RULES_DEFINE} ) || defined( ${WALLS_DEFINE} ) || defined( ${LAID_DEFINE} )
 float ruleHeight( vec2 place ) {
   vec2 at = vec2( place.x, mapWorld.y - place.y ) / mapWorld;
-  return seaFloor.x + texture2D( reliefMap, at * reliefUv.xy + reliefUv.zw ).x * seaFloor.y;
+  vec2 own = texture2D( reliefMap, at * reliefUv.xy + reliefUv.zw ).xy;
+  return seaFloor.x + own.x * seaFloor.y + own.y;
 }
 #endif
 #ifdef ${CELLS_DEFINE}${CELL_CHUNK}

@@ -97,6 +97,13 @@ describe("the shader of a map with no cells", () => {
     ]);
   });
 
+  it("adds what rooms make of the land to its height", () => {
+    const own = /float ruleHeight\((.*?)\) \{ (.*?) \}/.exec(compiled(...all));
+    expect(own?.[2]).toContain(
+      "return seaFloor.x + own.x * seaFloor.y + own.y;",
+    );
+  });
+
   it("has nothing of materials on a map with none", () => {
     expect(compiled(CELLS_DEFINE).trim()).toBe("");
   });
