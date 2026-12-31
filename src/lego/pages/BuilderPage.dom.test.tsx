@@ -1981,7 +1981,7 @@ describe("a unit built from the second of two libraries (#7490)", () => {
       notice.mockClear();
       fireEvent.click(await screen.findByRole("button", { name }));
       expect(notice.mock.calls[0][0]).toMatchObject({
-        body: "This parts library has no block and beam to make one from.",
+        body: "It is made of parts from Lego blocks, and this unit is built from Indoor. A unit takes parts from one library.",
       });
     }
     expect(doc.current.edit).not.toHaveBeenCalled();
