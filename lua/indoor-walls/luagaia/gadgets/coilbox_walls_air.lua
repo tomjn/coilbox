@@ -1724,6 +1724,8 @@ end
 -- How fast a plane is moved, in elmos a frame, and by how much that changes in a frame.
 local PACE = 4
 local GAIN = 0.15
+-- How many times as fast it gets on its run before it takes off.
+local RUN = 2
 -- How fast it slows down when it comes in, in elmos a frame.
 local SLOW = 0.3
 -- How fast it goes up and down, in elmos a frame.
@@ -1859,7 +1861,17 @@ local function moveOn(unitID, unit, x, y, z)
 		p = way[1]
 	end
 	local top = moveHeight(x, z)
+	-- Out of the last door it takes a run, so that it does not stop to take off.
+	local isOut = held.leaves and not way[2] and kindAt(grid, x, z) ~= ROOF
+	if isOut then
+		top = top + LOW / 2
+	end
 	local vy = max(-CLIMB, min(CLIMB, top - y))
+	if not p and held.leaves then
+		-- It goes on as fast until the engine has it, in the next frame.
+		held.arrived, held.again, held.way = true, true, nil
+		return
+	end
 	if not p then
 		setSpeed(unitID, held, 0, 0, 0)
 		held.speed, held.way = 0, nil
@@ -1872,12 +1884,12 @@ local function moveOn(unitID, unit, x, y, z)
 	dx, dz = dx / long, dz / long
 	-- It goes up first.
 	local off = y < top - LOW / 2 and AWRY or turnNose(unitID, held, dx, dz)
-	local want = PACE * max(0, 1 - off / AWRY)
+	local want = PACE * (isOut and RUN or 1) * max(0, 1 - off / AWRY)
 	if not way[2] and not held.leaves then
 		want = min(want, 0.3 + long * 0.05)
 	end
 	if held.speed < want then
-		held.speed = min(want, held.speed + GAIN)
+		held.speed = min(want, held.speed + GAIN * (isOut and RUN or 1))
 	else
 		held.speed = max(want, held.speed - SLOW)
 	end
@@ -2332,8 +2344,9 @@ end
 
 -- A plane turns by YAW a frame when it comes in, so it needs a circle of this times its speed.
 local CIRCLE = 1 / YAW
--- Which ways it may come from, away from straight in front of the door.
-local ANGLES = { 0, rad(30), rad(-30), rad(60), rad(-60) }
+-- Which ways it may come from, away from straight in front of the door. From the side it comes only
+-- when nothing else is free, because it then flies along the wall and turns on the spot.
+local ANGLES = { { 0, rad(30), rad(-30) }, { rad(60), rad(-60) } }
 
 -- Sends a plane that has an order into a room to a place in front of the door. `back` is the way
 -- from its goal to the outside. Keeps in `inbound` how it goes on: `line`, that place, `door`, the
@@ -2348,17 +2361,19 @@ local function comeIn(unitID, unit, tag, back, goalX, goalZ, fromX, fromZ)
 	local far = unit.speed * CIRCLE
 	-- The one on the side that it comes from.
 	local best, line = huge, nil
-	for _, a in ipairs(ANGLES) do
-		local c, s = cos(a), sin(a)
-		local x, z = door.x + (nx * c - nz * s) * far, door.z + (nx * s + nz * c) * far
-		local d = (x - fromX) ^ 2 + (z - fromZ) ^ 2
-		if
-			d < best
-			and onMap(x, z)
-			and planeRoom(x, z) >= LET_GO
-			and lineFree(planeRoom, x, z, door.x, door.z, EDGE)
-		then
-			best, line = d, { x = x, z = z }
+	for _, angles in ipairs(ANGLES) do
+		for _, a in ipairs(line and {} or angles) do
+			local c, s = cos(a), sin(a)
+			local x, z = door.x + (nx * c - nz * s) * far, door.z + (nx * s + nz * c) * far
+			local d = (x - fromX) ^ 2 + (z - fromZ) ^ 2
+			if
+				d < best
+				and onMap(x, z)
+				and planeRoom(x, z) >= LET_GO
+				and lineFree(planeRoom, x, z, door.x, door.z, EDGE)
+			then
+				best, line = d, { x = x, z = z }
+			end
 		end
 	end
 	if not line then
