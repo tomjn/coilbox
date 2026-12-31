@@ -101,6 +101,7 @@ The tool rail picks what a click or drag on the stage does. Each tool except Sel
 - Paint (G) paints the ground with grass, sand, rock and other materials. See [Paint](#paint).
 - Ramp (A) makes an even slope between two points of the ground. See [Ramps](#ramps).
 - Path (C) raises, cuts or levels the ground along a line of points, such as a ridge, a river bed or a road. See [Paths](#paths).
+- Rooms (W) draws the rooms, halls and doors of a base or a starship. See [Rooms](#rooms).
 - Metal (M) places, moves and deletes metal spots. See [Metal](#metal).
 - Points (O) places spots that a game can use as it likes, such as oil wells. See [Points](#points).
 - Features (F) places, scatters and imports trees, rocks and other features. See [Features](#features).
@@ -110,11 +111,11 @@ The tool rail picks what a click or drag on the stage does. Each tool except Sel
 
 A key does nothing while you type in a field, while a list, a menu or a drawer is open, or while a mouse button is held down on the map. It does nothing with Ctrl, Cmd or Alt held. The key is the letter that your keyboard layout types, so with a layout that has no Latin letters, such as Russian or Greek, switch to one that has them or use the buttons.
 
-Tiles, Patches, Ramp, Path, Metal, Points, Features and Start boxes work alike:
+Tiles, Patches, Ramp, Path, Rooms, Metal, Points, Features and Start boxes work alike:
 
 - A thick white line is round what is selected, and a thin green line shows what a click would place. A dashed line is a mirrored copy of either. A start box keeps its team's colour, and the white line beside it is thicker when it is selected.
 - Press Escape once to put down what you are placing, or to drop what is selected. Press it again to leave the tool. If you put a tile or a feature down, the one you placed last is selected, and the next Escape still leaves the tool. If you change that one first, the next Escape drops it.
-- The arrow keys move what is selected. A press is 128 elmos for a tile, 16 for a metal spot, a point or a start box, and 8 for a patch, a ramp, a path or a feature. A key you hold down is one step for undo.
+- The arrow keys move what is selected. A press is 128 elmos for a tile, 64 for a room, 16 for a metal spot, a point or a start box, and 8 for a patch, a ramp, a path or a feature. A key you hold down is one step for undo.
 - Delete on the keyboard, or the Delete button in the panel, removes what is selected.
 - The cross beside a name in the panel does what Escape does there.
 
@@ -437,6 +438,54 @@ Like a ramp, a path stays a path that you can change at any time, and stops at M
 
 With Mirror what I place on, a path gets its copies, with their rough edges mirrored too. Where a path meets its own copy, Raise or lower counts once, so a river is not twice as deep there.
 
+### Rooms
+
+The Rooms tool draws the inside of a base or a starship: rooms, the halls that join them, open decks over a drop, and doors. You draw where the floors are, and coilbox works out where the walls and deck edges stand.
+
+Compile does not build the rooms yet. They are saved in the project and shown on the 3D view, and the ground and the walls come later.
+
+1. Select the Rooms tool. On a map with no rooms, Room is on.
+2. Drag on the ground to draw a room. Its walls and its size show while you drag. For any other shape, click each corner instead, then press Enter or click the first corner again. A side runs straight or at 45 degrees. If none fits between the last corner and the first, coilbox adds one more corner.
+3. Select Hall and drag from one room to the other. A hall that stops in the wall of a room goes on to its floor. If one line does not reach the floor under the pointer, the hall bends. You can also click each of its points, and press Enter or click the last one again.
+4. Select Door and point at a hall or a wall. The door shows where a click would put it.
+
+Under Room and Hall, choose what the next shape is:
+
+- Walled is floor with walls round it. Drawn over another room, it joins the two.
+- Deck is floor without walls.
+- Solid is the inside of walls. Drawn over a room, it cuts a piece out.
+- Drop is a hole in a floor, or the open space round a deck. For a starship, draw one drop over the whole map first and the decks on top.
+- Land is the ground of the map again.
+
+Everything stays as you drew it, and nothing is merged. The list has the shapes with the top one first, and one that is higher in it lies over the others. So you can move a cut, or delete it and have the whole room back.
+
+Choose Select, or press Escape, to change what is there:
+
+- Drag a room to move it, or hold Alt to drag a copy.
+- With a room selected, drag a side to move that side, and a corner to move both of its sides. Click a side to put a corner in there. Delete removes the chosen corner.
+- Corners cuts all square corners of the room back by 64, 128 or 192 elmos, or only the chosen one.
+- Wall thickness is how much solid there is round the room. It goes in steps of 64 elmos.
+- Drag a door to move it along its wall. It has a width of 96, 192 or 320 elmos and a State: Open, Shut, Barrier or Broken.
+
+A line turns red where a side or a corner cannot go, such as where an outline would cross itself. Letting go there leaves the room as it was.
+
+A door in a wall opens the way through it, up to the next floor or the land outside. A door goes along with its room when you move that.
+
+Floor height is one height for all floors. The first room takes it from the ground under it. When a deck has less than 380 elmos below it, Raise the floors to 400 makes the drop deep.
+
+With Mirror what I place on, every side gets the same rooms and doors. A ring, or a line at an angle that does not divide by 45, would take them off the grid, so rooms get no copies there.
+
+The list of problems warns about these, and stops nothing:
+
+- A room that no hall, door or land leads to.
+- Two rooms that touch only at a corner. The wall has no thickness there, so units see through it.
+- A door that leads nowhere, is wider than its wall or hall, stands where another one does, or can be walked round because there is open floor or another door right beside it.
+- A hall or a door that is narrower than the start unit of a side of the game you chose.
+- A deck edge where the ground is higher than the floor, so that nothing drops there.
+- A room that is partly outside the map.
+
+The rooms are the `rooms` field of `coilbox-map.json`. What they come to is worked out again after each change, in `src/mapconv/roomGrid.ts`.
+
 ### Metal
 
 The Metal tool places metal spots. Type an amount in Metal first, then click the ground to place a spot. Drag a spot to move it, and press Delete to remove the selected spot.
@@ -655,7 +704,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Map info is the map's Name, Short name, Description, Author and Version, as lobbies show them.
 - Symmetry sets how the map is symmetric. See [Symmetry](#symmetry).
 - Map size adds ground at the sides of the map, or cuts ground off. See [Make the map larger or smaller](#make-the-map-larger-or-smaller). It can also put a copy of the map beside it. See [Extend the map with a copy of itself](#extend-the-map-with-a-copy-of-itself).
-- Terrain is the heightmap, Min height and Max height, the Sea level slider and Terrain hardness. Moving the slider changes both heights at once and says how much of the map is under water. It is there once the map has a heightmap. A raw `.raw` or `.r16` heightmap, or one larger than the map needs, is shrunk. Shrink with then shows under it, to choose how.
+- Terrain is the heightmap, Min height and Max height, Smooth the heights, the Sea level slider and Terrain hardness. Moving the slider changes both heights at once and says how much of the map is under water. It is there once the map has a heightmap. A raw `.raw` or `.r16` heightmap, or one larger than the map needs, is shrunk. Shrink with then shows under it, to choose how. Smooth the heights makes the ground of the whole map softer when you compile, so cliffs, walls and small hills get flatter. The 3D view does not show it.
 - Metal is the metal map, Maximum metal, Extractor radius and Show metal automatically. Under them are the map's metal figures: how many spots, which are closer together than the extractor radius, and how far each start is from its nearest spots.
 - Start positions is where each team starts, in elmos.
 - Look gives the map its ground, sky and water in one step, such as a desert or a snow field. See [Look](#look).
@@ -692,7 +741,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Ground detail chooses the small detail textures repeated over the ground up close, each with a tile size and strength. You can also bring your own detail distribution, normal map and specular map. Write ground detail turns them into the DDS files the engine reads. A terrain tile can carry its own distribution, which is then used where the tile shows, unless you brought one of your own.
 - Source maps is the type map, vegetation map, shine map and features file. A shine map says where the ground shines like metal: white shines most and black does not shine. Compile makes `maps/coilbox_shine.dds` from it and the ground picture, so bright plates shine more than rust and dark seams. A terrain tile on top shines only if its world is Metal and it is above the water. Such tiles shine with no shine map too, after [Match map](#match-map). A patch does not shine, and takes away the shine of the ground under it. A material on top shines only if it is Metal, Ribbed metal or one of your own with `"shine": true` in `coilbox-map.json`. If you clear the field, the shine that this map gave goes, and that of the materials stays. The 3D view does not show it.
 - Output is the output folder and the output name, which is the file name of the `.smf` and `.smt`. Another output folder changes only where the map is written. What you placed stays in the project's own folder, and Mapping projects opens the project with the folder you chose. If that folder has no `mapinfo.lua`, coilbox starts the new one from the one it wrote last, or from the project's own. Files that you added under Files stay in the old folder. If the folder belongs to another project too, or is not there, the panel says so. Coilbox does not compile into a chosen folder that is missing.
-- Compression tuning is the compression type, Threshold, Compare count and Blur the texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a decompiled map and on one with terrain tiles, a mark on the ground, patches, a painted sea floor, a cover from Materials, a rule of Automatic ground, paint, or a ramp or path with a material. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in. Compare count is how many squares before it the compiler compares each one with. An empty field means 64. It means 8 where the cover or the material of a rule that is on has tones, because hardly two squares of such ground are alike. That is so only with a threshold of 0 and no terrain tiles. Tones that are only in paint, or on a ramp or a path, do not count.
+- Compression tuning is the compression type, Threshold and Compare count. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a decompiled map and on one with terrain tiles, a mark on the ground, patches, a painted sea floor, a cover from Materials, a rule of Automatic ground, paint, or a ramp or path with a material. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in. Compare count is how many squares before it the compiler compares each one with. An empty field means 64. It means 8 where the cover or the material of a rule that is on has tones, because hardly two squares of such ground are alike. That is so only with a threshold of 0 and no terrain tiles. Tones that are only in paint, or on a ramp or a path, do not count.
 
 Select the question mark beside a field to read what it does. Many also have Learn more, which opens the matching page of the Spring mapping wiki, and name the option that the compiler has for the field.
 
@@ -717,7 +766,7 @@ Select a row to see that start's land in blue on the 3D view, with its metal spo
 
 Pick the symmetry under Symmetry: Left to right, Top to bottom, both of those at once, the two diagonals, Half turn, Quarter turn, Mirror at an angle or Ring. The diagonals and Quarter turn need a square map. The stage draws the axis as a dashed blue line, or as a dashed ring at the middle for a turn.
 
-With Mirror what I place on, the Tiles, Patches, Ramp, Path, Metal, Points, Features and Start boxes tools put a copy on the other side of everything you place, move or delete. The Sculpt and Paint tools do the same to the ground on the other side. The copy of a point starts with the same value and kind. If you change either later, only the point you selected changes. A tile or a patch that reaches over the axis gets no copy. A ramp or a path that reaches over it does. With Left to right and top to bottom, a tile or a patch that reaches over a single axis gets a copy across the other, and only one that reaches over both gets none. Cut a tile takes only the square you drag. The copies of what is selected have a dashed line round them, so you can see what else will change.
+With Mirror what I place on, the Tiles, Patches, Ramp, Path, Rooms, Metal, Points, Features and Start boxes tools put a copy on the other side of everything you place, move or delete. The Sculpt and Paint tools do the same to the ground on the other side. The copy of a point starts with the same value and kind. If you change either later, only the point you selected changes. A tile or a patch that reaches over the axis gets no copy. A ramp or a path that reaches over it does. With Left to right and top to bottom, a tile or a patch that reaches over a single axis gets a copy across the other, and only one that reaches over both gets none. Cut a tile takes only the square you drag. The copies of what is selected have a dashed line round them, so you can see what else will change.
 
 Mirror at an angle is for two sides that face each other across a slant, such as a river that does not follow an edge of the map. The line goes through the middle and works on a map of any shape. Type the Angle in degrees, clockwise from a line that runs from top to bottom. 45 runs from the top right to the bottom left, and 90 from left to right. Decimals such as 22.5 work too. With the Select tool you can also drag either end of the line on the 3D view, which turns it by whole degrees. Press Escape during the drag to put it back. Turning the line does not move what you have placed, so copies you made before stay where they were and no longer change together.
 

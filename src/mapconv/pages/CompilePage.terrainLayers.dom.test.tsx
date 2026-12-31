@@ -90,6 +90,7 @@ vi.mock("@/content/config", () => ({
   }),
   useUnitsyncScan: () => SCAN,
   useUnitsyncUnitDataset: () => ({ dataset: null }),
+  useUnitsyncGameInfo: () => ({ info: null }),
   useUnitsyncGameHeaders: () => ({ headers: new Map() }),
 }));
 const SCAN = vi.hoisted(() => ({

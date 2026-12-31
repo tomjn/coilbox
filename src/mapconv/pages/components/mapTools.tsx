@@ -19,6 +19,7 @@ import {
   TreePine,
   TrendingUp,
   VectorSquare,
+  Warehouse,
 } from "lucide-react";
 import type { ComponentType } from "react";
 import type { MapDoc } from "../../mapDoc";
@@ -31,6 +32,7 @@ import { PatchToolPanel } from "./PatchToolPanel";
 import { PathToolPanel } from "./PathToolPanel";
 import { PointToolPanel } from "./PointToolPanel";
 import { RampToolPanel } from "./RampToolPanel";
+import { RoomToolPanel } from "./RoomToolPanel";
 import { SculptToolPanel } from "./SculptToolPanel";
 import { SunToolPanel } from "./SunToolPanel";
 import { TileToolPanel } from "./TileToolPanel";
@@ -185,6 +187,20 @@ const pathTool: MapTool = {
   panel: PathToolPanel,
 };
 
+const roomsTool: MapTool = {
+  id: "rooms",
+  group: "ground",
+  hotkey: "W",
+  get label() {
+    return t`Rooms`;
+  },
+  get what() {
+    return t`Drag to draw a room, or click each of its corners. Draw a hall from one room to another, and click a wall or a hall to put a door there.`;
+  },
+  icon: Warehouse,
+  panel: RoomToolPanel,
+};
+
 const metalTool: MapTool = {
   id: "metal",
   group: "things",
@@ -280,6 +296,7 @@ export const MAP_TOOLS: MapTool[] = [
   paintTool,
   rampTool,
   pathTool,
+  roomsTool,
   metalTool,
   pointsTool,
   featuresTool,
