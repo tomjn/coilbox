@@ -1230,6 +1230,148 @@ do
 	check("and allowed when the wall is gone", (w.gadget:AllowWeaponTarget(1, 2, 1, 1, 5)), true)
 end
 
+-- ---------------------------------------------------------------------------
+-- Through a shut door, from the ground
+
+-- Halls of 4 squares with a door across, on a line between two squares and in the middle of one, as
+-- wide as each door is.
+local function hallWith(width, x, state)
+	local half = width / 128
+	local kind = function(u, v)
+		if u > 1 and u < 31 and math.abs(v - 5) < half then
+			return "r"
+		end
+		return "s"
+	end
+	local door = { id = "gate", x1 = x, z1 = 320 - width / 2, x2 = x, z2 = 320 + width / 2, state = state }
+	return newWorld(data(32, 10, kind, { door }))
+end
+for _, width in ipairs({ 96, 192, 320 }) do
+	for _, x in ipairs({ 1024, 1056 }) do
+		local name = ("a door of %d at %d"):format(width, x)
+		for state, sees in pairs({ shut = false, open = true, barrier = true, broken = true }) do
+			local w = hallWith(width, x, state)
+			w.add(1, 1, 0, x - 95, 320)
+			w.add(2, 1, 1, x + 201, 320 + width / 4)
+			w.sweep()
+			w.sweep()
+			check(name .. ": " .. state .. ", one is seen", w.seen(1, 1), sees)
+			check(name .. ": " .. state .. ", and the other", w.seen(2, 0), sees)
+			check(name .. ": " .. state .. ", not from its own team", w.masks["1/0"], nil)
+		end
+	end
+end
+
+do
+	local w = hallWith(96, 1024, "open")
+	w.add(1, 1, 0, 1024 - 95, 320)
+	local other = w.add(2, 1, 1, 1024 + 201, 320)
+	w.sweep()
+	w.sweep()
+	check("with an open door the gadget sets nothing", next(w.masks), nil)
+	w.ask("door", "gate", "shut")
+	w.sweep()
+	check("a door that shuts hides", w.seen(2, 0), false)
+	w.ask("door", "gate", "barrier")
+	w.sweep()
+	check("one that becomes a barrier gives back", w.masks["2/0"], false)
+	w.ask("door", "gate", "shut")
+	w.sweep()
+	w.ask("part", "doors", false)
+	w.sweep()
+	check("with that part off the engine decides", w.masks["2/0"], false)
+	w.ask("part", "doors", true)
+
+	-- It is hidden before it comes near enough, so that nobody sees it for a moment.
+	other.x = 1024 - 95 + 600 + 250
+	w.sweep()
+	check("a look ahead", w.seen(2, 0), false)
+	other.x = 1024 - 95 + 600 + 350
+	w.sweep()
+	check("not from far away", w.masks["2/0"], false)
+
+	-- One of its own on the same side of the door.
+	other.x = 1024 + 201
+	w.add(3, 1, 0, 1024 + 400, 320)
+	w.sweep()
+	w.sweep()
+	check("a unit on the same side sees it", w.masks["2/0"], false)
+	w.units[3].unfinished = true
+	w.sweep()
+	w.sweep()
+	check("not while it is being built", w.seen(2, 0), false)
+	w.gadget:UnitDestroyed(3)
+	w.gadget:UnitDestroyed(1)
+	w.units[1], w.units[3] = nil, nil
+	w.sweep()
+	check("when nobody is at the door, the engine decides", w.masks["2/0"], false)
+end
+
+do
+	-- An aircraft in the same room, and one in a transport.
+	local w = hallWith(96, 1024, "shut")
+	w.add(1, 1, 0, 1024 - 95, 320)
+	w.add(2, 1, 1, 1024 + 201, 320)
+	w.add(3, 4, 0, 1024 + 400, 320, { y = 460 })
+	w.sweep()
+	w.sweep()
+	check("an aircraft of the team on the same side sees it", w.seen(2, 0), true)
+	w.units[3].x = 1024 - 300
+	w.sweep()
+	w.sweep()
+	check("and not from behind the door", w.seen(2, 0), false)
+end
+
+do
+	-- The rule for each pair, with many units round doors in walls with corners. Those near a shut
+	-- door are hidden if there is no free line, and nothing else ever is.
+	local seed = 5
+	local function random(n)
+		seed = (seed * 137 + 53) % 8191
+		return seed / 8191 * n
+	end
+	local wrong, hidden, open, quick = 0, 0, 0, 0
+	for _ = 1, 60 do
+		local w = newWorld(data(16, 9, rooms, { { id = "hall", x1 = 512, z1 = 192, x2 = 512, z2 = 320, state = "shut" } }))
+		local grid, own = w.GG.CoilboxWalls.grid, w.gadget.internals
+		for id = 1, 10 do
+			local x, z
+			repeat
+				x, z = random(1024), random(576)
+			until lib.kindAt(grid, x, z) ~= 3
+			w.add(id, 1, id % 2, x, z)
+		end
+		w.sweep()
+		w.sweep()
+		for id, u in pairs(w.units) do
+			local free, near = false, false
+			own.findCloseDoors(u.x, u.z)
+			for other, v in pairs(w.units) do
+				local far = math.sqrt((u.x - v.x) ^ 2 + (u.z - v.z) ^ 2)
+				if other % 2 ~= id % 2 then
+					local line = lib.inSight(grid, v.x, 410, v.z, u.x, 410, u.z)
+					free = free or line and far <= 600
+					-- Where the line meets that of the door, 64 longer on both sides.
+					local t = (512 - v.x) / (u.x - v.x)
+					local z = v.z + (u.z - v.z) * t
+					near = near or far <= 900 and t >= 0 and t <= 1 and z >= 128 and z <= 384
+					-- What it takes for behind the door has no free line.
+					if own.isOutOfView({ x = v.x, z = v.z, sees = 2000 }, u.x, 410, u.z) then
+						quick = quick + 1
+						wrong = wrong + (line and 1 or 0)
+					end
+				end
+			end
+			local want = near and not free
+			hidden, open = hidden + (want and 1 or 0), open + (want and 0 or 1)
+			wrong = wrong + (w.seen(id, 1 - id % 2) == want and 1 or 0)
+		end
+	end
+	check("units that are hidden and should not be, or the other way round", wrong, 0)
+	check("there were some of each", hidden > 50 and open > 50, true)
+	check("and some that the short way found", quick > 100, true)
+end
+
 if failures > 0 then
 	print(failures .. " of " .. checks .. " failed")
 	os.exit(1)
