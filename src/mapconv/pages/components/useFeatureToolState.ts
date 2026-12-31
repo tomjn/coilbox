@@ -19,7 +19,12 @@ import {
   turnFeatures,
   withCopies,
 } from "../../featureEdits";
-import { moveOf, placeOf } from "../../indoorFeatures";
+import {
+  moveOf,
+  placeOf,
+  withDoorParts,
+  withWholeDoors,
+} from "../../indoorFeatures";
 import {
   type MapDoc,
   type MapFeature,
@@ -103,10 +108,14 @@ export function useFeatureToolState({
   const features = doc.features;
 
   // A selection from another project, or from before an undo, would point at
-  // features that are not there.
+  // features that are not there. A door goes with all of its parts.
   const selected = useMemo(
-    () => picked.filter((i) => i < features.length),
-    [picked, features.length],
+    () =>
+      withWholeDoors(
+        features,
+        picked.filter((i) => i < features.length),
+      ),
+    [picked, features],
   );
   const copies = useMemo(
     () => (active ? withCopies(features, selected, rule) : []),
@@ -155,7 +164,7 @@ export function useFeatureToolState({
   const inHand = mode === "place" && chosen !== "";
 
   const edit = (next: { features: typeof features; selected: number[] }) => {
-    change({ ...doc, features: next.features });
+    change({ ...doc, features: withDoorParts(next.features) });
     // Once it is changed, what is selected is there to be dropped.
     hold.current.down = false;
     setSelected(next.selected);
@@ -209,8 +218,9 @@ export function useFeatureToolState({
     onPlace: (at, rot) => {
       const placed = placeAt(at, rot ?? (randomAngle ? randomRot() : angle));
       if (rot !== undefined) setAngle(rot);
-      hold.current.last = placed.features[placed.selected[0]];
-      edit({ features: placed.features, selected: [] });
+      const apart = withDoorParts(placed.features);
+      hold.current.last = apart[placed.selected[0]];
+      edit({ features: apart, selected: [] });
     },
     onHold: (held) => {
       const made = held
@@ -224,7 +234,8 @@ export function useFeatureToolState({
       const vents = made && isVent(chosen) ? made : NO_VENTS;
       setHeldVents((was) => (was.length > 0 && vents.length > 0 ? was : vents));
     },
-    onMove: (by, indices) => {
+    onMove: (by, dragged) => {
+      const indices = withWholeDoors(features, dragged);
       const moved = indices.map((i) => features[i]);
       edit(moveFeatures(features, indices, moveOf(moved, by), rule));
     },
