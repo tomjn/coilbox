@@ -28,6 +28,7 @@ function stubShader() {
       "  #include <roughnessmap_fragment>",
       "  #include <metalnessmap_fragment>",
       "  #include <emissivemap_fragment>",
+      "  #include <opaque_fragment>",
       "  gl_FragColor = vec4( diffuseColor.rgb, diffuseColor.a );",
       "}",
     ].join("\n"),
@@ -272,6 +273,10 @@ describe("cutOutHiddenPixels", () => {
     );
     expect(fragmentShader).toContain(
       "metalnessFactor = texture2D( alphaMap, vAlphaMapUv ).g",
+    );
+    // An amber lamp keeps its colour, and does not turn yellow.
+    expect(fragmentShader).toMatch(
+      /outgoingLight \/ most[\s\S]*opaque_fragment/,
     );
   });
 
