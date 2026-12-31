@@ -121,6 +121,12 @@ export interface LegoPackManifest {
    */
   unit?: number;
   /**
+   * How big a new generated shape is, in the same units as `bbox`: the side of
+   * the cube that a new cylinder fills. Optional, and 1 without one. See
+   * `packShapes`.
+   */
+  shapeSize?: number;
+  /**
    * The plain rectangles of the atlas a generated shape tiles, one per
    * colourway (#3326). Optional. Only the base pack's count, because an
    * extension pack and an atlas pack use its atlas, and a base pack with none

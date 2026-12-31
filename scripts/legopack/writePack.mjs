@@ -76,6 +76,7 @@ const BLOB_HEADER_SIZE = 32;
  * @param {Array<{ id: string, label: string }>} [options.colourways] when they are not the categories
  * @param {{ tex1: string, tex2?: string }} [options.textures]
  * @param {number} [options.unit]
+ * @param {number} [options.shapeSize]
  * @param {object[]} [options.swatches]
  * @param {object[]} [options.roundPanels]
  */
@@ -92,6 +93,7 @@ export function writePack({
   colourways,
   textures = { tex1: "atlas.png" },
   unit = PART_UNIT,
+  shapeSize,
   swatches = SWATCHES,
   roundPanels = ROUND_PANELS,
 }) {
@@ -164,6 +166,7 @@ export function writePack({
     atlas,
     textures,
     unit,
+    shapeSize,
     swatches,
     roundPanels,
     geometry: {

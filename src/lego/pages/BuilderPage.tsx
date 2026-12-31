@@ -116,6 +116,7 @@ import { inferRoles, type RoleFindings } from "../inferRoles";
 import { useInventoryView } from "../inventory";
 import { withLimits } from "../jointLimits";
 import {
+  builtInRefusal,
   drawsFromLibrary,
   libraryRefusal,
   piecesMissingParts,
@@ -1427,7 +1428,9 @@ function Builder({ id }: { id: string | undefined }) {
     if (!parts) {
       void notify({
         title: t`Could not add a build arm`,
-        body: t`This parts library has no block and beam to make one from.`,
+        body:
+          builtInRefusal(pack) ??
+          t`This parts library has no block and beam to make one from.`,
         level: "error",
       });
       return;
@@ -1451,7 +1454,9 @@ function Builder({ id }: { id: string | undefined }) {
     if (!parts) {
       void notify({
         title: t`Could not add a weapon`,
-        body: t`This parts library has no block and beam to make one from.`,
+        body:
+          builtInRefusal(pack) ??
+          t`This parts library has no block and beam to make one from.`,
         level: "error",
       });
       return;

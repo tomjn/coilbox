@@ -6,8 +6,9 @@
 -- blast hurts through one. The ground inside a wall is 48 elmos high and does part
 -- of this. The rest is here.
 --
--- What a wall does to aircraft and to units that are thrown is not in this file.
--- `GG.CoilboxWalls`, near the end, is what this file gives to a gadget that does it.
+-- `coilbox_walls_holds.lua` keeps units on their deck and buildings off the walls. What a
+-- wall does to aircraft is not in this file either. `GG.CoilboxWalls`, near the end, is what
+-- this file gives to a gadget that does such a thing.
 -- What a mission may ask is in `asks`, also near the end.
 --
 -- It runs in LuaGaia, so it works in every game. Without a file of rooms in the map
@@ -189,13 +190,13 @@ local gateAt, gateTop, gates = {}, {}, 0
 
 -- The line from a to b over the grid, seen from above. Gives the place, from 0 at
 -- a to 1 at b, where it first meets solid or a door that stops it, or nil. A
--- barrier stops shots and not sight.
+-- barrier stops shots and not sight. With `edges` a drop stops the line as solid does.
 --
 -- The sides of all quarters lie on four sets of parallel lines: x, z, x + z and
 -- x - z, each at every whole number of squares. So the line changes quarter only
 -- where it crosses one of those, and between two crossings its middle says which
 -- quarter it is in. That holds at every angle.
-local function trace(grid, ax, az, bx, bz, sight, leaving)
+local function trace(grid, ax, az, bx, bz, sight, leaving, edges)
 	gates = 0
 	local dx, dz = bx - ax, bz - az
 	local long = sqrt(dx * dx + dz * dz)
@@ -246,7 +247,7 @@ local function trace(grid, ax, az, bx, bz, sight, leaving)
 					end
 				end
 				local k = kind[q]
-				if k == SOLID then
+				if k == SOLID or (edges and k == DROP) then
 					if not leaving then
 						return min(stop or 1, from)
 					end
@@ -1119,9 +1120,9 @@ local asks = {}
 --             fields of the file. Its `state` changes in place
 --   kindAt    kindAt(grid, x, z): what a place is, one of the numbers in `kinds`
 --   kinds     { land, floor, roof, solid, drop }
---   trace     trace(grid, ax, az, bx, bz, sight, leaving): where a line first meets
---             solid or a door that stops it, from 0 to 1, or nil. With `leaving` a line
---             that starts in solid may leave it
+--   trace     trace(grid, ax, az, bx, bz, sight, leaving, edges): where a line first
+--             meets solid or a door that stops it, from 0 to 1, or nil. With `leaving` a
+--             line that starts in solid may leave it. With `edges` a drop counts as solid
 --   asks      what a mission may ask. A function that is put in here can be asked too
 --   parts     what "part" turns on and off. Add a name for each part of your own
 --   counts    what "counts" gives. Add to it in the same way

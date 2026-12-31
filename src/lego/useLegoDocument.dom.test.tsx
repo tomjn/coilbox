@@ -18,7 +18,7 @@
  * say when it was asked and what was done with the answer.
  */
 
-import { render } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { act, useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -456,6 +456,30 @@ describe("the thumbnail a save takes", () => {
     await autosave();
 
     expect(saveThumbnail).toHaveBeenCalledWith("written", film.taken[0]);
+  });
+});
+
+describe("leaving while a save is being written", () => {
+  it("takes no picture, as the canvas has gone", async () => {
+    let written = (_: LegoProject) => {};
+    saveProject.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          written = resolve;
+        }),
+    );
+    hasThumbnail.mockResolvedValue(true);
+    const film = frames();
+    const session = open(film.next);
+    act(() => {
+      session.doc().edit((project) => ({ ...project, name: "spider" }));
+    });
+    await autosave();
+    cleanup();
+    await act(async () => written(walker()));
+
+    expect(film.taken).toHaveLength(0);
+    expect(saveThumbnail).not.toHaveBeenCalled();
   });
 });
 

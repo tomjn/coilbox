@@ -152,16 +152,22 @@ export function showCollisionHandles(state: SceneState) {
     const { axis, sign } = plate.userData as CollisionFace;
     const across = [0, 1, 2].filter((other) => other !== axis);
     plate.position.setComponent(axis, (sign * size[axis]) / 2);
-    const side = plateSize(size[across[0]], size[across[1]]);
+    const side = plateSize(size[across[0]], size[across[1]], size[axis]);
     plate.scale.set(side, side, 1);
   }
 }
 
-/** How big a grab plate is, given the face it sits on. A quarter of the face's
- *  shorter side, but never so small that a thin volume cannot be grabbed nor so
- *  large that a volume is hidden under its own handles. */
-export function plateSize(acrossA: number, acrossB: number): number {
-  return Math.min(1.5, Math.max(0.4, 0.25 * Math.min(acrossA, acrossB)));
+/** How big a grab plate is, given the face it sits on and how far the box runs
+ *  behind it. A quarter of the face's shorter side, but never so small that a
+ *  thin volume cannot be grabbed. The end of a long box gets more of its face,
+ *  as the whole length is in view when it is grabbed. */
+export function plateSize(
+  acrossA: number,
+  acrossB: number,
+  along: number,
+): number {
+  const shorter = Math.min(acrossA, acrossB);
+  return Math.max(0.4, 0.25 * shorter, Math.min(0.75 * shorter, along / 12));
 }
 
 /** The six plates, built once with the scene. Squares rather than the gizmo's

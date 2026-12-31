@@ -99,7 +99,7 @@ export const COLOURWAYS: {
   },
   ...(
     [
-      ["white", "White light", "light"],
+      ["main", "Main light", "light"],
       ["energy", "Energy light", "energy"],
       ["amber", "Amber light", "warn"],
       ["red", "Red light", "red"],
@@ -128,7 +128,7 @@ export const COLOURWAYS: {
 
 /** The lights: the word in an id, the word in a name, and the word in the name of a panel. */
 const LIGHTS = [
-  ["white", "white", "light"],
+  ["main", "main", "light"],
   ["energy", "energy", "energy"],
   ["amber", "amber", "warn"],
   ["red", "red", "red"],
@@ -657,6 +657,8 @@ for (const [thick, high] of [
 // ---------- lamps ----------
 
 for (const [id, word, panel] of LIGHTS) {
+  // The two lights whose colour differs from style to style have a role for a name.
+  const hue = { main: ["white"], energy: ["blue"] }[id as string] ?? [];
   for (const across of [6, 8, 10])
     add({
       id: `lens-${across}-${id}`,
@@ -664,7 +666,7 @@ for (const [id, word, panel] of LIGHTS) {
       category: "light",
       colourway: `glow-${id}`,
       shape: "lens",
-      tags: ["lamp", "light"],
+      tags: ["lamp", "light", ...hue],
       joints: FOOT,
       args: solid(octagonOutline(across), 1.2, along("trim"), {
         top: whole(`lens-${panel}`),
@@ -677,7 +679,7 @@ for (const [id, word, panel] of LIGHTS) {
       category: "light",
       colourway: `glow-${id}`,
       shape: "light-strip",
-      tags: ["lamp"],
+      tags: ["lamp", ...hue],
       joints: FOOT,
       args: box(long, 1, 3, along(`strip-${panel}`), {
         top: whole(`strip-${panel}`),
@@ -859,7 +861,7 @@ for (const long of [32, 64, 128]) {
     category: "floor",
     colourway: "hull",
     shape: "cable-trunk-lit",
-    tags: ["pipe", "lamp"],
+    tags: ["pipe", "lamp", "floor"],
     joints: FOOT,
     args: box(long, 1, 14, along("trim-dark"), {
       top: whole("cable-lode"),
@@ -1187,20 +1189,21 @@ one(
   "floor-light",
   "medallion-round-190",
   disc(roundOutline(190, 40), 1, "med-a", 96),
-  { tags: ["round"] },
+  { tags: ["round", "floor"] },
 );
 one(
   "floor",
   "floor-light",
   "medallion-round-320",
   disc(roundOutline(320, 48), 1, "med-a"),
-  { tags: ["round"] },
+  { tags: ["round", "floor"] },
 );
 one(
   "floor",
   "floor-light",
   "medallion-octagon-186",
   disc(roundOutline(186, 8), 1, "med-b", 96),
+  { tags: ["floor"] },
 );
 one(
   "floor",
@@ -1236,7 +1239,7 @@ one(
   "hull",
   "cable-trunk-128",
   box(128, 1, 12, along("trim-dark"), { top: whole("cable") }),
-  { tags: ["pipe"] },
+  { tags: ["pipe", "floor"] },
 );
 
 one("prop", "glow-energy", "crystal-148", {
@@ -1849,4 +1852,17 @@ one("resource", "face", "vent-stack-30", {
   top: whole("stack-top"),
 });
 
-export const PARTS: readonly Part[] = parts;
+/** In the order they are listed on screen: by category, with every size of a
+ *  family side by side. */
+function inOrder(all: Part[]): Part[] {
+  const families = [...new Set(all.map((part) => part.shape))];
+  const category = (part: Part) =>
+    CATEGORIES.findIndex(({ id }) => id === part.category);
+  return [...all].sort(
+    (a, b) =>
+      category(a) - category(b) ||
+      families.indexOf(a.shape) - families.indexOf(b.shape),
+  );
+}
+
+export const PARTS: readonly Part[] = inOrder(parts);

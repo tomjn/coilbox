@@ -5,11 +5,10 @@
 
 import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
-
 import { type LegoProject, newProject } from "../../model";
 import type { LegoPartInfo, LoadedPack } from "../../pack";
 import type { LegoShape } from "../../shapes";
-import { buildCollisionHandles } from "./collisionHandles";
+import { buildCollisionHandles, plateSize } from "./collisionHandles";
 import {
   beginPackDrag,
   buildPackPreview,
@@ -420,5 +419,17 @@ describe("a face drag on a generated shape", () => {
     movePackDrag(state, ray([0, 10, 0], [2, 0, 0]));
     endPackDrag(state);
     expect(shapeResized).toHaveBeenCalledWith("a", 2, 1, 3);
+  });
+});
+
+describe("plateSize", () => {
+  it("grows with the part, so the end of a wall 64 long can be grabbed", () => {
+    expect(plateSize(9, 13, 64)).toBeCloseTo(5.33, 2);
+    expect(plateSize(64, 64, 8)).toBe(16);
+  });
+
+  it("stays inside the face, and is never too thin to grab", () => {
+    expect(plateSize(4, 4, 128)).toBe(3);
+    expect(plateSize(0.25, 1, 1)).toBe(0.4);
   });
 });

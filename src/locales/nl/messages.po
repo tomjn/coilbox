@@ -20681,6 +20681,7 @@ msgstr "De kleuren vergelijken plekken op deze kaart met elkaar, niet met een an
 msgid "Colours compare places on this map with each other, not with another picture. {made} on {exported}."
 msgstr "De kleuren vergelijken plekken op deze kaart met elkaar, niet met een andere afbeelding. {made} op {exported}."
 
+#: src/lego/pages/components/ColourwaySwitch.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
