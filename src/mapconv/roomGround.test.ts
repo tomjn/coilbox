@@ -95,8 +95,11 @@ describe("placedRooms", () => {
   });
 
   it("sends what is under the drops, by the style where nothing is chosen", () => {
-    const sent = (more: { style?: string; below?: string; weather?: boolean }) =>
-      placedRooms({ height: 80, shapes, ...more }, "/map", size);
+    const sent = (more: {
+      style?: string;
+      below?: string;
+      weather?: boolean;
+    }) => placedRooms({ height: 80, shapes, ...more }, "/map", size);
     expect(sent({})?.below).toBe("decks");
     expect(sent({ style: "flagship" })?.below).toBe("space");
     expect(sent({ style: "research" })?.below).toBe("haze");
