@@ -1007,7 +1007,10 @@ fn shapes_that_cannot_be_drawn_are_refused() {
             inner,
         },
     };
-    assert!(is_right(Some(ring(20.0, 5.0)), Some(line(7.0, two.clone()))));
+    assert!(is_right(
+        Some(ring(20.0, 5.0)),
+        Some(line(7.0, two.clone()))
+    ));
     assert!(!is_right(Some(ring(5.0, 20.0)), None));
     assert!(!is_right(Some(zone(ZoneKind::Metal, two.clone())), None));
     assert!(!is_right(None, Some(line(0.0, two))));
@@ -1021,7 +1024,12 @@ fn a_slanted_zone_has_an_edge_that_follows_its_line() {
     let north = |x: f64| 300.0 + x / 3.0;
     rooms.zones = vec![zone(
         ZoneKind::Metal,
-        vec![(90.0, north(90.0)), (900.0, north(900.0)), (900.0, 800.0), (90.0, 800.0)],
+        vec![
+            (90.0, north(90.0)),
+            (900.0, north(900.0)),
+            (900.0, 800.0),
+            (90.0, 800.0),
+        ],
     )];
     let picture = Picture::new(&rooms, (SIDE, SIDE));
     let edges = Edges::new(&rooms);
@@ -1123,9 +1131,14 @@ fn a_changed_zone_draws_its_own_rows_again() {
     let folder = project("rooms-zone");
     let box_at = |south: f64| {
         let north = south - 100.0;
-        vec![(200.0, north), (400.0, north), (400.0, south), (200.0, south)]
+        vec![
+            (200.0, north),
+            (400.0, north),
+            (400.0, south),
+            (200.0, south),
+        ]
     };
-    let mut made = |rooms: &Rooms| {
+    let made = |rooms: &Rooms| {
         let out = run(&folder, opts(json!({})), Some(rooms.clone())).unwrap();
         image::open(out.maintexture).unwrap().into_rgba8()
     };
