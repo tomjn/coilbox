@@ -48,6 +48,8 @@ pub(crate) struct World {
     /// Archives `AddAllArchives` raises an error for, as the engine does when
     /// one of the set will not open.
     pub mount_fails: Vec<String>,
+    /// What `InitSubDirsVFS` lists, whichever folder is asked for.
+    pub folders: Vec<String>,
 }
 
 impl World {
@@ -388,6 +390,21 @@ unsafe extern "C" fn add_all_archives(name: *const c_char) {
 unsafe extern "C" fn remove_all_archives() {
     with("RemoveAllArchives", |s| s.mounted.clear())
 }
+unsafe extern "C" fn init_sub_dirs(_: *const c_char, _: *const c_char, _: *const c_char) -> c_int {
+    with("InitSubDirsVFS", |_| 0)
+}
+unsafe extern "C" fn find_files_vfs(at: c_int, buf: *mut c_char, size: c_int) -> c_int {
+    with("FindFilesVFS", |s| {
+        let Some(name) = s.world.folders.get(at as usize) else {
+            return 0;
+        };
+        let bytes = CString::new(name.as_str()).expect("a folder's name");
+        let bytes = bytes.as_bytes_with_nul();
+        assert!(bytes.len() <= size as usize);
+        std::ptr::copy_nonoverlapping(bytes.as_ptr().cast(), buf, bytes.len());
+        at + 1
+    })
+}
 unsafe extern "C" fn open_archive(_: *const c_char) -> c_int {
     with("OpenArchive", |_| 1)
 }
@@ -699,6 +716,8 @@ impl Unitsync {
         us.map_max_height_fn = Some(max_height);
         us.archive_path_fn = Some(archive_path);
         us.open_archive_fn = Some(open_archive);
+        us.init_sub_dirs_vfs_fn = Some(init_sub_dirs);
+        us.find_files_vfs_fn = Some(find_files_vfs);
         us.close_archive_fn = Some(close_archive);
         us.find_files_archive_fn = Some(find_files_archive);
         us.open_archive_file_fn = Some(open_archive_file);

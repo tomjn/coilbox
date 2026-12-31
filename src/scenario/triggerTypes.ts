@@ -76,8 +76,9 @@ export interface ParamSpec {
    * shown in the placeholder as "default 1" rather than the bare word
    * "default". Only set where the runtime actually puts a fixed number back
    * in: `min` and `max` mean unbounded when left out, which is not this.
+   * For `kind: "enum"` it is the one of `values` that the runtime takes.
    */
-  default?: number;
+  default?: number | string;
 }
 
 /**
@@ -662,6 +663,7 @@ export const ACTION_TYPES: Record<string, TypeSpec> = {
       kind: "enum",
       values: DOOR_SHUTS,
       optional: true,
+      default: "leaf",
       get label() {
         return t`shut with`;
       },
@@ -671,6 +673,7 @@ export const ACTION_TYPES: Record<string, TypeSpec> = {
       kind: "enum",
       values: DOOR_BLOCKED,
       optional: true,
+      default: "wait",
       get label() {
         return t`if something is in the way`;
       },

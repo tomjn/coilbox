@@ -567,19 +567,28 @@ pub(crate) fn resolve_open_path(us: &Unitsync, name: &str) -> Option<String> {
     let smf = (0..us.map_count())
         .find(|&i| us.map_name(i).as_deref() == Some(name))
         .and_then(|i| us.map_file_name(i))?;
-    us.list_vfs_dir("maps", "*", "r")
-        .into_iter()
+    let holds_it = |cand: &String| match us.open_archive(cand) {
+        Some(h) => {
+            let hit = us
+                .list_archive_files(h)
+                .iter()
+                .any(|(p, _)| same_member(p, &smf));
+            us.close_archive(h);
+            hit
+        }
+        None => false,
+    };
+    let packed = us.list_vfs_dir("maps", "*", "r").into_iter();
+    packed
         .filter(|c| is_archive_file(c))
-        .find(|cand| match us.open_archive(cand) {
-            Some(h) => {
-                let hit = us
-                    .list_archive_files(h)
-                    .iter()
-                    .any(|(p, _)| same_member(p, &smf));
-                us.close_archive(h);
-                hit
-            }
-            None => false,
+        .find(holds_it)
+        .or_else(|| {
+            // The listing of files leaves a `.sdd` out, which is a folder.
+            us.list_vfs_subdirs("maps", "*", "r")
+                .iter()
+                .map(|c| c.trim_end_matches(['/', '\\']).to_string())
+                .filter(|c| is_working_folder(c))
+                .find(holds_it)
         })
 }
 
@@ -1939,6 +1948,16 @@ mod saved_read_tests {
         let out = file_in(&us, World::GAME, "objects3d/armcom.s3o", false);
         assert!(out.failure.is_none() && out.errors.is_empty());
         assert!(out.size > 0);
+    }
+
+    #[test]
+    fn a_map_in_a_folder_is_found_by_its_name() {
+        let mut world = World::with_map(&temp("map-folder").join("content"));
+        world.folders = vec!["maps/backup/".into(), "maps/stubmap.sdd/".into()];
+        world.members = vec![(world.map_file.clone(), Vec::new())];
+        install(world);
+        let found = resolve_open_path(&Unitsync::stub(), World::MAP);
+        assert_eq!(found.as_deref(), Some("maps/stubmap.sdd"));
     }
 
     #[test]

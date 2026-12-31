@@ -345,6 +345,16 @@ describe("the steps a lesson pauses and waits with", () => {
   });
 });
 
+describe("a trigger step's choice that can be left out", () => {
+  it("shows what the mission does without one", () => {
+    render(<StepHarness type="shut_door" params={{ door: "Gate" }} />);
+    const shown = screen
+      .getAllByRole("combobox")
+      .map((field) => field.textContent);
+    expect(shown.slice(1)).toEqual(["default leaf", "default wait"]);
+  });
+});
+
 /** An amount is two controls, and each has to say which parameter it sets
  *  (issue #6841). */
 describe("a trigger step's amount", () => {

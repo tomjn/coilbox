@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { tree, file, evaluate } = vi.hoisted(() => ({
@@ -11,7 +12,7 @@ vi.mock("@/content/bindings", () => ({
 }));
 vi.mock("./bindings", () => ({ scenarioEvalMission: evaluate }));
 
-import { readMapRooms } from "./readMapRooms";
+import { fixedGroundLua, readMapRooms } from "./readMapRooms";
 
 /** Issue #7510: the rooms and doors of an installed map. */
 const target = { enginePath: "/engine", dataDir: "/data" };
@@ -29,8 +30,9 @@ function map(files: Record<string, unknown>) {
     errors: [],
   }));
   evaluate.mockImplementation(async ({ source }: { source: string }) => {
-    if (files[source] instanceof Error) throw files[source];
-    return { mission: files[source] };
+    const name = Object.keys(files).find((path) => source.includes(path)) ?? "";
+    if (files[name] instanceof Error) throw files[name];
+    return { mission: files[name] };
   });
 }
 const read = () => readMapRooms(target, "Base 1.0");
@@ -55,9 +57,9 @@ describe("reading the rooms of a map", () => {
   });
 
   it.each([
-    [{ notDeformable: true }, false],
-    [{ notdeformable: 1 }, false],
-    [{ notDeformable: false }, true],
+    [{ fixed: true }, false],
+    [{ fixed: 1 }, false],
+    [{ fixed: false }, true],
     [new Error("needs the engine"), true],
   ])(
     "takes from mapinfo.lua whether the ground can change: %o",
@@ -66,6 +68,19 @@ describe("reading the rooms of a map", () => {
       expect((await read())?.deformable).toBe(deformable);
     },
   );
+
+  it("asks Lua for that alone, as a table from 0 on does not come across", () => {
+    const fixed = (mapinfo: string) =>
+      execFileSync("luajit", ["-"], {
+        input: `local read = function()${fixedGroundLua(mapinfo)}end\nprint(read().fixed)`,
+        encoding: "utf8",
+      }).trim();
+    const rest = 'terrainTypes = { [0] = { name = "rock" } }';
+    const table = `{ notdeFormable = true, ${rest} }`;
+    expect(fixed(`return ${table} -- the end`)).toBe("true");
+    expect(fixed(`local mapinfo = ${table}\nreturn mapinfo`)).toBe("true");
+    expect(fixed(`return { ${rest} }`)).toBe("false");
+  });
 
   it("fails for what it cannot read, which is not a map without rooms", async () => {
     map({});

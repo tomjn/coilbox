@@ -105,6 +105,15 @@ describe("the lights of rooms", () => {
     expect(lightsOf([ROOM], { pieces: [], features: [] })).toEqual([]);
   });
 
+  it("stand under the crystal of the core, which is beside its origin", () => {
+    const core = lamp("core", 700, 700);
+    const at = (rot: number) =>
+      lightsOf([ROOM], { pieces: [], features: [{ ...core, rot }] })[0];
+    expect(at(0)).toMatchObject({ from: [836, 700], height: 30, reach: 400 });
+    const [x, z] = at(90).from;
+    expect([Math.round(x), Math.round(z)]).toEqual([700, 564]);
+  });
+
   it("come from no door, and from no lamp outside of the rooms", () => {
     const doors = INDOOR_PIECES.filter(({ name }) => name.startsWith("door-"));
     expect(doors.length).toBeGreaterThan(10);
