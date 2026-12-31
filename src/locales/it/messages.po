@@ -796,6 +796,12 @@ msgstr "{0, plural, one {# def con questa forma} other {# def con questa forma}}
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr "{0, plural, one {# unità distrutta non ha un costo in metallo in questo elenco delle unità e non conta nulla.} other {# unità distrutte non hanno un costo in metallo in questo elenco delle unità e non contano nulla.}}"
 
+#. placeholder {0}: missing.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door has no frame, because there is none of its width yet. It is an open way.} other {# doors have no frame, because there is none of their width yet. They are open ways.}}"
+msgstr "{0, plural, one {# porta non ha un telaio, perché non ne esiste ancora uno della sua larghezza. È un passaggio aperto.} other {# porte non hanno un telaio, perché non ne esiste ancora uno della loro larghezza. Sono passaggi aperti.}}"
+
 #. placeholder {0}: grid.lostDoors.length
 #: src/mapconv/roomProblems.ts
 #, fuzzy
@@ -3618,6 +3624,11 @@ msgstr "{failureCount, plural, one {# skin inclusa non supera i controlli} other
 #, fuzzy
 msgid "{failureCount, plural, one {# language pack was not used} other {# language packs were not used}}"
 msgstr "{failureCount, plural, one {# pacchetto di lingua non è stato usato} other {# pacchetti di lingua non sono stati usati}}"
+
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgid "{family}: {now}"
+msgstr "{family}: {now}"
 
 #: src/placement/preview.ts
 #, fuzzy
@@ -7069,6 +7080,7 @@ msgstr "{pieceCount, plural, one {# pezzo.} other {# pezzi.}}"
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/BuilderPage.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "{pieceCount, plural, one {# piece} other {# pieces}}"
 msgstr "{pieceCount, plural, one {# pezzo} other {# pezzi}}"
@@ -15227,6 +15239,12 @@ msgstr "Votazione dell’autohost"
 msgid "Automatic"
 msgstr "Automatico"
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a piece that coilbox picks"
+msgid "Automatic"
+msgstr "Automatico"
+
 #: src/mapconv/pages/components/PointFields.tsx
 msgid "Automatic ({picked})"
 msgstr ""
@@ -19181,6 +19199,7 @@ msgstr "Rimuovi il modellato"
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomBayPart.tsx
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
@@ -20735,6 +20754,12 @@ msgstr "Comando"
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
 msgctxt "sent to a server"
+msgid "Command"
+msgstr "Comando"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
 msgid "Command"
 msgstr "Comando"
 
@@ -23279,6 +23304,12 @@ msgctxt "a floor"
 msgid "Deck {number}"
 msgstr "Piattaforma {number}"
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Deck edge"
+msgstr "Bordo di piattaforma"
+
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
 msgid "Deck height"
@@ -24352,6 +24383,12 @@ msgstr "Difficoltà {filled} su {scale}"
 #, fuzzy
 msgid "Difficulty {value} of 5"
 msgstr "Difficoltà {value} su 5"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a style of rooms"
+msgid "Dim base"
+msgstr "Base buia"
 
 #: src/content/pages/components/GameSourcesTab.tsx
 #: src/direct/hostingRoute.ts
@@ -28156,6 +28193,12 @@ msgstr "Posizioni iniziali fisse: la squadra N compare nella posizione iniziale 
 msgid "Flags"
 msgstr "Bandiere"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a style of rooms"
+msgid "Flagship"
+msgstr "Nave ammiraglia"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Flame growth rate"
@@ -30281,6 +30324,12 @@ msgctxt "a tool"
 msgid "Hall"
 msgstr "Corridoio"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "Hall"
+msgstr "Corridoio"
+
 #: src/mapconv/roomDraw.ts
 #, fuzzy
 msgid "Hall {number}"
@@ -30303,6 +30352,12 @@ msgstr "Mappa fatta a mano"
 #, fuzzy
 msgid "Hands a group's units to another team, though the mission keeps ordering them."
 msgstr "Cede le unità di un gruppo a un’altra squadra, anche se la missione continua a dare loro ordini."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "Hangar"
+msgstr "Hangar"
 
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
@@ -31696,6 +31751,12 @@ msgstr "Sito web dell’hub"
 #, fuzzy
 msgid "Hull"
 msgstr "Scafo"
+
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Hull"
+msgstr "Muro esterno"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -34048,6 +34109,12 @@ msgstr "Tipi di unità"
 #, fuzzy
 msgid "Knee bend"
 msgstr "Piegamento del ginocchio"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "Lab"
+msgstr "Laboratorio"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -37249,6 +37316,12 @@ msgstr "Traguardi"
 #, fuzzy
 msgid "Military"
 msgstr "Militare"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a style of rooms"
+msgid "Military base"
+msgstr "Base militare"
 
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "Millimetres"
@@ -41540,6 +41613,18 @@ msgstr "nessuno"
 msgid "None"
 msgstr "Nessuno"
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "no wall"
+msgid "None"
+msgstr "Nessuno"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "None"
+msgstr "Nessuno"
+
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "none across"
@@ -44468,6 +44553,11 @@ msgstr "Altri campi del motore"
 msgid "Other ground at each side"
 msgstr "Altro terreno su ogni lato"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Other pieces"
+msgstr "Altri pezzi"
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Other pieces stay where they are."
@@ -45620,6 +45710,12 @@ msgstr "Immagini, modelli, suoni e dati"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #, fuzzy
+msgid "Piece"
+msgstr "Pezzo"
+
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "of a wall"
 msgid "Piece"
 msgstr "Pezzo"
 
@@ -50004,6 +50100,12 @@ msgstr "Scansione completata. L’elenco degli scenari è aggiornato."
 #, fuzzy
 msgid "Rescanning…"
 msgstr "Nuova scansione…"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a style of rooms"
+msgid "Research outpost"
+msgstr "Avamposto di ricerca"
 
 #: src/account/pages/SettingsSection.tsx
 #, fuzzy
@@ -56848,6 +56950,12 @@ msgstr "Si ferma per sparare"
 msgid "Storage"
 msgstr "Spazio su disco"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "Storage"
+msgstr "Magazzino"
+
 #: src/multiplayer/admin/ServerAdminHelp.tsx
 #, fuzzy
 msgid "Stored channel history older than 14 days is deleted."
@@ -56933,6 +57041,12 @@ msgstr "Stordisce invece di danneggiare"
 
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #, fuzzy
+msgid "Style"
+msgstr "Stile"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "of rooms"
 msgid "Style"
 msgstr "Stile"
 
@@ -60427,6 +60541,14 @@ msgid "The map for this warpath could not be generated."
 msgstr "Impossibile generare la mappa per questa spedizione del Sentiero di guerra."
 
 #. placeholder {0}: formatNumber(featureCount)
+#. placeholder {1}: formatNumber(MOST_FEATURES)
+#. placeholder {2}: formatNumber(pieceFeatures.length)
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The map has {0} features, and the engine has room for {1}. The rooms have {2} of them. Make some rooms smaller, or take away features that you placed."
+msgstr "La mappa ha {0} oggetti e il motore ha posto per {1}. Le stanze ne hanno {2}. Rimpicciolisci alcune stanze o togli oggetti che hai posizionato."
+
+#. placeholder {0}: formatNumber(featureCount)
 #. placeholder {1}: formatNumber(MANY_FEATURES)
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -61529,6 +61651,11 @@ msgstr "La votazione della stanza non è passata."
 #, fuzzy
 msgid "The room's vote on it was still open after {seconds}s."
 msgstr "La votazione della stanza era ancora aperta dopo {seconds} s."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The rooms get no walls and doors, because the project does not write its features."
+msgstr "Le stanze non hanno muri né porte, perché il progetto non scrive i suoi oggetti."
 
 #: src/lego/model.ts
 #, fuzzy
@@ -67472,6 +67599,12 @@ msgstr "Rapporto d’uso"
 msgid "Use"
 msgstr "Usa"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "of a room"
+msgid "Use"
+msgstr "Uso"
+
 #: src/scenario/pages/components/SetupPanel.tsx
 #, fuzzy
 msgid "Use \"{presetName}\""
@@ -68301,6 +68434,12 @@ msgstr "camminatore"
 msgid "Wall"
 msgstr "Parete"
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Wall"
+msgstr "Muro"
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgctxt "shape of the ground"
@@ -68322,6 +68461,12 @@ msgstr "Spessore del muro"
 msgctxt "a floor"
 msgid "Walled"
 msgstr "Con muri"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Walls"
+msgstr "Muri"
 
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx

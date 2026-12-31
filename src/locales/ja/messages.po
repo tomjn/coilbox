@@ -796,6 +796,12 @@ msgstr "{0, plural, other {この形の定義 # 個}}"
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr "{0, plural, other {破壊されたユニット # 体は、このユニット一覧にメタルコストがないため数えていません。}}"
 
+#. placeholder {0}: missing.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door has no frame, because there is none of its width yet. It is an open way.} other {# doors have no frame, because there is none of their width yet. They are open ways.}}"
+msgstr "{0, plural, other {ドア # 個には、その幅の枠がまだないため、枠がありません。開いた通り道になります。}}"
+
 #. placeholder {0}: grid.lostDoors.length
 #: src/mapconv/roomProblems.ts
 #, fuzzy
@@ -3618,6 +3624,11 @@ msgstr "{failureCount, plural, other {同梱スキン # 個が確認に不合格
 #, fuzzy
 msgid "{failureCount, plural, one {# language pack was not used} other {# language packs were not used}}"
 msgstr "{failureCount, plural, other {# 個の言語パックは使われませんでした}}"
+
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgid "{family}: {now}"
+msgstr "{family}: {now}"
 
 #: src/placement/preview.ts
 #, fuzzy
@@ -7069,6 +7080,7 @@ msgstr "{pieceCount, plural, other {# 個のピース。}}"
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/BuilderPage.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "{pieceCount, plural, one {# piece} other {# pieces}}"
 msgstr "{pieceCount, plural, other {# 個のピース}}"
@@ -15227,6 +15239,12 @@ msgstr "オートホストの投票"
 msgid "Automatic"
 msgstr "自動"
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a piece that coilbox picks"
+msgid "Automatic"
+msgstr "自動"
+
 #: src/mapconv/pages/components/PointFields.tsx
 msgid "Automatic ({picked})"
 msgstr ""
@@ -19181,6 +19199,7 @@ msgstr "造形をすべて消去"
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomBayPart.tsx
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
@@ -20737,6 +20756,12 @@ msgstr "指揮"
 msgctxt "sent to a server"
 msgid "Command"
 msgstr "コマンド"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "Command"
+msgstr "司令室"
 
 #: src/multiplayer/store.tsx
 #, fuzzy
@@ -23279,6 +23304,12 @@ msgctxt "a floor"
 msgid "Deck {number}"
 msgstr "デッキ {number}"
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Deck edge"
+msgstr "デッキの縁"
+
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
 msgid "Deck height"
@@ -24352,6 +24383,12 @@ msgstr "難易度 {filled} / {scale}"
 #, fuzzy
 msgid "Difficulty {value} of 5"
 msgstr "難易度 {value} / 5"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a style of rooms"
+msgid "Dim base"
+msgstr "暗い基地"
 
 #: src/content/pages/components/GameSourcesTab.tsx
 #: src/direct/hostingRoute.ts
@@ -28156,6 +28193,12 @@ msgstr "固定の開始位置：チーム N はマップの開始位置 N に出
 msgid "Flags"
 msgstr "旗"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a style of rooms"
+msgid "Flagship"
+msgstr "旗艦"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Flame growth rate"
@@ -30281,6 +30324,12 @@ msgctxt "a tool"
 msgid "Hall"
 msgstr "通路"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "Hall"
+msgstr "通路"
+
 #: src/mapconv/roomDraw.ts
 #, fuzzy
 msgid "Hall {number}"
@@ -30303,6 +30352,12 @@ msgstr "手作りのマップ"
 #, fuzzy
 msgid "Hands a group's units to another team, though the mission keeps ordering them."
 msgstr "グループのユニットを別のチームに引き渡します。ただし、ミッションは引き続きそれらに命令を出します。"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "Hangar"
+msgstr "格納庫"
 
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
@@ -31696,6 +31751,12 @@ msgstr "ハブのウェブサイト"
 #, fuzzy
 msgid "Hull"
 msgstr "船体"
+
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Hull"
+msgstr "外壁"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -34048,6 +34109,12 @@ msgstr "ユニットの種類"
 #, fuzzy
 msgid "Knee bend"
 msgstr "膝の曲がり"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "Lab"
+msgstr "研究室"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -37249,6 +37316,12 @@ msgstr "マイルストーン"
 #, fuzzy
 msgid "Military"
 msgstr "軍事"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a style of rooms"
+msgid "Military base"
+msgstr "軍事基地"
 
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "Millimetres"
@@ -41540,6 +41613,18 @@ msgstr "なし"
 msgid "None"
 msgstr "なし"
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "no wall"
+msgid "None"
+msgstr "なし"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "None"
+msgstr "なし"
+
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "none across"
@@ -44468,6 +44553,11 @@ msgstr "その他のエンジンフィールド"
 msgid "Other ground at each side"
 msgstr "各辺で別の地面にする"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Other pieces"
+msgstr "別のパーツ"
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Other pieces stay where they are."
@@ -45622,6 +45712,12 @@ msgstr "画像、モデル、サウンド、データ"
 #, fuzzy
 msgid "Piece"
 msgstr "ピース"
+
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "of a wall"
+msgid "Piece"
+msgstr "パーツ"
 
 #: src/lego/moduleFile.ts
 #, fuzzy
@@ -50004,6 +50100,12 @@ msgstr "再スキャンしました。シナリオ一覧は最新です。"
 #, fuzzy
 msgid "Rescanning…"
 msgstr "再スキャン中…"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a style of rooms"
+msgid "Research outpost"
+msgstr "研究拠点"
 
 #: src/account/pages/SettingsSection.tsx
 #, fuzzy
@@ -56848,6 +56950,12 @@ msgstr "停止して射撃する"
 msgid "Storage"
 msgstr "ストレージ"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "Storage"
+msgstr "倉庫"
+
 #: src/multiplayer/admin/ServerAdminHelp.tsx
 #, fuzzy
 msgid "Stored channel history older than 14 days is deleted."
@@ -56933,6 +57041,12 @@ msgstr "ダメージの代わりにスタンさせる"
 
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #, fuzzy
+msgid "Style"
+msgstr "スタイル"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "of rooms"
 msgid "Style"
 msgstr "スタイル"
 
@@ -60427,6 +60541,14 @@ msgid "The map for this warpath could not be generated."
 msgstr "このウォーパスのマップを生成できませんでした。"
 
 #. placeholder {0}: formatNumber(featureCount)
+#. placeholder {1}: formatNumber(MOST_FEATURES)
+#. placeholder {2}: formatNumber(pieceFeatures.length)
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The map has {0} features, and the engine has room for {1}. The rooms have {2} of them. Make some rooms smaller, or take away features that you placed."
+msgstr "このマップのオブジェクトは{0}個ですが、エンジンの上限は{1}個です。そのうち{2}個は部屋のものです。部屋を小さくするか、自分で置いたオブジェクトを減らしてください。"
+
+#. placeholder {0}: formatNumber(featureCount)
 #. placeholder {1}: formatNumber(MANY_FEATURES)
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -61529,6 +61651,11 @@ msgstr "それに関するルームの投票は可決されませんでした。
 #, fuzzy
 msgid "The room's vote on it was still open after {seconds}s."
 msgstr "それに関するルームの投票は {seconds} 秒後もまだ開いていました。"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The rooms get no walls and doors, because the project does not write its features."
+msgstr "プロジェクトがオブジェクトを書き出さないため、部屋に壁とドアが付きません。"
 
 #: src/lego/model.ts
 #, fuzzy
@@ -67472,6 +67599,12 @@ msgstr "利用状況レポート"
 msgid "Use"
 msgstr "使う"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "of a room"
+msgid "Use"
+msgstr "用途"
+
 #: src/scenario/pages/components/SetupPanel.tsx
 #, fuzzy
 msgid "Use \"{presetName}\""
@@ -68301,6 +68434,12 @@ msgstr "歩行"
 msgid "Wall"
 msgstr "壁"
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Wall"
+msgstr "壁"
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgctxt "shape of the ground"
@@ -68322,6 +68461,12 @@ msgstr "壁の厚さ"
 msgctxt "a floor"
 msgid "Walled"
 msgstr "壁つき"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Walls"
+msgstr "壁"
 
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx

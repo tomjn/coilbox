@@ -211,3 +211,15 @@ it("warns of a corner of solid that is too sharp for wall pieces", () => {
   );
   expect(found.where).toMatchObject({ tool: "rooms", room: "w" });
 });
+
+it("warns of a door that no piece is as wide as", () => {
+  const wide = (width: number) =>
+    problemsOf([box("a", [2, 2, 16, 12], { doors: [door({ width })] })]);
+  const [found, ...others] = wide(320);
+  expect(others).toEqual([]);
+  expect(found).toMatchObject({
+    text: "1 door has no frame, because there is none of its width yet. It is an open way.",
+    where: { tool: "rooms", room: "a", door: "d" },
+  });
+  expect(wide(192)).toEqual([]);
+});

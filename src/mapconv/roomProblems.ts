@@ -27,6 +27,7 @@ import {
   sharpCorners,
   thinSolid,
 } from "./roomGrid";
+import { piecesOf } from "./roomGround";
 import { besides } from "./roomQuarters";
 import { boundsOf, isHall, isRoom, leftOf, SQUARE, STEP } from "./roomShapes";
 
@@ -293,6 +294,19 @@ export function roomProblems({
         other: "# doors are wider than their wall or hall.",
       }),
       atDoor(short[0]),
+    );
+  const { missing } = piecesOf(rooms, texture);
+  const bare = grid.doors.find(({ id }) =>
+    missing.some(({ door }) => door === id),
+  );
+  if (bare)
+    warn(
+      plural(missing.length, {
+        one: "# door has no frame, because there is none of its width yet. It is an open way.",
+        other:
+          "# doors have no frame, because there is none of their width yet. They are open ways.",
+      }),
+      atDoor(bare),
     );
   const loose = inTrouble("loose").filter((door) => !twice.includes(door));
   if (loose.length > 0)

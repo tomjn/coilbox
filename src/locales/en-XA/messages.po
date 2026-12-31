@@ -648,6 +648,11 @@ msgstr ""
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr ""
 
+#. placeholder {0}: missing.length
+#: src/mapconv/roomProblems.ts
+msgid "{0, plural, one {# door has no frame, because there is none of its width yet. It is an open way.} other {# doors have no frame, because there is none of their width yet. They are open ways.}}"
+msgstr ""
+
 #. placeholder {0}: grid.lostDoors.length
 #: src/mapconv/roomProblems.ts
 msgid "{0, plural, one {# door has no wall to stand in.} other {# doors have no wall to stand in.}}"
@@ -2963,6 +2968,10 @@ msgstr ""
 
 #: src/profile/health.ts
 msgid "{failureCount, plural, one {# language pack was not used} other {# language packs were not used}}"
+msgstr ""
+
+#: src/mapconv/pages/components/RoomBayPart.tsx
+msgid "{family}: {now}"
 msgstr ""
 
 #: src/placement/preview.ts
@@ -5742,6 +5751,7 @@ msgstr ""
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/BuilderPage.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 msgid "{pieceCount, plural, one {# piece} other {# pieces}}"
 msgstr ""
 
@@ -12318,6 +12328,11 @@ msgstr ""
 msgid "Automatic"
 msgstr ""
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+msgctxt "a piece that coilbox picks"
+msgid "Automatic"
+msgstr ""
+
 #: src/mapconv/pages/components/PointFields.tsx
 msgid "Automatic ({picked})"
 msgstr ""
@@ -15549,6 +15564,7 @@ msgstr ""
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomBayPart.tsx
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Clear selection"
@@ -16815,6 +16831,11 @@ msgstr ""
 
 #: src/uberstress/pages/HistoryPage.tsx
 msgctxt "sent to a server"
+msgid "Command"
+msgstr ""
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "what a room is for"
 msgid "Command"
 msgstr ""
 
@@ -18882,6 +18903,11 @@ msgctxt "a floor"
 msgid "Deck {number}"
 msgstr ""
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+msgctxt "a bay"
+msgid "Deck edge"
+msgstr ""
+
 #: src/lego/hoverAirShipPlans.ts
 msgid "Deck height"
 msgstr ""
@@ -19761,6 +19787,11 @@ msgstr ""
 
 #: src/conquest/pages/GalaxyPage.tsx
 msgid "Difficulty {value} of 5"
+msgstr ""
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "a style of rooms"
+msgid "Dim base"
 msgstr ""
 
 #: src/content/pages/components/GameSourcesTab.tsx
@@ -22859,6 +22890,11 @@ msgstr ""
 msgid "Flags"
 msgstr ""
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "a style of rooms"
+msgid "Flagship"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Flame growth rate"
 msgstr ""
@@ -24584,6 +24620,11 @@ msgctxt "a tool"
 msgid "Hall"
 msgstr ""
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "what a room is for"
+msgid "Hall"
+msgstr ""
+
 #: src/mapconv/roomDraw.ts
 msgid "Hall {number}"
 msgstr ""
@@ -24601,6 +24642,11 @@ msgstr ""
 
 #: src/scenario/triggerTypes.ts
 msgid "Hands a group's units to another team, though the mission keeps ordering them."
+msgstr ""
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "what a room is for"
+msgid "Hangar"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -25725,6 +25771,11 @@ msgid "Hub website"
 msgstr ""
 
 #: src/runlite/pages/components/RunHud.tsx
+msgid "Hull"
+msgstr ""
+
+#: src/mapconv/pages/components/RoomBayPart.tsx
+msgctxt "a bay"
 msgid "Hull"
 msgstr ""
 
@@ -27641,6 +27692,11 @@ msgstr ""
 
 #: src/lego/animPresets.ts
 msgid "Knee bend"
+msgstr ""
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "what a room is for"
+msgid "Lab"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -30242,6 +30298,11 @@ msgstr ""
 
 #: src/content/matchStats.ts
 msgid "Military"
+msgstr ""
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "a style of rooms"
+msgid "Military base"
 msgstr ""
 
 #: src/lego/pages/components/ImportOptions.tsx
@@ -33721,6 +33782,16 @@ msgstr ""
 msgid "None"
 msgstr ""
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+msgctxt "no wall"
+msgid "None"
+msgstr ""
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "what a room is for"
+msgid "None"
+msgstr ""
+
 #: src/mapconv/pages/components/MetalFigures.tsx
 msgid "none across"
 msgstr ""
@@ -36088,6 +36159,10 @@ msgstr ""
 msgid "Other ground at each side"
 msgstr ""
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "Other pieces"
+msgstr ""
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 msgid "Other pieces stay where they are."
 msgstr ""
@@ -37023,6 +37098,11 @@ msgid "Pictures, models, sounds and data"
 msgstr ""
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "Piece"
+msgstr ""
+
+#: src/mapconv/pages/components/RoomBayPart.tsx
+msgctxt "of a wall"
 msgid "Piece"
 msgstr ""
 
@@ -40598,6 +40678,11 @@ msgstr ""
 
 #: src/multiplayer/battle/MissingContentCard.tsx
 msgid "Rescanning…"
+msgstr ""
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "a style of rooms"
+msgid "Research outpost"
 msgstr ""
 
 #: src/account/pages/SettingsSection.tsx
@@ -46152,6 +46237,11 @@ msgstr ""
 msgid "Storage"
 msgstr ""
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "what a room is for"
+msgid "Storage"
+msgstr ""
+
 #: src/multiplayer/admin/ServerAdminHelp.tsx
 msgid "Stored channel history older than 14 days is deleted."
 msgstr ""
@@ -46220,6 +46310,11 @@ msgid "Stuns instead of damaging"
 msgstr ""
 
 #: src/lego/pages/components/GeneratorStyleSection.tsx
+msgid "Style"
+msgstr ""
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "of rooms"
 msgid "Style"
 msgstr ""
 
@@ -49042,6 +49137,13 @@ msgid "The map for this warpath could not be generated."
 msgstr ""
 
 #. placeholder {0}: formatNumber(featureCount)
+#. placeholder {1}: formatNumber(MOST_FEATURES)
+#. placeholder {2}: formatNumber(pieceFeatures.length)
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map has {0} features, and the engine has room for {1}. The rooms have {2} of them. Make some rooms smaller, or take away features that you placed."
+msgstr ""
+
+#. placeholder {0}: formatNumber(featureCount)
 #. placeholder {1}: formatNumber(MANY_FEATURES)
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The map has {0} features. A match gets slow above {1}."
@@ -49935,6 +50037,10 @@ msgstr ""
 
 #: src/multiplayer/battle/hostSteps.ts
 msgid "The room's vote on it was still open after {seconds}s."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The rooms get no walls and doors, because the project does not write its features."
 msgstr ""
 
 #: src/lego/model.ts
@@ -54742,6 +54848,11 @@ msgstr ""
 msgid "Use"
 msgstr ""
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "of a room"
+msgid "Use"
+msgstr ""
+
 #: src/scenario/pages/components/SetupPanel.tsx
 msgid "Use \"{presetName}\""
 msgstr ""
@@ -55418,6 +55529,11 @@ msgstr ""
 msgid "Wall"
 msgstr ""
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+msgctxt "a bay"
+msgid "Wall"
+msgstr ""
+
 #: src/placement/TerrainControls.tsx
 msgctxt "shape of the ground"
 msgid "Wall"
@@ -55434,6 +55550,11 @@ msgstr ""
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 msgctxt "a floor"
 msgid "Walled"
+msgstr ""
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "a tool"
+msgid "Walls"
 msgstr ""
 
 #: src/runlite/galaxyAdapter.ts

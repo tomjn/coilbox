@@ -16,6 +16,7 @@ import {
 } from "@/lego/indoorPieces";
 import type { PickerFeature } from "@/scenario/pages/components/featureChoices";
 import type { MapFeature, MapPoint } from "./mapDoc";
+import type { RoomPiece } from "./roomPieces";
 
 /** The squares that a piece stands on. The engine moves what blocks to them. */
 const GRID = 8;
@@ -65,6 +66,12 @@ export function withBlocks(features: readonly MapFeature[]): MapFeature[] {
     return [{ ...feature, name: itself.name }, ...blocks];
   });
 }
+
+/** The pieces that rooms come to as they go into a map, with what blocks beside them. */
+export const featuresOfPieces = (
+  pieces: readonly Pick<RoomPiece, "piece" | "x" | "z" | "rot">[],
+): MapFeature[] =>
+  pieces.flatMap((one) => placedPiece(one.piece, one, one.rot));
 
 /** What a map's own files place, without what {@link withBlocks} would add again. */
 export function withoutBlocks<T extends { type: string }>(

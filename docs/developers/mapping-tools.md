@@ -460,12 +460,17 @@ When the last room goes, the next Compile takes all of it away.
 
 In Zero-K, a support power that is aimed at a place cannot be aimed at protected ground, because the game asks the map the same question as for terraforming.
 
-The pieces that stand on this ground come later: wall panels, doors, lamps and railings. Until then a door is an open way through the wall, and the 3D view shows the rooms as colours and lines on the ground of the map without rooms.
+The walls, deck edges, doors and roof parts are features that stand on this ground. Compile puts them on the map beside the features you placed. If you set Features to Do not write them, the rooms get no walls and no doors, and the list of problems says so.
+
+A door does not open or shut in a game yet. An open door is a frame that units walk through, and a shut one is as good as a wall.
+
+The 3D view shows the pieces while the Rooms tool or the Features layer is on. They stand on plain floors at the Floor height. The ground round them is that of the map without rooms, so a hill can stick through a floor there. Compile cuts it away.
 
 1. Select the Rooms tool. On a map with no rooms, Room is on.
 2. Drag on the ground to draw a room. Its walls and its size show while you drag. For any other shape, click each corner instead, then press Enter or click the first corner again. A side runs straight or at 45 degrees. If none fits between the last corner and the first, coilbox adds one more corner.
 3. Select Hall and drag from one room to the other. A hall that stops in the wall of a room goes on to its floor. If one line does not reach the floor under the pointer, the hall bends. You can also click each of its points, and press Enter or click the last one again.
 4. Select Door and point at a hall or a wall. The door shows where a click would put it.
+5. Select Walls and click a piece of a wall to put another one there.
 
 Under Room and Hall, choose what the next shape is:
 
@@ -484,6 +489,20 @@ Choose Select, or press Escape, to change what is there:
 - Corners cuts all square corners of the room back by 64, 128 or 192 elmos, or only the chosen one.
 - Wall thickness is how much solid there is round the room. It goes in steps of 64 elmos.
 - Drag a door to move it along its wall. It has a width of 96, 192 or 320 elmos and a State: Open, Shut, Barrier or Broken.
+
+With Walls on, click a bay of a wall, a deck edge or the outside of a building. A bay is 64 elmos wide, or 90.5 on a slant. The panel shows the pieces that fit there:
+
+- Click a piece to put it there. No other bay changes.
+- None takes the wall away, and so does Delete. The ground behind it stays, so nothing can walk through. A deck edge has no None.
+- Automatic gives the bay back to coilbox.
+
+A bay you chose goes along when you move or resize its room, and every side of a symmetric map gets it.
+
+These change many pieces at once:
+
+- Style is one look for all rooms: Military base, Flagship, Research outpost or Dim base. It sets which pieces the walls get and the colours of the floors.
+- Other pieces makes another pick for every bay you did not choose. The number beside it is how many pieces the rooms have.
+- Use says what the selected room is for, such as Lab or Storage, and gives it pieces that go with that.
 
 A line turns red where a side or a corner cannot go, such as where an outline would cross itself. Letting go there leaves the room as it was.
 
@@ -505,14 +524,20 @@ The list of problems warns about these, and stops nothing:
 - Floors lower than 40 elmos above the water beside a drop. The bottom of the drop would be in the water.
 - A deck edge where the ground is higher than the floor, so that nothing drops there.
 - A room that is partly outside the map.
+- A door of 320 elmos, which has no frame yet. It is an open way.
+
+The engine has room for 32,000 features on a map, and every piece counts. If the rooms and the other features come to more, Compile stops until you make some rooms smaller or take features away. The rules of [Automatic features](#automatic-features) stay 48 elmos away from rooms.
 
 The rooms are the `rooms` field of `coilbox-map.json`. What they come to is worked out again after each change, in `src/mapconv/roomGrid.ts`. The gaps between walls are filled in `src/mapconv/solidGaps.ts`.
 
-`src/mapconv/roomPieces.ts` works out which pieces stand on the edges of the rooms: bays, corners, posts, doors and roof parts. Nothing calls it yet. It reads the same grid as the ground, so a wall piece is where the wall of the ground is.
+`src/mapconv/roomPieces.ts` works out which pieces stand on the edges of the rooms: bays, corners, posts, doors and roof parts. It reads the same grid as the ground, so a wall piece is where the wall of the ground is.
 
 - A corner piece takes one step of 32 elmos, or 45.25 on a slant, of each edge that meets there. A bay takes two. Whole bays and at most one half bay fill the rest. Where an edge is too short for the corners at both ends, one of them becomes a post.
 - Which bays there are comes from the style and the use of the room, in `src/mapconv/roomMixes.ts`. The choice hangs on the seed, the shape and the step of its side, so a room keeps its bays when another one moves.
+- A bay that the author chose does not change the pick for the others.
 - `src/mapconv/roomChains.ts` joins edges that look like one, such as a hull that goes on from a drop to land. Where two floors touch in a point it follows the solid between them.
+- `src/mapconv/pages/components/roomPiecesLayer.ts` draws them. It keeps the model of each piece, so a change writes only where the copies are. It also draws the plain floors, until the view has the ground of the rooms.
+- `placedRooms` in `src/mapconv/roomGround.ts` is what Compile gets for the ground: the grid, the style, the seed, and the places in doorways where the ground is as high as inside a wall.
 - A shape can hold `use` and `bays`, the bays that the author chose, and `rooms` can hold `style` and `seed`.
 
 ### Metal
@@ -1058,7 +1083,7 @@ You cannot select or move the features of a rule. Select Make them mine to turn 
 
 Features that you place by hand are never moved. If your project has a features file, the first rule takes its features into the project in the same step. A list for a feature placer that you wrote yourself stays as it is, and so do its features. The panel says how many there are, because the 3D view does not show them once there is a rule. Lines of the file that cannot be read are listed before that, because they are not on the map from then on.
 
-A new rule for trees has a larger Spacing on a map above 16 by 16, so that it does not make too many. The engine has room for 32,000 features on a map. Those you placed, those on the points of overlays and the wrecks of a match all count. If the rules would go over that they make none, and the list of problems says so. Compile then stops until you raise a Spacing or lower a Density, unless you chose Do not write them. Above 12,000 features a match gets slow, so the section and the list of problems warn you then.
+A new rule for trees has a larger Spacing on a map above 16 by 16, so that it does not make too many. The engine has room for 32,000 features on a map. Those you placed, the walls of rooms, those on the points of overlays and the wrecks of a match all count. If the rules would go over that they make none, and the list of problems says so. Compile then stops until you raise a Spacing or lower a Density, unless you chose Do not write them. Above 12,000 features a match gets slow, so the section and the list of problems warn you then.
 
 The rules need a Min height and a Max height under Terrain. Without them Compile stops and says so.
 

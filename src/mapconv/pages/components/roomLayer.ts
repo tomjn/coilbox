@@ -14,6 +14,7 @@ import {
   type DoorPlace,
   DROP,
   FLOOR,
+  LAND,
   type RoomGrid,
   SOLID,
 } from "../../roomGrid";
@@ -59,6 +60,12 @@ export interface RoomHandle extends MapPoint {
   chosen?: boolean;
 }
 
+export interface BayLines {
+  corners: readonly MapPoint[];
+  /** Where all of it is, in elmos. Without one it follows the ground. */
+  height?: number;
+}
+
 export interface RoomView {
   grid: RoomGrid | null;
   /** The sides of the selected shape, and of its copies. */
@@ -69,6 +76,11 @@ export interface RoomView {
   door: string | null;
   /** The corners that are down, with the place of the next one. */
   draft: readonly MapPoint[];
+  /** The ground under the selected bay, and under the one that the pointer is over. */
+  bay?: BayLines;
+  overBay?: BayLines;
+  /** The walls and deck edges are there as pieces, so they need no lines. */
+  dressed?: boolean;
   /** What the gesture asks for cannot be made. */
   refused: boolean;
   /** How large the shape in hand is, and where to say it. */
@@ -97,6 +109,8 @@ export function roomPicture(
   { across, down, state, roofed }: RoomGrid,
   /** Along each side of a square. */
   pixels: number,
+  /** The floors are on the view too, high over a drop, and what is below them is part of it. */
+  isUnder = false,
 ): { rgba: Uint8ClampedArray; width: number; height: number } {
   const [width, height] = [across * pixels, down * pixels];
   const out = new Uint32Array(width * height);
@@ -107,7 +121,9 @@ export function roomPicture(
     if (v < u) return v < pixels - u ? 0 : 1;
     return v > pixels - u ? 2 : 3;
   });
+  const isDrop = isUnder && state.includes(DROP);
   const colourOf = (n: number) => {
+    if (isDrop && state[n] !== LAND) return PIXELS.drop;
     if (state[n] === FLOOR) return roofed[n] ? PIXELS.walled : PIXELS.deck;
     if (state[n] === SOLID) return PIXELS.solid;
     return state[n] === DROP ? PIXELS.drop : 0;
@@ -156,12 +172,12 @@ export function createRoomLayer({
   /** What is made again for each draw. */
   let owned: { object: THREE.Object3D; free?: () => void }[] = [];
   const lines = new Map<string, MarkLine>();
-  let painted: RoomGrid | null = null;
+  let painted: { grid: RoomGrid | null; dressed?: boolean } = { grid: null };
   const discs = new Map<string, ReturnType<typeof markDisc>>();
 
-  const place = (p: MapPoint) => {
+  const place = (p: MapPoint, height = groundAt(p)) => {
     const at = worldToScene(p, worldWidth, worldHeight, 1);
-    return [at.x, groundAt(p) + LIFT_ELMOS, at.z] as const;
+    return [at.x, height + LIFT_ELMOS, at.z] as const;
   };
 
   /** Draws the pieces of one kind of line, or none. */
@@ -175,9 +191,9 @@ export function createRoomLayer({
     } else if (positions.length > 0) line.set(positions);
     line.object.visible = positions.length > 0;
   };
-  const along = (points: readonly MapPoint[]) => {
+  const along = (points: readonly MapPoint[], height?: number) => {
     const all = points.slice(1).flatMap((to, n) => alongEdge(points[n], to));
-    return piecesOf([...all, ...points.slice(-1)].map(place));
+    return piecesOf([...all, ...points.slice(-1)].map((p) => place(p, height)));
   };
 
   const disc = ({ kind, chosen, ...at }: RoomHandle, colour: number) => {
@@ -233,7 +249,7 @@ export function createRoomLayer({
       const freeOld = clear();
       const grid = view?.grid ?? null;
       const pieces: Record<EdgeKind, number[]> = { wall: [], deck: [] };
-      if (grid)
+      if (grid && !view?.dressed)
         edgePieces(grid, (kind, ax, az, bx, bz) => {
           pieces[kind].push(
             ...place({ x: ax, z: az }),
@@ -242,10 +258,19 @@ export function createRoomLayer({
         });
       setLine("wall", pieces.wall);
       setLine("deckEdge", pieces.deck);
-      const outlines = (all: RoomView["selected"] = []) => all.flatMap(along);
+      const outlines = (all: RoomView["selected"] = []) =>
+        all.flatMap((one) => along(one));
       const refused = view?.refused ?? false;
-      const own = outlines(view?.selected);
-      setLine("copy", outlines(view?.copies));
+      const own = [
+        ...outlines(view?.selected),
+        ...(view?.bay ? along(view.bay.corners, view.bay.height) : []),
+      ];
+      setLine("copy", [
+        ...outlines(view?.copies),
+        ...(view?.overBay
+          ? along(view.overBay.corners, view.overBay.height)
+          : []),
+      ]);
       setLine("selected", refused ? [] : own);
       const draft = view?.draft ?? [];
       const open = draft.length > 1 ? along(draft) : [];
@@ -262,10 +287,15 @@ export function createRoomLayer({
         root.add(label.object);
         owned.push(label);
       }
-      if (painted !== grid) {
-        painted = grid;
+      const dressed = view?.dressed;
+      if (painted.grid !== grid || painted.dressed !== dressed) {
+        painted = { grid, dressed };
         if (grid) {
-          const { rgba, width, height } = roomPicture(grid, pixelsFor(grid));
+          const { rgba, width, height } = roomPicture(
+            grid,
+            pixelsFor(grid),
+            dressed,
+          );
           heat.drawPixels(rgba, width, height);
         } else heat.drawPixels(null, 0, 0);
       } else handle.render();

@@ -18,7 +18,7 @@ import {
   randomBase,
   room,
 } from "./layoutRooms";
-import type { MapPoint, RoomDoor, RoomShape, Rooms } from "./mapDoc";
+import type { MapPoint, Room, RoomDoor, RoomShape, Rooms } from "./mapDoc";
 import { randomRooms } from "./randomRooms";
 import { ROOF_BOXES } from "./roofParts";
 import { joinedChains, placeAt, wayOf } from "./roomChains";
@@ -517,6 +517,30 @@ describe("the bays", () => {
     expect(fillRun(1, 6, "end").at(-1)).toEqual({ at: 5, steps: 1 });
     expect(fillRun(1, 1, "end")).toEqual([]);
   });
+});
+
+it("changes only the bay that the author chose", () => {
+  const own = box("a", [2, 2, 14, 14], { border: SQUARE });
+  const all = (bays?: Room["bays"]) =>
+    dress([{ ...own, bays }]).pieces.filter(({ as }) => as === "bay");
+  const before = all();
+  for (const piece of ["vent", "screen", "light", "locker"]) {
+    const after = all([{ from: "c1", at: 8, piece }]);
+    const others = after.filter((one, n) => one.piece !== before[n].piece);
+    expect(others.length, piece).toBeLessThanOrEqual(1);
+    expect(after.some((one) => one.side?.at === 7 || one.side?.at === 8)).toBe(
+      true,
+    );
+  }
+  // Nothing moves up for a bay that is not there.
+  const names = (list: RoomPiece[]) =>
+    new Map(list.map(({ piece, x, z }) => [near({ x, z }), piece]));
+  const [was, now] = [
+    names(before),
+    names(all([{ from: "c1", at: 8, piece: "none" }])),
+  ];
+  expect(now.size).toBe(was.size - 1);
+  for (const [at, piece] of now) expect(was.get(at)).toBe(piece);
 });
 
 describe("a door", () => {
