@@ -270,6 +270,11 @@ export function paintPanel(
           gloss = mix(gloss, Math.max(gloss, 0.86), water);
           metal = mix(metal, Math.max(metal, 0.2), water);
         }
+        if (field.outside) {
+          r *= style.outside;
+          g *= style.outside;
+          b *= style.outside;
+        }
       }
       colour[at * 4] = byte(r);
       colour[at * 4 + 1] = byte(g);

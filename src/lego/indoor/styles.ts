@@ -119,6 +119,8 @@ export interface Style {
   grain: number;
   /** How much of it is under water. */
   wet: number;
+  /** How bright its outer walls are beside the same paint inside, where there is less light. */
+  outside: number;
   /** By the number in `MAT`. */
   materials: Material[];
 }
