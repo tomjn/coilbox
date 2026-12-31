@@ -17,6 +17,10 @@
 --   Script.LuaGaia.CoilboxWalls("doorIs", id)
 --     Gives { state =, going = }, or nil. `going` is the state that it is on the way to.
 --
+-- In some games bots walk over ground of the height of a barrier. So while the ground of a door is
+-- up it also has the terrain type "Coilbox barrier", on which no unit moves. Compile adds that to
+-- the types in mapinfo.lua. Without it the height alone has to do.
+--
 -- The state of a door is in the game's rules parameter coilbox_door_<id>, and the one that it is
 -- on the way to in coilbox_door_<id>_going.
 --
@@ -45,21 +49,25 @@ if not gadgetHandler:IsSyncedCode() then
 end
 
 local ROOMS = "mapconfig/coilbox_rooms.lua"
-local SAVED = "coilbox_walls_doors.txt"
 local PARAM = "coilbox_door_"
+local BARRIER = "Coilbox barrier"
 
 local abs, min, max, sqrt = math.abs, math.min, math.max, math.sqrt
 local ceil, floor = math.ceil, math.floor
 
 local SQUARE = Game.squareSize
+-- The side of a square of the map of terrain types.
+local TYPED = SQUARE * 2
 
 -- How high the ground of a door is over the floor in each state, in elmos. That of a barrier stops
 -- units, and nobody's view.
 local RAISED = { open = 0, broken = 0, barrier = 16, shut = 48 }
 -- The ground moves by this much at a time, always behind what hides it.
 local STEP = 16
--- How far a leaf and a bar move in a frame.
-local SPEED = 2
+-- How far a leaf and a bar move in a frame. The door that a cargo hall has is heavier than others.
+-- The ground of a door goes from jamb to jamb, and from this length on it is such a door. That of
+-- a door of 192 is 254 long, and that of one of 320 is 382.
+local SPEED, HEAVY_SPEED, HEAVY = 2, 1, 320
 -- How high the two hide the ground, and how far they sink. The leaves are 54 high and the bar 24,
 -- of which the last 4 are only a strip of light.
 local LEAF_HIGH, LEAF_DOWN = 54, 56
@@ -83,7 +91,10 @@ local settledFor
 -- The doors in the order of the file, and by their id.
 --   x, z            the middle of the ground that rises
 --   ux, uz, half    the way along the door, and half of how long that ground is
+--   speed           how far its leaf and its bar move in a frame
 --   points          the points of the heightmap in it: x, z, x, z and so on
+--   squares         the middles of the squares of the type map round those, in the same way
+--   floorType       the terrain type of its floor
 --   state           what the grid of the walls has
 --   goal            what it is on the way to, or the same
 --   moves           whether it is on the way
@@ -136,6 +147,64 @@ local function setAll(set, points, y)
 	end
 end
 
+-- The number of the terrain type that no unit can enter, or nil.
+local barrierType
+
+local function findBarrierType()
+	for n = 0, 255 do
+		-- The number comes first, and an older engine gives the name alone.
+		local a, b = Spring.GetTerrainTypeData(n)
+		if a == BARRIER or b == BARRIER then
+			return n
+		end
+	end
+end
+
+-- The squares of 16 with any ground that is up or slopes down from it, so that no unit slips
+-- through at a corner.
+local function squaresOf(points)
+	local squares, has = {}, {}
+	for n = 1, #points, 2 do
+		for dz = -4, 4, 8 do
+			for dx = -4, 4, 8 do
+				local x, z = floor((points[n] + dx) / TYPED), floor((points[n + 1] + dz) / TYPED)
+				local key = x .. " " .. z
+				if not has[key] and x >= 0 and z >= 0 and x * TYPED < Game.mapSizeX and z * TYPED < Game.mapSizeZ then
+					has[key] = true
+					squares[#squares + 1] = (x + 0.5) * TYPED
+					squares[#squares + 1] = (z + 0.5) * TYPED
+				end
+			end
+		end
+	end
+	return squares
+end
+
+-- Opens or closes the ground of a door for units.
+local function close(door, isUp)
+	if not barrierType or door.closed == isUp then
+		return
+	end
+	door.closed = isUp
+	local squares = door.squares
+	if not door.floorType then
+		-- The engine tells what was there. It is kept, because later that can be the barrier itself.
+		local name = PARAM .. door.id .. "_floor"
+		door.floorType = Spring.GetGameRulesParam(name)
+		if not door.floorType and not isUp then
+			return
+		elseif not door.floorType then
+			local x, z = squares[1], squares[2]
+			door.floorType = Spring.SetMapSquareTerrainType(x, z, barrierType)
+			Spring.SetMapSquareTerrainType(x, z, door.floorType)
+			Spring.SetGameRulesParam(name, door.floorType)
+		end
+	end
+	for n = 1, #squares, 2 do
+		Spring.SetMapSquareTerrainType(squares[n], squares[n + 1], isUp and barrierType or door.floorType)
+	end
+end
+
 -- Whether some ground sank since the players' pictures of it were last brought up to date.
 local hasSunk = false
 
@@ -146,6 +215,7 @@ local hasSunk = false
 local function lay(door, high)
 	local y = walls.grid.height + high
 	door.ground = high
+	close(door, high > 0)
 	Spring.SetOriginalHeightMapFunc(setAll, Spring.SetOriginalHeightMap, door.points, y)
 	Spring.SetHeightMapFunc(setAll, Spring.SetHeightMap, door.points, y)
 end
@@ -262,13 +332,19 @@ local longest = 0
 -- on top.
 local function isInDoorway(door, unitID)
 	local x, y, z = Spring.GetUnitPosition(unitID)
-	if not x or Spring.GetUnitIsDead(unitID) or y >= walls.grid.height + door.top then
+	if not x or Spring.GetUnitIsDead(unitID) then
 		return false
 	end
 	local def = UnitDefs[Spring.GetUnitDefID(unitID)]
-	if not def.isImmobile then
-		local radius = Spring.GetUnitRadius(unitID)
-		return isOver(door, x, z, radius, radius)
+	-- A gunship in a room flies a little higher than a door, and reaches down into it.
+	local radius = Spring.GetUnitRadius(unitID)
+	if y - (def.canFly and radius or 0) >= walls.grid.height + door.top then
+		return false
+	elseif not def.isImmobile then
+		-- A tall unit has a radius of up to three times its footprint. That of an aircraft can be far
+		-- smaller than its wings.
+		local reach = def.canFly and radius or min(radius, max(def.xsize, def.zsize) * SQUARE / 2)
+		return isOver(door, x, z, reach, reach)
 	end
 	-- Nobody builds closer than 32 to the line of a door. The radius of a building is more than its
 	-- footprint, so by that one beside the doorway would hold the door open.
@@ -353,13 +429,13 @@ local function pose(door)
 	light(door, door.state == "barrier" and "shut" or door.state)
 end
 
--- Puts all of a door into its state at once. A map has no ground under a barrier, and one kind of
--- saved game forgets what this gadget did to the ground.
+-- Puts all of a door into its state at once. A map has no ground under a barrier.
 local function place(door)
 	setState(door, door.state)
 	noteGoing(door)
 	pose(door)
 	door.ground = RAISED[door.state]
+	close(door, door.ground > 0)
 	if isLaid(door) then
 		return
 	elseif not Game.mapDamage then
@@ -422,16 +498,16 @@ local function step(door, frame)
 	end
 
 	-- Of the leaf and the bar one takes the place of the other only when that one hides the ground.
-	local leafV, barV = 0, 0
+	local speed, leafV, barV = door.speed, 0, 0
 	if goal == "shut" then
-		leafV = leaf.y < 0 and SPEED or 0
+		leafV = leaf.y < 0 and speed or 0
 	elseif leaf.y > -LEAF_DOWN and (goal == "open" or barTop >= STEP) then
-		leafV = -SPEED
+		leafV = -speed
 	end
 	if goal == "barrier" then
-		barV = bar.y < 0 and SPEED or 0
+		barV = bar.y < 0 and speed or 0
 	elseif bar.y > -BAR_DOWN and (goal == "open" or leafTop >= BAR_HIGH) then
-		barV = -SPEED
+		barV = -speed
 	end
 	drive(leaf, leafV)
 	drive(bar, barV)
@@ -476,7 +552,7 @@ end
 
 function gadget:GameFrame(frame)
 	if settledFor ~= walls.grid then
-		-- The first frame, or the first after a saved game was loaded.
+		-- The first frame, or the first after somebody gave the walls another grid.
 		settledFor = walls.grid
 		for n = 1, #doors do
 			place(doors[n])
@@ -495,7 +571,10 @@ function gadget:GameFrame(frame)
 end
 
 -- ---------------------------------------------------------------------------
--- Saved games
+-- When the gadget starts again
+
+-- The engine's own kind of saved game keeps all of this. The kind that Lua writes brings no synced
+-- Lua back, so on that one no gadget of any game runs.
 
 -- Takes a door up where it was. The next frame puts it into its state, and then it moves on.
 local function restore(door, state, goal, crush)
@@ -512,29 +591,6 @@ local function restore(door, state, goal, crush)
 	end
 end
 
-function gadget:Save(zip)
-	zip:open(SAVED)
-	for n = 1, #doors do
-		local door = doors[n]
-		zip:write(("%s %s %s %s\n"):format(door.state, door.goal, door.crush and "crush" or "wait", tostring(door.id)))
-	end
-end
-
--- The engine writes the heights of the saved game after this, so the ground has to wait for the
--- next frame.
-function gadget:Load(zip)
-	if not zip:open(SAVED) then
-		return
-	end
-	for state, goal, blocked, id in (zip:read("*a") or ""):gmatch("(%a+) (%a+) (%a+) ([^\n]+)") do
-		for n = 1, #doors do
-			if tostring(doors[n].id) == id then
-				restore(doors[n], state, goal, blocked == "crush")
-			end
-		end
-	end
-end
-
 -- ---------------------------------------------------------------------------
 
 local function newDoor(data)
@@ -548,7 +604,9 @@ local function newDoor(data)
 		ux = dx / long,
 		uz = dz / long,
 		half = long / 2,
+		speed = long >= HEAVY and HEAVY_SPEED or SPEED,
 		points = pointsIn(data.leaf),
+		squares = squaresOf(pointsIn(data.leaf)),
 		top = data.top or walls.grid.ceiling,
 		state = data.state,
 		goal = data.state,
@@ -577,6 +635,7 @@ function gadget:Initialize()
 		gadgetHandler:RemoveGadget()
 		return
 	end
+	barrierType = findBarrierType()
 	for _, data in ipairs(VFS.Include(ROOMS, {}, VFS.MAP).doors or {}) do
 		if data.leaf and RAISED[data.state] then
 			local door = newDoor(data)
@@ -596,7 +655,7 @@ function gadget:Initialize()
 		longest = max(longest, (def.xsize or 0) * SQUARE, (def.zsize or 0) * SQUARE)
 	end
 	-- The features move now, so that nobody sees an open door with its leaves up before the first
-	-- frame. The ground waits for that, because a saved game is not loaded yet.
+	-- frame. The ground waits for that.
 	for n = 1, #doors do
 		pose(doors[n])
 	end

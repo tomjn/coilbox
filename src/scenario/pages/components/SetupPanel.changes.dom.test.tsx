@@ -21,6 +21,7 @@ vi.mock("@picoframe/frame", async (original) => ({
 vi.mock("@/content/config", () => ({
   useUnitsyncGameHeaders: () => ({ headers: [] }),
   useUnitsyncGameInfo: () => ({ info: null }),
+  useUnitsyncMapInfo: () => ({ info: null }),
   useUnitsyncMapMeta: () => ({ meta: new Map() }),
   useUnitsyncMinimap: () => ({}),
   useUnitsyncScan: () => ({

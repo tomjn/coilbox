@@ -4,7 +4,7 @@
  */
 
 import type { MapPoint } from "./mapDoc";
-import { type Chain, edgeKind, type Run } from "./roomGrid";
+import { type Chain, edgeKind, isRampart, type Run } from "./roomGrid";
 import { SQUARE } from "./roomShapes";
 
 export const placeKey = ({ x, z }: MapPoint) => `${x},${z}`;
@@ -29,6 +29,10 @@ export function placeAt(
   const [dx, dz] = [Math.cos(angle), Math.sin(angle)];
   return { x: x + dx * along - dz * inward, z: z + dz * along + dx * inward };
 }
+
+/** Whether two runs, one after the other, go on straight with the same pieces. */
+const isOneRun = (a: Run, b: Run) =>
+  wayOf(a) === wayOf(b) && isRampart(a) === isRampart(b);
 
 /** One run in place of two that go on straight. */
 const joined = (a: Run, b: Run): Run => ({
@@ -96,7 +100,8 @@ function cutAt(chain: Chain, points: readonly MapPoint[]): Chain {
  * The chains as pieces go along them. Those are joined that are one edge to the eye: the hull goes
  * on where a drop turns to land, and a deck where the drop ends at the end of the map. Where a
  * wall or a deck starts or ends as well, the edge has an end there. A joined run keeps the
- * `outer` of its first part.
+ * `outer` of its first part. A hull over a drop and one beside land stay two runs of a chain, also
+ * where they go on straight, because each has pieces of its own.
  *
  * At `touching`, where two floors meet in a point, each wall goes on round the solid and not round
  * its floor. The two walls would go through each other otherwise.
@@ -156,14 +161,13 @@ export function joinedChains(
     while (run && !used.has(run)) {
       used.add(run);
       const last = own.at(-1);
-      if (last && wayOf(last) === wayOf(run))
-        own[own.length - 1] = joined(last, run);
+      if (last && isOneRun(last, run)) own[own.length - 1] = joined(last, run);
       else own.push(run);
       run = after.get(run);
     }
     const closed = run === first;
     const [start, last] = [own[0], own[own.length - 1]];
-    if (closed && own.length > 1 && wayOf(last) === wayOf(start))
+    if (closed && own.length > 1 && isOneRun(last, start))
       own.splice(0, own.length, joined(last, start), ...own.slice(1, -1));
     return { closed, runs: own };
   };
@@ -178,7 +182,7 @@ export function joinedChains(
 
 /** Where one run of a chain goes on in the next. */
 export interface Corner {
-  /** In degrees. */
+  /** In degrees. 0 where a hull goes on straight from a drop to land. */
   turn: number;
   /** Whether it turns to the inner side, so that the floor has a corner there. */
   isInward: boolean;

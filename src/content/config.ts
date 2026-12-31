@@ -594,13 +594,16 @@ const epochListeners = new Set<() => void>();
 /** Bump a target's content epoch (keyed like the scan cache) and notify. */
 function bumpScanEpoch(key: string) {
   scanEpochs.set(key, (scanEpochs.get(key) ?? 0) + 1);
-  // A game's files may have been edited too, so its units are read again. The
+  // A game's files may have been edited too, so its units are read again, and a
+  // map may have been compiled again under its name. The
   // disk cache answers when they were not. An open read is left to its askers.
   for (const reads of [
     gameInfoCache,
     gameInfoPending,
     unitDatasetCache,
     unitDatasetPending,
+    mapInfoCache,
+    mapInfoPending,
   ])
     for (const read of [...reads.keys()])
       if (read.startsWith(`${key}::`)) reads.delete(read);
@@ -1686,10 +1689,12 @@ export async function primeMapInfo(
   const key = `${dataDir}::${enginePath}::${mapName}`;
   const cached = mapInfoCache.get(key);
   if (cached) return cached;
+  const epoch = readEpoch(enginePath, dataDir);
   const res = await shareInFlight(mapInfoPending, key, () =>
     unitsyncMapInfo({ enginePath, dataDir, mapName }),
   );
-  if (res.checksum) mapInfoCache.set(key, res);
+  if (res.checksum && epoch === readEpoch(enginePath, dataDir))
+    mapInfoCache.set(key, res);
   return res;
 }
 
@@ -1738,6 +1743,7 @@ export function useUnitsyncMapInfo(
     setStatus("loading");
     setLoadedMap(undefined);
     setLoadedKey(key);
+    const epoch = readEpoch(enginePath, dataDir);
     shareInFlight(mapInfoPending, key, () =>
       unitsyncMapInfo({ enginePath, dataDir, mapName }),
     )
@@ -1748,7 +1754,8 @@ export function useUnitsyncMapInfo(
         // Only a syncable result is cached (mirrors the worker's disk cache), so
         // a zero-checksum result stays retryable rather than sticking forever.
         if (res.checksum) {
-          mapInfoCache.set(key, res);
+          if (epoch === readEpoch(enginePath, dataDir))
+            mapInfoCache.set(key, res);
           setStatus("ready");
         } else {
           setStatus("unsyncable");

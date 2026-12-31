@@ -494,6 +494,8 @@ export class Field {
   /** It is a side of a wall or a machine that stands on the floor. Water runs down it and
    *  stains its lower edge. */
   upright = false;
+  /** It is on the outside of a building or a ship, where the sun is on it. */
+  outside = false;
   /** 1 where the relief has a seam. Nothing is drawn from it. The test of seams reads it. */
   readonly seam: Uint8Array;
 

@@ -9,6 +9,7 @@
 
 import { isRecord } from "@/lib/isRecord";
 import type {
+  FloorMark,
   Hall,
   MapDoc,
   MapPoint,
@@ -87,13 +88,28 @@ export function withRoomShapes(
   };
 }
 
-/** The document with another style for the floors and pieces of its rooms, or another seed for
- *  the bays that coilbox picks. */
+/** The document with another style for the floors and pieces of its rooms, another seed for the
+ *  bays that coilbox picks, or something else under its drops. */
 export const withRoomLook = (
   doc: MapDoc,
-  look: Partial<Pick<Rooms, "style" | "seed">>,
+  look: Partial<Pick<Rooms, "style" | "seed" | "below">>,
 ): MapDoc =>
   doc.rooms ? { ...doc, rooms: tidy({ ...doc.rooms, ...look }) } : doc;
+
+/** The document with a drop over the whole map, under all that is there. */
+export function withDropAround(
+  doc: MapDoc,
+  { width, height }: Pick<MapSides, "width" | "height">,
+): MapDoc {
+  const drop = roomFromRect(
+    { x: 0, z: 0 },
+    { x: width, z: height },
+    { is: "drop" },
+  );
+  return doc.rooms && drop
+    ? withRoomShapes(doc, [drop, ...roomShapesOf(doc)])
+    : doc;
+}
 
 /** The document with all floors at a height, in elmos above the water. */
 export const withFloorHeight = (doc: MapDoc, height: number): MapDoc =>
@@ -108,6 +124,55 @@ const wholePlace = ({ x, z }: MapPoint): MapPoint => ({
   z: Math.round(z) + 0,
 });
 
+/** What lies on the floor of a shape, put through `at` as the shape is. One of a later version goes
+ *  along if it has its places as these do. */
+function mapFloor(shape: Laid, { at, way }: PlacedCopy) {
+  const isPlace = (one: unknown): one is MapPoint =>
+    isRecord(one) && typeof one.x === "number" && typeof one.z === "number";
+  /** So far that the rounding of a copy to whole elmos turns nothing. */
+  const FAR = 4096;
+  const turned = (turn: number) => {
+    const angle = (turn * Math.PI) / 180;
+    const from = at({ x: 0, z: 0 });
+    const to = at({ x: FAR * Math.cos(angle), z: FAR * Math.sin(angle) });
+    const degrees =
+      (Math.atan2(to.z - from.z, to.x - from.x) * 180) / Math.PI + 360;
+    return (Math.round(degrees * 10) / 10) % 360;
+  };
+  const to = <T extends object>(one: T): T => {
+    const made = { ...one } as Record<string, unknown>;
+    if (isPlace(made)) Object.assign(made, at({ x: made.x, z: made.z }));
+    if (Array.isArray(made.corners) && made.corners.every(isPlace))
+      made.corners = made.corners.map(({ x, z, ...rest }) => ({
+        ...rest,
+        ...at({ x, z }),
+      }));
+    return made as T;
+  };
+  const other: Record<string, string> = { left: "right", right: "left" };
+  const { zones, marks, lights } = shape;
+  return {
+    ...(zones && {
+      zones: zones.map((zone) => {
+        const made = to(zone);
+        const on = way.mirror && isHall(shape) && other[zone.on ?? ""];
+        return on ? { ...made, on } : made;
+      }),
+    }),
+    ...(marks && {
+      marks: marks.map((mark) => {
+        const { flip, ...made } = to(mark);
+        const isFlipped = way.mirror ? !flip : flip;
+        return {
+          ...{ ...made, turn: turned(mark.turn) },
+          ...(isFlipped && { flip: true }),
+        } as FloorMark;
+      }),
+    }),
+    ...(lights && { lights: lights.map(to) }),
+  };
+}
+
 /**
  * A shape with every place in it put through `at`, for a move or a copy. A place that a later
  * issue adds to a shape goes through here too, and what lies some way goes by `way`.
@@ -117,12 +182,17 @@ export function mapShape(shape: RoomShape, { at, way }: PlacedCopy): RoomShape {
     ...place,
     ...at({ x: place.x, z: place.z }),
   });
-  if (isRoom(shape)) return { ...shape, corners: shape.corners.map(to) };
+  if (isRoom(shape))
+    return {
+      ...{ ...shape, corners: shape.corners.map(to) },
+      ...mapFloor(shape, { at, way }),
+    };
   if (isHall(shape)) {
     const bays = way.mirror ? mirroredBays(shape) : shape.bays;
     return {
       ...{ ...shape, points: shape.points.map(to) },
       ...(bays && { bays }),
+      ...mapFloor(shape, { at, way }),
     };
   }
   // One of a later version goes along if it has its places as these do.
@@ -146,15 +216,19 @@ export const movedShape = (shape: RoomShape, by: MapPoint): RoomShape =>
 export const foldedShape = (shape: RoomShape, copy: PlacedCopy): RoomShape =>
   mapShape(shape, { ...copy, at: (place) => wholePlace(copy.at(place)) });
 
-/** A shape with ids of its own for itself and its doors. */
-export const withNewIds = (shape: RoomShape): RoomShape => ({
-  ...shape,
-  id: crypto.randomUUID(),
-  ...(isLaid(shape) &&
-    shape.doors && {
-      doors: shape.doors.map((door) => ({ ...door, id: crypto.randomUUID() })),
-    }),
-});
+/** A shape with ids of its own for itself, its doors and what lies on its floor. */
+export function withNewIds(shape: RoomShape): RoomShape {
+  const id = () => crypto.randomUUID();
+  if (!isLaid(shape)) return { ...shape, id: id() };
+  const renamed = <T extends { id: string }>(all: T[] | undefined) =>
+    all?.map((one) => ({ ...one, id: id() }));
+  return tidy({
+    ...{ ...shape, id: id(), doors: renamed(shape.doors) },
+    zones: renamed(shape.zones),
+    marks: renamed(shape.marks),
+    lights: renamed(shape.lights),
+  });
+}
 
 export const middleOfShape = (shape: RoomShape): MapPoint => {
   const { west, east, north, south } = boundsOf(shape) ?? {

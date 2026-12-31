@@ -20,6 +20,7 @@ import {
   type MapDoc,
   type MapPoint,
   type MetalSpot,
+  metalImageOutput,
   missingMarkPictures,
   type PointOverlay,
 } from "./mapDoc";
@@ -1009,6 +1010,15 @@ export function findProblems(inputs: ProblemInputs): Problem[] {
       ...{ doc: inputs.doc, texture: inputs.texture },
       groundAt: heights ? (at) => heightAt(heights, at) : null,
       startUnit: inputs.startUnit,
+      starts: placedStarts(
+        effectiveStarts(
+          inputs.form.startRows,
+          inputs.facts?.mapinfo?.teams ?? [],
+        ),
+      ),
+      hasMetal: metalImageOutput(inputs.doc)
+        ? inputs.doc.metalSpots.length > 0
+        : inputs.sources.metalmap.trim() !== "",
     }),
     ...fileProblems(inputs),
   ];

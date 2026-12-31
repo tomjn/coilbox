@@ -170,6 +170,16 @@ pub fn map_key(us: &Unitsync, map_name: &str) -> Option<String> {
     map_identity(us, map_name, cachekey::map_info_key)
 }
 
+/// [`map_key`] for a caller that has found the map's archive `file` on disk. This
+/// is the key the plugin builds, because the scan gives it that same path, and it
+/// moves when a map is compiled again under the name it had (issue #7528).
+pub fn map_file_key(us: &Unitsync, map_name: &str, file: Option<&Path>) -> Option<String> {
+    match file.and_then(ArchiveStamp::of) {
+        Some(stamp) => cachekey::map_info_key(Some(&stamp), map_name, None),
+        None => map_key(us, map_name),
+    }
+}
+
 /// Cache identity for a map's `mapinfo` metadata blob, in the `mapmeta` namespace
 /// so it never collides with the `map` options blob for the same archive.
 pub fn map_meta_key(us: &Unitsync, map_name: &str) -> Option<String> {
@@ -589,6 +599,52 @@ mod tests {
                 Some("maps/stubmap.smf")
             ),
             Some(serde_json::to_value(&out).unwrap())
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Issue #7528: a map's archive does not resolve by its versioned name, so its
+    /// entry used to be under that name, and stayed after the map was compiled
+    /// again.
+    #[test]
+    fn a_map_compiled_again_under_one_name_is_a_different_key() {
+        use crate::ffi::stub::{install, World};
+
+        let dir = temp_dir("map-again");
+        let content = dir.join("content");
+        let cache = dir.join("cache");
+        let mut world = World::with_map(&content);
+        world.archives.clear();
+        install(world);
+        let us = Unitsync::stub();
+        us.init(false, 0);
+        let archive = content.join(World::MAP_ARCHIVE);
+
+        let before = map_file_key(&us, World::MAP, Some(&archive)).expect("a key");
+        let out = MapInfoOutput {
+            checksum: Some("cafe0003".into()),
+            ..Default::default()
+        };
+        write(&cache, &before, &out);
+        let found = || {
+            coilbox_unitsync_worker::cached::map_info(
+                &cache,
+                World::MAP,
+                Some(&archive),
+                Some("maps/stubmap.smf"),
+            )
+        };
+        assert_eq!(found(), Some(serde_json::to_value(&out).unwrap()));
+
+        std::fs::write(&archive, b"a map archive with rooms").expect("archive");
+        assert_ne!(
+            map_file_key(&us, World::MAP, Some(&archive)),
+            Some(before.clone())
+        );
+        assert_eq!(found(), None);
+        assert_eq!(
+            map_file_key(&us, World::MAP, None),
+            map_key(&us, World::MAP)
         );
         let _ = std::fs::remove_dir_all(&dir);
     }

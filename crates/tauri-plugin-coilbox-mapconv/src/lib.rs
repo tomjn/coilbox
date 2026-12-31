@@ -1793,10 +1793,12 @@ async fn mc_compile<R: Runtime>(
                 });
             }
             let is_protected = |x, z| rooms.as_ref().is_some_and(|rooms| rooms.makes_ground(x, z));
-            let said = match protected_ground::write(&cwd, &opts.out_suffix, is_protected) {
-                Ok(left) => left,
-                Err(e) => Some(format!("The ground of the rooms is not protected: {e}")),
-            };
+            let has_doors = rooms.as_ref().is_some_and(room_walls::has_doors);
+            let said =
+                match protected_ground::write(&cwd, &opts.out_suffix, is_protected, has_doors) {
+                    Ok(left) => left,
+                    Err(e) => Some(format!("The ground of the rooms is not protected: {e}")),
+                };
             if let Some(line) = said {
                 let stream = "err".into();
                 let _ = log.send(LogLine { stream, line });

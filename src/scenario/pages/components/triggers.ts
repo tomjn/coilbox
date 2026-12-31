@@ -26,6 +26,7 @@ import {
   extensionSpecs,
   NO_EXTENSIONS,
 } from "../../extensions";
+import { doorStartLabel } from "../../mapRooms";
 import {
   amountVar,
   type Point,
@@ -640,7 +641,7 @@ export function registryOptions(
       return (scenario.doors ?? []).map((door) => ({
         value: door.id,
         label: door.id,
-        description: door.door,
+        description: doorStartLabel(door),
       }));
     // By name, with the id underneath as the value, the way a zone is picked.
     // Two triggers may share a name, so the labels are made to differ first,

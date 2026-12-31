@@ -131,7 +131,22 @@ vi.mock("../content/bindings", () => ({
   contentListReplays: vi.fn(async () => ({ replays: [] })),
 }));
 
+const mapRead = vi.hoisted(() => ({ rooms: false }));
 vi.mock("../content/config", () => ({
+  primeGameInfo: async () => ({
+    options: [
+      {
+        key: "placementalgo",
+        type: "list",
+        default: "stratified_random",
+        listItems: [{ key: "stratified_random" }, { key: "map_defined" }],
+      },
+    ],
+  }),
+  primeMapInfo: async () => ({
+    hasRooms: mapRead.rooms,
+    hasMetal: mapRead.rooms,
+  }),
   primeScan: vi.fn(async () => ({ games: [] })),
   useUnitsyncScan: () => ({
     data: {
@@ -438,6 +453,32 @@ describe("a preset mission with start boxes and map options", () => {
     expect(opts.startRects).toEqual(startRects);
     expect(opts.mapOptions).toEqual({ fog: "1" });
   });
+
+  it.each([
+    ["with rooms", true, { placementalgo: "map_defined" }],
+    ["without rooms", false, {}],
+  ])(
+    "starts a map %s with the metal spots it should have",
+    async (_, rooms, wanted) => {
+      mapRead.rooms = rooms;
+      const { campaign, mission } = campaignWith(flat());
+      const played: CampaignMission = {
+        ...mission,
+        scenario: undefined,
+        snapshot: { ...mission.snapshot, modOptionValues: {} },
+      };
+      const { result } = renderHook(() =>
+        useMissionRun({ ...campaign, missions: [played] }, played),
+      );
+      await act(async () => {
+        await result.current.start();
+      });
+      mapRead.rooms = false;
+
+      const opts = vi.mocked(toBattleConfig).mock.calls[0][0];
+      expect(opts.modOptions).toEqual(wanted);
+    },
+  );
 });
 
 // Issue #4516. The campaign's builder units reach the engine through a mutator

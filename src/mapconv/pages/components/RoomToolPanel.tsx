@@ -1,6 +1,7 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
 import {
+  Armchair,
   ArrowDown,
   ArrowUp,
   BrickWall,
@@ -11,11 +12,18 @@ import {
   RectangleHorizontal,
   Shuffle,
   Slash,
+  SquareDashed,
+  Sun,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { OptionSelect } from "@/components/OptionSelect";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { DOOR_STATES, type RoomDoor, type RoomShape } from "../../mapDoc";
+import {
+  DOOR_STATES,
+  type RoomDoor,
+  type RoomShape,
+  type Rooms,
+} from "../../mapDoc";
 import {
   CUTS,
   DOOR_WIDTHS,
@@ -29,9 +37,16 @@ import {
   toSquare,
 } from "../../roomDraw";
 import { roomShapesOf } from "../../roomEdits";
-import { ROOM_STYLES, type RoomStyle, styleOf } from "../../roomGround";
+import {
+  BELOWS,
+  type Below,
+  chosenBelow,
+  ROOM_STYLES,
+  styleOf,
+} from "../../roomGround";
 import { ROOM_USES, type RoomUse } from "../../roomMixes";
 import { isHall, isRoom, SQUARE, squareCorners } from "../../roomShapes";
+import { STYLE_NAMES } from "../../styleLight";
 import { BarTip } from "./BarTip";
 import type { MapToolPanelProps } from "./mapTools";
 import { RoomBayPart } from "./RoomBayPart";
@@ -269,26 +284,78 @@ function UseMenu({ value }: { value: string | undefined }) {
   );
 }
 
-/** The style of all rooms, another pick of their pieces, and how many there are. */
-function LookRow({ doc }: { doc: MapToolPanelProps["doc"] }) {
+/** What goes with the style, for a menu that has to have a value. */
+const BY_STYLE = "style";
+
+/** What is under the drops, or a button for a first one. */
+function BelowMenu({ rooms }: { rooms: Rooms }) {
   const { t } = useLingui();
-  const { setLook, pieceCount } = useRoomTool();
+  const { openSpace, setLook } = useRoomTool();
+  if (openSpace)
+    return (
+      <Button
+        size="sm"
+        variant="outline"
+        className="h-7 px-2"
+        onClick={openSpace}
+      >
+        <SquareDashed /> <Trans>Open space round the rooms</Trans>
+      </Button>
+    );
+  const names: Record<Below, string> = {
+    space: t({ message: "Space", context: "below the decks" }),
+    haze: t({ message: "Haze", context: "below the decks" }),
+    decks: t({ message: "Lower decks", context: "below the decks" }),
+    land: t({ message: "The land", context: "below the decks" }),
+  };
+  return (
+    <Menu<Below | typeof BY_STYLE>
+      label={t({ message: "Below", context: "what is under the decks" })}
+      value={chosenBelow(rooms) ?? BY_STYLE}
+      options={[
+        {
+          value: BY_STYLE,
+          label: t({ message: "For this style", context: "below the decks" }),
+        },
+        ...BELOWS.map((one) => ({ value: one, label: names[one] })),
+      ]}
+      onChange={(next) =>
+        setLook({ below: next === BY_STYLE ? undefined : next })
+      }
+    />
+  );
+}
+
+/** The style of all rooms and its light, what is under them, another pick of their pieces, and how
+ *  many there are. */
+function LookRow({ doc }: { doc: MapToolPanelProps["doc"] }) {
+  const { t, i18n } = useLingui();
+  const tool = useRoomTool();
+  const { setLook, pieceCount } = tool;
   const { rooms } = doc;
   if (!rooms) return null;
-  const names: Record<RoomStyle, string> = {
-    military: t({ message: "Military base", context: "a style of rooms" }),
-    flagship: t({ message: "Flagship", context: "a style of rooms" }),
-    research: t({ message: "Research outpost", context: "a style of rooms" }),
-    dim: t({ message: "Dim base", context: "a style of rooms" }),
-  };
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <Menu
         label={t({ message: "Style", context: "of rooms" })}
         value={styleOf(rooms)}
-        options={ROOM_STYLES.map((one) => ({ value: one, label: names[one] }))}
-        onChange={(style) => setLook({ style })}
+        options={ROOM_STYLES.map((one) => ({
+          ...{ value: one, label: i18n._(STYLE_NAMES[one]) },
+        }))}
+        onChange={tool.setStyle}
       />
+      <BelowMenu rooms={rooms} />
+      {tool.takeStyleLight && (
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-7 px-2"
+          disabled={tool.lightOff}
+          onClick={tool.takeStyleLight}
+        >
+          <Sun /> <Trans>Use the light of this style</Trans>
+        </Button>
+      )}
       <Button
         size="sm"
         variant="outline"
@@ -390,6 +457,20 @@ function ShapePart({
         </div>
       )}
       <div className="flex justify-end gap-1.5">
+        {isKnown &&
+          number === 0 &&
+          shape.use &&
+          (lay === "walled" || lay === "deck") && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7 px-2"
+              disabled={!tool.furnish}
+              onClick={() => tool.furnish?.()}
+            >
+              <Armchair /> <Trans context="put props in a room">Furnish</Trans>
+            </Button>
+          )}
         {isKnown && number === 0 && (
           <Button
             size="sm"

@@ -114,6 +114,26 @@ local function kindAt(grid, x, z)
 	return k and grid.kind[k] or LAND
 end
 
+-- How far beside a shut door the engine can still take a line for one through it. Its map of sight
+-- may have squares of 64, and it looks from the middle of one to the middle of another. So a line
+-- is off by up to half the diagonal of a square, which is 45.
+local BESIDE = 64
+
+-- The line of a door, longer by `a` at its start and by `b` at its end.
+local function longer(door, long, a, b)
+	local ux, uz = (door.x2 - door.x1) / long, (door.z2 - door.z1) / long
+	return { x1 = door.x1 - ux * a, z1 = door.z1 - uz * a, x2 = door.x2 + ux * b, z2 = door.z2 + uz * b }
+end
+
+-- How far solid goes on past the end of a door, along its line.
+local function solidPast(grid, x, z, ux, uz)
+	local far = 0
+	while kindAt(grid, x + ux * (far + 2), z + uz * (far + 2)) == SOLID do
+		far = far + 4
+	end
+	return far
+end
+
 -- Reads the table of a rooms file, as the top of this file describes it.
 local function newGrid(data)
 	local grid = {
@@ -145,6 +165,17 @@ local function newGrid(data)
 			clear = d.clear or long,
 		}
 		grid.doors[d.id] = door
+		if long > 0 then
+			local ux, uz = (d.x2 - d.x1) / long, (d.z2 - d.z1) / long
+			-- Where a line may go through it for the engine, and where none does while it is shut.
+			door.near = longer(door, long, BESIDE, BESIDE)
+			door.wall = longer(
+				door,
+				long,
+				solidPast(grid, d.x1, d.z1, -ux, -uz),
+				solidPast(grid, d.x2, d.z2, ux, uz)
+			)
+		end
 		-- The squares it touches. It may stand on the line between two.
 		local steps = max(1, ceil(long / 8))
 		for s = 0, steps do
@@ -426,6 +457,7 @@ local grid
 local parts = {
 	eyes = true, -- tall units get a lower eye
 	hide = true, -- units are hidden from teams that only see them over a wall, from an aircraft
+	doors = true, -- and from teams that only see them through a shut door, from the ground
 	targets = true, -- units do not choose or keep a target behind solid
 	shots = true, -- a shot that would cross solid is taken away
 	damage = true, -- damage that came through solid is given back
@@ -457,7 +489,8 @@ local SWEEP = 15
 --   middle              the height of its middle before the gadget lowered it
 --   lowered             by how much
 --   sees, seesAir       how far it sees units on the ground and units in the air
---   x, y, z, askedIn    where it was in the frame `askedIn`, as a viewer
+--   x, y, z, askedIn    where it was in the frame `askedIn`, as a viewer. That is never longer
+--                       ago than a sweep
 --   hidden              the ally teams that the gadget hides it from
 --   carried             true while a transport has it
 local units = {}
@@ -627,10 +660,85 @@ local function seenOverWall(ally, unit, x, y, z)
 	return false
 end
 
+-- Sight through a shut door. The ground in it is 24 deep, and some games have a map of sight with
+-- squares of 64. Where the two do not lie well, no square is high enough to hide anything, and the
+-- engine sees through the door. A wall is thick enough for every game.
+--
+-- Lua cannot ask how large the squares are, so this holds in every game. Where the engine hides the
+-- unit itself it changes nothing that a player sees.
+
+-- The doors that are shut now, and the furthest that any unit has seen another on the ground.
+local shutDoors, furthest = {}, 0
+
+local function findShutDoors()
+	shutDoors = {}
+	for _, door in pairs(grid.doors) do
+		if door.state == "shut" and door.near then
+			shutDoors[#shutDoors + 1] = door
+		end
+	end
+end
+
+-- The shut doors that a unit can be seen through, for the unit that is looked at.
+local closeDoors, closeCount = {}, 0
+
+local function findCloseDoors(x, z)
+	closeCount = 0
+	for n = 1, #shutDoors do
+		local door = shutDoors[n]
+		local line = door.near
+		local dx, dz = (line.x1 + line.x2) / 2 - x, (line.z1 + line.z2) / 2 - z
+		local reach = furthest + SOON + (abs(line.x2 - line.x1) + abs(line.z2 - line.z1)) / 2
+		if dx * dx + dz * dz <= reach * reach then
+			closeCount = closeCount + 1
+			closeDoors[closeCount] = door
+		end
+	end
+end
+
+-- Whether the engine may show a unit to an ally team through a shut door, or will soon. It goes by
+-- where each viewer was in its last sweep, so it asks the engine nothing.
+local function seenThroughDoor(ally, x, z)
+	for _, viewer in pairs(units) do
+		if viewer.ally == ally and viewer.sees > 0 and not viewer.flies and viewer.x then
+			local dx, dz, reach = viewer.x - x, viewer.z - z, viewer.sees + SOON
+			if dx * dx + dz * dz <= reach * reach then
+				for n = 1, closeCount do
+					if doorCrossing(closeDoors[n].near, x, z, dx, dz) then
+						return true
+					end
+				end
+			end
+		end
+	end
+	return false
+end
+
+-- How far a unit on the ground may have moved since its last sweep.
+local MOVED = 64
+
+-- Whether a viewer was too far away in its last sweep to see a unit near a shut door, or behind the
+-- door or the solid that it stands in. `inSight` says the same of the second, and takes far longer.
+local function isOutOfView(viewer, x, y, z)
+	if not viewer.x or y > grid.height + grid.ceiling then
+		return false
+	end
+	local dx, dz, reach = viewer.x - x, viewer.z - z, viewer.sees + MOVED
+	if not viewer.flies and dx * dx + dz * dz > reach * reach then
+		return true
+	end
+	for n = 1, closeCount do
+		if doorCrossing(closeDoors[n].wall, x, z, dx, dz) then
+			return true
+		end
+	end
+	return false
+end
+
 -- Whether any unit of an ally team sees a unit with no wall between them.
 local function seenByAny(ally, unit, x, y, z)
 	for id, viewer in pairs(units) do
-		if viewer.ally == ally then
+		if viewer.ally == ally and not (closeCount > 0 and isOutOfView(viewer, x, y, z)) then
 			local vx, vy, vz = viewerPlace(id, viewer)
 			local reach = reachOf(viewer, unit)
 			if
@@ -657,6 +765,7 @@ end
 -- The gadget only takes sight away. When a team has a free line to a unit, the engine
 -- decides, because it knows about cloaks and sonar.
 local function hideOrShow(unitID, unit)
+	local x, y, z = viewerPlace(unitID, unit)
 	-- A game may hide what a transport carries in the same way.
 	if Spring.GetUnitTransporter(unitID) then
 		unit.carried = true
@@ -668,13 +777,16 @@ local function hideOrShow(unitID, unit)
 			show(unitID, unit, ally)
 		end
 	end
-	local x, y, z = placeOf(unitID)
+	closeCount = 0
+	if parts.doors and not unit.flies then
+		findCloseDoors(x, z)
+	end
 	for _, ally in ipairs(allyTeams) do
 		if ally ~= unit.ally then
 			if
 				parts.hide
 				and not Spring.GetGlobalLos(ally)
-				and seenOverWall(ally, unit, x, y, z)
+				and (seenOverWall(ally, unit, x, y, z) or closeCount > 0 and seenThroughDoor(ally, x, z))
 				and not seenByAny(ally, unit, x, y, z)
 			then
 				unit.hidden = unit.hidden or {}
@@ -1071,6 +1183,7 @@ local function sweepUnit(unitID)
 	-- What is still being built sees nothing.
 	local built = not Spring.GetUnitIsBeingBuilt(unitID)
 	unit.sees = built and Spring.GetUnitSensorRadius(unitID, "los") or 0
+	furthest = max(furthest, unit.sees)
 	unit.seesAir = built and Spring.GetUnitSensorRadius(unitID, "airLos") or 0
 	if parts.eyes then
 		lowerEye(unitID, unit)
@@ -1148,6 +1261,7 @@ local walls = {
 local function useGrid(data)
 	grid = newGrid(data)
 	walls.grid = grid
+	findShutDoors()
 end
 
 -- "door", id, state: says that a door is now open, shut, a barrier or broken. It
@@ -1163,6 +1277,7 @@ function asks.door(id, state)
 		return false
 	end
 	door.state = state
+	findShutDoors()
 	answers = {}
 	return true
 end
@@ -1261,4 +1376,6 @@ gadget.internals = {
 	inSight = inSight,
 	hurts = hurts,
 	arc = arc,
+	findCloseDoors = findCloseDoors,
+	isOutOfView = isOutOfView,
 }

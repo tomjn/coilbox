@@ -25,6 +25,8 @@ mod install3do;
 mod keybinds;
 mod launchers;
 mod metrics;
+#[cfg(all(test, unix))]
+mod mission_doors;
 mod model;
 mod path_validity;
 mod paths;

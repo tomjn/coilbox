@@ -257,6 +257,8 @@ panel("hull", 384, 256, M.hull, (c) => {
   }
 });
 tiled("armour", 128, 64, M.face, (c) => {
+  c.f.upright = true;
+  c.f.outside = true;
   for (const y of [0, 22, 44, 64]) c.groove(-2, y, 130, y, 0.9, 0.9);
   for (const [x, y] of [
     [34, 11],

@@ -39,8 +39,7 @@ const HASHES = readFileSync(join(__dirname, "fixtures/hashes.txt"), "utf8")
   .trim()
   .split(/\r?\n/);
 const PACKS = join(__dirname, "../../../src-tauri/legoparts/packs");
-/** The styles whose pictures in the repository are the finished ones. */
-const SHIPPED: readonly StyleName[] = [];
+const SHIPPED: readonly StyleName[] = STYLE_NAMES;
 const MILITARY = styleOf("military");
 
 const drawn = new Map<string, Field>();

@@ -82,6 +82,16 @@ vi.mock("@/content/pages/components/UnitPicker", () => ({
 vi.mock("../../campaign/campaigns", () => ({
   useCampaigns: () => ({ campaigns: [] }),
 }));
+const { useMapRooms } = vi.hoisted(() => ({
+  useMapRooms: vi.fn(
+    (): { rooms: unknown; reading: boolean; failed: boolean } => ({
+      rooms: null,
+      reading: false,
+      failed: false,
+    }),
+  ),
+}));
+vi.mock("./components/useMapRooms", () => ({ useMapRooms }));
 vi.mock("./components/useScenarioMapExtent", () => ({
   useScenarioMapExtent: () => undefined,
 }));
@@ -886,5 +896,28 @@ describe("the name and description", () => {
     fireEvent.click(screen.getByText("Other"));
 
     expect(nameBox().value).toBe("Beachhead");
+  });
+});
+
+/** Issue #7510. A door is a step of the document like any other. */
+describe("the doors of the map", () => {
+  it("come back with undo, and go again with redo", () => {
+    const door = { id: "d1", state: "open", x1: 0, z1: 0, x2: 96, z2: 0 };
+    useMapRooms.mockReturnValue({
+      rooms: { deformable: true, across: 0, down: 0, rows: [], doors: [door] },
+      ...{ reading: false, failed: false },
+    });
+    const doors = [{ id: "gate", door: "d1", starts: "shut" as const }];
+    edit({ ...local, scenario: { ...local.scenario, doors } });
+    fireEvent.click(screen.getByRole("button", { name: /Doors/ }));
+    const row = () => screen.queryByRole("textbox", { name: "Name of gate" });
+    expect(row()).not.toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove gate" }));
+    expect(row()).toBeNull();
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    expect(row()).not.toBeNull();
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true, shiftKey: true });
+    expect(row()).toBeNull();
   });
 });

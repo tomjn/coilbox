@@ -16,7 +16,7 @@ import type {
 import { hasOwnSky } from "./coilboxSky";
 import { canShow, seaPaint } from "./engineSea";
 import type { GroundDetail } from "./groundDetail";
-import { lookSky } from "./lookSkies";
+import { lookSky, styleSkyOf } from "./lookSkies";
 import type { MapDoc, PlacedTile } from "./mapDoc";
 import {
   COLOUR_DEFAULTS,
@@ -150,7 +150,8 @@ export interface LookPatch {
  * Without `ground`, the light on the ground and what is drawn over it are left as they are.
  *
  * One of coilbox's own Looks has fields of its own. It sets the light on the ground and nothing
- * that is drawn over it, either way.
+ * that is drawn over it, either way. The light of a style of rooms leaves the water and a picture
+ * of the sky as well.
  */
 export function lookPatch(
   { planet, water }: LookSettings,
@@ -161,6 +162,8 @@ export function lookPatch(
     kind: "text",
     raw: null,
   });
+  const style = styleSkyOf(planet);
+  if (style) return { fields: { ...style }, other: [] };
   const own = lookSky(planet);
   if (own)
     return {
@@ -223,6 +226,22 @@ const WAVES = ["water", "reflectionDistortion"];
  *  where it leaves what the file has. */
 export const skyBoxIn = (draft: MapinfoDraft) =>
   draft.other.find(({ path }) => settingId(path) === settingId(SKY_BOX))?.raw;
+
+/** The picture of the sky that the map has, in the form or in the file under it. */
+export function skyBoxOf({ draft, file }: PageInfo): string | null {
+  const typed = skyBoxIn(draft);
+  const has = typed === undefined ? rawIn(file, SKY_BOX) : typed;
+  return has === null ? null : String(has);
+}
+
+/** `draft` that takes the picture of the sky out of the file, unless it names one itself. */
+export const withoutSky = (draft: MapinfoDraft): MapinfoDraft =>
+  skyBoxIn(draft) === undefined
+    ? {
+        ...draft,
+        other: [...draft.other, { path: SKY_BOX, kind: "text", raw: null }],
+      }
+    : draft;
 
 /** `draft` for a map that has just got coilbox's own picture of its sky. A look leaves a row
  *  that takes out the picture of the last one, and the next write would take out this one. */
