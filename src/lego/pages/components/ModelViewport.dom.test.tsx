@@ -16,13 +16,27 @@
  */
 
 import * as THREE from "three";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { unitObject } from "../../candidatePictures";
+import { twoLibraries } from "../../fixtures/secondLibrary";
 import { type LegoPiece, type LegoProject, newProject } from "../../model";
 import type { LegoPartInfo, LoadedPack } from "../../pack";
+import { setShapeLists } from "../../pack";
 import type { RawGeometry } from "../../rawGeometry";
 import type { ScriptOutput, ScriptTimeline } from "../../scriptPlayback";
-import { getShapeGeometry } from "../../shapes";
+import {
+  getShapeGeometry,
+  setShapeRoundPanels,
+  setShapeSwatches,
+} from "../../shapes";
 import { applyTimelineFrame } from "./animationPlayback";
 import { buildEffectsLayer, type EffectsLayer } from "./effectsLayer";
 import {
@@ -31,6 +45,7 @@ import {
   placeEffects,
 } from "./effectsPlayback";
 import { type SceneGraph, type SceneState, syncScene } from "./sceneState";
+import { buildModule } from "./TileGrid";
 
 // The textures a lifted piece's material was made from, and how many were
 // freed. Made without loading anything, since there is no store to load from.
@@ -1334,4 +1349,63 @@ describe("standInFor", () => {
     expect(hidden.attachPieces).toBe(standIn.attachPieces);
     expect(hidden.show).toBe(false);
   });
+});
+
+describe("a shape whose swatch is another library's (#7490)", () => {
+  const SHAPE = {
+    kind: "cylinder",
+    size: [1, 1, 1] as [number, number, number],
+  };
+  const [first, second] = twoLibraries().all;
+  const material = new THREE.MeshBasicMaterial();
+  /** The mesh each view draws the shape with, given the swatch. */
+  const drawnBy: Record<string, (swatch: string) => THREE.BufferGeometry> = {
+    "the 3D view": (swatch) => {
+      const at = graph();
+      syncScene(at, second, null, project(shapePiece(swatch)));
+      return meshIn(at.root);
+    },
+    "a unit's picture": (swatch) =>
+      meshIn(unitObject(project(shapePiece(swatch)), second, material)),
+    "a compound part's tile": (swatch) => {
+      const holder = buildModule(
+        project(shapePiece(swatch)),
+        second,
+        null,
+        material,
+        1,
+      );
+      if (!holder) throw new Error("no tile");
+      return meshIn(holder.group);
+    },
+  };
+  function shapePiece(swatch: string): LegoPiece {
+    return { ...piece("s", "base"), shape: { ...SHAPE, swatch } };
+  }
+  function meshIn(root: THREE.Object3D): THREE.BufferGeometry {
+    let found: THREE.BufferGeometry | undefined;
+    root.traverse((object) => {
+      if (object instanceof THREE.Mesh) found ??= object.geometry;
+    });
+    if (!found) throw new Error("nothing drawn");
+    return found;
+  }
+
+  beforeAll(() => setShapeLists(twoLibraries()));
+  afterAll(() => {
+    setShapeSwatches([]);
+    setShapeRoundPanels([]);
+  });
+
+  it.each(Object.keys(drawnBy))(
+    "is drawn with its own library's in %s",
+    (view) => {
+      const theirs = first.manifest.swatches?.[0]?.id ?? "";
+      const own = second.manifest.swatches?.[0]?.id ?? "";
+      const uvs = (swatch: string) =>
+        Array.from(drawnBy[view](swatch).getAttribute("uv").array);
+      expect(theirs).not.toBe("");
+      expect(uvs(theirs)).toEqual(uvs(own));
+    },
+  );
 });

@@ -283,6 +283,9 @@ describe("NewUnitPopover", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: /New unit/ }));
     expect(onChoose).not.toHaveBeenCalled();
+    expect(screen.getByRole("combobox", { name: "Library" }).textContent).toBe(
+      "Lego blocks",
+    );
     expect(screen.queryByText("Describe it instead")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Blank/ }));
     expect(onChoose).toHaveBeenCalledExactlyOnceWith(null);

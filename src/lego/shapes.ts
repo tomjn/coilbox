@@ -78,8 +78,8 @@ export function setShapeSwatches(list: readonly ShapeSwatch[]): void {
 }
 
 /**
- * Use these round panels from now on. The pack loader calls this with the
- * swatches. A change throws away every mesh made with the old ones.
+ * Use these round panels from now on. The pack loader calls this when it
+ * sets the swatches. A change throws away every mesh made with the old ones.
  */
 export function setShapeRoundPanels(list: readonly ShapeRoundPanel[]): void {
   if (JSON.stringify(list) === JSON.stringify(roundPanels)) return;
@@ -101,8 +101,30 @@ export function shapeSwatches(): readonly ShapeSwatch[] {
   return swatches;
 }
 
-/** The swatch a shape samples: its own by id, else the first, else none. */
+/** The swatch of a shape in a library that has none. No document holds it. */
+const NO_SWATCH = "";
+
+/**
+ * A piece's shape as a unit built from `pack` draws it. One with no swatch, or
+ * with one its library does not have, takes that library's first, because the
+ * same id can be a place on another library's atlas. What the document holds
+ * stays as it is.
+ */
+export function shapeIn(
+  pack: { manifest: { swatches?: readonly ShapeSwatch[] } },
+  shape: LegoShape,
+): LegoShape {
+  const own = pack.manifest.swatches;
+  if (!own || own.some((swatch) => swatch.id === shape.swatch)) return shape;
+  return { ...shape, swatch: own[0]?.id ?? NO_SWATCH };
+}
+
+/**
+ * The swatch a shape samples: its own by id, else the first, else none. Goes
+ * over every library, so a unit's shape goes through `shapeIn` first.
+ */
 export function swatchOf(shape: LegoShape): ShapeSwatch | null {
+  if (shape.swatch === NO_SWATCH) return null;
   return (
     swatches.find((swatch) => swatch.id === shape.swatch) ?? swatches[0] ?? null
   );

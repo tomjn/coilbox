@@ -10,12 +10,7 @@ import { ErrorBanner } from "@/content/pages/components/states";
 import { changeCompound } from "../changeCompound";
 import { useInventoryView } from "../inventory";
 import { withLabels } from "../moduleFilter";
-import {
-  type LegoLibraries,
-  libraryName,
-  libraryOf,
-  loadLibraries,
-} from "../pack";
+import { type LegoLibraries, libraryName, loadLibraries } from "../pack";
 import { deleteCompound, saveCompound, useModules } from "../projects";
 import { useModuleFiles } from "../useModuleFiles";
 import { useSharedModuleImport, useShareModule } from "../useModuleShare";
@@ -65,12 +60,16 @@ export default function PartsPage() {
 
   const [libraryId, setLibraryId] = useSetting("lego.parts.library", "");
   const libraries = status.state === "ready" ? status.libraries : null;
-  const pack = libraries ? libraryOf(libraries, libraryId) : null;
+  // The one chosen last can have gone since, and then the first shows.
+  const pack =
+    libraries?.all.find(({ manifest }) => manifest.id === libraryId) ??
+    libraries?.all[0] ??
+    null;
   // The built in modules first, then the user's own.
   const compounds = useModules(pack);
-  const moduleFiles = useModuleFiles(compounds);
+  const moduleFiles = useModuleFiles(pack, compounds);
   const shareModule = useShareModule();
-  useSharedModuleImport(status.state !== "loading", compounds);
+  useSharedModuleImport(pack, status.state !== "loading", compounds);
   const view = useInventoryView(pack, compounds);
   // The whole page scrolls as one, parts then modules (#4468), so the grids
   // scroll with this rather than in boxes of their own.

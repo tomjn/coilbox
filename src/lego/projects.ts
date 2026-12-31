@@ -241,6 +241,20 @@ export async function saveCompound(
   return stamped;
 }
 
+/**
+ * Every saved compound part, read from the disk now, for a check that one about
+ * to be saved as `id` writes over nothing. The shared list will not do: it is
+ * empty until the first read of the session has ended. Throws when it cannot
+ * tell, because a file under that id, or the whole folder, could not be read.
+ */
+export async function savedCompounds(id: string): Promise<LegoProject[]> {
+  const { compounds, unread } = await refreshProjects();
+  if (unread.includes("compounds") || unread.includes(`compounds/${id}.json`)) {
+    throw new Error(t`The saved compound parts could not be read.`);
+  }
+  return compounds;
+}
+
 export async function deleteCompound(id: string): Promise<void> {
   if (isBuiltInModule({ id })) {
     throw new Error(t`A built in compound part cannot be deleted.`);

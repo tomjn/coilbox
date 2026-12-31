@@ -275,6 +275,7 @@ fn made(materials: GroundMaterials) -> Made {
         patches: None,
         materials: Some(materials),
         look: None,
+        rooms: None,
     }
 }
 

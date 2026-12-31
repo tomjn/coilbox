@@ -88,6 +88,7 @@ fn made(folder: &Path, patches: Option<Placed>) -> Made {
         patches,
         materials: None,
         look: None,
+        rooms: None,
     }
 }
 

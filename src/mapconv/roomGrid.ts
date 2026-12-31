@@ -109,7 +109,7 @@ const LAYS = new Map([
 ]);
 
 /** What a shape lays, or undefined for one that lays nothing. */
-const laidBy = (shape: RoomShape) =>
+export const laidBy = (shape: RoomShape) =>
   isRoom(shape) || isHall(shape) ? LAYS.get(shape.is) : undefined;
 
 export function isInside(polygon: readonly MapPoint[], { x, z }: MapPoint) {

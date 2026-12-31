@@ -32,6 +32,8 @@ pub(super) struct Redraw<'a> {
     pub again: Range<usize>,
     /// Whether it is wanted what the author's ground was like.
     pub prints: bool,
+    /// Whether a layer makes holes in the ground.
+    pub alpha: bool,
 }
 
 /// Opens a PNG that can be read a row at a time as the ground has it, in 3 or 4 bytes a pixel.
@@ -103,6 +105,9 @@ impl Redraw<'_> {
             // Where all of the author's picture is clear the ground has no alpha.
             if own == channels {
                 held.extend_from_slice(read);
+            } else if own < channels {
+                let pixels = read.as_chunks::<3>().0.iter();
+                held.extend(pixels.flat_map(|&[r, g, b]| [r, g, b, 255]));
             } else {
                 held.extend(read.chunks_exact(own).flat_map(|pixel| &pixel[..channels]));
             }
@@ -140,7 +145,15 @@ impl Redraw<'_> {
             return Ok(None);
         };
         let channels = old.info().color_type.samples();
-        if author.info().color_type.samples() < channels {
+        let own = author.info().color_type.samples();
+        let fits = if self.alpha {
+            // An author's picture that is clear everywhere is read as solid, and by the row
+            // it cannot be told that it is one.
+            channels == 4 && own == 3
+        } else {
+            own >= channels
+        };
+        if !fits {
             return Ok(None);
         }
         let (width, height) = (self.size.0 as usize, self.size.1 as usize);

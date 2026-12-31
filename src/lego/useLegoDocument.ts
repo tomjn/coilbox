@@ -22,6 +22,7 @@ import {
 import { withConnections } from "./connectors";
 import { emptyDocument, primarySelection, reduceDocument } from "./document";
 import { pruneInstanceSettings } from "./instanceSettings";
+import { rebuiltFrom } from "./libraries";
 import { liftedModuleRefusal } from "./liftPiece";
 import { claimForLoadout } from "./loadouts";
 import type { LegoProject } from "./model";
@@ -48,6 +49,13 @@ const FIRST_THUMBNAIL_WAIT = 20_000;
 /** How often it asks, while it waits. */
 const FIRST_THUMBNAIL_POLL = 250;
 
+/** `alone` makes the edit an undo step of its own, as a loadout switch is.
+ *  `pack` is the library it leaves the unit built from, when it changes that. */
+interface EditOptions {
+  alone?: boolean;
+  pack?: LoadedPack;
+}
+
 export interface LegoDocumentSession {
   /** Still reading the stored units, so nothing can be said about this one. */
   loading: boolean;
@@ -64,10 +72,9 @@ export interface LegoDocumentSession {
   select: (id: string | null) => void;
   /** Adds a piece to the selection, or takes it out again. */
   toggleSelect: (id: string) => void;
-  /** `alone` makes the edit an undo step of its own, as a loadout switch is. */
   edit: (
     change: (project: LegoProject) => LegoProject,
-    options?: { alone?: boolean },
+    options?: EditOptions,
   ) => void;
   /**
    * Fills in what the document can work out for itself (#4354). Unlike `edit`
@@ -87,11 +94,14 @@ export interface LegoDocumentSession {
   /** Replaces the selection with a whole set at once. */
   selectMany: (ids: string[]) => void;
   /** Puts a cutting under `parentId`, answering with its new root pieces and
-   *  the presets it carried that the unit could not take yet. */
+   *  the presets it carried that the unit could not take yet. With `library` a
+   *  unit that has nothing of its own library yet is built from that one, in the
+   *  same edit. */
   insert: (
     cutting: LegoProject,
     parentId: string,
     asModule?: boolean,
+    library?: LoadedPack,
   ) => { rootPieceIds: string[]; held: HeldPreset[] };
   /** Copies each piece and its subtree alongside itself, in one edit, and
    *  answers the copies so the selection can move onto them. */
@@ -142,7 +152,7 @@ export function useLegoDocument(
   const edit = useCallback(
     (
       change: (project: LegoProject) => LegoProject,
-      options: { alone?: boolean } = {},
+      options: EditOptions = {},
     ) => {
       // Joins are resolved inside the edit, so the pieces an edit moves through
       // their joins land in the same document and undo with it.
@@ -151,7 +161,7 @@ export function useLegoDocument(
         change: (project) =>
           // A removed instance takes its animation settings with it (#4315).
           pruneInstanceSettings(
-            withConnections(change, packRef.current)(project),
+            withConnections(change, options.pack ?? packRef.current)(project),
           ),
         at: Date.now(),
         alone: options.alone,
@@ -285,17 +295,18 @@ export function useLegoDocument(
     cutting: LegoProject,
     parentId: string,
     asModule = false,
+    library?: LoadedPack,
   ): { rootPieceIds: string[]; held: HeldPreset[] } {
     if (!project || liftedModuleRefusal(project, cutting))
       return { rootPieceIds: [], held: [] };
     const ids = repeatableIds();
     const put = (into: LegoProject) =>
       insertModule(
-        into,
+        library ? rebuiltFrom(library, into) : into,
         cutting,
         parentId,
         ids(),
-        packRef.current,
+        library ?? packRef.current,
         undefined,
         asModule,
       );
@@ -306,8 +317,9 @@ export function useLegoDocument(
     //
     // Worked out again inside the edit, because one made a moment ago, such as
     // a split a paste waited for, is not in `project` until the page draws it.
-    edit((current) =>
-      claimForLoadout(put(current).project, inserted.rootPieceIds),
+    edit(
+      (current) => claimForLoadout(put(current).project, inserted.rootPieceIds),
+      { pack: library },
     );
     const said = describePresets(inserted.presets);
     if (said)

@@ -142,6 +142,10 @@ msgid "\"{folder}\" calls itself \"{id}\", which is the base pack's own id."
 msgstr ""
 
 #: src/lego/pack.ts
+msgid "\"{folder}\" calls itself \"{id}\", which is the id of a pack for another library."
+msgstr ""
+
+#: src/lego/pack.ts
 msgid "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{baseId}\"."
 msgstr ""
 
@@ -26822,6 +26826,10 @@ msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr ""
 
 #: src/lego/libraries.ts
+msgid "It is made of parts from {library}, so it is in the list of that library."
+msgstr ""
+
+#: src/lego/libraries.ts
 msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
 msgstr ""
 
@@ -28264,10 +28272,15 @@ msgstr ""
 msgid "Level wall"
 msgstr ""
 
+#: src/lego/pages/components/LibraryPicker.tsx
+msgid "library"
+msgstr ""
+
 #: src/content/index.ts
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/LibraryPicker.tsx
 #: src/lego/pages/components/NewUnitPopover.tsx
 #: src/lego/pages/PartsPage.tsx
 msgid "Library"
@@ -49960,6 +49973,10 @@ msgstr ""
 msgid "The same seed and rules against this game always produce the same mod."
 msgstr ""
 
+#: src/lego/projects.ts
+msgid "The saved compound parts could not be read."
+msgstr ""
+
 #: src/lego/pages/components/WriteSkeletons.tsx
 msgid "The saved units could not be read: {loadMessage}"
 msgstr ""
@@ -50331,6 +50348,10 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The texture has not been read yet, so the metal map cannot be drawn."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The texture has not been read yet, so the rooms cannot be laid."
 msgstr ""
 
 #: src/lego/sandboxReload.ts

@@ -115,7 +115,12 @@ import { importScript, importSummary } from "../importScript";
 import { inferRoles, type RoleFindings } from "../inferRoles";
 import { useInventoryView } from "../inventory";
 import { withLimits } from "../jointLimits";
-import { libraryRefusal } from "../libraries";
+import {
+  drawsFromLibrary,
+  libraryRefusal,
+  piecesMissingParts,
+  rebuiltFrom,
+} from "../libraries";
 import {
   addMeshes,
   clearUnusedMeshes,
@@ -303,6 +308,7 @@ import { ImportDrawer } from "./components/ImportDrawer";
 import { InventoryGrids } from "./components/Inventory";
 import { JoinedTo } from "./components/JoinedTo";
 import { JointLimitFields } from "./components/JointLimitFields";
+import { LibraryPicker } from "./components/LibraryPicker";
 import { LoadoutPicker } from "./components/LoadoutPicker";
 import { PieceSize } from "./components/MeasureReadout";
 import { ModelViewport } from "./components/ModelViewport";
@@ -503,7 +509,7 @@ function Builder({ id }: { id: string | undefined }) {
   );
   // The built in modules first, then the user's own.
   const compounds = useModules(pack);
-  const moduleFiles = useModuleFiles(compounds);
+  const moduleFiles = useModuleFiles(pack, compounds);
   const moduleNames = useMemo(
     () => new Map(compounds.map((module) => [module.id, module.name])),
     [compounds],
@@ -1602,10 +1608,12 @@ function Builder({ id }: { id: string | undefined }) {
   function refuseModule(
     module: LegoProject,
     title = t`Add compound part`,
+    library = pack,
   ): boolean {
     const refused =
-      draft && pack
-        ? (liftedModuleRefusal(draft, module) ?? libraryRefusal(pack, module))
+      draft && library
+        ? (liftedModuleRefusal(draft, module) ??
+          libraryRefusal(library, module))
         : null;
     if (refused) void notify({ title, body: refused, level: "warning" });
     return refused !== null;
@@ -1771,6 +1779,13 @@ function Builder({ id }: { id: string | undefined }) {
       const { atlas: _dropped, ...rest } = project;
       return atlas ? { ...rest, atlas } : rest;
     });
+  }
+
+  /** For a unit with nothing of its library yet, which `LibraryPicker` offers. */
+  function setLibrary(id: string) {
+    void loadPackFor({ packId: id }).then((library) =>
+      edit((project) => rebuiltFrom(library, project), { pack: library }),
+    );
   }
 
   // An ordinary edit, so undo takes it back. `UnitGamePicker` has already
@@ -2188,7 +2203,12 @@ function Builder({ id }: { id: string | undefined }) {
     // Pasting is the other way pieces lifted from a game get into a unit, so it
     // meets the same refusals as adding the module from the inventory.
     const pasted = pastedForUnit(result.piece, draft.id);
-    if (refuseModule(pasted, t`Couldn't paste`)) return;
+    // The first piece decides the library of a unit that has none of it yet.
+    const library =
+      !drawsFromLibrary(draft) && libraryRefusal(pack, pasted)
+        ? await loadPackFor(pasted)
+        : undefined;
+    if (refuseModule(pasted, t`Couldn't paste`, library ?? pack)) return;
     try {
       const raw = await pasteIntoUnit(
         draft.id,
@@ -2204,8 +2224,11 @@ function Builder({ id }: { id: string | undefined }) {
       });
       return;
     }
-    if (result.piece.missingParts.length > 0) {
-      const count = result.piece.missingParts.length;
+    const missing = library
+      ? piecesMissingParts(pasted, new Set(library.byId.keys()))
+      : result.piece.missingParts;
+    if (missing.length > 0) {
+      const count = missing.length;
       void notify({
         title: plural(count, {
           one: "Pasted, but # piece isn't in this pack and won't show geometry until reassigned.",
@@ -2223,6 +2246,8 @@ function Builder({ id }: { id: string | undefined }) {
     const inserted = now.insert(
       pasted,
       now.selectedId ?? now.project.rootPieceId,
+      false,
+      library,
     );
     if (inserted.rootPieceIds.length === 0) return;
     now.selectMany(inserted.rootPieceIds);
@@ -2944,6 +2969,13 @@ function Builder({ id }: { id: string | undefined }) {
                           </p>
                           {/* An imported unit's two textures are in the
                               Texture tab. */}
+                          {imported ? null : (
+                            <LibraryPicker
+                              project={draft}
+                              pack={pack}
+                              onChange={setLibrary}
+                            />
+                          )}
                           {imported ? null : (
                             <AtlasPicker
                               project={draft}

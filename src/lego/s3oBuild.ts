@@ -26,7 +26,7 @@ import {
 import type { LoadedPack } from "./pack";
 import { quaternionFromEuler } from "./portableRotation";
 import { pieceMesh, type RawGeometry } from "./rawGeometry";
-import { isKnownShapeKind, shapeMesh } from "./shapes";
+import { isKnownShapeKind, shapeIn, shapeMesh } from "./shapes";
 import type { SheetUv } from "./textureSheet";
 
 /** x, y, z, nx, ny, nz, u, v, the s3o vertex record the pack also uses. */
@@ -699,7 +699,7 @@ function geometrySource(
     return { ...mesh, vertices: raw.vertices, indices: raw.indices };
   }
   if (piece.shape) {
-    const shape = shapeMesh(piece.shape);
+    const shape = shapeMesh(shapeIn(pack, piece.shape));
     return shape ? { ...shape, vFirst: 0, iFirst: 0 } : null;
   }
   const part = piece.partId ? pack.byId.get(piece.partId) : undefined;

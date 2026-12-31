@@ -176,6 +176,11 @@ msgstr "\"{folder}\" は自身を \"{id}\" と名乗っていますが、これ�
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" calls itself \"{id}\", which is the id of a pack for another library."
+msgstr "\"{folder}\" の ID は \"{id}\" ですが、これは別のライブラリのパックの ID です。"
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{baseId}\"."
 msgstr "\"{folder}\" は \"{extended}\" を拡張していますが、インストール済みのベースパックは \"{baseId}\" です。"
 
@@ -33038,6 +33043,11 @@ msgstr "ロックされているため、移動しませんでした。ロック
 
 #: src/lego/libraries.ts
 #, fuzzy
+msgid "It is made of parts from {library}, so it is in the list of that library."
+msgstr "{library} のパーツで作られているため、そのライブラリの一覧にあります。"
+
+#: src/lego/libraries.ts
+#, fuzzy
 msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
 msgstr "{theirs} のパーツで作られていますが、このユニットは {ours} で作られています。1 つのユニットで使えるパーツは 1 つのライブラリのものだけです。"
 
@@ -34817,10 +34827,16 @@ msgstr "端を平らにする"
 msgid "Level wall"
 msgstr "平らな壁"
 
+#: src/lego/pages/components/LibraryPicker.tsx
+#, fuzzy
+msgid "library"
+msgstr "ライブラリ"
+
 #: src/content/index.ts
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/LibraryPicker.tsx
 #: src/lego/pages/components/NewUnitPopover.tsx
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -61559,6 +61575,11 @@ msgstr "同じシードとオプションからは、常に同じウォーパス
 msgid "The same seed and rules against this game always produce the same mod."
 msgstr "このゲームに対して同じシードとルールを使うと、常に同じ MOD ができます。"
 
+#: src/lego/projects.ts
+#, fuzzy
+msgid "The saved compound parts could not be read."
+msgstr "保存した複合パーツを読み込めませんでした。"
+
 #: src/lego/pages/components/WriteSkeletons.tsx
 #, fuzzy
 msgid "The saved units could not be read: {loadMessage}"
@@ -62021,6 +62042,11 @@ msgstr "テクスチャのファイルが変更されました。"
 #, fuzzy
 msgid "The texture has not been read yet, so the metal map cannot be drawn."
 msgstr "テクスチャがまだ読み込まれていないため、メタルマップを描画できません。"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The texture has not been read yet, so the rooms cannot be laid."
+msgstr "テクスチャがまだ読み込まれていないため、部屋を配置できません。"
 
 #: src/lego/sandboxReload.ts
 #, fuzzy

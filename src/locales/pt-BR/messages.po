@@ -176,6 +176,11 @@ msgstr "“{folder}” se chama “{id}”, que é o próprio id do pacote base.
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" calls itself \"{id}\", which is the id of a pack for another library."
+msgstr "“{folder}” se chama “{id}”, que é o id de um pacote de outra biblioteca."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{baseId}\"."
 msgstr "“{folder}” estende “{extended}”, e o pacote base instalado é “{baseId}”."
 
@@ -33038,6 +33043,11 @@ msgstr "Ela está trancada, então você não foi movido. Você entra se ela for
 
 #: src/lego/libraries.ts
 #, fuzzy
+msgid "It is made of parts from {library}, so it is in the list of that library."
+msgstr "É feito de peças de {library}, então está na lista dessa biblioteca."
+
+#: src/lego/libraries.ts
+#, fuzzy
 msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
 msgstr "É feito de peças de {theirs}, e esta unidade é construída com {ours}. Uma unidade usa peças de uma só biblioteca."
 
@@ -34817,10 +34827,16 @@ msgstr "Nivelar as bordas"
 msgid "Level wall"
 msgstr "Nivelar muro"
 
+#: src/lego/pages/components/LibraryPicker.tsx
+#, fuzzy
+msgid "library"
+msgstr "biblioteca"
+
 #: src/content/index.ts
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/LibraryPicker.tsx
 #: src/lego/pages/components/NewUnitPopover.tsx
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -61559,6 +61575,11 @@ msgstr "A mesma semente e as mesmas opções sempre criam a mesma Trilha de guer
 msgid "The same seed and rules against this game always produce the same mod."
 msgstr "A mesma semente e as mesmas regras para este jogo sempre produzem o mesmo mod."
 
+#: src/lego/projects.ts
+#, fuzzy
+msgid "The saved compound parts could not be read."
+msgstr "Não foi possível ler as peças compostas salvas."
+
 #: src/lego/pages/components/WriteSkeletons.tsx
 #, fuzzy
 msgid "The saved units could not be read: {loadMessage}"
@@ -62021,6 +62042,11 @@ msgstr "O arquivo de textura mudou."
 #, fuzzy
 msgid "The texture has not been read yet, so the metal map cannot be drawn."
 msgstr "A textura ainda não foi lida, então não é possível desenhar o mapa de metal."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The texture has not been read yet, so the rooms cannot be laid."
+msgstr "A textura ainda não foi lida, então não é possível colocar as salas."
 
 #: src/lego/sandboxReload.ts
 #, fuzzy
