@@ -474,10 +474,13 @@ export function useCompileFeatures({
   // The document's features replace the files' once it has any: they are the
   // ones compile writes, and keeping both would draw a taken feature twice and
   // leave one behind when it is moved.
-  const placed = useMemo(
-    () => (ownsFeatures ? fromDoc : (current?.spots ?? NO_FEATURES)),
-    [current, fromDoc, ownsFeatures],
-  );
+  // The list that coilbox wrote has the pieces of the rooms as they were at the last compile, and
+  // the page has them as they are now.
+  const placed = useMemo(() => {
+    if (ownsFeatures) return fromDoc;
+    const spots = current?.spots ?? NO_FEATURES;
+    return hasRooms ? spots.filter(({ type }) => !pieceOfFeature(type)) : spots;
+  }, [current, fromDoc, ownsFeatures, hasRooms]);
   const wanted = on && placed.length > 0;
   const needGame = wanted || picking || pointsWanted;
   const fromPoints = useMemo(

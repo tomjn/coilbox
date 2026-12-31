@@ -210,6 +210,18 @@ describe("readTypes", () => {
     await waitFor(() => expect(m.pieces).toBeUndefined());
   });
 
+  it("leaves out the walls that the last compile wrote on a map with rooms", async () => {
+    m.read.mockResolvedValue({
+      features: [spot("cbi_console"), spot("tree")],
+      errors: [],
+    });
+    const rooms = run(false, [], false, true);
+    await waitFor(() => expect(rooms.result.current.placed).toHaveLength(1));
+    expect(rooms.result.current.placed[0].type).toBe("tree");
+    const bare = run(false);
+    await waitFor(() => expect(bare.result.current.placed).toHaveLength(2));
+  });
+
   it("reads the chosen game and the map with the layer off, the map's own first", async () => {
     m.settings = { "mapconv.featureGame": "Beta" };
     m.read.mockResolvedValue({ features: [], errors: [] });
