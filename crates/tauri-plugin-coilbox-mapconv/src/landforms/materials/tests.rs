@@ -128,6 +128,7 @@ fn a_path_that_leaves_the_ground_writes_the_picture_and_needs_no_heights() {
         patches: Some(over),
         materials: None,
         look: None,
+        rooms: None,
     };
     let out = prepare(opts, made, &folder, &Cancel::default()).unwrap();
     assert_eq!(Path::new(&out.maintexture), folder.join(GROUND_FILE));

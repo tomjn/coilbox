@@ -157,6 +157,7 @@ vi.mock("../useCompileFeatures", () => ({
       fromFiles: m.fromFiles,
       authorsOwn: m.authorsOwn,
       types: [type("rock"), type("GeoVent"), type("treetype0")],
+      readTypes: async () => new Map(),
       typesLoading: false,
       source: null,
       custom: [],

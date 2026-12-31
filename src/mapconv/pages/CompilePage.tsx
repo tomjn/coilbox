@@ -293,6 +293,7 @@ import {
   resizedBy,
   resizeStartRows,
 } from "../resizePlaced";
+import { hasLaidRooms, placedRooms } from "../roomGround";
 import {
   copiedChanges,
   mirroredChanges as mirrorChanges,
@@ -1035,8 +1036,8 @@ export default function CompilePage() {
     split: FeatureSplit | null,
   ): Promise<string | null> {
     const opts = buildOpts();
-    const { ventMark, tiles, patches, materials, tileLook, tileFeatures } =
-      ground;
+    const { ventMark, tiles, patches, materials, tileLook } = ground;
+    const { tileFeatures, rooms } = ground;
     const paths = [
       ...SOURCE_KEYS.map((k) => opts[k]),
       ...MIP_KEYS.map((k) => opts[k]),
@@ -1081,6 +1082,7 @@ export default function CompilePage() {
         materials,
         tileLook,
         tileFeatures,
+        rooms,
         stamps,
       ]);
     } catch {
@@ -1152,6 +1154,7 @@ export default function CompilePage() {
       ventMark: ventMark && { ...ventMark, ...(paint && { paint }) },
       tileLook,
       tileFeatures: placedNames(),
+      rooms: laidRooms,
     };
   }
 
@@ -1336,6 +1339,10 @@ export default function CompilePage() {
       // Read first, so an image saved during the compile is compiled again.
       compiledFrom.current = null;
       const ground = placedGround();
+      if (hasRooms && !textureInfo)
+        throw new Error(
+          t`The texture has not been read yet, so the rooms cannot be laid.`,
+        );
       const split = await featureSplit();
       const inputs = await compileInputs(ground, split);
       // Refused before anything is written, so the spot can be put right.
@@ -1370,6 +1377,7 @@ export default function CompilePage() {
         materials: ground.materials,
         tileLook: ground.tileLook,
         tileFeatures: ground.tileFeatures,
+        rooms: ground.rooms,
         withoutVents:
           split && split.vents.length > 0
             ? {
@@ -2324,7 +2332,16 @@ export default function CompilePage() {
   const tileBlend = mapDoc.doc.tileBlend ?? DEFAULT_BLEND;
   // Both are drawn at the size of the texture.
   const hasRules = (mapDoc.doc.featureRules?.length ?? 0) > 0;
-  const sizeWanted = metalFromSpots || raised || hasRules;
+  const { rooms } = mapDoc.doc;
+  const hasRooms = hasLaidRooms(rooms);
+  const laidRooms = useMemo(
+    () =>
+      textureInfo && docFolder
+        ? placedRooms(rooms, docFolder, textureInfo)
+        : undefined,
+    [rooms, docFolder, textureInfo],
+  );
+  const sizeWanted = metalFromSpots || raised || hasRules || hasRooms;
   // Read here as well as by the texture field, which is not there while its
   // section is shut, as it is at first.
   const [unreadTexture, setUnreadTexture] = useState<string | null>(null);

@@ -193,6 +193,7 @@ fn made(folder: &Path, list: Value) -> Made {
         ),
         materials: None,
         look: None,
+        rooms: None,
     }
 }
 

@@ -207,6 +207,7 @@ impl Scene {
             serde_json::from_value(from.clone()).unwrap()
         }
         let made = Made {
+            rooms: None,
             metal_image: None,
             vent_mark: read(&self.marks),
             height_convert: Some(read(&json!({ "folder": folder }))),

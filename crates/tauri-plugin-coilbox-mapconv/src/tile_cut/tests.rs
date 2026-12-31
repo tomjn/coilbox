@@ -1007,6 +1007,7 @@ fn compile_sea(folder: &Path, tiles: &Value, patches: &Value, sea: &Value) -> Co
                        "seaFloor": sea });
     let paint = &sea_floor()["paint"];
     let made = Made {
+        rooms: None,
         materials: None,
         metal_image: None,
         vent_mark: None,

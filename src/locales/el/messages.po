@@ -62016,6 +62016,11 @@ msgstr "Το αρχείο υφής άλλαξε."
 msgid "The texture has not been read yet, so the metal map cannot be drawn."
 msgstr "Η υφή δεν έχει διαβαστεί ακόμη, οπότε ο χάρτης μετάλλου δεν μπορεί να σχεδιαστεί."
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The texture has not been read yet, so the rooms cannot be laid."
+msgstr "Η υφή δεν έχει διαβαστεί ακόμη, οπότε τα δωμάτια δεν μπορούν να τοποθετηθούν."
+
 #: src/lego/sandboxReload.ts
 #, fuzzy
 msgid "The texture is in a file the game did not start with, so relaunch to see it."

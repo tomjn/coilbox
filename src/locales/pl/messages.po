@@ -62016,6 +62016,11 @@ msgstr "Plik tekstury się zmienił."
 msgid "The texture has not been read yet, so the metal map cannot be drawn."
 msgstr "Nie odczytano jeszcze tekstury, więc nie można narysować mapy metalu."
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The texture has not been read yet, so the rooms cannot be laid."
+msgstr "Nie odczytano jeszcze tekstury, więc nie można rozmieścić pomieszczeń."
+
 #: src/lego/sandboxReload.ts
 #, fuzzy
 msgid "The texture is in a file the game did not start with, so relaunch to see it."

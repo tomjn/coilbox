@@ -136,6 +136,7 @@ fn made(folder: &Path, patches: Placed) -> Made {
         patches: Some(patches),
         materials: None,
         look: None,
+        rooms: None,
     }
 }
 
