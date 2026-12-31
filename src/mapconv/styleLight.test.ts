@@ -14,6 +14,7 @@ import {
   choseLight,
   choseSky,
   hasStyleLight,
+  roomFog,
   styleLook,
   styleOfSky,
 } from "./styleLight";
@@ -55,6 +56,23 @@ function given(
     undo: () => undoLook(form, put, before, false).form.draft,
   };
 }
+
+describe("the fog of a map with rooms", () => {
+  const CLEAR = { fogStart: 0.995, fogEnd: 1 };
+
+  it("starts out of sight where the author chose none", () => {
+    expect(roomFog(page())).toEqual(CLEAR);
+    expect(roomFog(page(PLAIN_SKY))).toEqual(CLEAR);
+    const written = { fogStart: 0.1, fogEnd: 1 } as MapinfoRead;
+    expect(roomFog(page({}, { form: written, settings: [] }))).toEqual(CLEAR);
+  });
+
+  it("is the author's where there is one", () => {
+    expect(roomFog(page({ fogStart: "0.3" }))).toEqual({});
+    const file = { form: { fogStart: 0.3 } as MapinfoRead, settings: [] };
+    expect(roomFog(page({}, file))).toEqual({});
+  });
+});
 
 describe("whether a style may light a map", () => {
   it("may on a new map, a new Blank map, and one that has the engine's own values", () => {

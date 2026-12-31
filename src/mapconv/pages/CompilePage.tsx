@@ -342,6 +342,7 @@ import {
   choseLight,
   choseSky,
   hasStyleLight,
+  roomFog,
   STYLE_NAMES,
   styleLook,
   styleOfSky,
@@ -471,6 +472,7 @@ import {
   ProjectPicturesProvider,
   useProjectPictures,
 } from "./components/projectPictures";
+import { RoomWeatherSwitch } from "./components/RoomWeatherSwitch";
 import { RampToolProvider } from "./components/rampToolContext";
 import {
   createRoomPiecesLayer,
@@ -1926,7 +1928,10 @@ export default function CompilePage() {
     setMapinfoError(null);
     try {
       // No heights: the writer reads them from the .smf the compile wrote.
-      const form = toMapinfoForm(info);
+      const form = {
+        ...toMapinfoForm(info),
+        ...(laidRooms && roomFog({ ...pageInfo, draft: info })),
+      };
       // The writer's own default is not what the spots were drawn for.
       if (folderInfo === null) form.maxMetal ??= compiled.spotsMaxMetal;
       setMapinfoResult(
@@ -3040,8 +3045,15 @@ export default function CompilePage() {
   const skyboxSrc = (isShownSky && !isLeft && skybox?.dataUrl) || null;
   // What the 3D view shows is what Compile paints the sea floor for.
   const look = useMemo(
-    () => mapLook(appearance, mapinfo, folderInfo),
-    [appearance, mapinfo, folderInfo],
+    () => ({
+      ...mapLook(appearance, mapinfo, folderInfo),
+      ...(laidRooms &&
+        roomFog({
+          ...{ draft: mapinfo, ground: undefined },
+          file: { form: folderInfo, settings: [] },
+        })),
+    }),
+    [appearance, mapinfo, folderInfo, laidRooms],
   );
   // Kept as text, so that it is another one only when something in it is.
   // Compile paints none while it does not know how deep the ground is.
@@ -5807,6 +5819,11 @@ export default function CompilePage() {
                         look={look}
                         onChange={paintSeaFloor}
                         heightsMissing={heightsMissing}
+                        disabled={running || resizing || !mapDoc.ready}
+                      />
+                      <RoomWeatherSwitch
+                        doc={mapDoc.doc}
+                        onChange={changeDoc}
                         disabled={running || resizing || !mapDoc.ready}
                       />
                       <SkyOptions

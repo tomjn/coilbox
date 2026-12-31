@@ -57,6 +57,7 @@ mod protected_ground;
 mod resize;
 mod room_ground;
 mod room_walls;
+mod room_weather;
 mod rough;
 mod sea_floor;
 mod shine;
@@ -1699,6 +1700,7 @@ fn prepare(
     shine::apply(&opts, small, over, cwd, cancel)?;
     room_ground::textures::write_glow(rooms.as_ref(), size, cwd, cancel)?;
     void_ground::note(cwd, rooms.as_ref().is_some_and(|rooms| rooms.has_holes()))?;
+    room_weather::note(cwd, rooms.as_ref())?;
     if rooms.is_none() {
         splat::forget_rooms(cwd)?;
     }
