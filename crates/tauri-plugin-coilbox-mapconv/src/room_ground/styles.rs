@@ -155,11 +155,12 @@ impl Style {
             Self::Research => 0x1f3c44,
             Self::Dim => 0x1e1e27,
         };
-        // The inlays of the military and the dim style are red in the mockup, which hides red units.
+        // In the mockup the inlays are red in the military and the dim style, bright blue in the
+        // flagship and cyan in research. Those hide red and blue units, or draw the eye off them.
         let (inlay, paint, worn) = match self {
-            Self::Flagship => ((0x1d4c9f, 0.6, 0.15), [0xefe6d0, 0xeadfc4], 0.0),
+            Self::Flagship => ((0x33415a, 0.6, 0.15), [0xefe6d0, 0xeadfc4], 0.0),
             Self::Military => ((0x585d62, 0.8, 0.3), [0xd9d6c8, 0xe2a616], 0.9),
-            Self::Research => ((0x19bcd2, 0.5, 0.2), [0xdfe5e9, 0xff8a3a], 0.0),
+            Self::Research => ((0x3b7a85, 0.5, 0.2), [0xdfe5e9, 0xff8a3a], 0.0),
             Self::Dim => ((0x272b2f, 0.8, 0.3), [0x8f8c82, 0xa07c16], 0.55),
         };
         let [light, dark, second, trim, hull] =
