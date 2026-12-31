@@ -265,6 +265,43 @@ fn raised_ground_stands_as_high_as_solid() {
     assert!(heights[66 * SAMPLES + 73].abs() < 0.01);
 }
 
+/// A mission moves the ground of a door with Lua, which has to find the same samples. The list is
+/// also read by `lua/indoor-walls/tests/doors_test.lua`.
+#[test]
+fn the_ground_of_a_door_is_the_samples_that_its_gadget_moves() {
+    #[derive(Deserialize)]
+    struct Case {
+        door: u32,
+        turn: u32,
+        leaf: [Place; 4],
+        /// The z of each row, and the x of its first and last sample.
+        rows: Vec<[usize; 3]>,
+    }
+    const CASES: &str = include_str!("../../../../shared/door-ground.json");
+    let cases: Vec<Case> = serde_json::from_str(CASES).unwrap();
+    assert_eq!(cases.len(), 12);
+    for case in cases {
+        let mut rooms = empty();
+        lay(&mut rooms, FLOOR, |_, _| true);
+        rooms.raised = vec![case.leaf];
+        let mut wanted = vec![0.0; SAMPLES * SAMPLES];
+        for [z, from, to] in case.rows {
+            let row = z / 8 * SAMPLES;
+            wanted[row + from / 8..=row + to / 8].fill(RIDGE);
+        }
+        let heights = over_floor(&rooms);
+        for (n, (found, want)) in heights.iter().zip(&wanted).enumerate() {
+            let (x, z) = (n % SAMPLES * 8, n / SAMPLES * 8);
+            assert!(
+                (found - want).abs() < 0.01,
+                "door of {} at {}: {found} at {x}, {z}",
+                case.door,
+                case.turn
+            );
+        }
+    }
+}
+
 #[test]
 fn raised_ground_with_no_area_raises_nothing() {
     let mut rooms = empty();
