@@ -13,7 +13,7 @@
 import * as THREE from "three";
 
 import { borrowRenderer, returnRenderer } from "../lib/keptRenderer";
-import { teamColourPending } from "../lib/springTexture";
+import { materialPending } from "../lib/springTexture";
 import { addStandardLights } from "./geometry";
 import type { LegoProject } from "./model";
 import { getPartGeometry, type LoadedPack } from "./pack";
@@ -25,13 +25,11 @@ import { THUMBNAIL_PIXELS, thumbnailCamera } from "./thumbnail";
 /** The kept renderers this draws on. See `../lib/keptRenderer`. */
 const PICTURES = "candidate-pictures";
 
-/** Whether the material's texture and team colour have arrived. Drawn before
+/** Whether the material's textures and team colour have arrived. Drawn before
  *  then, every part is black. */
 export function materialReady(material: THREE.MeshStandardMaterial): boolean {
   const image = material.map?.image as { width?: number } | undefined;
-  return (
-    (!material.map || Boolean(image?.width)) && !teamColourPending(material)
-  );
+  return (!material.map || Boolean(image?.width)) && !materialPending(material);
 }
 
 /**

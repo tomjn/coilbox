@@ -32,6 +32,7 @@ import { describeError } from "@/i18n/uiError";
 
 import {
   type LegoAtlas,
+  type PackFile,
   type PackPlace,
   packFileUrl,
   unitAtlas,
@@ -106,7 +107,8 @@ export interface LegoPackManifest {
   version: string;
   licence: string;
   atlas: { width: number; height: number };
-  textures: { tex1: string; tex2?: string };
+  /** `normal` is for a base pack only. Its atlas packs use the same one. */
+  textures: { tex1: string; tex2?: string; normal?: string };
   /**
    * The base pack this one adds parts to, by id. Only extension packs have it.
    * An extension pack uses its base pack's atlas rather than bringing one of
@@ -590,10 +592,62 @@ function atlasNameProblem(
   folder: string,
   installed: readonly LegoAtlas[],
 ): string | null {
-  const clash = installed.find((atlas) => atlas.tex1 === tex1);
+  const clash = atlasHolding(tex1, installed);
   if (!clash) return null;
   const owner = clash.packId;
   return t`"${folder}" ships its atlas as "${tex1}", which is what "${owner}" already calls its own. Two atlases in one game folder need different file names.`;
+}
+
+/** The atlas that has a file of this name, as any of its textures. */
+function atlasHolding(
+  name: string,
+  atlases: readonly LegoAtlas[],
+): LegoAtlas | undefined {
+  return atlases.find((atlas) =>
+    [atlas.tex1, atlas.tex2?.name, atlas.normal?.name].includes(name),
+  );
+}
+
+/**
+ * An atlas with the second texture and the normal map its pack names, and why
+ * one of them was left out. Both can be done without, so a bad name costs the
+ * pack no more than that file.
+ *
+ * `library` is the base pack's atlas when this one is an atlas pack's. Its
+ * normal map is then the one to use, because the parts are the same.
+ */
+function withOtherTextures(
+  atlas: LegoAtlas,
+  textures: { tex2?: unknown; normal?: unknown } | undefined,
+  installed: readonly LegoAtlas[],
+  library?: LegoAtlas,
+): { atlas: LegoAtlas; problems: string[] } {
+  const made = { ...atlas };
+  const problems: string[] = [];
+  const read = (key: string, name: unknown): PackFile | undefined => {
+    if (name === undefined) return undefined;
+    const pack = atlas.file.folder ?? atlas.packId;
+    if (typeof name !== "string" || !/^[^/\\]*[^/\\.][^/\\]*$/.test(name)) {
+      problems.push(
+        t`"${pack}" states a "textures.${key}" that is not a file name, so it is left out.`,
+      );
+      return undefined;
+    }
+    const clash = atlasHolding(name, [made, ...installed]);
+    if (clash) {
+      const owner = clash.packId;
+      problems.push(
+        t`"${pack}" states "${name}" as its "textures.${key}", which "${owner}" already uses for a texture, so it is left out.`,
+      );
+      return undefined;
+    }
+    return { ...atlas.file, name };
+  };
+  const tex2 = read("tex2", textures?.tex2);
+  if (tex2) made.tex2 = tex2;
+  const normal = library ? library.normal : read("normal", textures?.normal);
+  if (normal) made.normal = normal;
+  return { atlas: made, problems };
 }
 
 /** Where a pack beside the first library is. */
@@ -663,19 +717,25 @@ export function groupPacks(
   first: LegoPackManifest,
   found: readonly FoundPack[],
 ): { libraries: LibraryPacks[]; problems: string[] } {
+  const problems: string[] = [];
   const library = (
     place: PackPlace,
     manifest: LegoPackManifest,
+    installed: readonly LegoAtlas[],
   ): LibraryPacks => {
-    const { tex1 } = manifest.textures;
+    const { textures } = manifest;
+    const { tex1 } = textures;
+    const own = { tex1, packId: manifest.id, file: { name: tex1, ...place } };
+    const read = withOtherTextures(own, textures, installed);
+    problems.push(...read.problems);
     return {
       base: { place, manifest },
       extensions: [],
-      atlases: [{ tex1, packId: manifest.id, file: { name: tex1, ...place } }],
+      atlases: [read.atlas],
     };
   };
-  const libraries = [library({ folder: null }, first)];
-  const problems: string[] = [];
+  const libraries = [library({ folder: null }, first, [])];
+  const installed = () => libraries.flatMap(({ atlases }) => atlases);
   const isLibrary = ({ place, raw }: FoundPack) =>
     place.shipped === true && !("reskins" in raw) && !raw.extends;
 
@@ -683,7 +743,7 @@ export function groupPacks(
     if (!isLibrary(pack) || "reskins" in pack.raw) continue;
     const read = readBasePack(pack.raw, pack.place.folder, libraries);
     if ("problem" in read) problems.push(read.problem);
-    else libraries.push(library(pack.place, read.manifest));
+    else libraries.push(library(pack.place, read.manifest, installed()));
   }
 
   const ids = libraries.map(({ base }) => base.manifest.id);
@@ -707,11 +767,21 @@ export function groupPacks(
         home.base.manifest,
         raw,
         place,
-        libraries.flatMap(({ atlases }) => atlases),
+        installed(),
         ids,
       );
-      if ("problem" in result) problems.push(result.problem);
-      else home.atlases.push(result.atlas);
+      if ("problem" in result) {
+        problems.push(result.problem);
+        continue;
+      }
+      const read = withOtherTextures(
+        result.atlas,
+        raw.textures,
+        installed(),
+        home.atlases[0],
+      );
+      problems.push(...read.problems);
+      home.atlases.push(read.atlas);
       continue;
     }
     const home = named(raw.extends);

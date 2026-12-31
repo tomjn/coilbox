@@ -332,6 +332,16 @@ msgstr "Element \"{otherName}\" nie jest lustrzanym odbiciem elementu \"{pieceNa
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{pack}\" states \"{name}\" as its \"textures.{key}\", which \"{owner}\" already uses for a texture, so it is left out."
+msgstr "\"{pack}\" podaje \"{name}\" jako \"textures.{key}\", ale \"{owner}\" używa już tej nazwy dla tekstury, więc plik jest pomijany."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{pack}\" states a \"textures.{key}\" that is not a file name, so it is left out."
+msgstr "\"{pack}\" podaje \"textures.{key}\", które nie jest nazwą pliku, więc jest pomijane."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{packId}\" states a unit of {stated}, and the library's is {unit}, the base pack's. A unit built from several packs has one step size, so this one is ignored."
 msgstr "\"{packId}\" podaje krok {stated}, a biblioteka ma {unit}, krok paczki bazowej. Jednostka zbudowana z kilku paczek ma jeden krok, więc ten zostaje pominięty."
 

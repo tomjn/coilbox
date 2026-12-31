@@ -74,7 +74,7 @@ const BLOB_HEADER_SIZE = 32;
  * @param {{ width: number, height: number }} options.atlas
  * @param {Array<{ id: string, label: string }>} options.categories
  * @param {Array<{ id: string, label: string }>} [options.colourways] when they are not the categories
- * @param {{ tex1: string, tex2?: string }} [options.textures]
+ * @param {{ tex1: string, tex2?: string, normal?: string }} [options.textures]
  * @param {number} [options.unit]
  * @param {number} [options.shapeSize]
  * @param {object[]} [options.swatches]

@@ -71,6 +71,7 @@ const written = writePack({
   textures: {
     tex1: "indoor-military.png",
     tex2: "indoor-military-tex2.png",
+    normal: "indoor-normal.png",
   },
   unit: 1,
   shapeSize: 16,

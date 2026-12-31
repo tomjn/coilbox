@@ -332,6 +332,16 @@ msgstr "“{otherName}” spiegelt “{pieceName}” niet."
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{pack}\" states \"{name}\" as its \"textures.{key}\", which \"{owner}\" already uses for a texture, so it is left out."
+msgstr "\"{pack}\" geeft \"{name}\" op als \"textures.{key}\", maar \"{owner}\" gebruikt die naam al voor een textuur, dus wordt het weggelaten."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{pack}\" states a \"textures.{key}\" that is not a file name, so it is left out."
+msgstr "\"{pack}\" geeft een \"textures.{key}\" op die geen bestandsnaam is, dus wordt die weggelaten."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{packId}\" states a unit of {stated}, and the library's is {unit}, the base pack's. A unit built from several packs has one step size, so this one is ignored."
 msgstr "“{packId}” geeft een stap van {stated} op, en die van de bibliotheek is {unit}, die van het basispakket. Een eenheid uit meerdere pakketten heeft één stapgrootte, dus deze wordt genegeerd."
 
