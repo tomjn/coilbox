@@ -272,13 +272,18 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     };
   };
 
+  /** Beside a deck there is no ground at the height of its edge. */
+  const linesOf = (one: Bay) => ({
+    corners: outlineOfBay(one),
+    ...(one.kind === "deck" && { height: latest.current.doc.rooms?.height }),
+  });
   const rest = () => {
     const { active, doc, selected, mode, draft } = latest.current;
     if (!active) return null;
     const { bay, dressed } = latest.current;
     return {
       ...viewOf({ doc, selected }, { draft, handles: mode === "select" }),
-      ...(bay && { bay: outlineOfBay(bay) }),
+      ...(bay && { bay: linesOf(bay) }),
       dressed,
     };
   };
@@ -464,7 +469,7 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     if (mode === "walls") {
       const over = pointed ? bayUnder(pointed) : null;
       const key = over ? `bay ${over.from.x} ${over.from.z} ${over.to.x}` : "";
-      const overBay = over && { overBay: outlineOfBay(over) };
+      const overBay = over && { overBay: linesOf(over) };
       return show(key, () => ({ ...(rest() ?? EMPTY), ...overBay }));
     }
     const over = at ? steps(at) : "";

@@ -60,6 +60,12 @@ export interface RoomHandle extends MapPoint {
   chosen?: boolean;
 }
 
+export interface BayLines {
+  corners: readonly MapPoint[];
+  /** Where all of it is, in elmos. Without one it follows the ground. */
+  height?: number;
+}
+
 export interface RoomView {
   grid: RoomGrid | null;
   /** The sides of the selected shape, and of its copies. */
@@ -71,8 +77,8 @@ export interface RoomView {
   /** The corners that are down, with the place of the next one. */
   draft: readonly MapPoint[];
   /** The ground under the selected bay, and under the one that the pointer is over. */
-  bay?: readonly MapPoint[];
-  overBay?: readonly MapPoint[];
+  bay?: BayLines;
+  overBay?: BayLines;
   /** The walls and deck edges are there as pieces, so they need no lines. */
   dressed?: boolean;
   /** What the gesture asks for cannot be made. */
@@ -169,9 +175,9 @@ export function createRoomLayer({
   let painted: { grid: RoomGrid | null; dressed?: boolean } = { grid: null };
   const discs = new Map<string, ReturnType<typeof markDisc>>();
 
-  const place = (p: MapPoint) => {
+  const place = (p: MapPoint, height = groundAt(p)) => {
     const at = worldToScene(p, worldWidth, worldHeight, 1);
-    return [at.x, groundAt(p) + LIFT_ELMOS, at.z] as const;
+    return [at.x, height + LIFT_ELMOS, at.z] as const;
   };
 
   /** Draws the pieces of one kind of line, or none. */
@@ -185,9 +191,9 @@ export function createRoomLayer({
     } else if (positions.length > 0) line.set(positions);
     line.object.visible = positions.length > 0;
   };
-  const along = (points: readonly MapPoint[]) => {
+  const along = (points: readonly MapPoint[], height?: number) => {
     const all = points.slice(1).flatMap((to, n) => alongEdge(points[n], to));
-    return piecesOf([...all, ...points.slice(-1)].map(place));
+    return piecesOf([...all, ...points.slice(-1)].map((p) => place(p, height)));
   };
 
   const disc = ({ kind, chosen, ...at }: RoomHandle, colour: number) => {
@@ -252,15 +258,18 @@ export function createRoomLayer({
         });
       setLine("wall", pieces.wall);
       setLine("deckEdge", pieces.deck);
-      const outlines = (all: RoomView["selected"] = []) => all.flatMap(along);
+      const outlines = (all: RoomView["selected"] = []) =>
+        all.flatMap((one) => along(one));
       const refused = view?.refused ?? false;
       const own = [
         ...outlines(view?.selected),
-        ...(view?.bay ? along(view.bay) : []),
+        ...(view?.bay ? along(view.bay.corners, view.bay.height) : []),
       ];
       setLine("copy", [
         ...outlines(view?.copies),
-        ...(view?.overBay ? along(view.overBay) : []),
+        ...(view?.overBay
+          ? along(view.overBay.corners, view.overBay.height)
+          : []),
       ]);
       setLine("selected", refused ? [] : own);
       const draft = view?.draft ?? [];
