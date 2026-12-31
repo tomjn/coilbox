@@ -329,6 +329,58 @@ describe("NewProjectDrawer blank map", () => {
     }
   });
 
+  it("makes a sample map from its document on level ground", async () => {
+    const onCreated = vi.fn();
+    openBlank(onCreated);
+    await vi.waitFor(() => expect(m.picker).toBe("/maps"));
+    fireEvent.click(screen.getByRole("radio", { name: "Sample map" }));
+    expect(mapName()).toHaveProperty("value", "Canyon Base");
+    fireEvent.click(createButton());
+    await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
+    expect(create).toHaveBeenLastCalledWith(
+      expect.objectContaining({ name: "Canyon Base", width: 14, height: 10 }),
+    );
+    const { text } = written.mock.lastCall?.[0] ?? { text: "" };
+    const doc = JSON.parse(text);
+    expect(doc.rooms.style).toBe("military");
+    // Each material has the copy that was just made for this project.
+    for (const { id, picture } of doc.materials.list)
+      expect(picture).toBe(`.materials/${id}.png`);
+    expect(onCreated.mock.lastCall?.[0]).toMatchObject({
+      ...{ minHeight: 0, maxHeight: 800 },
+      mapinfo: {
+        name: "Canyon Base",
+        startRows: [
+          { x: "768", z: "2560" },
+          { x: "6400", z: "2560" },
+        ],
+      },
+    });
+  });
+
+  it("names the map after the sample until the author types a name", () => {
+    openBlank();
+    fireEvent.click(screen.getByRole("radio", { name: "Sample map" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Flagship in space" }));
+    expect(mapName()).toHaveProperty("value", "Flagship");
+    fireEvent.click(screen.getByRole("radio", { name: "Blank map" }));
+    expect(mapName()).toHaveProperty("value", "");
+    fireEvent.change(mapName(), { target: { value: "Mine" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Sample map" }));
+    expect(mapName()).toHaveProperty("value", "Mine");
+  });
+
+  it("says why when the document of a sample cannot be written", async () => {
+    written.mockRejectedValueOnce(new Error("The disk is full."));
+    const onCreated = vi.fn();
+    openBlank(onCreated);
+    await vi.waitFor(() => expect(m.picker).toBe("/maps"));
+    fireEvent.click(screen.getByRole("radio", { name: "Sample map" }));
+    fireEvent.click(createButton());
+    await screen.findByText("The disk is full.");
+    expect(onCreated).not.toHaveBeenCalled();
+  });
+
   it("refuses a name with two dots in a row, and says why", async () => {
     openBlank();
     await vi.waitFor(() => expect(m.picker).toBe("/maps"));

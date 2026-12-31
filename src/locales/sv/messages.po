@@ -28559,6 +28559,11 @@ msgctxt "a style of rooms"
 msgid "Flagship"
 msgstr "Flaggskepp"
 
+#: src/mapconv/samples/index.ts
+#, fuzzy
+msgid "Flagship in space"
+msgstr "Flaggskepp i rymden"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Flame growth rate"
@@ -36852,6 +36857,7 @@ msgstr "karta"
 #: src/hub/pages/BrowsePage.tsx
 #: src/hub/pages/ItemPage.tsx
 #: src/lego/pages/components/TestDrawer.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
@@ -37995,6 +38001,11 @@ msgstr "Militärt"
 msgctxt "a style of rooms"
 msgid "Military base"
 msgstr "Militärbas"
+
+#: src/mapconv/samples/index.ts
+#, fuzzy
+msgid "Military base over a canyon"
+msgstr "Militärbas över en kanjon"
 
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "Millimetres"
@@ -46377,6 +46388,11 @@ msgstr "Välj en karta."
 msgid "Pick a replay"
 msgstr "Välj en repris"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Pick a sample map, name it and pick where it goes."
+msgstr "Välj en exempelkarta, namnge den och välj var den ska ligga."
+
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
 msgid "Pick a setup to choose the map this scenario is authored on."
@@ -52265,6 +52281,11 @@ msgstr "Samma namn och storlek"
 #, fuzzy
 msgid "Same name, different sizes"
 msgstr "Samma namn, olika storlekar"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Sample map"
+msgstr "Exempelkarta"
 
 #: src/mapconv/materialText.ts
 #, fuzzy

@@ -6,6 +6,13 @@ The map is Docs Station, for two players. Each starts in a hangar. A hall leads 
 
 Mapping tools is hidden until you turn it on. Open Settings, then General, and under Tools turn on Mapping tools.
 
+To look at a finished map first, start a project from Sample map in place of Blank map. There are two, for two players each:
+
+- Military base over a canyon has a player on each cliff and a base hung between them. It has open decks, a cargo gate, lower decks and a silo.
+- Flagship in space has a player on each side of the ship. It has a reactor with a core, an energy barrier, engines and a bridge.
+
+Both are ordinary projects. Select a room, a door or a prop in one to see how it is made, and change what you like.
+
 [Rooms](mapping-tools.md#rooms) says what each button and field of the tool does. This guide uses only some of them.
 
 ## 1. Start a project
@@ -131,7 +138,7 @@ Some games, such as Splinter Faction, scatter metal at random over every map. Wh
 
 Markers 1 and 2 stand in the two hangars.
 
-Both players have the same map in front of them, so it is fair. Half turn is fair in another way: if a good place in the south is nearer to player 1, its copy in the north is just as much nearer to player 2.
+Both players have the same map in front of them, so it is fair. Half turn is fair in another way. In the sample map over the canyon, the silo in the north is nearer to player 2. Its copy in the south is nearer to player 1 by just as much.
 
 ## 10. Furnish the rooms
 
@@ -175,5 +182,7 @@ A mission can open and shut the doors, so a map like this suits one well. A lock
 5. The map scene draws a bar across each door. Click one and select Use in the mission.
 6. Set how the door starts, such as shut. The map keeps it open for skirmishes.
 7. Add a trigger with the action Open door, and a condition such as a zone that the player has to hold.
+
+There is a mission to play and take apart, on the sample map over the canyon: [Stop the launch](scenarios.md#play-the-indoor-example). Its doors open as you win rooms, and one shuts behind you.
 
 [Doors](scenarios.md#doors) and [Triggers](scenarios.md#triggers) in the scenarios guide have the details. A door goes by its name in the map project, and stays connected if you move it and compile again.

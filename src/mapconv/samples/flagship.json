@@ -1,0 +1,2445 @@
+{
+  "width": 14,
+  "height": 10,
+  "colour": "#3a3a40",
+  "ground": 400,
+  "doc": {
+    "version": 1,
+    "symmetry": "northSouth",
+    "metalSpots": [
+      {
+        "x": 2368,
+        "z": 640,
+        "metal": 2
+      },
+      {
+        "x": 2368,
+        "z": 4480,
+        "metal": 2
+      },
+      {
+        "x": 2368,
+        "z": 1088,
+        "metal": 2
+      },
+      {
+        "x": 2368,
+        "z": 4032,
+        "metal": 2
+      },
+      {
+        "x": 3520,
+        "z": 640,
+        "metal": 2
+      },
+      {
+        "x": 3520,
+        "z": 4480,
+        "metal": 2
+      },
+      {
+        "x": 4416,
+        "z": 768,
+        "metal": 2
+      },
+      {
+        "x": 4416,
+        "z": 4352,
+        "metal": 2
+      },
+      {
+        "x": 4928,
+        "z": 1120,
+        "metal": 2
+      },
+      {
+        "x": 4928,
+        "z": 4000,
+        "metal": 2
+      },
+      {
+        "x": 1184,
+        "z": 864,
+        "metal": 2
+      },
+      {
+        "x": 1184,
+        "z": 4256,
+        "metal": 2
+      },
+      {
+        "x": 1632,
+        "z": 1216,
+        "metal": 2
+      },
+      {
+        "x": 1632,
+        "z": 3904,
+        "metal": 2
+      },
+      {
+        "x": 3264,
+        "z": 2208,
+        "metal": 2
+      },
+      {
+        "x": 3264,
+        "z": 2912,
+        "metal": 2
+      },
+      {
+        "x": 6784,
+        "z": 2304,
+        "metal": 4
+      },
+      {
+        "x": 6784,
+        "z": 2816,
+        "metal": 4
+      },
+      {
+        "x": 2336,
+        "z": 2560,
+        "metal": 2
+      },
+      {
+        "x": 5024,
+        "z": 2560,
+        "metal": 2
+      }
+    ],
+    "startBoxes": [
+      {
+        "nameLong": "North",
+        "nameShort": "N",
+        "startPoints": [
+          {
+            "x": 2944,
+            "z": 864
+          }
+        ],
+        "boxes": [
+          [
+            {
+              "x": 2112,
+              "z": 384
+            },
+            {
+              "x": 3776,
+              "z": 384
+            },
+            {
+              "x": 3776,
+              "z": 1344
+            },
+            {
+              "x": 2112,
+              "z": 1344
+            }
+          ]
+        ]
+      },
+      {
+        "nameLong": "South",
+        "nameShort": "S",
+        "startPoints": [
+          {
+            "x": 2944,
+            "z": 4256
+          }
+        ],
+        "boxes": [
+          [
+            {
+              "x": 2112,
+              "z": 4736
+            },
+            {
+              "x": 3776,
+              "z": 4736
+            },
+            {
+              "x": 3776,
+              "z": 3776
+            },
+            {
+              "x": 2112,
+              "z": 3776
+            }
+          ]
+        ]
+      }
+    ],
+    "features": [
+      {
+        "name": "GeoVent",
+        "x": 1152,
+        "z": 2560,
+        "rot": 0
+      },
+      {
+        "name": "cbi_core",
+        "x": 3512,
+        "z": 2560,
+        "rot": 0
+      },
+      {
+        "name": "cbi_medallion_grand",
+        "x": 6400,
+        "z": 2560,
+        "rot": 0
+      },
+      {
+        "name": "cbi_engine",
+        "x": 600,
+        "z": 2304,
+        "rot": 180
+      },
+      {
+        "name": "cbi_engine",
+        "x": 600,
+        "z": 2816,
+        "rot": 0
+      },
+      {
+        "name": "cbi_engine",
+        "x": 600,
+        "z": 2560,
+        "rot": 180
+      },
+      {
+        "name": "cbi_dome",
+        "x": 4256,
+        "z": 1632,
+        "rot": 0
+      },
+      {
+        "name": "cbi_dome",
+        "x": 4256,
+        "z": 3488,
+        "rot": 180
+      },
+      {
+        "name": "cbi_dock_arm",
+        "x": 4640,
+        "z": 520,
+        "rot": 90
+      },
+      {
+        "name": "cbi_dock_arm",
+        "x": 4640,
+        "z": 4600,
+        "rot": 90
+      },
+      {
+        "name": "cbi_fin",
+        "x": 1216,
+        "z": 536,
+        "rot": 90
+      },
+      {
+        "name": "cbi_fin_r",
+        "x": 1600,
+        "z": 536,
+        "rot": 90
+      },
+      {
+        "name": "cbi_fin_r",
+        "x": 1216,
+        "z": 4584,
+        "rot": 270
+      },
+      {
+        "name": "cbi_fin",
+        "x": 1600,
+        "z": 4584,
+        "rot": 270
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 3752,
+        "z": 1152,
+        "rot": 270
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 3752,
+        "z": 3968,
+        "rot": 270
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 3704,
+        "z": 1240,
+        "rot": 225
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 3704,
+        "z": 3880,
+        "rot": 315
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 3584,
+        "z": 1320,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 3584,
+        "z": 3800,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2144,
+        "z": 640,
+        "rot": 90
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2144,
+        "z": 4480,
+        "rot": 90
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2360,
+        "z": 416,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2360,
+        "z": 4704,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2552,
+        "z": 416,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2552,
+        "z": 4704,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2632,
+        "z": 416,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2632,
+        "z": 4704,
+        "rot": 180
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 2808,
+        "z": 416,
+        "rot": 0
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 2808,
+        "z": 4704,
+        "rot": 180
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 2848,
+        "z": 416,
+        "rot": 0
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 2848,
+        "z": 4704,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 3064,
+        "z": 408,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 3064,
+        "z": 4712,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3296,
+        "z": 416,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3296,
+        "z": 4704,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3496,
+        "z": 416,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3496,
+        "z": 4704,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3568,
+        "z": 416,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3568,
+        "z": 4704,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 3696,
+        "z": 464,
+        "rot": 315
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 3696,
+        "z": 4656,
+        "rot": 225
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 3752,
+        "z": 608,
+        "rot": 270
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 3752,
+        "z": 4512,
+        "rot": 270
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3176,
+        "z": 1312,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3176,
+        "z": 3808,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3096,
+        "z": 1312,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3096,
+        "z": 3808,
+        "rot": 0
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 2904,
+        "z": 1312,
+        "rot": 180
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 2904,
+        "z": 3808,
+        "rot": 0
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 2856,
+        "z": 1312,
+        "rot": 180
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 2856,
+        "z": 3808,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 2624,
+        "z": 1320,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 2624,
+        "z": 3800,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2368,
+        "z": 1312,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2368,
+        "z": 3808,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 2136,
+        "z": 1120,
+        "rot": 90
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 2136,
+        "z": 4000,
+        "rot": 90
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4408,
+        "z": 536,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4408,
+        "z": 4584,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4872,
+        "z": 536,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4872,
+        "z": 4584,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 5040,
+        "z": 592,
+        "rot": 315
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 5040,
+        "z": 4528,
+        "rot": 225
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 5096,
+        "z": 704,
+        "rot": 270
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 5096,
+        "z": 4416,
+        "rot": 270
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4184,
+        "z": 1152,
+        "rot": 90
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4184,
+        "z": 3968,
+        "rot": 90
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4672,
+        "z": 1320,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4672,
+        "z": 3800,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 5040,
+        "z": 1264,
+        "rot": 225
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 5040,
+        "z": 3856,
+        "rot": 315
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 5096,
+        "z": 1088,
+        "rot": 270
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 5096,
+        "z": 4032,
+        "rot": 270
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4448,
+        "z": 1320,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4448,
+        "z": 3800,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4240,
+        "z": 1264,
+        "rot": 135
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4240,
+        "z": 3856,
+        "rot": 45
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 992,
+        "z": 1208,
+        "rot": 90
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 992,
+        "z": 3912,
+        "rot": 90
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 992,
+        "z": 1160,
+        "rot": 90
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 992,
+        "z": 3960,
+        "rot": 90
+      },
+      {
+        "name": "cbi_crates",
+        "x": 992,
+        "z": 944,
+        "rot": 90
+      },
+      {
+        "name": "cbi_crates",
+        "x": 992,
+        "z": 4176,
+        "rot": 90
+      },
+      {
+        "name": "cbi_crates",
+        "x": 992,
+        "z": 864,
+        "rot": 90
+      },
+      {
+        "name": "cbi_crates",
+        "x": 992,
+        "z": 4256,
+        "rot": 90
+      },
+      {
+        "name": "cbi_crates",
+        "x": 992,
+        "z": 792,
+        "rot": 90
+      },
+      {
+        "name": "cbi_crates",
+        "x": 992,
+        "z": 4328,
+        "rot": 90
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 1128,
+        "z": 672,
+        "rot": 0
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 1128,
+        "z": 4448,
+        "rot": 180
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 1176,
+        "z": 672,
+        "rot": 0
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 1176,
+        "z": 4448,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1336,
+        "z": 672,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1336,
+        "z": 4448,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1408,
+        "z": 672,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1408,
+        "z": 4448,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1488,
+        "z": 672,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1488,
+        "z": 4448,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1624,
+        "z": 672,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1624,
+        "z": 4448,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1704,
+        "z": 672,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1704,
+        "z": 4448,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 1832,
+        "z": 1184,
+        "rot": 270
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 1832,
+        "z": 3936,
+        "rot": 270
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1640,
+        "z": 1376,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1640,
+        "z": 3744,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1560,
+        "z": 1376,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1560,
+        "z": 3744,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 1088,
+        "z": 3736,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 1088,
+        "z": 1384,
+        "rot": 180
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 1016,
+        "z": 2976,
+        "rot": 180
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 1016,
+        "z": 2144,
+        "rot": 0
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 968,
+        "z": 2976,
+        "rot": 180
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 968,
+        "z": 2144,
+        "rot": 0
+      },
+      {
+        "name": "cbi_lab_panel",
+        "x": 784,
+        "z": 2928,
+        "rot": 135
+      },
+      {
+        "name": "cbi_lab_panel",
+        "x": 784,
+        "z": 2192,
+        "rot": 45
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 736,
+        "z": 2744,
+        "rot": 90
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 736,
+        "z": 2376,
+        "rot": 90
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 736,
+        "z": 2696,
+        "rot": 90
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 736,
+        "z": 2424,
+        "rot": 90
+      },
+      {
+        "name": "cbi_server",
+        "x": 1496,
+        "z": 2152,
+        "rot": 0
+      },
+      {
+        "name": "cbi_server",
+        "x": 1496,
+        "z": 2968,
+        "rot": 180
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 1560,
+        "z": 2184,
+        "rot": 315
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 1560,
+        "z": 2936,
+        "rot": 225
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 1632,
+        "z": 2312,
+        "rot": 270
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 1632,
+        "z": 2808,
+        "rot": 270
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 1632,
+        "z": 2360,
+        "rot": 270
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 1632,
+        "z": 2760,
+        "rot": 270
+      },
+      {
+        "name": "cbi_server",
+        "x": 1592,
+        "z": 2904,
+        "rot": 225
+      },
+      {
+        "name": "cbi_server",
+        "x": 1592,
+        "z": 2216,
+        "rot": 315
+      },
+      {
+        "name": "cbi_server",
+        "x": 2024,
+        "z": 2344,
+        "rot": 90
+      },
+      {
+        "name": "cbi_server",
+        "x": 2024,
+        "z": 2776,
+        "rot": 90
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 2168,
+        "z": 2272,
+        "rot": 0
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 2168,
+        "z": 2848,
+        "rot": 180
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 2216,
+        "z": 2272,
+        "rot": 0
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 2216,
+        "z": 2848,
+        "rot": 180
+      },
+      {
+        "name": "cbi_server",
+        "x": 2456,
+        "z": 2280,
+        "rot": 0
+      },
+      {
+        "name": "cbi_server",
+        "x": 2456,
+        "z": 2840,
+        "rot": 180
+      },
+      {
+        "name": "cbi_server",
+        "x": 2504,
+        "z": 2280,
+        "rot": 0
+      },
+      {
+        "name": "cbi_server",
+        "x": 2504,
+        "z": 2840,
+        "rot": 180
+      },
+      {
+        "name": "cbi_server",
+        "x": 2648,
+        "z": 2344,
+        "rot": 270
+      },
+      {
+        "name": "cbi_server",
+        "x": 2648,
+        "z": 2776,
+        "rot": 270
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 3640,
+        "z": 1952,
+        "rot": 0
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 3640,
+        "z": 3168,
+        "rot": 180
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 3688,
+        "z": 1952,
+        "rot": 0
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 3688,
+        "z": 3168,
+        "rot": 180
+      },
+      {
+        "name": "cbi_server",
+        "x": 3928,
+        "z": 1960,
+        "rot": 0
+      },
+      {
+        "name": "cbi_server",
+        "x": 3928,
+        "z": 3160,
+        "rot": 180
+      },
+      {
+        "name": "cbi_server",
+        "x": 3976,
+        "z": 1960,
+        "rot": 0
+      },
+      {
+        "name": "cbi_server",
+        "x": 3976,
+        "z": 3160,
+        "rot": 180
+      },
+      {
+        "name": "cbi_console",
+        "x": 4152,
+        "z": 2008,
+        "rot": 315
+      },
+      {
+        "name": "cbi_console",
+        "x": 4152,
+        "z": 3112,
+        "rot": 225
+      },
+      {
+        "name": "cbi_console",
+        "x": 4264,
+        "z": 2240,
+        "rot": 270
+      },
+      {
+        "name": "cbi_console",
+        "x": 4264,
+        "z": 2880,
+        "rot": 270
+      },
+      {
+        "name": "cbi_console",
+        "x": 4264,
+        "z": 2304,
+        "rot": 270
+      },
+      {
+        "name": "cbi_console",
+        "x": 4264,
+        "z": 2816,
+        "rot": 270
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 3040,
+        "z": 2296,
+        "rot": 90
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 3040,
+        "z": 2824,
+        "rot": 90
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 3040,
+        "z": 2248,
+        "rot": 90
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 3040,
+        "z": 2872,
+        "rot": 90
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 3624,
+        "z": 2720,
+        "rot": 0
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 3624,
+        "z": 2400,
+        "rot": 180
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 3672,
+        "z": 2720,
+        "rot": 0
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 3672,
+        "z": 2400,
+        "rot": 180
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 3808,
+        "z": 2584,
+        "rot": 90
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 3808,
+        "z": 2536,
+        "rot": 90
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 3144,
+        "z": 3096,
+        "rot": 135
+      },
+      {
+        "name": "cbi_stasis_cell",
+        "x": 3144,
+        "z": 2024,
+        "rot": 45
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4632,
+        "z": 2368,
+        "rot": 90
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4632,
+        "z": 2752,
+        "rot": 90
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 5184,
+        "z": 2264,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 5184,
+        "z": 2856,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 5416,
+        "z": 2368,
+        "rot": 270
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 5416,
+        "z": 2752,
+        "rot": 270
+      },
+      {
+        "name": "cbi_server",
+        "x": 6632,
+        "z": 2024,
+        "rot": 0
+      },
+      {
+        "name": "cbi_server",
+        "x": 6632,
+        "z": 3096,
+        "rot": 180
+      },
+      {
+        "name": "cbi_server",
+        "x": 6680,
+        "z": 2024,
+        "rot": 0
+      },
+      {
+        "name": "cbi_server",
+        "x": 6680,
+        "z": 3096,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 6864,
+        "z": 2096,
+        "rot": 315
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 6864,
+        "z": 3024,
+        "rot": 225
+      },
+      {
+        "name": "cbi_console",
+        "x": 6952,
+        "z": 2528,
+        "rot": 270
+      },
+      {
+        "name": "cbi_console",
+        "x": 6952,
+        "z": 2592,
+        "rot": 270
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 6952,
+        "z": 2816,
+        "rot": 270
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 6952,
+        "z": 2304,
+        "rot": 270
+      },
+      {
+        "name": "cbi_console",
+        "x": 5848,
+        "z": 2304,
+        "rot": 90
+      },
+      {
+        "name": "cbi_console",
+        "x": 5848,
+        "z": 2816,
+        "rot": 90
+      },
+      {
+        "name": "cbi_console",
+        "x": 5848,
+        "z": 2248,
+        "rot": 90
+      },
+      {
+        "name": "cbi_console",
+        "x": 5848,
+        "z": 2872,
+        "rot": 90
+      },
+      {
+        "name": "cbi_console",
+        "x": 5896,
+        "z": 2136,
+        "rot": 45
+      },
+      {
+        "name": "cbi_console",
+        "x": 5896,
+        "z": 2984,
+        "rot": 135
+      },
+      {
+        "name": "cbi_console",
+        "x": 5976,
+        "z": 2056,
+        "rot": 45
+      },
+      {
+        "name": "cbi_console",
+        "x": 5976,
+        "z": 3064,
+        "rot": 135
+      },
+      {
+        "name": "cbi_console",
+        "x": 6088,
+        "z": 2008,
+        "rot": 0
+      },
+      {
+        "name": "cbi_console",
+        "x": 6088,
+        "z": 3112,
+        "rot": 180
+      },
+      {
+        "name": "cbi_console",
+        "x": 6144,
+        "z": 2008,
+        "rot": 0
+      },
+      {
+        "name": "cbi_console",
+        "x": 6144,
+        "z": 3112,
+        "rot": 180
+      }
+    ],
+    "outputs": {},
+    "rooms": {
+      "height": 400,
+      "shapes": [
+        {
+          "is": "drop",
+          "id": "308369d3-3551-4406-9d19-5fe8e3eee891",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 0,
+              "z": 0
+            },
+            {
+              "id": "c2",
+              "x": 7168,
+              "z": 0
+            },
+            {
+              "id": "c3",
+              "x": 7168,
+              "z": 5120
+            },
+            {
+              "id": "c4",
+              "x": 0,
+              "z": 5120
+            }
+          ]
+        },
+        {
+          "is": "solid",
+          "id": "dd8dc6fd-6656-4aac-acaa-1e32885c22ad",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 3648,
+              "z": 1472
+            },
+            {
+              "id": "c2",
+              "x": 4672,
+              "z": 1472
+            },
+            {
+              "id": "c3",
+              "x": 4672,
+              "z": 2240
+            },
+            {
+              "id": "c4",
+              "x": 3648,
+              "z": 2240
+            }
+          ],
+          "name": "Observatory",
+          "group": "8588282e-b437-4996-a9a1-efa212201b37"
+        },
+        {
+          "is": "solid",
+          "id": "516acc3d-287d-4822-80bb-1555ad01d769",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 3648,
+              "z": 3648
+            },
+            {
+              "id": "c2",
+              "x": 4672,
+              "z": 3648
+            },
+            {
+              "id": "c3",
+              "x": 4672,
+              "z": 2880
+            },
+            {
+              "id": "c4",
+              "x": 3648,
+              "z": 2880
+            }
+          ],
+          "group": "8588282e-b437-4996-a9a1-efa212201b37"
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "05758946-ad58-4a79-a588-f8d059f34b21",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 2112,
+              "z": 384,
+              "cut": 128
+            },
+            {
+              "id": "c2",
+              "x": 3776,
+              "z": 384,
+              "cut": 128
+            },
+            {
+              "id": "c3",
+              "x": 3776,
+              "z": 1344,
+              "cut": 128
+            },
+            {
+              "id": "c4",
+              "x": 2112,
+              "z": 1344,
+              "cut": 128
+            }
+          ],
+          "name": "Hangar",
+          "group": "6739c112-975a-4c0e-a13c-3f22c9503bc5",
+          "use": "hangar"
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "839e1690-1d96-4f0f-96c1-67a23dec17c4",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 2112,
+              "z": 4736,
+              "cut": 128
+            },
+            {
+              "id": "c2",
+              "x": 3776,
+              "z": 4736,
+              "cut": 128
+            },
+            {
+              "id": "c3",
+              "x": 3776,
+              "z": 3776,
+              "cut": 128
+            },
+            {
+              "id": "c4",
+              "x": 2112,
+              "z": 3776,
+              "cut": 128
+            }
+          ],
+          "group": "6739c112-975a-4c0e-a13c-3f22c9503bc5",
+          "use": "hangar"
+        },
+        {
+          "is": "floor",
+          "id": "dc421bd5-a5b6-46d4-b62f-52ebcdb60d2d",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 4160,
+              "z": 512,
+              "cut": 128
+            },
+            {
+              "id": "c2",
+              "x": 5120,
+              "z": 512,
+              "cut": 128
+            },
+            {
+              "id": "c3",
+              "x": 5120,
+              "z": 1344,
+              "cut": 128
+            },
+            {
+              "id": "c4",
+              "x": 4160,
+              "z": 1344,
+              "cut": 128
+            }
+          ],
+          "name": "Landing deck",
+          "group": "aa13b13d-d37e-47f6-9deb-4559392800f2",
+          "use": "hall",
+          "zones": [
+            {
+              "id": "walkway",
+              "is": "metal",
+              "kind": "outline",
+              "corners": [
+                {
+                  "x": 4736,
+                  "z": 912
+                },
+                {
+                  "x": 4736,
+                  "z": 1248
+                },
+                {
+                  "x": 4544,
+                  "z": 1248
+                },
+                {
+                  "x": 4544,
+                  "z": 912
+                }
+              ]
+            }
+          ],
+          "marks": [
+            {
+              "id": "c7501296-8e93-41ee-8977-667fa2e35abf",
+              "is": "code",
+              "x": 4640,
+              "z": 1216,
+              "turn": 0,
+              "wide": 64,
+              "text": "P1",
+              "colour": "yellow"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "id": "849aea62-eb98-4f45-a4cc-9bbb9ca79e01",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 4160,
+              "z": 4608,
+              "cut": 128
+            },
+            {
+              "id": "c2",
+              "x": 5120,
+              "z": 4608,
+              "cut": 128
+            },
+            {
+              "id": "c3",
+              "x": 5120,
+              "z": 3776,
+              "cut": 128
+            },
+            {
+              "id": "c4",
+              "x": 4160,
+              "z": 3776,
+              "cut": 128
+            }
+          ],
+          "group": "aa13b13d-d37e-47f6-9deb-4559392800f2",
+          "use": "hall",
+          "zones": [
+            {
+              "id": "6959e9a1-5790-4621-a71f-522e55851fce",
+              "is": "metal",
+              "kind": "outline",
+              "corners": [
+                {
+                  "x": 4736,
+                  "z": 4208
+                },
+                {
+                  "x": 4736,
+                  "z": 3872
+                },
+                {
+                  "x": 4544,
+                  "z": 3872
+                },
+                {
+                  "x": 4544,
+                  "z": 4208
+                }
+              ]
+            }
+          ],
+          "marks": [
+            {
+              "id": "1261492f-3d3f-4626-9433-f0e5c3b673cf",
+              "is": "code",
+              "x": 4640,
+              "z": 3904,
+              "turn": 0,
+              "wide": 64,
+              "text": "P1",
+              "colour": "yellow",
+              "flip": true
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "3ea03690-1caf-4638-b07f-f98fd6b87952",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 960,
+              "z": 640,
+              "cut": 64
+            },
+            {
+              "id": "c2",
+              "x": 1856,
+              "z": 640,
+              "cut": 64
+            },
+            {
+              "id": "c3",
+              "x": 1856,
+              "z": 1408,
+              "cut": 64
+            },
+            {
+              "id": "c4",
+              "x": 960,
+              "z": 1408,
+              "cut": 64
+            }
+          ],
+          "name": "Armoury",
+          "group": "fb7fc1c9-66e0-45c3-b789-f4ecd33a53ac",
+          "use": "storage"
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "96bd28bd-5c37-4f39-97d7-596c3cfb376a",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 960,
+              "z": 4480,
+              "cut": 64
+            },
+            {
+              "id": "c2",
+              "x": 1856,
+              "z": 4480,
+              "cut": 64
+            },
+            {
+              "id": "c3",
+              "x": 1856,
+              "z": 3712,
+              "cut": 64
+            },
+            {
+              "id": "c4",
+              "x": 960,
+              "z": 3712,
+              "cut": 64
+            }
+          ],
+          "group": "fb7fc1c9-66e0-45c3-b789-f4ecd33a53ac",
+          "use": "storage"
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "08e60198-8dfc-4063-9b63-dc6d83d83549",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 704,
+              "z": 2112,
+              "cut": 128
+            },
+            {
+              "id": "c2",
+              "x": 1664,
+              "z": 2112,
+              "cut": 128
+            },
+            {
+              "id": "c3",
+              "x": 1664,
+              "z": 3008,
+              "cut": 128
+            },
+            {
+              "id": "c4",
+              "x": 704,
+              "z": 3008,
+              "cut": 128
+            }
+          ],
+          "name": "Engine room",
+          "use": "lab"
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "ff3a7d17-2916-4bbf-bc38-fd9d5701ac6e",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 1984,
+              "z": 2240,
+              "cut": 64
+            },
+            {
+              "id": "c2",
+              "x": 2688,
+              "z": 2240,
+              "cut": 64
+            },
+            {
+              "id": "c3",
+              "x": 2688,
+              "z": 2880,
+              "cut": 64
+            },
+            {
+              "id": "c4",
+              "x": 1984,
+              "z": 2880,
+              "cut": 64
+            }
+          ],
+          "name": "Laboratory",
+          "use": "lab"
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "e4935695-6eac-4a58-bb2d-88b1f7444157",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 3008,
+              "z": 1920,
+              "cut": 192
+            },
+            {
+              "id": "c2",
+              "x": 4288,
+              "z": 1920,
+              "cut": 192
+            },
+            {
+              "id": "c3",
+              "x": 4288,
+              "z": 3200,
+              "cut": 192
+            },
+            {
+              "id": "c4",
+              "x": 3008,
+              "z": 3200,
+              "cut": 192
+            }
+          ],
+          "name": "Reactor",
+          "use": "lab",
+          "zones": [
+            {
+              "id": "4244e1dc-8484-4848-a650-82291cf1e7e1",
+              "is": "hexagons",
+              "kind": "ring",
+              "x": 3264,
+              "z": 2208,
+              "outer": 170
+            }
+          ],
+          "marks": []
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "a29e4bc4-05f7-4531-9d9b-e3a90ed437cc",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 4608,
+              "z": 2240,
+              "cut": 64
+            },
+            {
+              "id": "c2",
+              "x": 5440,
+              "z": 2240,
+              "cut": 64
+            },
+            {
+              "id": "c3",
+              "x": 5440,
+              "z": 2880,
+              "cut": 64
+            },
+            {
+              "id": "c4",
+              "x": 4608,
+              "z": 2880,
+              "cut": 64
+            }
+          ],
+          "name": "Gallery",
+          "use": "hall"
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "1bc8ed7a-4cb2-47a4-9443-9e9f42dc89d8",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 5824,
+              "z": 1984,
+              "cut": 192
+            },
+            {
+              "id": "c2",
+              "x": 6976,
+              "z": 1984,
+              "cut": 192
+            },
+            {
+              "id": "c3",
+              "x": 6976,
+              "z": 3136,
+              "cut": 192
+            },
+            {
+              "id": "c4",
+              "x": 5824,
+              "z": 3136,
+              "cut": 192
+            }
+          ],
+          "name": "Bridge",
+          "use": "command"
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "47939e8b-0dc6-42ac-b344-aeb178f9f5db",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 1792,
+              "z": 896
+            },
+            {
+              "id": "c2",
+              "x": 2176,
+              "z": 896
+            }
+          ],
+          "name": "Armoury passage",
+          "group": "a4ae692f-55f5-47a6-be33-8b397999fcd1",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 6,
+              "width": 192,
+              "state": "open",
+              "name": "Armoury door",
+              "id": "742a6a43-d31b-4af5-b8eb-9fb18758db51"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "12c5edcf-89f4-4b14-a59e-b08f67abe074",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 1792,
+              "z": 4224
+            },
+            {
+              "id": "c2",
+              "x": 2176,
+              "z": 4224
+            }
+          ],
+          "group": "a4ae692f-55f5-47a6-be33-8b397999fcd1",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 6,
+              "width": 192,
+              "state": "open",
+              "id": "bdeaf213-bf2f-400f-b841-2ffbf234bf24"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "bc47d214-5d0b-4e32-ae13-6c51c606ee97",
+          "kind": "hall",
+          "width": 384,
+          "points": [
+            {
+              "id": "c1",
+              "x": 3712,
+              "z": 896
+            },
+            {
+              "id": "c2",
+              "x": 4224,
+              "z": 896
+            }
+          ],
+          "name": "Cargo passage",
+          "group": "2d54c24d-7f5f-4894-b2a0-68484018f69d",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 8,
+              "width": 320,
+              "state": "open",
+              "name": "Cargo door",
+              "id": "fd77d41f-ea19-4eec-839c-12bdd314f841"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "5fb60ed5-3996-4c56-9b66-df207864c3a1",
+          "kind": "hall",
+          "width": 384,
+          "points": [
+            {
+              "id": "c1",
+              "x": 3712,
+              "z": 4224
+            },
+            {
+              "id": "c2",
+              "x": 4224,
+              "z": 4224
+            }
+          ],
+          "group": "2d54c24d-7f5f-4894-b2a0-68484018f69d",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 8,
+              "width": 320,
+              "state": "open",
+              "id": "f0430748-9c5a-4612-aaf2-a50d228b867f"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "898fb607-e77b-4dc0-8d11-ca0da3b90251",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 1280,
+              "z": 1344
+            },
+            {
+              "id": "c2",
+              "x": 1280,
+              "z": 2176
+            }
+          ],
+          "name": "Engine passage",
+          "group": "914a8283-95f9-4762-88c3-ff7c7f444538",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 14,
+              "width": 192,
+              "state": "open",
+              "name": "Engine door",
+              "id": "3e9d1bfa-ad2e-4a71-84cd-a924d9692070"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "a7ac0b21-eb89-4605-8a29-613813c15b11",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 1280,
+              "z": 3776
+            },
+            {
+              "id": "c2",
+              "x": 1280,
+              "z": 2944
+            }
+          ],
+          "group": "914a8283-95f9-4762-88c3-ff7c7f444538",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 14,
+              "width": 192,
+              "state": "open",
+              "id": "521f187f-eb5e-4adb-bf8b-8b3c59d52f80"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "2cefcc39-1db2-4896-a195-8c5d18818149",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 3392,
+              "z": 1280
+            },
+            {
+              "id": "c2",
+              "x": 3392,
+              "z": 1984
+            }
+          ],
+          "name": "Reactor passage",
+          "group": "e133b00a-bd0a-4b4f-b361-08be32f52307",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 12,
+              "width": 192,
+              "state": "open",
+              "name": "Reactor door",
+              "id": "2c8ee559-5702-4604-b66c-741eb5729ad3"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "299827db-1d29-47fd-8152-b4e3eea2c6ad",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 3392,
+              "z": 3840
+            },
+            {
+              "id": "c2",
+              "x": 3392,
+              "z": 3136
+            }
+          ],
+          "group": "e133b00a-bd0a-4b4f-b361-08be32f52307",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 12,
+              "width": 192,
+              "state": "open",
+              "id": "cfc9385e-65a7-44a9-b3ca-480ae5d6ba46"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "dfd159b9-703e-4923-a07b-7aa8777f921f",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 4864,
+              "z": 1280
+            },
+            {
+              "id": "c2",
+              "x": 4864,
+              "z": 2304
+            }
+          ],
+          "name": "Gallery passage",
+          "group": "a0430c3b-18ea-488d-9990-ef7a96f5bad6",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 16,
+              "width": 192,
+              "state": "barrier",
+              "name": "Gallery barrier",
+              "id": "2c9035c8-c1b3-4c90-bf74-abbcf1a22d9d"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "7d106e84-58f6-43c9-8b2e-efc259a78bee",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 4864,
+              "z": 3840
+            },
+            {
+              "id": "c2",
+              "x": 4864,
+              "z": 2816
+            }
+          ],
+          "group": "a0430c3b-18ea-488d-9990-ef7a96f5bad6",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 16,
+              "width": 192,
+              "state": "barrier",
+              "id": "64149657-26a6-446c-abb9-bc4cea3b8c09"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "8b97edb0-607d-4d0a-b300-c5fe8833d2e6",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 5056,
+              "z": 896
+            },
+            {
+              "id": "c2",
+              "x": 5568,
+              "z": 896
+            },
+            {
+              "id": "c3",
+              "x": 6400,
+              "z": 1728
+            },
+            {
+              "id": "c4",
+              "x": 6400,
+              "z": 2048
+            }
+          ],
+          "name": "Bow passage",
+          "group": "f95fda07-86ac-44ad-93c0-f9b8d9366916",
+          "doors": [
+            {
+              "from": "c3",
+              "at": 4,
+              "width": 192,
+              "state": "open",
+              "name": "Bridge side door",
+              "id": "26872f16-6da5-4a03-874e-f007df5a479b"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "894ae5a2-e771-4498-8c36-267ebe8b7ea8",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 5056,
+              "z": 4224
+            },
+            {
+              "id": "c2",
+              "x": 5568,
+              "z": 4224
+            },
+            {
+              "id": "c3",
+              "x": 6400,
+              "z": 3392
+            },
+            {
+              "id": "c4",
+              "x": 6400,
+              "z": 3072
+            }
+          ],
+          "group": "f95fda07-86ac-44ad-93c0-f9b8d9366916",
+          "doors": [
+            {
+              "from": "c3",
+              "at": 4,
+              "width": 192,
+              "state": "open",
+              "id": "48188e2e-9c4d-4960-89be-4cb155a94c5e"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "b3401ded-6705-430b-a96b-aa210c58e013",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 1600,
+              "z": 2560
+            },
+            {
+              "id": "c2",
+              "x": 2048,
+              "z": 2560
+            }
+          ],
+          "name": "Aft passage",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 7,
+              "width": 192,
+              "state": "open",
+              "name": "Aft door",
+              "id": "530b6456-5bf7-47c2-a683-989675c31c02"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "23272e96-663d-4ed3-893c-c490b1b55cca",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 2624,
+              "z": 2560
+            },
+            {
+              "id": "c2",
+              "x": 3072,
+              "z": 2560
+            }
+          ],
+          "name": "Laboratory passage",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 7,
+              "width": 192,
+              "state": "open",
+              "name": "Laboratory door",
+              "id": "73e67a53-4751-468b-8fe1-ca9e608275d7"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "076b0f45-6164-4dbb-aa64-4657a395bb04",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 4224,
+              "z": 2560
+            },
+            {
+              "id": "c2",
+              "x": 4672,
+              "z": 2560
+            }
+          ],
+          "name": "Forward passage",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 7,
+              "width": 192,
+              "state": "open",
+              "name": "Forward door",
+              "id": "5c36962d-3f35-4d75-94d7-dd361b24d479"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "3bb9755b-4195-4f97-9e55-154bd754d060",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 5376,
+              "z": 2560
+            },
+            {
+              "id": "c2",
+              "x": 5888,
+              "z": 2560
+            }
+          ],
+          "name": "Bridge passage",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 8,
+              "width": 192,
+              "state": "open",
+              "name": "Bridge door",
+              "id": "498c96d6-b970-4977-a550-1394c93600e7"
+            }
+          ]
+        },
+        {
+          "is": "drop",
+          "id": "735bdd47-a742-409e-87d8-6c0c6cc85f32",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 3520,
+              "z": 2432,
+              "cut": 64
+            },
+            {
+              "id": "c2",
+              "x": 3776,
+              "z": 2432,
+              "cut": 64
+            },
+            {
+              "id": "c3",
+              "x": 3776,
+              "z": 2688,
+              "cut": 64
+            },
+            {
+              "id": "c4",
+              "x": 3520,
+              "z": 2688,
+              "cut": 64
+            }
+          ],
+          "name": "Shaft"
+        }
+      ],
+      "style": "flagship"
+    },
+    "tileLook": {
+      "set": "",
+      "settings": {
+        "planet": "coilbox flagship",
+        "water": null
+      },
+      "ownGround": true,
+      "seaFloor": false
+    }
+  }
+}
