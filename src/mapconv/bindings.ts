@@ -689,6 +689,28 @@ export const mcGroundWeights = defineCommand<
   { distribution: string; detailNormals: string }
 >("coilbox-mapconv", "mc_ground_weights");
 
+/** The ground of rooms as pictures of the whole map, as `data:` URLs. A pixel is 4 elmos, or more
+ *  where a side would be over 2,048 pixels. */
+export interface RoomGround {
+  /** Clear on land, and where one sees through a drop. */
+  colour: string;
+  /** What is added to the colour after everything else. Null where nothing gives light. */
+  light: string | null;
+  /** Red is how much is metal, and alpha the exponent of the sun's reflection over 16. Blue is full
+   *  where there are rooms. */
+  surface: string;
+  /** Normals. Red leans to the east and green to the south, as in the ground detail. */
+  relief: string;
+}
+
+/** Draws the ground of rooms from the same rule as Compile, for the 3D view, and writes nothing. A
+ *  new request stops the last one, which then fails. Null for rooms that lay nothing. `width` and
+ *  `height` are those of the map in elmos. */
+export const mcRoomGround = defineCommand<
+  { rooms?: PlacedRooms; width: number; height: number },
+  { ground: RoomGround | null }
+>("coilbox-mapconv", "mc_room_ground");
+
 /** Which of the author's whole map images a write has started to convert. */
 export type GroundConverting = {
   image: "distribution" | "detailNormals" | "specular";

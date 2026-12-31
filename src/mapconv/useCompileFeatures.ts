@@ -22,6 +22,7 @@ import {
   groupFeatures,
   type MapFeatureSet,
 } from "@/lib/mapFeatures/featuresLayer";
+import { type FeatureLight, useGameLight } from "@/lib/mapFeatures/gameLight";
 import { useGameFeatures } from "@/lib/mapFeatures/useGameFeatures";
 import {
   readFeatureDefs,
@@ -172,6 +173,8 @@ export interface CompileFeatures {
   /** Reads the types of the chosen game and of the map, by name in small letters, whether or
    *  not the view wants them. Those that cannot be read are left out. */
   readTypes: () => Promise<ReadonlyMap<string, Footprint>>;
+  /** How the chosen game lights features. Undefined until that is known. */
+  light?: FeatureLight;
   /** Where the pictures in the type picker are read from. */
   source: FeatureModelSource | null;
 }
@@ -245,6 +248,7 @@ function useFeatureSet(
   wanted: boolean,
   {
     scanning,
+    lit,
     gameName,
     defs,
     types,
@@ -252,6 +256,7 @@ function useFeatureSet(
     ownModels,
   }: {
     scanning: boolean;
+    lit: ReturnType<typeof useGameLight>;
     gameName: string;
     defs: ReturnType<typeof useGameFeatures>;
     types: ReadonlyMap<string, PickerFeature>;
@@ -298,7 +303,7 @@ function useFeatureSet(
   }, [typesRead, modelKey, enginePath, dataDir, gameArchive, objects]);
 
   return useMemo<MapFeatureSet | null>(() => {
-    if (!wanted || scanning) return null;
+    if (!wanted || scanning || lit.loading) return null;
     // With no game to read, only the map's own types are known.
     if (gameName === "") {
       return {
@@ -312,10 +317,13 @@ function useFeatureSet(
       placed: spots,
       types,
       models: new Map([...models.read, ...ownModels]),
+      light: lit.light,
     };
   }, [
     wanted,
     scanning,
+    lit.loading,
+    lit.light,
     gameName,
     defs.loading,
     models,
@@ -486,7 +494,7 @@ export function useCompileFeatures({
   );
 
   const { games, gameName, chooseGame, scanning, readGameTypes } =
-    useFeatureGame(needGame);
+    useFeatureGame(needGame || (hasRooms && drawsRooms));
   const readTypes = useCallback(async () => {
     const [ofGame, ofMap] = await Promise.all([
       readGameTypes().catch(() => []),
@@ -518,7 +526,12 @@ export function useCompileFeatures({
       ),
     [custom],
   );
-  const read3d = { scanning, gameName, defs, types, own, ownModels };
+  const lit = useGameLight(
+    defs.enginePath,
+    defs.dataDir,
+    games.find(({ name }) => name === gameName),
+  );
+  const read3d = { scanning, lit, gameName, defs, types, own, ownModels };
   const set = useFeatureSet(placed, wanted, read3d);
   // Read and drawn apart, so that a change to what stands on the points does not
   // blink the placed features.
@@ -573,6 +586,7 @@ export function useCompileFeatures({
     gameNames,
     typesLoading: scanning || defs.loading,
     readTypes,
+    light: lit.light,
     source,
   };
 }

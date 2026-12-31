@@ -9,6 +9,7 @@ use std::path::Path;
 use image::{Rgba, RgbaImage};
 
 use super::edges::{Edges, Near};
+use super::light::Lamps;
 use super::picture::{Look, Picture};
 use super::{Place, Rooms, DROP, FLOOR, LAND, SOLID, SQUARE};
 use crate::archive::{archive_root, maps_dir};
@@ -28,10 +29,10 @@ pub const GLOW_FILE: &str = "coilbox_glow.dds";
 pub(crate) const GLOW_RECORD: &str = "coilbox-glow.txt";
 
 /// Raise this when the same rooms would give another glow than before.
-const GLOW_RULE: u32 = 1;
+const GLOW_RULE: u32 = 2;
 
 /// Raise this when the same rooms would give another relief than before.
-const RELIEF_RULE: u32 = 1;
+const RELIEF_RULE: u32 = 2;
 
 /// The elmos to a texel of the relief, and to one of shine and glow.
 const FINE: u32 = 2;
@@ -93,9 +94,10 @@ fn drawn(
 
 /// The hash of all that [`relief`] goes by.
 pub(crate) fn relief_from(rooms: &Rooms, size: (u32, u32), land: &RgbaImage) -> String {
-    // The project's folder can move.
+    // The project's folder can move, and light has no relief.
     let rooms = Rooms {
         folder: String::new(),
+        lights: Vec::new(),
         ..rooms.clone()
     };
     name_of(
@@ -107,18 +109,23 @@ pub(crate) fn relief_from(rooms: &Rooms, size: (u32, u32), land: &RgbaImage) -> 
     )
 }
 
-/// The relief of the rooms on a map of `size`, over `land`, which has that of the land at any
-/// size. Red is a lean to the east and green one to the south. The alpha says how much of it
-/// there is, and is full in the rooms.
-pub(crate) fn relief(rooms: &Rooms, size: (u32, u32), land: &RgbaImage) -> RgbaImage {
-    let mut made = drawn(rooms, size, FINE, |picture, quarter, place, near| {
+/// The relief of the rooms alone, which is clear on land.
+fn own_relief(rooms: &Rooms, size: (u32, u32), step: u32) -> RgbaImage {
+    drawn(rooms, size, step, |picture, quarter, place, near| {
         if picture.rooms.state[quarter] == LAND {
             return None;
         }
         // As steep as in the mockup.
-        let (east, south) = picture.slope(place, f64::from(FINE), near);
+        let (east, south) = picture.slope(place, f64::from(step), near);
         Some(encode(-1.25 * east, -1.25 * south, 1.0))
-    });
+    })
+}
+
+/// The relief of the rooms on a map of `size`, over `land`, which has that of the land at any
+/// size. Red is a lean to the east and green one to the south. The alpha says how much of it
+/// there is, and is full in the rooms.
+pub(crate) fn relief(rooms: &Rooms, size: (u32, u32), land: &RgbaImage) -> RgbaImage {
+    let mut made = own_relief(rooms, size, FINE);
     let (width, height) = made.dimensions();
     for (x, y, pixel) in made.enumerate_pixels_mut().filter(|(.., one)| one[3] == 0) {
         let at = |at: u32, of: u32, count: u32| {
@@ -132,8 +139,12 @@ pub(crate) fn relief(rooms: &Rooms, size: (u32, u32), land: &RgbaImage) -> RgbaI
 /// How the rooms shine on a map of `size`: red is how much of it is metal, green is unused, blue is
 /// 255 where there are rooms, and alpha is how sharp the reflection is.
 pub(crate) fn gloss(rooms: &Rooms, size: (u32, u32)) -> RgbaImage {
+    gloss_at(rooms, size, COARSE)
+}
+
+fn gloss_at(rooms: &Rooms, size: (u32, u32), step: u32) -> RgbaImage {
     let byte = |part: f64| (part.clamp(0.0, 1.0) * 255.0).round() as u8;
-    drawn(rooms, size, COARSE, |picture, quarter, place, near| {
+    drawn(rooms, size, step, |picture, quarter, place, near| {
         let Look { metal, rough, .. } = match picture.rooms.state[quarter] {
             FLOOR => picture.floor(quarter, place, near),
             SOLID => picture.solid(place, near),
@@ -150,14 +161,72 @@ pub(crate) fn gloss(rooms: &Rooms, size: (u32, u32)) -> RgbaImage {
 
 /// The light on the ground of a map of `size`, or `None` where there is none. Its alpha is 0,
 /// because the engine takes that much of the ground's own colour away.
-fn glow(rooms: &Rooms, size: (u32, u32)) -> Option<RgbaImage> {
-    let made = drawn(rooms, size, COARSE, |picture, quarter, place, _| {
-        let light = picture.light(quarter, place);
+pub(super) fn glow(rooms: &Rooms, size: (u32, u32)) -> Option<RgbaImage> {
+    glow_at(rooms, size, COARSE)
+}
+
+fn glow_at(rooms: &Rooms, size: (u32, u32), step: u32) -> Option<RgbaImage> {
+    let lamps = Lamps::new(rooms, &rooms.style.palette());
+    let made = drawn(rooms, size, step, |picture, quarter, place, near| {
+        let look = match picture.rooms.state[quarter] {
+            FLOOR => picture.floor(quarter, place, near),
+            SOLID => picture.solid(place, near),
+            _ => return None,
+        };
+        let light = lamps.on(quarter, place, &look);
         let [red, green, blue] = light.map(|part| part.clamp(0.0, 255.0).round() as u8);
         Some(Rgba([red, green, blue, 0]))
     });
     let has_light = made.pixels().any(|pixel| pixel.0 != [0; 4]);
     has_light.then_some(made)
+}
+
+/// The ground of rooms as pictures of the whole map, for the 3D view.
+pub(crate) struct Shown {
+    /// Clear on land and where one sees through a drop.
+    pub colour: RgbaImage,
+    /// What is added to that, or `None` where nothing gives light.
+    pub light: Option<RgbaImage>,
+    /// As [`gloss`].
+    pub surface: RgbaImage,
+    pub relief: RgbaImage,
+}
+
+/// The longest side of a picture for the 3D view.
+const SHOWN: u32 = 2048;
+
+/// The ground of `rooms` on a map of `size`, from the rule that Compile draws with. There is a pixel
+/// for each 4 elmos, or for more on a large map.
+///
+/// # Errors
+///
+/// Stops when the run is cancelled.
+pub(crate) fn shown(rooms: &Rooms, size: (u32, u32), cancel: &Cancel) -> Result<Shown, String> {
+    let mut step = COARSE;
+    while size.0.max(size.1) / step > SHOWN {
+        step *= 2;
+    }
+    let colour = drawn(rooms, size, step, |picture, quarter, place, near| {
+        let colour = match picture.rooms.state[quarter] {
+            FLOOR => picture.floor(quarter, place, near).colour,
+            SOLID => picture.solid(place, near).colour,
+            DROP => picture.drop(picture.palette.deep, place, near)?,
+            _ => return None,
+        };
+        let [red, green, blue] = colour.map(|part| part.clamp(0.0, 255.0).round() as u8);
+        Some(Rgba([red, green, blue, 255]))
+    });
+    cancel.check()?;
+    let light = glow_at(rooms, size, step);
+    cancel.check()?;
+    let surface = gloss_at(rooms, size, step);
+    cancel.check()?;
+    Ok(Shown {
+        colour,
+        light,
+        surface,
+        relief: own_relief(rooms, size, step),
+    })
 }
 
 /// Writes the light on the ground of a map with a ground picture of `size`, and names it in the
@@ -177,13 +246,13 @@ pub(crate) fn write_glow(
     let path = maps_dir(out_dir).join(GLOW_FILE);
     let record = root.join(GLOW_RECORD);
     let last = Record::read(&record);
-    let lit = rooms.filter(|rooms| !rooms.pools.is_empty() || !rooms.spots.is_empty());
+    let lit = rooms.filter(|rooms| !rooms.lights.is_empty() || !rooms.spots.is_empty());
     if let Some(rooms) = lit {
         let from = serde_json::to_vec(&(
             GLOW_RULE,
             size,
-            (&rooms.state, rooms.style),
-            (&rooms.pools, &rooms.spots),
+            (&rooms.state, &rooms.floors, rooms.style, rooms.seed),
+            (&rooms.lights, &rooms.spots),
         ));
         let from = name_of(&from.map_err(|e| e.to_string())?);
         let is_same = last.as_ref().is_some_and(|last| {
@@ -247,6 +316,8 @@ pub(crate) fn lay_weights(rooms: &Rooms, picture: &mut RgbaImage) {
                 } else {
                     ON_FLOOR
                 };
+                // Water is smooth.
+                let much = much * (1.0 - picture.floor(quarter, place, near).wet);
                 if has_hexagons && picture.has_hexagon(place) {
                     (Source::Hexagons, much)
                 } else {
