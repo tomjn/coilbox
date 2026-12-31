@@ -16192,6 +16192,12 @@ msgstr "小于零时飞机会着陆。零或以上会让它保持在空中，并
 msgid "bench"
 msgstr "bench"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "bench"
+msgstr "长凳"
+
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Bench"
@@ -16826,6 +16832,12 @@ msgstr "广播"
 msgid "Broadcast (dialog)"
 msgstr "广播（对话框）"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "broken"
+msgstr "损坏"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgctxt "a door"
@@ -17419,6 +17431,12 @@ msgstr "连射散布"
 msgid "Busy week"
 msgstr "忙碌的一周"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "buttress"
+msgstr "扶壁"
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "By"
@@ -17485,6 +17503,12 @@ msgstr "按大小"
 #, fuzzy
 msgid "By unit"
 msgstr "按单位"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Cable trunk"
+msgstr "电缆槽"
 
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
@@ -19069,6 +19093,12 @@ msgstr "认领我的中心玩家页面"
 #, fuzzy
 msgid "Claimed. This is your hub page."
 msgstr "已认领。这是你的中心页面。"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Clamp"
+msgstr "夹具"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
@@ -21318,6 +21348,18 @@ msgstr "征服胜利"
 msgid "Conquests won"
 msgstr "已获胜的征服"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "console"
+msgstr "控制台"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Console"
+msgstr "控制台"
+
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
 msgid "Contact and network"
@@ -21332,6 +21374,12 @@ msgstr "发现敌情！袭击者正从北部山口逼近。"
 #, fuzzy
 msgid "Contacting {fetching} and checking what it sends back."
 msgstr "正在联系 {fetching} 并检查其返回的内容。"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "containment vessel"
+msgstr "收容舱"
 
 #: src/multiplayer/battle/battleOptions.ts
 #, fuzzy
@@ -21530,6 +21578,12 @@ msgstr "将其几何体和纹理图块转换为独立的单位，因此以后更
 #, fuzzy
 msgid "Cooldown is a number of seconds"
 msgstr "冷却时间是秒数"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Cooling fins"
+msgstr "散热片"
 
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #, fuzzy
@@ -22637,6 +22691,12 @@ msgstr "用此图块铺满地图，位于你放置的图块之下。"
 msgid "Cover the whole map"
 msgstr "覆盖整张地图"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Crane gantry"
+msgstr "龙门吊"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crash drag"
@@ -22646,6 +22706,12 @@ msgstr "坠毁阻力"
 #, fuzzy
 msgid "Crash effects"
 msgstr "坠毁效果"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Crate stack"
+msgstr "箱堆"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -22672,6 +22738,12 @@ msgstr "弹坑强度加成"
 #, fuzzy
 msgid "Crater strength multiplier"
 msgstr "弹坑强度倍率"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "crates"
+msgstr "箱子"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
@@ -22916,6 +22988,12 @@ msgstr "抗碾压"
 #, fuzzy
 msgid "crystal"
 msgstr "水晶"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "crystal core"
+msgstr "水晶核心"
 
 #: src/skins/readSkin.ts
 #, fuzzy
@@ -23304,11 +23382,41 @@ msgctxt "a floor"
 msgid "Deck {number}"
 msgstr "平台 {number}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck corner post"
+msgstr "平台角柱"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck corner tower"
+msgstr "平台角塔"
+
 #: src/mapconv/pages/components/RoomBayPart.tsx
 #, fuzzy
 msgctxt "a bay"
 msgid "Deck edge"
 msgstr "平台边缘"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck edge"
+msgstr "平台边缘"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck edge corner"
+msgstr "平台边缘转角"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck edge post"
+msgstr "平台边缘柱"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -24604,6 +24712,12 @@ msgstr "不写入"
 msgid "Dock and repair"
 msgstr "停靠维修"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Docking arm"
+msgstr "对接臂"
+
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #, fuzzy
 msgid "Does it build?"
@@ -24688,6 +24802,18 @@ msgstr "门"
 msgctxt "a tool"
 msgid "Door"
 msgstr "门"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Door"
+msgstr "门"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Door filler"
+msgstr "门侧填充"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
@@ -26010,6 +26136,12 @@ msgstr "电子邮件域名"
 msgid "Emerald"
 msgstr "翠绿"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Emergency lamp"
+msgstr "应急灯"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Emits a wake and moves no piece."
@@ -26077,6 +26209,12 @@ msgstr "请在路由器中启用 UPnP 或 NAT-PMP，或手动转发 <0/>。"
 #, fuzzy
 msgid "Enable UPnP or NAT-PMP in your router, or forward <0/> to <1>{lan}</1>."
 msgstr "请在路由器中启用 UPnP 或 NAT-PMP，或将 <0/> 转发到 <1>{lan}</1>。"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "end"
+msgstr "末端"
 
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #, fuzzy
@@ -26160,6 +26298,12 @@ msgstr "能量"
 #, fuzzy
 msgid "Energy"
 msgstr "能量"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "energy barrier"
+msgstr "能量屏障"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/UnitStatsTable.tsx
@@ -27487,6 +27631,18 @@ msgstr "失败。请打开回放查看原因。"
 msgid "Failing"
 msgstr "告急"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Fallen girder"
+msgstr "坠落的横梁"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Fallen plates"
+msgstr "坠落的板材"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Falls back to the collision volume's offset."
@@ -28365,6 +28521,36 @@ msgstr "漂浮"
 msgid "Floats on water"
 msgstr "浮于水面"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Flood lamp"
+msgstr "泛光灯"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor emblem"
+msgstr "地面徽记"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor grating"
+msgstr "网格地板"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor grille"
+msgstr "地板格栅"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor hatch"
+msgstr "地板舱口"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "Floor height"
@@ -28374,6 +28560,12 @@ msgstr "地板高度"
 #, fuzzy
 msgid "Floor or wall"
 msgstr "地板或墙"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor rings"
+msgstr "地面光环"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
@@ -30318,6 +30510,12 @@ msgstr "炮 , 重"
 msgid "Half"
 msgstr "二分之一"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "half bay"
+msgstr "半段"
+
 #: src/mapconv/pages/components/MapCopyFields.tsx
 #: src/mapconv/symmetryText.ts
 #, fuzzy
@@ -31769,6 +31967,12 @@ msgctxt "a bay"
 msgid "Hull"
 msgstr "外墙"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull fin"
+msgstr "船体鳍片"
+
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
 msgid "Hull height"
@@ -31784,10 +31988,46 @@ msgstr "主体转弯时倾斜"
 msgid "Hull length"
 msgstr "主体长度"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull plate"
+msgstr "船体板"
+
 #: src/runlite/pages/components/RunEndScreen.tsx
 #, fuzzy
 msgid "Hull remaining"
 msgstr "剩余船体"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side"
+msgstr "船体侧面"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side corner"
+msgstr "船体侧面转角"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side end at a deck"
+msgstr "平台处的船体侧面末端"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side post"
+msgstr "船体侧面柱"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side start at a deck"
+msgstr "平台处的船体侧面始端"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -32899,6 +33139,12 @@ msgstr "已邀请"
 #, fuzzy
 msgid "Invulnerable"
 msgstr "无敌"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "inward"
+msgstr "向内"
 
 #: src/multiplayer/admin/BansSection.tsx
 #: src/multiplayer/admin/ChannelsSection.tsx
@@ -34132,6 +34378,24 @@ msgctxt "what a room is for"
 msgid "Lab"
 msgstr "实验室"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "lamp"
+msgstr "灯具"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "lamp mast"
+msgstr "灯柱"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Lamp post"
+msgstr "路灯"
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Lanczos"
@@ -34195,6 +34459,12 @@ msgstr "已加载的语言包：{loadedList}"
 msgid "Lap ends"
 msgstr "循环结束"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "large"
+msgstr "大"
+
 #: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
@@ -34205,6 +34475,18 @@ msgstr "大"
 #, fuzzy
 msgid "Large beam laser texturing"
 msgstr "大型光束激光纹理"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Large medallion"
+msgstr "大型地徽"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Large specimen tank"
+msgstr "大型标本罐"
 
 #: src/content/libraryMaps.ts
 #: src/content/pages/ReplaysPage.tsx
@@ -34487,6 +34769,12 @@ msgstr "满功率时的倾斜"
 msgid "Lean per shot"
 msgstr "每发倾斜"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Leaning glass panel"
+msgstr "倾斜玻璃板"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Leans away from each shot, which no fixed pose can hold."
@@ -34693,6 +34981,12 @@ msgstr "留下履带痕迹"
 
 #: src/lego/connectors.ts
 #, fuzzy
+msgid "left"
+msgstr "左"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
 msgid "left"
 msgstr "左"
 
@@ -35063,6 +35357,12 @@ msgstr "提起中。"
 #, fuzzy
 msgid "Lifts the fog over a zone for a team, for a set time or the rest of the mission."
 msgstr "在设定时间内或任务剩余时间内，为某支队伍揭开某个区域的战争迷雾。"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "light"
+msgstr "灯"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -35569,6 +35869,12 @@ msgstr "已锁定。在等级 {top} 赢得一场征服即可解锁。"
 msgid "Locked. Win a conquest."
 msgstr "已锁定。赢得一场征服即可解锁。"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "locker"
+msgstr "储物柜"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
 msgid "Locks every loadout that holds it"
@@ -36017,6 +36323,12 @@ msgstr "Lua 单位脚本"
 msgid "lualibs/cob_vars.lua was already there and has been left alone."
 msgstr "lualibs/cob_vars.lua 已存在，未作改动。"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "machine"
+msgstr "机器"
+
 #: src/content/achievements.ts
 #, fuzzy
 msgid "Machine breaker"
@@ -36037,6 +36349,12 @@ msgstr "使用 coilbox 制作"
 #, fuzzy
 msgid "Made with coilbox {0}"
 msgstr "使用 coilbox {0} 制作"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Main engine"
+msgstr "主引擎"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -37032,6 +37350,12 @@ msgstr "中位数"
 msgid "median {median}"
 msgstr "中位数 {median}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "medium"
+msgstr "中"
+
 #: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
@@ -37204,6 +37528,12 @@ msgstr "每发金属消耗"
 msgid "Metal excess"
 msgstr "金属盈余"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Metal feed trunk"
+msgstr "金属输送槽"
+
 #: src/content/pages/components/AdvantageChart.tsx
 #, fuzzy
 msgid "Metal income"
@@ -37273,6 +37603,12 @@ msgstr "金属接收"
 #, fuzzy
 msgid "Metal sent"
 msgstr "金属发送"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Metal spot"
+msgstr "金属点"
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
@@ -41792,6 +42128,12 @@ msgstr "无。"
 msgid "None. Channels you join are added here; add one to auto-join it on connect."
 msgstr "无。你加入的频道会添加到这里，添加一个即可在连接时自动加入。"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "normal"
+msgstr "普通"
+
 #: src/play/scenarioDifficulty.ts
 #: src/scenario/pages/components/DifficultyRangeFields.tsx
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
@@ -43067,6 +43409,18 @@ msgstr "目标"
 msgid "Objects"
 msgstr "物品"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Observatory dome"
+msgstr "观测穹顶"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Octagon medallion"
+msgstr "八角地徽"
+
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
 msgid "of {campaignsStarted} started"
@@ -43490,6 +43844,12 @@ msgstr "混合到整个地面上的一张灰色纹理。引擎只在不绘制上
 msgid "One height"
 msgstr "统一高度"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "one light"
+msgstr "一盏灯"
+
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
 #, fuzzy
 msgid "One line for a single payload, or several for a whole set of slots."
@@ -43730,6 +44090,12 @@ msgstr "蛋白石"
 #, fuzzy
 msgid "Opcodes"
 msgstr "操作码"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "open"
+msgstr "开"
 
 #: src/content/pages/components/EngineRow.tsx
 #: src/content/pages/components/FolderRow.tsx
@@ -44685,6 +45051,36 @@ msgctxt "a bay"
 msgid "Outer armour"
 msgstr "外部装甲"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour"
+msgstr "外部装甲"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour corner"
+msgstr "外部装甲转角"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour end at a deck"
+msgstr "平台处的外部装甲末端"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour post"
+msgstr "外部装甲柱"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour start at a deck"
+msgstr "平台处的外部装甲始端"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -44713,6 +45109,12 @@ msgstr "输出名称"
 #, fuzzy
 msgid "Output name"
 msgstr "输出名称"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "outward"
+msgstr "向外"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -45451,6 +45853,12 @@ msgstr "每单位体积"
 msgid "Performance mode"
 msgstr "性能模式"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Perimeter pylon"
+msgstr "外围塔桩"
+
 #. placeholder {0}: option.perk.label
 #: src/runlite/progress.ts
 #, fuzzy
@@ -45845,6 +46253,18 @@ msgstr "已固定"
 msgid "Pinned to {pinned}"
 msgstr "固定为 {pinned}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "pipes"
+msgstr "管道"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Pipes beside a bridge"
+msgstr "桥边管道"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Pitch speed"
@@ -45972,6 +46392,12 @@ msgstr "游戏开始时放置编辑后的 {unitLabel}，这样就无需先建造
 msgid "Placing this copies it into the scenario, so what you share carries the layout rather than pointing at your library. It arrives with nothing a trigger can address and nothing queued."
 msgstr "放置时会把它复制到场景中，所以你分享的内容会携带此布局，而不是指向你的库。它到达时没有触发器可以引用的内容，也没有排队的命令。"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "plain"
+msgstr "素面"
+
 #: src/content/keyboardLayout.ts
 #: src/lego/environment.ts
 #, fuzzy
@@ -46014,6 +46440,12 @@ msgstr "正在种植森林…"
 #, fuzzy
 msgid "Plants"
 msgstr "植物"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "plate"
+msgstr "板"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -46547,6 +46979,12 @@ msgstr "将建造臂指向单位正在建造的东西，并保持到工作停止
 #, fuzzy
 msgid "Pond"
 msgstr "池塘"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "poor"
+msgstr "贫"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -47115,6 +47553,12 @@ msgstr "弹体透明度"
 msgid "Projectiles per shot"
 msgstr "每发弹体数"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Projection table"
+msgstr "投影台"
+
 #: src/mapconv/index.ts
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
@@ -47558,6 +48002,12 @@ msgstr "半径 Z"
 msgid "Radius Z must be above 0."
 msgstr "半径 Z 必须大于 0。"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "rail"
+msgstr "护栏"
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "Rainbow"
@@ -47807,6 +48257,12 @@ msgstr "比率"
 #, fuzzy
 msgid "Rating"
 msgstr "评分"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Raw metal"
+msgstr "原生金属"
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -50709,11 +51165,23 @@ msgstr "重写中…"
 msgid "RGB colour, with the team-colour mask packed into its alpha. This is <0>{colourName}</0>, what the unit is painted with."
 msgstr "RGB 颜色，队伍颜色遮罩存放在其 alpha 通道中。这是 <0>{colourName}</0>，即单位涂装所用的颜色。"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "rib"
+msgstr "肋"
+
 #: src/mapconv/materialText.ts
 #, fuzzy
 msgctxt "ground texture"
 msgid "Ribbed metal"
 msgstr "棱纹金属"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "rich"
+msgstr "富"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -50728,6 +51196,12 @@ msgstr "山脊"
 
 #: src/lego/connectors.ts
 #, fuzzy
+msgid "right"
+msgstr "右"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
 msgid "right"
 msgstr "右"
 
@@ -50753,6 +51227,12 @@ msgstr "环形"
 msgctxt "alert a player"
 msgid "Ring"
 msgstr "提醒"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "ring of glass"
+msgstr "玻璃环"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
@@ -50888,6 +51368,36 @@ msgstr "飞行速度每帧每 elmo 对应的横滚速度"
 msgid "Rolling resistance"
 msgstr "滚动阻力"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof antenna"
+msgstr "屋顶天线"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof duct"
+msgstr "屋顶风道"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof fan"
+msgstr "屋顶风扇"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof hatch"
+msgstr "屋顶舱口"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof pipes"
+msgstr "屋顶管道"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgctxt "a tool"
@@ -51020,6 +51530,18 @@ msgstr "大致相当于零作用范围，但没有该值的副作用，而且还
 msgctxt "shape of a brush"
 msgid "Round"
 msgstr "圆形"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Round medallion"
+msgstr "圆形地徽"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Round pad"
+msgstr "圆形平台"
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #, fuzzy
@@ -52120,6 +52642,12 @@ msgstr "侦察"
 #, fuzzy
 msgid "Scouting"
 msgstr "侦察"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "screen"
+msgstr "屏幕"
 
 #: src/content/pages/components/BrandingScreenshots.tsx
 #, fuzzy
@@ -53323,6 +53851,12 @@ msgstr "服务器消息"
 msgid "Server message from {serverName}"
 msgstr "来自 {serverName} 的服务器消息"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Server rack"
+msgstr "服务器机柜"
+
 #: src/multiplayer/battles/HostBattleForm.tsx
 #, fuzzy
 msgid "Server relay"
@@ -53475,6 +54009,12 @@ msgstr "设置最低引擎版本…"
 #, fuzzy
 msgid "Set name"
 msgstr "回放集名称"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Set piece"
+msgstr "中央主景"
 
 #: src/content/pages/components/EngineRow.tsx
 #, fuzzy
@@ -53840,6 +54380,12 @@ msgstr "与 {sharedName} 同队，队伍设置取自第一个成员"
 #, fuzzy
 msgid "Sharing"
 msgstr "分享"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Shell rack"
+msgstr "炮弹架"
 
 #: src/workshop/weaponSlots.ts
 #, fuzzy
@@ -54591,6 +55137,12 @@ msgstr "缩小方式"
 msgid "Shrubs"
 msgstr "灌木"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "shut"
+msgstr "关"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgctxt "a door"
@@ -54863,6 +55415,12 @@ msgstr "退出登录只影响这台电脑，不会删除你已经分享的任何
 msgid "Signs in with your browser"
 msgstr "通过浏览器登录"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "silo hatch"
+msgstr "发射井盖"
+
 #: src/lego/pages/components/GameFitSection.tsx
 #, fuzzy
 msgid "Similar units use {suggestions}."
@@ -55117,6 +55675,48 @@ msgstr "天空与光照"
 msgid "Sky colour"
 msgstr "天空颜色"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "slanted"
+msgstr "斜"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted deck edge"
+msgstr "斜平台边缘"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted hull side"
+msgstr "斜船体侧面"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted outer armour"
+msgstr "斜外部装甲"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "slanted to straight"
+msgstr "由斜到直"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted wall bay"
+msgstr "斜墙段"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted wall half bay"
+msgstr "半斜墙段"
+
 #: src/mapconv/worlds.ts
 #, fuzzy
 msgid "slate"
@@ -55248,6 +55848,12 @@ msgstr "单位打滑时使其减速。"
 #, fuzzy
 msgid "SM3 map, not supported since Spring 95.0"
 msgstr "SM3 地图，自 Spring 95.0 起不再支持"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "small"
+msgstr "小"
 
 #: src/conquest/unlocks.ts
 #: src/lego/generate.ts
@@ -55711,6 +56317,12 @@ msgstr "说话者"
 #, fuzzy
 msgid "Speaker of line {n}"
 msgstr "第 {n} 行的说话者"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Specimen tanks"
+msgstr "标本罐"
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/battleFilters.ts
@@ -56654,6 +57266,12 @@ msgstr "出生点，最大间隙"
 msgid "Startup splash"
 msgstr "启动画面"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Stasis cell"
+msgstr "静滞舱"
+
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -57033,10 +57651,22 @@ msgstr "起飞时收起起落架，着陆时放下，各一次。"
 msgid "strafes past its target"
 msgstr "掠过目标进行扫射"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "straight"
+msgstr "直"
+
 #: src/lego/drive.ts
 #, fuzzy
 msgid "Straight ahead"
 msgstr "直行"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "straight to slanted"
+msgstr "由直到斜"
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -57577,6 +58207,12 @@ msgstr "坦克"
 #, fuzzy
 msgid "Tank speed"
 msgstr "坦克速度"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "tanks"
+msgstr "罐"
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -65094,6 +65730,12 @@ msgstr "威胁等级"
 msgid "Three enemy factions"
 msgstr "三个敌方阵营"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "three lights"
+msgstr "三盏灯"
+
 #: src/lego/buildPicture.ts
 #, fuzzy
 msgid "Three-quarter, left"
@@ -65472,6 +66114,12 @@ msgstr "俯视图，无透视"
 #, fuzzy
 msgid "Topic text"
 msgstr "主题文本"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Toppled crates"
+msgstr "翻倒的箱子"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -66234,6 +66882,12 @@ msgstr "两个敌方阵营"
 #, fuzzy
 msgid "Two legs"
 msgstr "两条腿"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "two lights"
+msgstr "两盏灯"
 
 #: src/multiplayer/battles/zerokBattle.ts
 #, fuzzy
@@ -68055,10 +68709,40 @@ msgstr "植被图"
 msgid "vehicle"
 msgstr "载具"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vehicle lift hatch"
+msgstr "车辆升降机舱口"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "vent"
+msgstr "通风口"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vent"
+msgstr "地热口"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vent clamp"
+msgstr "地热口夹具"
+
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
 msgid "Vent mark"
 msgstr "地热口标记"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vent stack"
+msgstr "烟囱"
 
 #: src/account/pages/SettingsSection.tsx
 #: src/multiplayer/VerificationCodeDialog.tsx
@@ -68517,6 +69201,36 @@ msgstr "墙"
 msgctxt "shape of the ground"
 msgid "Wall"
 msgstr "墙"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall bay"
+msgstr "墙段"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall buttress"
+msgstr "墙扶壁"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall corner"
+msgstr "墙角"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall corner post"
+msgstr "墙角柱"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall half bay"
+msgstr "半墙段"
 
 #: src/lego/roundShape.ts
 #, fuzzy
@@ -69837,6 +70551,12 @@ msgstr "{label} 无法直接写入的原因"
 msgid "Why?"
 msgstr "为什么？"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "wide"
+msgstr "宽"
+
 #: src/blueprint/pages/components/BlueprintWidgetButton.tsx
 #: src/hub/api.ts
 #: src/widgets/pages/AddWidgetDrawer.tsx
@@ -70002,6 +70722,12 @@ msgstr "风力"
 #, fuzzy
 msgid "Wind generation cap"
 msgstr "风力发电上限"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "window"
+msgstr "窗"
 
 #: src/content/replayTrack/fault.ts
 #, fuzzy
@@ -70355,6 +71081,12 @@ msgstr "残骸 {name}，{0}"
 #, fuzzy
 msgid "Wreck pose"
 msgstr "残骸姿势"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wrecked machine"
+msgstr "损毁的机器"
 
 #: src/content/pages/components/ReplayBattles.tsx
 #, fuzzy
