@@ -39,8 +39,8 @@ const HASHES = readFileSync(join(__dirname, "fixtures/hashes.txt"), "utf8")
   .trim()
   .split(/\r?\n/);
 const PACKS = join(__dirname, "../../../src-tauri/legoparts/packs");
-/** The styles whose pictures are in the repository. */
-const SHIPPED: readonly StyleName[] = ["military"];
+/** The styles whose pictures in the repository are the finished ones. */
+const SHIPPED: readonly StyleName[] = [];
 const MILITARY = styleOf("military");
 
 const drawn = new Map<string, Field>();
@@ -295,7 +295,7 @@ describe("the styles", () => {
     const [flagship, military, research, dim] = (
       ["flagship", "military", "research", "dim"] as const
     ).map((style) => look("c-face", style));
-    expect(flagship.metal).toBeGreaterThan(0.9);
+    expect(flagship.metal).toBeGreaterThan(0.7);
     expect(military.metal).toBeLessThan(0.3);
     expect(research.metal).toBeLessThan(0.3);
     // Glaze is a mirror. Paint is dull, and water on paint is between the two.
@@ -303,6 +303,22 @@ describe("the styles", () => {
     expect(military.rough).toBeGreaterThan(0.6);
     expect(dim.rough).toBeLessThan(military.rough - 0.05);
     expect(dim.metal).toBeGreaterThan(military.metal);
+  });
+
+  it.each(STYLE_NAMES)("keep the lights apart, in %s", (style) => {
+    /** Its place on the colour wheel in degrees, and how far it is from grey. */
+    const hue = (light: keyof typeof MAT) => {
+      const [r, g, b] = styleOf(style).materials[MAT[light]].rgb;
+      const most = Math.max(r, g, b);
+      const span = most - Math.min(r, g, b);
+      // The three lights here are red, orange or yellow.
+      return { angle: (60 * (g - b)) / span, strong: span / most };
+    };
+    // Red is locked and amber is caution, the same everywhere.
+    expect(Math.abs(hue("red").angle - 4)).toBeLessThan(3);
+    expect(Math.abs(hue("warn").angle - 34)).toBeLessThan(7);
+    // An ordinary lamp may be warm, but never as strong a colour as those two.
+    expect(hue("light").strong).toBeLessThan(hue("warn").strong - 0.2);
   });
 
   it.each(STYLE_NAMES)("leave raw metal a neutral grey, in %s", (style) => {

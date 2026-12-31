@@ -85,9 +85,8 @@ export interface Painted {
   surface: Surface;
 }
 
-/** The colour of a film of water. The engine's shaders have no clear layer over a surface, so
- *  what is wet mirrors like a metal, in part. */
-const WATER = [104, 114, 122] as const;
+/** What water leaves behind where it runs down. */
+const STREAK = [20, 17, 13] as const;
 
 const byte = (value: number) => Math.floor(clamp(value, 0, 255) + 0.5);
 
@@ -156,6 +155,16 @@ export function paintPanel(
       octaves,
     );
   };
+  const drips =
+    style.wet > 0 && relief && field.upright
+      ? drippings(height, w, h, (i) =>
+          sstep(
+            0.4,
+            0.75,
+            noise((i - margin) / PPE - BLEED, 0, 0.45, 91, 2, 0),
+          ),
+        )
+      : null;
   const { materials } = style;
   const bare = materials[MAT.bare];
 
@@ -219,20 +228,46 @@ export function paintPanel(
         gloss = clamp(
           gloss + (speckle - 0.5) * 0.12 * (m.paint ? 1 : 0.5) * style.grain,
         );
-        // Rubbed by hand: broad soft patches in the shine alone. Fine streaks look like wood.
-        if (m.burnished > 0 && relief)
-          gloss = clamp(gloss + (noise(x, y, 0.06, 41, 2) - 0.5) * m.burnished);
+        if (m.burnished > 0 && relief) {
+          // Rubbed by hand: broad soft patches. Fine streaks look like wood.
+          const rubbed = (noise(x, y, 0.05, 41, 3) - 0.5) * m.burnished;
+          r *= 1 + rubbed * 1.3;
+          g *= 1 + rubbed * 1.3;
+          b *= 1 + rubbed * 1.3;
+          gloss = clamp(gloss + rubbed * 0.8);
+          // The cloth does not reach the slopes of a seam. They stay dark and dull there, or
+          // each seam would shine as a thin bright line.
+          const slope =
+            (Math.abs(height[k + 1] - height[k - 1]) +
+              Math.abs(height[k + w] - height[k - w])) *
+            (PPE / 2);
+          const missed = clamp(slope * 1.6) * m.burnished;
+          r *= 1 - missed * 0.7;
+          g *= 1 - missed * 0.7;
+          b *= 1 - missed * 0.7;
+          gloss *= 1 - missed * 0.45;
+        }
         if (style.wet > 0 && m.dirty && relief) {
-          // Water stands in patches and hollows, and runs down in broad streaks. It shows
-          // in the shine: more than a little of it in the colour looks like camouflage.
-          const pool = sstep(0.46, 0.66, noise(x, y, 0.05, 71, 2));
-          const run = sstep(0.54, 0.7, noise(x, y, 0.14, 83, 2, 0.02));
-          const water =
-            clamp(Math.max(pool, run * 0.4) + deep * 0.3) * style.wet;
-          r = mix(r, WATER[0], water * 0.2);
-          g = mix(g, WATER[1], water * 0.2);
-          b = mix(b, WATER[2], water * 0.2);
-          gloss = mix(gloss, 0.9, water);
+          // Dirt that water has carried: long soft stains in the paint, and on what stands
+          // upright streaks from the underside of edges and bolts, and a dark mark at the
+          // foot. Round stains look like camouflage, so bare metal has hardly any.
+          const stain = m.paint
+            ? sstep(0.36, 0.74, noise(x, y, 0.11, 83, 2, 0.025)) *
+              // The same stain every 128 elmos would show.
+              (repeats ? 0.2 : 0.55)
+            : sstep(0.3, 0.8, noise(x, y, 0.05, 83, 2)) * 0.2;
+          const drip = drips ? drips[k] : 0;
+          const foot = drips
+            ? sstep(9, 2, field.h / PPE - y - 5 * noise(x, y, 0.12, 97, 2, 0))
+            : 0;
+          const dark = clamp(stain + drip * 0.75 + foot * 0.6) * style.wet;
+          r = mix(r, STREAK[0], dark);
+          g = mix(g, STREAK[1], dark);
+          b = mix(b, STREAK[2], dark);
+          // The film itself shows in the shine alone. It ends softly.
+          const film = sstep(0.36, 0.74, noise(x, y, 0.05, 71, 2)) * 0.8;
+          const water = clamp(Math.max(film, drip * 0.8, foot)) * style.wet;
+          gloss = mix(gloss, Math.max(gloss, 0.86), water);
           metal = mix(metal, Math.max(metal, 0.4), water);
         }
       }
@@ -255,7 +290,67 @@ export function paintPanel(
       surface.glow[at] = clamp(glow * m.glow);
       surface.metal[at] = metal;
     }
+  if (relief)
+    blendBorders(colour, across, down, (i, j) => {
+      return field.M[from[(j + margin) * w + i + margin]];
+    });
   return { colour, surface };
+}
+
+/** How far a place lies in a streak that runs down from an edge or a bolt above it, from 0 to
+ *  1. `open` says how much of one a column lets through. */
+function drippings(
+  height: Float32Array,
+  w: number,
+  h: number,
+  open: (i: number) => number,
+): Float32Array {
+  const out = new Float32Array(w * h);
+  for (let i = 0; i < w; i++) {
+    const much = open(i);
+    if (much <= 0) continue;
+    // A streak is half gone after 3 elmos, and after 7 where much runs down.
+    const fade = 1 - 0.058 + 0.033 * much;
+    for (let k = i + w; k < w * h; k += w)
+      out[k] = Math.max(
+        out[k - w] * fade,
+        clamp((height[k - w] - height[k]) * 4) * much,
+      );
+  }
+  return out;
+}
+
+/** Mixes the colours where two materials meet, or a slanted border would be a staircase. */
+function blendBorders(
+  colour: Uint8Array,
+  w: number,
+  h: number,
+  materialAt: (i: number, j: number) => number,
+): void {
+  const from = colour.slice();
+  for (let j = 1; j < h - 1; j++)
+    for (let i = 1; i < w - 1; i++) {
+      const own = materialAt(i, j);
+      if (
+        own === materialAt(i - 1, j) &&
+        own === materialAt(i + 1, j) &&
+        own === materialAt(i, j - 1) &&
+        own === materialAt(i, j + 1)
+      )
+        continue;
+      const k = (j * w + i) * 4;
+      const row = w * 4;
+      for (let c = k; c < k + 3; c++)
+        colour[c] = byte(
+          (4 * from[c] +
+            2 * (from[c - 4] + from[c + 4] + from[c - row] + from[c + row]) +
+            from[c - row - 4] +
+            from[c - row + 4] +
+            from[c + row - 4] +
+            from[c + row + 4]) /
+            16,
+        );
+    }
 }
 
 /**

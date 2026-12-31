@@ -3,21 +3,21 @@
     "wear": 0,
     "grime": 0,
     "grimeColour": "#000000",
-    "edgeLight": 0.22,
+    "edgeLight": 0.1,
     "grain": 0.5,
     "wet": 0,
     "materials": {
       "hull": {
-        "colour": "#544c43",
+        "colour": "#48423b",
         "metal": 0.85,
         "gloss": 0.6,
         "burnished": 0.35
       },
       "face": {
-        "colour": "#a5834e",
-        "metal": 0.95,
-        "gloss": 0.66,
-        "burnished": 0.5
+        "colour": "#bd9759",
+        "metal": 0.8,
+        "gloss": 0.68,
+        "burnished": 0.8
       },
       "trim": {
         "colour": "#cfa650",
@@ -26,10 +26,10 @@
         "burnished": 0.25
       },
       "accent": {
-        "colour": "#b98a42",
-        "metal": 1,
-        "gloss": 0.66,
-        "burnished": 0.5
+        "colour": "#c9984b",
+        "metal": 0.85,
+        "gloss": 0.7,
+        "burnished": 0.7
       },
       "recess": {
         "colour": "#211d1b",
@@ -214,7 +214,7 @@
     "wear": 0,
     "grime": 0,
     "grimeColour": "#000000",
-    "edgeLight": 0.08,
+    "edgeLight": 0.16,
     "grain": 0.2,
     "wet": 0,
     "materials": {
@@ -224,14 +224,14 @@
         "gloss": 0.76
       },
       "face": {
-        "colour": "#bfc8d0",
+        "colour": "#c5ced6",
         "metal": 0.22,
-        "gloss": 0.88
+        "gloss": 0.82
       },
       "trim": {
-        "colour": "#d4dce2",
-        "metal": 0.28,
-        "gloss": 0.9
+        "colour": "#e4ebf0",
+        "metal": 0.3,
+        "gloss": 0.8
       },
       "accent": {
         "colour": "#7d92a6",
@@ -299,7 +299,7 @@
         "gloss": 0.88
       },
       "red": {
-        "colour": "#ff3a6a",
+        "colour": "#ff3c2e",
         "metal": 0,
         "gloss": 0.5
       },
@@ -313,8 +313,8 @@
   "dim": {
     "wear": 0.55,
     "grime": 0.7,
-    "grimeColour": "#3f3223",
-    "edgeLight": 0.3,
+    "grimeColour": "#4a3a26",
+    "edgeLight": 0.18,
     "grain": 1,
     "wet": 1,
     "materials": {
@@ -324,7 +324,7 @@
         "gloss": 0.5
       },
       "face": {
-        "colour": "#4a5243",
+        "colour": "#5c6652",
         "metal": 0.15,
         "gloss": 0.3,
         "paint": true
@@ -335,7 +335,7 @@
         "gloss": 0.55
       },
       "accent": {
-        "colour": "#6a5437",
+        "colour": "#75603f",
         "metal": 0.15,
         "gloss": 0.3,
         "paint": true
@@ -363,10 +363,10 @@
         "paint": true
       },
       "light": {
-        "colour": "#ff5436",
+        "colour": "#d9a27e",
         "metal": 0,
         "gloss": 0.5,
-        "glow": 0.9
+        "glow": 0.4
       },
       "energy": {
         "colour": "#35c8b4",
@@ -375,7 +375,7 @@
         "glow": 0.55
       },
       "warn": {
-        "colour": "#ff7a12",
+        "colour": "#ffa836",
         "metal": 0,
         "gloss": 0.5
       },
@@ -407,7 +407,7 @@
         "paint": true
       },
       "red": {
-        "colour": "#ff1f2d",
+        "colour": "#ff2e1e",
         "metal": 0,
         "gloss": 0.5
       },
