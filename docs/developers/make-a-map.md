@@ -15,7 +15,7 @@ The map in the pictures is Docs Valley, an island 4 by 4 in map size units. Each
 
 ![The Start a new project drawer with Generated land chosen, the fields on the left and a preview of an island on the right.](/screenshots/make-a-map/01-new-project.jpg)
 
-Image files starts from a ground picture you painted yourself, with a heightmap if you have one, and Blank map starts from flat ground, plain or with a Look such as Desert or Snow. The steps after this one are the same whichever you choose. To make the ground of a blank map yourself, read [Shape and paint the ground of a map](sculpt-and-paint.md). To build it from ready made pieces, read [Build a map from terrain tiles](map-from-tiles.md).
+Image files starts from a ground picture you painted yourself, with a heightmap if you have one, and Blank map starts from flat ground, plain or with a Look such as Desert or Snow. The steps after this one are the same whichever you choose. To make the ground of a blank map yourself, read [Shape and paint the ground of a map](sculpt-and-paint.md). To build it from ready made pieces, read [Build a map from terrain tiles](map-from-tiles.md). To make the inside of a base or a starship, read [Make a map of rooms](make-an-indoor-map.md).
 
 The map opens on the Compile page. The 3D view in the middle is the stage, the tools run down its left side, and the panel on the right holds the map's settings.
 
