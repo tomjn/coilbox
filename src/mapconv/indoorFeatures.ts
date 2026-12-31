@@ -6,7 +6,12 @@
  * moves or turns the piece, and no feature list or 3D view shows it.
  */
 
+import type { UnitModelResult } from "@/content/bindings";
 import {
+  DOOR_STATE_NAMES,
+  DOOR_WIDTHS,
+  type DoorState,
+  doorPieces,
   featureName,
   featureOffset,
   INDOOR_PREFIX,
@@ -22,9 +27,61 @@ import type { RoomPiece } from "./roomPieces";
 const GRID = 8;
 const onGrid = (v: number) => Math.round(v / GRID) * GRID + 0;
 
+const STATE_LABELS: Record<DoorState, string> = {
+  ...{ open: "open", shut: "shut", barrier: "energy barrier" },
+  broken: "broken",
+};
+
+/** The doors as an author picks them: all parts of one in a state. Their names are in no file,
+ *  because each part goes down as a feature of its own. */
+const WHOLE_DOORS = new Map(
+  DOOR_WIDTHS.flatMap((width) =>
+    DOOR_STATE_NAMES.map((state) => [
+      `${featureName(`door-${width}-${state}`)}_whole`,
+      {
+        label: `Door ${width}, ${STATE_LABELS[state]}`,
+        parts: doorPieces(width, state).map(featureName),
+      },
+    ]),
+  ),
+);
+
+const isDoorPart = (piece: IndoorPiece) => /^door-\d/.test(piece.name);
+
+/** `features` with the parts of each whole door in its place. The same list if it has none. */
+export const withDoorParts = (features: MapFeature[]): MapFeature[] =>
+  features.some(({ name }) => WHOLE_DOORS.has(name))
+    ? features.flatMap(
+        (feature) =>
+          WHOLE_DOORS.get(feature.name)?.parts.map((name) => ({
+            ...feature,
+            name,
+          })) ?? feature,
+      )
+    : features;
+
+/** `indices` with the other parts of each door among them, which stand in the same place. */
+export function withWholeDoors(
+  features: readonly MapFeature[],
+  indices: readonly number[],
+): number[] {
+  const doorAt = ({ name, x, z, rot }: MapFeature) => {
+    const piece = pieceOfFeature(name);
+    return piece && isDoorPart(piece)
+      ? [piece.name.split("-")[1], x, z, rot].join()
+      : null;
+  };
+  const doors = new Set(indices.map((i) => features[i] && doorAt(features[i])));
+  const others = features.flatMap((feature, i) => {
+    const own = doorAt(feature);
+    return own && doors.has(own) && !indices.includes(i) ? i : [];
+  });
+  return [...indices, ...others];
+}
+
 /** What the name of a feature says on screen. */
 export const featureLabel = (name: string) =>
-  pieceOfFeature(name)?.label ?? name;
+  WHOLE_DOORS.get(name)?.label ?? pieceOfFeature(name)?.label ?? name;
 
 const originOf = ({ x, z, rot }: MapFeature, piece: IndoorPiece) => {
   const { beside, ahead } = featureOffset(piece, rot);
@@ -34,7 +91,8 @@ const originOf = ({ x, z, rot }: MapFeature, piece: IndoorPiece) => {
 /** Where a feature goes that the author puts at `at`. A wall bay has the middle of its line there,
  *  and its own origin is on the grid, or else it would not meet the next. */
 export function placeOf(name: string, at: MapPoint, rot: number): MapPoint {
-  const piece = pieceOfFeature(name);
+  // All parts of a door have the place of its frame.
+  const piece = pieceOfFeature(WHOLE_DOORS.get(name)?.parts[0] ?? name);
   if (!piece) return at;
   const { beside, ahead } = featureOffset(piece, rot);
   return {
@@ -86,7 +144,30 @@ export function withoutBlocks<T extends { type: string }>(
   });
 }
 
-/** Splits the map's own types into the pieces, as the picker lists them, and the rest. */
+/** The models of the parts of a door as one, for a picture of it. */
+function joinedModel(
+  parts: readonly PickerFeature[],
+): UnitModelResult | undefined {
+  const [first, ...others] = parts.map(({ thisMap }) => thisMap?.model);
+  if (!first?.root) return first;
+  const more = others.flatMap((model) => model?.root ?? []);
+  const children = [...first.root.children, ...more];
+  return { ...first, root: { ...first.root, children } };
+}
+
+/** The whole doors whose parts are all among `types`. */
+function wholeDoors(types: readonly PickerFeature[]): PickerFeature[] {
+  const byName = new Map(types.map((type) => [type.name, type]));
+  return [...WHOLE_DOORS].flatMap(([name, { label, parts }]) => {
+    const own = parts.flatMap((part) => byName.get(part) ?? []);
+    if (own.length < parts.length) return [];
+    const thisMap = { ...own[0].thisMap, model: joinedModel(own) };
+    return [{ ...own[0], name, piece: label, thisMap }];
+  });
+}
+
+/** Splits the map's own types into the pieces, as the picker lists them, and the rest. A door is
+ *  there as a whole, once for each of its states. */
 export function splitPieces(types: readonly PickerFeature[]) {
   const pieces: PickerFeature[] = [];
   const rest: PickerFeature[] = [];
@@ -94,8 +175,8 @@ export function splitPieces(types: readonly PickerFeature[]) {
     const piece = pieceOfFeature(type.name);
     if (!piece) {
       if (!type.name.startsWith(`${INDOOR_PREFIX}block_`)) rest.push(type);
-    } else if (type.name === featureName(piece.name))
+    } else if (type.name === featureName(piece.name) && !isDoorPart(piece))
       pieces.push({ ...type, piece: piece.label });
   }
-  return { pieces, rest };
+  return { pieces: [...pieces, ...wholeDoors(types)], rest };
 }

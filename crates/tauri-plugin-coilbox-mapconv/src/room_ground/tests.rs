@@ -50,6 +50,7 @@ fn empty() -> Rooms {
         pools: Vec::new(),
         raised: Vec::new(),
         seed: 1,
+        walls: None,
     }
 }
 
@@ -229,10 +230,10 @@ fn a_drop_falls_to_the_bottom_and_land_is_eased_to_a_floor() {
         (row, range)
     };
     let near = |found: f64, want: f64| assert!((found - want).abs() < 0.02, "{found} {want}");
-    // Land is at 100, and its lowest is over what a drop would go down to.
+    // Land is at 100, and its lowest is over the floor. The drop is 48 deep all the same.
     let (row, range) = raise(&rooms, (0.0, 400.0));
     assert_eq!(range, (0.0, 400.0));
-    near(row[80], HEIGHT);
+    near(row[80], HEIGHT - 48.0);
     near(row[24], 100.0);
     near(row[28], 80.0);
     near(row[32], HEIGHT);
@@ -247,6 +248,14 @@ fn a_drop_falls_to_the_bottom_and_land_is_eased_to_a_floor() {
     near(row[96], 0.0);
     near(row[88], 20.0);
     near(row[110], 0.0);
+
+    // One that is close to the water has a drop that goes under it.
+    rooms.height = 56.0;
+    near(raise(&rooms, low).0[72], 8.0);
+    rooms.height = 40.0;
+    let (row, range) = raise(&rooms, (0.0, 90.0));
+    assert_eq!(range, (-8.0, 90.0));
+    near(row[72], -8.0);
 }
 
 #[test]
@@ -263,6 +272,65 @@ fn raised_ground_stands_as_high_as_solid() {
     assert!((heights[66 * SAMPLES + 66] - RIDGE).abs() < 0.01);
     assert!(heights[69 * SAMPLES + 66].abs() < 0.01);
     assert!(heights[66 * SAMPLES + 73].abs() < 0.01);
+}
+
+/// A mission moves the ground of a door with Lua, which has to find the same samples. The list is
+/// also read by `lua/indoor-walls/tests/doors_test.lua`.
+#[test]
+fn the_ground_of_a_door_is_the_samples_that_its_gadget_moves() {
+    #[derive(Deserialize)]
+    struct Case {
+        door: u32,
+        turn: u32,
+        leaf: [Place; 4],
+        /// The z of each row, and the x of its first and last sample.
+        rows: Vec<[usize; 3]>,
+    }
+    const CASES: &str = include_str!("../../../../shared/door-ground.json");
+    let cases: Vec<Case> = serde_json::from_str(CASES).unwrap();
+    assert_eq!(cases.len(), 12);
+    for case in cases {
+        let mut rooms = empty();
+        lay(&mut rooms, FLOOR, |_, _| true);
+        rooms.raised = vec![case.leaf];
+        let mut wanted = vec![0.0; SAMPLES * SAMPLES];
+        for [z, from, to] in case.rows {
+            let row = z / 8 * SAMPLES;
+            wanted[row + from / 8..=row + to / 8].fill(RIDGE);
+        }
+        let heights = over_floor(&rooms);
+        for (n, (found, want)) in heights.iter().zip(&wanted).enumerate() {
+            let (x, z) = (n % SAMPLES * 8, n / SAMPLES * 8);
+            assert!(
+                (found - want).abs() < 0.01,
+                "door of {} at {}: {found} at {x}, {z}",
+                case.door,
+                case.turn
+            );
+        }
+    }
+}
+
+#[test]
+fn ground_is_the_rooms_up_to_their_lines() {
+    let mut rooms = empty();
+    // Its side goes from the north west to the south east through a square of the grid.
+    lay(&mut rooms, FLOOR, |x, z| {
+        x > 4.0 && x < 8.0 && z > 4.0 && z < 8.0 && x > z
+    });
+    let made = |rooms: &Rooms, x: usize, z: usize| rooms.makes_ground(x, z);
+    assert!(made(&rooms, 31, 16) && !made(&rooms, 32, 16) && !made(&rooms, 31, 15));
+    // The diagonal goes through this one, and the next to the south west has nothing.
+    assert!(made(&rooms, 20, 20) && !made(&rooms, 20, 21));
+
+    let mut rooms = empty();
+    rooms.raised = vec![[
+        (512.0, 512.0),
+        (576.0, 512.0),
+        (576.0, 544.0),
+        (512.0, 544.0),
+    ]];
+    assert!(made(&rooms, 33, 33) && !made(&rooms, 40, 40));
 }
 
 #[test]

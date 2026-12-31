@@ -25,6 +25,12 @@ pub(super) const RIDGE: f64 = 48.0;
 /// elmos apart, so at 12 the thinnest would have three at the top, and has five so.
 const TOP: f64 = 11.0;
 
+/// How far the bottom of a drop is below the floors at least, in elmos. Its side is as wide
+/// whatever its depth is, so bots walk down one that is not deep (#7552). By the engine's formula
+/// one of 40 is over 54 degrees steep, straight or slanted, which is what the bots of Metal
+/// Factions and Zero-K can climb. This has the rest to spare.
+const LEAST_DROP: f64 = 48.0;
+
 /// How far from a floor land is eased to its height.
 const EASED: f64 = 64.0;
 
@@ -61,6 +67,20 @@ impl Rooms {
             ));
         }
         Ok(())
+    }
+
+    /// Whether the square of 16 elmos in this column and row has ground that is as the rooms make
+    /// it. A line of the grid goes beside such a square or along its diagonal, so each half of one
+    /// has two of these places.
+    pub(crate) fn makes_ground(&self, column: usize, row: usize) -> bool {
+        let at = |x: f64, z: f64| ((column * 16) as f64 + x, (row * 16) as f64 + z);
+        let inside = [(8.0, 3.0), (13.0, 8.0), (8.0, 13.0), (3.0, 8.0)];
+        let samples = [0.0, 8.0, 16.0];
+        inside.iter().any(|&(x, z)| self.covers(at(x, z)))
+            || self.raised.iter().any(|corners| {
+                let row = |z| samples.iter().any(|&x| is_inside(corners, at(x, z)));
+                samples.iter().any(|&z| row(z))
+            })
     }
 
     /// What is round a sample, which can be on a line, by the number of each.
@@ -115,7 +135,12 @@ impl Rooms {
         let has = |state: u8| self.state.contains(&state);
         let lowest = words.iter().map(|&word| height_of(word, range));
         let lowest = lowest.fold(f64::INFINITY, f64::min);
-        let bottom = self.drop.max(lowest).min(self.height);
+        let bottom = self.drop.max(lowest);
+        let bottom = if has(FLOOR) {
+            bottom.min(self.height - LEAST_DROP)
+        } else {
+            bottom.min(self.height)
+        };
         let top = if has(SOLID) || !self.raised.is_empty() {
             self.height + RIDGE
         } else {

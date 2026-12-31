@@ -59251,6 +59251,11 @@ msgstr "Текстура спалаху для звичайного BeamLaser а
 msgid "The floor that range-dependent damage cannot drop below."
 msgstr "Нижня межа, нижче якої шкода, що залежить від дальності, не може впасти."
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "The floors are too close to the water for a drop beside a deck. Raise them to {LEAST_FLOOR} or higher."
+msgstr "Підлога надто близько до води для прірви біля платформи. Підніміть її до {LEAST_FLOOR} або вище."
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "The folder holding <0>objects3d</0> and <1>unittextures</1>. For a game you are working on, that is the <2>.sdd</2> directory."

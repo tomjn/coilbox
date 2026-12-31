@@ -446,14 +446,40 @@ Compile makes the ground of the rooms:
 
 - Every floor is level at the Floor height. Land beside a floor slopes to it over 64 elmos.
 - The ground inside a wall is 48 elmos higher than the floor. In Splinter Faction, units on the floor cannot see, shoot or walk through it.
-- A drop goes down to 20 elmos above the water, or to the lowest ground of the map if that is higher.
+- A drop goes down to 20 elmos above the water, or to the lowest ground of the map if that is higher. It is at least 48 elmos deep. Bots walk down into a drop that is less deep: up to 24 elmos in Splinter Faction, and up to 32 in Metal Factions.
 - The floors, the walls and the drops get metal plates in place of your ground picture. The floors have seams and shine in the sun. The metal and the seams are ground detail, which Compile writes by itself for a map with rooms. If you brought ground detail textures or a distribution of your own, those stay, and the rooms have only the seams.
 - Where the rooms do not fit between Min height and Max height, the map gets a wider range. The fields stay as you set them.
 - Smooth the heights is left out, because it would take the walls down.
 
+Nothing can change this ground in a match. Weapons dig no craters in it. In Zero-K, players cannot terraform it. If a building levels a part that is not flat, it goes back when the building is gone. Compile does this in two ways:
+
+- It gives the squares of the rooms terrain types of their own in the type map. Each has the speeds and tracks of the ground that was there, and a hardness of 1,000,000,000. The rows are in `mapinfo.lua`, with the highest free numbers. `coilbox-protected-ground.json` beside the map says which rows those are. The list of terrain types in the form leaves them out.
+- It writes the gadget `LuaRules/Gadgets/coilbox_protected_ground.lua`. If you have a file of your own with that name, it stays, and the output of Compile says so.
+
+When the last room goes, the next Compile takes all of it away.
+
+In Zero-K, a support power that is aimed at a place cannot be aimed at protected ground, because the game asks the map the same question as for terraforming.
+
 The walls, deck edges, doors and roof parts are features that stand on this ground. Compile puts them on the map beside the features you placed. If you set Features to Do not write them, the rooms get no walls and no doors, and the list of problems says so.
 
 A door does not open or shut in a game yet. An open door is a frame that units walk through, and a shut one is as good as a wall.
+
+A map with rooms also gets three gadgets in `LuaGaia/Gadgets/`, which run in every game:
+
+- `coilbox_walls.lua` stops sight, shots and blasts at a wall, however tall the unit is or however high the shot flies. A room with walls is closed from above.
+- `coilbox_walls_air.lua` keeps aircraft from crossing a wall. In a room, gunships and transports fly low and planes park on the floor. On an order a plane moves out through the doors and takes off outside.
+- `coilbox_walls_holds.lua` refuses buildings on a wall, over a drop and in a doorway, and keeps units that are thrown or pushed on their deck.
+
+They read the rooms from `mapconfig/coilbox_rooms.lua`, which Compile writes too. The top of `coilbox_walls.lua` describes that file. A file of your own with one of these names stays, and the output of Compile says so. When the last room goes, the next Compile takes all of them away.
+
+What they do not do:
+
+- A game that hurts units with its own Lua, and names no attacker, is not stopped by a wall.
+- Very tall radar towers show dots of units in a room.
+- A unit that is ordered to shoot at something behind a wall walks round the wall, and then it may shoot.
+- For an aircraft, the fog lifts over the floor of the next room. The units there stay hidden.
+- A plane that is parked in a room does not fight.
+- A door of 320 has no frame yet, so it is an open way whatever its State is. Units still walk through a barrier.
 
 The 3D view shows the pieces while the Rooms tool or the Features layer is on. They stand on plain floors at the Floor height. The ground round them is that of the map without rooms, so a hill can stick through a floor there. Compile cuts it away.
 
@@ -512,9 +538,10 @@ The list of problems warns about these, and stops nothing:
 - A door that leads nowhere, is wider than its wall or hall, stands where another one does, or can be walked round because there is open floor or another door right beside it.
 - A hall or a door that is narrower than the start unit of a side of the game you chose.
 - A point or a notch in the solid that is too sharp for wall pieces, such as the tip of a triangle of Solid.
+- Floors lower than 56 elmos above the water beside a drop. The bottom of the drop would be in the water.
 - A deck edge where the ground is higher than the floor, so that nothing drops there.
 - A room that is partly outside the map.
-- A door of 320 elmos, which has no frame yet. It is an open way.
+- A door that has no frame, because its width is none of the three. It is an open way.
 
 The engine has room for 32,000 features on a map, and every piece counts. If the rooms and the other features come to more, Compile stops until you make some rooms smaller or take features away. The rules of [Automatic features](#automatic-features) stay 48 elmos away from rooms.
 
@@ -528,6 +555,8 @@ The rooms are the `rooms` field of `coilbox-map.json`. What they come to is work
 - `src/mapconv/roomChains.ts` joins edges that look like one, such as a hull that goes on from a drop to land. Where two floors touch in a point it follows the solid between them.
 - `src/mapconv/pages/components/roomPiecesLayer.ts` draws them. It keeps the model of each piece, so a change writes only where the copies are. It also draws the plain floors, until the view has the ground of the rooms.
 - `placedRooms` in `src/mapconv/roomGround.ts` is what Compile gets for the ground: the grid, the style, the seed, and the places in doorways where the ground is as high as inside a wall.
+- A door is several pieces with one origin: a frame, a leaf, the foot of a barrier, what is left of a broken leaf, and a pair of lamps for each state. `pieces` has what shows in the state that the author chose. `doors` lists every part that a mission can show, with the ground under the leaf, for the gadgets of the map.
+- `raised` is the ground under a shut leaf and beside a frame. On a slant it goes under the jambs too, because the posts of a slanted door stand behind them. No sample of the ground is in two of its places, so a leaf that opens takes nothing from the wall beside it.
 - A shape can hold `use` and `bays`, the bays that the author chose, and `rooms` can hold `style` and `seed`.
 
 ### Metal
@@ -678,9 +707,10 @@ Vent mark is a small picture Compile stamps onto the ground texture under each g
 
 #### Indoor pieces
 
-Coilbox brings the indoor pieces itself, so a map with them needs no files of yours. You place, turn and move them like any other feature, with three differences:
+Coilbox brings the indoor pieces itself, so a map with them needs no files of yours. You place, turn and move them like any other feature, with four differences:
 
 - A piece goes on a grid of 8 elmos, so that two wall bays meet.
+- A door is in the list once for each width and state. It goes down as a frame, its leaf or barrier and its lamps, and you select and move these together. A shut door that you place by hand does not raise the ground under it, and one of the Rooms tool does.
 - A door has posts that units cannot walk through, and a slanted console blocks in small squares. Coilbox adds these when it writes the map. They move with the piece, and you do not see them on the stage.
 - Pieces always go into the map with Lua, also with In the map file. A map file holds whole elmos, and walls at 45 degrees would have gaps.
 
