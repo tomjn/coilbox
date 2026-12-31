@@ -5,7 +5,7 @@
       "label": "Wall bay, plain A",
       "category": "Wall",
       "along": 32,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -31,7 +31,7 @@
       "label": "Wall bay, plain B",
       "category": "Wall",
       "along": 32,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -57,7 +57,7 @@
       "label": "Wall bay, vent",
       "category": "Wall",
       "along": 32,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -108,7 +108,7 @@
       "label": "Wall bay, screen",
       "category": "Wall",
       "along": 32,
-      "tags": ["indoor", "console"],
+      "tags": ["console"],
       "forward": 8,
       "parts": [
         {
@@ -135,7 +135,7 @@
       "label": "Wall bay, light",
       "category": "Wall",
       "along": 32,
-      "tags": ["indoor", "lamp"],
+      "tags": ["lamp"],
       "forward": 8,
       "parts": [
         {
@@ -163,7 +163,7 @@
       "label": "Wall bay, pipes",
       "category": "Wall",
       "along": 32,
-      "tags": ["indoor", "conduit", "cable"],
+      "tags": ["conduit", "cable"],
       "forward": 8,
       "parts": [
         {
@@ -204,7 +204,7 @@
       "label": "Wall bay, locker",
       "category": "Wall",
       "along": 32,
-      "tags": ["indoor", "ammo", "military"],
+      "tags": ["ammo", "military"],
       "forward": 8,
       "parts": [
         {
@@ -231,7 +231,7 @@
       "label": "Wall half bay",
       "category": "Wall",
       "along": 16,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -256,7 +256,7 @@
       "label": "Slanted wall bay, plain",
       "category": "Wall",
       "along": 45.2548,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -282,7 +282,7 @@
       "label": "Slanted wall bay, light",
       "category": "Wall",
       "along": 45.2548,
-      "tags": ["indoor", "lamp"],
+      "tags": ["lamp"],
       "forward": 8,
       "parts": [
         {
@@ -309,7 +309,7 @@
       "label": "Slanted wall half bay",
       "category": "Wall",
       "along": 22.6274,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -333,7 +333,7 @@
       "name": "buttress",
       "label": "Wall buttress",
       "category": "Wall",
-      "tags": ["indoor", "pillar"],
+      "tags": ["pillar"],
       "forward": 8,
       "parts": [
         { "part": "buttress-61", "at": [0, 30.5, -1], "hide": ["-y"] },
@@ -356,7 +356,7 @@
       "name": "pier",
       "label": "Wall corner post",
       "category": "Wall",
-      "tags": ["indoor", "pillar", "pier"],
+      "tags": ["pillar", "pier"],
       "parts": [
         { "part": "octagon-pillar-26x62", "at": [0, 31, 0], "hide": ["-y"] },
         {
@@ -372,7 +372,7 @@
       "label": "Wall corner, inward, 90",
       "category": "Wall",
       "along": -8,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "open": true,
       "parts": [
@@ -424,7 +424,7 @@
       "label": "Wall corner, inward, slanted, 90",
       "category": "Wall",
       "along": -11.3137,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "open": true,
       "parts": [
@@ -475,7 +475,7 @@
       "name": "wall-corner-in-od45",
       "label": "Wall corner, inward, straight to slanted",
       "category": "Wall",
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "open": true,
       "parts": [
@@ -527,7 +527,7 @@
       "label": "Wall corner, inward, slanted to straight",
       "category": "Wall",
       "along": -11.3137,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "open": true,
       "parts": [
@@ -579,7 +579,7 @@
       "label": "Wall corner, outward, 90",
       "category": "Wall",
       "along": -8,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -632,7 +632,7 @@
       "label": "Wall corner, outward, slanted, 90",
       "category": "Wall",
       "along": -11.3137,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -684,7 +684,7 @@
       "name": "wall-corner-out-od45",
       "label": "Wall corner, outward, straight to slanted",
       "category": "Wall",
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -737,7 +737,7 @@
       "label": "Wall corner, outward, slanted to straight",
       "category": "Wall",
       "along": -11.3137,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -789,7 +789,7 @@
       "name": "edge-corner-in-o90",
       "label": "Deck edge corner, inward, 90",
       "category": "Deck edge",
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "open": true,
       "parts": [
@@ -821,7 +821,7 @@
       "name": "edge-corner-in-d90",
       "label": "Deck edge corner, inward, slanted, 90",
       "category": "Deck edge",
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "open": true,
       "parts": [
@@ -853,7 +853,7 @@
       "name": "edge-corner-in-od45",
       "label": "Deck edge corner, inward, straight to slanted",
       "category": "Deck edge",
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "open": true,
       "parts": [
@@ -881,7 +881,7 @@
       "name": "edge-corner-in-do45",
       "label": "Deck edge corner, inward, slanted to straight",
       "category": "Deck edge",
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "open": true,
       "parts": [
@@ -909,7 +909,7 @@
       "name": "edge-corner-out-o90",
       "label": "Deck edge corner, outward, 90",
       "category": "Deck edge",
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -954,7 +954,7 @@
       "name": "edge-corner-out-d90",
       "label": "Deck edge corner, outward, slanted, 90",
       "category": "Deck edge",
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -999,7 +999,7 @@
       "name": "edge-corner-out-od45",
       "label": "Deck edge corner, outward, straight to slanted",
       "category": "Deck edge",
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -1044,7 +1044,7 @@
       "name": "edge-corner-out-do45",
       "label": "Deck edge corner, outward, slanted to straight",
       "category": "Deck edge",
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -1089,7 +1089,7 @@
       "name": "bollard",
       "label": "Deck corner post",
       "category": "Deck edge",
-      "tags": ["indoor", "bollard"],
+      "tags": ["bollard"],
       "parts": [
         { "part": "bollard-24", "at": [0, 12, 0], "hide": ["-y"] },
         { "part": "lens-6-energy", "at": [0, 24.6, 0], "hide": ["-y"] }
@@ -1099,7 +1099,7 @@
       "name": "edge-tower",
       "label": "Deck corner tower",
       "category": "Deck edge",
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [
         { "part": "tower-46", "at": [0, 23, 0], "hide": ["-y"] },
         { "part": "base-34x10x34", "at": [0, 5, 0], "hide": ["-y"] },
@@ -1111,7 +1111,7 @@
       "label": "Deck edge, rail",
       "category": "Deck edge",
       "along": 32,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -1143,7 +1143,7 @@
       "label": "Deck edge, bench",
       "category": "Deck edge",
       "along": 32,
-      "tags": ["indoor", "low"],
+      "tags": ["low"],
       "forward": 8,
       "parts": [
         {
@@ -1160,7 +1160,7 @@
       "label": "Deck edge, machine",
       "category": "Deck edge",
       "along": 32,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -1180,7 +1180,7 @@
       "label": "Deck edge, window",
       "category": "Deck edge",
       "along": 32,
-      "tags": ["indoor", "glass"],
+      "tags": ["glass"],
       "forward": 8,
       "parts": [
         {
@@ -1202,7 +1202,7 @@
       "label": "Deck edge, console",
       "category": "Deck edge",
       "along": 32,
-      "tags": ["indoor", "screen"],
+      "tags": ["screen"],
       "forward": 8,
       "parts": [
         {
@@ -1224,7 +1224,7 @@
       "label": "Deck edge, lamp mast",
       "category": "Deck edge",
       "along": 32,
-      "tags": ["indoor", "light"],
+      "tags": ["light"],
       "forward": 8,
       "parts": [
         {
@@ -1251,7 +1251,7 @@
       "label": "Deck edge, tanks",
       "category": "Deck edge",
       "along": 32,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -1271,7 +1271,7 @@
       "label": "Deck edge, pipes",
       "category": "Deck edge",
       "along": 32,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -1301,7 +1301,7 @@
       "label": "Deck edge, crates",
       "category": "Deck edge",
       "along": 32,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -1329,7 +1329,7 @@
       "label": "Deck edge, energy barrier",
       "category": "Deck edge",
       "along": 32,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "effects": [
         { "name": "barrier", "at": [32, 22, -12], "size": [58, 30, 0] }
@@ -1353,7 +1353,7 @@
       "label": "Deck edge, half bay",
       "category": "Deck edge",
       "along": 16,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -1368,7 +1368,7 @@
       "label": "Slanted deck edge, rail",
       "category": "Deck edge",
       "along": 45.2548,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -1395,7 +1395,7 @@
       "label": "Slanted deck edge, bench",
       "category": "Deck edge",
       "along": 45.2548,
-      "tags": ["indoor", "low"],
+      "tags": ["low"],
       "forward": 8,
       "parts": [
         {
@@ -1416,7 +1416,7 @@
       "label": "Slanted deck edge, machine",
       "category": "Deck edge",
       "along": 45.2548,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -1438,7 +1438,7 @@
       "label": "Slanted deck edge, window",
       "category": "Deck edge",
       "along": 45.2548,
-      "tags": ["indoor", "glass"],
+      "tags": ["glass"],
       "forward": 8,
       "parts": [
         {
@@ -1470,7 +1470,7 @@
       "label": "Slanted deck edge, half bay",
       "category": "Deck edge",
       "along": 22.6274,
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 8,
       "parts": [
         {
@@ -1484,7 +1484,7 @@
       "name": "hull-corner-in-o90",
       "label": "Hull side corner, inward, 90",
       "category": "Hull",
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [
         {
           "part": "hull-rim-in90-32",
@@ -1521,7 +1521,7 @@
       "name": "hull-corner-in-d90",
       "label": "Hull side corner, inward, slanted, 90",
       "category": "Hull",
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [
         {
           "part": "hull-rim-in90-d32",
@@ -1558,7 +1558,7 @@
       "name": "hull-corner-in-od45",
       "label": "Hull side corner, inward, straight to slanted",
       "category": "Hull",
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [
         {
           "part": "hull-rim-in45-32",
@@ -1595,7 +1595,7 @@
       "name": "hull-corner-in-do45",
       "label": "Hull side corner, inward, slanted to straight",
       "category": "Hull",
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [
         {
           "part": "hull-rim-in45-d32",
@@ -1633,7 +1633,7 @@
       "label": "Hull side corner, outward, 90",
       "category": "Hull",
       "along": -8,
-      "tags": ["indoor"],
+      "tags": [],
       "open": true,
       "parts": [
         {
@@ -1672,7 +1672,7 @@
       "label": "Hull side corner, outward, slanted, 90",
       "category": "Hull",
       "along": -11.3137,
-      "tags": ["indoor"],
+      "tags": [],
       "open": true,
       "parts": [
         {
@@ -1710,7 +1710,7 @@
       "name": "hull-corner-out-od45",
       "label": "Hull side corner, outward, straight to slanted",
       "category": "Hull",
-      "tags": ["indoor"],
+      "tags": [],
       "open": true,
       "parts": [
         {
@@ -1749,7 +1749,7 @@
       "label": "Hull side corner, outward, slanted to straight",
       "category": "Hull",
       "along": -11.3137,
-      "tags": ["indoor"],
+      "tags": [],
       "open": true,
       "parts": [
         {
@@ -1788,7 +1788,7 @@
       "label": "Hull side, plain",
       "category": "Hull",
       "along": 32,
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [
         { "part": "hull-rim-64", "at": [32, 51.5, 2], "hide": ["-x", "+x"] },
         { "part": "hull-side-64", "at": [32, -8, -27.5], "hide": ["-x", "+x"] }
@@ -1799,7 +1799,7 @@
       "label": "Hull side, rib",
       "category": "Hull",
       "along": 32,
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [
         { "part": "hull-rim-64", "at": [32, 51.5, 2], "hide": ["-x", "+x"] },
         { "part": "hull-side-64", "at": [32, -8, -27.5], "hide": ["-x", "+x"] },
@@ -1811,7 +1811,7 @@
       "label": "Hull side, lamp",
       "category": "Hull",
       "along": 32,
-      "tags": ["indoor", "light"],
+      "tags": ["light"],
       "parts": [
         { "part": "hull-rim-64", "at": [32, 51.5, 2], "hide": ["-x", "+x"] },
         { "part": "hull-side-64", "at": [32, -8, -27.5], "hide": ["-x", "+x"] },
@@ -1829,7 +1829,7 @@
       "label": "Hull side, half bay",
       "category": "Hull",
       "along": 16,
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [
         { "part": "hull-rim-32", "at": [16, 51.5, 2], "hide": ["-x", "+x"] },
         { "part": "hull-side-32", "at": [16, -8, -27.5], "hide": ["-x", "+x"] }
@@ -1840,7 +1840,7 @@
       "label": "Slanted hull side, rib",
       "category": "Hull",
       "along": 45.2548,
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [
         {
           "part": "hull-rim-d64",
@@ -1860,7 +1860,7 @@
       "label": "Slanted hull side, half bay",
       "category": "Hull",
       "along": 22.6274,
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [
         {
           "part": "hull-rim-d32",
@@ -1878,7 +1878,7 @@
       "name": "door-96-open",
       "label": "Door 96, open",
       "category": "Door",
-      "tags": ["indoor"],
+      "tags": [],
       "open": true,
       "blocks": [
         { "at": [-56, 0], "size": [1, 3] },
@@ -1900,7 +1900,7 @@
       "name": "door-96-barrier",
       "label": "Door 96, energy barrier",
       "category": "Door",
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 32,
       "open": true,
       "blocks": [
@@ -1924,7 +1924,7 @@
       "name": "door-96-blast",
       "label": "Door 96, half shut",
       "category": "Door",
-      "tags": ["indoor", "blast"],
+      "tags": ["blast"],
       "open": true,
       "blocks": [
         { "at": [-56, 0], "size": [1, 3] },
@@ -1948,7 +1948,7 @@
       "name": "door-96-shut",
       "label": "Door 96, shut",
       "category": "Door",
-      "tags": ["indoor", "blast"],
+      "tags": ["blast"],
       "forward": 32,
       "open": true,
       "blocks": [
@@ -1973,7 +1973,7 @@
       "name": "door-192-open",
       "label": "Door 192, open",
       "category": "Door",
-      "tags": ["indoor"],
+      "tags": [],
       "open": true,
       "blocks": [
         { "at": [-112, 0], "size": [2, 3] },
@@ -2014,7 +2014,7 @@
       "name": "door-192-barrier",
       "label": "Door 192, energy barrier",
       "category": "Door",
-      "tags": ["indoor"],
+      "tags": [],
       "forward": 32,
       "open": true,
       "blocks": [
@@ -2059,7 +2059,7 @@
       "name": "door-192-blast",
       "label": "Door 192, half shut",
       "category": "Door",
-      "tags": ["indoor", "blast"],
+      "tags": ["blast"],
       "open": true,
       "blocks": [
         { "at": [-112, 0], "size": [2, 3] },
@@ -2102,7 +2102,7 @@
       "name": "door-192-shut",
       "label": "Door 192, shut",
       "category": "Door",
-      "tags": ["indoor", "blast"],
+      "tags": ["blast"],
       "forward": 32,
       "open": true,
       "blocks": [
@@ -2146,7 +2146,7 @@
       "name": "door-filler",
       "label": "Door filler",
       "category": "Door",
-      "tags": ["indoor", "frame", "slanted"],
+      "tags": ["frame", "slanted"],
       "forward": 32,
       "parts": [{ "part": "door-filler-26", "at": [0, 33, 0], "hide": ["-y"] }]
     },
@@ -2154,7 +2154,7 @@
       "name": "light-post",
       "label": "Lamp post",
       "category": "Prop",
-      "tags": ["indoor", "light"],
+      "tags": ["light"],
       "blocks": [{ "at": [0, 0], "size": [1, 1] }],
       "parts": [{ "part": "lamp-post-38", "at": [0, 19, 0], "hide": ["-y"] }]
     },
@@ -2162,7 +2162,7 @@
       "name": "console",
       "label": "Console",
       "category": "Prop",
-      "tags": ["indoor", "screen", "computer"],
+      "tags": ["screen", "computer"],
       "blocks": [{ "at": [0, 0], "size": [3, 1] }],
       "blocksSlanted": [[8, -8], [-8, 8]],
       "parts": [
@@ -2178,7 +2178,7 @@
       "name": "stasis-cell",
       "label": "Stasis cell",
       "category": "Prop",
-      "tags": ["indoor", "flagship", "tank"],
+      "tags": ["flagship", "tank"],
       "blocks": [{ "at": [0, 0], "size": [2, 2] }],
       "parts": [
         { "part": "octagon-collar-30x6-trim", "at": [0, 3, 0], "hide": ["-y"] },
@@ -2190,7 +2190,7 @@
       "name": "core",
       "label": "Crystal core",
       "category": "Prop",
-      "tags": ["indoor", "flagship", "crystal"],
+      "tags": ["flagship", "crystal"],
       "effects": [
         { "name": "beam", "at": [0, -150, 0], "size": [30, 300, 30] }
       ],
@@ -2208,7 +2208,7 @@
       "name": "server",
       "label": "Server rack",
       "category": "Prop",
-      "tags": ["indoor", "research", "computer"],
+      "tags": ["research", "computer"],
       "blocks": [{ "at": [0, 0], "size": [2, 3] }],
       "parts": [
         { "part": "machine-24x40", "at": [0, 20, 0], "hide": ["-y"] },
@@ -2224,7 +2224,7 @@
       "name": "tank-big",
       "label": "Specimen tank",
       "category": "Prop",
-      "tags": ["indoor", "research"],
+      "tags": ["research"],
       "blocks": [{ "at": [0, 0], "size": [3, 3] }],
       "parts": [
         {
@@ -2245,7 +2245,7 @@
       "name": "holo-table",
       "label": "Projection table",
       "category": "Prop",
-      "tags": ["indoor", "research", "hologram"],
+      "tags": ["research", "hologram"],
       "blocks": [{ "at": [0, 0], "size": [3, 3] }],
       "effects": [
         { "name": "hologram", "at": [0, 29.5, 0], "size": [44, 33, 44] }
@@ -2256,7 +2256,7 @@
       "name": "lab-panel",
       "label": "Leaning glass panel",
       "category": "Prop",
-      "tags": ["indoor", "research", "window"],
+      "tags": ["research", "window"],
       "blocks": [{ "at": [0, 0], "size": [4, 1] }],
       "parts": [
         { "part": "window-post-58", "at": [-32, 29, 0], "hide": ["-y"] },
@@ -2272,7 +2272,7 @@
       "name": "crates",
       "label": "Crate stack",
       "category": "Prop",
-      "tags": ["indoor"],
+      "tags": [],
       "blocks": [{ "at": [0, 0], "size": [4, 2] }],
       "parts": [
         { "part": "crate-28", "at": [-14, 14, 0], "hide": ["-y"] },
@@ -2294,7 +2294,7 @@
       "name": "ammo-rack",
       "label": "Shell rack",
       "category": "Prop",
-      "tags": ["indoor", "military", "ammo"],
+      "tags": ["military", "ammo"],
       "blocks": [{ "at": [0, 0], "size": [3, 2] }],
       "parts": [
         { "part": "ammo-rack-50", "at": [0, 9, 0], "hide": ["-y"] },
@@ -2305,7 +2305,7 @@
       "name": "lamp-mast",
       "label": "Flood lamp",
       "category": "Prop",
-      "tags": ["indoor", "military", "light", "mast"],
+      "tags": ["military", "light", "mast"],
       "blocks": [{ "at": [0, 0], "size": [1, 1] }],
       "parts": [
         { "part": "mast-66", "at": [0, 33, 0], "hide": ["-y"] },
@@ -2321,7 +2321,7 @@
       "name": "pipe-span",
       "label": "Pipes beside a bridge",
       "category": "Prop",
-      "tags": ["indoor", "span"],
+      "tags": ["span"],
       "parts": [
         { "part": "pipe-18x128", "at": [-64, 0, -10], "hide": ["+x"] },
         { "part": "pipe-18x128", "at": [64, 0, -10], "hide": ["-x"] },
@@ -2347,7 +2347,7 @@
       "name": "gantry",
       "label": "Crane gantry",
       "category": "Prop",
-      "tags": ["indoor", "military"],
+      "tags": ["military"],
       "open": true,
       "blocks": [
         { "at": [-192, 0], "size": [1, 1] },
@@ -2375,7 +2375,7 @@
       "name": "emergency-lamp",
       "label": "Emergency lamp",
       "category": "Prop",
-      "tags": ["indoor", "light"],
+      "tags": ["light"],
       "blocks": [{ "at": [0, 0], "size": [1, 1] }],
       "parts": [{ "part": "lamp-post-22", "at": [0, 11, 0], "hide": ["-y"] }]
     },
@@ -2383,7 +2383,7 @@
       "name": "medallion-round",
       "label": "Round medallion",
       "category": "Floor",
-      "tags": ["indoor"],
+      "tags": [],
       "walk": true,
       "parts": [
         { "part": "medallion-round-190", "at": [0, 0.5, 0], "hide": ["-y"] }
@@ -2393,7 +2393,7 @@
       "name": "medallion-grand",
       "label": "Large medallion",
       "category": "Floor",
-      "tags": ["indoor", "flagship"],
+      "tags": ["flagship"],
       "walk": true,
       "parts": [
         { "part": "medallion-round-320", "at": [0, 0.5, 0], "hide": ["-y"] }
@@ -2403,7 +2403,7 @@
       "name": "medallion-oct",
       "label": "Octagon medallion",
       "category": "Floor",
-      "tags": ["indoor"],
+      "tags": [],
       "walk": true,
       "parts": [
         { "part": "medallion-octagon-186", "at": [0, 0.5, 0], "hide": ["-y"] }
@@ -2413,7 +2413,7 @@
       "name": "ring-set",
       "label": "Floor rings",
       "category": "Floor",
-      "tags": ["indoor", "light"],
+      "tags": ["light"],
       "walk": true,
       "parts": [{ "part": "floor-ring-254", "at": [0, 0.5, 0], "hide": ["-y"] }]
     },
@@ -2421,7 +2421,7 @@
       "name": "pad",
       "label": "Round pad",
       "category": "Floor",
-      "tags": ["indoor", "landing"],
+      "tags": ["landing"],
       "walk": true,
       "parts": [{ "part": "floor-pad-95", "at": [0, 0.5, 0], "hide": ["-y"] }]
     },
@@ -2429,7 +2429,7 @@
       "name": "hatch",
       "label": "Floor hatch",
       "category": "Floor",
-      "tags": ["indoor"],
+      "tags": [],
       "walk": true,
       "parts": [{ "part": "floor-hatch-96", "at": [0, 0.5, 0], "hide": ["-y"] }]
     },
@@ -2437,7 +2437,7 @@
       "name": "hatch-big",
       "label": "Vehicle lift hatch",
       "category": "Floor",
-      "tags": ["indoor"],
+      "tags": [],
       "walk": true,
       "parts": [
         { "part": "floor-hatch-192", "at": [0, 0.5, 0], "hide": ["-y"] }
@@ -2447,7 +2447,7 @@
       "name": "grille",
       "label": "Floor grille",
       "category": "Floor",
-      "tags": ["indoor"],
+      "tags": [],
       "walk": true,
       "parts": [
         { "part": "floor-grille-128", "at": [0, 0.4, 0], "hide": ["-y"] }
@@ -2457,7 +2457,7 @@
       "name": "grating",
       "label": "Floor grating",
       "category": "Floor",
-      "tags": ["indoor"],
+      "tags": [],
       "walk": true,
       "parts": [
         { "part": "floor-grating-128", "at": [0, 0.4, 0], "hide": ["-y"] }
@@ -2467,7 +2467,7 @@
       "name": "emblem",
       "label": "Floor emblem",
       "category": "Floor",
-      "tags": ["indoor", "insignia"],
+      "tags": ["insignia"],
       "walk": true,
       "parts": [
         { "part": "floor-emblem-96", "at": [0, 0.15, 0], "hide": ["-y"] }
@@ -2477,7 +2477,7 @@
       "name": "cable-trunk",
       "label": "Cable trunk",
       "category": "Floor",
-      "tags": ["indoor", "pipe"],
+      "tags": ["pipe"],
       "walk": true,
       "parts": [
         { "part": "cable-trunk-128", "at": [0, 0.5, 0], "hide": ["-y"] }
@@ -2487,42 +2487,42 @@
       "name": "hull-plate-a",
       "label": "Hull plate A",
       "category": "Roof",
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [{ "part": "hull-plate-a", "at": [5, 1.3, -20], "hide": ["-y"] }]
     },
     {
       "name": "hull-plate-b",
       "label": "Hull plate B",
       "category": "Roof",
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [{ "part": "hull-plate-b", "at": [10, 1.7, 5], "hide": ["-y"] }]
     },
     {
       "name": "hull-plate-c",
       "label": "Hull plate C",
       "category": "Roof",
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [{ "part": "hull-plate-c", "at": [0, 1, 3], "hide": ["-y"] }]
     },
     {
       "name": "hull-plate-d",
       "label": "Hull plate D",
       "category": "Roof",
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [{ "part": "hull-plate-d", "at": [0, 2, 0], "hide": ["-y"] }]
     },
     {
       "name": "hull-plate-e",
       "label": "Hull plate E",
       "category": "Roof",
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [{ "part": "hull-plate-e", "at": [0, 1.5, -5], "hide": ["-y"] }]
     },
     {
       "name": "hull-plate-f",
       "label": "Hull plate F",
       "category": "Roof",
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [
         { "part": "hull-plate-f", "at": [-5, 1.1, -25], "hide": ["-y"] }
       ]
@@ -2531,35 +2531,35 @@
       "name": "hull-plate-g",
       "label": "Hull plate G",
       "category": "Roof",
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [{ "part": "hull-plate-g", "at": [0, 1.2, 0], "hide": ["-y"] }]
     },
     {
       "name": "hull-plate-h",
       "label": "Hull plate H",
       "category": "Roof",
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [{ "part": "hull-plate-h", "at": [0, 1.6, 0], "hide": ["-y"] }]
     },
     {
       "name": "roof-fan",
       "label": "Roof fan",
       "category": "Roof",
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [{ "part": "roof-fan-60", "at": [0, 3.5, 0], "hide": ["-y"] }]
     },
     {
       "name": "roof-hatch",
       "label": "Roof hatch",
       "category": "Roof",
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [{ "part": "roof-hatch-48", "at": [0, 1.5, 0], "hide": ["-y"] }]
     },
     {
       "name": "roof-duct",
       "label": "Roof duct",
       "category": "Roof",
-      "tags": ["indoor", "pipe"],
+      "tags": ["pipe"],
       "parts": [
         { "part": "roof-duct-128", "at": [-16, 5, 0], "hide": ["+x", "-y"] },
         { "part": "roof-duct-32", "at": [64, 5, 0], "hide": ["-x", "-y"] },
@@ -2571,7 +2571,7 @@
       "name": "roof-fins",
       "label": "Cooling fins",
       "category": "Roof",
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [
         { "part": "cooling-fin-44", "at": [-28, 7, 0], "hide": ["-y"] },
         { "part": "cooling-fin-44", "at": [-20, 7, 0], "hide": ["-y"] },
@@ -2588,7 +2588,7 @@
       "name": "roof-antenna",
       "label": "Roof antenna",
       "category": "Roof",
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [
         { "part": "antenna-70", "at": [0, 35, 0], "hide": ["-y"] },
         { "part": "antenna-dish-18", "at": [0, 43, 0], "hide": ["-y"] }
@@ -2598,7 +2598,7 @@
       "name": "roof-pipes",
       "label": "Roof pipes",
       "category": "Roof",
-      "tags": ["indoor"],
+      "tags": [],
       "parts": [
         { "part": "pipe-7x128", "at": [-32, 5, -6], "hide": ["+x"] },
         { "part": "pipe-7x64", "at": [64, 5, -6], "hide": ["-x"] },
@@ -2636,7 +2636,7 @@
       "name": "pylon",
       "label": "Perimeter pylon",
       "category": "Outside",
-      "tags": ["indoor", "military", "antenna"],
+      "tags": ["military", "antenna"],
       "blocks": [{ "at": [0, 0], "size": [2, 2] }],
       "parts": [
         { "part": "pylon-84", "at": [0, 42, 0], "hide": ["-y"] },
@@ -2654,7 +2654,7 @@
       "name": "engine",
       "label": "Main engine",
       "category": "Outside",
-      "tags": ["indoor", "flagship", "ship"],
+      "tags": ["flagship", "ship"],
       "effects": [
         { "name": "plume", "at": [404, 0, 0], "size": [300, 84, 84] }
       ],
@@ -2689,7 +2689,7 @@
       "name": "fin",
       "label": "Hull fin, left",
       "category": "Outside",
-      "tags": ["indoor", "flagship", "ship"],
+      "tags": ["flagship", "ship"],
       "parts": [
         { "part": "hull-fin-400", "at": [200, -5, -33.7559] },
         {
@@ -2703,7 +2703,7 @@
       "name": "fin-r",
       "label": "Hull fin, right",
       "category": "Outside",
-      "tags": ["indoor", "flagship", "ship"],
+      "tags": ["flagship", "ship"],
       "parts": [
         {
           "part": "hull-fin-400",
@@ -2724,7 +2724,7 @@
       "name": "dome",
       "label": "Observatory dome",
       "category": "Outside",
-      "tags": ["indoor", "flagship", "glass"],
+      "tags": ["flagship", "glass"],
       "parts": [
         { "part": "dome-foot-168", "at": [0, -13, 0], "hide": ["-y"] },
         { "part": "dome-glass-144", "at": [0, 47, 0], "hide": ["-y"] },
@@ -2760,7 +2760,7 @@
       "name": "dock-arm",
       "label": "Docking arm",
       "category": "Outside",
-      "tags": ["indoor", "ship"],
+      "tags": ["ship"],
       "parts": [
         { "part": "armour-beam-128", "at": [64, -9, 0], "hide": ["+x"] },
         { "part": "armour-beam-128", "at": [192, -9, 0], "hide": ["-x", "+x"] },
@@ -2800,7 +2800,7 @@
       "name": "metal-socket-poor",
       "label": "Metal spot, poor",
       "category": "Metal",
-      "tags": ["indoor", "socket"],
+      "tags": ["socket"],
       "walk": true,
       "parts": [
         { "part": "socket-poor-152", "at": [0, 0.45, 0], "hide": ["-y"] }
@@ -2810,7 +2810,7 @@
       "name": "metal-socket-normal",
       "label": "Metal spot, normal",
       "category": "Metal",
-      "tags": ["indoor", "socket"],
+      "tags": ["socket"],
       "walk": true,
       "parts": [
         { "part": "socket-normal-152", "at": [0, 0.45, 0], "hide": ["-y"] }
@@ -2820,7 +2820,7 @@
       "name": "metal-socket-rich",
       "label": "Metal spot, rich",
       "category": "Metal",
-      "tags": ["indoor", "socket"],
+      "tags": ["socket"],
       "walk": true,
       "parts": [
         { "part": "socket-rich-152", "at": [0, 0.45, 0], "hide": ["-y"] }
@@ -2830,7 +2830,7 @@
       "name": "metal-socket-vent",
       "label": "Vent",
       "category": "Metal",
-      "tags": ["indoor", "socket", "geothermal"],
+      "tags": ["socket", "geothermal"],
       "walk": true,
       "vent": true,
       "parts": [
@@ -2841,7 +2841,7 @@
       "name": "metal-clamp-1",
       "label": "Clamp, one light",
       "category": "Metal",
-      "tags": ["indoor"],
+      "tags": [],
       "blocks": [{ "at": [0, 0], "size": [2, 2] }],
       "parts": [
         { "part": "base-32x6x32", "at": [0, 3, 0], "hide": ["-y"] },
@@ -2853,7 +2853,7 @@
       "name": "metal-clamp-2",
       "label": "Clamp, two lights",
       "category": "Metal",
-      "tags": ["indoor"],
+      "tags": [],
       "blocks": [{ "at": [0, 0], "size": [2, 2] }],
       "parts": [
         { "part": "base-32x6x32", "at": [0, 3, 0], "hide": ["-y"] },
@@ -2865,7 +2865,7 @@
       "name": "metal-clamp-3",
       "label": "Clamp, three lights",
       "category": "Metal",
-      "tags": ["indoor"],
+      "tags": [],
       "blocks": [{ "at": [0, 0], "size": [2, 2] }],
       "parts": [
         { "part": "base-32x6x32", "at": [0, 3, 0], "hide": ["-y"] },
@@ -2877,7 +2877,7 @@
       "name": "metal-clamp-vent",
       "label": "Vent clamp",
       "category": "Metal",
-      "tags": ["indoor", "geothermal"],
+      "tags": ["geothermal"],
       "blocks": [{ "at": [0, 0], "size": [2, 2] }],
       "parts": [
         { "part": "base-32x6x32", "at": [0, 3, 0], "hide": ["-y"] },
@@ -2889,7 +2889,7 @@
       "name": "metal-lump-small",
       "label": "Raw metal, small",
       "category": "Metal",
-      "tags": ["indoor", "ore", "lump"],
+      "tags": ["ore", "lump"],
       "blocks": [{ "at": [0, 0], "size": [1, 1] }],
       "parts": [
         { "part": "lode-collar-24x4", "at": [0, 2, 0], "hide": ["-y"] },
@@ -2917,7 +2917,7 @@
       "name": "metal-lump-medium",
       "label": "Raw metal, medium",
       "category": "Metal",
-      "tags": ["indoor", "ore", "lump"],
+      "tags": ["ore", "lump"],
       "blocks": [{ "at": [0, 0], "size": [2, 2] }],
       "parts": [
         { "part": "lode-collar-32x5", "at": [0, 2.5, 0], "hide": ["-y"] },
@@ -2951,7 +2951,7 @@
       "name": "metal-lump-large",
       "label": "Raw metal, large",
       "category": "Metal",
-      "tags": ["indoor", "ore", "lump"],
+      "tags": ["ore", "lump"],
       "blocks": [{ "at": [0, 0], "size": [3, 3] }],
       "parts": [
         { "part": "lode-collar-40x6", "at": [0, 3, 0], "hide": ["-y"] },
@@ -2991,7 +2991,7 @@
       "name": "metal-trunk",
       "label": "Metal feed trunk",
       "category": "Metal",
-      "tags": ["indoor", "cable"],
+      "tags": ["cable"],
       "walk": true,
       "parts": [
         { "part": "cable-trunk-lit-64", "at": [0, 0.5, 0], "hide": ["-y"] }
@@ -3001,7 +3001,7 @@
       "name": "metal-trunk-end",
       "label": "Metal feed trunk, end",
       "category": "Metal",
-      "tags": ["indoor", "cable"],
+      "tags": ["cable"],
       "parts": [
         { "part": "trunk-end-30", "at": [0, 6, 0], "hide": ["-y"] },
         { "part": "block-34x4x22-hull", "at": [0, 2, 0], "hide": ["-y"] },
@@ -3012,7 +3012,7 @@
       "name": "metal-vent-stack",
       "label": "Vent stack",
       "category": "Metal",
-      "tags": ["indoor", "geothermal", "chimney"],
+      "tags": ["geothermal", "chimney"],
       "blocks": [{ "at": [0, 0], "size": [1, 1] }],
       "effects": [{ "name": "steam", "at": [0, 70, 0], "size": [22, 70, 22] }],
       "parts": [
