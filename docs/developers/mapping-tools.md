@@ -491,7 +491,7 @@ A bay you chose goes along when you move or resize its room, and every side of a
 
 These change many pieces at once:
 
-- Style is one look for all rooms: Military base, Flagship, Research outpost or Dim base. It sets which pieces the walls get and the colours of the floors.
+- Style is one look for all rooms: Military base, Flagship, Research outpost or Dim base. It sets what the walls and floors look like, and which pieces the walls get. After a change of style, the 3D view keeps the old walls until the new ones are read. The next Compile writes the new pictures into the map.
 - Other pieces makes another pick for every bay you did not choose. The number beside it is how many pieces the rooms have.
 - Use says what the selected room is for, such as Lab or Storage, and gives it pieces that go with that.
 
@@ -518,7 +518,7 @@ The list of problems warns about these, and stops nothing:
 
 The engine has room for 32,000 features on a map, and every piece counts. If the rooms and the other features come to more, Compile stops until you make some rooms smaller or take features away. The rules of [Automatic features](#automatic-features) stay 48 elmos away from rooms.
 
-The rooms are the `rooms` field of `coilbox-map.json`. What they come to is worked out again after each change, in `src/mapconv/roomGrid.ts`. The gaps between walls are filled in `src/mapconv/solidGaps.ts`.
+The rooms are the `rooms` field of `coilbox-map.json`. What they come to is worked out again after each change, in `src/mapconv/roomGrid.ts`. The gaps between walls are filled in `src/mapconv/solidGaps.ts`. Halls have a dark floor. Where a hall is drawn on into a room, the floor of the room stays.
 
 `src/mapconv/roomPieces.ts` works out which pieces stand on the edges of the rooms: bays, corners, posts, doors and roof parts. It reads the same grid as the ground, so a wall piece is where the wall of the ground is.
 

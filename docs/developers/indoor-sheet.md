@@ -69,6 +69,7 @@ Rules for a style:
 - Give it materials of its own, and not only colours. A test compares the metal and the roughness of a plain wall in the four styles.
 - Teal and cyan are energy and screens, amber is caution, red is locked or dangerous, and green is open. Only the ordinary light has another colour in each style, and it is never red. A test compares them.
 - Raw metal stays a neutral grey. Its colour is in `styles.ts`, once for all styles.
+- Look at a new style in a game before you ship it. Bare metal there shows little but the sky, and with a dark sky it is nearly black. So metal that covers a large part of a wall has no more than about 0.6 of `metal`, and the rest is in its colour.
 - Look at blue and red units on both floors. Add `&teams=1` to the address of a mockup to get them.
 
 ## Where things are
