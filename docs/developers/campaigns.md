@@ -324,7 +324,7 @@ A campaign can bring its own units, made in the [unit builder](lego-builder.md).
 
 Attaching takes a copy, the same way attaching a preset snapshots its setup. The copy is the unit already built: its model, unit definition, script and the rest of what a game folder holds for it, plus the unit's own document. Coilbox stores it under `campaign/units/<campaign id>/` in its data folder. Editing the unit in the builder afterwards does not change the campaign. The row says **Changed in the library** when the builder's copy is newer, and **Update from library** takes a fresh copy. Nothing else ever does.
 
-The copy carries the unit's atlas only when it comes from an atlas pack. The bundled atlas ships with coilbox, so a unit built on it carries none. An imported unit, or one that mixes parts with lifted pieces, always carries its own textures.
+The copy carries the unit's atlas, and its second texture if it has one, only when they come from an atlas pack. The bundled atlas ships with coilbox, so a unit built on it carries none. An imported unit, or one that mixes parts with lifted pieces, always carries its own textures.
 
 When a mission starts, coilbox writes a game of its own, `coilbox-lego-campaign-<campaign id>.sdd`, that depends on the mission's game and holds the campaign's units. It is written against the exact game the mission names, so it is rewritten when that changes, and left alone when nothing has. The mission launches as that game. A mission that plays a scenario plays it on top of the same game. The replay records that game's name rather than the base game's.
 
@@ -334,7 +334,7 @@ The mission editor's **Restricted Units** lists the campaign's units with the ga
 
 This is singleplayer only. A game coilbox writes on one machine cannot be synced to a lobby.
 
-Export and import carry the copies. The bundled atlas is never put in the file, because it ships with coilbox. A copy built on an atlas pack carries its atlas, and if a copy arrives without it, the install gate asks for that pack. A [bundled campaign](#bundle-a-campaign-in-a-distribution) and a [campaign inside a game](#ship-a-campaign-inside-your-game) play the copies their file holds, with no import.
+Export and import carry the copies. The bundled atlas is never put in the file, because it ships with coilbox. A copy built on an atlas pack carries its atlas and the second texture of that, and if a copy arrives without one of them, the install gate asks for that pack. A [bundled campaign](#bundle-a-campaign-in-a-distribution) and a [campaign inside a game](#ship-a-campaign-inside-your-game) play the copies their file holds, with no import.
 
 ## Put a campaign on a map
 

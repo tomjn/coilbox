@@ -2279,20 +2279,26 @@ fn sheet_image_path<R: Runtime>(
     }
 }
 
-/// A sheet's picture decoded. A parts atlas goes through the rule an export
-/// writes one by (see [`sheet::atlas_pixels`]), and a game's texture is read as
-/// the game ships it, its team colour or visibility mask and all.
-fn read_sheet_image<R: Runtime>(
-    app: &AppHandle<R>,
-    store: &Path,
-    image: &SheetImage,
-) -> Result<image::RgbaImage, String> {
-    let (path, atlas) = sheet_image_path(app, store, image)?;
-    if atlas {
-        let bytes = std::fs::read(&path).map_err(|e| format!("could not read the atlas: {e}"))?;
+/// Which of a model's two textures a picture is. Their alphas mean different
+/// things.
+#[derive(Clone, Copy, PartialEq)]
+enum SheetSide {
+    /// Alpha is the team colour.
+    Colour,
+    /// Alpha is whether the pixel is drawn at all.
+    Shading,
+}
+
+/// A sheet's picture decoded. The colours of a parts atlas go through the rule
+/// an export writes them by (see [`sheet::atlas_pixels`]). Its second texture
+/// and a game's textures are read as they are, and one with no alpha has 255
+/// there, so that all of it is drawn.
+fn sheet_pixels(path: &Path, atlas: bool, side: SheetSide) -> Result<image::RgbaImage, String> {
+    if atlas && side == SheetSide::Colour {
+        let bytes = std::fs::read(path).map_err(|e| format!("could not read the atlas: {e}"))?;
         return sheet::atlas_pixels(&bytes);
     }
-    read_texture(path.to_str().ok_or("the store holds a non-UTF-8 path")?)
+    read_texture(path.to_str().ok_or("a texture has a non-UTF-8 path")?)
 }
 
 /// A picture's width and height, read off a `.dds` header where it can be and
@@ -2308,7 +2314,8 @@ fn sheet_image_size<R: Runtime>(
     if let Some(size) = sheet::dds_size(&bytes) {
         return Ok(size);
     }
-    let decoded = read_sheet_image(app, store, image)?;
+    let (path, atlas) = sheet_image_path(app, store, image)?;
+    let decoded = sheet_pixels(&path, atlas, SheetSide::Colour)?;
     Ok((decoded.width(), decoded.height()))
 }
 
@@ -2370,18 +2377,21 @@ fn sheet_image_id(image: &SheetImage) -> String {
 }
 
 /// The index of `image` in `decoded`, decoding it the first time it is asked
-/// for. Keyed by what it names, so two regions on one picture share one decode.
+/// for. Keyed by what it names and which texture it is, so two regions on one
+/// picture share one decode.
 fn decode_once<R: Runtime>(
     app: &AppHandle<R>,
     store: &Path,
-    decoded: &mut Vec<(String, image::RgbaImage)>,
+    decoded: &mut Vec<((String, SheetSide), image::RgbaImage)>,
     image: &SheetImage,
+    side: SheetSide,
 ) -> Result<usize, String> {
-    let id = sheet_image_id(image);
+    let id = (sheet_image_id(image), side);
     if let Some(at) = decoded.iter().position(|(seen, _)| *seen == id) {
         return Ok(at);
     }
-    decoded.push((id, read_sheet_image(app, store, image)?));
+    let (path, atlas) = sheet_image_path(app, store, image)?;
+    decoded.push((id, sheet_pixels(&path, atlas, side)?));
     Ok(decoded.len() - 1)
 }
 
@@ -2403,8 +2413,8 @@ fn store_combined_sheet(
 /// The first texture's regions keep each source's alpha, which is the team
 /// colour mask, and the space between them has none. The second texture's
 /// regions are each source's own second texture, or what the engine stands in
-/// for a missing one ([`sheet::NO_SHADING`]) for a source that has none, which
-/// is every part.
+/// for a missing one ([`sheet::NO_SHADING`]) for a source that has none, such
+/// as the parts of the first library.
 #[tauri::command]
 async fn lego_texture_sheet<R: Runtime>(
     app: AppHandle<R>,
@@ -2427,13 +2437,20 @@ async fn lego_texture_sheet<R: Runtime>(
     let mut colour_at = Vec::with_capacity(regions.len());
     let mut shading_at = Vec::with_capacity(regions.len());
     for region in &regions {
-        match decode_once(&app, &store, &mut decoded, &region.colour) {
+        match decode_once(
+            &app,
+            &store,
+            &mut decoded,
+            &region.colour,
+            SheetSide::Colour,
+        ) {
             Ok(at) => colour_at.push(at),
             Err(e) => return CliResult::err(e),
         }
         let shading = match &region.shading {
             None => None,
-            Some(image) => match decode_once(&app, &store, &mut decoded, image) {
+            Some(image) => match decode_once(&app, &store, &mut decoded, image, SheetSide::Shading)
+            {
                 Ok(at) => Some(at),
                 Err(e) => return CliResult::err(e),
             },
@@ -2700,9 +2717,36 @@ struct ExportParts<'a> {
     wreck: bool,
 }
 
+/// Refuse when two different textures of an export would be written under one
+/// name, where the second would take the place of the first or be left out.
+/// Capitals count as the same, as they do on Windows and macOS and to the
+/// engine. An imported model can name one texture twice, which is no clash.
+fn refuse_one_name_twice(textures: &ExportTextures) -> Result<(), String> {
+    let of_packs = textures.atlas.iter().chain(&textures.also).map(|file| {
+        let from = format!("{}:{:?}:{}", file.shipped, file.pack, file.name);
+        (&file.write_as, from)
+    });
+    let of_store = textures.stored.iter().map(|file| {
+        let from = format!("key:{}", file.key);
+        (&file.write_as, from)
+    });
+    let mut seen: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+    for (name, from) in of_packs.chain(of_store) {
+        if let Some(other) = seen.insert(name.to_lowercase(), from.clone()) {
+            if other != from {
+                return Err(format!(
+                    "this export has two different textures called {name}"
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Every file an export may write into the game at `root`. Refused when a link
-/// leads one of them out of the game, or when a texture or a language has a name
-/// that will not do, so that nothing is written then.
+/// leads one of them out of the game, when a texture or a language has a name
+/// that will not do, or when two textures have the same one, so that nothing is
+/// written then.
 fn export_targets(
     root: &Path,
     unit_name: &str,
@@ -2711,6 +2755,7 @@ fn export_targets(
     let scripts = root.join("scripts");
     let mut targets = vec![root.join("objects3d").join(format!("{unit_name}.s3o"))];
     if let Some(textures) = parts.textures {
+        refuse_one_name_twice(textures)?;
         let into = root.join("unittextures");
         if let Some(atlas) = &textures.atlas {
             targets.push(atlas_target(&into, atlas)?);
@@ -6270,6 +6315,59 @@ mod tests {
                 "{write_as}"
             );
         }
+    }
+
+    #[test]
+    fn an_export_refuses_two_textures_of_one_name() {
+        let targets = |textures: serde_json::Value| {
+            let textures: ExportTextures = serde_json::from_value(textures).expect("textures");
+            let parts = ExportParts {
+                textures: Some(&textures),
+                ..Default::default()
+            };
+            export_targets(Path::new("/game"), "tank", &parts)
+        };
+        let file = |name: &str, write_as: &str| json!({ "name": name, "pack": "indoor", "shipped": true, "writeAs": write_as });
+        let atlas = file("a.png", "coilbox_a.png");
+        for clash in [
+            json!({ "atlas": atlas, "also": [file("b.png", "coilbox_a.png")] }),
+            json!({ "atlas": atlas, "also": [file("b.png", "Coilbox_A.png")] }),
+            json!({ "atlas": null, "also": [file("b.png", "c.png"), file("d.png", "c.png")] }),
+            json!({ "atlas": atlas, "stored": [{ "key": "0a.png", "writeAs": "coilbox_a.png" }] }),
+        ] {
+            let error = targets(clash.clone()).expect_err("one name twice");
+            assert!(error.contains("two different textures"), "{clash}: {error}");
+        }
+        assert!(targets(json!({
+            "atlas": atlas,
+            "also": [file("b.png", "coilbox_b.png"), file("c.png", "coilbox_c.png")],
+        }))
+        .is_ok());
+        // A model that names its one texture as both.
+        let twice = json!({ "key": "0a.png", "writeAs": "rock.png" });
+        assert!(targets(json!({ "atlas": null, "stored": [twice, twice] })).is_ok());
+    }
+
+    #[test]
+    fn the_second_texture_of_an_atlas_goes_on_a_sheet_as_it_is_and_is_all_drawn() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join("indoor-tex2.png");
+        let pixels = |atlas, side| {
+            let read = sheet_pixels(&path, atlas, side).expect("pixels");
+            read.get_pixel(0, 0).0
+        };
+        image::RgbImage::from_pixel(2, 1, image::Rgb([200, 90, 30]))
+            .save(&path)
+            .expect("save");
+        // An alpha of 0 is no team colour in the first texture, and in the
+        // second it is a part that nobody sees.
+        assert_eq!(pixels(true, SheetSide::Colour), [200, 90, 30, 0]);
+        assert_eq!(pixels(true, SheetSide::Shading), [200, 90, 30, 255]);
+        image::RgbaImage::from_pixel(2, 1, image::Rgba([200, 90, 30, 7]))
+            .save(&path)
+            .expect("save");
+        assert_eq!(pixels(true, SheetSide::Shading), [200, 90, 30, 7]);
+        assert_eq!(pixels(false, SheetSide::Colour), [200, 90, 30, 7]);
     }
 
     /// `read_texture` is the composer's file-reading half: a real file on disk

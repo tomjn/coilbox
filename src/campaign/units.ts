@@ -139,6 +139,18 @@ function entryFor(project: LegoProject, copiedAt: string): CampaignUnit {
 }
 
 /**
+ * The files of a player's own packs that a unit draws with: its atlas and the
+ * second texture of that. The first library's have no pack folder, and it ships
+ * with coilbox, as do the packs that say so.
+ */
+function playersFiles(built: PreparedUnit): { pack: string; name: string }[] {
+  const textures = built.payload.textures;
+  return [textures?.atlas, ...(textures?.also ?? [])].flatMap((file) =>
+    file?.pack && !file.shipped ? [{ pack: file.pack, name: file.name }] : [],
+  );
+}
+
+/**
  * Build the unit and store the owner's copy of it, replacing an earlier copy
  * of the same unit. Answers the entry for the owner's document.
  */
@@ -152,16 +164,12 @@ export async function copyUnit(
   const built = await prepareUnit(
     { baseGame: "", workshopProjects, gameWeapons: null, gameMovement: null },
     { project, pack, raw },
-    // The copy carries one file of a player's pack, the atlas. Another player
-    // has the files that ship with coilbox, and may have no others.
-    (file) => file.shipped === true,
+    // The first library's files are not carried, because it ships with coilbox.
+    // One that a player put in its place can have files the next player lacks.
+    (file) => file.folder !== null,
   );
   const textures = built.payload.textures;
-  // The first library's atlas has no pack folder, and ships with coilbox, as
-  // do the packs that say so.
-  const from = textures?.atlas;
-  const atlas =
-    from?.pack && !from.shipped ? { pack: from.pack, name: from.name } : null;
+  const atlases = playersFiles(built).map(({ pack, name }) => ({ pack, name }));
   const stored = (textures?.stored ?? []).map((t) => t.key);
   const copy: CampaignUnitCopy = {
     formatVersion: 1,
@@ -170,14 +178,14 @@ export async function copyUnit(
     copiedAt: now,
     source: project,
     built,
-    carriesTextures: atlas !== null || stored.length > 0,
+    carriesTextures: atlases.length > 0 || stored.length > 0,
   };
   await campaignUnitSave({
     campaignId: owner.id,
     ...(owner.scope ? { scope: owner.scope } : {}),
     unitName: project.unitName,
     json: JSON.stringify(copy),
-    atlas,
+    atlases,
     stored,
   });
   return entryFor(project, now);
@@ -483,16 +491,15 @@ export async function loadUnitCopies(
 
 /**
  * The atlas pack a copy depends on because its folder does not hold the
- * atlas, or null. A copy made on this machine always holds it, and so does an
+ * atlas or its second texture, or null. A copy made on this machine always holds it, and so does an
  * import whose file carried it. One whose atlas did not arrive is read from the
  * pack it was built from.
  */
 export function atlasPackNeeded(stored: StoredCopy): string | null {
-  const atlas = stored.copy.built.payload.textures?.atlas;
-  // A pack that ships with coilbox is never missing.
-  if (!atlas?.pack || atlas.shipped) return null;
-  if (stored.files.includes(atlas.name)) return null;
-  return atlas.pack;
+  const gone = playersFiles(stored.copy.built).find(
+    ({ name }) => !stored.files.includes(name),
+  );
+  return gone?.pack ?? null;
 }
 
 /**
