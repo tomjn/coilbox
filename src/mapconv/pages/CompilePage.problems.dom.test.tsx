@@ -82,6 +82,7 @@ vi.mock("../bindings", () => ({
   }),
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => ({}),
+  mcReadMapinfoForm: async () => ({ form: null }),
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcCompile: async () => ({ smfPath: "/m/m.smf", outSuffix: "m" }),
   mcReadTeams: async () => ({ teams: [] }),

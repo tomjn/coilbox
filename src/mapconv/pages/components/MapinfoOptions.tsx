@@ -116,12 +116,15 @@ function DraftNumber({
   step = "any",
   min,
   max,
+  empty = NUMBER_DEFAULTS[field],
 }: Props & {
   field: NumberKey;
   label: string;
   step?: string;
   min?: number;
   max?: number;
+  /** What the map gets while the field is empty. */
+  empty?: number;
 }) {
   return (
     <Field label={label}>
@@ -133,7 +136,7 @@ function DraftNumber({
         value={value[field]}
         onChange={(e) => onChange({ ...value, [field]: e.target.value })}
         disabled={disabled}
-        placeholder={String(NUMBER_DEFAULTS[field])}
+        placeholder={String(empty)}
       />
     </Field>
   );
@@ -474,7 +477,13 @@ export function GameplayOptions(props: Props) {
 
 /** How much metal a spot gives, how far an extractor reaches, and whether
  *  the metal view opens by itself. */
-export function MetalOptions(props: Props) {
+export function MetalOptions({
+  emptyMaxMetal,
+  ...props
+}: Props & {
+  /** What Maximum metal is while its field is empty. */
+  emptyMaxMetal?: number;
+}) {
   const { t } = useLingui();
   return (
     <div className="grid grid-cols-2 gap-4">
@@ -482,6 +491,7 @@ export function MetalOptions(props: Props) {
         {...props}
         field="maxMetal"
         label={t`Maximum metal`}
+        empty={emptyMaxMetal}
         step="0.01"
         min={0}
       />
