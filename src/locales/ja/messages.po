@@ -56673,6 +56673,11 @@ msgstr "スポット {0}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "Spot {number} at X {x}, Z {z} gives {metal} metal over so much ground that a game can find several spots there. Set Maximum metal to {needs} or more."
+msgstr "スポット {number}（X {x}、Z {z}）は {metal} のメタルが広い範囲に広がっているため、ゲームによっては複数のスポットとして認識されます。「メタルの最大値」を {needs} 以上に設定してください。"
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} gives {metal} metal, and Extractor radius is too small for it."
 msgstr "スポット {number}（X {x}、Z {z}）のメタルは {metal} ですが、「エクストラクターの半径」が小さすぎます。"
 

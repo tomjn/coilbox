@@ -46031,6 +46031,10 @@ msgid "Spot {0}"
 msgstr "Spot {0}"
 
 #: src/mapconv/problems.ts
+msgid "Spot {number} at X {x}, Z {z} gives {metal} metal over so much ground that a game can find several spots there. Set Maximum metal to {needs} or more."
+msgstr "Spot {number} at X {x}, Z {z} gives {metal} metal over so much ground that a game can find several spots there. Set Maximum metal to {needs} or more."
+
+#: src/mapconv/problems.ts
 msgid "Spot {number} at X {x}, Z {z} gives {metal} metal, and Extractor radius is too small for it."
 msgstr "Spot {number} at X {x}, Z {z} gives {metal} metal, and Extractor radius is too small for it."
 

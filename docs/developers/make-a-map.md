@@ -60,7 +60,7 @@ Most maps give both sides the same ground and the same metal. Set the symmetry f
 
 ![The symmetry preview, with the western half of the island mirrored onto the east and Keep and Cancel in the action bar.](/screenshots/make-a-map/05a-symmetry-preview.jpg)
 
-3. Open Metal in the panel. Set Maximum metal and Extractor radius to suit your game.
+3. Open Metal in the panel. Set Extractor radius to suit your game. Leave Maximum metal empty, and each spot you place is one spot in the game.
 4. Select the Metal tool on the rail.
 5. Type an amount in Metal, then click the ground to place a spot. With Mirror what I place on, each spot gets a copy on the other side.
 
