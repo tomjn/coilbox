@@ -1,0 +1,487 @@
+/**
+ * The pieces that the drawn rooms of a map come to (issue #7504): walls, deck edges, hulls,
+ * corners, posts, doors and roof parts. None of them is saved. They are worked out from the grid
+ * that the ground is made from, so a piece is where its wall is.
+ *
+ * A corner takes one step of each edge that meets there, and a bay two. So whole bays and at most
+ * one half bay fill what is between two corners.
+ */
+
+import { hashString } from "@/conquest/rng";
+import type { MapPoint, RoomShape, Rooms } from "./mapDoc";
+import { roofParts } from "./roofParts";
+import {
+  type Corner,
+  cornerOf,
+  joinedChains,
+  placeAt,
+  placeKey,
+  stepLength,
+  turnOf,
+  wayOf,
+} from "./roomChains";
+import {
+  type Chain,
+  type DoorPlace,
+  edgeKind,
+  FLOOR,
+  passageWidth,
+  quarterAt,
+  type RoomGrid,
+  type Run,
+  type RunSide,
+  roomRuns,
+  SOLID,
+  thinSolid,
+} from "./roomGrid";
+import { bayPiece, FAMILY, mixFor, type PieceKind } from "./roomMixes";
+import { isHall, isRoom, sameSide, signedArea } from "./roomShapes";
+
+/** The steps of a side of a shape that a bay is on. */
+export type BaySide = Pick<RunSide, "shape" | "from" | "on" | "at" | "steps">;
+
+export interface RoomPiece {
+  /** Its name in `indoorPieces.json`. */
+  piece: string;
+  /** Its origin and its turn in degrees, as `placedPiece` takes them. */
+  x: number;
+  z: number;
+  rot: number;
+  as: "bay" | "half" | "corner" | "end" | "buttress" | "door" | "roof";
+  /** What an author changes with a click on it. A bay on the far side of solid is on none. */
+  side?: BaySide;
+  /** The shape that laid what is on its inner side. */
+  shape?: string;
+}
+
+/** A bay that an author took away, for a click to find. */
+export interface NoBay extends MapPoint {
+  side: BaySide;
+  rot: number;
+}
+
+/** Four corners of a rectangle, in order. */
+export type Corners = [MapPoint, MapPoint, MapPoint, MapPoint];
+
+export interface RoomPieces {
+  pieces: RoomPiece[];
+  noBays: NoBay[];
+  /** Ground under what fills a doorway, as high as solid. */
+  raised: { corners: Corners; as: "filler" | "leaf"; door: string }[];
+  /** The doors that no piece fits. */
+  missing: { door: string; why: "width" }[];
+}
+
+/** What is there in place of a bay that an author took away. A wall has nothing then. */
+const NO_BAY = { wall: "plain-a", deck: "rail", hull: "plain" } as const;
+const POST = { wall: "pier", deck: "edge-post", hull: "hull-post" } as const;
+/** What stands where an edge ends, and how far in from there. */
+const END = {
+  wall: { piece: "buttress", inset: 10 },
+  deck: { piece: "edge-post", inset: 14 },
+  hull: { piece: "hull-post", inset: 10 },
+} as const;
+
+/** Half the depth of the raised ground under a leaf or a filler. They are 40 deep, and the ground
+ *  falls off over the 8 elmos to its next sample. */
+const RAISED = 12;
+
+const kindOf = (run: Run): PieceKind | null => {
+  const kind = edgeKind(run);
+  return kind === "open" || kind === "cliff" ? null : kind;
+};
+
+/** The ways that the open edges of floors go from each place where one starts or ends: over a drop,
+ *  to land or to the end of the map. */
+function openWays(chains: readonly Chain[]): Map<string, number[]> {
+  const ways = new Map<string, number[]>();
+  for (const run of chains.flatMap(({ runs }) => runs)) {
+    if (run.inner !== FLOOR || run.outer === SOLID) continue;
+    const way = wayOf(run);
+    for (const [at, own] of [
+      [run.from, way],
+      [run.to, (way + 4) % 8],
+    ] as const)
+      ways.set(placeKey(at), [...(ways.get(placeKey(at)) ?? []), own]);
+  }
+  return ways;
+}
+
+/** Whether a hull ends at an edge of a floor that is only 45 degrees from it, on its outer side.
+ *  A square end would stand on the floor there, so it is cut along the edge. */
+function isCutEnd(ways: Map<string, number[]>, run: Run, isStart: boolean) {
+  const way = wayOf(run);
+  const beside = isStart ? way + 7 : way + 5;
+  const at = placeKey(isStart ? run.from : run.to);
+  return !!ways.get(at)?.includes(beside % 8);
+}
+
+/** Which corners of a chain get a post, because the run between two of them is too short for both.
+ *  The least bend goes first: two walls cover a post there best. */
+function postsOf(
+  { closed, runs }: Chain,
+  corners: readonly (Corner | null)[],
+): Set<number> {
+  const posts = new Set<number>();
+  const count = runs.length;
+  for (const [n, run] of runs.entries()) {
+    const after = (n + 1) % count;
+    if (!closed && (n === 0 || n === count - 1)) continue;
+    if (run.steps > 1 || posts.has(n) || posts.has(after)) continue;
+    const [a, b] = [corners[n], corners[after]];
+    if (!a || !b) continue;
+    const weight = ({ turn, isInward }: Corner) => turn * 2 + Number(isInward);
+    const isLower = weight(a) < weight(b);
+    // Two alike: the one at the lower end of the side, so that a mirrored room has the same.
+    const isAlike = weight(a) === weight(b);
+    posts.add(isLower || (isAlike && !run.sides[0]?.back) ? n : after);
+  }
+  return posts;
+}
+
+/** Room for one bay on a run. */
+interface Slot {
+  at: number;
+  steps: 1 | 2;
+}
+
+/** Whole bays between two steps of a run, and one half bay at `halfAt` if they do not fill it. */
+export function fillRun(
+  start: number,
+  end: number,
+  halfAt: "start" | "end",
+): Slot[] {
+  const slots: Slot[] = [];
+  let at = start;
+  const isOdd = (end - start) % 2 === 1;
+  if (isOdd && halfAt === "start") slots.push({ at: at++, steps: 1 });
+  for (; at + 2 <= end; at += 2) slots.push({ at, steps: 2 });
+  if (at < end) slots.push({ at, steps: 1 });
+  return slots;
+}
+
+/** What a side is called in the hash. The left of a hall is the right of its mirrored copy, so the
+ *  two sides of a hall have the same bays. */
+const sideLook = ({ from, on = "" }: Pick<RunSide, "from" | "on">) =>
+  `${from} ${on === "right" ? "left" : on}`;
+
+/** What a shape is called in the hash: copies that a symmetry made are called the same. */
+const lookOf = (shape: RoomShape | undefined) => shape?.group ?? shape?.id;
+
+/** The side that decides at which end of a run the count of bays starts. */
+function mainSide(run: Run, looks: ReadonlyMap<string, string | undefined>) {
+  let best: RunSide | undefined;
+  const rank = (side: RunSide) =>
+    `${looks.get(side.shape)} ${sideLook(side)} ${String(side.at).padStart(6, "0")}`;
+  for (const side of run.sides)
+    if (
+      !best ||
+      side.steps > best.steps ||
+      (side.steps === best.steps && rank(side) < rank(best))
+    )
+      best = side;
+  return best;
+}
+
+/** The side that a step of a run is on, and which step of the side it is. */
+function sideAt({ sides }: Run, step: number): BaySide | undefined {
+  const side = sides.find(
+    ({ into, steps }) => step >= into && step < into + steps,
+  );
+  if (!side) return undefined;
+  const by = step - side.into;
+  const at = side.back ? side.at + side.steps - 1 - by : side.at + by;
+  const { shape, from, on } = side;
+  return { shape, from, ...(on !== undefined && { on }), at, steps: 1 };
+}
+
+const isSameSide = (a: BaySide | undefined, b: BaySide | undefined) =>
+  !!a && !!b && a.shape === b.shape && sameSide(a, b);
+
+/** The side of a slot. Where two sides meet in it, that of its first step in the count. */
+function sideOf(run: Run, { at, steps }: Slot, isBack: boolean) {
+  const all = [sideAt(run, at), steps === 2 ? sideAt(run, at + 1) : undefined];
+  const [a, b] = isBack && steps === 2 ? all.reverse() : all;
+  if (isSameSide(a, b) && a && b)
+    return { ...a, at: Math.min(a.at, b.at), steps: 2 };
+  return a ?? b;
+}
+
+interface Base {
+  rooms: Rooms;
+  grid: RoomGrid;
+  ways: Map<string, number[]>;
+  shapes: ReadonlyMap<string, RoomShape>;
+  looks: ReadonlyMap<string, string | undefined>;
+}
+
+/** Adds the pieces of one chain. */
+function dressChain(
+  chain: Chain,
+  { rooms, grid, ways, shapes, looks }: Base,
+  out: RoomPieces,
+) {
+  const { closed, runs } = chain;
+  const kind = kindOf(runs[0]);
+  if (!kind) return;
+  const seed = String(rooms.seed ?? 1);
+  const chance = (name: string) => hashString(`${seed} ${name}`) / 2 ** 32;
+  const corners = runs.map((run, n) => {
+    const before = n > 0 ? runs[n - 1] : closed ? runs.at(-1) : undefined;
+    return before ? cornerOf(before, run) : null;
+  });
+  const posts = postsOf(chain, corners);
+  const isFit = (corner: Corner) => corner.turn <= (kind === "wall" ? 135 : 90);
+  for (const [n, corner] of corners.entries())
+    if (corner && !isFit(corner)) posts.add(n);
+  const ownerAt = (run: Run, step: number) => {
+    const at = placeAt(run.from, wayOf(run), step * stepLength(run), 1);
+    const quarter = quarterAt(grid, at);
+    return quarter < 0 ? undefined : rooms.shapes[grid.shape[quarter]]?.id;
+  };
+
+  for (const [n, run] of runs.entries()) {
+    const way = wayOf(run);
+    const rot = turnOf(way);
+    const size = stepLength(run);
+    const after = (n + 1) % runs.length;
+    const hasNext = closed || n < runs.length - 1;
+    const put = (
+      piece: string,
+      as: RoomPiece["as"],
+      along: number,
+      more: Partial<RoomPiece> = {},
+    ) => {
+      const shape = more.shape ?? ownerAt(run, along / size);
+      out.pieces.push({
+        ...{ piece, ...placeAt(run.from, way, along), rot, as },
+        ...(shape !== undefined && { shape }),
+        ...more,
+      });
+    };
+
+    const corner = corners[n];
+    const before = runs[(n + runs.length - 1) % runs.length];
+    if (corner) {
+      const shape = ownerAt(before, before.steps - 0.5);
+      const isPost = posts.has(n);
+      // A post looks to the inner side from between its two edges.
+      const half = ((corner.isInward ? 1 : -1) * corner.turn) / 2;
+      put(
+        isPost ? POST[kind] : `${FAMILY[kind]}-corner-${corner.name}`,
+        "corner",
+        0,
+        {
+          rot: turnOf(wayOf(before)) - (isPost ? half : 0),
+          ...(shape !== undefined && { shape }),
+        },
+      );
+    }
+    let start = corner && !posts.has(n) ? 1 : 0;
+    let end = run.steps - (hasNext && !posts.has(after) ? 1 : 0);
+    const letter = run.slanted ? "d" : "o";
+    const isCut = (isStart: boolean) =>
+      kind === "hull" && end > start && isCutEnd(ways, run, isStart);
+    if (!corner && isCut(true)) {
+      put(`hull-start-${letter}`, "end", 0);
+      start++;
+    } else if (!corner) put(END[kind].piece, "end", END[kind].inset);
+    if (!hasNext && isCut(false)) {
+      put(`hull-end-${letter}`, "end", run.steps * size);
+      end--;
+    } else if (!hasNext)
+      put(END[kind].piece, "end", run.steps * size - END[kind].inset);
+    if (end <= start) continue;
+    const main = mainSide(run, looks);
+    const owner = shapes.get(ownerAt(run, run.steps / 2) ?? "");
+    // Nothing says which way the far side of solid counts, but a mirrored room has its corners
+    // the other way round.
+    const isBack = main
+      ? main.back === true
+      : !!owner && isRoom(owner) && signedArea(owner.corners) < 0;
+    const slots = fillRun(start, end, isBack ? "end" : "start");
+    if (isBack) slots.reverse();
+
+    const bays = slots.map((slot, order) => {
+      const side = sideOf(run, slot, isBack);
+      const own = side && shapes.get(side.shape);
+      const choice = side && choiceFor(own, side);
+      return { slot, side, own, choice, order };
+    });
+    let last: string | undefined;
+    const names = bays.map(({ slot, side, own, choice, order }) => {
+      if (choice === "none" && kind === "wall") {
+        last = undefined;
+        return null;
+      }
+      if (slot.steps === 1)
+        return `${FAMILY[kind]}-${run.slanted ? "d-" : ""}half`;
+      const mix = mixFor(
+        ...([kind, run.slanted, rooms.style] as const),
+        roomUse(own ?? owner),
+      );
+      const name = side
+        ? `${looks.get(side.shape)} ${sideLook(side)}`
+        : `${lookOf(owner)} ${run.steps}`;
+      const count = side ? side.at >> 1 : order;
+      const first = Math.floor(chance(name) * mix.length);
+      // Something has to hold on a deck edge.
+      let bay = choice === "none" ? NO_BAY[kind] : choice;
+      for (let k = 0; !bay && k < mix.length; k++) {
+        const next = mix[(first + count + k) % mix.length];
+        if (next !== last || k === mix.length - 1) bay = next;
+      }
+      last = bay ?? mix[0];
+      return bayPiece(kind, run.slanted, last);
+    });
+
+    for (const [k, { slot, side }] of bays.entries()) {
+      const name = names[k];
+      const as = slot.steps === 2 ? "bay" : "half";
+      if (name) {
+        const shape = ownerAt(run, slot.at + slot.steps / 2);
+        put(name, as, slot.at * size, {
+          ...(side && { side }),
+          ...(shape !== undefined && { shape }),
+        });
+        continue;
+      }
+      if (side)
+        out.noBays.push({
+          ...placeAt(run.from, way, (slot.at + slot.steps / 2) * size),
+          ...{ side, rot },
+        });
+      // The walls beside it have no face at their ends.
+      const [low, high] = isBack ? [k + 1, k - 1] : [k - 1, k + 1];
+      if (names[low] !== null)
+        put("buttress", "end", slot.at * size - END.wall.inset);
+      if (names[high] !== null)
+        put(
+          ...(["buttress", "end"] as const),
+          (slot.at + slot.steps) * size + END.wall.inset,
+        );
+    }
+
+    if (kind !== "wall" || run.slanted) continue;
+    const whole = bays.filter(({ slot }) => slot.steps === 2);
+    for (const [k, { slot, side }] of whole.entries()) {
+      if (whole.length < 4 || k === 0 || k % 3 !== 0) continue;
+      const at = bays.findIndex((bay) => bay.slot === slot);
+      if (names[at] === null || names[at - 1] === null) continue;
+      const name = side
+        ? `${looks.get(side.shape)} ${sideLook(side)} ${side.at}`
+        : `${run.from.x} ${run.from.z} ${k}`;
+      // Some are left out, so that the row is not too even.
+      if (chance(name) < 0.25) continue;
+      put("buttress", "buttress", (slot.at + (isBack ? 2 : 0)) * size);
+    }
+  }
+}
+
+const roomUse = (shape: RoomShape | undefined) =>
+  shape && (isRoom(shape) || isHall(shape)) ? shape.use : undefined;
+
+/** The bay that an author chose for a place, or undefined for none. */
+function choiceFor(
+  shape: RoomShape | undefined,
+  side: BaySide,
+): string | undefined {
+  if (!shape || !(isRoom(shape) || isHall(shape))) return undefined;
+  return shape.bays?.findLast(
+    (one) =>
+      sameSide(one, side) && one.at >= side.at && one.at < side.at + side.steps,
+  )?.piece;
+}
+
+/** What pieces a door has. */
+const DOOR_WIDTHS = [96, 192];
+const DOOR_PIECE: Record<string, string> = { shut: "shut", barrier: "barrier" };
+/** What fills the room beside a frame, in elmos. */
+const FILLERS = [
+  { piece: "door-filler-64", long: 64 },
+  { piece: "door-filler", long: 64 * Math.SQRT2 - 64 },
+];
+
+/** The pieces that fill `gap` elmos, the narrow ones first. A straight gap is a number of whole
+ *  squares, and a slanted one has two narrow ones for each square that its frame is short of. */
+function fillersFor(gap: number): typeof FILLERS {
+  const [wide, narrow] = FILLERS;
+  for (let n = 0; n * narrow.long <= gap + 1; n++) {
+    const rest = (gap - n * narrow.long) / wide.long;
+    if (Math.abs(rest - Math.round(rest)) < 0.02)
+      return [
+        ...Array.from({ length: n }, () => narrow),
+        ...Array.from({ length: Math.round(rest) }, () => wide),
+      ];
+  }
+  return [];
+}
+
+function dressDoor(door: DoorPlace, width: number, out: RoomPieces) {
+  if (door.trouble === "nowhere") return;
+  if (!DOOR_WIDTHS.includes(width)) {
+    out.missing.push({ door: door.id, why: "width" });
+    return;
+  }
+  const { from, to, middle } = door;
+  let way = wayOf({ from, to });
+  // The middle of the line from end to end is in front of a frame in an opening.
+  const line = { x: (from.x + to.x) / 2, z: (from.z + to.z) / 2 };
+  const right = placeAt({ x: 0, z: 0 }, way, 0, 1);
+  const isBehind =
+    (middle.x - line.x) * right.x + (middle.z - line.z) * right.z > 1;
+  if (isBehind) way = (way + 4) % 8;
+  const rot = turnOf(way);
+  const put = (piece: string, along: number) => {
+    const at = placeAt(middle, way, along);
+    out.pieces.push({ piece, ...at, rot, as: "door", shape: door.shape });
+  };
+  const raise = (a: number, b: number, as: "filler" | "leaf") => {
+    const corners = [
+      placeAt(middle, way, a, RAISED),
+      placeAt(middle, way, b, RAISED),
+      placeAt(middle, way, b, -RAISED),
+      placeAt(middle, way, a, -RAISED),
+    ] as Corners;
+    out.raised.push({ corners, as, door: door.id });
+  };
+  const state = DOOR_PIECE[door.state] ?? "open";
+  put(`door-${width}-${state}`, 0);
+  const frame = passageWidth(width);
+  if (state === "shut") raise(-frame / 2, frame / 2, "leaf");
+  const long = Math.hypot(to.x - from.x, to.z - from.z);
+  let at = frame / 2;
+  for (const { piece, long: own } of fillersFor((long - frame) / 2)) {
+    for (const side of [-1, 1]) put(piece, side * (at + own / 2));
+    at += own;
+  }
+  if (at === frame / 2) return;
+  raise(-at, -frame / 2, "filler");
+  raise(frame / 2, at, "filler");
+}
+
+/** The pieces for the rooms that a grid was made from. */
+export function roomPieces(grid: RoomGrid, rooms: Rooms): RoomPieces {
+  const out: RoomPieces = { pieces: [], noBays: [], raised: [], missing: [] };
+  const chains = roomRuns(grid, rooms);
+  const base: Base = {
+    ...{ rooms, grid, ways: openWays(chains) },
+    shapes: new Map(rooms.shapes.map((shape) => [shape.id, shape])),
+    looks: new Map(rooms.shapes.map((shape) => [shape.id, lookOf(shape)])),
+  };
+  for (const chain of joinedChains(chains, thinSolid(grid)))
+    dressChain(chain, base, out);
+  const widths = new Map(
+    rooms.shapes.flatMap((shape) =>
+      isRoom(shape) || isHall(shape)
+        ? (shape.doors ?? []).map(({ id, width }) => [id, width] as const)
+        : [],
+    ),
+  );
+  for (const door of grid.doors) dressDoor(door, widths.get(door.id) ?? 0, out);
+  const solid = chains
+    .flatMap(({ runs }) => runs)
+    .filter(({ inner, outer }) => inner === SOLID || outer === SOLID);
+  out.pieces.push(...roofParts(grid, solid, rooms.seed ?? 1));
+  return out;
+}

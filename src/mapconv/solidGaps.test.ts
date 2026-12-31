@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { randomBase } from "./layoutRooms";
 import type { Hall, MapPoint, Room, RoomShape } from "./mapDoc";
-import { randomFrom } from "./randomRooms";
 import {
   type Chain,
   DROP,
@@ -15,7 +15,7 @@ import {
   sharpCorners,
   stateAt,
 } from "./roomGrid";
-import { isSound, SQUARE, STEP } from "./roomShapes";
+import { SQUARE, STEP } from "./roomShapes";
 
 // The grid as it is before the gaps are filled, to compare with.
 const m = vi.hoisted(() => ({ off: false }));
@@ -125,37 +125,6 @@ function check(shapes: RoomShape[]) {
   expect(sharpCorners(is)).toEqual([]);
   expect(shortRuns(is)).toEqual([]);
   return { faults: sharpCorners(was).length + shortRuns(was).length };
-}
-
-/** Six rooms over a drop and a hall from each to the next, as they come. */
-function randomBase(seed: number, borders: [number, number]): RoomShape[] {
-  const random = randomFrom(seed);
-  const whole = (low: number, high: number) =>
-    low + Math.floor(random() * (high - low + 1));
-  const shapes: RoomShape[] = [DROP_ALL];
-  const middles: number[][] = [];
-  for (let n = 0; n < 6; n++) {
-    const [x, z, w, h] = [
-      ...[whole(4, 26), whole(4, 26), whole(4, 9), whole(4, 9)],
-    ];
-    const cuts = Math.min(whole(0, 3), Math.floor(Math.min(w, h) / 2) - 1);
-    shapes.push(
-      box(`r${n}`, [x, z, x + w, z + h], { cuts, border: borders[0] }),
-    );
-    middles.push([x + (w >> 1), z + (h >> 1)]);
-  }
-  for (let n = 1; n < 6; n++) {
-    const [a, b] = [middles[n - 1], middles[n]];
-    const [x, z] = [b[0] - a[0], b[1] - a[1]];
-    const slant = Math.min(Math.abs(x), Math.abs(z));
-    const bend = [a[0] + Math.sign(x) * slant, a[1] + Math.sign(z) * slant];
-    const points = [a, bend, b].filter(
-      (one, k, all) => k === 0 || String(one) !== String(all[k - 1]),
-    );
-    const made = hall(`h${n}`, points, borders[1]);
-    if (isSound(made)) shapes.push(made);
-  }
-  return shapes;
 }
 
 describe("a base of rooms and halls over a drop", () => {

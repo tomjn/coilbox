@@ -16,9 +16,11 @@ import type {
   RoomCorner,
   RoomDoor,
   RoomShape,
+  Rooms,
 } from "./mapDoc";
 import type { MapSides } from "./patchEdits";
 import { type PlacedCopy, symmetryCopies } from "./placedCopies";
+import { mirroredBays, splitBays, withBay, withBaysAlong } from "./roomBays";
 import {
   boundsOf,
   cross,
@@ -85,6 +87,14 @@ export function withRoomShapes(
   };
 }
 
+/** The document with another style for the floors and pieces of its rooms, or another seed for
+ *  the bays that coilbox picks. */
+export const withRoomLook = (
+  doc: MapDoc,
+  look: Partial<Pick<Rooms, "style" | "seed">>,
+): MapDoc =>
+  doc.rooms ? { ...doc, rooms: tidy({ ...doc.rooms, ...look }) } : doc;
+
 /** The document with all floors at a height, in elmos above the water. */
 export const withFloorHeight = (doc: MapDoc, height: number): MapDoc =>
   doc.rooms ? { ...doc, rooms: { ...doc.rooms, height } } : doc;
@@ -102,13 +112,19 @@ const wholePlace = ({ x, z }: MapPoint): MapPoint => ({
  * A shape with every place in it put through `at`, for a move or a copy. A place that a later
  * issue adds to a shape goes through here too, and what lies some way goes by `way`.
  */
-export function mapShape(shape: RoomShape, { at }: PlacedCopy): RoomShape {
+export function mapShape(shape: RoomShape, { at, way }: PlacedCopy): RoomShape {
   const to = <T extends MapPoint>(place: T): T => ({
     ...place,
     ...at({ x: place.x, z: place.z }),
   });
   if (isRoom(shape)) return { ...shape, corners: shape.corners.map(to) };
-  if (isHall(shape)) return { ...shape, points: shape.points.map(to) };
+  if (isHall(shape)) {
+    const bays = way.mirror ? mirroredBays(shape) : shape.bays;
+    return {
+      ...{ ...shape, points: shape.points.map(to) },
+      ...(bays && { bays }),
+    };
+  }
   // One of a later version goes along if it has its places as these do.
   const isPlace = (one: unknown): one is MapPoint =>
     isRecord(one) && typeof one.x === "number" && typeof one.z === "number";
@@ -532,17 +548,19 @@ export function movedAlong<T extends OnSide>(
   return { ...rest, ...on } as T;
 }
 
-/** The changed shape with its doors where `movedAlong` has them. */
+/** The changed shape with its doors and its bays where they were on the map. */
 function withDoorsAlong<T extends Laid>(
   before: Laid,
   after: T | null,
-  joined?: (door: RoomDoor) => SideName | undefined,
+  joined?: (on: SideName) => SideName | undefined,
 ): T | null {
-  if (!after?.doors) return after;
-  const doors = after.doors.map((door) =>
+  if (!after) return null;
+  const made = withBaysAlong(before, after, joined);
+  if (!made.doors) return made;
+  const doors = made.doors.map((door) =>
     movedAlong(door, before, after, joined?.(door)),
   );
-  return { ...after, doors };
+  return { ...made, doors };
 }
 
 /** Where on a side a door can be saved. */
@@ -830,7 +848,11 @@ export function withCornerOn(
   const next = points[(n + 1) % points.length];
   if (step <= 0 || alongOf(side, next) <= step) return null;
   const corner = { id: newCornerId(points), ...place };
-  const made = withPoints(shape, points.toSpliced(n + 1, 0, corner));
+  const bays = splitBays(shape.bays, from, step, corner.id);
+  const made = withPoints(
+    bays ? { ...shape, bays } : shape,
+    points.toSpliced(n + 1, 0, corner),
+  );
   if (!made.doors) return made;
   // Those of the second half count from the new corner. A cut can get less room.
   const doors = made.doors.map((door) =>
@@ -910,7 +932,7 @@ export const moveShape = outlineEdit(
 );
 
 export type ShapeChange = Partial<
-  Pick<Laid, "is" | "border" | "name"> & Pick<Hall, "width">
+  Pick<Laid, "is" | "border" | "name" | "use"> & Pick<Hall, "width">
 >;
 
 /** The document with what a shape is changed. A field that is undefined goes, and so does a
@@ -928,3 +950,16 @@ export const changeShape = (
     };
     return tidy({ ...next, border: next.border || undefined }) as Laid;
   });
+
+/** The document with a bay chosen for some steps of a side, on all copies of its shape. `none`
+ *  takes the bay away, and undefined gives it back to coilbox. */
+export const chooseBay = (
+  doc: MapDoc,
+  shape: string,
+  map: MapSides,
+  side: SideName & { at: number; steps: number },
+  piece: string | undefined,
+): MapDoc =>
+  editShape(doc, shape, map, (own) =>
+    tidy({ ...own, bays: withBay(own.bays, side, piece) }),
+  );
