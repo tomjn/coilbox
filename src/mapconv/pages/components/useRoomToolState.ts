@@ -104,6 +104,13 @@ const LINE_PX = 9;
  *  of a deck stand up to 39 behind it. */
 const BAY_PX = 14;
 const BAY_ELMOS = 40;
+/** The places round one that tell what it is on or beside. */
+const NEXT_TO = [
+  [-1, -2],
+  [2, -1],
+  [1, 2],
+  [-2, 1],
+];
 /** From a shape to its copy. */
 const COPY_BY = { x: 2 * SQUARE, z: 2 * SQUARE };
 /** Floors go by steps of this, in elmos. */
@@ -183,10 +190,14 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     if (!own || !dressed || !rooms || worldWidth <= 0 || worldHeight <= 0)
       return own;
     const size = { width: worldWidth, height: worldHeight };
+    const grid = gridOf(rooms, size);
+    // A line on the foot of a wall goes along its top, and does not jump between the two.
     return (at: MapPoint) => {
-      const what = stateAt(gridOf(rooms, size), at);
-      if (what === FLOOR) return rooms.height;
-      return what === SOLID ? rooms.height + SOLID_TOP : own(at);
+      const round = NEXT_TO.map(([x, z]) =>
+        stateAt(grid, { x: at.x + x, z: at.z + z }),
+      );
+      if (round.includes(SOLID)) return rooms.height + SOLID_TOP;
+      return round.includes(FLOOR) ? rooms.height : own(at);
     };
   }, [opts.groundAt, dressed, doc, worldWidth, worldHeight]);
   const selected = useMemo(
@@ -286,9 +297,10 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     bay,
   ]);
 
-  /** The height of the floors for the first room: that of the ground under it. */
+  /** The height of the floors for the first room: that of the ground under it, or the next step up,
+   *  so that the ground does not cover them. */
   const firstHeight = (shape: RoomShape) =>
-    Math.round((groundAt?.(middleOfShape(shape)) ?? 0) / HEIGHT_STEP) *
+    Math.ceil((groundAt?.(middleOfShape(shape)) ?? 0) / HEIGHT_STEP) *
       HEIGHT_STEP +
     0;
   const withNew = (shape: RoomShape | null): Outcome | null => {

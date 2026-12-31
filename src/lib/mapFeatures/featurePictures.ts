@@ -91,10 +91,30 @@ function whenTexturesSettled(object: THREE.Object3D): Promise<void> {
   });
 }
 
+/** A camera a little above the front of a model, which fills a picture twice as wide as high. */
+function frontCamera(object: THREE.Object3D): THREE.PerspectiveCamera {
+  const camera = thumbnailCamera(object, [0.15, 0.35, 1]);
+  camera.aspect = 2;
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  const { min, max } = new THREE.Box3().setFromObject(object);
+  let reach = 0;
+  for (const x of [min.x, max.x])
+    for (const y of [min.y, max.y])
+      for (const z of [min.z, max.z]) {
+        const at = new THREE.Vector3(x, y, z).project(camera);
+        reach = Math.max(reach, Math.abs(at.x), Math.abs(at.y));
+      }
+  if (reach > 0) camera.zoom = 1 / reach;
+  camera.updateProjectionMatrix();
+  return camera;
+}
+
 /** Draw one model to a data URL. */
 async function drawPicture(
   model: UnitModelResult,
-  view?: [number, number, number],
+  /** From the front, and as wide as a bay of a wall. */
+  isFront = false,
 ): Promise<string | null> {
   if (!model.root) return null;
   const atlas = await prepareTextureAtlas(model);
@@ -113,12 +133,16 @@ async function drawPicture(
     );
     try {
       renderer.setPixelRatio(1);
-      renderer.setSize(FEATURE_PICTURE_PIXELS, FEATURE_PICTURE_PIXELS, false);
+      const width = FEATURE_PICTURE_PIXELS * (isFront ? 2 : 1);
+      renderer.setSize(width, FEATURE_PICTURE_PIXELS, false);
       renderer.setClearColor(0x000000, 0);
       const scene = new THREE.Scene();
       addStandardLights(scene);
       scene.add(built.object);
-      renderer.render(scene, thumbnailCamera(built.object, view));
+      const camera = isFront
+        ? frontCamera(built.object)
+        : thumbnailCamera(built.object);
+      renderer.render(scene, camera);
       // Read in the same task as the draw, before the buffer is discarded.
       return renderer.domElement.toDataURL("image/png");
     } finally {
@@ -147,7 +171,7 @@ const drawnFronts = new WeakMap<UnitModelResult, Promise<string | null>>();
 export function frontPicture(model: UnitModelResult): Promise<string | null> {
   let picture = drawnFronts.get(model);
   if (!picture) {
-    picture = drawPicture(model, [0.15, 0.35, 1]).catch(() => null);
+    picture = drawPicture(model, true).catch(() => null);
     drawnFronts.set(model, picture);
   }
   return picture;

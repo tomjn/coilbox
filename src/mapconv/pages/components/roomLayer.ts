@@ -14,6 +14,7 @@ import {
   type DoorPlace,
   DROP,
   FLOOR,
+  LAND,
   type RoomGrid,
   SOLID,
 } from "../../roomGrid";
@@ -102,6 +103,8 @@ export function roomPicture(
   { across, down, state, roofed }: RoomGrid,
   /** Along each side of a square. */
   pixels: number,
+  /** The floors are on the view too, high over a drop, and what is below them is part of it. */
+  isUnder = false,
 ): { rgba: Uint8ClampedArray; width: number; height: number } {
   const [width, height] = [across * pixels, down * pixels];
   const out = new Uint32Array(width * height);
@@ -112,7 +115,9 @@ export function roomPicture(
     if (v < u) return v < pixels - u ? 0 : 1;
     return v > pixels - u ? 2 : 3;
   });
+  const isDrop = isUnder && state.includes(DROP);
   const colourOf = (n: number) => {
+    if (isDrop && state[n] !== LAND) return PIXELS.drop;
     if (state[n] === FLOOR) return roofed[n] ? PIXELS.walled : PIXELS.deck;
     if (state[n] === SOLID) return PIXELS.solid;
     return state[n] === DROP ? PIXELS.drop : 0;
@@ -161,7 +166,7 @@ export function createRoomLayer({
   /** What is made again for each draw. */
   let owned: { object: THREE.Object3D; free?: () => void }[] = [];
   const lines = new Map<string, MarkLine>();
-  let painted: RoomGrid | null = null;
+  let painted: { grid: RoomGrid | null; dressed?: boolean } = { grid: null };
   const discs = new Map<string, ReturnType<typeof markDisc>>();
 
   const place = (p: MapPoint) => {
@@ -273,10 +278,15 @@ export function createRoomLayer({
         root.add(label.object);
         owned.push(label);
       }
-      if (painted !== grid) {
-        painted = grid;
+      const dressed = view?.dressed;
+      if (painted.grid !== grid || painted.dressed !== dressed) {
+        painted = { grid, dressed };
         if (grid) {
-          const { rgba, width, height } = roomPicture(grid, pixelsFor(grid));
+          const { rgba, width, height } = roomPicture(
+            grid,
+            pixelsFor(grid),
+            dressed,
+          );
           heat.drawPixels(rgba, width, height);
         } else heat.drawPixels(null, 0, 0);
       } else handle.render();

@@ -25,9 +25,9 @@ function PiecePicture({ model }: { model: UnitModelResult | undefined }) {
     };
   }, [model]);
   return url ? (
-    <img src={url} alt="" className="size-14" />
+    <img src={url} alt="" className="h-9 w-full object-contain" />
   ) : (
-    <span aria-hidden className="size-14" />
+    <span aria-hidden className="h-9 w-full" />
   );
 }
 
@@ -81,6 +81,17 @@ export function RoomBayPart() {
           if (next) chooseBay(next === AUTO ? undefined : next);
         }}
       >
+        <ToggleGroupItem
+          value={AUTO}
+          className={cn(TOGGLE, kind === "wall" ? "col-span-2" : "col-span-4")}
+        >
+          <Trans context="a piece that coilbox picks">Automatic</Trans>
+        </ToggleGroupItem>
+        {kind === "wall" && (
+          <ToggleGroupItem value={NONE} className={cn(TOGGLE, "col-span-2")}>
+            <Trans context="no wall">None</Trans>
+          </ToggleGroupItem>
+        )}
         {bays.map(({ value, label, name }) => (
           <ToggleGroupItem
             key={value}
@@ -91,14 +102,6 @@ export function RoomBayPart() {
             <span className="w-full truncate text-center">{label}</span>
           </ToggleGroupItem>
         ))}
-        <ToggleGroupItem value={AUTO} className={cn(TOGGLE, item)}>
-          <Trans context="a piece that coilbox picks">Automatic</Trans>
-        </ToggleGroupItem>
-        {kind === "wall" && (
-          <ToggleGroupItem value={NONE} className={cn(TOGGLE, item)}>
-            <Trans context="no wall">None</Trans>
-          </ToggleGroupItem>
-        )}
       </ToggleGroup>
     </ToolPart>
   );
