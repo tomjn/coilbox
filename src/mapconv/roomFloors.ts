@@ -1,0 +1,808 @@
+/**
+ * What lies on the floors of rooms and halls (issue #7505): their zones and markings. An author
+ * can choose them. Where nothing is chosen, coilbox picks them by the style of the map, the use of
+ * the room and the seed, and saves none of that.
+ *
+ * The props of `furnish.ts` stand along the walls. So zones and markings leave a strip of
+ * {@link STRIP} there, and a sign in front of a door lies where Furnish puts nothing. A marking that
+ * something stands on is left out.
+ *
+ * Ties go by the ids of corners, which a mirrored copy has from its original. So both get the same
+ * floor, mirrored.
+ */
+
+import { hashString } from "@/conquest/rng";
+import { pieceOfFeature } from "@/lego/indoorPieces";
+import { BAY_GAP, LINE, markSize } from "./floorPaint";
+import type {
+  FloorMark,
+  FloorZone,
+  Hall,
+  MapDoc,
+  MapFeature,
+  MapPoint,
+  Room,
+  Rooms,
+} from "./mapDoc";
+import { gridOf } from "./roomDraw";
+import { FLOOR, isInside, laidBy, quarterAt, type RoomGrid } from "./roomGrid";
+import { type RoomStyle, styleOf } from "./roomGround";
+import { ROOM_USES, type RoomUse } from "./roomMixes";
+import {
+  boundsOf,
+  directionOf,
+  isHall,
+  isRoom,
+  isSlanted,
+  outlineOf,
+  placeOn,
+  sameSide,
+  signedArea,
+} from "./roomShapes";
+
+/** What a zone can be laid with. One that this version does not know lays nothing. */
+export const ZONES = ["metal", "hexagons", "grate", "inlay"] as const;
+export type ZoneKind = (typeof ZONES)[number];
+
+/** A zone as Rust takes it, in places of the map. */
+export type PlacedZone = { is: ZoneKind } & (
+  | { outline: [number, number][] }
+  | { middle: [number, number]; outer: number; inner: number }
+);
+
+export interface RoomFloor {
+  /** The id of the shape. */
+  shape: string;
+  /** The floor under everything else. */
+  floor: "light" | "dark";
+  /** From the bottom to the top. */
+  zones: FloorZone[];
+  marks: FloorMark[];
+}
+
+/** How far zones and markings keep from walls, in elmos: the props of Furnish and what is between
+ *  them and the wall are less deep. */
+export const STRIP = 96;
+/** How far signs reach from a door. Furnish keeps 144 free there. */
+const BEFORE_DOOR = 60;
+/** The least size of a room that gets anything. */
+const LEAST = 256;
+/** How far markings keep from the middle of a metal spot or a vent, as props do. */
+const FROM_SPOT = 112;
+
+/** How much paint each style has. The flagship has none, and research has thin lines and signs only. */
+const PAINT: Record<RoomStyle, "all" | "clean" | "none"> = {
+  ...{ military: "all", dim: "all", research: "clean", flagship: "none" },
+};
+const CLEAN = new Set(["bays", "lane", "arrows", "code", "border"]);
+
+/** The letter of the signs of a room. */
+const LETTERS: Record<RoomUse | "deck", string> = {
+  ...{ command: "C", hangar: "H", lab: "L", storage: "S", hall: "P" },
+  deck: "D",
+};
+
+const plus = (a: MapPoint, b: MapPoint, times = 1): MapPoint => ({
+  x: a.x + b.x * times,
+  z: a.z + b.z * times,
+});
+const awayFrom = (a: MapPoint, b: MapPoint) => Math.hypot(a.x - b.x, a.z - b.z);
+const unit = ({ x, z }: MapPoint): MapPoint => {
+  const long = Math.hypot(x, z) || 1;
+  return { x: x / long, z: z / long };
+};
+/** Clockwise by a quarter on the map. */
+const rightOf = ({ x, z }: MapPoint): MapPoint => ({ x: 0 - z, z: x });
+
+/** The turn of a marking whose text starts at a wall and goes away from it, along `inward`. */
+const turnFrom = (inward: MapPoint) =>
+  (Math.round((Math.atan2(-inward.x, inward.z) * 180) / Math.PI) + 360) % 360;
+
+function toLine(at: MapPoint, a: MapPoint, b: MapPoint): number {
+  const [x, z] = [b.x - a.x, b.z - a.z];
+  const long = x * x + z * z || 1;
+  const t = ((at.x - a.x) * x + (at.z - a.z) * z) / long;
+  return awayFrom(at, plus(a, { x, z }, Math.min(1, Math.max(0, t))));
+}
+
+/** How far a place is from the edge of a polygon. Below 0 outside of it. */
+function depthIn(polygon: readonly MapPoint[], at: MapPoint): number {
+  const edge = Math.min(
+    ...polygon.map((a, n) => toLine(at, a, polygon[(n + 1) % polygon.length])),
+  );
+  return isInside(polygon, at) ? edge : -edge;
+}
+
+/** A polygon with every side `by` elmos further in, or null where nothing is left of it. */
+export function insetBy(
+  polygon: readonly MapPoint[],
+  by: number,
+): MapPoint[] | null {
+  const way = signedArea(polygon) > 0 ? 1 : -1;
+  let sides = polygon.flatMap((a, n) => {
+    const b = polygon[(n + 1) % polygon.length];
+    if (a.x === b.x && a.z === b.z) return [];
+    const along = unit({ x: b.x - a.x, z: b.z - a.z });
+    return [{ along, on: plus(a, rightOf(along), by * way) }];
+  });
+  // A short side can be gone further in. Then the ones beside it meet.
+  while (sides.length >= 3) {
+    const corners = sides.map((side, n) => {
+      const before = sides.at(n - 1) ?? side;
+      const turn =
+        before.along.x * side.along.z - before.along.z * side.along.x;
+      if (Math.abs(turn) < 1e-6) return side.on;
+      const [x, z] = [side.on.x - before.on.x, side.on.z - before.on.z];
+      return plus(
+        before.on,
+        before.along,
+        (x * side.along.z - z * side.along.x) / turn,
+      );
+    });
+    const kept = sides.filter(({ along }, n) => {
+      const [a, b] = [corners[n], corners[(n + 1) % corners.length]];
+      return (b.x - a.x) * along.x + (b.z - a.z) * along.z > 1;
+    });
+    if (kept.length === sides.length)
+      return corners.every((at) => depthIn(polygon, at) > by - 1)
+        ? corners
+        : null;
+    sides = kept;
+  }
+  return null;
+}
+
+/** Places along a closed line, at most 32 elmos apart. */
+const along = (corners: readonly MapPoint[]): MapPoint[] =>
+  corners.flatMap((a, n) => {
+    const b = corners[(n + 1) % corners.length];
+    const parts = Math.max(1, Math.ceil(awayFrom(a, b) / 32));
+    return Array.from({ length: parts }, (_, k) => ({
+      x: a.x + ((b.x - a.x) * k) / parts,
+      z: a.z + ((b.z - a.z) * k) / parts,
+    }));
+  });
+
+const circle = (middle: MapPoint, radius: number): MapPoint[] =>
+  Array.from({ length: 24 }, (_, n) => ({
+    x: middle.x + radius * Math.cos((n * Math.PI) / 12),
+    z: middle.z + radius * Math.sin((n * Math.PI) / 12),
+  }));
+
+/** What stands or lies on the map that the floors go round. */
+export type OnMap = Pick<MapDoc, "features" | "metalSpots">;
+
+interface Size {
+  width: number;
+  height: number;
+}
+
+/** One room or hall while its floor is worked out. */
+interface Place {
+  shape: Room | Hall;
+  style: RoomStyle;
+  use?: RoomUse;
+  isRoofed: boolean;
+  /** Whether a place is on the floor that this shape laid. */
+  isOwn: (at: MapPoint) => boolean;
+  /** Whether nothing lies there that paint keeps clear of. */
+  isFree: (at: MapPoint) => boolean;
+  /** Whether nothing stands on a round place. */
+  isBare: (at: MapPoint, radius: number) => boolean;
+  /** Where one comes in through a door: on the edge of the floor, and the way in from there. */
+  doors: { at: MapPoint; inward: MapPoint; clear: number; name: string }[];
+  /** From 0 to 1, by the seed. */
+  chance: (what: string) => number;
+  /** The sign of the room, such as S2. */
+  sign: string;
+}
+
+type Found = { zones: FloorZone[]; marks: FloorMark[] };
+
+const zoneOf = (
+  is: ZoneKind,
+  corners: readonly MapPoint[],
+  id: string,
+): FloorZone => ({ id, is, kind: "outline", corners: [...corners] });
+
+const turnedBox = (
+  middle: MapPoint,
+  way: MapPoint,
+  long: number,
+  wide: number,
+): MapPoint[] => {
+  const right = rightOf(way);
+  return [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ].map(([a, b]) =>
+    plus(plus(middle, way, (a * long) / 2), right, (b * wide) / 2),
+  );
+};
+
+/** The outline of a room, clockwise or not, and its sides with the way in from each. */
+function sidesOf(shape: Room) {
+  const { polygons, sides } = outlineOf(shape);
+  const isClockwise = signedArea(shape.corners) > 0;
+  return {
+    outline: polygons[0] ?? [],
+    isClockwise,
+    sides: sides.map((side) => {
+      const [from, to] = [placeOn(side, side.start), placeOn(side, side.end)];
+      const right = unit(rightOf(side.dir));
+      return {
+        ...{ from, to, name: `${side.from} ${side.on ?? ""}` },
+        ...{ long: awayFrom(from, to), isStraight: !isSlanted(side.dir) },
+        inward: isClockwise ? right : { x: 0 - right.x, z: 0 - right.z },
+      };
+    }),
+  };
+}
+
+/** A place with paint that also stays away from what lies in front of the doors. */
+const offDoors = (place: Place): Place => ({
+  ...place,
+  isFree: (at) =>
+    place.isFree(at) &&
+    place.doors.every((door) => awayFrom(door.at, at) > 100),
+});
+
+/** How far a band can go on from a place, `half` to each side of its middle, before it comes to the
+ *  strip along the next wall. */
+function reach(
+  { isOwn, isFree }: Place,
+  from: MapPoint,
+  way: MapPoint,
+  half: number,
+): number {
+  const right = rightOf(way);
+  const isOn = (far: number) =>
+    [0.5 - half, 0, half - 0.5].every((side) => {
+      const at = plus(plus(from, way, far), right, side);
+      return isOwn(at) && isFree(at);
+    });
+  let far = 0;
+  // Half an elmo short, as a place on the line between two shapes counts for one of them only.
+  while (far < 4096 && isOn(far + STRIP + 15.5)) far += 16;
+  return far;
+}
+
+function hangar(place: Place): Found {
+  const { doors, isOwn, isFree, chance } = place;
+  const { outline, sides, isClockwise } = sidesOf(place.shape as Room);
+  const out: Found = { zones: [], marks: [] };
+  const flip = isClockwise ? {} : { flip: true as const };
+  const { long: bay } = markSize({ is: "bays" } as FloorMark);
+  const isBehindDoor = (side: (typeof sides)[number]) =>
+    doors.some(({ at }) => toLine(at, side.from, side.to) < 40);
+  // The longest wall without a door. Two that are as long go by the seed.
+  const walls = sides
+    .filter((side) => !isBehindDoor(side))
+    .toSorted(
+      (a, b) =>
+        Number(b.isStraight) - Number(a.isStraight) ||
+        b.long - a.long ||
+        chance(a.name) - chance(b.name),
+    );
+  for (const side of walls) {
+    const way = { x: side.inward.z, z: 0 - side.inward.x };
+    const middle = plus(side.from, {
+      x: (side.to.x - side.from.x) / 2,
+      z: (side.to.z - side.from.z) / 2,
+    });
+    let count = Math.min(
+      6,
+      Math.floor((side.long - 2 * 48 + BAY_GAP) / (bay + BAY_GAP)),
+    );
+    const long = () => count * (bay + BAY_GAP) - BAY_GAP;
+    const at = plus(middle, side.inward, STRIP + bay / 2);
+    // Room to drive in has to be left in front of them.
+    const fits = () =>
+      along(turnedBox(plus(at, side.inward, 48), way, long(), bay + 96)).every(
+        (one) => isOwn(one) && isFree(one) && depthIn(outline, one) > 40,
+      );
+    while (count > 0 && !fits()) count--;
+    if (count <= 0) continue;
+    const turn = turnFrom(side.inward);
+    out.marks.push({
+      ...{ id: "bays", is: "bays", ...at, turn, count, text: "1", ...flip },
+    });
+    for (let n = 0; n < count; n++)
+      out.zones.push(
+        zoneOf(
+          "metal",
+          turnedBox(
+            plus(at, way, (n - (count - 1) / 2) * (bay + BAY_GAP)),
+            way,
+            bay,
+            bay,
+          ),
+          `bay${n + 1}`,
+        ),
+      );
+    const wide = 96;
+    const start = plus(at, side.inward, bay / 2 + 40 + wide / 2);
+    const back = { x: 0 - way.x, z: 0 - way.z };
+    const [on, off] = [way, back].map((one) =>
+      reach(offDoors(place), start, one, wide / 2),
+    );
+    if (on + off >= 256) {
+      const lane = {
+        ...{ ...plus(start, way, (on - off) / 2), turn, ...flip },
+        long: on + off,
+      };
+      const count = Math.max(1, Math.floor((on + off) / 256));
+      out.zones.push(
+        zoneOf("metal", turnedBox(lane, way, on + off, wide), "lane"),
+      );
+      out.marks.push(
+        { id: "lane", is: "lane", ...lane, wide },
+        {
+          ...{ id: "arrows", is: "arrows", ...lane, count },
+          // They go the other way round in a mirrored copy.
+          ...(!isClockwise && { turn: (turn + 180) % 360 }),
+        },
+      );
+    }
+    break;
+  }
+  for (const { at, inward, clear, name } of doors)
+    out.marks.push({
+      ...{ id: `stripes ${name}`, is: "stripes", ...plus(at, inward, 48) },
+      ...{ turn: turnFrom(inward), long: clear, wide: 40, ...flip },
+    });
+  return out;
+}
+
+/** A sign in front of a door. */
+const signAt = (
+  { at, inward, name }: Place["doors"][number],
+  text: string,
+  /** White is hard to see on a light floor. */
+  colour = "yellow",
+): FloorMark => ({
+  ...{ id: `code ${name}`, is: "code", ...plus(at, inward, BEFORE_DOOR) },
+  ...{ turn: turnFrom(inward), wide: 48, text, colour },
+});
+
+function command(place: Place, middle: MapPoint, depth: number): Found {
+  const { isOwn, isFree, isBare, doors, sign } = place;
+  const out: Found = { zones: [], marks: [] };
+  const outer = Math.min(208, depth - STRIP);
+  if (
+    outer >= 128 &&
+    circle(middle, outer).every((at) => isOwn(at) && isFree(at))
+  ) {
+    const inner = outer - 32;
+    out.zones.push({
+      ...{ id: "ring", is: "metal", kind: "ring" },
+      ...{ x: middle.x, z: middle.z, outer, inner },
+    });
+    // The table of a furnished room stands there.
+    if (isBare(middle, 72))
+      out.marks.push({
+        ...{ id: "emblem", is: "emblem", x: middle.x, z: middle.z, turn: 0 },
+        long: 144,
+      });
+  }
+  if (doors[0]) out.marks.push(signAt(doors[0], sign));
+  return out;
+}
+
+function lab({ shape, isOwn, isFree, doors, sign }: Place): Found {
+  const { outline } = sidesOf(shape as Room);
+  const field = insetBy(outline, STRIP);
+  const isClear = field && along(field).every((at) => isOwn(at) && isFree(at));
+  return {
+    zones: isClear ? [zoneOf("metal", field, "field")] : [],
+    marks: doors[0] ? [signAt(doors[0], sign)] : [],
+  };
+}
+
+/** The longer way through a room, from its middle. */
+function wayThrough(place: Place, middle: MapPoint, half: number) {
+  const [across, down] = [
+    { x: 1, z: 0 },
+    { x: 0, z: 1 },
+  ].map((way) => {
+    const back = { x: 0 - way.x, z: 0 - way.z };
+    const [on, off] = [way, back].map((one) => reach(place, middle, one, half));
+    return { way, long: on + off, at: plus(middle, way, (on - off) / 2) };
+  });
+  return down.long > across.long ? down : across;
+}
+
+function storage(place: Place, middle: MapPoint): Found {
+  const { doors, sign } = place;
+  const wide = 128;
+  const { way, long, at } = wayThrough(offDoors(place), middle, wide / 2);
+  return {
+    zones: [],
+    marks: [
+      ...(long >= 256
+        ? [{ id: "lane", is: "lane", ...at, turn: way.x ? 0 : 90, long, wide }]
+        : []),
+      ...doors.map((door) => signAt(door, sign)),
+    ],
+  };
+}
+
+function plain({ shape, isOwn, isFree, chance }: Place): Found {
+  const { corners } = shape as Room;
+  const way = signedArea(corners) > 0 ? 1 : -1;
+  const fields = corners.flatMap((corner, n) => {
+    const before = directionOf(corner, corners.at(n - 1) ?? corner);
+    const after = directionOf(corner, corners[(n + 1) % corners.length]);
+    if (!before || !after) return [];
+    const [a, b] = [unit(after), unit(before)];
+    // A corner that the floor goes round has none.
+    if ((a.x * b.z - a.z * b.x) * way <= 0.1) return [];
+    const radius = 128 + 48 * chance(`${corner.id} size`);
+    const at = plus(corner, unit({ x: a.x + b.x, z: a.z + b.z }), 150);
+    const isHome = circle(at, radius - 40).filter(isOwn).length >= 16;
+    return isHome && isOwn(at) && isFree(at)
+      ? [{ at, radius, order: chance(corner.id), name: corner.id }]
+      : [];
+  });
+  const count = chance("corners") < 0.5 ? 1 : 2;
+  return {
+    zones: fields
+      .toSorted((a, b) => a.order - b.order)
+      .slice(0, count)
+      .map(({ at, radius, name }) => ({
+        ...{ id: `field ${name}`, is: "hexagons", kind: "ring" },
+        ...{ x: at.x, z: at.z, outer: Math.round(radius), inner: 0 },
+      })),
+    marks: [],
+  };
+}
+
+function deck(place: Place, middle: MapPoint, depth: number): Found {
+  const { shape, isOwn, isFree, chance, sign, style, doors } = place;
+  const { outline, sides, isClockwise } = sidesOf(shape as Room);
+  const out: Found = { zones: [], marks: [] };
+  const isClear = (corners: MapPoint[] | null): corners is MapPoint[] =>
+    !!corners && along(corners).every((at) => isOwn(at) && isFree(at));
+  const edge = insetBy(outline, 44);
+  if (isClear(edge))
+    out.marks.push({
+      ...{ id: "border", is: "border", x: middle.x, z: middle.z, turn: 0 },
+      corners: edge,
+      // White is hard to see on a light floor.
+      colour: style === "dim" && chance("border") < 0.5 ? "white" : "yellow",
+    });
+  const isPad =
+    ["military", "dim"].includes(style) &&
+    depth >= 192 &&
+    chance("landing") < 0.5 &&
+    circle(middle, 128).every((at) => isOwn(at) && isFree(at));
+  if (isPad) {
+    out.marks.push({
+      ...{ id: "landing", is: "landing", x: middle.x, z: middle.z, turn: 0 },
+      ...{ long: Math.min(384, 2 * (depth - 64)), text: sign.slice(1) },
+    });
+    return out;
+  }
+  const plate = insetBy(outline, Math.max(88, depth * 0.45));
+  if (depth >= 160 && isClear(plate))
+    out.zones.push(zoneOf("metal", plate, "plate"));
+  // The sign lies between the edge line and the plate, at a side without a way in.
+  const side = sides
+    .filter(
+      ({ from, to, isStraight, long }) =>
+        isStraight &&
+        long >= 128 &&
+        !doors.some(({ at }) => toLine(at, from, to) < 40),
+    )
+    .map((one) => ({
+      ...one,
+      at: plus(
+        plus(one.from, {
+          x: (one.to.x - one.from.x) * (isClockwise ? 0.25 : 0.75),
+          z: (one.to.z - one.from.z) * (isClockwise ? 0.25 : 0.75),
+        }),
+        one.inward,
+        78,
+      ),
+    }))
+    .filter(({ at }) => isOwn(at) && isFree(at) && place.isBare(at, 28))
+    .toSorted((a, b) => chance(a.name) - chance(b.name))[0];
+  if (side)
+    out.marks.push({
+      ...{ id: "code", is: "code", ...side.at, turn: turnFrom(side.inward) },
+      ...{ wide: 36, text: sign, colour: "yellow" },
+    });
+  return out;
+}
+
+/** The middle line of a hall where it lies on its own floor, and the ways at its two ends. */
+function ownLine({ shape, isOwn }: Place): MapPoint[] | null {
+  const { points, width } = shape as Hall;
+  const line = points.map(({ x, z }) => ({ x, z }));
+  if (line.length < 2) return null;
+  const into = (from: MapPoint, to: MapPoint): MapPoint | null => {
+    const way = unit({ x: to.x - from.x, z: to.z - from.z });
+    const right = rightOf(way);
+    const long = awayFrom(from, to);
+    for (let far = 0; far < long; far += 8) {
+      const at = plus(from, way, far);
+      if (
+        [-0.35, 0, 0.35].every((side) => isOwn(plus(at, right, side * width)))
+      )
+        return far + 24 < long ? plus(at, way, 24) : null;
+    }
+    return null;
+  };
+  const first = into(line[0], line[1]);
+  const last = into(line[line.length - 1], line[line.length - 2]);
+  if (!first || !last) return null;
+  return [first, ...line.slice(1, -1), last];
+}
+
+/** The outline of a band round a line, `inset` elmos in from the sides of a hall. */
+function bandOf(
+  line: readonly MapPoint[],
+  width: number,
+  inset: number,
+): MapPoint[] {
+  const ways = line.slice(1).map((at, n) => {
+    const way = unit({ x: at.x - line[n].x, z: at.z - line[n].z });
+    // A slanted stretch is 1.41 times as wide.
+    const isSlant = Math.min(Math.abs(way.x), Math.abs(way.z)) > 0.01;
+    return { way, half: (width / 2) * (isSlant ? Math.SQRT2 : 1) - inset };
+  });
+  const edge = (side: 1 | -1) =>
+    line.map((at, n) => {
+      const [before, after] = [ways[n - 1] ?? ways[n], ways[n] ?? ways[n - 1]];
+      const [a, b] = [before, after].map(({ way, half }) =>
+        plus(at, rightOf(way), half * side),
+      );
+      const turn = before.way.x * after.way.z - before.way.z * after.way.x;
+      if (Math.abs(turn) < 1e-6) return b;
+      const far =
+        ((b.x - a.x) * after.way.z - (b.z - a.z) * after.way.x) / turn;
+      return plus(a, before.way, far);
+    });
+  return [...edge(1), ...edge(-1).toReversed()];
+}
+
+function hallway(place: Place): Found {
+  const { shape, isRoofed, isOwn, isFree } = place;
+  const line = ownLine(place);
+  const out: Found = { zones: [], marks: [] };
+  if (!line) return out;
+  const { width } = shape as Hall;
+  const band = bandOf(line, width, 34);
+  if (along(band).every((at) => isOwn(at) && isFree(at)))
+    out.zones.push(zoneOf("metal", band, "walkway"));
+  if (isRoofed) return out;
+  for (const [id, end, next] of [
+    ["start", line[0], line[1]],
+    ["end", line[line.length - 1], line[line.length - 2]],
+  ] as const) {
+    const inward = unit({ x: next.x - end.x, z: next.z - end.z });
+    if (awayFrom(end, next) < 160) continue;
+    const at = plus(end, inward, 40);
+    out.marks.push({
+      ...{ id: `chevrons ${id}`, is: "chevrons", ...at, long: 56 },
+      // They point off the bridge.
+      turn:
+        (Math.round((Math.atan2(-inward.z, -inward.x) * 180) / Math.PI) + 360) %
+        360,
+      wide: Math.min(width, 256) - 2 * 34 - 2 * LINE,
+    });
+  }
+  return out;
+}
+
+/** A place well inside a room: its middle, or null where that is not on its floor. */
+function middleOf(place: Place): { middle: MapPoint; depth: number } | null {
+  const { shape, isOwn } = place;
+  const box = boundsOf(shape);
+  if (!box || !isRoom(shape)) return null;
+  if (Math.min(box.east - box.west, box.south - box.north) < LEAST) return null;
+  const middle = {
+    x: (box.west + box.east) / 2,
+    z: (box.north + box.south) / 2,
+  };
+  const { outline } = sidesOf(shape);
+  if (!isOwn(middle)) return null;
+  return { middle, depth: depthIn(outline, middle) };
+}
+
+/** What coilbox puts on a floor by itself. */
+function automatic(place: Place): Found {
+  const { shape, style, use, isRoofed } = place;
+  const paint = PAINT[style];
+  let found: Found = { zones: [], marks: [] };
+  if (isHall(shape)) found = hallway(place);
+  else {
+    const at = middleOf(place);
+    if (use === "hangar" && at) found = hangar(place);
+    else if (use === "lab" && at) found = lab(place);
+    else if (use === "command" && at)
+      found = command(place, at.middle, at.depth);
+    else if (use === "storage" && at) found = storage(place, at.middle);
+    else if (use === "hall" && at) {
+      const wide = Math.min(192, at.depth);
+      const { way, long, at: on } = wayThrough(place, at.middle, wide / 2);
+      if (long >= LEAST)
+        found.zones = [
+          zoneOf("metal", turnedBox(on, way, long, wide), "walkway"),
+        ];
+    } else if (at && !isRoofed) found = deck(place, at.middle, at.depth);
+    else if (at) found = plain(place);
+  }
+  return {
+    zones: found.zones,
+    marks: found.marks.filter(
+      ({ is }) => paint === "all" || (paint === "clean" && CLEAN.has(is)),
+    ),
+  };
+}
+
+const known = new WeakMap<Rooms, OnMap & Size & { made: RoomFloor[] }>();
+
+/** What lies on each floor of a map, kept for as long as the rooms and the features are there. */
+export function floorsOf(rooms: Rooms, size: Size, on: OnMap): RoomFloor[] {
+  const before = known.get(rooms);
+  if (
+    before?.width === size.width &&
+    before.height === size.height &&
+    before.features === on.features &&
+    before.metalSpots === on.metalSpots
+  )
+    return before.made;
+  const made = roomFloors(gridOf(rooms, size), rooms, on);
+  known.set(rooms, {
+    ...size,
+    ...{ features: on.features, metalSpots: on.metalSpots, made },
+  });
+  return made;
+}
+
+/** How far a feature reaches from its middle. Nobody knows here how large another one is. */
+const reachOf = ({ name }: MapFeature) => {
+  const piece = pieceOfFeature(name);
+  if (!piece) return 48;
+  const all = (piece.blocks ?? []).map(({ at, size }) =>
+    Math.hypot(Math.abs(at[0]) + size[0] * 8, Math.abs(at[1]) + size[1] * 8),
+  );
+  return Math.max(0, ...all);
+};
+
+export function roomFloors(
+  grid: RoomGrid,
+  rooms: Rooms,
+  { features, metalSpots }: OnMap,
+): RoomFloor[] {
+  const style = styleOf(rooms);
+  const isVent = ({ name }: MapFeature) => name.toLowerCase() === "geovent";
+  const spots: MapPoint[] = [...metalSpots, ...features.filter(isVent)];
+  const props = features
+    .map((one) => ({ x: one.x, z: one.z, reach: reachOf(one) }))
+    .filter(({ reach }) => reach > 0);
+  const counts = new Map<string, number>();
+  const saved = new Map(
+    rooms.shapes.flatMap((shape) =>
+      isRoom(shape) || isHall(shape)
+        ? (shape.doors ?? []).map((door) => [door.id, door] as const)
+        : [],
+    ),
+  );
+  const roofed = new Set<number>();
+  for (const [n, one] of grid.shape.entries())
+    if (one >= 0 && grid.roofed[n]) roofed.add(one);
+
+  return rooms.shapes.flatMap((shape, index): RoomFloor[] => {
+    if ((!isRoom(shape) && !isHall(shape)) || laidBy(shape) !== FLOOR)
+      return [];
+    const use = ROOM_USES.find((one) => one === shape.use);
+    const letter = LETTERS[use ?? "deck"];
+    // A hall has no sign, and nor has a room without a use.
+    const hasSign = isRoom(shape) && (use || !roofed.has(index));
+    const number = (counts.get(letter) ?? 0) + (hasSign ? 1 : 0);
+    counts.set(letter, number);
+    const look = `${rooms.seed ?? 1} floor ${shape.group ?? shape.id}`;
+    const isOwn = (at: MapPoint) => {
+      const n = quarterAt(grid, at);
+      return n >= 0 && grid.state[n] === FLOOR && grid.shape[n] === index;
+    };
+    const { polygons } = outlineOf(shape);
+    const isIn = (at: MapPoint) =>
+      isOwn(at) && polygons.some((polygon) => isInside(polygon, at));
+    const chance = (what: string) => hashString(`${look} ${what}`) / 2 ** 32;
+    const doors = grid.doors.flatMap((door) => {
+      const line = unit({
+        x: door.to.x - door.from.x,
+        z: door.to.z - door.from.z,
+      });
+      const by = saved.get(door.id);
+      return [rightOf(line), rightOf({ x: 0 - line.x, z: 0 - line.z })].flatMap(
+        (inward) => {
+          for (let far = 0; far <= 160; far += 4) {
+            const at = plus(door.middle, inward, far);
+            const n = quarterAt(grid, at);
+            if (n < 0 || grid.state[n] !== FLOOR) return [];
+            // The floor in a doorway belongs to the shape with the door, so its outline says where
+            // the room starts.
+            // Half an elmo further, as the line itself counts for one side only.
+            if (!isIn(plus(at, inward, 0.5))) continue;
+            if (!isIn(plus(at, inward, 96))) return [];
+            const name = `${by?.from} ${by?.on ?? ""} ${by?.at}`;
+            return [{ at, inward, clear: door.clear, name }];
+          }
+          return [];
+        },
+      );
+    });
+    const place: Place = {
+      ...{ shape, style, use, isOwn, chance },
+      isRoofed: roofed.has(index),
+      isFree: (at) => spots.every((spot) => awayFrom(spot, at) >= FROM_SPOT),
+      isBare: (at, radius) =>
+        props.every((prop) => awayFrom(prop, at) >= prop.reach + radius) &&
+        spots.every((spot) => awayFrom(spot, at) >= FROM_SPOT),
+      doors: isRoom(shape)
+        ? doors.toSorted((a, b) => chance(a.name) - chance(b.name))
+        : [],
+      sign: `${letter}${((Math.max(1, number) - 1) % 9) + 1}`,
+    };
+    const own = automatic(place);
+    const isDark = isHall(shape) || (style === "flagship" && use === "command");
+    const floor = shape.floor === "light" || shape.floor === "dark";
+    return [
+      {
+        shape: shape.id,
+        floor: floor
+          ? (shape.floor as RoomFloor["floor"])
+          : isDark
+            ? "dark"
+            : "light",
+        zones: shape.zones ?? own.zones,
+        marks: shape.marks ?? own.marks,
+      },
+    ];
+  });
+}
+
+const isZone = (is: string): is is ZoneKind => ZONES.some((one) => one === is);
+
+/** A zone where it lies, or null for one that lays nothing. */
+export function placedZone(
+  shape: Room | Hall,
+  zone: FloorZone,
+): PlacedZone | null {
+  const { is, kind } = zone;
+  if (!isZone(is)) return null;
+  const pair = ({ x, z }: MapPoint): [number, number] => [x, z];
+  if (kind === "outline") {
+    const { corners = [] } = zone;
+    return corners.length < 3 ? null : { is, outline: corners.map(pair) };
+  }
+  if (kind === "ring") {
+    const { x, z, outer, inner = 0 } = zone;
+    if (x === undefined || z === undefined || !outer || inner >= outer)
+      return null;
+    return { is, middle: [x, z], outer, inner };
+  }
+  if (kind !== "side" || zone.from === undefined || !zone.width) return null;
+  const { from, on, width } = zone;
+  const side = outlineOf(shape).sides.find((one) =>
+    sameSide(one, { from, on }),
+  );
+  if (!side) return null;
+  const [a, b] = [placeOn(side, side.start), placeOn(side, side.end)];
+  const right = unit(rightOf(side.dir));
+  const middle = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
+  const isRight = isInside(
+    outlineOf(shape).polygons.find((one) =>
+      [1, -1].some((n) => isInside(one, plus(middle, right, n))),
+    ) ?? [],
+    plus(middle, right),
+  );
+  const inward = plus({ x: 0, z: 0 }, right, isRight ? width : -width);
+  return { is, outline: [a, b, plus(b, inward), plus(a, inward)].map(pair) };
+}
