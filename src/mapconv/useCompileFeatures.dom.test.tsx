@@ -218,6 +218,8 @@ describe("readTypes", () => {
     const rooms = run(false, [], false, true);
     await waitFor(() => expect(rooms.result.current.placed).toHaveLength(1));
     expect(rooms.result.current.placed[0].type).toBe("tree");
+    // Those that the Features tool offers to take over.
+    expect(rooms.result.current.fromFiles).toHaveLength(1);
     const bare = run(false);
     await waitFor(() => expect(bare.result.current.placed).toHaveLength(2));
   });

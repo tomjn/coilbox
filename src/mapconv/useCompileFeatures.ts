@@ -462,10 +462,13 @@ export function useCompileFeatures({
     [custom],
   );
   const fromDoc = useMemo(() => docFeatureSpots(docFeatures), [docFeatures]);
-  const inFiles = useMemo(
-    () => featuresFromSpots(current?.spots ?? NO_FEATURES),
-    [current],
-  );
+  // The list that coilbox wrote has the pieces of the rooms as they were at the last compile, and
+  // the page has them as they are now.
+  const inFolder = useMemo(() => {
+    const spots = current?.spots ?? NO_FEATURES;
+    return hasRooms ? spots.filter(({ type }) => !pieceOfFeature(type)) : spots;
+  }, [current, hasRooms]);
+  const inFiles = useMemo(() => featuresFromSpots(inFolder), [inFolder]);
   const inFeaturesFile = useMemo(
     () => featuresFromSpots(current?.inFile ?? NO_FEATURES),
     [current],
@@ -474,13 +477,7 @@ export function useCompileFeatures({
   // The document's features replace the files' once it has any: they are the
   // ones compile writes, and keeping both would draw a taken feature twice and
   // leave one behind when it is moved.
-  // The list that coilbox wrote has the pieces of the rooms as they were at the last compile, and
-  // the page has them as they are now.
-  const placed = useMemo(() => {
-    if (ownsFeatures) return fromDoc;
-    const spots = current?.spots ?? NO_FEATURES;
-    return hasRooms ? spots.filter(({ type }) => !pieceOfFeature(type)) : spots;
-  }, [current, fromDoc, ownsFeatures, hasRooms]);
+  const placed = ownsFeatures ? fromDoc : inFolder;
   const wanted = on && placed.length > 0;
   const needGame = wanted || picking || pointsWanted;
   const fromPoints = useMemo(
