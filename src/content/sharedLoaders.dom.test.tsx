@@ -179,6 +179,29 @@ describe("map info", () => {
     expect(bindings.unitsyncMapInfo).toHaveBeenCalledTimes(1);
   });
 
+  it("reads a map again after a rescan, which may have found it compiled again", async () => {
+    bindings.unitsyncMapInfo.mockResolvedValue(info);
+    await primeMapInfo("/engine", dir, "Map");
+    await primeMapInfo("/engine", dir, "Map");
+    expect(bindings.unitsyncMapInfo).toHaveBeenCalledTimes(1);
+
+    await primeScan("/engine", dir, true);
+    await primeMapInfo("/engine", dir, "Map");
+    expect(bindings.unitsyncMapInfo).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not keep a read that was open from before a rescan", async () => {
+    const open = held<typeof info>();
+    bindings.unitsyncMapInfo.mockReturnValueOnce(open.promise);
+    bindings.unitsyncMapInfo.mockResolvedValue(info);
+    const before = primeMapInfo("/engine", dir, "Map");
+    await primeScan("/engine", dir, true);
+    open.resolve(info);
+    await before;
+    await primeMapInfo("/engine", dir, "Map");
+    expect(bindings.unitsyncMapInfo).toHaveBeenCalledTimes(2);
+  });
+
   it("makes one call for the loader and the hook asking together", async () => {
     const open = held<typeof info>();
     bindings.unitsyncMapInfo.mockReturnValue(open.promise);

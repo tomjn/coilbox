@@ -32,6 +32,7 @@ vi.mock("@/content/config", () => ({
   primeThumbnails: () => new Promise(() => {}),
   useUnitsyncGameHeaders: () => ({ headers: [] }),
   useUnitsyncGameInfo: () => ({ info: null }),
+  useUnitsyncMapInfo: () => ({ info: null }),
   useUnitsyncMapMeta: () => ({ meta: new Map() }),
   useUnitsyncMinimap: () => unitsync.minimap,
   useUnitsyncScan: () => ({

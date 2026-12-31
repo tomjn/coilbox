@@ -29,6 +29,7 @@ import {
   useSkirmishAis,
 } from "@/play/config";
 import { useSkirmishDraft } from "@/play/drafts";
+import { mapMetalAtLaunch } from "@/play/mapMetal";
 import { usePlay } from "@/play/PlayProvider";
 import { aiKey, aiName, defaultAi } from "@/play/participants";
 import { currentScreen } from "@/play/runAbout";
@@ -153,6 +154,12 @@ export function TestPlayButton<Compiled>({
           alone || !ai
             ? [you]
             : [you, { ...opponent, ai, name: aiName(ai, [you]) }];
+        const modOptions = await mapMetalAtLaunch(TEST_MOD_OPTIONS, {
+          enginePath: target.enginePath,
+          dataDir: target.dataDir,
+          gameArchive: game.primaryArchive.name,
+          mapName: scanned.mapName,
+        });
         const outcome = await launch("skirmish", {
           about: { screen, game: game.name },
           config: toBattleConfig({
@@ -161,7 +168,7 @@ export function TestPlayButton<Compiled>({
             gameType: compat.kind === "use" ? compat.gameType : game.name,
             startPosType: START_POS_FIXED,
             compatBase: compat.kind === "use" ? compat.baseName : undefined,
-            modOptions: TEST_MOD_OPTIONS,
+            modOptions,
           }),
           executable: target.executable,
           dataDir: target.dataDir,
