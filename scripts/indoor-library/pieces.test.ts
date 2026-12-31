@@ -225,7 +225,7 @@ describe("the models", () => {
 });
 
 describe("the faces that a model leaves out", () => {
-  it("cannot be seen from the floor or from above", () => {
+  it("cannot be seen from the floor, from above or from below a deck", () => {
     expect(allHoles(parts)).toEqual([]);
   });
 
@@ -250,6 +250,24 @@ describe("the faces that a model leaves out", () => {
     expect(facing("wall-plain-a", 0, -1, -32)).toBe(0);
     for (const name of ["console", "crates", "door-96-frame", "metal-clamp-1"])
       expect(facing(name, 1, -1, 0), name).toBe(0);
+  });
+});
+
+describe("a deck edge", () => {
+  it("goes on under the skirt, in front of the ground there", () => {
+    // The ground is at its lowest from 26 outside the line on.
+    const names = INDOOR_PIECES.map(({ name }) => name).filter((name) =>
+      /^edge-(?!tower$)/.test(name),
+    );
+    expect(names.length).toBeGreaterThan(20);
+    for (const name of names) {
+      const { vertices } = modelOf(name);
+      const forward = indoorPiece(name).forward ?? 0;
+      let out = 0;
+      for (let k = 0; k < vertices.length; k += 8)
+        if (vertices[k + 1] < -90) out = Math.min(out, vertices[k + 2]);
+      expect(out + forward, name).toBeLessThan(-30);
+    }
   });
 });
 

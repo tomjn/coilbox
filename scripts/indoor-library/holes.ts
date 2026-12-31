@@ -32,8 +32,10 @@ function viewsOf({ name, category }: IndoorPiece): [number, number][] {
     [0, 50],
   ];
   if (category === "Wall") return inside;
-  if (category === "Deck edge" || category === "Hull")
-    return [...inside, [180, 50]];
+  // Over space one looks at the foot of these from low down, too.
+  if (/^(edge|hull)-(?!tower$|plate-)/.test(name))
+    return [...inside, [180, 50], [180, -30]];
+  if (category === "Deck edge") return [...inside, [180, 50]];
   const round = [0, 45, 90, 135, 180, 225, 270, 315];
   return [[0, 90], ...round.map((v): [number, number] => [v, 50])];
 }
