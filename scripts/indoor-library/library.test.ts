@@ -128,7 +128,7 @@ describe("the shipped library", () => {
   it("loads beside the first one with nothing to report", () => {
     expect(pack.library.problems).toEqual([]);
     expect(pack.manifest.name).toBe("Indoor");
-    expect(pack.parts).toHaveLength(618);
+    expect(pack.parts).toHaveLength(625);
     expect(pack.manifest.swatches).toHaveLength(COLOURWAYS.length);
     expect(pack.manifest.roundPanels).toEqual(roundPanels());
     expect(pack.manifest.swatches).toEqual(swatches());

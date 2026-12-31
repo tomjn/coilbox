@@ -31,6 +31,7 @@ import {
   useReplays,
   useUnitsyncGameHeaders,
   useUnitsyncGameInfo,
+  useUnitsyncMapInfo,
   useUnitsyncMapMeta,
   useUnitsyncMinimap,
   useUnitsyncScan,
@@ -126,6 +127,11 @@ import {
   useSkirmishEngine,
 } from "../drafts";
 import { mergeGameAi } from "../gameAi";
+import {
+  hasPlacementOption,
+  mapMetalAtLaunch,
+  withMapMetalDefault,
+} from "../mapMetal";
 import { withOption } from "../modOptions";
 import { usePlay } from "../PlayProvider";
 import { type PendingLoad, PresetLoadGate } from "../PresetLoadGate";
@@ -387,6 +393,13 @@ export default function SkirmishPage() {
     sideNames: sides.map((s) => s.name),
   });
   const modOptions = gameInfo.info?.options ?? [];
+  // Read only for a game that can take the map's own metal spots, because the
+  // first read of a map hashes its archive.
+  const mapInfo = useUnitsyncMapInfo(
+    enginePath,
+    dataDir,
+    hasPlacementOption(modOptions) ? selectedMap?.name : undefined,
+  );
 
   // Default the game/map selections to the first available once a scan lands.
   useEffect(() => {
@@ -642,6 +655,14 @@ export default function SkirmishPage() {
     const widgetInstalled = target
       ? await coilboxWidgetInstalled(target.dataDir)
       : false;
+    const chosen = target
+      ? await mapMetalAtLaunch(modOptionValues, {
+          enginePath: target.enginePath,
+          dataDir: target.dataDir,
+          gameArchive: selectedGame.primaryArchive.name,
+          mapName: selectedMap.name,
+        })
+      : modOptionValues;
     // Disabled units render into `[RESTRICT]` via `toBattleConfig`; the team-0
     // perk levers are re-applied afterwards. Both no-op for a hand-built setup.
     return applyRestrictions(
@@ -652,11 +673,7 @@ export default function SkirmishPage() {
         compatBase: compat.kind === "use" ? compat.baseName : undefined,
         startPosType,
         startRects,
-        modOptions: withUserWidgets(
-          modOptionValues,
-          modOptions,
-          widgetInstalled,
-        ),
+        modOptions: withUserWidgets(chosen, modOptions, widgetInstalled),
         mapOptions: mapOptionValues,
         disabledUnits: restrictions?.disabledUnits,
       }),
@@ -1482,7 +1499,7 @@ export default function SkirmishPage() {
           />
           <GameOptionsPanel
             selectedGame={selectedGame}
-            options={modOptions}
+            options={withMapMetalDefault(modOptions, mapInfo.info)}
             optionValues={modOptionValues}
             onOptionChange={(key, value) =>
               setModOptionValues((m) => withOption(m, key, value))

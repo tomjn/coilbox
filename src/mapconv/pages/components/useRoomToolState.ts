@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MapScene3D } from "@/lib/mapScene";
+import { furniture } from "../../furnish";
 import type { MapDoc, MapPoint, RoomShape } from "../../mapDoc";
 import type { MapSides } from "../../patchEdits";
 import type { Heights } from "../../playability";
@@ -150,6 +151,8 @@ export interface RoomToolOptions {
   /** The models of the pieces, for their pictures, and how many pieces there are. */
   pieceModels: PieceModels;
   pieceCount: number;
+  /** Where players start, which props keep free. */
+  starts: readonly MapPoint[];
 }
 
 export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
@@ -203,6 +206,22 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
   const selected = useMemo(
     () => heldSelection(shapes, picked),
     [shapes, picked],
+  );
+
+  const { starts } = opts;
+  const furnished =
+    selected?.corner === undefined && selected?.door === undefined
+      ? selected?.shape
+      : undefined;
+  const props = useMemo(
+    () =>
+      active && furnished !== undefined && worldWidth > 0 && worldHeight > 0
+        ? furniture(doc, furnished, {
+            ...{ width: worldWidth, height: worldHeight, starts },
+            symmetry: copiesTiles(symmetry) ? symmetry : "none",
+          })
+        : [],
+    [active, furnished, doc, worldWidth, worldHeight, symmetry, starts],
   );
 
   const select = useCallback((to: RoomSelection | null) => {
@@ -708,6 +727,10 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
       change(made);
       select(newIn(made, doc));
     },
+    furnish:
+      props.length > 0
+        ? () => change({ ...doc, features: [...doc.features, ...props] })
+        : null,
     editDoor: (by) => {
       if (selected?.door) change(changeDoor(doc, selected.door, map, by));
     },

@@ -482,6 +482,8 @@ What they do not do:
 - A plane that is parked in a room does not fight.
 - A door of 320 has no frame yet, so it is an open way whatever its State is. Units still walk through a barrier.
 
+Some games, such as Splinter Faction, scatter metal spots at random over every map. On a map with rooms they would land in the middle of a room or a hall. So when coilbox starts a match on such a map, it asks the game for the metal spots that you placed. This works in a game with an option `placementalgo` that has the value `map_defined`, and on a map with at least one metal spot. It holds for Test play, Skirmish, scenarios and campaign missions. A value that somebody chose for the option stays. On a lobby server the host has to choose Map Defined.
+
 The 3D view shows the pieces while the Rooms tool or the Features layer is on. They stand on plain floors at the Floor height. The ground round them is that of the map without rooms, so a hill can stick through a floor there. Compile cuts it away.
 
 1. Select the Rooms tool. On a map with no rooms, Room is on.
@@ -521,6 +523,7 @@ These change many pieces at once:
 - Style is one look for all rooms: Military base, Flagship, Research outpost or Dim base. It sets which pieces the walls get and the colours of the floors.
 - Other pieces makes another pick for every bay you did not choose. The number beside it is how many pieces the rooms have.
 - Use says what the selected room is for, such as Lab or Storage, and gives it pieces that go with that.
+- Furnish puts props for that use along the walls of the selected room and of its mirrored copies, such as crates in Storage and tanks in a Lab. They are ordinary features from then on, so you move or delete them with the Features tool, and one undo takes all of them away. They stay where they are when you move the room. A way 96 elmos wide stays free from door to door, and no prop stands at a door, a metal spot or a start position. Furnish is off when no more fits. Choose a use first.
 
 A line turns red where a side or a corner cannot go, such as where an outline would cross itself. Letting go there leaves the room as it was.
 
@@ -552,6 +555,7 @@ The rooms are the `rooms` field of `coilbox-map.json`. What they come to is work
 
 - A corner piece takes one step of 32 elmos, or 45.25 on a slant, of each edge that meets there. A bay takes two. Whole bays and at most one half bay fill the rest. Where an edge is too short for the corners at both ends, one of them becomes a post.
 - Which bays there are comes from the style and the use of the room, in `src/mapconv/roomMixes.ts`. The choice hangs on the seed, the shape and the step of its side, so a room keeps its bays when another one moves.
+- In a dim base, light bays on up to half of the way round a room are red ones. They are on sides that follow each other, so the rest of the room stays dark. An author can choose a red one in any style.
 - A bay that the author chose does not change the pick for the others.
 - The outside of solid has hull pieces over a drop and armour beside land. Units walk past the armour, so it is not as deep, and one post stands where the two meet.
 - `src/mapconv/roomChains.ts` joins edges that look like one, such as a hull that goes on from a drop to land. Where two floors touch in a point it follows the solid between them.
@@ -559,7 +563,11 @@ The rooms are the `rooms` field of `coilbox-map.json`. What they come to is work
 - `placedRooms` in `src/mapconv/roomGround.ts` is what Compile gets for the ground: the grid, the style, the seed, and the places in doorways where the ground is as high as inside a wall.
 - A door is several pieces with one origin: a frame, a leaf, the foot of a barrier, what is left of a broken leaf, and a pair of lamps for each state. `pieces` has what shows in the state that the author chose. `doors` lists every part that a mission can show, with the ground under the leaf, for the gadgets of the map. `featuresOfRooms` in `indoorFeatures.ts` puts all of those parts on the map, because the gadget makes no features of its own. It hides what does not show before the match starts. So a door counts as six features beside its posts, or seven if it is broken. The list of features that the map viewers read, in `mapfeatures.rs`, leaves the hidden ones out.
 - `raised` is the ground under a shut leaf and beside a frame. On a slant it goes under the jambs too, because the posts of a slanted door stand behind them. No sample of the ground is in two of its places, so a leaf that opens takes nothing from the wall beside it.
+- `src/mapconv/furnish.ts` works out what Furnish adds. It fills places at even distances along each edge of the room, and skips one that has something on it. It takes no prop that would cut off a way for a square of 96. The seed, the shape and the side decide what stands where.
 - A shape can hold `use` and `bays`, the bays that the author chose, and `rooms` can hold `style` and `seed`.
+- `src/mapconv/roomFloors.ts` works out the zones and markings of each floor: parking bays and a lane in a Hangar, a ring in a Command room, a field in a Lab, and so on. They hang on the use, the style and the seed, and nothing of them is saved. They leave a strip along the walls for the props of Furnish. `src/mapconv/floorPaint.ts` turns a marking into lines and filled shapes. Neither is on the map yet, because Compile does not send them.
+- `src/mapconv/roomLights.ts` works out the light on the floors from the lamps that are there: the light bays of walls, the posts of decks and the props. A new piece with a lamp needs a line in its table. Doors give no light, because a mission can change them. Compile does not send the lights yet either.
+- A shape can also hold what an author chose for its floor: `floor`, `zones`, `marks` and `lights`. Their places are those of the map, so `mapShape` moves and mirrors them with the shape. Without a list coilbox picks, and an empty list is for none.
 
 ### Metal
 
@@ -709,11 +717,12 @@ Vent mark is a small picture Compile stamps onto the ground texture under each g
 
 #### Indoor pieces
 
-Coilbox brings the indoor pieces itself, so a map with them needs no files of yours. You place, turn and move them like any other feature, with four differences:
+Coilbox brings the indoor pieces itself, so a map with them needs no files of yours. You place, turn and move them like any other feature, with five differences:
 
+- The list has them under Indoor pieces in the language of the app, and the search finds them by that name. Props, floor pieces and doors come first. The walls, edges and roof parts that the Rooms tool lays by itself come last.
 - A piece goes on a grid of 8 elmos, so that two wall bays meet.
 - A door is in the list once for each width and state. It goes down as a frame, its leaf or barrier and its lamps, and you select and move these together. A shut door that you place by hand does not raise the ground under it, and one of the Rooms tool does.
-- A door has posts that units cannot walk through, and a slanted console blocks in small squares. Coilbox adds these when it writes the map. They move with the piece, and you do not see them on the stage.
+- A door has posts that units cannot walk through, and many props block in small squares, always at 45 degrees. Coilbox adds these when it writes the map. They move with the piece, and you do not see them on the stage.
 - Pieces always go into the map with Lua, also with In the map file. A map file holds whole elmos, and walls at 45 degrees would have gaps.
 
 The parts of a ship go beside its hull, and each has its own place:
@@ -723,6 +732,15 @@ The parts of a ship go beside its hull, and each has its own place:
 | Main engine, hull fin | On the solid, 24 elmos inside its edge | 0 for one that points east, 90 for north, 180 for west and 270 for south |
 | Docking arm | On a deck, 8 or 16 elmos inside its edge, in the middle of a rail or a bench | The same |
 | Observatory dome | On solid that is at least 256 elmos wide | Any |
+
+Each style has a set piece for the middle of a large room. Units walk between its parts, and what blocks turns with it in steps of 45 degrees.
+
+| Set piece | Style | Room it takes |
+|---|---|---|
+| Crystal core | Flagship | A drop of 4 by 4 squares with cut corners. Put the piece on the floor, 8 elmos outside the middle of one side of the drop. At angle 0 that is the west side, and the core hangs in the middle |
+| Ring of glass | Research | 384 elmos across |
+| Silo hatch | Military | 304 elmos across |
+| Containment vessel | Dim | 304 elmos across |
 
 An engine or a fin that you put over the drop itself falls to the bottom. An engine needs 128 elmos of the side for itself. A left and a right fin beside each other sweep apart.
 

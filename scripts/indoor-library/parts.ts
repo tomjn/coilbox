@@ -755,6 +755,18 @@ for (const [id, word, panel] of LIGHTS) {
       }),
     });
 }
+// The lit front of the red light bays of a dim base.
+for (const long of [40, 64])
+  add({
+    id: `light-plate-${long}-red`,
+    name: `red light plate ${long}`,
+    category: "light",
+    colourway: "glow-red",
+    shape: "light-plate",
+    tags: ["lamp"],
+    joints: BOX,
+    args: box(long, 10, 3, along("strip-red")),
+  });
 add({
   id: "lamp-cap-18",
   category: "light",
@@ -1344,6 +1356,66 @@ one(
   "cable-trunk-128",
   box(128, 1, 12, along("trim-dark"), { top: whole("cable") }),
   { tags: ["pipe", "floor"] },
+);
+
+// ---------- the pieces that fill the middle of a room ----------
+
+one(
+  "floor",
+  "face",
+  "silo-leaf-192",
+  box(192, 1, 96, along("trim-face"), { top: whole("door-blast") }),
+  { joints: BOX, tags: ["silo", "door", "blast"] },
+);
+one(
+  "prop",
+  "hull",
+  "containment-foot-100",
+  cutBox(100, 14, 100, 28, along("trim-dark"), {
+    top: whole("machine-top"),
+  }),
+  { tags: ["base"] },
+);
+one(
+  "prop",
+  "glass",
+  "containment-glass-54",
+  tank(
+    [
+      [31, 0],
+      [31, 54],
+    ],
+    16,
+    4,
+  ),
+  { tags: ["tank", "window"] },
+);
+one("prop", "face", "containment-lid-26", {
+  kind: "lathe",
+  profile: [
+    [36, 0],
+    [42, 4],
+    [42, 14],
+    [30, 22],
+    [18, 26],
+  ],
+  sides: 16,
+  repeat: 4,
+  panel: "armour",
+  lay: "round",
+  shade: "round",
+  foot: plain("c-face"),
+  top: whole("fan"),
+});
+one(
+  "post",
+  "face",
+  "containment-clamp-92",
+  box(22, 92, 26, middle("buttress"), {
+    top: whole("cap"),
+    taper: [0.8, 0.7, 0, 12],
+  }),
+  { tags: ["support", "column"] },
 );
 
 one("prop", "glow-energy", "crystal-148", {

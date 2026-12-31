@@ -678,6 +678,30 @@ describe("the walls", () => {
     await saved(({ shapes }) => expect(shapes[0]).not.toHaveProperty("use"));
   });
 
+  it("come with props once a room with a use is furnished, in one step", async () => {
+    await setup({
+      rooms: { height: 64, shapes: [room("a", [64, 128, 832, 832])] },
+    });
+    const features = async (check: (list: { name: string }[]) => void) =>
+      await waitFor(() => check(JSON.parse(m.written ?? "{}").features), {
+        timeout: 3000,
+      });
+    click(400, 400);
+    expect(panel().queryByRole("button", { name: "Furnish" })).toBeNull();
+    fireEvent.click(panel().getByRole("combobox", { name: "Use" }));
+    fireEvent.click(screen.getByRole("option", { name: "Storage" }));
+    fireEvent.click(button("Furnish"));
+    await features((list) => {
+      expect(list.length).toBeGreaterThan(3);
+      for (const { name } of list) expect(name).toMatch(/^cbi_/);
+    });
+    // Every place for a prop has one.
+    expect((button("Furnish") as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(undo());
+    await features((list) => expect(list).toEqual([]));
+    expect((button("Furnish") as HTMLButtonElement).disabled).toBe(false);
+  });
+
   it("of a room are off the view while it is dragged", async () => {
     await setup(TWO);
     const floors = () =>

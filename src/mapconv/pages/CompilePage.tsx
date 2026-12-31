@@ -3711,6 +3711,7 @@ export default function CompilePage() {
     hidePieces: (shapes) => pieceLayer?.hide(shapes),
     pieceModels: features.pieceModels,
     pieceCount: madePieces?.pieces.length ?? 0,
+    starts: placedStarts,
   });
   const pieceView = useMemo<PieceView | null>(() => {
     if (!rooms || !madePieces || !textureInfo) return null;

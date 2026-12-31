@@ -26,6 +26,11 @@ vi.mock("./bindings", () => ({
   scenarioMediaWrite: (...args: unknown[]) => mediaWriteMock(...args),
 }));
 
+const mapMetalMock = vi.fn();
+vi.mock("../play/mapMetal", () => ({
+  mapMetalAtLaunch: (...args: unknown[]) => mapMetalMock(...args),
+}));
+
 import type { GameItem } from "../content/bindings";
 import { MUTATOR_FOLDER } from "../lib/generatedGames";
 import type { Participant } from "../play/participants";
@@ -318,6 +323,29 @@ describe("launchScenario", () => {
     expect(result.ok && result.route).toBe("adopted");
     expect(result.ok && result.config.gameType).toBe("Splinter Faction test");
     expect(result.ok && result.mission).toBe("missions/s1/mission.lua");
+  });
+
+  it("plays with the map's own metal spots where the map and the game have them", async () => {
+    mapMetalMock.mockImplementation(async (values: object) => ({
+      ...values,
+      placementalgo: "map_defined",
+    }));
+    const result = await run(build(), [LOOSE], { enginePath: "/engine" });
+
+    expect(mapMetalMock).toHaveBeenCalledWith(
+      { deathmode: "com" },
+      {
+        enginePath: "/engine",
+        dataDir: "/data",
+        gameArchive: "sf.sdd",
+        mapName: "Comet Catcher Redux",
+      },
+    );
+    expect(result.ok && result.config.modOptions).toEqual({
+      deathmode: "com",
+      placementalgo: "map_defined",
+      [MISSION_MODOPTION]: "s1",
+    });
   });
 
   it("arms the runtime with the scenario id, keeping the setup's own modoptions", async () => {

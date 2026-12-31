@@ -4893,6 +4893,10 @@ export const unitsyncMapMinimaps = defineCommand<
 export interface MapInfoResult {
   options: ConfigOption[];
   checksum?: string;
+  /** Whether the map has rooms that were drawn in coilbox. */
+  hasRooms?: boolean;
+  /** Whether the map has any metal. Set only for a map with rooms. */
+  hasMetal?: boolean;
   warnings?: string[];
   errors?: string[];
 }

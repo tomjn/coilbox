@@ -350,8 +350,8 @@
   "geometry": {
     "file": "parts.bin.gz",
     "encoding": "gzip",
-    "bytes": 1153092,
-    "sha256": "790f81fc32e9a5f716c27f1a022de68fe5540b9042b376d2b37e836caa4950f6",
+    "bytes": 1171260,
+    "sha256": "2c4b764e4288043629f60b5d991db9e4fcb2fa1e7c30c001fc65cb48b879ffec",
     "vertexStride": 32
   },
   "categories": [
@@ -31413,6 +31413,90 @@
       ]
     },
     {
+      "id": "containment-clamp-92",
+      "name": "containment clamp 92",
+      "category": "post",
+      "colourway": "face",
+      "shape": "containment-clamp",
+      "material": "default",
+      "tags": [
+        "support",
+        "column"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -46,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            46,
+            0
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "e7124fa259dc",
+      "vFirst": 18870,
+      "vCount": 40,
+      "iFirst": 30042,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -11,
+          -46,
+          -17.05
+        ],
+        "max": [
+          11,
+          46,
+          17.05
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0051,
+          0.4043
+        ],
+        "max": [
+          0.6279,
+          0.7441
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
       "id": "gantry-leg-76",
       "name": "gantry leg 76",
       "category": "post",
@@ -31463,9 +31547,9 @@
         }
       ],
       "shapeId": "214a59c7ea03",
-      "vFirst": 18870,
+      "vFirst": 18910,
       "vCount": 80,
-      "iFirst": 30042,
+      "iFirst": 30102,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -31546,9 +31630,9 @@
         }
       ],
       "shapeId": "1aa19f970d1a",
-      "vFirst": 18950,
+      "vFirst": 18990,
       "vCount": 80,
-      "iFirst": 30174,
+      "iFirst": 30234,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -31629,9 +31713,9 @@
         }
       ],
       "shapeId": "cbed85dbff81",
-      "vFirst": 19030,
+      "vFirst": 19070,
       "vCount": 80,
-      "iFirst": 30306,
+      "iFirst": 30366,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -31712,9 +31796,9 @@
         }
       ],
       "shapeId": "d9f2d7f02168",
-      "vFirst": 19110,
+      "vFirst": 19150,
       "vCount": 80,
-      "iFirst": 30438,
+      "iFirst": 30498,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -31795,9 +31879,9 @@
         }
       ],
       "shapeId": "62fdccfd35dd",
-      "vFirst": 19190,
+      "vFirst": 19230,
       "vCount": 80,
-      "iFirst": 30570,
+      "iFirst": 30630,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -31878,9 +31962,9 @@
         }
       ],
       "shapeId": "2e292ca6c584",
-      "vFirst": 19270,
+      "vFirst": 19310,
       "vCount": 80,
-      "iFirst": 30702,
+      "iFirst": 30762,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -31961,9 +32045,9 @@
         }
       ],
       "shapeId": "6a213a248541",
-      "vFirst": 19350,
+      "vFirst": 19390,
       "vCount": 80,
-      "iFirst": 30834,
+      "iFirst": 30894,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -32044,9 +32128,9 @@
         }
       ],
       "shapeId": "e08efa08661c",
-      "vFirst": 19430,
+      "vFirst": 19470,
       "vCount": 100,
-      "iFirst": 30966,
+      "iFirst": 31026,
       "iCount": 168,
       "bbox": {
         "min": [
@@ -32127,9 +32211,9 @@
         }
       ],
       "shapeId": "3da7eafee6ba",
-      "vFirst": 19530,
+      "vFirst": 19570,
       "vCount": 100,
-      "iFirst": 31134,
+      "iFirst": 31194,
       "iCount": 168,
       "bbox": {
         "min": [
@@ -32210,9 +32294,9 @@
         }
       ],
       "shapeId": "c745dc1de47a",
-      "vFirst": 19630,
+      "vFirst": 19670,
       "vCount": 100,
-      "iFirst": 31302,
+      "iFirst": 31362,
       "iCount": 168,
       "bbox": {
         "min": [
@@ -32291,9 +32375,9 @@
         }
       ],
       "shapeId": "1195d230ed4f",
-      "vFirst": 19730,
+      "vFirst": 19770,
       "vCount": 136,
-      "iFirst": 31470,
+      "iFirst": 31530,
       "iCount": 384,
       "bbox": {
         "min": [
@@ -32372,9 +32456,9 @@
         }
       ],
       "shapeId": "93ba3e3c1ca8",
-      "vFirst": 19866,
+      "vFirst": 19906,
       "vCount": 136,
-      "iFirst": 31854,
+      "iFirst": 31914,
       "iCount": 384,
       "bbox": {
         "min": [
@@ -32457,9 +32541,9 @@
         }
       ],
       "shapeId": "f50c245c6583",
-      "vFirst": 20002,
+      "vFirst": 20042,
       "vCount": 40,
-      "iFirst": 32238,
+      "iFirst": 32298,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -32542,9 +32626,9 @@
         }
       ],
       "shapeId": "658cd55c827b",
-      "vFirst": 20042,
+      "vFirst": 20082,
       "vCount": 40,
-      "iFirst": 32298,
+      "iFirst": 32358,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -32627,9 +32711,9 @@
         }
       ],
       "shapeId": "fed6ab6062ac",
-      "vFirst": 20082,
+      "vFirst": 20122,
       "vCount": 40,
-      "iFirst": 32358,
+      "iFirst": 32418,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -32712,9 +32796,9 @@
         }
       ],
       "shapeId": "cb88e3174262",
-      "vFirst": 20122,
+      "vFirst": 20162,
       "vCount": 40,
-      "iFirst": 32418,
+      "iFirst": 32478,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -32797,9 +32881,9 @@
         }
       ],
       "shapeId": "e488d67e17e1",
-      "vFirst": 20162,
+      "vFirst": 20202,
       "vCount": 80,
-      "iFirst": 32478,
+      "iFirst": 32538,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -32882,9 +32966,9 @@
         }
       ],
       "shapeId": "42197acfd7cb",
-      "vFirst": 20242,
+      "vFirst": 20282,
       "vCount": 80,
-      "iFirst": 32610,
+      "iFirst": 32670,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -32967,9 +33051,9 @@
         }
       ],
       "shapeId": "cb967b8e1abb",
-      "vFirst": 20322,
+      "vFirst": 20362,
       "vCount": 80,
-      "iFirst": 32742,
+      "iFirst": 32802,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -33052,9 +33136,9 @@
         }
       ],
       "shapeId": "e488d67e17e1",
-      "vFirst": 20402,
+      "vFirst": 20442,
       "vCount": 80,
-      "iFirst": 32874,
+      "iFirst": 32934,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -33137,9 +33221,9 @@
         }
       ],
       "shapeId": "42197acfd7cb",
-      "vFirst": 20482,
+      "vFirst": 20522,
       "vCount": 80,
-      "iFirst": 33006,
+      "iFirst": 33066,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -33222,9 +33306,9 @@
         }
       ],
       "shapeId": "cb967b8e1abb",
-      "vFirst": 20562,
+      "vFirst": 20602,
       "vCount": 80,
-      "iFirst": 33138,
+      "iFirst": 33198,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -33306,9 +33390,9 @@
         }
       ],
       "shapeId": "e488d67e17e1",
-      "vFirst": 20642,
+      "vFirst": 20682,
       "vCount": 80,
-      "iFirst": 33270,
+      "iFirst": 33330,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -33390,9 +33474,9 @@
         }
       ],
       "shapeId": "42197acfd7cb",
-      "vFirst": 20722,
+      "vFirst": 20762,
       "vCount": 80,
-      "iFirst": 33402,
+      "iFirst": 33462,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -33474,9 +33558,9 @@
         }
       ],
       "shapeId": "cb967b8e1abb",
-      "vFirst": 20802,
+      "vFirst": 20842,
       "vCount": 80,
-      "iFirst": 33534,
+      "iFirst": 33594,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -33558,9 +33642,9 @@
         }
       ],
       "shapeId": "e488d67e17e1",
-      "vFirst": 20882,
+      "vFirst": 20922,
       "vCount": 80,
-      "iFirst": 33666,
+      "iFirst": 33726,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -33642,9 +33726,9 @@
         }
       ],
       "shapeId": "42197acfd7cb",
-      "vFirst": 20962,
+      "vFirst": 21002,
       "vCount": 80,
-      "iFirst": 33798,
+      "iFirst": 33858,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -33726,9 +33810,9 @@
         }
       ],
       "shapeId": "cb967b8e1abb",
-      "vFirst": 21042,
+      "vFirst": 21082,
       "vCount": 80,
-      "iFirst": 33930,
+      "iFirst": 33990,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -33810,9 +33894,9 @@
         }
       ],
       "shapeId": "e488d67e17e1",
-      "vFirst": 21122,
+      "vFirst": 21162,
       "vCount": 80,
-      "iFirst": 34062,
+      "iFirst": 34122,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -33894,9 +33978,9 @@
         }
       ],
       "shapeId": "42197acfd7cb",
-      "vFirst": 21202,
+      "vFirst": 21242,
       "vCount": 80,
-      "iFirst": 34194,
+      "iFirst": 34254,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -33978,9 +34062,9 @@
         }
       ],
       "shapeId": "cb967b8e1abb",
-      "vFirst": 21282,
+      "vFirst": 21322,
       "vCount": 80,
-      "iFirst": 34326,
+      "iFirst": 34386,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -34062,9 +34146,9 @@
         }
       ],
       "shapeId": "e488d67e17e1",
-      "vFirst": 21362,
+      "vFirst": 21402,
       "vCount": 80,
-      "iFirst": 34458,
+      "iFirst": 34518,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -34146,9 +34230,9 @@
         }
       ],
       "shapeId": "42197acfd7cb",
-      "vFirst": 21442,
+      "vFirst": 21482,
       "vCount": 80,
-      "iFirst": 34590,
+      "iFirst": 34650,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -34230,9 +34314,9 @@
         }
       ],
       "shapeId": "cb967b8e1abb",
-      "vFirst": 21522,
+      "vFirst": 21562,
       "vCount": 80,
-      "iFirst": 34722,
+      "iFirst": 34782,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -34314,9 +34398,9 @@
         }
       ],
       "shapeId": "e488d67e17e1",
-      "vFirst": 21602,
+      "vFirst": 21642,
       "vCount": 80,
-      "iFirst": 34854,
+      "iFirst": 34914,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -34398,9 +34482,9 @@
         }
       ],
       "shapeId": "42197acfd7cb",
-      "vFirst": 21682,
+      "vFirst": 21722,
       "vCount": 80,
-      "iFirst": 34986,
+      "iFirst": 35046,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -34482,9 +34566,9 @@
         }
       ],
       "shapeId": "cb967b8e1abb",
-      "vFirst": 21762,
+      "vFirst": 21802,
       "vCount": 80,
-      "iFirst": 35118,
+      "iFirst": 35178,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -34566,9 +34650,9 @@
         }
       ],
       "shapeId": "9503efa46c7e",
-      "vFirst": 21842,
+      "vFirst": 21882,
       "vCount": 40,
-      "iFirst": 35250,
+      "iFirst": 35310,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -34650,9 +34734,9 @@
         }
       ],
       "shapeId": "706d5bdf9b7e",
-      "vFirst": 21882,
+      "vFirst": 21922,
       "vCount": 40,
-      "iFirst": 35310,
+      "iFirst": 35370,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -34734,9 +34818,9 @@
         }
       ],
       "shapeId": "877703ecc5fc",
-      "vFirst": 21922,
+      "vFirst": 21962,
       "vCount": 40,
-      "iFirst": 35370,
+      "iFirst": 35430,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -34818,9 +34902,9 @@
         }
       ],
       "shapeId": "7a7118f17911",
-      "vFirst": 21962,
+      "vFirst": 22002,
       "vCount": 40,
-      "iFirst": 35430,
+      "iFirst": 35490,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -34902,9 +34986,9 @@
         }
       ],
       "shapeId": "9503efa46c7e",
-      "vFirst": 22002,
+      "vFirst": 22042,
       "vCount": 40,
-      "iFirst": 35490,
+      "iFirst": 35550,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -34986,9 +35070,9 @@
         }
       ],
       "shapeId": "706d5bdf9b7e",
-      "vFirst": 22042,
+      "vFirst": 22082,
       "vCount": 40,
-      "iFirst": 35550,
+      "iFirst": 35610,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35070,9 +35154,9 @@
         }
       ],
       "shapeId": "877703ecc5fc",
-      "vFirst": 22082,
+      "vFirst": 22122,
       "vCount": 40,
-      "iFirst": 35610,
+      "iFirst": 35670,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35154,9 +35238,9 @@
         }
       ],
       "shapeId": "7a7118f17911",
-      "vFirst": 22122,
+      "vFirst": 22162,
       "vCount": 40,
-      "iFirst": 35670,
+      "iFirst": 35730,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35237,9 +35321,9 @@
         }
       ],
       "shapeId": "9503efa46c7e",
-      "vFirst": 22162,
+      "vFirst": 22202,
       "vCount": 40,
-      "iFirst": 35730,
+      "iFirst": 35790,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35320,9 +35404,9 @@
         }
       ],
       "shapeId": "706d5bdf9b7e",
-      "vFirst": 22202,
+      "vFirst": 22242,
       "vCount": 40,
-      "iFirst": 35790,
+      "iFirst": 35850,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35403,9 +35487,9 @@
         }
       ],
       "shapeId": "877703ecc5fc",
-      "vFirst": 22242,
+      "vFirst": 22282,
       "vCount": 40,
-      "iFirst": 35850,
+      "iFirst": 35910,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35486,9 +35570,9 @@
         }
       ],
       "shapeId": "7a7118f17911",
-      "vFirst": 22282,
+      "vFirst": 22322,
       "vCount": 40,
-      "iFirst": 35910,
+      "iFirst": 35970,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35569,9 +35653,9 @@
         }
       ],
       "shapeId": "9503efa46c7e",
-      "vFirst": 22322,
+      "vFirst": 22362,
       "vCount": 40,
-      "iFirst": 35970,
+      "iFirst": 36030,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35652,9 +35736,9 @@
         }
       ],
       "shapeId": "706d5bdf9b7e",
-      "vFirst": 22362,
+      "vFirst": 22402,
       "vCount": 40,
-      "iFirst": 36030,
+      "iFirst": 36090,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35735,9 +35819,9 @@
         }
       ],
       "shapeId": "877703ecc5fc",
-      "vFirst": 22402,
+      "vFirst": 22442,
       "vCount": 40,
-      "iFirst": 36090,
+      "iFirst": 36150,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35818,9 +35902,9 @@
         }
       ],
       "shapeId": "7a7118f17911",
-      "vFirst": 22442,
+      "vFirst": 22482,
       "vCount": 40,
-      "iFirst": 36150,
+      "iFirst": 36210,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35901,9 +35985,9 @@
         }
       ],
       "shapeId": "9503efa46c7e",
-      "vFirst": 22482,
+      "vFirst": 22522,
       "vCount": 40,
-      "iFirst": 36210,
+      "iFirst": 36270,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35984,9 +36068,9 @@
         }
       ],
       "shapeId": "706d5bdf9b7e",
-      "vFirst": 22522,
+      "vFirst": 22562,
       "vCount": 40,
-      "iFirst": 36270,
+      "iFirst": 36330,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -36067,9 +36151,9 @@
         }
       ],
       "shapeId": "877703ecc5fc",
-      "vFirst": 22562,
+      "vFirst": 22602,
       "vCount": 40,
-      "iFirst": 36330,
+      "iFirst": 36390,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -36150,9 +36234,9 @@
         }
       ],
       "shapeId": "7a7118f17911",
-      "vFirst": 22602,
+      "vFirst": 22642,
       "vCount": 40,
-      "iFirst": 36390,
+      "iFirst": 36450,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -36233,9 +36317,9 @@
         }
       ],
       "shapeId": "9503efa46c7e",
-      "vFirst": 22642,
+      "vFirst": 22682,
       "vCount": 40,
-      "iFirst": 36450,
+      "iFirst": 36510,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -36316,9 +36400,9 @@
         }
       ],
       "shapeId": "706d5bdf9b7e",
-      "vFirst": 22682,
+      "vFirst": 22722,
       "vCount": 40,
-      "iFirst": 36510,
+      "iFirst": 36570,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -36399,9 +36483,9 @@
         }
       ],
       "shapeId": "877703ecc5fc",
-      "vFirst": 22722,
+      "vFirst": 22762,
       "vCount": 40,
-      "iFirst": 36570,
+      "iFirst": 36630,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -36482,9 +36566,9 @@
         }
       ],
       "shapeId": "7a7118f17911",
-      "vFirst": 22762,
+      "vFirst": 22802,
       "vCount": 40,
-      "iFirst": 36630,
+      "iFirst": 36690,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -36565,9 +36649,9 @@
         }
       ],
       "shapeId": "9503efa46c7e",
-      "vFirst": 22802,
+      "vFirst": 22842,
       "vCount": 40,
-      "iFirst": 36690,
+      "iFirst": 36750,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -36648,9 +36732,9 @@
         }
       ],
       "shapeId": "706d5bdf9b7e",
-      "vFirst": 22842,
+      "vFirst": 22882,
       "vCount": 40,
-      "iFirst": 36750,
+      "iFirst": 36810,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -36731,9 +36815,9 @@
         }
       ],
       "shapeId": "877703ecc5fc",
-      "vFirst": 22882,
+      "vFirst": 22922,
       "vCount": 40,
-      "iFirst": 36810,
+      "iFirst": 36870,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -36814,9 +36898,9 @@
         }
       ],
       "shapeId": "7a7118f17911",
-      "vFirst": 22922,
+      "vFirst": 22962,
       "vCount": 40,
-      "iFirst": 36870,
+      "iFirst": 36930,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -36838,6 +36922,96 @@
         "max": [
           0.9063,
           0.4204
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "light-plate-40-red",
+      "name": "red light plate 40",
+      "category": "light",
+      "colourway": "glow-red",
+      "shape": "light-plate",
+      "material": "default",
+      "tags": [
+        "lamp"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "shapeId": "38aa598816b8",
+      "vFirst": 23002,
+      "vCount": 40,
+      "iFirst": 36990,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -20,
+          -5,
+          -1.5
+        ],
+        "max": [
+          20,
+          5,
+          1.5
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.8652,
+          0.3535
+        ],
+        "max": [
+          0.9492,
+          0.4209
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "light-plate-64-red",
+      "name": "red light plate 64",
+      "category": "light",
+      "colourway": "glow-red",
+      "shape": "light-plate",
+      "material": "default",
+      "tags": [
+        "lamp"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "shapeId": "8cbac3891174",
+      "vFirst": 23042,
+      "vCount": 40,
+      "iFirst": 37050,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -32,
+          -5,
+          -1.5
+        ],
+        "max": [
+          32,
+          5,
+          1.5
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.8652,
+          0.3535
+        ],
+        "max": [
+          0.9902,
+          0.4206
         ]
       },
       "pivot": [
@@ -36897,9 +37071,9 @@
         }
       ],
       "shapeId": "ba414d4bd1b3",
-      "vFirst": 22962,
+      "vFirst": 23082,
       "vCount": 80,
-      "iFirst": 36930,
+      "iFirst": 37110,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -36981,9 +37155,9 @@
         }
       ],
       "shapeId": "d513dbb3468c",
-      "vFirst": 23042,
+      "vFirst": 23162,
       "vCount": 40,
-      "iFirst": 37062,
+      "iFirst": 37242,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -37064,9 +37238,9 @@
         }
       ],
       "shapeId": "5094253ec8d1",
-      "vFirst": 23082,
+      "vFirst": 23202,
       "vCount": 106,
-      "iFirst": 37122,
+      "iFirst": 37302,
       "iCount": 276,
       "bbox": {
         "min": [
@@ -37148,9 +37322,9 @@
         }
       ],
       "shapeId": "56a32ac7a9bd",
-      "vFirst": 23188,
+      "vFirst": 23308,
       "vCount": 106,
-      "iFirst": 37398,
+      "iFirst": 37578,
       "iCount": 276,
       "bbox": {
         "min": [
@@ -37231,9 +37405,9 @@
         }
       ],
       "shapeId": "591cad84140c",
-      "vFirst": 23294,
+      "vFirst": 23414,
       "vCount": 24,
-      "iFirst": 37674,
+      "iFirst": 37854,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -37314,9 +37488,9 @@
         }
       ],
       "shapeId": "779dd7ab57bd",
-      "vFirst": 23318,
+      "vFirst": 23438,
       "vCount": 24,
-      "iFirst": 37734,
+      "iFirst": 37914,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -37397,9 +37571,9 @@
         }
       ],
       "shapeId": "753e2e159a84",
-      "vFirst": 23342,
+      "vFirst": 23462,
       "vCount": 24,
-      "iFirst": 37794,
+      "iFirst": 37974,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -37480,9 +37654,9 @@
         }
       ],
       "shapeId": "1eea1f60ffae",
-      "vFirst": 23366,
+      "vFirst": 23486,
       "vCount": 24,
-      "iFirst": 37854,
+      "iFirst": 38034,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -37563,9 +37737,9 @@
         }
       ],
       "shapeId": "26bd363bc8ae",
-      "vFirst": 23390,
+      "vFirst": 23510,
       "vCount": 32,
-      "iFirst": 37914,
+      "iFirst": 38094,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -37646,9 +37820,9 @@
         }
       ],
       "shapeId": "5fee900f6e21",
-      "vFirst": 23422,
+      "vFirst": 23542,
       "vCount": 32,
-      "iFirst": 37998,
+      "iFirst": 38178,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -37729,9 +37903,9 @@
         }
       ],
       "shapeId": "0d47561bb0dc",
-      "vFirst": 23454,
+      "vFirst": 23574,
       "vCount": 32,
-      "iFirst": 38082,
+      "iFirst": 38262,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -37812,9 +37986,9 @@
         }
       ],
       "shapeId": "49f044ea3bbe",
-      "vFirst": 23486,
+      "vFirst": 23606,
       "vCount": 32,
-      "iFirst": 38166,
+      "iFirst": 38346,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -37895,9 +38069,9 @@
         }
       ],
       "shapeId": "96ceb90c6831",
-      "vFirst": 23518,
+      "vFirst": 23638,
       "vCount": 32,
-      "iFirst": 38250,
+      "iFirst": 38430,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -37978,9 +38152,9 @@
         }
       ],
       "shapeId": "5b7580116755",
-      "vFirst": 23550,
+      "vFirst": 23670,
       "vCount": 32,
-      "iFirst": 38334,
+      "iFirst": 38514,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -38061,9 +38235,9 @@
         }
       ],
       "shapeId": "8f15526edddd",
-      "vFirst": 23582,
+      "vFirst": 23702,
       "vCount": 32,
-      "iFirst": 38418,
+      "iFirst": 38598,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -38144,9 +38318,9 @@
         }
       ],
       "shapeId": "6f5947853c89",
-      "vFirst": 23614,
+      "vFirst": 23734,
       "vCount": 32,
-      "iFirst": 38502,
+      "iFirst": 38682,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -38227,9 +38401,9 @@
         }
       ],
       "shapeId": "774dab601b9b",
-      "vFirst": 23646,
+      "vFirst": 23766,
       "vCount": 32,
-      "iFirst": 38586,
+      "iFirst": 38766,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -38310,9 +38484,9 @@
         }
       ],
       "shapeId": "b9c385b86557",
-      "vFirst": 23678,
+      "vFirst": 23798,
       "vCount": 32,
-      "iFirst": 38670,
+      "iFirst": 38850,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -38393,9 +38567,9 @@
         }
       ],
       "shapeId": "0470f4024563",
-      "vFirst": 23710,
+      "vFirst": 23830,
       "vCount": 32,
-      "iFirst": 38754,
+      "iFirst": 38934,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -38476,9 +38650,9 @@
         }
       ],
       "shapeId": "53741fa12266",
-      "vFirst": 23742,
+      "vFirst": 23862,
       "vCount": 32,
-      "iFirst": 38838,
+      "iFirst": 39018,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -38559,9 +38733,9 @@
         }
       ],
       "shapeId": "8989777d84f2",
-      "vFirst": 23774,
+      "vFirst": 23894,
       "vCount": 40,
-      "iFirst": 38922,
+      "iFirst": 39102,
       "iCount": 108,
       "bbox": {
         "min": [
@@ -38642,9 +38816,9 @@
         }
       ],
       "shapeId": "0e2469376360",
-      "vFirst": 23814,
+      "vFirst": 23934,
       "vCount": 40,
-      "iFirst": 39030,
+      "iFirst": 39210,
       "iCount": 108,
       "bbox": {
         "min": [
@@ -38725,9 +38899,9 @@
         }
       ],
       "shapeId": "918135ac59a6",
-      "vFirst": 23854,
+      "vFirst": 23974,
       "vCount": 40,
-      "iFirst": 39138,
+      "iFirst": 39318,
       "iCount": 108,
       "bbox": {
         "min": [
@@ -38808,9 +38982,9 @@
         }
       ],
       "shapeId": "5e3acc434fe5",
-      "vFirst": 23894,
+      "vFirst": 24014,
       "vCount": 40,
-      "iFirst": 39246,
+      "iFirst": 39426,
       "iCount": 108,
       "bbox": {
         "min": [
@@ -38891,9 +39065,9 @@
         }
       ],
       "shapeId": "e1de5da160f0",
-      "vFirst": 23934,
+      "vFirst": 24054,
       "vCount": 24,
-      "iFirst": 39354,
+      "iFirst": 39534,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -38974,9 +39148,9 @@
         }
       ],
       "shapeId": "405792855dbd",
-      "vFirst": 23958,
+      "vFirst": 24078,
       "vCount": 24,
-      "iFirst": 39414,
+      "iFirst": 39594,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39057,9 +39231,9 @@
         }
       ],
       "shapeId": "7f29f15b1060",
-      "vFirst": 23982,
+      "vFirst": 24102,
       "vCount": 24,
-      "iFirst": 39474,
+      "iFirst": 39654,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39140,9 +39314,9 @@
         }
       ],
       "shapeId": "23cf7cbff034",
-      "vFirst": 24006,
+      "vFirst": 24126,
       "vCount": 24,
-      "iFirst": 39534,
+      "iFirst": 39714,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39224,9 +39398,9 @@
         }
       ],
       "shapeId": "b4bec723ebd8",
-      "vFirst": 24030,
+      "vFirst": 24150,
       "vCount": 24,
-      "iFirst": 39594,
+      "iFirst": 39774,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39308,9 +39482,9 @@
         }
       ],
       "shapeId": "c226c1140e77",
-      "vFirst": 24054,
+      "vFirst": 24174,
       "vCount": 24,
-      "iFirst": 39654,
+      "iFirst": 39834,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39392,9 +39566,9 @@
         }
       ],
       "shapeId": "a17bf84f516b",
-      "vFirst": 24078,
+      "vFirst": 24198,
       "vCount": 24,
-      "iFirst": 39714,
+      "iFirst": 39894,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39476,9 +39650,9 @@
         }
       ],
       "shapeId": "c14f5119110b",
-      "vFirst": 24102,
+      "vFirst": 24222,
       "vCount": 24,
-      "iFirst": 39774,
+      "iFirst": 39954,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39560,9 +39734,9 @@
         }
       ],
       "shapeId": "2bae9262a92f",
-      "vFirst": 24126,
+      "vFirst": 24246,
       "vCount": 24,
-      "iFirst": 39834,
+      "iFirst": 40014,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39644,9 +39818,9 @@
         }
       ],
       "shapeId": "b4bec723ebd8",
-      "vFirst": 24150,
+      "vFirst": 24270,
       "vCount": 24,
-      "iFirst": 39894,
+      "iFirst": 40074,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39728,9 +39902,9 @@
         }
       ],
       "shapeId": "c226c1140e77",
-      "vFirst": 24174,
+      "vFirst": 24294,
       "vCount": 24,
-      "iFirst": 39954,
+      "iFirst": 40134,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39812,9 +39986,9 @@
         }
       ],
       "shapeId": "a17bf84f516b",
-      "vFirst": 24198,
+      "vFirst": 24318,
       "vCount": 24,
-      "iFirst": 40014,
+      "iFirst": 40194,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39896,9 +40070,9 @@
         }
       ],
       "shapeId": "c14f5119110b",
-      "vFirst": 24222,
+      "vFirst": 24342,
       "vCount": 24,
-      "iFirst": 40074,
+      "iFirst": 40254,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39980,9 +40154,9 @@
         }
       ],
       "shapeId": "2bae9262a92f",
-      "vFirst": 24246,
+      "vFirst": 24366,
       "vCount": 24,
-      "iFirst": 40134,
+      "iFirst": 40314,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -40064,9 +40238,9 @@
         }
       ],
       "shapeId": "36dc85a879d8",
-      "vFirst": 24270,
+      "vFirst": 24390,
       "vCount": 61,
-      "iFirst": 40194,
+      "iFirst": 40374,
       "iCount": 138,
       "bbox": {
         "min": [
@@ -40148,9 +40322,9 @@
         }
       ],
       "shapeId": "541897871a44",
-      "vFirst": 24331,
+      "vFirst": 24451,
       "vCount": 61,
-      "iFirst": 40332,
+      "iFirst": 40512,
       "iCount": 138,
       "bbox": {
         "min": [
@@ -40233,9 +40407,9 @@
         }
       ],
       "shapeId": "a4f5facae640",
-      "vFirst": 24392,
+      "vFirst": 24512,
       "vCount": 40,
-      "iFirst": 40470,
+      "iFirst": 40650,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -40318,9 +40492,9 @@
         }
       ],
       "shapeId": "8a57be951a5b",
-      "vFirst": 24432,
+      "vFirst": 24552,
       "vCount": 40,
-      "iFirst": 40530,
+      "iFirst": 40710,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -40403,9 +40577,9 @@
         }
       ],
       "shapeId": "7d04b050e4f1",
-      "vFirst": 24472,
+      "vFirst": 24592,
       "vCount": 40,
-      "iFirst": 40590,
+      "iFirst": 40770,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -40487,9 +40661,9 @@
         }
       ],
       "shapeId": "0f16feb599f1",
-      "vFirst": 24512,
+      "vFirst": 24632,
       "vCount": 400,
-      "iFirst": 40650,
+      "iFirst": 40830,
       "iCount": 708,
       "bbox": {
         "min": [
@@ -40571,9 +40745,9 @@
         }
       ],
       "shapeId": "767f9cf3f755",
-      "vFirst": 24912,
+      "vFirst": 25032,
       "vCount": 480,
-      "iFirst": 41358,
+      "iFirst": 41538,
       "iCount": 852,
       "bbox": {
         "min": [
@@ -40654,9 +40828,9 @@
         }
       ],
       "shapeId": "45876a246fdc",
-      "vFirst": 25392,
+      "vFirst": 25512,
       "vCount": 80,
-      "iFirst": 42210,
+      "iFirst": 42390,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -40737,9 +40911,9 @@
         }
       ],
       "shapeId": "7da3e37d0bc1",
-      "vFirst": 25472,
+      "vFirst": 25592,
       "vCount": 480,
-      "iFirst": 42342,
+      "iFirst": 42522,
       "iCount": 852,
       "bbox": {
         "min": [
@@ -40821,9 +40995,9 @@
         }
       ],
       "shapeId": "d0c27a385dd8",
-      "vFirst": 25952,
+      "vFirst": 26072,
       "vCount": 240,
-      "iFirst": 43194,
+      "iFirst": 43374,
       "iCount": 420,
       "bbox": {
         "min": [
@@ -40902,9 +41076,9 @@
         }
       ],
       "shapeId": "f9f9a1590627",
-      "vFirst": 26192,
+      "vFirst": 26312,
       "vCount": 40,
-      "iFirst": 43614,
+      "iFirst": 43794,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -40985,9 +41159,9 @@
         }
       ],
       "shapeId": "e5bb9cd03ddc",
-      "vFirst": 26232,
+      "vFirst": 26352,
       "vCount": 40,
-      "iFirst": 43674,
+      "iFirst": 43854,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -41068,9 +41242,9 @@
         }
       ],
       "shapeId": "97f591f5ef58",
-      "vFirst": 26272,
+      "vFirst": 26392,
       "vCount": 40,
-      "iFirst": 43734,
+      "iFirst": 43914,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -41149,9 +41323,9 @@
         }
       ],
       "shapeId": "485925c4875f",
-      "vFirst": 26312,
+      "vFirst": 26432,
       "vCount": 40,
-      "iFirst": 43794,
+      "iFirst": 43974,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -41232,9 +41406,9 @@
         }
       ],
       "shapeId": "3785407bbfc6",
-      "vFirst": 26352,
+      "vFirst": 26472,
       "vCount": 40,
-      "iFirst": 43854,
+      "iFirst": 44034,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -41316,9 +41490,9 @@
         }
       ],
       "shapeId": "c96dfe035d54",
-      "vFirst": 26392,
+      "vFirst": 26512,
       "vCount": 40,
-      "iFirst": 43914,
+      "iFirst": 44094,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -41349,6 +41523,53 @@
       ]
     },
     {
+      "id": "silo-leaf-192",
+      "name": "silo leaf 192",
+      "category": "floor",
+      "colourway": "face",
+      "shape": "silo-leaf",
+      "material": "default",
+      "tags": [
+        "silo",
+        "door",
+        "blast"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "shapeId": "1bc43521c1c3",
+      "vFirst": 26552,
+      "vCount": 40,
+      "iFirst": 44154,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -96,
+          -0.5,
+          -48
+        ],
+        "max": [
+          96,
+          0.5,
+          48
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.002,
+          0.3706
+        ],
+        "max": [
+          0.127,
+          0.5918
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
       "id": "roof-duct-32",
       "name": "roof duct 32",
       "category": "roof",
@@ -41362,9 +41583,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "86f5efb59994",
-      "vFirst": 26432,
+      "vFirst": 26592,
       "vCount": 40,
-      "iFirst": 43974,
+      "iFirst": 44214,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -41408,9 +41629,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "05ae7db05b89",
-      "vFirst": 26472,
+      "vFirst": 26632,
       "vCount": 40,
-      "iFirst": 44034,
+      "iFirst": 44274,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -41454,9 +41675,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "061386ecee81",
-      "vFirst": 26512,
+      "vFirst": 26672,
       "vCount": 40,
-      "iFirst": 44094,
+      "iFirst": 44334,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -41537,9 +41758,9 @@
         }
       ],
       "shapeId": "3980ceb4781d",
-      "vFirst": 26552,
+      "vFirst": 26712,
       "vCount": 40,
-      "iFirst": 44154,
+      "iFirst": 44394,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -41620,9 +41841,9 @@
         }
       ],
       "shapeId": "93cd83f9fc7c",
-      "vFirst": 26592,
+      "vFirst": 26752,
       "vCount": 26,
-      "iFirst": 44214,
+      "iFirst": 44454,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -41703,9 +41924,9 @@
         }
       ],
       "shapeId": "28f4c487570e",
-      "vFirst": 26618,
+      "vFirst": 26778,
       "vCount": 61,
-      "iFirst": 44274,
+      "iFirst": 44514,
       "iCount": 138,
       "bbox": {
         "min": [
@@ -41784,9 +42005,9 @@
         }
       ],
       "shapeId": "d1a9b56db7e5",
-      "vFirst": 26679,
+      "vFirst": 26839,
       "vCount": 75,
-      "iFirst": 44412,
+      "iFirst": 44652,
       "iCount": 174,
       "bbox": {
         "min": [
@@ -41869,9 +42090,9 @@
         }
       ],
       "shapeId": "74e14885f56c",
-      "vFirst": 26754,
+      "vFirst": 26914,
       "vCount": 70,
-      "iFirst": 44586,
+      "iFirst": 44826,
       "iCount": 114,
       "bbox": {
         "min": [
@@ -41954,9 +42175,9 @@
         }
       ],
       "shapeId": "81dddce608e5",
-      "vFirst": 26824,
+      "vFirst": 26984,
       "vCount": 60,
-      "iFirst": 44700,
+      "iFirst": 44940,
       "iCount": 96,
       "bbox": {
         "min": [
@@ -42039,9 +42260,9 @@
         }
       ],
       "shapeId": "9720efd1d8fc",
-      "vFirst": 26884,
+      "vFirst": 27044,
       "vCount": 60,
-      "iFirst": 44796,
+      "iFirst": 45036,
       "iCount": 96,
       "bbox": {
         "min": [
@@ -42124,9 +42345,9 @@
         }
       ],
       "shapeId": "e04ef6191391",
-      "vFirst": 26944,
+      "vFirst": 27104,
       "vCount": 80,
-      "iFirst": 44892,
+      "iFirst": 45132,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -42209,9 +42430,9 @@
         }
       ],
       "shapeId": "5edc55c39cc6",
-      "vFirst": 27024,
+      "vFirst": 27184,
       "vCount": 80,
-      "iFirst": 45024,
+      "iFirst": 45264,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -42294,9 +42515,9 @@
         }
       ],
       "shapeId": "29a6f2bba456",
-      "vFirst": 27104,
+      "vFirst": 27264,
       "vCount": 50,
-      "iFirst": 45156,
+      "iFirst": 45396,
       "iCount": 78,
       "bbox": {
         "min": [
@@ -42379,9 +42600,9 @@
         }
       ],
       "shapeId": "b4c73ff5341d",
-      "vFirst": 27154,
+      "vFirst": 27314,
       "vCount": 60,
-      "iFirst": 45234,
+      "iFirst": 45474,
       "iCount": 96,
       "bbox": {
         "min": [
@@ -42464,9 +42685,9 @@
         }
       ],
       "shapeId": "1f21eee01cb6",
-      "vFirst": 27214,
+      "vFirst": 27374,
       "vCount": 40,
-      "iFirst": 45330,
+      "iFirst": 45570,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -42547,9 +42768,9 @@
         }
       ],
       "shapeId": "665a53a40603",
-      "vFirst": 27254,
+      "vFirst": 27414,
       "vCount": 120,
-      "iFirst": 45390,
+      "iFirst": 45630,
       "iCount": 204,
       "bbox": {
         "min": [
@@ -42628,9 +42849,9 @@
         }
       ],
       "shapeId": "6021e77b55af",
-      "vFirst": 27374,
+      "vFirst": 27534,
       "vCount": 40,
-      "iFirst": 45594,
+      "iFirst": 45834,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -42709,9 +42930,9 @@
         }
       ],
       "shapeId": "1920d469b5a1",
-      "vFirst": 27414,
+      "vFirst": 27574,
       "vCount": 40,
-      "iFirst": 45654,
+      "iFirst": 45894,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -42792,9 +43013,9 @@
         }
       ],
       "shapeId": "297c066ec0e0",
-      "vFirst": 27454,
+      "vFirst": 27614,
       "vCount": 40,
-      "iFirst": 45714,
+      "iFirst": 45954,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -42838,9 +43059,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "8549396754a4",
-      "vFirst": 27494,
+      "vFirst": 27654,
       "vCount": 40,
-      "iFirst": 45774,
+      "iFirst": 46014,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -42884,9 +43105,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "4d06e1f8fa2d",
-      "vFirst": 27534,
+      "vFirst": 27694,
       "vCount": 40,
-      "iFirst": 45834,
+      "iFirst": 46074,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -42930,9 +43151,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e2eb7f8dfa4f",
-      "vFirst": 27574,
+      "vFirst": 27734,
       "vCount": 40,
-      "iFirst": 45894,
+      "iFirst": 46134,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -43013,9 +43234,9 @@
         }
       ],
       "shapeId": "557b96fa4cc0",
-      "vFirst": 27614,
+      "vFirst": 27774,
       "vCount": 40,
-      "iFirst": 45954,
+      "iFirst": 46194,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -43094,9 +43315,9 @@
         }
       ],
       "shapeId": "7d8ceceee265",
-      "vFirst": 27654,
+      "vFirst": 27814,
       "vCount": 40,
-      "iFirst": 46014,
+      "iFirst": 46254,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -43177,9 +43398,9 @@
         }
       ],
       "shapeId": "90665a7365bc",
-      "vFirst": 27694,
+      "vFirst": 27854,
       "vCount": 40,
-      "iFirst": 46074,
+      "iFirst": 46314,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -43260,9 +43481,9 @@
         }
       ],
       "shapeId": "85d821b46032",
-      "vFirst": 27734,
+      "vFirst": 27894,
       "vCount": 40,
-      "iFirst": 46134,
+      "iFirst": 46374,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -43343,9 +43564,9 @@
         }
       ],
       "shapeId": "360a19ec24c8",
-      "vFirst": 27774,
+      "vFirst": 27934,
       "vCount": 40,
-      "iFirst": 46194,
+      "iFirst": 46434,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -43426,9 +43647,9 @@
         }
       ],
       "shapeId": "ed36d48881f9",
-      "vFirst": 27814,
+      "vFirst": 27974,
       "vCount": 40,
-      "iFirst": 46254,
+      "iFirst": 46494,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -43509,9 +43730,9 @@
         }
       ],
       "shapeId": "8913db01e144",
-      "vFirst": 27854,
+      "vFirst": 28014,
       "vCount": 40,
-      "iFirst": 46314,
+      "iFirst": 46554,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -43590,9 +43811,9 @@
         }
       ],
       "shapeId": "3c8b2a2714d9",
-      "vFirst": 27894,
+      "vFirst": 28054,
       "vCount": 56,
-      "iFirst": 46374,
+      "iFirst": 46614,
       "iCount": 174,
       "bbox": {
         "min": [
@@ -43671,9 +43892,9 @@
         }
       ],
       "shapeId": "0d52345311e2",
-      "vFirst": 27950,
+      "vFirst": 28110,
       "vCount": 68,
-      "iFirst": 46548,
+      "iFirst": 46788,
       "iCount": 234,
       "bbox": {
         "min": [
@@ -43752,9 +43973,9 @@
         }
       ],
       "shapeId": "8c82b219d6cf",
-      "vFirst": 28018,
+      "vFirst": 28178,
       "vCount": 54,
-      "iFirst": 46782,
+      "iFirst": 47022,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -43835,9 +44056,9 @@
         }
       ],
       "shapeId": "27d8ed964f80",
-      "vFirst": 28072,
+      "vFirst": 28232,
       "vCount": 40,
-      "iFirst": 46914,
+      "iFirst": 47154,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -43918,9 +44139,9 @@
         }
       ],
       "shapeId": "7aa16867bc14",
-      "vFirst": 28112,
+      "vFirst": 28272,
       "vCount": 40,
-      "iFirst": 46974,
+      "iFirst": 47214,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -44001,9 +44222,9 @@
         }
       ],
       "shapeId": "1d994c4fdd30",
-      "vFirst": 28152,
+      "vFirst": 28312,
       "vCount": 40,
-      "iFirst": 47034,
+      "iFirst": 47274,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -44025,6 +44246,254 @@
         "max": [
           0.8359,
           0.4336
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "containment-foot-100",
+      "name": "containment foot 100",
+      "category": "prop",
+      "colourway": "hull",
+      "shape": "containment-foot",
+      "material": "default",
+      "tags": [
+        "base"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -7,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            7,
+            0
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "b25982cfd334",
+      "vFirst": 28352,
+      "vCount": 80,
+      "iFirst": 47334,
+      "iCount": 132,
+      "bbox": {
+        "min": [
+          -50,
+          -7,
+          -50
+        ],
+        "max": [
+          50,
+          7,
+          50
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0391,
+          0.3691
+        ],
+        "max": [
+          0.6035,
+          0.5254
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "containment-glass-54",
+      "name": "containment glass 54",
+      "category": "prop",
+      "colourway": "glass",
+      "shape": "containment-glass",
+      "material": "default",
+      "tags": [
+        "tank",
+        "window"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -27,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            27,
+            0
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "d5d6803466ec",
+      "vFirst": 28432,
+      "vCount": 72,
+      "iFirst": 47466,
+      "iCount": 180,
+      "bbox": {
+        "min": [
+          -31,
+          -27,
+          -31
+        ],
+        "max": [
+          31,
+          27,
+          31
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.1094,
+          0.4063
+        ],
+        "max": [
+          0.9863,
+          0.6934
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "containment-lid-26",
+      "name": "containment lid 26",
+      "category": "prop",
+      "colourway": "face",
+      "shape": "containment-lid",
+      "material": "default",
+      "tags": [],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -13,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            13,
+            0
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "b24af9256005",
+      "vFirst": 28504,
+      "vCount": 192,
+      "iFirst": 47646,
+      "iCount": 468,
+      "bbox": {
+        "min": [
+          -42,
+          -13,
+          -42
+        ],
+        "max": [
+          42,
+          13,
+          42
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0742,
+          0.4063
+        ],
+        "max": [
+          0.8223,
+          0.6152
         ]
       },
       "pivot": [
@@ -44082,9 +44551,9 @@
         }
       ],
       "shapeId": "a2290bae5f95",
-      "vFirst": 28192,
+      "vFirst": 28696,
       "vCount": 84,
-      "iFirst": 47094,
+      "iFirst": 48114,
       "iCount": 108,
       "bbox": {
         "min": [
@@ -44166,9 +44635,9 @@
         }
       ],
       "shapeId": "d1c5550ff15a",
-      "vFirst": 28276,
+      "vFirst": 28780,
       "vCount": 80,
-      "iFirst": 47202,
+      "iFirst": 48222,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -44247,9 +44716,9 @@
         }
       ],
       "shapeId": "5dd45f02bf15",
-      "vFirst": 28356,
+      "vFirst": 28860,
       "vCount": 40,
-      "iFirst": 47334,
+      "iFirst": 48354,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -44312,9 +44781,9 @@
         }
       ],
       "shapeId": "50fcc334378e",
-      "vFirst": 28396,
+      "vFirst": 28900,
       "vCount": 40,
-      "iFirst": 47394,
+      "iFirst": 48414,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -44358,9 +44827,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "c3de21cfc7fa",
-      "vFirst": 28436,
+      "vFirst": 28940,
       "vCount": 80,
-      "iFirst": 47454,
+      "iFirst": 48474,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -44404,9 +44873,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "ec53b7945a22",
-      "vFirst": 28516,
+      "vFirst": 29020,
       "vCount": 80,
-      "iFirst": 47586,
+      "iFirst": 48606,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -44487,9 +44956,9 @@
         }
       ],
       "shapeId": "2c3019ae875c",
-      "vFirst": 28596,
+      "vFirst": 29100,
       "vCount": 352,
-      "iFirst": 47718,
+      "iFirst": 48738,
       "iCount": 852,
       "bbox": {
         "min": [
@@ -44571,9 +45040,9 @@
         }
       ],
       "shapeId": "a01f4de997b4",
-      "vFirst": 28948,
+      "vFirst": 29452,
       "vCount": 136,
-      "iFirst": 48570,
+      "iFirst": 49590,
       "iCount": 384,
       "bbox": {
         "min": [
@@ -44655,9 +45124,9 @@
         }
       ],
       "shapeId": "1d1ddef3922d",
-      "vFirst": 29084,
+      "vFirst": 29588,
       "vCount": 136,
-      "iFirst": 48954,
+      "iFirst": 49974,
       "iCount": 384,
       "bbox": {
         "min": [
@@ -44738,9 +45207,9 @@
         }
       ],
       "shapeId": "ab7b598e0fa8",
-      "vFirst": 29220,
+      "vFirst": 29724,
       "vCount": 50,
-      "iFirst": 49338,
+      "iFirst": 50358,
       "iCount": 78,
       "bbox": {
         "min": [
@@ -44784,9 +45253,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "ad214d77342f",
-      "vFirst": 29270,
+      "vFirst": 29774,
       "vCount": 220,
-      "iFirst": 49416,
+      "iFirst": 50436,
       "iCount": 384,
       "bbox": {
         "min": [
@@ -44868,9 +45337,9 @@
         }
       ],
       "shapeId": "f182738d2af7",
-      "vFirst": 29490,
+      "vFirst": 29994,
       "vCount": 220,
-      "iFirst": 49800,
+      "iFirst": 50820,
       "iCount": 384,
       "bbox": {
         "min": [
@@ -44949,9 +45418,9 @@
         }
       ],
       "shapeId": "f4de1d0af8f7",
-      "vFirst": 29710,
+      "vFirst": 30214,
       "vCount": 184,
-      "iFirst": 50184,
+      "iFirst": 51204,
       "iCount": 468,
       "bbox": {
         "min": [
@@ -45032,9 +45501,9 @@
         }
       ],
       "shapeId": "133ab2ff8f2b",
-      "vFirst": 29894,
+      "vFirst": 30398,
       "vCount": 160,
-      "iFirst": 50652,
+      "iFirst": 51672,
       "iCount": 474,
       "bbox": {
         "min": [
@@ -45115,9 +45584,9 @@
         }
       ],
       "shapeId": "1b395fe37b81",
-      "vFirst": 30054,
+      "vFirst": 30558,
       "vCount": 168,
-      "iFirst": 51126,
+      "iFirst": 52146,
       "iCount": 480,
       "bbox": {
         "min": [
@@ -45196,9 +45665,9 @@
         }
       ],
       "shapeId": "37b64bcea25f",
-      "vFirst": 30222,
+      "vFirst": 30726,
       "vCount": 40,
-      "iFirst": 51606,
+      "iFirst": 52626,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -45242,9 +45711,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "92f6fd0efed9",
-      "vFirst": 30262,
+      "vFirst": 30766,
       "vCount": 80,
-      "iFirst": 51666,
+      "iFirst": 52686,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -45326,9 +45795,9 @@
         }
       ],
       "shapeId": "56735d98b168",
-      "vFirst": 30342,
+      "vFirst": 30846,
       "vCount": 80,
-      "iFirst": 51798,
+      "iFirst": 52818,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -45410,9 +45879,9 @@
         }
       ],
       "shapeId": "49789db497a7",
-      "vFirst": 30422,
+      "vFirst": 30926,
       "vCount": 80,
-      "iFirst": 51930,
+      "iFirst": 52950,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -45494,9 +45963,9 @@
         }
       ],
       "shapeId": "60e97aae9f36",
-      "vFirst": 30502,
+      "vFirst": 31006,
       "vCount": 80,
-      "iFirst": 52062,
+      "iFirst": 53082,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -45578,9 +46047,9 @@
         }
       ],
       "shapeId": "b0fd3907154d",
-      "vFirst": 30582,
+      "vFirst": 31086,
       "vCount": 80,
-      "iFirst": 52194,
+      "iFirst": 53214,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -45659,9 +46128,9 @@
         }
       ],
       "shapeId": "9e38447f8981",
-      "vFirst": 30662,
+      "vFirst": 31166,
       "vCount": 80,
-      "iFirst": 52326,
+      "iFirst": 53346,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -45740,9 +46209,9 @@
         }
       ],
       "shapeId": "56dff9454dc2",
-      "vFirst": 30742,
+      "vFirst": 31246,
       "vCount": 80,
-      "iFirst": 52458,
+      "iFirst": 53478,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -45821,9 +46290,9 @@
         }
       ],
       "shapeId": "0b26ac21f87f",
-      "vFirst": 30822,
+      "vFirst": 31326,
       "vCount": 80,
-      "iFirst": 52590,
+      "iFirst": 53610,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -45902,9 +46371,9 @@
         }
       ],
       "shapeId": "b10d639102f3",
-      "vFirst": 30902,
+      "vFirst": 31406,
       "vCount": 80,
-      "iFirst": 52722,
+      "iFirst": 53742,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -45986,9 +46455,9 @@
         }
       ],
       "shapeId": "e7494b3909c7",
-      "vFirst": 30982,
+      "vFirst": 31486,
       "vCount": 80,
-      "iFirst": 52854,
+      "iFirst": 53874,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -46070,9 +46539,9 @@
         }
       ],
       "shapeId": "2470fc9528d0",
-      "vFirst": 31062,
+      "vFirst": 31566,
       "vCount": 80,
-      "iFirst": 52986,
+      "iFirst": 54006,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -46154,9 +46623,9 @@
         }
       ],
       "shapeId": "a2ebc1a28e38",
-      "vFirst": 31142,
+      "vFirst": 31646,
       "vCount": 80,
-      "iFirst": 53118,
+      "iFirst": 54138,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -46238,9 +46707,9 @@
         }
       ],
       "shapeId": "f215a017246c",
-      "vFirst": 31222,
+      "vFirst": 31726,
       "vCount": 197,
-      "iFirst": 53250,
+      "iFirst": 54270,
       "iCount": 210,
       "bbox": {
         "min": [
@@ -46322,9 +46791,9 @@
         }
       ],
       "shapeId": "e03bc4c9c0ef",
-      "vFirst": 31419,
+      "vFirst": 31923,
       "vCount": 197,
-      "iFirst": 53460,
+      "iFirst": 54480,
       "iCount": 210,
       "bbox": {
         "min": [
@@ -46406,9 +46875,9 @@
         }
       ],
       "shapeId": "9e184f14792a",
-      "vFirst": 31616,
+      "vFirst": 32120,
       "vCount": 197,
-      "iFirst": 53670,
+      "iFirst": 54690,
       "iCount": 210,
       "bbox": {
         "min": [
@@ -46490,9 +46959,9 @@
         }
       ],
       "shapeId": "4c501e4dba82",
-      "vFirst": 31813,
+      "vFirst": 32317,
       "vCount": 197,
-      "iFirst": 53880,
+      "iFirst": 54900,
       "iCount": 210,
       "bbox": {
         "min": [
@@ -46574,9 +47043,9 @@
         }
       ],
       "shapeId": "84812524cdbe",
-      "vFirst": 32010,
+      "vFirst": 32514,
       "vCount": 197,
-      "iFirst": 54090,
+      "iFirst": 55110,
       "iCount": 210,
       "bbox": {
         "min": [
@@ -46658,9 +47127,9 @@
         }
       ],
       "shapeId": "237c7e4f7230",
-      "vFirst": 32207,
+      "vFirst": 32711,
       "vCount": 197,
-      "iFirst": 54300,
+      "iFirst": 55320,
       "iCount": 210,
       "bbox": {
         "min": [
@@ -46741,9 +47210,9 @@
         }
       ],
       "shapeId": "4c6c8b5d58f0",
-      "vFirst": 32404,
+      "vFirst": 32908,
       "vCount": 80,
-      "iFirst": 54510,
+      "iFirst": 55530,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -46822,9 +47291,9 @@
         }
       ],
       "shapeId": "2e34dbbeabfd",
-      "vFirst": 32484,
+      "vFirst": 32988,
       "vCount": 116,
-      "iFirst": 54642,
+      "iFirst": 55662,
       "iCount": 288,
       "bbox": {
         "min": [

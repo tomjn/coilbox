@@ -33,6 +33,7 @@ import { isMutatorArchive } from "../lib/generatedGames";
 import type { BattleConfig } from "../play/bindings";
 import type { CompatTarget } from "../play/compatTarget";
 import { missingLaunchDependency } from "../play/launchContent";
+import { mapMetalAtLaunch } from "../play/mapMetal";
 import { applyRestrictions, toBattleConfig } from "../play/participants";
 import {
   scenarioGameMissionFile,
@@ -343,6 +344,11 @@ export interface ScenarioLaunchInput {
   reader: ScenarioReader;
   /** The content root the engine is run against. */
   dataDir: string;
+  /**
+   * The engine the scenario is played on. With it, a map with rooms plays with
+   * its own metal spots in a game that would scatter them (issue #7528).
+   */
+  enginePath?: string;
   /** The installed games, from the current content scan. */
   games: GameItem[];
   /**
@@ -667,6 +673,7 @@ export async function launchScenario(
     scenario,
     reader,
     dataDir,
+    enginePath,
     games,
     rescan,
     launch,
@@ -802,10 +809,19 @@ export async function launchScenario(
   // is not `scenario.restrictions`, which is the runtime's build and command
   // rules.
   const captured = scenario.setup.restrictions;
+  const { mapName, modOptionValues } = scenario.setup;
+  const chosen = enginePath
+    ? await mapMetalAtLaunch(modOptionValues, {
+        enginePath,
+        dataDir,
+        gameArchive: game.primaryArchive.name,
+        mapName,
+      })
+    : modOptionValues;
   const config = applyRestrictions(
     toBattleConfig({
       participants: scenario.setup.participants,
-      mapName: scenario.setup.mapName,
+      mapName,
       gameType,
       compatBase: compat?.baseName,
       startPosType: scenario.setup.startPosType,
@@ -816,7 +832,7 @@ export async function launchScenario(
         ...(disabledUnits ?? []),
       ],
       modOptions: {
-        ...scenario.setup.modOptionValues,
+        ...chosen,
         [MISSION_MODOPTION]: folder,
         ...(difficulty ? { [DIFFICULTY_MODOPTION]: difficulty } : {}),
         ...campaignModOptions(campaignVars),

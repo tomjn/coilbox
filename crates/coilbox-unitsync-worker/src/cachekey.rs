@@ -91,8 +91,10 @@ use std::path::{Path, PathBuf};
 /// cached under v29 holds no build lists or models for a game like Voidborn
 /// that writes them in camel case. v31: the definitions are read with the mod
 /// options that unlock every faction in the side data on (#5597), and a blob
-/// cached under v30 has no Legion units for Beyond All Reason.
-pub const INFO_CACHE_VERSION: u32 = 31;
+/// cached under v30 has no Legion units for Beyond All Reason. v32: the map info
+/// now says whether the map has rooms and metal (#7528), and a blob cached under
+/// v31 reads as a map without rooms.
+pub const INFO_CACHE_VERSION: u32 = 32;
 
 /// Salts the unit model cache's keys and file names. Bump when the way a model
 /// is flattened or a texture is transcoded changes, so every entry is read again.
@@ -515,9 +517,9 @@ mod tests {
     fn a_game_s_keys_are_the_ones_the_worker_wrote_before() {
         // The info and dataset moved on purpose, to `game-2` and `unitdataset-2`,
         // and the models to version 6.
-        assert_eq!(game_key(&game()), "638bbcfc845325d3");
-        assert_eq!(dataset_key(&game()), "053e167787a1fb6b");
-        assert_eq!(archive_hash_key(&game()), "6ce244a4d2c6ad71");
+        assert_eq!(game_key(&game()), "ed7f179ad7ea4c6f");
+        assert_eq!(dataset_key(&game()), "86cf0755c16a887c");
+        assert_eq!(archive_hash_key(&game()), "8ab2d4375215d94e");
         assert_eq!(model_key(&game()), "258d332e77b5f9b0");
         assert_eq!(buildpic_key(&game()), "d79fec1abd8cf793");
         assert_eq!(faction_logo_key(&game()), "3424bfae2fdee0a1");
@@ -537,11 +539,11 @@ mod tests {
         let map = map();
         assert_eq!(
             map_info_key(Some(&map), MAP_NAME, Some(MAP_FILE)).as_deref(),
-            Some("3a93a11a73d2bfdd")
+            Some("37905c8903201289")
         );
         assert_eq!(
             map_meta_key(Some(&map), MAP_NAME, Some(MAP_FILE)).as_deref(),
-            Some("e42120d3afe3bd3f")
+            Some("80e63fd3750e1eb2")
         );
         assert_eq!(
             thumb_key(Some(&map), MAP_NAME, Some(MAP_FILE)).as_deref(),
@@ -553,11 +555,11 @@ mod tests {
     fn a_map_with_no_archive_path_keys_on_its_name_and_file() {
         assert_eq!(
             map_info_key(None, MAP_NAME, Some(MAP_FILE)).as_deref(),
-            Some("nf1fd20623887a462")
+            Some("n12cbf01c31c71943")
         );
         assert_eq!(
             map_meta_key(None, MAP_NAME, Some(MAP_FILE)).as_deref(),
-            Some("n17b777a9f88d8741")
+            Some("n89fb40c285e39237")
         );
         assert_eq!(
             thumb_key(None, MAP_NAME, Some(MAP_FILE)).as_deref(),
@@ -639,8 +641,8 @@ mod tests {
             13,
             1_700_000_000,
         );
-        assert_eq!(skirmish_key(&engine, Some(&game())), "acd861cc06600ece6");
-        assert_eq!(skirmish_key(&engine, None), "a3d578ff81df008aa");
+        assert_eq!(skirmish_key(&engine, Some(&game())), "ac5969a5a89954b4a");
+        assert_eq!(skirmish_key(&engine, None), "a74ba56fd8d3499e2");
     }
 
     #[test]

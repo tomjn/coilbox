@@ -54,6 +54,7 @@ mod mapcatalog;
 mod mapfeatures;
 mod mapfile;
 mod mapmeta;
+mod maprooms;
 mod maptexture;
 mod metalfield;
 mod metalmap;
@@ -2191,9 +2192,13 @@ fn map_info(lib: &str, map_name: &str, cache_dir: Option<&Path>) -> model::MapIn
     if us.init(false, 0) == 0 {
         errors.push("unitsync Init returned 0 (failure)".into());
     }
+    let mut warnings = drain_attributed(&us);
+    let file = map_archive_on_disk(&us, map_name);
+    // The search asks about every archive, so what it raised is not this map's.
+    let _ = us.drain_errors();
 
     // Cheap file-identity cache: a hit returns before the expensive checksum hash.
-    let key = infocache::map_key(&us, map_name);
+    let key = infocache::map_file_key(&us, map_name, file.as_deref());
     let cache = cache_dir.zip(key.as_deref());
     if let Some((dir, key)) = cache {
         if let Some(hit) = infocache::read::<model::MapInfoOutput>(dir, key) {
@@ -2208,17 +2213,26 @@ fn map_info(lib: &str, map_name: &str, cache_dir: Option<&Path>) -> model::MapIn
         .map_checksum_from_name(map_name)
         .filter(|&c| c != 0)
         .map(|c| format!("{c:08x}"));
-    let warnings = drain_attributed(&us);
+    warnings.extend(drain_attributed(&us));
+    let has_rooms = file
+        .as_deref()
+        .is_some_and(|file| maprooms::has_rooms(&us, file));
+    let has_metal = file
+        .as_deref()
+        .filter(|_| has_rooms)
+        .and_then(|file| maprooms::has_metal(&us, map_name, file));
     us.uninit();
     let out = model::MapInfoOutput {
         options,
         checksum,
+        has_rooms,
+        has_metal,
         warnings,
         errors,
     };
     // Only cache a syncable result; leave a failed hash uncached so a retry re-runs.
     if let Some((dir, key)) = cache {
-        if out.checksum.is_some() {
+        if out.checksum.is_some() && (!has_rooms || has_metal.is_some()) {
             infocache::write(dir, key, &out);
         }
     }
@@ -2389,6 +2403,16 @@ fn map_archive_files(us: &Unitsync) -> HashMap<String, PathBuf> {
         }
     }
     found
+}
+
+/// The archive of one map as [`collect_maps`] gives it, without opening any: the
+/// path its name resolves to, or else the file that unitsync lists by that name.
+fn map_archive_on_disk(us: &Unitsync, map_name: &str) -> Option<PathBuf> {
+    let name = us.map_archives(map_name).into_iter().next()?;
+    match us.archive_path(&name) {
+        Some(dir) => Some(Path::new(&dir).join(&name)),
+        None => map_archive_files(us).remove(&name),
+    }
 }
 
 fn collect_maps(us: &Unitsync) -> Vec<MapItem> {

@@ -313,6 +313,7 @@ export function ScenarioTestDrawer({
         origin,
         reader,
         dataDir: target.dataDir,
+        enginePath: target.enginePath,
         games: scan.data?.games ?? [],
         map: mapExtent,
         units: gameUnits.units,

@@ -16192,6 +16192,12 @@ msgstr "Κάτω από το μηδέν το αεροσκάφος προσγει
 msgid "bench"
 msgstr "bench"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "bench"
+msgstr "πάγκος"
+
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Bench"
@@ -16826,6 +16832,12 @@ msgstr "Μετάδοση"
 msgid "Broadcast (dialog)"
 msgstr "Μετάδοση (παράθυρο)"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "broken"
+msgstr "σπασμένη"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgctxt "a door"
@@ -17419,6 +17431,12 @@ msgstr "Διασπορά ριπής"
 msgid "Busy week"
 msgstr "Γεμάτη εβδομάδα"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "buttress"
+msgstr "αντηρίδα"
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "By"
@@ -17485,6 +17503,12 @@ msgstr "Κατά μέγεθος"
 #, fuzzy
 msgid "By unit"
 msgstr "Ανά μονάδα"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Cable trunk"
+msgstr "Κανάλι καλωδίων"
 
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
@@ -19069,6 +19093,12 @@ msgstr "Διεκδίκηση της σελίδας παίκτη μου στο hu
 #, fuzzy
 msgid "Claimed. This is your hub page."
 msgstr "Η σελίδα διεκδικήθηκε. Αυτή είναι η σελίδα σας στο hub."
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Clamp"
+msgstr "Σφιγκτήρας"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
@@ -21318,6 +21348,18 @@ msgstr "Η Κατάκτηση κερδήθηκε"
 msgid "Conquests won"
 msgstr "Κατακτήσεις που κερδήθηκαν"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "console"
+msgstr "κονσόλα"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Console"
+msgstr "Κονσόλα"
+
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
 msgid "Contact and network"
@@ -21332,6 +21374,12 @@ msgstr "Επαφή! Επιδρομείς έρχονται από το βόρει
 #, fuzzy
 msgid "Contacting {fetching} and checking what it sends back."
 msgstr "Επικοινωνία με {fetching} και έλεγχος του τι επιστρέφει."
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "containment vessel"
+msgstr "δοχείο περιορισμού"
 
 #: src/multiplayer/battle/battleOptions.ts
 #, fuzzy
@@ -21530,6 +21578,12 @@ msgstr "Μετατρέπει τη γεωμετρία και τα πλακίδι�
 #, fuzzy
 msgid "Cooldown is a number of seconds"
 msgstr "Η αναμονή επανάληψης είναι αριθμός δευτερολέπτων"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Cooling fins"
+msgstr "Πτερύγια ψύξης"
 
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #, fuzzy
@@ -22637,6 +22691,12 @@ msgstr "Καλύπτει τον χάρτη με αυτό το πλακίδιο, 
 msgid "Cover the whole map"
 msgstr "Κάλυψη ολόκληρου του χάρτη"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Crane gantry"
+msgstr "Γερανογέφυρα"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crash drag"
@@ -22646,6 +22706,12 @@ msgstr "Αντίσταση πτώσης"
 #, fuzzy
 msgid "Crash effects"
 msgstr "Εφέ πτώσης"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Crate stack"
+msgstr "Στοίβα κιβωτίων"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -22672,6 +22738,12 @@ msgstr "Μπόνους ισχύος κρατήρα"
 #, fuzzy
 msgid "Crater strength multiplier"
 msgstr "Πολλαπλασιαστής ισχύος κρατήρα"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "crates"
+msgstr "κιβώτια"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
@@ -22916,6 +22988,12 @@ msgstr "Αντοχή σε σύνθλιψη"
 #, fuzzy
 msgid "crystal"
 msgstr "κρύσταλλο"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "crystal core"
+msgstr "κρυστάλλινος πυρήνας"
 
 #: src/skins/readSkin.ts
 #, fuzzy
@@ -23304,11 +23382,41 @@ msgctxt "a floor"
 msgid "Deck {number}"
 msgstr "Εξέδρα {number}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck corner post"
+msgstr "Γωνιακός στύλος πλατφόρμας"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck corner tower"
+msgstr "Γωνιακός πύργος πλατφόρμας"
+
 #: src/mapconv/pages/components/RoomBayPart.tsx
 #, fuzzy
 msgctxt "a bay"
 msgid "Deck edge"
 msgstr "Άκρη εξέδρας"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck edge"
+msgstr "Άκρη πλατφόρμας"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck edge corner"
+msgstr "Γωνία άκρης πλατφόρμας"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck edge post"
+msgstr "Στύλος άκρης πλατφόρμας"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -24604,6 +24712,12 @@ msgstr "Να μην γραφτούν"
 msgid "Dock and repair"
 msgstr "Πρόσδεση και επισκευή"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Docking arm"
+msgstr "Βραχίονας πρόσδεσης"
+
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #, fuzzy
 msgid "Does it build?"
@@ -24688,6 +24802,18 @@ msgstr "Πόρτα"
 msgctxt "a tool"
 msgid "Door"
 msgstr "Πόρτα"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Door"
+msgstr "Πόρτα"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Door filler"
+msgstr "Συμπλήρωμα πόρτας"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
@@ -26010,6 +26136,12 @@ msgstr "Τομείς email"
 msgid "Emerald"
 msgstr "Σμαραγδί"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Emergency lamp"
+msgstr "Φως έκτακτης ανάγκης"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Emits a wake and moves no piece."
@@ -26077,6 +26209,12 @@ msgstr "Ενεργοποιήστε το UPnP ή το NAT-PMP στον δρομο
 #, fuzzy
 msgid "Enable UPnP or NAT-PMP in your router, or forward <0/> to <1>{lan}</1>."
 msgstr "Ενεργοποιήστε το UPnP ή το NAT-PMP στον δρομολογητή σας ή προωθήστε τη <0/> στο <1>{lan}</1>."
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "end"
+msgstr "τέλος"
 
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #, fuzzy
@@ -26160,6 +26298,12 @@ msgstr "ενέργεια"
 #, fuzzy
 msgid "Energy"
 msgstr "Ενέργεια"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "energy barrier"
+msgstr "ενεργειακό φράγμα"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/UnitStatsTable.tsx
@@ -27487,6 +27631,18 @@ msgstr "Απέτυχε. Ανοίξτε την επανάληψη για να δ�
 msgid "Failing"
 msgstr "Σε αποτυχία"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Fallen girder"
+msgstr "Πεσμένη δοκός"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Fallen plates"
+msgstr "Πεσμένες πλάκες"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Falls back to the collision volume's offset."
@@ -28365,6 +28521,36 @@ msgstr "Επιπλέει"
 msgid "Floats on water"
 msgstr "Επιπλέει στο νερό"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Flood lamp"
+msgstr "Προβολέας"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor emblem"
+msgstr "Έμβλημα δαπέδου"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor grating"
+msgstr "Μεταλλικό πλέγμα δαπέδου"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor grille"
+msgstr "Σχάρα δαπέδου"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor hatch"
+msgstr "Καταπακτή δαπέδου"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "Floor height"
@@ -28374,6 +28560,12 @@ msgstr "Ύψος δαπέδου"
 #, fuzzy
 msgid "Floor or wall"
 msgstr "Δάπεδο ή τοίχος"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor rings"
+msgstr "Δακτύλιοι δαπέδου"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
@@ -29242,6 +29434,12 @@ msgstr "Όνομα συνάρτησης"
 #, fuzzy
 msgid "Function to call"
 msgstr "Συνάρτηση για κλήση"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "put props in a room"
+msgid "Furnish"
+msgstr "Επίπλωση"
 
 #: src/content/pages/components/CompatMode.tsx
 #, fuzzy
@@ -30317,6 +30515,12 @@ msgstr "όπλο, βαρύ"
 #, fuzzy
 msgid "Half"
 msgstr "Μισό"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "half bay"
+msgstr "μισό τμήμα"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
 #: src/mapconv/symmetryText.ts
@@ -31769,6 +31973,12 @@ msgctxt "a bay"
 msgid "Hull"
 msgstr "Εξωτερικός τοίχος"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull fin"
+msgstr "Πτερύγιο σκάφους"
+
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
 msgid "Hull height"
@@ -31784,10 +31994,46 @@ msgstr "Το σκάφος γέρνει στις στροφές"
 msgid "Hull length"
 msgstr "Μήκος σκάφους"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull plate"
+msgstr "Πλάκα σκάφους"
+
 #: src/runlite/pages/components/RunEndScreen.tsx
 #, fuzzy
 msgid "Hull remaining"
 msgstr "Σκάφος που απέμεινε"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side"
+msgstr "Πλευρά σκάφους"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side corner"
+msgstr "Γωνία πλευράς σκάφους"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side end at a deck"
+msgstr "Τέλος πλευράς σκάφους σε πλατφόρμα"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side post"
+msgstr "Στύλος πλευράς σκάφους"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side start at a deck"
+msgstr "Αρχή πλευράς σκάφους σε πλατφόρμα"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -32899,6 +33145,12 @@ msgstr "προσκλήθηκε"
 #, fuzzy
 msgid "Invulnerable"
 msgstr "Άτρωτο"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "inward"
+msgstr "προς τα μέσα"
 
 #: src/multiplayer/admin/BansSection.tsx
 #: src/multiplayer/admin/ChannelsSection.tsx
@@ -34132,6 +34384,24 @@ msgctxt "what a room is for"
 msgid "Lab"
 msgstr "Εργαστήριο"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "lamp"
+msgstr "λάμπα"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "lamp mast"
+msgstr "ιστός φωτισμού"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Lamp post"
+msgstr "Φανοστάτης"
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Lanczos"
@@ -34195,6 +34465,12 @@ msgstr "Πακέτα γλώσσας που φορτώθηκαν: {loadedList}"
 msgid "Lap ends"
 msgstr "Τέλος κύκλου"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "large"
+msgstr "μεγάλο"
+
 #: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
@@ -34205,6 +34481,18 @@ msgstr "Μεγάλο"
 #, fuzzy
 msgid "Large beam laser texturing"
 msgstr "Υφή μεγάλου beam laser"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Large medallion"
+msgstr "Μεγάλο μετάλλιο"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Large specimen tank"
+msgstr "Μεγάλη δεξαμενή δειγμάτων"
 
 #: src/content/libraryMaps.ts
 #: src/content/pages/ReplaysPage.tsx
@@ -34487,6 +34775,12 @@ msgstr "Κλίση σε πλήρη ισχύ"
 msgid "Lean per shot"
 msgstr "Κλίση ανά βολή"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Leaning glass panel"
+msgstr "Γερτό γυάλινο πάνελ"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Leans away from each shot, which no fixed pose can hold."
@@ -34695,6 +34989,12 @@ msgstr "Αφήνει ίχνη"
 #, fuzzy
 msgid "left"
 msgstr "αριστερά"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "left"
+msgstr "αριστερό"
 
 #: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
@@ -35063,6 +35363,12 @@ msgstr "Μεταφορά."
 #, fuzzy
 msgid "Lifts the fog over a zone for a team, for a set time or the rest of the mission."
 msgstr "Σηκώνει την ομίχλη πάνω από μια ζώνη για μια ομάδα, για ορισμένο χρόνο ή για το υπόλοιπο της αποστολής."
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "light"
+msgstr "φως"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -35569,6 +35875,12 @@ msgstr "Κλειδωμένο. Κερδίστε μια Κατάκτηση στο 
 msgid "Locked. Win a conquest."
 msgstr "Κλειδωμένο. Κερδίστε μια Κατάκτηση."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "locker"
+msgstr "ντουλάπι"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
 msgid "Locks every loadout that holds it"
@@ -36017,6 +36329,12 @@ msgstr "Script μονάδας σε Lua"
 msgid "lualibs/cob_vars.lua was already there and has been left alone."
 msgstr "Το lualibs/cob_vars.lua υπήρχε ήδη και έμεινε ανέγγιχτο."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "machine"
+msgstr "μηχάνημα"
+
 #: src/content/achievements.ts
 #, fuzzy
 msgid "Machine breaker"
@@ -36037,6 +36355,12 @@ msgstr "Φτιαγμένο με το coilbox"
 #, fuzzy
 msgid "Made with coilbox {0}"
 msgstr "Φτιαγμένο με το coilbox {0}"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Main engine"
+msgstr "Κύριος κινητήρας"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -37032,6 +37356,12 @@ msgstr "Διάμεσος"
 msgid "median {median}"
 msgstr "διάμεσος {median}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "medium"
+msgstr "μεσαίο"
+
 #: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
@@ -37204,6 +37534,12 @@ msgstr "Κόστος μετάλλου ανά βολή"
 msgid "Metal excess"
 msgstr "Πλεόνασμα μετάλλου"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Metal feed trunk"
+msgstr "Αγωγός μετάλλου"
+
 #: src/content/pages/components/AdvantageChart.tsx
 #, fuzzy
 msgid "Metal income"
@@ -37273,6 +37609,12 @@ msgstr "Μέταλλο που ελήφθη"
 #, fuzzy
 msgid "Metal sent"
 msgstr "Μέταλλο που στάλθηκε"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Metal spot"
+msgstr "Σημείο μετάλλου"
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
@@ -41792,6 +42134,12 @@ msgstr "Κανένα."
 msgid "None. Channels you join are added here; add one to auto-join it on connect."
 msgstr "Κανένα. Τα κανάλια στα οποία μπαίνετε προστίθενται εδώ. Προσθέστε ένα για να μπαίνετε αυτόματα σε αυτό κατά τη σύνδεση."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "normal"
+msgstr "κανονικό"
+
 #: src/play/scenarioDifficulty.ts
 #: src/scenario/pages/components/DifficultyRangeFields.tsx
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
@@ -43067,6 +43415,18 @@ msgstr "Στόχοι"
 msgid "Objects"
 msgstr "Αντικείμενα"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Observatory dome"
+msgstr "Θόλος παρατήρησης"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Octagon medallion"
+msgstr "Οκταγωνικό μετάλλιο"
+
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
 msgid "of {campaignsStarted} started"
@@ -43490,6 +43850,12 @@ msgstr "Μία γκρίζα υφή που αναμειγνύεται σε όλο
 msgid "One height"
 msgstr "Ένα ύψος"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "one light"
+msgstr "ένα φως"
+
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
 #, fuzzy
 msgid "One line for a single payload, or several for a whole set of slots."
@@ -43730,6 +44096,12 @@ msgstr "Οπάλιο"
 #, fuzzy
 msgid "Opcodes"
 msgstr "Opcodes"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "open"
+msgstr "ανοιχτή"
 
 #: src/content/pages/components/EngineRow.tsx
 #: src/content/pages/components/FolderRow.tsx
@@ -44685,6 +45057,36 @@ msgctxt "a bay"
 msgid "Outer armour"
 msgstr "Εξωτερική θωράκιση"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour"
+msgstr "Εξωτερική θωράκιση"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour corner"
+msgstr "Γωνία εξωτερικής θωράκισης"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour end at a deck"
+msgstr "Τέλος εξωτερικής θωράκισης σε πλατφόρμα"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour post"
+msgstr "Στύλος εξωτερικής θωράκισης"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour start at a deck"
+msgstr "Αρχή εξωτερικής θωράκισης σε πλατφόρμα"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -44713,6 +45115,12 @@ msgstr "όνομα εξόδου"
 #, fuzzy
 msgid "Output name"
 msgstr "Όνομα εξόδου"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "outward"
+msgstr "προς τα έξω"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -45451,6 +45859,12 @@ msgstr "Ανά όγκο"
 msgid "Performance mode"
 msgstr "Λειτουργία επιδόσεων"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Perimeter pylon"
+msgstr "Πυλώνας περιμέτρου"
+
 #. placeholder {0}: option.perk.label
 #: src/runlite/progress.ts
 #, fuzzy
@@ -45845,6 +46259,18 @@ msgstr "Καρφιτσωμένο"
 msgid "Pinned to {pinned}"
 msgstr "Καρφιτσωμένο στο {pinned}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "pipes"
+msgstr "σωλήνες"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Pipes beside a bridge"
+msgstr "Σωλήνες δίπλα σε γέφυρα"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Pitch speed"
@@ -45972,6 +46398,12 @@ msgstr "Τοποθετεί την επεξεργασμένη μονάδα {unitL
 msgid "Placing this copies it into the scenario, so what you share carries the layout rather than pointing at your library. It arrives with nothing a trigger can address and nothing queued."
 msgstr "Η τοποθέτηση την αντιγράφει στο σενάριο, ώστε ό,τι κοινοποιείτε να περιέχει τη διάταξη αντί να παραπέμπει στη βιβλιοθήκη σας. Φτάνει χωρίς τίποτα που να μπορεί να στοχεύσει ένα έναυσμα και χωρίς τίποτα σε ουρά."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "plain"
+msgstr "απλό"
+
 #: src/content/keyboardLayout.ts
 #: src/lego/environment.ts
 #, fuzzy
@@ -46014,6 +46446,12 @@ msgstr "Φύτεμα του δάσους…"
 #, fuzzy
 msgid "Plants"
 msgstr "Φυτά"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "plate"
+msgstr "πλάκα"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -46547,6 +46985,12 @@ msgstr "Στρέφει τον βραχίονα κατασκευής σε ό,τι
 #, fuzzy
 msgid "Pond"
 msgstr "Λιμνούλα"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "poor"
+msgstr "φτωχό"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -47115,6 +47559,12 @@ msgstr "Διαφάνεια βλήματος"
 msgid "Projectiles per shot"
 msgstr "Βλήματα ανά βολή"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Projection table"
+msgstr "Τραπέζι προβολής"
+
 #: src/mapconv/index.ts
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
@@ -47558,6 +48008,12 @@ msgstr "Ακτίνα Z"
 msgid "Radius Z must be above 0."
 msgstr "Η ακτίνα Z πρέπει να είναι μεγαλύτερη από 0."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "rail"
+msgstr "κάγκελο"
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "Rainbow"
@@ -47807,6 +48263,12 @@ msgstr "Ρυθμός"
 #, fuzzy
 msgid "Rating"
 msgstr "Βαθμολογία"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Raw metal"
+msgstr "Ακατέργαστο μέταλλο"
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -48755,6 +49217,12 @@ msgstr "κόκκινος γίγαντας"
 #, fuzzy
 msgid "Red giant"
 msgstr "Κόκκινος γίγαντας"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "red light"
+msgstr "κόκκινο φως"
 
 #: src/mapconv/worlds.ts
 #, fuzzy
@@ -50709,11 +51177,23 @@ msgstr "Επανεγγραφή…"
 msgid "RGB colour, with the team-colour mask packed into its alpha. This is <0>{colourName}</0>, what the unit is painted with."
 msgstr "Χρώμα RGB, με τη μάσκα χρώματος ομάδας στο κανάλι alpha. Αυτό είναι το <0>{colourName}</0>, με το οποίο βάφεται η μονάδα."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "rib"
+msgstr "νεύρωση"
+
 #: src/mapconv/materialText.ts
 #, fuzzy
 msgctxt "ground texture"
 msgid "Ribbed metal"
 msgstr "Ραβδωτό μέταλλο"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "rich"
+msgstr "πλούσιο"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -50730,6 +51210,12 @@ msgstr "Κορυφογραμμή"
 #, fuzzy
 msgid "right"
 msgstr "δεξιά"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "right"
+msgstr "δεξί"
 
 #: src/lego/pivot.ts
 #, fuzzy
@@ -50753,6 +51239,12 @@ msgstr "Δακτύλιος"
 msgctxt "alert a player"
 msgid "Ring"
 msgstr "Κουδούνισμα"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "ring of glass"
+msgstr "δακτύλιος από γυαλί"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
@@ -50888,6 +51380,36 @@ msgstr "ταχύτητα κύλισης ανά elmo ανά καρέ ταχύτη
 msgid "Rolling resistance"
 msgstr "Αντίσταση κύλισης"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof antenna"
+msgstr "Κεραία οροφής"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof duct"
+msgstr "Αεραγωγός οροφής"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof fan"
+msgstr "Ανεμιστήρας οροφής"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof hatch"
+msgstr "Καταπακτή οροφής"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof pipes"
+msgstr "Σωλήνες οροφής"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgctxt "a tool"
@@ -51020,6 +51542,18 @@ msgstr "Περίπου το ίδιο με μηδενική περιοχή επί
 msgctxt "shape of a brush"
 msgid "Round"
 msgstr "Στρογγυλό"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Round medallion"
+msgstr "Στρογγυλό μετάλλιο"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Round pad"
+msgstr "Στρογγυλή βάση"
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #, fuzzy
@@ -52120,6 +52654,12 @@ msgstr "Ανιχνευτής"
 #, fuzzy
 msgid "Scouting"
 msgstr "Ανίχνευση"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "screen"
+msgstr "οθόνη"
 
 #: src/content/pages/components/BrandingScreenshots.tsx
 #, fuzzy
@@ -53323,6 +53863,12 @@ msgstr "Μήνυμα διακομιστή"
 msgid "Server message from {serverName}"
 msgstr "Μήνυμα διακομιστή από {serverName}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Server rack"
+msgstr "Ικρίωμα διακομιστών"
+
 #: src/multiplayer/battles/HostBattleForm.tsx
 #, fuzzy
 msgid "Server relay"
@@ -53475,6 +54021,12 @@ msgstr "Ορισμός ελάχιστης έκδοσης μηχανής…"
 #, fuzzy
 msgid "Set name"
 msgstr "Όνομα συνόλου"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Set piece"
+msgstr "Κεντρικό κομμάτι"
 
 #: src/content/pages/components/EngineRow.tsx
 #, fuzzy
@@ -53840,6 +54392,12 @@ msgstr "Μοιράζεται ομάδα με {sharedName} — οι ρυθμίσ�
 #, fuzzy
 msgid "Sharing"
 msgstr "Κοινοποίηση"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Shell rack"
+msgstr "Ράφι βλημάτων"
 
 #: src/workshop/weaponSlots.ts
 #, fuzzy
@@ -54591,6 +55149,12 @@ msgstr "Μέθοδος σμίκρυνσης"
 msgid "Shrubs"
 msgstr "Θάμνοι"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "shut"
+msgstr "κλειστή"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgctxt "a door"
@@ -54863,6 +55427,12 @@ msgstr "Η αποσύνδεση επηρεάζει μόνο αυτόν τον υ
 msgid "Signs in with your browser"
 msgstr "Σύνδεση μέσω του προγράμματος περιήγησης"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "silo hatch"
+msgstr "καταπακτή σιλό"
+
 #: src/lego/pages/components/GameFitSection.tsx
 #, fuzzy
 msgid "Similar units use {suggestions}."
@@ -55117,6 +55687,48 @@ msgstr "Ουρανός και φως"
 msgid "Sky colour"
 msgstr "Χρώμα ουρανού"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "slanted"
+msgstr "λοξή"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted deck edge"
+msgstr "Λοξή άκρη πλατφόρμας"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted hull side"
+msgstr "Λοξή πλευρά σκάφους"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted outer armour"
+msgstr "Λοξή εξωτερική θωράκιση"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "slanted to straight"
+msgstr "από λοξή σε ίσια"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted wall bay"
+msgstr "Λοξό τμήμα τοίχου"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted wall half bay"
+msgstr "Μισό λοξό τμήμα τοίχου"
+
 #: src/mapconv/worlds.ts
 #, fuzzy
 msgid "slate"
@@ -55248,6 +55860,12 @@ msgstr "Επιβραδύνει μια μονάδα όσο γλιστρά."
 #, fuzzy
 msgid "SM3 map, not supported since Spring 95.0"
 msgstr "Χάρτης SM3, δεν υποστηρίζεται από το Spring 95.0"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "small"
+msgstr "μικρό"
 
 #: src/conquest/unlocks.ts
 #: src/lego/generate.ts
@@ -55711,6 +56329,12 @@ msgstr "Ομιλητής"
 #, fuzzy
 msgid "Speaker of line {n}"
 msgstr "Ομιλητής της ατάκας {n}"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Specimen tanks"
+msgstr "Δεξαμενές δειγμάτων"
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/battleFilters.ts
@@ -56654,6 +57278,12 @@ msgstr "Εκκινήσεις, μεγαλύτερο κενό"
 msgid "Startup splash"
 msgstr "Οθόνη υποδοχής"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Stasis cell"
+msgstr "Θάλαμος στάσης"
+
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -57033,10 +57663,22 @@ msgstr "Μαζεύει το σύστημα προσγείωσης κατά τη�
 msgid "strafes past its target"
 msgstr "περνά δίπλα από τον στόχο του βάλλοντας"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "straight"
+msgstr "ίσια"
+
 #: src/lego/drive.ts
 #, fuzzy
 msgid "Straight ahead"
 msgstr "Ευθεία μπροστά"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "straight to slanted"
+msgstr "από ίσια σε λοξή"
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -57577,6 +58219,12 @@ msgstr "Άρμα"
 #, fuzzy
 msgid "Tank speed"
 msgstr "Ταχύτητα αρμάτων"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "tanks"
+msgstr "δεξαμενές"
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -65094,6 +65742,12 @@ msgstr "Επίπεδο απειλής"
 msgid "Three enemy factions"
 msgstr "Τρεις εχθρικές φατρίες"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "three lights"
+msgstr "τρία φώτα"
+
 #: src/lego/buildPicture.ts
 #, fuzzy
 msgid "Three-quarter, left"
@@ -65472,6 +66126,12 @@ msgstr "Κάτοψη, χωρίς προοπτική"
 #, fuzzy
 msgid "Topic text"
 msgstr "Κείμενο θέματος"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Toppled crates"
+msgstr "Πεσμένα κιβώτια"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -66234,6 +66894,12 @@ msgstr "Δύο εχθρικές φατρίες"
 #, fuzzy
 msgid "Two legs"
 msgstr "Δύο πόδια"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "two lights"
+msgstr "δύο φώτα"
 
 #: src/multiplayer/battles/zerokBattle.ts
 #, fuzzy
@@ -68055,10 +68721,40 @@ msgstr "Χάρτης βλάστησης"
 msgid "vehicle"
 msgstr "όχημα"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vehicle lift hatch"
+msgstr "Καταπακτή ανελκυστήρα οχημάτων"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "vent"
+msgstr "εξαερισμός"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vent"
+msgstr "Θερμική οπή"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vent clamp"
+msgstr "Σφιγκτήρας θερμικής οπής"
+
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
 msgid "Vent mark"
 msgstr "Σημάδι ατμίδας"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vent stack"
+msgstr "Καμινάδα"
 
 #: src/account/pages/SettingsSection.tsx
 #: src/multiplayer/VerificationCodeDialog.tsx
@@ -68517,6 +69213,36 @@ msgstr "Τοίχος"
 msgctxt "shape of the ground"
 msgid "Wall"
 msgstr "Τείχος"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall bay"
+msgstr "Τμήμα τοίχου"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall buttress"
+msgstr "Αντηρίδα τοίχου"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall corner"
+msgstr "Γωνία τοίχου"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall corner post"
+msgstr "Γωνιακός στύλος τοίχου"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall half bay"
+msgstr "Μισό τμήμα τοίχου"
 
 #: src/lego/roundShape.ts
 #, fuzzy
@@ -69837,6 +70563,12 @@ msgstr "Γιατί το {label} δεν μπορεί να γραφτεί επιτ
 msgid "Why?"
 msgstr "Γιατί;"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "wide"
+msgstr "φαρδύ"
+
 #: src/blueprint/pages/components/BlueprintWidgetButton.tsx
 #: src/hub/api.ts
 #: src/widgets/pages/AddWidgetDrawer.tsx
@@ -70002,6 +70734,12 @@ msgstr "Άνεμος"
 #, fuzzy
 msgid "Wind generation cap"
 msgstr "Όριο αιολικής παραγωγής"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "window"
+msgstr "παράθυρο"
 
 #: src/content/replayTrack/fault.ts
 #, fuzzy
@@ -70355,6 +71093,12 @@ msgstr "Συντρίμμι: {name}, {0}"
 #, fuzzy
 msgid "Wreck pose"
 msgstr "Στάση συντριμμιού"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wrecked machine"
+msgstr "Κατεστραμμένο μηχάνημα"
 
 #: src/content/pages/components/ReplayBattles.tsx
 #, fuzzy

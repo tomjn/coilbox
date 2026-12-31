@@ -50,11 +50,17 @@ impl MapFile {
         let index = crate::minimap::map_index(us, map_name)?;
         let smf_name = us.map_file_name(index)?;
         let archive = crate::archive::map_archive_file(us, index, map_name)?;
-        if !archive.to_lowercase().ends_with(".sd7") {
+        Self::from_archive(us, Path::new(&archive), &smf_name)
+    }
+
+    /// [`read`](Self::read) for a caller that knows the map's archive already,
+    /// which saves opening the other archives to find it.
+    pub(crate) fn from_archive(us: &Unitsync, archive: &Path, smf_name: &str) -> Option<Self> {
+        if !archive.extension()?.eq_ignore_ascii_case("sd7") {
             return None;
         }
-        let file = std::fs::File::open(Path::new(&archive)).ok()?;
-        let mut found = members(file, &[&smf_name, "mapinfo.lua"]).ok()?;
+        let file = std::fs::File::open(archive).ok()?;
+        let mut found = members(file, &[smf_name, "mapinfo.lua"]).ok()?;
         let mapinfo = found.pop().flatten();
         let smf = found.pop().flatten()?;
         let header = smf::header(&smf).ok()?;

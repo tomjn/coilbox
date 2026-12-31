@@ -62,7 +62,7 @@ function rectangle(x0: number, z0: number, x1: number, z1: number) {
 
 describe("the description of the indoor pieces", () => {
   it("has every piece of the mockup, and those that close a gap which it leaves", () => {
-    expect(INDOOR_PIECES).toHaveLength(176);
+    expect(INDOOR_PIECES).toHaveLength(186);
     expect(indoorPiece("door-filler").parts).toHaveLength(1);
     expect(() => indoorPiece("nothing")).toThrow("nothing");
   });
@@ -122,12 +122,12 @@ describe("the description of the indoor pieces", () => {
   });
 
   it("blocks nothing that units walk over, and no wall, deck edge, hull or roof", () => {
-    for (const { name, walk, category, blocks } of INDOOR_PIECES)
-      if (
-        walk ||
-        ["Wall", "Deck edge", "Hull", "Floor", "Roof"].includes(category)
-      )
+    for (const { name, label, walk, category, blocks } of INDOOR_PIECES) {
+      if (walk || ["Wall", "Deck edge", "Hull", "Roof"].includes(category))
         expect(blocks, name).toBeUndefined();
+      // Units walk between the parts of a set piece.
+      if (category === "Floor" && !walk) expect(label).toMatch(/^Set piece, /);
+    }
     for (const kind of ["poor", "normal", "rich", "vent"])
       expect(indoorPiece(`metal-socket-${kind}`).walk).toBe(true);
   });
@@ -235,12 +235,14 @@ describe("a placed piece", () => {
 
   it("blocks by squares on a slant, along the piece", () => {
     const falling = [
-      ...rectangle(640, 1264, 656, 1280),
-      ...rectangle(624, 1280, 640, 1296),
+      ...rectangle(648, 1256, 664, 1272),
+      ...rectangle(632, 1272, 648, 1288),
+      ...rectangle(616, 1288, 632, 1304),
     ].sort();
     const rising = [
-      ...rectangle(624, 1264, 640, 1280),
-      ...rectangle(640, 1280, 656, 1296),
+      ...rectangle(616, 1256, 632, 1272),
+      ...rectangle(632, 1272, 648, 1288),
+      ...rectangle(648, 1288, 664, 1304),
     ].sort();
     for (const [rot, squares] of [
       [45, falling],
