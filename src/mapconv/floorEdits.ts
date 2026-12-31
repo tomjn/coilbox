@@ -10,6 +10,7 @@
 
 import { type Cover, isCovered } from "./floorCovers";
 import type { MarkKind } from "./floorPaint";
+import { isSimple } from "./floorSnap";
 import type {
   FloorLight,
   FloorMark,
@@ -18,6 +19,7 @@ import type {
   MapDoc,
   MapPoint,
   Room,
+  RoomShape,
 } from "./mapDoc";
 import type { MapSides } from "./patchEdits";
 import { editShape, middleOfShape } from "./roomEdits";
@@ -33,9 +35,9 @@ import {
   toLine,
   type ZoneKind,
 } from "./roomFloors";
-import { isInside } from "./roomGrid";
+import { FLOOR, isInside, laidBy } from "./roomGrid";
 import type { LightColour } from "./roomLights";
-import { boundsOf, isRoom, outlineOf } from "./roomShapes";
+import { boundsOf, isHall, isRoom, outlineOf, placeOn } from "./roomShapes";
 
 /** Something on a floor. The id is one of its shape. */
 export interface FloorItem {
@@ -233,6 +235,46 @@ export const changeZone = (
     };
   });
 
+/** The document with another size for a zone. */
+export const sizeZone = (
+  doc: MapDoc,
+  shape: string,
+  map: MapSides,
+  shown: Shown,
+  id: string,
+  size: Partial<Pick<FloorZone, "outer" | "inner" | "width">>,
+): MapDoc =>
+  changeFloor(doc, shape, map, shown, (floor) => ({
+    ...floor,
+    zones: floor.zones.map((one) =>
+      one.id === id ? { ...one, ...size } : one,
+    ),
+  }));
+
+/** The document with a corner of a zone at another place, or as it is where the outline would cross
+ *  itself. */
+export const moveZoneCorner = (
+  doc: MapDoc,
+  shape: string,
+  map: MapSides,
+  shown: Shown,
+  { id, corner }: { id: string; corner: number },
+  to: MapPoint,
+): MapDoc =>
+  changeFloor(doc, shape, map, shown, (floor) => {
+    const own = floor.zones.find((one) => one.id === id);
+    const was = own?.corners?.[corner];
+    if (!own?.corners || !was || (was.x === to.x && was.z === to.z))
+      return floor;
+    const corners = own.corners.with(corner, { ...was, ...to });
+    if (!isSimple(corners)) return floor;
+    const zone = { ...own, corners };
+    return {
+      ...floor,
+      zones: floor.zones.map((one) => (one === own ? zone : one)),
+    };
+  });
+
 export const changeLight = (
   doc: MapDoc,
   shape: string,
@@ -380,6 +422,65 @@ export function newMark(
   );
 }
 
+/** A zone from its corners in order. Null for one that has no inside. */
+export function zoneFrom(
+  is: ZoneKind,
+  corners: readonly MapPoint[],
+): FloorZone | null {
+  if (!isSimple(corners)) return null;
+  const id = crypto.randomUUID();
+  return { id, is, kind: "outline", corners: corners.map(toWhole) };
+}
+
+/** The least radius of a round zone that can be drawn, in elmos. */
+const LEAST_RADIUS = 24;
+
+/** A round zone. */
+export const zoneRound = (
+  is: ZoneKind,
+  middle: MapPoint,
+  outer: number,
+): FloorZone | null =>
+  outer < LEAST_RADIUS
+    ? null
+    : {
+        ...{ id: crypto.randomUUID(), is, kind: "ring" },
+        ...{ ...toWhole(middle), outer: Math.round(outer) },
+      };
+
+/** How far from a side the pointer can be for a zone along it, in elmos. */
+const TO_SIDE = 96;
+
+/** A zone along the side of a floor that is nearest to a place, with its shape. */
+export function zoneAlong(
+  is: ZoneKind,
+  shapes: readonly RoomShape[],
+  at: MapPoint,
+  width: number,
+): { shape: Laid; zone: FloorZone } | null {
+  let least = TO_SIDE;
+  let best: { shape: Laid; zone: FloorZone } | null = null;
+  for (const shape of shapes) {
+    if ((!isRoom(shape) && !isHall(shape)) || laidBy(shape) !== FLOOR) continue;
+    for (const side of outlineOf(shape).sides) {
+      const far = toLine(
+        at,
+        placeOn(side, side.start),
+        placeOn(side, side.end),
+      );
+      if (far >= least) continue;
+      least = far;
+      const { from, on } = side;
+      const zone: FloorZone = {
+        ...{ id: crypto.randomUUID(), is, kind: "side" },
+        ...{ from, ...(on !== undefined && { on }), width },
+      };
+      best = { shape, zone };
+    }
+  }
+  return best;
+}
+
 /** A light for a shape. */
 export function newLight(shape: Laid, ground: Ground): FloorLight {
   const at = freePlace(shape, [], ground, (place) => circle(place, 32));
@@ -394,13 +495,14 @@ export const addItem = (
   shape: string,
   map: MapSides,
   shown: Shown,
-  made: { mark: FloorMark } | { light: FloorLight },
+  made: { mark: FloorMark } | { light: FloorLight } | { zone: FloorZone },
 ): MapDoc =>
-  changeFloor(doc, shape, map, shown, (floor) =>
-    "mark" in made
+  changeFloor(doc, shape, map, shown, (floor) => {
+    if ("zone" in made) return { ...floor, zones: [...floor.zones, made.zone] };
+    return "mark" in made
       ? { ...floor, marks: [...floor.marks, made.mark] }
-      : { ...floor, lights: [...floor.lights, made.light] },
-  );
+      : { ...floor, lights: [...floor.lights, made.light] };
+  });
 
 // ---------------------------------------------------------------------------
 // What the panel and the view ask

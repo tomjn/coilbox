@@ -76,14 +76,14 @@ export interface FeatureEditing {
    *  is over. */
   onHold?: (held: { at: MapPoint; rot: number } | null) => void;
   /** Move these features by this many elmos. */
-  onMove: (by: MapPoint, indices: number[]) => void;
+  onMove: (by: MapPoint, indices: number[], isFree: boolean) => void;
   onDelete: () => void;
   /** Turn the selection, or the next feature placed, by this many degrees. */
   onTurn: (degrees: number) => void;
   /** Put down the chosen feature, or drop the selection. Answers whether there was either. */
   onEscape: () => boolean;
   /** Where a drag in progress would put the selection, or null once it is over. */
-  onPreview?: (by: MapPoint | null) => void;
+  onPreview?: (by: MapPoint | null, isFree?: boolean) => void;
 }
 
 export function useFeatureEditing(opts: FeatureEditing): void {
@@ -106,6 +106,8 @@ export function useFeatureEditing(opts: FeatureEditing): void {
       from: MapPoint;
       by: MapPoint;
       travelled: boolean;
+      /** Shift is down, and it goes to no middle. */
+      free: boolean;
     } | null = null;
     /** What a press on bare ground will place, with its angle once a drag has
      *  turned it. */
@@ -226,7 +228,7 @@ export function useFeatureEditing(opts: FeatureEditing): void {
           z: grabbed.z,
         },
         by: { x: 0, z: 0 },
-        travelled: false,
+        ...{ travelled: false, free: false },
       };
       event.preventDefault();
     };
@@ -272,7 +274,8 @@ export function useFeatureEditing(opts: FeatureEditing): void {
         w,
         h,
       );
-      latest.current.onPreview?.(drag.by);
+      drag.free = event.shiftKey;
+      latest.current.onPreview?.(drag.by, drag.free);
     };
 
     const release = (pointer: number) => {
@@ -284,13 +287,14 @@ export function useFeatureEditing(opts: FeatureEditing): void {
       const begun = press;
       press = null;
       if (drag) {
-        const { index, indices, by, travelled } = drag;
+        const { index, indices, by, travelled, free } = drag;
         drag = null;
         release(event.pointerId);
         dom.style.cursor = "grab";
         latest.current.onPreview?.(null);
         if (travelled) {
-          if (by.x !== 0 || by.z !== 0) latest.current.onMove(by, indices);
+          if (by.x !== 0 || by.z !== 0)
+            latest.current.onMove(by, indices, free);
         } else if (indices.length > 1) {
           // A click on one of several narrows the selection to it.
           latest.current.onSelect([index]);
@@ -370,7 +374,7 @@ export function useFeatureEditing(opts: FeatureEditing): void {
       const step = nudgeFor(event.key, NUDGE);
       if (!step) return;
       event.preventDefault();
-      asPress(event, () => latest.current.onMove(step, selected));
+      asPress(event, () => latest.current.onMove(step, selected, true));
     };
 
     dom.style.cursor = "crosshair";
