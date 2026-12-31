@@ -404,9 +404,10 @@ describe("a mirrored room", () => {
           return `${isMirror ? other(name) : name} ${place}`;
         })
         .toSorted();
-    expect(list(dress(mirrored(shapes)), true)).toEqual(
-      list(dress(shapes), false),
-    );
+    for (const style of ["military", "dim"])
+      expect(list(dress(mirrored(shapes), undefined, { style }), true)).toEqual(
+        list(dress(shapes, undefined, { style }), false),
+      );
   });
 });
 
@@ -431,7 +432,10 @@ describe("the bays", () => {
         const mix = mixFor("wall", false, style, use);
         for (const [n, name] of names.entries()) {
           expect(name).not.toBe(names[n + 1]);
-          expect(mix).toContain(name.replace("wall-", ""));
+          // A dim base has red lights in place of some.
+          expect(mix).toContain(
+            name.replace("wall-", "").replace("alarm", "light"),
+          );
         }
       }
     for (const kind of ["wall", "deck", "hull", "rampart"] as const)
@@ -439,6 +443,25 @@ describe("the bays", () => {
         for (const use of [undefined, ...ROOM_USES])
           for (const bay of mixFor(kind, slanted, "research", use))
             expect(baysOf(kind, slanted)).toContain(bay);
+  });
+
+  it("have a red light only in a dim base, and there on half of the walls at most", () => {
+    const [drop, own] = plain;
+    const redOf = (style: string, seed: number) =>
+      dress([drop, { ...own, use: "command" }], squares(24), {
+        ...{ style, seed },
+      }).pieces.filter(({ piece }) => piece.endsWith("-alarm"));
+    for (const style of ["military", "flagship", "research"])
+      expect(redOf(style, 1)).toEqual([]);
+    const sides = new Set<string>();
+    for (let seed = 1; seed <= 12; seed++) {
+      const red = new Set(redOf("dim", seed).map(({ side }) => side?.from));
+      expect(red.size).toBeGreaterThan(0);
+      // Two sides that follow each other are half of the way round.
+      expect(red.size).toBeLessThanOrEqual(2);
+      for (const from of red) sides.add(String(from));
+    }
+    expect(sides.size).toBe(4);
   });
 
   it("are others with another seed, and the same with the same", () => {

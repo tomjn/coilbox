@@ -554,6 +554,7 @@ The rooms are the `rooms` field of `coilbox-map.json`. What they come to is work
 
 - A corner piece takes one step of 32 elmos, or 45.25 on a slant, of each edge that meets there. A bay takes two. Whole bays and at most one half bay fill the rest. Where an edge is too short for the corners at both ends, one of them becomes a post.
 - Which bays there are comes from the style and the use of the room, in `src/mapconv/roomMixes.ts`. The choice hangs on the seed, the shape and the step of its side, so a room keeps its bays when another one moves.
+- In a dim base, light bays on up to half of the way round a room are red ones. They are on sides that follow each other, so the rest of the room stays dark. An author can choose a red one in any style.
 - A bay that the author chose does not change the pick for the others.
 - The outside of solid has hull pieces over a drop and armour beside land. Units walk past the armour, so it is not as deep, and one post stands where the two meet.
 - `src/mapconv/roomChains.ts` joins edges that look like one, such as a hull that goes on from a drop to land. Where two floors touch in a point it follows the solid between them.
