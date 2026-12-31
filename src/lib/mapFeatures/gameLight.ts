@@ -2,9 +2,9 @@
  * How the game that a map's features are drawn from lights them, read from its files
  * (issue #7508).
  *
- * Splinter Faction, Beyond All Reason, Zero-K and MechCommander: Legacy share one gadget that
- * draws features in place of the engine. It takes metal, roughness and glow from the second
- * texture of a feature with `cuspbr`. In a game without it the engine lights them.
+ * Splinter Faction, Beyond All Reason and Zero-K share one gadget that draws features in place of
+ * the engine. It takes metal, roughness and glow from the second texture of a feature with
+ * `cuspbr`. In a game without it the engine lights them.
  */
 
 import { useEffect, useState } from "react";
