@@ -8,6 +8,10 @@ local FOLDER = (arg[0]:match("^(.*)/tests/[^/]+$") or ".") .. "/luagaia/gadgets/
 
 local M = {}
 
+local function hyp(x, z)
+	return math.sqrt(x * x + z * z)
+end
+
 -- The middle of each quarter of a square, as part of the square.
 local MIDDLES = { { 0.5, 0.2 }, { 0.8, 0.5 }, { 0.5, 0.8 }, { 0.2, 0.5 } }
 
@@ -105,10 +109,6 @@ local CMD = {
 }
 M.CMD = CMD
 
-local function hyp(x, z)
-	return math.sqrt(x * x + z * z)
-end
-
 function M.newWorld(roomsData, options)
 	options = options or {}
 	local UnitDefs, ids = M.newDefs()
@@ -194,6 +194,14 @@ function M.newWorld(roomsData, options)
 		else
 			if opts ~= CMD.OPT_SHIFT then
 				u.queue = {}
+			end
+			-- CCommandAI::CancelCommands: a second one at the same place takes the first back.
+			for n = #u.queue, 1, -1 do
+				local at = u.queue[n].params
+				if u.queue[n].id == cmd and at[3] and params[3] and hyp(at[1] - params[1], at[3] - params[3]) < 17 then
+					table.remove(u.queue, n)
+					return true
+				end
 			end
 			u.queue[#u.queue + 1] = order(cmd, params, opts)
 			u.fresh = true
@@ -303,7 +311,7 @@ function M.newWorld(roomsData, options)
 		end,
 		GetUnitCommands = function(id, n)
 			local out = {}
-			for k = 1, math.min(n, #unit(id).queue) do
+			for k = 1, n < 0 and #unit(id).queue or math.min(n, #unit(id).queue) do
 				out[k] = unit(id).queue[k]
 			end
 			return out
@@ -344,6 +352,10 @@ function M.newWorld(roomsData, options)
 			world.kill(id)
 		end,
 		GetGroundBlocked = function(x1, z1, x2, z2)
+			world.looks = (world.looks or 0) + 1
+			if world.isFull then
+				return "feature", 1
+			end
 			for id, u in pairs(world.units) do
 				if u.blocks and u.x > x1 and u.x < x2 and u.z > z1 and u.z < z2 then
 					return "unit", id
@@ -559,6 +571,26 @@ function M.newWorld(roomsData, options)
 	-- What a unit does about its orders, every 15 frames.
 	local function think(id, u)
 		local d = UnitDefs[u.def]
+		-- CAirCAI::AirAutoGenerateTarget, which asks without a priority and puts the order in by itself.
+		local enemy = u.enemy
+		if enemy and not u.queue[1] and not u.scripted and unit(enemy) then
+			if walls:AllowWeaponTarget(id, enemy, 1, 1, nil) and air:AllowWeaponTarget(id, enemy, 1, 1, nil) then
+				u.queue[1] = order(CMD.ATTACK, { enemy }, CMD.OPT_INTERNAL)
+				world.attacks = (world.attacks or 0) + 1
+			end
+		end
+		if d.isStrafingAirUnit and not u.scripted then
+			while u.queue[1] and u.queue[1].till and u.queue[1].till < world.frame do
+				table.remove(u.queue, 1)
+			end
+			-- CAirCAI::ExecuteGuard, which moves to where the unit is for 60 frames.
+			local guarded = u.queue[1] and u.queue[1].id == CMD.GUARD and unit(u.queue[1].params[1])
+			if guarded then
+				local move = order(CMD.MOVE, { guarded.x, guarded.y, guarded.z }, CMD.OPT_INTERNAL)
+				move.till = world.frame + 60
+				table.insert(u.queue, 1, move)
+			end
+		end
 		local o = u.queue[1]
 		if not o or u.scripted or not d.canFly then
 			return

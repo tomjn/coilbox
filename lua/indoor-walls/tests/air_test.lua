@@ -799,6 +799,101 @@ do
 end
 
 do
+	-- What a player puts in front comes first, also close to the door.
+	local w = newStation()
+	local u = w.add(1, "fedswift", 6 * C, 25.5 * C, { air = true, vx = 8 })
+	w.order(1, CMD.MOVE, { MID_A[1], 400, MID_A[2] }, 0)
+	w.run(1000, function()
+		return w.lib.units[1].inbound
+	end)
+	w.order(1, CMD.INSERT, { 0, CMD.MOVE, 0, 6 * C, 400, 44 * C }, CMD.OPT_ALT)
+	local nearest = 1e9
+	local frames = w.run(5000, function()
+		nearest = math.min(nearest, math.abs(u.x - 6 * C) + math.abs(u.z - 44 * C))
+		return stateOf(w, 1) == "parked"
+	end)
+	check("an order that is put in front is carried out first", nearest < 200, true)
+	check("and then the one into the room", frames ~= nil and w.lib.partAt(u.x, u.z), w.lib.partAt(MID_A[1], MID_A[2]))
+
+	-- A plane that guards a unit in a room.
+	for _, name in ipairs({ "fedswift", "fedcrow" }) do
+		w = newStation()
+		u = w.add(1, name, 6 * C, 25.5 * C, { air = true, vx = 8 })
+		local bot = w.add(9, "bot", MID_A[1], MID_A[2])
+		w.order(1, CMD.GUARD, { 9 }, 0)
+		w.run(3000, function()
+			return stateOf(w, 1) == "parked"
+		end)
+		w.run(300)
+		check(name .. " parks beside the unit that it guards", stateOf(w, 1) == "parked" and math.abs(u.x - bot.x) < 150, true)
+		check(name .. " and goes on guarding", u.queue[#u.queue] and u.queue[#u.queue].id, CMD.GUARD)
+		bot.x, bot.z = MID_B[1], MID_B[2]
+		w.run(900)
+		check(name .. " follows it to the next room", stateOf(w, 1) == "parked" and u.x > 30 * C, true)
+		bot.x, bot.z = 6 * C, 40 * C
+		w.run(900)
+		check(name .. " and out to the land", heldOf(w, 1), nil)
+		check(name .. " still guarding", u.queue[#u.queue] and u.queue[#u.queue].id, CMD.GUARD)
+		check(name .. " with no wall crossed", w.crossings, 0)
+	end
+	w = newStation(ALL_SHUT)
+	u = w.add(1, "fedswift", 6 * C, 25.5 * C, { air = true, vx = 8 })
+	w.add(9, "bot", MID_A[1], MID_A[2])
+	w.order(1, CMD.GUARD, { 9 }, 0)
+	w.run(1800)
+	check("with no way in it looks for one once", w.ask("counts").ways + w.ask("counts").noWay < 5, true)
+	check("and its order goes", #u.queue, 0)
+
+	-- Two orders behind one wall are at one place, which the engine takes for taking back.
+	w = newStation()
+	u = w.add(1, "fedswift", MID_A[1], MID_A[2])
+	w.order(1, CMD.MOVE, { 20 * C, 400, 24 * C }, 0)
+	w.order(1, CMD.MOVE, { 28.4 * C, 400, 27.4 * C }, CMD.OPT_SHIFT)
+	w.order(1, CMD.MOVE, { 28.7 * C, 400, 27.6 * C }, CMD.OPT_SHIFT)
+	check("two orders behind one wall leave one", #u.queue, 2)
+
+	-- An idle plane beside an open door, with an enemy in sight behind it.
+	w = newStation()
+	u = w.add(1, "fedswift", 11 * C, 25.5 * C, { fx = 1, fz = 0, enemy = 9 })
+	w.add(9, "bot", 20 * C, 25.5 * C, { ally = 1 })
+	w.run(600)
+	check("the engine gets no leave to attack what is in a room", w.attacks, nil)
+	check("so nothing has to be taken away", w.ask("counts").ordersRefused, 0)
+	w.units[9].x, w.units[9].z = 5 * C, 40 * C
+	w.run(60)
+	check("it does for a unit outside", (w.attacks or 0) > 0, true)
+end
+
+do
+	-- Planes over a floor that is full.
+	local w = newStation()
+	for id = 1, 8 do
+		w.add(id, "fedsparrow", MID_A[1] + id * 5 - 30, MID_A[2], { air = 60 })
+	end
+	w.isFull = true
+	local most = 0
+	for _ = 1, 600 do
+		w.looks = 0
+		w.step()
+		most = math.max(most, w.looks)
+	end
+	local one = most
+	w = newStation()
+	w.add(1, "fedsparrow", MID_A[1], MID_A[2], { air = 60 })
+	w.isFull = true
+	most = 0
+	for _ = 1, 600 do
+		w.looks = 0
+		w.step()
+		most = math.max(most, w.looks)
+	end
+	check("only one of many looks for a place in a frame", one > 0 and one <= most * 1.2, true)
+	w.isFull = nil
+	w.run(400)
+	check("and it parks when there is room again", stateOf(w, 1), "parked")
+end
+
+do
 	-- A door shuts in front of a plane, and on one.
 	for _, side in ipairs({ -1, 1 }) do
 		local w = newStation()
@@ -966,10 +1061,80 @@ do
 	w.run(60)
 	check("a plane on its way", stateOf(w, 1), "moves")
 	-- A game lets it fall: it has the unit already, so it only sets another speed.
-	u.velocity, u.vy = { u.vx, u.vy - 0.5, u.vz }, u.vy - 0.5
-	w.run(1)
+	w.after = function()
+		if u.scripted and u.y > 400 then
+			local vx, vy, vz = u.vx, u.vy - 0.5, u.vz
+			u.velocity, u.vx, u.vy, u.vz = { vx, vy, vz }, vx, vy, vz
+		end
+	end
+	w.run(3)
 	check("is given up when other Lua moves it", heldOf(w, 1), nil)
 	check("and left as it is", u.scripted, true)
+	w.run(5)
+	check("and is not taken again as it falls", heldOf(w, 1), nil)
+
+	-- A push, once, in a glide and in a hall. The engine's script goes on with the old speed.
+	for _, state in ipairs({ "glides", "moves" }) do
+		w = newStation()
+		if state == "glides" then
+			u = w.add(1, "fedfalcon", 6 * C, 25.5 * C, { air = true, vx = 8 })
+			w.order(1, CMD.MOVE, { MID_A[1], 400, MID_A[2] }, 0)
+		else
+			u = w.add(1, "fedfalcon", MID_A[1], MID_A[2])
+			w.order(1, CMD.MOVE, { MID_B[1], 400, MID_B[2] }, 0)
+		end
+		w.run(3000, function()
+			return stateOf(w, 1) == state and math.abs(u.vx) > 2
+		end)
+		u.vx = u.vx + 2
+		w.run(1500)
+		check("a plane that is pushed once while it " .. state .. " gets to its place", stateOf(w, 1), "parked")
+		w.order(1, CMD.MOVE, { 5 * C, 400, 40 * C }, 0)
+		check("and takes an order", w.run(2000, function()
+			return not u.scripted
+		end) ~= nil, true)
+	end
+
+	-- Two pushes, and then nobody moves it: outside it is let go, and in a room it is held again.
+	for _, at in ipairs({ { 6 * C, 25.5 * C, "outside" }, { MID_A[1], MID_A[2], "inside" } }) do
+		w = newStation()
+		u = w.add(1, "fedswift", at[1], at[2], {
+			air = 100,
+			scripted = true,
+			velocity = { 0, 0, 0 },
+			mark = 7516,
+		})
+		w.run(40)
+		check("a plane with our tag that nobody moves is not left alone " .. at[3], u.scripted == nil or heldOf(w, 1) ~= nil, true)
+		check("held in a room and not outside, " .. at[3], heldOf(w, 1) ~= nil, at[3] == "inside")
+	end
+
+	-- One that dies does not go on through the wall while its death script runs.
+	w = newStation()
+	u = w.add(1, "fedfalcon", MID_A[1], MID_A[2])
+	w.order(1, CMD.MOVE, { 5 * C, 400, 25 * C }, 0)
+	w.run(1000, function()
+		return math.abs(u.vx) + math.abs(u.vz) > 3.5
+	end)
+	w.air:UnitDestroyed(1)
+	check("a held plane that dies stands still", u.velocity[1] == 0 and u.velocity[2] == 0 and u.velocity[3] == 0, true)
+
+	-- Carried on its way, and put down in another room.
+	w = newStation()
+	u = w.add(1, "fedswift", MID_A[1], MID_A[2])
+	w.run(20)
+	w.order(1, CMD.MOVE, { 5 * C, 400, 25 * C }, 0)
+	w.run(80)
+	-- Its transport flies close along a wall.
+	-- The engine takes what is carried for stunned.
+	u.carrier, u.stunned, u.x, u.z, u.last = 9, true, 18 * C + 5, 28 * C, nil
+	w.run(20)
+	u.x, u.y, u.z, u.last, u.carrier = MID_B[1], 400, MID_B[2], nil, nil
+	u.stunned = nil
+	w.run(3000, function()
+		return not u.scripted
+	end)
+	check("a plane that was carried to another room finds its way from there", u.scripted == nil and w.crossings, 0)
 
 	-- One in a scene, and one that was ours in a saved game.
 	w = newStation(nil, {

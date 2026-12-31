@@ -208,93 +208,95 @@ local TURN_MOST = rad(6)
 -- How far the nose goes to the new course in one frame.
 local NOSE_MOST = rad(25)
 
--- The distance from each square of a field to the nearest one where `marked` is true, squared
--- and in squares. Felzenszwalb and Huttenlocher, one pass down and one across.
-local FAR = 1e7
-local function distances(marked, across, down)
-	local out = {}
-	local line, at, edge = {}, {}, {}
-	local function pass(first, step, count)
-		for n = 0, count - 1 do
-			line[n] = out[first + n * step]
-		end
-		local k = 0
-		at[0], edge[0], edge[1] = 0, -huge, huge
-		for n = 1, count - 1 do
-			local s
-			repeat
-				local m = at[k]
-				s = ((line[n] + n * n) - (line[m] + m * m)) / (2 * n - 2 * m)
-				if s > edge[k] then
-					break
-				end
-				k = k - 1
-			until k < 0
-			k = k + 1
-			at[k], edge[k], edge[k + 1] = n, s, huge
-		end
-		k = 0
-		for n = 0, count - 1 do
-			while edge[k + 1] < n do
-				k = k + 1
+local planeField, newField
+do
+	-- The distance from each square of a field to the nearest one where `marked` is true, squared
+	-- and in squares. Felzenszwalb and Huttenlocher, one pass down and one across.
+	local FAR = 1e7
+	local function distances(marked, across, down)
+		local out = {}
+		local line, at, edge = {}, {}, {}
+		local function pass(first, step, count)
+			for n = 0, count - 1 do
+				line[n] = out[first + n * step]
 			end
-			local m = at[k]
-			out[first + n * step] = (n - m) * (n - m) + line[m]
+			local k = 0
+			at[0], edge[0], edge[1] = 0, -huge, huge
+			for n = 1, count - 1 do
+				local s
+				repeat
+					local m = at[k]
+					s = ((line[n] + n * n) - (line[m] + m * m)) / (2 * n - 2 * m)
+					if s > edge[k] then
+						break
+					end
+					k = k - 1
+				until k < 0
+				k = k + 1
+				at[k], edge[k], edge[k + 1] = n, s, huge
+			end
+			k = 0
+			for n = 0, count - 1 do
+				while edge[k + 1] < n do
+					k = k + 1
+				end
+				local m = at[k]
+				out[first + n * step] = (n - m) * (n - m) + line[m]
+			end
 		end
-	end
-	for n = 0, across * down - 1 do
-		out[n] = marked[n] and 0 or FAR
-	end
-	for i = 0, across - 1 do
-		pass(i, across, down)
-	end
-	for j = 0, down - 1 do
-		pass(j * across, 1, across)
-	end
-	return out
-end
-
--- For each square of a coarse grid how far it is to what is closed to planes, in elmos, and
--- below 0 in it. Closed is all solid, and everything between two walls that is narrower than
--- `gap`.
-local planeField
-local function newField(g, gap)
-	local wide, tall = g.across * g.cell, g.down * g.cell
-	-- Finer than this takes seconds to work out on a large map.
-	local step = wide * tall > 4096 * 4096 and 32 or 16
-	local half = gap / 2 / step
-	-- Room beside the map, because aircraft fly past its edge.
-	local beside = ceil(half) + 4
-	local across, down = wide / step + 2 * beside, tall / step + 2 * beside
-	local last = across * down - 1
-	local marked, free = {}, {}
-	for j = 0, down - 1 do
+		for n = 0, across * down - 1 do
+			out[n] = marked[n] and 0 or FAR
+		end
 		for i = 0, across - 1 do
-			marked[j * across + i] = kindAt(g, (i - beside + 0.5) * step, (j - beside + 0.5) * step) == SOLID
+			pass(i, across, down)
 		end
-	end
-	-- Grow by half the gap, then shrink by as much. What was narrower stays full.
-	local out = distances(marked, across, down)
-	for n = 0, last do
-		free[n] = out[n] >= half * half
-	end
-	local back = distances(free, across, down)
-	for n = 0, last do
-		marked[n] = marked[n] or back[n] > half * half
-	end
-	out = distances(marked, across, down)
-	for n = 0, last do
-		free[n] = not marked[n]
-	end
-	local inside = distances(free, across, down)
-	for n = 0, last do
-		if marked[n] then
-			out[n] = -(sqrt(inside[n]) - 0.5) * step
-		else
-			out[n] = (sqrt(out[n]) - 0.5) * step
+		for j = 0, down - 1 do
+			pass(j * across, 1, across)
 		end
+		return out
 	end
-	return { step = step, beside = beside, across = across, down = down, far = out }
+
+	-- For each square of a coarse grid how far it is to what is closed to planes, in elmos, and
+	-- below 0 in it. Closed is all solid, and everything between two walls that is narrower than
+	-- `gap`.
+	newField = function(g, gap)
+		local wide, tall = g.across * g.cell, g.down * g.cell
+		-- Finer than this takes seconds to work out on a large map.
+		local step = wide * tall > 4096 * 4096 and 32 or 16
+		local half = gap / 2 / step
+		-- Room beside the map, because aircraft fly past its edge.
+		local beside = ceil(half) + 4
+		local across, down = wide / step + 2 * beside, tall / step + 2 * beside
+		local last = across * down - 1
+		local marked, free = {}, {}
+		for j = 0, down - 1 do
+			for i = 0, across - 1 do
+				marked[j * across + i] = kindAt(g, (i - beside + 0.5) * step, (j - beside + 0.5) * step) == SOLID
+			end
+		end
+		-- Grow by half the gap, then shrink by as much. What was narrower stays full.
+		local out = distances(marked, across, down)
+		for n = 0, last do
+			free[n] = out[n] >= half * half
+		end
+		local back = distances(free, across, down)
+		for n = 0, last do
+			marked[n] = marked[n] or back[n] > half * half
+		end
+		out = distances(marked, across, down)
+		for n = 0, last do
+			free[n] = not marked[n]
+		end
+		local inside = distances(free, across, down)
+		for n = 0, last do
+			if marked[n] then
+				out[n] = -(sqrt(inside[n]) - 0.5) * step
+			else
+				out[n] = (sqrt(out[n]) - 0.5) * step
+			end
+		end
+		return { step = step, beside = beside, across = across, down = down, far = out }
+	end
 end
 
 -- How far a place is from what is closed to planes, below 0 in it.
@@ -1028,6 +1030,9 @@ for n = 0, SWEEP - 1 do
 end
 -- Those that are in the air, and the planes that the gadget holds.
 local flying, holding = {}, {}
+-- Planes with our tag that something else moves, or that nobody does. Each has the speed that was
+-- seen last and for how many frames it has been the same.
+local lost = {}
 -- Factories, because a plane must not park in front of one.
 local factories = {}
 -- Counts up when a door opens or shuts.
@@ -1094,9 +1099,36 @@ for id in pairs(REFUSED) do
 	AT_UNITS[id] = true
 end
 
--- The order that an aircraft has now, with its place, or nil. The last value is the unit.
+-- The mark of a move that the engine or this gadget put in by itself. No player's order has it.
+local INTERNAL = CMD.OPT_INTERNAL or 8
+local function isInternal(options)
+	return floor((options or 0) / INTERNAL) % 2 == 1
+end
+
+-- Whether a place is one that the gadget sends a unit by.
+local function isOnWay(unit, x, z)
+	local line = unit.inbound and unit.inbound.line
+	if line and abs(line.x - x) <= 1 and abs(line.z - z) <= 1 then
+		return true
+	end
+	for _, p in ipairs(unit.way or {}) do
+		if abs(p.x - x) <= 1 and abs(p.z - z) <= 1 then
+			return true
+		end
+	end
+	return false
+end
+
+-- The order that an aircraft has now, with its place, or nil. The last value is the unit. A plane
+-- that guards gets a new move from the engine every 60 frames, and there the guard counts.
 local function orderOf(unitID)
-	local id, _, tag, a, b, c = spGetUnitCurrentCommand(unitID)
+	local id, options, tag, a, b, c = spGetUnitCurrentCommand(unitID)
+	if id == CMD.MOVE and c and isInternal(options) and not isOnWay(units[unitID], a, c) then
+		local next, _, nextTag, target, more = spGetUnitCurrentCommand(unitID, 2)
+		if next == CMD.GUARD then
+			id, tag, a, b, c = next, nextTag, target, more, nil
+		end
+	end
 	local x, z, target = orderPlace(id, a, b, c)
 	if not x or target == unitID or (target and not AT_UNITS[id]) then
 		return nil
@@ -1125,7 +1157,7 @@ local function insertMoves(unitID, way)
 		give(
 			unitID,
 			CMD.INSERT,
-			{ 0, CMD.MOVE, CMD.OPT_INTERNAL or 8, p.x, spGetGroundHeight(p.x, p.z), p.z },
+			{ 0, CMD.MOVE, INTERNAL, p.x, spGetGroundHeight(p.x, p.z), p.z },
 			CMD.OPT_ALT
 		)
 	end
@@ -1270,87 +1302,90 @@ local function goAcross(unitID, unit, tag, ax, az, bx, bz, found)
 	end)
 end
 
-local function join(way, rest)
-	for _, p in ipairs(rest) do
-		way[#way + 1] = p
+local goRound
+do
+	local function join(way, rest)
+		for _, p in ipairs(rest) do
+			way[#way + 1] = p
+		end
+		return way
 	end
-	return way
-end
 
--- Finds the way from a to b by halls and doors, in small steps. With `among` it looks only in those
--- parts first. `found` is as above.
-local goInside
-goInside = function(unitID, unit, tag, ax, az, bx, bz, among, found)
-	local search = newSearch(clearance, ax, az, bx, bz, unit.margin)
-	search.among = among
-	searchFor(unitID, unit, tag, search, function(way)
-		if not way and among then
+	-- Finds the way from a to b by halls and doors, in small steps. With `among` it looks only in those
+	-- parts first. `found` is as above.
+	local goInside
+	goInside = function(unitID, unit, tag, ax, az, bx, bz, among, found)
+		local search = newSearch(clearance, ax, az, bx, bz, unit.margin)
+		search.among = among
+		searchFor(unitID, unit, tag, search, function(way)
+			if not way and among then
+				goInside(unitID, unit, tag, ax, az, bx, bz, nil, found)
+				return
+			end
+			found(way and corners(clearance, ax, az, way, unit.margin))
+		end)
+	end
+
+	-- Finds the way from a room at a to the place where planes fly that is nearest on the way to b.
+	-- `found` gets that place too, and with `isBack` the way goes from there to a.
+	local function goOutside(unitID, unit, tag, ax, az, bx, bz, isBack, found)
+		if isOpen(ax, az) then
+			found({}, { x = ax, z = az })
+			return
+		end
+		searchFor(unitID, unit, tag, newSearch(clearance, ax, az, bx, bz, unit.margin, true), function(way)
+			if not way then
+				found(false)
+				return
+			end
+			local out = way[#way]
+			if not isBack then
+				found(corners(clearance, ax, az, way, unit.margin), out)
+				return
+			end
+			local back = {}
+			for n = #way - 1, 1, -1 do
+				back[#back + 1] = way[n]
+			end
+			back[#back + 1] = { x = ax, z = az }
+			found(corners(clearance, out.x, out.z, back, unit.margin), out)
+		end)
+	end
+
+	-- Finds the way from a to b for a gunship. Outside it is looked for in large steps.
+	goRound = function(unitID, unit, tag, ax, az, bx, bz, found)
+		local among = partsBetween(partAt(ax, az), partAt(bx, bz), unit.margin)
+		local isIn = among ~= nil
+		for part in pairs(among or {}) do
+			isIn = isIn and not isOutside[part]
+		end
+		if isIn then
+			goInside(unitID, unit, tag, ax, az, bx, bz, among, found)
+			return
+		end
+		local function inSmallSteps()
 			goInside(unitID, unit, tag, ax, az, bx, bz, nil, found)
-			return
 		end
-		found(way and corners(clearance, ax, az, way, unit.margin))
-	end)
-end
-
--- Finds the way from a room at a to the place where planes fly that is nearest on the way to b.
--- `found` gets that place too, and with `isBack` the way goes from there to a.
-local function goOutside(unitID, unit, tag, ax, az, bx, bz, isBack, found)
-	if isOpen(ax, az) then
-		found({}, { x = ax, z = az })
-		return
-	end
-	searchFor(unitID, unit, tag, newSearch(clearance, ax, az, bx, bz, unit.margin, true), function(way)
-		if not way then
-			found(false)
-			return
-		end
-		local out = way[#way]
-		if not isBack then
-			found(corners(clearance, ax, az, way, unit.margin), out)
-			return
-		end
-		local back = {}
-		for n = #way - 1, 1, -1 do
-			back[#back + 1] = way[n]
-		end
-		back[#back + 1] = { x = ax, z = az }
-		found(corners(clearance, out.x, out.z, back, unit.margin), out)
-	end)
-end
-
--- Finds the way from a to b for a gunship. Outside it is looked for in large steps.
-local function goRound(unitID, unit, tag, ax, az, bx, bz, found)
-	local among = partsBetween(partAt(ax, az), partAt(bx, bz), unit.margin)
-	local isIn = among ~= nil
-	for part in pairs(among or {}) do
-		isIn = isIn and not isOutside[part]
-	end
-	if isIn then
-		goInside(unitID, unit, tag, ax, az, bx, bz, among, found)
-		return
-	end
-	local function inSmallSteps()
-		goInside(unitID, unit, tag, ax, az, bx, bz, nil, found)
-	end
-	goOutside(unitID, unit, tag, ax, az, bx, bz, false, function(first, a)
-		if not first then
-			inSmallSteps()
-			return
-		end
-		goOutside(unitID, unit, tag, bx, bz, a.x, a.z, true, function(last, b)
-			if not last then
+		goOutside(unitID, unit, tag, ax, az, bx, bz, false, function(first, a)
+			if not first then
 				inSmallSteps()
 				return
 			end
-			goAcross(unitID, unit, tag, a.x, a.z, b.x, b.z, function(middle)
-				if middle then
-					found(join(join(first, middle), last))
-				else
+			goOutside(unitID, unit, tag, bx, bz, a.x, a.z, true, function(last, b)
+				if not last then
 					inSmallSteps()
+					return
 				end
+				goAcross(unitID, unit, tag, a.x, a.z, b.x, b.z, function(middle)
+					if middle then
+						found(join(join(first, middle), last))
+					else
+						inSmallSteps()
+					end
+				end)
 			end)
 		end)
-	end)
+	end
 end
 
 -- Flying low ------------------------------------------------------------------
@@ -1571,105 +1606,108 @@ end
 
 -- Places to park --------------------------------------------------------------
 
--- Whether a place is in front of a factory, where its next unit comes out.
-local function isBeforeFactory(x, z, half)
-	for _, f in pairs(factories) do
-		local ahead = (x - f.x) * f.dx + (z - f.z) * f.dz
-		local aside = abs((x - f.x) * f.dz - (z - f.z) * f.dx)
-		if ahead > -f.half - half and ahead < f.half + 128 and aside < f.half + half then
-			return true
+local freePlace
+do
+	-- Whether a place is in front of a factory, where its next unit comes out.
+	local function isBeforeFactory(x, z, half)
+		for _, f in pairs(factories) do
+			local ahead = (x - f.x) * f.dx + (z - f.z) * f.dz
+			local aside = abs((x - f.x) * f.dz - (z - f.z) * f.dx)
+			if ahead > -f.half - half and ahead < f.half + 128 and aside < f.half + half then
+				return true
+			end
 		end
-	end
-	return false
-end
-
--- Whether nothing stands at a place, and no other plane is on its way to it.
-local function isEmpty(unitID, unit, x, z)
-	local def = UnitDefs[unit.def]
-	local half = max(unit.margin, max(def.xsize or 0, def.zsize or 0) * 4)
-	local what, id = Spring.GetGroundBlocked(x - half, z - half, x + half, z + half)
-	if what and not (what == "unit" and id == unitID) then
 		return false
 	end
-	for otherID, other in pairs(holding) do
-		local place = other.held.place
-		if otherID ~= unitID and place then
-			local apart = unit.margin + other.margin
-			if (place.x - x) ^ 2 + (place.z - z) ^ 2 < apart * apart then
+
+	-- Whether nothing stands at a place, and no other plane is on its way to it.
+	local function isEmpty(unitID, unit, x, z)
+		local def = UnitDefs[unit.def]
+		local half = max(unit.margin, max(def.xsize or 0, def.zsize or 0) * 4)
+		local what, id = Spring.GetGroundBlocked(x - half, z - half, x + half, z + half)
+		if what and not (what == "unit" and id == unitID) then
+			return false
+		end
+		for otherID, other in pairs(holding) do
+			local place = other.held.place
+			if otherID ~= unitID and place then
+				local apart = unit.margin + other.margin
+				if (place.x - x) ^ 2 + (place.z - z) ^ 2 < apart * apart then
+					return false
+				end
+			end
+		end
+		return true
+	end
+
+	local function isInDoorway(x, z, half)
+		for _, face in ipairs(nearDoors[squareOf(x, z)] or {}) do
+			if face[7] and toFace(face, x, z) < (half + 32) ^ 2 then
+				return true
+			end
+		end
+		return false
+	end
+
+	-- Whether what stands at a place is in the way in a hall. The narrowest room has 256, so a place
+	-- between two walls that are closer than this is in a hall, and so is one that is not near the
+	-- middle of something wider, as where a hall turns.
+	local HALL = 224
+	local ACROSS = { { 1, 0 }, { 0, 1 }, { 0.7071, 0.7071 }, { 0.7071, -0.7071 } }
+	local function isBetween(x, z)
+		for n = 1, 4 do
+			local dx, dz = ACROSS[n][1] * HALL, ACROSS[n][2] * HALL
+			local one = trace(grid, x, z, x + dx, z + dz, true) or 1
+			if one < 1 and one + (trace(grid, x, z, x - dx, z - dz, true) or 1) < 1 then
+				return true
+			end
+		end
+		return false
+	end
+	local function isInHall(x, z)
+		-- A place is often on the line where a hall begins, so look on both sides of that.
+		if isBetween(x + 7, z + 5) or isBetween(x - 5, z - 7) then
+			return true
+		end
+		local isRoom = false
+		for r = 0, 3 do
+			eachInRing(x, z, r, function(n)
+				local clear = nodeClear(n)
+				if clear > HALL / 2 then
+					local nx, nz = nodePlace(n)
+					isRoom = (nx - x) ^ 2 + (nz - z) ^ 2 < 2 * clear * clear and not trace(grid, x, z, nx, nz, true)
+				end
+				return isRoom
+			end)
+			if isRoom then
 				return false
 			end
 		end
-	end
-	return true
-end
-
-local function isInDoorway(x, z, half)
-	for _, face in ipairs(nearDoors[squareOf(x, z)] or {}) do
-		if face[7] and toFace(face, x, z) < (half + 32) ^ 2 then
-			return true
-		end
-	end
-	return false
-end
-
--- Whether what stands at a place is in the way in a hall. The narrowest room has 256, so a place
--- between two walls that are closer than this is in a hall, and so is one that is not near the
--- middle of something wider, as where a hall turns.
-local HALL = 224
-local ACROSS = { { 1, 0 }, { 0, 1 }, { 0.7071, 0.7071 }, { 0.7071, -0.7071 } }
-local function isBetween(x, z)
-	for n = 1, 4 do
-		local dx, dz = ACROSS[n][1] * HALL, ACROSS[n][2] * HALL
-		local one = trace(grid, x, z, x + dx, z + dz, true) or 1
-		if one < 1 and one + (trace(grid, x, z, x - dx, z - dz, true) or 1) < 1 then
-			return true
-		end
-	end
-	return false
-end
-local function isInHall(x, z)
-	-- A place is often on the line where a hall begins, so look on both sides of that.
-	if isBetween(x + 7, z + 5) or isBetween(x - 5, z - 7) then
 		return true
 	end
-	local isRoom = false
-	for r = 0, 3 do
-		eachInRing(x, z, r, function(n)
-			local clear = nodeClear(n)
-			if clear > HALL / 2 then
-				local nx, nz = nodePlace(n)
-				isRoom = (nx - x) ^ 2 + (nz - z) ^ 2 < 2 * clear * clear and not trace(grid, x, z, nx, nz, true)
-			end
-			return isRoom
-		end)
-		if isRoom then
-			return false
-		end
-	end
-	return true
-end
 
--- The nearest place to x, z where an aircraft can stand, or nil when the floor is full. It is in
--- a hall only when x, z is in one.
-local function freePlace(unitID, unit, x, z)
-	local part = partAt(x, z)
-	if not part then
-		return nil
+	-- The nearest place to x, z where an aircraft can stand, or nil when the floor is full. It is in
+	-- a hall only when x, z is in one.
+	freePlace = function(unitID, unit, x, z)
+		local part = partAt(x, z)
+		if not part then
+			return nil
+		end
+		local half, inHall = unit.margin, isInHall(x, z)
+		local function stands(px, pz)
+			return not isInDoorway(px, pz, half)
+				and kindAt(grid, px, pz) ~= DROP
+				and isEmpty(unitID, unit, px, pz)
+				and (inHall or not isInHall(px, pz))
+		end
+		local fx, fz = nearestNode(x, z, half, { [part] = true }, function(px, pz)
+			return not isBeforeFactory(px, pz, half) and stands(px, pz)
+		end)
+		if fx then
+			return fx, fz
+		end
+		return nearestNode(x, z, half, { [part] = true }, stands)
 	end
-	local half, inHall = unit.margin, isInHall(x, z)
-	local function stands(px, pz)
-		return not isInDoorway(px, pz, half)
-			and kindAt(grid, px, pz) ~= DROP
-			and isEmpty(unitID, unit, px, pz)
-			and (inHall or not isInHall(px, pz))
-	end
-	local fx, fz = nearestNode(x, z, half, { [part] = true }, function(px, pz)
-		return not isBeforeFactory(px, pz, half) and stands(px, pz)
-	end)
-	if fx then
-		return fx, fz
-	end
-	return nearestNode(x, z, half, { [part] = true }, stands)
 end
 
 -- Planes that the gadget moves --------------------------------------------------
@@ -1913,6 +1951,39 @@ end
 
 local plan
 
+-- Gives a plane up that other Lua moves. It stays under MoveCtrl, because what lets it fall needs
+-- that, and is watched.
+local function giveUp(unitID, unit)
+	unit.held, holding[unitID], unit.search = nil, nil, nil
+	lost[unitID] = { same = 0 }
+end
+
+-- After this many frames with one speed nobody moves a plane any more. One that falls gets faster.
+local SAME_SPEED = 15
+
+-- Takes back a plane that is still ours and that nobody moves, or lets it go where planes fly.
+local function findLost(unitID, seen)
+	local unit = units[unitID]
+	if not MoveCtrl.IsEnabled(unitID) or MoveCtrl.GetTag(unitID) ~= TAG then
+		lost[unitID] = nil
+		return
+	end
+	local vx, vy, vz = spGetUnitVelocity(unitID)
+	local isSame = seen.vx and abs(vx - seen.vx) + abs(vy - seen.vy) + abs(vz - seen.vz) < 0.01
+	seen.same = isSame and seen.same + 1 or 0
+	seen.vx, seen.vy, seen.vz = vx, vy, vz
+	if seen.same < SAME_SPEED or Spring.GetUnitTransporter(unitID) then
+		return
+	end
+	lost[unitID] = nil
+	take(unitID, unit)
+	local x, _, z = spGetUnitPosition(unitID)
+	if isOpen(x, z) then
+		local _, _, gx, gz = orderOf(unitID)
+		letGo(unitID, unit, gx, gz)
+	end
+end
+
 -- Moves a plane by a frame.
 local function carry(unitID, unit, frame)
 	local held = unit.held
@@ -1924,12 +1995,38 @@ local function carry(unitID, unit, frame)
 		touchDown(unitID, unit, x, z)
 		return
 	end
+	if Spring.GetUnitTransporter(unitID) then
+		if not held.isCarried then
+			held.isCarried = true
+			setSpeed(unitID, held, 0, 0, 0)
+		end
+		return
+	elseif held.isCarried then
+		-- It was put down somewhere else, so nothing that it was about to do holds any more.
+		local isDown = y - spGetGroundHeight(x, z) < 1
+		unit.search = nil
+		held.isCarried, held.way, held.glide, held.tag, held.aside, held.arrived = nil, nil, nil, nil, nil, nil
+		held.state, held.speed, held.leaves, held.again = isDown and "parked" or "waits", 0, false, true
+		held.place = { x = x, z = z }
+		setSpeed(unitID, held, 0, 0, 0)
+	end
 	if held.state ~= "parked" or held.again then
 		-- Blasts do not move it, so another speed than ours means that other Lua has it now, as
 		-- when it is shot down.
 		local vx, vy, vz = spGetUnitVelocity(unitID)
-		if abs(vx - held.vx) + abs(vy - held.vy) + abs(vz - held.vz) > 0.1 then
-			unit.held, holding[unitID] = nil, nil
+		if abs(vx - held.vx) + abs(vy - held.vy) + abs(vz - held.vz) <= 0.1 then
+			held.isStrange = nil
+		elseif held.isStrange then
+			giveUp(unitID, unit)
+			return
+		else
+			-- Once can be a push. It goes on as before, from where it is now.
+			held.isStrange = true
+			setSpeed(unitID, held, held.vx, held.vy, held.vz)
+			if held.state == "parked" then
+				held.state = "waits"
+				MoveCtrl.SetNoBlocking(unitID, true)
+			end
 			return
 		end
 	end
@@ -1991,15 +2088,29 @@ end
 local FULL = 150
 -- The last place that was free, by the part of the map.
 local lastPlace = {}
+-- The parts where a plane has found no place, with until when that counts and for which width.
+local fullParts = {}
+-- The last frame in which one looked. To look at a full floor is slow, so one does in a frame.
+local lookedIn = -1
 
 -- Looks for a place to park near x, z and goes there.
-local function park(unitID, unit, frame, x, z, nearX, nearZ)
+local function park(unitID, unit, frame, x, z)
 	local held = unit.held
 	if held.fullUntil and frame < held.fullUntil then
 		return
 	end
-	local px, pz = freePlace(unitID, unit, nearX or x, nearZ or z)
 	local part = partAt(x, z)
+	local full = fullParts[part or 0]
+	local px, pz
+	if not (full and frame < full.till and unit.margin >= full.margin) then
+		if lookedIn == frame then
+			held.again = true
+			return
+		end
+		lookedIn = frame
+		px, pz = freePlace(unitID, unit, x, z)
+		fullParts[part or 0] = not px and { till = frame + FULL, margin = unit.margin } or nil
+	end
 	held.isFull = not px
 	if px then
 		lastPlace[part or 0] = { x = px, z = pz }
@@ -2122,6 +2233,9 @@ local function setOut(unitID, unit, frame, tag, x, z, gx, gz)
 	return false
 end
 
+-- How far a unit goes before a plane that guards it follows, in elmos.
+local FOLLOW = 300
+
 -- Decides what a plane that the gadget holds does next.
 plan = function(unitID, unit, frame)
 	local held = unit.held
@@ -2140,7 +2254,13 @@ plan = function(unitID, unit, frame)
 			return
 		end
 		if held.tag then
-			finishOrder(unitID, held.tag)
+			local id, tag, gx, gz = orderOf(unitID)
+			if tag == held.tag and not PLACES[id] then
+				-- An order about a unit goes on for as long as the unit lives.
+				held.stays = { tag = tag, x = gx, z = gz }
+			else
+				finishOrder(unitID, held.tag)
+			end
 			held.tag = nil
 			held.state = "waits"
 		elseif held.aside then
@@ -2171,7 +2291,12 @@ plan = function(unitID, unit, frame)
 		held.again = true
 		return
 	end
-	if id and (held.tag == tag or setOut(unitID, unit, frame, tag, x, z, gx, gz)) then
+	-- One beside the unit that its order is about stays there until the unit is further away.
+	local stays = held.stays
+	if stays and (stays.tag ~= tag or (gx - stays.x) ^ 2 + (gz - stays.z) ^ 2 > FOLLOW * FOLLOW) then
+		stays, held.stays = nil, nil
+	end
+	if id and not stays and (held.tag == tag or setOut(unitID, unit, frame, tag, x, z, gx, gz)) then
 		return
 	end
 	-- Nothing to do, or nothing that it can do.
@@ -2252,22 +2377,27 @@ local function catch(unitID, unit)
 	if not x or MoveCtrl.IsEnabled(unitID) then
 		return
 	end
-	local isNear = (x - line.x) ^ 2 + (z - line.z) ^ 2 < (2 * unit.speed * CIRCLE) ^ 2
-	local _, _, now = spGetUnitCurrentCommand(unitID)
-	if now ~= inbound.tag and not (isNear and lineFree(planeRoom, x, z, line.x, line.z, EDGE)) then
+	local far = sqrt((x - line.x) ^ 2 + (z - line.z) ^ 2) / (unit.speed * CIRCLE)
+	local _, options, now = spGetUnitCurrentCommand(unitID)
+	local isLast = now == inbound.tag
+	-- Not while it does something else that a player put in front.
+	if not isLast and not (now and isInternal(options) and far < 2 and lineFree(planeRoom, x, z, line.x, line.z, EDGE)) then
 		return
 	end
-	unit.inbound, unit.way = nil, nil
-	-- The moves in front of its order have done their work. Without its order it stays outside.
-	local before = {}
+	-- The moves in front of its order have done their work.
+	local before, isThere = {}, false
 	for _, order in ipairs(Spring.GetUnitCommands(unitID, 20) or {}) do
 		if order.tag == inbound.tag then
-			before.isThere = true
+			isThere = true
 			break
+		elseif not isInternal(type(order.options) == "table" and order.options.coded or order.options) then
+			return
 		end
 		before[#before + 1] = order.tag
 	end
-	if not before.isThere or not parts.planeWays then
+	unit.inbound, unit.way = nil, nil
+	-- Without its order it stays outside. From far away it has to come to the door again.
+	if not isThere or far > 4 or not parts.planeWays then
 		return
 	end
 	for _, tag in ipairs(before) do
@@ -2384,61 +2514,64 @@ local function sweepGunship(unitID, unit, frame, x, z)
 	end)
 end
 
--- A bomber flies over its target. When that is close to the edge it has to come along the edge,
--- so send it to one side first. After three runs without a shot the order goes.
-local ASIDE = 800
-local RUNS = 3
+local bombingRun
+do
+	-- A bomber flies over its target. When that is close to the edge it has to come along the edge,
+	-- so send it to one side first. After three runs without a shot the order goes.
+	local ASIDE = 800
+	local RUNS = 3
 
-local function bombingRun(unitID, unit, frame, x, z, tag, gx, gz)
-	local far = planeRoom(gx, gz)
-	-- How close its own turn takes it to its target. When that is more room than there is, it
-	-- turns away before its bombs fall.
-	if far <= 0 or far - EDGE >= TURN * unit.speed then
-		unit.run = nil
-		return
-	end
-	local run = unit.run
-	if not run or run.tag ~= tag then
-		run = { tag = tag, count = 0 }
-		unit.run = run
-	end
-	local distance = sqrt((gx - x) ^ 2 + (gz - z) ^ 2)
-	if run.flying then
-		if unit.shotAt and unit.shotAt >= run.flying then
-			run.count = 0
-			run.flying = nil
-		elseif distance < run.nearest then
-			run.nearest = distance
-			return
-		elseif distance < run.nearest + 200 then
-			return
-		else
-			-- Past it without a shot.
-			run.flying = nil
-		end
-	end
-	if run.count >= RUNS then
-		unit.run = nil
-		counts.ordersRefused = counts.ordersRefused + 1
-		removeOrder(unitID, tag)
-		return
-	end
-	run.count = run.count + 1
-	local nx, nz = outward(gx, gz)
-	-- Along the edge, on the side that the plane is on, or the other if it is not free.
-	local ax, az = -nz, nx
-	if (x - gx) * ax + (z - gz) * az < 0 then
-		ax, az = -ax, -az
-	end
-	for side = 1, -1, -2 do
-		local px, pz = gx + ax * ASIDE * side, gz + az * ASIDE * side
-		if onMap(px, pz) and lineFree(planeRoom, px, pz, gx, gz, EDGE / 2) then
-			run.flying, run.nearest = frame, huge
-			insertMoves(unitID, { { x = px, z = pz } })
+	bombingRun = function(unitID, unit, frame, x, z, tag, gx, gz)
+		local far = planeRoom(gx, gz)
+		-- How close its own turn takes it to its target. When that is more room than there is, it
+		-- turns away before its bombs fall.
+		if far <= 0 or far - EDGE >= TURN * unit.speed then
+			unit.run = nil
 			return
 		end
+		local run = unit.run
+		if not run or run.tag ~= tag then
+			run = { tag = tag, count = 0 }
+			unit.run = run
+		end
+		local distance = sqrt((gx - x) ^ 2 + (gz - z) ^ 2)
+		if run.flying then
+			if unit.shotAt and unit.shotAt >= run.flying then
+				run.count = 0
+				run.flying = nil
+			elseif distance < run.nearest then
+				run.nearest = distance
+				return
+			elseif distance < run.nearest + 200 then
+				return
+			else
+				-- Past it without a shot.
+				run.flying = nil
+			end
+		end
+		if run.count >= RUNS then
+			unit.run = nil
+			counts.ordersRefused = counts.ordersRefused + 1
+			removeOrder(unitID, tag)
+			return
+		end
+		run.count = run.count + 1
+		local nx, nz = outward(gx, gz)
+		-- Along the edge, on the side that the plane is on, or the other if it is not free.
+		local ax, az = -nz, nx
+		if (x - gx) * ax + (z - gz) * az < 0 then
+			ax, az = -ax, -az
+		end
+		for side = 1, -1, -2 do
+			local px, pz = gx + ax * ASIDE * side, gz + az * ASIDE * side
+			if onMap(px, pz) and lineFree(planeRoom, px, pz, gx, gz, EDGE / 2) then
+				run.flying, run.nearest = frame, huge
+				insertMoves(unitID, { { x = px, z = pz } })
+				return
+			end
+		end
+		run.flying, run.nearest = frame, huge
 	end
-	run.flying, run.nearest = frame, huge
 end
 
 -- Sends a plane that flies round the buildings, or to a door when it is ordered into one.
@@ -2471,7 +2604,7 @@ local function sweepPlane(unitID, unit, frame, x, z)
 	end
 	if planeRoom(gx, gz) <= 0 then
 		-- Its goal is where no plane flies.
-		if PLACES[id] and unit.noWayTag ~= tag and parts.planeWays then
+		if (PLACES[id] or id == CMD.GUARD) and unit.noWayTag ~= tag and parts.planeWays then
 			local margin = unit.margin
 			local px, pz = placeFree(gx, gz, margin)
 			local part = partAt(x, z)
@@ -2515,93 +2648,126 @@ local function sweepPlane(unitID, unit, frame, x, z)
 	end)
 end
 
--- What an order becomes for an aircraft: true when it stays, false when it goes, and else the
--- place that it gets.
-local function orderFor(unitID, unit, id, a, b, c)
-	if REFUSED[id] then
-		local x, z = orderPlace(id, a, b, c)
-		if not x then
-			return true
-		end
-		if unit.plane then
-			return not (ATTACKS[id] and kindAt(grid, x, z) == ROOF and planeRoom(x, z) <= 0)
-		end
-		local ux, _, uz = spGetUnitPosition(unitID)
-		local px, pz = placeFree(x, z, unit.margin)
-		local part = partAt(ux, uz)
-		if not part then
-			return true
-		end
-		return px ~= nil and partsFrom(part, unit.margin)[partAt(px, pz) or 0] == true
-	elseif PLACES[id] and c then
-		local x, z
-		if unit.plane and planeRoom(a, c) > 0 then
-			if planeRoom(a, c) >= LET_GO then
+do
+	-- What an order becomes for an aircraft: true when it stays, false when it goes, and else the
+	-- place that it gets.
+	local function orderFor(unitID, unit, id, a, b, c)
+		if REFUSED[id] then
+			local x, z = orderPlace(id, a, b, c)
+			if not x then
 				return true
 			end
-			x, z = placeOutside(a, c, LET_GO + 16)
-		else
-			x, z = placeFree(a, c, unit.margin)
-			if x == a and z == c then
+			if unit.plane then
+				return not (ATTACKS[id] and kindAt(grid, x, z) == ROOF and planeRoom(x, z) <= 0)
+			end
+			local ux, _, uz = spGetUnitPosition(unitID)
+			local px, pz = placeFree(x, z, unit.margin)
+			local part = partAt(ux, uz)
+			if not part then
 				return true
 			end
+			return px ~= nil and partsFrom(part, unit.margin)[partAt(px, pz) or 0] == true
+		elseif PLACES[id] and c then
+			local x, z
+			if unit.plane and planeRoom(a, c) > 0 then
+				if planeRoom(a, c) >= LET_GO then
+					return true
+				end
+				x, z = placeOutside(a, c, LET_GO + 16)
+			else
+				x, z = placeFree(a, c, unit.margin)
+				if x == a and z == c then
+					return true
+				end
+			end
+			if not x then
+				return false
+			end
+			return nil, x, z
 		end
-		if not x then
+		return true
+	end
+
+	-- How close two orders are for the engine to take the second as taking back the first.
+	local CANCEL = 17
+
+	local function hasShift(options)
+		if type(options) == "table" then
+			return options.shift == true
+		end
+		return floor((options or 0) / 32) % 2 == 1
+	end
+
+	function gadget:AllowCommand(unitID, _, _, cmdID, params, options)
+		local unit = units[unitID]
+		if not unit or giving or not parts.air then
+			return true
+		end
+		-- An order that is put between others carries the order itself after its place and its
+		-- options.
+		local skip, id = 0, cmdID
+		if cmdID == CMD.INSERT then
+			skip, id = 3, params[2]
+		end
+		local stays, x, z = orderFor(unitID, unit, id, params[skip + 1], params[skip + 2], params[skip + 3])
+		if stays == true then
+			return true
+		elseif stays == false then
+			counts.ordersRefused = counts.ordersRefused + 1
 			return false
 		end
-		return nil, x, z
-	end
-	return true
-end
-
-function gadget:AllowCommand(unitID, _, _, cmdID, params, options)
-	local unit = units[unitID]
-	if not unit or giving or not parts.air then
-		return true
-	end
-	-- An order that is put between others carries the order itself after its place and its
-	-- options.
-	local skip, id = 0, cmdID
-	if cmdID == CMD.INSERT then
-		skip, id = 3, params[2]
-	end
-	local stays, x, z = orderFor(unitID, unit, id, params[skip + 1], params[skip + 2], params[skip + 3])
-	if stays == true then
-		return true
-	elseif stays == false then
-		counts.ordersRefused = counts.ordersRefused + 1
+		counts.ordersMoved = counts.ordersMoved + 1
+		-- The engine takes a second order at one place for a wish to take the first back. Two places
+		-- behind a wall can become one, and then the order that is there will do.
+		if cmdID ~= CMD.INSERT and hasShift(options) then
+			for _, order in ipairs(Spring.GetUnitCommands(unitID, -1) or {}) do
+				local place = order.params
+				if order.id == id and place[3] and (place[1] - x) ^ 2 + (place[3] - z) ^ 2 < CANCEL * CANCEL then
+					return false
+				end
+			end
+		end
+		local moved = {}
+		for n = 1, #params do
+			moved[n] = params[n]
+		end
+		moved[skip + 1], moved[skip + 2], moved[skip + 3] = x, spGetGroundHeight(x, z), z
+		give(unitID, cmdID, moved, options)
 		return false
 	end
-	counts.ordersMoved = counts.ordersMoved + 1
-	local moved = {}
-	for n = 1, #params do
-		moved[n] = params[n]
+
+	-- A transport loads and unloads on its own side of a wall.
+	local function reachesOver(unitID, x, z)
+		if not units[unitID] or not parts.air or not x then
+			return true
+		end
+		local ux, _, uz = spGetUnitPosition(unitID)
+		return trace(grid, ux, uz, x, z, false) == nil
 	end
-	moved[skip + 1], moved[skip + 2], moved[skip + 3] = x, spGetGroundHeight(x, z), z
-	give(unitID, cmdID, moved, options)
-	return false
-end
 
--- A transport loads and unloads on its own side of a wall.
-local function reachesOver(unitID, x, z)
-	if not units[unitID] or not parts.air or not x then
-		return true
+	function gadget:AllowUnitTransportLoad(carrierID, _, _, _, _, _, x, _, z)
+		return reachesOver(carrierID, x, z)
 	end
-	local ux, _, uz = spGetUnitPosition(unitID)
-	return trace(grid, ux, uz, x, z, false) == nil
+
+	function gadget:AllowUnitTransportUnload(carrierID, _, _, _, _, _, x, _, z)
+		return reachesOver(carrierID, x, z)
+	end
 end
 
-function gadget:AllowUnitTransportLoad(carrierID, _, _, _, _, _, x, _, z)
-	return reachesOver(carrierID, x, z)
-end
-
-function gadget:AllowUnitTransportUnload(carrierID, _, _, _, _, _, x, _, z)
-	return reachesOver(carrierID, x, z)
-end
-
--- A plane that the gadget holds does not fight.
-function gadget:AllowWeaponTarget(attackerID, _, _, _, priority)
-	return holding[attackerID] == nil, priority or 1
+-- A plane that the gadget holds does not fight. Without a priority the engine asks for an order to
+-- attack that it gives an idle unit, and a plane cannot make a run at what is in a room.
+function gadget:AllowWeaponTarget(attackerID, targetID, _, _, priority)
+	if holding[attackerID] then
+		return false, priority or 1
+	end
+	local unit = units[attackerID]
+	if unit and unit.plane and not priority and targetID >= 0 and parts.air then
+		local x, _, z = spGetUnitPosition(targetID)
+		if x and kindAt(grid, x, z) == ROOF and planeRoom(x, z) <= 0 then
+			return false, 1
+		end
+	end
+	return true, priority or 1
 end
 
 function gadget:ProjectileCreated(_, ownerID)
@@ -2685,6 +2851,10 @@ local function addUnit(unitID, unitDefID)
 	if x and y - spGetGroundHeight(x, z) > 10 then
 		flying[unitID] = true
 	end
+	-- One that was ours before this gadget started, and that nobody has moved since.
+	if unit.plane and MoveCtrl.IsEnabled(unitID) and MoveCtrl.GetTag(unitID) == TAG then
+		lost[unitID] = { same = 0 }
+	end
 	return unit
 end
 
@@ -2697,7 +2867,11 @@ function gadget:UnitDestroyed(unitID)
 	if not units[unitID] then
 		return
 	end
-	units[unitID], flying[unitID], holding[unitID], idle[unitID] = nil, nil, nil, nil
+	if holding[unitID] and MoveCtrl.IsEnabled(unitID) then
+		-- The engine moves it on until its death script ends.
+		MoveCtrl.SetVelocity(unitID, 0, 0, 0)
+	end
+	units[unitID], flying[unitID], holding[unitID], idle[unitID], lost[unitID] = nil, nil, nil, nil, nil
 	local sweep = sweeps[unitID % SWEEP]
 	for n = 1, #sweep do
 		if sweep[n] == unitID then
@@ -2722,7 +2896,7 @@ end
 
 -- Takes a plane that stands where no plane flies, unless something else has it.
 local function takeInRoom(unitID, unit, x, z)
-	if unit.held or not unit.plane or planeRoom(x, z) > 0 then
+	if unit.held or lost[unitID] or not unit.plane or planeRoom(x, z) > 0 then
 		return
 	end
 	if MoveCtrl.IsEnabled(unitID) and MoveCtrl.GetTag(unitID) ~= TAG then
@@ -2792,6 +2966,10 @@ end
 -- Gives all aircraft back to the engine as they were.
 local function letAllGo()
 	for unitID, unit in pairs(units) do
+		if lost[unitID] then
+			lost[unitID] = nil
+			MoveCtrl.Disable(unitID)
+		end
 		if unit.held then
 			local isTouching = unit.held.state == "touches"
 			letGo(unitID, unit)
@@ -2822,7 +3000,7 @@ local function useGrid()
 	end
 	planeField = newField(grid, PLANE_GAP)
 	divide()
-	lastPlace = {}
+	lastPlace, fullParts = {}, {}
 	doorChange = doorChange + 1
 end
 
@@ -2865,6 +3043,9 @@ function gadget:GameFrame(frame)
 				holdGunship(unitID, unit, frame)
 			end
 		end
+	end
+	for unitID, seen in pairs(lost) do
+		findLost(unitID, seen)
 	end
 	for unitID, unit in pairs(holding) do
 		carry(unitID, unit, frame)
