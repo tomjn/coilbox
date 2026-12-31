@@ -22,7 +22,7 @@ import {
 import type { PickerFeature } from "@/scenario/pages/components/featureChoices";
 import { indoorName } from "./indoorNames";
 import type { MapFeature, MapPoint } from "./mapDoc";
-import type { RoomPiece } from "./roomPieces";
+import type { RoomPiece, RoomPieces } from "./roomPieces";
 
 /** The squares that a piece stands on. The engine moves what blocks to them. */
 const GRID = 8;
@@ -135,6 +135,26 @@ export const featuresOfPieces = (
   pieces: readonly Pick<RoomPiece, "piece" | "x" | "z" | "rot">[],
 ): MapFeature[] =>
   pieces.flatMap((one) => placedPiece(one.piece, one, one.rot));
+
+/** All that rooms bring to a map. A door has the parts of every state there, because the gadget
+ *  that moves it can make no new ones. It hides those that do not show. */
+export function featuresOfRooms({
+  pieces,
+  doors,
+}: Pick<RoomPieces, "doors"> & {
+  pieces: Parameters<typeof featuresOfPieces>[0];
+}): MapFeature[] {
+  const shown = featuresOfPieces(pieces);
+  const keyOf = ({ name, x, z }: MapFeature) => [name, x, z].join();
+  const there = new Set(shown.map(keyOf));
+  const hidden = doors
+    .flatMap(({ parts: { lamps, ...others } }) => [
+      ...Object.values(others),
+      ...Object.values(lamps),
+    ])
+    .filter((part) => !there.has(keyOf(part)));
+  return [...shown, ...hidden];
+}
 
 /** What a map's own files place, without what {@link withBlocks} would add again. */
 export function withoutBlocks<T extends { type: string }>(

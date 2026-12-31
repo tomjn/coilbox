@@ -158,3 +158,10 @@ describe("duplicateScenario", () => {
     expect(copy.setup.mapName).toBe("Comet Catcher");
   });
 });
+
+/** Issue #7510. */
+it("copies the doors along", async () => {
+  const doors = [{ id: "gate", door: "3f2a", starts: "shut" as const }];
+  await duplicateScenario({ ...withClips(), doors }, []);
+  expect(saved().doors).toEqual(doors);
+});

@@ -175,7 +175,7 @@ import { useCleanGround } from "../groundPictures";
 import { useHeightSource } from "../heightSource";
 import { getImageInfo, invalidateImage } from "../imageCache";
 import { refreshImages, useImageVersion } from "../imageFiles";
-import { featuresOfPieces, withBlocks } from "../indoorFeatures";
+import { featuresOfRooms, withBlocks } from "../indoorFeatures";
 import {
   groundSpots,
   indoorSpots,
@@ -2460,7 +2460,10 @@ export default function CompilePage() {
   const pieceFeatures = useMemo(
     () =>
       madePieces
-        ? featuresOfPieces([...madePieces.pieces, ...roundSpots])
+        ? featuresOfRooms({
+            pieces: [...madePieces.pieces, ...roundSpots],
+            doors: madePieces.doors,
+          })
         : NO_PIECES,
     [madePieces, roundSpots],
   );

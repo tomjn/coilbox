@@ -58,7 +58,15 @@ impl Map {
     }
 
     fn protect(&self, is_protected: impl Fn(usize, usize) -> bool) -> Option<String> {
-        write(&self.dir, "m", is_protected).unwrap()
+        self.protect_with(is_protected, false)
+    }
+
+    fn protect_with(
+        &self,
+        is_protected: impl Fn(usize, usize) -> bool,
+        has_doors: bool,
+    ) -> Option<String> {
+        write(&self.dir, "m", is_protected, has_doors).unwrap()
     }
 
     fn write_mapinfo(&self, seed_from: Option<&Path>) {
@@ -176,7 +184,34 @@ fn types_that_games_use_are_never_taken() {
     assert_eq!(found, BTreeSet::from([91, 135, 136, 182, 203]));
 
     let bases = (1..=200).collect();
-    assert!(numbers(&bases, bases.clone(), &Record::default()).is_err());
+    assert!(numbers(&bases, bases.clone(), false, &Record::default()).is_err());
+}
+
+#[test]
+fn a_map_with_doors_has_a_type_that_no_unit_can_enter() {
+    let map = Map::new("doors");
+    map.compile(&halves(0, 7));
+    map.mapinfo(ROCK_AND_MUD);
+    map.protect_with(west, true);
+    let barrier = map.row(252);
+    assert_eq!(barrier.name.as_deref(), Some(BARRIER));
+    assert_eq!(barrier.hardness, Some(MARK));
+    let speeds = [barrier.tank, barrier.kbot, barrier.hover, barrier.ship];
+    assert_eq!(speeds, [Some(0.0); 4]);
+    // No square has it until a door shuts.
+    assert!(!map.types().contains(&252));
+    let shown = crate::mapinfo_read::read_form(&map.dir).unwrap().unwrap();
+    assert_eq!(shown.terrain_types.unwrap().len(), 2);
+
+    // It keeps its number when the ground needs fewer, and goes with the last door.
+    let only_mud = |x, z| west(x, z) && z >= SIDE / 2;
+    map.compile(&halves(0, 7));
+    map.protect_with(only_mud, true);
+    let numbers = || -> Vec<u8> { map.rows().iter().map(|row| row.index).collect() };
+    assert_eq!(numbers(), [0, 7, 252, 253]);
+    map.compile(&halves(0, 7));
+    map.protect_with(only_mud, false);
+    assert_eq!(numbers(), [0, 7, 253]);
 }
 
 #[test]
@@ -227,7 +262,7 @@ fn a_file_with_an_error_leaves_the_ground_as_it_was_and_says_so() {
     let map = Map::new("error");
     map.compile(&halves(0, 7));
     fs::write(map.dir.join("mapinfo.lua"), "return {").unwrap();
-    assert!(write(&map.dir, "m", west)
+    assert!(write(&map.dir, "m", west, true)
         .unwrap_err()
         .contains("mapinfo.lua"));
     assert_eq!(map.types(), halves(0, 7));

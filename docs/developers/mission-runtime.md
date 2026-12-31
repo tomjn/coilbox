@@ -364,6 +364,8 @@ The validator is the same code path the engine will take, not a second implement
 
 Dialogue portraits and clips are copied into `missions/<id>/` beside the compiled file, on both routes, so the engine finds them in the same place either way.
 
+Doors are checked against the map as well. `readMapRooms` in `src/scenario/readMapRooms.ts` reads `mapconfig/coilbox_rooms.lua` out of the installed map, evaluates it in the same Lua sandbox as a mission, and takes `notDeformable` from `mapinfo.lua`. It gives null for a map without that file and throws for one it cannot read. The validator then leaves the map out, so a door is never called missing because a read failed or is still going. The editor and **Test in game** get the answer from `useMapRooms`, which reads again when the content library changes. A player's launch does not check doors, and the runtime logs a door that the map does not have.
+
 ## Version negotiation
 
 `missions/runtime.lua` is data with no globals and no engine calls, so it evaluates identically in the engine and in coilbox's sandboxed reader. It declares:

@@ -59,6 +59,8 @@ import {
   sceneContents,
   unplacedLayouts,
 } from "./contents";
+import { DoorBar } from "./DoorControls";
+import { missionDoor, type NamedMapDoor, removeDoor } from "./doors";
 import type { ScenarioEdit } from "./edits";
 import { GroupControls } from "./GroupControls";
 import {
@@ -154,11 +156,15 @@ export interface ScenarioMapSceneHandle {
  *  to work through is a preference about the person. */
 export const SHOW_FEATURES_KEY = "scenario.showMapFeatures";
 
+const NO_DOORS: readonly NamedMapDoor[] = [];
+
 export const ScenarioMapScene = forwardRef<
   ScenarioMapSceneHandle,
   {
     scenario: Scenario;
     onChange: (edit: ScenarioEdit) => void;
+    /** The doors of the map that a mission can use (issue #7510). */
+    doors?: readonly NamedMapDoor[];
     /** The condition and action types the scenario's game declares for itself, so
      *  an action a game declared carrying orders draws its path too (issue #957).
      *  Read once by the page and handed to every panel that needs it. */
@@ -199,7 +205,16 @@ export const ScenarioMapScene = forwardRef<
     issues?: MissionIssue[];
   }
 >(function ScenarioMapScene(
-  { scenario, onChange, extensions, picking, history, focus, issues = [] },
+  {
+    scenario,
+    onChange,
+    doors = NO_DOORS,
+    extensions,
+    picking,
+    history,
+    focus,
+    issues = [],
+  },
   ref,
 ) {
   const { t } = useLingui();
@@ -408,6 +423,8 @@ export const ScenarioMapScene = forwardRef<
   const {
     pickedZone,
     zonesLayer,
+    pickedDoor,
+    doorsLayer,
     pathRef,
     pickedGroup,
     selectedLine,
@@ -421,6 +438,7 @@ export const ScenarioMapScene = forwardRef<
     draftZones,
     paths,
     startPositions: assets.startPositions,
+    doors,
     pickingPathId: picking?.pathId,
     picked,
   });
@@ -586,6 +604,8 @@ export const ScenarioMapScene = forwardRef<
       turnHandle,
       mode.id === ZONES_MODE_ID || !onPlace ? zonesLayer : null,
       pathsLayer,
+      // The way through a door is ground too, so it steps aside as a zone does.
+      onPlace ? null : doorsLayer,
     ],
     onSelect: select,
     onPlace,
@@ -672,7 +692,10 @@ export const ScenarioMapScene = forwardRef<
   });
 
   // What the document has put on the map, for the list that finds it again.
-  const entries = useMemo(() => sceneContents(scenario), [scenario]);
+  const entries = useMemo(
+    () => sceneContents(scenario, doors),
+    [scenario, doors],
+  );
   /** Which rows the list lights up: every entry anything selected belongs to,
    *  so a marquee round three bases lights three rows (issue #2279). */
   const listed = useMemo(() => {
@@ -690,8 +713,8 @@ export const ScenarioMapScene = forwardRef<
   // handler built earlier in this render can reach them to name what it just
   // added to the selection.
   const things = useMemo<MapThings>(
-    () => ({ scenario, entries, placements: units.placements, paths }),
-    [scenario, entries, units.placements, paths],
+    () => ({ scenario, entries, placements: units.placements, paths, doors }),
+    [scenario, entries, units.placements, paths, doors],
   );
   thingsRef.current = things;
 
@@ -781,6 +804,7 @@ export const ScenarioMapScene = forwardRef<
     units.placements,
     units.settled,
     scenario,
+    doors,
   );
 
   // Mirrored in refs so a mission problem's row can land on whatever the map
@@ -817,6 +841,7 @@ export const ScenarioMapScene = forwardRef<
    * zone, then a point on a path. Exactly one of the three can be true at once,
    * because all three are read off the same selected key.
    */
+  const pickedMissionDoor = pickedDoor && missionDoor(scenario, pickedDoor.id);
   const tools = picked
     ? {
         count: actingOn,
@@ -864,22 +889,29 @@ export const ScenarioMapScene = forwardRef<
             setSelected(null);
           },
         }
-      : pathRef && selected
+      : pickedMissionDoor
         ? {
-            deleteLabel: t`Delete point`,
             onDelete: () => {
-              onChange((doc) => removePathWaypoint(doc, selected));
-              // Back to the path the point belonged to rather than to nothing,
-              // so its other points keep their knobs and a path being drawn is
-              // still being drawn.
-              setSelected(
-                pickedGroup
-                  ? placementKey("group", pathRef.groupId, 0)
-                  : pathLineKey(pathRef.groupId),
-              );
+              onChange((doc) => removeDoor(doc, pickedMissionDoor.id));
+              setSelected(null);
             },
           }
-        : null;
+        : pathRef && selected
+          ? {
+              deleteLabel: t`Delete point`,
+              onDelete: () => {
+                onChange((doc) => removePathWaypoint(doc, selected));
+                // Back to the path the point belonged to rather than to nothing,
+                // so its other points keep their knobs and a path being drawn is
+                // still being drawn.
+                setSelected(
+                  pickedGroup
+                    ? placementKey("group", pathRef.groupId, 0)
+                    : pathLineKey(pathRef.groupId),
+                );
+              },
+            }
+          : null;
 
   /** What is shown instead of the map when there is no map to show. */
   const stand =
@@ -1048,6 +1080,12 @@ export const ScenarioMapScene = forwardRef<
               onRename={(name) =>
                 onChange((doc) => renameZone(doc, pickedZone.id, name))
               }
+            />
+          )}
+          {pickedDoor && (
+            <DoorBar
+              key={pickedDoor.id}
+              {...{ scenario, inMap: pickedDoor, extensions, onChange }}
             />
           )}
           {/* How much is in hand, and the way to put it all down. Last in the

@@ -92,6 +92,13 @@ vi.mock("@/play/PlayProvider", () => ({
 vi.mock("./useScenarioGate", () => ({
   useScenarioGate: () => ({ route: "adopted", reason: null, available: null }),
 }));
+const { useMapRooms } = vi.hoisted(() => ({
+  useMapRooms: vi.fn((_map: string | undefined) => ({
+    rooms: null as unknown,
+    ...{ reading: false, failed: false },
+  })),
+}));
+vi.mock("./useMapRooms", () => ({ useMapRooms }));
 vi.mock("./useScenarioMapExtent", () => ({
   useScenarioMapExtent: () => null,
 }));
@@ -301,6 +308,46 @@ describe("the features a launch is checked against", () => {
 
     await vi.waitFor(() => expect(launchScenario).toHaveBeenCalled());
     expect(launchScenario.mock.calls[0][0].features).toBeUndefined();
+  });
+});
+
+/** Issue #7510. The doors are checked for an author, as the features are. */
+describe("the doors a launch is checked against", () => {
+  const map = (mapName: string | undefined, reading: boolean) => ({
+    rooms: mapName === undefined || reading ? undefined : null,
+    ...{ reading: mapName !== undefined && reading, failed: false },
+  });
+  const withDoor = (): Scenario => {
+    const made = newScenario("Demo");
+    return {
+      ...made,
+      setup: { ...made.setup, mapName: "Base" },
+      doors: [{ id: "gate", door: "d1" }],
+    };
+  };
+  afterEach(() => {
+    useMapRooms.mockImplementation((mapName) => map(mapName, false));
+  });
+
+  it("are waited for, and then given to the launch", async () => {
+    useMapRooms.mockImplementation((mapName) => map(mapName, true));
+    const { rerender } = render(<ScenarioTestDrawer scenario={withDoor()} />);
+    const button = () => screen.getByRole<HTMLButtonElement>("button");
+    expect(button().disabled).toBe(true);
+
+    useMapRooms.mockImplementation((mapName) => map(mapName, false));
+    rerender(<ScenarioTestDrawer scenario={withDoor()} />);
+    fireEvent.click(button());
+    await vi.waitFor(() => expect(launchScenario).toHaveBeenCalled());
+    expect(launchScenario.mock.calls[0][0].rooms).toBeNull();
+  });
+
+  it("are neither read nor waited for when a player plays", async () => {
+    useMapRooms.mockImplementation((mapName) => map(mapName, true));
+    render(<ScenarioTestDrawer scenario={withDoor()} mode="play" />);
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    await vi.waitFor(() => expect(launchScenario).toHaveBeenCalled());
+    expect(launchScenario.mock.calls[0][0].rooms).toBeUndefined();
   });
 });
 

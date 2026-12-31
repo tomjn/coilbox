@@ -27,11 +27,34 @@ end
 local broke
 local function newWorld(doors, options)
 	local world = W.newWorld(doors, options)
-	broke = { apart = false, under = false, free = false }
+	options = options or {}
+	broke = { apart = false, under = false, free = false, through = false, barred = false }
+	-- Whether no unit gets past any place of the ground of the door, by its terrain types alone, and
+	-- whether nothing of it is closed.
+	function world.wayThrough()
+		local leaf = doors[1].leaf
+		local ax, az, bx, bz = leaf[1][1], leaf[1][2], leaf[2][1], leaf[2][2]
+		local cx, cz = leaf[4][1] - ax, leaf[4][2] - az
+		local isShut, isOpen = true, true
+		for along = 0.02, 0.98, 0.01 do
+			local hits = 0
+			for across = -1, 2, 0.05 do
+				local x, z = ax + (bx - ax) * along + cx * across, az + (bz - az) * along + cz * across
+				hits = hits + (world.isClosed(x, z) and 1 or 0)
+			end
+			isShut, isOpen = isShut and hits > 0, isOpen and hits == 0
+		end
+		return isShut, isOpen
+	end
 	world.after = function()
 		local high, low, same = world.ground()
 		broke.apart = broke.apart or not same
 		broke.under = broke.under or low < 0
+		if #doors == 1 and not options.noType then
+			local isShut, isOpen = world.wayThrough()
+			broke.through = broke.through or (high > 0 and not isShut)
+			broke.barred = broke.barred or (high == 0 and not isOpen)
+		end
 		if #doors == 1 and high > 0 then
 			local state = world.GG.CoilboxWalls.grid.doors[doors[1].id].state
 			broke.free = broke.free or (state ~= "shut" and state ~= "barrier")
@@ -42,6 +65,8 @@ end
 local function checkFrames(what)
 	check(what .. ": both heights are the same in each frame", broke.apart, false)
 	check(what .. ": no ground is lower than the floor", broke.under, false)
+	check(what .. ": no unit can walk over ground that is up", broke.through, false)
+	check(what .. ": nor is anything closed when it is down", broke.barred, false)
 	check(what .. ": raised ground always has a state that keeps units off", broke.free, false)
 end
 
@@ -319,8 +344,10 @@ end
 
 local IN_THE_WAY = {
 	bot = { "bot", 512, 512 },
-	["a bot beside the line"] = { "bot", 512 + 20 + 11, 512 },
+	["a bot beside the line"] = { "bot", 512 + 20 + 7, 512 },
 	["a tank against the jamb"] = { "tank", 512, 575 + 20 },
+	["a tall unit"] = { "giant", 512 + 20 + 39, 512 },
+	["a gunship at 60"] = { "plane", 512, 512, { y = 460, held = true } },
 	["a plane that is held"] = { "plane", 512, 512, { y = 440, held = true } },
 	["a building"] = { "store", 512 + 20 + 15, 512 },
 	["a building that is turned"] = { "store", 512 + 20 + 31, 512, { facing = 1 } },
@@ -363,7 +390,8 @@ end
 local BESIDE = {
 	["a bot past the slope"] = { "bot", 512 + 20 + 13, 512 },
 	["a bot past the jamb"] = { "bot", 512, 575 + 13 },
-	["an aircraft over the door"] = { "plane", 512, 512, { y = 458 } },
+	["an aircraft over the door"] = { "plane", 512, 512, { y = 488 } },
+	["a tall unit past the slope"] = { "giant", 512 + 20 + 41, 512 },
 	["a building where one may stand"] = { "store", 512 + 32 + 32, 512 },
 	["a turned building with its narrow side to it"] = { "store", 512 + 20 + 17, 512, { facing = 1 } },
 	["a unit that dies"] = { "bot", 512, 512, { dead = true } },
@@ -499,53 +527,89 @@ do
 	check("a leaf that is deleted on the way", poses(world), OPEN)
 end
 
--- Saved games and reloads -----------------------------------------------------
+-- The terrain type of a barrier ---------------------------------------------------
+
+for _, turn in ipairs({ 0, 45, 90, 135 }) do
+	for _, width in ipairs({ 96, 192, 320 }) do
+		local world = newWorld({ W.door("gate", "barrier", case(width, turn)) })
+		local what = ("%d at %d"):format(width, turn)
+		world.run(2)
+		check(what .. ": a barrier is closed from the start", (world.wayThrough()), true)
+		for _, state in ipairs({ "open", "shut", "barrier", "open" }) do
+			order(world, state)
+			rest(world)
+		end
+		checkFrames(what)
+		local other = false
+		for _, kind in pairs(world.types) do
+			other = other or kind ~= 3
+		end
+		check(what .. ": all squares have the type of the floor again", other, false)
+	end
+end
+do
+	-- The gadget starts again while a door is shut, so what was there is the barrier.
+	local world = one("open")
+	world.run(2)
+	check("a door that never shut: nothing is touched", next(world.types), nil)
+	order(world, "shut")
+	rest(world)
+	world = one("open", { params = world.params, types = world.types })
+	world.run(2)
+	check("started again: still closed", (world.wayThrough()), true)
+	order(world, "open")
+	rest(world)
+	check("started again: open", select(2, world.wayThrough()), true)
+	for _, kind in pairs(world.types) do
+		check("started again: the type of the floor", kind, 3)
+	end
+
+	world = one("barrier", { fixed = true })
+	world.run(2)
+	check("a map with fixed ground: its barrier stops units all the same", (world.wayThrough()), true)
+
+	world = one("open", { noType = true })
+	world.run(2)
+	order(world, "shut")
+	rest(world)
+	check("without the type: a door shuts", poses(world), SHUT)
+	check("without the type: nothing is touched", next(world.types), nil)
+end
+
+-- LuaGaia starts again ----------------------------------------------------------
 
 do
-	-- A saved game of the kind that Lua writes: the map has its own ground again, and the features
-	-- are new. In each frame of a way, from and to each state.
+	-- In each frame of a way, from and to each state.
 	for _, way in ipairs({ { "shut", "open" }, { "open", "shut" }, { "open", "barrier" }, { "shut", "barrier" } }) do
 		for frames = 0, 30, 3 do
 			local world = one(way[1])
 			world.run(2)
-			order(world, way[2], { blocked = "crush" })
+			order(world, way[2])
 			world.run(frames)
 			local before = state(world)
-			local zip = W.newZip()
-			world.doors:Save(zip)
 
-			world = one(way[1])
-			world.doors:Load(zip.reader())
-			check("loaded: no ground is set before the first frame", #world.lays, 0)
+			world = one(way[1], { params = world.params, types = world.types })
+			check("started again: no ground is set before the first frame", #world.lays, 0)
 			world.step()
-			check("loaded: the state is that of the saved game", state(world), before)
+			check("started again: the state is as it was", state(world), before)
 			rest(world)
-			local name = ("saved %d frames into %s to %s"):format(frames, way[1], way[2])
+			local name = ("started again %d frames into %s to %s"):format(frames, way[1], way[2])
 			check(name .. ": it goes on", state(world) .. " " .. poses(world), way[2] .. " " .. ({ open = OPEN, shut = SHUT, barrier = BARRIER })[way[2]])
 			check(name .. ": its ground", world.ground(), ({ open = 0, shut = 48, barrier = 16 })[way[2]])
 			checkFrames(name)
 		end
 	end
 
-	-- A door that waits, and one that crushes, go on as they did.
+	-- A door that waits goes on waiting.
 	local world = one("open")
 	world.unit(1, "bot", 512, 512)
 	world.run(2)
 	order(world, "shut")
 	world.run(5)
-	local zip = W.newZip()
-	world.doors:Save(zip)
-	world = one("open")
+	world = one("open", { params = world.params })
 	world.unit(1, "bot", 512, 512)
-	world.doors:Load(zip.reader())
 	world.run(60)
-	check("saved while it waits: it still waits", world.ground() .. " " .. world.ask("doorIs", "gate").going, "0 shut")
-
-	-- A saved game from before the map had doors.
-	world = one("shut")
-	world.doors:Load(W.newZip().reader())
-	world.run(3)
-	check("a saved game without doors: they are as the map has them", state(world) .. " " .. world.ground(), "shut 48")
+	check("started again while it waits: it still waits", world.ground() .. " " .. world.ask("doorIs", "gate").going, "0 shut")
 
 	-- LuaGaia starts again in the middle of a match. The ground and the parameters stay.
 	world = one("shut")
@@ -573,15 +637,8 @@ do
 	world.ask("moveDoor", 1, "open")
 	world.ask("moveDoor", 2, "shut")
 	world.run(40)
-	local zip = W.newZip()
-	world.doors:Save(zip)
 	check("several: each its own", world.ask("doorState", 1) .. world.ask("doorState", 2), "openshut")
 	check("several: the third did not move", world.ask("doorState", "third one") .. world.part("third one", "bar"), "barrier0")
-	world.ask("moveDoor", 1, "shut", { now = true })
-	world.ask("moveDoor", "third one", "open", { now = true })
-	world.doors:Load(zip.reader())
-	world.step()
-	check("several: loaded", world.ask("doorState", 1) .. world.ask("doorState", 2) .. world.ask("doorState", "third one"), "openshutbarrier")
 	check("several: the parameter of a number", world.params.coilbox_door_2, "shut")
 end
 

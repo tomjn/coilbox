@@ -49,6 +49,7 @@ local UNITS = {
 	{ name = "bot", xsize = 2, zsize = 2, speed = 90, radius = 12, weapons = {} },
 	{ name = "tank", xsize = 6, zsize = 6, speed = 60, radius = 30, weapons = {} },
 	{ name = "plane", xsize = 6, zsize = 6, speed = 300, radius = 30, canFly = true, weapons = {} },
+	{ name = "giant", xsize = 10, zsize = 10, speed = 30, radius = 116, weapons = {} },
 	{ name = "store", xsize = 8, zsize = 4, speed = 0, radius = 60, isImmobile = true, weapons = {} },
 }
 
@@ -58,6 +59,8 @@ local UNITS = {
 --   params       the rules parameters of the game from before
 --   untouched    the ground is flat, whatever the doors are
 --   noKeeper     without the piece keeper
+--   noType       mapinfo.lua has no terrain type for a barrier
+--   types        the terrain types of a world before, which stay when the gadget starts again
 function M.newWorld(doors, options)
 	options = options or {}
 	local size = options.size or 1024
@@ -155,6 +158,15 @@ function M.newWorld(doors, options)
 		return found
 	end
 
+	-- The terrain type of each square of 16, where it is not 3.
+	world.types = options.types or {}
+	local function typeKey(x, z)
+		return math.floor(z / 16) * 1000 + math.floor(x / 16)
+	end
+	function world.isClosed(x, z)
+		return world.types[typeKey(x, z)] == 252
+	end
+
 	local globalLos = {}
 	local Spring = {
 		Echo = function(text)
@@ -190,6 +202,15 @@ function M.newWorld(doors, options)
 		GetGroundHeight = heightNear,
 		GetGroundOrigHeight = function(x, z)
 			return original[at(x, z)]
+		end,
+		GetTerrainTypeData = function(n)
+			return n, n == 252 and not options.noType and "Coilbox barrier" or "Default"
+		end,
+		SetMapSquareTerrainType = function(x, z, new)
+			local key = typeKey(x, z)
+			local old = world.types[key] or 3
+			world.types[key] = new
+			return old
 		end,
 		GetGroundNormal = function()
 			return 0, 1, 0
@@ -479,32 +500,6 @@ function M.newWorld(doors, options)
 		end
 	end
 	return world
-end
-
--- A saved game of the kind that Lua writes, in place of the engine's zip file.
-function M.newZip()
-	local files, open = {}, nil
-	return {
-		open = function(_, name)
-			open = name
-			return true
-		end,
-		write = function(_, text)
-			files[open] = (files[open] or "") .. text
-		end,
-		reader = function()
-			return {
-				open = function(_, name)
-					open = name
-					return files[name] ~= nil or nil
-				end,
-				read = function(_, what)
-					assert(what == "*a")
-					return files[open]
-				end,
-			}
-		end,
-	}
 end
 
 return M

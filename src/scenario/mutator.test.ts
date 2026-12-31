@@ -117,4 +117,20 @@ describe("writeTestMutator", () => {
       },
     ]);
   });
+
+  it("checks the doors against those of the map", async () => {
+    const doors = [{ id: "gate", door: "d1" }];
+    readMissionMock.mockResolvedValue({ mission: { doors } });
+    const none = [
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ] as const;
+    const written = await writeTestMutator("/data", build(), ...none, null);
+    expect(written.issues).toEqual([
+      { path: 'doors["gate"].door', message: "this door is not on the map" },
+    ]);
+  });
 });

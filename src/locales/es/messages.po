@@ -2935,6 +2935,11 @@ msgstr "{count, plural, one {# diagnóstico} other {# diagnósticos}}"
 msgid "{count, plural, one {# dialogue clip could not be read, so it is not in this share:} other {# dialogue clips could not be read, so they are not in this share:}}"
 msgstr "{count, plural, one {# clip de diálogo no se pudo leer, así que no está en este código:} other {# clips de diálogo no se pudieron leer, así que no están en este código:}}"
 
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "{count, plural, one {# door} other {# doors}}"
+msgstr "{count, plural, one {# puerta} other {# puertas}}"
+
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
 msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
@@ -3373,6 +3378,11 @@ msgstr "{done} de {total} enviadas"
 #, fuzzy
 msgid "{done} of {total}: {member}"
 msgstr "{done} de {total}: {member}"
+
+#: src/scenario/pages/components/selection.ts
+#, fuzzy
+msgid "{doorCount, plural, one {# door} other {# doors}}"
+msgstr "{doorCount, plural, one {# puerta} other {# puertas}}"
 
 #: src/downloads/pages/components/ProgressBar.tsx
 #, fuzzy
@@ -9511,6 +9521,11 @@ msgstr "{who}: eliminado por el script del propio juego en {when}"
 msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
 msgstr "{wholeTableFiles, plural, one {# archivo lee la tabla customParams entera, así que un gadget puede usarla sin nombrarla.} other {# archivos leen la tabla customParams entera, así que un gadget puede usarla sin nombrarla.}}"
 
+#: src/scenario/mapRooms.ts
+#, fuzzy
+msgid "{wide} wide · x {across}, z {down}"
+msgstr "{wide} de ancho · x {across}, z {down}"
+
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "{width} × {height} × {length} elmos"
 msgstr ""
@@ -10527,10 +10542,20 @@ msgstr "un tamaño distinto al del mapa de esta página"
 msgid "a different size from this page's map, so it is left out"
 msgstr "un tamaño distinto al del mapa de esta página, así que se omite"
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "A door called {to} already exists"
+msgstr "Ya existe una puerta llamada {to}"
+
 #: src/mapconv/roomProblems.ts
 #, fuzzy
 msgid "A door has a state of a newer coilbox. This one makes it an open door."
 msgstr "Una puerta tiene un estado de un coilbox más nuevo. Este la deja abierta."
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "A door needs a name"
+msgstr "Una puerta necesita un nombre"
 
 #: src/mapconv/roomProblems.ts
 #, fuzzy
@@ -12586,6 +12611,11 @@ msgstr "Añadir una condición"
 #, fuzzy
 msgid "Add a Content Folder so Coilbox can find the game."
 msgstr "Añade una carpeta de contenido para que Coilbox pueda encontrar el juego."
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Add a door"
+msgstr "Añadir una puerta"
 
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
@@ -14880,6 +14910,17 @@ msgstr ""
 msgid "as it dies"
 msgstr "al morir"
 
+#: src/scenario/mapRooms.ts
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "As on the map"
+msgstr "Como en el mapa"
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "As on the map: {state}"
+msgstr "Como en el mapa: {state}"
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "As team 1"
@@ -15773,6 +15814,7 @@ msgid "Barrel lift"
 msgstr "Elevación del cañón"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Barrier"
@@ -16856,6 +16898,7 @@ msgid "broken"
 msgstr "rota"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Broken"
@@ -24831,6 +24874,16 @@ msgctxt "an indoor piece"
 msgid "Door"
 msgstr "Puerta"
 
+#: src/scenario/pages/components/mapKeyboard.ts
+#, fuzzy
+msgid "door {doorName}"
+msgstr "puerta {doorName}"
+
+#: src/scenario/mapRooms.ts
+#, fuzzy
+msgid "Door {number}"
+msgstr "Puerta {number}"
+
 #: src/mapconv/indoorNames.ts
 #, fuzzy
 msgctxt "an indoor piece"
@@ -24843,6 +24896,7 @@ msgid "Door in {name}"
 msgstr "Puerta en {name}"
 
 #: src/lego/animPresets.ts
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Doors"
 msgstr "Puertas"
@@ -31640,6 +31694,11 @@ msgstr "Flota en el aire"
 #, fuzzy
 msgid "hovers over its target"
 msgstr "se mantiene sobre su objetivo"
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "How {id} starts"
+msgstr "Cómo empieza {id}"
 
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #, fuzzy
@@ -38929,6 +38988,11 @@ msgstr "El nombre no contiene solo letras, dígitos y guiones bajos"
 msgid "Name of {guideLabel}"
 msgstr "Nombre de {guideLabel}"
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "Name of {id}"
+msgstr "Nombre de {id}"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
 msgid "Name of {loadoutName}"
@@ -40173,11 +40237,6 @@ msgstr "No hay ningún perfil de distribución cargado"
 #, fuzzy
 msgid "No domains are blocked."
 msgstr "No hay dominios bloqueados."
-
-#: src/scenario/validate.ts
-#, fuzzy
-msgid "no door called \"{inMap}\" on this map"
-msgstr "no hay ninguna puerta llamada \"{inMap}\" en este mapa"
 
 #: src/downloads/pages/components/EngineInstaller.tsx
 #, fuzzy
@@ -42069,6 +42128,11 @@ msgstr "Todavía no has conseguido ninguno. Faltan {total}."
 msgid "none found"
 msgstr "no se encontró ninguno"
 
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "None in use"
+msgstr "Ninguna en uso"
+
 #: src/play/pages/components/EngineOverrideField.tsx
 #, fuzzy
 msgid "none installed"
@@ -42489,6 +42553,7 @@ msgid "not known"
 msgstr "desconocido"
 
 #: src/account/pages/SettingsSection.tsx
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Not known yet"
 msgstr "Todavía se desconoce"
@@ -42835,6 +42900,11 @@ msgstr "Nada elegido"
 #, fuzzy
 msgid "Nothing counted yet"
 msgstr "Todavía no se ha contado nada"
+
+#: src/scenario/pages/components/useMapKeyboard.ts
+#, fuzzy
+msgid "Nothing deleted."
+msgstr "No se ha eliminado nada."
 
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -44179,6 +44249,7 @@ msgid "Open"
 msgstr "Abrir"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Open"
@@ -45988,6 +46059,11 @@ msgstr "Elige un edificio y haz clic en el mapa. Los clics se añaden a la base 
 #, fuzzy
 msgid "Pick a collection"
 msgstr "Elige una colección"
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Pick a door"
+msgstr "Elige una puerta"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
 #, fuzzy
@@ -49782,6 +49858,7 @@ msgid "Remove {dmPeer} from friends"
 msgstr "Quitar a {dmPeer} de amigos"
 
 #: src/content/pages/components/UnitPicker.tsx
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Remove {id}"
 msgstr "Quitar {id}"
@@ -50114,6 +50191,11 @@ msgstr "quitada por el juego"
 #, fuzzy
 msgid "Removed def tags in use"
 msgstr "Etiquetas de def eliminadas en uso"
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Removed door \"{id}\"."
+msgstr "Se ha quitado la puerta «{id}»."
 
 #: src/content/compatReport.ts
 #, fuzzy
@@ -55235,6 +55317,7 @@ msgid "shut"
 msgstr "cerrada"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Shut"
@@ -59502,6 +59585,11 @@ msgstr "La apariencia propia de la distribución"
 #, fuzzy
 msgid "The document and the compiled mission move into {gameName}. Coilbox keeps no second copy, so the game is where this mission is edited from now on. Take it out again to bring it back."
 msgstr "El documento y la misión compilada pasan a {gameName}. Coilbox no guarda una segunda copia, así que a partir de ahora esta misión se edita desde el juego. Sácala otra vez para recuperarla."
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "The doors of this map could not be read."
+msgstr "No se han podido leer las puertas de este mapa."
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -64158,8 +64246,18 @@ msgstr "Esto no gira. Todas las unidades de un grupo miran al sur."
 
 #: src/scenario/validate.ts
 #, fuzzy
+msgid "this door has no leaves on the map, so it does not move"
+msgstr "esta puerta no tiene hojas en el mapa, así que no se mueve"
+
+#: src/scenario/validate.ts
+#, fuzzy
 msgid "this door is broken on the map, so it does not move"
 msgstr "esta puerta está rota en el mapa, así que no se mueve"
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this door is not on the map"
+msgstr "esta puerta no está en el mapa"
 
 #: src/operations/pages/OperationsPage.tsx
 #, fuzzy
@@ -68524,6 +68622,11 @@ msgstr "Usar en todos los puntos"
 msgid "Use Host on LAN to pick a name."
 msgstr "Usa Alojar en LAN para elegir un nombre."
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "Use in the mission"
+msgstr "Usar en la misión"
+
 #: src/challenge/SubstitutedMapNote.tsx
 #: src/deeplink/pages/ImportSection.tsx
 #, fuzzy
@@ -70433,6 +70536,11 @@ msgstr "Si se dibuja la animación de construcción en malla de alambre mientras
 #, fuzzy
 msgid "Whether this row would record a rule that follows the game, or a fixed number, once follow game updates is ticked."
 msgstr "Si esta fila registraría una regla que sigue al juego o un número fijo, cuando se marque seguir las actualizaciones del juego."
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Which door of the map {id} is"
+msgstr "Qué puerta del mapa es {id}"
 
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/pages/components/ReplayEventLayers.tsx
