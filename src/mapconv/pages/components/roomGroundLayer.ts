@@ -256,6 +256,8 @@ class Faces {
       const long = Math.hypot(nextX - x, nextZ - z);
       return [(nextZ - z) / long, (x - nextX) / long];
     });
+    const onMap = (at: number, part: 0 | 1) =>
+      Math.min(Math.max(at, 0), this.size[part]);
     const ringAt = (part: number) => {
       const share = part / LOWER_PARTS;
       const y = height - (height - bottom) * share * share * (3 - 2 * share);
@@ -268,7 +270,10 @@ class Faces {
           ...[east, LOWER_SIDE / (height - bottom), south],
         ).normalize();
         this.corner(
-          ...[x + east * far, y, z + south * far],
+          // The ground ends with the map, which a deck can be nearer to than its side is wide.
+          onMap(x + east * far, 0),
+          y,
+          onMap(z + south * far, 1),
           part === 0 ? [0, 1, 0] : [lean.x, lean.y, lean.z],
           kind,
         );

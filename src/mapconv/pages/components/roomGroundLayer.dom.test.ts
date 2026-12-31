@@ -167,6 +167,17 @@ describe("the ground of rooms", () => {
       expect(up.y).toBeGreaterThanOrEqual(0);
     }
 
+    // One close to the end of the map does not reach over it.
+    const moved = outline.map(([x, z]): [number, number] => [
+      x + 2 * SQUARE,
+      z,
+    ]);
+    layer.setPictures(picturesOf(view, [{ outline: moved, height: 210 }]));
+    const places = layer.mesh.geometry.getAttribute("position");
+    const xs = Array.from({ length: places.count }, (_, n) => places.getX(n));
+    expect(Math.max(...xs)).toBe(SIDE);
+    layer.setPictures(picturesOf(view, [{ outline, height: 210 }]));
+
     // None where a room is now, or where the author picked another below.
     layer.draw(viewOf([DROP, A, B], "decks"), null);
     expect(facesIn().some((one) => one.low === 210)).toBe(false);
