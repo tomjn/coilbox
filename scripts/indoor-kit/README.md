@@ -2,7 +2,7 @@
 
 Draws the mockups of the indoor maps: a starship, a military base, a research outpost, the same base in a lockdown, and a mining hall with metal spots and a geothermal vent. It makes the 3D parts and the pieces that they are built from. The app does not use any of it yet.
 
-The design is in [`docs/superpowers/specs/2026-12-30-indoor-tile-set-design.md`](../../docs/superpowers/specs/2026-12-30-indoor-tile-set-design.md). [Issue #7487](https://github.com/tomjn/coilbox/issues/7487) shows the pictures you should get, and [issue #7518](https://github.com/tomjn/coilbox/issues/7518) has those of the metal spots and the vent. In both, plain blocks now stand where those pictures have units and buildings from games. The clamps round a metal spot are 6 elmos further out than in the pictures of #7518, so that large buildings fit.
+The design is in [`docs/superpowers/specs/2026-12-30-indoor-tile-set-design.md`](../../docs/superpowers/specs/2026-12-30-indoor-tile-set-design.md). [Issue #7487](https://github.com/tomjn/coilbox/issues/7487) shows the pictures you should get, and [issue #7518](https://github.com/tomjn/coilbox/issues/7518) has those of the metal spots and the vent. In both, plain blocks now stand where those pictures have units and buildings from games. The clamps round a metal spot are 6 elmos further out than in the pictures of #7518, so that large buildings fit. The military base has no pointed roofs beside its east door any more, because no wall piece fits such a point.
 
 ## Run it
 
