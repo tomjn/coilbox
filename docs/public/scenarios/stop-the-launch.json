@@ -140,7 +140,7 @@
           "units": [
             {
               "def": "fedstorm",
-              "count": 6
+              "count": 8
             },
             {
               "def": "fedak",
@@ -148,7 +148,7 @@
             },
             {
               "def": "fedthud",
-              "count": 2
+              "count": 4
             }
           ],
           "pos": {
@@ -165,11 +165,11 @@
           "units": [
             {
               "def": "fedstorm",
-              "count": 6
+              "count": 10
             },
             {
               "def": "fedthud",
-              "count": 2
+              "count": 4
             }
           ],
           "pos": {
@@ -284,7 +284,7 @@
           "units": [
             {
               "def": "lozroach",
-              "count": 4
+              "count": 3
             }
           ],
           "pos": {
@@ -645,7 +645,7 @@
         },
         {
           "id": "clock-half",
-          "name": "Ten minutes left",
+          "name": "Five minutes left",
           "enabled": true,
           "repeat": false,
           "conditions": {
@@ -654,7 +654,7 @@
               {
                 "type": "time_elapsed",
                 "params": {
-                  "seconds": 600
+                  "seconds": 300
                 }
               }
             ]
@@ -663,7 +663,7 @@
             {
               "type": "dialogue",
               "params": {
-                "line": "ten-minutes"
+                "line": "five-minutes"
               }
             }
           ]
@@ -679,7 +679,7 @@
               {
                 "type": "time_elapsed",
                 "params": {
-                  "seconds": 1080
+                  "seconds": 480
                 }
               }
             ]
@@ -704,7 +704,7 @@
               {
                 "type": "time_elapsed",
                 "params": {
-                  "seconds": 1200
+                  "seconds": 600
                 }
               }
             ]
@@ -848,7 +848,7 @@
         {
           "id": "brief-gate",
           "speaker": "Kala Command",
-          "text": "You are on the cliff west of the base. A missile leaves its silo in 20 minutes. The gate in front of you is locked."
+          "text": "You are on the cliff west of the base. A missile leaves its silo in 10 minutes. The gate in front of you is locked."
         },
         {
           "id": "brief-deck",
@@ -876,9 +876,9 @@
           "text": "The silo door is open. They are shutting the hall behind you. Finish it."
         },
         {
-          "id": "ten-minutes",
+          "id": "five-minutes",
           "speaker": "Kala Command",
-          "text": "Ten minutes until the launch."
+          "text": "Five minutes until the launch."
         },
         {
           "id": "two-minutes",

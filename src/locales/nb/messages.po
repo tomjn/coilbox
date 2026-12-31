@@ -50727,11 +50727,6 @@ msgstr "Erstatte {name}? Kart som bruker det, beholder sine egne kopier."
 msgid "Replace {replacedKey}"
 msgstr "Erstatt {replacedKey}"
 
-#: src/lego/pages/components/ExportDrawer.tsx
-#, fuzzy
-msgid "Replace a texture already there"
-msgstr "Erstatt en tekstur som allerede finnes"
-
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
 msgid "Replace existing folder?"

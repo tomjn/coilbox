@@ -139,7 +139,7 @@ pub struct Over<'a> {
     pub patches: Option<&'a patch_ground::Placed>,
     /// The cover and the rules, with their materials and no others.
     pub materials: Option<&'a GroundMaterials>,
-    /// They lie over the cover, the rules and the tiles, and under the rest.
+    /// They lie over all of these.
     pub rooms: Option<&'a Rooms>,
 }
 
@@ -361,21 +361,19 @@ fn laid(
         landforms: over.patches.map_or(&[], |patches| &patches.landforms),
         rooms: None,
     };
-    let mut picture = splat::shining(map, ground, |picture| {
-        if let Some(rooms) = over.rooms {
-            // The cover and the rules are under them, and say nothing there.
-            for (x, y, pixel) in picture.enumerate_pixels_mut() {
-                let middle = |at: u32| f64::from(at * 8 + 4);
-                if rooms.draws((middle(x), middle(y))) {
-                    *pixel = Rgba([0; 4]);
-                }
+    let mut picture = splat::shining(map, ground, |picture| match over.patches {
+        Some(patches) => lay_patches(patches, picture),
+        None => Ok(()),
+    })?;
+    if let Some(rooms) = over.rooms {
+        // All of these are under the rooms, and say nothing there.
+        for (x, y, pixel) in picture.enumerate_pixels_mut() {
+            let middle = |at: u32| f64::from(at * 8 + 4);
+            if rooms.draws((middle(x), middle(y))) {
+                *pixel = Rgba([0; 4]);
             }
         }
-        match over.patches {
-            Some(patches) => lay_patches(patches, picture),
-            None => Ok(()),
-        }
-    })?;
+    }
     for (x, y, Rgba([shines, dull, ..])) in picture.enumerate_pixels_mut() {
         if is_wet(Some(map), x * 8, y * 8) {
             *dull += std::mem::take(shines);

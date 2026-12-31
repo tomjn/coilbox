@@ -861,7 +861,7 @@ pub struct Over<'a> {
     pub painted: Option<&'a Painted>,
     /// The ramps and paths, whose materials are under the paint.
     pub landforms: &'a [Landform],
-    /// The rooms, which are over the tiles and under the paint.
+    /// The rooms, which are over all else.
     pub rooms: Option<&'a Rooms>,
 }
 
@@ -990,7 +990,7 @@ pub fn distribution(map: &Heights, over: Over) -> Result<RgbaImage, String> {
             Some(on_land(detail.weights()))
         },
     };
-    mixed(map, over, &kinds, |picture| {
+    let mut picture = mixed(map, over, &kinds, |picture| {
         if let Some(tiles) = over.tiles.filter(|tiles| !tiles.tiles.is_empty()) {
             let before = over.rooms.map(|_| picture.clone());
             lay_details(tiles, picture)?;
@@ -1004,11 +1004,12 @@ pub fn distribution(map: &Heights, over: Over) -> Result<RgbaImage, String> {
                 }
             }
         }
-        if let Some(rooms) = over.rooms {
-            textures::lay_weights(rooms, picture);
-        }
         Ok(())
-    })
+    })?;
+    if let Some(rooms) = over.rooms {
+        textures::lay_weights(rooms, &mut picture);
+    }
+    Ok(picture)
 }
 
 /// How much of the ground shines (#7452), a pixel for each heightmap square. Red is what

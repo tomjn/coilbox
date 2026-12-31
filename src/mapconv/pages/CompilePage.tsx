@@ -3080,13 +3080,13 @@ export default function CompilePage() {
   );
   const latestInfo = useRef(pageInfo);
   latestInfo.current = pageInfo;
+  const inSpace =
+    !!laidRooms && laidRooms.below === "space" && hasDrop(laidRooms);
   /** The map hangs among stars, which Compile writes. The style alone does not bring them over a
    *  sky that the author chose. */
   const starry =
     !!rooms &&
-    !!laidRooms &&
-    laidRooms.below === "space" &&
-    hasDrop(laidRooms) &&
+    inSpace &&
     !ownSky &&
     (chosenBelow(rooms) === "space" || !choseSky(mapDoc.doc, pageInfo));
   // What a metal map of the author's own is read with, also while spots replace it.
@@ -5506,6 +5506,8 @@ export default function CompilePage() {
                         appearance={look}
                         skyboxSrc={skyboxSrc}
                         starry={starry}
+                        // Compile leaves nothing below the sea there, so a game draws none.
+                        initialWater={inSpace ? false : undefined}
                         detailSrc={groundPreview.closeUpSrc ?? detailSrc}
                         splats={groundPreview.splats ?? splats}
                         onScene={setSceneHandle}

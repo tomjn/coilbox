@@ -15,6 +15,7 @@ import {
   changeZone,
   type FloorItem,
   floorOf,
+  isItemAt,
   isMovable,
   itemAt,
   MARK_STEP,
@@ -741,14 +742,9 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     }
     if (isLaid(own) && held && at && isOn) {
       const floor = floorOf(own, shownOn(own.id));
-      const under = itemAt(own, floor, at);
       const zone = floor.zones.find(({ id }) => id === held.id);
-      const isAlike =
-        under?.kind === "zone" &&
-        held.kind === "zone" &&
-        alikeZones(floor.zones, held.id).some(({ id }) => id === under.id);
-      const isHeld =
-        isAlike || (under?.kind === held.kind && under.id === held.id);
+      // One under others was taken in the list, so a drag moves it and not the room.
+      const isHeld = isItemAt(own, floor, at, held);
       if (isHeld && (held.kind !== "zone" || (zone && isMovable(zone))))
         return { kind: "item", shape: own.id, item: held };
     }

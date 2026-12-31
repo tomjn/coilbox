@@ -50727,11 +50727,6 @@ msgstr "Замінити {name}? Мапи, що використовують ц�
 msgid "Replace {replacedKey}"
 msgstr "Замінити {replacedKey}"
 
-#: src/lego/pages/components/ExportDrawer.tsx
-#, fuzzy
-msgid "Replace a texture already there"
-msgstr "Замінити наявну текстуру"
-
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
 msgid "Replace existing folder?"

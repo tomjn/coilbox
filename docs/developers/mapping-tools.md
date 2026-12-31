@@ -138,7 +138,8 @@ The ground is made of parts that lie on each other. You can work on them in any 
 6. [Patches](#patches), as they are in their list.
 7. The materials of [ramps](#ramps) and [paths](#paths), as they are in their list.
 8. What you [paint](#paint) by hand.
-9. The marks at metal spots, vents and points.
+9. The floors, walls and drops of [rooms](#rooms). They hide everything under them.
+10. The marks at metal spots, vents and points.
 
 So paint covers a road, and Erase shows the road again. A tile covers rock from Automatic ground, but you can paint on the tile.
 
@@ -149,10 +150,11 @@ The height of the ground has an order too:
 3. Patches that have a heightmap.
 4. What you [sculpt](#sculpt).
 5. Ramps and paths.
+6. The floors, walls and drops of rooms.
 
 So sculpting does not show under a ramp. If you move a tile or a patch, what you sculpted and painted stays where it is on the map.
 
-Compile puts all of this into copies, whose names start with `coilbox-`, and leaves your own ground picture and heightmap as they are. If you gave mip levels, Compile puts parts 2 to 9 into copies of those too. Each square of 32 by 32 pixels with nothing on it keeps your own.
+Compile puts all of this into copies, whose names start with `coilbox-`, and leaves your own ground picture and heightmap as they are. If you gave mip levels, Compile puts parts 2 to 10 into copies of those too. Each square of 32 by 32 pixels with nothing on it keeps your own.
 
 ### Tiles
 

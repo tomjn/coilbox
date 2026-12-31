@@ -50727,11 +50727,6 @@ msgstr "Αντικατάσταση του {name}; Οι χάρτες που το 
 msgid "Replace {replacedKey}"
 msgstr "Αντικατάσταση του {replacedKey}"
 
-#: src/lego/pages/components/ExportDrawer.tsx
-#, fuzzy
-msgid "Replace a texture already there"
-msgstr "Αντικατάσταση υφής που υπάρχει ήδη"
-
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
 msgid "Replace existing folder?"

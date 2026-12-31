@@ -41202,10 +41202,6 @@ msgstr ""
 msgid "Replace {replacedKey}"
 msgstr ""
 
-#: src/lego/pages/components/ExportDrawer.tsx
-msgid "Replace a texture already there"
-msgstr ""
-
 #: src/workshop/pages/components/PackagePanel.tsx
 msgid "Replace existing folder?"
 msgstr ""

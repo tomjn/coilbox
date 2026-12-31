@@ -18,16 +18,11 @@ A piece that ships is the quickest start. In the inventory, choose Compound part
 
 One elmo in the builder is one elmo on the map. A wall is 57 elmos high, and a bay of it is 64 wide.
 
+![A console with a dish beside it in the unit builder, and the built in consoles in the inventory below.](/screenshots/make-an-indoor-piece/01-build.jpg)
+
 ## 2. Choose the style
 
-The library comes in four styles. Choose one under atlas, beside the export name:
-
-| atlas | Style in the Rooms tool |
-|---|---|
-| coilbox-indoor | Military base |
-| coilbox-indoor-flagship | Flagship |
-| coilbox-indoor-research | Research outpost |
-| coilbox-indoor-dim | Dim base |
+The library comes in four styles: Military base, Dim base, Flagship and Research outpost. Select the name of your piece at the top left and choose one under atlas. The Rooms tool has the same four.
 
 Choose the style that your map has. The pieces that ship change with the style of the map, but one of your own keeps the style that you exported it in.
 
@@ -49,9 +44,13 @@ The model is now in `objects3d` in that folder. Its three textures are in `unitt
 5. Leave Blocks units on for something that units should walk round. Turn Reclaimable off, or players can take it apart for metal.
 6. Select Add feature.
 
+![The settings of a piece, with its textures, the switch for glow and metal, its name and its footprint.](/screenshots/make-an-indoor-piece/02-settings.jpg)
+
 The piece is in your hand. Click the floor of a room to place it, and drag before you let go to turn it. From now on it is in the list of features under This map, and it goes into the map when you compile.
 
-To change it later, export it again and select Edit beside Add your own. Choose the new model there too.
+![The console and its dish on the floor of a room, with the features of the map in the panel.](/screenshots/make-an-indoor-piece/03-placed.jpg)
+
+To change it later, export it again. Pick it in the feature list of the Features tool, as if to place another one. Then select Edit beside Add your own, and choose the new model there.
 
 ## What a piece of your own does not have
 

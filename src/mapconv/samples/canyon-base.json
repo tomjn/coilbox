@@ -2366,16 +2366,6 @@
               "colour": "yellow"
             },
             {
-              "id": "code",
-              "is": "code",
-              "x": 1088,
-              "z": 1486,
-              "turn": 0,
-              "wide": 36,
-              "text": "D1",
-              "colour": "yellow"
-            },
-            {
               "id": "3c3cd6af-0826-4dcb-94dd-22c5ae2a0029",
               "is": "landing",
               "x": 1152,
@@ -2499,16 +2489,6 @@
                   "z": 3346
                 }
               ],
-              "colour": "yellow"
-            },
-            {
-              "id": "4ba11216-dc94-4aa7-8c4e-c0b9aa225154",
-              "is": "code",
-              "x": 6080,
-              "z": 3634,
-              "turn": 180,
-              "wide": 36,
-              "text": "D1",
               "colour": "yellow"
             },
             {

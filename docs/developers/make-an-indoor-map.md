@@ -42,6 +42,8 @@ You now have three rooms with walls round them. A walled room stops sight and sh
 
 If a room comes out wrong, select Undo at the top of the tools. You can also choose Select in the panel, click the room, and drag one of its sides or corners.
 
+![Two hangars and a control room between them, drawn as rooms with walls, and a dashed line down the middle of the map.](/screenshots/make-an-indoor-map/01-rooms.jpg)
+
 ## 3. Join them with a hall and a door
 
 1. Select Hall, and choose 256 under Width.
@@ -53,6 +55,8 @@ The hall opens the walls at both ends, and its copy does the same on the right.
 4. Point at the hall between the two rooms, at about x 1504. The door shows where a click would put it. Click.
 
 You have rooms with a door between them, and you could play on this already.
+
+![A hall between the hangar and the control room, with an open door across it.](/screenshots/make-an-indoor-map/02-door.jpg)
 
 How wide a way is decides who gets through:
 
@@ -76,6 +80,8 @@ A deck is a floor without walls. Units see and shoot across it, and aircraft fly
 
 The deck lies on the ground of the map for now.
 
+![An open deck north of the control room, with a hall that joins the two.](/screenshots/make-an-indoor-map/03-deck.jpg)
+
 ## 5. Choose a style, and what lies below
 
 1. Under Style, choose Flagship.
@@ -85,6 +91,8 @@ The walls, the floors and the light all change. Style is one look for all rooms 
 2. Select Open space round the rooms.
 
 The ground of the map goes, and stars show under the deck. Floor height goes to 400, so that the drop is deep. Nothing can walk over the edge of a deck.
+
+![The station over a sky of stars, with gold walls, and Style and Below in the panel.](/screenshots/make-an-indoor-map/04-space.jpg)
 
 The button is gone now, and Below is in its place. For this style means Space for a Flagship. For the other styles it means Haze or Lower decks:
 
@@ -109,10 +117,12 @@ A zone is a part of the floor in another material. A marking is paint.
 1. Select Zone. Choose Hexagons under Kind, and Circle under Shape.
 2. Drag from the middle of the control room outwards for about 256 elmos. The circle starts at the exact middle if you begin within 32 elmos of it.
 3. Choose Select, and click the hangar.
-4. Select Add to the floor, and then Code. A yellow A1 appears near the middle of the floor.
+4. Select Add to the floor, and then Code. A1 appears near the middle of the floor.
 5. Type B7 in Code and press Enter. Drag the marking to where you want it.
 
 The hangar on the right shows B7 too, and it is not mirrored, so you can read it.
+
+![A circle of hexagons on the floor of the control room and B7 in the hangar, with the list of what lies on the floor in the panel.](/screenshots/make-an-indoor-map/05-floor.jpg)
 
 The list in the panel has all that lies on the floor of the room. Point at a row to see where it is. To change the paint of a room back, choose Automatic under Markings.
 
@@ -126,6 +136,9 @@ Each spot becomes a socket in the floor with clamps and lumps of metal round it.
 3. Open Metal in the panel and check that Maximum metal is empty. Each spot you placed is then one spot in the game.
 4. Select the Features tool, then Place. Open Pick a feature and choose GeoVent.
 5. Click the deck at x 2048, z 800. Press Escape to put the vent down.
+6. Click the vent, and type 2048 in X in the panel. A vent beside the dashed line has a copy on the other side of it, and the two would be in each other's way. One on the line has no copy.
+
+![Three metal spots in the hangar, each a socket with clamps round it, and a vent on the deck.](/screenshots/make-an-indoor-map/06-metal.jpg)
 
 Some games, such as Splinter Faction, scatter metal at random over every map. When coilbox starts a match on a map with rooms, it asks such a game for your spots. If somebody hosts your map elsewhere, they have to set Placement Algorithm to Map Defined.
 
@@ -138,6 +151,8 @@ Some games, such as Splinter Faction, scatter metal at random over every map. Wh
 
 Markers 1 and 2 stand in the two hangars.
 
+![A start box over each hangar, with start markers 1 and 2.](/screenshots/make-an-indoor-map/07-starts.jpg)
+
 Both players have the same map in front of them, so it is fair. Half turn is fair in another way. In the sample map over the canyon, the silo in the north is nearer to player 2. Its copy in the south is nearer to player 1 by just as much.
 
 ## 10. Furnish the rooms
@@ -149,6 +164,8 @@ Do this after the metal and the starts, because the props stay clear of both.
 
 Props stand along the walls: crates in the hangar, consoles in the control room. A way 96 elmos wide stays free from door to door. For larger units, look at the room afterwards and delete what is in their way.
 
+![Crates along the walls of the hangar, with the way to the door left free.](/screenshots/make-an-indoor-map/08-furnish.jpg)
+
 The props are ordinary features from now on. Use the Features tool to move or delete one, or to add another. Pick a feature starts with a group called Indoor pieces, which has the machines, medallions and engines that ship with coilbox. To make a piece yourself, read [Make your own piece for an indoor map](make-an-indoor-piece.md).
 
 ## 11. Check and compile
@@ -158,6 +175,8 @@ The props are ordinary features from now on. Use the Features tool to move or de
 3. Select Compile.
 
 Compile makes the ground under the rooms and puts the walls on the map. The run state at the left says when it is done.
+
+![The compiled station, with no problems in the action bar.](/screenshots/make-an-indoor-map/09-compiled.jpg)
 
 The style gave the map its light. In Splinter Faction the weather also matters: rain, fog and night. Compile asks the game to keep them out of the rooms, which works in versions with [this change](https://github.com/SplinterFaction/SplinterFaction/pull/26). Versions up to 0.2.26 do not have it. There it rains in the rooms and night falls, and a player can switch that off with Weather in the graphics options. The glow of the lamps does not come from the sun, so a room with enough lamps looks good at night too.
 
@@ -169,6 +188,8 @@ The style gave the map its light. In Splinter Faction the weather also matters: 
 
 The match starts in the hangar. Send a unit through the door to the control room, and look at what it can see from there. Quit the game to come back.
 
+![The hangar in a match, with a few units on its floor.](/screenshots/make-an-indoor-map/10-match.jpg)
+
 To give the map to others, see [Package and publish](make-a-map.md#_10-package-and-publish).
 
 ## 13. Use it in a mission
@@ -178,10 +199,12 @@ A mission can open and shut the doors, so a map like this suits one well. A lock
 1. In the Rooms tool, choose Select, click each door that the mission needs and give it a Name, such as Gate. Compile the map again, then Package and Install it.
 2. In Settings > General, turn on Mission builders.
 3. Set up a skirmish on the map in Play > Singleplayer, and save it as a preset.
-4. Open Campaign builder > Scenarios, select New scenario, and choose your preset with Set up from preset.
+4. Open Campaign builder > Scenarios, select New scenario, and choose your preset with From preset.
 5. The map scene draws a bar across each door. Click one and select Use in the mission.
 6. Set how the door starts, such as shut. The map keeps it open for skirmishes.
 7. Add a trigger with the action Open door, and a condition such as a zone that the player has to hold.
+
+![A door selected on the map of the scenario editor, with how it starts beside its name.](/screenshots/make-an-indoor-map/11-mission-door.jpg)
 
 There is a mission to play and take apart, on the sample map over the canyon: [Stop the launch](scenarios.md#play-the-indoor-example). Its doors open as you win rooms, and one shuts behind you.
 

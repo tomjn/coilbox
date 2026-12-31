@@ -599,3 +599,19 @@ export function itemAt(
   }
   return best;
 }
+
+/** Whether this one lies at a place, whatever else lies there. */
+export function isItemAt(
+  shape: Laid,
+  floor: Floor,
+  at: MapPoint,
+  { kind, id }: FloorItem,
+): boolean {
+  const alone = {
+    ...floor,
+    zones: kind === "zone" ? alikeZones(floor.zones, id) : [],
+    marks: kind === "mark" ? floor.marks.filter((one) => one.id === id) : [],
+    lights: kind === "light" ? floor.lights.filter((one) => one.id === id) : [],
+  };
+  return itemAt(shape, alone, at) !== null;
+}
