@@ -40,8 +40,12 @@ pub(super) struct Palette {
     /// in `src/lego/indoor/styles.json`.
     pub paint: [Colour; 2],
     pub worn: f64,
-    /// The bottom of a drop.
+    /// The bottom of a drop, and what the haze in it adds where it is thickest.
     pub deep: Colour,
+    pub haze: Colour,
+    /// The sky of the style in `STYLE_SKIES`, which is what one sees beyond the map. The engine draws the
+    /// glow and the sky as they are written.
+    pub beyond: Colour,
     /// The colours of light on a floor: ordinary, energy, alarm, and that of the posts of a deck.
     pub lights: [Colour; 4],
     /// How much light the strongest lamp of each of those gives, where 1 is that of the sun.
@@ -64,7 +68,7 @@ impl Style {
     }
 
     pub(super) fn palette(self) -> Palette {
-        let (metals, deep, lights, powers) = match self {
+        let (metals, (deep, haze), lights, powers) = match self {
             Self::Flagship => (
                 [
                     (0x8a7045, 0.4, 0.4),
@@ -73,7 +77,7 @@ impl Style {
                     (0xc89a48, 0.5, 0.35),
                     (0x534330, 0.5, 0.44),
                 ],
-                0x000000,
+                (0x000000, 0x1a140c),
                 [0xffe6b0, 0x58f2e2, ALARM, 0xffe6b0],
                 [1.0; 4],
             ),
@@ -85,7 +89,7 @@ impl Style {
                     (0x7b8186, 0.9, 0.4),
                     (0x454b51, 0.7, 0.5),
                 ],
-                0x56646c,
+                (0x56646c, 0x212a2e),
                 [0xffb45e, 0x86d6ff, ALARM, 0xffb45e],
                 [2.6; 4],
             ),
@@ -97,7 +101,7 @@ impl Style {
                     (0xe6ebef, 0.4, 0.3),
                     (0x3f4a56, 0.7, 0.45),
                 ],
-                0x2b6272,
+                (0x2b6272, 0x1a3036),
                 [0xdff8ff, 0x47f3ff, ALARM, 0xdff8ff],
                 [1.0; 4],
             ),
@@ -109,11 +113,17 @@ impl Style {
                     (0x45494c, 0.9, 0.4),
                     (0x202428, 0.7, 0.5),
                 ],
-                0x2a2024,
+                (0x2a2024, 0x1a1a22),
                 // The ordinary lamps are weak, or the floor is brown.
                 [0x6b4a3c, 0x35c8b4, ALARM, 0x9db6e0],
                 [4.6, 6.4, 28.0, 4.7],
             ),
+        };
+        let beyond = match self {
+            Self::Flagship => 0x030305,
+            Self::Military => 0x273136,
+            Self::Research => 0x1f3c44,
+            Self::Dim => 0x1e1e27,
         };
         // The inlays of the military and the dim style are red in the mockup, which hides red units.
         let (inlay, paint, worn) = match self {
@@ -134,6 +144,8 @@ impl Style {
             paint: paint.map(colour),
             worn,
             deep: colour(deep),
+            haze: colour(haze),
+            beyond: colour(beyond),
             lights: lights.map(colour),
             powers,
             fade: if self == Self::Dim { 1.0 } else { 1.35 },

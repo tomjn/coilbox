@@ -50,7 +50,8 @@ fn empty() -> Rooms {
         height: HEIGHT,
         drop: 20.0,
         style: Style::Military,
-        clear: false,
+        below: Below::Haze,
+        lowest: None,
         spots: Vec::new(),
         lights: Vec::new(),
         zones: Vec::new(),
@@ -668,9 +669,9 @@ fn a_change_is_drawn_again_as_the_whole_would_be() {
         let out = run(&folder, opts(json!({})), Some(rooms.clone())).unwrap();
         image::open(out.maintexture).unwrap().into_rgba8()
     };
-    for clear in [false, true] {
+    for below in [Below::Haze, Below::Space, Below::Land] {
         let mut rooms = boxed();
-        rooms.clear = clear;
+        rooms.below = below;
         lay(&mut rooms, DROP, |x, z| x > 10.0 && z < 4.0);
         let folder = project("rooms-again");
         run(&folder, opts(json!({})), Some(rooms.clone())).unwrap();
@@ -678,9 +679,9 @@ fn a_change_is_drawn_again_as_the_whole_would_be() {
         lay(&mut rooms, SOLID, |x, z| x > 2.0 && x < 7.0 && z > 12.0);
         let out = run(&folder, opts(json!({})), Some(rooms.clone())).unwrap();
         let again = image::open(out.maintexture).unwrap().into_rgba8();
-        assert!(again == whole(&rooms), "clear: {clear}");
+        assert!(again == whole(&rooms), "{below:?}");
         // And then none is seen through.
-        rooms.clear = false;
+        rooms.below = Below::Haze;
         let out = run(&folder, opts(json!({})), Some(rooms.clone())).unwrap();
         let again = image::open(out.maintexture).unwrap().into_rgba8();
         assert!(again == whole(&rooms));
@@ -733,7 +734,7 @@ fn ground_that_is_all_holes_is_read_with_them() {
 fn a_drop_that_is_clear_is_a_hole_and_nothing_else_is() {
     let folder = project("rooms-clear");
     let mut rooms = boxed();
-    rooms.clear = true;
+    rooms.below = Below::Space;
     lay(&mut rooms, DROP, |x, z| x > 10.0 && z < 4.0);
     let out = run(&folder, opts(json!({})), Some(rooms.clone())).unwrap();
     let picture: RgbaImage = image::open(out.maintexture).unwrap().into_rgba8();
@@ -742,6 +743,152 @@ fn a_drop_that_is_clear_is_a_hole_and_nothing_else_is() {
         let (x, y) = (f64::from(x) + 0.5, f64::from(y) + 0.5);
         let is_hole = x > 642.0 && y < 254.0;
         assert_eq!(alpha, if is_hole { 0 } else { 255 }, "{x} {y}");
+        // The minimap shows what is under a hole, which is not the author's ground.
+        if is_hole {
+            let deep = rooms.style.palette().deep.map(|part| part * 0.5);
+            let Rgba([red, green, blue, _]) = *picture.get_pixel(x as u32, y as u32);
+            let own = [red, green, blue].map(f64::from);
+            assert!((0..3).all(|n| own[n] < deep[n]), "{own:?}");
+        }
+    }
+}
+
+#[test]
+fn the_page_sends_what_is_below_in_these_words() {
+    let read = |below: &str| serde_json::from_value::<Below>(json!(below)).unwrap();
+    assert_eq!(
+        ["space", "haze", "decks", "land"].map(read),
+        [Below::Space, Below::Haze, Below::Decks, Below::Land]
+    );
+}
+
+/// A deck in the north west of a map that is a drop otherwise, with this under it.
+fn deck_over(below: Below) -> Rooms {
+    let mut rooms = empty();
+    rooms.below = below;
+    rooms.height = 400.0;
+    lay(&mut rooms, DROP, |_, _| true);
+    lay(&mut rooms, FLOOR, |x, z| x < 4.0 && z < 4.0);
+    rooms
+}
+
+#[test]
+fn haze_is_in_the_glow_and_gets_thicker_away_from_a_deck() {
+    let rooms = deck_over(Below::Haze);
+    let [beside, near, far] = glows(&rooms, [(262, 100), (320, 100), (900, 900)]);
+    assert!(beside < near && near < far, "{beside} {near} {far}");
+    // It has no plates, so one square of the ground is as another.
+    let picture = drawn(&rooms);
+    assert_eq!(picture.get_pixel(700, 700), picture.get_pixel(950, 300));
+    let relief = relief(&rooms, (SIDE, SIDE), &flat());
+    assert_eq!(relief.get_pixel(350, 350)[0], 128);
+    for below in [Below::Space, Below::Land] {
+        assert!(glow(&deck_over(below), (SIDE, SIDE)).is_none());
+    }
+    // The file is there without any lamp.
+    let folder = temp_dir("rooms-haze");
+    write_glow(Some(&rooms), (SIDE, SIDE), &folder, &Cancel::default()).unwrap();
+    assert!(folder.join("maps").join(GLOW_FILE).is_file());
+}
+
+#[test]
+fn lower_decks_are_flat_and_far_from_every_edge_and_from_the_floor() {
+    let level = |rooms: &Rooms| {
+        let words = vec![0; SAMPLES * SAMPLES];
+        let range = (20.0, 448.0);
+        let (words, range) = rooms
+            .raise(&words, SAMPLES, range, &Cancel::default())
+            .unwrap();
+        words
+            .into_iter()
+            .map(|word| height_of(word, range))
+            .collect::<Vec<f64>>()
+    };
+    let mut levels = Vec::new();
+    for seed in 0..12 {
+        let rooms = Rooms {
+            seed,
+            ..deck_over(Below::Decks)
+        };
+        let heights = level(&rooms);
+        for (n, &height) in heights.iter().enumerate() {
+            let (x, z) = (n % SAMPLES * 8, n / SAMPLES * 8);
+            // The deck ends at 256, and its side is 26 wide.
+            if (x > 288 || z > 288) && height > 20.1 {
+                assert!(x >= 7 * 64 - 72 || z >= 7 * 64 - 72, "{seed}: {x} {z}");
+                assert!(height <= 300.0);
+                levels.push(height);
+            }
+        }
+    }
+    // Most of a lower deck is at one of the two levels.
+    let is_level = |height: &&f64| (**height - 210.0).abs() < 0.1 || (**height - 134.0).abs() < 0.1;
+    let flat = levels.iter().filter(is_level).count();
+    assert!(flat * 3 > levels.len(), "{flat} of {}", levels.len());
+
+    for (below, height) in [
+        (Below::Decks, 210.0),
+        (Below::Haze, 400.0),
+        (Below::Space, 400.0),
+    ] {
+        let rooms = Rooms {
+            height,
+            ..deck_over(below)
+        };
+        let heights = level(&rooms);
+        assert!((heights[SAMPLES * SAMPLES - 1] - 20.0).abs() < 0.1);
+        let rest = heights.iter().enumerate().filter(|(n, _)| {
+            let (x, z) = (n % SAMPLES * 8, n / SAMPLES * 8);
+            x > 288 || z > 288
+        });
+        assert!(
+            rest.into_iter().all(|(_, height)| *height < 20.1),
+            "{below:?}"
+        );
+    }
+}
+
+#[test]
+fn ground_that_is_too_high_has_no_lower_decks_in_its_picture_either() {
+    let mut rooms = deck_over(Below::Decks);
+    let deep = drawn(&rooms);
+    rooms.lowest = Some(250.0);
+    let shallow = drawn(&rooms);
+    rooms.below = Below::Haze;
+    assert!(deep != shallow && shallow == drawn(&rooms));
+}
+
+#[test]
+fn a_drop_with_the_land_in_it_keeps_the_authors_ground() {
+    let rooms = deck_over(Below::Land);
+    let folder = project("rooms-land");
+    let own = image::open(folder.join("texture.png")).unwrap().into_rgb8();
+    let out = run(&folder, opts(json!({})), Some(rooms.clone())).unwrap();
+    let made = image::open(out.maintexture).unwrap().into_rgb8();
+    for (x, y, pixel) in made.enumerate_pixels() {
+        let is_drop = x >= 256 || y >= 256;
+        assert_eq!(pixel == own.get_pixel(x, y), is_drop, "{x} {y}");
+    }
+    assert_eq!(
+        relief(&rooms, (SIDE, SIDE), &flat()).get_pixel(400, 400)[3],
+        9
+    );
+    assert_eq!(
+        gloss(&rooms, (SIDE, SIDE)).get_pixel(200, 200),
+        &Rgba([0; 4])
+    );
+    assert_eq!(out.minh, Some(0.0));
+}
+
+#[test]
+fn without_a_drop_it_is_all_one_what_is_below() {
+    let made = |below| {
+        let rooms = Rooms { below, ..boxed() };
+        (drawn(&rooms), glow(&rooms, (SIDE, SIDE)).is_some())
+    };
+    let land = made(Below::Land);
+    for below in [Below::Space, Below::Haze, Below::Decks] {
+        assert!(made(below) == land);
     }
 }
 
@@ -925,7 +1072,7 @@ fn glows<const N: usize>(rooms: &Rooms, places: [(u32, u32); N]) -> [u32; N] {
 fn what_the_3d_view_is_shown_is_what_compile_draws() {
     let mut rooms = boxed();
     lay(&mut rooms, DROP, |x, z| x > 10.0 && z < 4.0);
-    rooms.clear = true;
+    rooms.below = Below::Space;
     rooms.lights = vec![lamp((350.0, 260.0), 200.0)];
     let size = (SIDE, SIDE);
     let made = shown(&rooms, size, &Cancel::default()).unwrap();

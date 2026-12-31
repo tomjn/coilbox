@@ -3,13 +3,14 @@
 //!
 //! The page works out what each quarter of a square is, in `src/mapconv/roomGrid.ts`. Here only
 //! squares and edges are known, and no shapes. `heights.rs` puts the rooms on the heightmap after
-//! everything else that changes it. `floor.rs` is the layer of `ground_pass.rs` over the painted
+//! everything else that changes it. `below.rs` has what is under a drop. `floor.rs` is the layer of `ground_pass.rs` over the painted
 //! sea floor, so patches and paint lie on a floor. `scripts/indoor-kit/ground.js` is the picture
 //! that both follow. `textures.rs` makes relief, shine and glow of the same rule, which
 //! `picture.rs` has.
 
 use serde::{Deserialize, Serialize};
 
+mod below;
 mod edges;
 mod floor;
 pub(crate) mod heights;
@@ -20,6 +21,7 @@ mod plates;
 mod styles;
 pub(crate) mod textures;
 
+pub use below::Below;
 pub(crate) use floor::Floors;
 pub(crate) use heights::apply;
 use laid::Shape;
@@ -84,9 +86,11 @@ pub struct Rooms {
     /// How high the bottom of a drop is, where no ground of the map is so low.
     pub drop: f64,
     pub style: Style,
-    /// Whether one sees through the drops to what is behind the map.
     #[serde(default)]
-    pub clear: bool,
+    pub below: Below,
+    /// The lowest ground of the map without the rooms, once Compile has read it.
+    #[serde(skip)]
+    pub lowest: Option<f64>,
     #[serde(default)]
     pub spots: Vec<Spot>,
     #[serde(default)]
@@ -166,6 +170,25 @@ impl Rooms {
             false => 3,
         };
         Some((row * self.across + column) * 4 + quarter)
+    }
+
+    /// What a quarter looks like. In a drop with the author's own ground nothing is drawn.
+    fn seen(&self, quarter: usize) -> u8 {
+        match self.state[quarter] {
+            DROP if self.below == Below::Land => LAND,
+            state => state,
+        }
+    }
+
+    /// Whether anything is drawn at a place of the map.
+    pub(crate) fn draws(&self, place: Place) -> bool {
+        self.quarter_at(place)
+            .is_some_and(|at| self.seen(at) != LAND)
+    }
+
+    /// Whether the author's own ground is seen anywhere.
+    fn has_land(&self) -> bool {
+        self.state.contains(&LAND) || self.below == Below::Land && self.state.contains(&DROP)
     }
 
     /// Whether anything of the rooms is at a place of the map.

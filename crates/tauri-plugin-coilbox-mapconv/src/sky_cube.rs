@@ -61,10 +61,13 @@ pub fn dds(size: usize, face: impl Fn(usize) -> Vec<[f32; 3]>) -> Vec<u8> {
     bytes
 }
 
-/// The cube map the engine would make from a flat 2:1 sky picture: faces as
-/// tall as the picture, read as `EquiRectConverterFS.glsl` reads it.
+/// The widest that a face is. In its middle a face of 1,024 is as fine as a picture 1,608 high.
+const WIDEST: usize = 1024;
+
+/// The cube map the engine would make from a flat 2:1 sky picture, read as
+/// `EquiRectConverterFS.glsl` reads it. The faces are as tall as the picture, up to [`WIDEST`].
 pub fn from_panorama(sky: &RgbImage) -> Vec<u8> {
-    let size = sky.height() as usize;
+    let size = (sky.height() as usize).min(WIDEST);
     dds(size, |face| {
         (0..size * size)
             .map(|at| {
@@ -116,6 +119,14 @@ mod tests {
             Rgb([out * turn.cos(), from_up.cos(), out * turn.sin()]
                 .map(|part| ((part + 1.0) * 127.5).round() as u8))
         })
+    }
+
+    #[test]
+    fn a_fine_picture_makes_no_wider_faces_than_1024() {
+        assert_eq!(
+            from_panorama(&directions(1536)).len(),
+            128 + 6 * 1024 * 1024 * 4
+        );
     }
 
     #[test]

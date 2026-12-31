@@ -114,6 +114,7 @@ pub mod tile_set;
 mod tile_turn;
 mod tile_view;
 mod vent_mark;
+mod void_ground;
 mod walls;
 
 use base64::Engine as _;
@@ -1470,7 +1471,7 @@ fn prepare(
         look,
         rooms,
     } = made;
-    let rooms = rooms.filter(|rooms| !rooms.is_empty());
+    let mut rooms = rooms.filter(|rooms| !rooms.is_empty());
     make_output(cwd)?;
     let folders = [
         tiles.as_ref().map(|tiles| &tiles.folder),
@@ -1569,8 +1570,9 @@ fn prepare(
     let mut finished = raised.as_ref().or(under.as_ref());
     // Last, so that a floor is level whatever lies under it.
     let laid;
-    if let Some(rooms) = &rooms {
+    if let Some(rooms) = &mut rooms {
         let before = finished.ok_or("Rooms need a Min height and a Max height.")?;
+        rooms.lowest = Some(before.lowest());
         (opts, laid) = room_ground::apply(opts, rooms, before, size, cancel)?;
         finished = Some(&laid);
     }
@@ -1696,6 +1698,7 @@ fn prepare(
     let opts = heightmap::apply(opts, height_convert, cwd)?;
     shine::apply(&opts, small, over, cwd, cancel)?;
     room_ground::textures::write_glow(rooms.as_ref(), size, cwd, cancel)?;
+    void_ground::note(cwd, rooms.as_ref().is_some_and(|rooms| rooms.has_holes()))?;
     if rooms.is_none() {
         splat::forget_rooms(cwd)?;
     }

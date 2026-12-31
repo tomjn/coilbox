@@ -732,7 +732,7 @@ function military() {
         P("cable-trunk", x, y, r);
       P("grille", 46, 37.6);
       P("grille", 44, 37.6);
-      P("grating", 45, 16.5);
+      P("grating", 46, 16.5);
       P("grating", 45, 29.5);
       if (dim) {
         P("hull-plate-d", 26, 23, 30, 6, [14, 30, 8]);

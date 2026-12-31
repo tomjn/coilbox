@@ -17,7 +17,7 @@ use crate::patch_ground::origin;
 use crate::Cancel;
 
 /// Raise this when the same rooms would give another picture than before.
-const RULE: u32 = 3;
+const RULE: u32 = 4;
 
 /// The rooms as a layer on the ground.
 pub(crate) struct Floors<'a> {
@@ -29,12 +29,12 @@ fn draw(picture: &Picture, pixel: &mut [u8], place: Place, near: &Near) {
     let Some(quarter) = picture.quarter(place) else {
         return;
     };
-    let colour = match picture.rooms.state[quarter] {
-        FLOOR => Some(picture.floor(quarter, place, near).colour),
-        SOLID => Some(picture.solid(place, near).colour),
+    let (colour, is_hole) = match picture.rooms.seen(quarter) {
+        FLOOR => (picture.floor(quarter, place, near).colour, false),
+        SOLID => (picture.solid(place, near).colour, false),
         DROP => {
-            let is_hole = pixel.get(3).is_some_and(|&a| a < ground_picture::SOLID);
-            let own = if is_hole {
+            let was_hole = pixel.get(3).is_some_and(|&a| a < ground_picture::SOLID);
+            let own = if was_hole {
                 picture.palette.deep
             } else {
                 [pixel[0], pixel[1], pixel[2]].map(f64::from)
@@ -43,19 +43,20 @@ fn draw(picture: &Picture, pixel: &mut [u8], place: Place, near: &Near) {
         }
         _ => return,
     };
-    if let Some(colour) = colour {
-        let colour = colour.map(|part| part.clamp(0.0, 255.0).round() as u8);
-        pixel[..3].copy_from_slice(&colour);
-    }
+    pixel[..3].copy_from_slice(&colour.map(|part| part.clamp(0.0, 255.0).round() as u8));
     if let Some(alpha) = pixel.get_mut(3) {
-        *alpha = if colour.is_some() { 255 } else { 0 };
+        *alpha = if is_hole { 0 } else { 255 };
     }
 }
 
 impl Layer for Floors<'_> {
     fn key(&self, keys: &mut Keys) -> Result<(), String> {
         let rooms = self.rooms;
-        keys.all(&("rooms", RULE, rooms.style, rooms.clear, rooms.seed))?;
+        keys.all(&("rooms", RULE, rooms.style, rooms.below, rooms.seed))?;
+        if rooms.has_lower_decks() {
+            // Each is where the others leave room for it.
+            keys.all(&rooms.state)?;
+        }
         let across = rooms.across * 4;
         let rows = rooms.state.chunks(across).zip(rooms.floors.chunks(across));
         for (row, laid) in rows.enumerate() {
@@ -78,7 +79,7 @@ impl Layer for Floors<'_> {
     }
 
     fn needs_alpha(&self) -> bool {
-        self.rooms.clear && self.rooms.state.contains(&DROP)
+        self.rooms.has_holes()
     }
 
     fn draw(&self, ground: &mut Ground, cancel: &Cancel) -> Result<(), String> {
