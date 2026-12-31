@@ -38,7 +38,8 @@ export interface IndoorBlock {
   size: [number, number];
 }
 
-/** Something that moves or glows and is not part of the model. Nothing draws it yet (#7509). */
+/** Something that moves or glows and is not part of the model. `coilbox_room_effects.lua` in
+ *  `lua/room-effects` draws it in a game, and has a copy of these boxes. */
 export interface IndoorEffect {
   name: "barrier" | "beam" | "plume" | "hologram" | "steam";
   /** The middle and the size of the box it fills. */
