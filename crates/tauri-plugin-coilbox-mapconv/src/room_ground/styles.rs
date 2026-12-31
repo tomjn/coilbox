@@ -41,6 +41,11 @@ fn colour(hex: u32) -> Colour {
 }
 
 impl Style {
+    /// The colour of energy, each part from 0 to 1.
+    pub(crate) fn energy(self) -> Colour {
+        self.palette().lights[1].map(|part| part / 255.0)
+    }
+
     pub(super) fn palette(self) -> Palette {
         let (metals, deep, lights) = match self {
             Self::Flagship => (

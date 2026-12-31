@@ -53,7 +53,8 @@ function gadget:Initialize()
 
 	local rows = {}
 	if VFS.FileExists(LIST, VFS.MAP) then
-		rows = VFS.Include(LIST, {}, VFS.MAP).objectlist or {}
+		-- With what this gadget can call, because the list includes another file with VFS.
+		rows = VFS.Include(LIST, nil, VFS.MAP).objectlist or {}
 	end
 	local count = 0
 	for _, row in ipairs(rows) do

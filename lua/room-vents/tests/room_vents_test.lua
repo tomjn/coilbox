@@ -41,8 +41,10 @@ local function load(options)
 			FileExists = function(path, mode)
 				return mode ~= "m" or files[path] == true
 			end,
-			Include = function(path, _, mode)
+			Include = function(path, with, mode)
 				check("the file that is read", path, LIST)
+				-- It includes `set.lua` itself, so an empty environment stops all of LuaRules.
+				check("and that it can call what the gadget can", with, nil)
 				check("and where it is read from", mode, "m")
 				return { objectlist = options.rows }
 			end,
