@@ -189,10 +189,15 @@ describe("the props of a room", () => {
     const away = (at: MapPoint, one: MapPoint) =>
       Math.hypot(at.x - one.x, at.z - one.z);
     for (const one of made) {
-      expect(away(one, metalSpots[0])).toBeGreaterThan(112);
       expect(away(one, starts[0])).toBeGreaterThan(192);
       const [door] = roomGrid({ shapes: BASE }, SIZE).doors;
       expect(away(one, door.middle)).toBeGreaterThan(96);
+    }
+    // Its clamps and lumps reach 128 to each side.
+    for (const { x, z, wide, deep } of blocked(made)) {
+      const [across, down] = [x - metalSpots[0].x, z - metalSpots[0].z];
+      const apart = Math.max(Math.abs(across) - wide, Math.abs(down) - deep);
+      expect(apart).toBeGreaterThanOrEqual(128);
     }
     // All of its places have something now.
     expect(furnish(docOf(BASE, { features: free }), "lab")).toEqual([]);

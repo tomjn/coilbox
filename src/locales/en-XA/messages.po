@@ -8562,6 +8562,10 @@ msgstr ""
 msgid "a feature"
 msgstr ""
 
+#: src/mapconv/indoorSpotProblems.ts
+msgid "A feature or another spot is in the way at {names}."
+msgstr ""
+
 #: src/blueprint/pages/components/ImportPackForm.tsx
 msgid "A file of blueprints is what the community gallery hands you, and what a game writes its own saved bases into. Coilbox reads every blueprint in it, draws each one, and keeps only the ones you tick. The file itself is never written to."
 msgstr ""
@@ -12354,6 +12358,11 @@ msgstr ""
 msgid "Automatic ground"
 msgstr ""
 
+#. placeholder {0}: looks[automatic]
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgid "Automatic: {0}"
+msgstr ""
+
 #: src/campaign/pages/components/MediaPlayer.tsx
 msgid "Autoplay"
 msgstr ""
@@ -14166,6 +14175,10 @@ msgstr ""
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 msgid "By unit"
+msgstr ""
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgid "Cable to the wall"
 msgstr ""
 
 #: src/mapconv/indoorNames.ts
@@ -26454,6 +26467,10 @@ msgstr ""
 msgid "In a free for all every player is a team of one, so there is no team to split by. A position's record is not controlled for how many players there were or who they were."
 msgstr ""
 
+#: src/mapconv/indoorSpotProblems.ts
+msgid "In a hall or a doorway, where a building closes the way: {names}."
+msgstr ""
+
 #: src/hub/maps/pictureSweep.ts
 msgid "in a loose working folder"
 msgstr ""
@@ -29243,6 +29260,11 @@ msgstr ""
 msgid "Longest time without a kill"
 msgstr ""
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgctxt "metal spot"
+msgid "Look"
+msgstr ""
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/LookPicker.tsx
 msgctxt "of a map"
@@ -30548,6 +30570,10 @@ msgstr ""
 #: src/mapconv/indoorNames.ts
 msgctxt "an indoor piece"
 msgid "Metal spot"
+msgstr ""
+
+#: src/mapconv/indoorSpotProblems.ts
+msgid "metal spot {number}"
 msgstr ""
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
@@ -34219,6 +34245,11 @@ msgstr ""
 #: src/play/scenarioDifficulty.ts
 #: src/scenario/pages/components/DifficultyRangeFields.tsx
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
+msgid "Normal"
+msgstr ""
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgctxt "metal spot"
 msgid "Normal"
 msgstr ""
 
@@ -38153,6 +38184,11 @@ msgctxt "an indoor piece"
 msgid "poor"
 msgstr ""
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgctxt "metal spot"
+msgid "Poor"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Poor targets"
 msgstr ""
@@ -41577,6 +41613,11 @@ msgstr ""
 #: src/mapconv/indoorNames.ts
 msgctxt "an indoor piece"
 msgid "rich"
+msgstr ""
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgctxt "metal spot"
+msgid "Rich"
 msgstr ""
 
 #: src/mapconv/ownTiles/names.ts
@@ -49787,6 +49828,10 @@ msgstr ""
 msgid "The map has no version."
 msgstr ""
 
+#: src/mapconv/indoorSpotProblems.ts
+msgid "The map has rooms and no metal. Metal Factions leaves out its rules for the ground on a map without metal."
+msgstr ""
+
 #. placeholder {0}: units.width
 #. placeholder {1}: units.height
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -51498,6 +51543,10 @@ msgstr ""
 
 #: src/downloads/downloadMap.ts
 msgid "There is no map name to download."
+msgstr ""
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgid "There is no room for a cable between the spot and the wall behind it."
 msgstr ""
 
 #: src/deeplink/build.ts
@@ -53582,6 +53631,10 @@ msgstr ""
 msgid "too big for any tweak slot"
 msgstr ""
 
+#: src/mapconv/indoorSpotProblems.ts
+msgid "Too close to a wall or an edge: {names}. A spot needs {AROUND_SPOT} elmos of floor to each side."
+msgstr ""
+
 #: src/content/pages/components/FilePreview.tsx
 msgid "Too large to preview ({fileSize})."
 msgstr ""
@@ -54122,6 +54175,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Turn the next tile"
+msgstr ""
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgid "Turn the open side"
 msgstr ""
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
@@ -54861,6 +54918,10 @@ msgstr ""
 
 #: src/mapconv/problems.ts
 msgid "Units can cross the map's lava, because no terrain type stops them."
+msgstr ""
+
+#: src/mapconv/indoorSpotProblems.ts
+msgid "Units cannot get to the open side of {names}."
 msgstr ""
 
 #: src/content/metricLabels.ts
@@ -55789,6 +55850,10 @@ msgstr ""
 #: src/mapconv/indoorNames.ts
 msgctxt "an indoor piece"
 msgid "Vent"
+msgstr ""
+
+#: src/mapconv/indoorSpotProblems.ts
+msgid "vent {number}"
 msgstr ""
 
 #: src/mapconv/indoorNames.ts

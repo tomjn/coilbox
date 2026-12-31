@@ -9,12 +9,16 @@
  * copy the author has since deleted is not found, and is not put back.
  */
 
-import type { MapPoint, Mark } from "./mapDoc";
+import type { IndoorLook, MapPoint, Mark } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
 import { type Copying, copyWays, MARKED, symmetryCopies } from "./placedCopies";
 import { copyPlaces, mirrored, near } from "./symmetry";
 
-type Placed = MapPoint & { rot?: number; marks?: Mark[] };
+type Placed = MapPoint & {
+  rot?: number;
+  marks?: Mark[];
+  indoor?: IndoorLook;
+};
 
 /** A new list, and which of it the edit leaves selected. */
 export interface ListEdit<T> {
