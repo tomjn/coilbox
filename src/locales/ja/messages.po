@@ -3088,6 +3088,11 @@ msgstr "{count, plural, other {塗った地面のうち # 区画を読み取れ�
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "{count, plural, one {A square of the protected ground cannot be read: {why}} other {# squares of the protected ground cannot be read: {why}}}"
+msgstr "{count, plural, other {保護された地面のうち # 区画を読み取れません: {why}}}"
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "{count, plural, one {A square of where Automatic features are kept off cannot be read: {why}} other {# squares of where Automatic features are kept off cannot be read: {why}}}"
 msgstr "{count, plural, other {自動オブジェクトを除外した場所のうち # 区画を読み取れません: {why}}}"
 
@@ -40680,6 +40685,11 @@ msgstr "ゲームの生成も再スキャンもしません。起動時に編集
 msgid "No GitHub repo declared for source \"{sourceKey}\"."
 msgstr "ソース \"{sourceKey}\" に GitHub リポジトリが宣言されていません。"
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "No ground is painted as protected."
+msgstr "保護対象に塗られた地面はありません。"
+
 #: src/conquest/handmade/library.ts
 #, fuzzy
 msgid "No hand-made map with the id \"{id}\" is installed, and no installed game carries one. A game update may have removed it."
@@ -47740,6 +47750,17 @@ msgstr "プロポーション"
 #, fuzzy
 msgid "Propose a skeleton"
 msgstr "スケルトンを提案"
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Protect the ground"
+msgstr "地面を保護"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Protected ground"
+msgstr "保護された地面"
 
 #: src/multiplayer/ConsoleDrawer.tsx
 #, fuzzy
@@ -57695,6 +57716,11 @@ msgstr "{what} の配置をやめる"
 msgid "Stop placing a part, a compound part or a connector"
 msgstr "パーツ、複合パーツ、コネクターの配置をやめる"
 
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Stop protecting it"
+msgstr "保護を解除"
+
 #: src/content/pages/components/FolderRow.tsx
 #, fuzzy
 msgid "Stop reading this folder. Nothing in it is deleted."
@@ -60499,6 +60525,11 @@ msgstr "地面画像は {width} × {height}px で、大きすぎてコンパイ�
 #, fuzzy
 msgid "The ground under the building is levelled when it goes up. Only matters for a building."
 msgstr "建物が建つときに、下の地面が平らにならされます。建物にのみ関係します。"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The ground under these is not protected, because their size is not known: {names}"
+msgstr "サイズが不明なため、次のものの下の地面は保護されていません: {names}"
 
 #: src/runlite/handmadeMap.ts
 #, fuzzy
@@ -63494,6 +63525,11 @@ msgstr "左右の車輪が前後で揃っていないため、どの車輪が車
 #, fuzzy
 msgid "The whole folder goes, freeing {freedBytes}. You would have to download this version again to replay a game recorded on it."
 msgstr "フォルダー全体が削除され、{freedBytes} が解放されます。このバージョンで記録したゲームを再生するには、もう一度ダウンロードする必要があります。"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The whole map is protected already, because Terrain is not deformable is on."
+msgstr "「地形を変形不可にする」がオンのため、マップ全体がすでに保護されています。"
 
 #: src/content/mapAggregate.ts
 #, fuzzy

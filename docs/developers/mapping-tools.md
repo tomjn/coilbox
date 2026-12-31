@@ -385,9 +385,47 @@ Paint lies over everything else on the ground but the marks, and stays where it 
 
 Keep a rule off and Let it back in work on [Automatic ground](#automatic-ground) and [Automatic features](#automatic-features) with the same brush. [Keep a rule off](#keep-a-rule-off) says how.
 
+Protect the ground and Stop protecting it are for ground that has to keep its height in a match. See [Protect the ground](#protect-the-ground).
+
 If you change the Tile size, the Angle or the Ground detail of a material, all ground that is painted with it changes. A map can be painted with 16 materials, and those of ramps and paths count too. After that the lists have only those.
 
 A hard edge is 4 elmos soft, because paint is kept for every 4 elmos. [Ground detail](#the-panel) follows the paint too, unless you brought a distribution of your own.
+
+#### Protect the ground
+
+Players can change the ground during a match. Weapons dig craters, some buildings level the ground under them, and in Zero-K players raise and dig it on purpose. You can choose parts of the map that keep their height whatever happens, such as a town square or the ground under a scenery building. The rest of the map stays as it is. It works on any map and in every game.
+
+1. Select the [Paint](#paint) tool, and then Protect the ground.
+2. Choose the shape and the Radius of the brush. There is no Strength, because ground is protected or not.
+3. Drag over the ground. The 3D view shows what is protected in violet.
+
+Stop protecting it takes the protection off with the same brush. Each stroke is one step for undo, and Mirror what I place on copies it. Map size, a copy of the map and Make symmetric take the area along.
+
+Protected ground is made of squares of 16 elmos. The brush takes every square that it touches, and Stop protecting it lets go of every square that it touches. A shape that fades out takes the squares where it has half of its strength or more.
+
+To see the protected ground with another tool, turn on the Protected ground layer above the 3D view.
+
+To protect the ground under features:
+
+1. Select the [Features](#features) tool, and select one or more features. A click on a type in the list selects all of that type.
+2. Select Protect the ground in the panel.
+
+This protects the ground that each feature stands on and 16 elmos round it, and turns on the Protected ground layer. If you move a feature later, the protected ground stays where it was. Coilbox needs the size of a feature for this, so if the game that has it is not installed, the panel says which ones it left out.
+
+[Rooms](#rooms) need no paint. Their floors, walls and drops are always protected, and the violet does not show them.
+
+What it does in a match:
+
+- Weapons dig no craters in protected ground. The ground up to 24 elmos outside it does not crater either.
+- In Zero-K, players cannot terraform it. A support power that is aimed at a place cannot be aimed at it, because the game asks the map the same question for both.
+- A building that levels its ground still does so for as long as it stands. The ground goes back within about a second of the building going. On flat ground nobody sees this.
+- Units move over it as before.
+
+It protects only the ground. It does not protect models that stand on it, such as a bridge or a house.
+
+If Terrain is not deformable is on, under Gameplay, the whole map keeps its height already. The panel then says so and the brush does nothing.
+
+Compile gives protected ground terrain types of its own and puts a gadget into the map. [Rooms](#rooms) says which files those are. When nothing is protected any more, the next Compile takes them away. If Compile cannot protect the ground, its output says why.
 
 ### Ramps
 
@@ -453,10 +491,10 @@ Compile makes the ground of the rooms:
 
 Nothing can change this ground in a match. Weapons dig no craters in it. In Zero-K, players cannot terraform it. If a building levels a part that is not flat, it goes back when the building is gone. Compile does this in two ways:
 
-- It gives the squares of the rooms terrain types of their own in the type map. Each has the speeds and tracks of the ground that was there, and a hardness of 1,000,000,000. The rows are in `mapinfo.lua`, with the highest free numbers. `coilbox-protected-ground.json` beside the map says which rows those are. The list of terrain types in the form leaves them out. A map with doors gets one row more, Coilbox barrier, on which no unit moves. No ground of the map file has it. The gadget for doors puts it under a door while its ground is up, because bots of Metal Factions walk over the low foot of a barrier.
+- It gives the squares of the rooms, and those that you [protect with the brush](#protect-the-ground), terrain types of their own in the type map. Each has the speeds and tracks of the ground that was there, and a hardness of 1,000,000,000. The rows are in `mapinfo.lua`, with the highest free numbers. `coilbox-protected-ground.json` beside the map says which rows those are. The list of terrain types in the form leaves them out. A map with doors gets one row more, Coilbox barrier, on which no unit moves. No ground of the map file has it. The gadget for doors puts it under a door while its ground is up, because bots of Metal Factions walk over the low foot of a barrier.
 - It writes the gadget `LuaRules/Gadgets/coilbox_protected_ground.lua`. If you have a file of your own with that name, it stays, and the output of Compile says so.
 
-When the last room goes, the next Compile takes all of it away.
+When the last room and all painted protection go, the next Compile takes all of it away.
 
 In Zero-K, a support power that is aimed at a place cannot be aimed at protected ground, because the game asks the map the same question as for terraforming.
 
@@ -841,6 +879,7 @@ The layer switches colour the ground to show what the map holds. Each one shows 
 - Passable shows where one kind of unit cannot go. Pick the kind of unit beside it.
 - Type map shows the terrain type of each part of the map.
 - Grass shows where grass grows.
+- Protected ground shows in violet what you painted with [Protect the ground](#protect-the-ground).
 
 A layer with nothing to show stays off, and its tooltip says why.
 

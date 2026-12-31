@@ -597,6 +597,107 @@ describe("Keep a rule off", () => {
   });
 });
 
+describe("Protect the ground", () => {
+  const NAME = "b".repeat(64);
+  const PLACED = { protected: { "0,0": NAME } };
+  const radio = (name: string) =>
+    screen.getByRole<HTMLButtonElement>("radio", { name });
+  const tool = (name: RegExp) =>
+    fireEvent.click(screen.getByRole("button", { name }));
+  const layer = () => screen.getByRole("button", { name: /Protected ground/ });
+  const sent = () => m.compile.mock.calls.at(-1)?.[0].protectedGround;
+
+  it("paints it with a hard brush of whole squares, and Compile gets it", async () => {
+    m.doc = {};
+    m.writeStrokes.mockResolvedValue(PLACED);
+    await setup();
+    expect(layer().getAttribute("aria-disabled")).toBe("true");
+    tool(/^Paint$/);
+    fireEvent.click(radio("Protect the ground"));
+    expect(screen.queryByLabelText("Strength")).toBeNull();
+    expect(m.brush).toMatchObject({
+      ...{ material: "protected", alone: "add", whole: true, strength: 1 },
+    });
+    expect(m.brush?.tint).toBeTruthy();
+    await waitFor(() => expect(m.brush?.active).toBe(true));
+    const amounts = new Map([["0,0", new Float32Array(PLANE).fill(1)]]);
+    act(() =>
+      m.brush?.onStroke({ material: "protected", alone: "add", amounts }),
+    );
+    await waitFor(() => expect(doc().strokes).toEqual(PLACED));
+    expect(layer().getAttribute("aria-disabled")).not.toBe("true");
+    fireEvent.click(radio("Stop protecting it"));
+    expect(m.brush).toMatchObject({ alone: "take", whole: true });
+    fireEvent.click(compile());
+    await waitFor(() => expect(m.compile).toHaveBeenCalled());
+    expect(sent()).toEqual({ folder: "/m", squares: PLACED.protected });
+    fireEvent.click(screen.getByRole("button", { name: /^Undo$/ }));
+    await waitFor(() => expect(doc()).not.toHaveProperty("strokes"));
+  });
+
+  it("sends nothing for a map with none", async () => {
+    m.doc = {};
+    await setup();
+    await waitFor(() => expect(isOff()).toBe(false));
+    fireEvent.click(compile());
+    await waitFor(() => expect(m.compile).toHaveBeenCalled());
+    expect(sent()).toBeUndefined();
+  });
+
+  it("says that it has no use where the whole map cannot be deformed", async () => {
+    m.doc = { features: [own] };
+    m.info = { form: { notDeformable: true } };
+    await setup();
+    tool(/^Paint$/);
+    expect(screen.queryByText(/whole map is protected/)).toBeNull();
+    fireEvent.click(radio("Protect the ground"));
+    expect(await screen.findByText(/whole map is protected/)).toBeTruthy();
+    expect(m.brush?.active).toBe(false);
+  });
+
+  it("stops Compile where a square of it cannot be read", async () => {
+    m.doc = { strokes: PLACED };
+    m.readStrokes.mockResolvedValue({
+      ...{ file: "", squares: [] },
+      damaged: [{ of: "protected", key: "0,0", why: "it is not there" }],
+    });
+    await setup();
+    fireEvent.click(await screen.findByRole("button", { name: /^Problems/ }));
+    const list = await screen.findByRole("dialog");
+    expect(
+      await within(list).findByText(/protected ground cannot be read/),
+    ).toBeTruthy();
+  });
+
+  it("protects the ground under chosen features, and says where it cannot", async () => {
+    m.doc = { features: [own, { ...own, name: "ruin", x: 100 }] };
+    m.readTypes.mockResolvedValue(
+      new Map([["oak", { name: "oak", footprintX: 2, footprintZ: 2 }]]),
+    );
+    m.writeStrokes.mockResolvedValue({ protected: { "0,0": NAME } });
+    await setup();
+    const rail = screen.getAllByRole("button", { name: /^Features/ });
+    const shortcut = (one: HTMLElement) =>
+      one.getAttribute("aria-keyshortcuts") === "F";
+    fireEvent.click(rail.find(shortcut) as HTMLElement);
+    fireEvent.click(await screen.findByRole("button", { name: /^oak\s*1$/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Protect the ground" }));
+    await waitFor(() => expect(doc().strokes?.protected).toBeTruthy());
+    const [asked] = m.writeStrokes.mock.calls.at(-1) ?? [];
+    expect(Object.keys(asked.protected)).toEqual(["0,0", "1,0", "0,1", "1,1"]);
+    // It is on, so that the author sees what it did.
+    expect(layer().getAttribute("aria-pressed")).toBe("true");
+    m.writeStrokes.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: /^ruin\s*1$/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Protect the ground" }));
+    expect(await screen.findByText(/size is not known: ruin/)).toBeTruthy();
+    expect(m.writeStrokes).not.toHaveBeenCalled();
+    // It is not of the other ones.
+    fireEvent.click(screen.getByRole("button", { name: /^oak\s*1$/ }));
+    expect(screen.queryByText(/size is not known/)).toBeNull();
+  });
+});
+
 describe("Compile", () => {
   it("gets what is placed and what the rules make, once that is worked out", async () => {
     await withRule({ features: [own] });

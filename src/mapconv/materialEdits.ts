@@ -406,7 +406,7 @@ export const withRulesOff = (doc: MapDoc, squares: Squares): MapDoc =>
 
 function withKeptOff(
   doc: MapDoc,
-  of: "rulesOff" | "featuresOff",
+  of: "rulesOff" | "featuresOff" | "protected",
   squares: Squares,
 ): MapDoc {
   const { strokes, ...rest } = doc;
@@ -424,13 +424,14 @@ function withKeptOff(
 /** The document with what a stroke makes of its own strokes. */
 export function strokesOnto(
   doc: MapDoc,
-  { heights, painted, rulesOff, featuresOff, also }: NewStrokes,
+  { heights, painted, rulesOff, featuresOff, also, ...kept }: NewStrokes,
 ): MapDoc {
   let next = doc;
   if (heights) next = withStrokes(next, heights);
   if (painted) next = paintWith(next, painted);
   if (rulesOff) next = withRulesOff(next, rulesOff);
   if (featuresOff) next = withKeptOff(next, "featuresOff", featuresOff);
+  if (kept.protected) next = withKeptOff(next, "protected", kept.protected);
   if (also) next = also(next);
   return next;
 }
@@ -438,7 +439,13 @@ export function strokesOnto(
 /** The document with the squares that its own became, of the kinds that it had. */
 export function withRemade(
   doc: MapDoc,
-  { heights, paint, rulesOff, featuresOff }: Record<StrokeKind, Squares>,
+  {
+    heights,
+    paint,
+    rulesOff,
+    featuresOff,
+    ...kept
+  }: Record<StrokeKind, Squares>,
 ): MapDoc {
   let next = withSculpting(doc, heights);
   if (isPainted(doc))
@@ -450,6 +457,8 @@ export function withRemade(
   if (doc.strokes?.rulesOff) next = withRulesOff(next, rulesOff);
   if (doc.strokes?.featuresOff)
     next = withKeptOff(next, "featuresOff", featuresOff);
+  if (doc.strokes?.protected)
+    next = withKeptOff(next, "protected", kept.protected);
   return next;
 }
 

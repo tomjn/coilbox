@@ -53,6 +53,7 @@ export function useProblems({
   rulesFaults,
   featuresFaults,
   featuresFaultsStop,
+  protectedFaults,
   joins,
   looks,
   crossed,
@@ -85,6 +86,7 @@ export function useProblems({
   | "rulesFaults"
   | "featuresFaults"
   | "featuresFaultsStop"
+  | "protectedFaults"
   | "joins"
   | "looks"
   | "crossed"
@@ -313,6 +315,7 @@ export function useProblems({
           rulesFaults,
           featuresFaults,
           featuresFaultsStop,
+          protectedFaults,
           joins,
           looks,
           crossed,
@@ -347,6 +350,7 @@ export function useProblems({
     rulesFaults,
     featuresFaults,
     featuresFaultsStop,
+    protectedFaults,
     joins,
     looks,
     crossed,

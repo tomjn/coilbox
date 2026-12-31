@@ -1,7 +1,7 @@
 //! What the author made with a brush, which a project keeps in `.strokes/`: the heights they
 //! sculpted (issue #7354), the paint they laid on the ground (#7360), and where they keep off the
-//! rules of automatic ground (#7359) and the features that are placed by rule (#7426). The map is
-//! cut in squares, and each square that is changed is a file that is named by its values. Only
+//! rules of automatic ground (#7359) and the features that are placed by rule (#7426), and the
+//! ground that can never be deformed (#7524). The map is cut in squares, and each square that is changed is a file that is named by its values. Only
 //! this reads and writes them.
 //!
 //! `shared/strokes.json` and `shared/ground-materials.json` test the rules for both languages.
@@ -80,6 +80,7 @@ pub enum Kind {
     Paint,
     RulesOff,
     FeaturesOff,
+    Protected,
 }
 
 impl Kind {
@@ -89,7 +90,7 @@ impl Kind {
             Self::Heights => 0,
             Self::Paint => MOST_PAINTED,
             Self::RulesOff => RULES,
-            Self::FeaturesOff => 1,
+            Self::FeaturesOff | Self::Protected => 1,
         }
     }
 
@@ -100,6 +101,7 @@ impl Kind {
             Self::Paint => format!("Painted square {key}"),
             Self::RulesOff => format!("Square {key} of the rules that are kept off"),
             Self::FeaturesOff => format!("Square {key} of the features that are kept off"),
+            Self::Protected => format!("Square {key} of the protected ground"),
         }
     }
 
@@ -125,6 +127,7 @@ pub struct Groups {
     pub paint: Squares,
     pub rules_off: Squares,
     pub features_off: Squares,
+    pub protected: Squares,
 }
 
 impl Groups {
@@ -134,6 +137,7 @@ impl Groups {
             (Kind::Paint, &self.paint),
             (Kind::RulesOff, &self.rules_off),
             (Kind::FeaturesOff, &self.features_off),
+            (Kind::Protected, &self.protected),
         ]
         .into_iter()
         .flat_map(|(of, squares)| squares.iter().map(move |(key, text)| (of, key, text)))
@@ -378,7 +382,9 @@ fn write_square(folder: &Path, of: Kind, bytes: &[u8]) -> Result<String, String>
     if project_files::is_link(&path) || read_bytes(folder, of, &name).is_err() {
         let file = match of {
             Kind::Heights => encode(&values_of(bytes))?,
-            Kind::Paint | Kind::RulesOff | Kind::FeaturesOff => encode_planes(bytes)?,
+            Kind::Paint | Kind::RulesOff | Kind::FeaturesOff | Kind::Protected => {
+                encode_planes(bytes)?
+            }
         };
         project_files::write(archive_root(folder), &path, file)?;
     }
@@ -419,6 +425,7 @@ pub struct Written {
     pub paint: Names,
     pub rules_off: Names,
     pub features_off: Names,
+    pub protected: Names,
 }
 
 /// Writes squares of the project in `folder` and answers their names. `groups` has the values
@@ -443,6 +450,7 @@ pub fn write(folder: &Path, groups: &Groups) -> Result<Written, String> {
             Kind::Paint => &mut written.paint,
             Kind::RulesOff => &mut written.rules_off,
             Kind::FeaturesOff => &mut written.features_off,
+            Kind::Protected => &mut written.protected,
         };
         names.insert(key.clone(), name.transpose()?);
     }

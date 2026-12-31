@@ -81,6 +81,14 @@ export interface FeatureToolState {
   offer: MapFeature[];
   /** How many a list of the author's own places, which the offer leaves out. */
   authorsOwn: number;
+  /** Protects the ground under the selected features and their copies. */
+  protect: () => void;
+  /** Whether that is being done, or cannot be yet. */
+  protectBusy: boolean;
+  /** Why it has no use to do that. */
+  whyNotProtect: string | null;
+  /** What was not protected the last time, and why. */
+  protectError: string | null;
   mode: FeatureMode;
   setMode: (mode: FeatureMode) => void;
   scatter: ScatterSettings;
@@ -128,6 +136,10 @@ const NONE: FeatureToolState = {
   source: null,
   offer: [],
   authorsOwn: 0,
+  protect: () => {},
+  protectBusy: false,
+  whyNotProtect: null,
+  protectError: null,
   mode: "place",
   setMode: () => {},
   scatter: DEFAULT_SCATTER,

@@ -3088,6 +3088,11 @@ msgstr "{count, plural, other {无法读取 # 个涂绘地面方块: {why}}}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "{count, plural, one {A square of the protected ground cannot be read: {why}} other {# squares of the protected ground cannot be read: {why}}}"
+msgstr "{count, plural, other {受保护的地面中有 # 个方块无法读取：{why}}}"
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "{count, plural, one {A square of where Automatic features are kept off cannot be read: {why}} other {# squares of where Automatic features are kept off cannot be read: {why}}}"
 msgstr "{count, plural, other {无法读取 # 个排除自动物体的方块: {why}}}"
 
@@ -40680,6 +40685,11 @@ msgstr "不生成游戏，也不重新扫描：启动时直接带上这些编辑
 msgid "No GitHub repo declared for source \"{sourceKey}\"."
 msgstr "来源 \"{sourceKey}\" 没有声明 GitHub 仓库。"
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "No ground is painted as protected."
+msgstr "没有涂为受保护的地面。"
+
 #: src/conquest/handmade/library.ts
 #, fuzzy
 msgid "No hand-made map with the id \"{id}\" is installed, and no installed game carries one. A game update may have removed it."
@@ -47740,6 +47750,17 @@ msgstr "比例"
 #, fuzzy
 msgid "Propose a skeleton"
 msgstr "推荐骨架"
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Protect the ground"
+msgstr "保护地面"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Protected ground"
+msgstr "受保护的地面"
 
 #: src/multiplayer/ConsoleDrawer.tsx
 #, fuzzy
@@ -57695,6 +57716,11 @@ msgstr "停止放置 {what}"
 msgid "Stop placing a part, a compound part or a connector"
 msgstr "停止放置零件、组合零件或连接器"
 
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "Stop protecting it"
+msgstr "取消保护"
+
 #: src/content/pages/components/FolderRow.tsx
 #, fuzzy
 msgid "Stop reading this folder. Nothing in it is deleted."
@@ -60499,6 +60525,11 @@ msgstr "地面图为 {width} × {height}px，太大而无法编译。它必须�
 #, fuzzy
 msgid "The ground under the building is levelled when it goes up. Only matters for a building."
 msgstr "建筑建起时会平整其下方的地面。只对建筑有意义。"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The ground under these is not protected, because their size is not known: {names}"
+msgstr "以下物体的大小未知，因此其下方的地面未受保护：{names}"
 
 #: src/runlite/handmadeMap.ts
 #, fuzzy
@@ -63494,6 +63525,11 @@ msgstr "左右两侧的轮子前后不齐，因此无法得知哪些轮子共用
 #, fuzzy
 msgid "The whole folder goes, freeing {freedBytes}. You would have to download this version again to replay a game recorded on it."
 msgstr "整个文件夹都会被删除，释放 {freedBytes}。要重播在此版本上录制的对局，你必须重新下载此版本。"
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The whole map is protected already, because Terrain is not deformable is on."
+msgstr "整张地图已受保护，因为“地形不可变形”已开启。"
 
 #: src/content/mapAggregate.ts
 #, fuzzy

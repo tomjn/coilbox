@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { PLANE } from "../../groundPaint";
-import { KeptOffPicture } from "./useKeptOffTint";
+import { KeptOffPicture, PROTECTED_LOOK } from "./useKeptOffTint";
 
 /** How solid the tint is at a pixel, from the north west. */
 const at = ({ pixels, width, height }: KeptOffPicture, x: number, z: number) =>
@@ -49,6 +49,22 @@ it("shows a stroke that is smaller than a pixel, and one at the last edge", () =
   small.fill(0);
   picture.draw(squares, { x0: 5, z0: 5, x1: 6, z1: 6 });
   expect(at(picture, 1, 1)).toBe(0);
+});
+
+it("has no pixel that is part protected, on a map of any size", () => {
+  for (const side of [1024, 8192, 8704, 12288, 16384]) {
+    const map = { width: side, height: side };
+    const picture = new KeptOffPicture(map, PROTECTED_LOOK);
+    const cells = picture.width / (side / 16);
+    expect(Number.isInteger(cells) && picture.width <= 1024).toBe(true);
+    // The square of 16 elmos that is second from the west.
+    const own = square(0);
+    for (let row = 0; row < 4; row++)
+      own.fill(255, row * 128 + 4, row * 128 + 8);
+    picture.draw(new Map([["0,0", own]]));
+    const edges = [cells - 1, cells, 2 * cells - 1, 2 * cells];
+    expect(edges.map((x) => at(picture, x, 0))).toEqual([0, 130, 130, 0]);
+  }
 });
 
 it("draws what a stroke has changed again once it ends, whether it was kept or not", () => {
