@@ -33,6 +33,8 @@ Most of the tools here are hidden until you turn them on under Tools in Settings
 - [Compile and decompile maps](mapping-tools.md). What each part of Mapping tools is for: the 3D view, its tools and layers, the settings panel, the action bar, and taking an existing map apart.
 - [Make a map from start to finish](make-a-map.md). Follow one small map from a new project through metal, start boxes and features to a test match and the hub.
 - [Shape and paint the ground of a map](sculpt-and-paint.md). Make the ground of a two player map in coilbox, from a blank project: hills, a lake, ramps, a road and paint.
+- [Make a map of rooms](make-an-indoor-map.md). Make a small station in space for two players: draw rooms, halls and decks, add doors, and play a match on it.
+- [Make your own piece for an indoor map](make-an-indoor-piece.md). Build a machine or a statue from the indoor LEGO parts and place it in a room.
 - [Turn a Total Annihilation map into a Recoil map](import-ta-map.md). Start a project from a map in your own copy of Total Annihilation or TA: Kingdoms, and see what comes across and what does not.
 - [Coming from PyMapConv](from-pymapconv.md). Where each PyMapConv option and helper script is in coilbox, and which have no match.
 
