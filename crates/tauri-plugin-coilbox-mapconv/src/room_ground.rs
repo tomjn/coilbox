@@ -104,6 +104,9 @@ pub struct Rooms {
     /// Ground that is as high as solid whatever is there, each by its four corners in order.
     #[serde(default)]
     pub raised: Vec<[Place; 4]>,
+    /// Whether the author wants the game's weather in the rooms.
+    #[serde(default)]
+    pub weather: bool,
     /// Which plates the floors and the solid are made of.
     #[serde(default)]
     pub seed: u32,
@@ -172,6 +175,21 @@ impl Rooms {
         Some((row * self.across + column) * 4 + quarter)
     }
 
+    /// Whether the weather of the land comes to a place: not into a room, and not to what hangs over
+    /// space.
+    pub(crate) fn is_wet(&self, place: Place) -> bool {
+        let Some(at) = self.quarter_at(place) else {
+            return true;
+        };
+        let is_closed = self.walls.as_ref().is_some_and(|walls| walls.is_roofed(at));
+        match self.state[at] {
+            LAND => true,
+            SOLID => false,
+            FLOOR if is_closed => false,
+            _ => self.below != Below::Space,
+        }
+    }
+
     /// What a quarter looks like. In a drop with the author's own ground nothing is drawn.
     fn seen(&self, quarter: usize) -> u8 {
         match self.state[quarter] {
@@ -187,7 +205,7 @@ impl Rooms {
     }
 
     /// Whether the author's own ground is seen anywhere.
-    fn has_land(&self) -> bool {
+    pub(crate) fn has_land(&self) -> bool {
         self.state.contains(&LAND) || self.below == Below::Land && self.state.contains(&DROP)
     }
 

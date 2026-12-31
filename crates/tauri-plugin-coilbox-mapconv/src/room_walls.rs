@@ -135,6 +135,11 @@ pub struct Walls {
 }
 
 impl Walls {
+    /// Whether a quarter is closed from above.
+    pub(crate) fn is_roofed(&self, quarter: usize) -> bool {
+        self.roofed[quarter] != 0
+    }
+
     /// Whether they fit a grid with this many quarters.
     pub(crate) fn fits(&self, quarters: usize) -> bool {
         self.roofed.len() == quarters
