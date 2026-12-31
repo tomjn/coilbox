@@ -23,7 +23,11 @@
           "at": [32, 24.5, -5],
           "hide": ["-x", "+x", "-y", "+y", "-z"]
         },
-        { "part": "wall-pillar-31", "at": [0, 24.5, 1], "hide": ["-y", "+y"] }
+        {
+          "part": "wall-pillar-31",
+          "at": [0, 24.5, 1],
+          "hide": ["-y", "+y"]
+        }
       ]
     },
     {
@@ -49,7 +53,11 @@
           "at": [32, 24.5, -5],
           "hide": ["-x", "+x", "-y", "+y", "-z"]
         },
-        { "part": "wall-pillar-31", "at": [0, 24.5, 1], "hide": ["-y", "+y"] }
+        {
+          "part": "wall-pillar-31",
+          "at": [0, 24.5, 1],
+          "hide": ["-y", "+y"]
+        }
       ]
     },
     {
@@ -75,7 +83,11 @@
           "at": [32, 24.5, -5],
           "hide": ["-x", "+x", "-y", "+y", "-z"]
         },
-        { "part": "wall-pillar-31", "at": [0, 24.5, 1], "hide": ["-y", "+y"] },
+        {
+          "part": "wall-pillar-31",
+          "at": [0, 24.5, 1],
+          "hide": ["-y", "+y"]
+        },
         {
           "part": "block-46x2x2-hull",
           "at": [35, 14.788, -1.1157],
@@ -126,8 +138,16 @@
           "at": [32, 24.5, -5],
           "hide": ["-x", "+x", "-y", "+y", "-z"]
         },
-        { "part": "wall-pillar-31", "at": [0, 24.5, 1], "hide": ["-y", "+y"] },
-        { "part": "console-shelf-44", "at": [35, 13, 3], "hide": ["-y"] }
+        {
+          "part": "wall-pillar-31",
+          "at": [0, 24.5, 1],
+          "hide": ["-y", "+y"]
+        },
+        {
+          "part": "console-shelf-44",
+          "at": [35, 13, 3],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -153,9 +173,20 @@
           "at": [32, 24.5, -5],
           "hide": ["-x", "+x", "-y", "+y", "-z"]
         },
-        { "part": "wall-pillar-31", "at": [0, 24.5, 1], "hide": ["-y", "+y"] },
-        { "part": "block-46x3x6-trim", "at": [35, 31.5, 0.5] },
-        { "part": "block-46x3x6-trim", "at": [35, 16.5, 0], "hide": ["-y"] }
+        {
+          "part": "wall-pillar-31",
+          "at": [0, 24.5, 1],
+          "hide": ["-y", "+y"]
+        },
+        {
+          "part": "block-46x3x6-trim",
+          "at": [35, 31.5, 0.5]
+        },
+        {
+          "part": "block-46x3x6-trim",
+          "at": [35, 16.5, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -181,10 +212,26 @@
           "at": [32, 24.5, -5],
           "hide": ["-x", "+x", "-y", "+y", "-z"]
         },
-        { "part": "wall-pillar-31", "at": [0, 24.5, 1], "hide": ["-y", "+y"] },
-        { "part": "pipe-5x64", "at": [32, 17, 0], "hide": ["-x", "+x"] },
-        { "part": "pipe-5x64", "at": [32, 25, 0], "hide": ["-x", "+x"] },
-        { "part": "cable-4x64", "at": [32, 32.5, 0], "hide": ["-x", "+x"] },
+        {
+          "part": "wall-pillar-31",
+          "at": [0, 24.5, 1],
+          "hide": ["-y", "+y"]
+        },
+        {
+          "part": "pipe-5x64",
+          "at": [32, 17, 0],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "pipe-5x64",
+          "at": [32, 25, 0],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "cable-4x64",
+          "at": [32, 32.5, 0],
+          "hide": ["-x", "+x"]
+        },
         {
           "part": "block-6x26x4-trim",
           "at": [22, 25, 0.5],
@@ -222,8 +269,16 @@
           "at": [32, 24.5, -5],
           "hide": ["-x", "+x", "-y", "+y", "-z"]
         },
-        { "part": "wall-pillar-31", "at": [0, 24.5, 1], "hide": ["-y", "+y"] },
-        { "part": "ammo-shelf-40", "at": [35, 14, 3], "hide": ["-y"] }
+        {
+          "part": "wall-pillar-31",
+          "at": [0, 24.5, 1],
+          "hide": ["-y", "+y"]
+        },
+        {
+          "part": "ammo-shelf-40",
+          "at": [35, 14, 3],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -274,7 +329,11 @@
           "at": [45.2549, 24.5, -5],
           "hide": ["-x", "+x", "-y", "+y", "-z"]
         },
-        { "part": "wall-pillar-31", "at": [0, 24.5, 1], "hide": ["-y", "+y"] }
+        {
+          "part": "wall-pillar-31",
+          "at": [0, 24.5, 1],
+          "hide": ["-y", "+y"]
+        }
       ]
     },
     {
@@ -300,8 +359,15 @@
           "at": [45.2549, 24.5, -5],
           "hide": ["-x", "+x", "-y", "+y", "-z"]
         },
-        { "part": "wall-pillar-31", "at": [0, 24.5, 1], "hide": ["-y", "+y"] },
-        { "part": "block-70x3x6-trim", "at": [48, 31.5, 0.5] }
+        {
+          "part": "wall-pillar-31",
+          "at": [0, 24.5, 1],
+          "hide": ["-y", "+y"]
+        },
+        {
+          "part": "block-70x3x6-trim",
+          "at": [48, 31.5, 0.5]
+        }
       ]
     },
     {
@@ -336,8 +402,16 @@
       "tags": ["indoor", "pillar"],
       "forward": 8,
       "parts": [
-        { "part": "buttress-61", "at": [0, 30.5, -1], "hide": ["-y"] },
-        { "part": "block-26x14x9-hull", "at": [0, 7, 13.5], "hide": ["-y"] },
+        {
+          "part": "buttress-61",
+          "at": [0, 30.5, -1],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-26x14x9-hull",
+          "at": [0, 7, 13.5],
+          "hide": ["-y"]
+        },
         {
           "part": "block-20x5x5-trim",
           "at": [0, 63.5, -3],
@@ -358,13 +432,20 @@
       "category": "Wall",
       "tags": ["indoor", "pillar", "pier"],
       "parts": [
-        { "part": "octagon-pillar-26x62", "at": [0, 31, 0], "hide": ["-y"] },
+        {
+          "part": "octagon-pillar-26x62",
+          "at": [0, 31, 0],
+          "hide": ["-y"]
+        },
         {
           "part": "octagon-collar-33x9-hull",
           "at": [0, 4.5, 0],
           "hide": ["-y"]
         },
-        { "part": "octagon-collar-30x6-trim", "at": [0, 47, 0] }
+        {
+          "part": "octagon-collar-30x6-trim",
+          "at": [0, 47, 0]
+        }
       ]
     },
     {
@@ -618,13 +699,20 @@
           "mirror": true,
           "hide": ["-x", "+x", "-y", "+y", "-z"]
         },
-        { "part": "octagon-pillar-26x62", "at": [0, 31, 0], "hide": ["-y"] },
+        {
+          "part": "octagon-pillar-26x62",
+          "at": [0, 31, 0],
+          "hide": ["-y"]
+        },
         {
           "part": "octagon-collar-33x9-hull",
           "at": [0, 4.5, 0],
           "hide": ["-y"]
         },
-        { "part": "octagon-collar-30x6-trim", "at": [0, 47, 0] }
+        {
+          "part": "octagon-collar-30x6-trim",
+          "at": [0, 47, 0]
+        }
       ]
     },
     {
@@ -671,13 +759,20 @@
           "mirror": true,
           "hide": ["-x", "+x", "-y", "+y", "-z"]
         },
-        { "part": "octagon-pillar-26x62", "at": [0, 31, 0], "hide": ["-y"] },
+        {
+          "part": "octagon-pillar-26x62",
+          "at": [0, 31, 0],
+          "hide": ["-y"]
+        },
         {
           "part": "octagon-collar-33x9-hull",
           "at": [0, 4.5, 0],
           "hide": ["-y"]
         },
-        { "part": "octagon-collar-30x6-trim", "at": [0, 47, 0] }
+        {
+          "part": "octagon-collar-30x6-trim",
+          "at": [0, 47, 0]
+        }
       ]
     },
     {
@@ -723,13 +818,20 @@
           "mirror": true,
           "hide": ["-x", "+x", "-y", "+y", "-z"]
         },
-        { "part": "octagon-pillar-26x62", "at": [0, 31, 0], "hide": ["-y"] },
+        {
+          "part": "octagon-pillar-26x62",
+          "at": [0, 31, 0],
+          "hide": ["-y"]
+        },
         {
           "part": "octagon-collar-33x9-hull",
           "at": [0, 4.5, 0],
           "hide": ["-y"]
         },
-        { "part": "octagon-collar-30x6-trim", "at": [0, 47, 0] }
+        {
+          "part": "octagon-collar-30x6-trim",
+          "at": [0, 47, 0]
+        }
       ]
     },
     {
@@ -776,13 +878,244 @@
           "mirror": true,
           "hide": ["-x", "+x", "-y", "+y", "-z"]
         },
-        { "part": "octagon-pillar-26x62", "at": [0, 31, 0], "hide": ["-y"] },
+        {
+          "part": "octagon-pillar-26x62",
+          "at": [0, 31, 0],
+          "hide": ["-y"]
+        },
         {
           "part": "octagon-collar-33x9-hull",
           "at": [0, 4.5, 0],
           "hide": ["-y"]
         },
-        { "part": "octagon-collar-30x6-trim", "at": [0, 47, 0] }
+        {
+          "part": "octagon-collar-30x6-trim",
+          "at": [0, 47, 0]
+        }
+      ]
+    },
+    {
+      "name": "wall-corner-in-od135",
+      "label": "Wall corner, inward, straight to slanted, 135",
+      "category": "Wall",
+      "along": -8,
+      "tags": ["indoor"],
+      "forward": 4,
+      "open": true,
+      "parts": [
+        {
+          "part": "wall-foot-in135-32",
+          "at": [-12.3787, 4.5, 3.5],
+          "hide": ["-x", "+x", "-y", "-z"]
+        },
+        {
+          "part": "wall-foot-in135-d32",
+          "at": [-15.9142, 4.5, 10.9645],
+          "turn": [0, -135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y", "-z"]
+        },
+        {
+          "part": "wall-rim-in135-32",
+          "at": [1.503, 48.5, -2.75],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "wall-rim-in135-d32",
+          "at": [-1.6789, 48.5, 5.568],
+          "turn": [0, -135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "wall-panel-in135-32",
+          "at": [-7.5503, 24.5, -5],
+          "hide": ["-x", "+x", "-y", "+y", "-z"]
+        },
+        {
+          "part": "wall-panel-in135-d32",
+          "at": [-6.4896, 24.5, 13.5606],
+          "turn": [0, -135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y", "+y", "-z"]
+        },
+        {
+          "part": "octagon-pillar-14x35-trim",
+          "at": [-1.8478, 26.5, 0.7654],
+          "hide": ["-y", "+y"]
+        }
+      ]
+    },
+    {
+      "name": "wall-corner-in-do135",
+      "label": "Wall corner, inward, slanted to straight, 135",
+      "category": "Wall",
+      "along": -11.3137,
+      "tags": ["indoor"],
+      "forward": 4,
+      "open": true,
+      "parts": [
+        {
+          "part": "wall-foot-in135-d32",
+          "at": [-19.0061, 4.5, 3.5],
+          "hide": ["-x", "+x", "-y", "-z"]
+        },
+        {
+          "part": "wall-foot-in135-32",
+          "at": [-11.2279, 4.5, 6.2782],
+          "turn": [0, -135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y", "-z"]
+        },
+        {
+          "part": "wall-rim-in135-d32",
+          "at": [-5.1244, 48.5, -2.75],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "wall-rim-in135-32",
+          "at": [3.0074, 48.5, 0.8817],
+          "turn": [0, -135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "wall-panel-in135-d32",
+          "at": [-14.1777, 24.5, -5],
+          "hide": ["-x", "+x", "-y", "+y", "-z"]
+        },
+        {
+          "part": "wall-panel-in135-32",
+          "at": [-1.8033, 24.5, 8.8744],
+          "turn": [0, -135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y", "+y", "-z"]
+        },
+        {
+          "part": "octagon-pillar-14x35-trim",
+          "at": [-1.8478, 26.5, 0.7654],
+          "hide": ["-y", "+y"]
+        }
+      ]
+    },
+    {
+      "name": "wall-corner-out-od135",
+      "label": "Wall corner, outward, straight to slanted, 135",
+      "category": "Wall",
+      "along": -8,
+      "tags": ["indoor"],
+      "forward": 8,
+      "parts": [
+        {
+          "part": "wall-foot-out135-32",
+          "at": [-16, 4.5, 3.5],
+          "hide": ["-x", "+x", "-y", "-z"]
+        },
+        {
+          "part": "wall-foot-out135-d32",
+          "at": [-13.5251, 4.5, -18.4749],
+          "turn": [0, 135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y", "-z"]
+        },
+        {
+          "part": "wall-rim-out135-32",
+          "at": [-16, 48.5, -2.1274],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "wall-rim-out135-d32",
+          "at": [-17.9445, 48.5, -14.0554],
+          "turn": [0, 135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "wall-panel-out135-32",
+          "at": [-19.6213, 24.5, -5],
+          "hide": ["-x", "+x", "-y", "+y", "-z"]
+        },
+        {
+          "part": "wall-panel-out135-d32",
+          "at": [-22.0962, 24.5, -15.0251],
+          "turn": [0, 135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y", "+y", "-z"]
+        },
+        {
+          "part": "octagon-pillar-26x62",
+          "at": [0, 31, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "octagon-collar-33x9-hull",
+          "at": [0, 4.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "octagon-collar-30x6-trim",
+          "at": [0, 47, 0]
+        }
+      ]
+    },
+    {
+      "name": "wall-corner-out-do135",
+      "label": "Wall corner, outward, slanted to straight, 135",
+      "category": "Wall",
+      "along": -11.3137,
+      "tags": ["indoor"],
+      "forward": 8,
+      "parts": [
+        {
+          "part": "wall-foot-out135-d32",
+          "at": [-22.6274, 4.5, 3.5],
+          "hide": ["-x", "+x", "-y", "-z"]
+        },
+        {
+          "part": "wall-foot-out135-32",
+          "at": [-8.8388, 4.5, -13.7886],
+          "turn": [0, 135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y", "-z"]
+        },
+        {
+          "part": "wall-rim-out135-d32",
+          "at": [-22.6274, 48.5, -2.75],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "wall-rim-out135-32",
+          "at": [-12.818, 48.5, -9.8094],
+          "turn": [0, 135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "wall-panel-out135-d32",
+          "at": [-26.2487, 24.5, -5],
+          "hide": ["-x", "+x", "-y", "+y", "-z"]
+        },
+        {
+          "part": "wall-panel-out135-32",
+          "at": [-17.4099, 24.5, -10.3388],
+          "turn": [0, 135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y", "+y", "-z"]
+        },
+        {
+          "part": "octagon-pillar-26x62",
+          "at": [0, 31, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "octagon-collar-33x9-hull",
+          "at": [0, 4.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "octagon-collar-30x6-trim",
+          "at": [0, 47, 0]
+        }
       ]
     },
     {
@@ -869,7 +1202,11 @@
           "mirror": true,
           "hide": ["-x", "+x", "-y"]
         },
-        { "part": "bollard-24", "at": [-6.1229, 12, -14.7821], "hide": ["-y"] },
+        {
+          "part": "bollard-24",
+          "at": [-6.1229, 12, -14.7821],
+          "hide": ["-y"]
+        },
         {
           "part": "lens-6-energy",
           "at": [-6.1229, 24.6, -14.7821],
@@ -897,7 +1234,11 @@
           "mirror": true,
           "hide": ["-x", "+x", "-y"]
         },
-        { "part": "bollard-24", "at": [-6.1229, 12, -14.7821], "hide": ["-y"] },
+        {
+          "part": "bollard-24",
+          "at": [-6.1229, 12, -14.7821],
+          "hide": ["-y"]
+        },
         {
           "part": "lens-6-energy",
           "at": [-6.1229, 24.6, -14.7821],
@@ -1091,8 +1432,40 @@
       "category": "Deck edge",
       "tags": ["indoor", "bollard"],
       "parts": [
-        { "part": "bollard-24", "at": [0, 12, 0], "hide": ["-y"] },
-        { "part": "lens-6-energy", "at": [0, 24.6, 0], "hide": ["-y"] }
+        {
+          "part": "bollard-24",
+          "at": [0, 12, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-6-energy",
+          "at": [0, 24.6, 0],
+          "hide": ["-y"]
+        }
+      ]
+    },
+    {
+      "name": "edge-post",
+      "label": "Deck edge post",
+      "category": "Deck edge",
+      "tags": ["indoor", "end"],
+      "forward": 8,
+      "parts": [
+        {
+          "part": "deck-post-62",
+          "at": [0, -22, -17.5],
+          "hide": ["-y"]
+        },
+        {
+          "part": "bollard-24",
+          "at": [0, 21, -14],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-6-energy",
+          "at": [0, 33.6, -14],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -1101,9 +1474,21 @@
       "category": "Deck edge",
       "tags": ["indoor"],
       "parts": [
-        { "part": "tower-46", "at": [0, 23, 0], "hide": ["-y"] },
-        { "part": "base-34x10x34", "at": [0, 5, 0], "hide": ["-y"] },
-        { "part": "lamp-cap-18", "at": [0, 48.5, 0], "hide": ["-y"] }
+        {
+          "part": "tower-46",
+          "at": [0, 23, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "base-34x10x34",
+          "at": [0, 5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lamp-cap-18",
+          "at": [0, 48.5, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -1119,8 +1504,16 @@
           "at": [32, -23, -16.5],
           "hide": ["-x", "+x", "-y"]
         },
-        { "part": "rail-post-18", "at": [0, 15, -12], "hide": ["-y"] },
-        { "part": "rail-post-18", "at": [32, 15, -12], "hide": ["-y"] },
+        {
+          "part": "rail-post-18",
+          "at": [0, 15, -12],
+          "hide": ["-y"]
+        },
+        {
+          "part": "rail-post-18",
+          "at": [32, 15, -12],
+          "hide": ["-y"]
+        },
         {
           "part": "rod-64-trim",
           "at": [32, 20.8759, -12],
@@ -1151,8 +1544,16 @@
           "at": [32, -23, -16.5],
           "hide": ["-x", "+x", "-y"]
         },
-        { "part": "deck-bench-60", "at": [32, 9.5, -13], "hide": ["-y"] },
-        { "part": "light-strip-56-main", "at": [32, 6.5, 0.5], "hide": ["-y"] }
+        {
+          "part": "deck-bench-60",
+          "at": [32, 9.5, -13],
+          "hide": ["-y"]
+        },
+        {
+          "part": "light-strip-56-main",
+          "at": [32, 6.5, 0.5],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -1168,11 +1569,30 @@
           "at": [32, -23, -16.5],
           "hide": ["-x", "+x", "-y"]
         },
-        { "part": "machine-54x52", "at": [32, 32, -18], "hide": ["-y"] },
-        { "part": "block-60x8x42-hull", "at": [32, 10, -19], "hide": ["-y"] },
-        { "part": "grille-box-22", "at": [24, 61, -22], "hide": ["-y"] },
-        { "part": "armour-keel-60", "at": [32, 0, -44] },
-        { "part": "pipe-stub-34", "at": [59, 23, -6], "hide": ["-y"] }
+        {
+          "part": "machine-54x52",
+          "at": [32, 32, -18],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-60x8x42-hull",
+          "at": [32, 10, -19],
+          "hide": ["-y"]
+        },
+        {
+          "part": "grille-box-22",
+          "at": [24, 61, -22],
+          "hide": ["-y"]
+        },
+        {
+          "part": "armour-keel-60",
+          "at": [32, 0, -44]
+        },
+        {
+          "part": "pipe-stub-34",
+          "at": [59, 23, -6],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -1188,13 +1608,21 @@
           "at": [32, -23, -16.5],
           "hide": ["-x", "+x", "-y"]
         },
-        { "part": "window-post-50", "at": [0, 31, -12], "hide": ["-y"] },
+        {
+          "part": "window-post-50",
+          "at": [0, 31, -12],
+          "hide": ["-y"]
+        },
         {
           "part": "window-panel-56x48",
           "at": [32, 31.3849, -12.3988],
           "turn": [-13, 0, 0]
         },
-        { "part": "block-60x4x12-hull", "at": [32, 8, -10], "hide": ["-y"] }
+        {
+          "part": "block-60x4x12-hull",
+          "at": [32, 8, -10],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -1210,13 +1638,21 @@
           "at": [32, -23, -16.5],
           "hide": ["-x", "+x", "-y"]
         },
-        { "part": "console-desk-44", "at": [32, 14, -10], "hide": ["-y"] },
+        {
+          "part": "console-desk-44",
+          "at": [32, 14, -10],
+          "hide": ["-y"]
+        },
         {
           "part": "screen-panel-40-chart",
           "at": [32, 31.7815, -21.0791],
           "turn": [-12, 0, 0]
         },
-        { "part": "block-60x3x26-hull", "at": [32, 7.5, -14], "hide": ["-y"] }
+        {
+          "part": "block-60x3x26-hull",
+          "at": [32, 7.5, -14],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -1232,13 +1668,21 @@
           "at": [32, -23, -16.5],
           "hide": ["-x", "+x", "-y"]
         },
-        { "part": "mast-66", "at": [32, 39, -14], "hide": ["-y"] },
+        {
+          "part": "mast-66",
+          "at": [32, 39, -14],
+          "hide": ["-y"]
+        },
         {
           "part": "lamp-head-20",
           "at": [32, 70.7406, -7.2202],
           "turn": [-24, 0, 0]
         },
-        { "part": "rail-post-14", "at": [0, 13, -12], "hide": ["-y"] },
+        {
+          "part": "rail-post-14",
+          "at": [0, 13, -12],
+          "hide": ["-y"]
+        },
         {
           "part": "rod-64-trim",
           "at": [32, 17.8759, -12],
@@ -1259,11 +1703,29 @@
           "at": [32, -23, -16.5],
           "hide": ["-x", "+x", "-y"]
         },
-        { "part": "block-60x6x24-hull", "at": [32, 9, -14], "hide": ["-y"] },
-        { "part": "tank-domed-39", "at": [18, 31.5, -14], "hide": ["-y"] },
-        { "part": "tank-domed-39", "at": [46, 31.5, -14], "hide": ["-y"] },
-        { "part": "decagon-collar-21x5-trim", "at": [18, 50.5, -14] },
-        { "part": "decagon-collar-21x5-trim", "at": [46, 50.5, -14] }
+        {
+          "part": "block-60x6x24-hull",
+          "at": [32, 9, -14],
+          "hide": ["-y"]
+        },
+        {
+          "part": "tank-domed-39",
+          "at": [18, 31.5, -14],
+          "hide": ["-y"]
+        },
+        {
+          "part": "tank-domed-39",
+          "at": [46, 31.5, -14],
+          "hide": ["-y"]
+        },
+        {
+          "part": "decagon-collar-21x5-trim",
+          "at": [18, 50.5, -14]
+        },
+        {
+          "part": "decagon-collar-21x5-trim",
+          "at": [46, 50.5, -14]
+        }
       ]
     },
     {
@@ -1279,9 +1741,21 @@
           "at": [32, -23, -16.5],
           "hide": ["-x", "+x", "-y"]
         },
-        { "part": "pipe-10x64", "at": [32, 13, -18], "hide": ["-x", "+x"] },
-        { "part": "pipe-7x64", "at": [32, 22, -9], "hide": ["-x", "+x"] },
-        { "part": "cable-4x64", "at": [32, 9, -5], "hide": ["-x", "+x"] },
+        {
+          "part": "pipe-10x64",
+          "at": [32, 13, -18],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "pipe-7x64",
+          "at": [32, 22, -9],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "cable-4x64",
+          "at": [32, 9, -5],
+          "hide": ["-x", "+x"]
+        },
         {
           "part": "block-22x22x8-hull",
           "at": [16, 17, -13],
@@ -1309,7 +1783,11 @@
           "at": [32, -23, -16.5],
           "hide": ["-x", "+x", "-y"]
         },
-        { "part": "crate-24", "at": [16, 18, -14], "hide": ["-y"] },
+        {
+          "part": "crate-24",
+          "at": [16, 18, -14],
+          "hide": ["-y"]
+        },
         {
           "part": "crate-20",
           "at": [46, 16, -15],
@@ -1332,7 +1810,11 @@
       "tags": ["indoor"],
       "forward": 8,
       "effects": [
-        { "name": "barrier", "at": [32, 22, -12], "size": [58, 30, 0] }
+        {
+          "name": "barrier",
+          "at": [32, 22, -12],
+          "size": [58, 30, 0]
+        }
       ],
       "parts": [
         {
@@ -1340,7 +1822,11 @@
           "at": [32, -23, -16.5],
           "hide": ["-x", "+x", "-y"]
         },
-        { "part": "rail-post-34", "at": [0, 23, -12], "hide": ["-y"] },
+        {
+          "part": "rail-post-34",
+          "at": [0, 23, -12],
+          "hide": ["-y"]
+        },
         {
           "part": "light-strip-56-energy",
           "at": [32, 6.5, -12],
@@ -1360,6 +1846,24 @@
           "part": "deck-kerb-32",
           "at": [16, -23, -16.5],
           "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "rail-post-18",
+          "at": [3, 15, -12],
+          "hide": ["-y"]
+        },
+        {
+          "part": "rail-post-18",
+          "at": [29, 15, -12],
+          "hide": ["-y"]
+        },
+        {
+          "part": "rod-32-trim",
+          "at": [16, 20.8759, -12]
+        },
+        {
+          "part": "rod-32-accent",
+          "at": [16, 13.895, -12]
         }
       ]
     },
@@ -1376,8 +1880,16 @@
           "at": [45.2549, -23, -16.5],
           "hide": ["-x", "+x", "-y"]
         },
-        { "part": "rail-post-18", "at": [0, 15, -12], "hide": ["-y"] },
-        { "part": "rail-post-18", "at": [45.2548, 15, -12], "hide": ["-y"] },
+        {
+          "part": "rail-post-18",
+          "at": [0, 15, -12],
+          "hide": ["-y"]
+        },
+        {
+          "part": "rail-post-18",
+          "at": [45.2548, 15, -12],
+          "hide": ["-y"]
+        },
         {
           "part": "rod-d64-trim",
           "at": [45.2549, 20.8759, -12],
@@ -1403,7 +1915,11 @@
           "at": [45.2549, -23, -16.5],
           "hide": ["-x", "+x", "-y"]
         },
-        { "part": "deck-bench-84", "at": [45.2548, 9.5, -13], "hide": ["-y"] },
+        {
+          "part": "deck-bench-84",
+          "at": [45.2548, 9.5, -13],
+          "hide": ["-y"]
+        },
         {
           "part": "light-strip-80-main",
           "at": [45.2548, 6.5, 0.5],
@@ -1424,13 +1940,21 @@
           "at": [45.2549, -23, -16.5],
           "hide": ["-x", "+x", "-y"]
         },
-        { "part": "machine-70x46", "at": [45.2548, 29, -18], "hide": ["-y"] },
+        {
+          "part": "machine-70x46",
+          "at": [45.2548, 29, -18],
+          "hide": ["-y"]
+        },
         {
           "part": "block-80x8x42-hull",
           "at": [45.2548, 10, -19],
           "hide": ["-y"]
         },
-        { "part": "pipe-stub-39", "at": [8, 25.5, -8], "hide": ["-y"] }
+        {
+          "part": "pipe-stub-39",
+          "at": [8, 25.5, -8],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -1446,8 +1970,16 @@
           "at": [45.2549, -23, -16.5],
           "hide": ["-x", "+x", "-y"]
         },
-        { "part": "window-post-50", "at": [0, 31, -12], "hide": ["-y"] },
-        { "part": "window-post-50", "at": [45.2548, 31, -12], "hide": ["-y"] },
+        {
+          "part": "window-post-50",
+          "at": [0, 31, -12],
+          "hide": ["-y"]
+        },
+        {
+          "part": "window-post-50",
+          "at": [45.2548, 31, -12],
+          "hide": ["-y"]
+        },
         {
           "part": "window-panel-38x48",
           "at": [22.6274, 31.3849, -12.3988],
@@ -1477,6 +2009,24 @@
           "part": "deck-kerb-d32",
           "at": [22.6274, -23, -16.5],
           "hide": ["-x", "+x", "-y"]
+        },
+        {
+          "part": "rail-post-18",
+          "at": [9.6274, 15, -12],
+          "hide": ["-y"]
+        },
+        {
+          "part": "rail-post-18",
+          "at": [35.6274, 15, -12],
+          "hide": ["-y"]
+        },
+        {
+          "part": "rod-32-trim",
+          "at": [22.6274, 20.8759, -12]
+        },
+        {
+          "part": "rod-32-accent",
+          "at": [22.6274, 13.895, -12]
         }
       ]
     },
@@ -1784,14 +2334,119 @@
       ]
     },
     {
+      "name": "hull-post",
+      "label": "Hull side post",
+      "category": "Hull",
+      "tags": ["indoor", "end"],
+      "parts": [
+        {
+          "part": "hull-post-134",
+          "at": [0, -7, -15.5],
+          "hide": ["-y"]
+        }
+      ]
+    },
+    {
+      "name": "hull-end-o",
+      "label": "Hull side end at a deck, straight",
+      "category": "Hull",
+      "along": -16,
+      "tags": ["indoor", "end"],
+      "open": true,
+      "parts": [
+        {
+          "part": "hull-rim-out90-32",
+          "at": [-8.5, 51.5, 2],
+          "hide": ["-x"]
+        },
+        {
+          "part": "hull-side-out90-32",
+          "at": [-21.5, -8, -21.5],
+          "hide": ["-x"]
+        }
+      ]
+    },
+    {
+      "name": "hull-end-d",
+      "label": "Hull side end at a deck, slanted",
+      "category": "Hull",
+      "along": -22.6274,
+      "tags": ["indoor", "end"],
+      "open": true,
+      "parts": [
+        {
+          "part": "hull-rim-out90-d32",
+          "at": [-15.1274, 51.5, 2],
+          "hide": ["-x"]
+        },
+        {
+          "part": "hull-side-out90-d32",
+          "at": [-28.1274, -8, -27.5],
+          "hide": ["-x"]
+        }
+      ]
+    },
+    {
+      "name": "hull-start-o",
+      "label": "Hull side start at a deck, straight",
+      "category": "Hull",
+      "along": 16,
+      "tags": ["indoor", "end"],
+      "open": true,
+      "parts": [
+        {
+          "part": "hull-rim-out90-32",
+          "at": [8.5, 51.5, 2],
+          "mirror": true,
+          "hide": ["-x"]
+        },
+        {
+          "part": "hull-side-out90-32",
+          "at": [21.5, -8, -21.5],
+          "mirror": true,
+          "hide": ["-x"]
+        }
+      ]
+    },
+    {
+      "name": "hull-start-d",
+      "label": "Hull side start at a deck, slanted",
+      "category": "Hull",
+      "along": 22.6274,
+      "tags": ["indoor", "end"],
+      "open": true,
+      "parts": [
+        {
+          "part": "hull-rim-out90-d32",
+          "at": [15.1274, 51.5, 2],
+          "mirror": true,
+          "hide": ["-x"]
+        },
+        {
+          "part": "hull-side-out90-d32",
+          "at": [28.1274, -8, -27.5],
+          "mirror": true,
+          "hide": ["-x"]
+        }
+      ]
+    },
+    {
       "name": "hull-plain",
       "label": "Hull side, plain",
       "category": "Hull",
       "along": 32,
       "tags": ["indoor"],
       "parts": [
-        { "part": "hull-rim-64", "at": [32, 51.5, 2], "hide": ["-x", "+x"] },
-        { "part": "hull-side-64", "at": [32, -8, -27.5], "hide": ["-x", "+x"] }
+        {
+          "part": "hull-rim-64",
+          "at": [32, 51.5, 2],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "hull-side-64",
+          "at": [32, -8, -27.5],
+          "hide": ["-x", "+x"]
+        }
       ]
     },
     {
@@ -1801,9 +2456,20 @@
       "along": 32,
       "tags": ["indoor"],
       "parts": [
-        { "part": "hull-rim-64", "at": [32, 51.5, 2], "hide": ["-x", "+x"] },
-        { "part": "hull-side-64", "at": [32, -8, -27.5], "hide": ["-x", "+x"] },
-        { "part": "hull-rib-84", "at": [32, 16, -27] }
+        {
+          "part": "hull-rim-64",
+          "at": [32, 51.5, 2],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "hull-side-64",
+          "at": [32, -8, -27.5],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "hull-rib-84",
+          "at": [32, 16, -27]
+        }
       ]
     },
     {
@@ -1813,15 +2479,26 @@
       "along": 32,
       "tags": ["indoor", "light"],
       "parts": [
-        { "part": "hull-rim-64", "at": [32, 51.5, 2], "hide": ["-x", "+x"] },
-        { "part": "hull-side-64", "at": [32, -8, -27.5], "hide": ["-x", "+x"] },
+        {
+          "part": "hull-rim-64",
+          "at": [32, 51.5, 2],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "hull-side-64",
+          "at": [32, -8, -27.5],
+          "hide": ["-x", "+x"]
+        },
         {
           "part": "lens-10-energy",
           "at": [32, 36.1854, -19.0706],
           "turn": [-72, 0, 0],
           "hide": ["-y"]
         },
-        { "part": "hull-rib-84", "at": [4, 16, -27] }
+        {
+          "part": "hull-rib-84",
+          "at": [4, 16, -27]
+        }
       ]
     },
     {
@@ -1831,8 +2508,16 @@
       "along": 16,
       "tags": ["indoor"],
       "parts": [
-        { "part": "hull-rim-32", "at": [16, 51.5, 2], "hide": ["-x", "+x"] },
-        { "part": "hull-side-32", "at": [16, -8, -27.5], "hide": ["-x", "+x"] }
+        {
+          "part": "hull-rim-32",
+          "at": [16, 51.5, 2],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "hull-side-32",
+          "at": [16, -8, -27.5],
+          "hide": ["-x", "+x"]
+        }
       ]
     },
     {
@@ -1852,7 +2537,10 @@
           "at": [45.2549, -8, -27.5],
           "hide": ["-x", "+x"]
         },
-        { "part": "hull-rib-84", "at": [45.2548, 16, -27] }
+        {
+          "part": "hull-rib-84",
+          "at": [45.2548, 16, -27]
+        }
       ]
     },
     {
@@ -1881,19 +2569,61 @@
       "tags": ["indoor"],
       "open": true,
       "blocks": [
-        { "at": [-56, 0], "size": [1, 3] },
-        { "at": [56, 0], "size": [1, 3] }
+        {
+          "at": [-56, 0],
+          "size": [1, 3]
+        },
+        {
+          "at": [56, 0],
+          "size": [1, 3]
+        }
       ],
       "parts": [
-        { "part": "door-jamb-16", "at": [-56, 33, 0], "hide": ["-y"] },
-        { "part": "base-21x11x52", "at": [-56, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-jamb-16", "at": [56, 33, 0], "hide": ["-y"] },
-        { "part": "base-21x11x52", "at": [56, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-sill-96", "at": [0, 0.3, 0], "hide": ["-y"] },
-        { "part": "hazard-strip-96", "at": [0, 0.5, 20], "hide": ["-y"] },
-        { "part": "hazard-strip-96", "at": [0, 0.5, -20], "hide": ["-y"] },
-        { "part": "lens-8-green", "at": [-56, 66.6, 0], "hide": ["-y"] },
-        { "part": "lens-8-green", "at": [56, 66.6, 0], "hide": ["-y"] }
+        {
+          "part": "door-jamb-16",
+          "at": [-56, 33, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "base-21x11x52",
+          "at": [-56, 5.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-jamb-16",
+          "at": [56, 33, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "base-21x11x52",
+          "at": [56, 5.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-sill-96",
+          "at": [0, 0.3, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "hazard-strip-96",
+          "at": [0, 0.5, 20],
+          "hide": ["-y"]
+        },
+        {
+          "part": "hazard-strip-96",
+          "at": [0, 0.5, -20],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-8-green",
+          "at": [-56, 66.6, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-8-green",
+          "at": [56, 66.6, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -1904,20 +2634,68 @@
       "forward": 32,
       "open": true,
       "blocks": [
-        { "at": [-56, 0], "size": [1, 3] },
-        { "at": [56, 0], "size": [1, 3] }
+        {
+          "at": [-56, 0],
+          "size": [1, 3]
+        },
+        {
+          "at": [56, 0],
+          "size": [1, 3]
+        }
       ],
-      "effects": [{ "name": "barrier", "at": [0, 24, 0], "size": [96, 44, 0] }],
+      "effects": [
+        {
+          "name": "barrier",
+          "at": [0, 24, 0],
+          "size": [96, 44, 0]
+        }
+      ],
       "parts": [
-        { "part": "door-jamb-16", "at": [-56, 33, 0], "hide": ["-y"] },
-        { "part": "base-21x11x52", "at": [-56, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-jamb-16", "at": [56, 33, 0], "hide": ["-y"] },
-        { "part": "base-21x11x52", "at": [56, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-sill-96", "at": [0, 0.3, 0], "hide": ["-y"] },
-        { "part": "hazard-strip-96", "at": [0, 0.5, 20], "hide": ["-y"] },
-        { "part": "hazard-strip-96", "at": [0, 0.5, -20], "hide": ["-y"] },
-        { "part": "lens-8-energy", "at": [-56, 66.6, 0], "hide": ["-y"] },
-        { "part": "lens-8-energy", "at": [56, 66.6, 0], "hide": ["-y"] }
+        {
+          "part": "door-jamb-16",
+          "at": [-56, 33, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "base-21x11x52",
+          "at": [-56, 5.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-jamb-16",
+          "at": [56, 33, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "base-21x11x52",
+          "at": [56, 5.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-sill-96",
+          "at": [0, 0.3, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "hazard-strip-96",
+          "at": [0, 0.5, 20],
+          "hide": ["-y"]
+        },
+        {
+          "part": "hazard-strip-96",
+          "at": [0, 0.5, -20],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-8-energy",
+          "at": [-56, 66.6, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-8-energy",
+          "at": [56, 66.6, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -1927,21 +2705,71 @@
       "tags": ["indoor", "blast"],
       "open": true,
       "blocks": [
-        { "at": [-56, 0], "size": [1, 3] },
-        { "at": [56, 0], "size": [1, 3] }
+        {
+          "at": [-56, 0],
+          "size": [1, 3]
+        },
+        {
+          "at": [56, 0],
+          "size": [1, 3]
+        }
       ],
       "parts": [
-        { "part": "door-jamb-16", "at": [-56, 33, 0], "hide": ["-y"] },
-        { "part": "base-21x11x52", "at": [-56, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-jamb-16", "at": [56, 33, 0], "hide": ["-y"] },
-        { "part": "base-21x11x52", "at": [56, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-sill-96", "at": [0, 0.3, 0], "hide": ["-y"] },
-        { "part": "hazard-strip-96", "at": [0, 0.5, 20], "hide": ["-y"] },
-        { "part": "hazard-strip-96", "at": [0, 0.5, -20], "hide": ["-y"] },
-        { "part": "door-leaf-32", "at": [-37.6, 27, 0], "hide": ["-y"] },
-        { "part": "door-leaf-32", "at": [37.6, 27, 0], "hide": ["-y"] },
-        { "part": "lens-8-amber", "at": [-56, 66.6, 0], "hide": ["-y"] },
-        { "part": "lens-8-amber", "at": [56, 66.6, 0], "hide": ["-y"] }
+        {
+          "part": "door-jamb-16",
+          "at": [-56, 33, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "base-21x11x52",
+          "at": [-56, 5.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-jamb-16",
+          "at": [56, 33, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "base-21x11x52",
+          "at": [56, 5.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-sill-96",
+          "at": [0, 0.3, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "hazard-strip-96",
+          "at": [0, 0.5, 20],
+          "hide": ["-y"]
+        },
+        {
+          "part": "hazard-strip-96",
+          "at": [0, 0.5, -20],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-leaf-32",
+          "at": [-37.6, 27, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-leaf-32",
+          "at": [37.6, 27, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-8-amber",
+          "at": [-56, 66.6, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-8-amber",
+          "at": [56, 66.6, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -1952,21 +2780,71 @@
       "forward": 32,
       "open": true,
       "blocks": [
-        { "at": [-56, 0], "size": [1, 3] },
-        { "at": [56, 0], "size": [1, 3] }
+        {
+          "at": [-56, 0],
+          "size": [1, 3]
+        },
+        {
+          "at": [56, 0],
+          "size": [1, 3]
+        }
       ],
       "parts": [
-        { "part": "door-jamb-16", "at": [-56, 33, 0], "hide": ["-y"] },
-        { "part": "base-21x11x52", "at": [-56, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-jamb-16", "at": [56, 33, 0], "hide": ["-y"] },
-        { "part": "base-21x11x52", "at": [56, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-sill-96", "at": [0, 0.3, 0], "hide": ["-y"] },
-        { "part": "hazard-strip-96", "at": [0, 0.5, 20], "hide": ["-y"] },
-        { "part": "hazard-strip-96", "at": [0, 0.5, -20], "hide": ["-y"] },
-        { "part": "door-leaf-48", "at": [-24, 27, 0], "hide": ["-y"] },
-        { "part": "door-leaf-48", "at": [24, 27, 0], "hide": ["-y"] },
-        { "part": "lens-8-red", "at": [-56, 66.6, 0], "hide": ["-y"] },
-        { "part": "lens-8-red", "at": [56, 66.6, 0], "hide": ["-y"] }
+        {
+          "part": "door-jamb-16",
+          "at": [-56, 33, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "base-21x11x52",
+          "at": [-56, 5.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-jamb-16",
+          "at": [56, 33, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "base-21x11x52",
+          "at": [56, 5.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-sill-96",
+          "at": [0, 0.3, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "hazard-strip-96",
+          "at": [0, 0.5, 20],
+          "hide": ["-y"]
+        },
+        {
+          "part": "hazard-strip-96",
+          "at": [0, 0.5, -20],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-leaf-48",
+          "at": [-24, 27, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-leaf-48",
+          "at": [24, 27, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-8-red",
+          "at": [-56, 66.6, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-8-red",
+          "at": [56, 66.6, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -1976,16 +2854,46 @@
       "tags": ["indoor"],
       "open": true,
       "blocks": [
-        { "at": [-112, 0], "size": [2, 3] },
-        { "at": [112, 0], "size": [2, 3] }
+        {
+          "at": [-112, 0],
+          "size": [2, 3]
+        },
+        {
+          "at": [112, 0],
+          "size": [2, 3]
+        }
       ],
       "parts": [
-        { "part": "door-jamb-32", "at": [-112, 33, 0], "hide": ["-y"] },
-        { "part": "base-37x11x52", "at": [-112, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-jamb-32", "at": [112, 33, 0], "hide": ["-y"] },
-        { "part": "base-37x11x52", "at": [112, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-sill-96", "at": [-48, 0.3, 0], "hide": ["+x", "-y"] },
-        { "part": "door-sill-96", "at": [48, 0.3, 0], "hide": ["-x", "-y"] },
+        {
+          "part": "door-jamb-32",
+          "at": [-112, 33, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "base-37x11x52",
+          "at": [-112, 5.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-jamb-32",
+          "at": [112, 33, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "base-37x11x52",
+          "at": [112, 5.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-sill-96",
+          "at": [-48, 0.3, 0],
+          "hide": ["+x", "-y"]
+        },
+        {
+          "part": "door-sill-96",
+          "at": [48, 0.3, 0],
+          "hide": ["-x", "-y"]
+        },
         {
           "part": "hazard-strip-96",
           "at": [-48, 0.5, 20],
@@ -2006,8 +2914,16 @@
           "at": [48, 0.5, -20],
           "hide": ["-x", "-y"]
         },
-        { "part": "lens-8-green", "at": [-112, 66.6, 0], "hide": ["-y"] },
-        { "part": "lens-8-green", "at": [112, 66.6, 0], "hide": ["-y"] }
+        {
+          "part": "lens-8-green",
+          "at": [-112, 66.6, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-8-green",
+          "at": [112, 66.6, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2018,19 +2934,53 @@
       "forward": 32,
       "open": true,
       "blocks": [
-        { "at": [-112, 0], "size": [2, 3] },
-        { "at": [112, 0], "size": [2, 3] }
+        {
+          "at": [-112, 0],
+          "size": [2, 3]
+        },
+        {
+          "at": [112, 0],
+          "size": [2, 3]
+        }
       ],
       "effects": [
-        { "name": "barrier", "at": [0, 24, 0], "size": [192, 44, 0] }
+        {
+          "name": "barrier",
+          "at": [0, 24, 0],
+          "size": [192, 44, 0]
+        }
       ],
       "parts": [
-        { "part": "door-jamb-32", "at": [-112, 33, 0], "hide": ["-y"] },
-        { "part": "base-37x11x52", "at": [-112, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-jamb-32", "at": [112, 33, 0], "hide": ["-y"] },
-        { "part": "base-37x11x52", "at": [112, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-sill-96", "at": [-48, 0.3, 0], "hide": ["+x", "-y"] },
-        { "part": "door-sill-96", "at": [48, 0.3, 0], "hide": ["-x", "-y"] },
+        {
+          "part": "door-jamb-32",
+          "at": [-112, 33, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "base-37x11x52",
+          "at": [-112, 5.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-jamb-32",
+          "at": [112, 33, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "base-37x11x52",
+          "at": [112, 5.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-sill-96",
+          "at": [-48, 0.3, 0],
+          "hide": ["+x", "-y"]
+        },
+        {
+          "part": "door-sill-96",
+          "at": [48, 0.3, 0],
+          "hide": ["-x", "-y"]
+        },
         {
           "part": "hazard-strip-96",
           "at": [-48, 0.5, 20],
@@ -2051,8 +3001,16 @@
           "at": [48, 0.5, -20],
           "hide": ["-x", "-y"]
         },
-        { "part": "lens-8-energy", "at": [-112, 66.6, 0], "hide": ["-y"] },
-        { "part": "lens-8-energy", "at": [112, 66.6, 0], "hide": ["-y"] }
+        {
+          "part": "lens-8-energy",
+          "at": [-112, 66.6, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-8-energy",
+          "at": [112, 66.6, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2062,16 +3020,46 @@
       "tags": ["indoor", "blast"],
       "open": true,
       "blocks": [
-        { "at": [-112, 0], "size": [2, 3] },
-        { "at": [112, 0], "size": [2, 3] }
+        {
+          "at": [-112, 0],
+          "size": [2, 3]
+        },
+        {
+          "at": [112, 0],
+          "size": [2, 3]
+        }
       ],
       "parts": [
-        { "part": "door-jamb-32", "at": [-112, 33, 0], "hide": ["-y"] },
-        { "part": "base-37x11x52", "at": [-112, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-jamb-32", "at": [112, 33, 0], "hide": ["-y"] },
-        { "part": "base-37x11x52", "at": [112, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-sill-96", "at": [-48, 0.3, 0], "hide": ["+x", "-y"] },
-        { "part": "door-sill-96", "at": [48, 0.3, 0], "hide": ["-x", "-y"] },
+        {
+          "part": "door-jamb-32",
+          "at": [-112, 33, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "base-37x11x52",
+          "at": [-112, 5.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-jamb-32",
+          "at": [112, 33, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "base-37x11x52",
+          "at": [112, 5.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-sill-96",
+          "at": [-48, 0.3, 0],
+          "hide": ["+x", "-y"]
+        },
+        {
+          "part": "door-sill-96",
+          "at": [48, 0.3, 0],
+          "hide": ["-x", "-y"]
+        },
         {
           "part": "hazard-strip-96",
           "at": [-48, 0.5, 20],
@@ -2092,10 +3080,26 @@
           "at": [48, 0.5, -20],
           "hide": ["-x", "-y"]
         },
-        { "part": "door-leaf-64", "at": [-71.2, 27, 0], "hide": ["-y"] },
-        { "part": "door-leaf-64", "at": [71.2, 27, 0], "hide": ["-y"] },
-        { "part": "lens-8-amber", "at": [-112, 66.6, 0], "hide": ["-y"] },
-        { "part": "lens-8-amber", "at": [112, 66.6, 0], "hide": ["-y"] }
+        {
+          "part": "door-leaf-64",
+          "at": [-71.2, 27, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-leaf-64",
+          "at": [71.2, 27, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-8-amber",
+          "at": [-112, 66.6, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-8-amber",
+          "at": [112, 66.6, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2106,16 +3110,46 @@
       "forward": 32,
       "open": true,
       "blocks": [
-        { "at": [-112, 0], "size": [2, 3] },
-        { "at": [112, 0], "size": [2, 3] }
+        {
+          "at": [-112, 0],
+          "size": [2, 3]
+        },
+        {
+          "at": [112, 0],
+          "size": [2, 3]
+        }
       ],
       "parts": [
-        { "part": "door-jamb-32", "at": [-112, 33, 0], "hide": ["-y"] },
-        { "part": "base-37x11x52", "at": [-112, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-jamb-32", "at": [112, 33, 0], "hide": ["-y"] },
-        { "part": "base-37x11x52", "at": [112, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-sill-96", "at": [-48, 0.3, 0], "hide": ["+x", "-y"] },
-        { "part": "door-sill-96", "at": [48, 0.3, 0], "hide": ["-x", "-y"] },
+        {
+          "part": "door-jamb-32",
+          "at": [-112, 33, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "base-37x11x52",
+          "at": [-112, 5.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-jamb-32",
+          "at": [112, 33, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "base-37x11x52",
+          "at": [112, 5.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-sill-96",
+          "at": [-48, 0.3, 0],
+          "hide": ["+x", "-y"]
+        },
+        {
+          "part": "door-sill-96",
+          "at": [48, 0.3, 0],
+          "hide": ["-x", "-y"]
+        },
         {
           "part": "hazard-strip-96",
           "at": [-48, 0.5, 20],
@@ -2136,10 +3170,26 @@
           "at": [48, 0.5, -20],
           "hide": ["-x", "-y"]
         },
-        { "part": "door-leaf-96", "at": [-48, 27, 0], "hide": ["-y"] },
-        { "part": "door-leaf-96", "at": [48, 27, 0], "hide": ["-y"] },
-        { "part": "lens-8-red", "at": [-112, 66.6, 0], "hide": ["-y"] },
-        { "part": "lens-8-red", "at": [112, 66.6, 0], "hide": ["-y"] }
+        {
+          "part": "door-leaf-96",
+          "at": [-48, 27, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-leaf-96",
+          "at": [48, 27, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-8-red",
+          "at": [-112, 66.6, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-8-red",
+          "at": [112, 66.6, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2148,25 +3198,89 @@
       "category": "Door",
       "tags": ["indoor", "frame", "slanted"],
       "forward": 32,
-      "parts": [{ "part": "door-filler-26", "at": [0, 33, 0], "hide": ["-y"] }]
+      "parts": [
+        {
+          "part": "door-filler-26",
+          "at": [0, 33, 0],
+          "hide": ["-y"]
+        }
+      ]
+    },
+    {
+      "name": "door-filler-64",
+      "label": "Door filler, wide",
+      "category": "Door",
+      "tags": ["indoor", "frame"],
+      "forward": 32,
+      "parts": [
+        {
+          "part": "wall-foot-64",
+          "at": [0, 4.5, 18.0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "wall-rim-64",
+          "at": [0, 48.5, 11.75]
+        },
+        {
+          "part": "wall-panel-ribbed-64",
+          "at": [0, 24.5, 9.5]
+        },
+        {
+          "part": "wall-foot-64",
+          "at": [0, 4.5, -18.0],
+          "turn": [0, 180, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "wall-rim-64",
+          "at": [0, 48.5, -11.75],
+          "turn": [0, 180, 0]
+        },
+        {
+          "part": "wall-panel-ribbed-64",
+          "at": [0, 24.5, -9.5],
+          "turn": [0, 180, 0]
+        }
+      ]
     },
     {
       "name": "light-post",
       "label": "Lamp post",
       "category": "Prop",
       "tags": ["indoor", "light"],
-      "blocks": [{ "at": [0, 0], "size": [1, 1] }],
-      "parts": [{ "part": "lamp-post-38", "at": [0, 19, 0], "hide": ["-y"] }]
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [1, 1]
+        }
+      ],
+      "parts": [
+        {
+          "part": "lamp-post-38",
+          "at": [0, 19, 0],
+          "hide": ["-y"]
+        }
+      ]
     },
     {
       "name": "console",
       "label": "Console",
       "category": "Prop",
       "tags": ["indoor", "screen", "computer"],
-      "blocks": [{ "at": [0, 0], "size": [3, 1] }],
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [3, 1]
+        }
+      ],
       "blocksSlanted": [[8, -8], [-8, 8]],
       "parts": [
-        { "part": "console-desk-44", "at": [0, 8, 0], "hide": ["-y"] },
+        {
+          "part": "console-desk-44",
+          "at": [0, 8, 0],
+          "hide": ["-y"]
+        },
         {
           "part": "screen-panel-40-trace",
           "at": [0, 24.703, -10.4192],
@@ -2179,11 +3293,27 @@
       "label": "Stasis cell",
       "category": "Prop",
       "tags": ["indoor", "flagship", "tank"],
-      "blocks": [{ "at": [0, 0], "size": [2, 2] }],
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [2, 2]
+        }
+      ],
       "parts": [
-        { "part": "octagon-collar-30x6-trim", "at": [0, 3, 0], "hide": ["-y"] },
-        { "part": "tank-capsule-38", "at": [0, 26, 0], "hide": ["-y"] },
-        { "part": "octagon-collar-25x3-trim", "at": [0, 34.5, 0] }
+        {
+          "part": "octagon-collar-30x6-trim",
+          "at": [0, 3, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "tank-capsule-38",
+          "at": [0, 26, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "octagon-collar-25x3-trim",
+          "at": [0, 34.5, 0]
+        }
       ]
     },
     {
@@ -2192,16 +3322,43 @@
       "category": "Prop",
       "tags": ["indoor", "flagship", "crystal"],
       "effects": [
-        { "name": "beam", "at": [0, -150, 0], "size": [30, 300, 30] }
+        {
+          "name": "beam",
+          "at": [0, -150, 0],
+          "size": [30, 300, 30]
+        }
       ],
       "parts": [
-        { "part": "crystal-148", "at": [0, 4, 0] },
-        { "part": "ring-100", "at": [0, 0, 0] },
-        { "part": "ring-80-accent", "at": [0, -37, 0] },
-        { "part": "block-74x5x6-trim", "at": [87, 0.5, 0] },
-        { "part": "block-74x5x6-trim", "at": [-87, 0.5, 0] },
-        { "part": "block-74x5x6-trim", "at": [0, 0.5, 87], "turn": [0, 90, 0] },
-        { "part": "block-74x5x6-trim", "at": [0, 0.5, -87], "turn": [0, 90, 0] }
+        {
+          "part": "crystal-148",
+          "at": [0, 4, 0]
+        },
+        {
+          "part": "ring-100",
+          "at": [0, 0, 0]
+        },
+        {
+          "part": "ring-80-accent",
+          "at": [0, -37, 0]
+        },
+        {
+          "part": "block-74x5x6-trim",
+          "at": [87, 0.5, 0]
+        },
+        {
+          "part": "block-74x5x6-trim",
+          "at": [-87, 0.5, 0]
+        },
+        {
+          "part": "block-74x5x6-trim",
+          "at": [0, 0.5, 87],
+          "turn": [0, 90, 0]
+        },
+        {
+          "part": "block-74x5x6-trim",
+          "at": [0, 0.5, -87],
+          "turn": [0, 90, 0]
+        }
       ]
     },
     {
@@ -2209,9 +3366,18 @@
       "label": "Server rack",
       "category": "Prop",
       "tags": ["indoor", "research", "computer"],
-      "blocks": [{ "at": [0, 0], "size": [2, 3] }],
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [2, 3]
+        }
+      ],
       "parts": [
-        { "part": "machine-24x40", "at": [0, 20, 0], "hide": ["-y"] },
+        {
+          "part": "machine-24x40",
+          "at": [0, 20, 0],
+          "hide": ["-y"]
+        },
         {
           "part": "block-46x5x28-hull",
           "at": [0, 2.5, 0],
@@ -2225,15 +3391,27 @@
       "label": "Specimen tank",
       "category": "Prop",
       "tags": ["indoor", "research"],
-      "blocks": [{ "at": [0, 0], "size": [3, 3] }],
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [3, 3]
+        }
+      ],
       "parts": [
         {
           "part": "decagon-collar-40x9-trim",
           "at": [0, 4.5, 0],
           "hide": ["-y"]
         },
-        { "part": "tank-tube-37", "at": [0, 27.5, 0], "hide": ["-y", "+y"] },
-        { "part": "decagon-collar-36x8-trim", "at": [0, 50, 0] },
+        {
+          "part": "tank-tube-37",
+          "at": [0, 27.5, 0],
+          "hide": ["-y", "+y"]
+        },
+        {
+          "part": "decagon-collar-36x8-trim",
+          "at": [0, 50, 0]
+        },
         {
           "part": "octagon-collar-16x4-accent",
           "at": [0, 56, 0],
@@ -2246,26 +3424,54 @@
       "label": "Projection table",
       "category": "Prop",
       "tags": ["indoor", "research", "hologram"],
-      "blocks": [{ "at": [0, 0], "size": [3, 3] }],
-      "effects": [
-        { "name": "hologram", "at": [0, 29.5, 0], "size": [44, 33, 44] }
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [3, 3]
+        }
       ],
-      "parts": [{ "part": "table-round-60", "at": [0, 6, 0], "hide": ["-y"] }]
+      "effects": [
+        {
+          "name": "hologram",
+          "at": [0, 29.5, 0],
+          "size": [44, 33, 44]
+        }
+      ],
+      "parts": [
+        {
+          "part": "table-round-60",
+          "at": [0, 6, 0],
+          "hide": ["-y"]
+        }
+      ]
     },
     {
       "name": "lab-panel",
       "label": "Leaning glass panel",
       "category": "Prop",
       "tags": ["indoor", "research", "window"],
-      "blocks": [{ "at": [0, 0], "size": [4, 1] }],
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [4, 1]
+        }
+      ],
       "parts": [
-        { "part": "window-post-58", "at": [-32, 29, 0], "hide": ["-y"] },
+        {
+          "part": "window-post-58",
+          "at": [-32, 29, 0],
+          "hide": ["-y"]
+        },
         {
           "part": "window-panel-56x48",
           "at": [0, 29.0703, -3.6153],
           "turn": [-16, 0, 0]
         },
-        { "part": "block-58x7x14-hull", "at": [0, 3.5, 0], "hide": ["-y"] }
+        {
+          "part": "block-58x7x14-hull",
+          "at": [0, 3.5, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2273,9 +3479,18 @@
       "label": "Crate stack",
       "category": "Prop",
       "tags": ["indoor"],
-      "blocks": [{ "at": [0, 0], "size": [4, 2] }],
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [4, 2]
+        }
+      ],
       "parts": [
-        { "part": "crate-28", "at": [-14, 14, 0], "hide": ["-y"] },
+        {
+          "part": "crate-28",
+          "at": [-14, 14, 0],
+          "hide": ["-y"]
+        },
         {
           "part": "crate-24",
           "at": [15, 12, 2],
@@ -2295,10 +3510,23 @@
       "label": "Shell rack",
       "category": "Prop",
       "tags": ["indoor", "military", "ammo"],
-      "blocks": [{ "at": [0, 0], "size": [3, 2] }],
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [3, 2]
+        }
+      ],
       "parts": [
-        { "part": "ammo-rack-50", "at": [0, 9, 0], "hide": ["-y"] },
-        { "part": "block-54x4x26-hull", "at": [0, 2, 0], "hide": ["-y"] }
+        {
+          "part": "ammo-rack-50",
+          "at": [0, 9, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-54x4x26-hull",
+          "at": [0, 2, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2306,10 +3534,23 @@
       "label": "Flood lamp",
       "category": "Prop",
       "tags": ["indoor", "military", "light", "mast"],
-      "blocks": [{ "at": [0, 0], "size": [1, 1] }],
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [1, 1]
+        }
+      ],
       "parts": [
-        { "part": "mast-66", "at": [0, 33, 0], "hide": ["-y"] },
-        { "part": "base-16x8x16", "at": [0, 4, 0], "hide": ["-y"] },
+        {
+          "part": "mast-66",
+          "at": [0, 33, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "base-16x8x16",
+          "at": [0, 4, 0],
+          "hide": ["-y"]
+        },
         {
           "part": "lamp-head-20",
           "at": [0, 66.6964, 6.6849],
@@ -2323,12 +3564,36 @@
       "category": "Prop",
       "tags": ["indoor", "span"],
       "parts": [
-        { "part": "pipe-18x128", "at": [-64, 0, -10], "hide": ["+x"] },
-        { "part": "pipe-18x128", "at": [64, 0, -10], "hide": ["-x"] },
-        { "part": "pipe-12x128", "at": [-64, 3, 8], "hide": ["+x"] },
-        { "part": "pipe-12x128", "at": [64, 3, 8], "hide": ["-x"] },
-        { "part": "cable-4x128", "at": [-64, 10, 18], "hide": ["+x"] },
-        { "part": "cable-4x128", "at": [64, 10, 18], "hide": ["-x"] },
+        {
+          "part": "pipe-18x128",
+          "at": [-64, 0, -10],
+          "hide": ["+x"]
+        },
+        {
+          "part": "pipe-18x128",
+          "at": [64, 0, -10],
+          "hide": ["-x"]
+        },
+        {
+          "part": "pipe-12x128",
+          "at": [-64, 3, 8],
+          "hide": ["+x"]
+        },
+        {
+          "part": "pipe-12x128",
+          "at": [64, 3, 8],
+          "hide": ["-x"]
+        },
+        {
+          "part": "cable-4x128",
+          "at": [-64, 10, 18],
+          "hide": ["+x"]
+        },
+        {
+          "part": "cable-4x128",
+          "at": [64, 10, 18],
+          "hide": ["-x"]
+        },
         {
           "part": "block-44x26x10-hull",
           "at": [-96, 1, 2],
@@ -2339,8 +3604,16 @@
           "at": [-32, 1, 2],
           "turn": [0, 90, 0]
         },
-        { "part": "block-44x26x10-hull", "at": [32, 1, 2], "turn": [0, 90, 0] },
-        { "part": "block-44x26x10-hull", "at": [96, 1, 2], "turn": [0, 90, 0] }
+        {
+          "part": "block-44x26x10-hull",
+          "at": [32, 1, 2],
+          "turn": [0, 90, 0]
+        },
+        {
+          "part": "block-44x26x10-hull",
+          "at": [96, 1, 2],
+          "turn": [0, 90, 0]
+        }
       ]
     },
     {
@@ -2350,25 +3623,65 @@
       "tags": ["indoor", "military"],
       "open": true,
       "blocks": [
-        { "at": [-192, 0], "size": [1, 1] },
-        { "at": [192, 0], "size": [1, 1] }
+        {
+          "at": [-192, 0],
+          "size": [1, 1]
+        },
+        {
+          "at": [192, 0],
+          "size": [1, 1]
+        }
       ],
       "parts": [
-        { "part": "gantry-leg-76", "at": [-190, 38, 0], "hide": ["-y"] },
-        { "part": "gantry-leg-76", "at": [190, 38, 0], "hide": ["-y"] },
-        { "part": "crane-beam-128", "at": [-128, 81, 0], "hide": ["+x"] },
-        { "part": "crane-beam-128", "at": [0, 81, 0], "hide": ["-x", "+x"] },
-        { "part": "crane-beam-128", "at": [128, 81, 0], "hide": ["-x"] },
-        { "part": "machine-34x12", "at": [60, 72, 0] },
+        {
+          "part": "gantry-leg-76",
+          "at": [-190, 38, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "gantry-leg-76",
+          "at": [190, 38, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "crane-beam-128",
+          "at": [-128, 81, 0],
+          "hide": ["+x"]
+        },
+        {
+          "part": "crane-beam-128",
+          "at": [0, 81, 0],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "crane-beam-128",
+          "at": [128, 81, 0],
+          "hide": ["-x"]
+        },
+        {
+          "part": "machine-34x12",
+          "at": [60, 72, 0]
+        },
         {
           "part": "rod-32-trim",
           "at": [60.1146, 56, 0],
           "turn": [0, 0, 90],
           "hide": ["-x", "+x"]
         },
-        { "part": "hook-block-10", "at": [60, 37, 0] },
-        { "part": "lens-8-amber", "at": [-190, 76.6, 0], "hide": ["-y"] },
-        { "part": "lens-8-amber", "at": [190, 76.6, 0], "hide": ["-y"] }
+        {
+          "part": "hook-block-10",
+          "at": [60, 37, 0]
+        },
+        {
+          "part": "lens-8-amber",
+          "at": [-190, 76.6, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-8-amber",
+          "at": [190, 76.6, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2376,8 +3689,19 @@
       "label": "Emergency lamp",
       "category": "Prop",
       "tags": ["indoor", "light"],
-      "blocks": [{ "at": [0, 0], "size": [1, 1] }],
-      "parts": [{ "part": "lamp-post-22", "at": [0, 11, 0], "hide": ["-y"] }]
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [1, 1]
+        }
+      ],
+      "parts": [
+        {
+          "part": "lamp-post-22",
+          "at": [0, 11, 0],
+          "hide": ["-y"]
+        }
+      ]
     },
     {
       "name": "medallion-round",
@@ -2386,7 +3710,11 @@
       "tags": ["indoor"],
       "walk": true,
       "parts": [
-        { "part": "medallion-round-190", "at": [0, 0.5, 0], "hide": ["-y"] }
+        {
+          "part": "medallion-round-190",
+          "at": [0, 0.5, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2396,7 +3724,11 @@
       "tags": ["indoor", "flagship"],
       "walk": true,
       "parts": [
-        { "part": "medallion-round-320", "at": [0, 0.5, 0], "hide": ["-y"] }
+        {
+          "part": "medallion-round-320",
+          "at": [0, 0.5, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2406,7 +3738,11 @@
       "tags": ["indoor"],
       "walk": true,
       "parts": [
-        { "part": "medallion-octagon-186", "at": [0, 0.5, 0], "hide": ["-y"] }
+        {
+          "part": "medallion-octagon-186",
+          "at": [0, 0.5, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2415,7 +3751,13 @@
       "category": "Floor",
       "tags": ["indoor", "light"],
       "walk": true,
-      "parts": [{ "part": "floor-ring-254", "at": [0, 0.5, 0], "hide": ["-y"] }]
+      "parts": [
+        {
+          "part": "floor-ring-254",
+          "at": [0, 0.5, 0],
+          "hide": ["-y"]
+        }
+      ]
     },
     {
       "name": "pad",
@@ -2423,7 +3765,13 @@
       "category": "Floor",
       "tags": ["indoor", "landing"],
       "walk": true,
-      "parts": [{ "part": "floor-pad-95", "at": [0, 0.5, 0], "hide": ["-y"] }]
+      "parts": [
+        {
+          "part": "floor-pad-95",
+          "at": [0, 0.5, 0],
+          "hide": ["-y"]
+        }
+      ]
     },
     {
       "name": "hatch",
@@ -2431,7 +3779,13 @@
       "category": "Floor",
       "tags": ["indoor"],
       "walk": true,
-      "parts": [{ "part": "floor-hatch-96", "at": [0, 0.5, 0], "hide": ["-y"] }]
+      "parts": [
+        {
+          "part": "floor-hatch-96",
+          "at": [0, 0.5, 0],
+          "hide": ["-y"]
+        }
+      ]
     },
     {
       "name": "hatch-big",
@@ -2440,7 +3794,11 @@
       "tags": ["indoor"],
       "walk": true,
       "parts": [
-        { "part": "floor-hatch-192", "at": [0, 0.5, 0], "hide": ["-y"] }
+        {
+          "part": "floor-hatch-192",
+          "at": [0, 0.5, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2450,7 +3808,11 @@
       "tags": ["indoor"],
       "walk": true,
       "parts": [
-        { "part": "floor-grille-128", "at": [0, 0.4, 0], "hide": ["-y"] }
+        {
+          "part": "floor-grille-128",
+          "at": [0, 0.4, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2460,7 +3822,11 @@
       "tags": ["indoor"],
       "walk": true,
       "parts": [
-        { "part": "floor-grating-128", "at": [0, 0.4, 0], "hide": ["-y"] }
+        {
+          "part": "floor-grating-128",
+          "at": [0, 0.4, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2470,7 +3836,11 @@
       "tags": ["indoor", "insignia"],
       "walk": true,
       "parts": [
-        { "part": "floor-emblem-96", "at": [0, 0.15, 0], "hide": ["-y"] }
+        {
+          "part": "floor-emblem-96",
+          "at": [0, 0.15, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2480,7 +3850,11 @@
       "tags": ["indoor", "pipe"],
       "walk": true,
       "parts": [
-        { "part": "cable-trunk-128", "at": [0, 0.5, 0], "hide": ["-y"] }
+        {
+          "part": "cable-trunk-128",
+          "at": [0, 0.5, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2488,35 +3862,65 @@
       "label": "Hull plate A",
       "category": "Roof",
       "tags": ["indoor"],
-      "parts": [{ "part": "hull-plate-a", "at": [5, 1.3, -20], "hide": ["-y"] }]
+      "parts": [
+        {
+          "part": "hull-plate-a",
+          "at": [5, 1.3, -20],
+          "hide": ["-y"]
+        }
+      ]
     },
     {
       "name": "hull-plate-b",
       "label": "Hull plate B",
       "category": "Roof",
       "tags": ["indoor"],
-      "parts": [{ "part": "hull-plate-b", "at": [10, 1.7, 5], "hide": ["-y"] }]
+      "parts": [
+        {
+          "part": "hull-plate-b",
+          "at": [10, 1.7, 5],
+          "hide": ["-y"]
+        }
+      ]
     },
     {
       "name": "hull-plate-c",
       "label": "Hull plate C",
       "category": "Roof",
       "tags": ["indoor"],
-      "parts": [{ "part": "hull-plate-c", "at": [0, 1, 3], "hide": ["-y"] }]
+      "parts": [
+        {
+          "part": "hull-plate-c",
+          "at": [0, 1, 3],
+          "hide": ["-y"]
+        }
+      ]
     },
     {
       "name": "hull-plate-d",
       "label": "Hull plate D",
       "category": "Roof",
       "tags": ["indoor"],
-      "parts": [{ "part": "hull-plate-d", "at": [0, 2, 0], "hide": ["-y"] }]
+      "parts": [
+        {
+          "part": "hull-plate-d",
+          "at": [0, 2, 0],
+          "hide": ["-y"]
+        }
+      ]
     },
     {
       "name": "hull-plate-e",
       "label": "Hull plate E",
       "category": "Roof",
       "tags": ["indoor"],
-      "parts": [{ "part": "hull-plate-e", "at": [0, 1.5, -5], "hide": ["-y"] }]
+      "parts": [
+        {
+          "part": "hull-plate-e",
+          "at": [0, 1.5, -5],
+          "hide": ["-y"]
+        }
+      ]
     },
     {
       "name": "hull-plate-f",
@@ -2524,7 +3928,11 @@
       "category": "Roof",
       "tags": ["indoor"],
       "parts": [
-        { "part": "hull-plate-f", "at": [-5, 1.1, -25], "hide": ["-y"] }
+        {
+          "part": "hull-plate-f",
+          "at": [-5, 1.1, -25],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2532,28 +3940,52 @@
       "label": "Hull plate G",
       "category": "Roof",
       "tags": ["indoor"],
-      "parts": [{ "part": "hull-plate-g", "at": [0, 1.2, 0], "hide": ["-y"] }]
+      "parts": [
+        {
+          "part": "hull-plate-g",
+          "at": [0, 1.2, 0],
+          "hide": ["-y"]
+        }
+      ]
     },
     {
       "name": "hull-plate-h",
       "label": "Hull plate H",
       "category": "Roof",
       "tags": ["indoor"],
-      "parts": [{ "part": "hull-plate-h", "at": [0, 1.6, 0], "hide": ["-y"] }]
+      "parts": [
+        {
+          "part": "hull-plate-h",
+          "at": [0, 1.6, 0],
+          "hide": ["-y"]
+        }
+      ]
     },
     {
       "name": "roof-fan",
       "label": "Roof fan",
       "category": "Roof",
       "tags": ["indoor"],
-      "parts": [{ "part": "roof-fan-60", "at": [0, 3.5, 0], "hide": ["-y"] }]
+      "parts": [
+        {
+          "part": "roof-fan-60",
+          "at": [0, 3.5, 0],
+          "hide": ["-y"]
+        }
+      ]
     },
     {
       "name": "roof-hatch",
       "label": "Roof hatch",
       "category": "Roof",
       "tags": ["indoor"],
-      "parts": [{ "part": "roof-hatch-48", "at": [0, 1.5, 0], "hide": ["-y"] }]
+      "parts": [
+        {
+          "part": "roof-hatch-48",
+          "at": [0, 1.5, 0],
+          "hide": ["-y"]
+        }
+      ]
     },
     {
       "name": "roof-duct",
@@ -2561,10 +3993,26 @@
       "category": "Roof",
       "tags": ["indoor", "pipe"],
       "parts": [
-        { "part": "roof-duct-128", "at": [-16, 5, 0], "hide": ["+x", "-y"] },
-        { "part": "roof-duct-32", "at": [64, 5, 0], "hide": ["-x", "-y"] },
-        { "part": "roof-box-22", "at": [-80, 6, 0], "hide": ["-y"] },
-        { "part": "roof-box-22", "at": [80, 6, 0], "hide": ["-y"] }
+        {
+          "part": "roof-duct-128",
+          "at": [-16, 5, 0],
+          "hide": ["+x", "-y"]
+        },
+        {
+          "part": "roof-duct-32",
+          "at": [64, 5, 0],
+          "hide": ["-x", "-y"]
+        },
+        {
+          "part": "roof-box-22",
+          "at": [-80, 6, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "roof-box-22",
+          "at": [80, 6, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2573,15 +4021,51 @@
       "category": "Roof",
       "tags": ["indoor"],
       "parts": [
-        { "part": "cooling-fin-44", "at": [-28, 7, 0], "hide": ["-y"] },
-        { "part": "cooling-fin-44", "at": [-20, 7, 0], "hide": ["-y"] },
-        { "part": "cooling-fin-44", "at": [-12, 7, 0], "hide": ["-y"] },
-        { "part": "cooling-fin-44", "at": [-4, 7, 0], "hide": ["-y"] },
-        { "part": "cooling-fin-44", "at": [4, 7, 0], "hide": ["-y"] },
-        { "part": "cooling-fin-44", "at": [12, 7, 0], "hide": ["-y"] },
-        { "part": "cooling-fin-44", "at": [20, 7, 0], "hide": ["-y"] },
-        { "part": "cooling-fin-44", "at": [28, 7, 0], "hide": ["-y"] },
-        { "part": "block-68x3x48-hull", "at": [0, 1.5, 0], "hide": ["-y"] }
+        {
+          "part": "cooling-fin-44",
+          "at": [-28, 7, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "cooling-fin-44",
+          "at": [-20, 7, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "cooling-fin-44",
+          "at": [-12, 7, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "cooling-fin-44",
+          "at": [-4, 7, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "cooling-fin-44",
+          "at": [4, 7, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "cooling-fin-44",
+          "at": [12, 7, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "cooling-fin-44",
+          "at": [20, 7, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "cooling-fin-44",
+          "at": [28, 7, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-68x3x48-hull",
+          "at": [0, 1.5, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2590,8 +4074,16 @@
       "category": "Roof",
       "tags": ["indoor"],
       "parts": [
-        { "part": "antenna-70", "at": [0, 35, 0], "hide": ["-y"] },
-        { "part": "antenna-dish-18", "at": [0, 43, 0], "hide": ["-y"] }
+        {
+          "part": "antenna-70",
+          "at": [0, 35, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "antenna-dish-18",
+          "at": [0, 43, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2600,12 +4092,36 @@
       "category": "Roof",
       "tags": ["indoor"],
       "parts": [
-        { "part": "pipe-7x128", "at": [-32, 5, -6], "hide": ["+x"] },
-        { "part": "pipe-7x64", "at": [64, 5, -6], "hide": ["-x"] },
-        { "part": "pipe-7x128", "at": [-32, 5, 3], "hide": ["+x"] },
-        { "part": "pipe-7x64", "at": [64, 5, 3], "hide": ["-x"] },
-        { "part": "cable-4x128", "at": [-32, 3, 9.5], "hide": ["+x"] },
-        { "part": "cable-4x64", "at": [64, 3, 9.5], "hide": ["-x"] },
+        {
+          "part": "pipe-7x128",
+          "at": [-32, 5, -6],
+          "hide": ["+x"]
+        },
+        {
+          "part": "pipe-7x64",
+          "at": [64, 5, -6],
+          "hide": ["-x"]
+        },
+        {
+          "part": "pipe-7x128",
+          "at": [-32, 5, 3],
+          "hide": ["+x"]
+        },
+        {
+          "part": "pipe-7x64",
+          "at": [64, 5, 3],
+          "hide": ["-x"]
+        },
+        {
+          "part": "cable-4x128",
+          "at": [-32, 3, 9.5],
+          "hide": ["+x"]
+        },
+        {
+          "part": "cable-4x64",
+          "at": [64, 3, 9.5],
+          "hide": ["-x"]
+        },
         {
           "part": "block-26x9x8-hull",
           "at": [-72, 4.5, 1],
@@ -2637,12 +4153,33 @@
       "label": "Perimeter pylon",
       "category": "Outside",
       "tags": ["indoor", "military", "antenna"],
-      "blocks": [{ "at": [0, 0], "size": [2, 2] }],
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [2, 2]
+        }
+      ],
       "parts": [
-        { "part": "pylon-84", "at": [0, 42, 0], "hide": ["-y"] },
-        { "part": "base-32x12x32", "at": [0, 6, 0], "hide": ["-y"] },
-        { "part": "antenna-20", "at": [0.1146, 94, 0], "hide": ["-y"] },
-        { "part": "lens-10-red", "at": [0, 84.6, 0], "hide": ["-y"] },
+        {
+          "part": "pylon-84",
+          "at": [0, 42, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "base-32x12x32",
+          "at": [0, 6, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "antenna-20",
+          "at": [0.1146, 94, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-10-red",
+          "at": [0, 84.6, 0],
+          "hide": ["-y"]
+        },
         {
           "part": "lamp-head-20",
           "at": [0, 72.5981, 10.5],
@@ -2656,13 +4193,29 @@
       "category": "Outside",
       "tags": ["indoor", "flagship", "ship"],
       "effects": [
-        { "name": "plume", "at": [404, 0, 0], "size": [300, 84, 84] }
+        {
+          "name": "plume",
+          "at": [404, 0, 0],
+          "size": [300, 84, 84]
+        }
       ],
       "parts": [
-        { "part": "engine-nozzle-256", "at": [128, 0, 0] },
-        { "part": "engine-band-140", "at": [68, 0, 0] },
-        { "part": "engine-band-140", "at": [134, 0, 0] },
-        { "part": "engine-band-132-accent", "at": [213, 0, 0] },
+        {
+          "part": "engine-nozzle-256",
+          "at": [128, 0, 0]
+        },
+        {
+          "part": "engine-band-140",
+          "at": [68, 0, 0]
+        },
+        {
+          "part": "engine-band-140",
+          "at": [134, 0, 0]
+        },
+        {
+          "part": "engine-band-132-accent",
+          "at": [213, 0, 0]
+        },
         {
           "part": "engine-fin-160",
           "at": [120, -56.5685, 56.5685],
@@ -2691,7 +4244,10 @@
       "category": "Outside",
       "tags": ["indoor", "flagship", "ship"],
       "parts": [
-        { "part": "hull-fin-400", "at": [200, -5, -33.7559] },
+        {
+          "part": "hull-fin-400",
+          "at": [200, -5, -33.7559]
+        },
         {
           "part": "hull-fin-inlay-220",
           "at": [124, 6.5, -4.5657],
@@ -2726,10 +4282,25 @@
       "category": "Outside",
       "tags": ["indoor", "flagship", "glass"],
       "parts": [
-        { "part": "dome-foot-168", "at": [0, -13, 0], "hide": ["-y"] },
-        { "part": "dome-glass-144", "at": [0, 47, 0], "hide": ["-y"] },
-        { "part": "dome-band-184", "at": [0, 3, 0] },
-        { "part": "dome-buttress-22", "at": [0, 19, 86], "hide": ["-y"] },
+        {
+          "part": "dome-foot-168",
+          "at": [0, -13, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "dome-glass-144",
+          "at": [0, 47, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "dome-band-184",
+          "at": [0, 3, 0]
+        },
+        {
+          "part": "dome-buttress-22",
+          "at": [0, 19, 86],
+          "hide": ["-y"]
+        },
         {
           "part": "dome-buttress-22",
           "at": [81.7909, 19, 26.5755],
@@ -2762,16 +4333,55 @@
       "category": "Outside",
       "tags": ["indoor", "ship"],
       "parts": [
-        { "part": "armour-beam-128", "at": [64, -9, 0], "hide": ["+x"] },
-        { "part": "armour-beam-128", "at": [192, -9, 0], "hide": ["-x", "+x"] },
-        { "part": "armour-beam-32", "at": [272, -9, 0], "hide": ["-x", "+x"] },
-        { "part": "pipe-7x128", "at": [64, 3, -7], "hide": ["+x"] },
-        { "part": "pipe-7x128", "at": [192, 3, -7], "hide": ["-x", "+x"] },
-        { "part": "pipe-7x32", "at": [272, 3, -7], "hide": ["-x", "+x"] },
-        { "part": "cable-4x128", "at": [64, 2, 6], "hide": ["+x"] },
-        { "part": "cable-4x128", "at": [192, 2, 6], "hide": ["-x", "+x"] },
-        { "part": "cable-4x32", "at": [272, 2, 6], "hide": ["-x", "+x"] },
-        { "part": "dock-pad-64", "at": [310, -9, 0] },
+        {
+          "part": "armour-beam-128",
+          "at": [64, -9, 0],
+          "hide": ["+x"]
+        },
+        {
+          "part": "armour-beam-128",
+          "at": [192, -9, 0],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "armour-beam-32",
+          "at": [272, -9, 0],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "pipe-7x128",
+          "at": [64, 3, -7],
+          "hide": ["+x"]
+        },
+        {
+          "part": "pipe-7x128",
+          "at": [192, 3, -7],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "pipe-7x32",
+          "at": [272, 3, -7],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "cable-4x128",
+          "at": [64, 2, 6],
+          "hide": ["+x"]
+        },
+        {
+          "part": "cable-4x128",
+          "at": [192, 2, 6],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "cable-4x32",
+          "at": [272, 2, 6],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "dock-pad-64",
+          "at": [310, -9, 0]
+        },
         {
           "part": "block-30x34x10-trim",
           "at": [60, -5, 0],
@@ -2792,8 +4402,16 @@
           "at": [240, -5, 0],
           "turn": [0, 90, 0]
         },
-        { "part": "lens-6-amber", "at": [150, 12.6, 0], "hide": ["-y"] },
-        { "part": "lens-6-amber", "at": [270, 12.6, 0], "hide": ["-y"] }
+        {
+          "part": "lens-6-amber",
+          "at": [150, 12.6, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-6-amber",
+          "at": [270, 12.6, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2803,7 +4421,11 @@
       "tags": ["indoor", "socket"],
       "walk": true,
       "parts": [
-        { "part": "socket-poor-152", "at": [0, 0.45, 0], "hide": ["-y"] }
+        {
+          "part": "socket-poor-152",
+          "at": [0, 0.45, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2813,7 +4435,11 @@
       "tags": ["indoor", "socket"],
       "walk": true,
       "parts": [
-        { "part": "socket-normal-152", "at": [0, 0.45, 0], "hide": ["-y"] }
+        {
+          "part": "socket-normal-152",
+          "at": [0, 0.45, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2823,7 +4449,11 @@
       "tags": ["indoor", "socket"],
       "walk": true,
       "parts": [
-        { "part": "socket-rich-152", "at": [0, 0.45, 0], "hide": ["-y"] }
+        {
+          "part": "socket-rich-152",
+          "at": [0, 0.45, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2834,7 +4464,11 @@
       "walk": true,
       "vent": true,
       "parts": [
-        { "part": "socket-vent-152", "at": [0, 0.45, 0], "hide": ["-y"] }
+        {
+          "part": "socket-vent-152",
+          "at": [0, 0.45, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2842,11 +4476,28 @@
       "label": "Clamp, one light",
       "category": "Metal",
       "tags": ["indoor"],
-      "blocks": [{ "at": [0, 0], "size": [2, 2] }],
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [2, 2]
+        }
+      ],
       "parts": [
-        { "part": "base-32x6x32", "at": [0, 3, 0], "hide": ["-y"] },
-        { "part": "clamp-head-1-lit", "at": [0, 11, 0], "hide": ["-y"] },
-        { "part": "block-16x4x8-trim", "at": [0, 2, -17], "hide": ["-y"] }
+        {
+          "part": "base-32x6x32",
+          "at": [0, 3, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "clamp-head-1-lit",
+          "at": [0, 11, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-16x4x8-trim",
+          "at": [0, 2, -17],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2854,11 +4505,28 @@
       "label": "Clamp, two lights",
       "category": "Metal",
       "tags": ["indoor"],
-      "blocks": [{ "at": [0, 0], "size": [2, 2] }],
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [2, 2]
+        }
+      ],
       "parts": [
-        { "part": "base-32x6x32", "at": [0, 3, 0], "hide": ["-y"] },
-        { "part": "clamp-head-2-lit", "at": [0, 11, 0], "hide": ["-y"] },
-        { "part": "block-16x4x8-trim", "at": [0, 2, -17], "hide": ["-y"] }
+        {
+          "part": "base-32x6x32",
+          "at": [0, 3, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "clamp-head-2-lit",
+          "at": [0, 11, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-16x4x8-trim",
+          "at": [0, 2, -17],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2866,11 +4534,28 @@
       "label": "Clamp, three lights",
       "category": "Metal",
       "tags": ["indoor"],
-      "blocks": [{ "at": [0, 0], "size": [2, 2] }],
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [2, 2]
+        }
+      ],
       "parts": [
-        { "part": "base-32x6x32", "at": [0, 3, 0], "hide": ["-y"] },
-        { "part": "clamp-head-3-lit", "at": [0, 11, 0], "hide": ["-y"] },
-        { "part": "block-16x4x8-trim", "at": [0, 2, -17], "hide": ["-y"] }
+        {
+          "part": "base-32x6x32",
+          "at": [0, 3, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "clamp-head-3-lit",
+          "at": [0, 11, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-16x4x8-trim",
+          "at": [0, 2, -17],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2878,11 +4563,28 @@
       "label": "Vent clamp",
       "category": "Metal",
       "tags": ["indoor", "geothermal"],
-      "blocks": [{ "at": [0, 0], "size": [2, 2] }],
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [2, 2]
+        }
+      ],
       "parts": [
-        { "part": "base-32x6x32", "at": [0, 3, 0], "hide": ["-y"] },
-        { "part": "clamp-head-vent", "at": [0, 11, 0], "hide": ["-y"] },
-        { "part": "block-16x4x8-trim", "at": [0, 2, -17], "hide": ["-y"] }
+        {
+          "part": "base-32x6x32",
+          "at": [0, 3, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "clamp-head-vent",
+          "at": [0, 11, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-16x4x8-trim",
+          "at": [0, 2, -17],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2890,9 +4592,18 @@
       "label": "Raw metal, small",
       "category": "Metal",
       "tags": ["indoor", "ore", "lump"],
-      "blocks": [{ "at": [0, 0], "size": [1, 1] }],
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [1, 1]
+        }
+      ],
       "parts": [
-        { "part": "lode-collar-24x4", "at": [0, 2, 0], "hide": ["-y"] },
+        {
+          "part": "lode-collar-24x4",
+          "at": [0, 2, 0],
+          "hide": ["-y"]
+        },
         {
           "part": "ore-lump-10x26",
           "at": [0.8298, 7.6668, 1.3682],
@@ -2918,9 +4629,18 @@
       "label": "Raw metal, medium",
       "category": "Metal",
       "tags": ["indoor", "ore", "lump"],
-      "blocks": [{ "at": [0, 0], "size": [2, 2] }],
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [2, 2]
+        }
+      ],
       "parts": [
-        { "part": "lode-collar-32x5", "at": [0, 2.5, 0], "hide": ["-y"] },
+        {
+          "part": "lode-collar-32x5",
+          "at": [0, 2.5, 0],
+          "hide": ["-y"]
+        },
         {
           "part": "ore-lump-13x38",
           "at": [2.151, 13.4339, 1.3666],
@@ -2952,9 +4672,18 @@
       "label": "Raw metal, large",
       "category": "Metal",
       "tags": ["indoor", "ore", "lump"],
-      "blocks": [{ "at": [0, 0], "size": [3, 3] }],
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [3, 3]
+        }
+      ],
       "parts": [
-        { "part": "lode-collar-40x6", "at": [0, 3, 0], "hide": ["-y"] },
+        {
+          "part": "lode-collar-40x6",
+          "at": [0, 3, 0],
+          "hide": ["-y"]
+        },
         {
           "part": "ore-lump-17x50",
           "at": [2.9142, 19.3221, 1.3668],
@@ -2994,7 +4723,11 @@
       "tags": ["indoor", "cable"],
       "walk": true,
       "parts": [
-        { "part": "cable-trunk-lit-64", "at": [0, 0.5, 0], "hide": ["-y"] }
+        {
+          "part": "cable-trunk-lit-64",
+          "at": [0, 0.5, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -3003,9 +4736,21 @@
       "category": "Metal",
       "tags": ["indoor", "cable"],
       "parts": [
-        { "part": "trunk-end-30", "at": [0, 6, 0], "hide": ["-y"] },
-        { "part": "block-34x4x22-hull", "at": [0, 2, 0], "hide": ["-y"] },
-        { "part": "lens-6-lode", "at": [0, 12.6, 0], "hide": ["-y"] }
+        {
+          "part": "trunk-end-30",
+          "at": [0, 6, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-34x4x22-hull",
+          "at": [0, 2, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "lens-6-lode",
+          "at": [0, 12.6, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -3013,15 +4758,30 @@
       "label": "Vent stack",
       "category": "Metal",
       "tags": ["indoor", "geothermal", "chimney"],
-      "blocks": [{ "at": [0, 0], "size": [1, 1] }],
-      "effects": [{ "name": "steam", "at": [0, 70, 0], "size": [22, 70, 22] }],
+      "blocks": [
+        {
+          "at": [0, 0],
+          "size": [1, 1]
+        }
+      ],
+      "effects": [
+        {
+          "name": "steam",
+          "at": [0, 70, 0],
+          "size": [22, 70, 22]
+        }
+      ],
       "parts": [
         {
           "part": "octagon-collar-24x5-hull",
           "at": [0, 2.5, 0],
           "hide": ["-y"]
         },
-        { "part": "vent-stack-30", "at": [0, 20, 0], "hide": ["-y"] }
+        {
+          "part": "vent-stack-30",
+          "at": [0, 20, 0],
+          "hide": ["-y"]
+        }
       ]
     }
   ]

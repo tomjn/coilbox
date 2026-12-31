@@ -273,7 +273,8 @@ describe("the definitions", () => {
       const [x] = of(featureName(piece.name))
         .collisionvolumeoffsets as number[];
       if (!piece.open) expect(Math.abs(x), piece.name).toBeLessThanOrEqual(16);
-      if (!piece.name.includes("-corner-"))
+      // The cut end of a hull is as slanted as a corner.
+      if (!/-corner-|^hull-(start|end)-/.test(piece.name))
         expect(Math.abs(x), piece.name).toBeLessThanOrEqual(3.01);
     }
   });

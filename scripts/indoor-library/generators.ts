@@ -147,6 +147,8 @@ export interface StripArgs {
   start?: number;
   /** How far the far end moves for each elmo of offset. */
   shear?: number;
+  /** The part of the far end in front of the wall line stays square. */
+  blunt?: true;
 }
 
 interface SectionSide {
@@ -191,14 +193,34 @@ function sectionOf({ profile, drawn, length, shear = 0 }: StripArgs) {
   });
 }
 
+/** The sides with a corner where they cross the wall line, at which a blunt end has its fold. */
+const splitAtLine = (sides: SectionSide[]) =>
+  sides.flatMap((side) => {
+    const { from, to } = side;
+    if (from[0] * to[0] >= 0) return [side];
+    const share = from[0] / (from[0] - to[0]);
+    const [t0 = 0, t1 = 0] = [from[2], to[2]];
+    const middle: ProfilePoint = [
+      0,
+      from[1] + (to[1] - from[1]) * share,
+      t0 + (t1 - t0) * share,
+    ];
+    return [
+      { ...side, to: middle },
+      { ...side, from: middle },
+    ];
+  });
+
 /** A section drawn out along +x. */
 export function strip(sheet: Sheet, a: StripArgs): Solid {
   const solid: Solid = [];
   const place = placeOf(sheet, a.panel);
-  const { length, start = 0, shear = 0 } = a;
-  const sides = sectionOf(a);
+  const { length, start = 0, shear = 0, blunt = false } = a;
+  const sides = blunt ? splitAtLine(sectionOf(a)) : sectionOf(a);
+  const endOf = (offset: number) =>
+    length + shear * (blunt ? Math.min(0, offset) : offset);
   const atX = (x: number, offset: number) =>
-    x >= length - 1e-6 ? length + shear * offset : x;
+    x >= length - 1e-6 ? endOf(offset) : x;
   // Every side is cut where the panel starts again, the hidden ones too, so that edges meet.
   const cuts = [0];
   for (let x = place[2] - (start % place[2]); x < length - 1e-6; x += place[2])
@@ -237,13 +259,21 @@ export function strip(sheet: Sheet, a: StripArgs): Solid {
   const section = sides.map(({ from: [o, y] }): Vec2 => [o, y]);
   const uvs = plain(sheet, a.plain, section);
   outlineFace(solid, section, ([o, y]) => [0, y, o], uvs, [-1, 0, 0]);
-  outlineFace(
-    solid,
-    section,
-    ([o, y]) => [length + shear * o, y, o],
-    uvs,
-    [1, 0, 0],
-  );
+  // A blunt end has two faces, one on each side of the line.
+  const halves = blunt
+    ? [(o: number) => o >= 0, (o: number) => o <= 0]
+    : [() => true];
+  for (const isIn of halves) {
+    const kept = section.flatMap(([o], k) => (isIn(o) ? [k] : []));
+    if (kept.length > 2)
+      outlineFace(
+        solid,
+        kept.map((k) => section[k]),
+        ([o, y]) => [endOf(o), y, o],
+        kept.map((k) => uvs[k]),
+        [1, 0, 0],
+      );
+  }
   return solid;
 }
 
