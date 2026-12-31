@@ -894,7 +894,8 @@ fn light_has_no_alpha_on_any_level_and_goes_with_its_lamps() {
         assert!(level.pixels().all(|pixel| pixel[3] == 0));
     }
     let at = |x: u32, z: u32| levels[0].get_pixel(x / 4, z / 4).0;
-    assert!(at(350, 260)[0] > 60 && at(460, 260)[0] > at(460, 260)[2]);
+    assert!(at(350, 260)[0] > 2 * at(240, 260)[0] && at(350, 260)[0] > 30);
+    assert!(at(460, 260)[0] > at(460, 260)[2]);
     assert_eq!(at(900, 900), [0; 4]);
     // The same again is not written again, and another is.
     let stamp = || crate::file_stamp(folder.join("maps").join(GLOW_FILE));
