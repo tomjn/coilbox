@@ -5,7 +5,9 @@ use serde_json::{json, Value};
 
 use super::edges::{Edges, REACH};
 use super::heights::{HEIGHT_FILE, RIDGE};
-use super::textures::{gloss, relief, write_glow, GLOW_FILE, GLOW_RECORD};
+use super::light::LightColour;
+use super::picture::Picture;
+use super::textures::{gloss, glow, relief, relief_from, write_glow, GLOW_FILE, GLOW_RECORD};
 use super::*;
 use crate::ground_pass::{Keys, Layer, GROUND_FILE};
 use crate::ground_picture::Ground;
@@ -47,10 +49,22 @@ fn empty() -> Rooms {
         style: Style::Military,
         clear: false,
         spots: Vec::new(),
-        pools: Vec::new(),
+        lights: Vec::new(),
         raised: Vec::new(),
         seed: 1,
         walls: None,
+    }
+}
+
+/// An ordinary lamp of the usual height.
+fn lamp(from: Place, reach: f64) -> Light {
+    Light {
+        from,
+        to: None,
+        height: 34.0,
+        reach,
+        strength: 0.5,
+        colour: LightColour::Ordinary,
     }
 }
 
@@ -497,13 +511,17 @@ fn a_slab_has_one_colour_and_land_is_left_alone() {
     for y in 768..SIDE {
         assert_eq!(picture.get_pixel(300, y).0, own(300, y));
     }
-    let mut colours = std::collections::HashSet::new();
+    let mut colours = std::collections::HashMap::new();
     for y in 60..600 {
         for x in 60..450 {
-            colours.insert(picture.get_pixel(x, y).0);
+            *colours.entry(picture.get_pixel(x, y).0).or_insert(0) += 1;
         }
     }
-    assert!(colours.len() <= 4, "{}", colours.len());
+    let mut counts: Vec<u32> = colours.into_values().collect();
+    counts.sort_unstable_by(|a, b| b.cmp(a));
+    // The rest is seams, and the plates beside one are alike.
+    let slabs: u32 = counts.iter().take(4).sum();
+    assert!(slabs > 540 * 390 * 9 / 10, "{slabs}");
 }
 
 #[test]
@@ -810,7 +828,8 @@ fn floors_shine_with_an_exponent_of_5_to_10_and_drops_do_not_shine() {
             let place = (f64::from(x * 4 + 2), f64::from(y * 4 + 2));
             match rooms.state_at(place) {
                 FLOOR | SOLID => {
-                    assert!(is_room == 255 && metal > 0);
+                    // Water is no metal.
+                    assert!(is_room == 255 && (metal > 0 || style == Style::Dim));
                     assert!((80..=159).contains(&sharp), "{sharp}");
                 }
                 DROP => assert!(is_room == 0 || (80..=159).contains(&sharp)),
@@ -843,7 +862,7 @@ fn the_shine_of_a_room_is_in_the_texture_and_goes_with_the_room() {
 }
 
 #[test]
-fn light_has_no_alpha_on_any_level_and_goes_with_its_pools() {
+fn light_has_no_alpha_on_any_level_and_goes_with_its_lamps() {
     let folder = temp_dir("rooms-glow");
     let info = folder.join("mapinfo.lua");
     std::fs::write(&info, "return { name = 'x' }").unwrap();
@@ -862,13 +881,7 @@ fn light_has_no_alpha_on_any_level_and_goes_with_its_pools() {
     };
     // No glow, no file and no key.
     assert_eq!(write(Some(&rooms)), None);
-    rooms.pools = vec![Pool {
-        x: 350.0,
-        z: 260.0,
-        reach: 120.0,
-        strength: 0.5,
-        second: false,
-    }];
+    rooms.lights = vec![lamp((350.0, 260.0), 120.0)];
     rooms.spots = vec![Spot {
         x: 460.0,
         z: 260.0,
@@ -881,16 +894,140 @@ fn light_has_no_alpha_on_any_level_and_goes_with_its_pools() {
         assert!(level.pixels().all(|pixel| pixel[3] == 0));
     }
     let at = |x: u32, z: u32| levels[0].get_pixel(x / 4, z / 4).0;
-    assert!(at(350, 260)[0] > 60 && at(460, 260)[0] > at(460, 260)[2]);
+    assert!(at(350, 260)[0] > 2 * at(240, 260)[0] && at(350, 260)[0] > 30);
+    assert!(at(460, 260)[0] > at(460, 260)[2]);
     assert_eq!(at(900, 900), [0; 4]);
     // The same again is not written again, and another is.
     let stamp = || crate::file_stamp(folder.join("maps").join(GLOW_FILE));
     let before = stamp();
     write(Some(&rooms));
     assert_eq!(stamp(), before);
-    rooms.pools[0].strength = 0.9;
+    rooms.lights[0].strength = 0.9;
     assert_ne!(write(Some(&rooms)).unwrap(), bytes);
     assert_eq!(write(None), None);
+}
+
+/// How bright the glow is at each of these places, all colours together.
+fn glows<const N: usize>(rooms: &Rooms, places: [(u32, u32); N]) -> [u32; N] {
+    let made = glow(rooms, (SIDE, SIDE)).unwrap();
+    places.map(|(x, z)| {
+        let [red, green, blue, _] = made.get_pixel(x / 4, z / 4).0;
+        u32::from(red) + u32::from(green) + u32::from(blue)
+    })
+}
+
+#[test]
+fn light_stops_at_walls_and_takes_the_colour_of_the_floor() {
+    // Two rooms with a wall of 128 elmos between them, and a lamp in the west one.
+    let mut rooms = empty();
+    lay(&mut rooms, FLOOR, |_, _| true);
+    lay(&mut rooms, SOLID, |x, _| x > 8.0 && x < 10.0);
+    rooms.lights = vec![lamp((440.0, 512.0), 500.0)];
+    let [near, further, far, wall, behind] = glows(
+        &rooms,
+        [(420, 512), (340, 512), (240, 512), (600, 512), (700, 512)],
+    );
+    assert!(near > further && further > far && far > 0);
+    assert_eq!((wall, behind), (0, 0));
+
+    // The same lamp with nothing between.
+    lay(&mut rooms, FLOOR, |_, _| true);
+    let [open] = glows(&rooms, [(700, 512)]);
+    assert!(open > 0);
+
+    rooms.floors.fill(DARK);
+    let [on_dark] = glows(&rooms, [(420, 512)]);
+    assert!(on_dark < near * 3 / 4, "{on_dark} of {near}");
+}
+
+#[test]
+fn a_row_of_lamps_lights_along_all_of_it() {
+    let mut rooms = empty();
+    lay(&mut rooms, FLOOR, |_, _| true);
+    let mut row = lamp((300.0, 512.0), 200.0);
+    row.to = Some((700.0, 512.0));
+    rooms.lights = vec![row];
+    let [start, middle, end, past] =
+        glows(&rooms, [(300, 540), (500, 540), (700, 540), (950, 540)]);
+    // Each is on a plate of its own.
+    assert!(start.abs_diff(middle) * 8 < middle && end.abs_diff(middle) * 8 < middle);
+    assert_eq!(past, 0);
+}
+
+#[test]
+fn a_puddle_is_smooth_and_only_where_floors_are_wet() {
+    let mut rooms = empty();
+    lay(&mut rooms, FLOOR, |_, _| true);
+    let size = (SIDE, SIDE);
+    let wet = |rooms: &Rooms| {
+        let picture = Picture::new(rooms, size);
+        let edges = Edges::new(rooms);
+        let mut wet = Vec::new();
+        for z in (4..SIDE).step_by(8) {
+            for x in (4..SIDE).step_by(8) {
+                let place = (f64::from(x), f64::from(z));
+                let near = edges.near(x as usize / SQUARE, z as usize / SQUARE);
+                let quarter = picture.quarter(place).unwrap();
+                let look = picture.floor(quarter, place, &near);
+                if look.wet > 0.999 {
+                    let slope = picture.slope(place, 2.0, &near);
+                    assert!(slope.0.abs().max(slope.1.abs()) < 0.01, "{slope:?}");
+                    wet.push((x, z));
+                }
+            }
+        }
+        wet
+    };
+    assert_eq!(wet(&rooms), []);
+    rooms.style = Style::Dim;
+    let all = (SIDE / 8).pow(2) as usize;
+    let count = wet(&rooms).len();
+    assert!(count > all / 100 && count < all / 5, "{count} of {all}");
+}
+
+#[test]
+fn another_light_leaves_the_ground_and_its_relief_as_they_are() {
+    let mut rooms = boxed();
+    let land = flat();
+    let folder = project("rooms-lit");
+    let made = |rooms: &Rooms| {
+        run(&folder, opts(json!({})), Some(rooms.clone())).unwrap();
+        let from = relief_from(rooms, (SIDE, SIDE), &land);
+        (crate::file_stamp(folder.join(GROUND_FILE)), from)
+    };
+    let before = made(&rooms);
+    rooms.lights = vec![lamp((350.0, 260.0), 120.0)];
+    assert_eq!(made(&rooms), before);
+}
+
+#[test]
+fn lights_that_cannot_be_drawn_are_refused() {
+    let is_right = |light: Light| {
+        let mut rooms = boxed();
+        rooms.lights = vec![light];
+        rooms.check((SIDE, SIDE)).is_ok()
+    };
+    let right = lamp((350.0, 260.0), 120.0);
+    let wrong = [
+        Light {
+            reach: 0.0,
+            ..right
+        },
+        Light {
+            height: 0.0,
+            ..right
+        },
+        Light {
+            strength: f64::NAN,
+            ..right
+        },
+        Light {
+            to: Some((f64::INFINITY, 0.0)),
+            ..right
+        },
+    ];
+    let answers: Vec<bool> = [right].into_iter().chain(wrong).map(is_right).collect();
+    assert_eq!(answers, [true, false, false, false, false]);
 }
 
 #[test]

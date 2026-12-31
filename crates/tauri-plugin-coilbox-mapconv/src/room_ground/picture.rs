@@ -1,14 +1,12 @@
-//! What each place of the rooms looks like: its colour, how it shines, how high it stands over
-//! the ground round it, and how much light falls on it. Colour, relief, shine and glow all ask
-//! here, so a trim is in the same place in each. `scripts/indoor-kit/ground.js` has the same rule
+//! What each place of the rooms looks like: its colour, how it shines and how high it stands over
+//! the ground round it. Colour, relief, shine and glow all ask here, so a trim is in the same place in each. `scripts/indoor-kit/ground.js` has the same rule
 //! for the mockup.
 
 use super::edges::Near;
 use super::plates::{Cut, Plate, Plates};
 use super::styles::{Metal, Palette};
 use super::{
-    hash, smooth, Place, Rooms, Spot, SpotKind, DARK, DROP, END, FLOOR, HEXAGONS, LAND, SECOND,
-    SOLID, SQUARE,
+    hash, smooth, Place, Rooms, Spot, DARK, DROP, END, FLOOR, HEXAGONS, LAND, SECOND, SOLID,
 };
 
 const OF_FLOORS: Cut = Cut {
@@ -43,6 +41,15 @@ const LEVEL: f64 = 160.0;
 /// How far outside the line of a drop that is seen through the hole starts.
 const HOLE: f64 = 2.0;
 
+/// How much darker the middle of a seam between two plates is. The relief of a seam shows from some
+/// sides only, and then as a bright line that stops at the next seam. So some of it is colour. The first is for floors, where a darker
+/// one looks drawn with a pen.
+const SEAM: (f64, f64) = (0.05, 0.16);
+
+/// How rough water is. The sun's reflection is as wide as it can be there, so that a puddle has a
+/// sheen from more than one side.
+const WATER: f64 = 0.6;
+
 pub(super) type Colour = [f64; 3];
 
 /// The surface of a place.
@@ -53,6 +60,9 @@ pub(super) struct Look {
     pub metal: f64,
     /// From 0 for a mirror to 1 for no shine.
     pub rough: f64,
+    /// How much of it is under water, and how much of it is paint, from 0 to 1.
+    pub wet: f64,
+    pub painted: f64,
 }
 
 impl Look {
@@ -62,6 +72,7 @@ impl Look {
             colour: mix(self.colour, other.colour, share),
             metal: part(self.metal, other.metal),
             rough: part(self.rough, other.rough),
+            ..self
         }
     }
 
@@ -79,6 +90,8 @@ impl From<Metal> for Look {
             colour,
             metal,
             rough,
+            wet: 0.0,
+            painted: 0.0,
         }
     }
 }
@@ -163,72 +176,54 @@ fn hexagon_at((x, z): Place) -> Hexagon {
         .expect("there are three rows")
 }
 
-/// How much of a light there is at a part of its reach: all in the middle, and none from 1 on.
-fn falls(part: f64) -> f64 {
-    (1.0 - part).clamp(0.0, 1.0).powi(2)
-}
+/// The side of the squares that puddles are spread over, in elmos.
+const APART: f64 = 208.0;
 
-/// How much of its colour the brightest light adds. The engine adds it to ground that the sun is
-/// on and cuts off what is over white, so more than this burns a bright floor out.
-const LIT: f64 = 0.5;
-
-impl Spot {
-    /// The light on the floor round it, and how far it reaches.
-    fn light(&self) -> (Colour, f64) {
-        match self.kind {
-            SpotKind::Poor => (VIOLET, 136.0),
-            SpotKind::Normal => (VIOLET, 162.0),
-            SpotKind::Rich => (VIOLET, 188.0),
-            SpotKind::Vent => (ORANGE, 150.0),
-        }
-    }
-}
-
-/// The light at a metal spot and at a vent, at its brightest.
-const VIOLET: Colour = [150.0, 80.0, 255.0];
-const ORANGE: Colour = [255.0, 130.0, 45.0];
-
-/// A light on the ground.
-struct Lamp {
-    colour: Colour,
-    at: Place,
-    reach: f64,
-    strength: f64,
-}
-
-/// The lights of `rooms`, and for each square which of them reach it.
-fn lamps(rooms: &Rooms, palette: &Palette) -> (Vec<Lamp>, Vec<Vec<usize>>) {
-    let [first, second] = palette.lights;
-    let pools = rooms.pools.iter().map(|pool| Lamp {
-        colour: if pool.second { second } else { first },
-        at: (pool.x, pool.z),
-        reach: pool.reach,
-        strength: pool.strength,
-    });
-    let spots = rooms.spots.iter().map(|spot| {
-        let (colour, reach) = spot.light();
-        Lamp {
-            colour,
-            at: (spot.x, spot.z),
-            reach,
-            strength: 1.0,
-        }
-    });
-    let lamps: Vec<Lamp> = pools.chain(spots).collect();
-    let mut near = vec![Vec::new(); rooms.across * rooms.down];
-    for (index, lamp) in lamps.iter().enumerate() {
-        // Below 0 becomes 0, and a light beyond the map has no squares.
-        let reached = |middle: f64, count: usize| {
-            let square = |at: f64| (at / SQUARE as f64) as usize;
-            square(middle - lamp.reach)..(square(middle + lamp.reach) + 1).min(count)
-        };
-        for row in reached(lamp.at.1, rooms.down) {
-            for column in reached(lamp.at.0, rooms.across) {
-                near[row * rooms.across + column].push(index);
+/// How far inside a puddle a place is, in elmos, and less than 0 where it is dry. A puddle is long
+/// and round. Two that touch flow into one, so no edge has a corner.
+fn puddle((x, z): Place, seed: u32) -> f64 {
+    const DRY: f64 = -99.0;
+    /// How soft the place is where two meet.
+    const SOFT: f64 = 9.0;
+    /// How far the noise can move an edge.
+    const BENT: f64 = 32.0;
+    let (column, row) = ((x / APART).floor() as i32, (z / APART).floor() as i32);
+    let mut near = Vec::new();
+    for south in row - 1..=row + 1 {
+        for east in column - 1..=column + 1 {
+            let chance = |salt: u32| hash(east, south, seed.wrapping_add(salt));
+            if chance(61) > 0.5 {
+                continue;
+            }
+            let turn = (chance(62) * 4.0).floor() * std::f64::consts::FRAC_PI_4;
+            let (half, wide) = (14.0 + 40.0 * chance(63), 16.0 + 16.0 * chance(64));
+            let middle = (
+                (f64::from(east) + 0.2 + 0.6 * chance(65)) * APART,
+                (f64::from(south) + 0.2 + 0.6 * chance(66)) * APART,
+            );
+            let reach = half + 1.65 * 1.15 * wide + 1.5 * BENT + 4.0 * SOFT;
+            if (x - middle.0).hypot(z - middle.1) < reach {
+                near.push((middle, turn, half, wide));
             }
         }
     }
-    (lamps, near)
+    if near.is_empty() {
+        return DRY;
+    }
+    let bent = |salt: u32| (cloud((x, z), 120.0, seed.wrapping_add(salt)) - 0.5) * 2.0 * BENT;
+    let (x, z) = (x + bent(51), z + bent(52));
+    let broad = 0.55 + 1.1 * cloud((x, z), 50.0, seed.wrapping_add(67));
+    let sum: f64 = near
+        .into_iter()
+        .map(|(middle, turn, half, wide)| {
+            let (east, south) = (x - middle.0, z - middle.1);
+            let along = east * turn.cos() + south * turn.sin();
+            let part = (along / half).clamp(-1.0, 1.0);
+            let far = (along - part * half).hypot(south * turn.cos() - east * turn.sin());
+            ((wide * broad * (1.15 - 0.3 * part * part) - far) / SOFT).exp()
+        })
+        .sum();
+    SOFT * sum.ln()
 }
 
 /// What the ground of rooms is drawn from.
@@ -240,27 +235,20 @@ pub(super) struct Picture<'a> {
     drops: Plates,
     /// Whether any floor has hexagons.
     has_hexagons: bool,
-    lamps: Vec<Lamp>,
-    /// Which of the lights reach each square.
-    near: Vec<Vec<usize>>,
 }
 
 impl<'a> Picture<'a> {
     /// For a map with a ground picture of `size`.
     pub fn new(rooms: &'a Rooms, size: (u32, u32)) -> Self {
         let plates = |cut: &Cut| Plates::new(cut, rooms.seed, size);
-        let palette = rooms.style.palette();
-        let (lamps, near) = lamps(rooms, &palette);
         Self {
             rooms,
-            palette,
+            palette: rooms.style.palette(),
             floors: plates(&OF_FLOORS),
             solid: plates(&OF_SOLID),
             drops: plates(&OF_DROPS),
             has_hexagons: !rooms.spots.is_empty()
                 || rooms.floors.iter().any(|&laid| laid & HEXAGONS != 0),
-            lamps,
-            near,
         }
     }
 
@@ -299,6 +287,16 @@ impl<'a> Picture<'a> {
         self.rooms.floors[quarter] & !HEXAGONS
     }
 
+    /// How much of a place of a floor is under water. `distance` is that to the edge of the floor,
+    /// whose trim stays dry.
+    fn water(&self, place: Place, distance: f64) -> f64 {
+        if !self.palette.wet {
+            return 0.0;
+        }
+        let inside = puddle(place, self.rooms.seed);
+        smooth(-3.0, 3.0, inside) * smooth(23.0, 27.0, distance)
+    }
+
     pub fn floor(&self, quarter: usize, place: Place, near: &Near) -> Look {
         let palette = &self.palette;
         let mut look = Look::from(match self.laid(quarter) {
@@ -306,8 +304,9 @@ impl<'a> Picture<'a> {
             SECOND => palette.second,
             _ => palette.light,
         });
-        let tint = self.floors.at(place).tint - 0.5;
-        look = look.lit(1.0 + tint * 0.06);
+        let Plate { tint, edge } = self.floors.at(place);
+        let tint = tint - 0.5;
+        look = look.lit((1.0 + tint * 0.06) * (1.0 - SEAM.0 * groove(3.0, edge)));
         look.rough += tint * 0.1 + (cloud(place, 220.0, 7) - 0.5) * 0.2;
         if let Some((_, own)) = self.hexagon(place) {
             look = look.mix(palette.second.into(), 0.6).lit(0.86 + own * 0.2);
@@ -321,12 +320,21 @@ impl<'a> Picture<'a> {
             // A wall keeps light off the floor beside it.
             look = look.lit(0.66 + 0.34 * smooth(2.0, 54.0, distance));
         }
+        let wet = self.water(place, distance);
+        if wet > 0.0 {
+            look = look.lit(1.0 - 0.5 * wet);
+            look.metal *= 1.0 - wet;
+            look.rough += (WATER - look.rough) * wet;
+            look.wet = wet;
+        }
         look
     }
 
     pub fn solid(&self, place: Place, near: &Near) -> Look {
-        let tint = self.solid.at(place).tint - 0.5;
+        let Plate { tint, edge } = self.solid.at(place);
+        let tint = tint - 0.5;
         let mut look = Look::from(self.palette.hull).lit(1.0 + tint * 0.5);
+        look = look.lit(1.0 - SEAM.1 * groove(2.5, edge));
         look.rough += tint * 0.2 + (cloud(place, 170.0, 5) - 0.5) * 0.16;
         let distance = near.nearest(SOLID, place).0;
         look.mix(
@@ -363,7 +371,7 @@ impl<'a> Picture<'a> {
         };
         match self.rooms.state[quarter] {
             FLOOR => {
-                let mut height = -0.45 * groove(1.3, self.floors.at(place).edge);
+                let mut height = -0.15 * groove(1.6, self.floors.at(place).edge);
                 height -= match self.laid(quarter) {
                     DARK => 0.7,
                     SECOND => 0.4,
@@ -383,12 +391,11 @@ impl<'a> Picture<'a> {
                 if self.rooms.spots.iter().any(is_level) {
                     height = height.min(0.0);
                 }
-                height
+                height * (1.0 - self.water(place, distance))
             }
             SOLID => {
                 let distance = near.nearest(SOLID, place).0;
-                let Plate { step, edge, .. } = self.solid.at(place);
-                let own = step * 1.5 - groove(1.6, edge);
+                let own = -0.4 * groove(1.6, self.solid.at(place).edge);
                 own * band(16.0, f64::INFINITY, 1.5, distance)
                     + 1.2 * band(16.0, 30.0, 1.5, distance)
             }
@@ -406,25 +413,5 @@ impl<'a> Picture<'a> {
         let [a, b, c, d] = [(-half, -half), (half, -half), (-half, half), (half, half)]
             .map(|(east, south)| self.relief((x + east, z + south), near));
         ((b - a + d - c) / 2.0 / wide, (c - a + d - b) / 2.0 / wide)
-    }
-
-    /// The light that falls on a place, which is added to the colour of the ground.
-    pub fn light(&self, quarter: usize, (x, z): Place) -> Colour {
-        let much = match self.rooms.state[quarter] {
-            FLOOR => 1.0,
-            SOLID => 0.25,
-            _ => return [0.0; 3],
-        };
-        let mut light = [0.0; 3];
-        for &at in &self.near[quarter / 4] {
-            let lamp = &self.lamps[at];
-            let far = (x - lamp.at.0).hypot(z - lamp.at.1);
-            let share = falls(far / lamp.reach) * lamp.strength * much;
-            for (sum, part) in light.iter_mut().zip(lamp.colour) {
-                // Where two lights fall, each takes a part of what the other leaves.
-                *sum += (255.0 - *sum) * (part / 255.0 * share * LIT);
-            }
-        }
-        light
     }
 }

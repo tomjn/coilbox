@@ -33,18 +33,13 @@ pub(super) struct Cut {
 pub(super) struct Plate {
     /// From 0 to 1.
     pub tint: f64,
-    /// How high it lies over the others, in steps.
-    pub step: f64,
     /// How far the place is from its side.
     pub edge: f64,
 }
 
-/// How high plates lie. Half of them are level.
-const STEPS: [f64; 6] = [0.0, 0.0, 0.0, 0.8, 1.6, -0.8];
-
 enum Node {
-    /// The tint of a plate and how high it lies.
-    Plate(f64, f64),
+    /// The tint of a plate.
+    Plate(f64),
     /// `x * a + z * b = c`, and the nodes on the sides where it is less and where it is more.
     Line {
         line: [f64; 3],
@@ -129,8 +124,7 @@ impl Region {
             (0..8).find_map(|_| self.line(cut, polygon))
         };
         let tint = ((self.random.next() * TINTS).floor() + 0.5) / TINTS;
-        let step = STEPS[(self.random.next() * STEPS.len() as f64) as usize];
-        self.nodes.push(Node::Plate(tint, step));
+        self.nodes.push(Node::Plate(tint));
         if let Some((line, less, more)) = line {
             let less = self.add(cut, &less, depth + 1);
             let more = self.add(cut, &more, depth + 1);
@@ -166,7 +160,7 @@ impl Region {
         let mut at = 0;
         loop {
             match &self.nodes[at] {
-                &Node::Plate(tint, step) => return Plate { tint, step, edge },
+                &Node::Plate(tint) => return Plate { tint, edge },
                 Node::Line {
                     line: [a, b, c],
                     less,

@@ -9,6 +9,7 @@ use std::path::Path;
 use image::{Rgba, RgbaImage};
 
 use super::edges::{Edges, Near};
+use super::light::Lamps;
 use super::picture::{Look, Picture};
 use super::{Place, Rooms, DROP, FLOOR, LAND, SOLID, SQUARE};
 use crate::archive::{archive_root, maps_dir};
@@ -28,10 +29,10 @@ pub const GLOW_FILE: &str = "coilbox_glow.dds";
 pub(crate) const GLOW_RECORD: &str = "coilbox-glow.txt";
 
 /// Raise this when the same rooms would give another glow than before.
-const GLOW_RULE: u32 = 1;
+const GLOW_RULE: u32 = 2;
 
 /// Raise this when the same rooms would give another relief than before.
-const RELIEF_RULE: u32 = 1;
+const RELIEF_RULE: u32 = 2;
 
 /// The elmos to a texel of the relief, and to one of shine and glow.
 const FINE: u32 = 2;
@@ -93,9 +94,10 @@ fn drawn(
 
 /// The hash of all that [`relief`] goes by.
 pub(crate) fn relief_from(rooms: &Rooms, size: (u32, u32), land: &RgbaImage) -> String {
-    // The project's folder can move.
+    // The project's folder can move, and light has no relief.
     let rooms = Rooms {
         folder: String::new(),
+        lights: Vec::new(),
         ..rooms.clone()
     };
     name_of(
@@ -150,9 +152,15 @@ pub(crate) fn gloss(rooms: &Rooms, size: (u32, u32)) -> RgbaImage {
 
 /// The light on the ground of a map of `size`, or `None` where there is none. Its alpha is 0,
 /// because the engine takes that much of the ground's own colour away.
-fn glow(rooms: &Rooms, size: (u32, u32)) -> Option<RgbaImage> {
-    let made = drawn(rooms, size, COARSE, |picture, quarter, place, _| {
-        let light = picture.light(quarter, place);
+pub(super) fn glow(rooms: &Rooms, size: (u32, u32)) -> Option<RgbaImage> {
+    let lamps = Lamps::new(rooms, &rooms.style.palette());
+    let made = drawn(rooms, size, COARSE, |picture, quarter, place, near| {
+        let look = match picture.rooms.state[quarter] {
+            FLOOR => picture.floor(quarter, place, near),
+            SOLID => picture.solid(place, near),
+            _ => return None,
+        };
+        let light = lamps.on(quarter, place, &look);
         let [red, green, blue] = light.map(|part| part.clamp(0.0, 255.0).round() as u8);
         Some(Rgba([red, green, blue, 0]))
     });
@@ -177,13 +185,13 @@ pub(crate) fn write_glow(
     let path = maps_dir(out_dir).join(GLOW_FILE);
     let record = root.join(GLOW_RECORD);
     let last = Record::read(&record);
-    let lit = rooms.filter(|rooms| !rooms.pools.is_empty() || !rooms.spots.is_empty());
+    let lit = rooms.filter(|rooms| !rooms.lights.is_empty() || !rooms.spots.is_empty());
     if let Some(rooms) = lit {
         let from = serde_json::to_vec(&(
             GLOW_RULE,
             size,
-            (&rooms.state, rooms.style),
-            (&rooms.pools, &rooms.spots),
+            (&rooms.state, &rooms.floors, rooms.style, rooms.seed),
+            (&rooms.lights, &rooms.spots),
         ));
         let from = name_of(&from.map_err(|e| e.to_string())?);
         let is_same = last.as_ref().is_some_and(|last| {
@@ -247,6 +255,8 @@ pub(crate) fn lay_weights(rooms: &Rooms, picture: &mut RgbaImage) {
                 } else {
                     ON_FLOOR
                 };
+                // Water is smooth.
+                let much = much * (1.0 - picture.floor(quarter, place, near).wet);
                 if has_hexagons && picture.has_hexagon(place) {
                     (Source::Hexagons, much)
                 } else {

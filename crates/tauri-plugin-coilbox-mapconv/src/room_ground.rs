@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 mod edges;
 mod floor;
 pub(crate) mod heights;
+mod light;
 mod picture;
 mod plates;
 mod styles;
@@ -20,6 +21,7 @@ pub(crate) mod textures;
 
 pub(crate) use floor::Floors;
 pub(crate) use heights::apply;
+pub use light::Light;
 pub(crate) use styles::Style;
 
 use crate::room_walls::Walls;
@@ -62,20 +64,6 @@ pub struct Spot {
     pub kind: SpotKind,
 }
 
-/// Light on a floor.
-#[derive(Debug, Clone, Copy, Deserialize, Serialize)]
-pub struct Pool {
-    pub x: f64,
-    pub z: f64,
-    /// How far from its middle there is any, in elmos. More than 0.
-    pub reach: f64,
-    /// How bright it is, from 0 to 1.
-    pub strength: f64,
-    /// Whether it has the second colour of light that the style has.
-    #[serde(default)]
-    pub second: bool,
-}
-
 /// The rooms of a map, as the page has worked them out.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Rooms {
@@ -99,7 +87,7 @@ pub struct Rooms {
     #[serde(default)]
     pub spots: Vec<Spot>,
     #[serde(default)]
-    pub pools: Vec<Pool>,
+    pub lights: Vec<Light>,
     /// Ground that is as high as solid whatever is there, each by its four corners in order.
     #[serde(default)]
     pub raised: Vec<[Place; 4]>,
@@ -137,9 +125,7 @@ impl Rooms {
             && self.floors.iter().all(|&laid| laid & !HEXAGONS <= SECOND);
         let places = self.raised.iter().flatten().copied();
         let places = places.chain(self.spots.iter().map(|spot| (spot.x, spot.z)));
-        let places = places.chain(self.pools.iter().map(|pool| (pool.x, pool.z)));
-        let lights = |pool: &Pool| pool.reach > 0.0 && pool.strength.is_finite();
-        let right = right && self.pools.iter().all(lights);
+        let right = right && self.lights.iter().all(Light::is_sound);
         let mut places = places;
         let finite = self.height.is_finite() && self.drop.is_finite();
         if right && finite && places.all(|(x, z)| x.is_finite() && z.is_finite()) {

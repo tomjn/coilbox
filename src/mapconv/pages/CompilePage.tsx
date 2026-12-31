@@ -315,6 +315,7 @@ import {
   type RoomStyle,
   styleOf,
 } from "../roomGround";
+import { roomLights } from "../roomLights";
 import {
   copiedChanges,
   mirroredChanges as mirrorChanges,
@@ -1208,6 +1209,18 @@ export default function CompilePage() {
       rooms: laidRooms && {
         ...laidRooms,
         ...(spotsInRooms.length > 0 && { spots: groundSpots(spotsInRooms) }),
+        ...(rooms &&
+          madePieces &&
+          textureInfo &&
+          // Without its lamps on the map a floor has no light.
+          featuresFromDoc !== false && {
+            lights: roomLights(
+              gridOf(rooms, textureInfo),
+              rooms,
+              madePieces,
+              besidePieces,
+            ),
+          }),
       },
       protectedGround: placedProtected(),
     };
