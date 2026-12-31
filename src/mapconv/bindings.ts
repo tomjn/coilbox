@@ -19,7 +19,7 @@ import type {
   Strokes,
 } from "./mapDoc";
 import type { PackageFormat } from "./publishName";
-import type { PlacedRooms } from "./roomGround";
+import type { PlacedRooms, RoomStyle } from "./roomGround";
 import type { BlendWidth } from "./tileBlend";
 
 /**
@@ -424,9 +424,9 @@ export const mcCompile = defineCommand<
     /**
      * The names of the features on the map, each once. Those that came with its tiles are
      * written beside the map, and those that an earlier compile wrote and nothing uses now
-     * are removed.
+     * are removed. `style` is the look of the indoor pieces among them, military where absent.
      */
-    tileFeatures?: { folder: string; names: string[] };
+    tileFeatures?: { folder: string; names: string[]; style?: RoomStyle };
     /**
      * The rooms. With them, `coilbox-rooms-height.png` is written into `folder` and compiled,
      * and Min height and Max height are made wider where the rooms do not fit between them.
@@ -1557,10 +1557,10 @@ export interface StoredFeatures extends Omit<CustomFeatures, "models"> {
   points: string | null;
 }
 
-/** Use `readCustomFeatures`, which loads the points too. With `pieces`, the pieces of indoor
- *  maps that ship with coilbox are in the answer. */
+/** Use `readCustomFeatures`, which loads the points too. With a style in `pieces`, the pieces
+ *  of indoor maps that ship with coilbox are in the answer, and look like that. */
 export const mcReadCustomFeatures = defineCommand<
-  { folder: string; pieces?: boolean },
+  { folder: string; pieces?: RoomStyle },
   StoredFeatures
 >("coilbox-mapconv", "mc_read_custom_features");
 

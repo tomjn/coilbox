@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "coilbox-indoor-dim",
+  "reskins": "coilbox-indoor",
+  "version": "1",
+  "licence": "CC0-1.0",
+  "atlas": {
+    "width": 4096,
+    "height": 4096
+  },
+  "textures": {
+    "tex1": "indoor-dim.png",
+    "tex2": "indoor-dim-tex2.png"
+  }
+}

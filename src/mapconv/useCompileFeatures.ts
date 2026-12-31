@@ -41,6 +41,7 @@ import { withGeoVent } from "./featureEdits";
 import { readCustomFeatures } from "./featureModels";
 import { splitPieces, withoutBlocks } from "./indoorFeatures";
 import type { MapFeature } from "./mapDoc";
+import { ROOM_STYLES, type RoomStyle } from "./roomGround";
 import { normalRot } from "./symmetry";
 import type { Footprint } from "./turnedFeatures";
 
@@ -166,7 +167,7 @@ export interface CompileFeatures {
   gameNames: string[];
   /** The game's types are still being read. */
   typesLoading: boolean;
-  /** The models of the indoor pieces are being read, so that they are not on the view yet. */
+  /** The models of the indoor pieces are being read, for the first time or in another style. */
   piecesLoading?: boolean;
   /** Reads the types of the chosen game and of the map, by name in small letters, whether or
    *  not the view wants them. Those that cannot be read are left out. */
@@ -337,6 +338,7 @@ export function useCompileFeatures({
   filesVersion = 0,
   pointFeatures = NO_POINTS,
   hasRooms = false,
+  roomStyle = ROOM_STYLES[0],
   drawsRooms = false,
 }: {
   /** The project's folder, where its `mapconfig` is. */
@@ -361,6 +363,8 @@ export function useCompileFeatures({
   pointFeatures?: readonly MapFeature[];
   /** The map has rooms, so the pieces of indoor maps are offered. */
   hasRooms?: boolean;
+  /** The look of those pieces. */
+  roomStyle?: RoomStyle;
   /** Those of the rooms are on the view, so their models are wanted. */
   drawsRooms?: boolean;
 }): CompileFeatures {
@@ -406,7 +410,7 @@ export function useCompileFeatures({
   const current = folder && read?.key === key ? read : null;
 
   // A piece stays on the map when its rooms go.
-  const wantsPieces = useMemo(
+  const hasPieces = useMemo(
     () =>
       hasRooms ||
       [...docFeatures, ...pointFeatures].some(({ name }) =>
@@ -414,13 +418,14 @@ export function useCompileFeatures({
       ),
     [hasRooms, docFeatures, pointFeatures],
   );
-  const ownKey = [...[folder, String(refresh), filesVersion, wantsPieces]].join(
+  const pieces = hasPieces ? roomStyle : undefined;
+  const ownKey = [...[folder, String(refresh), filesVersion, pieces]].join(
     "\u0000",
   );
   const [ownRead, setOwnRead] = useState<{
     folder: string;
     key: string;
-    pieces: boolean;
+    pieces?: RoomStyle;
     custom: CustomFeatures;
   } | null>(null);
   const pointsWanted = pointFeatures.length > 0;
@@ -429,20 +434,18 @@ export function useCompileFeatures({
   useEffect(() => {
     if (!folder || !ownWanted) return;
     let live = true;
-    readCustomFeatures(folder, wantsPieces)
+    readCustomFeatures(folder, pieces)
       .then((custom) => {
-        if (live)
-          setOwnRead({ folder, key: ownKey, pieces: wantsPieces, custom });
+        if (live) setOwnRead({ folder, key: ownKey, pieces, custom });
       })
       .catch((e: unknown) => {
         const custom = { ...NO_CUSTOM, errors: [errorText(e)] };
-        if (live)
-          setOwnRead({ folder, key: ownKey, pieces: wantsPieces, custom });
+        if (live) setOwnRead({ folder, key: ownKey, pieces, custom });
       });
     return () => {
       live = false;
     };
-  }, [folder, ownWanted, wantsPieces, ownKey]);
+  }, [folder, ownWanted, pieces, ownKey]);
   // The last read of this folder stands while it is read again, so writing a
   // file does not blink the features out of the view.
   const custom =
@@ -488,7 +491,7 @@ export function useCompileFeatures({
     const [ofGame, ofMap] = await Promise.all([
       readGameTypes().catch(() => []),
       folder
-        ? mcReadCustomFeatures({ folder, pieces: wantsPieces }).then(
+        ? mcReadCustomFeatures({ folder, pieces }).then(
             (r) => r.features,
             () => [],
           )
@@ -497,7 +500,7 @@ export function useCompileFeatures({
     return new Map<string, Footprint>(
       [...ofGame, ...ofMap].map((type) => [type.name.toLowerCase(), type]),
     );
-  }, [readGameTypes, folder, wantsPieces]);
+  }, [readGameTypes, folder, pieces]);
   const defs = useGameFeatures(
     gameName,
     undefined,
@@ -564,8 +567,8 @@ export function useCompileFeatures({
     pieceModels,
     piecesLoading:
       ownWanted &&
-      wantsPieces &&
-      (ownRead?.folder !== folder || !ownRead.pieces),
+      pieces !== undefined &&
+      (ownRead?.folder !== folder || ownRead.pieces !== pieces),
     customErrors: custom.errors,
     gameNames,
     typesLoading: scanning || defs.loading,

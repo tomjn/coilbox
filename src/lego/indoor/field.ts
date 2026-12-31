@@ -140,14 +140,13 @@ export const sd = {
       (x, y) => Math.abs(portableHypot(x - cx, y - cy) - r) - w / 2,
     ),
   /** `r` is the distance from the middle to a side. */
-  ngon:
-    (cx: number, cy: number, r: number, n: number, rot = 0): Shape =>
-    (x, y) => {
+  ngon: (cx: number, cy: number, r: number, n: number, rot = 0) =>
+    around(cx, cy, r / portableCos(Math.PI / n), (x, y) => {
       const a = portableAtan2(y - cy, x - cx) - rot;
       const k = TAU / n;
       const b = a - k * Math.round(a / k);
       return portableHypot(x - cx, y - cy) * portableCos(b) - r;
-    },
+    }),
   capsule: (x1: number, y1: number, x2: number, y2: number, r: number) => {
     const bx = x2 - x1;
     const by = y2 - y1;
@@ -492,6 +491,11 @@ export class Field {
   readonly leanY: Float32Array;
   /** Paint is worn at short parts of the edges only, not all along them. */
   sparse = false;
+  /** It is a side of a wall or a machine that stands on the floor. Water runs down it and
+   *  stains its lower edge. */
+  upright = false;
+  /** It is on the outside of a building or a ship, where the sun is on it. */
+  outside = false;
   /** 1 where the relief has a seam. Nothing is drawn from it. The test of seams reads it. */
   readonly seam: Uint8Array;
 

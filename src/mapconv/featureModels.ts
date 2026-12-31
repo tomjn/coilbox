@@ -12,6 +12,7 @@ import {
   type StoredGroup,
   type StoredPiece,
 } from "./bindings";
+import type { RoomStyle } from "./roomGround";
 
 /** Views of `bytes`, in the layout that `Points` in `custom_features.rs` writes. */
 function groupOf(
@@ -41,12 +42,12 @@ const pieceOf = (piece: StoredPiece, bytes: ArrayBuffer): UnitModelPiece => ({
   children: piece.children.map((child) => pieceOf(child, bytes)),
 });
 
-/** The features that a map brings itself, with their models, and with `pieces` those of indoor
- *  maps. Models that cannot be loaded
- *  are an error, and the features are there without them. */
+/** The features that a map brings itself, with their models, and with a style in
+ *  `pieces` those of indoor maps in it. Models that cannot be loaded are an error, and the
+ *  features are there without them. */
 export async function readCustomFeatures(
   folder: string,
-  pieces = false,
+  pieces?: RoomStyle,
 ): Promise<CustomFeatures> {
   const { points, models, ...rest } = await mcReadCustomFeatures({
     folder,

@@ -1,11 +1,15 @@
 //! The colours and metals of the styles, from `ground` and `scene` in `scripts/indoor-kit/styles.mjs`.
+//!
+//! The flagship and the dim style have other numbers here. The engine adds the sun's reflection to
+//! the colour in full for bare metal, and a pale floor of it was white towards the sun.
 
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Style {
     Flagship,
+    #[default]
     Military,
     Research,
     Dim,
@@ -46,11 +50,11 @@ impl Style {
         let (metals, deep, lights) = match self {
             Self::Flagship => (
                 [
-                    (0xc7ab70, 1.0, 0.36),
-                    (0x54432f, 1.0, 0.4),
-                    (0x8f7446, 1.0, 0.45),
-                    (0xcfa650, 1.0, 0.3),
-                    (0x4b453e, 0.85, 0.44),
+                    (0xb8955c, 0.4, 0.4),
+                    (0x54402b, 0.6, 0.4),
+                    (0x8f7143, 0.5, 0.45),
+                    (0xc89a48, 0.5, 0.35),
+                    (0x534330, 0.5, 0.44),
                 ],
                 0x000000,
                 [0xffe6b0, 0x58f2e2],
@@ -79,8 +83,8 @@ impl Style {
             ),
             Self::Dim => (
                 [
-                    (0x34393d, 0.5, 0.22),
-                    (0x15191d, 0.6, 0.12),
+                    (0x2d3236, 0.9, 0.2),
+                    (0x15191d, 1.0, 0.12),
                     (0x272b2f, 0.8, 0.4),
                     (0x45494c, 0.9, 0.4),
                     (0x202428, 0.7, 0.5),

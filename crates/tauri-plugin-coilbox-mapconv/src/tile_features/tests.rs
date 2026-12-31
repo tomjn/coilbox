@@ -80,11 +80,20 @@ fn place(set: &Path, tile: &str, project: &Path) -> Vec<String> {
 }
 
 fn compile(project: &Path, names: &[String]) -> Result<(), String> {
+    compile_in(project, names, Style::Military)
+}
+
+/// The same with the indoor pieces in another style.
+fn compile_in(project: &Path, names: &[String], style: Style) -> Result<(), String> {
     let placed = Placed {
         folder: project.to_path_buf(),
         names: names.to_vec(),
+        style,
     };
-    let pieces = shipped(&temp_dir("tile-features-library"));
+    let pieces = Shipped {
+        style: placed.style,
+        ..shipped(&temp_dir("tile-features-library"))
+    };
     write(project, Some(&placed), &pieces)
 }
 

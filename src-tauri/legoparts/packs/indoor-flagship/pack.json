@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "coilbox-indoor-flagship",
+  "reskins": "coilbox-indoor",
+  "version": "1",
+  "licence": "CC0-1.0",
+  "atlas": {
+    "width": 4096,
+    "height": 4096
+  },
+  "textures": {
+    "tex1": "indoor-flagship.png",
+    "tex2": "indoor-flagship-tex2.png"
+  }
+}

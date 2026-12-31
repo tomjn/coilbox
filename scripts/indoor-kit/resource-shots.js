@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { clamp, fbm, sstep } from "./field.mjs";
 import { label, stage } from "./page.js";
 import { Batch, buildPiece, setPanels } from "./parts.js";
-import { PROFS } from "./pieces.js";
+import { PIECES, PROFS } from "./pieces.js";
 import { miningHall } from "./resource-hall.js";
 import {
   CLAMP_AT,
@@ -21,9 +21,12 @@ import {
   fxMaterial,
   lightScene,
   loadKit,
+  loadSheet,
+  makeEnv,
   makeRenderer,
   render,
 } from "./scene.js";
+import { STYLES } from "./styles.mjs";
 import { CELL, rect } from "./world.js";
 
 const C = CELL;
@@ -367,6 +370,70 @@ export const RESOURCE_SHOTS = {
         style === "dim" ? { bloom: 0.36, bloomT: 0.9 } : {},
       );
       label(S.world.style.label, left + 10, top + 10, "big");
+    }
+  },
+  // Five pieces in each style, in its own light. &sky=dusk puts all of them in the light of the military style.
+  async "piece-styles"() {
+    await loadResources();
+    const all = { ...PIECES, ...RESOURCE_PIECES },
+      names = [
+        "wall-plain-a",
+        "door-96-open",
+        "console",
+        "res-clamp-2",
+        "res-apron-2",
+      ],
+      W = 1920,
+      H = 400,
+      cell = W / names.length;
+    stage().style.height = `${H * Object.keys(STYLES).length}px`;
+    for (const [row, style] of Object.keys(STYLES).entries()) {
+      const renderer = makeRenderer(W, H, 2),
+        scene = new THREE.Scene(),
+        light = STYLES[Q.get("sky") ? "military" : style].scene,
+        sheet = await loadSheet(style);
+      renderer.toneMappingExposure = light.exposure;
+      scene.background = new THREE.Color("#1d2126");
+      scene.environment = makeEnv(renderer, light.env);
+      const sun = new THREE.DirectionalLight(light.sun[0], light.sun[1]);
+      sun.position.set(-600, 1000, 500);
+      scene.add(sun, new THREE.HemisphereLight(...light.hemi));
+      const cam = new THREE.OrthographicCamera(
+        -W / 2,
+        W / 2,
+        H / 2,
+        -H / 2,
+        -5000,
+        9000,
+      );
+      cam.position.set(1100, 1240, 1600);
+      cam.lookAt(0, 0, 0);
+      cam.updateMatrixWorld();
+      const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+      names.forEach((name, k) => {
+        const batch = new Batch();
+        batch.add(buildPiece(name, all, PROFS), name, [0, 0, 0], 0);
+        const group = new THREE.Group();
+        group.add(
+          new THREE.Mesh(
+            batch.geometry("solid"),
+            featureMaterial(sheet, { glow: 2 }),
+          ),
+        );
+        const box = new THREE.Box3().setFromObject(group),
+          size = box.getSize(new THREE.Vector3()),
+          scale = 330 / Math.hypot(size.x, size.y, size.z);
+        group.scale.setScalar(scale);
+        group.position
+          .copy(box.getCenter(new THREE.Vector3()).multiplyScalar(-scale))
+          .add(right.clone().multiplyScalar((k + 0.5) * cell - W / 2));
+        scene.add(group);
+      });
+      render(renderer, scene, cam, { ao: false, bloom: 0.12 });
+      const el = renderer.domElement;
+      el.style.top = `${row * H}px`;
+      stage().appendChild(el);
+      label(STYLES[style].label, 12, row * H + 12, "big");
     }
   },
   async "resource-amounts"() {
