@@ -775,11 +775,11 @@ fn deck_over(below: Below) -> Rooms {
 #[test]
 fn haze_is_in_the_glow_and_gets_thicker_away_from_a_deck() {
     let rooms = deck_over(Below::Haze);
-    let [beside, near, far] = glows(&rooms, [(262, 100), (320, 100), (900, 900)]);
+    let [beside, near, far] = glows(&rooms, [(262, 200), (280, 200), (600, 600)]);
     assert!(beside < near && near < far, "{beside} {near} {far}");
     // It has no plates, so one square of the ground is as another.
     let picture = drawn(&rooms);
-    assert_eq!(picture.get_pixel(700, 700), picture.get_pixel(950, 300));
+    assert_eq!(picture.get_pixel(600, 600), picture.get_pixel(520, 560));
     let relief = relief(&rooms, (SIDE, SIDE), &flat());
     assert_eq!(relief.get_pixel(350, 350)[0], 128);
     for below in [Below::Space, Below::Land] {
@@ -789,6 +789,26 @@ fn haze_is_in_the_glow_and_gets_thicker_away_from_a_deck() {
     let folder = temp_dir("rooms-haze");
     write_glow(Some(&rooms), (SIDE, SIDE), &folder, &Cancel::default()).unwrap();
     assert!(folder.join("maps").join(GLOW_FILE).is_file());
+}
+
+#[test]
+fn a_drop_has_the_colour_of_the_sky_at_the_end_of_the_map() {
+    for style in [Style::Military, Style::Research, Style::Dim] {
+        let rooms = Rooms {
+            style,
+            ..deck_over(Below::Decks)
+        };
+        let beyond = style.palette().beyond;
+        let light = glow(&rooms, (SIDE, SIDE)).unwrap();
+        let picture = drawn(&rooms);
+        for (x, y) in [(1023, 700), (700, 1023), (1023, 1023)] {
+            let Rgba([red, green, blue, _]) = *light.get_pixel(x / 4, y / 4);
+            let own = [red, green, blue].map(f64::from);
+            assert!((0..3).all(|n| (own[n] - beyond[n]).abs() < 1.5), "{own:?}");
+            // The sun would make it lighter than the sky, and night would not.
+            assert_eq!(picture.get_pixel(x, y), &Rgb([0; 3]));
+        }
+    }
 }
 
 #[test]
