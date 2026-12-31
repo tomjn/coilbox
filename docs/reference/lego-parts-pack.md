@@ -11,6 +11,8 @@ legoparts/
   pack.json        manifest and per-part index
   parts.bin.gz     geometry, gzipped
   atlas.png        the texture every part samples
+  atlas-tex2.png   what glows and reflects, optional
+  atlas-normal.png the relief, optional
   LICENCE.txt      provenance
 ```
 
@@ -118,6 +120,7 @@ An atlas pack is an extension pack's mirror image. It ships a texture and no par
 
 - `reskins` names the parts pack whose atlas this one replaces, by id.
 - `textures.tex1` is the PNG the pack ships, and it must not be the name any other installed atlas uses. Two atlases with the same file name would land on top of each other in a game's `unittextures/`.
+- `textures.tex2` can name a [second texture](#glow-metal-and-relief) for this atlas. The normal map is that of the base pack, because the parts are the same, so an atlas pack cannot bring its own. A second texture is not taken over from the base pack.
 - It has no `parts` and no `geometry`. A pack that brings both an atlas and parts is skipped: that would be a second [library](#several-libraries), and a unit cannot mix two.
 - **It has to keep the base atlas's UV layout.** Nothing can check this. Every part's UVs are the base pack's, so a redrawn sheet that moves anything leaves those parts sampling the wrong pixels. Resizing the sheet is fine, since UVs are normalised.
 - **It has to keep the base pack's swatches plain.** Generated shapes tile the [swatches](#swatches) the base pack lists, so they are part of the layout too. Keep each swatch, and 8 pixels round it, a plain surface that looks right repeated and mirrored. Paint alpha there to give shapes team colour. Keep each of its [round panels](#round-panels) round and in place too.
@@ -127,6 +130,29 @@ A unit samples one atlas, chosen when the unit is created and changeable at any 
 The unit records the atlas by texture file name, which is what the s3o names. A unit whose atlas is not installed still opens: it is drawn with the base atlas, says so above the viewport, and still names its own atlas when exported, so installing the pack later completes the unit without touching it. An export in that state cannot copy the texture or write the Blender files, and the export drawer says which.
 
 An export writes exactly one atlas, the unit's own. It lands in `unittextures/` under the pack's name for it with `coilbox_` in front, which is also the name the s3o gives it: a pack's own name is unique only among packs, and `atlas.png` is a name a game could already have. A file already at that name is left alone rather than overwritten, and the export drawer says when that happened.
+
+## Glow, metal and relief
+
+A base pack can name two more pictures beside its atlas, and an atlas pack the first of them. Both have the UV layout of the atlas and can have another size.
+
+```json
+"textures": { "tex1": "indoor.png", "tex2": "indoor-tex2.png", "normal": "indoor-normal.png" }
+```
+
+`textures.tex2` is the second texture. Each colour of it means something else:
+
+| Colour | Means | 0 | 255 |
+|---|---|---|---|
+| Red | Glow | None | A lamp in the colour of the atlas |
+| Green | Metal | Paint or plastic | Bare metal |
+| Blue | Roughness | A mirror | Dull |
+| Alpha | Whether the pixel is drawn | Under 128 it is cut out | Drawn |
+
+`textures.normal` is the normal map, with green pointing up in the picture. It belongs to the library, and every atlas pack of it uses the same one.
+
+The unit builder and the Lego parts page show all of this in one way for every game. Games differ. The engine's own shader reads no roughness and no normal map, and Splinter Faction reads the normal map of a unit but not its roughness, and gives a unit less glow than a map feature.
+
+A file with a name that another texture of a library already has, or that is not a plain file name, is left out, and the Lego parts page says why. The rest of the pack still loads.
 
 ## pack.json
 

@@ -332,6 +332,16 @@ msgstr "Το «{otherName}» δεν είναι κατοπτρικό του «{pi
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{pack}\" states \"{name}\" as its \"textures.{key}\", which \"{owner}\" already uses for a texture, so it is left out."
+msgstr "Το \"{pack}\" δηλώνει το \"{name}\" ως \"textures.{key}\", όνομα που χρησιμοποιεί ήδη το \"{owner}\" για υφή, οπότε παραλείπεται."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{pack}\" states a \"textures.{key}\" that is not a file name, so it is left out."
+msgstr "Το \"{pack}\" δηλώνει ένα \"textures.{key}\" που δεν είναι όνομα αρχείου, οπότε παραλείπεται."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{packId}\" states a unit of {stated}, and the library's is {unit}, the base pack's. A unit built from several packs has one step size, so this one is ignored."
 msgstr "Το «{packId}» δηλώνει μονάδα μέτρησης {stated}, ενώ της βιβλιοθήκης είναι {unit}, του βασικού πακέτου. Μια μονάδα που φτιάχνεται από πολλά πακέτα έχει ένα μέγεθος βήματος, οπότε αυτή αγνοείται."
 

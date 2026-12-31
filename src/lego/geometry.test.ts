@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  materialPending,
   restoreFullyTransparent,
   teamColourPending,
 } from "../lib/springTexture";
@@ -99,6 +100,87 @@ describe("partMaterial", () => {
     const before = partMaterial(m);
     disposeSharedMaterial();
     expect(partMaterial(m)).not.toBe(before);
+  });
+});
+
+describe("partMaterial with a second texture and a normal map", () => {
+  afterEach(() => {
+    disposeSharedMaterial();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  const indoor = (style: string) =>
+    atlas(`${style}.png`, {
+      tex2: { name: `${style}-tex2.png`, folder: "indoor", shipped: true },
+      normal: { name: "normal.png", folder: "indoor", shipped: true },
+    });
+
+  /** Builds the material and answers each of the loads it starts. */
+  function built(of: LegoAtlas) {
+    const load = vi.spyOn(THREE.TextureLoader.prototype, "load");
+    const material = partMaterial(of);
+    return {
+      material,
+      answer: (name: string, arrives: boolean) => {
+        const at = load.mock.calls.findIndex(([url]) => url.includes(name));
+        const [, onLoad, , onError] = load.mock.calls[at];
+        const texture = load.mock.results[at]
+          .value as THREE.Texture<HTMLImageElement>;
+        if (arrives) onLoad?.(texture);
+        else onError?.(new Error("gone"));
+        return texture;
+      },
+    };
+  }
+
+  it("glows, reflects and has bumps once both are there", async () => {
+    answerWith(2);
+    const { material, answer } = built(indoor("dim"));
+    await vi.waitFor(() => expect(teamColourPending(material)).toBe(false));
+    // A picture taken now would be without them.
+    expect(materialPending(material)).toBe(true);
+    const tex2 = answer("dim-tex2.png", true);
+    const normal = answer("normal.png", true);
+    expect(materialPending(material)).toBe(false);
+    expect(material.alphaMap).toBe(tex2);
+    expect(material.normalMap).toBe(normal);
+    expect(material.normalScale.y).toBe(1);
+    expect(material.envMap).not.toBeNull();
+    expect(material.customProgramCacheKey()).toContain(":metal1.5");
+    for (const texture of [tex2, normal]) {
+      expect(texture.wrapS).toBe(THREE.RepeatWrapping);
+      expect(texture.colorSpace).toBe(THREE.NoColorSpace);
+    }
+  });
+
+  it("stays plain when neither loads, and like an atlas without them", async () => {
+    answerWith(2);
+    const { material, answer } = built(indoor("dim"));
+    answer("dim-tex2.png", false);
+    answer("normal.png", false);
+    const plain = partMaterial(atlas("atlas.png"));
+    await vi.waitFor(() => {
+      expect(materialPending(material)).toBe(false);
+      expect(materialPending(plain)).toBe(false);
+    });
+    const look = (of: THREE.MeshStandardMaterial) => [
+      of.alphaMap,
+      of.alphaTest,
+      of.normalMap,
+      of.envMap,
+      of.roughness,
+      of.metalness,
+      of.customProgramCacheKey(),
+    ];
+    expect(look(material)).toEqual(look(plain));
+  });
+
+  it("does not share a material between two styles, or with one that has none", () => {
+    const dim = partMaterial(indoor("dim"));
+    expect(partMaterial(indoor("flagship"))).not.toBe(dim);
+    expect(partMaterial(atlas("dim.png"))).not.toBe(dim);
+    expect(materialCacheKey(atlas("dim.png"))).not.toContain(" ");
   });
 });
 

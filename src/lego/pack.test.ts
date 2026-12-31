@@ -961,6 +961,58 @@ describe("groupPacks", () => {
     expect(mine.problems[0]).toMatch(/"indoor" names no base pack/);
   });
 
+  it("gives each style its own second texture and its library's normal map", () => {
+    const { libraries, problems } = groupPacks(first, [
+      shipped("rust", {
+        ...SECOND_STYLE,
+        textures: { tex1: "rust.png", tex2: "rust-tex2.png" },
+      }),
+      shipped("indoor", {
+        ...indoor,
+        textures: { tex1: "in.png", tex2: "in-tex2.png", normal: "in-n.png" },
+      }),
+      players("snow", reskinning("snow", indoor.id)),
+    ]);
+    expect(problems).toEqual([]);
+    const place = { folder: "indoor", shipped: true };
+    const normal = { ...place, name: "in-n.png" };
+    expect(
+      libraries[1].atlases.map(({ tex2, normal }) => ({ tex2, normal })),
+    ).toEqual([
+      { tex2: { ...place, name: "in-tex2.png" }, normal },
+      { tex2: { ...place, folder: "rust", name: "rust-tex2.png" }, normal },
+      { tex2: undefined, normal },
+    ]);
+    // The first library has neither, so its atlas is what it was before.
+    expect(Object.keys(libraries[0].atlases[0])).toEqual([
+      "tex1",
+      "packId",
+      "file",
+    ]);
+  });
+
+  it("leaves out a second texture it cannot use, and says so", () => {
+    const { libraries, problems } = groupPacks(first, [
+      players("up", {
+        ...reskinning("up", first.id),
+        textures: { tex1: "up.png", tex2: "../up-tex2.png" },
+      }),
+      players("same", {
+        ...reskinning("same", first.id),
+        textures: { tex1: "same.png", tex2: "atlas.png" },
+      }),
+    ]);
+    expect(libraries[0].atlases.map(({ tex2 }) => tex2)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    expect(problems).toEqual([
+      '"up" states a "textures.tex2" that is not a file name, so it is left out.',
+      `"same" states "atlas.png" as its "textures.tex2", which "${first.id}" already uses for a texture, so it is left out.`,
+    ]);
+  });
+
   it("keeps an atlas's file name to one library", () => {
     const clash = { ...indoor, textures: { tex1: "atlas.png" } };
     const library = groupPacks(first, [shipped("indoor", clash)]);

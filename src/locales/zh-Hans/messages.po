@@ -332,6 +332,16 @@ msgstr "\"{otherName}\" 不是 \"{pieceName}\" 的镜像。"
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{pack}\" states \"{name}\" as its \"textures.{key}\", which \"{owner}\" already uses for a texture, so it is left out."
+msgstr "\"{pack}\" 将 \"{name}\" 指定为 \"textures.{key}\"，但 \"{owner}\" 已将该名称用于纹理，因此将其忽略。"
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{pack}\" states a \"textures.{key}\" that is not a file name, so it is left out."
+msgstr "\"{pack}\" 的 \"textures.{key}\" 不是文件名，因此将其忽略。"
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{packId}\" states a unit of {stated}, and the library's is {unit}, the base pack's. A unit built from several packs has one step size, so this one is ignored."
 msgstr "\"{packId}\" 声明的步长单位为 {stated}，而库的单位是基础包的 {unit}。由多个包构建的单位只有一种步长，因此忽略此值。"
 

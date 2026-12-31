@@ -281,6 +281,25 @@ describe("cutOutHiddenPixels", () => {
     );
   });
 
+  /** Whichever way v runs in the file. `relief.test.ts` of the indoor library proves with its
+   *  models that this has the bumps the right way up. */
+  it("puts up in the normal map across the normal and the way u grows", () => {
+    const material = new THREE.MeshStandardMaterial();
+    cutOutHiddenPixels(material, new THREE.Texture());
+    lightAsMetal(material, new THREE.Texture());
+    const shader = {
+      ...{ uniforms: {}, vertexShader: "" },
+      fragmentShader: THREE.ShaderLib.standard.fragmentShader,
+    };
+    material.onBeforeCompile(
+      shader as unknown as THREE.WebGLProgramParametersWithUniforms,
+      null as unknown as THREE.WebGLRenderer,
+    );
+    expect(shader.fragmentShader).toMatch(
+      /#include <normal_fragment_begin>[\s\S]*tbn\[ 1 \] = cross\( tbn\[ 2 \], tbn\[ 0 \] \) \* faceDirection;[\s\S]*#include <normal_fragment_maps>/,
+    );
+  });
+
   it("takes no bumps from a game without them", () => {
     const material = new THREE.MeshStandardMaterial();
     cutOutHiddenPixels(material, new THREE.Texture());
