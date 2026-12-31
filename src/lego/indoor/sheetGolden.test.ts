@@ -1,7 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { decodePng } from "../../lib/pngDecode";
 import { hash } from "../../mapconv/ownTiles/measure";
+import { groupPacks, type LegoPackManifest } from "../pack";
 import { drawPanel, type Panel } from "./canvas";
 import { type Field, PPE, sd } from "./field";
 import layout from "./layout.json";
@@ -16,7 +18,15 @@ import {
   panelLine,
   tex2Bytes,
 } from "./sheet";
-import { MAT, STYLE_NAMES, type StyleName, styleOf } from "./styles";
+import {
+  MAT,
+  packFolder,
+  picturesOf,
+  STYLE_NAMES,
+  type StyleName,
+  styleOf,
+  stylePack,
+} from "./styles";
 
 /**
  * The texture sheet of the indoor LEGO library (issue #7492). `fixtures/hashes.txt` pins every
@@ -28,7 +38,9 @@ import { MAT, STYLE_NAMES, type StyleName, styleOf } from "./styles";
 const HASHES = readFileSync(join(__dirname, "fixtures/hashes.txt"), "utf8")
   .trim()
   .split(/\r?\n/);
-const SHIPPED = join(__dirname, "../../../src-tauri/legoparts/packs/indoor");
+const PACKS = join(__dirname, "../../../src-tauri/legoparts/packs");
+/** The styles whose pictures are in the repository. */
+const SHIPPED: readonly StyleName[] = ["military"];
 const MILITARY = styleOf("military");
 
 const drawn = new Map<string, Field>();
@@ -126,7 +138,16 @@ describe("the panels", () => {
       for (let j = 0; j < field.h; j++)
         sum +=
           Math.abs(field.H[j * field.w + a] - field.H[j * field.w + b]) +
-          (field.M[j * field.w + a] === field.M[j * field.w + b] ? 0 : 1);
+          (field.M[j * field.w + a] === field.M[j * field.w + b] ? 0 : 1) +
+          Math.abs(field.G[j * field.w + a] - field.G[j * field.w + b]) +
+          Math.abs(field.T[j * field.w + a] - field.T[j * field.w + b]) +
+          Math.abs(
+            field.leanX[j * field.w + a] - field.leanX[j * field.w + b],
+          ) +
+          Math.abs(
+            field.leanY[j * field.w + a] - field.leanY[j * field.w + b],
+          ) +
+          Math.abs(field.seam[j * field.w + a] - field.seam[j * field.w + b]);
       return sum / field.h;
     };
     const repeating = [...PANELS].filter(([, { repeats }]) => repeats);
@@ -141,7 +162,9 @@ describe("the panels", () => {
 /**
  * Looks for a line that is drawn in the colour. A seam is relief, so with the relief switched
  * off it must not be darker than what is on both sides of it, whichever way one looks. Gives
- * the darkest place on a seam as a share of the darker side, where 1 is no line at all.
+ * the darkest place on a seam, seen the way that shows it most, as a share of the darker side,
+ * where 1 is no line at all. Where a seam runs between two pieces of trim, the plate that shows
+ * there is darker than both and no line, so the way that shows it least counts.
  */
 function darkestSeam(name: string, style: StyleName, field = relief(name)) {
   const panel = PANELS.get(name) as Panel;
@@ -161,7 +184,9 @@ function darkestSeam(name: string, style: StyleName, field = relief(name)) {
     for (let far = 1; far <= 2 * PPE; far++) {
       const [px, py] = [x + dx * far, y + dy * far];
       if (px < 0 || py < 0 || px >= field.w || py >= field.h) return null;
-      if (!field.seam[py * field.w + px]) return light(px, py);
+      const k = py * field.w + px;
+      if (!field.seam[k])
+        return { light: light(px, py), plate: field.M[k] === panel.mat };
     }
     return null;
   };
@@ -169,8 +194,7 @@ function darkestSeam(name: string, style: StyleName, field = relief(name)) {
   for (let y = 0; y < field.h; y++)
     for (let x = 0; x < field.w; x++) {
       if (!field.seam[y * field.w + x]) continue;
-      let best = 0;
-      let across = false;
+      let most = 0;
       for (const [dx, dy] of [
         [1, 0],
         [0, 1],
@@ -180,10 +204,11 @@ function darkestSeam(name: string, style: StyleName, field = relief(name)) {
         const a = beside(x, y, dx, dy);
         const b = beside(x, y, -dx, -dy);
         if (a === null || b === null) continue;
-        across = true;
-        best = Math.max(best, light(x, y) / Math.min(a, b));
+        const share = light(x, y) / Math.min(a.light, b.light);
+        most = Math.max(most, share);
+        if (a.plate || b.plate) worst = Math.min(worst, share);
       }
-      if (across) worst = Math.min(worst, best);
+      if (most > 0) worst = Math.min(worst, most);
     }
   return worst;
 }
@@ -204,6 +229,10 @@ describe("seams", () => {
     const field = drawPanel(PANELS.get("hull") as Panel);
     field.paint(sd.box(100, 100, 40, 0.5), { mat: MAT.black }, true);
     expect(darkestSeam("hull", "military", field)).toBeLessThan(0.5);
+    // One that is too short to be seen from both ends of it.
+    const short = drawPanel(PANELS.get("c-hull") as Panel);
+    short.paint(sd.box(16, 16, 1, 0.25), { mat: MAT.black }, true);
+    expect(darkestSeam("c-hull", "military", short)).toBeLessThan(0.5);
   });
 });
 
@@ -239,24 +268,126 @@ describe("a smaller picture", () => {
   });
 });
 
+/** The mean metal and roughness of a panel, from 0 to 1, and its mean colour. */
+function look(name: string, style: StyleName) {
+  const { colour, surface } = paintPanel(
+    relief(name),
+    PANELS.get(name) as Panel,
+    styleOf(style),
+    PLACES[name],
+  );
+  const small = tex2Bytes(halve(surface));
+  const mean = (from: Uint8Array, channel: number) => {
+    let sum = 0;
+    for (let k = channel; k < from.length; k += 4) sum += from[k];
+    return sum / (from.length / 4);
+  };
+  return {
+    metal: mean(small, 1) / 255,
+    rough: mean(small, 2) / 255,
+    rgb: [0, 1, 2].map((channel) => mean(colour, channel)),
+  };
+}
+
+describe("the styles", () => {
+  it("are different materials and not only different colours", () => {
+    // The plain face of a wall.
+    const [flagship, military, research, dim] = (
+      ["flagship", "military", "research", "dim"] as const
+    ).map((style) => look("c-face", style));
+    expect(flagship.metal).toBeGreaterThan(0.9);
+    expect(military.metal).toBeLessThan(0.3);
+    expect(research.metal).toBeLessThan(0.3);
+    // Glaze is a mirror. Paint is dull, and water on paint is between the two.
+    expect(research.rough).toBeLessThan(0.2);
+    expect(military.rough).toBeGreaterThan(0.6);
+    expect(dim.rough).toBeLessThan(military.rough - 0.05);
+    expect(dim.metal).toBeGreaterThan(military.metal);
+  });
+
+  it.each(STYLE_NAMES)("leave raw metal a neutral grey, in %s", (style) => {
+    const { rgb } = look("ore", style);
+    expect(Math.max(...rgb) - Math.min(...rgb)).toBeLessThan(6);
+  });
+
+  it("have pack folders that the library takes", () => {
+    const first = manifest("indoor") as LegoPackManifest;
+    const { libraries, problems } = groupPacks(
+      { ...first, id: "other", textures: { tex1: "other.png" } },
+      [
+        { place: { folder: "indoor", shipped: true }, raw: first },
+        ...STYLE_NAMES.filter((name) => name !== "military").map((name) => ({
+          place: { folder: packFolder(name), shipped: true as const },
+          raw: stylePack(name),
+        })),
+      ],
+    );
+    expect(problems).toEqual([]);
+    expect(libraries[1].atlases.map(({ tex1 }) => tex1).sort()).toEqual(
+      STYLE_NAMES.map((name) => picturesOf(name)[0]).sort(),
+    );
+  });
+});
+
+function manifest(folder: string): unknown {
+  return JSON.parse(readFileSync(join(PACKS, folder, "pack.json"), "utf8"));
+}
+
 describe("the pictures that ship", () => {
-  const files = HASHES.slice(PANELS.size).map((line) => line.split(" "));
+  const stored = new Map(
+    HASHES.slice(PANELS.size).map(
+      (line) => line.split(" ") as [string, string],
+    ),
+  );
+  const read = (style: StyleName, name: string) =>
+    readFileSync(join(PACKS, packFolder(style), name));
 
   it("are the ones the script makes", () => {
-    expect(files.map(([name]) => name)).toEqual([
-      "indoor-normal.png",
-      "indoor-military.png",
-      "indoor-military-tex2.png",
-      "indoor-military-tex2-mips.png",
-    ]);
-    expect(existsSync(join(SHIPPED, "LICENCE.txt"))).toBe(true);
-    for (const [name, stored] of files)
-      expect([name, hash(readFileSync(join(SHIPPED, name)))]).toEqual([
-        name,
-        stored,
-      ]);
+    expect([...stored.keys()].sort()).toEqual(
+      ["indoor-normal.png", ...STYLE_NAMES.flatMap(picturesOf)].sort(),
+    );
+    expect(hash(read("military", "indoor-normal.png"))).toBe(
+      stored.get("indoor-normal.png"),
+    );
+  });
+
+  it.each(SHIPPED)("have the stored bytes, in %s", (style) => {
+    for (const name of picturesOf(style))
+      expect([name, hash(read(style, name))]).toEqual([name, stored.get(name)]);
+    const folder = packFolder(style);
+    expect(existsSync(join(PACKS, folder, "LICENCE.txt"))).toBe(true);
     expect(
-      readdirSync(SHIPPED).filter((name) => name.endsWith(".png")).length,
-    ).toBe(files.length);
+      readdirSync(join(PACKS, folder)).filter((name) => name.endsWith(".png"))
+        .length,
+    ).toBe(style === "military" ? 4 : 3);
+    if (style !== "military")
+      expect(manifest(folder)).toEqual(stylePack(style));
+  });
+
+  // To draw a whole sheet takes seconds. These panels hold every material that a style has.
+  it.each(SHIPPED)("are drawn by this code, in %s", (style) => {
+    const picture = decodePng(
+      new Uint8Array(read(style, picturesOf(style)[0])),
+    );
+    if (!picture) throw new Error("cannot be read");
+    const plain = [...PANELS.keys()].filter((name) => /^(c|g)-/.test(name));
+    for (const name of [...plain, "ore", "team", "bay-locker"]) {
+      const { colour, surface } = paintPanel(
+        relief(name),
+        PANELS.get(name) as Panel,
+        styleOf(style),
+        PLACES[name],
+      );
+      const [left, top] = PLACES[name].map((at) => (at - BLEED) * PPE);
+      const shipped = new Uint8Array(colour.length);
+      for (let j = 0; j < surface.h; j++) {
+        const from = ((top + j) * picture.width + left) * 4;
+        shipped.set(
+          picture.data.subarray(from, from + surface.w * 4),
+          j * surface.w * 4,
+        );
+      }
+      expect(hash(shipped), name).toBe(hash(colour));
+    }
   });
 });

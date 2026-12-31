@@ -140,14 +140,13 @@ export const sd = {
       (x, y) => Math.abs(portableHypot(x - cx, y - cy) - r) - w / 2,
     ),
   /** `r` is the distance from the middle to a side. */
-  ngon:
-    (cx: number, cy: number, r: number, n: number, rot = 0): Shape =>
-    (x, y) => {
+  ngon: (cx: number, cy: number, r: number, n: number, rot = 0) =>
+    around(cx, cy, r / portableCos(Math.PI / n), (x, y) => {
       const a = portableAtan2(y - cy, x - cx) - rot;
       const k = TAU / n;
       const b = a - k * Math.round(a / k);
       return portableHypot(x - cx, y - cy) * portableCos(b) - r;
-    },
+    }),
   capsule: (x1: number, y1: number, x2: number, y2: number, r: number) => {
     const bx = x2 - x1;
     const by = y2 - y1;

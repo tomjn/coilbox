@@ -85,6 +85,10 @@ export interface Painted {
   surface: Surface;
 }
 
+/** The colour of a film of water. The engine's shaders have no clear layer over a surface, so
+ *  what is wet mirrors like a metal, in part. */
+const WATER = [104, 114, 122] as const;
+
 const byte = (value: number) => Math.floor(clamp(value, 0, 255) + 0.5);
 
 /** The panel with its edge gone on, `PAD` elmos to each side. A panel that repeats goes on
@@ -131,19 +135,26 @@ export function paintPanel(
   const colour = new Uint8Array(across * down * 4);
   const surface = emptySurface(across, down);
   const cells = field.w / PPE;
-  /** About `rate` cells of noise per elmo. */
+  /** About `rate` cells of noise per elmo, and `down` of them per elmo down the picture. */
   const noise = (
     x: number,
     y: number,
     rate: number,
     seed: number,
     octaves: number,
+    down?: number,
   ) => {
     if (!repeats)
-      return fbm((left + x) * rate, (top + y) * rate, seed, octaves);
-    const period = Math.round(cells * rate);
+      return fbm((left + x) * rate, (top + y) * (down ?? rate), seed, octaves);
+    const period = Math.max(1, Math.round(cells * rate));
     const whole = period / cells;
-    return fbmTiled(x * whole, (top + y) * whole, period, seed, octaves);
+    return fbmTiled(
+      x * whole,
+      (top + y) * (down ?? whole),
+      period,
+      seed,
+      octaves,
+    );
   };
   const { materials } = style;
   const bare = materials[MAT.bare];
@@ -168,7 +179,8 @@ export function paintPanel(
       if (glow < 0.5) {
         const cloud = relief ? noise(x, y, 0.09, 3, 3) : 0.5;
         const speckle = relief ? noise(x, y, 0.9, 9, 2) : 0.5;
-        const tint = 1 + field.T[source] * 0.22 + (cloud - 0.5) * 0.1;
+        const tint =
+          1 + field.T[source] * 0.22 + (cloud - 0.5) * 0.1 * style.grain;
         r *= tint;
         g *= tint;
         b *= tint;
@@ -204,7 +216,25 @@ export function paintPanel(
           b = mix(b, style.grimeRgb[2], grime);
           gloss *= 1 - grime * 0.6;
         }
-        gloss = clamp(gloss + (speckle - 0.5) * 0.12 * (m.paint ? 1 : 0.5));
+        gloss = clamp(
+          gloss + (speckle - 0.5) * 0.12 * (m.paint ? 1 : 0.5) * style.grain,
+        );
+        // Rubbed by hand: broad soft patches in the shine alone. Fine streaks look like wood.
+        if (m.burnished > 0 && relief)
+          gloss = clamp(gloss + (noise(x, y, 0.06, 41, 2) - 0.5) * m.burnished);
+        if (style.wet > 0 && m.dirty && relief) {
+          // Water stands in patches and hollows, and runs down in broad streaks. It shows
+          // in the shine: more than a little of it in the colour looks like camouflage.
+          const pool = sstep(0.46, 0.66, noise(x, y, 0.05, 71, 2));
+          const run = sstep(0.54, 0.7, noise(x, y, 0.14, 83, 2, 0.02));
+          const water =
+            clamp(Math.max(pool, run * 0.4) + deep * 0.3) * style.wet;
+          r = mix(r, WATER[0], water * 0.2);
+          g = mix(g, WATER[1], water * 0.2);
+          b = mix(b, WATER[2], water * 0.2);
+          gloss = mix(gloss, 0.9, water);
+          metal = mix(metal, Math.max(metal, 0.4), water);
+        }
       }
       colour[at * 4] = byte(r);
       colour[at * 4 + 1] = byte(g);

@@ -4,26 +4,32 @@
     "grime": 0,
     "grimeColour": "#000000",
     "edgeLight": 0.22,
+    "grain": 0.5,
+    "wet": 0,
     "materials": {
       "hull": {
-        "colour": "#48423b",
-        "metal": 0.6,
-        "gloss": 0.55
+        "colour": "#544c43",
+        "metal": 0.85,
+        "gloss": 0.6,
+        "burnished": 0.35
       },
       "face": {
-        "colour": "#7b6442",
-        "metal": 0.7,
-        "gloss": 0.6
+        "colour": "#a5834e",
+        "metal": 0.95,
+        "gloss": 0.66,
+        "burnished": 0.5
       },
       "trim": {
         "colour": "#cfa650",
         "metal": 1,
-        "gloss": 0.8
+        "gloss": 0.8,
+        "burnished": 0.25
       },
       "accent": {
-        "colour": "#93703a",
-        "metal": 0.9,
-        "gloss": 0.66
+        "colour": "#b98a42",
+        "metal": 1,
+        "gloss": 0.66,
+        "burnished": 0.5
       },
       "recess": {
         "colour": "#211d1b",
@@ -62,7 +68,7 @@
       },
       "inlay": {
         "colour": "#1d4c9f",
-        "metal": 0.75,
+        "metal": 0.3,
         "gloss": 0.92
       },
       "bare": {
@@ -73,12 +79,14 @@
       "floorL": {
         "colour": "#c9ad72",
         "metal": 1,
-        "gloss": 0.72
+        "gloss": 0.72,
+        "burnished": 0.35
       },
       "floorD": {
         "colour": "#4c3e30",
         "metal": 0.9,
-        "gloss": 0.7
+        "gloss": 0.7,
+        "burnished": 0.35
       },
       "white": {
         "colour": "#efe6d0",
@@ -102,6 +110,8 @@
     "grime": 0.28,
     "grimeColour": "#26211b",
     "edgeLight": 0.16,
+    "grain": 1,
+    "wet": 0,
     "materials": {
       "hull": {
         "colour": "#3d4247",
@@ -201,40 +211,42 @@
     }
   },
   "research": {
-    "wear": 0.05,
+    "wear": 0,
     "grime": 0,
     "grimeColour": "#000000",
-    "edgeLight": 0.2,
+    "edgeLight": 0.08,
+    "grain": 0.2,
+    "wet": 0,
     "materials": {
       "hull": {
         "colour": "#3c4753",
-        "metal": 0.6,
-        "gloss": 0.6
+        "metal": 0.4,
+        "gloss": 0.76
       },
       "face": {
-        "colour": "#c9d1d8",
-        "metal": 0.3,
-        "gloss": 0.72
+        "colour": "#bfc8d0",
+        "metal": 0.22,
+        "gloss": 0.88
       },
       "trim": {
-        "colour": "#eef2f5",
-        "metal": 0.4,
-        "gloss": 0.78
+        "colour": "#d4dce2",
+        "metal": 0.28,
+        "gloss": 0.9
       },
       "accent": {
-        "colour": "#8ea2b4",
-        "metal": 0.55,
-        "gloss": 0.68
+        "colour": "#7d92a6",
+        "metal": 0.35,
+        "gloss": 0.86
       },
       "recess": {
         "colour": "#222a33",
-        "metal": 0.3,
-        "gloss": 0.4
+        "metal": 0.1,
+        "gloss": 0.55
       },
       "black": {
         "colour": "#0d1014",
-        "metal": 0.2,
-        "gloss": 0.5
+        "metal": 0.1,
+        "gloss": 0.8
       },
       "glass": {
         "colour": "#2ba3be",
@@ -243,9 +255,8 @@
       },
       "hazard": {
         "colour": "#ff8a3a",
-        "metal": 0.2,
-        "gloss": 0.6,
-        "paint": true
+        "metal": 0,
+        "gloss": 0.84
       },
       "light": {
         "colour": "#e9fbff",
@@ -264,8 +275,8 @@
       },
       "inlay": {
         "colour": "#19bcd2",
-        "metal": 0.7,
-        "gloss": 0.9
+        "metal": 0.1,
+        "gloss": 0.93
       },
       "bare": {
         "colour": "#dfe6ea",
@@ -273,19 +284,19 @@
         "gloss": 0.8
       },
       "floorL": {
-        "colour": "#b9c2c9",
-        "metal": 0.4,
-        "gloss": 0.75
+        "colour": "#adb7bf",
+        "metal": 0.25,
+        "gloss": 0.87
       },
       "floorD": {
         "colour": "#2a3648",
-        "metal": 0.7,
-        "gloss": 0.8
+        "metal": 0.4,
+        "gloss": 0.88
       },
       "white": {
-        "colour": "#ffffff",
-        "metal": 0.2,
-        "gloss": 0.7
+        "colour": "#dfe5e9",
+        "metal": 0,
+        "gloss": 0.88
       },
       "red": {
         "colour": "#ff3a6a",
@@ -300,29 +311,31 @@
     }
   },
   "dim": {
-    "wear": 0.7,
-    "grime": 0.6,
-    "grimeColour": "#18120e",
-    "edgeLight": 0.14,
+    "wear": 0.55,
+    "grime": 0.7,
+    "grimeColour": "#3f3223",
+    "edgeLight": 0.3,
+    "grain": 1,
+    "wet": 1,
     "materials": {
       "hull": {
-        "colour": "#24282c",
+        "colour": "#30363b",
         "metal": 0.5,
         "gloss": 0.5
       },
       "face": {
-        "colour": "#343a30",
+        "colour": "#4a5243",
         "metal": 0.15,
         "gloss": 0.3,
         "paint": true
       },
       "trim": {
-        "colour": "#4c5053",
+        "colour": "#6d7377",
         "metal": 0.75,
         "gloss": 0.55
       },
       "accent": {
-        "colour": "#4c3c28",
+        "colour": "#6a5437",
         "metal": 0.15,
         "gloss": 0.3,
         "paint": true
@@ -344,7 +357,7 @@
         "glow": 0.3
       },
       "hazard": {
-        "colour": "#8c6c12",
+        "colour": "#a07c16",
         "metal": 0.15,
         "gloss": 0.35,
         "paint": true
@@ -367,7 +380,7 @@
         "gloss": 0.5
       },
       "inlay": {
-        "colour": "#5c201b",
+        "colour": "#6f2a22",
         "metal": 0.2,
         "gloss": 0.5,
         "paint": true

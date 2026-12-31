@@ -142,15 +142,17 @@ export function plating(
   });
 }
 
-/** `n` bolts in a row, from the first place to the second. */
+/** `n` bolts in a row, from the first place to the second. One bolt is in the middle. */
 export function boltRow(
   c: Canvas,
   [x0, y0, x1, y1]: readonly [number, number, number, number],
   n: number,
   mat?: number,
 ): void {
-  for (let i = 0; i < n; i++)
-    c.bolt(mix(x0, x1, i / (n - 1)), mix(y0, y1, i / (n - 1)), 1, mat);
+  for (let i = 0; i < n; i++) {
+    const t = n === 1 ? 0.5 : i / (n - 1);
+    c.bolt(mix(x0, x1, t), mix(y0, y1, t), 1, mat);
+  }
 }
 
 /** Hazard stripes: black over a yellow band. `lean` is how far a stripe goes to the right
