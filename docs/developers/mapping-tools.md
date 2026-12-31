@@ -78,6 +78,10 @@ Drag the line between the stage and the panel to change the panel's width. In a 
 
 The stage shows the map as ground, from the texture and the heightmap, with its water, sky and sun. It draws the heights the compile will write, so what you see is the map you will get.
 
+A map with no picture of a sky has about the sky of a game: the Sky colour over the Fog colour, half of each straight up and nearly all fog at the horizon, with a glow round the sun. Fog colour counts even with No fog on. The clouds have the colour of a game's and hide about as much of the sky, so you can set Cloud colour and Cloud density by them. Their shapes are coilbox's own, and they stand still where a game's drift. Write sky makes another sky from the same colours, which the view shows once it is written.
+
+The haze is that of a game with the same camera. It begins at Fog start and is full at Fog end, which are shares of how far the engine sees. From far above, the engine sees twice as far as the camera is high. So the ground straight below is about half way there, and a Fog start under 0.5 lays haze over the whole map. From low down it sees as far as the map's furthest corner, and up to twice that the more the camera looks down. A map that sets no fog gets the engine's own, from 0.1 to 1 in a pale violet. No fog takes it away. Splinter Faction and some other games put their own fog in place of the map's, and the view shows the map's.
+
 - Scroll to zoom. A map opens with all of it in view, and stays that way when you resize the window or the panel until you move the view yourself.
 - With the Select tool, drag to turn the view. With any tool, drag with the middle or right button to move the map.
 - Water shows or hides the water.

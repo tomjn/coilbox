@@ -89,6 +89,7 @@ export function renderMinimap(
   const { background, fog } = scene;
   const wireframe = terrain?.material.wireframe;
   const previous = renderer.getRenderTarget();
+  const mirrorAgain = handle.reflections?.forMinimap();
   try {
     for (const child of scene.children) {
       if (child === terrain || added.includes(child)) child.visible = true;
@@ -116,6 +117,7 @@ export function renderMinimap(
     return { width: MINIMAP_SIDE, height: MINIMAP_SIDE, rgba };
   } finally {
     renderer.setRenderTarget(previous);
+    mirrorAgain?.();
     for (const [child, visible] of shown) child.visible = visible;
     scene.background = background;
     scene.fog = fog;
