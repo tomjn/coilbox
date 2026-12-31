@@ -13771,6 +13771,12 @@ msgstr "味方チーム {allyTeam}"
 msgid "Along"
 msgstr "沿って"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "how a zone is drawn"
+msgid "Along a side"
+msgstr "辺に沿って"
+
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/LobbyStatusButton.tsx
 #, fuzzy
@@ -19185,6 +19191,12 @@ msgstr "円"
 msgid "Circle"
 msgstr "円"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "how a zone is drawn"
+msgid "Circle"
+msgstr "円"
+
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy
 msgid "circle · radius {radius}"
@@ -19415,6 +19427,11 @@ msgstr "面をクリックしてパーツを配置します。{faceKey} で次�
 #: src/lego/pages/components/ModelViewport.tsx
 msgid "Click a group to pick it. Escape to stop"
 msgstr ""
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgid "Click a side of a room or a hall."
+msgstr "部屋か通路の辺をクリックします。"
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -22007,6 +22024,12 @@ msgstr "Core の残骸"
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
+msgid "Corners"
+msgstr "角"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "how a zone is drawn"
 msgid "Corners"
 msgstr "角"
 
@@ -25369,6 +25392,11 @@ msgstr "{label} をドラッグするか Arrow キーでメニュー内を移動
 msgid "Drag a box round things to select them all, Shift-click to add one, and click bare ground to let go. Middle-drag pans while this mode is on."
 msgstr "ドラッグして囲んだものをすべて選択し、Shift クリックで 1 つ追加、何もない地面をクリックで選択を解除します。このモード中は中ボタンドラッグで視点移動します。"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgid "Drag a box, or click each corner."
+msgstr "ドラッグで四角を描くか、角を順にクリックします。"
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Drag a handle in the view or set a number."
@@ -25393,6 +25421,11 @@ msgstr "翼による抵抗です。0 から 1 の範囲に制限されます。"
 #, fuzzy
 msgid "Drag from the bottom to the top to make a ramp. Drag an end or the middle of a ramp to move it."
 msgstr "下から上へドラッグするとスロープを作ります。スロープの端か中央をドラッグすると移動します。"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgid "Drag from the middle."
+msgstr "中心からドラッグします。"
 
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
@@ -31543,6 +31576,12 @@ msgstr "この条件が成立しない間、成立します。押すと元の向
 #, fuzzy
 msgid "Holds while units can pass a door. A broken door counts as open."
 msgstr "ユニットがドアを通れる間は成立します。壊れたドアは開いているとみなします。"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "in a round zone"
+msgid "Hole"
+msgstr "穴"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -48326,6 +48365,12 @@ msgstr "レーダーステルス"
 msgid "Radius"
 msgstr "半径"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "of a round zone"
+msgid "Radius"
+msgstr "半径"
+
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
 msgid "radius {radius} elmos"
@@ -54666,6 +54711,12 @@ msgstr "影、水、パーティクル、アンチエイリアス。"
 #, fuzzy
 msgid "Shape"
 msgstr "形状"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "of a zone"
+msgid "Shape"
+msgstr "形"
 
 #: src/content/pages/components/ReplayMapHeat.tsx
 #: src/lego/inventoryCategory.ts
@@ -71135,6 +71186,7 @@ msgstr "幅"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomFloorPart.tsx
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -72855,6 +72907,12 @@ msgstr "ゾーン"
 #, fuzzy
 msgid "Zone"
 msgstr "ゾーン"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Zone"
+msgstr "区域"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy

@@ -19,16 +19,29 @@ import {
   itemAt,
   MARK_STEP,
   moveItem,
+  moveZoneCorner,
   newLight,
   newMark,
   outlineOfItem,
   removeItem,
   type Shown,
   setFloorList,
+  sizeZone,
+  zoneAlong,
+  zoneFrom,
+  zoneRound,
 } from "../../floorEdits";
 import { LINE, paintFor, THIN } from "../../floorPaint";
+import { middlesOf, snapEdges, snapMove, snapPoint } from "../../floorSnap";
 import { furniture } from "../../furnish";
-import type { Hall, MapDoc, MapPoint, Room, RoomShape } from "../../mapDoc";
+import type {
+  FloorZone,
+  Hall,
+  MapDoc,
+  MapPoint,
+  Room,
+  RoomShape,
+} from "../../mapDoc";
 import type { MapSides } from "../../patchEdits";
 import { type Heights, lowestHeight } from "../../playability";
 import {
@@ -84,7 +97,7 @@ import {
   withMovedSide,
   withRoomLook,
 } from "../../roomEdits";
-import { floorsOf, type OnMap, placedZone } from "../../roomFloors";
+import { circle, floorsOf, type OnMap, placedZone } from "../../roomFloors";
 import {
   barOf,
   FLOOR,
@@ -113,12 +126,12 @@ import type { FlatFloor } from "./flatFloor";
 import { outlineKey } from "./roomGroundLayer";
 import { createRoomLayer, type RoomHandle, type RoomView } from "./roomLayer";
 import type { PieceModels } from "./roomPiecesLayer";
-import type {
-  NewRoomParts,
-  RoomMode,
-  RoomSelection,
-  RoomToolState,
-  SelectedFloor,
+import {
+  NEW_PARTS,
+  type RoomMode,
+  type RoomSelection,
+  type RoomToolState,
+  type SelectedFloor,
 } from "./roomToolContext";
 import {
   type Pointed,
@@ -128,9 +141,6 @@ import {
 } from "./useRoomEditing";
 import { useSceneLayer } from "./useSceneLayer";
 
-const NEW_PARTS: NewRoomParts = {
-  ...{ lay: "walled", hallWidth: 128, doorWidth: 96, doorState: "open" },
-};
 const NO_DRAFT: MapPoint[] = [];
 const NO_ROOMS = { shapes: [] };
 const NO_BAYS: Bay[] = [];
@@ -357,6 +367,20 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     return new Set(lie(made).flatMap((one, n) => (there.has(one) ? [] : [n])));
   };
 
+  /** The corners of the selected zone that can be dragged. Those of the plates under a marking go with
+   *  that. */
+  const zoneCorners = (
+    doc: MapDoc,
+    selected: RoomSelection | null,
+  ): readonly MapPoint[] => {
+    const own = roomShapesOf(doc).find(({ id }) => id === selected?.shape);
+    if (!isLaid(own) || selected?.item?.kind !== "zone") return [];
+    const { zones } = floorOf(own, shownOn(own.id));
+    const zone = zones.find(({ id }) => id === selected.item?.id);
+    return zone?.kind === "outline" && zone.with === undefined
+      ? (zone.corners ?? [])
+      : [];
+  };
   /** Something on the floor of a shape, and the same on its copies. */
   const itemsOn = (doc: MapDoc, shape: string, item: FloorItem) => {
     const list = `${item.kind}s` as const;
@@ -400,6 +424,91 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     };
   };
 
+  /** The edges that a zone goes to, without those of one that is in hand. */
+  const edgesFor = (without?: string) => {
+    const { rooms } = latest.current.doc;
+    return rooms
+      ? snapEdges(
+          rooms,
+          floorsOf(rooms, map, onMap),
+          new Set(without ? [without] : []),
+        )
+      : [];
+  };
+  /** The document with a new zone on the floor under its middle, or null where there is none. */
+  const withZone = (
+    zone: FloorZone | null,
+    on?: Room | Hall,
+  ): Outcome | null => {
+    const { doc } = latest.current;
+    const grid = gridFor(doc);
+    if (!zone || !grid || !doc.rooms) return null;
+    const corners = zone.corners ?? [{ x: zone.x ?? 0, z: zone.z ?? 0 }];
+    const [x, z] = [corners.map((at) => at.x), corners.map((at) => at.z)];
+    const middle = {
+      x: (Math.min(...x) + Math.max(...x)) / 2,
+      z: (Math.min(...z) + Math.max(...z)) / 2,
+    };
+    // The middle of a bent one can be beside it.
+    const own =
+      on ??
+      [middle, ...corners]
+        .map((at) => shapeAt(doc.rooms ?? NO_ROOMS, grid, at))
+        .find((one) => one && laidBy(one) === FLOOR);
+    if (!isLaid(own ?? undefined) || !own) return null;
+    const made = addItem(doc, own.id, map, shownOn(own.id), { zone });
+    if (made === doc) return null;
+    const item: FloorItem = { kind: "zone", id: zone.id };
+    return { doc: made, selected: { shape: own.id, item } };
+  };
+  /** The corners of a box or the line of a circle that a drag asks for, and the zone of it. */
+  const drawnZone = ({
+    from,
+    to,
+    free,
+  }: Extract<RoomDrag, { kind: "draw" }>): {
+    outline: MapPoint[];
+    zone: FloorZone | null;
+  } => {
+    const { next, doc } = latest.current;
+    const edges = edgesFor();
+    if (next.zoneForm === "circle") {
+      const middles =
+        doc.rooms && !free
+          ? middlesOf(doc.rooms, floorsOf(doc.rooms, map, onMap))
+          : [];
+      const away = (at: MapPoint) => Math.hypot(at.x - from.x, at.z - from.z);
+      const middle =
+        middles
+          .filter((at) => away(at) <= STEP)
+          .toSorted((a, b) => away(a) - away(b))[0] ??
+        snapPoint(from, edges, free);
+      const far = Math.hypot(to.x - middle.x, to.z - middle.z);
+      const radius = free
+        ? Math.round(far)
+        : Math.round(far / MARK_STEP) * MARK_STEP;
+      return {
+        outline: circle(middle, radius),
+        zone: zoneRound(next.zone, middle, radius),
+      };
+    }
+    const [a, b] = [from, to].map((at) => snapPoint(at, edges, free));
+    const outline = [a, { x: b.x, z: a.z }, b, { x: a.x, z: b.z }];
+    return { outline, zone: zoneFrom(next.zone, outline) };
+  };
+  /** What the view shows of a zone that is new or in hand. */
+  const viewOfZone = (
+    made: Outcome,
+    over: Partial<RoomView> = {},
+  ): RoomView => {
+    const { shape = "", item } = made.selected ?? {};
+    return {
+      ...viewOf(made, { handles: true }),
+      ...(item && { laid: flatOf(made.doc, shape, item) }),
+      ...{ dressed: latest.current.dressed, ...over },
+    };
+  };
+
   /** What the view shows of a document. */
   const viewOf = (
     { doc, selected, refused = false }: Outcome,
@@ -411,6 +520,9 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
         ...{ ...EMPTY, grid: doc.rooms ? gridFor(doc) : null },
         ...(latest.current.dressed && { painted: otherIn(doc) }),
         ...{ selected: own ?? [], copies: copies.flat(), draft, refused },
+        handles: handles
+          ? zoneCorners(doc, selected).map((at) => ({ kind: "corner", ...at }))
+          : [],
       };
     }
     const own = roomShapesOf(doc).find((one) => one.id === selected?.shape);
@@ -499,6 +611,7 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     const { doc, mode, next } = latest.current;
     if (drag.kind === "draw") {
       const { from, to } = drag;
+      if (mode === "zone") return withZone(drawnZone(drag).zone);
       if (mode === "room")
         return withNew(roomFromRect(from, to, laidAs(next.lay)));
       const start = toCorner(from);
@@ -542,10 +655,51 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
       }
       case "item": {
         const { item } = part;
-        const made = moveItem(doc, id, map, shownOn(id), item, inSteps(by));
+        const far = byFor(own, item, drag);
+        const made = moveItem(doc, id, map, shownOn(id), item, far);
         return { doc: made, selected: { shape: id, item } };
       }
+      case "zoneCorner": {
+        const { item, at } = part;
+        const place = snapPoint(to, edgesFor(item.id), drag.free);
+        const was = zoneCorners(doc, latest.current.selected)[at];
+        const which = { id: item.id, corner: at };
+        const made = moveZoneCorner(doc, id, map, shownOn(id), which, place);
+        const isStill = place.x === was?.x && place.z === was?.z;
+        return {
+          ...{ doc: made, selected: { shape: id, item } },
+          refused: made === doc && !isStill,
+        };
+      }
     }
+  };
+
+  /** How far something on a floor goes with a drag. */
+  const byFor = (
+    own: Room | Hall,
+    item: FloorItem,
+    { by, free }: Extract<RoomDrag, { kind: "part" }>,
+  ): MapPoint => {
+    const floor = floorOf(own, shownOn(own.id));
+    const zone =
+      item.kind === "zone"
+        ? floor.zones.find(({ id }) => id === item.id)
+        : undefined;
+    if (!zone || zone.with !== undefined)
+      return free ? { x: Math.round(by.x), z: Math.round(by.z) } : inSteps(by);
+    const { x = 0, z = 0, outer = 0 } = zone;
+    const corners = zone.corners ?? [
+      ...[
+        { x: x - outer, z },
+        { x: x + outer, z },
+      ],
+      ...[
+        { x, z: z - outer },
+        { x, z: z + outer },
+      ],
+    ];
+    const how = { step: MARK_STEP, isFree: free };
+    return snapMove(corners, by, edgesFor(zone.id), how);
   };
 
   const withDoorAt = (at: MapPoint | null): Outcome | null => {
@@ -579,6 +733,12 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     if (mode !== "select" && mode !== "door") return null;
     const own = roomShapesOf(doc).find((one) => one.id === selected?.shape);
     const held = mode === "select" ? selected?.item : undefined;
+    if (own && held) {
+      const all = zoneCorners(doc, selected).map((at, n) => ({ ...at, n }));
+      const corner = nearest(all, pixels.to, CORNER_PX);
+      if (corner)
+        return { kind: "zoneCorner", shape: own.id, item: held, at: corner.n };
+    }
     if (isLaid(own) && held && at && isOn) {
       const floor = floorOf(own, shownOn(own.id));
       const under = itemAt(own, floor, at);
@@ -628,10 +788,14 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
   };
 
   /** The corners that are down with the one under the pointer. */
-  const withPointer = (at: MapPoint | null): MapPoint[] => {
+  const withPointer = (at: MapPoint | null, free = false): MapPoint[] => {
     const { draft, mode, doc } = latest.current;
     const end = draft.at(-1);
     if (!at) return draft;
+    if (mode === "zone") {
+      const to = snapPoint(at, edgesFor(), free);
+      return to.x === end?.x && to.z === end.z ? draft : [...draft, to];
+    }
     if (!end) return [toCorner(at)];
     const to = nextCorner(end, at);
     if (to.x === end.x && to.z === end.z) return draft;
@@ -653,6 +817,16 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     z: Math.round(z / MARK_STEP) * MARK_STEP + 0,
   });
 
+  /** A zone along the side that a place is nearest to. */
+  const alongSide = (at: MapPoint) => {
+    const { doc, next } = latest.current;
+    const found = zoneAlong(next.zone, roomShapesOf(doc), at, next.zoneWidth);
+    const outcome = found && withZone(found.zone, found.shape);
+    if (!found || !outcome) return null;
+    const { shape, zone } = found;
+    return { outcome, key: `${shape.id} ${zone.from} ${zone.on}` };
+  };
+
   const onHover = (pointed: Pointed | null) => {
     const { mode, next, draft } = latest.current;
     const at = pointed?.at ?? null;
@@ -670,6 +844,27 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
       const key = spot ? `door ${doorKey(spot)}` : "";
       return show(key, () => (spot ? viewOf(spot) : rest()));
     }
+    if (mode === "zone") {
+      if (next.zoneForm === "side") {
+        const made = at && alongSide(at);
+        const key = made
+          ? `side ${made.key} ${next.zone} ${next.zoneWidth}`
+          : "";
+        return show(key, () => (made ? viewOfZone(made.outcome) : rest()));
+      }
+      const corners = withPointer(at, pointed?.free);
+      // A drag draws a circle, and there is nothing to show before it.
+      const isDrawn = next.zoneForm === "outline";
+      const last = corners.at(-1);
+      const key = `zone ${last?.x} ${last?.z} ${corners.length} ${draft.length}`;
+      return show(isDrawn ? key : "", () => {
+        const draft = isDrawn ? corners : NO_DRAFT;
+        const made = withZone(zoneFrom(next.zone, corners));
+        if (made && isDrawn) return viewOfZone(made, { draft, handles: [] });
+        const refused = isDrawn && corners.length > 2;
+        return { ...(rest() ?? EMPTY), draft, refused };
+      });
+    }
     const corners = withPointer(at);
     const key = `${mode} ${next.lay} ${over} ${draft.length}`;
     show(key, () => {
@@ -685,7 +880,7 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
   /** The shape in hand and its copies, whose walls go along only once it is put down. */
   const inHand = (drag: RoomDrag): ReadonlySet<string> | null => {
     if (drag.kind === "draw" || drag.copy) return null;
-    if (drag.part.kind === "item") return null;
+    if (isOnFloor(drag.part)) return null;
     const { doc, map } = latest.current;
     const { shape } = drag.part;
     const others = shapeFollowers(doc, shape, map).map(({ id }) => id);
@@ -693,22 +888,31 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
   };
   const hiddenFor = useRef<RoomDrag["kind"] | null>(null);
   const onDrag = (drag: RoomDrag | null) => {
-    const isPart =
-      drag?.kind === "part" && drag.part.kind !== "item" && !drag.copy;
+    const isPart = drag?.kind === "part" && !isOnFloor(drag.part) && !drag.copy;
     if (isPart !== (hiddenFor.current !== null)) {
       hiddenFor.current = isPart ? "part" : null;
       hidePieces(isPart ? inHand(drag) : null);
     }
     if (!drag) return show("", rest);
-    if (drag.kind === "part" && drag.part.kind === "item") {
-      const { shape, item } = drag.part;
-      const { x, z } = inSteps(drag.by);
-      return show(`item ${x} ${z}`, () => {
-        const made = after(drag);
-        if (!made) return rest();
-        const laid = flatOf(made.doc, shape, item);
-        return { ...viewOf(made), laid, dressed: latest.current.dressed };
-      });
+    const isZone = drag.kind === "draw" && latest.current.mode === "zone";
+    if (isZone || (drag.kind === "part" && isOnFloor(drag.part))) {
+      const { x, z } = drag.kind === "draw" ? drag.to : drag.by;
+      return show(
+        `floor ${Math.round(x)} ${Math.round(z)} ${drag.free}`,
+        () => {
+          const made = after(drag);
+          if (made)
+            return viewOfZone(
+              made,
+              drag.kind === "draw" ? { handles: [] } : {},
+            );
+          if (drag.kind !== "draw") return rest();
+          // It is on no floor.
+          const { outline } = drawnZone(drag);
+          const draft = [...outline, outline[0]];
+          return { ...(rest() ?? EMPTY), draft, refused: true, handles: [] };
+        },
+      );
     }
     const key =
       drag.kind === "draw"
@@ -723,18 +927,30 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     });
   };
 
+  /** Puts a new zone down. */
+  const commitZone = (made: Outcome | null) => {
+    if (!made?.selected?.item) return;
+    const { shape, item } = made.selected;
+    setDraft(NO_DRAFT);
+    commit(made);
+    setFresh({ pictures: opts.groundPictures, shape, item });
+  };
   const finishWith = (corners: readonly MapPoint[]) => {
+    const { mode, next } = latest.current;
+    if (mode === "zone")
+      return commitZone(withZone(zoneFrom(next.zone, corners)));
     const made = withNew(fromCorners(corners));
     if (!made) return;
     setDraft(NO_DRAFT);
     commit(made);
   };
 
-  const onClick = ({ at, isOn, pixels }: Pointed, part: RoomPart | null) => {
+  const onClick = (pointed: Pointed, part: RoomPart | null) => {
+    const { at, isOn, pixels } = pointed;
     const { mode, draft, doc, selected } = latest.current;
     shown.current = "";
     if (mode === "walls") {
-      const under = bayUnder({ at, isOn, pixels });
+      const under = bayUnder(pointed);
       return setBayAt(under?.side ?? null);
     }
     if (mode === "door") {
@@ -744,14 +960,19 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     }
     if (mode !== "select") {
       if (!at) return;
+      const { zoneForm } = latest.current.next;
+      if (mode === "zone" && zoneForm !== "outline") {
+        if (zoneForm === "side") commitZone(alongSide(at)?.outcome ?? null);
+        return;
+      }
       const [first, end] = [draft[0], draft.at(-1)];
       const isOver = (one: MapPoint | undefined) =>
         one !== undefined && pixels.to(one) <= CORNER_PX;
-      if (isOver(end) || (mode === "room" && isOver(first))) {
+      if (isOver(end) || (mode !== "hall" && isOver(first))) {
         finishWith(draft);
         return;
       }
-      setDraft(withPointer(at));
+      setDraft(withPointer(at, pointed.free));
       return;
     }
     if (part?.kind === "side" && at) {
@@ -816,7 +1037,11 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
 
   useRoomEditing({
     ...{ handle, active, worldWidth, worldHeight, groundAt },
-    draws: (mode === "room" || mode === "hall") && draft.length === 0,
+    draws:
+      draft.length === 0 &&
+      (mode === "room" ||
+        mode === "hall" ||
+        (mode === "zone" && next.zoneForm !== "side")),
     placing: mode !== "select" && mode !== "walls",
     drafting: draft.length > 0,
     hasSelection: selected !== null || bay !== null,
@@ -831,15 +1056,15 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
         select({ shape: part.shape, corner: part.corner });
       else if (part.kind === "door")
         select({ shape: part.shape, door: part.door });
-      else if (part.kind === "item")
-        select({ shape: part.shape, item: part.item });
+      else if (isOnFloor(part)) select({ shape: part.shape, item: part.item });
       else select({ shape: part.shape });
     },
     onDrag,
     onDrop: (drag) => {
       const made = after(drag);
       if (!made) return;
-      if (drag.kind === "part" && drag.part.kind === "item")
+      if (drag.kind === "draw" && mode === "zone") commitZone(made);
+      else if (drag.kind === "part" && isOnFloor(drag.part))
         changeItem(made.doc);
       else commit(made);
     },
@@ -939,11 +1164,18 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     hasLamps: lamps?.has(place) ?? false,
     hasBorder: isRoom(own) && !ownFloor.marks.some(({ is }) => is === "border"),
   };
-  const canFinish = draft.length > 1 && fromCorners(draft) !== null;
+  const canFinish =
+    draft.length > 1 &&
+    (mode === "zone"
+      ? withZone(zoneFrom(next.zone, draft)) !== null
+      : fromCorners(draft) !== null);
 
   return {
     ...{ mode, setMode, next, selected, remove },
-    setNext: (by) => setNext((all) => ({ ...all, ...by })),
+    setNext: (by) => {
+      setNext((all) => ({ ...all, ...by }));
+      if (by.zoneForm) setDraft(NO_DRAFT);
+    },
     draftCorners: draft.length,
     finish: canFinish ? () => finishWith(draft) : null,
     dropDraft: () => setDraft(NO_DRAFT),
@@ -962,6 +1194,11 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
       if (selected?.item?.kind !== "zone") return;
       const { shape, item } = selected;
       changeItem(changeZone(doc, shape, map, shownOn(shape), item.id, is));
+    },
+    sizeZone: (size) => {
+      if (selected?.item?.kind !== "zone") return;
+      const { shape, item } = selected;
+      changeItem(sizeZone(doc, shape, map, shownOn(shape), item.id, size));
     },
     editLight: (by) => {
       if (selected?.item?.kind !== "light") return;
@@ -1065,6 +1302,12 @@ const EMPTY: RoomView = {
   ...{ grid: null, selected: [], copies: [], handles: [] },
   ...{ door: null, draft: [], refused: false, size: null },
 };
+
+/** Whether a part lies on a floor, so that the walls stay where they are. */
+const isOnFloor = (
+  part: RoomPart,
+): part is Extract<RoomPart, { item: FloorItem }> =>
+  part.kind === "item" || part.kind === "zoneCorner";
 
 const isLaid = (shape: RoomShape | undefined): shape is Room | Hall =>
   shape !== undefined && (isRoom(shape) || isHall(shape));

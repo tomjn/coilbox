@@ -537,6 +537,7 @@ The 3D view shows the rooms while the Rooms or the Metal tool or the Features la
 3. Select Hall and drag from one room to the other. A hall that stops in the wall of a room goes on to its floor. If one line does not reach the floor under the pointer, the hall bends. You can also click each of its points, and press Enter or click the last one again.
 4. Select Door and point at a hall or a wall. The door shows where a click would put it.
 5. Select Walls and click a piece of a wall to put another one there.
+6. Select Zone to draw a part of a floor in another material. See [The floor of a room](#the-floor-of-a-room).
 
 Under Room and Hall, choose what the next shape is:
 
@@ -596,6 +597,14 @@ A row is only there where the room has something to turn off. Below them is a li
 - Delete removes it. Close, or Escape, goes back to the room.
 
 Parking bays take the plates under them along, and a lane takes its plate and its arrows.
+
+Zone, at the top of the panel, draws a new zone. Choose its Kind and then its Shape:
+
+- Corners: drag a box, or click each corner and press Enter or click the first one again. A side can go in any direction.
+- Circle: drag from the middle. It starts at the middle of the room or of another zone if that is within 32 elmos.
+- Along a side: click a side of a room or a hall. The zone has the Width you chose and goes along when you move that side.
+
+A corner goes to a wall, to another zone or to a corner of one that is within 16 elmos, and otherwise to a grid of 32. Hold Shift to put it anywhere. The same holds when you drag a zone, or a corner of a selected one. A zone belongs to the room or hall under its middle. Where there is no floor the line is red, and nothing is drawn. A round zone has a Radius and a Hole, which makes a ring of it.
 
 Add to the floor puts a marking or a light at a free place near the middle of the room. A light has a colour and a size, and is there beside those of the lamps.
 
@@ -661,6 +670,7 @@ The rooms are the `rooms` field of `coilbox-map.json`. What they come to is work
 - `void_ground.rs` writes `voidGround` and takes `water.planeColor` out. `coilbox-void-ground.json` beside the map says what was changed, so that an author's own line stays.
 - `mc_room_ground` draws the colour, light, shine and relief of the rooms for the 3D view from the rule that Compile draws with, at 4 elmos to a pixel and at most 2,048 pixels to a side. It writes nothing.
 - `src/mapconv/minimapRender.ts` draws the rooms on the minimap with a layer of its own from `createRoomPiecesLayer`, so what that layer draws for the view is on the minimap too. It lifts the layer over all land, so that no hill beside a room covers its walls. The ground does not reflect the sun there, because that hangs on where the camera is.
+- `src/mapconv/floorSnap.ts` works out where the corners of a zone go, and the middles that a medallion goes to.
 - `src/mapconv/floorEdits.ts` has the changes to a floor. A zone or a marking whose `with` is the id of a marking moves, turns and goes with that one. A copy in the same group as its original has the same number in its signs, or a change to one would change the sign of the other. `flatFloor.ts` draws what the pictures of the ground do not have yet.
 - A shape can also hold what an author chose for its floor: `floor`, `zones`, `marks`, `lights` and `lamps`, which is `false` where the lamps light nothing. `lights` are there beside those of the lamps. Their places are those of the map, so `mapShape` moves and mirrors them with the shape. Without a list coilbox picks, and an empty list is for none.
 
@@ -855,6 +865,8 @@ The parts of a ship go beside its hull, and each has its own place:
 | Observatory dome | On solid that is at least 256 elmos wide | Any |
 
 Each style has a set piece for the middle of a large room. Units walk between its parts, and what blocks turns with it in steps of 45 degrees.
+
+A medallion, a ring platform, a hatch or a landing pad that you place or drag goes to the middle of a room or a zone if that is within 32 elmos. Hold Shift while you drag to leave it beside the middle.
 
 | Set piece | Style | Room it takes |
 |---|---|---|

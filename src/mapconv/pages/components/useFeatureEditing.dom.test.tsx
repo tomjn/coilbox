@@ -412,10 +412,10 @@ describe("the keyboard", () => {
     key("ArrowLeft");
     key("ArrowUp");
     expect(calls.onMove.mock.calls).toEqual([
-      [{ x: 8, z: 0 }, [0, 2]],
-      [{ x: 0, z: 8 }, [0, 2]],
-      [{ x: -8, z: 0 }, [0, 2]],
-      [{ x: 0, z: -8 }, [0, 2]],
+      [{ x: 8, z: 0 }, [0, 2], true],
+      [{ x: 0, z: 8 }, [0, 2], true],
+      [{ x: -8, z: 0 }, [0, 2], true],
+      [{ x: 0, z: -8 }, [0, 2], true],
     ]);
   });
 
