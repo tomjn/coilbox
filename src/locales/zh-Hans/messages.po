@@ -35399,6 +35399,11 @@ msgstr "正在加载单位…"
 msgid "loading versions…"
 msgstr "正在加载版本…"
 
+#: src/mapconv/pages/components/MapPreview3D.tsx
+#, fuzzy
+msgid "Loading walls…"
+msgstr "正在加载墙壁…"
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Loading your campaign…"

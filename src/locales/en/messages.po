@@ -28737,6 +28737,10 @@ msgstr "Loading units…"
 msgid "loading versions…"
 msgstr "loading versions…"
 
+#: src/mapconv/pages/components/MapPreview3D.tsx
+msgid "Loading walls…"
+msgstr "Loading walls…"
+
 #: src/conquest/pages/GalaxyPage.tsx
 msgid "Loading your campaign…"
 msgstr "Loading your campaign…"

@@ -17,7 +17,9 @@ import {
 import type { MapPoint, RoomDoor, RoomShape } from "./mapDoc";
 import { randomRooms } from "./randomRooms";
 import {
+  barOf,
   type Chain,
+  type DoorPlace,
   DROP,
   END,
   edgeKind,
@@ -51,6 +53,16 @@ const squares = ({ x, z }: MapPoint) => `${x / SQUARE},${z / SQUARE}`;
 /** Where each run starts and ends, in squares. */
 const placesOf = ({ runs }: Chain) =>
   runs.map(({ from, to }) => `${squares(from)} ${squares(to)}`);
+
+it("shows a door with a bar on the floor, not on the walls beside it", () => {
+  const door = { from: { x: 0, z: 0 }, to: { x: 0, z: 128 } };
+  const of = (clear: number) => barOf({ ...door, clear } as DoorPlace);
+  expect(of(96)).toEqual([
+    { x: 0, z: 16 },
+    { x: 0, z: 112 },
+  ]);
+  expect(of(128).map(({ z }) => z)).toEqual([4, 124]);
+});
 
 describe("the layouts of the mockup", () => {
   // Its names in the order void, mass, floor, rock.

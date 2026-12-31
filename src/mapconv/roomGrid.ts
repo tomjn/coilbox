@@ -90,6 +90,8 @@ export interface RoomGrid {
   roofed: Uint8Array;
   /** The shape that laid each quarter, by its place in the list, or -1. */
   shape: Int16Array;
+  /** 1 for the dark floor of a hall. One that is drawn on into a room leaves the floor there. */
+  dark: Uint8Array;
   /** The doors that have a place, from the bottom shape to the top one. */
   doors: DoorPlace[];
   /** The ids of doors that have none. */
@@ -481,6 +483,20 @@ function doorPlace(
   };
 }
 
+/** How far the bar of a door stays from the walls beside it, so that it lies on the floor. */
+const BAR_GAP = 4;
+
+/** The ends of the bar that shows a door, in the middle of its opening. */
+export function barOf({ from, to, clear }: DoorPlace): [MapPoint, MapPoint] {
+  const long = Math.hypot(to.x - from.x, to.z - from.z);
+  const share = Math.min(clear, long - 2 * BAR_GAP) / long / 2;
+  const at = (n: number) => ({
+    x: from.x + (to.x - from.x) * n,
+    z: from.z + (to.z - from.z) * n,
+  });
+  return [at(0.5 - share), at(0.5 + share)];
+}
+
 /** What the rooms lay on a map of a size in elmos. */
 export function roomGrid(
   { shapes }: Pick<Rooms, "shapes">,
@@ -492,6 +508,7 @@ export function roomGrid(
   };
   const state = new Uint8Array(size.across * size.down * 4);
   const shape = new Int16Array(state.length).fill(-1);
+  const dark = new Uint8Array(state.length);
   for (const [n, one] of shapes.entries()) {
     const is = laidBy(one);
     if (is === undefined) continue;
@@ -512,12 +529,13 @@ export function roomGrid(
         shape[at] = n;
       });
     eachIn(mask, size, (at) => {
+      dark[at] = isHall(one) && (state[at] !== FLOOR || dark[at]) ? 1 : 0;
       state[at] = is;
       shape[at] = n;
     });
   }
   const grid: RoomGrid = {
-    ...{ ...size, state, shape, roofed: new Uint8Array(state.length) },
+    ...{ ...size, state, shape, dark, roofed: new Uint8Array(state.length) },
     ...{ doors: [], lostDoors: [] },
   };
   grid.roofed = roofedBy(grid, shapes);

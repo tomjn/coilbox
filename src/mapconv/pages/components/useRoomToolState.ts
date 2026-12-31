@@ -60,7 +60,7 @@ import {
   withMovedSide,
   withRoomLook,
 } from "../../roomEdits";
-import { FLOOR, type RoomGrid, SOLID, stateAt } from "../../roomGrid";
+import { barOf, FLOOR, type RoomGrid, SOLID, stateAt } from "../../roomGrid";
 import { piecesOf } from "../../roomGround";
 import type { BaySide } from "../../roomPieces";
 import {
@@ -411,7 +411,7 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     }
     const door = nearest(
       grid.doors,
-      ({ from, to }) => pixels.toLine(from, to),
+      (one) => pixels.toLine(...barOf(one)),
       LINE_PX,
     );
     if (door) return { kind: "door", shape: door.shape, door: door.id };

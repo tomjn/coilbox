@@ -545,7 +545,7 @@ The list of problems warns about these, and stops nothing:
 
 The engine has room for 32,000 features on a map, and every piece counts. If the rooms and the other features come to more, Compile stops until you make some rooms smaller or take features away. The rules of [Automatic features](#automatic-features) stay 48 elmos away from rooms.
 
-The rooms are the `rooms` field of `coilbox-map.json`. What they come to is worked out again after each change, in `src/mapconv/roomGrid.ts`. The gaps between walls are filled in `src/mapconv/solidGaps.ts`.
+The rooms are the `rooms` field of `coilbox-map.json`. What they come to is worked out again after each change, in `src/mapconv/roomGrid.ts`. The gaps between walls are filled in `src/mapconv/solidGaps.ts`. Halls have a dark floor. Where a hall is drawn on into a room, the floor of the room stays.
 
 `src/mapconv/roomPieces.ts` works out which pieces stand on the edges of the rooms: bays, corners, posts, doors and roof parts. It reads the same grid as the ground, so a wall piece is where the wall of the ground is.
 

@@ -166,6 +166,8 @@ export interface CompileFeatures {
   gameNames: string[];
   /** The game's types are still being read. */
   typesLoading: boolean;
+  /** The models of the indoor pieces are being read, so that they are not on the view yet. */
+  piecesLoading?: boolean;
   /** Reads the types of the chosen game and of the map, by name in small letters, whether or
    *  not the view wants them. Those that cannot be read are left out. */
   readTypes: () => Promise<ReadonlyMap<string, Footprint>>;
@@ -418,6 +420,7 @@ export function useCompileFeatures({
   const [ownRead, setOwnRead] = useState<{
     folder: string;
     key: string;
+    pieces: boolean;
     custom: CustomFeatures;
   } | null>(null);
   const pointsWanted = pointFeatures.length > 0;
@@ -428,11 +431,13 @@ export function useCompileFeatures({
     let live = true;
     readCustomFeatures(folder, wantsPieces)
       .then((custom) => {
-        if (live) setOwnRead({ folder, key: ownKey, custom });
+        if (live)
+          setOwnRead({ folder, key: ownKey, pieces: wantsPieces, custom });
       })
       .catch((e: unknown) => {
         const custom = { ...NO_CUSTOM, errors: [errorText(e)] };
-        if (live) setOwnRead({ folder, key: ownKey, custom });
+        if (live)
+          setOwnRead({ folder, key: ownKey, pieces: wantsPieces, custom });
       });
     return () => {
       live = false;
@@ -454,10 +459,13 @@ export function useCompileFeatures({
     [custom],
   );
   const fromDoc = useMemo(() => docFeatureSpots(docFeatures), [docFeatures]);
-  const inFiles = useMemo(
-    () => featuresFromSpots(current?.spots ?? NO_FEATURES),
-    [current],
-  );
+  // The list that coilbox wrote has the pieces of the rooms as they were at the last compile, and
+  // the page has them as they are now.
+  const inFolder = useMemo(() => {
+    const spots = current?.spots ?? NO_FEATURES;
+    return hasRooms ? spots.filter(({ type }) => !pieceOfFeature(type)) : spots;
+  }, [current, hasRooms]);
+  const inFiles = useMemo(() => featuresFromSpots(inFolder), [inFolder]);
   const inFeaturesFile = useMemo(
     () => featuresFromSpots(current?.inFile ?? NO_FEATURES),
     [current],
@@ -466,10 +474,7 @@ export function useCompileFeatures({
   // The document's features replace the files' once it has any: they are the
   // ones compile writes, and keeping both would draw a taken feature twice and
   // leave one behind when it is moved.
-  const placed = useMemo(
-    () => (ownsFeatures ? fromDoc : (current?.spots ?? NO_FEATURES)),
-    [current, fromDoc, ownsFeatures],
-  );
+  const placed = ownsFeatures ? fromDoc : inFolder;
   const wanted = on && placed.length > 0;
   const needGame = wanted || picking || pointsWanted;
   const fromPoints = useMemo(
@@ -557,6 +562,10 @@ export function useCompileFeatures({
     types: offered,
     custom: custom.features,
     pieceModels,
+    piecesLoading:
+      ownWanted &&
+      wantsPieces &&
+      (ownRead?.folder !== folder || !ownRead.pieces),
     customErrors: custom.errors,
     gameNames,
     typesLoading: scanning || defs.loading,

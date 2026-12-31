@@ -7,7 +7,6 @@ import type { MapPoint, Rooms } from "./mapDoc";
 import { gridOf } from "./roomDraw";
 import { FLOOR, LAND, laidBy } from "./roomGrid";
 import { type RoomPieces, roomPieces } from "./roomPieces";
-import { isHall } from "./roomShapes";
 import { type PlacedWalls, placedWalls } from "./roomWalls";
 
 /** What a floor is laid with, as `room_ground.rs` has it. That also has a second metal, 2, and
@@ -83,14 +82,13 @@ export function placedRooms(
 ): PlacedRooms | undefined {
   if (!rooms || !hasLaidRooms(rooms)) return undefined;
   const grid = gridOf(rooms, size);
-  const { across, down, state, shape } = grid;
+  const { across, down, state, dark } = grid;
   if (state.every((one) => one === LAND)) return undefined;
-  const isDark = rooms.shapes.map(isHall);
   const pieces = piecesOf(rooms, size);
   return {
     ...{ folder, across, down, state: Array.from(state) },
     floors: Array.from(state, (one, n) =>
-      one === FLOOR && isDark[shape[n]] ? DARK : LIGHT,
+      one === FLOOR && dark[n] ? DARK : LIGHT,
     ),
     ...{ height: rooms.height, drop: DROP_BOTTOM, style: styleOf(rooms) },
     ...(rooms.seed !== undefined && { seed: seedOf(rooms.seed) }),
