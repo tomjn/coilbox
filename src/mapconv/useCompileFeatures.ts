@@ -13,6 +13,7 @@ import { useSetting } from "@picoframe/frame";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { GameItem, UnitModelResult } from "@/content/bindings";
 import { primeScan, useUnitsyncScan } from "@/content/config";
+import { pieceOfFeature } from "@/lego/indoorPieces";
 import { withoutGeneratedGames } from "@/lib/generatedGames";
 import { errorText } from "@/lib/helpers";
 import type { FeatureModelSource } from "@/lib/mapFeatures/featurePictures";
@@ -38,6 +39,7 @@ import {
 } from "./bindings";
 import { withGeoVent } from "./featureEdits";
 import { readCustomFeatures } from "./featureModels";
+import { splitPieces, withoutBlocks } from "./indoorFeatures";
 import type { MapFeature } from "./mapDoc";
 import { normalRot } from "./symmetry";
 import type { Footprint } from "./turnedFeatures";
@@ -151,8 +153,8 @@ export interface CompileFeatures {
   pointSet: MapFeatureSet | null;
   /** The placed types the chosen game has no model for, bar vents. */
   unmodelled: string[];
-  /** The types the Features tool offers: the map's own, the chosen game's, and
-   *  the vent. */
+  /** The types the Features tool offers: the map's own, the chosen game's, the
+   *  vent, and on a map with rooms the pieces of indoor maps. */
   types: PickerFeature[];
   /** The map's own definitions, from its `features/` folder. */
   custom: CustomFeature[];
@@ -330,6 +332,7 @@ export function useCompileFeatures({
   picking = false,
   filesVersion = 0,
   pointFeatures = NO_POINTS,
+  hasRooms = false,
 }: {
   /** The project's folder, where its `mapconfig` is. */
   folder: string | undefined;
@@ -351,6 +354,8 @@ export function useCompileFeatures({
   /** What stands on the overlays' points (issue #7241), empty while they are
    *  not shown. They are drawn, and are no part of what the project places. */
   pointFeatures?: readonly MapFeature[];
+  /** The map has rooms, so the pieces of indoor maps are offered. */
+  hasRooms?: boolean;
 }): CompileFeatures {
   const key = [folder, featuresFile, String(refresh)].join("\u0000");
   const [read, setRead] = useState<{
@@ -371,8 +376,13 @@ export function useCompileFeatures({
         const isAuthors =
           inFile.length < r.features.length && (await hasOwnPlacer(folder));
         if (!live) return;
-        const { features: spots, errors } = r;
-        setRead({ key, spots, inFile, isAuthors, errors });
+        setRead({
+          key,
+          spots: withoutBlocks(r.features),
+          inFile: withoutBlocks(inFile),
+          isAuthors,
+          errors: r.errors,
+        });
       })
       .catch((e: unknown) => {
         if (!live) return;
@@ -388,7 +398,18 @@ export function useCompileFeatures({
 
   const current = folder && read?.key === key ? read : null;
 
-  const ownKey = [folder, String(refresh), filesVersion].join("\u0000");
+  // A piece stays on the map when its rooms go.
+  const wantsPieces = useMemo(
+    () =>
+      hasRooms ||
+      [...docFeatures, ...pointFeatures].some(({ name }) =>
+        pieceOfFeature(name),
+      ),
+    [hasRooms, docFeatures, pointFeatures],
+  );
+  const ownKey = [...[folder, String(refresh), filesVersion, wantsPieces]].join(
+    "\u0000",
+  );
   const [ownRead, setOwnRead] = useState<{
     folder: string;
     key: string;
@@ -399,7 +420,7 @@ export function useCompileFeatures({
   useEffect(() => {
     if (!folder || !ownWanted) return;
     let live = true;
-    readCustomFeatures(folder)
+    readCustomFeatures(folder, wantsPieces)
       .then((custom) => {
         if (live) setOwnRead({ folder, key: ownKey, custom });
       })
@@ -410,7 +431,7 @@ export function useCompileFeatures({
     return () => {
       live = false;
     };
-  }, [folder, ownWanted, ownKey]);
+  }, [folder, ownWanted, wantsPieces, ownKey]);
   // The last read of this folder stands while it is read again, so writing a
   // file does not blink the features out of the view.
   const custom =
@@ -446,7 +467,7 @@ export function useCompileFeatures({
     const [ofGame, ofMap] = await Promise.all([
       readGameTypes().catch(() => []),
       folder
-        ? mcReadCustomFeatures({ folder }).then(
+        ? mcReadCustomFeatures({ folder, pieces: wantsPieces }).then(
             (r) => r.features,
             () => [],
           )
@@ -455,7 +476,7 @@ export function useCompileFeatures({
     return new Map<string, Footprint>(
       [...ofGame, ...ofMap].map((type) => [type.name.toLowerCase(), type]),
     );
-  }, [readGameTypes, folder]);
+  }, [readGameTypes, folder, wantsPieces]);
   const defs = useGameFeatures(
     gameName,
     undefined,
@@ -482,11 +503,13 @@ export function useCompileFeatures({
   // A map's own definition takes the place of a game's of the same name.
   const offered = useMemo(() => {
     const names = new Set(own.map((t) => t.name));
+    const { pieces, rest } = splitPieces(own);
     return [
-      ...own,
+      ...(hasRooms ? pieces : []),
+      ...rest,
       ...withGeoVent(defs.features).filter((t) => !names.has(t.name)),
     ];
-  }, [defs.features, own]);
+  }, [defs.features, own, hasRooms]);
   const gameNames = useMemo(
     () => defs.features.map((t) => t.name),
     [defs.features],

@@ -30,6 +30,8 @@ const m = vi.hoisted(() => ({
     gameArchive: "game.sdd" as string | undefined,
   },
   asked: [] as string[],
+  /** Whether the pieces of indoor maps were asked for. */
+  pieces: undefined as boolean | undefined,
   games: [{ name: "Alpha" }, { name: "Beta" }] as { name: string }[],
   custom: { features: [], models: {}, errors: [] } as {
     features: { name: string; object?: string }[];
@@ -52,7 +54,10 @@ vi.mock("./bindings", () => ({
   mcResizeLeft: m.left,
 }));
 vi.mock("./featureModels", () => ({
-  readCustomFeatures: async () => m.custom,
+  readCustomFeatures: async (_folder: string, pieces: boolean) => {
+    m.pieces = pieces;
+    return m.custom;
+  },
 }));
 vi.mock("@/play/config", () => ({
   usePreferredTarget: () => ({
@@ -107,6 +112,7 @@ function run(
   on: boolean,
   docFeatures: { name: string; x: number; z: number; rot: number }[] = [],
   picking = false,
+  hasRooms = false,
 ) {
   return renderHook(
     (props: { on: boolean }) =>
@@ -117,6 +123,7 @@ function run(
         refresh: 0,
         on: props.on,
         picking,
+        hasRooms,
       }),
     { initialProps: { on } },
   );
@@ -171,6 +178,36 @@ describe("readTypes", () => {
   const game = (name: string) => ({
     name,
     primaryArchive: { name: `${name}.sdz` },
+  });
+
+  it("offers the pieces of indoor maps only on a map with rooms", async () => {
+    m.read.mockResolvedValue({ features: [], errors: [] });
+    m.custom = {
+      features: [
+        { name: "cbi_console", object: "cbi_console.s3o" },
+        { name: "cbi_block_1x1" },
+      ],
+      models: {},
+      errors: [],
+    };
+    const rooms = run(false, [], true, true);
+    await waitFor(() =>
+      expect(rooms.result.current.types).toContainEqual(
+        expect.objectContaining({ name: "cbi_console", piece: "Console" }),
+      ),
+    );
+    expect(m.pieces).toBe(true);
+    const names = rooms.result.current.types.map((one) => one.name);
+    expect(names).not.toContain("cbi_block_1x1");
+
+    // One that is still there without its rooms is drawn, and not offered.
+    const placed = [{ name: "cbi_console", x: 0, z: 0, rot: 0 }];
+    const none = run(false, placed, true);
+    await waitFor(() => expect(none.result.current.custom).toHaveLength(2));
+    expect(m.pieces).toBe(true);
+    expect(none.result.current.types.some((one) => one.piece)).toBe(false);
+    run(false, [], true);
+    await waitFor(() => expect(m.pieces).toBe(false));
   });
 
   it("reads the chosen game and the map with the layer off, the map's own first", async () => {

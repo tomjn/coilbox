@@ -142,7 +142,14 @@ pub(crate) fn quoted(text: &str) -> String {
     out
 }
 
-/// The text of `set.lua`. Positions are whole elmos, as in a features file.
+/// A place in elmos with two decimals. Whole elmos would leave a gap between two wall bays at 45
+/// degrees, which are 90.51 long.
+fn place(at: f64) -> f64 {
+    // Adding 0 turns -0 into 0.
+    (at * 100.0).round() / 100.0 + 0.0
+}
+
+/// The text of `set.lua`.
 fn set_lua(features: &[Authored]) -> String {
     let rows: String = features
         .iter()
@@ -150,9 +157,8 @@ fn set_lua(features: &[Authored]) -> String {
             format!(
                 "\t\t{{ name = {}, x = {}, z = {}, rot = {} }},\n",
                 quoted(&f.name),
-                // Adding 0 turns -0 into 0.
-                f.x.round() + 0.0,
-                f.z.round() + 0.0,
+                place(f.x),
+                place(f.z),
                 heading(f.rot)
             )
         })
@@ -342,7 +348,7 @@ mod tests {
         let step = std::f64::consts::PI / 32768.0;
         for (got, want) in read.features.iter().zip(&placed) {
             assert_eq!(got.kind, want.name.to_lowercase());
-            assert_eq!((got.x, got.z), (want.x.round(), want.z.round()));
+            assert_eq!((got.x, got.z), (want.x, want.z));
             let apart = (got.rotation - want.rot.to_radians()).rem_euclid(std::f64::consts::TAU);
             assert!(
                 apart.min(std::f64::consts::TAU - apart) <= step,
@@ -357,9 +363,12 @@ mod tests {
     #[test]
     fn the_list_is_written_as_the_ticket_shows_it() {
         assert_eq!(
-            set_lua(&[authored("agorm_rock5", 5809.2, -0.2, 90.0)]),
+            set_lua(&[
+                authored("agorm_rock5", 5809.2, -0.001, 90.0),
+                authored("wall", 90.5096, 64.0, 0.0),
+            ]),
             format!(
-                "{MARKER}\nreturn {{\n\tunitlist = {{}},\n\tbuildinglist = {{}},\n\tobjectlist = {{\n\t\t{{ name = \"agorm_rock5\", x = 5809, z = 0, rot = 16384 }},\n\t}},\n}}\n"
+                "{MARKER}\nreturn {{\n\tunitlist = {{}},\n\tbuildinglist = {{}},\n\tobjectlist = {{\n\t\t{{ name = \"agorm_rock5\", x = 5809.2, z = 0, rot = 16384 }},\n\t\t{{ name = \"wall\", x = 90.51, z = 64, rot = 0 }},\n\t}},\n}}\n"
             )
         );
         assert_eq!(quoted("a\"b\\c\nd"), "\"a\\\"b\\\\c\\010d\"");

@@ -29,6 +29,7 @@ import type {
 import {
   type BuiltModel,
   buildModel,
+  MIRRORS,
   prepareTextureAtlas,
 } from "@/content/unitModel";
 import type { MapScene3D } from "@/lib/mapScene";
@@ -233,6 +234,7 @@ export function createFeaturesLayer(
 
   /** Built models and markers of the current pass, disposed with it. */
   let built: BuiltModel[] = [];
+  let stopMirrors: (() => void) | undefined;
   let own: {
     geometry: THREE.BufferGeometry;
     material: THREE.Material;
@@ -283,6 +285,8 @@ export function createFeaturesLayer(
     }
     root.clear();
     copies = [];
+    stopMirrors?.();
+    stopMirrors = undefined;
     for (const one of built) one.dispose();
     built = [];
     for (const one of own) {
@@ -388,6 +392,16 @@ export function createFeaturesLayer(
       instance(model.object, matricesOf(features), ownersOf(features));
       modelled += features.length;
     }
+    const mirrors = new Set<THREE.MeshStandardMaterial>();
+    for (const { mesh } of copies) {
+      const { material } = mesh;
+      if (
+        material instanceof THREE.MeshStandardMaterial &&
+        material.userData[MIRRORS]
+      )
+        mirrors.add(material);
+    }
+    stopMirrors = handle.reflections?.add([...mirrors]);
     if (groups.markers.length > 0) {
       const size = FEATURE_MARKER_ELMOS;
       const geometry = new THREE.BoxGeometry(size, size, size);

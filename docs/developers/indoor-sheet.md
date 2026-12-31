@@ -28,7 +28,7 @@ The sheet is 1,024 elmos a side.
 |---|---|---|
 | `indoor-military.png` | 4,096 | Colour. Its alpha is the team colour: 255 in the panel `team` and the band of `strip-team`, 0 everywhere else |
 | `indoor-normal.png` | 2,048 | The normal map, the same for every style. Green is up |
-| `indoor-military-tex2.png` | 2,048 | Glow in red, metal in green, roughness in blue. 0 is a mirror and 255 is dull. Its alpha is 255 |
+| `indoor-military-tex2.png` | 2,048 | Glow in red, metal in green, roughness in blue. 0 is a mirror and 255 is dull. Its alpha is 255. The glow is a fifth of what the panels say, at most 51, so that lamps keep their colour in Splinter Faction: see `GLOW_IN_GAMES` in `sheet.ts` |
 | `indoor-military-tex2-mips.png` | 1,536 x 1,024 | The smaller copies of the second texture, in one picture |
 
 The other styles have the same pictures under their own names, but for the normal map, which there is only one of.

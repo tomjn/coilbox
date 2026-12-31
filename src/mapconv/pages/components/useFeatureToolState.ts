@@ -19,6 +19,7 @@ import {
   turnFeatures,
   withCopies,
 } from "../../featureEdits";
+import { moveOf, placeOf } from "../../indoorFeatures";
 import {
   type MapDoc,
   type MapFeature,
@@ -165,7 +166,7 @@ export function useFeatureToolState({
       features,
       {
         name: chosen,
-        at,
+        at: placeOf(chosen, at, rot),
         rot,
         marks: isVent(chosen) ? marksOf(doc, newMark) : undefined,
       },
@@ -223,7 +224,10 @@ export function useFeatureToolState({
       const vents = made && isVent(chosen) ? made : NO_VENTS;
       setHeldVents((was) => (was.length > 0 && vents.length > 0 ? was : vents));
     },
-    onMove: (by, indices) => edit(moveFeatures(features, indices, by, rule)),
+    onMove: (by, indices) => {
+      const moved = indices.map((i) => features[i]);
+      edit(moveFeatures(features, indices, moveOf(moved, by), rule));
+    },
     onDelete: () => edit(deleteFeatures(features, selected, rule)),
     onTurn: (degrees) => {
       if (inHand) setAngle((a) => normalRot(a + degrees));
@@ -242,7 +246,13 @@ export function useFeatureToolState({
       select([]);
       return true;
     },
-    onPreview: (by) =>
+    onPreview: (dragged) => {
+      const by =
+        dragged &&
+        moveOf(
+          selected.map((i) => features[i]),
+          dragged,
+        );
       layer.preview(
         by && {
           features: rings.features.map(({ x, z }) => ({
@@ -251,7 +261,8 @@ export function useFeatureToolState({
           })),
           copies: movedCopies(copies, by, rule),
         },
-      ),
+      );
+    },
   });
 
   const dropStroke = useScatterBrush({

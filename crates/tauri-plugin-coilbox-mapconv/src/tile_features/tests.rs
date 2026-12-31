@@ -6,6 +6,7 @@ use serde_json::json;
 
 use super::*;
 use crate::custom_features;
+use crate::indoor_pieces::tests::shipped;
 use crate::test_dir::temp_dir;
 use crate::tile_cut::{self, Cut};
 use crate::tile_defs::tests::{dds, dense, map, model, put, put_model, put_picture};
@@ -13,6 +14,7 @@ use crate::tile_defs::{Keys, MAX_MODEL_BYTES};
 use crate::tile_ground::tests::project;
 use crate::tile_set::{Installed, TileSet, SET_FILE};
 
+mod pieces;
 mod scenery;
 
 /// A project with ground, `oak.s3o` and these Lua definitions.
@@ -82,7 +84,8 @@ fn compile(project: &Path, names: &[String]) -> Result<(), String> {
         folder: project.to_path_buf(),
         names: names.to_vec(),
     };
-    write(project, Some(&placed))
+    let pieces = shipped(&temp_dir("tile-features-library"));
+    write(project, Some(&placed), &pieces)
 }
 
 /// The evaluated keys of each definition in the map.
@@ -118,6 +121,7 @@ fn a_cut_feature_is_in_the_map_that_its_tile_is_placed_on() {
         &project,
         &temp_dir("tile-features-cache"),
         &temp_dir("thumbs"),
+        None,
     );
     assert!(seen.errors.is_empty(), "{:?}", seen.errors);
     assert_eq!(seen.features.len(), 1);
@@ -141,6 +145,7 @@ fn a_cut_feature_is_in_the_map_that_its_tile_is_placed_on() {
         &project,
         &temp_dir("tile-features-cache"),
         &temp_dir("thumbs"),
+        None,
     );
     assert!(!seen.features[0].owned);
 
@@ -295,7 +300,8 @@ fn what_nothing_uses_any_more_is_taken_away() {
     // Undo, and then all of it goes.
     compile(&project, &names).unwrap();
     assert_eq!(files(&project), all);
-    write(&project, None).unwrap();
+    let pieces = shipped(&temp_dir("tile-features-library"));
+    write(&project, None, &pieces).unwrap();
     assert_eq!(files(&project), bare);
     for folder in ["features", "objects3d", "unittextures"] {
         assert!(!project.join(folder).exists(), "{folder}");
@@ -533,6 +539,7 @@ fn nothing_of_it(project: &Path) {
         project,
         &temp_dir("tile-features-cache"),
         &temp_dir("thumbs"),
+        None,
     );
     assert!(seen.features.is_empty());
 }
@@ -669,7 +676,7 @@ fn the_view_and_a_cut_have_the_files_that_were_counted() {
     let own = project.join(".tiles/trees");
     let cache = temp_dir("tile-features-cache");
     let seen = || {
-        let seen = custom_features::read(&project, &cache, &cache);
+        let seen = custom_features::read(&project, &cache, &cache, None);
         assert!(seen.errors.is_empty(), "{:?}", seen.errors);
         assert_eq!(seen.features[0].name, names[0]);
         json!([seen.models, seen.points])

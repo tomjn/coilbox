@@ -21,6 +21,7 @@ mod ground_paint;
 mod ground_pass;
 mod ground_picture;
 mod heightmap;
+mod indoor_pieces;
 mod inspect;
 #[expect(
     clippy::disallowed_methods,
@@ -1733,6 +1734,7 @@ async fn mc_compile<R: Runtime>(
     if let Err(e) = coilbox_portable::refuse_read_only(&out_dir) {
         return Ok(CliResult::err(e));
     }
+    let pieces = indoor_pieces::Shipped::find(&app);
     let suffix = opts.out_suffix.clone();
     let reg = reg.inner().clone();
     let cwd = out_dir.clone();
@@ -1768,7 +1770,7 @@ async fn mc_compile<R: Runtime>(
             });
         }
         let root = archive::archive_root(&cwd);
-        tile_features::write(root, tile_features.as_ref())?;
+        tile_features::write(root, tile_features.as_ref(), &pieces)?;
         let (opts, vents_left) = features::leave_vents(opts, root, without_vents.as_ref())?;
         let args = build_compile_args(&opts);
         let log = on_log.clone();
@@ -2287,16 +2289,33 @@ async fn blocking_json<T: serde::Serialize + Send + 'static>(
 }
 
 /// `mc_read_custom_features` reads the map's own feature definitions, those that came
-/// with its terrain tiles, and the models they name (`custom_features::Project`).
+/// with its terrain tiles, and the models they name (`custom_features::Project`). With
+/// `pieces`, those of indoor maps too.
 #[tauri::command]
-async fn mc_read_custom_features<R: Runtime>(app: AppHandle<R>, folder: String) -> CliResult {
+async fn mc_read_custom_features<R: Runtime>(
+    app: AppHandle<R>,
+    folder: String,
+    pieces: Option<bool>,
+) -> CliResult {
     let Some(cache) = tauri_plugin_coilbox_unitsync::model_texture_dir(&app) else {
         return CliResult::err("no cache folder for model textures".to_string());
     };
     let Some(thumbs) = thumb_cache_dir(&app) else {
         return CliResult::err("no cache folder for models".to_string());
     };
-    blocking_json(move || Ok(custom_features::read(Path::new(&folder), &cache, &thumbs))).await
+    let pieces = pieces
+        .unwrap_or(false)
+        .then(|| indoor_pieces::Shipped::find(&app));
+    blocking_json(move || {
+        let folder = Path::new(&folder);
+        Ok(custom_features::read(
+            folder,
+            &cache,
+            &thumbs,
+            pieces.as_ref(),
+        ))
+    })
+    .await
 }
 
 /// `mc_inspect_feature_model` answers what a picked `.s3o` asks for.

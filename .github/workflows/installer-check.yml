@@ -9,6 +9,7 @@ on:
   pull_request:
     paths:
       - src-tauri/tilesets/**
+      - src-tauri/indoorpieces/**
       - src-tauri/nsis-hooks.nsh
       - .github/workflows/installer-check.yml
   workflow_dispatch:
@@ -64,12 +65,15 @@ jobs:
         run: |
           echo '{"bundle":{"createUpdaterArtifacts":false}}' > "$RUNNER_TEMP/unsigned.json"
           bunx tauri build --bundles ${{ matrix.bundle }} --config "$RUNNER_TEMP/unsigned.json"
-      - name: The app has the terrain tiles
+      - name: The app has the terrain tiles and the indoor pieces
         if: runner.os == 'macOS'
-        run: diff -r src-tauri/tilesets target/release/bundle/macos/Coilbox.app/Contents/Resources/tilesets
+        run: |
+          for folder in tilesets indoorpieces; do
+            diff -r "src-tauri/$folder" "target/release/bundle/macos/Coilbox.app/Contents/Resources/$folder"
+          done
       # Installed as release.yml does for the portable zip, because the installer
-      # moves the folder.
-      - name: The installed app has the terrain tiles
+      # moves the folders.
+      - name: The installed app has the terrain tiles and the indoor pieces
         if: runner.os == 'Windows'
         shell: bash
         run: |
@@ -79,5 +83,7 @@ jobs:
           # NSIS wants /D= last and unquoted, so the path must have no spaces.
           # shellcheck disable=SC2046
           MSYS2_ARG_CONV_EXCL='*' "./$SETUP" /S /NS /D=$(cygpath -w "$TO")
-          diff -r src-tauri/tilesets "$TO/.coilbox/resources/tilesets"
-          test ! -e "$TO/tilesets" || { echo "the installer left a copy beside the app"; exit 1; }
+          for folder in tilesets indoorpieces; do
+            diff -r "src-tauri/$folder" "$TO/.coilbox/resources/$folder"
+            test ! -e "$TO/$folder" || { echo "the installer left a copy of $folder beside the app"; exit 1; }
+          done

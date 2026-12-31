@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   CUT_OUT_ALPHA,
   cutOutHiddenPixels,
+  lightAsMetal,
   paintTeamColour,
   TEAM_COLOUR,
 } from "./springTexture";
@@ -24,7 +25,10 @@ function stubShader() {
       "  #include <map_fragment>",
       "  #include <alphamap_fragment>",
       "  #include <alphatest_fragment>",
+      "  #include <roughnessmap_fragment>",
+      "  #include <metalnessmap_fragment>",
       "  #include <emissivemap_fragment>",
+      "  #include <opaque_fragment>",
       "  gl_FragColor = vec4( diffuseColor.rgb, diffuseColor.a );",
       "}",
     ].join("\n"),
@@ -255,6 +259,27 @@ describe("cutOutHiddenPixels", () => {
   });
 
   /** Two different patches are two different programs. */
+  it("takes metal and roughness from a mask that has them", () => {
+    const material = new THREE.MeshStandardMaterial();
+    const normal = new THREE.Texture();
+    cutOutHiddenPixels(material, new THREE.Texture());
+    const before = material.customProgramCacheKey();
+    lightAsMetal(material, normal);
+    expect(material.normalMap).toBe(normal);
+    expect(material.customProgramCacheKey()).not.toBe(before);
+    const { fragmentShader } = compile(material);
+    expect(fragmentShader).toContain(
+      "roughnessFactor = texture2D( alphaMap, vAlphaMapUv ).b",
+    );
+    expect(fragmentShader).toContain(
+      "metalnessFactor = texture2D( alphaMap, vAlphaMapUv ).g",
+    );
+    // An amber lamp keeps its colour, and does not turn yellow.
+    expect(fragmentShader).toMatch(
+      /outgoingLight \/ most[\s\S]*opaque_fragment/,
+    );
+  });
+
   it("keys a masked program apart from a painted one", () => {
     const painted = new THREE.MeshStandardMaterial();
     paintTeamColour(painted);

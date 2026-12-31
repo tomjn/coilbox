@@ -94,6 +94,13 @@ export interface MapScene3D {
   cover?: (
     area: { x: number; z: number; width: number; depth: number } | null,
   ) => void;
+  /** What the features' metal mirrors. Absent where the view has no picture of its
+   *  surroundings. */
+  reflections?: {
+    /** Has `materials` mirror the land and the sky, and whatever these become later, until
+     *  the answer is called. */
+    add: (materials: readonly THREE.MeshStandardMaterial[]) => () => void;
+  };
   /** The light standing for the map's sun. Absent on the map-free grid. */
   sun?: THREE.DirectionalLight;
   /** A preview that moves the view for a while and gives it back, such as the one of

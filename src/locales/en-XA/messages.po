@@ -26336,6 +26336,10 @@ msgstr ""
 msgid "Indigo"
 msgstr ""
 
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Indoor pieces"
+msgstr ""
+
 #: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Inland sea"
 msgstr ""
