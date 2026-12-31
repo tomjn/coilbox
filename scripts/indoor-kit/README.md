@@ -18,7 +18,7 @@ Run every command from the root of the repository.
    bun install --frozen-lockfile
    ```
 
-2. Make the texture sheet in all four styles. This writes 33 MB to `scripts/indoor-kit/data/`.
+2. Make the texture sheet in all four styles. This writes 36 MB to `scripts/indoor-kit/data/`.
 
    ```sh
    bun run indoor:sheet --kit

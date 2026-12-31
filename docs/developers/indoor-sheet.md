@@ -18,7 +18,7 @@ This writes all four styles to `dist/indoor-sheet` and compares the pictures, an
 | `--bundle` | Also puts the pictures in `src-tauri/legoparts/packs/`, from where they ship, if the hashes agree. It writes the manifest of each style too |
 | `--kit` | Writes all four styles to `scripts/indoor-kit/data/`, for the mockups. Name styles after it to write only those |
 
-The pictures that ship are 33.2 MB, and each version of them stays in the repository's history for good. So use `--bundle` once, when you are finished.
+The pictures that ship are 35.7 MB, and each version of them stays in the repository's history for good. So use `--bundle` once, when you are finished.
 
 ## The pictures
 
@@ -45,10 +45,10 @@ A style paints the whole sheet again. The panels stay where they are and keep th
 
 | Style | Folder in `legoparts/packs/` | Size | What it is made of |
 |---|---|---|---|
-| Military | `indoor` | 9.8 MB with the normal map | Paint worn to bare steel, and grime |
-| Flagship | `indoor-flagship` | 7.5 MB | Bronze and gold, rubbed by hand |
-| Research outpost | `indoor-research` | 6.0 MB | White glaze, smooth and glossy |
-| Dim | `indoor-dim` | 10.0 MB | Dirty paint with water on it |
+| Military | `indoor` | 10.0 MB with the normal map | Paint worn to bare steel, and grime |
+| Flagship | `indoor-flagship` | 9.0 MB | Bronze and gold, rubbed by hand |
+| Research outpost | `indoor-research` | 6.5 MB | White glaze, smooth and glossy |
+| Dim | `indoor-dim` | 10.1 MB | Dirty paint that water runs down, with streaks from edges and bolts |
 
 The military style is part of the library. Each of the others is an [atlas pack](../reference/lego-parts-pack.md#atlas-packs) for it.
 
@@ -60,14 +60,14 @@ The military style is part of the library. Each of the others is an [atlas pack]
 | `grime`, `grimeColour` | How much dirt lies in hollows and patches, and its colour |
 | `edgeLight` | How much lighter an edge is |
 | `grain` | How uneven the colour and the gloss are. 1 is worn paint and 0 is a clean glaze |
-| `wet` | How much water stands on it. Water shows in the shine, and hardly in the colour |
+| `wet` | How much water stands on it and runs down it. The film shows in the shine, and the dirt that it carries in the colour |
 
-Each material has a colour, `metal` and `gloss` from 0 to 1. `burnished` makes the gloss of bare metal change softly from place to place.
+Each material has a colour, `metal` and `gloss` from 0 to 1. `burnished` makes bare metal change softly from place to place, in its shine and a little in its colour. A panel with `upright` set in `panels.ts` is the side of a wall or a machine, and gets streaks and a dark foot in a wet style.
 
 Rules for a style:
 
 - Give it materials of its own, and not only colours. A test compares the metal and the roughness of a plain wall in the four styles.
-- Teal and cyan are energy and screens, amber is caution, red is locked or dangerous, and green is open. Only the ordinary light has another colour in each style.
+- Teal and cyan are energy and screens, amber is caution, red is locked or dangerous, and green is open. Only the ordinary light has another colour in each style, and it is never red. A test compares them.
 - Raw metal stays a neutral grey. Its colour is in `styles.ts`, once for all styles.
 - Look at blue and red units on both floors. Add `&teams=1` to the address of a mockup to get them.
 
