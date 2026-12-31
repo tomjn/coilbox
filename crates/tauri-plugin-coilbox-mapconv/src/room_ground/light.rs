@@ -85,11 +85,11 @@ impl Spot {
 }
 
 /// A part of a colour from 0 to 255 as an amount of light from 0 to 1.
-fn to_light(part: f64) -> f64 {
+pub(super) fn to_light(part: f64) -> f64 {
     (part / 255.0).powf(2.2)
 }
 
-fn to_colour(light: f64) -> f64 {
+pub(super) fn to_colour(light: f64) -> f64 {
     light.powf(1.0 / 2.2) * 255.0
 }
 

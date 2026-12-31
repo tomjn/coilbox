@@ -8,6 +8,7 @@ use std::path::Path;
 
 use image::{Rgba, RgbaImage};
 
+use super::below::Haze;
 use super::edges::{Edges, Near};
 use super::light::Lamps;
 use super::picture::{Look, Picture};
@@ -29,10 +30,10 @@ pub const GLOW_FILE: &str = "coilbox_glow.dds";
 pub(crate) const GLOW_RECORD: &str = "coilbox-glow.txt";
 
 /// Raise this when the same rooms would give another glow than before.
-const GLOW_RULE: u32 = 3;
+const GLOW_RULE: u32 = 4;
 
 /// Raise this when the same rooms would give another relief than before.
-const RELIEF_RULE: u32 = 3;
+const RELIEF_RULE: u32 = 4;
 
 /// The elmos to a texel of the relief, and to one of shine and glow.
 const FINE: u32 = 2;
@@ -112,7 +113,7 @@ pub(crate) fn relief_from(rooms: &Rooms, size: (u32, u32), land: &RgbaImage) -> 
 /// The relief of the rooms alone, which is clear on land.
 fn own_relief(rooms: &Rooms, size: (u32, u32), step: u32) -> RgbaImage {
     drawn(rooms, size, step, |picture, quarter, place, near| {
-        if picture.rooms.state[quarter] == LAND {
+        if picture.rooms.seen(quarter) == LAND {
             return None;
         }
         // As steep as in the mockup.
@@ -145,7 +146,7 @@ pub(crate) fn gloss(rooms: &Rooms, size: (u32, u32)) -> RgbaImage {
 fn gloss_at(rooms: &Rooms, size: (u32, u32), step: u32) -> RgbaImage {
     let byte = |part: f64| (part.clamp(0.0, 1.0) * 255.0).round() as u8;
     drawn(rooms, size, step, |picture, quarter, place, near| {
-        let Look { metal, rough, .. } = match picture.rooms.state[quarter] {
+        let Look { metal, rough, .. } = match picture.rooms.seen(quarter) {
             FLOOR => picture.floor(quarter, place, near),
             SOLID => picture.solid(place, near),
             // A drop is dark and does not shine.
@@ -166,19 +167,53 @@ pub(super) fn glow(rooms: &Rooms, size: (u32, u32)) -> Option<RgbaImage> {
 }
 
 fn glow_at(rooms: &Rooms, size: (u32, u32), step: u32) -> Option<RgbaImage> {
-    let lamps = Lamps::new(rooms, &rooms.style.palette());
+    let palette = rooms.style.palette();
+    let lamps = Lamps::new(rooms, &palette);
+    let haze = Haze::new(rooms, &palette);
     let made = drawn(rooms, size, step, |picture, quarter, place, near| {
-        let look = match picture.rooms.state[quarter] {
-            FLOOR => picture.floor(quarter, place, near),
-            SOLID => picture.solid(place, near),
+        let light = match picture.rooms.seen(quarter) {
+            FLOOR => lamps.on(quarter, place, &picture.floor(quarter, place, near)),
+            SOLID => lamps.on(quarter, place, &picture.solid(place, near)),
+            DROP => {
+                let lower = picture.lower.at(place);
+                haze.as_ref()?.at(place, near, lower, rooms.inland(place))
+            }
             _ => return None,
         };
-        let light = lamps.on(quarter, place, &look);
         let [red, green, blue] = light.map(|part| part.clamp(0.0, 255.0).round() as u8);
         Some(Rgba([red, green, blue, 0]))
     });
     let has_light = made.pixels().any(|pixel| pixel.0 != [0; 4]);
     has_light.then_some(made)
+}
+
+/// Gives every block of 4 by 4 texels that is nearly of one colour the mean of it. The file keeps such
+/// a block to a step of colour, and one of two colours close to each other to 4 or 8, which shows as
+/// green and violet bands in dark haze.
+fn even(mut picture: RgbaImage) -> RgbaImage {
+    let (width, height) = picture.dimensions();
+    for top in (0..height).step_by(4) {
+        for left in (0..width).step_by(4) {
+            let places = (top..(top + 4).min(height))
+                .flat_map(|y| (left..(left + 4).min(width)).map(move |x| (x, y)));
+            let (mut low, mut high, mut sum, mut count) = ([255; 4], [0; 4], [0_u32; 4], 0);
+            for (x, y) in places.clone() {
+                for (n, part) in picture.get_pixel(x, y).0.into_iter().enumerate() {
+                    low[n] = part.min(low[n]);
+                    high[n] = part.max(high[n]);
+                    sum[n] += u32::from(part);
+                }
+                count += 1;
+            }
+            if low.iter().zip(high).all(|(&low, high)| high - low <= 2) {
+                let mean = Rgba(sum.map(|sum| ((sum + count / 2) / count) as u8));
+                for (x, y) in places {
+                    picture.put_pixel(x, y, mean);
+                }
+            }
+        }
+    }
+    picture
 }
 
 /// The ground of rooms as pictures of the whole map, for the 3D view.
@@ -207,14 +242,14 @@ pub(crate) fn shown(rooms: &Rooms, size: (u32, u32), cancel: &Cancel) -> Result<
         step *= 2;
     }
     let colour = drawn(rooms, size, step, |picture, quarter, place, near| {
-        let colour = match picture.rooms.state[quarter] {
-            FLOOR => picture.floor(quarter, place, near).colour,
-            SOLID => picture.solid(place, near).colour,
-            DROP => picture.drop(picture.palette.deep, place, near)?,
+        let (colour, is_hole) = match picture.rooms.seen(quarter) {
+            FLOOR => (picture.floor(quarter, place, near).colour, false),
+            SOLID => (picture.solid(place, near).colour, false),
+            DROP => picture.drop(picture.palette.deep, place, near),
             _ => return None,
         };
         let [red, green, blue] = colour.map(|part| part.clamp(0.0, 255.0).round() as u8);
-        Some(Rgba([red, green, blue, 255]))
+        Some(Rgba([red, green, blue, if is_hole { 0 } else { 255 }]))
     });
     cancel.check()?;
     let light = glow_at(rooms, size, step);
@@ -246,7 +281,8 @@ pub(crate) fn write_glow(
     let path = maps_dir(out_dir).join(GLOW_FILE);
     let record = root.join(GLOW_RECORD);
     let last = Record::read(&record);
-    let lit = rooms.filter(|rooms| !rooms.lights.is_empty() || !rooms.spots.is_empty());
+    let lit = rooms
+        .filter(|rooms| !rooms.lights.is_empty() || !rooms.spots.is_empty() || rooms.has_haze());
     if let Some(rooms) = lit {
         let from = serde_json::to_vec(&(
             GLOW_RULE,
@@ -254,6 +290,7 @@ pub(crate) fn write_glow(
             (&rooms.state, &rooms.floors, rooms.style, rooms.seed),
             (&rooms.lights, &rooms.spots),
             (&rooms.zones, &rooms.paint),
+            (rooms.below, rooms.has_lower_decks()),
         ));
         let from = name_of(&from.map_err(|e| e.to_string())?);
         let is_same = last.as_ref().is_some_and(|last| {
@@ -264,7 +301,7 @@ pub(crate) fn write_glow(
         }
         if let Some(made) = glow(rooms, size) {
             cancel.check()?;
-            let bytes = splat::dds_picture(&made);
+            let bytes = splat::dds_with(&even(made), |above| even(splat::half_plain(above)));
             project_files::write(root, &path, &bytes)?;
             project_files::write(root, &record, format!("{}\n{from}\n", hash(&bytes)))?;
             return GLOW.name(out_dir, true);
@@ -285,7 +322,7 @@ pub(crate) fn write_glow(
 /// Which of the four repeating textures a map with rooms has, in the order of the channels of its
 /// distribution. One that is all rooms has no use for those of land.
 pub(crate) fn sources(rooms: &Rooms) -> [Source; 4] {
-    if rooms.state.contains(&LAND) {
+    if rooms.has_land() {
         [Source::Rock, Source::Metal, Source::Ground, Source::Hull]
     } else {
         [Source::Metal, Source::Hexagons, Source::Hull, Source::Rock]
@@ -294,7 +331,7 @@ pub(crate) fn sources(rooms: &Rooms) -> [Source; 4] {
 
 /// The weights of ground that is no room, from rock, pebbles, ground and shore to [`sources`].
 pub(crate) fn folded(rooms: &Rooms, [rock, pebbles, ground, shore]: [f64; 4]) -> [f64; 4] {
-    if rooms.state.contains(&LAND) {
+    if rooms.has_land() {
         [rock, 0.0, pebbles + ground + shore, 0.0]
     } else {
         [0.0, 0.0, 0.0, rock]
@@ -308,7 +345,7 @@ pub(crate) fn lay_weights(rooms: &Rooms, picture: &mut RgbaImage) {
     let has_hexagons = sources.contains(&Source::Hexagons);
     let size = (picture.width() * STEP, picture.height() * STEP);
     let own = drawn(rooms, size, STEP, |picture, quarter, place, near| {
-        let state = picture.rooms.state[quarter];
+        let state = picture.rooms.seen(quarter);
         let (source, much) = match state {
             FLOOR => {
                 let distance = near.nearest(FLOOR, place).0;
@@ -339,7 +376,7 @@ pub(crate) fn lay_weights(rooms: &Rooms, picture: &mut RgbaImage) {
     for (x, y, pixel) in picture.enumerate_pixels_mut() {
         let middle = |at: u32| f64::from(at * STEP + STEP / 2);
         // A pixel with no weights at all is one of the rooms too.
-        if rooms.state_at((middle(x), middle(y))) != LAND {
+        if rooms.draws((middle(x), middle(y))) {
             *pixel = *own.get_pixel(x, y);
         }
     }

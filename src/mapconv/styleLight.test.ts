@@ -130,7 +130,7 @@ describe("the light of a style", () => {
     const last = [styleLook("flagship"), first.given] as const;
     const next = given(styleLook("dim"), typed, ...last);
     expect(next.page.draft.sunColor).toBe("#ff0000");
-    expect(next.page.draft.skyColor).toBe("#120e10");
+    expect(next.page.draft.skyColor).toBe(STYLE_SKIES["coilbox dim"].skyColor);
     const asked = given(styleLook("flagship"), typed, ...last, true);
     expect(hasStyleLight("flagship", asked.page)).toBe(true);
     expect(asked.undo()).toEqual(typed.draft);

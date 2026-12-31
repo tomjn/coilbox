@@ -394,6 +394,18 @@ const LOWEST_BOTTOM = 20;
 const DEEP_ENOUGH = 380;
 export const RAISED_FLOORS = 400;
 
+/** The least depth that has lower decks, as `below.rs` has it. */
+const LOWER_DECKS_DEPTH = 200;
+
+/** The lowest floors that have lower decks under them, or null where the floors are high enough. */
+export function floorsForLowerDecks(
+  { height }: Pick<Rooms, "height">,
+  lowestGround: number,
+): number | null {
+  const least = Math.max(LOWEST_BOTTOM, lowestGround) + LOWER_DECKS_DEPTH;
+  return height >= least ? null : Math.ceil(least / 8) * 8;
+}
+
 /** Whether to offer higher floors: there is a deck edge with too little under it. */
 export function isShallow(
   rooms: Rooms,

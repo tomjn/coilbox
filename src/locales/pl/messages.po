@@ -59652,6 +59652,11 @@ msgstr "Pobrany plik nie był ścieżką opisaną przez hub, więc został odrzu
 msgid "The drag used once the aircraft is going down. Clamped to 0 up to 1."
 msgstr "Opór używany, gdy samolot spada. Ograniczony do zakresu od 0 do 1."
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "The drops are too shallow for lower decks and get plain haze. Raise the floors to {higher} or lower the land."
+msgstr "Przepaście są za płytkie na niższe pokłady i mają tylko mgłę. Podnieś podłogi do {higher} lub obniż teren."
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "The earlier track was kept."

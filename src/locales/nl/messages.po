@@ -59652,6 +59652,11 @@ msgstr "Het gedownloade bestand was niet de track die de hub beschreef, dus het 
 msgid "The drag used once the aircraft is going down. Clamped to 0 up to 1."
 msgstr "De luchtweerstand die gebruikt wordt zodra het vliegtuig neerstort. Begrensd tot 0 tot 1."
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "The drops are too shallow for lower decks and get plain haze. Raise the floors to {higher} or lower the land."
+msgstr "De dieptes zijn te ondiep voor lagere dekken en krijgen alleen nevel. Zet de vloeren op {higher} of verlaag het land."
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "The earlier track was kept."

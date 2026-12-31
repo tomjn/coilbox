@@ -31,7 +31,8 @@ use crate::luapatch::{apply, index_keys, remove, Key, Mode, Val};
 use crate::mapinfo_settings::SettingEdit;
 use crate::project_files::{self, Aside};
 use crate::shine::SHINE_FILE;
-use crate::{mapinfo, mapinfo_read, protected_ground, smf};
+use crate::tile_look::{hash, is_as_written};
+use crate::{mapinfo, mapinfo_read, protected_ground, smf, void_ground};
 
 /// A team's start position, in elmos.
 #[derive(Deserialize, Serialize, Debug, Clone, Copy, PartialEq)]
@@ -757,6 +758,8 @@ pub fn write(opts: &WriteOpts) -> Result<Written, String> {
         after = made.named(&root, after, made.is_in(&dir))?;
     }
     after = protected_ground::named(&root, &dir, after)?;
+    let void;
+    (after, void) = void_ground::named(&root, &dir, after)?;
 
     if existing.as_deref().is_some_and(|e| evaluates(&root, e)) && !evaluates(&root, &after) {
         return Err(format!(
@@ -769,6 +772,8 @@ pub fn write(opts: &WriteOpts) -> Result<Written, String> {
     if changed {
         project_files::write(project, &path, &after)?;
     }
+    void_ground::written(&dir, void.as_ref())?;
+    forget_sky(&dir, &after)?;
     Ok(Written {
         path,
         created,
@@ -783,6 +788,33 @@ pub const GENERATED_SKYBOX: &str = "generated_sky.dds";
 
 /// What it was set to before #6510, for a flat picture of the sky.
 const OLD_GENERATED_SKYBOX: &str = "skybox.jpg";
+
+/// The hash of the picture that [`write_skybox`] wrote, beside the map's folders.
+const SKY_RECORD: &str = "coilbox-sky.txt";
+
+/// The picture of the sky that `src`, the `mapinfo.lua` in `dir`, names.
+fn sky_in(dir: &Path, src: &str) -> Option<String> {
+    let now = mapinfo::eval_appearance(dir, src).unwrap_or_else(|| mapinfo::parse_appearance(src));
+    now.sky_box
+}
+
+/// Takes the generated sky away from a map in `dir` whose `mapinfo.lua` is `src` and no longer names
+/// it, or it would go into the package. One that something else changed stays.
+fn forget_sky(dir: &Path, src: &str) -> Result<(), String> {
+    let root = archive_root(dir);
+    let record = root.join(SKY_RECORD);
+    let Ok(was) = std::fs::read_to_string(&record) else {
+        return Ok(());
+    };
+    if sky_in(dir, src).is_some_and(|name| name.eq_ignore_ascii_case(GENERATED_SKYBOX)) {
+        return Ok(());
+    }
+    let path = crate::archive::maps_dir(dir).join(GENERATED_SKYBOX);
+    if is_as_written(&path, was.trim()) {
+        project_files::remove(root, &path)?;
+    }
+    project_files::remove(root, &record)
+}
 
 /// What [`write_skybox`] wrote.
 #[derive(Debug)]
@@ -822,9 +854,7 @@ pub fn write_skybox(dir: &Path, jpeg: &[u8]) -> Result<SkyboxWritten, String> {
         }
         _ => format!("could not read {}: {e}", info.display()),
     })?;
-    let named = mapinfo::eval_appearance(dir, &src)
-        .unwrap_or_else(|| mapinfo::parse_appearance(&src))
-        .sky_box;
+    let named = sky_in(dir, &src);
     let own = |n: &String| {
         n.trim().is_empty()
             || [GENERATED_SKYBOX, OLD_GENERATED_SKYBOX]
@@ -854,6 +884,7 @@ pub fn write_skybox(dir: &Path, jpeg: &[u8]) -> Result<SkyboxWritten, String> {
     let sky = crate::sky_cube::from_panorama(&img.into_rgb8());
     let mut aside = Aside::default();
     aside.write(project, &path, &sky)?;
+    aside.write(project, &project.join(SKY_RECORD), hash(&sky).as_bytes())?;
     if mapinfo_changed {
         aside.write(project, &info, after.as_bytes())?;
     }
@@ -895,6 +926,30 @@ mod tests {
         assert_eq!(eval(&dir)["atmosphere"]["skyBox"], "generated_sky.dds");
         // Writing it again replaces the picture and leaves mapinfo.lua alone.
         assert!(!write_skybox(&dir, &jpeg(64, 32)).unwrap().mapinfo_changed);
+    }
+
+    #[test]
+    fn a_generated_sky_goes_when_mapinfo_no_longer_names_it() {
+        for is_changed in [false, true] {
+            let dir = temp_dir("sky_goes");
+            std::fs::write(dir.join("m.smf"), "x").unwrap();
+            let mut o = opts(&dir);
+            o.out_suffix = "m".into();
+            (o.min_height, o.max_height) = (Some(0.0), Some(100.0));
+            write(&o).unwrap();
+            let sky = write_skybox(&dir, &jpeg(64, 32)).unwrap().path;
+            write(&o).unwrap();
+            assert!(sky.is_file());
+            if is_changed {
+                std::fs::write(&sky, "mine").unwrap();
+            }
+            let info = dir.join("mapinfo.lua");
+            let src = std::fs::read_to_string(&info).unwrap();
+            std::fs::write(&info, src.replace(GENERATED_SKYBOX, "")).unwrap();
+            write(&o).unwrap();
+            assert_eq!(sky.is_file(), is_changed);
+            assert!(!archive_root(&dir).join(SKY_RECORD).exists());
+        }
     }
 
     #[test]

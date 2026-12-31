@@ -4,6 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
+use super::below::LowerDecks;
 use super::edges::{Edges, Near};
 use super::{smooth, Place, Rooms, DROP, END, FLOOR, LAND, SOLID, SQUARE};
 use crate::bands::bands;
@@ -97,7 +98,13 @@ impl Rooms {
     }
 
     /// The height at a sample that is at `own` without the rooms. `bottom` is that of the drops.
-    fn height_at(&self, near: &Near, place: Place, own: f64, bottom: f64) -> f64 {
+    fn height_at(
+        &self,
+        (near, lower): (&Near, &LowerDecks),
+        place: Place,
+        own: f64,
+        bottom: f64,
+    ) -> f64 {
         if self.raised.iter().any(|corners| is_inside(corners, place)) {
             return self.height + RIDGE;
         }
@@ -110,7 +117,10 @@ impl Rooms {
                 let (distance, beyond) = near.nearest(DROP, place);
                 // A cliff starts at the land above it.
                 let top = if beyond == LAND { own } else { self.height };
-                top + (bottom - top) * smooth(2.0, 26.0, distance)
+                let rise = lower.at(place).map_or(0.0, |lower| {
+                    (self.height - bottom) * (1.0 - lower.share) * lower.on
+                });
+                top + (bottom + rise - top) * smooth(2.0, 26.0, distance)
             }
             1 => {
                 let share = 1.0 - smooth(0.0, EASED, near.between([LAND, FLOOR], place));
@@ -120,6 +130,16 @@ impl Rooms {
             _ if is(FLOOR) || is(SOLID) => self.height,
             _ => own,
         }
+    }
+
+    /// How high the bottom of a drop is on a map whose `lowest` ground is known.
+    pub(super) fn bottom(&self, lowest: f64) -> f64 {
+        let least = if self.state.contains(&FLOOR) {
+            LEAST_DROP
+        } else {
+            0.0
+        };
+        self.drop.max(lowest).min(self.height - least)
     }
 
     /// Puts the rooms in `words`, those of a map with `columns` samples in a row on `range`, and
@@ -135,12 +155,7 @@ impl Rooms {
         let has = |state: u8| self.state.contains(&state);
         let lowest = words.iter().map(|&word| height_of(word, range));
         let lowest = lowest.fold(f64::INFINITY, f64::min);
-        let bottom = self.drop.max(lowest);
-        let bottom = if has(FLOOR) {
-            bottom.min(self.height - LEAST_DROP)
-        } else {
-            bottom.min(self.height)
-        };
+        let bottom = self.bottom(lowest);
         let top = if has(SOLID) || !self.raised.is_empty() {
             self.height + RIDGE
         } else {
@@ -160,6 +175,7 @@ impl Rooms {
             }
         };
         let edges = Edges::new(self);
+        let lower = LowerDecks::new(self);
         let rows = words.len() / columns;
         let each = SQUARE / STEP;
         let made = bands(rows.div_ceil(each), |part| {
@@ -178,7 +194,7 @@ impl Rooms {
                         let own = height_of(word, range);
                         let place = ((x * STEP) as f64, (z * STEP) as f64);
                         let near = &near[(x / each).min(self.across - 1)];
-                        let height = self.height_at(near, place, own, bottom);
+                        let height = self.height_at((near, &lower), place, own, bottom);
                         out.push(if same && height == own {
                             word
                         } else {
