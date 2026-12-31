@@ -3716,7 +3716,7 @@ export default function CompilePage() {
   const pieceView = useMemo<PieceView | null>(() => {
     if (!rooms || !madePieces || !textureInfo) return null;
     return {
-      pieces: madePieces.pieces,
+      ...{ pieces: madePieces.pieces, noBays: madePieces.noBays },
       grid: gridOf(rooms, textureInfo),
       shapes: rooms.shapes.map(({ id }) => id),
       halls: new Set(rooms.shapes.filter(isHall).map(({ id }) => id)),

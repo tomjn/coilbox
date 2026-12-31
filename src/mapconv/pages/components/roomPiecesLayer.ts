@@ -15,9 +15,10 @@ import { type BuiltModel, buildModel, MIRRORS } from "@/content/unitModel";
 import { featureName, indoorPiece, placedPiece } from "@/lego/indoorPieces";
 import type { MapScene3D } from "@/lib/mapScene";
 import { UNOWNED_COLOR } from "@/placement/placements";
+import { baysIn } from "../../roomBayPick";
 import { FLOOR, type RoomGrid, SOLID } from "../../roomGrid";
 import type { RoomStyle } from "../../roomGround";
-import type { RoomPiece } from "../../roomPieces";
+import type { RoomPieces } from "../../roomPieces";
 import { SQUARE } from "../../roomShapes";
 
 /** How much higher than the floors solid is, in elmos: `RIDGE` in `heights.rs`. */
@@ -25,8 +26,7 @@ export const SOLID_TOP = 48;
 /** How far the floors are over their height, so that flat ground under them does not show. */
 const OVER = 1;
 
-export interface PieceView {
-  pieces: readonly RoomPiece[];
+export interface PieceView extends Pick<RoomPieces, "pieces" | "noBays"> {
   grid: RoomGrid;
   /** The ids of the shapes, in the order that `grid.shape` counts them. */
   shapes: readonly string[];
@@ -98,7 +98,7 @@ export function createRoomPiecesLayer({
     new THREE.MeshStandardMaterial({
       ...{ vertexColors: true, roughness: 0.6, metalness: 0.15 },
       ...{ polygonOffset: true, polygonOffsetFactor: -2 },
-      polygonOffsetUnits: -2,
+      ...{ polygonOffsetUnits: -2, side: THREE.DoubleSide },
     }),
   );
   floor.name = "map-room-floors";
@@ -242,6 +242,18 @@ export function createRoomPiecesLayer({
       const middle: [number, number] = [west + SQUARE / 2, north + SQUARE / 2];
       for (const [q, kind] of all.entries())
         if (kind) lay(kind, middle, at[q], at[(q + 1) % 4]);
+    }
+    // The side of the solid, which shows where the author took a bay away.
+    const { r: red, g: green, b: blue } = colours[2];
+    const foot = view.height + OVER;
+    const top = view.height + SOLID_TOP;
+    for (const { from, to, piece, side } of baysIn(view)) {
+      if (piece !== null || hidden?.has(side.shape)) continue;
+      const first = places.length / 3;
+      places.push(from.x, foot, from.z, to.x, foot, to.z);
+      places.push(to.x, top, to.z, from.x, top, from.z);
+      for (let k = 0; k < 4; k++) tints.push(red, green, blue);
+      corners.push(first, first + 1, first + 2, first, first + 2, first + 3);
     }
     const { geometry } = floor;
     const set = (name: string, values: number[]) =>

@@ -39,7 +39,7 @@ function viewOf(shapes: RoomShape[], style: RoomStyle = "military"): PieceView {
   const grid = roomGrid(rooms, { width: SIDE, height: SIDE });
   return {
     ...{ grid, height: 64, style: styleOf(rooms) },
-    pieces: roomPieces(grid, rooms).pieces,
+    ...roomPieces(grid, rooms),
     shapes: shapes.map(({ id }) => id),
     halls: new Set(shapes.filter((s) => s.kind === "hall").map((s) => s.id)),
   };
@@ -128,6 +128,15 @@ describe("the pieces of rooms on the view", () => {
     expect(render).not.toHaveBeenCalled();
     expect(drawn()).toBe(others.length);
     await vi.waitFor(() => expect(drawn()).toBe(view.pieces.length));
+  });
+
+  it("leave a face of the solid where a bay was taken away", () => {
+    const count = () => floor().geometry.index?.count ?? 0;
+    layer.draw(viewOf([A]));
+    const before = count();
+    const bays = [{ from: "c1", at: 4, piece: "none" }];
+    layer.draw(viewOf([{ ...A, bays } as RoomShape]));
+    expect(count()).toBe(before + 6);
   });
 
   it("stand on plain floors, with solid over them", () => {
