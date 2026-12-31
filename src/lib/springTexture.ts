@@ -34,6 +34,8 @@ const textures = new Map<string, THREE.Texture>();
 
 /** The key of the copy of `url` whose edge is held. No URL has a space. */
 const heldKey = (url: string) => `held ${url}`;
+/** That of the copy whose channels are numbers and not a colour. */
+const linearKey = (url: string) => `linear ${url}`;
 
 /**
  * What a texture the loader gave up on is marked with, because the file is not
@@ -60,9 +62,9 @@ export function springTextureFailed(texture: THREE.Texture): boolean {
  * compressed rather than being decoded anywhere: a shared 8192 square atlas is
  * 64 MiB packed and 256 MiB as RGBA.
  *
- * Always sRGB, because the only Spring texture coilbox draws with is the one a
- * unit is painted with. The team-colour mask rides in that texture's alpha,
- * which no colour space touches.
+ * sRGB, because the Spring texture coilbox mostly draws with is the one a unit
+ * is painted with. The team-colour mask rides in that texture's alpha, which no
+ * colour space touches. {@link linearTexture} is for the others.
  *
  * Repeats in both directions, as the engine does a unit's texture, because
  * models name positions outside the picture (#7297). `holdEdge` is for a `.3do`
@@ -71,7 +73,17 @@ export function springTextureFailed(texture: THREE.Texture): boolean {
  * that never repeats them.
  */
 export function springTexture(url: string, holdEdge = false): THREE.Texture {
-  const key = holdEdge ? heldKey(url) : url;
+  return loaded(url, holdEdge ? heldKey(url) : url, holdEdge);
+}
+
+/** The same for a texture whose channels are numbers, such as a normal map. */
+export function linearTexture(url: string): THREE.Texture {
+  const texture = loaded(url, linearKey(url), false);
+  texture.colorSpace = THREE.NoColorSpace;
+  return texture;
+}
+
+function loaded(url: string, key: string, holdEdge: boolean): THREE.Texture {
   const cached = textures.get(key);
   if (cached) return cached;
 
@@ -87,8 +99,8 @@ export function springTexture(url: string, holdEdge = false): THREE.Texture {
       ? new DDSLoader().load(url, textureArrived, undefined, gaveUp)
       : new THREE.TextureLoader().load(
           url,
-          (loaded) =>
-            void restoreFullyTransparent(loaded, url).then(textureArrived),
+          (picture) =>
+            void restoreFullyTransparent(picture, url).then(textureArrived),
           undefined,
           gaveUp,
         );
@@ -177,7 +189,7 @@ export function vZeroAtTop(file: string): boolean {
  * 8 MiB texture would hold every version of it on the GPU.
  */
 export function releaseSpringTexture(url: string): void {
-  for (const key of [url, heldKey(url)]) {
+  for (const key of [url, heldKey(url), linearKey(url)]) {
     textures.get(key)?.dispose();
     textures.delete(key);
   }
@@ -196,6 +208,8 @@ interface SpringShading {
   /** The mask is the alpha turned over. */
   invertMask?: boolean;
   cutOut?: boolean;
+  /** The second texture has metal in green and roughness in blue. */
+  metal?: boolean;
 }
 
 const shading = new WeakMap<THREE.Material, SpringShading>();
@@ -214,7 +228,7 @@ function shade(
 ): void {
   const shaded: SpringShading = { ...shading.get(material), ...change };
   shading.set(material, shaded);
-  const { teamColour, invertMask, cutOut } = shaded;
+  const { teamColour, invertMask, cutOut, metal } = shaded;
   const team = invertMask ? "team-inverted" : "team";
 
   material.onBeforeCompile = (shader) => {
@@ -230,6 +244,23 @@ function shade(
           `#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, teamColour, ${invertMask ? "1.0 - diffuseColor.a" : "diffuseColor.a"});`,
         );
     }
+    if (metal) {
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          "#include <roughnessmap_fragment>",
+          "float roughnessFactor = texture2D( alphaMap, vAlphaMapUv ).b;",
+        )
+        .replace(
+          "#include <metalnessmap_fragment>",
+          "float metalnessFactor = texture2D( alphaMap, vAlphaMapUv ).g;",
+        )
+        .replace(
+          "#include <opaque_fragment>",
+          `float most = max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) );
+if ( most > 1.0 ) outgoingLight = mix( outgoingLight / most, vec3( 1.0 ), min( 1.0, ( most - 1.0 ) * ${METAL_FADE} ) );
+#include <opaque_fragment>`,
+        );
+    }
     if (cutOut) {
       // three's own chunk reads green and multiplies. The engine reads alpha,
       // and multiplying would fold in the team-colour mask the line above has
@@ -241,14 +272,15 @@ function shade(
       // Its red is light the model gives off by itself.
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <emissivemap_fragment>",
-        "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * texture2D( alphaMap, vAlphaMapUv ).r;",
+        "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * texture2D( alphaMap, vAlphaMapUv ).r" +
+          (metal ? ` * ${METAL_GLOW.toFixed(1)};` : ";"),
       );
     }
   };
   // Without a key of its own three reuses the unpatched program it compiled for
   // another material with the same parameters.
   material.customProgramCacheKey = () =>
-    `coilbox-spring:${teamColour ? team : ""}:${cutOut ? "cutout" : ""}`;
+    `coilbox-spring:${teamColour ? team : ""}:${cutOut ? "cutout" : ""}${metal ? ":metal" : ""}`;
 }
 
 /**
@@ -326,6 +358,35 @@ export function paintTeamColourIfMasked(
   return stop;
 }
 
+/** How much stronger Splinter Faction's shader shows the glow of such a feature than one does
+ *  here that adds its colour once. Worked out from pictures of the same lamp with 0.12 and 0.35
+ *  of its glow, in version 0.2.26, which gave 4.4 and 5.5. */
+const METAL_GLOW = 5;
+
+/** How far a colour goes to white for each time over that it is brighter than the screen can
+ *  show. Without it an amber lamp turns yellow here. Red lamps with four strengths of glow in
+ *  Splinter Faction 0.2.26 fit this. */
+const METAL_FADE = 0.06;
+
+/** The surroundings light every side of a material as well, and the map's own light does that
+ *  already. */
+const METAL_SURROUNDINGS = 0.5;
+
+/**
+ * Light a material as Splinter Faction lights a feature with `cuspbr`: metal and
+ * roughness from its second texture, and bumps from `normal`. Call it after
+ * {@link cutOutHiddenPixels}, with a second texture from {@link linearTexture}.
+ */
+export function lightAsMetal(
+  material: THREE.MeshStandardMaterial,
+  normal: THREE.Texture,
+): void {
+  material.normalMap = normal;
+  material.envMapIntensity = METAL_SURROUNDINGS;
+  // A second texture that does not load leaves a plain material.
+  if (material.alphaMap) shade(material, { metal: true });
+}
+
 /** Below this the engine draws nothing. One bit, not a gradient. */
 export const CUT_OUT_ALPHA = 0.5;
 
@@ -372,7 +433,7 @@ export function cutOutHiddenPixels(
     material.alphaMap = null;
     material.alphaTest = 0;
     material.needsUpdate = true;
-    shade(material, { cutOut: false });
+    shade(material, { cutOut: false, metal: false });
     // Out of the notification this is answering, so the views that have already
     // been told about it this time round get told again.
     queueMicrotask(textureArrived);

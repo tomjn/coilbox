@@ -32441,6 +32441,11 @@ msgstr "resources.lua 中弹痕表的索引。"
 msgid "Indigo"
 msgstr "靛蓝"
 
+#: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
+msgid "Indoor pieces"
+msgstr "室内部件"
+
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Inland sea"

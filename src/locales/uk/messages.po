@@ -32441,6 +32441,11 @@ msgstr "Індекси в таблиці слідів у resources.lua."
 msgid "Indigo"
 msgstr "Індиго"
 
+#: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
+msgid "Indoor pieces"
+msgstr "Елементи інтер’єру"
+
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Inland sea"

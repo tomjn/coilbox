@@ -106,6 +106,9 @@ opt-level = 3
 [profile.dev.package.tauri-plugin-coilbox-mapconv]
 opt-level = 3
 
+[profile.dev.package.texpresso]
+opt-level = 3
+
 [profile.dev.package.image]
 opt-level = 3
 

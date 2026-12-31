@@ -1390,9 +1390,15 @@ pub fn dds_picture(img: &RgbaImage) -> Vec<u8> {
     bc3(img, half_plain)
 }
 
+/// [`dds`] of a picture that comes with its own smaller levels. `next` answers the one below
+/// the one it is given.
+pub(crate) fn dds_with(img: &RgbaImage, next: impl Fn(&RgbaImage) -> RgbaImage) -> Vec<u8> {
+    bc3(img, next)
+}
+
 /// The DDS of `img`, each level made from the one above by `next`. Only two
 /// levels are held at once, because an author's image can be 1 GiB.
-fn bc3(img: &RgbaImage, next: fn(&RgbaImage) -> RgbaImage) -> Vec<u8> {
+fn bc3(img: &RgbaImage, next: impl Fn(&RgbaImage) -> RgbaImage) -> Vec<u8> {
     const CAPS: u32 = 0x1;
     const HEIGHT: u32 = 0x2;
     const WIDTH: u32 = 0x4;

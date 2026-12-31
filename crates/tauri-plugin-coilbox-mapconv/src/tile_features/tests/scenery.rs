@@ -104,6 +104,7 @@ fn imported_scenery_is_the_same_on_the_map_that_its_tile_is_placed_on() {
         &project,
         &temp_dir("tile-features-cache"),
         &temp_dir("thumbs"),
+        None,
     );
     assert!(seen.errors.is_empty(), "{:?}", seen.errors);
     // The oak becomes a burnt one, and both become a smudge.

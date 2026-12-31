@@ -32441,6 +32441,11 @@ msgstr "Indizes in die Narbentabelle in resources.lua."
 msgid "Indigo"
 msgstr "Indigo"
 
+#: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
+msgid "Indoor pieces"
+msgstr "Bauteile für Innenräume"
+
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Inland sea"

@@ -32441,6 +32441,11 @@ msgstr "Indexen in de littekentabel in resources.lua."
 msgid "Indigo"
 msgstr "Indigo"
 
+#: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
+msgid "Indoor pieces"
+msgstr "Onderdelen voor binnenruimtes"
+
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Inland sea"

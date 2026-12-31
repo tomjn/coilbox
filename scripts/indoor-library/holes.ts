@@ -66,12 +66,12 @@ function neighboursOf(
   const half = (slanted: boolean) =>
     indoorPiece(`${family}-${slanted ? "d-" : ""}half`);
   const put = (slanted: boolean, x: number, z: number, degrees: number) => {
-    const forward = half(slanted).forward ?? 0;
+    const { along = 0, forward = 0 } = half(slanted);
     // In the space of the feature, whose origin is in front.
     const matrix = new THREE.Matrix4()
-      .makeTranslation(x, 0, z - (piece.forward ?? 0))
+      .makeTranslation(x - (piece.along ?? 0), 0, z - (piece.forward ?? 0))
       .multiply(new THREE.Matrix4().makeRotationY((degrees * Math.PI) / 180))
-      .multiply(new THREE.Matrix4().makeTranslation(0, 0, forward));
+      .multiply(new THREE.Matrix4().makeTranslation(along, 0, forward));
     return moved(meshOf(half(slanted), parts), matrix);
   };
   const corner = piece.name.match(/-corner-(in|out)-([od])([od]?)(45|90)$/);

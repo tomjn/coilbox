@@ -174,6 +174,7 @@ import { useCleanGround } from "../groundPictures";
 import { useHeightSource } from "../heightSource";
 import { getImageInfo, invalidateImage } from "../imageCache";
 import { refreshImages, useImageVersion } from "../imageFiles";
+import { withBlocks } from "../indoorFeatures";
 import { landformsOf, raiseLandforms } from "../landformEdits";
 import { landformMaterials } from "../landformPaint";
 import { type LayerId, useCompileLayers } from "../layers";
@@ -1024,7 +1025,7 @@ export default function CompilePage() {
   /** How the features go into the map file, and what Lua places besides. */
   async function featureSplit(): Promise<FeatureSplit | null> {
     return featureWay === "smf"
-      ? splitFeatures(allFeatures, outDir, docFolder, features.readTypes)
+      ? splitFeatures(writtenFeatures, outDir, docFolder, features.readTypes)
       : null;
   }
 
@@ -1167,7 +1168,7 @@ export default function CompilePage() {
     // Those on the overlays' points too, which the game puts on the map.
     const { overlays = [] } = mapDoc.doc;
     const names = new Set(
-      [...allFeatures, ...pointFeatures(overlays)].map(({ name }) => name),
+      [...writtenFeatures, ...pointFeatures(overlays)].map(({ name }) => name),
     );
     return { folder: docFolder, names: [...names].sort() };
   }
@@ -1513,7 +1514,7 @@ export default function CompilePage() {
         setFile: setPlacer,
         setError: setPlacerError,
       },
-      () => mcWriteFeaturePlacer({ outDir: dir, features: allFeatures }),
+      () => mcWriteFeaturePlacer({ outDir: dir, features: writtenFeatures }),
     );
   }
 
@@ -3520,6 +3521,8 @@ export default function CompilePage() {
     () => [...mapDoc.doc.features, ...ruled.all],
     [mapDoc.doc.features, ruled.all],
   );
+  // What goes into the map, where a door has posts that block beside it.
+  const writtenFeatures = useMemo(() => withBlocks(allFeatures), [allFeatures]);
   // Compile would write the features of the land before.
   const compileWaits = pageWaits || (featuresFromDoc !== false && ruled.busy);
   const canRun = compileWhyNot === undefined && !compileWaits;
@@ -3554,6 +3557,7 @@ export default function CompilePage() {
       rulesOpen,
     filesVersion: filesVersion + library.brought,
     pointFeatures: onPoints,
+    hasRooms,
   });
   // What stands on the points of overlays and what the author's own Lua places are on the map
   // however the project's features are written. A features file is only where they are not.
@@ -4557,7 +4561,7 @@ export default function CompilePage() {
   const mapFileProblems = useMapFileProblems({
     features:
       featureWay === "smf"
-        ? allFeatures
+        ? writtenFeatures
         : featuresFromDoc === false
           ? features.inFeaturesFile
           : undefined,

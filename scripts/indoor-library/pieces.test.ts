@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
+import layout from "../../src/lego/indoor/layout.json";
+import { PLACES } from "../../src/lego/indoor/sheet";
 import {
   blockSizes,
   featureName,
@@ -105,6 +107,27 @@ describe("the models", () => {
     }
   });
 
+  it("have no texture that is mirrored, which would turn its bumps over in a game", () => {
+    const [ab, ac, normal] = [0, 1, 2].map(() => new THREE.Vector3());
+    for (const { name } of INDOOR_PIECES) {
+      const { vertices, indices } = modelOf(name);
+      let mirrored = 0;
+      for (let k = 0; k < indices.length; k += 3) {
+        const [a, b, c] = [0, 1, 2].map((n) => indices[k + n] * 8);
+        const from = new THREE.Vector3().fromArray(vertices, a);
+        ab.fromArray(vertices, b).sub(from);
+        ac.fromArray(vertices, c).sub(from);
+        normal.fromArray(vertices, a + 3);
+        const to = (at: number, k: number) =>
+          vertices[at + k] - vertices[a + k];
+        const turn = to(b, 6) * to(c, 7) - to(b, 7) * to(c, 6);
+        // Down the sheet is a higher number, so the right way round is below 0.
+        if (ab.cross(ac).dot(normal) * turn > 1e-9) mirrored++;
+      }
+      expect(mirrored, name).toBe(0);
+    }
+  });
+
   it.each([
     "wall-plain-a",
     "door-96-open",
@@ -112,12 +135,12 @@ describe("the models", () => {
     "metal-clamp-1",
     "metal-socket-normal",
   ])("have %s in the place and with the surface of the mockup", (name) => {
-    const { forward = 0 } = indoorPiece(name);
+    const { along = 0, forward = 0 } = indoorPiece(name);
     const wanted = mockupPiece(name, parts).flatMap((placed) => {
       const part = parts.get(placed.partId);
       if (!part) throw new Error(placed.partId);
       return cornersOf(part, placed).map((at, k) => [
-        at.x,
+        at.x - along,
         at.y,
         at.z - forward,
         ...engineUv([part.vertices[k * 8 + 6], part.vertices[k * 8 + 7]]),
@@ -125,6 +148,20 @@ describe("the models", () => {
     });
     const { vertices } = meshOf(indoorPiece(name), parts, true);
     expect(vertices.length / 8).toBe(wanted.length);
+    /** A face that the mockup has mirrored is turned round in its panel. */
+    const sameAcross = (u: number, v: number, own: number) =>
+      Math.abs(u - own) < 1e-5 ||
+      Object.values(PLACES).some(([left, top, wide, high]) => {
+        const [x, y] = [u * layout.elmos, v * layout.elmos];
+        const inside =
+          x > left - 0.01 &&
+          x < left + wide + 0.01 &&
+          y > top - 0.01 &&
+          y < top + high + 0.01;
+        return (
+          inside && Math.abs((2 * left + wide) / layout.elmos - u - own) < 1e-5
+        );
+      });
     let missing = 0;
     for (let k = 0; k < vertices.length; k += 8) {
       const near = wanted.some(
@@ -132,8 +169,8 @@ describe("the models", () => {
           Math.abs(x - vertices[k]) < 0.001 &&
           Math.abs(y - vertices[k + 1]) < 0.001 &&
           Math.abs(z - vertices[k + 2]) < 0.001 &&
-          Math.abs(u - vertices[k + 6]) < 1e-5 &&
-          Math.abs(v - vertices[k + 7]) < 1e-5,
+          Math.abs(v - vertices[k + 7]) < 1e-5 &&
+          sameAcross(u, v, vertices[k + 6]),
       );
       if (!near) missing++;
     }
@@ -150,12 +187,13 @@ describe("the models", () => {
   ) {
     const [{ x: atX, z: atZ }] = placedPiece(name, { x, z }, rot);
     const { vertices } = modelOf(name);
+    const end = along - (indoorPiece(name).along ?? 0);
     const turn = new THREE.Matrix4()
       .makeRotationY((rot * Math.PI) / 180)
       .setPosition(atX, 0, atZ);
     const points: THREE.Vector3[] = [];
     for (let k = 0; k < vertices.length; k += 8)
-      if (Math.abs(vertices[k] - along) < 0.01)
+      if (Math.abs(vertices[k] - end) < 0.01)
         points.push(
           new THREE.Vector3().fromArray(vertices, k).applyMatrix4(turn),
         );
@@ -209,8 +247,8 @@ describe("the faces that a model leaves out", () => {
           count++;
       return count;
     };
-    expect(facing("wall-plain-a", 0, 1, 64)).toBe(0);
-    expect(facing("wall-plain-a", 0, -1, 0)).toBe(0);
+    expect(facing("wall-plain-a", 0, 1, 32)).toBe(0);
+    expect(facing("wall-plain-a", 0, -1, -32)).toBe(0);
     for (const name of ["console", "crates", "door-96-open", "metal-clamp-1"])
       expect(facing(name, 1, -1, 0), name).toBe(0);
   });
@@ -265,13 +303,25 @@ describe("the definitions", () => {
     ]);
   });
 
+  it("have the box that shots hit round their origin, from side to side", () => {
+    // The engine takes the middle in the model the other way round, and Metal Factions takes none.
+    for (const piece of INDOOR_PIECES) {
+      if (!["Wall", "Deck edge", "Hull"].includes(piece.category)) continue;
+      const [x] = of(featureName(piece.name))
+        .collisionvolumeoffsets as number[];
+      if (!piece.open) expect(Math.abs(x), piece.name).toBeLessThanOrEqual(16);
+      if (!piece.name.includes("-corner-"))
+        expect(Math.abs(x), piece.name).toBeLessThanOrEqual(3.01);
+    }
+  });
+
   it("have no rectangle that sticks out of its model by more than 8", () => {
     for (const piece of INDOOR_PIECES) {
       const { min, max } = boxOf(modelOf(piece.name));
-      const forward = piece.forward ?? 0;
+      const { along = 0, forward = 0 } = piece;
       for (const { at, size } of piece.blocks ?? [])
         for (const [k, axis] of [0, 2].entries()) {
-          const middle = at[k] - (k ? forward : 0);
+          const middle = at[k] - (k ? forward : along);
           expect(middle - size[k] * 8, piece.name).toBeGreaterThanOrEqual(
             min[axis] - 8,
           );
