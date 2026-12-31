@@ -23892,6 +23892,11 @@ msgstr ""
 msgid "Function to call"
 msgstr ""
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "put props in a room"
+msgid "Furnish"
+msgstr ""
+
 #: src/content/pages/components/CompatMode.tsx
 msgid "Gadgets enabled: {gadgets}"
 msgstr ""

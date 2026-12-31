@@ -48,6 +48,8 @@ export interface RoomToolState {
   /** Cut back every square corner of the selected shape, or the selected one alone. */
   cut: (length: number) => void;
   copy: () => void;
+  /** Puts props for its use in the selected room. Null where none fits or is missing. */
+  furnish: (() => void) | null;
   /** Change the selected door. */
   editDoor: (change: DoorChange) => void;
   /** Delete the selected door, corner or shape. */
@@ -86,6 +88,7 @@ const NONE: RoomToolState = {
   edit: () => {},
   cut: () => {},
   copy: () => {},
+  furnish: null,
   editDoor: () => {},
   remove: () => {},
   canReorder: () => false,
