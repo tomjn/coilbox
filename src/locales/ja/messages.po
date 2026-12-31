@@ -21824,8 +21824,8 @@ msgstr "軸を中心にコピー"
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
-msgid "Copies the atlas into <0>unittextures</0> as <1>{atlasFile}</1>. Every unit sampling this atlas uses it, so this only needs doing once per game. A file already at that name is left alone unless \"Replace textures already there\" below is checked."
-msgstr "アトラスを <1>{atlasFile}</1> として <0>unittextures</0> にコピーします。このアトラスを参照するユニットはすべてこれを使うため、ゲームごとに 1 回だけ行えば済みます。下の「既存のテクスチャを置き換える」にチェックを入れない限り、同じ名前の既存のファイルはそのままにします。"
+msgid "Copies the atlas into <0>unittextures</0> as <1>{placedFiles}</1>. Every unit sampling this atlas uses it, so this only needs doing once per game. A file already at that name is left alone unless \"Replace textures already there\" below is checked."
+msgstr "アトラスを <1>{placedFiles}</1> として <0>unittextures</0> にコピーします。このアトラスを参照するユニットはすべてこれを使うため、ゲームごとに 1 回だけ行えば済みます。下の「既存のテクスチャを置き換える」にチェックを入れない限り、同じ名前の既存のファイルはそのままにします。"
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
@@ -30372,6 +30372,11 @@ msgstr ""
 #, fuzzy
 msgid "Glow (greyscale, optional)"
 msgstr "発光（グレースケール、任意）"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
+msgid "Glow and metal from the second texture"
+msgstr "2 つ目のテクスチャの発光と金属を使う"
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -42499,6 +42504,11 @@ msgstr "ノーマル"
 msgctxt "metal spot"
 msgid "Normal"
 msgstr "普通"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
+msgid "Normal map"
+msgstr "ノーマルマップ"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #, fuzzy

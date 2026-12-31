@@ -21824,8 +21824,8 @@ msgstr "Copie attorno all’asse"
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
-msgid "Copies the atlas into <0>unittextures</0> as <1>{atlasFile}</1>. Every unit sampling this atlas uses it, so this only needs doing once per game. A file already at that name is left alone unless \"Replace textures already there\" below is checked."
-msgstr "Copia l’atlante in <0>unittextures</0> come <1>{atlasFile}</1>. Ogni unità che usa questo atlante lo usa, quindi basta farlo una volta per gioco. Un file già presente con quel nome viene lasciato com’è a meno che non sia selezionato «Sostituisci le texture già presenti» qui sotto."
+msgid "Copies the atlas into <0>unittextures</0> as <1>{placedFiles}</1>. Every unit sampling this atlas uses it, so this only needs doing once per game. A file already at that name is left alone unless \"Replace textures already there\" below is checked."
+msgstr "Copia l’atlante in <0>unittextures</0> come <1>{placedFiles}</1>. Ogni unità che usa questo atlante lo usa, quindi basta farlo una volta per gioco. Un file già presente con quel nome viene lasciato com’è a meno che non sia selezionato «Sostituisci le texture già presenti» qui sotto."
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
@@ -30372,6 +30372,11 @@ msgstr ""
 #, fuzzy
 msgid "Glow (greyscale, optional)"
 msgstr "Bagliore (scala di grigi, facoltativo)"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
+msgid "Glow and metal from the second texture"
+msgstr "Luminosità e metallo dalla seconda texture"
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -42499,6 +42504,11 @@ msgstr "Normale"
 msgctxt "metal spot"
 msgid "Normal"
 msgstr "Normale"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
+msgid "Normal map"
+msgstr "Mappa delle normali"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #, fuzzy

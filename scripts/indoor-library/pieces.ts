@@ -18,8 +18,6 @@ import {
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as THREE from "three";
-import layout from "../../src/lego/indoor/layout.json";
-import { PLACES } from "../../src/lego/indoor/sheet";
 import {
   blockName,
   blockSizes,
@@ -33,7 +31,7 @@ import {
   slantedName,
 } from "../../src/lego/indoorPieces";
 import { quaternionFromEuler } from "../../src/lego/portableRotation";
-import { type BuiltPart, buildParts } from "./library";
+import { acrossPanel, type BuiltPart, buildParts } from "./library";
 import {
   boxOf,
   type Mesh,
@@ -104,8 +102,7 @@ function trianglesOf(made: BuiltPart, hide: readonly PartSide[]): number[] {
 
 /**
  * What turns a triangle's texture round in its panel, or null for one that is the right way round.
- * The new place across the sheet is this less the old one. Splinter Faction takes it that no
- * texture is mirrored, and lights the bumps of one that is from below.
+ * No part has a mirrored texture, but one that is placed mirrored does.
  */
 function acrossOf(
   made: BuiltPart,
@@ -117,18 +114,10 @@ function acrossOf(
   );
   const turn = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
   if (mirror ? turn <= 0 : turn >= 0) return null;
-  const middle = [6, 7].map(
-    (k) =>
-      corners.reduce((sum, corner) => sum + made.vertices[corner * 8 + k], 0) /
-      3,
+  return acrossPanel(
+    [a, b, c].map((uv) => [...uv]),
+    made.part.id,
   );
-  const [x, y] = [middle[0] * layout.elmos, (1 - middle[1]) * layout.elmos];
-  const panel = Object.values(PLACES).find(
-    ([left, top, wide, high]) =>
-      x >= left && x <= left + wide && y >= top && y <= top + high,
-  );
-  if (!panel) throw new Error(`${made.part.id} has a face beside the panels`);
-  return (2 * panel[0] + panel[2]) / layout.elmos;
 }
 
 /** A piece as one mesh, with its origin where the feature has it. With `whole` it has the faces

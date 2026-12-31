@@ -38,24 +38,24 @@ Choose the style that your map has. The pieces that ship change with the style o
 3. Turn off Write the unit script. Leave Also place the texture on.
 4. Select Export.
 
-The model is now in `objects3d` in that folder, and its texture in `unittextures`.
+The model is now in `objects3d` in that folder. Its three textures are in `unittextures`: the colours, what glows and shines, and the bumps.
 
 ## 4. Put it on the map
 
 1. Open your map in Mapping tools and select the Features tool.
 2. Select Add your own.
-3. Under Model, choose the `.s3o` file from `objects3d`. Do not choose the one in the `coilbox` folder, which is the wreck of a unit. Coilbox finds the texture and fills in the name and the height.
+3. Under Model, choose the `.s3o` file from `objects3d`. Do not choose the one in the `coilbox` folder, which is the wreck of a unit. Coilbox finds the three textures and fills in the name and the height. It also turns on Glow and metal from the second texture, which Splinter Faction needs to light the piece. Leave it on.
 4. Set Footprint X and Footprint Z. One is 16 elmos on the map, so a machine that is 48 by 32 has 3 and 2.
 5. Leave Blocks units on for something that units should walk round. Turn Reclaimable off, or players can take it apart for metal.
 6. Select Add feature.
 
 The piece is in your hand. Click the floor of a room to place it, and drag before you let go to turn it. From now on it is in the list of features under This map, and it goes into the map when you compile.
 
-To change it later, export it again and select Edit beside Add your own.
+To change it later, export it again and select Edit beside Add your own. Choose the new model there too.
 
 ## What a piece of your own does not have
 
-- Its lamps do not glow and its metal does not shine as those of the pieces that ship do. An export has only the colour of the parts ([issue 7491](https://github.com/tomjn/coilbox/issues/7491)).
+- A part that you mirrored has its bumps lit from below in Splinter Faction, and the unit builder shows it so. Turn the part instead if you can.
 - Its lamps throw no light on the floor. Put a light there yourself: select the room with the Rooms tool, then Add to the floor and Light.
 - Splinter Faction lets units walk through features of a map once the match has started. The pieces that ship are protected from that, and yours are not.
 - Furnish does not use it.

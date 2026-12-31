@@ -17703,7 +17703,7 @@ msgid "Copies round the axis"
 msgstr ""
 
 #: src/lego/pages/components/ExportDrawer.tsx
-msgid "Copies the atlas into <0>unittextures</0> as <1>{atlasFile}</1>. Every unit sampling this atlas uses it, so this only needs doing once per game. A file already at that name is left alone unless \"Replace textures already there\" below is checked."
+msgid "Copies the atlas into <0>unittextures</0> as <1>{placedFiles}</1>. Every unit sampling this atlas uses it, so this only needs doing once per game. A file already at that name is left alone unless \"Replace textures already there\" below is checked."
 msgstr ""
 
 #: src/lego/pages/components/ExportDrawer.tsx
@@ -24664,6 +24664,10 @@ msgstr ""
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 msgid "Glow (greyscale, optional)"
+msgstr ""
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Glow and metal from the second texture"
 msgstr ""
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
@@ -34511,6 +34515,10 @@ msgstr ""
 #: src/mapconv/pages/components/IndoorSpotFields.tsx
 msgctxt "metal spot"
 msgid "Normal"
+msgstr ""
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "Normal map"
 msgstr ""
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx

@@ -23,6 +23,9 @@ const MAX_NAME = 31;
 /** Names some games shade as a wreck. */
 const WRECK_MARKS = ["_x", "_dead", "_heap"];
 
+/** The formats games read a normal map from. */
+const NORMAL_FORMATS = ["png", "dds", "tga", "jpg", "bmp"];
+
 /** The formats a copy with alpha 0 can be saved in. */
 const ALPHA_FORMATS = ["png", "tga", "tif", "tiff"];
 
@@ -82,6 +85,8 @@ export function CustomFeatureDrawer({
   const [info, setInfo] = useState<FeatureModelInfo | null>(null);
   const [texture1, setTexture1] = useState("");
   const [texture2, setTexture2] = useState("");
+  const [normal, setNormal] = useState("");
+  const [pbr, setPbr] = useState(false);
   const [noAlpha, setNoAlpha] = useState(false);
   const [clearAlpha, setClearAlpha] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -91,10 +96,18 @@ export function CustomFeatureDrawer({
   // The picked model, or else the one the edited feature already has.
   const kept = edited?.object ? `${folder}/objects3d/${edited.object}` : "";
   const read = model || kept;
+  const isKept = read === kept;
+  const light = edited?.light;
+  const keptNormal = light?.normal ? `${folder}/${light.normal}` : "";
+  const keptPbr = light?.pbr ?? false;
+  // A picked model is the same in every game.
+  const canLight = !(isKept && light?.byGame);
   useEffect(() => {
     setInfo(null);
     setTexture1("");
     setTexture2("");
+    setNormal("");
+    setPbr(false);
     setReadError(null);
     if (!read) return;
     let live = true;
@@ -104,8 +117,10 @@ export function CustomFeatureDrawer({
         setInfo(found);
         setTexture1(found.found1 ?? "");
         setTexture2(found.found2 ?? "");
+        setNormal(isKept ? keptNormal : (found.normal ?? ""));
+        setPbr(isKept ? keptPbr : (found.pbr ?? false));
         // Only a model the author picks fills the fields in.
-        if (read !== kept) {
+        if (!isKept) {
           setName((n) => n || nameFromFile(read));
           setHeight(String(Math.round(found.height)));
         }
@@ -116,7 +131,7 @@ export function CustomFeatureDrawer({
     return () => {
       live = false;
     };
-  }, [folder, read, kept]);
+  }, [folder, read, isKept, keptNormal, keptPbr]);
 
   useEffect(() => {
     setNoAlpha(false);
@@ -181,6 +196,8 @@ export function CustomFeatureDrawer({
           texture1,
           texture2,
           clearAlpha: noAlpha && canClear && clearAlpha,
+          normal: isKept && normal === keptNormal ? undefined : normal,
+          pbr: isKept && pbr === keptPbr ? undefined : pbr,
           replaces: edited?.name,
         },
       });
@@ -305,6 +322,19 @@ export function CustomFeatureDrawer({
                 onChange={setTexture2}
                 disabled={saving}
                 filters={textureFilters(info.texture2)}
+                preview
+              />
+            )}
+            {info?.texture2 &&
+              canLight &&
+              toggle(t`Glow and metal from the second texture`, pbr, setPbr)}
+            {info && canLight && (
+              <PathField
+                label={t`Normal map`}
+                value={normal}
+                onChange={setNormal}
+                disabled={saving}
+                filters={[{ name: t`Images`, extensions: NORMAL_FORMATS }]}
                 preview
               />
             )}

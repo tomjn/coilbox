@@ -293,6 +293,10 @@ export function luaString(value: string): string {
  * `weapons` is the `weapons` table, one entry per slot in order, as
  * `weaponExportPlan` in `weaponModule.ts` works it out. It needs the workshop's
  * projects, which is why it is passed in rather than read off the project.
+ *
+ * `normalMap` is a file in `unittextures/`. Splinter Faction and other games
+ * with its model shader read it by this name, and do not check that it is
+ * there. The engine reads none.
  */
 export function legoUnitDef(
   project: LegoProject,
@@ -300,6 +304,7 @@ export function legoUnitDef(
   home: TextHome,
   totals: WorthTotals | null,
   weapons: Record<string, unknown>[] = [],
+  normalMap?: string,
 ): Record<string, unknown> {
   const volume = effectiveCollisionVolume(project, bounds);
 
@@ -333,6 +338,7 @@ export function legoUnitDef(
     customparams: {
       unitdefbuildtime: totals?.buildTime ?? DEFAULT_BUILD_TIME,
       corpse: "",
+      ...(normalMap ? { normaltex: `unittextures/${normalMap}` } : {}),
     },
     buildtime: totals?.buildTime ?? DEFAULT_BUILD_TIME,
     buildcostmetal: totals?.metal ?? DEFAULT_BUILD_COST_METAL,
@@ -409,6 +415,7 @@ export const DERIVED_FIELDS: readonly string[] = [
   "unitname",
   "customparams.unitdefbuildtime",
   "customparams.corpse",
+  "customparams.normaltex",
   "buildtime",
   "buildcostmetal",
   "buildcostenergy",

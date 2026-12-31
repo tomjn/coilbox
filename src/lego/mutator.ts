@@ -21,7 +21,7 @@ import type { PlayTarget } from "@/play/config";
 import { workshopCompile } from "@/workshop/compile";
 import type { ModProject } from "@/workshop/project";
 
-import { exportTextureName, packFileRef, unitAtlas } from "./atlas";
+import { atlasTextures, type PackFile, unitAtlas } from "./atlas";
 import {
   legoExport,
   legoReadTextFile,
@@ -248,6 +248,8 @@ export async function prepareUnit(
     "baseGame" | "workshopProjects" | "gameWeapons" | "gameMovement"
   >,
   { project: unit, pack, raw }: MutatorUnit,
+  /** Which files beside the unit's atlas go in. All of them by default. */
+  takes?: (file: PackFile) => boolean,
 ): Promise<PreparedUnit> {
   // The same slots and files a real export writes, less the game weapons this
   // game lacks. The script reads the unit it is numbered from, so it gets the
@@ -280,8 +282,7 @@ export async function prepareUnit(
   const sheet = mixed
     ? await buildCombinedSheet(project, pack, raw, mixed.sources)
     : null;
-  const atlas = unitAtlas(project, pack.library.atlases);
-  const written = exportTextureName(atlas.texture);
+  const own = atlasTextures(unitAtlas(project, pack.library.atlases), takes);
   const imported = project.imported ? importedTextures(project.imported) : null;
   const model = sheet
     ? buildS3o(
@@ -292,16 +293,15 @@ export async function prepareUnit(
         { sheet: sheet.uv },
       )
     : buildS3o(project, pack, raw, {
-        texture1: imported ? imported.texture1 : written,
-        texture2: imported?.texture2,
+        texture1: imported ? imported.texture1 : own.texture1,
+        texture2: imported ? imported.texture2 : own.texture2,
       });
   if (!model) throw new Error(t`This unit has no root piece.`);
 
+  const fromAtlas = !imported && !sheet;
   const textures = {
-    atlas:
-      !imported && !sheet && atlas.installed
-        ? packFileRef(atlas.installed.file, written)
-        : null,
+    atlas: fromAtlas ? own.atlas : null,
+    ...(fromAtlas && own.also ? { also: own.also } : {}),
     stored: sheet ? sheet.place : (imported?.place ?? []),
   };
   const def = legoUnitDef(
@@ -310,6 +310,7 @@ export async function prepareUnit(
     "def",
     worthTotals(project, pack),
     weapons.slots,
+    fromAtlas ? own.normal : undefined,
   );
   const wreck = buildWreck(
     project,
@@ -361,6 +362,7 @@ export async function prepareUnit(
     textures: JSON.stringify(textures),
     textureFiles: [
       ...(textures.atlas ? [textures.atlas.writeAs] : []),
+      ...(textures.also ?? []).map((file) => file.writeAs),
       ...textures.stored.map((stored) => stored.writeAs),
     ],
     weaponsLeftOut: weapons.leftOut,

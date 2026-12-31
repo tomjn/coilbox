@@ -184,7 +184,15 @@ describe("attaching a unit", () => {
         gameMovement: null,
       },
       { project: tank, pack, raw: null },
+      expect.any(Function),
     );
+    // The first library's own are not carried, so another computer may lack them.
+    const takes = vi.mocked(prepareUnit).mock.calls[0][2];
+    expect(takes?.({ name: "n.png", folder: "indoor", shipped: true })).toBe(
+      true,
+    );
+    expect(takes?.({ name: "n.png", folder: "camo-pack" })).toBe(true);
+    expect(takes?.({ name: "n.png", folder: null })).toBe(false);
     expect(unit).toEqual({
       unitName: "tank",
       projectId: "p-tank",
@@ -209,7 +217,7 @@ describe("attaching a unit", () => {
       workshopProjects: [],
     });
     const saved = vi.mocked(campaignUnitSave).mock.calls[0][0];
-    expect(saved.atlas).toBeNull();
+    expect(saved.atlases).toEqual([]);
     expect(saved.stored).toEqual([]);
     expect((JSON.parse(saved.json) as CampaignUnitCopy).carriesTextures).toBe(
       false,
@@ -225,7 +233,7 @@ describe("attaching a unit", () => {
       workshopProjects: [],
     });
     const saved = vi.mocked(campaignUnitSave).mock.calls[0][0];
-    expect(saved.atlas).toBeNull();
+    expect(saved.atlases).toEqual([]);
     const copy = JSON.parse(saved.json) as CampaignUnitCopy;
     expect(copy.carriesTextures).toBe(false);
 
@@ -242,10 +250,9 @@ describe("attaching a unit", () => {
       raw: null,
       workshopProjects: [],
     });
-    expect(vi.mocked(campaignUnitSave).mock.calls[0][0].atlas).toEqual({
-      pack: "camo-pack",
-      name: "camo.png",
-    });
+    expect(vi.mocked(campaignUnitSave).mock.calls[0][0].atlases).toEqual([
+      { pack: "camo-pack", name: "camo.png" },
+    ]);
 
     vi.mocked(prepareUnit).mockResolvedValueOnce(
       prepared("jeep", {
@@ -264,6 +271,51 @@ describe("attaching a unit", () => {
     expect((JSON.parse(saved.json) as CampaignUnitCopy).carriesTextures).toBe(
       true,
     );
+  });
+
+  it("carries the second texture of a player's style, and not what ships", async () => {
+    const styled: ExportTextures = {
+      ...packAtlas,
+      also: [
+        {
+          name: "camo-tex2.png",
+          pack: "camo-pack",
+          writeAs: "coilbox_camo-tex2.png",
+        },
+        {
+          name: "indoor-normal.png",
+          pack: "indoor",
+          shipped: true,
+          writeAs: "coilbox_indoor-normal.png",
+        },
+      ],
+    };
+    vi.mocked(prepareUnit).mockResolvedValue(prepared("tank", styled));
+    await attachUnit(campaign(), {
+      project: project("tank"),
+      pack,
+      raw: null,
+      workshopProjects: [],
+    });
+    const saved = vi.mocked(campaignUnitSave).mock.calls[0][0];
+    expect(saved.atlases).toEqual([
+      { pack: "camo-pack", name: "camo.png" },
+      { pack: "camo-pack", name: "camo-tex2.png" },
+    ]);
+    const copy = JSON.parse(saved.json) as CampaignUnitCopy;
+    const kept = (files: string[]) =>
+      new Map([["tank", { copy, dir: "/copies/tank", files }]]);
+    // It is read out of the copy's folder, and is missing if it did not arrive.
+    const whole = ["camo.png", "camo-tex2.png"];
+    expect(missingAtlasPacks(kept(whole), new Set())).toEqual([]);
+    expect(missingAtlasPacks(kept(["camo.png"]), new Set())).toEqual([
+      "camo-pack",
+    ]);
+    const launched = launchedUnit({ copy, dir: "/copies/tank", files: whole });
+    expect(launched.payload.textures).toMatchObject({
+      sourceDir: "/copies/tank",
+      also: styled.also,
+    });
   });
 
   it("refuses a second document using a unit name already attached", async () => {

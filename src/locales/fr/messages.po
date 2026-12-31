@@ -21824,8 +21824,8 @@ msgstr "Copies autour de l’axe"
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
-msgid "Copies the atlas into <0>unittextures</0> as <1>{atlasFile}</1>. Every unit sampling this atlas uses it, so this only needs doing once per game. A file already at that name is left alone unless \"Replace textures already there\" below is checked."
-msgstr "Copie l’atlas dans <0>unittextures</0> sous le nom <1>{atlasFile}</1>. Chaque unité qui utilise cet atlas s’en sert, il suffit donc de le faire une fois par jeu. Un fichier existant sous ce nom n’est pas touché sauf si « Remplacer les textures déjà présentes » ci-dessous est coché."
+msgid "Copies the atlas into <0>unittextures</0> as <1>{placedFiles}</1>. Every unit sampling this atlas uses it, so this only needs doing once per game. A file already at that name is left alone unless \"Replace textures already there\" below is checked."
+msgstr "Copie l’atlas dans <0>unittextures</0> sous le nom <1>{placedFiles}</1>. Chaque unité qui utilise cet atlas s’en sert, il suffit donc de le faire une fois par jeu. Un fichier existant sous ce nom n’est pas touché sauf si « Remplacer les textures déjà présentes » ci-dessous est coché."
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
@@ -30372,6 +30372,11 @@ msgstr ""
 #, fuzzy
 msgid "Glow (greyscale, optional)"
 msgstr "Lueur (niveaux de gris, facultatif)"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
+msgid "Glow and metal from the second texture"
+msgstr "Lueur et métal d'après la deuxième texture"
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -42499,6 +42504,11 @@ msgstr "Normal"
 msgctxt "metal spot"
 msgid "Normal"
 msgstr "Normal"
+
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
+msgid "Normal map"
+msgstr "Carte de normales"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #, fuzzy

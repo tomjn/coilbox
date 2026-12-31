@@ -1115,6 +1115,7 @@ describe("DERIVED_FIELDS", () => {
     "def",
     totals,
     slots,
+    "coilbox_n.png",
   );
 
   const factory = legoUnitDefWithHome(
@@ -1196,6 +1197,13 @@ describe("DERIVED_FIELDS", () => {
     expect(mobile.customparams).toMatchObject({ corpse: "" });
     expect(still.customparams).toMatchObject({ corpse: "" });
     expect(DERIVED_FIELDS).toContain("customparams.corpse");
+  });
+
+  it("names a normal map only when there is one (#7491)", () => {
+    expect(defValue(still, "customparams.normaltex")).toBe(
+      "unittextures/coilbox_n.png",
+    );
+    expect(mobile.customparams).not.toHaveProperty("normaltex");
   });
 
   it("lists only fields the builder can write", () => {

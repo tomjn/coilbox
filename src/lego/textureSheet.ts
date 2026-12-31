@@ -207,7 +207,15 @@ export function sheetSources(
         atlas: packFileRef(atlas.file, exportTextureName(atlas.tex1)),
         flipY: false,
       },
-      shading: null,
+      // It goes on one sheet with those of a game's pieces, which have no
+      // roughness in blue. A game reads red and green the same way for all of a
+      // unit, and blue for none of it.
+      shading: atlas.tex2
+        ? {
+            atlas: packFileRef(atlas.tex2, exportTextureName(atlas.tex2.name)),
+            flipY: false,
+          }
+        : null,
       pieceIds: [piece.id],
     });
   }

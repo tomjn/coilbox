@@ -148,6 +148,16 @@ describe("partMaterial with a second texture and a normal map", () => {
     expect(material.normalScale.y).toBe(1);
     expect(material.envMap).not.toBeNull();
     expect(material.customProgramCacheKey()).toContain(":metal1.5");
+    // The bumps go the way they do in the game, a mirrored part's too.
+    const shader = {
+      ...{ uniforms: {}, vertexShader: "" },
+      fragmentShader: THREE.ShaderLib.standard.fragmentShader,
+    };
+    material.onBeforeCompile(
+      shader as unknown as THREE.WebGLProgramParametersWithUniforms,
+      null as unknown as THREE.WebGLRenderer,
+    );
+    expect(shader.fragmentShader).toContain("tbn[ 1 ] = cross(");
     for (const texture of [tex2, normal]) {
       expect(texture.wrapS).toBe(THREE.RepeatWrapping);
       expect(texture.colorSpace).toBe(THREE.NoColorSpace);
