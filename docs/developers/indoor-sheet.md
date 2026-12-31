@@ -10,15 +10,15 @@ The sheet is under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 bun run indoor:sheet
 ```
 
-This writes the military style to `dist/indoor-sheet` and compares every panel and picture with the hashes in `src/lego/indoor/fixtures/hashes.txt`. The same code gives the same bytes on every computer.
+This writes all four styles to `dist/indoor-sheet` and compares the pictures, and every panel in the military style, with the hashes in `src/lego/indoor/fixtures/hashes.txt`. The same code gives the same bytes on every computer.
 
 | Option | What it does |
 |---|---|
 | `--update` | Stores the new hashes |
-| `--bundle` | Also puts the pictures in `src-tauri/legoparts/packs/indoor/`, from where they ship, if the hashes agree |
+| `--bundle` | Also puts the pictures in `src-tauri/legoparts/packs/`, from where they ship, if the hashes agree. It writes the manifest of each style too |
 | `--kit` | Writes all four styles to `scripts/indoor-kit/data/`, for the mockups. Name styles after it to write only those |
 
-The pictures that ship are 9.8 MB, and each version of them stays in the repository's history for good. So use `--bundle` once, when you are finished.
+The pictures that ship are 33.2 MB, and each version of them stays in the repository's history for good. So use `--bundle` once, when you are finished.
 
 ## The pictures
 
@@ -31,11 +31,45 @@ The sheet is 1,024 elmos a side.
 | `indoor-military-tex2.png` | 2,048 | Glow in red, metal in green, roughness in blue. 0 is a mirror and 255 is dull. Its alpha is 255 |
 | `indoor-military-tex2-mips.png` | 1,536 x 1,024 | The smaller copies of the second texture, in one picture |
 
+The other styles have the same pictures under their own names, but for the normal map, which there is only one of.
+
 ### Smaller copies
 
 A game draws a smaller copy of a texture on what is far away. The engine makes these copies itself from a PNG. It then loses the small bumps of the normal map, and flat metal is left that sparkles in the sun. So coilbox makes the copies of the second texture: where bumps are lost, the surface gets rougher.
 
 In `indoor-military-tex2-mips.png` the copy of 1,024 pixels is on the left. Those of 512, 256 and so on down to 1 are below each other on its right. A game gets them only from a `.dds` file, so whatever puts the sheet into a map or a game has to write one. The colour and the normal map need no copies of their own.
+
+## The styles
+
+A style paints the whole sheet again. The panels stay where they are and keep their relief, so a unit or a map changes its style without a change to any model.
+
+| Style | Folder in `legoparts/packs/` | Size | What it is made of |
+|---|---|---|---|
+| Military | `indoor` | 9.8 MB with the normal map | Paint worn to bare steel, and grime |
+| Flagship | `indoor-flagship` | 7.5 MB | Bronze and gold, rubbed by hand |
+| Research outpost | `indoor-research` | 6.0 MB | White glaze, smooth and glossy |
+| Dim | `indoor-dim` | 10.0 MB | Dirty paint with water on it |
+
+The military style is part of the library. Each of the others is an [atlas pack](../reference/lego-parts-pack.md#atlas-packs) for it.
+
+`styles.json` has these numbers for a whole style:
+
+| Number | What it does |
+|---|---|
+| `wear` | How far paint is worn off at edges |
+| `grime`, `grimeColour` | How much dirt lies in hollows and patches, and its colour |
+| `edgeLight` | How much lighter an edge is |
+| `grain` | How uneven the colour and the gloss are. 1 is worn paint and 0 is a clean glaze |
+| `wet` | How much water stands on it. Water shows in the shine, and hardly in the colour |
+
+Each material has a colour, `metal` and `gloss` from 0 to 1. `burnished` makes the gloss of bare metal change softly from place to place.
+
+Rules for a style:
+
+- Give it materials of its own, and not only colours. A test compares the metal and the roughness of a plain wall in the four styles.
+- Teal and cyan are energy and screens, amber is caution, red is locked or dangerous, and green is open. Only the ordinary light has another colour in each style.
+- Raw metal stays a neutral grey. Its colour is in `styles.ts`, once for all styles.
+- Look at blue and red units on both floors. Add `&teams=1` to the address of a mockup to get them.
 
 ## Where things are
 
@@ -47,7 +81,8 @@ The code is in `src/lego/indoor/`.
 | `resourcePanels.ts` | The panels of metal spots and vents, and the two in the team colour |
 | `letters.ts` | Letters, digits, the arrow and the chevrons |
 | `layout.json` | Where each panel is, in elmos from the top left, and which part of the sheet is free |
-| `styles.json` | The colour, metal and gloss of each material in each style |
+| `styles.json` | The numbers of each style, and the colour, metal and gloss of its materials |
+| `styles.ts` | What is the same in every style, and the manifests of the atlas packs |
 | `canvas.ts`, `field.ts` | What a panel is drawn with |
 | `sheet.ts` | Makes the pictures from the height of the panels |
 

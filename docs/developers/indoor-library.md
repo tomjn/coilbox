@@ -1,6 +1,6 @@
 # Change the library of indoor and starship parts
 
-The unit builder's second parts library holds walls, deck edges, doors, pipes, lamps, floor plates and the outside of ships. A script makes the parts from a table, so no part is modelled by hand. This page is for people working on the coilbox code, who want to add or change a part. The parts take their surfaces from the [indoor texture sheet](indoor-sheet.md).
+The unit builder's second parts library holds walls, deck edges, doors, pipes, lamps, floor plates and the outside of ships. A script makes the parts from a table, so no part is modelled by hand. This page is for people working on the coilbox code, who want to add or change a part. The parts take their surfaces from the [indoor texture sheet](indoor-sheet.md), which there is in four styles.
 
 The library is under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
