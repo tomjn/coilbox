@@ -24672,7 +24672,13 @@ msgstr "Ferdig · {finished}"
 msgid "Done."
 msgstr "Ferdig."
 
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "door"
+msgstr "dør"
+
 #: src/lego/animPresets.ts
+#: src/scenario/validate.ts
 #, fuzzy
 msgid "Door"
 msgstr "Dør"
@@ -31134,6 +31140,11 @@ msgstr "Er oppfylt mens en spiller har en enhet valgt: en hvilken som helst enhe
 msgid "Holds while this condition does not. Press to read it the right way up again."
 msgstr "Er oppfylt mens denne betingelsen ikke er det. Trykk for å lese den riktig vei igjen."
 
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Holds while units can pass a door. A broken door counts as open."
+msgstr "Gjelder så lenge enheter kan passere en dør. En ødelagt dør teller som åpen."
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "Home"
@@ -31882,6 +31893,11 @@ msgstr "Hvis den ikke er der, trykk Enter og skriv <0>/cheat</0> og så <1>/give
 #, fuzzy
 msgid "If nothing arrives, start again and ask for a new code."
 msgstr "Hvis ingenting kommer, start på nytt og be om en ny kode."
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "if something is in the way"
+msgstr "hvis noe er i veien"
 
 #: src/hub/replaySend/ReplayAutoSendControl.tsx
 #, fuzzy
@@ -38777,6 +38793,11 @@ msgstr "Trenger en base som dukker opp fra en utløser"
 msgid "Needs a dialogue line"
 msgstr "Trenger en replikk"
 
+#: src/scenario/pages/components/triggers.ts
+#, fuzzy
+msgid "Needs a door of the map"
+msgstr "Trenger en dør på kartet"
+
 #: src/campaign/pages/components/ScenarioWall.tsx
 #, fuzzy
 msgid "Needs a download"
@@ -39754,6 +39775,11 @@ msgstr "Ingen distribusjonsprofil lastet inn"
 #, fuzzy
 msgid "No domains are blocked."
 msgstr "Ingen domener er blokkert."
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "no door called \"{inMap}\" on this map"
+msgstr "ingen dør med navnet «{inMap}» på dette kartet"
 
 #: src/downloads/pages/components/EngineInstaller.tsx
 #, fuzzy
@@ -44278,6 +44304,11 @@ msgstr "Åpning, første {cutMinutes} min"
 #, fuzzy
 msgid "Opening…"
 msgstr "Åpner…"
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Opens a door of the map."
+msgstr "Åpner en dør på kartet."
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -54560,6 +54591,16 @@ msgctxt "a door"
 msgid "Shut"
 msgstr "Lukket"
 
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "shut with"
+msgstr "lukk med"
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Shuts a door of the map. It waits for a unit in the doorway, or destroys it if you pick crush."
+msgstr "Lukker en dør på kartet. Den venter på en enhet i døråpningen, eller ødelegger den hvis du velger crush."
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Shuts the doors when the build stops, and an action that plays once never goes back to rest."
@@ -59215,6 +59256,11 @@ msgstr "Flammeteksturen for en vanlig BeamLaser, eller munningseksosen med retni
 msgid "The floor that range-dependent damage cannot drop below."
 msgstr "Gulvet som avstandsavhengig skade ikke kan falle under."
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "The floors are too close to the water for a drop beside a deck. Raise them to {LEAST_FLOOR} or higher."
+msgstr "Gulvene er for nær vannet til et stup ved siden av et dekk. Hev dem til {LEAST_FLOOR} eller høyere."
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "The folder holding <0>objects3d</0> and <1>unittextures</1>. For a game you are working on, that is the <2>.sdd</2> directory."
@@ -59601,6 +59647,11 @@ msgstr "Bakken er malt med {MOST_PAINTED} materialer, som er det meste den kan h
 #, fuzzy
 msgid "The ground of the map again."
 msgstr "Bakken på kartet igjen."
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "the ground of this map cannot change, so its doors do not move"
+msgstr "bakken på dette kartet kan ikke endres, så dørene beveger seg ikke"
 
 #: src/mapconv/groundSize.ts
 #, fuzzy
@@ -63079,6 +63130,16 @@ msgstr "Denne versjonen har ingen musikk med."
 msgid "This builder has nothing on its menu. Add a unit to give it one."
 msgstr "Denne byggeren har ingenting på menyen. Legg til en enhet for å gi den en."
 
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this building stands in a wall or over a drop"
+msgstr "denne bygningen står i en vegg eller over et stup"
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this building stands in the doorway of \"{name}\", so that door cannot shut"
+msgstr "denne bygningen står i døråpningen til «{name}», så den døren kan ikke lukkes"
+
 #: src/campaign/units.ts
 #, fuzzy
 msgid "This campaign has no copy of {unitNames}. Attach it again from the unit builder. A campaign that came with a game has to be exported again by its author."
@@ -63339,6 +63400,11 @@ msgstr "Denne dreier ikke."
 #, fuzzy
 msgid "This does not turn. A group's units all face south."
 msgstr "Denne dreier ikke. Alle enhetene i en gruppe vender mot sør."
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this door is broken on the map, so it does not move"
+msgstr "denne døren er ødelagt på kartet, så den beveger seg ikke"
 
 #: src/operations/pages/OperationsPage.tsx
 #, fuzzy

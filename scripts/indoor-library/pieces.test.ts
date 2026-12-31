@@ -5,6 +5,7 @@ import layout from "../../src/lego/indoor/layout.json";
 import { PLACES } from "../../src/lego/indoor/sheet";
 import {
   blockSizes,
+  DOOR_WIDTHS,
   featureName,
   INDOOR_PIECES,
   indoorPiece,
@@ -128,54 +129,52 @@ describe("the models", () => {
     }
   });
 
-  it.each([
-    "wall-plain-a",
-    "door-96-open",
-    "console",
-    "metal-clamp-1",
-    "metal-socket-normal",
-  ])("have %s in the place and with the surface of the mockup", (name) => {
-    const { along = 0, forward = 0 } = indoorPiece(name);
-    const wanted = mockupPiece(name, parts).flatMap((placed) => {
-      const part = parts.get(placed.partId);
-      if (!part) throw new Error(placed.partId);
-      return cornersOf(part, placed).map((at, k) => [
-        at.x - along,
-        at.y,
-        at.z - forward,
-        ...engineUv([part.vertices[k * 8 + 6], part.vertices[k * 8 + 7]]),
-      ]);
-    });
-    const { vertices } = meshOf(indoorPiece(name), parts, true);
-    expect(vertices.length / 8).toBe(wanted.length);
-    /** A face that the mockup has mirrored is turned round in its panel. */
-    const sameAcross = (u: number, v: number, own: number) =>
-      Math.abs(u - own) < 1e-5 ||
-      Object.values(PLACES).some(([left, top, wide, high]) => {
-        const [x, y] = [u * layout.elmos, v * layout.elmos];
-        const inside =
-          x > left - 0.01 &&
-          x < left + wide + 0.01 &&
-          y > top - 0.01 &&
-          y < top + high + 0.01;
-        return (
-          inside && Math.abs((2 * left + wide) / layout.elmos - u - own) < 1e-5
-        );
+  it.each(["wall-plain-a", "console", "metal-clamp-1", "metal-socket-normal"])(
+    "have %s in the place and with the surface of the mockup",
+    (name) => {
+      const { along = 0, forward = 0 } = indoorPiece(name);
+      const wanted = mockupPiece(name, parts).flatMap((placed) => {
+        const part = parts.get(placed.partId);
+        if (!part) throw new Error(placed.partId);
+        return cornersOf(part, placed).map((at, k) => [
+          at.x - along,
+          at.y,
+          at.z - forward,
+          ...engineUv([part.vertices[k * 8 + 6], part.vertices[k * 8 + 7]]),
+        ]);
       });
-    let missing = 0;
-    for (let k = 0; k < vertices.length; k += 8) {
-      const near = wanted.some(
-        ([x, y, z, u, v]) =>
-          Math.abs(x - vertices[k]) < 0.001 &&
-          Math.abs(y - vertices[k + 1]) < 0.001 &&
-          Math.abs(z - vertices[k + 2]) < 0.001 &&
-          Math.abs(v - vertices[k + 7]) < 1e-5 &&
-          sameAcross(u, v, vertices[k + 6]),
-      );
-      if (!near) missing++;
-    }
-    expect(missing).toBe(0);
-  });
+      const { vertices } = meshOf(indoorPiece(name), parts, true);
+      expect(vertices.length / 8).toBe(wanted.length);
+      /** A face that the mockup has mirrored is turned round in its panel. */
+      const sameAcross = (u: number, v: number, own: number) =>
+        Math.abs(u - own) < 1e-5 ||
+        Object.values(PLACES).some(([left, top, wide, high]) => {
+          const [x, y] = [u * layout.elmos, v * layout.elmos];
+          const inside =
+            x > left - 0.01 &&
+            x < left + wide + 0.01 &&
+            y > top - 0.01 &&
+            y < top + high + 0.01;
+          return (
+            inside &&
+            Math.abs((2 * left + wide) / layout.elmos - u - own) < 1e-5
+          );
+        });
+      let missing = 0;
+      for (let k = 0; k < vertices.length; k += 8) {
+        const near = wanted.some(
+          ([x, y, z, u, v]) =>
+            Math.abs(x - vertices[k]) < 0.001 &&
+            Math.abs(y - vertices[k + 1]) < 0.001 &&
+            Math.abs(z - vertices[k + 2]) < 0.001 &&
+            Math.abs(v - vertices[k + 7]) < 1e-5 &&
+            sameAcross(u, v, vertices[k + 6]),
+        );
+        if (!near) missing++;
+      }
+      expect(missing).toBe(0);
+    },
+  );
 
   /** The points of a model at one end of its run, on the map. */
   function endOf(
@@ -226,7 +225,7 @@ describe("the models", () => {
 });
 
 describe("the faces that a model leaves out", () => {
-  it("cannot be seen from the floor or from above", () => {
+  it("cannot be seen from the floor, from above or from below a deck", () => {
     expect(allHoles(parts)).toEqual([]);
   });
 
@@ -249,8 +248,67 @@ describe("the faces that a model leaves out", () => {
     };
     expect(facing("wall-plain-a", 0, 1, 32)).toBe(0);
     expect(facing("wall-plain-a", 0, -1, -32)).toBe(0);
-    for (const name of ["console", "crates", "door-96-open", "metal-clamp-1"])
+    for (const name of ["console", "crates", "door-96-frame", "metal-clamp-1"])
       expect(facing(name, 1, -1, 0), name).toBe(0);
+  });
+});
+
+describe("a deck edge", () => {
+  it("goes on under the skirt, in front of the ground there", () => {
+    // The ground is at its lowest from 26 outside the line on.
+    const names = INDOOR_PIECES.map(({ name }) => name).filter((name) =>
+      /^edge-(?!tower$)/.test(name),
+    );
+    expect(names.length).toBeGreaterThan(20);
+    for (const name of names) {
+      const { vertices } = modelOf(name);
+      const forward = indoorPiece(name).forward ?? 0;
+      let out = 0;
+      for (let k = 0; k < vertices.length; k += 8)
+        if (vertices[k + 1] < -90) out = Math.min(out, vertices[k + 2]);
+      expect(out + forward, name).toBeLessThan(-30);
+    }
+  });
+});
+
+describe("the parts of a door", () => {
+  const boxed = (name: string) => boxOf(modelOf(name));
+
+  it("leave its way free when it is open or broken, less 8 at each side", () => {
+    for (const width of DOOR_WIDTHS)
+      for (const [part, less] of [
+        ["frame", 6],
+        ["broken", 8],
+      ] as const) {
+        const { vertices } = modelOf(`door-${width}-${part}`);
+        for (let k = 0; k < vertices.length; k += 8)
+          // What lies on the floor is walked over.
+          if (vertices[k + 1] > 2)
+            expect(Math.abs(vertices[k]), `${width} ${part}`).toBeGreaterThan(
+              width / 2 - less,
+            );
+      }
+  });
+
+  it("have a leaf that hides its ground, and goes into the floor with 56", () => {
+    for (const width of DOOR_WIDTHS) {
+      const { min, max } = boxed(`door-${width}-leaf`);
+      expect([min[0], max[0]], `${width}`).toEqual([-width / 2, width / 2]);
+      expect(max[1]).toBeGreaterThan(48);
+      expect(max[1]).toBeLessThanOrEqual(54);
+      expect(min[2]).toBeLessThanOrEqual(-32 - 20);
+      expect(max[2]).toBeGreaterThanOrEqual(-32 + 20);
+    }
+  });
+
+  it("have the foot of a barrier that hides ground of 16", () => {
+    for (const width of DOOR_WIDTHS) {
+      const { min, max } = boxed(`door-${width}-bar`);
+      expect([min[0], max[0]], `${width}`).toEqual([-width / 2, width / 2]);
+      expect(max[1]).toBeGreaterThan(18);
+      expect(max[1]).toBeLessThan(26);
+      expect(min[2]).toBeLessThanOrEqual(-32 - 20);
+    }
   });
 });
 
@@ -287,16 +345,16 @@ describe("the definitions", () => {
     expect(of("cbi_console").blocking).toBe(true);
     expect(of("cbi_console_slanted").blocking).toBe(false);
     expect(of("cbi_console_slanted").object).toBe("cbi_console.s3o");
-    expect(of("cbi_door_96_open").blocking).toBe(false);
+    expect(of("cbi_door_96_frame").blocking).toBe(false);
     expect(of("cbi_block_1x3")).toMatchObject({ footprintx: 1, footprintz: 3 });
     expect(of("cbi_block_1x3")).not.toHaveProperty("object");
   });
 
   it("let shots through where units can stand", () => {
     // The engine asks for the box whether a feature blocks or not.
-    expect(of("cbi_door_96_open").collisionvolumescales).toEqual([2, 2, 2]);
-    expect(of("cbi_door_96_open").collisionvolumeoffsets).toEqual([
-      -56, -0.6, 0,
+    expect(of("cbi_door_96_frame").collisionvolumescales).toEqual([2, 2, 2]);
+    expect(of("cbi_door_96_frame").collisionvolumeoffsets).toEqual([
+      -56, 0, -32,
     ]);
     expect(of("cbi_wall_plain_a").collisionvolumescales).toEqual([
       70, 57, 24.5,

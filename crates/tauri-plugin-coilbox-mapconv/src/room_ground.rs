@@ -22,14 +22,16 @@ pub(crate) use floor::Floors;
 pub(crate) use heights::apply;
 pub(crate) use styles::Style;
 
+use crate::room_walls::Walls;
+
 /// The side of a square of the grid, in elmos.
-const SQUARE: usize = 64;
+pub(crate) const SQUARE: usize = 64;
 
 /// What a quarter of a square is, as `roomGrid.ts` has it.
 const LAND: u8 = 0;
-const FLOOR: u8 = 1;
-const SOLID: u8 = 2;
-const DROP: u8 = 3;
+pub(crate) const FLOOR: u8 = 1;
+pub(crate) const SOLID: u8 = 2;
+pub(crate) const DROP: u8 = 3;
 /// What is beside the map. No quarter is this.
 const END: u8 = 4;
 
@@ -104,6 +106,9 @@ pub struct Rooms {
     /// Which plates the floors and the solid are made of.
     #[serde(default)]
     pub seed: u32,
+    /// What the walls stop besides units. Without it the map has no gadgets for that.
+    #[serde(default)]
+    pub walls: Option<Walls>,
 }
 
 impl Rooms {
@@ -127,6 +132,7 @@ impl Rooms {
         let quarters = self.across * self.down * 4;
         let right = self.state.len() == quarters
             && self.floors.len() == quarters
+            && self.walls.as_ref().is_none_or(|walls| walls.fits(quarters))
             && self.state.iter().all(|&state| state < END)
             && self.floors.iter().all(|&laid| laid & !HEXAGONS <= SECOND);
         let places = self.raised.iter().flatten().copied();

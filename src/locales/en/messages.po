@@ -20026,7 +20026,12 @@ msgstr "Done · {finished}"
 msgid "Done."
 msgstr "Done."
 
+#: src/scenario/validate.ts
+msgid "door"
+msgstr "door"
+
 #: src/lego/animPresets.ts
+#: src/scenario/validate.ts
 msgid "Door"
 msgstr "Door"
 
@@ -25278,6 +25283,10 @@ msgstr "Holds while a player has a unit selected: any unit, one of a type, or on
 msgid "Holds while this condition does not. Press to read it the right way up again."
 msgstr "Holds while this condition does not. Press to read it the right way up again."
 
+#: src/scenario/triggerTypes.ts
+msgid "Holds while units can pass a door. A broken door counts as open."
+msgstr "Holds while units can pass a door. A broken door counts as open."
+
 #: src/i18n/frameStrings.ts
 msgid "Home"
 msgstr "Home"
@@ -25879,6 +25888,10 @@ msgstr "If it is not there, press Enter and type <0>/cheat</0> then <1>/give {un
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 msgid "If nothing arrives, start again and ask for a new code."
 msgstr "If nothing arrives, start again and ask for a new code."
+
+#: src/scenario/triggerTypes.ts
+msgid "if something is in the way"
+msgstr "if something is in the way"
 
 #: src/hub/replaySend/ReplayAutoSendControl.tsx
 msgid "If the hub cannot be reached, Coilbox keeps trying for a week. Turning this off forgets anything still waiting."
@@ -31490,6 +31503,10 @@ msgstr "Needs a base that appears from a trigger"
 msgid "Needs a dialogue line"
 msgstr "Needs a dialogue line"
 
+#: src/scenario/pages/components/triggers.ts
+msgid "Needs a door of the map"
+msgstr "Needs a door of the map"
+
 #: src/campaign/pages/components/ScenarioWall.tsx
 msgid "Needs a download"
 msgstr "Needs a download"
@@ -32279,6 +32296,10 @@ msgstr "No distribution profile loaded"
 #: src/multiplayer/admin/EmailDomainsSection.tsx
 msgid "No domains are blocked."
 msgstr "No domains are blocked."
+
+#: src/scenario/validate.ts
+msgid "no door called \"{inMap}\" on this map"
+msgstr "no door called \"{inMap}\" on this map"
 
 #: src/downloads/pages/components/EngineInstaller.tsx
 msgid "No download destination set — choose a content folder in <0>Content folders settings</0> to enable engine downloads."
@@ -35936,6 +35957,10 @@ msgstr "Opening, first {cutMinutes} min"
 #: src/content/pages/MapDetailPage.tsx
 msgid "Opening…"
 msgstr "Opening…"
+
+#: src/scenario/triggerTypes.ts
+msgid "Opens a door of the map."
+msgstr "Opens a door of the map."
 
 #: src/lego/animPresets.ts
 msgid "Opens the doors while a factory is building and shuts them when it stops. No aiming: the engine hands a factory nothing to point at."
@@ -44299,6 +44324,14 @@ msgctxt "a door"
 msgid "Shut"
 msgstr "Shut"
 
+#: src/scenario/triggerTypes.ts
+msgid "shut with"
+msgstr "shut with"
+
+#: src/scenario/triggerTypes.ts
+msgid "Shuts a door of the map. It waits for a unit in the doorway, or destroys it if you pick crush."
+msgstr "Shuts a door of the map. It waits for a unit in the doorway, or destroys it if you pick crush."
+
 #: src/lego/animPresets.ts
 msgid "Shuts the doors when the build stops, and an action that plays once never goes back to rest."
 msgstr "Shuts the doors when the build stops, and an action that plays once never goes back to rest."
@@ -48072,6 +48105,10 @@ msgstr "The flare texture for a regular BeamLaser, or the directional muzzle exh
 msgid "The floor that range-dependent damage cannot drop below."
 msgstr "The floor that range-dependent damage cannot drop below."
 
+#: src/mapconv/roomProblems.ts
+msgid "The floors are too close to the water for a drop beside a deck. Raise them to {LEAST_FLOOR} or higher."
+msgstr "The floors are too close to the water for a drop beside a deck. Raise them to {LEAST_FLOOR} or higher."
+
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "The folder holding <0>objects3d</0> and <1>unittextures</1>. For a game you are working on, that is the <2>.sdd</2> directory."
 msgstr "The folder holding <0>objects3d</0> and <1>unittextures</1>. For a game you are working on, that is the <2>.sdd</2> directory."
@@ -48382,6 +48419,10 @@ msgstr "The ground is painted with {MOST_PAINTED} materials, which is the most i
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 msgid "The ground of the map again."
 msgstr "The ground of the map again."
+
+#: src/scenario/validate.ts
+msgid "the ground of this map cannot change, so its doors do not move"
+msgstr "the ground of this map cannot change, so its doors do not move"
 
 #: src/mapconv/groundSize.ts
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -51189,6 +51230,14 @@ msgstr "This build ships no music."
 msgid "This builder has nothing on its menu. Add a unit to give it one."
 msgstr "This builder has nothing on its menu. Add a unit to give it one."
 
+#: src/scenario/validate.ts
+msgid "this building stands in a wall or over a drop"
+msgstr "this building stands in a wall or over a drop"
+
+#: src/scenario/validate.ts
+msgid "this building stands in the doorway of \"{name}\", so that door cannot shut"
+msgstr "this building stands in the doorway of \"{name}\", so that door cannot shut"
+
 #: src/campaign/units.ts
 msgid "This campaign has no copy of {unitNames}. Attach it again from the unit builder. A campaign that came with a game has to be exported again by its author."
 msgstr "This campaign has no copy of {unitNames}. Attach it again from the unit builder. A campaign that came with a game has to be exported again by its author."
@@ -51397,6 +51446,10 @@ msgstr "This does not turn."
 #: src/scenario/pages/components/useMapKeyboard.ts
 msgid "This does not turn. A group's units all face south."
 msgstr "This does not turn. A group's units all face south."
+
+#: src/scenario/validate.ts
+msgid "this door is broken on the map, so it does not move"
+msgstr "this door is broken on the map, so it does not move"
 
 #: src/operations/pages/OperationsPage.tsx
 msgid "This engine could not read your games"

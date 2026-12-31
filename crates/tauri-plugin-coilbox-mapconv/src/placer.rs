@@ -102,6 +102,16 @@ pub(crate) fn remove_ours(root: &Path, rel: &str, out: &mut Placement) -> Result
     Ok(())
 }
 
+/// Whether the file at `rel` is the author's.
+pub(crate) fn is_theirs(root: &Path, rel: &str) -> Result<bool, String> {
+    Ok(read_text(&on_disk(root, rel))?.is_some_and(|text| !is_ours(&text)))
+}
+
+/// What Compile says of such a file.
+pub(crate) fn left_alone(rel: &str) -> String {
+    format!("{rel} was not written by coilbox, so it is left as it is.")
+}
+
 /// The files and folders in `LuaGaia/Gadgets/`.
 fn gadgets(root: &Path) -> Vec<PathBuf> {
     std::fs::read_dir(on_disk(root, GADGETS))
@@ -144,7 +154,7 @@ pub(crate) fn quoted(text: &str) -> String {
 
 /// A place in elmos with two decimals. Whole elmos would leave a gap between two wall bays at 45
 /// degrees, which are 90.51 long.
-fn place(at: f64) -> f64 {
+pub(crate) fn place(at: f64) -> f64 {
     // Adding 0 turns -0 into 0.
     (at * 100.0).round() / 100.0 + 0.0
 }

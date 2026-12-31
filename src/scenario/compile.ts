@@ -445,6 +445,19 @@ function mission(scenario: Scenario): LuaTable {
           )
         : undefined,
     ],
+    // And the same for the doors it uses (issue #7510).
+    [
+      "doors",
+      scenario.doors?.length
+        ? scenario.doors.map((d) =>
+            tbl([
+              ["id", d.id],
+              ["door", d.door],
+              ["starts", d.starts],
+            ]),
+          )
+        : undefined,
+    ],
     ["groups", scenario.groups.map(group)],
     [
       "prefabs",

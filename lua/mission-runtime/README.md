@@ -5,7 +5,7 @@ The Lua that plays a coilbox scenario inside the engine. It is coilbox-authored 
 ## Layout
 
 - `luarules/gadgets/coilbox_mission_runtime.lua`, the gadget. It gates on the modoption, loads the compiled mission, and hands it to the rest of the runtime.
-- `luarules/mission_runtime/`, the runtime's own modules. `coilbox_start.lua` turns a compiled mission into the team setup and the list of units to place. `coilbox_triggers.lua` is the trigger engine. `coilbox_difficulty.lua` is the difficulty ladder and the one comparison every other module gates on. `coilbox_unit_conditions.lua` registers the conditions that read units and hear them being hit, `coilbox_player_actions.lua` the three that read what a player did, `coilbox_zones.lua` the conditions that read zones, `coilbox_vars.lua` the mission's variables, `coilbox_groups.lua` its groups and what it orders them to do, `coilbox_economy.lua` its teams' banks, income and storage, `coilbox_objectives.lua` its objectives, `coilbox_dialogue.lua` what it says, `coilbox_view.lua` where it points the player, `coilbox_pause.lua` the two actions that pause the game, `coilbox_reveal.lua` what it shows them, `coilbox_restrictions.lua` what its teams may build and do, `coilbox_bases.lua` a base's ground and `spawn_base`, `coilbox_terraform.lua` the ground model it uses, `coilbox_gameover.lua` how it ends, `coilbox_call.lua` the one action that reaches the game's own Lua, and `coilbox_extensions.lua` the condition and action types a game declares for itself. The first two are pure, with no engine calls and no state, so the gadget reads the engine, asks them what the mission wants, and carries the answer out. `coilbox_dialogue.lua` and `coilbox_view.lua` are pure as well, because saying a line, moving a camera and dropping a marker are all deciding that the mission asked and nothing more.
+- `luarules/mission_runtime/`, the runtime's own modules. `coilbox_start.lua` turns a compiled mission into the team setup and the list of units to place. `coilbox_triggers.lua` is the trigger engine. `coilbox_difficulty.lua` is the difficulty ladder and the one comparison every other module gates on. `coilbox_unit_conditions.lua` registers the conditions that read units and hear them being hit, `coilbox_player_actions.lua` the three that read what a player did, `coilbox_doors.lua` what moves the doors of an indoor map and asks for one, `coilbox_zones.lua` the conditions that read zones, `coilbox_vars.lua` the mission's variables, `coilbox_groups.lua` its groups and what it orders them to do, `coilbox_economy.lua` its teams' banks, income and storage, `coilbox_objectives.lua` its objectives, `coilbox_dialogue.lua` what it says, `coilbox_view.lua` where it points the player, `coilbox_pause.lua` the two actions that pause the game, `coilbox_reveal.lua` what it shows them, `coilbox_restrictions.lua` what its teams may build and do, `coilbox_bases.lua` a base's ground and `spawn_base`, `coilbox_terraform.lua` the ground model it uses, `coilbox_gameover.lua` how it ends, `coilbox_call.lua` the one action that reaches the game's own Lua, and `coilbox_extensions.lua` the condition and action types a game declares for itself. The first two are pure, with no engine calls and no state, so the gadget reads the engine, asks them what the mission wants, and carries the answer out. `coilbox_dialogue.lua` and `coilbox_view.lua` are pure as well, because saying a line, moving a camera and dropping a marker are all deciding that the mission asked and nothing more.
 - `luaui/widgets/coilbox_mission_ui.lua`, the widget: the objectives panel, the dialogue panel, the debrief and the name over a named actor. `luaui/mission_ui/coilbox_panel_model.lua` is everything it decides before it draws, pure and tested outside the engine.
 - `missions/runtime.lua`, the version marker and capability table. Coilbox reads it out of an installed game to decide what the editor may offer.
 - `missions/extensions.lua` is *not* here, and never installed. It is the game's own file, declaring the game's own trigger types, and both the runtime and the editor read it out of whatever game has one. See [Game extensions](#game-extensions).
@@ -113,6 +113,26 @@ Three conditions name a placed feature by its id ([issue #5846](https://github.c
 `FeatureDestroyed` does not say why a feature went, but the engine calls it before it frees the feature, so the runtime reads the feature then. A reclaim that finishes leaves `reclaimLeft` at 0, from `Spring.GetFeatureResources`. A resurrection first restores the feature to a `reclaimLeft` of 1 and then finishes with a resurrect progress of 1, from `Spring.GetFeatureHealth`. A feature with neither was destroyed. A resurrected wreck is gone and is neither of the other two, because it is back on the map as a unit.
 
 The game rules param `coilbox_mission_feature_<id>` holds the feature's id while it is on the map and `"reclaimed"`, `"destroyed"` or `"resurrected"` once it has gone, so a reload keeps both.
+
+## Doors
+
+A map that coilbox drew rooms on has doors. A mission may name the ones it uses in `doors` ([issue #7510](https://github.com/tomjn/coilbox/issues/7510)). It needs runtime 26.
+
+```lua
+doors = {
+	{ id = "gate", door = "door-1", starts = "shut" },
+},
+```
+
+- `id` is the name that triggers use. `door` is the door's id in the map's `mapconfig/coilbox_rooms.lua`.
+- `starts` is `"open"`, `"shut"` or `"barrier"`. The door has that state from `GameStart`, before any unit is placed. Without it the door is as the map has it.
+- `open_door` opens a door. `shut_door` shuts one, with its leaves or, with `as = "barrier"`, with a barrier that units see through and nothing gets through.
+- A door waits while a unit is in its way, for as long as it takes. `ifBlocked = "crush"` destroys the unit instead.
+- `door_open` holds while units can pass, so for a broken door too. A door on its way is still what it was until they can. The condition is polled and not woken by an event, so a trigger that is enabled after the door opened finds it open.
+
+The map moves its doors, not the runtime. Its gadget `coilbox_walls_doors.lua` runs in LuaGaia and is called through `Script.LuaGaia.CoilboxWalls`. It keeps the state of each door in the game rules param `coilbox_door_<id in the map>`, which is what `door_open` reads. A `/luarules reload` leaves the doors alone and does not start them again.
+
+A door that does not move is logged at Error once, with the reason, and the mission carries on: the map has no such door, the door is broken, or the ground of the map cannot change.
 
 ## Triggers
 
@@ -622,6 +642,8 @@ Every `tests/*_test.lua` file, each in its own `luajit`. Adding a suite is addin
 `attacked_test.lua` proves what `unit_attacked` counts and for how long, and that a mission without it defines no `UnitDamaged`.
 
 `upgrade_test.lua` proves an actor and a group's unit are followed through an upgrade in one frame and over two, that a reload keeps the actor, and that a unit beside it, on another team, with a builder, or one of two does not replace it.
+
+`door_test.lua` proves what a mission asks of the map's doors and when, that a reload asks nothing again, and what the log says when a door does not move.
 
 `terrain_test.lua` proves a base's ground is set before its buildings, at the start and from `spawn_base`, against the stub's heightmap and against the `stronghold` fixture.
 

@@ -24672,7 +24672,13 @@ msgstr "Τέλος · {finished}"
 msgid "Done."
 msgstr "Τέλος."
 
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "door"
+msgstr "πόρτα"
+
 #: src/lego/animPresets.ts
+#: src/scenario/validate.ts
 #, fuzzy
 msgid "Door"
 msgstr "Πόρτα"
@@ -31134,6 +31140,11 @@ msgstr "Ισχύει όσο ένας παίκτης έχει επιλεγμέν�
 msgid "Holds while this condition does not. Press to read it the right way up again."
 msgstr "Ισχύει όσο αυτή η συνθήκη δεν ισχύει. Πατήστε για να τη διαβάσετε ξανά κανονικά."
 
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Holds while units can pass a door. A broken door counts as open."
+msgstr "Ισχύει όσο οι μονάδες μπορούν να περάσουν από μια πόρτα. Μια χαλασμένη πόρτα μετράει ως ανοιχτή."
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "Home"
@@ -31882,6 +31893,11 @@ msgstr "Αν δεν είναι εκεί, πατήστε Enter και πληκτ�
 #, fuzzy
 msgid "If nothing arrives, start again and ask for a new code."
 msgstr "Αν δεν φτάσει τίποτα, ξεκινήστε ξανά και ζητήστε νέο κωδικό."
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "if something is in the way"
+msgstr "αν κάτι εμποδίζει"
 
 #: src/hub/replaySend/ReplayAutoSendControl.tsx
 #, fuzzy
@@ -38777,6 +38793,11 @@ msgstr "Απαιτεί μια βάση που εμφανίζεται από έν
 msgid "Needs a dialogue line"
 msgstr "Απαιτεί μια ατάκα"
 
+#: src/scenario/pages/components/triggers.ts
+#, fuzzy
+msgid "Needs a door of the map"
+msgstr "Χρειάζεται μια πόρτα του χάρτη"
+
 #: src/campaign/pages/components/ScenarioWall.tsx
 #, fuzzy
 msgid "Needs a download"
@@ -39754,6 +39775,11 @@ msgstr "Δεν φορτώθηκε προφίλ διανομής"
 #, fuzzy
 msgid "No domains are blocked."
 msgstr "Δεν έχουν αποκλειστεί τομείς."
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "no door called \"{inMap}\" on this map"
+msgstr "καμία πόρτα με όνομα «{inMap}» σε αυτόν τον χάρτη"
 
 #: src/downloads/pages/components/EngineInstaller.tsx
 #, fuzzy
@@ -44278,6 +44304,11 @@ msgstr "Άνοιγμα, πρώτα {cutMinutes} λεπ."
 #, fuzzy
 msgid "Opening…"
 msgstr "Άνοιγμα…"
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Opens a door of the map."
+msgstr "Ανοίγει μια πόρτα του χάρτη."
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -54560,6 +54591,16 @@ msgctxt "a door"
 msgid "Shut"
 msgstr "Κλειστή"
 
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "shut with"
+msgstr "κλείσιμο με"
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Shuts a door of the map. It waits for a unit in the doorway, or destroys it if you pick crush."
+msgstr "Κλείνει μια πόρτα του χάρτη. Περιμένει τη μονάδα που βρίσκεται στο άνοιγμα ή την καταστρέφει αν επιλέξετε crush."
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Shuts the doors when the build stops, and an action that plays once never goes back to rest."
@@ -59215,6 +59256,11 @@ msgstr "Η υφή λάμψης για ένα κανονικό BeamLaser ή η κ
 msgid "The floor that range-dependent damage cannot drop below."
 msgstr "Το κατώτατο όριο κάτω από το οποίο δεν μπορεί να πέσει η ζημιά που εξαρτάται από την εμβέλεια."
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "The floors are too close to the water for a drop beside a deck. Raise them to {LEAST_FLOOR} or higher."
+msgstr "Τα δάπεδα είναι πολύ κοντά στο νερό για γκρεμό δίπλα σε εξέδρα. Ανεβάστε τα στα {LEAST_FLOOR} ή ψηλότερα."
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "The folder holding <0>objects3d</0> and <1>unittextures</1>. For a game you are working on, that is the <2>.sdd</2> directory."
@@ -59601,6 +59647,11 @@ msgstr "Το έδαφος είναι βαμμένο με {MOST_PAINTED} υλικ
 #, fuzzy
 msgid "The ground of the map again."
 msgstr "Ξανά το έδαφος του χάρτη."
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "the ground of this map cannot change, so its doors do not move"
+msgstr "το έδαφος αυτού του χάρτη δεν μπορεί να αλλάξει, οπότε οι πόρτες του δεν κινούνται"
 
 #: src/mapconv/groundSize.ts
 #, fuzzy
@@ -63079,6 +63130,16 @@ msgstr "Αυτή η έκδοση δεν περιέχει μουσική."
 msgid "This builder has nothing on its menu. Add a unit to give it one."
 msgstr "Αυτός ο κατασκευαστής δεν έχει τίποτα στο μενού του. Προσθέστε μια μονάδα για να αποκτήσει."
 
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this building stands in a wall or over a drop"
+msgstr "αυτό το κτίριο βρίσκεται μέσα σε τοίχο ή πάνω από κενό"
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this building stands in the doorway of \"{name}\", so that door cannot shut"
+msgstr "αυτό το κτίριο βρίσκεται στο άνοιγμα της «{name}», οπότε η πόρτα δεν μπορεί να κλείσει"
+
 #: src/campaign/units.ts
 #, fuzzy
 msgid "This campaign has no copy of {unitNames}. Attach it again from the unit builder. A campaign that came with a game has to be exported again by its author."
@@ -63339,6 +63400,11 @@ msgstr "Αυτό δεν περιστρέφεται."
 #, fuzzy
 msgid "This does not turn. A group's units all face south."
 msgstr "Αυτό δεν περιστρέφεται. Όλες οι μονάδες μιας ομάδας μονάδων κοιτούν νότια."
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this door is broken on the map, so it does not move"
+msgstr "αυτή η πόρτα είναι χαλασμένη στον χάρτη, οπότε δεν κινείται"
 
 #: src/operations/pages/OperationsPage.tsx
 #, fuzzy

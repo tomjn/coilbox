@@ -94,6 +94,18 @@ const middleOf = ({ from, to }: DoorPlace): MapPoint => ({
  *  so flat ground can be up to half of one above the floor that was laid on it. */
 const HIGHER = 8;
 
+/** How far below the floors the bottom of a drop is at least, as `heights.rs` has it. Units walk
+ *  down into one that is not so deep. */
+const LEAST_DROP = 48;
+/** The lowest floors that have the bottom of such a drop above the water. */
+const LEAST_FLOOR = LEAST_DROP + 8;
+
+/** The place beside the first deck edge that has a drop, or undefined where there is none. */
+const dropAt = (chains: readonly Chain[]): MapPoint | undefined =>
+  chains
+    .flatMap(({ runs }) => runs)
+    .find((run) => edgeKind(run) === "deck" && run.outer === DROP)?.from;
+
 /** Where the ground beside a deck edge is higher than the floor. */
 function highGround(
   chains: readonly Chain[],
@@ -236,6 +248,12 @@ export function roomProblems({
       );
     }
   }
+  const drop = rooms.height < LEAST_FLOOR ? dropAt(chains) : undefined;
+  if (drop)
+    warn(
+      t`The floors are too close to the water for a drop beside a deck. Raise them to ${LEAST_FLOOR} or higher.`,
+      { at: drop },
+    );
   const high = groundAt ? highGround(chains, rooms.height, groundAt) : [];
   if (high.length > 0)
     warn(

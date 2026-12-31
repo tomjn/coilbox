@@ -8,7 +8,14 @@
  */
 
 import { hashString } from "@/conquest/rng";
-import type { MapPoint, RoomShape, Rooms } from "./mapDoc";
+import {
+  DOOR_STATE_NAMES,
+  DOOR_WIDTHS,
+  doorPieces,
+  type PlacedFeature,
+  placedPiece,
+} from "@/lego/indoorPieces";
+import type { MapPoint, RoomDoor, RoomShape, Rooms } from "./mapDoc";
 import { roofParts } from "./roofParts";
 import {
   type Corner,
@@ -63,10 +70,37 @@ export interface NoBay extends MapPoint {
 /** Four corners of a rectangle, in order. */
 export type Corners = [MapPoint, MapPoint, MapPoint, MapPoint];
 
+/** What the gadgets of a map have to know of a door (issues #7498 and #7510). */
+export interface DoorMade {
+  id: string;
+  name?: string;
+  /** One of `DOOR_STATES`, and `open` for one that this version does not know. */
+  state: string;
+  /** How wide the way through is, and how high, in elmos. */
+  clear: number;
+  top: number;
+  /** Its line from one end of the opening to the other, through the middle of its frame. */
+  from: MapPoint;
+  to: MapPoint;
+  /** The ground that a leaf or a barrier hides, which is up while the door is shut. */
+  leaf: Corners;
+  /** Every part that a state of it can show, as features. A mission that shuts a door needs a
+   *  leaf that was there all the time, under the floor. Of these, `pieces` has only what the
+   *  author's own state shows. */
+  parts: {
+    leaf: PlacedFeature;
+    bar: PlacedFeature;
+    lamps: Record<"open" | "shut" | "broken", PlacedFeature>;
+  };
+}
+
 export interface RoomPieces {
   pieces: RoomPiece[];
+  /** The doors that have a place and a frame. */
+  doors: DoorMade[];
   noBays: NoBay[];
-  /** Ground under what fills a doorway, as high as solid. */
+  /** Ground under what fills a doorway, as high as solid. Where one ends and the next starts, no
+   *  sample of the ground is in both, so a leaf that opens takes nothing from beside it. */
   raised: { corners: Corners; as: "filler" | "leaf"; door: string }[];
   /** The doors that no piece fits. */
   missing: { door: string; why: "width" }[];
@@ -390,9 +424,6 @@ export function choiceFor(
   )?.piece;
 }
 
-/** What pieces a door has. */
-const DOOR_WIDTHS = [96, 192];
-const DOOR_PIECE: Record<string, string> = { shut: "shut", barrier: "barrier" };
 /** What fills the room beside a frame, in elmos. */
 const FILLERS = [
   { piece: "door-filler-64", long: 64 },
@@ -414,7 +445,11 @@ function fillersFor(gap: number): typeof FILLERS {
   return [];
 }
 
-function dressDoor(door: DoorPlace, width: number, out: RoomPieces) {
+function dressDoor(
+  door: DoorPlace,
+  { name, width }: Pick<RoomDoor, "name" | "width">,
+  out: RoomPieces,
+) {
   if (door.trouble === "nowhere") return;
   if (!DOOR_WIDTHS.includes(width)) {
     out.missing.push({ door: door.id, why: "width" });
@@ -433,33 +468,55 @@ function dressDoor(door: DoorPlace, width: number, out: RoomPieces) {
     const at = placeAt(middle, way, along);
     out.pieces.push({ piece, ...at, rot, as: "door", shape: door.shape });
   };
-  const raise = (a: number, b: number, as: "filler" | "leaf") => {
-    const corners = [
-      placeAt(middle, way, a, RAISED),
-      placeAt(middle, way, b, RAISED),
-      placeAt(middle, way, b, -RAISED),
-      placeAt(middle, way, a, -RAISED),
-    ] as Corners;
+  const cornersOf = (a: number, b: number): Corners => [
+    placeAt(middle, way, a, RAISED),
+    placeAt(middle, way, b, RAISED),
+    placeAt(middle, way, b, -RAISED),
+    placeAt(middle, way, a, -RAISED),
+  ];
+  const raise = (corners: Corners, as: "filler" | "leaf") =>
     out.raised.push({ corners, as, door: door.id });
-  };
-  const state = DOOR_PIECE[door.state] ?? "open";
-  put(`door-${width}-${state}`, 0);
+  const state =
+    DOOR_STATE_NAMES.find((known) => known === door.state) ?? "open";
+  for (const piece of doorPieces(width, state)) put(piece, 0);
   const frame = passageWidth(width);
-  if (state === "shut") raise(-frame / 2, frame / 2, "leaf");
+  // The posts of a slanted door are behind its jambs, so ground keeps units out of those.
+  const beside = door.slanted ? width / 2 + 8 : frame / 2;
+  const leaf = cornersOf(1 - beside, beside - 1);
+  if (state === "shut") raise(leaf, "leaf");
   const long = Math.hypot(to.x - from.x, to.z - from.z);
+  const part = (kind: string) =>
+    placedPiece(`door-${width}-${kind}`, middle, rot)[0];
+  out.doors.push({
+    ...{ id: door.id, ...(name !== undefined && { name }), state },
+    ...{ clear: door.clear, top: door.top },
+    from: placeAt(middle, way, -long / 2),
+    to: placeAt(middle, way, long / 2),
+    leaf,
+    parts: {
+      ...{ leaf: part("leaf"), bar: part("bar") },
+      lamps: {
+        open: part("lamp-open"),
+        shut: part("lamp-shut"),
+        broken: part("lamp-broken"),
+      },
+    },
+  });
   let at = frame / 2;
   for (const { piece, long: own } of fillersFor((long - frame) / 2)) {
     for (const side of [-1, 1]) put(piece, side * (at + own / 2));
     at += own;
   }
-  if (at === frame / 2) return;
-  raise(-at, -frame / 2, "filler");
-  raise(frame / 2, at, "filler");
+  if (at === beside) return;
+  raise(cornersOf(-at, -beside), "filler");
+  raise(cornersOf(beside, at), "filler");
 }
 
 /** The pieces for the rooms that a grid was made from. */
 export function roomPieces(grid: RoomGrid, rooms: Rooms): RoomPieces {
-  const out: RoomPieces = { pieces: [], noBays: [], raised: [], missing: [] };
+  const out: RoomPieces = {
+    ...{ pieces: [], doors: [], noBays: [], raised: [], missing: [] },
+  };
   const chains = roomRuns(grid, rooms);
   const base: Base = {
     ...{ rooms, grid, ways: openWays(chains) },
@@ -468,14 +525,15 @@ export function roomPieces(grid: RoomGrid, rooms: Rooms): RoomPieces {
   };
   for (const chain of joinedChains(chains, thinSolid(grid)))
     dressChain(chain, base, out);
-  const widths = new Map(
+  const saved = new Map(
     rooms.shapes.flatMap((shape) =>
       isRoom(shape) || isHall(shape)
-        ? (shape.doors ?? []).map(({ id, width }) => [id, width] as const)
+        ? (shape.doors ?? []).map((door) => [door.id, door] as const)
         : [],
     ),
   );
-  for (const door of grid.doors) dressDoor(door, widths.get(door.id) ?? 0, out);
+  for (const door of grid.doors)
+    dressDoor(door, saved.get(door.id) ?? { width: 0 }, out);
   const solid = chains
     .flatMap(({ runs }) => runs)
     .filter(({ inner, outer }) => inner === SOLID || outer === SOLID);

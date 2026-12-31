@@ -4,6 +4,7 @@ import { lowerFirstMidSentence } from "@/i18n/midSentence";
 import { describeError } from "@/i18n/uiError";
 import { scenarioEvalMission, scenarioReadMission } from "./bindings";
 import { missionPath } from "./compile";
+import { builtInto, type MapRooms } from "./mapRooms";
 import {
   amountVar,
   DIFFICULTIES,
@@ -84,6 +85,7 @@ const NOUN = {
   groupId: msg`group`,
   baseId: msg`base`,
   featureId: msg`placed feature`,
+  doorId: msg`door`,
   triggerId: msg`trigger`,
   objectiveId: msg`objective`,
   dialogueId: msg`dialogue line`,
@@ -141,6 +143,7 @@ function registries(mission: Record<string, unknown>): Registry {
     groupId: declared(mission.groups),
     baseId: declared(mission.prefabs),
     featureId: declared(mission.features),
+    doorId: declared(mission.doors),
     triggerId: declared(mission.triggers),
     objectiveId: declared(mission.objectives),
     dialogueId: declared(mission.dialogue),
@@ -486,6 +489,106 @@ function checkFeatureDefs(
   });
 }
 
+/** The doors that a mission moves, by their ids in it. */
+function movedDoors(mission: Record<string, unknown>): Set<unknown> {
+  const starts = asArray(mission.doors)
+    .map(asRecord)
+    .filter((door) => door.starts !== undefined)
+    .map((door) => door.id);
+  const moves = asArray(mission.triggers)
+    .flatMap((trigger) => asArray(asRecord(trigger).actions))
+    .map(asRecord)
+    .filter(({ type }) => type === "open_door" || type === "shut_door")
+    .map((action) => asRecord(action.params).door);
+  return new Set([...starts, ...moves]);
+}
+
+/**
+ * What a mission does with an indoor map that cannot be (issue #7510): it uses a
+ * door that the map does not have, moves one that does not move, or puts a
+ * building into a wall or a doorway. The runtime says the first two in the log
+ * and goes on, so the gate the mission is about never opens.
+ *
+ * `null` is a map with no rooms, and then no door is there.
+ */
+function checkRooms(
+  mission: Record<string, unknown>,
+  rooms: MapRooms | null | undefined,
+  units: UnitType[] | undefined,
+  issues: MissionIssue[],
+): void {
+  if (rooms === undefined) return;
+  const moved = movedDoors(mission);
+  asArray(mission.doors).forEach((raw, index) => {
+    const door = asRecord(raw);
+    const where = at("doors", door, index);
+    const inMap = String(door.door);
+    const own = rooms?.doors.find(({ id }) => String(id) === inMap);
+    if (!rooms || !own) {
+      issues.push({
+        path: `${where}.door`,
+        message: t`no door called "${inMap}" on this map`,
+      });
+    } else if (moved.has(door.id) && !rooms.deformable) {
+      issues.push({
+        path: where,
+        message: t`the ground of this map cannot change, so its doors do not move`,
+      });
+    } else if (moved.has(door.id) && own.state === "broken") {
+      issues.push({
+        path: where,
+        message: t`this door is broken on the map, so it does not move`,
+      });
+    }
+  });
+  if (!rooms) return;
+
+  const types = new Map(units?.map((unit) => [unit.name.toLowerCase(), unit]));
+  const check = (
+    path: string,
+    def: unknown,
+    place: { x: number; z: number },
+    facing: unknown,
+  ) => {
+    const type = types.get(String(def).toLowerCase());
+    const into = builtInto(rooms, {
+      ...{ x: place.x, z: place.z },
+      facing: typeof facing === "number" ? facing : 0,
+      across: Math.max(1, type?.footprintX ?? 1),
+      deep: Math.max(1, type?.footprintZ ?? 1),
+    });
+    if (!into) return;
+    const name = into === "solid" ? "" : (into.name ?? String(into.id));
+    issues.push({
+      path,
+      message:
+        into === "solid"
+          ? t`this building stands in a wall or over a drop`
+          : t`this building stands in the doorway of "${name}", so that door cannot shut`,
+      severity: "warning",
+    });
+  };
+  asArray(mission.actors).forEach((raw, index) => {
+    const actor = asRecord(raw);
+    const type = types.get(String(actor.unitDef).toLowerCase());
+    if (type?.mobile !== false || !isPoint(actor.pos)) return;
+    const where = `${at("actors", actor, index)}.pos`;
+    check(where, actor.unitDef, actor.pos, actor.facing);
+  });
+  asArray(mission.prefabs).forEach((raw, index) => {
+    const prefab = asRecord(raw);
+    const { origin } = prefab;
+    if (!isPoint(origin)) return;
+    asArray(prefab.buildings).forEach((entry, i) => {
+      const { def, offset, facing } = asRecord(entry);
+      if (!isPoint(offset)) return;
+      const place = { x: origin.x + offset.x, z: origin.z + offset.z };
+      const where = `${at("prefabs", prefab, index)}.buildings[${i}].offset`;
+      check(where, def, place, facing);
+    });
+  });
+}
+
 /* -------------------------------------------------------------------------- *
  * Unit types the game does not have.
  *
@@ -514,6 +617,15 @@ export function defsMissingFrom(
 ): string[] {
   const have = new Set(units.map((u) => u.name.toLowerCase()));
   return defs.filter((def) => !have.has(def.toLowerCase()));
+}
+
+/** What the checks read of a unit type. `UnitDatasetEntry` has all of it. */
+export interface UnitType {
+  name: string;
+  mobile?: boolean;
+  /** In squares of 16 elmos. */
+  footprintX?: number;
+  footprintZ?: number;
 }
 
 /** One unit def the mission names, and where it sits. */
@@ -781,10 +893,13 @@ function checkDifficulty(
 export function validateMission(
   mission: unknown,
   map?: MapExtent,
-  units?: { name: string }[],
+  units?: UnitType[],
   /** The feature types the game and the map define, by name. Left out when
    *  they have not been read, and then placed features are not checked. */
   features?: { name: string }[],
+  /** The rooms of the map, or null for a map with none. Left out when they have
+   *  not been read, and then doors are only checked against the mission. */
+  rooms?: MapRooms | null,
 ): MissionIssue[] {
   if (!isRecord(mission)) {
     return [
@@ -859,6 +974,7 @@ export function validateMission(
   checkPositions(mission, map, issues);
   checkUnitDefs(mission, units, issues);
   checkFeatureDefs(mission, features, issues);
+  checkRooms(mission, rooms, units, issues);
   checkText(mission, issues);
 
   return issues;
@@ -885,6 +1001,7 @@ const PART: Record<string, MessageDescriptor> = {
   mission: msg`Mission`,
   actors: msg`Actor`,
   features: msg`Feature`,
+  doors: msg`Door`,
   groups: msg`Group`,
   // The compiled mission still spells a base "prefabs", because the runtime a
   // game vendored reads that key. The editor calls it a base.

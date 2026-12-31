@@ -155,6 +155,18 @@ it("warns where the ground beside a deck edge is higher than the floor", () => {
   expect(textsOf(deck, { groundAt: () => 68 })).toEqual([]);
 });
 
+it("warns of floors that are too close to the water for a drop", () => {
+  const deck = [DROP, box("a", [2, 2, 8, 8], { border: undefined })];
+  const at = (height: number, shapes: RoomShape[] = deck) =>
+    textsOf(shapes, { doc: { ...emptyMapDoc(), rooms: { height, shapes } } });
+  expect(at(48)).toEqual([
+    "The floors are too close to the water for a drop beside a deck. Raise them to 56 or higher.",
+  ]);
+  expect(at(56)).toEqual([]);
+  // A room with walls has no drop beside its floor.
+  expect(at(48, [box("a", [2, 2, 8, 8])])).toEqual([]);
+});
+
 it("names what a newer coilbox saved", () => {
   const doors = [door({ state: "melting" })];
   expect(
@@ -203,7 +215,7 @@ it("warns of a corner of solid that is too sharp for wall pieces", () => {
 it("warns of a door that no piece is as wide as", () => {
   const wide = (width: number) =>
     problemsOf([box("a", [2, 2, 16, 12], { doors: [door({ width })] })]);
-  const [found, ...others] = wide(320);
+  const [found, ...others] = wide(160);
   expect(others).toEqual([]);
   expect(found).toMatchObject({
     text: "1 door has no frame, because there is none of its width yet. It is an open way.",

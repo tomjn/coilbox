@@ -1,0 +1,250 @@
+use std::fs;
+use std::path::PathBuf;
+
+use super::*;
+use crate::mapinfo_write::{self, MapinfoForm, WriteOpts};
+use crate::smf::{read_smf_types, tests::with_types};
+use crate::test_dir::temp_dir;
+
+const SIDE: usize = 8;
+
+/// The west half.
+fn west(x: usize, _: usize) -> bool {
+    x < SIDE / 2
+}
+
+fn nowhere(_: usize, _: usize) -> bool {
+    false
+}
+
+struct Map {
+    root: PathBuf,
+    dir: PathBuf,
+}
+
+impl Map {
+    fn new(tag: &str) -> Self {
+        let root = temp_dir(&format!("mapconv-protected-{tag}"));
+        let dir = root.join("maps");
+        fs::create_dir_all(&dir).unwrap();
+        Self { root, dir }
+    }
+
+    /// What `mapcompile` does.
+    fn compile(&self, types: &[u8]) {
+        fs::write(self.dir.join("m.smf"), with_types(SIDE as u8, types)).unwrap();
+    }
+
+    fn mapinfo(&self, types: &str) {
+        let text = format!("-- mine\nreturn {{ name = \"M\", terrainTypes = {{ {types} }} }}\n");
+        fs::write(self.dir.join("mapinfo.lua"), text).unwrap();
+    }
+
+    fn text(&self) -> String {
+        fs::read_to_string(self.dir.join("mapinfo.lua")).unwrap()
+    }
+
+    fn rows(&self) -> Vec<TerrainTypeForm> {
+        terrain_rows(&self.dir, &self.text()).unwrap()
+    }
+
+    fn row(&self, index: u8) -> TerrainTypeForm {
+        let rows = self.rows();
+        rows.into_iter().find(|row| row.index == index).unwrap()
+    }
+
+    fn types(&self) -> Vec<u8> {
+        read_smf_types(&self.dir.join("m.smf")).unwrap().2
+    }
+
+    fn protect(&self, is_protected: impl Fn(usize, usize) -> bool) -> Option<String> {
+        write(&self.dir, "m", is_protected).unwrap()
+    }
+
+    fn write_mapinfo(&self, seed_from: Option<&Path>) {
+        let opts = WriteOpts {
+            out_dir: self.dir.to_string_lossy().into(),
+            out_suffix: "m".into(),
+            min_height: Some(0.0),
+            max_height: Some(100.0),
+            info: MapinfoForm::default(),
+            seed_from: seed_from.map(|from| from.to_string_lossy().into()),
+            other: Vec::new(),
+        };
+        mapinfo_write::write(&opts).unwrap();
+    }
+}
+
+/// Rock in the north half and mud in the south.
+fn halves(north: u8, south: u8) -> Vec<u8> {
+    let half = SIDE * SIDE / 2;
+    [vec![north; half], vec![south; half]].concat()
+}
+
+const ROCK_AND_MUD: &str = "[0] = { name = \"Rock\", hardness = 2, receiveTracks = false }, \
+     [7] = { name = \"Mud\", hardness = 0.5, moveSpeeds = { tank = 0.5, kbot = 0.75 } }";
+
+#[test]
+fn protected_squares_get_types_of_their_own_and_the_rest_stays() {
+    let map = Map::new("types");
+    map.compile(&halves(0, 7));
+    map.mapinfo(ROCK_AND_MUD);
+    assert_eq!(map.protect(west), None);
+    let mut want = halves(0, 7);
+    for (at, kind) in want.iter_mut().enumerate() {
+        if west(at % SIDE, 0) {
+            *kind = if *kind == 0 { 254 } else { 253 };
+        }
+    }
+    assert_eq!(map.types(), want);
+    assert!(fs::read(map.dir.join("m.smf")).unwrap().ends_with(b"after"));
+
+    let hard = |index, of| TerrainTypeForm {
+        index,
+        hardness: Some(MARK),
+        ..map.row(of)
+    };
+    assert_eq!(map.row(254), hard(254, 0));
+    assert_eq!(map.row(253), hard(253, 7));
+    assert_eq!(map.row(253).tank, Some(0.5));
+    assert_eq!(map.row(0).hardness, Some(2.0));
+    assert!(map.text().starts_with("-- mine\n"));
+    assert_eq!(
+        fs::read_to_string(map.root.join(GADGET)).unwrap(),
+        GADGET_LUA
+    );
+}
+
+#[test]
+fn a_second_compile_uses_the_same_rows_and_follows_a_change() {
+    let map = Map::new("again");
+    map.compile(&halves(0, 7));
+    map.mapinfo(ROCK_AND_MUD);
+    map.protect(west);
+    let (types, text) = (map.types(), map.text());
+    map.compile(&halves(0, 7));
+    map.protect(west);
+    assert_eq!((map.types(), map.text()), (types.clone(), text.clone()));
+
+    // The author makes mud slower, and no longer protects the rock.
+    fs::write(
+        map.dir.join("mapinfo.lua"),
+        text.replacen("tank = 0.5", "tank = 0.25", 1),
+    )
+    .unwrap();
+    map.compile(&halves(0, 7));
+    map.protect(|x, z| west(x, z) && z >= SIDE / 2);
+    assert_eq!(map.row(253).tank, Some(0.25));
+    assert!(map.rows().iter().all(|row| row.index != 254));
+    assert_eq!(map.types()[..SIDE], [0; SIDE]);
+}
+
+#[test]
+fn a_map_with_nothing_protected_is_as_it_was() {
+    let map = Map::new("nothing");
+    map.compile(&halves(0, 7));
+    map.mapinfo(ROCK_AND_MUD);
+    let before = (fs::read(map.dir.join("m.smf")).unwrap(), map.text());
+    let now = || (fs::read(map.dir.join("m.smf")).unwrap(), map.text());
+    map.protect(nowhere);
+    assert_eq!(now(), before);
+    assert!(!map.root.join("LuaRules").exists());
+
+    map.protect(west);
+    map.compile(&halves(0, 7));
+    map.protect(nowhere);
+    let text = |text: &str| text.split_whitespace().collect::<String>();
+    assert_eq!((now().0, text(&now().1)), (before.0, text(&before.1)));
+    assert!(!map.root.join("LuaRules").exists());
+    assert!(!map.dir.join(RECORD_FILE).exists());
+}
+
+#[test]
+fn types_that_games_use_are_never_taken() {
+    let map = Map::new("free");
+    // 91, 182 and 203 stay what they are where the ground is not protected.
+    let mut types = halves(91, 182);
+    types[SIDE - 1] = 203;
+    // Leaves the lowest numbers and those that are never taken.
+    let rows: Vec<String> = (138..=254)
+        .map(|n| format!("[{n}] = {{ name = \"T{n}\" }}"))
+        .collect();
+    map.compile(&types);
+    map.mapinfo(&rows.join(", "));
+    map.protect(west);
+    let found: BTreeSet<u8> = map.types().into_iter().collect();
+    assert_eq!(found, BTreeSet::from([91, 135, 136, 182, 203]));
+
+    let bases = (1..=200).collect();
+    assert!(numbers(&bases, bases.clone(), &Record::default()).is_err());
+}
+
+#[test]
+fn ground_that_is_that_hard_already_keeps_its_type() {
+    let map = Map::new("hard");
+    map.compile(&halves(0, 7));
+    map.mapinfo("[7] = { name = \"Steel\", hardness = 2000000000 }");
+    map.protect(west);
+    assert_eq!(map.types()[SIDE * SIDE / 2..], [7; SIDE * SIDE / 2]);
+    assert_eq!(map.types()[0], 254);
+}
+
+#[test]
+fn a_mapinfo_that_is_written_later_gets_the_rows() {
+    let map = Map::new("later");
+    map.compile(&halves(0, 7));
+    map.protect(west);
+    assert!(!map.dir.join("mapinfo.lua").exists());
+    let seed = Map::new("seed");
+    seed.mapinfo(ROCK_AND_MUD);
+    map.write_mapinfo(Some(&seed.dir));
+    assert_eq!(map.row(253).kbot, Some(0.75));
+    assert_eq!(map.row(254).hardness, Some(MARK));
+
+    // The page is not shown them.
+    let shown = crate::mapinfo_read::read_form(&map.dir).unwrap().unwrap();
+    let shown: Vec<u8> = shown
+        .terrain_types
+        .unwrap()
+        .iter()
+        .map(|row| row.index)
+        .collect();
+    assert_eq!(shown, [0, 7]);
+
+    let text = map.text();
+    map.write_mapinfo(None);
+    assert_eq!(map.text(), text);
+
+    // A map that starts from this one does not take them along.
+    let other = Map::new("other");
+    other.compile(&halves(0, 7));
+    other.write_mapinfo(Some(&map.dir));
+    assert!(other.rows().iter().all(|row| row.index < 8));
+}
+
+#[test]
+fn a_file_with_an_error_leaves_the_ground_as_it_was_and_says_so() {
+    let map = Map::new("error");
+    map.compile(&halves(0, 7));
+    fs::write(map.dir.join("mapinfo.lua"), "return {").unwrap();
+    assert!(write(&map.dir, "m", west)
+        .unwrap_err()
+        .contains("mapinfo.lua"));
+    assert_eq!(map.types(), halves(0, 7));
+    assert!(!map.root.join("LuaRules").exists());
+    assert!(!map.dir.join(RECORD_FILE).exists());
+}
+
+#[test]
+fn an_authors_own_gadget_stays() {
+    let map = Map::new("own");
+    map.compile(&halves(0, 7));
+    let gadget = map.root.join(GADGET);
+    fs::create_dir_all(gadget.parent().unwrap()).unwrap();
+    fs::write(&gadget, "-- mine\n").unwrap();
+    assert!(map.protect(west).unwrap().starts_with(GADGET));
+    assert_eq!(map.types()[0], 254);
+    map.compile(&halves(0, 7));
+    assert_eq!(map.protect(nowhere), None);
+    assert_eq!(fs::read_to_string(&gadget).unwrap(), "-- mine\n");
+}

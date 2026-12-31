@@ -536,6 +536,7 @@ const NEEDS: Record<string, MessageDescriptor> = {
   groupId: msg`Needs a group`,
   baseId: msg`Needs a base that appears from a trigger`,
   featureId: msg`Needs a placed feature`,
+  doorId: msg`Needs a door of the map`,
   triggerId: msg`Needs a trigger`,
   objectiveId: msg`Needs an objective`,
   dialogueId: msg`Needs a dialogue line`,
@@ -635,6 +636,12 @@ export function registryOptions(
         description: feature.featureDef,
       }));
     }
+    case "doorId":
+      return (scenario.doors ?? []).map((door) => ({
+        value: door.id,
+        label: door.id,
+        description: door.door,
+      }));
     // By name, with the id underneath as the value, the way a zone is picked.
     // Two triggers may share a name, so the labels are made to differ first,
     // otherwise the list offers the same word twice and neither is the one the

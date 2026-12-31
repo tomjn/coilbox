@@ -24672,7 +24672,13 @@ msgstr "Klaar · {finished}"
 msgid "Done."
 msgstr "Klaar."
 
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "door"
+msgstr "deur"
+
 #: src/lego/animPresets.ts
+#: src/scenario/validate.ts
 #, fuzzy
 msgid "Door"
 msgstr "Deur"
@@ -31134,6 +31140,11 @@ msgstr "Geldt zolang een speler een eenheid geselecteerd heeft: elke eenheid, ee
 msgid "Holds while this condition does not. Press to read it the right way up again."
 msgstr "Geldt zolang deze voorwaarde niet geldt. Druk erop om hem weer gewoon te lezen."
 
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Holds while units can pass a door. A broken door counts as open."
+msgstr "Geldt zolang eenheden door een deur kunnen. Een kapotte deur telt als open."
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "Home"
@@ -31882,6 +31893,11 @@ msgstr "Als hij er niet is, druk op Enter en typ <0>/cheat</0> en daarna <1>/giv
 #, fuzzy
 msgid "If nothing arrives, start again and ask for a new code."
 msgstr "Als er niets aankomt, begin opnieuw en vraag een nieuwe code aan."
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "if something is in the way"
+msgstr "als er iets in de weg staat"
 
 #: src/hub/replaySend/ReplayAutoSendControl.tsx
 #, fuzzy
@@ -38777,6 +38793,11 @@ msgstr "Vereist een basis die door een trigger verschijnt"
 msgid "Needs a dialogue line"
 msgstr "Vereist een dialoogregel"
 
+#: src/scenario/pages/components/triggers.ts
+#, fuzzy
+msgid "Needs a door of the map"
+msgstr "Heeft een deur van de kaart nodig"
+
 #: src/campaign/pages/components/ScenarioWall.tsx
 #, fuzzy
 msgid "Needs a download"
@@ -39754,6 +39775,11 @@ msgstr "Geen distributieprofiel geladen"
 #, fuzzy
 msgid "No domains are blocked."
 msgstr "Er zijn geen domeinen geblokkeerd."
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "no door called \"{inMap}\" on this map"
+msgstr "geen deur met de naam \"{inMap}\" op deze kaart"
 
 #: src/downloads/pages/components/EngineInstaller.tsx
 #, fuzzy
@@ -44278,6 +44304,11 @@ msgstr "Opening, eerste {cutMinutes} min."
 #, fuzzy
 msgid "Opening…"
 msgstr "Openen…"
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Opens a door of the map."
+msgstr "Opent een deur van de kaart."
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -54560,6 +54591,16 @@ msgctxt "a door"
 msgid "Shut"
 msgstr "Dicht"
 
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "shut with"
+msgstr "sluiten met"
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Shuts a door of the map. It waits for a unit in the doorway, or destroys it if you pick crush."
+msgstr "Sluit een deur van de kaart. Hij wacht op een eenheid in de deuropening, of vernietigt die als je crush kiest."
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Shuts the doors when the build stops, and an action that plays once never goes back to rest."
@@ -59215,6 +59256,11 @@ msgstr "De flaretextuur voor een gewone BeamLaser, of de gerichte mondingsuitlaa
 msgid "The floor that range-dependent damage cannot drop below."
 msgstr "De ondergrens waar bereikafhankelijke schade niet onder kan zakken."
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "The floors are too close to the water for a drop beside a deck. Raise them to {LEAST_FLOOR} or higher."
+msgstr "De vloeren liggen te dicht bij het water voor een diepte naast een dek. Zet ze op {LEAST_FLOOR} of hoger."
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "The folder holding <0>objects3d</0> and <1>unittextures</1>. For a game you are working on, that is the <2>.sdd</2> directory."
@@ -59601,6 +59647,11 @@ msgstr "De grond is geverfd met {MOST_PAINTED} materialen, meer kan niet."
 #, fuzzy
 msgid "The ground of the map again."
 msgstr "Weer de grond van de kaart."
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "the ground of this map cannot change, so its doors do not move"
+msgstr "de grond van deze kaart kan niet veranderen, dus de deuren bewegen niet"
 
 #: src/mapconv/groundSize.ts
 #, fuzzy
@@ -63079,6 +63130,16 @@ msgstr "Deze build levert geen muziek mee."
 msgid "This builder has nothing on its menu. Add a unit to give it one."
 msgstr "Deze bouwer heeft niets in zijn menu. Voeg een eenheid toe om hem er een te geven."
 
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this building stands in a wall or over a drop"
+msgstr "dit gebouw staat in een muur of boven een afgrond"
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this building stands in the doorway of \"{name}\", so that door cannot shut"
+msgstr "dit gebouw staat in de deuropening van \"{name}\", dus die deur kan niet dicht"
+
 #: src/campaign/units.ts
 #, fuzzy
 msgid "This campaign has no copy of {unitNames}. Attach it again from the unit builder. A campaign that came with a game has to be exported again by its author."
@@ -63339,6 +63400,11 @@ msgstr "Dit draait niet."
 #, fuzzy
 msgid "This does not turn. A group's units all face south."
 msgstr "Dit draait niet. De eenheden van een groep kijken allemaal naar het zuiden."
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this door is broken on the map, so it does not move"
+msgstr "deze deur is kapot op de kaart, dus hij beweegt niet"
 
 #: src/operations/pages/OperationsPage.tsx
 #, fuzzy

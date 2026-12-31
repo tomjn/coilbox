@@ -268,6 +268,7 @@ The names below are the ones in the compiled mission. The editor shows them with
 | `unit_attacked` | An actor, or any unit of a `group`, has taken damage from another unit since the trigger was armed. Optionally only one team's hits, and only hits by certain unit types. |
 | `unit_built` | A team has finished building this many of a unit type. |
 | `unit_captured` | An actor has changed hands, optionally to a named team. |
+| `door_open` | Units can pass a door of an indoor map. That is so for an open door and for a broken one. |
 | `unit_selected` | A player has a unit selected. Any unit, or one of a unit type, or one actor. Optionally one team's player. |
 | `command_given` | A player has given an order since the trigger was armed. Any order, or one command, or an order to build one unit type. Optionally one team's player. |
 | `dialogue_dismissed` | A player has clicked away a dialogue line that was set to wait for them, since the trigger was armed. |
@@ -307,6 +308,7 @@ Both work in a multiplayer mission and in a replay. With no team set, any player
 | `gift_units` | Hands a group's units to another participant. The group keeps them, so the mission can go on ordering a squad it gave away. |
 | `release_group` | Stops the mission ordering a group. The units stay on the map and stay whoever's they are. |
 | `spawn_base` | Places a base that waits for a trigger: its terrain changes, then its buildings. Once only. |
+| `open_door` / `shut_door` | Open or shut a door of an indoor map. A door shuts with its leaves or as a barrier. It waits for a unit in its way, or destroys it if you pick `crush`. |
 | `set_var` / `add_var` | Write a variable, or move one by a delta. Either takes a number or another variable. |
 | `enable_trigger` / `disable_trigger` | Arm or disarm another trigger. |
 | `complete_objective` / `fail_objective` | Settle an objective. The first outcome sticks. |
@@ -321,6 +323,8 @@ Both work in a multiplayer mission and in a replay. With no team set, any player
 | `defeat` | End the mission with every other ally team as the winner. |
 
 `gift_units` and `release_group` are separate on purpose. A mission that hands over a rescued convoy gifts it and releases it in the same trigger. One that lends an escort gifts it now and releases it when the loan ends, which one flag on the gift could not say. Releasing a group the mission still has orders for is the mission's own bug, and it is reported in the infolog rather than refused. A scenario using `release_group` needs mission runtime 3.
+
+`open_door`, `shut_door` and `door_open` work on a map that has rooms made in coilbox. The scenario lists the doors it uses, and may say how each one starts. The editor has no way to pick a door yet, so for now that list is written by hand in the scenario's `doors` field. A door needs 19 frames, about two thirds of a second, before units can pass, and `door_open` holds from then on. So send a group through from a second trigger that waits for `door_open`. A scenario that uses doors needs mission runtime 26.
 
 `camera_pan` and `map_marker` with no participant named reach everyone, which is what a single player scenario wants. Naming one is for a co-op or head-to-head mission, where yanking both players' cameras to one side's ambush shows the other player what is coming. A scenario that names one needs mission runtime 3.
 
