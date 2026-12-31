@@ -11,6 +11,7 @@ import { worldToScene } from "@/placement/scene";
 import type { MapPoint } from "../../mapDoc";
 import { type EdgeKind, edgePieces } from "../../roomDraw";
 import {
+  barOf,
   type DoorPlace,
   DROP,
   FLOOR,
@@ -219,13 +220,7 @@ export function createRoomLayer({
   };
 
   const bar = (door: DoorPlace, chosen: boolean) => {
-    const long = Math.hypot(door.to.x - door.from.x, door.to.z - door.from.z);
-    const share = Math.min(1, door.clear / long) / 2;
-    const on = (n: number) => ({
-      x: door.from.x + (door.to.x - door.from.x) * n,
-      z: door.from.z + (door.to.z - door.from.z) * n,
-    });
-    const positions = along([on(0.5 - share), on(0.5 + share)]);
+    const positions = along(barOf(door));
     const colour = DOOR_COLOURS[door.state] ?? DOOR_COLOURS.open;
     const name = door.trouble ? "wrong" : chosen ? "doorSelected" : "door";
     const made = markLine(handle, name, positions, { elmo: 1, colour });

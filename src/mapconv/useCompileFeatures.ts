@@ -166,6 +166,8 @@ export interface CompileFeatures {
   gameNames: string[];
   /** The game's types are still being read. */
   typesLoading: boolean;
+  /** The models of the indoor pieces are being read, so that they are not on the view yet. */
+  piecesLoading?: boolean;
   /** Reads the types of the chosen game and of the map, by name in small letters, whether or
    *  not the view wants them. Those that cannot be read are left out. */
   readTypes: () => Promise<ReadonlyMap<string, Footprint>>;
@@ -418,6 +420,7 @@ export function useCompileFeatures({
   const [ownRead, setOwnRead] = useState<{
     folder: string;
     key: string;
+    pieces: boolean;
     custom: CustomFeatures;
   } | null>(null);
   const pointsWanted = pointFeatures.length > 0;
@@ -428,11 +431,13 @@ export function useCompileFeatures({
     let live = true;
     readCustomFeatures(folder, wantsPieces)
       .then((custom) => {
-        if (live) setOwnRead({ folder, key: ownKey, custom });
+        if (live)
+          setOwnRead({ folder, key: ownKey, pieces: wantsPieces, custom });
       })
       .catch((e: unknown) => {
         const custom = { ...NO_CUSTOM, errors: [errorText(e)] };
-        if (live) setOwnRead({ folder, key: ownKey, custom });
+        if (live)
+          setOwnRead({ folder, key: ownKey, pieces: wantsPieces, custom });
       });
     return () => {
       live = false;
@@ -557,6 +562,10 @@ export function useCompileFeatures({
     types: offered,
     custom: custom.features,
     pieceModels,
+    piecesLoading:
+      ownWanted &&
+      wantsPieces &&
+      (ownRead?.folder !== folder || !ownRead.pieces),
     customErrors: custom.errors,
     gameNames,
     typesLoading: scanning || defs.loading,

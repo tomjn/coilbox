@@ -537,6 +537,13 @@ export function roomPieces(grid: RoomGrid, rooms: Rooms): RoomPieces {
   const solid = chains
     .flatMap(({ runs }) => runs)
     .filter(({ inner, outer }) => inner === SOLID || outer === SOLID);
-  out.pieces.push(...roofParts(grid, solid, rooms.seed ?? 1));
+  out.pieces.push(
+    ...roofParts(
+      grid,
+      solid,
+      rooms.seed ?? 1,
+      rooms.shapes.map(({ id }) => id),
+    ),
+  );
   return out;
 }

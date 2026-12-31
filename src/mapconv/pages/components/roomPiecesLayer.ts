@@ -30,8 +30,6 @@ export interface PieceView extends Pick<RoomPieces, "pieces" | "noBays"> {
   grid: RoomGrid;
   /** The ids of the shapes, in the order that `grid.shape` counts them. */
   shapes: readonly string[];
-  /** Those that are halls, which have a dark floor. */
-  halls: ReadonlySet<string>;
   /** The height of the floors, in elmos. */
   height: number;
   style: RoomStyle;
@@ -200,17 +198,16 @@ export function createRoomPiecesLayer({
     floor.geometry.dispose();
     floor.geometry = new THREE.BufferGeometry();
     if (!view) return;
-    const { across, state, shape } = view.grid;
+    const { across, state, shape, dark } = view.grid;
     const colours = GROUND[view.style].map((hex) => new THREE.Color(hex));
     const [places, tints, corners]: number[][] = [[], [], []];
-    const isHall = view.shapes.map((id) => view?.halls.has(id));
     const isHidden = view.shapes.map((id) => hidden?.has(id));
     /** Of a quarter: 0 for none, or 1 more than its colour. */
     const kindAt = (n: number) => {
       if (isHidden[shape[n]]) return 0;
       if (state[n] === SOLID) return 3;
       if (state[n] !== FLOOR) return 0;
-      return isHall[shape[n]] ? 2 : 1;
+      return dark[n] ? 2 : 1;
     };
     const lay = (kind: number, ...outline: [number, number][]) => {
       const first = places.length / 3;

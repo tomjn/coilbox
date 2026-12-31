@@ -41,7 +41,6 @@ function viewOf(shapes: RoomShape[], style: RoomStyle = "military"): PieceView {
     ...{ grid, height: 64, style: styleOf(rooms) },
     ...roomPieces(grid, rooms),
     shapes: shapes.map(({ id }) => id),
-    halls: new Set(shapes.filter((s) => s.kind === "hall").map((s) => s.id)),
   };
 }
 const A = box("a", [2, 2, 8, 8], { border: SQUARE });
@@ -117,7 +116,11 @@ describe("the pieces of rooms on the view", () => {
   });
 
   it("of a room in hand are hidden, and come back in the picture after", async () => {
-    const view = viewOf([A, B]);
+    const view = viewOf([A, { ...B, border: 4 * SQUARE } as RoomShape]);
+    // What is on the roof goes along.
+    expect(
+      view.pieces.some(({ as, shape }) => as === "roof" && shape === "b"),
+    ).toBe(true);
     layer.draw(view);
     layer.hide(new Set(["b"]));
     const others = view.pieces.filter(({ shape }) => shape !== "b");

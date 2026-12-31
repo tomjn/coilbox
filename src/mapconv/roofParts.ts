@@ -6,7 +6,7 @@
 
 import { hashString, mulberry32, pick } from "@/conquest/rng";
 import type { MapPoint } from "./mapDoc";
-import { type RoomGrid, type Run, SOLID, stateAt } from "./roomGrid";
+import { quarterAt, type RoomGrid, type Run, SOLID, stateAt } from "./roomGrid";
 import type { RoomPiece } from "./roomPieces";
 import { SQUARE } from "./roomShapes";
 
@@ -81,6 +81,8 @@ export function roofParts(
   grid: RoomGrid,
   edges: readonly Run[],
   seed: number,
+  /** The ids of the shapes, in the order that `grid.shape` counts them. */
+  owners: readonly string[] = [],
 ): RoomPiece[] {
   const across = Math.ceil((grid.across * SQUARE) / FIELD);
   const down = Math.ceil((grid.down * SQUARE) / FIELD);
@@ -137,7 +139,8 @@ export function roofParts(
       if (beside.some((other) => meet(box, other))) continue;
       beside.push(box);
       laid[j * across + i].push(box);
-      pieces.push({ piece, ...at, rot: eighth * 45, as: "roof" });
+      const shape = owners[grid.shape[quarterAt(grid, at)]];
+      pieces.push({ piece, ...at, rot: eighth * 45, as: "roof", shape });
     }
   };
   // One field in four at a time, none beside another. So what a change does goes on into a few

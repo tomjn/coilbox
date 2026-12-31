@@ -35399,6 +35399,11 @@ msgstr "Läser in enheter…"
 msgid "loading versions…"
 msgstr "läser in versioner…"
 
+#: src/mapconv/pages/components/MapPreview3D.tsx
+#, fuzzy
+msgid "Loading walls…"
+msgstr "Läser in väggar…"
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Loading your campaign…"

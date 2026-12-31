@@ -35399,6 +35399,11 @@ msgstr "Cargando unidades…"
 msgid "loading versions…"
 msgstr "cargando versiones…"
 
+#: src/mapconv/pages/components/MapPreview3D.tsx
+#, fuzzy
+msgid "Loading walls…"
+msgstr "Cargando los muros…"
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Loading your campaign…"
