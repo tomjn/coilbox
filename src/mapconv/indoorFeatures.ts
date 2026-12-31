@@ -87,7 +87,8 @@ export const featureLabel = (name: string) =>
   indoorLabel(WHOLE_DOORS.get(name)?.label ?? pieceOfFeature(name)?.label) ??
   name;
 
-const originOf = ({ x, z, rot }: MapFeature, piece: IndoorPiece) => {
+/** Where the origin of a piece is whose feature stands somewhere. */
+export const originOf = ({ x, z, rot }: MapFeature, piece: IndoorPiece) => {
   const { beside, ahead } = featureOffset(piece, rot);
   return { x: x - beside.x - ahead.x, z: z - beside.z - ahead.z };
 };
