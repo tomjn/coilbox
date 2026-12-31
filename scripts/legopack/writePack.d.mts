@@ -25,6 +25,7 @@ export function writePack(options: {
   textures?: { tex1: string; tex2?: string };
   unit?: number;
   swatches?: object[];
+  shapeSize?: number;
   roundPanels?: object[];
 }): {
   parts: number;

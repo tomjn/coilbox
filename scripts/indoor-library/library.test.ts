@@ -277,7 +277,7 @@ describe("the parts", () => {
       "trim",
       "team",
     ]);
-    expect(colours("lens-8-white")).toHaveLength(7);
+    expect(colours("lens-8-main")).toHaveLength(7);
     expect(colours("wall-panel-vent-64")).toEqual(["face"]);
   });
 });

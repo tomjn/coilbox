@@ -43,7 +43,7 @@ Someone who drags a side of a part gets the nearest size of the same family. So 
 - If a part turns out wrong, leave it, give it the tag `old`, and add a new part. `--unlock` is only for the time before the first release with the library.
 - Name, tags, category, chamfer, panels and the shape inside the box may change at any time.
 - Close every part all round, because people turn parts any way they like.
-- A corner of a wall is one mitred part and the same part mirrored. Join the `+x` ends of the two.
+- A corner of a wall is one mitred part and the same part mirrored. Join the `+x` ends of the two. [Joins](lego-builder.md#joins) says how to do that in the builder.
 - Use `portableSin` and `portableCos` from `src/lego/portableAngles.ts`. `Math.sin` can give another last digit on another computer.
 - Only parts of the colourway `team` may use the panels `team` and `strip-team`.
 

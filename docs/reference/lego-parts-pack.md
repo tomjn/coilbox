@@ -242,6 +242,12 @@ The bundled pack states 0.25. Counting its 373 parts from `pack.json` to within 
 
 Choose a `unit` for your own pack by the same count: the step that most of its parts' sides fall on.
 
+### Size of a new shape
+
+`shapeSize` in the manifest is how big a new [generated shape](#swatches) is, in the same units as `bbox`. A new cylinder fills a cube with that side. It is a positive number and optional. A pack that states none, or states something else, gets 1.
+
+Set it when the pack's parts are far from 1 to 6 units long, as the bundled pack's are. The Indoor library is built in elmos, with walls 16 to 128 long, and states 16. Only the base pack's value counts.
+
 ### Sizes in the bundled pack
 
 The builder resizes a pack part by swapping it for another part of the same pack, colourway, shape and material whose other two sides match. A pack with more sizes gives a drag more to land on. The bundled pack has gaps. Counted on its team colour colourway, which the other two repeat:

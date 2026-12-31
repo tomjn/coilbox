@@ -106,7 +106,7 @@
         "parts": ["block-20x5x5-trim"],
         "turned": true
       },
-      "lens-6-white"
+      "lens-6-main"
     ],
     "pier": [
       "octagon-pillar-26x62",
@@ -287,7 +287,7 @@
       "rod-64-accent",
       "light-strip-56-energy"
     ],
-    "edge-low": ["deck-kerb-64", "deck-bench-60", "light-strip-56-white"],
+    "edge-low": ["deck-kerb-64", "deck-bench-60", "light-strip-56-main"],
     "edge-machine": [
       "deck-kerb-64",
       "machine-54x52",
@@ -347,7 +347,7 @@
       "rod-d64-trim",
       "rod-d64-accent"
     ],
-    "edge-d-low": ["deck-kerb-d64", "deck-bench-84", "light-strip-80-white"],
+    "edge-d-low": ["deck-kerb-d64", "deck-bench-84", "light-strip-80-main"],
     "edge-d-machine": [
       "deck-kerb-d64",
       "machine-70x46",

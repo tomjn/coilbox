@@ -16766,6 +16766,7 @@ msgstr ""
 msgid "Colours compare places on this map with each other, not with another picture. {made} on {exported}."
 msgstr ""
 
+#: src/lego/pages/components/ColourwaySwitch.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 msgid "Colourway"

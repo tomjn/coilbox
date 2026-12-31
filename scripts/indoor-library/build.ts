@@ -73,6 +73,7 @@ const written = writePack({
     tex2: "indoor-military-tex2.png",
   },
   unit: 1,
+  shapeSize: 16,
   categories: CATEGORIES,
   colourways: COLOURWAYS.map(({ id, label }) => ({ id, label })),
   swatches: swatches(),

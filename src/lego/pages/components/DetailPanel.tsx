@@ -28,16 +28,14 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 import { Field } from "@/components/Field";
-import { ButtonGroup } from "@/components/ui/button-group";
 import { formatFixed } from "@/lib/format";
 import { useCanvas3D } from "@/lib/useCanvas3D";
 import { cancelViewFrame, requestViewFrame } from "@/lib/viewHold";
 import { attachWheelRelease } from "@/lib/wheelRelease";
 import { boxHit } from "@/mapconv/pages/components/wheelGate";
 import { useReduceMotion } from "../../../general/display";
-import { shapeOnShow } from "../../addShape";
+import { packShapes, shapeOnShow } from "../../addShape";
 import { baseAtlas, type LegoAtlas } from "../../atlas";
-import { useColourwayColours } from "../../colourwayColours";
 import { validateCompoundName } from "../../compounds";
 import { addStandardLights, partMaterial } from "../../geometry";
 import type { InventoryRef } from "../../inventory";
@@ -50,7 +48,6 @@ import {
   withLabels,
 } from "../../moduleFilter";
 import {
-  colourwayLabel,
   getPartGeometry,
   type LegoPartInfo,
   type LoadedPack,
@@ -63,9 +60,9 @@ import {
   loadRawGeometry,
   type RawGeometry,
 } from "../../rawGeometry";
-import { getShapeGeometry, SHAPE_KINDS, type ShapeKind } from "../../shapes";
+import { getShapeGeometry, type ShapeKind } from "../../shapes";
 import { isBuiltInModule } from "../../starterModules";
-import { ColourwayChip } from "./ColourwayChip";
+import { ColourwaySwitch } from "./ColourwaySwitch";
 import {
   type ModuleLabelsDraft,
   ModuleLabelsFields,
@@ -140,7 +137,7 @@ export function DetailPanel({
     );
   }
   if (selected.kind === "shape") {
-    const shape = SHAPE_KINDS.find((s) => s.id === selected.id);
+    const shape = packShapes(pack).find((s) => s.id === selected.id);
     if (!shape) return null;
     return (
       <ShapeBody
@@ -253,9 +250,8 @@ function PartBody({
   part: LegoPartInfo;
   onSelect: (part: LegoPartInfo) => void;
 }) {
-  const { t } = useLingui();
   const variants = shapeColourways(pack, part);
-  const colours = useColourwayColours(pack);
+  const tags = visibleTags(part.tags);
   const triangles = part.iCount / 3;
   const vertices = part.vCount;
   const uvFrom = part.uvBox.min.map((n) => formatFixed(n, 2)).join(", ");
@@ -292,24 +288,12 @@ function PartBody({
               <Trans>Colourway</Trans>
             </dt>
             <dd className="col-span-2 mb-1">
-              <ButtonGroup aria-label={t`Colourway`}>
-                {variants.map((variant) => (
-                  <Button
-                    key={variant.id}
-                    size="sm"
-                    variant={variant.id === part.id ? "default" : "outline"}
-                    className="h-7 px-2.5 text-xs"
-                    onClick={() => onSelect(variant)}
-                    aria-pressed={variant.id === part.id}
-                  >
-                    <ColourwayChip
-                      colourway={variant.colourway}
-                      colours={colours}
-                    />
-                    {colourwayLabel(pack, variant.colourway)}
-                  </Button>
-                ))}
-              </ButtonGroup>
+              <ColourwaySwitch
+                pack={pack}
+                colourways={variants.map((variant) => variant.colourway)}
+                current={part.colourway}
+                onPick={(_, index) => onSelect(variants[index])}
+              />
             </dd>
           </>
         ) : null}
@@ -319,10 +303,14 @@ function PartBody({
         </dt>
         <dd>{part.shape}</dd>
 
-        <dt>
-          <Trans>Tags</Trans>
-        </dt>
-        <dd>{visibleTags(part.tags).join(", ")}</dd>
+        {tags.length > 0 ? (
+          <>
+            <dt>
+              <Trans>Tags</Trans>
+            </dt>
+            <dd>{tags.join(", ")}</dd>
+          </>
+        ) : null}
 
         <dt>
           <Trans>Triangles</Trans>
@@ -357,10 +345,16 @@ function PartBody({
         </dt>
         <dd className="font-mono">{part.id}</dd>
 
-        <dt>
-          <Trans>In the source</Trans>
-        </dt>
-        <dd className="font-mono break-all">{part.sourceNames.join(", ")}</dd>
+        {part.sourceNames.length > 0 ? (
+          <>
+            <dt>
+              <Trans>In the source</Trans>
+            </dt>
+            <dd className="font-mono break-all">
+              {part.sourceNames.join(", ")}
+            </dd>
+          </>
+        ) : null}
       </Facts>
 
       {uvIncomplete ? (
