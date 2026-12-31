@@ -1874,6 +1874,12 @@ msgstr "{0, plural, one {Mapa ma własny skrypt Lua, który umieszcza # obiekt. 
 msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once you place one here the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once you place one here the 3D view does not show them.}}"
 msgstr "{0, plural, one {Mapa ma własny skrypt Lua, który umieszcza # obiekt. Zostaje on bez zmian, a gdy umieścisz tu jakiś obiekt, widok 3D go nie pokazuje.} few {Mapa ma własny skrypt Lua, który umieszcza # obiekty. Zostają one bez zmian, a gdy umieścisz tu jakiś obiekt, widok 3D ich nie pokazuje.} many {Mapa ma własny skrypt Lua, który umieszcza # obiektów. Zostają one bez zmian, a gdy umieścisz tu jakiś obiekt, widok 3D ich nie pokazuje.} other {Mapa ma własny skrypt Lua, który umieszcza # obiektu. Zostają one bez zmian, a gdy umieścisz tu jakiś obiekt, widok 3D ich nie pokazuje.}}"
 
+#. placeholder {0}: sharp.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {The solid has # corner that is too sharp for wall pieces.} other {The solid has # corners that are too sharp for wall pieces.}}"
+msgstr "{0, plural, one {Bryła ma # narożnik zbyt ostry dla elementów ściany.} few {Bryła ma # narożniki zbyt ostre dla elementów ściany.} many {Bryła ma # narożników zbyt ostrych dla elementów ściany.} other {Bryła ma # narożnika zbyt ostrego dla elementów ściany.}}"
+
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
 #, fuzzy

@@ -9,6 +9,17 @@
 
 import type { MapPoint, RoomDoor, RoomShape, Rooms } from "./mapDoc";
 import {
+  besides,
+  DROP,
+  END,
+  FLOOR,
+  type GridSize,
+  indexAt,
+  LAND,
+  quarterAt,
+  SOLID,
+} from "./roomQuarters";
+import {
   doorSides,
   isHall,
   isRoom,
@@ -23,14 +34,9 @@ import {
   sameSide,
   signedArea,
 } from "./roomShapes";
+import { fillSolidGaps } from "./solidGaps";
 
-/** What a quarter of a square is. */
-export const LAND = 0;
-export const FLOOR = 1;
-export const SOLID = 2;
-export const DROP = 3;
-/** What is beside the map. No quarter of a grid is this. */
-export const END = 4;
+export { DROP, END, FLOOR, LAND, quarterAt, SOLID } from "./roomQuarters";
 
 /** How high the walls and the openings in them are above the floor, in elmos. */
 export const WALL_TOP = 57;
@@ -119,25 +125,6 @@ export function isInside(polygon: readonly MapPoint[], { x, z }: MapPoint) {
   return inside;
 }
 
-type GridSize = Pick<RoomGrid, "across" | "down">;
-
-/** The number of a quarter, or -1 off the map. */
-const indexAt = (
-  { across, down }: GridSize,
-  i: number,
-  j: number,
-  q: number,
-) =>
-  i < 0 || j < 0 || i >= across || j >= down ? -1 : (j * across + i) * 4 + q;
-
-/** The number of the quarter that a place is in, or -1 off the map. */
-export function quarterAt(grid: GridSize, { x, z }: MapPoint): number {
-  const [i, j] = [Math.floor(x / SQUARE), Math.floor(z / SQUARE)];
-  const [u, v] = [x / SQUARE - i, z / SQUARE - j];
-  if (v < u) return indexAt(grid, i, j, v < 1 - u ? 0 : 1);
-  return indexAt(grid, i, j, v > 1 - u ? 2 : 3);
-}
-
 /** What is at a place. */
 export function stateAt(grid: RoomGrid, at: MapPoint): number {
   const n = quarterAt(grid, at);
@@ -221,26 +208,6 @@ function eachIn(mask: Mask, grid: GridSize, lay: (n: number) => void) {
     const at = indexAt(grid, mask.west + i, mask.north + j, n & 3);
     if (at >= 0) lay(at);
   }
-}
-
-/** The three quarters beside one, or -1 off the map. The first is across the side of the
- *  square, which is 1.41 times as long as the other two. */
-function besides(grid: GridSize, n: number): [number, number, number] {
-  const square = n >> 2;
-  const q = n & 3;
-  const i = square % grid.across;
-  const j = (square - i) / grid.across;
-  const over = [
-    [0, -1],
-    [1, 0],
-    [0, 1],
-    [-1, 0],
-  ][q];
-  return [
-    indexAt(grid, i + over[0], j + over[1], (q + 2) % 4),
-    square * 4 + ((q + 1) % 4),
-    square * 4 + ((q + 3) % 4),
-  ];
 }
 
 /**
@@ -545,6 +512,9 @@ export function roomGrid(
     ...{ doors: [], lostDoors: [] },
   };
   grid.roofed = roofedBy(grid, shapes);
+  // After the rooms are told from the decks, so that it makes no deck a room. Before the doors, so
+  // that they open what it fills too.
+  fillSolidGaps(grid);
   placeDoors(grid, shapes);
   return grid;
 }
@@ -817,3 +787,17 @@ export function thinSolid(grid: RoomGrid): MapPoint[] {
     }
   return found;
 }
+
+/** The corners on the outside of solid that turn by more than 90 degrees, a point or a notch. No
+ *  hull piece fits there. */
+export const sharpCorners = (chains: readonly Chain[]): MapPoint[] =>
+  chains.flatMap(({ closed, runs }) =>
+    runs.flatMap((run, n) => {
+      const before = n > 0 ? runs[n - 1] : closed ? runs.at(-1) : undefined;
+      if (!before || edgeKind(run) !== "hull") return [];
+      const turn =
+        (before.to.x - before.from.x) * (run.to.x - run.from.x) +
+        (before.to.z - before.from.z) * (run.to.z - run.from.z);
+      return turn < 0 ? [run.from] : [];
+    }),
+  );
