@@ -343,6 +343,11 @@ const LETTERS: Record<string, readonly (readonly Point[])[]> = {
     ],
   ],
 };
+/** The strokes of a small letter, each a line in a box of 24 by 36. Paint on the ground uses them
+ *  too. None for any other sign. */
+export const letterLines = (sign: string): readonly (readonly Point[])[] =>
+  Object.hasOwn(LETTERS, sign) ? LETTERS[sign] : [];
+
 for (const [letter, strokes] of Object.entries(LETTERS))
   panel(`letter-${letter}`, 24, 36, M.floorD, (c) => {
     for (const line of strokes)

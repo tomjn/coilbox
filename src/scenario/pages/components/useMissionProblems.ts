@@ -18,6 +18,7 @@
 
 import { useEffect, useState } from "react";
 import { scenarioMissionValue } from "../../compile";
+import type { MapRooms } from "../../mapRooms";
 import type { Scenario } from "../../model";
 import {
   isBlocking,
@@ -56,12 +57,14 @@ export function missionProblemsIn(
   map?: MapExtent,
   units?: { name: string }[],
   features?: { name: string }[],
+  rooms?: MapRooms | null,
 ): MissionProblems {
   const issues = validateMission(
     scenarioMissionValue(scenario),
     map,
     units,
     features,
+    rooms,
   );
   return {
     blocking: issues.filter(isBlocking),
@@ -97,6 +100,8 @@ export function useMissionProblems(
   delay: number = PROBLEM_DEBOUNCE_MS,
   /** The feature types placed features are checked against (issue #5843). */
   features?: { name: string }[],
+  /** The rooms and doors of the map, or null for a map with none (issue #7510). */
+  rooms?: MapRooms | null,
 ): MissionProblems {
   const [problems, setProblems] = useState<MissionProblems>(NONE);
 
@@ -106,7 +111,7 @@ export function useMissionProblems(
       return;
     }
     const id = setTimeout(() => {
-      const found = missionProblemsIn(scenario, map, units, features);
+      const found = missionProblemsIn(scenario, map, units, features, rooms);
       setProblems((prev) =>
         same(prev.blocking, found.blocking) &&
         same(prev.warnings, found.warnings)
@@ -115,7 +120,7 @@ export function useMissionProblems(
       );
     }, delay);
     return () => clearTimeout(id);
-  }, [scenario, map, units, delay, features]);
+  }, [scenario, map, units, delay, features, rooms]);
 
   return problems;
 }

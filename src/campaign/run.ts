@@ -22,6 +22,7 @@ import {
   engineFailureMessage,
 } from "../play/detect";
 import { missingLaunchDependency } from "../play/launchContent";
+import { mapMetalAtLaunch } from "../play/mapMetal";
 import { usePlay } from "../play/PlayProvider";
 import { type Difficulty, usesDifficulty } from "../scenario/model";
 import { launchScenarioForPlayer } from "../scenario/playerLaunch";
@@ -536,7 +537,12 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
           startPosType: snapshot.startPosType,
           startRects: snapshot.startRects,
           mapOptions: snapshot.mapOptionValues,
-          modOptions: snapshot.modOptionValues,
+          modOptions: await mapMetalAtLaunch(snapshot.modOptionValues, {
+            enginePath: target.enginePath,
+            dataDir: target.dataDir,
+            gameArchive: game.primaryArchive.name,
+            mapName: map.name,
+          }),
           disabledUnits: mission.disabledUnits,
         });
         const res = await startEngine(launched);

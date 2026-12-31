@@ -1,6 +1,7 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
 import {
+  Armchair,
   ArrowDown,
   ArrowUp,
   BrickWall,
@@ -390,6 +391,20 @@ function ShapePart({
         </div>
       )}
       <div className="flex justify-end gap-1.5">
+        {isKnown &&
+          number === 0 &&
+          shape.use &&
+          (lay === "walled" || lay === "deck") && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7 px-2"
+              disabled={!tool.furnish}
+              onClick={() => tool.furnish?.()}
+            >
+              <Armchair /> <Trans context="put props in a room">Furnish</Trans>
+            </Button>
+          )}
         {isKnown && number === 0 && (
           <Button
             size="sm"

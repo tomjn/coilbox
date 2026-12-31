@@ -350,8 +350,8 @@
   "geometry": {
     "file": "parts.bin.gz",
     "encoding": "gzip",
-    "bytes": 1104980,
-    "sha256": "163833d9cd58bb18ee4748ef2f52e46d413a4369828e4fa22130ef20281e35c5",
+    "bytes": 1171260,
+    "sha256": "2c4b764e4288043629f60b5d991db9e4fcb2fa1e7c30c001fc65cb48b879ffec",
     "vertexStride": 32
   },
   "categories": [
@@ -15416,6 +15416,3396 @@
       ]
     },
     {
+      "id": "rampart-side-16",
+      "name": "rampart side 16",
+      "category": "hull",
+      "colourway": "face",
+      "shape": "rampart-side",
+      "material": "default",
+      "tags": [
+        "base",
+        "armour",
+        "panel"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -8,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            8,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "32d07089bc42",
+      "vFirst": 6236,
+      "vCount": 30,
+      "iFirst": 10704,
+      "iCount": 48,
+      "bbox": {
+        "min": [
+          -8,
+          -18.5,
+          -7.5
+        ],
+        "max": [
+          8,
+          18.5,
+          7.5
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0449,
+          0.4063
+        ],
+        "max": [
+          0.7129,
+          0.6152
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-side-32",
+      "name": "rampart side 32",
+      "category": "hull",
+      "colourway": "face",
+      "shape": "rampart-side",
+      "material": "default",
+      "tags": [
+        "base",
+        "armour",
+        "panel"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -16,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            16,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "280b427030a5",
+      "vFirst": 6266,
+      "vCount": 30,
+      "iFirst": 10752,
+      "iCount": 48,
+      "bbox": {
+        "min": [
+          -16,
+          -18.5,
+          -7.5
+        ],
+        "max": [
+          16,
+          18.5,
+          7.5
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0391,
+          0.4063
+        ],
+        "max": [
+          0.7285,
+          0.6152
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-side-64",
+      "name": "rampart side 64",
+      "category": "hull",
+      "colourway": "face",
+      "shape": "rampart-side",
+      "material": "default",
+      "tags": [
+        "base",
+        "armour",
+        "panel"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -32,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            32,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "4bf70613ecbb",
+      "vFirst": 6296,
+      "vCount": 30,
+      "iFirst": 10800,
+      "iCount": 48,
+      "bbox": {
+        "min": [
+          -32,
+          -18.5,
+          -7.5
+        ],
+        "max": [
+          32,
+          18.5,
+          7.5
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0391,
+          0.4063
+        ],
+        "max": [
+          0.7598,
+          0.6152
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-side-128",
+      "name": "rampart side 128",
+      "category": "hull",
+      "colourway": "face",
+      "shape": "rampart-side",
+      "material": "default",
+      "tags": [
+        "base",
+        "armour",
+        "panel"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -64,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            64,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "42147d30043c",
+      "vFirst": 6326,
+      "vCount": 30,
+      "iFirst": 10848,
+      "iCount": 48,
+      "bbox": {
+        "min": [
+          -64,
+          -18.5,
+          -7.5
+        ],
+        "max": [
+          64,
+          18.5,
+          7.5
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0391,
+          0.4063
+        ],
+        "max": [
+          0.8223,
+          0.6152
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-side-d32",
+      "name": "rampart side diagonal 32",
+      "category": "hull",
+      "colourway": "face",
+      "shape": "rampart-side",
+      "material": "default",
+      "tags": [
+        "base",
+        "armour",
+        "panel"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -22.6274,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            22.6274,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "595dd0daa6d3",
+      "vFirst": 6356,
+      "vCount": 30,
+      "iFirst": 10896,
+      "iCount": 48,
+      "bbox": {
+        "min": [
+          -22.6274,
+          -18.5,
+          -7.5
+        ],
+        "max": [
+          22.6274,
+          18.5,
+          7.5
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0391,
+          0.4063
+        ],
+        "max": [
+          0.7415,
+          0.6152
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-side-d64",
+      "name": "rampart side diagonal 64",
+      "category": "hull",
+      "colourway": "face",
+      "shape": "rampart-side",
+      "material": "default",
+      "tags": [
+        "base",
+        "armour",
+        "panel"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -45.2548,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            45.2549,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "8cb2b36d4d07",
+      "vFirst": 6386,
+      "vCount": 30,
+      "iFirst": 10944,
+      "iCount": 48,
+      "bbox": {
+        "min": [
+          -45.2548,
+          -18.5,
+          -7.5
+        ],
+        "max": [
+          45.2549,
+          18.5,
+          7.5
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0391,
+          0.4063
+        ],
+        "max": [
+          0.7857,
+          0.6152
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-side-in45-32",
+      "name": "rampart side mitre in 45 32",
+      "category": "hull",
+      "colourway": "face",
+      "shape": "rampart-side-in45",
+      "material": "default",
+      "tags": [
+        "base",
+        "armour",
+        "panel",
+        "corner"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -18.6924,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            13.3076,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            0.9239,
+            0,
+            0.3827
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            -2.6924,
+            18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            -2.6924,
+            -18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "d67387aefcb2",
+      "vFirst": 6416,
+      "vCount": 30,
+      "iFirst": 10992,
+      "iCount": 48,
+      "bbox": {
+        "min": [
+          -18.6924,
+          -18.5,
+          -7.5
+        ],
+        "max": [
+          18.6924,
+          18.5,
+          7.5
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0391,
+          0.4063
+        ],
+        "max": [
+          0.7598,
+          0.6152
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-side-in45-d32",
+      "name": "rampart side mitre in 45 diagonal 32",
+      "category": "hull",
+      "colourway": "face",
+      "shape": "rampart-side-in45",
+      "material": "default",
+      "tags": [
+        "base",
+        "armour",
+        "panel",
+        "corner"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -25.3198,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            19.935,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            0.9239,
+            0,
+            0.3827
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            -2.6924,
+            18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            -2.6924,
+            -18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "d63a81c4eeff",
+      "vFirst": 6446,
+      "vCount": 30,
+      "iFirst": 11040,
+      "iCount": 48,
+      "bbox": {
+        "min": [
+          -25.3198,
+          -18.5,
+          -7.5
+        ],
+        "max": [
+          25.3198,
+          18.5,
+          7.5
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0391,
+          0.4063
+        ],
+        "max": [
+          0.7598,
+          0.6152
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-side-in90-32",
+      "name": "rampart side mitre in 90 32",
+      "category": "hull",
+      "colourway": "face",
+      "shape": "rampart-side-in90",
+      "material": "default",
+      "tags": [
+        "base",
+        "armour",
+        "panel",
+        "corner"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -22.5,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            9.5,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            0.7071,
+            0,
+            0.7071
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            -6.5,
+            18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            -6.5,
+            -18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "3dd5fe514c5f",
+      "vFirst": 6476,
+      "vCount": 30,
+      "iFirst": 11088,
+      "iCount": 48,
+      "bbox": {
+        "min": [
+          -22.5,
+          -18.5,
+          -7.5
+        ],
+        "max": [
+          22.5,
+          18.5,
+          7.5
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0391,
+          0.4063
+        ],
+        "max": [
+          0.7598,
+          0.6152
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-side-in90-d32",
+      "name": "rampart side mitre in 90 diagonal 32",
+      "category": "hull",
+      "colourway": "face",
+      "shape": "rampart-side-in90",
+      "material": "default",
+      "tags": [
+        "base",
+        "armour",
+        "panel",
+        "corner"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -29.1274,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            16.1274,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            0.7071,
+            0,
+            0.7071
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            -6.5,
+            18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            -6.5,
+            -18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "7bd0f6d1a861",
+      "vFirst": 6506,
+      "vCount": 30,
+      "iFirst": 11136,
+      "iCount": 48,
+      "bbox": {
+        "min": [
+          -29.1274,
+          -18.5,
+          -7.5
+        ],
+        "max": [
+          29.1274,
+          18.5,
+          7.5
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0391,
+          0.4063
+        ],
+        "max": [
+          0.7598,
+          0.6152
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-side-out45-32",
+      "name": "rampart side mitre out 45 32",
+      "category": "hull",
+      "colourway": "face",
+      "shape": "rampart-side-out45",
+      "material": "default",
+      "tags": [
+        "base",
+        "armour",
+        "panel",
+        "corner"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -16.4142,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            15.5858,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            0.9239,
+            0,
+            -0.3827
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            -0.4142,
+            18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            -0.4142,
+            -18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "71d4438feca9",
+      "vFirst": 6536,
+      "vCount": 30,
+      "iFirst": 11184,
+      "iCount": 48,
+      "bbox": {
+        "min": [
+          -16.4142,
+          -18.5,
+          -7.5
+        ],
+        "max": [
+          16.4142,
+          18.5,
+          7.5
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0391,
+          0.4063
+        ],
+        "max": [
+          0.7598,
+          0.6152
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-side-out45-d32",
+      "name": "rampart side mitre out 45 diagonal 32",
+      "category": "hull",
+      "colourway": "face",
+      "shape": "rampart-side-out45",
+      "material": "default",
+      "tags": [
+        "base",
+        "armour",
+        "panel",
+        "corner"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -23.0416,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            22.2132,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            0.9239,
+            0,
+            -0.3827
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            -0.4142,
+            18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            -0.4142,
+            -18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "e0c576cc7733",
+      "vFirst": 6566,
+      "vCount": 30,
+      "iFirst": 11232,
+      "iCount": 48,
+      "bbox": {
+        "min": [
+          -23.0416,
+          -18.5,
+          -7.5
+        ],
+        "max": [
+          23.0416,
+          18.5,
+          7.5
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0391,
+          0.4063
+        ],
+        "max": [
+          0.7598,
+          0.6152
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-side-out90-32",
+      "name": "rampart side mitre out 90 32",
+      "category": "hull",
+      "colourway": "face",
+      "shape": "rampart-side-out90",
+      "material": "default",
+      "tags": [
+        "base",
+        "armour",
+        "panel",
+        "corner"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -17,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            15,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            0.7071,
+            0,
+            -0.7071
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            -1,
+            18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            -1,
+            -18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "831cacae39b6",
+      "vFirst": 6596,
+      "vCount": 30,
+      "iFirst": 11280,
+      "iCount": 48,
+      "bbox": {
+        "min": [
+          -17,
+          -18.5,
+          -7.5
+        ],
+        "max": [
+          17,
+          18.5,
+          7.5
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0391,
+          0.4063
+        ],
+        "max": [
+          0.7598,
+          0.6152
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-side-out90-d32",
+      "name": "rampart side mitre out 90 diagonal 32",
+      "category": "hull",
+      "colourway": "face",
+      "shape": "rampart-side-out90",
+      "material": "default",
+      "tags": [
+        "base",
+        "armour",
+        "panel",
+        "corner"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -23.6274,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            21.6274,
+            -18.5,
+            5.5
+          ],
+          "facing": [
+            0.7071,
+            0,
+            -0.7071
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            -1,
+            18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            -1,
+            -18.5,
+            1.5
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "47abaac3672f",
+      "vFirst": 6626,
+      "vCount": 30,
+      "iFirst": 11328,
+      "iCount": 48,
+      "bbox": {
+        "min": [
+          -23.6274,
+          -18.5,
+          -7.5
+        ],
+        "max": [
+          23.6274,
+          18.5,
+          7.5
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0391,
+          0.4063
+        ],
+        "max": [
+          0.7598,
+          0.6152
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-foot-16",
+      "name": "rampart foot 16",
+      "category": "hull",
+      "colourway": "trim",
+      "shape": "rampart-foot",
+      "material": "default",
+      "tags": [
+        "base",
+        "plinth"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -8,
+            -25.5,
+            8
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            8,
+            -25.5,
+            8
+          ],
+          "facing": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            25.5,
+            4
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -25.5,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "f50ef76bdae4",
+      "vFirst": 6656,
+      "vCount": 36,
+      "iFirst": 11376,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -8,
+          -25.5,
+          -10
+        ],
+        "max": [
+          8,
+          25.5,
+          10
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.1152,
+          0.4063
+        ],
+        "max": [
+          0.8418,
+          0.6748
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-foot-32",
+      "name": "rampart foot 32",
+      "category": "hull",
+      "colourway": "trim",
+      "shape": "rampart-foot",
+      "material": "default",
+      "tags": [
+        "base",
+        "plinth"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -16,
+            -25.5,
+            8
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            16,
+            -25.5,
+            8
+          ],
+          "facing": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            25.5,
+            4
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -25.5,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "89504ff73ff0",
+      "vFirst": 6692,
+      "vCount": 36,
+      "iFirst": 11436,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -16,
+          -25.5,
+          -10
+        ],
+        "max": [
+          16,
+          25.5,
+          10
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.1094,
+          0.4063
+        ],
+        "max": [
+          0.8574,
+          0.6748
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-foot-64",
+      "name": "rampart foot 64",
+      "category": "hull",
+      "colourway": "trim",
+      "shape": "rampart-foot",
+      "material": "default",
+      "tags": [
+        "base",
+        "plinth"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -32,
+            -25.5,
+            8
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            32,
+            -25.5,
+            8
+          ],
+          "facing": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            25.5,
+            4
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -25.5,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "eeb9f2aa9569",
+      "vFirst": 6728,
+      "vCount": 36,
+      "iFirst": 11496,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -32,
+          -25.5,
+          -10
+        ],
+        "max": [
+          32,
+          25.5,
+          10
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.1094,
+          0.4063
+        ],
+        "max": [
+          0.8887,
+          0.6748
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-foot-128",
+      "name": "rampart foot 128",
+      "category": "hull",
+      "colourway": "trim",
+      "shape": "rampart-foot",
+      "material": "default",
+      "tags": [
+        "base",
+        "plinth"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -64,
+            -25.5,
+            8
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            64,
+            -25.5,
+            8
+          ],
+          "facing": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            25.5,
+            4
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -25.5,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "b67dd0cbb8d9",
+      "vFirst": 6764,
+      "vCount": 36,
+      "iFirst": 11556,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -64,
+          -25.5,
+          -10
+        ],
+        "max": [
+          64,
+          25.5,
+          10
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.1094,
+          0.4063
+        ],
+        "max": [
+          0.9512,
+          0.6748
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-foot-d32",
+      "name": "rampart foot diagonal 32",
+      "category": "hull",
+      "colourway": "trim",
+      "shape": "rampart-foot",
+      "material": "default",
+      "tags": [
+        "base",
+        "plinth"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -22.6274,
+            -25.5,
+            8
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            22.6274,
+            -25.5,
+            8
+          ],
+          "facing": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            25.5,
+            4
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -25.5,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "66979ada62f6",
+      "vFirst": 6800,
+      "vCount": 36,
+      "iFirst": 11616,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -22.6274,
+          -25.5,
+          -10
+        ],
+        "max": [
+          22.6274,
+          25.5,
+          10
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.1094,
+          0.4063
+        ],
+        "max": [
+          0.8704,
+          0.6748
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-foot-d64",
+      "name": "rampart foot diagonal 64",
+      "category": "hull",
+      "colourway": "trim",
+      "shape": "rampart-foot",
+      "material": "default",
+      "tags": [
+        "base",
+        "plinth"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -45.2548,
+            -25.5,
+            8
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            45.2549,
+            -25.5,
+            8
+          ],
+          "facing": [
+            1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            25.5,
+            4
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -25.5,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "f9d87c80cb2b",
+      "vFirst": 6836,
+      "vCount": 36,
+      "iFirst": 11676,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -45.2548,
+          -25.5,
+          -10
+        ],
+        "max": [
+          45.2549,
+          25.5,
+          10
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.1094,
+          0.4063
+        ],
+        "max": [
+          0.9146,
+          0.6748
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-foot-in45-32",
+      "name": "rampart foot mitre in 45 32",
+      "category": "hull",
+      "colourway": "trim",
+      "shape": "rampart-foot-in45",
+      "material": "default",
+      "tags": [
+        "base",
+        "plinth",
+        "corner"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -19.7279,
+            -25.5,
+            8
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            12.2721,
+            -25.5,
+            8
+          ],
+          "facing": [
+            0.9239,
+            0,
+            0.3827
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            -3.7279,
+            25.5,
+            4
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            -3.7279,
+            -25.5,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "e8badcf5bf0b",
+      "vFirst": 6872,
+      "vCount": 36,
+      "iFirst": 11736,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -19.7279,
+          -25.5,
+          -10
+        ],
+        "max": [
+          19.7279,
+          25.5,
+          10
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.1094,
+          0.4063
+        ],
+        "max": [
+          0.8887,
+          0.6748
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-foot-in45-d32",
+      "name": "rampart foot mitre in 45 diagonal 32",
+      "category": "hull",
+      "colourway": "trim",
+      "shape": "rampart-foot-in45",
+      "material": "default",
+      "tags": [
+        "base",
+        "plinth",
+        "corner"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -26.3553,
+            -25.5,
+            8
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            18.8995,
+            -25.5,
+            8
+          ],
+          "facing": [
+            0.9239,
+            0,
+            0.3827
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            -3.7279,
+            25.5,
+            4
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            -3.7279,
+            -25.5,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "1bbd369ee5df",
+      "vFirst": 6908,
+      "vCount": 36,
+      "iFirst": 11796,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -26.3553,
+          -25.5,
+          -10
+        ],
+        "max": [
+          26.3553,
+          25.5,
+          10
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.1094,
+          0.4063
+        ],
+        "max": [
+          0.8887,
+          0.6748
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-foot-in90-32",
+      "name": "rampart foot mitre in 90 32",
+      "category": "hull",
+      "colourway": "trim",
+      "shape": "rampart-foot-in90",
+      "material": "default",
+      "tags": [
+        "base",
+        "plinth",
+        "corner"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -25,
+            -25.5,
+            8
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            7,
+            -25.5,
+            8
+          ],
+          "facing": [
+            0.7071,
+            0,
+            0.7071
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            -9,
+            25.5,
+            4
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            -9,
+            -25.5,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "074f1b370c6b",
+      "vFirst": 6944,
+      "vCount": 36,
+      "iFirst": 11856,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -25,
+          -25.5,
+          -10
+        ],
+        "max": [
+          25,
+          25.5,
+          10
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.1094,
+          0.4063
+        ],
+        "max": [
+          0.8887,
+          0.6748
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-foot-in90-d32",
+      "name": "rampart foot mitre in 90 diagonal 32",
+      "category": "hull",
+      "colourway": "trim",
+      "shape": "rampart-foot-in90",
+      "material": "default",
+      "tags": [
+        "base",
+        "plinth",
+        "corner"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -31.6274,
+            -25.5,
+            8
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            13.6274,
+            -25.5,
+            8
+          ],
+          "facing": [
+            0.7071,
+            0,
+            0.7071
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            -9,
+            25.5,
+            4
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            -9,
+            -25.5,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "215b5f856420",
+      "vFirst": 6980,
+      "vCount": 36,
+      "iFirst": 11916,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -31.6274,
+          -25.5,
+          -10
+        ],
+        "max": [
+          31.6274,
+          25.5,
+          10
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.1094,
+          0.4063
+        ],
+        "max": [
+          0.8887,
+          0.6748
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-foot-out45-32",
+      "name": "rampart foot mitre out 45 32",
+      "category": "hull",
+      "colourway": "trim",
+      "shape": "rampart-foot-out45",
+      "material": "default",
+      "tags": [
+        "base",
+        "plinth",
+        "corner"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -16.4142,
+            -25.5,
+            8
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            15.5858,
+            -25.5,
+            8
+          ],
+          "facing": [
+            0.9239,
+            0,
+            -0.3827
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            -0.4142,
+            25.5,
+            4
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            -0.4142,
+            -25.5,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "5dc2bb5f15ab",
+      "vFirst": 7016,
+      "vCount": 36,
+      "iFirst": 11976,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -16.4142,
+          -25.5,
+          -10
+        ],
+        "max": [
+          16.4142,
+          25.5,
+          10
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.1094,
+          0.4063
+        ],
+        "max": [
+          0.8887,
+          0.6748
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-foot-out45-d32",
+      "name": "rampart foot mitre out 45 diagonal 32",
+      "category": "hull",
+      "colourway": "trim",
+      "shape": "rampart-foot-out45",
+      "material": "default",
+      "tags": [
+        "base",
+        "plinth",
+        "corner"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -23.0416,
+            -25.5,
+            8
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            22.2132,
+            -25.5,
+            8
+          ],
+          "facing": [
+            0.9239,
+            0,
+            -0.3827
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            -0.4142,
+            25.5,
+            4
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            -0.4142,
+            -25.5,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "c838debdfe47",
+      "vFirst": 7052,
+      "vCount": 36,
+      "iFirst": 12036,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -23.0416,
+          -25.5,
+          -10
+        ],
+        "max": [
+          23.0416,
+          25.5,
+          10
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.1094,
+          0.4063
+        ],
+        "max": [
+          0.8887,
+          0.6748
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-foot-out90-32",
+      "name": "rampart foot mitre out 90 32",
+      "category": "hull",
+      "colourway": "trim",
+      "shape": "rampart-foot-out90",
+      "material": "default",
+      "tags": [
+        "base",
+        "plinth",
+        "corner"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -17,
+            -25.5,
+            8
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            15,
+            -25.5,
+            8
+          ],
+          "facing": [
+            0.7071,
+            0,
+            -0.7071
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            -1,
+            25.5,
+            4
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            -1,
+            -25.5,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "8722584f7c91",
+      "vFirst": 7088,
+      "vCount": 36,
+      "iFirst": 12096,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -17,
+          -25.5,
+          -10
+        ],
+        "max": [
+          17,
+          25.5,
+          10
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.1094,
+          0.4063
+        ],
+        "max": [
+          0.8887,
+          0.6748
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-foot-out90-d32",
+      "name": "rampart foot mitre out 90 diagonal 32",
+      "category": "hull",
+      "colourway": "trim",
+      "shape": "rampart-foot-out90",
+      "material": "default",
+      "tags": [
+        "base",
+        "plinth",
+        "corner"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-x",
+          "position": [
+            -23.6274,
+            -25.5,
+            8
+          ],
+          "facing": [
+            -1,
+            0,
+            0
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+x",
+          "position": [
+            21.6274,
+            -25.5,
+            8
+          ],
+          "facing": [
+            0.7071,
+            0,
+            -0.7071
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            -1,
+            25.5,
+            4
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "-y",
+          "position": [
+            -1,
+            -25.5,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "9d0d8cabc93d",
+      "vFirst": 7124,
+      "vCount": 36,
+      "iFirst": 12156,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -23.6274,
+          -25.5,
+          -10
+        ],
+        "max": [
+          23.6274,
+          25.5,
+          10
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.1094,
+          0.4063
+        ],
+        "max": [
+          0.8887,
+          0.6748
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
       "id": "armour-beam-32",
       "name": "armour beam 32",
       "category": "hull",
@@ -15429,9 +18819,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "45e6d7e910dc",
-      "vFirst": 6236,
+      "vFirst": 7160,
       "vCount": 40,
-      "iFirst": 10704,
+      "iFirst": 12216,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -15475,9 +18865,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "acec4aa79a7d",
-      "vFirst": 6276,
+      "vFirst": 7200,
       "vCount": 40,
-      "iFirst": 10764,
+      "iFirst": 12276,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -15521,9 +18911,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "400660a1439f",
-      "vFirst": 6316,
+      "vFirst": 7240,
       "vCount": 40,
-      "iFirst": 10824,
+      "iFirst": 12336,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -15604,9 +18994,9 @@
         }
       ],
       "shapeId": "7a816ee23bd4",
-      "vFirst": 6356,
+      "vFirst": 7280,
       "vCount": 80,
-      "iFirst": 10884,
+      "iFirst": 12396,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -15689,9 +19079,9 @@
         }
       ],
       "shapeId": "a79d071cf38b",
-      "vFirst": 6436,
+      "vFirst": 7360,
       "vCount": 110,
-      "iFirst": 11016,
+      "iFirst": 12528,
       "iCount": 186,
       "bbox": {
         "min": [
@@ -15722,6 +19112,269 @@
       ]
     },
     {
+      "id": "rampart-buttress-80",
+      "name": "rampart buttress 80",
+      "category": "hull",
+      "colourway": "face",
+      "shape": "rampart-buttress",
+      "material": "default",
+      "tags": [
+        "base",
+        "support",
+        "corner"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -40,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            40,
+            0
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "7cb4459c8aab",
+      "vFirst": 7470,
+      "vCount": 80,
+      "iFirst": 12714,
+      "iCount": 132,
+      "bbox": {
+        "min": [
+          -13,
+          -40,
+          -13.55
+        ],
+        "max": [
+          13,
+          40,
+          13.55
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0043,
+          0.4043
+        ],
+        "max": [
+          0.623,
+          0.7441
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-post-92",
+      "name": "rampart post 92",
+      "category": "hull",
+      "colourway": "face",
+      "shape": "rampart-post",
+      "material": "default",
+      "tags": [
+        "base",
+        "end",
+        "corner"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -46,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            46,
+            0
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "2fb347ac29f8",
+      "vFirst": 7550,
+      "vCount": 80,
+      "iFirst": 12846,
+      "iCount": 132,
+      "bbox": {
+        "min": [
+          -12,
+          -46,
+          -21
+        ],
+        "max": [
+          12,
+          46,
+          21
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.002,
+          0.4043
+        ],
+        "max": [
+          0.6309,
+          0.7441
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-plate-44",
+      "name": "rampart plate 44",
+      "category": "hull",
+      "colourway": "accent",
+      "shape": "rampart-plate",
+      "material": "default",
+      "tags": [
+        "base",
+        "armour",
+        "panel"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "shapeId": "f1bb6a94a2e3",
+      "vFirst": 7630,
+      "vCount": 80,
+      "iFirst": 12978,
+      "iCount": 132,
+      "bbox": {
+        "min": [
+          -22,
+          -12,
+          -3
+        ],
+        "max": [
+          22,
+          12,
+          3
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.8086,
+          0.4092
+        ],
+        "max": [
+          0.8359,
+          0.4307
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rampart-vent-52",
+      "name": "rampart vent 52",
+      "category": "hull",
+      "colourway": "face",
+      "shape": "rampart-vent",
+      "material": "default",
+      "tags": [
+        "base",
+        "vent"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "shapeId": "2ee255d3a95f",
+      "vFirst": 7710,
+      "vCount": 40,
+      "iFirst": 13110,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -26,
+          -13,
+          -3.5
+        ],
+        "max": [
+          26,
+          13,
+          3.5
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0391,
+          0.408
+        ],
+        "max": [
+          0.7969,
+          0.4629
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
       "id": "door-sill-32",
       "name": "door sill 32",
       "category": "door",
@@ -15734,9 +19387,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "00355ae3e4d2",
-      "vFirst": 6546,
+      "vFirst": 7750,
       "vCount": 40,
-      "iFirst": 11202,
+      "iFirst": 13170,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -15779,9 +19432,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "505345ec8745",
-      "vFirst": 6586,
+      "vFirst": 7790,
       "vCount": 40,
-      "iFirst": 11262,
+      "iFirst": 13230,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -15824,9 +19477,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "83b55af6e6c4",
-      "vFirst": 6626,
+      "vFirst": 7830,
       "vCount": 40,
-      "iFirst": 11322,
+      "iFirst": 13290,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -15870,9 +19523,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "c05d80a5bbf0",
-      "vFirst": 6666,
+      "vFirst": 7870,
       "vCount": 40,
-      "iFirst": 11382,
+      "iFirst": 13350,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -15916,9 +19569,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "634498abf14d",
-      "vFirst": 6706,
+      "vFirst": 7910,
       "vCount": 40,
-      "iFirst": 11442,
+      "iFirst": 13410,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -15962,9 +19615,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "4522e5d8ae18",
-      "vFirst": 6746,
+      "vFirst": 7950,
       "vCount": 40,
-      "iFirst": 11502,
+      "iFirst": 13470,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -16007,9 +19660,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "b10907856e8b",
-      "vFirst": 6786,
+      "vFirst": 7990,
       "vCount": 40,
-      "iFirst": 11562,
+      "iFirst": 13530,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -16052,9 +19705,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "fc60215c6fc0",
-      "vFirst": 6826,
+      "vFirst": 8030,
       "vCount": 40,
-      "iFirst": 11622,
+      "iFirst": 13590,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -16097,9 +19750,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "f6e0eeedea21",
-      "vFirst": 6866,
+      "vFirst": 8070,
       "vCount": 40,
-      "iFirst": 11682,
+      "iFirst": 13650,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -16142,9 +19795,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "5b55b6d7a906",
-      "vFirst": 6906,
+      "vFirst": 8110,
       "vCount": 40,
-      "iFirst": 11742,
+      "iFirst": 13710,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -16187,9 +19840,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "636f469d2bbf",
-      "vFirst": 6946,
+      "vFirst": 8150,
       "vCount": 40,
-      "iFirst": 11802,
+      "iFirst": 13770,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -16271,9 +19924,9 @@
         }
       ],
       "shapeId": "62a092a0b15d",
-      "vFirst": 6986,
+      "vFirst": 8190,
       "vCount": 80,
-      "iFirst": 11862,
+      "iFirst": 13830,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -16355,9 +20008,9 @@
         }
       ],
       "shapeId": "21976e17fb50",
-      "vFirst": 7066,
+      "vFirst": 8270,
       "vCount": 80,
-      "iFirst": 11994,
+      "iFirst": 13962,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -16439,9 +20092,9 @@
         }
       ],
       "shapeId": "9bb48d21f02c",
-      "vFirst": 7146,
+      "vFirst": 8350,
       "vCount": 80,
-      "iFirst": 12126,
+      "iFirst": 14094,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -16482,9 +20135,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "31cf72c30c9d",
-      "vFirst": 7226,
+      "vFirst": 8430,
       "vCount": 40,
-      "iFirst": 12258,
+      "iFirst": 14226,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -16525,9 +20178,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "b165d99cc6d9",
-      "vFirst": 7266,
+      "vFirst": 8470,
       "vCount": 40,
-      "iFirst": 12318,
+      "iFirst": 14286,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -16568,9 +20221,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "6d5221a46079",
-      "vFirst": 7306,
+      "vFirst": 8510,
       "vCount": 40,
-      "iFirst": 12378,
+      "iFirst": 14346,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -16611,9 +20264,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "747828cf6127",
-      "vFirst": 7346,
+      "vFirst": 8550,
       "vCount": 40,
-      "iFirst": 12438,
+      "iFirst": 14406,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -16654,9 +20307,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e529443fa6fa",
-      "vFirst": 7386,
+      "vFirst": 8590,
       "vCount": 40,
-      "iFirst": 12498,
+      "iFirst": 14466,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -16697,9 +20350,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "37402fd054c5",
-      "vFirst": 7426,
+      "vFirst": 8630,
       "vCount": 40,
-      "iFirst": 12558,
+      "iFirst": 14526,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -16740,9 +20393,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "3f48125881fe",
-      "vFirst": 7466,
+      "vFirst": 8670,
       "vCount": 40,
-      "iFirst": 12618,
+      "iFirst": 14586,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -16783,9 +20436,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "fba435ed1bbc",
-      "vFirst": 7506,
+      "vFirst": 8710,
       "vCount": 40,
-      "iFirst": 12678,
+      "iFirst": 14646,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -16826,9 +20479,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "f0ae512a2bad",
-      "vFirst": 7546,
+      "vFirst": 8750,
       "vCount": 40,
-      "iFirst": 12738,
+      "iFirst": 14706,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -16869,9 +20522,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e0171d244fbd",
-      "vFirst": 7586,
+      "vFirst": 8790,
       "vCount": 40,
-      "iFirst": 12798,
+      "iFirst": 14766,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -16912,9 +20565,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "37a5e283671d",
-      "vFirst": 7626,
+      "vFirst": 8830,
       "vCount": 40,
-      "iFirst": 12858,
+      "iFirst": 14826,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -16955,9 +20608,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "d20a5533c741",
-      "vFirst": 7666,
+      "vFirst": 8870,
       "vCount": 40,
-      "iFirst": 12918,
+      "iFirst": 14886,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -16998,9 +20651,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "705ee3895f6e",
-      "vFirst": 7706,
+      "vFirst": 8910,
       "vCount": 40,
-      "iFirst": 12978,
+      "iFirst": 14946,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17041,9 +20694,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "a80d3dc467c7",
-      "vFirst": 7746,
+      "vFirst": 8950,
       "vCount": 40,
-      "iFirst": 13038,
+      "iFirst": 15006,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17084,9 +20737,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "24b76730ccad",
-      "vFirst": 7786,
+      "vFirst": 8990,
       "vCount": 40,
-      "iFirst": 13098,
+      "iFirst": 15066,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17127,9 +20780,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "830a99a437ef",
-      "vFirst": 7826,
+      "vFirst": 9030,
       "vCount": 40,
-      "iFirst": 13158,
+      "iFirst": 15126,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17170,9 +20823,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "00b9473efd00",
-      "vFirst": 7866,
+      "vFirst": 9070,
       "vCount": 40,
-      "iFirst": 13218,
+      "iFirst": 15186,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17213,9 +20866,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "6868644c3831",
-      "vFirst": 7906,
+      "vFirst": 9110,
       "vCount": 40,
-      "iFirst": 13278,
+      "iFirst": 15246,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17256,9 +20909,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "7b417f4799d0",
-      "vFirst": 7946,
+      "vFirst": 9150,
       "vCount": 40,
-      "iFirst": 13338,
+      "iFirst": 15306,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17299,9 +20952,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "93b762eb729d",
-      "vFirst": 7986,
+      "vFirst": 9190,
       "vCount": 40,
-      "iFirst": 13398,
+      "iFirst": 15366,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17342,9 +20995,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "c302381ec7fa",
-      "vFirst": 8026,
+      "vFirst": 9230,
       "vCount": 40,
-      "iFirst": 13458,
+      "iFirst": 15426,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17385,9 +21038,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "cce0b0206720",
-      "vFirst": 8066,
+      "vFirst": 9270,
       "vCount": 40,
-      "iFirst": 13518,
+      "iFirst": 15486,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17428,9 +21081,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "1e3a4105eac7",
-      "vFirst": 8106,
+      "vFirst": 9310,
       "vCount": 40,
-      "iFirst": 13578,
+      "iFirst": 15546,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17471,9 +21124,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "d47fefab9615",
-      "vFirst": 8146,
+      "vFirst": 9350,
       "vCount": 40,
-      "iFirst": 13638,
+      "iFirst": 15606,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17514,9 +21167,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "0c4c97e80c7a",
-      "vFirst": 8186,
+      "vFirst": 9390,
       "vCount": 40,
-      "iFirst": 13698,
+      "iFirst": 15666,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17557,9 +21210,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "3d6d4f579479",
-      "vFirst": 8226,
+      "vFirst": 9430,
       "vCount": 40,
-      "iFirst": 13758,
+      "iFirst": 15726,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17600,9 +21253,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "ebc1007cd1af",
-      "vFirst": 8266,
+      "vFirst": 9470,
       "vCount": 40,
-      "iFirst": 13818,
+      "iFirst": 15786,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17643,9 +21296,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e462f867389e",
-      "vFirst": 8306,
+      "vFirst": 9510,
       "vCount": 40,
-      "iFirst": 13878,
+      "iFirst": 15846,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17686,9 +21339,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "08912b07365a",
-      "vFirst": 8346,
+      "vFirst": 9550,
       "vCount": 40,
-      "iFirst": 13938,
+      "iFirst": 15906,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17729,9 +21382,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "07ee0767e7e5",
-      "vFirst": 8386,
+      "vFirst": 9590,
       "vCount": 40,
-      "iFirst": 13998,
+      "iFirst": 15966,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17772,9 +21425,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "94d42ce9be62",
-      "vFirst": 8426,
+      "vFirst": 9630,
       "vCount": 40,
-      "iFirst": 14058,
+      "iFirst": 16026,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17815,9 +21468,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "794c30a71634",
-      "vFirst": 8466,
+      "vFirst": 9670,
       "vCount": 40,
-      "iFirst": 14118,
+      "iFirst": 16086,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17858,9 +21511,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "cfbbd5efbca5",
-      "vFirst": 8506,
+      "vFirst": 9710,
       "vCount": 40,
-      "iFirst": 14178,
+      "iFirst": 16146,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17901,9 +21554,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "7dfecf642648",
-      "vFirst": 8546,
+      "vFirst": 9750,
       "vCount": 40,
-      "iFirst": 14238,
+      "iFirst": 16206,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17944,9 +21597,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "a4d3153619b7",
-      "vFirst": 8586,
+      "vFirst": 9790,
       "vCount": 40,
-      "iFirst": 14298,
+      "iFirst": 16266,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -17987,9 +21640,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "c32ba86b0755",
-      "vFirst": 8626,
+      "vFirst": 9830,
       "vCount": 40,
-      "iFirst": 14358,
+      "iFirst": 16326,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18030,9 +21683,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e113f358c924",
-      "vFirst": 8666,
+      "vFirst": 9870,
       "vCount": 40,
-      "iFirst": 14418,
+      "iFirst": 16386,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18073,9 +21726,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "276aebad3fd7",
-      "vFirst": 8706,
+      "vFirst": 9910,
       "vCount": 40,
-      "iFirst": 14478,
+      "iFirst": 16446,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18116,9 +21769,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "699f8952e1ec",
-      "vFirst": 8746,
+      "vFirst": 9950,
       "vCount": 40,
-      "iFirst": 14538,
+      "iFirst": 16506,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18159,9 +21812,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "57a9590d08b7",
-      "vFirst": 8786,
+      "vFirst": 9990,
       "vCount": 40,
-      "iFirst": 14598,
+      "iFirst": 16566,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18202,9 +21855,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "68a73436c6cf",
-      "vFirst": 8826,
+      "vFirst": 10030,
       "vCount": 40,
-      "iFirst": 14658,
+      "iFirst": 16626,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18245,9 +21898,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "0eda904042df",
-      "vFirst": 8866,
+      "vFirst": 10070,
       "vCount": 40,
-      "iFirst": 14718,
+      "iFirst": 16686,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18288,9 +21941,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "4c538a746b7d",
-      "vFirst": 8906,
+      "vFirst": 10110,
       "vCount": 40,
-      "iFirst": 14778,
+      "iFirst": 16746,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18331,9 +21984,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "07dfa08bf4f7",
-      "vFirst": 8946,
+      "vFirst": 10150,
       "vCount": 40,
-      "iFirst": 14838,
+      "iFirst": 16806,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18374,9 +22027,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "3013ca28cca1",
-      "vFirst": 8986,
+      "vFirst": 10190,
       "vCount": 40,
-      "iFirst": 14898,
+      "iFirst": 16866,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18417,9 +22070,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "6e53e656f130",
-      "vFirst": 9026,
+      "vFirst": 10230,
       "vCount": 40,
-      "iFirst": 14958,
+      "iFirst": 16926,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18460,9 +22113,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "091002eec099",
-      "vFirst": 9066,
+      "vFirst": 10270,
       "vCount": 40,
-      "iFirst": 15018,
+      "iFirst": 16986,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18503,9 +22156,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "c789ef028fc7",
-      "vFirst": 9106,
+      "vFirst": 10310,
       "vCount": 40,
-      "iFirst": 15078,
+      "iFirst": 17046,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18546,9 +22199,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "d6b7f0414029",
-      "vFirst": 9146,
+      "vFirst": 10350,
       "vCount": 40,
-      "iFirst": 15138,
+      "iFirst": 17106,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18589,9 +22242,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "15a01a782b2d",
-      "vFirst": 9186,
+      "vFirst": 10390,
       "vCount": 40,
-      "iFirst": 15198,
+      "iFirst": 17166,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18632,9 +22285,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "31cf72c30c9d",
-      "vFirst": 9226,
+      "vFirst": 10430,
       "vCount": 40,
-      "iFirst": 15258,
+      "iFirst": 17226,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18675,9 +22328,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "b165d99cc6d9",
-      "vFirst": 9266,
+      "vFirst": 10470,
       "vCount": 40,
-      "iFirst": 15318,
+      "iFirst": 17286,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18718,9 +22371,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "6d5221a46079",
-      "vFirst": 9306,
+      "vFirst": 10510,
       "vCount": 40,
-      "iFirst": 15378,
+      "iFirst": 17346,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18761,9 +22414,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "747828cf6127",
-      "vFirst": 9346,
+      "vFirst": 10550,
       "vCount": 40,
-      "iFirst": 15438,
+      "iFirst": 17406,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18804,9 +22457,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e529443fa6fa",
-      "vFirst": 9386,
+      "vFirst": 10590,
       "vCount": 40,
-      "iFirst": 15498,
+      "iFirst": 17466,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18847,9 +22500,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "37402fd054c5",
-      "vFirst": 9426,
+      "vFirst": 10630,
       "vCount": 40,
-      "iFirst": 15558,
+      "iFirst": 17526,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18890,9 +22543,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "3f48125881fe",
-      "vFirst": 9466,
+      "vFirst": 10670,
       "vCount": 40,
-      "iFirst": 15618,
+      "iFirst": 17586,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18933,9 +22586,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "fba435ed1bbc",
-      "vFirst": 9506,
+      "vFirst": 10710,
       "vCount": 40,
-      "iFirst": 15678,
+      "iFirst": 17646,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -18976,9 +22629,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "f0ae512a2bad",
-      "vFirst": 9546,
+      "vFirst": 10750,
       "vCount": 40,
-      "iFirst": 15738,
+      "iFirst": 17706,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19019,9 +22672,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e0171d244fbd",
-      "vFirst": 9586,
+      "vFirst": 10790,
       "vCount": 40,
-      "iFirst": 15798,
+      "iFirst": 17766,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19062,9 +22715,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "37a5e283671d",
-      "vFirst": 9626,
+      "vFirst": 10830,
       "vCount": 40,
-      "iFirst": 15858,
+      "iFirst": 17826,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19105,9 +22758,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "d20a5533c741",
-      "vFirst": 9666,
+      "vFirst": 10870,
       "vCount": 40,
-      "iFirst": 15918,
+      "iFirst": 17886,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19148,9 +22801,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "705ee3895f6e",
-      "vFirst": 9706,
+      "vFirst": 10910,
       "vCount": 40,
-      "iFirst": 15978,
+      "iFirst": 17946,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19191,9 +22844,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "a80d3dc467c7",
-      "vFirst": 9746,
+      "vFirst": 10950,
       "vCount": 40,
-      "iFirst": 16038,
+      "iFirst": 18006,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19234,9 +22887,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "24b76730ccad",
-      "vFirst": 9786,
+      "vFirst": 10990,
       "vCount": 40,
-      "iFirst": 16098,
+      "iFirst": 18066,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19277,9 +22930,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "830a99a437ef",
-      "vFirst": 9826,
+      "vFirst": 11030,
       "vCount": 40,
-      "iFirst": 16158,
+      "iFirst": 18126,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19320,9 +22973,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "00b9473efd00",
-      "vFirst": 9866,
+      "vFirst": 11070,
       "vCount": 40,
-      "iFirst": 16218,
+      "iFirst": 18186,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19363,9 +23016,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "6868644c3831",
-      "vFirst": 9906,
+      "vFirst": 11110,
       "vCount": 40,
-      "iFirst": 16278,
+      "iFirst": 18246,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19406,9 +23059,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "7b417f4799d0",
-      "vFirst": 9946,
+      "vFirst": 11150,
       "vCount": 40,
-      "iFirst": 16338,
+      "iFirst": 18306,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19449,9 +23102,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "93b762eb729d",
-      "vFirst": 9986,
+      "vFirst": 11190,
       "vCount": 40,
-      "iFirst": 16398,
+      "iFirst": 18366,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19492,9 +23145,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "c302381ec7fa",
-      "vFirst": 10026,
+      "vFirst": 11230,
       "vCount": 40,
-      "iFirst": 16458,
+      "iFirst": 18426,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19535,9 +23188,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "cce0b0206720",
-      "vFirst": 10066,
+      "vFirst": 11270,
       "vCount": 40,
-      "iFirst": 16518,
+      "iFirst": 18486,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19578,9 +23231,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "1e3a4105eac7",
-      "vFirst": 10106,
+      "vFirst": 11310,
       "vCount": 40,
-      "iFirst": 16578,
+      "iFirst": 18546,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19621,9 +23274,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "d47fefab9615",
-      "vFirst": 10146,
+      "vFirst": 11350,
       "vCount": 40,
-      "iFirst": 16638,
+      "iFirst": 18606,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19664,9 +23317,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "0c4c97e80c7a",
-      "vFirst": 10186,
+      "vFirst": 11390,
       "vCount": 40,
-      "iFirst": 16698,
+      "iFirst": 18666,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19707,9 +23360,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "3d6d4f579479",
-      "vFirst": 10226,
+      "vFirst": 11430,
       "vCount": 40,
-      "iFirst": 16758,
+      "iFirst": 18726,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19750,9 +23403,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "ebc1007cd1af",
-      "vFirst": 10266,
+      "vFirst": 11470,
       "vCount": 40,
-      "iFirst": 16818,
+      "iFirst": 18786,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19793,9 +23446,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e462f867389e",
-      "vFirst": 10306,
+      "vFirst": 11510,
       "vCount": 40,
-      "iFirst": 16878,
+      "iFirst": 18846,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19836,9 +23489,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "08912b07365a",
-      "vFirst": 10346,
+      "vFirst": 11550,
       "vCount": 40,
-      "iFirst": 16938,
+      "iFirst": 18906,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19879,9 +23532,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "07ee0767e7e5",
-      "vFirst": 10386,
+      "vFirst": 11590,
       "vCount": 40,
-      "iFirst": 16998,
+      "iFirst": 18966,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19922,9 +23575,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "94d42ce9be62",
-      "vFirst": 10426,
+      "vFirst": 11630,
       "vCount": 40,
-      "iFirst": 17058,
+      "iFirst": 19026,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -19965,9 +23618,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "794c30a71634",
-      "vFirst": 10466,
+      "vFirst": 11670,
       "vCount": 40,
-      "iFirst": 17118,
+      "iFirst": 19086,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20008,9 +23661,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "cfbbd5efbca5",
-      "vFirst": 10506,
+      "vFirst": 11710,
       "vCount": 40,
-      "iFirst": 17178,
+      "iFirst": 19146,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20051,9 +23704,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "7dfecf642648",
-      "vFirst": 10546,
+      "vFirst": 11750,
       "vCount": 40,
-      "iFirst": 17238,
+      "iFirst": 19206,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20094,9 +23747,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "a4d3153619b7",
-      "vFirst": 10586,
+      "vFirst": 11790,
       "vCount": 40,
-      "iFirst": 17298,
+      "iFirst": 19266,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20137,9 +23790,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "c32ba86b0755",
-      "vFirst": 10626,
+      "vFirst": 11830,
       "vCount": 40,
-      "iFirst": 17358,
+      "iFirst": 19326,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20180,9 +23833,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e113f358c924",
-      "vFirst": 10666,
+      "vFirst": 11870,
       "vCount": 40,
-      "iFirst": 17418,
+      "iFirst": 19386,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20223,9 +23876,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "276aebad3fd7",
-      "vFirst": 10706,
+      "vFirst": 11910,
       "vCount": 40,
-      "iFirst": 17478,
+      "iFirst": 19446,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20266,9 +23919,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "699f8952e1ec",
-      "vFirst": 10746,
+      "vFirst": 11950,
       "vCount": 40,
-      "iFirst": 17538,
+      "iFirst": 19506,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20309,9 +23962,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "57a9590d08b7",
-      "vFirst": 10786,
+      "vFirst": 11990,
       "vCount": 40,
-      "iFirst": 17598,
+      "iFirst": 19566,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20352,9 +24005,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "68a73436c6cf",
-      "vFirst": 10826,
+      "vFirst": 12030,
       "vCount": 40,
-      "iFirst": 17658,
+      "iFirst": 19626,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20395,9 +24048,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "0eda904042df",
-      "vFirst": 10866,
+      "vFirst": 12070,
       "vCount": 40,
-      "iFirst": 17718,
+      "iFirst": 19686,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20438,9 +24091,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "4c538a746b7d",
-      "vFirst": 10906,
+      "vFirst": 12110,
       "vCount": 40,
-      "iFirst": 17778,
+      "iFirst": 19746,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20481,9 +24134,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "07dfa08bf4f7",
-      "vFirst": 10946,
+      "vFirst": 12150,
       "vCount": 40,
-      "iFirst": 17838,
+      "iFirst": 19806,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20524,9 +24177,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "3013ca28cca1",
-      "vFirst": 10986,
+      "vFirst": 12190,
       "vCount": 40,
-      "iFirst": 17898,
+      "iFirst": 19866,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20567,9 +24220,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "6e53e656f130",
-      "vFirst": 11026,
+      "vFirst": 12230,
       "vCount": 40,
-      "iFirst": 17958,
+      "iFirst": 19926,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20610,9 +24263,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "091002eec099",
-      "vFirst": 11066,
+      "vFirst": 12270,
       "vCount": 40,
-      "iFirst": 18018,
+      "iFirst": 19986,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20653,9 +24306,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "c789ef028fc7",
-      "vFirst": 11106,
+      "vFirst": 12310,
       "vCount": 40,
-      "iFirst": 18078,
+      "iFirst": 20046,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20696,9 +24349,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "d6b7f0414029",
-      "vFirst": 11146,
+      "vFirst": 12350,
       "vCount": 40,
-      "iFirst": 18138,
+      "iFirst": 20106,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20739,9 +24392,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "15a01a782b2d",
-      "vFirst": 11186,
+      "vFirst": 12390,
       "vCount": 40,
-      "iFirst": 18198,
+      "iFirst": 20166,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20782,9 +24435,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "31cf72c30c9d",
-      "vFirst": 11226,
+      "vFirst": 12430,
       "vCount": 40,
-      "iFirst": 18258,
+      "iFirst": 20226,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20825,9 +24478,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "b165d99cc6d9",
-      "vFirst": 11266,
+      "vFirst": 12470,
       "vCount": 40,
-      "iFirst": 18318,
+      "iFirst": 20286,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20868,9 +24521,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "6d5221a46079",
-      "vFirst": 11306,
+      "vFirst": 12510,
       "vCount": 40,
-      "iFirst": 18378,
+      "iFirst": 20346,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20911,9 +24564,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "747828cf6127",
-      "vFirst": 11346,
+      "vFirst": 12550,
       "vCount": 40,
-      "iFirst": 18438,
+      "iFirst": 20406,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20954,9 +24607,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e529443fa6fa",
-      "vFirst": 11386,
+      "vFirst": 12590,
       "vCount": 40,
-      "iFirst": 18498,
+      "iFirst": 20466,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -20997,9 +24650,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "37402fd054c5",
-      "vFirst": 11426,
+      "vFirst": 12630,
       "vCount": 40,
-      "iFirst": 18558,
+      "iFirst": 20526,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21040,9 +24693,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "3f48125881fe",
-      "vFirst": 11466,
+      "vFirst": 12670,
       "vCount": 40,
-      "iFirst": 18618,
+      "iFirst": 20586,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21083,9 +24736,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "fba435ed1bbc",
-      "vFirst": 11506,
+      "vFirst": 12710,
       "vCount": 40,
-      "iFirst": 18678,
+      "iFirst": 20646,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21126,9 +24779,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "f0ae512a2bad",
-      "vFirst": 11546,
+      "vFirst": 12750,
       "vCount": 40,
-      "iFirst": 18738,
+      "iFirst": 20706,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21169,9 +24822,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e0171d244fbd",
-      "vFirst": 11586,
+      "vFirst": 12790,
       "vCount": 40,
-      "iFirst": 18798,
+      "iFirst": 20766,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21212,9 +24865,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "37a5e283671d",
-      "vFirst": 11626,
+      "vFirst": 12830,
       "vCount": 40,
-      "iFirst": 18858,
+      "iFirst": 20826,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21255,9 +24908,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "d20a5533c741",
-      "vFirst": 11666,
+      "vFirst": 12870,
       "vCount": 40,
-      "iFirst": 18918,
+      "iFirst": 20886,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21298,9 +24951,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "705ee3895f6e",
-      "vFirst": 11706,
+      "vFirst": 12910,
       "vCount": 40,
-      "iFirst": 18978,
+      "iFirst": 20946,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21341,9 +24994,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "a80d3dc467c7",
-      "vFirst": 11746,
+      "vFirst": 12950,
       "vCount": 40,
-      "iFirst": 19038,
+      "iFirst": 21006,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21384,9 +25037,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "24b76730ccad",
-      "vFirst": 11786,
+      "vFirst": 12990,
       "vCount": 40,
-      "iFirst": 19098,
+      "iFirst": 21066,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21427,9 +25080,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "830a99a437ef",
-      "vFirst": 11826,
+      "vFirst": 13030,
       "vCount": 40,
-      "iFirst": 19158,
+      "iFirst": 21126,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21470,9 +25123,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "00b9473efd00",
-      "vFirst": 11866,
+      "vFirst": 13070,
       "vCount": 40,
-      "iFirst": 19218,
+      "iFirst": 21186,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21513,9 +25166,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "6868644c3831",
-      "vFirst": 11906,
+      "vFirst": 13110,
       "vCount": 40,
-      "iFirst": 19278,
+      "iFirst": 21246,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21556,9 +25209,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "7b417f4799d0",
-      "vFirst": 11946,
+      "vFirst": 13150,
       "vCount": 40,
-      "iFirst": 19338,
+      "iFirst": 21306,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21599,9 +25252,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "93b762eb729d",
-      "vFirst": 11986,
+      "vFirst": 13190,
       "vCount": 40,
-      "iFirst": 19398,
+      "iFirst": 21366,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21642,9 +25295,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "c302381ec7fa",
-      "vFirst": 12026,
+      "vFirst": 13230,
       "vCount": 40,
-      "iFirst": 19458,
+      "iFirst": 21426,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21685,9 +25338,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "cce0b0206720",
-      "vFirst": 12066,
+      "vFirst": 13270,
       "vCount": 40,
-      "iFirst": 19518,
+      "iFirst": 21486,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21728,9 +25381,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "1e3a4105eac7",
-      "vFirst": 12106,
+      "vFirst": 13310,
       "vCount": 40,
-      "iFirst": 19578,
+      "iFirst": 21546,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21771,9 +25424,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "d47fefab9615",
-      "vFirst": 12146,
+      "vFirst": 13350,
       "vCount": 40,
-      "iFirst": 19638,
+      "iFirst": 21606,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21814,9 +25467,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "0c4c97e80c7a",
-      "vFirst": 12186,
+      "vFirst": 13390,
       "vCount": 40,
-      "iFirst": 19698,
+      "iFirst": 21666,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21857,9 +25510,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "3d6d4f579479",
-      "vFirst": 12226,
+      "vFirst": 13430,
       "vCount": 40,
-      "iFirst": 19758,
+      "iFirst": 21726,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21900,9 +25553,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "ebc1007cd1af",
-      "vFirst": 12266,
+      "vFirst": 13470,
       "vCount": 40,
-      "iFirst": 19818,
+      "iFirst": 21786,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21943,9 +25596,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e462f867389e",
-      "vFirst": 12306,
+      "vFirst": 13510,
       "vCount": 40,
-      "iFirst": 19878,
+      "iFirst": 21846,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -21986,9 +25639,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "08912b07365a",
-      "vFirst": 12346,
+      "vFirst": 13550,
       "vCount": 40,
-      "iFirst": 19938,
+      "iFirst": 21906,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22029,9 +25682,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "07ee0767e7e5",
-      "vFirst": 12386,
+      "vFirst": 13590,
       "vCount": 40,
-      "iFirst": 19998,
+      "iFirst": 21966,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22072,9 +25725,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "94d42ce9be62",
-      "vFirst": 12426,
+      "vFirst": 13630,
       "vCount": 40,
-      "iFirst": 20058,
+      "iFirst": 22026,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22115,9 +25768,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "794c30a71634",
-      "vFirst": 12466,
+      "vFirst": 13670,
       "vCount": 40,
-      "iFirst": 20118,
+      "iFirst": 22086,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22158,9 +25811,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "cfbbd5efbca5",
-      "vFirst": 12506,
+      "vFirst": 13710,
       "vCount": 40,
-      "iFirst": 20178,
+      "iFirst": 22146,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22201,9 +25854,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "7dfecf642648",
-      "vFirst": 12546,
+      "vFirst": 13750,
       "vCount": 40,
-      "iFirst": 20238,
+      "iFirst": 22206,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22244,9 +25897,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "a4d3153619b7",
-      "vFirst": 12586,
+      "vFirst": 13790,
       "vCount": 40,
-      "iFirst": 20298,
+      "iFirst": 22266,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22287,9 +25940,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "c32ba86b0755",
-      "vFirst": 12626,
+      "vFirst": 13830,
       "vCount": 40,
-      "iFirst": 20358,
+      "iFirst": 22326,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22330,9 +25983,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e113f358c924",
-      "vFirst": 12666,
+      "vFirst": 13870,
       "vCount": 40,
-      "iFirst": 20418,
+      "iFirst": 22386,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22373,9 +26026,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "276aebad3fd7",
-      "vFirst": 12706,
+      "vFirst": 13910,
       "vCount": 40,
-      "iFirst": 20478,
+      "iFirst": 22446,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22416,9 +26069,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "699f8952e1ec",
-      "vFirst": 12746,
+      "vFirst": 13950,
       "vCount": 40,
-      "iFirst": 20538,
+      "iFirst": 22506,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22459,9 +26112,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "57a9590d08b7",
-      "vFirst": 12786,
+      "vFirst": 13990,
       "vCount": 40,
-      "iFirst": 20598,
+      "iFirst": 22566,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22502,9 +26155,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "68a73436c6cf",
-      "vFirst": 12826,
+      "vFirst": 14030,
       "vCount": 40,
-      "iFirst": 20658,
+      "iFirst": 22626,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22545,9 +26198,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "0eda904042df",
-      "vFirst": 12866,
+      "vFirst": 14070,
       "vCount": 40,
-      "iFirst": 20718,
+      "iFirst": 22686,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22588,9 +26241,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "4c538a746b7d",
-      "vFirst": 12906,
+      "vFirst": 14110,
       "vCount": 40,
-      "iFirst": 20778,
+      "iFirst": 22746,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22631,9 +26284,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "07dfa08bf4f7",
-      "vFirst": 12946,
+      "vFirst": 14150,
       "vCount": 40,
-      "iFirst": 20838,
+      "iFirst": 22806,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22674,9 +26327,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "3013ca28cca1",
-      "vFirst": 12986,
+      "vFirst": 14190,
       "vCount": 40,
-      "iFirst": 20898,
+      "iFirst": 22866,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22717,9 +26370,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "6e53e656f130",
-      "vFirst": 13026,
+      "vFirst": 14230,
       "vCount": 40,
-      "iFirst": 20958,
+      "iFirst": 22926,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22760,9 +26413,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "091002eec099",
-      "vFirst": 13066,
+      "vFirst": 14270,
       "vCount": 40,
-      "iFirst": 21018,
+      "iFirst": 22986,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22803,9 +26456,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "c789ef028fc7",
-      "vFirst": 13106,
+      "vFirst": 14310,
       "vCount": 40,
-      "iFirst": 21078,
+      "iFirst": 23046,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22846,9 +26499,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "d6b7f0414029",
-      "vFirst": 13146,
+      "vFirst": 14350,
       "vCount": 40,
-      "iFirst": 21138,
+      "iFirst": 23106,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22889,9 +26542,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "15a01a782b2d",
-      "vFirst": 13186,
+      "vFirst": 14390,
       "vCount": 40,
-      "iFirst": 21198,
+      "iFirst": 23166,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22932,9 +26585,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "31cf72c30c9d",
-      "vFirst": 13226,
+      "vFirst": 14430,
       "vCount": 40,
-      "iFirst": 21258,
+      "iFirst": 23226,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -22975,9 +26628,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "b165d99cc6d9",
-      "vFirst": 13266,
+      "vFirst": 14470,
       "vCount": 40,
-      "iFirst": 21318,
+      "iFirst": 23286,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23018,9 +26671,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "37402fd054c5",
-      "vFirst": 13306,
+      "vFirst": 14510,
       "vCount": 40,
-      "iFirst": 21378,
+      "iFirst": 23346,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23061,9 +26714,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "3f48125881fe",
-      "vFirst": 13346,
+      "vFirst": 14550,
       "vCount": 40,
-      "iFirst": 21438,
+      "iFirst": 23406,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23104,9 +26757,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "37a5e283671d",
-      "vFirst": 13386,
+      "vFirst": 14590,
       "vCount": 40,
-      "iFirst": 21498,
+      "iFirst": 23466,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23147,9 +26800,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "d20a5533c741",
-      "vFirst": 13426,
+      "vFirst": 14630,
       "vCount": 40,
-      "iFirst": 21558,
+      "iFirst": 23526,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23190,9 +26843,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "830a99a437ef",
-      "vFirst": 13466,
+      "vFirst": 14670,
       "vCount": 40,
-      "iFirst": 21618,
+      "iFirst": 23586,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23233,9 +26886,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "00b9473efd00",
-      "vFirst": 13506,
+      "vFirst": 14710,
       "vCount": 40,
-      "iFirst": 21678,
+      "iFirst": 23646,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23276,9 +26929,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "c302381ec7fa",
-      "vFirst": 13546,
+      "vFirst": 14750,
       "vCount": 40,
-      "iFirst": 21738,
+      "iFirst": 23706,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23319,9 +26972,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "cce0b0206720",
-      "vFirst": 13586,
+      "vFirst": 14790,
       "vCount": 40,
-      "iFirst": 21798,
+      "iFirst": 23766,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23362,9 +27015,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "3d6d4f579479",
-      "vFirst": 13626,
+      "vFirst": 14830,
       "vCount": 40,
-      "iFirst": 21858,
+      "iFirst": 23826,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23405,9 +27058,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "ebc1007cd1af",
-      "vFirst": 13666,
+      "vFirst": 14870,
       "vCount": 40,
-      "iFirst": 21918,
+      "iFirst": 23886,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23448,9 +27101,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "94d42ce9be62",
-      "vFirst": 13706,
+      "vFirst": 14910,
       "vCount": 40,
-      "iFirst": 21978,
+      "iFirst": 23946,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23491,9 +27144,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "794c30a71634",
-      "vFirst": 13746,
+      "vFirst": 14950,
       "vCount": 40,
-      "iFirst": 22038,
+      "iFirst": 24006,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23534,9 +27187,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "c32ba86b0755",
-      "vFirst": 13786,
+      "vFirst": 14990,
       "vCount": 40,
-      "iFirst": 22098,
+      "iFirst": 24066,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23577,9 +27230,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e113f358c924",
-      "vFirst": 13826,
+      "vFirst": 15030,
       "vCount": 40,
-      "iFirst": 22158,
+      "iFirst": 24126,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23620,9 +27273,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "68a73436c6cf",
-      "vFirst": 13866,
+      "vFirst": 15070,
       "vCount": 40,
-      "iFirst": 22218,
+      "iFirst": 24186,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23663,9 +27316,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "0eda904042df",
-      "vFirst": 13906,
+      "vFirst": 15110,
       "vCount": 40,
-      "iFirst": 22278,
+      "iFirst": 24246,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23706,9 +27359,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "6e53e656f130",
-      "vFirst": 13946,
+      "vFirst": 15150,
       "vCount": 40,
-      "iFirst": 22338,
+      "iFirst": 24306,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23749,9 +27402,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "091002eec099",
-      "vFirst": 13986,
+      "vFirst": 15190,
       "vCount": 40,
-      "iFirst": 22398,
+      "iFirst": 24366,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23792,9 +27445,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "fb10d81efc14",
-      "vFirst": 14026,
+      "vFirst": 15230,
       "vCount": 40,
-      "iFirst": 22458,
+      "iFirst": 24426,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23835,9 +27488,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "87987b230d54",
-      "vFirst": 14066,
+      "vFirst": 15270,
       "vCount": 40,
-      "iFirst": 22518,
+      "iFirst": 24486,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23878,9 +27531,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "fab375ea0e1f",
-      "vFirst": 14106,
+      "vFirst": 15310,
       "vCount": 40,
-      "iFirst": 22578,
+      "iFirst": 24546,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23921,9 +27574,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "602b94e7dad2",
-      "vFirst": 14146,
+      "vFirst": 15350,
       "vCount": 40,
-      "iFirst": 22638,
+      "iFirst": 24606,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -23964,9 +27617,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "b435815c953c",
-      "vFirst": 14186,
+      "vFirst": 15390,
       "vCount": 40,
-      "iFirst": 22698,
+      "iFirst": 24666,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24007,9 +27660,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "d2aaac107105",
-      "vFirst": 14226,
+      "vFirst": 15430,
       "vCount": 40,
-      "iFirst": 22758,
+      "iFirst": 24726,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24050,9 +27703,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e93920e57d32",
-      "vFirst": 14266,
+      "vFirst": 15470,
       "vCount": 40,
-      "iFirst": 22818,
+      "iFirst": 24786,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24093,9 +27746,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "b0741ce495d3",
-      "vFirst": 14306,
+      "vFirst": 15510,
       "vCount": 40,
-      "iFirst": 22878,
+      "iFirst": 24846,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24136,9 +27789,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "8ec5bbf6cad7",
-      "vFirst": 14346,
+      "vFirst": 15550,
       "vCount": 40,
-      "iFirst": 22938,
+      "iFirst": 24906,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24179,9 +27832,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "bba717386de0",
-      "vFirst": 14386,
+      "vFirst": 15590,
       "vCount": 40,
-      "iFirst": 22998,
+      "iFirst": 24966,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24222,9 +27875,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "97993aae9791",
-      "vFirst": 14426,
+      "vFirst": 15630,
       "vCount": 40,
-      "iFirst": 23058,
+      "iFirst": 25026,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24265,9 +27918,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "c3600e1fedbb",
-      "vFirst": 14466,
+      "vFirst": 15670,
       "vCount": 40,
-      "iFirst": 23118,
+      "iFirst": 25086,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24308,9 +27961,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "b96556dd74f5",
-      "vFirst": 14506,
+      "vFirst": 15710,
       "vCount": 40,
-      "iFirst": 23178,
+      "iFirst": 25146,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24351,9 +28004,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "b425c4036d14",
-      "vFirst": 14546,
+      "vFirst": 15750,
       "vCount": 40,
-      "iFirst": 23238,
+      "iFirst": 25206,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24394,9 +28047,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "70e93e1bc696",
-      "vFirst": 14586,
+      "vFirst": 15790,
       "vCount": 40,
-      "iFirst": 23298,
+      "iFirst": 25266,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24437,9 +28090,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "2020e7f613a5",
-      "vFirst": 14626,
+      "vFirst": 15830,
       "vCount": 40,
-      "iFirst": 23358,
+      "iFirst": 25326,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24480,9 +28133,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "288dd17c4c37",
-      "vFirst": 14666,
+      "vFirst": 15870,
       "vCount": 40,
-      "iFirst": 23418,
+      "iFirst": 25386,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24523,9 +28176,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "0fbb5b1e2c4c",
-      "vFirst": 14706,
+      "vFirst": 15910,
       "vCount": 40,
-      "iFirst": 23478,
+      "iFirst": 25446,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24566,9 +28219,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "ffd83209365f",
-      "vFirst": 14746,
+      "vFirst": 15950,
       "vCount": 40,
-      "iFirst": 23538,
+      "iFirst": 25506,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24609,9 +28262,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "1002c6773bae",
-      "vFirst": 14786,
+      "vFirst": 15990,
       "vCount": 40,
-      "iFirst": 23598,
+      "iFirst": 25566,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24652,9 +28305,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "f74c497ac0d1",
-      "vFirst": 14826,
+      "vFirst": 16030,
       "vCount": 40,
-      "iFirst": 23658,
+      "iFirst": 25626,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24695,9 +28348,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "75e3b16a555c",
-      "vFirst": 14866,
+      "vFirst": 16070,
       "vCount": 40,
-      "iFirst": 23718,
+      "iFirst": 25686,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24738,9 +28391,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "0d71278256e3",
-      "vFirst": 14906,
+      "vFirst": 16110,
       "vCount": 40,
-      "iFirst": 23778,
+      "iFirst": 25746,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24781,9 +28434,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "975b77421179",
-      "vFirst": 14946,
+      "vFirst": 16150,
       "vCount": 40,
-      "iFirst": 23838,
+      "iFirst": 25806,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24824,9 +28477,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "66428fd21f98",
-      "vFirst": 14986,
+      "vFirst": 16190,
       "vCount": 40,
-      "iFirst": 23898,
+      "iFirst": 25866,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24867,9 +28520,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e65e9d86435e",
-      "vFirst": 15026,
+      "vFirst": 16230,
       "vCount": 40,
-      "iFirst": 23958,
+      "iFirst": 25926,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24910,9 +28563,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "86f788e7db6b",
-      "vFirst": 15066,
+      "vFirst": 16270,
       "vCount": 40,
-      "iFirst": 24018,
+      "iFirst": 25986,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24953,9 +28606,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "50f6dbb5af89",
-      "vFirst": 15106,
+      "vFirst": 16310,
       "vCount": 40,
-      "iFirst": 24078,
+      "iFirst": 26046,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -24996,9 +28649,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "5bcb2d123098",
-      "vFirst": 15146,
+      "vFirst": 16350,
       "vCount": 40,
-      "iFirst": 24138,
+      "iFirst": 26106,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25039,9 +28692,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "79c6524e5c64",
-      "vFirst": 15186,
+      "vFirst": 16390,
       "vCount": 40,
-      "iFirst": 24198,
+      "iFirst": 26166,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25082,9 +28735,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "0d71278256e3",
-      "vFirst": 15226,
+      "vFirst": 16430,
       "vCount": 40,
-      "iFirst": 24258,
+      "iFirst": 26226,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25125,9 +28778,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "975b77421179",
-      "vFirst": 15266,
+      "vFirst": 16470,
       "vCount": 40,
-      "iFirst": 24318,
+      "iFirst": 26286,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25168,9 +28821,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "66428fd21f98",
-      "vFirst": 15306,
+      "vFirst": 16510,
       "vCount": 40,
-      "iFirst": 24378,
+      "iFirst": 26346,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25211,9 +28864,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e65e9d86435e",
-      "vFirst": 15346,
+      "vFirst": 16550,
       "vCount": 40,
-      "iFirst": 24438,
+      "iFirst": 26406,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25254,9 +28907,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "86f788e7db6b",
-      "vFirst": 15386,
+      "vFirst": 16590,
       "vCount": 40,
-      "iFirst": 24498,
+      "iFirst": 26466,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25297,9 +28950,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "50f6dbb5af89",
-      "vFirst": 15426,
+      "vFirst": 16630,
       "vCount": 40,
-      "iFirst": 24558,
+      "iFirst": 26526,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25340,9 +28993,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "5bcb2d123098",
-      "vFirst": 15466,
+      "vFirst": 16670,
       "vCount": 40,
-      "iFirst": 24618,
+      "iFirst": 26586,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25383,9 +29036,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "79c6524e5c64",
-      "vFirst": 15506,
+      "vFirst": 16710,
       "vCount": 40,
-      "iFirst": 24678,
+      "iFirst": 26646,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25426,9 +29079,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "0d71278256e3",
-      "vFirst": 15546,
+      "vFirst": 16750,
       "vCount": 40,
-      "iFirst": 24738,
+      "iFirst": 26706,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25469,9 +29122,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "975b77421179",
-      "vFirst": 15586,
+      "vFirst": 16790,
       "vCount": 40,
-      "iFirst": 24798,
+      "iFirst": 26766,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25512,9 +29165,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "66428fd21f98",
-      "vFirst": 15626,
+      "vFirst": 16830,
       "vCount": 40,
-      "iFirst": 24858,
+      "iFirst": 26826,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25555,9 +29208,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e65e9d86435e",
-      "vFirst": 15666,
+      "vFirst": 16870,
       "vCount": 40,
-      "iFirst": 24918,
+      "iFirst": 26886,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25598,9 +29251,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "86f788e7db6b",
-      "vFirst": 15706,
+      "vFirst": 16910,
       "vCount": 40,
-      "iFirst": 24978,
+      "iFirst": 26946,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25641,9 +29294,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "50f6dbb5af89",
-      "vFirst": 15746,
+      "vFirst": 16950,
       "vCount": 40,
-      "iFirst": 25038,
+      "iFirst": 27006,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25684,9 +29337,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "5bcb2d123098",
-      "vFirst": 15786,
+      "vFirst": 16990,
       "vCount": 40,
-      "iFirst": 25098,
+      "iFirst": 27066,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25727,9 +29380,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "79c6524e5c64",
-      "vFirst": 15826,
+      "vFirst": 17030,
       "vCount": 40,
-      "iFirst": 25158,
+      "iFirst": 27126,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25770,9 +29423,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "0d71278256e3",
-      "vFirst": 15866,
+      "vFirst": 17070,
       "vCount": 40,
-      "iFirst": 25218,
+      "iFirst": 27186,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25813,9 +29466,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "975b77421179",
-      "vFirst": 15906,
+      "vFirst": 17110,
       "vCount": 40,
-      "iFirst": 25278,
+      "iFirst": 27246,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25856,9 +29509,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "66428fd21f98",
-      "vFirst": 15946,
+      "vFirst": 17150,
       "vCount": 40,
-      "iFirst": 25338,
+      "iFirst": 27306,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25899,9 +29552,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e65e9d86435e",
-      "vFirst": 15986,
+      "vFirst": 17190,
       "vCount": 40,
-      "iFirst": 25398,
+      "iFirst": 27366,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25942,9 +29595,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "86f788e7db6b",
-      "vFirst": 16026,
+      "vFirst": 17230,
       "vCount": 40,
-      "iFirst": 25458,
+      "iFirst": 27426,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -25985,9 +29638,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "50f6dbb5af89",
-      "vFirst": 16066,
+      "vFirst": 17270,
       "vCount": 40,
-      "iFirst": 25518,
+      "iFirst": 27486,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -26028,9 +29681,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "5bcb2d123098",
-      "vFirst": 16106,
+      "vFirst": 17310,
       "vCount": 40,
-      "iFirst": 25578,
+      "iFirst": 27546,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -26071,9 +29724,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "79c6524e5c64",
-      "vFirst": 16146,
+      "vFirst": 17350,
       "vCount": 40,
-      "iFirst": 25638,
+      "iFirst": 27606,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -26114,9 +29767,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "0d71278256e3",
-      "vFirst": 16186,
+      "vFirst": 17390,
       "vCount": 40,
-      "iFirst": 25698,
+      "iFirst": 27666,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -26157,9 +29810,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "975b77421179",
-      "vFirst": 16226,
+      "vFirst": 17430,
       "vCount": 40,
-      "iFirst": 25758,
+      "iFirst": 27726,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -26200,9 +29853,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "66428fd21f98",
-      "vFirst": 16266,
+      "vFirst": 17470,
       "vCount": 40,
-      "iFirst": 25818,
+      "iFirst": 27786,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -26243,9 +29896,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e65e9d86435e",
-      "vFirst": 16306,
+      "vFirst": 17510,
       "vCount": 40,
-      "iFirst": 25878,
+      "iFirst": 27846,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -26286,9 +29939,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "86f788e7db6b",
-      "vFirst": 16346,
+      "vFirst": 17550,
       "vCount": 40,
-      "iFirst": 25938,
+      "iFirst": 27906,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -26329,9 +29982,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "50f6dbb5af89",
-      "vFirst": 16386,
+      "vFirst": 17590,
       "vCount": 40,
-      "iFirst": 25998,
+      "iFirst": 27966,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -26372,9 +30025,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "5bcb2d123098",
-      "vFirst": 16426,
+      "vFirst": 17630,
       "vCount": 40,
-      "iFirst": 26058,
+      "iFirst": 28026,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -26415,9 +30068,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "79c6524e5c64",
-      "vFirst": 16466,
+      "vFirst": 17670,
       "vCount": 40,
-      "iFirst": 26118,
+      "iFirst": 28086,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -26496,9 +30149,9 @@
         }
       ],
       "shapeId": "05955d6862bc",
-      "vFirst": 16506,
+      "vFirst": 17710,
       "vCount": 80,
-      "iFirst": 26178,
+      "iFirst": 28146,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -26577,9 +30230,9 @@
         }
       ],
       "shapeId": "d48f236f3330",
-      "vFirst": 16586,
+      "vFirst": 17790,
       "vCount": 80,
-      "iFirst": 26310,
+      "iFirst": 28278,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -26658,9 +30311,9 @@
         }
       ],
       "shapeId": "c59fe9527c2e",
-      "vFirst": 16666,
+      "vFirst": 17870,
       "vCount": 80,
-      "iFirst": 26442,
+      "iFirst": 28410,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -26739,9 +30392,9 @@
         }
       ],
       "shapeId": "aed3fe7eb484",
-      "vFirst": 16746,
+      "vFirst": 17950,
       "vCount": 80,
-      "iFirst": 26574,
+      "iFirst": 28542,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -26820,9 +30473,9 @@
         }
       ],
       "shapeId": "925e8b3ec681",
-      "vFirst": 16826,
+      "vFirst": 18030,
       "vCount": 80,
-      "iFirst": 26706,
+      "iFirst": 28674,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -26901,9 +30554,9 @@
         }
       ],
       "shapeId": "16ff7e3a92cb",
-      "vFirst": 16906,
+      "vFirst": 18110,
       "vCount": 80,
-      "iFirst": 26838,
+      "iFirst": 28806,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -26984,9 +30637,9 @@
         }
       ],
       "shapeId": "a7ef5ec7031b",
-      "vFirst": 16986,
+      "vFirst": 18190,
       "vCount": 40,
-      "iFirst": 26970,
+      "iFirst": 28938,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -27067,9 +30720,9 @@
         }
       ],
       "shapeId": "55006a94a57c",
-      "vFirst": 17026,
+      "vFirst": 18230,
       "vCount": 80,
-      "iFirst": 27030,
+      "iFirst": 28998,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -27150,9 +30803,9 @@
         }
       ],
       "shapeId": "17c3e1af8a9e",
-      "vFirst": 17106,
+      "vFirst": 18310,
       "vCount": 80,
-      "iFirst": 27162,
+      "iFirst": 29130,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -27233,9 +30886,9 @@
         }
       ],
       "shapeId": "a6744de784fd",
-      "vFirst": 17186,
+      "vFirst": 18390,
       "vCount": 80,
-      "iFirst": 27294,
+      "iFirst": 29262,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -27316,9 +30969,9 @@
         }
       ],
       "shapeId": "96ca90623afb",
-      "vFirst": 17266,
+      "vFirst": 18470,
       "vCount": 80,
-      "iFirst": 27426,
+      "iFirst": 29394,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -27397,9 +31050,9 @@
         }
       ],
       "shapeId": "326de6461ebb",
-      "vFirst": 17346,
+      "vFirst": 18550,
       "vCount": 80,
-      "iFirst": 27558,
+      "iFirst": 29526,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -27478,9 +31131,9 @@
         }
       ],
       "shapeId": "e497feaadb3a",
-      "vFirst": 17426,
+      "vFirst": 18630,
       "vCount": 80,
-      "iFirst": 27690,
+      "iFirst": 29658,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -27561,9 +31214,9 @@
         }
       ],
       "shapeId": "c559e0905707",
-      "vFirst": 17506,
+      "vFirst": 18710,
       "vCount": 40,
-      "iFirst": 27822,
+      "iFirst": 29790,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -27644,9 +31297,9 @@
         }
       ],
       "shapeId": "03627e58e8b1",
-      "vFirst": 17546,
+      "vFirst": 18750,
       "vCount": 40,
-      "iFirst": 27882,
+      "iFirst": 29850,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -27727,9 +31380,9 @@
         }
       ],
       "shapeId": "d1013af6f4d1",
-      "vFirst": 17586,
+      "vFirst": 18790,
       "vCount": 80,
-      "iFirst": 27942,
+      "iFirst": 29910,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -27750,6 +31403,90 @@
         ],
         "max": [
           0.6182,
+          0.7441
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "containment-clamp-92",
+      "name": "containment clamp 92",
+      "category": "post",
+      "colourway": "face",
+      "shape": "containment-clamp",
+      "material": "default",
+      "tags": [
+        "support",
+        "column"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -46,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            46,
+            0
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "e7124fa259dc",
+      "vFirst": 18870,
+      "vCount": 40,
+      "iFirst": 30042,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -11,
+          -46,
+          -17.05
+        ],
+        "max": [
+          11,
+          46,
+          17.05
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0051,
+          0.4043
+        ],
+        "max": [
+          0.6279,
           0.7441
         ]
       },
@@ -27810,9 +31547,9 @@
         }
       ],
       "shapeId": "214a59c7ea03",
-      "vFirst": 17666,
+      "vFirst": 18910,
       "vCount": 80,
-      "iFirst": 28074,
+      "iFirst": 30102,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -27893,9 +31630,9 @@
         }
       ],
       "shapeId": "1aa19f970d1a",
-      "vFirst": 17746,
+      "vFirst": 18990,
       "vCount": 80,
-      "iFirst": 28206,
+      "iFirst": 30234,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -27976,9 +31713,9 @@
         }
       ],
       "shapeId": "cbed85dbff81",
-      "vFirst": 17826,
+      "vFirst": 19070,
       "vCount": 80,
-      "iFirst": 28338,
+      "iFirst": 30366,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -28059,9 +31796,9 @@
         }
       ],
       "shapeId": "d9f2d7f02168",
-      "vFirst": 17906,
+      "vFirst": 19150,
       "vCount": 80,
-      "iFirst": 28470,
+      "iFirst": 30498,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -28142,9 +31879,9 @@
         }
       ],
       "shapeId": "62fdccfd35dd",
-      "vFirst": 17986,
+      "vFirst": 19230,
       "vCount": 80,
-      "iFirst": 28602,
+      "iFirst": 30630,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -28225,9 +31962,9 @@
         }
       ],
       "shapeId": "2e292ca6c584",
-      "vFirst": 18066,
+      "vFirst": 19310,
       "vCount": 80,
-      "iFirst": 28734,
+      "iFirst": 30762,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -28308,9 +32045,9 @@
         }
       ],
       "shapeId": "6a213a248541",
-      "vFirst": 18146,
+      "vFirst": 19390,
       "vCount": 80,
-      "iFirst": 28866,
+      "iFirst": 30894,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -28391,9 +32128,9 @@
         }
       ],
       "shapeId": "e08efa08661c",
-      "vFirst": 18226,
+      "vFirst": 19470,
       "vCount": 100,
-      "iFirst": 28998,
+      "iFirst": 31026,
       "iCount": 168,
       "bbox": {
         "min": [
@@ -28474,9 +32211,9 @@
         }
       ],
       "shapeId": "3da7eafee6ba",
-      "vFirst": 18326,
+      "vFirst": 19570,
       "vCount": 100,
-      "iFirst": 29166,
+      "iFirst": 31194,
       "iCount": 168,
       "bbox": {
         "min": [
@@ -28557,9 +32294,9 @@
         }
       ],
       "shapeId": "c745dc1de47a",
-      "vFirst": 18426,
+      "vFirst": 19670,
       "vCount": 100,
-      "iFirst": 29334,
+      "iFirst": 31362,
       "iCount": 168,
       "bbox": {
         "min": [
@@ -28638,9 +32375,9 @@
         }
       ],
       "shapeId": "1195d230ed4f",
-      "vFirst": 18526,
+      "vFirst": 19770,
       "vCount": 136,
-      "iFirst": 29502,
+      "iFirst": 31530,
       "iCount": 384,
       "bbox": {
         "min": [
@@ -28719,9 +32456,9 @@
         }
       ],
       "shapeId": "93ba3e3c1ca8",
-      "vFirst": 18662,
+      "vFirst": 19906,
       "vCount": 136,
-      "iFirst": 29886,
+      "iFirst": 31914,
       "iCount": 384,
       "bbox": {
         "min": [
@@ -28804,9 +32541,9 @@
         }
       ],
       "shapeId": "f50c245c6583",
-      "vFirst": 18798,
+      "vFirst": 20042,
       "vCount": 40,
-      "iFirst": 30270,
+      "iFirst": 32298,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -28889,9 +32626,9 @@
         }
       ],
       "shapeId": "658cd55c827b",
-      "vFirst": 18838,
+      "vFirst": 20082,
       "vCount": 40,
-      "iFirst": 30330,
+      "iFirst": 32358,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -28974,9 +32711,9 @@
         }
       ],
       "shapeId": "fed6ab6062ac",
-      "vFirst": 18878,
+      "vFirst": 20122,
       "vCount": 40,
-      "iFirst": 30390,
+      "iFirst": 32418,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -29059,9 +32796,9 @@
         }
       ],
       "shapeId": "cb88e3174262",
-      "vFirst": 18918,
+      "vFirst": 20162,
       "vCount": 40,
-      "iFirst": 30450,
+      "iFirst": 32478,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -29144,9 +32881,9 @@
         }
       ],
       "shapeId": "e488d67e17e1",
-      "vFirst": 18958,
+      "vFirst": 20202,
       "vCount": 80,
-      "iFirst": 30510,
+      "iFirst": 32538,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -29229,9 +32966,9 @@
         }
       ],
       "shapeId": "42197acfd7cb",
-      "vFirst": 19038,
+      "vFirst": 20282,
       "vCount": 80,
-      "iFirst": 30642,
+      "iFirst": 32670,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -29314,9 +33051,9 @@
         }
       ],
       "shapeId": "cb967b8e1abb",
-      "vFirst": 19118,
+      "vFirst": 20362,
       "vCount": 80,
-      "iFirst": 30774,
+      "iFirst": 32802,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -29399,9 +33136,9 @@
         }
       ],
       "shapeId": "e488d67e17e1",
-      "vFirst": 19198,
+      "vFirst": 20442,
       "vCount": 80,
-      "iFirst": 30906,
+      "iFirst": 32934,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -29484,9 +33221,9 @@
         }
       ],
       "shapeId": "42197acfd7cb",
-      "vFirst": 19278,
+      "vFirst": 20522,
       "vCount": 80,
-      "iFirst": 31038,
+      "iFirst": 33066,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -29569,9 +33306,9 @@
         }
       ],
       "shapeId": "cb967b8e1abb",
-      "vFirst": 19358,
+      "vFirst": 20602,
       "vCount": 80,
-      "iFirst": 31170,
+      "iFirst": 33198,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -29653,9 +33390,9 @@
         }
       ],
       "shapeId": "e488d67e17e1",
-      "vFirst": 19438,
+      "vFirst": 20682,
       "vCount": 80,
-      "iFirst": 31302,
+      "iFirst": 33330,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -29737,9 +33474,9 @@
         }
       ],
       "shapeId": "42197acfd7cb",
-      "vFirst": 19518,
+      "vFirst": 20762,
       "vCount": 80,
-      "iFirst": 31434,
+      "iFirst": 33462,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -29821,9 +33558,9 @@
         }
       ],
       "shapeId": "cb967b8e1abb",
-      "vFirst": 19598,
+      "vFirst": 20842,
       "vCount": 80,
-      "iFirst": 31566,
+      "iFirst": 33594,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -29905,9 +33642,9 @@
         }
       ],
       "shapeId": "e488d67e17e1",
-      "vFirst": 19678,
+      "vFirst": 20922,
       "vCount": 80,
-      "iFirst": 31698,
+      "iFirst": 33726,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -29989,9 +33726,9 @@
         }
       ],
       "shapeId": "42197acfd7cb",
-      "vFirst": 19758,
+      "vFirst": 21002,
       "vCount": 80,
-      "iFirst": 31830,
+      "iFirst": 33858,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -30073,9 +33810,9 @@
         }
       ],
       "shapeId": "cb967b8e1abb",
-      "vFirst": 19838,
+      "vFirst": 21082,
       "vCount": 80,
-      "iFirst": 31962,
+      "iFirst": 33990,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -30157,9 +33894,9 @@
         }
       ],
       "shapeId": "e488d67e17e1",
-      "vFirst": 19918,
+      "vFirst": 21162,
       "vCount": 80,
-      "iFirst": 32094,
+      "iFirst": 34122,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -30241,9 +33978,9 @@
         }
       ],
       "shapeId": "42197acfd7cb",
-      "vFirst": 19998,
+      "vFirst": 21242,
       "vCount": 80,
-      "iFirst": 32226,
+      "iFirst": 34254,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -30325,9 +34062,9 @@
         }
       ],
       "shapeId": "cb967b8e1abb",
-      "vFirst": 20078,
+      "vFirst": 21322,
       "vCount": 80,
-      "iFirst": 32358,
+      "iFirst": 34386,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -30409,9 +34146,9 @@
         }
       ],
       "shapeId": "e488d67e17e1",
-      "vFirst": 20158,
+      "vFirst": 21402,
       "vCount": 80,
-      "iFirst": 32490,
+      "iFirst": 34518,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -30493,9 +34230,9 @@
         }
       ],
       "shapeId": "42197acfd7cb",
-      "vFirst": 20238,
+      "vFirst": 21482,
       "vCount": 80,
-      "iFirst": 32622,
+      "iFirst": 34650,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -30577,9 +34314,9 @@
         }
       ],
       "shapeId": "cb967b8e1abb",
-      "vFirst": 20318,
+      "vFirst": 21562,
       "vCount": 80,
-      "iFirst": 32754,
+      "iFirst": 34782,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -30661,9 +34398,9 @@
         }
       ],
       "shapeId": "e488d67e17e1",
-      "vFirst": 20398,
+      "vFirst": 21642,
       "vCount": 80,
-      "iFirst": 32886,
+      "iFirst": 34914,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -30745,9 +34482,9 @@
         }
       ],
       "shapeId": "42197acfd7cb",
-      "vFirst": 20478,
+      "vFirst": 21722,
       "vCount": 80,
-      "iFirst": 33018,
+      "iFirst": 35046,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -30829,9 +34566,9 @@
         }
       ],
       "shapeId": "cb967b8e1abb",
-      "vFirst": 20558,
+      "vFirst": 21802,
       "vCount": 80,
-      "iFirst": 33150,
+      "iFirst": 35178,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -30913,9 +34650,9 @@
         }
       ],
       "shapeId": "9503efa46c7e",
-      "vFirst": 20638,
+      "vFirst": 21882,
       "vCount": 40,
-      "iFirst": 33282,
+      "iFirst": 35310,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -30997,9 +34734,9 @@
         }
       ],
       "shapeId": "706d5bdf9b7e",
-      "vFirst": 20678,
+      "vFirst": 21922,
       "vCount": 40,
-      "iFirst": 33342,
+      "iFirst": 35370,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -31081,9 +34818,9 @@
         }
       ],
       "shapeId": "877703ecc5fc",
-      "vFirst": 20718,
+      "vFirst": 21962,
       "vCount": 40,
-      "iFirst": 33402,
+      "iFirst": 35430,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -31165,9 +34902,9 @@
         }
       ],
       "shapeId": "7a7118f17911",
-      "vFirst": 20758,
+      "vFirst": 22002,
       "vCount": 40,
-      "iFirst": 33462,
+      "iFirst": 35490,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -31249,9 +34986,9 @@
         }
       ],
       "shapeId": "9503efa46c7e",
-      "vFirst": 20798,
+      "vFirst": 22042,
       "vCount": 40,
-      "iFirst": 33522,
+      "iFirst": 35550,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -31333,9 +35070,9 @@
         }
       ],
       "shapeId": "706d5bdf9b7e",
-      "vFirst": 20838,
+      "vFirst": 22082,
       "vCount": 40,
-      "iFirst": 33582,
+      "iFirst": 35610,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -31417,9 +35154,9 @@
         }
       ],
       "shapeId": "877703ecc5fc",
-      "vFirst": 20878,
+      "vFirst": 22122,
       "vCount": 40,
-      "iFirst": 33642,
+      "iFirst": 35670,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -31501,9 +35238,9 @@
         }
       ],
       "shapeId": "7a7118f17911",
-      "vFirst": 20918,
+      "vFirst": 22162,
       "vCount": 40,
-      "iFirst": 33702,
+      "iFirst": 35730,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -31584,9 +35321,9 @@
         }
       ],
       "shapeId": "9503efa46c7e",
-      "vFirst": 20958,
+      "vFirst": 22202,
       "vCount": 40,
-      "iFirst": 33762,
+      "iFirst": 35790,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -31667,9 +35404,9 @@
         }
       ],
       "shapeId": "706d5bdf9b7e",
-      "vFirst": 20998,
+      "vFirst": 22242,
       "vCount": 40,
-      "iFirst": 33822,
+      "iFirst": 35850,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -31750,9 +35487,9 @@
         }
       ],
       "shapeId": "877703ecc5fc",
-      "vFirst": 21038,
+      "vFirst": 22282,
       "vCount": 40,
-      "iFirst": 33882,
+      "iFirst": 35910,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -31833,9 +35570,9 @@
         }
       ],
       "shapeId": "7a7118f17911",
-      "vFirst": 21078,
+      "vFirst": 22322,
       "vCount": 40,
-      "iFirst": 33942,
+      "iFirst": 35970,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -31916,9 +35653,9 @@
         }
       ],
       "shapeId": "9503efa46c7e",
-      "vFirst": 21118,
+      "vFirst": 22362,
       "vCount": 40,
-      "iFirst": 34002,
+      "iFirst": 36030,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -31999,9 +35736,9 @@
         }
       ],
       "shapeId": "706d5bdf9b7e",
-      "vFirst": 21158,
+      "vFirst": 22402,
       "vCount": 40,
-      "iFirst": 34062,
+      "iFirst": 36090,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -32082,9 +35819,9 @@
         }
       ],
       "shapeId": "877703ecc5fc",
-      "vFirst": 21198,
+      "vFirst": 22442,
       "vCount": 40,
-      "iFirst": 34122,
+      "iFirst": 36150,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -32165,9 +35902,9 @@
         }
       ],
       "shapeId": "7a7118f17911",
-      "vFirst": 21238,
+      "vFirst": 22482,
       "vCount": 40,
-      "iFirst": 34182,
+      "iFirst": 36210,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -32248,9 +35985,9 @@
         }
       ],
       "shapeId": "9503efa46c7e",
-      "vFirst": 21278,
+      "vFirst": 22522,
       "vCount": 40,
-      "iFirst": 34242,
+      "iFirst": 36270,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -32331,9 +36068,9 @@
         }
       ],
       "shapeId": "706d5bdf9b7e",
-      "vFirst": 21318,
+      "vFirst": 22562,
       "vCount": 40,
-      "iFirst": 34302,
+      "iFirst": 36330,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -32414,9 +36151,9 @@
         }
       ],
       "shapeId": "877703ecc5fc",
-      "vFirst": 21358,
+      "vFirst": 22602,
       "vCount": 40,
-      "iFirst": 34362,
+      "iFirst": 36390,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -32497,9 +36234,9 @@
         }
       ],
       "shapeId": "7a7118f17911",
-      "vFirst": 21398,
+      "vFirst": 22642,
       "vCount": 40,
-      "iFirst": 34422,
+      "iFirst": 36450,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -32580,9 +36317,9 @@
         }
       ],
       "shapeId": "9503efa46c7e",
-      "vFirst": 21438,
+      "vFirst": 22682,
       "vCount": 40,
-      "iFirst": 34482,
+      "iFirst": 36510,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -32663,9 +36400,9 @@
         }
       ],
       "shapeId": "706d5bdf9b7e",
-      "vFirst": 21478,
+      "vFirst": 22722,
       "vCount": 40,
-      "iFirst": 34542,
+      "iFirst": 36570,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -32746,9 +36483,9 @@
         }
       ],
       "shapeId": "877703ecc5fc",
-      "vFirst": 21518,
+      "vFirst": 22762,
       "vCount": 40,
-      "iFirst": 34602,
+      "iFirst": 36630,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -32829,9 +36566,9 @@
         }
       ],
       "shapeId": "7a7118f17911",
-      "vFirst": 21558,
+      "vFirst": 22802,
       "vCount": 40,
-      "iFirst": 34662,
+      "iFirst": 36690,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -32912,9 +36649,9 @@
         }
       ],
       "shapeId": "9503efa46c7e",
-      "vFirst": 21598,
+      "vFirst": 22842,
       "vCount": 40,
-      "iFirst": 34722,
+      "iFirst": 36750,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -32995,9 +36732,9 @@
         }
       ],
       "shapeId": "706d5bdf9b7e",
-      "vFirst": 21638,
+      "vFirst": 22882,
       "vCount": 40,
-      "iFirst": 34782,
+      "iFirst": 36810,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -33078,9 +36815,9 @@
         }
       ],
       "shapeId": "877703ecc5fc",
-      "vFirst": 21678,
+      "vFirst": 22922,
       "vCount": 40,
-      "iFirst": 34842,
+      "iFirst": 36870,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -33161,9 +36898,9 @@
         }
       ],
       "shapeId": "7a7118f17911",
-      "vFirst": 21718,
+      "vFirst": 22962,
       "vCount": 40,
-      "iFirst": 34902,
+      "iFirst": 36930,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -33185,6 +36922,96 @@
         "max": [
           0.9063,
           0.4204
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "light-plate-40-red",
+      "name": "red light plate 40",
+      "category": "light",
+      "colourway": "glow-red",
+      "shape": "light-plate",
+      "material": "default",
+      "tags": [
+        "lamp"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "shapeId": "38aa598816b8",
+      "vFirst": 23002,
+      "vCount": 40,
+      "iFirst": 36990,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -20,
+          -5,
+          -1.5
+        ],
+        "max": [
+          20,
+          5,
+          1.5
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.8652,
+          0.3535
+        ],
+        "max": [
+          0.9492,
+          0.4209
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "light-plate-64-red",
+      "name": "red light plate 64",
+      "category": "light",
+      "colourway": "glow-red",
+      "shape": "light-plate",
+      "material": "default",
+      "tags": [
+        "lamp"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "shapeId": "8cbac3891174",
+      "vFirst": 23042,
+      "vCount": 40,
+      "iFirst": 37050,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -32,
+          -5,
+          -1.5
+        ],
+        "max": [
+          32,
+          5,
+          1.5
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.8652,
+          0.3535
+        ],
+        "max": [
+          0.9902,
+          0.4206
         ]
       },
       "pivot": [
@@ -33244,9 +37071,9 @@
         }
       ],
       "shapeId": "ba414d4bd1b3",
-      "vFirst": 21758,
+      "vFirst": 23082,
       "vCount": 80,
-      "iFirst": 34962,
+      "iFirst": 37110,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -33328,9 +37155,9 @@
         }
       ],
       "shapeId": "d513dbb3468c",
-      "vFirst": 21838,
+      "vFirst": 23162,
       "vCount": 40,
-      "iFirst": 35094,
+      "iFirst": 37242,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -33411,9 +37238,9 @@
         }
       ],
       "shapeId": "5094253ec8d1",
-      "vFirst": 21878,
+      "vFirst": 23202,
       "vCount": 106,
-      "iFirst": 35154,
+      "iFirst": 37302,
       "iCount": 276,
       "bbox": {
         "min": [
@@ -33495,9 +37322,9 @@
         }
       ],
       "shapeId": "56a32ac7a9bd",
-      "vFirst": 21984,
+      "vFirst": 23308,
       "vCount": 106,
-      "iFirst": 35430,
+      "iFirst": 37578,
       "iCount": 276,
       "bbox": {
         "min": [
@@ -33578,9 +37405,9 @@
         }
       ],
       "shapeId": "591cad84140c",
-      "vFirst": 22090,
+      "vFirst": 23414,
       "vCount": 24,
-      "iFirst": 35706,
+      "iFirst": 37854,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -33661,9 +37488,9 @@
         }
       ],
       "shapeId": "779dd7ab57bd",
-      "vFirst": 22114,
+      "vFirst": 23438,
       "vCount": 24,
-      "iFirst": 35766,
+      "iFirst": 37914,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -33744,9 +37571,9 @@
         }
       ],
       "shapeId": "753e2e159a84",
-      "vFirst": 22138,
+      "vFirst": 23462,
       "vCount": 24,
-      "iFirst": 35826,
+      "iFirst": 37974,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -33827,9 +37654,9 @@
         }
       ],
       "shapeId": "1eea1f60ffae",
-      "vFirst": 22162,
+      "vFirst": 23486,
       "vCount": 24,
-      "iFirst": 35886,
+      "iFirst": 38034,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -33910,9 +37737,9 @@
         }
       ],
       "shapeId": "26bd363bc8ae",
-      "vFirst": 22186,
+      "vFirst": 23510,
       "vCount": 32,
-      "iFirst": 35946,
+      "iFirst": 38094,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -33993,9 +37820,9 @@
         }
       ],
       "shapeId": "5fee900f6e21",
-      "vFirst": 22218,
+      "vFirst": 23542,
       "vCount": 32,
-      "iFirst": 36030,
+      "iFirst": 38178,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -34076,9 +37903,9 @@
         }
       ],
       "shapeId": "0d47561bb0dc",
-      "vFirst": 22250,
+      "vFirst": 23574,
       "vCount": 32,
-      "iFirst": 36114,
+      "iFirst": 38262,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -34159,9 +37986,9 @@
         }
       ],
       "shapeId": "49f044ea3bbe",
-      "vFirst": 22282,
+      "vFirst": 23606,
       "vCount": 32,
-      "iFirst": 36198,
+      "iFirst": 38346,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -34242,9 +38069,9 @@
         }
       ],
       "shapeId": "96ceb90c6831",
-      "vFirst": 22314,
+      "vFirst": 23638,
       "vCount": 32,
-      "iFirst": 36282,
+      "iFirst": 38430,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -34325,9 +38152,9 @@
         }
       ],
       "shapeId": "5b7580116755",
-      "vFirst": 22346,
+      "vFirst": 23670,
       "vCount": 32,
-      "iFirst": 36366,
+      "iFirst": 38514,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -34408,9 +38235,9 @@
         }
       ],
       "shapeId": "8f15526edddd",
-      "vFirst": 22378,
+      "vFirst": 23702,
       "vCount": 32,
-      "iFirst": 36450,
+      "iFirst": 38598,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -34491,9 +38318,9 @@
         }
       ],
       "shapeId": "6f5947853c89",
-      "vFirst": 22410,
+      "vFirst": 23734,
       "vCount": 32,
-      "iFirst": 36534,
+      "iFirst": 38682,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -34574,9 +38401,9 @@
         }
       ],
       "shapeId": "774dab601b9b",
-      "vFirst": 22442,
+      "vFirst": 23766,
       "vCount": 32,
-      "iFirst": 36618,
+      "iFirst": 38766,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -34657,9 +38484,9 @@
         }
       ],
       "shapeId": "b9c385b86557",
-      "vFirst": 22474,
+      "vFirst": 23798,
       "vCount": 32,
-      "iFirst": 36702,
+      "iFirst": 38850,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -34740,9 +38567,9 @@
         }
       ],
       "shapeId": "0470f4024563",
-      "vFirst": 22506,
+      "vFirst": 23830,
       "vCount": 32,
-      "iFirst": 36786,
+      "iFirst": 38934,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -34823,9 +38650,9 @@
         }
       ],
       "shapeId": "53741fa12266",
-      "vFirst": 22538,
+      "vFirst": 23862,
       "vCount": 32,
-      "iFirst": 36870,
+      "iFirst": 39018,
       "iCount": 84,
       "bbox": {
         "min": [
@@ -34906,9 +38733,9 @@
         }
       ],
       "shapeId": "8989777d84f2",
-      "vFirst": 22570,
+      "vFirst": 23894,
       "vCount": 40,
-      "iFirst": 36954,
+      "iFirst": 39102,
       "iCount": 108,
       "bbox": {
         "min": [
@@ -34989,9 +38816,9 @@
         }
       ],
       "shapeId": "0e2469376360",
-      "vFirst": 22610,
+      "vFirst": 23934,
       "vCount": 40,
-      "iFirst": 37062,
+      "iFirst": 39210,
       "iCount": 108,
       "bbox": {
         "min": [
@@ -35072,9 +38899,9 @@
         }
       ],
       "shapeId": "918135ac59a6",
-      "vFirst": 22650,
+      "vFirst": 23974,
       "vCount": 40,
-      "iFirst": 37170,
+      "iFirst": 39318,
       "iCount": 108,
       "bbox": {
         "min": [
@@ -35155,9 +38982,9 @@
         }
       ],
       "shapeId": "5e3acc434fe5",
-      "vFirst": 22690,
+      "vFirst": 24014,
       "vCount": 40,
-      "iFirst": 37278,
+      "iFirst": 39426,
       "iCount": 108,
       "bbox": {
         "min": [
@@ -35238,9 +39065,9 @@
         }
       ],
       "shapeId": "e1de5da160f0",
-      "vFirst": 22730,
+      "vFirst": 24054,
       "vCount": 24,
-      "iFirst": 37386,
+      "iFirst": 39534,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35321,9 +39148,9 @@
         }
       ],
       "shapeId": "405792855dbd",
-      "vFirst": 22754,
+      "vFirst": 24078,
       "vCount": 24,
-      "iFirst": 37446,
+      "iFirst": 39594,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35404,9 +39231,9 @@
         }
       ],
       "shapeId": "7f29f15b1060",
-      "vFirst": 22778,
+      "vFirst": 24102,
       "vCount": 24,
-      "iFirst": 37506,
+      "iFirst": 39654,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35487,9 +39314,9 @@
         }
       ],
       "shapeId": "23cf7cbff034",
-      "vFirst": 22802,
+      "vFirst": 24126,
       "vCount": 24,
-      "iFirst": 37566,
+      "iFirst": 39714,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35571,9 +39398,9 @@
         }
       ],
       "shapeId": "b4bec723ebd8",
-      "vFirst": 22826,
+      "vFirst": 24150,
       "vCount": 24,
-      "iFirst": 37626,
+      "iFirst": 39774,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35655,9 +39482,9 @@
         }
       ],
       "shapeId": "c226c1140e77",
-      "vFirst": 22850,
+      "vFirst": 24174,
       "vCount": 24,
-      "iFirst": 37686,
+      "iFirst": 39834,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35739,9 +39566,9 @@
         }
       ],
       "shapeId": "a17bf84f516b",
-      "vFirst": 22874,
+      "vFirst": 24198,
       "vCount": 24,
-      "iFirst": 37746,
+      "iFirst": 39894,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35823,9 +39650,9 @@
         }
       ],
       "shapeId": "c14f5119110b",
-      "vFirst": 22898,
+      "vFirst": 24222,
       "vCount": 24,
-      "iFirst": 37806,
+      "iFirst": 39954,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35907,9 +39734,9 @@
         }
       ],
       "shapeId": "2bae9262a92f",
-      "vFirst": 22922,
+      "vFirst": 24246,
       "vCount": 24,
-      "iFirst": 37866,
+      "iFirst": 40014,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -35991,9 +39818,9 @@
         }
       ],
       "shapeId": "b4bec723ebd8",
-      "vFirst": 22946,
+      "vFirst": 24270,
       "vCount": 24,
-      "iFirst": 37926,
+      "iFirst": 40074,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -36075,9 +39902,9 @@
         }
       ],
       "shapeId": "c226c1140e77",
-      "vFirst": 22970,
+      "vFirst": 24294,
       "vCount": 24,
-      "iFirst": 37986,
+      "iFirst": 40134,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -36159,9 +39986,9 @@
         }
       ],
       "shapeId": "a17bf84f516b",
-      "vFirst": 22994,
+      "vFirst": 24318,
       "vCount": 24,
-      "iFirst": 38046,
+      "iFirst": 40194,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -36243,9 +40070,9 @@
         }
       ],
       "shapeId": "c14f5119110b",
-      "vFirst": 23018,
+      "vFirst": 24342,
       "vCount": 24,
-      "iFirst": 38106,
+      "iFirst": 40254,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -36327,9 +40154,9 @@
         }
       ],
       "shapeId": "2bae9262a92f",
-      "vFirst": 23042,
+      "vFirst": 24366,
       "vCount": 24,
-      "iFirst": 38166,
+      "iFirst": 40314,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -36411,9 +40238,9 @@
         }
       ],
       "shapeId": "36dc85a879d8",
-      "vFirst": 23066,
+      "vFirst": 24390,
       "vCount": 61,
-      "iFirst": 38226,
+      "iFirst": 40374,
       "iCount": 138,
       "bbox": {
         "min": [
@@ -36495,9 +40322,9 @@
         }
       ],
       "shapeId": "541897871a44",
-      "vFirst": 23127,
+      "vFirst": 24451,
       "vCount": 61,
-      "iFirst": 38364,
+      "iFirst": 40512,
       "iCount": 138,
       "bbox": {
         "min": [
@@ -36580,9 +40407,9 @@
         }
       ],
       "shapeId": "a4f5facae640",
-      "vFirst": 23188,
+      "vFirst": 24512,
       "vCount": 40,
-      "iFirst": 38502,
+      "iFirst": 40650,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -36665,9 +40492,9 @@
         }
       ],
       "shapeId": "8a57be951a5b",
-      "vFirst": 23228,
+      "vFirst": 24552,
       "vCount": 40,
-      "iFirst": 38562,
+      "iFirst": 40710,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -36750,9 +40577,9 @@
         }
       ],
       "shapeId": "7d04b050e4f1",
-      "vFirst": 23268,
+      "vFirst": 24592,
       "vCount": 40,
-      "iFirst": 38622,
+      "iFirst": 40770,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -36834,9 +40661,9 @@
         }
       ],
       "shapeId": "0f16feb599f1",
-      "vFirst": 23308,
+      "vFirst": 24632,
       "vCount": 400,
-      "iFirst": 38682,
+      "iFirst": 40830,
       "iCount": 708,
       "bbox": {
         "min": [
@@ -36918,9 +40745,9 @@
         }
       ],
       "shapeId": "767f9cf3f755",
-      "vFirst": 23708,
+      "vFirst": 25032,
       "vCount": 480,
-      "iFirst": 39390,
+      "iFirst": 41538,
       "iCount": 852,
       "bbox": {
         "min": [
@@ -37001,9 +40828,9 @@
         }
       ],
       "shapeId": "45876a246fdc",
-      "vFirst": 24188,
+      "vFirst": 25512,
       "vCount": 80,
-      "iFirst": 40242,
+      "iFirst": 42390,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -37084,9 +40911,9 @@
         }
       ],
       "shapeId": "7da3e37d0bc1",
-      "vFirst": 24268,
+      "vFirst": 25592,
       "vCount": 480,
-      "iFirst": 40374,
+      "iFirst": 42522,
       "iCount": 852,
       "bbox": {
         "min": [
@@ -37168,9 +40995,9 @@
         }
       ],
       "shapeId": "d0c27a385dd8",
-      "vFirst": 24748,
+      "vFirst": 26072,
       "vCount": 240,
-      "iFirst": 41226,
+      "iFirst": 43374,
       "iCount": 420,
       "bbox": {
         "min": [
@@ -37249,9 +41076,9 @@
         }
       ],
       "shapeId": "f9f9a1590627",
-      "vFirst": 24988,
+      "vFirst": 26312,
       "vCount": 40,
-      "iFirst": 41646,
+      "iFirst": 43794,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -37332,9 +41159,9 @@
         }
       ],
       "shapeId": "e5bb9cd03ddc",
-      "vFirst": 25028,
+      "vFirst": 26352,
       "vCount": 40,
-      "iFirst": 41706,
+      "iFirst": 43854,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -37415,9 +41242,9 @@
         }
       ],
       "shapeId": "97f591f5ef58",
-      "vFirst": 25068,
+      "vFirst": 26392,
       "vCount": 40,
-      "iFirst": 41766,
+      "iFirst": 43914,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -37496,9 +41323,9 @@
         }
       ],
       "shapeId": "485925c4875f",
-      "vFirst": 25108,
+      "vFirst": 26432,
       "vCount": 40,
-      "iFirst": 41826,
+      "iFirst": 43974,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -37579,9 +41406,9 @@
         }
       ],
       "shapeId": "3785407bbfc6",
-      "vFirst": 25148,
+      "vFirst": 26472,
       "vCount": 40,
-      "iFirst": 41886,
+      "iFirst": 44034,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -37663,9 +41490,9 @@
         }
       ],
       "shapeId": "c96dfe035d54",
-      "vFirst": 25188,
+      "vFirst": 26512,
       "vCount": 40,
-      "iFirst": 41946,
+      "iFirst": 44094,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -37696,6 +41523,53 @@
       ]
     },
     {
+      "id": "silo-leaf-192",
+      "name": "silo leaf 192",
+      "category": "floor",
+      "colourway": "face",
+      "shape": "silo-leaf",
+      "material": "default",
+      "tags": [
+        "silo",
+        "door",
+        "blast"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "shapeId": "1bc43521c1c3",
+      "vFirst": 26552,
+      "vCount": 40,
+      "iFirst": 44154,
+      "iCount": 60,
+      "bbox": {
+        "min": [
+          -96,
+          -0.5,
+          -48
+        ],
+        "max": [
+          96,
+          0.5,
+          48
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.002,
+          0.3706
+        ],
+        "max": [
+          0.127,
+          0.5918
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
       "id": "roof-duct-32",
       "name": "roof duct 32",
       "category": "roof",
@@ -37709,9 +41583,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "86f5efb59994",
-      "vFirst": 25228,
+      "vFirst": 26592,
       "vCount": 40,
-      "iFirst": 42006,
+      "iFirst": 44214,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -37755,9 +41629,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "05ae7db05b89",
-      "vFirst": 25268,
+      "vFirst": 26632,
       "vCount": 40,
-      "iFirst": 42066,
+      "iFirst": 44274,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -37801,9 +41675,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "061386ecee81",
-      "vFirst": 25308,
+      "vFirst": 26672,
       "vCount": 40,
-      "iFirst": 42126,
+      "iFirst": 44334,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -37884,9 +41758,9 @@
         }
       ],
       "shapeId": "3980ceb4781d",
-      "vFirst": 25348,
+      "vFirst": 26712,
       "vCount": 40,
-      "iFirst": 42186,
+      "iFirst": 44394,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -37967,9 +41841,9 @@
         }
       ],
       "shapeId": "93cd83f9fc7c",
-      "vFirst": 25388,
+      "vFirst": 26752,
       "vCount": 26,
-      "iFirst": 42246,
+      "iFirst": 44454,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -38050,9 +41924,9 @@
         }
       ],
       "shapeId": "28f4c487570e",
-      "vFirst": 25414,
+      "vFirst": 26778,
       "vCount": 61,
-      "iFirst": 42306,
+      "iFirst": 44514,
       "iCount": 138,
       "bbox": {
         "min": [
@@ -38131,9 +42005,9 @@
         }
       ],
       "shapeId": "d1a9b56db7e5",
-      "vFirst": 25475,
+      "vFirst": 26839,
       "vCount": 75,
-      "iFirst": 42444,
+      "iFirst": 44652,
       "iCount": 174,
       "bbox": {
         "min": [
@@ -38216,9 +42090,9 @@
         }
       ],
       "shapeId": "74e14885f56c",
-      "vFirst": 25550,
+      "vFirst": 26914,
       "vCount": 70,
-      "iFirst": 42618,
+      "iFirst": 44826,
       "iCount": 114,
       "bbox": {
         "min": [
@@ -38301,9 +42175,9 @@
         }
       ],
       "shapeId": "81dddce608e5",
-      "vFirst": 25620,
+      "vFirst": 26984,
       "vCount": 60,
-      "iFirst": 42732,
+      "iFirst": 44940,
       "iCount": 96,
       "bbox": {
         "min": [
@@ -38386,9 +42260,9 @@
         }
       ],
       "shapeId": "9720efd1d8fc",
-      "vFirst": 25680,
+      "vFirst": 27044,
       "vCount": 60,
-      "iFirst": 42828,
+      "iFirst": 45036,
       "iCount": 96,
       "bbox": {
         "min": [
@@ -38471,9 +42345,9 @@
         }
       ],
       "shapeId": "e04ef6191391",
-      "vFirst": 25740,
+      "vFirst": 27104,
       "vCount": 80,
-      "iFirst": 42924,
+      "iFirst": 45132,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -38556,9 +42430,9 @@
         }
       ],
       "shapeId": "5edc55c39cc6",
-      "vFirst": 25820,
+      "vFirst": 27184,
       "vCount": 80,
-      "iFirst": 43056,
+      "iFirst": 45264,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -38641,9 +42515,9 @@
         }
       ],
       "shapeId": "29a6f2bba456",
-      "vFirst": 25900,
+      "vFirst": 27264,
       "vCount": 50,
-      "iFirst": 43188,
+      "iFirst": 45396,
       "iCount": 78,
       "bbox": {
         "min": [
@@ -38726,9 +42600,9 @@
         }
       ],
       "shapeId": "b4c73ff5341d",
-      "vFirst": 25950,
+      "vFirst": 27314,
       "vCount": 60,
-      "iFirst": 43266,
+      "iFirst": 45474,
       "iCount": 96,
       "bbox": {
         "min": [
@@ -38811,9 +42685,9 @@
         }
       ],
       "shapeId": "1f21eee01cb6",
-      "vFirst": 26010,
+      "vFirst": 27374,
       "vCount": 40,
-      "iFirst": 43362,
+      "iFirst": 45570,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -38894,9 +42768,9 @@
         }
       ],
       "shapeId": "665a53a40603",
-      "vFirst": 26050,
+      "vFirst": 27414,
       "vCount": 120,
-      "iFirst": 43422,
+      "iFirst": 45630,
       "iCount": 204,
       "bbox": {
         "min": [
@@ -38975,9 +42849,9 @@
         }
       ],
       "shapeId": "6021e77b55af",
-      "vFirst": 26170,
+      "vFirst": 27534,
       "vCount": 40,
-      "iFirst": 43626,
+      "iFirst": 45834,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39056,9 +42930,9 @@
         }
       ],
       "shapeId": "1920d469b5a1",
-      "vFirst": 26210,
+      "vFirst": 27574,
       "vCount": 40,
-      "iFirst": 43686,
+      "iFirst": 45894,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39139,9 +43013,9 @@
         }
       ],
       "shapeId": "297c066ec0e0",
-      "vFirst": 26250,
+      "vFirst": 27614,
       "vCount": 40,
-      "iFirst": 43746,
+      "iFirst": 45954,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39185,9 +43059,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "8549396754a4",
-      "vFirst": 26290,
+      "vFirst": 27654,
       "vCount": 40,
-      "iFirst": 43806,
+      "iFirst": 46014,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39231,9 +43105,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "4d06e1f8fa2d",
-      "vFirst": 26330,
+      "vFirst": 27694,
       "vCount": 40,
-      "iFirst": 43866,
+      "iFirst": 46074,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39277,9 +43151,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "e2eb7f8dfa4f",
-      "vFirst": 26370,
+      "vFirst": 27734,
       "vCount": 40,
-      "iFirst": 43926,
+      "iFirst": 46134,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39360,9 +43234,9 @@
         }
       ],
       "shapeId": "557b96fa4cc0",
-      "vFirst": 26410,
+      "vFirst": 27774,
       "vCount": 40,
-      "iFirst": 43986,
+      "iFirst": 46194,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39441,9 +43315,9 @@
         }
       ],
       "shapeId": "7d8ceceee265",
-      "vFirst": 26450,
+      "vFirst": 27814,
       "vCount": 40,
-      "iFirst": 44046,
+      "iFirst": 46254,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39524,9 +43398,9 @@
         }
       ],
       "shapeId": "90665a7365bc",
-      "vFirst": 26490,
+      "vFirst": 27854,
       "vCount": 40,
-      "iFirst": 44106,
+      "iFirst": 46314,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39607,9 +43481,9 @@
         }
       ],
       "shapeId": "85d821b46032",
-      "vFirst": 26530,
+      "vFirst": 27894,
       "vCount": 40,
-      "iFirst": 44166,
+      "iFirst": 46374,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39690,9 +43564,9 @@
         }
       ],
       "shapeId": "360a19ec24c8",
-      "vFirst": 26570,
+      "vFirst": 27934,
       "vCount": 40,
-      "iFirst": 44226,
+      "iFirst": 46434,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39773,9 +43647,9 @@
         }
       ],
       "shapeId": "ed36d48881f9",
-      "vFirst": 26610,
+      "vFirst": 27974,
       "vCount": 40,
-      "iFirst": 44286,
+      "iFirst": 46494,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39856,9 +43730,9 @@
         }
       ],
       "shapeId": "8913db01e144",
-      "vFirst": 26650,
+      "vFirst": 28014,
       "vCount": 40,
-      "iFirst": 44346,
+      "iFirst": 46554,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -39937,9 +43811,9 @@
         }
       ],
       "shapeId": "3c8b2a2714d9",
-      "vFirst": 26690,
+      "vFirst": 28054,
       "vCount": 56,
-      "iFirst": 44406,
+      "iFirst": 46614,
       "iCount": 174,
       "bbox": {
         "min": [
@@ -40018,9 +43892,9 @@
         }
       ],
       "shapeId": "0d52345311e2",
-      "vFirst": 26746,
+      "vFirst": 28110,
       "vCount": 68,
-      "iFirst": 44580,
+      "iFirst": 46788,
       "iCount": 234,
       "bbox": {
         "min": [
@@ -40099,9 +43973,9 @@
         }
       ],
       "shapeId": "8c82b219d6cf",
-      "vFirst": 26814,
+      "vFirst": 28178,
       "vCount": 54,
-      "iFirst": 44814,
+      "iFirst": 47022,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -40182,9 +44056,9 @@
         }
       ],
       "shapeId": "27d8ed964f80",
-      "vFirst": 26868,
+      "vFirst": 28232,
       "vCount": 40,
-      "iFirst": 44946,
+      "iFirst": 47154,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -40265,9 +44139,9 @@
         }
       ],
       "shapeId": "7aa16867bc14",
-      "vFirst": 26908,
+      "vFirst": 28272,
       "vCount": 40,
-      "iFirst": 45006,
+      "iFirst": 47214,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -40348,9 +44222,9 @@
         }
       ],
       "shapeId": "1d994c4fdd30",
-      "vFirst": 26948,
+      "vFirst": 28312,
       "vCount": 40,
-      "iFirst": 45066,
+      "iFirst": 47274,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -40372,6 +44246,254 @@
         "max": [
           0.8359,
           0.4336
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "containment-foot-100",
+      "name": "containment foot 100",
+      "category": "prop",
+      "colourway": "hull",
+      "shape": "containment-foot",
+      "material": "default",
+      "tags": [
+        "base"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -7,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            7,
+            0
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "b25982cfd334",
+      "vFirst": 28352,
+      "vCount": 80,
+      "iFirst": 47334,
+      "iCount": 132,
+      "bbox": {
+        "min": [
+          -50,
+          -7,
+          -50
+        ],
+        "max": [
+          50,
+          7,
+          50
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0391,
+          0.3691
+        ],
+        "max": [
+          0.6035,
+          0.5254
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "containment-glass-54",
+      "name": "containment glass 54",
+      "category": "prop",
+      "colourway": "glass",
+      "shape": "containment-glass",
+      "material": "default",
+      "tags": [
+        "tank",
+        "window"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -27,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            27,
+            0
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "d5d6803466ec",
+      "vFirst": 28432,
+      "vCount": 72,
+      "iFirst": 47466,
+      "iCount": 180,
+      "bbox": {
+        "min": [
+          -31,
+          -27,
+          -31
+        ],
+        "max": [
+          31,
+          27,
+          31
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.1094,
+          0.4063
+        ],
+        "max": [
+          0.9863,
+          0.6934
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "containment-lid-26",
+      "name": "containment lid 26",
+      "category": "prop",
+      "colourway": "face",
+      "shape": "containment-lid",
+      "material": "default",
+      "tags": [],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "connectors": [
+        {
+          "id": "-y",
+          "position": [
+            0,
+            -13,
+            0
+          ],
+          "facing": [
+            0,
+            -1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "+y",
+          "position": [
+            0,
+            13,
+            0
+          ],
+          "facing": [
+            0,
+            1,
+            0
+          ],
+          "up": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "shapeId": "b24af9256005",
+      "vFirst": 28504,
+      "vCount": 192,
+      "iFirst": 47646,
+      "iCount": 468,
+      "bbox": {
+        "min": [
+          -42,
+          -13,
+          -42
+        ],
+        "max": [
+          42,
+          13,
+          42
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0742,
+          0.4063
+        ],
+        "max": [
+          0.8223,
+          0.6152
         ]
       },
       "pivot": [
@@ -40429,9 +44551,9 @@
         }
       ],
       "shapeId": "a2290bae5f95",
-      "vFirst": 26988,
+      "vFirst": 28696,
       "vCount": 84,
-      "iFirst": 45126,
+      "iFirst": 48114,
       "iCount": 108,
       "bbox": {
         "min": [
@@ -40513,9 +44635,9 @@
         }
       ],
       "shapeId": "d1c5550ff15a",
-      "vFirst": 27072,
+      "vFirst": 28780,
       "vCount": 80,
-      "iFirst": 45234,
+      "iFirst": 48222,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -40594,9 +44716,9 @@
         }
       ],
       "shapeId": "5dd45f02bf15",
-      "vFirst": 27152,
+      "vFirst": 28860,
       "vCount": 40,
-      "iFirst": 45366,
+      "iFirst": 48354,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -40659,9 +44781,9 @@
         }
       ],
       "shapeId": "50fcc334378e",
-      "vFirst": 27192,
+      "vFirst": 28900,
       "vCount": 40,
-      "iFirst": 45426,
+      "iFirst": 48414,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -40683,6 +44805,98 @@
         "max": [
           0.792,
           0.417
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "engine-mount-116",
+      "name": "engine mount 116",
+      "category": "outside",
+      "colourway": "face",
+      "shape": "engine-mount",
+      "material": "default",
+      "tags": [
+        "ship",
+        "support"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "shapeId": "c3de21cfc7fa",
+      "vFirst": 28940,
+      "vCount": 80,
+      "iFirst": 48474,
+      "iCount": 132,
+      "bbox": {
+        "min": [
+          -22,
+          -58,
+          -64
+        ],
+        "max": [
+          22,
+          58,
+          64
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0832,
+          0.4063
+        ],
+        "max": [
+          0.8105,
+          0.6152
+        ]
+      },
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "fin-root-36",
+      "name": "fin root 36",
+      "category": "outside",
+      "colourway": "face",
+      "shape": "fin-root",
+      "material": "default",
+      "tags": [
+        "ship",
+        "support"
+      ],
+      "sourceNames": [],
+      "aliasCount": 0,
+      "shapeId": "ec53b7945a22",
+      "vFirst": 29020,
+      "vCount": 80,
+      "iFirst": 48606,
+      "iCount": 132,
+      "bbox": {
+        "min": [
+          -23,
+          -18,
+          -63
+        ],
+        "max": [
+          23,
+          18,
+          63
+        ]
+      },
+      "uvBox": {
+        "min": [
+          0.0829,
+          0.4063
+        ],
+        "max": [
+          0.8096,
+          0.6152
         ]
       },
       "pivot": [
@@ -40742,9 +44956,9 @@
         }
       ],
       "shapeId": "2c3019ae875c",
-      "vFirst": 27232,
+      "vFirst": 29100,
       "vCount": 352,
-      "iFirst": 45486,
+      "iFirst": 48738,
       "iCount": 852,
       "bbox": {
         "min": [
@@ -40826,9 +45040,9 @@
         }
       ],
       "shapeId": "a01f4de997b4",
-      "vFirst": 27584,
+      "vFirst": 29452,
       "vCount": 136,
-      "iFirst": 46338,
+      "iFirst": 49590,
       "iCount": 384,
       "bbox": {
         "min": [
@@ -40910,9 +45124,9 @@
         }
       ],
       "shapeId": "1d1ddef3922d",
-      "vFirst": 27720,
+      "vFirst": 29588,
       "vCount": 136,
-      "iFirst": 46722,
+      "iFirst": 49974,
       "iCount": 384,
       "bbox": {
         "min": [
@@ -40993,9 +45207,9 @@
         }
       ],
       "shapeId": "ab7b598e0fa8",
-      "vFirst": 27856,
+      "vFirst": 29724,
       "vCount": 50,
-      "iFirst": 47106,
+      "iFirst": 50358,
       "iCount": 78,
       "bbox": {
         "min": [
@@ -41039,9 +45253,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "ad214d77342f",
-      "vFirst": 27906,
+      "vFirst": 29774,
       "vCount": 220,
-      "iFirst": 47184,
+      "iFirst": 50436,
       "iCount": 384,
       "bbox": {
         "min": [
@@ -41123,9 +45337,9 @@
         }
       ],
       "shapeId": "f182738d2af7",
-      "vFirst": 28126,
+      "vFirst": 29994,
       "vCount": 220,
-      "iFirst": 47568,
+      "iFirst": 50820,
       "iCount": 384,
       "bbox": {
         "min": [
@@ -41204,9 +45418,9 @@
         }
       ],
       "shapeId": "f4de1d0af8f7",
-      "vFirst": 28346,
+      "vFirst": 30214,
       "vCount": 184,
-      "iFirst": 47952,
+      "iFirst": 51204,
       "iCount": 468,
       "bbox": {
         "min": [
@@ -41287,9 +45501,9 @@
         }
       ],
       "shapeId": "133ab2ff8f2b",
-      "vFirst": 28530,
+      "vFirst": 30398,
       "vCount": 160,
-      "iFirst": 48420,
+      "iFirst": 51672,
       "iCount": 474,
       "bbox": {
         "min": [
@@ -41370,9 +45584,9 @@
         }
       ],
       "shapeId": "1b395fe37b81",
-      "vFirst": 28690,
+      "vFirst": 30558,
       "vCount": 168,
-      "iFirst": 48894,
+      "iFirst": 52146,
       "iCount": 480,
       "bbox": {
         "min": [
@@ -41451,9 +45665,9 @@
         }
       ],
       "shapeId": "37b64bcea25f",
-      "vFirst": 28858,
+      "vFirst": 30726,
       "vCount": 40,
-      "iFirst": 49374,
+      "iFirst": 52626,
       "iCount": 60,
       "bbox": {
         "min": [
@@ -41497,9 +45711,9 @@
       "sourceNames": [],
       "aliasCount": 0,
       "shapeId": "92f6fd0efed9",
-      "vFirst": 28898,
+      "vFirst": 30766,
       "vCount": 80,
-      "iFirst": 49434,
+      "iFirst": 52686,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -41581,9 +45795,9 @@
         }
       ],
       "shapeId": "56735d98b168",
-      "vFirst": 28978,
+      "vFirst": 30846,
       "vCount": 80,
-      "iFirst": 49566,
+      "iFirst": 52818,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -41665,9 +45879,9 @@
         }
       ],
       "shapeId": "49789db497a7",
-      "vFirst": 29058,
+      "vFirst": 30926,
       "vCount": 80,
-      "iFirst": 49698,
+      "iFirst": 52950,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -41749,9 +45963,9 @@
         }
       ],
       "shapeId": "60e97aae9f36",
-      "vFirst": 29138,
+      "vFirst": 31006,
       "vCount": 80,
-      "iFirst": 49830,
+      "iFirst": 53082,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -41833,9 +46047,9 @@
         }
       ],
       "shapeId": "b0fd3907154d",
-      "vFirst": 29218,
+      "vFirst": 31086,
       "vCount": 80,
-      "iFirst": 49962,
+      "iFirst": 53214,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -41914,9 +46128,9 @@
         }
       ],
       "shapeId": "9e38447f8981",
-      "vFirst": 29298,
+      "vFirst": 31166,
       "vCount": 80,
-      "iFirst": 50094,
+      "iFirst": 53346,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -41995,9 +46209,9 @@
         }
       ],
       "shapeId": "56dff9454dc2",
-      "vFirst": 29378,
+      "vFirst": 31246,
       "vCount": 80,
-      "iFirst": 50226,
+      "iFirst": 53478,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -42076,9 +46290,9 @@
         }
       ],
       "shapeId": "0b26ac21f87f",
-      "vFirst": 29458,
+      "vFirst": 31326,
       "vCount": 80,
-      "iFirst": 50358,
+      "iFirst": 53610,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -42157,9 +46371,9 @@
         }
       ],
       "shapeId": "b10d639102f3",
-      "vFirst": 29538,
+      "vFirst": 31406,
       "vCount": 80,
-      "iFirst": 50490,
+      "iFirst": 53742,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -42241,9 +46455,9 @@
         }
       ],
       "shapeId": "e7494b3909c7",
-      "vFirst": 29618,
+      "vFirst": 31486,
       "vCount": 80,
-      "iFirst": 50622,
+      "iFirst": 53874,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -42325,9 +46539,9 @@
         }
       ],
       "shapeId": "2470fc9528d0",
-      "vFirst": 29698,
+      "vFirst": 31566,
       "vCount": 80,
-      "iFirst": 50754,
+      "iFirst": 54006,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -42409,9 +46623,9 @@
         }
       ],
       "shapeId": "a2ebc1a28e38",
-      "vFirst": 29778,
+      "vFirst": 31646,
       "vCount": 80,
-      "iFirst": 50886,
+      "iFirst": 54138,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -42493,9 +46707,9 @@
         }
       ],
       "shapeId": "f215a017246c",
-      "vFirst": 29858,
+      "vFirst": 31726,
       "vCount": 197,
-      "iFirst": 51018,
+      "iFirst": 54270,
       "iCount": 210,
       "bbox": {
         "min": [
@@ -42577,9 +46791,9 @@
         }
       ],
       "shapeId": "e03bc4c9c0ef",
-      "vFirst": 30055,
+      "vFirst": 31923,
       "vCount": 197,
-      "iFirst": 51228,
+      "iFirst": 54480,
       "iCount": 210,
       "bbox": {
         "min": [
@@ -42661,9 +46875,9 @@
         }
       ],
       "shapeId": "9e184f14792a",
-      "vFirst": 30252,
+      "vFirst": 32120,
       "vCount": 197,
-      "iFirst": 51438,
+      "iFirst": 54690,
       "iCount": 210,
       "bbox": {
         "min": [
@@ -42745,9 +46959,9 @@
         }
       ],
       "shapeId": "4c501e4dba82",
-      "vFirst": 30449,
+      "vFirst": 32317,
       "vCount": 197,
-      "iFirst": 51648,
+      "iFirst": 54900,
       "iCount": 210,
       "bbox": {
         "min": [
@@ -42829,9 +47043,9 @@
         }
       ],
       "shapeId": "84812524cdbe",
-      "vFirst": 30646,
+      "vFirst": 32514,
       "vCount": 197,
-      "iFirst": 51858,
+      "iFirst": 55110,
       "iCount": 210,
       "bbox": {
         "min": [
@@ -42913,9 +47127,9 @@
         }
       ],
       "shapeId": "237c7e4f7230",
-      "vFirst": 30843,
+      "vFirst": 32711,
       "vCount": 197,
-      "iFirst": 52068,
+      "iFirst": 55320,
       "iCount": 210,
       "bbox": {
         "min": [
@@ -42996,9 +47210,9 @@
         }
       ],
       "shapeId": "4c6c8b5d58f0",
-      "vFirst": 31040,
+      "vFirst": 32908,
       "vCount": 80,
-      "iFirst": 52278,
+      "iFirst": 55530,
       "iCount": 132,
       "bbox": {
         "min": [
@@ -43077,9 +47291,9 @@
         }
       ],
       "shapeId": "2e34dbbeabfd",
-      "vFirst": 31120,
+      "vFirst": 32988,
       "vCount": 116,
-      "iFirst": 52410,
+      "iFirst": 55662,
       "iCount": 288,
       "bbox": {
         "min": [

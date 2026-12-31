@@ -2,9 +2,14 @@
  * What a mission may not put on an indoor map: a building in a wall, over a drop or in a doorway
  * (issue #7510). The map's own gadget refuses such a building to builders, and does not hear of
  * one that a mission makes.
+ *
+ * And what the editor calls the doors of a map. `readMapRooms.ts` reads them.
  */
 
+import { i18n, type MessageDescriptor } from "@lingui/core";
+import { msg, t } from "@lingui/core/macro";
 import { quarterAt } from "@/mapconv/roomQuarters";
+import type { ScenarioDoor } from "./model";
 
 /** What `mapconfig/coilbox_rooms.lua` in a map says, and whether the map's ground can change. The
  *  top of `lua/indoor-walls/luagaia/gadgets/coilbox_walls.lua` describes that file. */
@@ -30,6 +35,106 @@ export interface MapDoor {
   x2: number;
   z2: number;
   state: string;
+  /** How wide the way through is, in elmos. The length of the line if left out. */
+  clear?: number;
+  /** False for one without leaves, which is an open way for good. */
+  moves?: boolean;
+}
+
+const record = (v: unknown): Record<string, unknown> | null =>
+  typeof v === "object" && v !== null && !Array.isArray(v)
+    ? (v as Record<string, unknown>)
+    : null;
+const isNumber = (v: unknown): v is number =>
+  typeof v === "number" && Number.isFinite(v);
+
+function parseDoor(raw: unknown): MapDoor | null {
+  const door = record(raw);
+  if (!door) return null;
+  const { id, name, x1, z1, x2, z2, state, clear } = door;
+  if (typeof id !== "string" && typeof id !== "number") return null;
+  if (![x1, z1, x2, z2].every(isNumber)) return null;
+  return {
+    id,
+    ...(typeof name === "string" && name.trim() && { name: name.trim() }),
+    ...({ x1, z1, x2, z2 } as Pick<MapDoor, "x1" | "z1" | "x2" | "z2">),
+    state: typeof state === "string" ? state : "open",
+    ...(isNumber(clear) && { clear }),
+    ...(!door.leaf && { moves: false }),
+  };
+}
+
+/** The table of `mapconfig/coilbox_rooms.lua`, or null when it is not one. */
+export function parseMapRooms(
+  value: unknown,
+  deformable: boolean,
+): MapRooms | null {
+  const file = record(value);
+  if (!file || !isNumber(file.across) || !isNumber(file.down)) return null;
+  const { across, down, rows, doors } = file;
+  if (!Array.isArray(rows) || !rows.every((row) => typeof row === "string"))
+    return null;
+  // A Lua table with nothing in it can come as an object.
+  const list = Array.isArray(doors) ? doors : [];
+  return {
+    ...{ deformable, across, down, rows },
+    doors: list.map(parseDoor).filter((door) => door !== null),
+  };
+}
+
+export const doorMiddle = ({ x1, z1, x2, z2 }: MapDoor) => ({
+  x: (x1 + x2) / 2,
+  z: (z1 + z2) / 2,
+});
+
+/**
+ * What to call each door of a map, by its id. An author of a map need not name a door, and its id
+ * is a UUID, so one without a name goes by its place: the doors are counted from north to south,
+ * and from west to east in a row. All count, so naming one changes no other. A name that is there
+ * twice gets a number too.
+ */
+export function doorLabels(doors: readonly MapDoor[]): Map<string, string> {
+  const placed = doors
+    .map((door) => ({ door, at: doorMiddle(door) }))
+    .sort((a, b) => a.at.z - b.at.z || a.at.x - b.at.x);
+  const labels = new Map<string, string>();
+  const taken = new Set<string>();
+  // Those with a name first, or one called "Door 2" could lose it to the second door.
+  const isNamed = ({ door }: (typeof placed)[number]) => !!door.name;
+  for (const one of [...placed].sort((a, b) => +isNamed(b) - +isNamed(a))) {
+    const number = placed.indexOf(one) + 1;
+    const first = one.door.name ?? t`Door ${number}`;
+    let label = first;
+    for (let n = 2; taken.has(label); n++) label = `${first} (${n})`;
+    taken.add(label);
+    labels.set(String(one.door.id), label);
+  }
+  return labels;
+}
+
+const STATES: Record<string, MessageDescriptor> = {
+  open: msg({ message: "Open", context: "a door" }),
+  shut: msg({ message: "Shut", context: "a door" }),
+  barrier: msg({ message: "Barrier", context: "a door" }),
+  broken: msg({ message: "Broken", context: "a door" }),
+};
+
+/** A state by its name on screen. The gadgets of the map take one they do not know for open. */
+export const doorStateLabel = (state: string): string =>
+  i18n._(STATES[state] ?? STATES.open);
+
+/** How a door of a mission starts. */
+export const doorStartLabel = ({ starts }: ScenarioDoor): string =>
+  starts ? doorStateLabel(starts) : t`As on the map`;
+
+/** How wide a door is and where, to tell it from the others. */
+export function doorPlace(door: MapDoor): string {
+  const { x, z } = doorMiddle(door);
+  const [across, down] = [Math.round(x), Math.round(z)];
+  const wide = Math.round(
+    door.clear ?? Math.hypot(door.x2 - door.x1, door.z2 - door.z1),
+  );
+  return t`${wide} wide · x ${across}, z ${down}`;
 }
 
 /** Where a building stands, and its size in squares of 16 elmos before it is turned. */

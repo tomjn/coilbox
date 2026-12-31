@@ -27,6 +27,10 @@ const MARK: f64 = 1_000_000_000.0;
 /// Which terrain types are coilbox's own, beside the `.smf`.
 pub(crate) const RECORD_FILE: &str = "coilbox-protected-ground.json";
 
+/// The name of the type that no unit can enter. The gadget for doors looks for it, and puts it
+/// under a door while its ground is up: a bot of some games walks over the foot of a barrier.
+const BARRIER: &str = "Coilbox barrier";
+
 const GADGET: &str = "LuaRules/Gadgets/coilbox_protected_ground.lua";
 const GADGET_LUA: &str =
     include_str!("../../../lua/protected-ground/luarules/gadgets/coilbox_protected_ground.lua");
@@ -36,13 +40,24 @@ const GADGET_LUA: &str =
 /// a picture as one less, so those would be other types after a decompile.
 const NOT_FREE: [u8; 6] = [0, 91, 137, 182, 203, 255];
 
-/// The type that each one of coilbox's own stands for.
+/// The type that each one of coilbox's own stands for, and the one named [`BARRIER`].
 #[derive(Debug, Default, PartialEq, Deserialize, Serialize)]
 pub(crate) struct Record {
     types: BTreeMap<u8, u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    barrier: Option<u8>,
 }
 
 impl Record {
+    fn is_empty(&self) -> bool {
+        self.types.is_empty() && self.barrier.is_none()
+    }
+
+    /// Whether one of the types is coilbox's own.
+    fn has(&self, index: u8) -> bool {
+        self.types.contains_key(&index) || self.barrier == Some(index)
+    }
+
     /// The one in `dir`, and an empty one where none can be read.
     pub(crate) fn read(dir: &Path) -> Self {
         let bytes = std::fs::read(dir.join(RECORD_FILE)).ok();
@@ -53,7 +68,7 @@ impl Record {
     fn write(&self, dir: &Path) -> Result<(), String> {
         let path = dir.join(RECORD_FILE);
         let root = archive_root(dir);
-        if !self.types.is_empty() {
+        if !self.is_empty() {
             let json = serde_json::to_vec(self).map_err(|e| e.to_string())?;
             return project_files::write(root, &path, json);
         }
@@ -65,7 +80,7 @@ impl Record {
 
     /// Whether coilbox wrote this row of `mapinfo.lua`.
     pub(crate) fn wrote(&self, row: &TerrainTypeForm) -> bool {
-        self.types.contains_key(&row.index) && row.hardness == Some(MARK)
+        self.has(row.index) && row.hardness == Some(MARK)
     }
 
     /// `src`, a `mapinfo.lua` with `rows`, with the rows of this and without the other rows of
@@ -83,14 +98,25 @@ impl Record {
             Edit::Remove { path }
         };
         let old = rows.iter().filter(|row| before.wrote(row));
-        let old = old.filter(|row| !self.types.contains_key(&row.index));
+        let old = old.filter(|row| !self.has(row.index));
         let mut edits: Vec<Edit> = old.map(|row| remove(row.index)).collect();
-        for (&index, &base) in &self.types {
-            let wanted = TerrainTypeForm {
-                index,
-                hardness: Some(MARK),
-                ..find(base).cloned().unwrap_or_default()
-            };
+        let own = self.types.iter().map(|(&index, &base)| TerrainTypeForm {
+            index,
+            hardness: Some(MARK),
+            ..find(base).cloned().unwrap_or_default()
+        });
+        let barrier = self.barrier.map(|index| TerrainTypeForm {
+            index,
+            name: Some(BARRIER.into()),
+            hardness: Some(MARK),
+            receive_tracks: None,
+            tank: Some(0.0),
+            kbot: Some(0.0),
+            hover: Some(0.0),
+            ship: Some(0.0),
+        });
+        for wanted in own.chain(barrier) {
+            let index = wanted.index;
             let has = find(index);
             if has == Some(&wanted) {
                 continue;
@@ -106,7 +132,7 @@ impl Record {
 /// needs. Its text came from a file in `root`, which can be another folder.
 pub(crate) fn named(root: &Path, dir: &Path, src: String) -> Result<String, String> {
     let (before, now) = (Record::read(root), Record::read(dir));
-    if before.types.is_empty() && now.types.is_empty() {
+    if before.is_empty() && now.is_empty() {
         return Ok(src);
     }
     // A file with an error in it gets the hardness at least.
@@ -115,29 +141,37 @@ pub(crate) fn named(root: &Path, dir: &Path, src: String) -> Result<String, Stri
         .map_err(|e| format!("The terrain types of protected ground could not be written: {e}"))
 }
 
-/// The type for each one in `bases`, one that `taken` does not have. One of `before` is used
+/// The type for each one in `bases`, and one for a barrier if the map `has_doors`, `taken` does not have. One of `before` is used
 /// again, so that `mapinfo.lua` stays as it is.
 fn numbers(
     bases: &BTreeSet<u8>,
     mut taken: BTreeSet<u8>,
+    has_doors: bool,
     before: &Record,
 ) -> Result<Record, String> {
     taken.extend(NOT_FREE);
     let mut record = Record::default();
-    for &base in bases {
-        let kept = before.types.iter().find(|(_, &of)| of == base);
-        let kept = kept.map(|(&own, _)| own).filter(|own| !taken.contains(own));
+    let mut take = |kept: Option<u8>| {
+        let kept = kept.filter(|own| !taken.contains(own));
         let own = kept.or_else(|| (0..=255).rev().find(|own| !taken.contains(own)));
         let own = own.ok_or("The map uses so many terrain types that none is left for it.")?;
         taken.insert(own);
-        record.types.insert(own, base);
+        Ok::<_, String>(own)
+    };
+    for &base in bases {
+        let kept = before.types.iter().find(|(_, &of)| of == base);
+        record.types.insert(take(kept.map(|(&own, _)| own))?, base);
+    }
+    if has_doors {
+        record.barrier = Some(take(before.barrier)?);
     }
     Ok(record)
 }
 
 /// Protects the ground of the map that was just compiled as `<dir>/<name>.smf` where
 /// `is_protected` says so, by the column and row of a square of 16 elmos. Where that is nowhere,
-/// what an earlier compile did for it is taken away.
+/// what an earlier compile did for it is taken away. A map that `has_doors` gets the type for a
+/// barrier too.
 ///
 /// Answers what the author should know, which is that a file of theirs is in the way.
 ///
@@ -148,8 +182,9 @@ pub(crate) fn write(
     dir: &Path,
     name: &str,
     is_protected: impl Fn(usize, usize) -> bool,
+    has_doors: bool,
 ) -> Result<Option<String>, String> {
-    let done = mark(dir, name, is_protected, &Record::read(dir));
+    let done = mark(dir, name, is_protected, has_doors, &Record::read(dir));
     if done.is_err() {
         // The type map is as `mapcompile` made it, so no row stands for anything.
         Record::default().write(dir)?;
@@ -175,6 +210,7 @@ fn mark(
     dir: &Path,
     name: &str,
     is_protected: impl Fn(usize, usize) -> bool,
+    has_doors: bool,
     before: &Record,
 ) -> Result<bool, String> {
     let path = dir.join(format!("{name}.smf"));
@@ -182,7 +218,7 @@ fn mark(
     let width = (width as usize).max(1);
     let mut squares: Vec<usize> = (0..types.len()).collect();
     squares.retain(|at| is_protected(at % width, at / width));
-    if squares.is_empty() && before.types.is_empty() {
+    if squares.is_empty() && before.is_empty() {
         return Ok(false);
     }
 
@@ -203,7 +239,7 @@ fn mark(
     let mut bases: BTreeSet<u8> = squares.iter().map(|&at| types[at]).collect();
     bases.retain(|base| !is_hard(base));
     let taken = types.iter().copied().chain(own.iter().map(|row| row.index));
-    let record = numbers(&bases, taken.collect(), before)?;
+    let record = numbers(&bases, taken.collect(), has_doors, before)?;
 
     if let Some(src) = src {
         let after = record.put_in(&src, &rows, before)?;

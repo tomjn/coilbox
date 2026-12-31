@@ -44,6 +44,7 @@ import { useBrandingEntry } from "@/content/branding";
 import {
   useUnitsyncGameHeaders,
   useUnitsyncGameInfo,
+  useUnitsyncMapInfo,
   useUnitsyncMapMeta,
   useUnitsyncMinimap,
   useUnitsyncScan,
@@ -72,6 +73,7 @@ import {
 } from "@/play/config";
 import type { SkirmishDraft } from "@/play/drafts";
 import { mergeGameAi } from "@/play/gameAi";
+import { hasPlacementOption, withMapMetalDefault } from "@/play/mapMetal";
 import { withOption } from "@/play/modOptions";
 import { GameOptionsPanel } from "@/play/pages/components/GameOptionsPanel";
 import { GameSelectCard } from "@/play/pages/components/GameSelectCard";
@@ -205,6 +207,11 @@ export function SetupPanel({
   const minimap = useUnitsyncMinimap(enginePath, dataDir, selectedMap?.name);
   const sides = gameInfo.info?.sides ?? [];
   const modOptions = gameInfo.info?.options ?? [];
+  const mapInfo = useUnitsyncMapInfo(
+    enginePath,
+    dataDir,
+    hasPlacementOption(modOptions) ? selectedMap?.name : undefined,
+  );
   const factionLogos = useFactionLogos({
     game: selectedGame ?? undefined,
     enginePath,
@@ -524,7 +531,7 @@ export function SetupPanel({
             />
             <GameOptionsPanel
               selectedGame={selectedGame}
-              options={modOptions}
+              options={withMapMetalDefault(modOptions, mapInfo.info)}
               optionValues={options}
               onOptionChange={(key, value) =>
                 edit(rows, withOption(options, key, value))

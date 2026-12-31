@@ -101,13 +101,16 @@ function neighboursOf(
       ),
     ]);
   }
-  if (!/^(wall|edge|hull)-/.test(piece.name) || piece.name === "edge-tower")
+  if (
+    !/^(wall|edge|hull|rampart)-/.test(piece.name) ||
+    piece.name === "edge-tower"
+  )
     return [];
   if (piece.category === "Roof") return [];
   const slanted = /^\w+-d-/.test(piece.name);
   const own = slanted ? SLANTED : STRAIGHT;
   // One end of these is at a deck, and is seen.
-  const end = piece.name.match(/^hull-(start|end)-([od])$/);
+  const end = piece.name.match(/^(?:hull|rampart)-(start|end)-([od])$/);
   if (end)
     return BESIDE.map((n) => {
       const step = end[2] === "d" ? SLANTED : STRAIGHT;

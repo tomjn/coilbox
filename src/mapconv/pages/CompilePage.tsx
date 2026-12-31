@@ -175,7 +175,13 @@ import { useCleanGround } from "../groundPictures";
 import { useHeightSource } from "../heightSource";
 import { getImageInfo, invalidateImage } from "../imageCache";
 import { refreshImages, useImageVersion } from "../imageFiles";
-import { featuresOfPieces, withBlocks } from "../indoorFeatures";
+import { featuresOfRooms, withBlocks } from "../indoorFeatures";
+import {
+  groundSpots,
+  indoorSpots,
+  outdoorDoc,
+  spotPieces,
+} from "../indoorSpots";
 import { landformsOf, raiseLandforms } from "../landformEdits";
 import { landformMaterials } from "../landformPaint";
 import { type LayerId, useCompileLayers } from "../layers";
@@ -296,6 +302,7 @@ import {
   resizeStartRows,
 } from "../resizePlaced";
 import { gridOf } from "../roomDraw";
+import { FLOOR, stateAt } from "../roomGrid";
 import {
   hasLaidRooms,
   type PlacedRooms,
@@ -1144,11 +1151,12 @@ export default function CompilePage() {
    *  any: the picked vent mark at each vent with none of its own, and those the
    *  spots and vents carry. */
   function ventStamp() {
-    const picture = mapDoc.doc.ventMark || undefined;
+    const doc = outdoorDoc(mapDoc.doc, textureInfo);
+    const picture = doc.ventMark || undefined;
     const vents = picture
-      ? plainVents(mapDoc.doc.features).map(({ x, z }) => ({ x, z }))
+      ? plainVents(doc.features).map(({ x, z }) => ({ x, z }))
       : [];
-    const marks = placedMarks(mapDoc.doc);
+    const marks = placedMarks(doc);
     if (!docFolder || vents.length + marks.length === 0) return undefined;
     return { folder: docFolder, picture, vents, marks };
   }
@@ -1171,7 +1179,10 @@ export default function CompilePage() {
       ventMark: ventMark && { ...ventMark, ...(paint && { paint }) },
       tileLook,
       tileFeatures: placedNames(),
-      rooms: laidRooms,
+      rooms: laidRooms && {
+        ...laidRooms,
+        ...(spotsInRooms.length > 0 && { spots: groundSpots(spotsInRooms) }),
+      },
     };
   }
 
@@ -2370,9 +2381,29 @@ export default function CompilePage() {
       rooms && laidRooms && textureInfo ? piecesOf(rooms, textureInfo) : null,
     [rooms, laidRooms, textureInfo],
   );
+  // The metal spots and the vents in rooms, and what stands round them.
+  const { metalSpots: ownSpots, features: ownVents } = mapDoc.doc;
+  const spotsInRooms = useMemo(
+    () =>
+      indoorSpots(
+        { rooms, metalSpots: ownSpots, features: ownVents },
+        textureInfo,
+      ),
+    [rooms, ownSpots, ownVents, textureInfo],
+  );
+  const roundSpots = useMemo(
+    () => spotPieces(spotsInRooms, { rooms }, textureInfo),
+    [spotsInRooms, rooms, textureInfo],
+  );
   const pieceFeatures = useMemo(
-    () => (madePieces ? featuresOfPieces(madePieces.pieces) : NO_PIECES),
-    [madePieces],
+    () =>
+      madePieces
+        ? featuresOfRooms({
+            pieces: [...madePieces.pieces, ...roundSpots],
+            doors: madePieces.doors,
+          })
+        : NO_PIECES,
+    [madePieces, roundSpots],
   );
   const roomsInWay = useMemo(
     () =>
@@ -2990,6 +3021,18 @@ export default function CompilePage() {
   );
   const metalShown = layersOn.has("metal") && !metalWhyNot;
   const metalToolOn = tool.id === "metal";
+  const showsRooms =
+    tool.id === "rooms" || metalToolOn || layersOn.has("features");
+  // A spot in a room is on the floor that the view shows there, and not on the ground under it.
+  const spotGround = useMemo(() => {
+    if (!groundAt || !rooms || !laidRooms || !textureInfo || !showsRooms)
+      return groundAt;
+    const grid = gridOf(rooms, textureInfo);
+    return (at: StartPos) =>
+      stateAt(grid, at) === FLOOR
+        ? Math.max(rooms.height, groundAt(at))
+        : groundAt(at);
+  }, [groundAt, rooms, laidRooms, textureInfo, showsRooms]);
   const savedSpots = mapDoc.doc.metalSpots;
   const selected =
     selectedSpot !== null && selectedSpot < savedSpots.length
@@ -3051,7 +3094,7 @@ export default function CompilePage() {
     handle: sceneHandle,
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
-    groundAt,
+    groundAt: spotGround,
     grid: metalShown ? shownGrid : null,
     spots:
       metalShown || metalToolOn || drawnSpots === startSpots
@@ -3090,7 +3133,7 @@ export default function CompilePage() {
     active: metalToolOn && mapDoc.ready,
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
-    groundAt,
+    groundAt: spotGround,
     spots: savedSpots,
     selected,
     amount: Number.isFinite(typedAmount) ? typedAmount : null,
@@ -3598,7 +3641,7 @@ export default function CompilePage() {
     pointFeatures: onPoints,
     hasRooms,
     roomStyle: rooms && styleOf(rooms),
-    drawsRooms: layersOn.has("features") || tool.id === "rooms",
+    drawsRooms: showsRooms,
   });
   // The pieces of rooms go beside the features of the project's own files, where it has placed
   // none itself. A list that coilbox wrote as Lua has both in it already.
@@ -3620,10 +3663,12 @@ export default function CompilePage() {
     ],
   );
   // What goes into the map, where a door has posts that block beside it.
-  const writtenFeatures = useMemo(
-    () => [...withBlocks(besidePieces), ...pieceFeatures],
-    [besidePieces, pieceFeatures],
-  );
+  const writtenFeatures = useMemo(() => {
+    // The socket of a vent in a room is the vent.
+    const inRooms = new Set<unknown>(spotsInRooms.map(({ of }) => of));
+    const others = besidePieces.filter((one) => !inRooms.has(one));
+    return [...withBlocks(others), ...pieceFeatures];
+  }, [besidePieces, pieceFeatures, spotsInRooms]);
   // Compile would write the features of the land before.
   const compileWaits =
     pageWaits ||
@@ -3690,9 +3735,7 @@ export default function CompilePage() {
   });
   // The walls of the rooms, on with the features and always under the Rooms tool, which changes
   // them.
-  const roomsDressed =
-    pieceFeatures.length > 0 &&
-    (tool.id === "rooms" || layersOn.has("features"));
+  const roomsDressed = pieceFeatures.length > 0 && showsRooms;
   const pieceLayer = useSceneLayer(createRoomPiecesLayer, {
     ...{ handle: hasRooms ? sceneHandle : null, groundAt },
     worldWidth: textureInfo?.width ?? 0,
@@ -3715,6 +3758,7 @@ export default function CompilePage() {
     hidePieces: (shapes) => pieceLayer?.hide(shapes),
     pieceModels: features.pieceModels,
     pieceCount: madePieces?.pieces.length ?? 0,
+    starts: placedStarts,
   });
   const pieceView = useMemo<PieceView | null>(() => {
     if (!rooms || !madePieces || !textureInfo) return null;
@@ -3722,9 +3766,9 @@ export default function CompilePage() {
       ...{ pieces: madePieces.pieces, noBays: madePieces.noBays },
       grid: gridOf(rooms, textureInfo),
       shapes: rooms.shapes.map(({ id }) => id),
-      ...{ height: rooms.height, style: styleOf(rooms) },
+      ...{ height: rooms.height, style: styleOf(rooms), spots: roundSpots },
     };
-  }, [rooms, madePieces, textureInfo]);
+  }, [rooms, madePieces, textureInfo, roundSpots]);
   useEffect(() => {
     pieceLayer?.setModels(features.pieceModels);
   }, [pieceLayer, features.pieceModels]);

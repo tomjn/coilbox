@@ -76,7 +76,7 @@ describe("the doors of a scenario", () => {
 
   it("are what a trigger picks from", () => {
     expect(registryOptions(build({ doors: [gate] }), "doorId")).toEqual([
-      { value: "gate", label: "gate", description: "d1" },
+      { value: "gate", label: "gate", description: "Shut" },
     ]);
     expect(registryOptions(build(), "doorId")).toEqual([]);
   });
@@ -152,7 +152,7 @@ describe("what is wrong with the doors of a mission", () => {
     const doors = [gate, { id: "other", door: "d9" }];
     expect(said({ doors })).toEqual([]);
     expect(said({ doors }, rooms)).toEqual([
-      'Door "other", door: no door called "d9" on this map',
+      'Door "other", door: this door is not on the map',
     ]);
     expect(said({ doors }, null)).toHaveLength(2);
     expect(said({}, null)).toEqual([]);
@@ -175,6 +175,17 @@ describe("what is wrong with the doors of a mission", () => {
     expect(said({ doors: broken }, rooms)).toEqual([
       'Door "wreck": this door is broken on the map, so it does not move',
     ]);
+  });
+
+  it("is one with no leaves, which is an open way for good", () => {
+    const gap = {
+      ...rooms,
+      doors: rooms.doors.map((door) => ({ ...door, moves: false })),
+    };
+    expect(said({ doors: [gate] }, gap)).toEqual([
+      'Door "gate": this door has no leaves on the map, so it does not move',
+    ]);
+    expect(said({ doors: [{ id: "gate", door: "d1" }] }, gap)).toEqual([]);
   });
 
   describe("with a building", () => {

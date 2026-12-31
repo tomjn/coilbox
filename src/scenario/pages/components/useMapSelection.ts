@@ -26,6 +26,7 @@ import {
 import { anchorPlacements } from "@/lib/scenarioEditing/placements";
 import { type Placement, placementKey } from "@/placement/placements";
 import type { Scenario } from "../../model";
+import type { NamedMapDoor } from "./doors";
 import { parsePathLineKey } from "./groups";
 import type { MapThings } from "./mapKeyboard";
 import { thingWords } from "./mapKeyboard";
@@ -166,6 +167,7 @@ export function useSelectionCleanup(
   placements: Placement[],
   settled: boolean,
   scenario: Scenario,
+  doors: readonly NamedMapDoor[],
 ): void {
   // biome-ignore lint/correctness/useExhaustiveDependencies: selectionRef is the stable ref useMapSelection returns, taken as a parameter here and read through .current on purpose, the same reason the effect this replaces needed no such dependency when the ref was declared in the same component.
   useEffect(() => {
@@ -175,7 +177,8 @@ export function useSelectionCleanup(
       held,
       [...placements, ...anchorPlacements(scenario)],
       scenario,
+      doors,
     );
     if (kept.length !== held.length) setSelection(kept);
-  }, [placements, settled, scenario, setSelection]);
+  }, [placements, settled, scenario, doors, setSelection]);
 }

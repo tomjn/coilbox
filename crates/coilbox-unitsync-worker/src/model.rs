@@ -1806,6 +1806,12 @@ pub struct MapInfoOutput {
     /// it's computed lazily here, not during the enumeration scan.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub checksum: Option<String>,
+    /// Whether the map has rooms that were drawn in coilbox (issue #7528).
+    pub has_rooms: bool,
+    /// Whether the map has any metal. Read only for a map with rooms, and `None`
+    /// for any other and when the read failed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub has_metal: Option<bool>,
     /// Non-fatal unitsync diagnostics attributed to this map.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub warnings: Vec<String>,
