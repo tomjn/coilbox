@@ -188,6 +188,21 @@ pub fn needs_handlers(root: &Path) -> bool {
     !gadgets(root).is_empty() && HANDLERS.iter().any(|rel| !on_disk(root, rel).is_file())
 }
 
+/// Whether the engine starts LuaGaia for the map even where coilbox places no feature with
+/// it: `main.lua` is the author's, or another gadget needs it. A game's own gadgets in
+/// `LuaGaia/` then run too, and Splinter Faction has one that deletes the vents of the map
+/// file. `draw.lua` does not count, because the synced half runs before the engine misses it.
+pub(crate) fn runs_without_list(root: &Path) -> Result<bool, String> {
+    let Some(main) = read_text(&on_disk(root, HANDLERS[0]))? else {
+        return Ok(false);
+    };
+    let gadgets = gadgets(root);
+    let only_list = matches!(&gadgets[..], [one] if one.file_name().is_some_and(|name| {
+        name.eq_ignore_ascii_case(GADGET_NAME)
+    }));
+    Ok(!is_ours(&main) || !only_list)
+}
+
 /// Write the gadget handler loader on its own, for an author's own gadgets.
 pub fn write_handlers(root: &Path) -> Result<Placement, String> {
     coilbox_portable::refuse_read_only(root)?;
@@ -450,6 +465,27 @@ mod tests {
         assert!(!dir
             .join("LuaGaia/Gadgets/coilbox_feature_placer.lua")
             .exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn luagaia_runs_without_the_list_where_something_else_needs_it() {
+        let dir = project("runs");
+        let runs = || runs_without_list(&dir).unwrap();
+        assert!(!runs());
+        write(&dir, &[]).unwrap();
+        assert!(!runs(), "only the list needs it");
+        put(&dir, "LuaGaia/Gadgets/weather.lua", "-- mine\n");
+        assert!(runs());
+        clear(&dir).unwrap();
+        assert!(runs(), "it stays when the list goes");
+        std::fs::remove_file(dir.join("LuaGaia/main.lua")).unwrap();
+        assert!(!runs(), "nothing starts the gadget");
+
+        std::fs::remove_file(dir.join("LuaGaia/Gadgets/weather.lua")).unwrap();
+        write(&dir, &[]).unwrap();
+        put(&dir, "LuaGaia/main.lua", "-- mine\n");
+        assert!(runs());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

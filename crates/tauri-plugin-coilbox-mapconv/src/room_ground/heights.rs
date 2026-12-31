@@ -37,14 +37,15 @@ fn ridge(distance: f64) -> f64 {
     }
 }
 
-/// Whether a place is in a polygon or on its side.
+/// Whether a place is in a polygon or on its side. Nothing is in one that has no area.
 fn is_inside(corners: &[Place; 4], (x, z): Place) -> bool {
     let turns = (0..4).map(|n| {
         let ((ax, az), (bx, bz)) = (corners[n], corners[(n + 1) % 4]);
         (bx - ax) * (z - az) - (bz - az) * (x - ax)
     });
     let turns: Vec<f64> = turns.collect();
-    turns.iter().all(|&turn| turn >= 0.0) || turns.iter().all(|&turn| turn <= 0.0)
+    turns.iter().any(|&turn| turn != 0.0)
+        && (turns.iter().all(|&turn| turn >= 0.0) || turns.iter().all(|&turn| turn <= 0.0))
 }
 
 impl Rooms {

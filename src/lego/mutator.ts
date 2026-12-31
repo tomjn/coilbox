@@ -21,7 +21,7 @@ import type { PlayTarget } from "@/play/config";
 import { workshopCompile } from "@/workshop/compile";
 import type { ModProject } from "@/workshop/project";
 
-import { exportTextureName, unitAtlas } from "./atlas";
+import { exportTextureName, packFileRef, unitAtlas } from "./atlas";
 import {
   legoExport,
   legoReadTextFile,
@@ -300,11 +300,7 @@ export async function prepareUnit(
   const textures = {
     atlas:
       !imported && !sheet && atlas.installed
-        ? {
-            name: atlas.texture,
-            pack: atlas.installed.folder,
-            writeAs: written,
-          }
+        ? packFileRef(atlas.installed.file, written)
         : null,
     stored: sheet ? sheet.place : (imported?.place ?? []),
   };

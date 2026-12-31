@@ -3,25 +3,30 @@
 import { useMemo } from "react";
 
 import { notify } from "@/notify/notify";
+import { everyModule, knownPartsIn } from "./libraries";
 import type { LegoProject } from "./model";
 import { loadModuleFromFile, saveModuleToFile } from "./moduleFileIo";
-import type { LoadedPack } from "./pack";
+import { loadLibraries } from "./pack";
+import { useLegoCompounds } from "./projects";
 
-export function useModuleFiles(
-  pack: LoadedPack | null,
-  modules: LegoProject[],
-) {
+/** `modules` is the page's module list, built in ones included. */
+export function useModuleFiles(modules: LegoProject[]) {
+  const { compounds } = useLegoCompounds();
   return useMemo(
     () => ({
       saveFile: (module: LegoProject) =>
         void saveModuleToFile(module).then((out) => out && notify(out)),
-      loadFile: () => {
-        const known = new Set((pack?.parts ?? []).map((part) => part.id));
-        void loadModuleFromFile(modules, known).then(
-          (out) => out && notify(out),
-        );
-      },
+      loadFile: () =>
+        void loadLibraries()
+          .catch(() => null)
+          .then((libraries) =>
+            loadModuleFromFile(
+              everyModule(modules, compounds),
+              knownPartsIn(libraries),
+            ),
+          )
+          .then((out) => out && notify(out)),
     }),
-    [pack, modules],
+    [modules, compounds],
   );
 }

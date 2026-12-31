@@ -4,9 +4,8 @@
  * The style records what the unit shows of the four things a style holds:
  *
  * - Colourway: the colourway most of its parts are in. A style holds one, so
- *   the others are not kept. The parts pack's categories are its colourways
- *   (`colourwayLabel`), so a part's category is its colourway and is not
- *   counted twice.
+ *   the others are not kept. A pack's categories can be its colourways
+ *   (`packColourways`), so a part's category is not counted as well.
  * - Shapes: the shapes that make up at least half as many parts as the most
  *   used one (`SHAPE_SHARE`).
  * - Proportions: `slenderness`, height over the square root of width times
@@ -40,7 +39,7 @@ import {
   PROPORTION_TENDENCIES,
 } from "./generatorStyle";
 import type { LegoProject } from "./model";
-import type { LoadedPack } from "./pack";
+import { type LoadedPack, packColourways } from "./pack";
 import { bakedPieces } from "./s3oBuild";
 import { starterModules } from "./starterModules";
 
@@ -48,7 +47,7 @@ import { starterModules } from "./starterModules";
  *  parts. A choice, not a measurement: half. */
 const SHAPE_SHARE = 1 / 2;
 
-export type StyleRefusal = "imported" | "no-parts";
+export type StyleRefusal = "imported" | "library" | "no-parts";
 
 export type StyleFromUnit =
   | { status: "ok"; style: Omit<GeneratorStyle, "id" | "name"> }
@@ -56,9 +55,14 @@ export type StyleFromUnit =
 
 /** The words for a refusal. */
 export function refusalMessage(reason: StyleRefusal): string {
-  return reason === "imported"
-    ? t`This unit was imported from a game model, so it has no parts to make a style from.`
-    : t`This unit has no parts to make a style from.`;
+  switch (reason) {
+    case "imported":
+      return t`This unit was imported from a game model, so it has no parts to make a style from.`;
+    case "library":
+      return t`This unit is built from a parts library that generated units do not use, so no style can be made from it.`;
+    case "no-parts":
+      return t`This unit has no parts to make a style from.`;
+  }
 }
 
 /** Why no style can be made from this unit, or null when one can. */
@@ -67,6 +71,7 @@ export function styleRefusal(
   pack: LoadedPack,
 ): StyleRefusal | null {
   if (project.imported) return "imported";
+  if (pack.library.later) return "library";
   return partsOf(project, pack).length === 0 ? "no-parts" : null;
 }
 
@@ -195,7 +200,9 @@ export function styleFromUnit(
   // out, so a style never names it.
   const colourway = mostUsed(
     colours,
-    pack.manifest.categories.map((c) => c.id).filter((id) => id !== "mixed"),
+    packColourways(pack)
+      .map((c) => c.id)
+      .filter((id) => id !== "mixed"),
   );
   const top = Math.max(...shapes.values());
   const kept = [...shapes]

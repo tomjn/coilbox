@@ -74,6 +74,7 @@ vi.mock("../bindings", () => ({
   mcReadTeams: async () => ({ teams: [] }),
   mcWriteMapinfo: async () => ({}),
   mcWriteSplats: (args: unknown) => m.splats(args),
+  mcGroundTextures: async () => ({ layers: [], closeUp: null, foreign: [] }),
   mcReadMapDoc: async () => ({ text: m.docText }),
   mcWriteMapDoc: async () => {},
   mcReadMetalLayout: async () => ({ spots: m.layout }),

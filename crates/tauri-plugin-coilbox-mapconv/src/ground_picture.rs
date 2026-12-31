@@ -66,6 +66,22 @@ pub(crate) struct Ground<'a> {
 }
 
 impl Ground<'_> {
+    /// A picture that coilbox wrote. Where it is clear everywhere it is all holes.
+    pub fn written(picture: DynamicImage) -> Self {
+        let size = (picture.width(), picture.height());
+        if !picture.color().has_alpha() {
+            return Self::new(picture);
+        }
+        Self {
+            size,
+            map: size,
+            corner: (0, 0),
+            channels: 4,
+            pixels: picture.into_rgba8().into_raw().into(),
+        }
+    }
+
+    /// A picture of the author's.
     pub fn new(picture: DynamicImage) -> Self {
         let size = (picture.width(), picture.height());
         let (channels, pixels) = if picture.color().has_alpha() {

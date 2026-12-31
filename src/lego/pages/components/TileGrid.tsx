@@ -38,6 +38,7 @@ import * as THREE from "three";
 import { useCanvas3D } from "@/lib/useCanvas3D";
 import { cancelViewFrame, requestViewFrame, viewNow } from "@/lib/viewHold";
 import { useReduceMotion } from "../../../general/display";
+import { shapeOnShow } from "../../addShape";
 import { baseAtlas, type LegoAtlas } from "../../atlas";
 import { buildCompoundHolder } from "../../compoundPreview";
 import {
@@ -872,11 +873,7 @@ function layout(state: GridState, slice: GridWindow) {
     const geometry =
       item.kind === "part"
         ? getPartGeometry(pack, item.part.id)
-        : getShapeGeometry({
-            kind: item.shape.kind,
-            size: item.shape.size,
-            ...(item.shape.options ? { options: item.shape.options } : {}),
-          });
+        : getShapeGeometry(shapeOnShow(item.shape, pack));
     if (!geometry) continue;
     const size =
       item.kind === "part" ? partSize(item.part) : Math.max(...item.shape.size);

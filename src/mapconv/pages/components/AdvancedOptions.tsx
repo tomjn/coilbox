@@ -464,7 +464,7 @@ export function HeightRangeOptions({ value, onChange, disabled }: Props) {
           help={
             <FieldHelp
               label={t`Min height and Max height`}
-              option="-minh, -maxh, -noclamp"
+              option="-minh, -maxh, -noclamp, -smooth"
             >
               <p>
                 <strong className="block">{t`Min height`}</strong>
@@ -515,6 +515,12 @@ export function HeightRangeOptions({ value, onChange, disabled }: Props) {
         label={t`Disable height clamping`}
         checked={value.noclamp}
         onChange={(v) => set({ noclamp: v })}
+      />
+      <CheckField
+        label={t`Smooth the heights`}
+        checked={value.smooth}
+        onChange={(v) => set({ smooth: v })}
+        disabled={disabled}
       />
     </div>
   );
@@ -570,11 +576,6 @@ export function CompressionOptions({
           />
         </Field>
       </div>
-      <CheckField
-        label={t`Blur the texture`}
-        checked={value.smooth}
-        onChange={(v) => set({ smooth: v })}
-      />
     </div>
   );
 }

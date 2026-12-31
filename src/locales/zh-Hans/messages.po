@@ -181,6 +181,16 @@ msgstr "\"{folder}\" 扩展了 \"{extended}\"，而已安装的基础包是 \"{b
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
+msgstr "\"{folder}\" 扩展了 \"{extended}\"，而已安装的基础包是 {installed}。"
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" has a pack.json that holds no pack."
+msgstr "\"{folder}\" 的 pack.json 中没有零件包。"
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" has no pack id."
 msgstr "\"{folder}\" 没有包 id。"
 
@@ -196,6 +206,11 @@ msgstr "\"{folder}\" 没有指定基础包，因此无法添加到任何包中�
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" names no texture, so its parts have nothing to draw with."
+msgstr "\"{folder}\" 没有指定纹理，因此其零件无法绘制。"
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" names no texture, so there is no atlas to use. An atlas pack sets \"textures.tex1\" to the name of the PNG it ships."
 msgstr "\"{folder}\" 没有指定纹理，因此没有可用的图集。图集包会把 \"textures.tex1\" 设为它附带的 PNG 的名称。"
 
@@ -203,6 +218,11 @@ msgstr "\"{folder}\" 没有指定纹理，因此没有可用的图集。图集�
 #, fuzzy
 msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base pack is \"{baseId}\"."
 msgstr "\"{folder}\" 为 \"{reskinned}\" 换肤，而已安装的基础包是 \"{baseId}\"。"
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
+msgstr "\"{folder}\" 更换了 \"{reskinned}\" 的外观，而已安装的基础包是 {ids}。"
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -535,6 +555,12 @@ msgstr "（你）"
 msgid "{ \"id\": \"…\" }, or leave empty"
 msgstr "{ \"id\": \"…\" }，或留空"
 
+#. placeholder {0}: dropped.length
+#: src/lego/pack.ts
+#, fuzzy
+msgid "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
+msgstr "{0, plural, other {\"{packId}\" 声明了 # 个色板，其 id 已被另一个库使用，因此形状无法使用：{ids}。}}"
+
 #. placeholder {0}: rest.length
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 #, fuzzy
@@ -765,6 +791,30 @@ msgstr "{0, plural, other {# 个此形状的定义}}"
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr "{0, plural, other {# 个被摧毁的单位在此单位列表中没有金属消耗，不计入。}}"
 
+#. placeholder {0}: grid.lostDoors.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door has no wall to stand in.} other {# doors have no wall to stand in.}}"
+msgstr "{0, plural, other {# 扇门没有可以安装的墙。}}"
+
+#. placeholder {0}: twice.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door is in the same place as another.} other {# doors are in the same place as another.}}"
+msgstr "{0, plural, other {# 扇门与另一扇门位于同一位置。}}"
+
+#. placeholder {0}: short.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door is wider than its wall or hall.} other {# doors are wider than their wall or hall.}}"
+msgstr "{0, plural, other {# 扇门比所在的墙或走廊更宽。}}"
+
+#. placeholder {0}: nowhere.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door leads nowhere. There is a drop, a wall or the end of the map behind it.} other {# doors lead nowhere. There is a drop, a wall or the end of the map behind them.}}"
+msgstr "{0, plural, other {# 扇门不通向任何地方。门后是深坑、墙或地图边缘。}}"
+
 #. placeholder {0}: lost.doors
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
@@ -838,7 +888,7 @@ msgid "{0, plural, one {# feature is outside the map.} other {# features are out
 msgstr "{0, plural, other {# 个地图物体位于地图之外。}}"
 
 #. placeholder {0}: wrong.length
-#: src/mapconv/useWrongGround.ts
+#: src/mapconv/useMapFileProblems.ts
 #, fuzzy
 msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
 msgstr "{0, plural, other {# 个横向放置的地图物体阻挡了错误的地面，因为它们存储在地图文件中。Coilbox 无法用 Lua 放置它们：{why}。}}"
@@ -902,6 +952,12 @@ msgstr "{0, plural, other {已索引 # 场对局}}"
 #, fuzzy
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr "{0, plural, other {# 场对局}}"
+
+#. placeholder {0}: lost.length
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# geothermal vent can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place it with Lua: {why}.} other {# geothermal vents can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, other {# 个地热口在某些游戏（例如 Splinter Faction）中可能会消失。如果地图带有 LuaGaia/main.lua，这些游戏会删除地图文件中的地热口。Coilbox 无法用 Lua 放置它们：{why}。}}"
 
 #. placeholder {0}: scenery.grass.length
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -1249,6 +1305,18 @@ msgstr "{0, plural, other {# 个回放匹配，共 {matchBytes}。}}"
 #, fuzzy
 msgid "{0, plural, one {# replay} other {# replays}}"
 msgstr "{0, plural, other {# 个回放}}"
+
+#. placeholder {0}: closed.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# room has no way in. Join it with a hall or a door.} other {# rooms have no way in. Join them with halls or doors.}}"
+msgstr "{0, plural, other {# 个房间没有入口。请用走廊或门将其连接。}}"
+
+#. placeholder {0}: outside.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# room or hall is partly outside the map.} other {# rooms or halls are partly outside the map.}}"
+msgstr "{0, plural, other {# 个房间或走廊部分位于地图之外。}}"
 
 #. placeholder {0}: lost.rooms
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -1739,6 +1807,12 @@ msgstr "{0, plural, other {替换这 # 个图块集？使用它们的地图会�
 msgid "{0, plural, one {Replays: {matches} of this map. # has something on this layer, {events}{inWindow}.} other {Replays: {matches} of this map. # have something on this layer, {events}{inWindow}.}}"
 msgstr "{0, plural, other {回放：此地图的 {matches}。其中 # 个在此图层上有内容，{events}{inWindow}。}}"
 
+#. placeholder {0}: thin.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {Rooms touch at # corner, with no wall between them there. Units see through it.} other {Rooms touch at # corners, with no wall between them there. Units see through them.}}"
+msgstr "{0, plural, other {房间在 # 个角处相接，之间没有墙。单位可以从那里看穿。}}"
+
 #. placeholder {0}: players.length
 #: src/content/pages/components/PlayerPicker.tsx
 #, fuzzy
@@ -1775,6 +1849,12 @@ msgstr "{0, plural, other {你库中此地图的全部 # 场对局都在此图�
 #, fuzzy
 msgid "{0, plural, one {the first # minute} other {the first # minutes}}"
 msgstr "{0, plural, other {前 # 分钟}}"
+
+#. placeholder {0}: high.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {The ground is higher than the floor at # deck edge.} other {The ground is higher than the floor at # deck edges.}}"
+msgstr "{0, plural, other {有 # 处平台边缘的地面高于地板。}}"
 
 #. placeholder {0}: window.minutes
 #: src/content/mapAggregate.ts
@@ -1829,6 +1909,12 @@ msgstr "{0, plural, other {{game} 本小时的额度已用完，仍有 # 个单�
 #, fuzzy
 msgid "{0, plural, one {This pack needs # tweakdefs slot, but this game only declares {available}.} other {This pack needs # tweakdefs slots, but this game only declares {available}.}}"
 msgstr "{0, plural, other {此包需要 # 个 tweakdefs 槽位，但此游戏只声明了 {available} 个。}}"
+
+#. placeholder {0}: loose.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {Units can get past # door. There is open floor or another door right beside it.} other {Units can get past # doors. There is open floor or another door right beside each.}}"
+msgstr "{0, plural, other {单位可以绕过 # 扇门。紧挨着的是空地板或另一扇门。}}"
 
 #. placeholder {0}: errors.length
 #: src/content/pages/components/states.tsx
@@ -3275,6 +3361,11 @@ msgstr "{done} / {total}：{member}"
 #, fuzzy
 msgid "{downloaded} of {total}"
 msgstr "{downloaded} / {total}"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "{draftCorners, plural, one {# corner} other {# corners}}"
+msgstr "{draftCorners, plural, other {# 个角}}"
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -6343,6 +6434,11 @@ msgstr "{name}，{whose}"
 msgid "{name}, corner {0}"
 msgstr "{name}，角 {0}"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "{name}, corner {number}"
+msgstr "{name}，角 {number}"
+
 #. placeholder {0}: kind.from
 #: src/mapconv/pages/components/PointFields.tsx
 msgid "{name}, from {0}"
@@ -7413,6 +7509,16 @@ msgstr "{role} 绕 {letter} 轴旋转，而此部件在该轴上的静止旋转�
 #, fuzzy
 msgid "{roleId, select, buildarm_nano {nano emit point} aim {aim point} flare {muzzle flare} turret {turret} barrel {barrel} buildarm_base {build arm base} buildarm_arm {build arm} wheel {wheel} other {{label}}}"
 msgstr "{roleId, select, buildarm_nano {纳米喷射点} aim {瞄准点} flare {枪口闪光} turret {炮塔} barrel {炮管} buildarm_base {建造臂底座} buildarm_arm {建造臂} wheel {车轮} other {{label}}}"
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{room} is from a newer coilbox, and this one leaves it out."
+msgstr "{room} 来自更新的 coilbox，此版本会将其略去。"
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{room} is too narrow for the {unit} of {side}, which is {width} elmos wide."
+msgstr "{room} 对 {side} 的 {unit} 来说太窄，该单位宽 {width} elmo。"
 
 #: src/runlite/unitLimit.ts
 #, fuzzy
@@ -10398,6 +10504,16 @@ msgstr "与此页面的地图大小不同"
 msgid "a different size from this page's map, so it is left out"
 msgstr "与此页面的地图大小不同，因此已排除"
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "A door has a state of a newer coilbox. This one makes it an open door."
+msgstr "有一扇门的状态来自更新的 coilbox。此版本会将其视为打开的门。"
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "A door of {room} is too narrow for the {unit} of {side}, which is {width} elmos wide."
+msgstr "{room} 的一扇门对 {side} 的 {unit} 来说太窄，该单位宽 {width} elmo。"
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "A dot is where a player's start was set before the game. The engine can move a start into its start box, so the commander may have appeared a short way off."
@@ -10620,6 +10736,11 @@ msgstr "给固定翼移动代码的提示，说明此飞机需要多大的盘旋
 #, fuzzy
 msgid "A hip on two legs, walking."
 msgstr "用两条腿行走的髋部。"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "A hole in a floor, or the open space round a deck."
+msgstr "地板上的洞，或平台周围的空旷空间。"
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -15611,6 +15732,12 @@ msgstr "炮管长度"
 msgid "Barrel lift"
 msgstr "炮管抬起"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Barrier"
+msgstr "屏障"
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "Bars"
@@ -16283,11 +16410,6 @@ msgstr "此场景中的蓝图"
 msgid "Blueprints of buildings you can put down anywhere. A blueprint has no map and no team, so the same one works in a mission, in a skirmish, and in somebody else's game."
 msgstr "可以放在任何地方的建筑蓝图。蓝图没有地图和队伍，因此同一个蓝图可以用在任务、遭遇战和别人的游戏中。"
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "Blur the texture"
-msgstr "模糊纹理"
-
 #: src/conquest/mapEditor/LocationPanel.tsx
 #, fuzzy
 msgid "Blurb"
@@ -16655,7 +16777,7 @@ msgstr "最亮"
 msgid "Brightest spot: {legend}."
 msgstr "最亮处：{legend}。"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Bring the model back"
 msgstr "恢复模型"
@@ -16674,6 +16796,12 @@ msgstr "广播"
 #, fuzzy
 msgid "Broadcast (dialog)"
 msgstr "广播（对话框）"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Broken"
+msgstr "损坏"
 
 #: src/lego/pages/components/PieceTree.tsx
 #, fuzzy
@@ -17876,6 +18004,7 @@ msgstr "类别，以逗号分隔"
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 #, fuzzy
 msgid "Category"
@@ -19041,6 +19170,7 @@ msgstr "清除塑形"
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "Clear selection"
@@ -21465,6 +21595,7 @@ msgstr "将此单位自己的{placeCount, plural, other {纹理}}复制到 <0>un
 #: src/direct/ReachablePorts.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/lego/pages/components/ScriptTab.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/scenario/pages/components/MissionLuaView.tsx
 #: src/uberstress/pages/components/SeedSqlForm.tsx
 #: src/workshop/pages/components/DecodedSlotCard.tsx
@@ -21662,6 +21793,12 @@ msgstr "Core 残骸"
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
+msgid "Corners"
+msgstr "角"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "how far they are cut"
 msgid "Corners"
 msgstr "角"
 
@@ -22844,6 +22981,12 @@ msgstr "自定义地图"
 msgid "Custom parameters"
 msgstr "自定义参数"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "corners"
+msgid "Cut {cut}"
+msgstr "切角 {cut}"
+
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
@@ -23106,11 +23249,23 @@ msgstr "损失、造成的伤害、已完成的建筑和两个初始单位图层
 msgid "Debrief"
 msgstr "战后报告"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a floor"
+msgid "Deck"
+msgstr "平台"
+
 #: src/mapconv/pages/components/BrushShapeFields.tsx
 #, fuzzy
 msgctxt "shape of a brush"
 msgid "Deck"
 msgstr "平台"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgctxt "a floor"
+msgid "Deck {number}"
+msgstr "平台 {number}"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -24473,6 +24628,17 @@ msgstr "已完成。"
 msgid "Door"
 msgstr "门"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Door"
+msgstr "门"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Door in {name}"
+msgstr "{name} 中的门"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Doors"
@@ -24954,6 +25120,11 @@ msgstr "拖动可添加地图物体。按住 Shift 拖动可移除它们。"
 msgid "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
 msgstr "拖动可绘制矩形，或按“添加区域”并点击每个角。拖动角可移动它。"
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Drag to draw a room, or click each of its corners. Draw a hall from one room to another, and click a wall or a hall to put a door there."
+msgstr "拖动以绘制房间，或逐个点击它的角。从一个房间到另一个房间绘制走廊，点击墙或走廊即可在那里放置门。"
+
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 #, fuzzy
 msgid "Drag to move {label}, or use the arrow keys. Home sends it to the top and End to the bottom."
@@ -25139,6 +25310,17 @@ msgstr "沿路径向前行进，转弯时减速，并在终点停下。仅限地
 #, fuzzy
 msgid "Driving along a path"
 msgstr "沿路径行进"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "in a floor"
+msgid "Drop"
+msgstr "深坑"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Drop {number}"
+msgstr "深坑 {number}"
 
 #: src/animation/pages/CobPage.tsx
 #, fuzzy
@@ -25725,6 +25907,7 @@ msgstr "椭球体"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/StartTable.tsx
@@ -27484,7 +27667,7 @@ msgstr "填满地图"
 msgid "Fill the window"
 msgstr "填满窗口"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Fill the window with this panel"
 msgstr "用此面板填满窗口"
@@ -27569,6 +27752,7 @@ msgstr "筛选版本"
 msgid "Filter versions…"
 msgstr "筛选版本…"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #, fuzzy
 msgid "Filters"
@@ -27580,6 +27764,7 @@ msgid "Filters and sorting"
 msgstr "筛选与排序"
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Filters: {filters}"
 msgstr "筛选条件：{filters}"
@@ -27660,6 +27845,11 @@ msgstr "正在查找合适的图块…"
 #, fuzzy
 msgid "Finds the map files on this computer that the hub does not have yet, so you can choose which to upload. Reading each one takes a while on a large library."
 msgstr "查找此电脑上中心还没有的地图文件，以便你选择要上传哪些。如果地图库很大，逐个读取需要一段时间。"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Finish (Enter)"
+msgstr "完成 (Enter)"
 
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
@@ -28113,6 +28303,26 @@ msgstr "漂浮"
 #, fuzzy
 msgid "Floats on water"
 msgstr "浮于水面"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor height"
+msgstr "地板高度"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor or wall"
+msgstr "地板或墙"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor with walls round it. Over another room it joins the two."
+msgstr "四周有墙的地板。覆盖在另一个房间上时会将两者相连。"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor without walls."
+msgstr "没有墙的地板。"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -30053,6 +30263,17 @@ msgstr "二分之一"
 msgid "Half turn"
 msgstr "半圈"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Hall"
+msgstr "走廊"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Hall {number}"
+msgstr "走廊 {number}"
+
 #: src/scenario/pages/components/SetupPanel.tsx
 #, fuzzy
 msgid "Hand them over"
@@ -30519,12 +30740,12 @@ msgstr "隐藏地面网格"
 msgid "Hide the map's trees and rocks"
 msgstr "隐藏地图的树木和岩石"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the parts"
 msgstr "隐藏零件"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the script"
 msgstr "隐藏脚本"
@@ -30544,7 +30765,7 @@ msgstr "隐藏侧面板"
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr "隐藏侧边栏，改为从菜单按钮打开。"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the timeline"
 msgstr "隐藏时间轴"
@@ -32545,7 +32766,7 @@ msgstr "无效的文件引用：{reference}"
 msgid "Invalid regex: {regexError}"
 msgstr "无效的正则表达式：{regexError}"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Inventory"
 msgstr "物品栏"
@@ -32808,6 +33029,11 @@ msgstr "它位于“模型”页面“生成”下的风格列表中。"
 #, fuzzy
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "房间已锁定，所以你没有被移入。解锁后你就会加入。"
+
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
+msgstr "它由 {theirs} 的零件组成，而此单位由 {ours} 构建。一个单位只能使用一个库中的零件。"
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -33812,6 +34038,17 @@ msgctxt "ground on a map"
 msgid "Land"
 msgstr "土地"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "round rooms"
+msgid "Land"
+msgstr "陆地"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Land {number}"
+msgstr "陆地 {number}"
+
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
 msgid "Land built"
@@ -34578,6 +34815,8 @@ msgstr "平整墙"
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/NewUnitPopover.tsx
+#: src/lego/pages/PartsPage.tsx
 #, fuzzy
 msgid "Library"
 msgstr "库"
@@ -37616,12 +37855,14 @@ msgstr "上移 {missionTitle}"
 
 #: src/mapconv/pages/components/LandformList.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "Move {name} down"
 msgstr "下移 {name}"
 
 #: src/mapconv/pages/components/LandformList.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "Move {name} up"
 msgstr "上移 {name}"
@@ -38094,6 +38335,7 @@ msgstr "mysql 程序"
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OverlayFields.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
@@ -43358,6 +43600,12 @@ msgstr "操作码"
 msgid "Open"
 msgstr "打开"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Open"
+msgstr "打开"
+
 #: src/multiplayer/battles/BattleList.tsx
 #, fuzzy
 msgctxt "battles to join"
@@ -44600,6 +44848,11 @@ msgstr "父部件"
 msgid "Parse error"
 msgstr "解析错误"
 
+#: src/lego/inventoryCategory.ts
+#, fuzzy
+msgid "Part categories"
+msgstr "零件类别"
+
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
 msgid "Part id"
@@ -44667,6 +44920,7 @@ msgstr "零件 blob 的开头不是预期的魔数"
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr "零件 blob 的版本为 {version}，此版本支持 {supported}"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 #, fuzzy
 msgid "Parts pack"
@@ -47175,6 +47429,11 @@ msgstr "抬高或降低"
 msgid "Raise or lower this tile to meet the tiles beside it."
 msgstr "抬高或降低此图块，使其与旁边的图块衔接。"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Raise the floors to {RAISED_FLOORS}"
+msgstr "将地板抬高到 {RAISED_FLOORS}"
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Raised area"
@@ -49665,6 +49924,11 @@ msgstr "重新随机"
 msgid "Reroll compound part"
 msgstr "重新随机组合零件"
 
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "Reroll does not work on a unit built from {ours}."
+msgstr "由 {ours} 构建的单位无法重新随机。"
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Reroll part"
@@ -50452,6 +50716,17 @@ msgstr "飞行速度每帧每 elmo 对应的横滚速度"
 msgid "Rolling resistance"
 msgstr "滚动阻力"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Room"
+msgstr "房间"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Room {number}"
+msgstr "房间 {number}"
+
 #: src/direct/room.ts
 #, fuzzy
 msgid "Room at {host}"
@@ -50487,10 +50762,25 @@ msgstr "建造空间"
 msgid "Room to build is the share of the ground within {elmos} elmos of the start where the building fits. A circle of that size has room for one of each of the game's buildings."
 msgstr "建造空间是指距出生点 {elmos} elmo 以内能放下该建筑的地面所占的比例。这样大小的圆可以容纳游戏中的每种建筑各一座。"
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Rooms"
+msgstr "房间"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Rooms get no copies in this symmetry."
+msgstr "在此对称方式下房间没有副本。"
+
 #: src/direct/LanRooms.tsx
 #, fuzzy
 msgid "Rooms on this network will not be listed, but you can still join one by address."
 msgstr "此网络上的房间不会被列出，但你仍可以按地址加入。"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Rooms, the top one first"
+msgstr "房间，最上层的在最前"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -51675,7 +51965,7 @@ msgid "script"
 msgstr "脚本"
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Script"
 msgstr "脚本"
@@ -52209,6 +52499,7 @@ msgstr "地震特征"
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
 msgid "Select"
@@ -53947,7 +54238,7 @@ msgstr "显示地图的树木和岩石"
 msgid "Show the nanoframe"
 msgstr "显示纳米框架"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the parts"
 msgstr "显示零件"
@@ -53957,7 +54248,7 @@ msgstr "显示零件"
 msgid "Show the player's name"
 msgstr "显示玩家名称"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the script"
 msgstr "显示脚本"
@@ -53976,7 +54267,7 @@ msgstr "显示侧面板"
 msgid "Show the texture"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the timeline"
 msgstr "显示时间轴"
@@ -54127,6 +54418,12 @@ msgstr "缩小方式"
 #, fuzzy
 msgid "Shrubs"
 msgstr "灌木"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Shut"
+msgstr "关闭"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -54853,6 +55150,11 @@ msgctxt "the ground"
 msgid "Smooth"
 msgstr "平滑"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
+msgid "Smooth the heights"
+msgstr "平滑高度"
+
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
@@ -54924,6 +55226,17 @@ msgstr "太阳能收集器（建筑）"
 #, fuzzy
 msgid "Solid"
 msgstr "实体"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "of a building"
+msgid "Solid"
+msgstr "实心"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Solid {number}"
+msgstr "实心 {number}"
 
 #: src/lego/pages/components/DrawModeMenu.tsx
 #, fuzzy
@@ -55492,6 +55805,12 @@ msgstr "AircraftBomb、Cannon、EMG 和 Flame 武器的精灵纹理，LaserCanno
 #, fuzzy
 msgid "Sprite-only. Lower is more transparent; 0 makes the projectile invisible."
 msgstr "仅限精灵。越低越透明，0 会让弹体不可见。"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "corners"
+msgid "Square"
+msgstr "直角"
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -56159,6 +56478,12 @@ msgstr "启动画面"
 msgid "State"
 msgstr "状态"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "of a door"
+msgid "State"
+msgstr "状态"
+
 #: src/conquest/model.ts
 #, fuzzy
 msgid "state.json has no conquests object"
@@ -56354,6 +56679,11 @@ msgstr "停止添加"
 #, fuzzy
 msgid "Stop and return to the built pose"
 msgstr "停止并回到建造姿势"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Stop drawing"
+msgstr "停止绘制"
 
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
@@ -57790,6 +58120,11 @@ msgstr "这是 coilbox 文件，但不是场景。"
 msgid "the \"{kind}\" zone"
 msgstr "\"{kind}\" 区域"
 
+#: src/lego/pack.ts
+#, fuzzy
+msgid "The {name} library could not be loaded: {reason}"
+msgstr "无法加载 {name} 库：{reason}"
+
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
 msgid "The {resourceName} cost of each line's finished, living units every {periodSec} seconds, stacked by what each unit is for. A unit counts from the moment it is finished until it is destroyed, and moves with it when it is given away or captured. A unit still being built counts nothing. Costs and kinds come from the unit definitions of the run that analysed the replay, and every panel has the same scale. Metal and energy are never added together."
@@ -59115,6 +59450,11 @@ msgstr "来自 {set} 的图块 {tile} 的地面细节已损坏。请将其删除
 msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
 msgstr "地面已用 {MOST_PAINTED} 种材质涂绘，这是上限。"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "The ground of the map again."
+msgstr "恢复为地图的地面。"
+
 #: src/mapconv/groundSize.ts
 #, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -59759,6 +60099,11 @@ msgstr "纯白对应的世界高度（以 elmo 计），即地图的最高点。
 #, fuzzy
 msgid "The incursion at {nodeName} is repelled."
 msgstr "{nodeName} 的入侵已被击退。"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "The inside of walls. Over a room it cuts a piece out."
+msgstr "墙体内部。覆盖在房间上时会切掉一块。"
 
 #: src/content/pages/components/UnitListNotes.tsx
 #, fuzzy
@@ -62383,6 +62728,11 @@ msgstr "它们不是缓存。使用某个列表的最后一个回放被删除时
 msgid "They can join this room and chat. They cannot start the game, because the room gives everybody in it {announced}, which nothing outside your network can dial."
 msgstr "他们可以加入此房间并聊天，但无法开始游戏，因为房间给所有人提供的是 {announced}，你的网络之外无法连接到它。"
 
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "they come from a features file of your own"
+msgstr "它们来自你自己的物体文件"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Thigh swing"
@@ -64291,6 +64641,11 @@ msgstr "此单位没有武器。"
 msgid "This unit has none of the pieces it moves."
 msgstr "此单位没有它要移动的任何部件。"
 
+#: src/lego/styleFromUnit.ts
+#, fuzzy
+msgid "This unit is built from a parts library that generated units do not use, so no style can be made from it."
+msgstr "此单位由生成单位不使用的零件库构建，因此无法用它创建样式。"
+
 #: src/lego/gameUnits.ts
 #: src/lego/unitGame.ts
 #, fuzzy
@@ -64317,7 +64672,7 @@ msgstr "此单位会移动但没有指定移动类型，所以引擎会在加载
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr "此单位已不再有生成它时所用的骨架，因此无法重新随机。"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr "此单位运行自己的脚本，因此没有可显示的动作。它的动作在“脚本”标签页中。"
@@ -64684,7 +65039,7 @@ msgid "Time: unknown"
 msgstr "时间：未知"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Timeline"
 msgstr "时间轴"
@@ -66515,6 +66870,11 @@ msgstr "未知"
 msgid "Unknown"
 msgstr "未知"
 
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Unknown {number}"
+msgstr "未知 {number}"
+
 #: src/deeplink/parse.ts
 #, fuzzy
 msgid "Unknown action \"{shownAction}\"."
@@ -67914,6 +68274,17 @@ msgstr "墙"
 msgid "Wall must be above 0 and below the radius."
 msgstr "壁厚必须大于 0 且小于半径。"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Wall thickness"
+msgstr "墙厚"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a floor"
+msgid "Walled"
+msgstr "有墙"
+
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
@@ -68555,6 +68926,11 @@ msgstr "任务运行时读取的内容，由此文档编译而成。游玩任务
 #, fuzzy
 msgid "What the path does to the ground"
 msgstr "路径对地面的作用"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "What the pointer does"
+msgstr "指针的作用"
 
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #, fuzzy
@@ -69238,6 +69614,7 @@ msgstr "宽度"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Width"
@@ -70010,6 +70387,11 @@ msgstr "已写入 {dest}：{done}。"
 msgid "Wrote nothing into {dest}."
 msgstr "没有向 {dest} 写入任何内容。"
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Wrote some of the features as Lua"
+msgstr "已将部分地图物体写入为 Lua"
+
 #: src/play/applyTweakMutatorRoute.ts
 #, fuzzy
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
@@ -70019,11 +70401,6 @@ msgstr "已将归档写入 {archiveDir}，但重新扫描没有找到它。"
 #, fuzzy
 msgid "Wrote the features as Lua"
 msgstr "已将地图物体写入为 Lua"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Wrote the features that are turned sideways as Lua"
-msgstr "已将横向放置的地图物体写入为 Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

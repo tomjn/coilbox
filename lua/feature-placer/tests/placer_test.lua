@@ -13,7 +13,7 @@ end
 
 --- Loads the gadget as the handler would, and answers what it did.
 local function load(options)
-	local seen = { created = {}, echoed = {}, included = {} }
+	local seen = { created = {}, params = {}, echoed = {}, included = {} }
 	local env = {
 		tostring = tostring,
 		ipairs = ipairs,
@@ -23,7 +23,12 @@ local function load(options)
 				return options.synced ~= false
 			end,
 		},
-		FeatureDefNames = { rock = {}, geovent = {} },
+		FeatureDefNames = {
+			rock = {},
+			geovent = { geoThermal = true },
+			steam = { geoThermal = true },
+			geoventless = { geoThermal = false },
+		},
 		VFS = {
 			Include = function(path)
 				seen.included[#seen.included + 1] = path
@@ -38,7 +43,14 @@ local function load(options)
 				return x + z
 			end,
 			CreateFeature = function(...)
+				if options.full then
+					return nil
+				end
 				seen.created[#seen.created + 1] = { ... }
+				return #seen.created
+			end,
+			SetFeatureRulesParam = function(id, name, value, access)
+				seen.params[id] = { name, value, access.public }
 			end,
 			Echo = function(text)
 				seen.echoed[#seen.echoed + 1] = text
@@ -74,6 +86,29 @@ check("second name", seen.created[2][1], "geovent")
 check("second heading", seen.created[2][5], -8192)
 check("an unknown name is reported once", #seen.echoed, 1)
 check("and named", seen.echoed[1]:match("nosuch"), "nosuch")
+
+local vents = load({
+	rows = {
+		{ name = "Steam", x = 1, z = 1, rot = 0 },
+		{ name = "GeoVent2", x = 2, z = 2, rot = 0 },
+		{ name = "geoventless", x = 3, z = 3, rot = 0 },
+		{ name = "rock", x = 4, z = 4, rot = 0 },
+	},
+})
+vents.gadget:GameStart()
+check("all four are placed", #vents.created, 4)
+check("a vent of the author's own is marked", vents.params[1] and vents.params[1][1], "customGeovent")
+check("with the number that the game asks for", vents.params[1] and vents.params[1][2], 1)
+check("for every player to read", vents.params[1] and vents.params[1][3], true)
+check("a vent only the map file defines is a plain one", vents.created[2][1], "geovent")
+check("and marked", vents.params[2] ~= nil, true)
+check("one that is no vent keeps its name", vents.created[3][1], "geoventless")
+check("and has no mark", vents.params[3], nil)
+check("nor has a rock", vents.params[4], nil)
+
+local full = load({ rows = { { name = "geovent", x = 1, z = 1 } }, full = true })
+full.gadget:GameStart()
+check("a vent the engine has no room for is passed over", next(full.params), nil)
 
 local loaded = load({ rows = { { name = "rock", x = 1, z = 1 } }, frame = 900 })
 loaded.gadget:GameStart()

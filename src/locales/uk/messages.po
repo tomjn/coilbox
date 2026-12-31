@@ -181,6 +181,16 @@ msgstr "\"{folder}\" розширює \"{extended}\", а встановлени�
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
+msgstr "\"{folder}\" розширює \"{extended}\", а встановлені базові пакети: {installed}."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" has a pack.json that holds no pack."
+msgstr "\"{folder}\" має pack.json, у якому немає пакета."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" has no pack id."
 msgstr "\"{folder}\" не має id пакета."
 
@@ -196,6 +206,11 @@ msgstr "\"{folder}\" не називає базового пакета, тому
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" names no texture, so its parts have nothing to draw with."
+msgstr "\"{folder}\" не вказує текстуру, тож його деталі неможливо намалювати."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" names no texture, so there is no atlas to use. An atlas pack sets \"textures.tex1\" to the name of the PNG it ships."
 msgstr "\"{folder}\" не називає текстури, тому немає атласу, який можна використати. Пакет атласу задає в \"textures.tex1\" назву PNG, який він постачає."
 
@@ -203,6 +218,11 @@ msgstr "\"{folder}\" не називає текстури, тому немає �
 #, fuzzy
 msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base pack is \"{baseId}\"."
 msgstr "\"{folder}\" змінює вигляд \"{reskinned}\", а встановлений базовий пакет – \"{baseId}\"."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
+msgstr "\"{folder}\" змінює вигляд \"{reskinned}\", а встановлені базові пакети: {ids}."
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -535,6 +555,12 @@ msgstr "(ви)"
 msgid "{ \"id\": \"…\" }, or leave empty"
 msgstr "{ \"id\": \"…\" } або залиште порожнім"
 
+#. placeholder {0}: dropped.length
+#: src/lego/pack.ts
+#, fuzzy
+msgid "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
+msgstr "{0, plural, one {\"{packId}\" вказує # зразок з id, який уже використовує інша бібліотека, тож форми не можуть його взяти: {ids}.} few {\"{packId}\" вказує # зразки з id, які вже використовує інша бібліотека, тож форми не можуть їх узяти: {ids}.} many {\"{packId}\" вказує # зразків з id, які вже використовує інша бібліотека, тож форми не можуть їх узяти: {ids}.} other {\"{packId}\" вказує # зразка з id, які вже використовує інша бібліотека, тож форми не можуть їх узяти: {ids}.}}"
+
 #. placeholder {0}: rest.length
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 #, fuzzy
@@ -765,6 +791,30 @@ msgstr "{0, plural, one {# визначення такої форми} few {# в
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr "{0, plural, one {# знищений юніт не має вартості в металі в цьому списку юнітів і не рахується.} few {# знищені юніти не мають вартості в металі в цьому списку юнітів і не рахуються.} many {# знищених юнітів не мають вартості в металі в цьому списку юнітів і не рахуються.} other {# знищеного юніта не має вартості в металі в цьому списку юнітів і не рахується.}}"
 
+#. placeholder {0}: grid.lostDoors.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door has no wall to stand in.} other {# doors have no wall to stand in.}}"
+msgstr "{0, plural, one {# двері не мають стіни, у якій стояти.} few {# дверей не мають стіни, у якій стояти.} many {# дверей не мають стіни, у якій стояти.} other {# дверей не мають стіни, у якій стояти.}}"
+
+#. placeholder {0}: twice.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door is in the same place as another.} other {# doors are in the same place as another.}}"
+msgstr "{0, plural, one {# двері стоять там само, де й інші.} few {# дверей стоять там само, де й інші.} many {# дверей стоять там само, де й інші.} other {# дверей стоять там само, де й інші.}}"
+
+#. placeholder {0}: short.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door is wider than its wall or hall.} other {# doors are wider than their wall or hall.}}"
+msgstr "{0, plural, one {# двері ширші за свою стіну або коридор.} few {# дверей ширші за свою стіну або коридор.} many {# дверей ширші за свою стіну або коридор.} other {# дверей ширші за свою стіну або коридор.}}"
+
+#. placeholder {0}: nowhere.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door leads nowhere. There is a drop, a wall or the end of the map behind it.} other {# doors lead nowhere. There is a drop, a wall or the end of the map behind them.}}"
+msgstr "{0, plural, one {# двері нікуди не ведуть. За ними урвище, стіна або край мапи.} few {# дверей нікуди не ведуть. За ними урвище, стіна або край мапи.} many {# дверей нікуди не ведуть. За ними урвище, стіна або край мапи.} other {# дверей нікуди не ведуть. За ними урвище, стіна або край мапи.}}"
+
 #. placeholder {0}: lost.doors
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
@@ -838,7 +888,7 @@ msgid "{0, plural, one {# feature is outside the map.} other {# features are out
 msgstr "{0, plural, one {# об’єкт лежить поза мапою.} few {# об’єкти лежать поза мапою.} many {# об’єктів лежать поза мапою.} other {# об’єкта лежить поза мапою.}}"
 
 #. placeholder {0}: wrong.length
-#: src/mapconv/useWrongGround.ts
+#: src/mapconv/useMapFileProblems.ts
 #, fuzzy
 msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
 msgstr "{0, plural, one {# об’єкт, повернутий боком, блокує не ту ділянку, бо він у файлі мапи. Coilbox не може розмістити його через Lua: {why}.} few {# об’єкти, повернуті боком, блокують не ту ділянку, бо вони у файлі мапи. Coilbox не може розмістити їх через Lua: {why}.} many {# об’єктів, повернутих боком, блокують не ту ділянку, бо вони у файлі мапи. Coilbox не може розмістити їх через Lua: {why}.} other {# об’єкта, повернутого боком, блокує не ту ділянку, бо він у файлі мапи. Coilbox не може розмістити їх через Lua: {why}.}}"
@@ -902,6 +952,12 @@ msgstr "{0, plural, one {Проіндексовано # гру} few {Проін�
 #, fuzzy
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr "{0, plural, one {# гра} few {# гри} many {# ігор} other {# гри}}"
+
+#. placeholder {0}: lost.length
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# geothermal vent can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place it with Lua: {why}.} other {# geothermal vents can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, one {# гейзер може зникнути в деяких іграх, як-от Splinter Faction. Вони видаляють гейзери з файлу мапи на мапі з LuaGaia/main.lua. Coilbox не може розмістити його через Lua: {why}.} few {# гейзери можуть зникнути в деяких іграх, як-от Splinter Faction. Вони видаляють гейзери з файлу мапи на мапі з LuaGaia/main.lua. Coilbox не може розмістити їх через Lua: {why}.} many {# гейзерів можуть зникнути в деяких іграх, як-от Splinter Faction. Вони видаляють гейзери з файлу мапи на мапі з LuaGaia/main.lua. Coilbox не може розмістити їх через Lua: {why}.} other {# гейзера можуть зникнути в деяких іграх, як-от Splinter Faction. Вони видаляють гейзери з файлу мапи на мапі з LuaGaia/main.lua. Coilbox не може розмістити їх через Lua: {why}.}}"
 
 #. placeholder {0}: scenery.grass.length
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -1249,6 +1305,18 @@ msgstr "{0, plural, one {Збігається # повтор, {matchBytes}.} few
 #, fuzzy
 msgid "{0, plural, one {# replay} other {# replays}}"
 msgstr "{0, plural, one {# повтор} few {# повтори} many {# повторів} other {# повтору}}"
+
+#. placeholder {0}: closed.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# room has no way in. Join it with a hall or a door.} other {# rooms have no way in. Join them with halls or doors.}}"
+msgstr "{0, plural, one {# кімната не має входу. З'єднайте її коридором або дверима.} few {# кімнати не мають входу. З'єднайте їх коридорами або дверима.} many {# кімнат не мають входу. З'єднайте їх коридорами або дверима.} other {# кімнати не мають входу. З'єднайте їх коридорами або дверима.}}"
+
+#. placeholder {0}: outside.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# room or hall is partly outside the map.} other {# rooms or halls are partly outside the map.}}"
+msgstr "{0, plural, one {# кімната або коридор частково поза мапою.} few {# кімнати або коридори частково поза мапою.} many {# кімнат або коридорів частково поза мапою.} other {# кімнати або коридору частково поза мапою.}}"
 
 #. placeholder {0}: lost.rooms
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -1739,6 +1807,12 @@ msgstr "{0, plural, one {Замінити # набір плиток? Мапи, �
 msgid "{0, plural, one {Replays: {matches} of this map. # has something on this layer, {events}{inWindow}.} other {Replays: {matches} of this map. # have something on this layer, {events}{inWindow}.}}"
 msgstr "{0, plural, one {Повтори: {matches} на цій мапі. # має щось на цьому шарі, {events}{inWindow}.} few {Повтори: {matches} на цій мапі. # мають щось на цьому шарі, {events}{inWindow}.} many {Повтори: {matches} на цій мапі. # мають щось на цьому шарі, {events}{inWindow}.} other {Повтори: {matches} на цій мапі. # мають щось на цьому шарі, {events}{inWindow}.}}"
 
+#. placeholder {0}: thin.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {Rooms touch at # corner, with no wall between them there. Units see through it.} other {Rooms touch at # corners, with no wall between them there. Units see through them.}}"
+msgstr "{0, plural, one {Кімнати торкаються в # куті, без стіни між ними. Юніти бачать крізь нього.} few {Кімнати торкаються в # кутах, без стіни між ними. Юніти бачать крізь них.} many {Кімнати торкаються в # кутах, без стіни між ними. Юніти бачать крізь них.} other {Кімнати торкаються в # кута, без стіни між ними. Юніти бачать крізь них.}}"
+
 #. placeholder {0}: players.length
 #: src/content/pages/components/PlayerPicker.tsx
 #, fuzzy
@@ -1775,6 +1849,12 @@ msgstr "{0, plural, one {# матч на цій мапі з вашої бібл�
 #, fuzzy
 msgid "{0, plural, one {the first # minute} other {the first # minutes}}"
 msgstr "{0, plural, one {перша # хвилина} few {перші # хвилини} many {перші # хвилин} other {перші # хвилини}}"
+
+#. placeholder {0}: high.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {The ground is higher than the floor at # deck edge.} other {The ground is higher than the floor at # deck edges.}}"
+msgstr "{0, plural, one {Земля вища за підлогу біля # краю платформи.} few {Земля вища за підлогу біля # країв платформ.} many {Земля вища за підлогу біля # країв платформ.} other {Земля вища за підлогу біля # краю платформи.}}"
 
 #. placeholder {0}: window.minutes
 #: src/content/mapAggregate.ts
@@ -1829,6 +1909,12 @@ msgstr "{0, plural, one {Цієї години ліміт для {game} виче
 #, fuzzy
 msgid "{0, plural, one {This pack needs # tweakdefs slot, but this game only declares {available}.} other {This pack needs # tweakdefs slots, but this game only declares {available}.}}"
 msgstr "{0, plural, one {Цьому пакету потрібен # слот tweakdefs, а ця гра оголошує лише {available}.} few {Цьому пакету потрібні # слоти tweakdefs, а ця гра оголошує лише {available}.} many {Цьому пакету потрібно # слотів tweakdefs, а ця гра оголошує лише {available}.} other {Цьому пакету потрібно # слота tweakdefs, а ця гра оголошує лише {available}.}}"
+
+#. placeholder {0}: loose.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {Units can get past # door. There is open floor or another door right beside it.} other {Units can get past # doors. There is open floor or another door right beside each.}}"
+msgstr "{0, plural, one {Юніти можуть обійти # двері. Поруч є вільна підлога або інші двері.} few {Юніти можуть обійти # дверей. Поруч із кожними є вільна підлога або інші двері.} many {Юніти можуть обійти # дверей. Поруч із кожними є вільна підлога або інші двері.} other {Юніти можуть обійти # дверей. Поруч із кожними є вільна підлога або інші двері.}}"
 
 #. placeholder {0}: errors.length
 #: src/content/pages/components/states.tsx
@@ -3275,6 +3361,11 @@ msgstr "{done} з {total}: {member}"
 #, fuzzy
 msgid "{downloaded} of {total}"
 msgstr "{downloaded} з {total}"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "{draftCorners, plural, one {# corner} other {# corners}}"
+msgstr "{draftCorners, plural, one {# кут} few {# кути} many {# кутів} other {# кута}}"
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -6343,6 +6434,11 @@ msgstr "{name}, {whose}"
 msgid "{name}, corner {0}"
 msgstr "{name}, кут {0}"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "{name}, corner {number}"
+msgstr "{name}, кут {number}"
+
 #. placeholder {0}: kind.from
 #: src/mapconv/pages/components/PointFields.tsx
 msgid "{name}, from {0}"
@@ -7413,6 +7509,16 @@ msgstr "{role} обертається навколо {letter}, і поворот
 #, fuzzy
 msgid "{roleId, select, buildarm_nano {nano emit point} aim {aim point} flare {muzzle flare} turret {turret} barrel {barrel} buildarm_base {build arm base} buildarm_arm {build arm} wheel {wheel} other {{label}}}"
 msgstr "{roleId, select, buildarm_nano {точка випуску нанопроменя} aim {точка прицілювання} flare {дульний спалах} turret {башта} barrel {ствол} buildarm_base {основа будівельної руки} buildarm_arm {будівельна рука} wheel {колесо} other {{label}}}"
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{room} is from a newer coilbox, and this one leaves it out."
+msgstr "{room} з новішого coilbox, а цей його пропускає."
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{room} is too narrow for the {unit} of {side}, which is {width} elmos wide."
+msgstr "{room}: завузько для {unit} сторони {side} завширшки {width} ельмо."
 
 #: src/runlite/unitLimit.ts
 #, fuzzy
@@ -10398,6 +10504,16 @@ msgstr "інший розмір, ніж мапа цієї сторінки"
 msgid "a different size from this page's map, so it is left out"
 msgstr "інший розмір, ніж мапа цієї сторінки, тому не враховано"
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "A door has a state of a newer coilbox. This one makes it an open door."
+msgstr "Двері мають стан із новішого coilbox. Цей робить їх відчиненими."
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "A door of {room} is too narrow for the {unit} of {side}, which is {width} elmos wide."
+msgstr "Двері в {room} завузькі для {unit} сторони {side} завширшки {width} ельмо."
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "A dot is where a player's start was set before the game. The engine can move a start into its start box, so the commander may have appeared a short way off."
@@ -10620,6 +10736,11 @@ msgstr "Підказка для коду руху літаків про коло
 #, fuzzy
 msgid "A hip on two legs, walking."
 msgstr "Таз на двох ногах, крокує."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "A hole in a floor, or the open space round a deck."
+msgstr "Отвір у підлозі або порожнеча навколо платформи."
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -15611,6 +15732,12 @@ msgstr "Довжина ствола"
 msgid "Barrel lift"
 msgstr "Підйом ствола"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Barrier"
+msgstr "Бар'єр"
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "Bars"
@@ -16283,11 +16410,6 @@ msgstr "Креслення в цьому сценарії"
 msgid "Blueprints of buildings you can put down anywhere. A blueprint has no map and no team, so the same one works in a mission, in a skirmish, and in somebody else's game."
 msgstr "Креслення будівель, які можна поставити будь-де. Креслення не має мапи й команди, тож те саме працює в місії, у сутичці й у чужій грі."
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "Blur the texture"
-msgstr "Розмити текстуру"
-
 #: src/conquest/mapEditor/LocationPanel.tsx
 #, fuzzy
 msgid "Blurb"
@@ -16655,7 +16777,7 @@ msgstr "Найсвітліше"
 msgid "Brightest spot: {legend}."
 msgstr "Найяскравіша точка: {legend}."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Bring the model back"
 msgstr "Повернути модель"
@@ -16674,6 +16796,12 @@ msgstr "Розсилка"
 #, fuzzy
 msgid "Broadcast (dialog)"
 msgstr "Розсилка (діалог)"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Broken"
+msgstr "Розбиті"
 
 #: src/lego/pages/components/PieceTree.tsx
 #, fuzzy
@@ -17876,6 +18004,7 @@ msgstr "Категорії через кому"
 
 #: src/lego/pages/components/CategoryMenu.tsx
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 #, fuzzy
 msgid "Category"
@@ -19041,6 +19170,7 @@ msgstr "Очистити ліплення"
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "Clear selection"
@@ -21465,6 +21595,7 @@ msgstr "Копіює {placeCount, plural, one {власну текстуру} fe
 #: src/direct/ReachablePorts.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/lego/pages/components/ScriptTab.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/scenario/pages/components/MissionLuaView.tsx
 #: src/uberstress/pages/components/SeedSqlForm.tsx
 #: src/workshop/pages/components/DecodedSlotCard.tsx
@@ -21662,6 +21793,12 @@ msgstr "Уламки Core"
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
+msgid "Corners"
+msgstr "Кути"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "how far they are cut"
 msgid "Corners"
 msgstr "Кути"
 
@@ -22844,6 +22981,12 @@ msgstr "Власна мапа"
 msgid "Custom parameters"
 msgstr "Власні параметри"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "corners"
+msgid "Cut {cut}"
+msgstr "Зріз {cut}"
+
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
@@ -23106,11 +23249,23 @@ msgstr "Втрати, Завдана шкода, Завершені будівл
 msgid "Debrief"
 msgstr "Підсумки"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a floor"
+msgid "Deck"
+msgstr "Платформа"
+
 #: src/mapconv/pages/components/BrushShapeFields.tsx
 #, fuzzy
 msgctxt "shape of a brush"
 msgid "Deck"
 msgstr "Платформа"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgctxt "a floor"
+msgid "Deck {number}"
+msgstr "Платформа {number}"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -24473,6 +24628,17 @@ msgstr "Готово."
 msgid "Door"
 msgstr "Двері"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Door"
+msgstr "Двері"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Door in {name}"
+msgstr "Двері в {name}"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Doors"
@@ -24954,6 +25120,11 @@ msgstr "Перетягуйте, щоб додавати об’єкти. Пер�
 msgid "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
 msgstr "Перетягніть, щоб намалювати прямокутник, або натисніть «Додати зону» й клацніть кожен кут. Перетягніть кут, щоб перемістити його."
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Drag to draw a room, or click each of its corners. Draw a hall from one room to another, and click a wall or a hall to put a door there."
+msgstr "Перетягніть, щоб намалювати кімнату, або клацніть кожен її кут. Намалюйте коридор від однієї кімнати до іншої та клацніть стіну або коридор, щоб поставити там двері."
+
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 #, fuzzy
 msgid "Drag to move {label}, or use the arrow keys. Home sends it to the top and End to the bottom."
@@ -25139,6 +25310,17 @@ msgstr "Їде вперед маршрутом, сповільнюючись н�
 #, fuzzy
 msgid "Driving along a path"
 msgstr "Рух маршрутом"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "in a floor"
+msgid "Drop"
+msgstr "Урвище"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Drop {number}"
+msgstr "Урвище {number}"
 
 #: src/animation/pages/CobPage.tsx
 #, fuzzy
@@ -25725,6 +25907,7 @@ msgstr "Еліпсоїд"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/StartTable.tsx
@@ -27484,7 +27667,7 @@ msgstr "Заповнити мапу"
 msgid "Fill the window"
 msgstr "Заповнити вікно"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Fill the window with this panel"
 msgstr "Розгорнути цю панель на все вікно"
@@ -27569,6 +27752,7 @@ msgstr "Фільтрувати версії"
 msgid "Filter versions…"
 msgstr "Фільтрувати версії…"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #, fuzzy
 msgid "Filters"
@@ -27580,6 +27764,7 @@ msgid "Filters and sorting"
 msgstr "Фільтри й сортування"
 
 #: src/content/mapImage.ts
+#: src/lego/pages/components/Inventory.tsx
 #, fuzzy
 msgid "Filters: {filters}"
 msgstr "Фільтри: {filters}"
@@ -27660,6 +27845,11 @@ msgstr "Пошук плиток, що підходять…"
 #, fuzzy
 msgid "Finds the map files on this computer that the hub does not have yet, so you can choose which to upload. Reading each one takes a while on a large library."
 msgstr "Знаходить на цьому комп’ютері файли мап, яких хаб ще не має, щоб ви вибрали, які надіслати. Читання кожного потребує часу, тож у великій бібліотеці це триває довго."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Finish (Enter)"
+msgstr "Готово (Enter)"
 
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
@@ -28113,6 +28303,26 @@ msgstr "Плаває"
 #, fuzzy
 msgid "Floats on water"
 msgstr "Плаває на воді"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor height"
+msgstr "Висота підлоги"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor or wall"
+msgstr "Підлога або стіна"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor with walls round it. Over another room it joins the two."
+msgstr "Підлога зі стінами навколо. Поверх іншої кімнати об'єднує обидві."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor without walls."
+msgstr "Підлога без стін."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -30053,6 +30263,17 @@ msgstr "Половина"
 msgid "Half turn"
 msgstr "Пів оберту"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Hall"
+msgstr "Коридор"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Hall {number}"
+msgstr "Коридор {number}"
+
 #: src/scenario/pages/components/SetupPanel.tsx
 #, fuzzy
 msgid "Hand them over"
@@ -30519,12 +30740,12 @@ msgstr "Сховати сітку на землі"
 msgid "Hide the map's trees and rocks"
 msgstr "Сховати дерева й скелі мапи"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the parts"
 msgstr "Сховати деталі"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the script"
 msgstr "Сховати скрипт"
@@ -30544,7 +30765,7 @@ msgstr "Сховати бічну панель"
 msgid "Hide the sidebar and open it from a menu button instead."
 msgstr "Ховати бічну панель і відкривати її кнопкою меню."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Hide the timeline"
 msgstr "Сховати шкалу часу"
@@ -32545,7 +32766,7 @@ msgstr "Неправильне посилання на файл: {reference}"
 msgid "Invalid regex: {regexError}"
 msgstr "Неправильний regex: {regexError}"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Inventory"
 msgstr "Інвентар"
@@ -32808,6 +33029,11 @@ msgstr "Він у списку стилів у розділі «Згенерув
 #, fuzzy
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "Кімнату заблоковано, тож вас не переміщено. Ви приєднаєтеся, коли її розблокують."
+
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
+msgstr "Це складено з деталей бібліотеки {theirs}, а цей юніт побудовано з бібліотеки {ours}. Юніт бере деталі з однієї бібліотеки."
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -33812,6 +34038,17 @@ msgctxt "ground on a map"
 msgid "Land"
 msgstr "Територія"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "round rooms"
+msgid "Land"
+msgstr "Земля"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Land {number}"
+msgstr "Земля {number}"
+
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
 msgid "Land built"
@@ -34578,6 +34815,8 @@ msgstr "Вирівняти стіну"
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/NewUnitPopover.tsx
+#: src/lego/pages/PartsPage.tsx
 #, fuzzy
 msgid "Library"
 msgstr "Бібліотека"
@@ -37616,12 +37855,14 @@ msgstr "Перемістити {missionTitle} вище"
 
 #: src/mapconv/pages/components/LandformList.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "Move {name} down"
 msgstr "Перемістити {name} нижче"
 
 #: src/mapconv/pages/components/LandformList.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "Move {name} up"
 msgstr "Перемістити {name} вище"
@@ -38094,6 +38335,7 @@ msgstr "Програма mysql"
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OverlayFields.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
@@ -43358,6 +43600,12 @@ msgstr "Коди операцій"
 msgid "Open"
 msgstr "Відкрити"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Open"
+msgstr "Відчинені"
+
 #: src/multiplayer/battles/BattleList.tsx
 #, fuzzy
 msgctxt "battles to join"
@@ -44600,6 +44848,11 @@ msgstr "Батьківський елемент"
 msgid "Parse error"
 msgstr "Помилка розбору"
 
+#: src/lego/inventoryCategory.ts
+#, fuzzy
+msgid "Part categories"
+msgstr "Категорії деталей"
+
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
 msgid "Part id"
@@ -44667,6 +44920,7 @@ msgstr "blob деталей не починається з очікуваної 
 msgid "parts blob is version {version}, this build understands {supported}"
 msgstr "blob деталей має версію {version}, ця збірка розуміє {supported}"
 
+#: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/PartFilters.tsx
 #, fuzzy
 msgid "Parts pack"
@@ -47175,6 +47429,11 @@ msgstr "Підняти або опустити"
 msgid "Raise or lower this tile to meet the tiles beside it."
 msgstr "Піднімає або опускає цю плитку до рівня сусідніх."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Raise the floors to {RAISED_FLOORS}"
+msgstr "Підняти підлоги до {RAISED_FLOORS}"
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Raised area"
@@ -49665,6 +49924,11 @@ msgstr "Перегенерувати"
 msgid "Reroll compound part"
 msgstr "Перегенерувати складену деталь"
 
+#: src/lego/libraries.ts
+#, fuzzy
+msgid "Reroll does not work on a unit built from {ours}."
+msgstr "Перегенерація не працює для юніта, побудованого з бібліотеки {ours}."
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Reroll part"
@@ -50452,6 +50716,17 @@ msgstr "швидкість крену на ельмо за кадр швидко
 msgid "Rolling resistance"
 msgstr "Опір коченню"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Room"
+msgstr "Кімната"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Room {number}"
+msgstr "Кімната {number}"
+
 #: src/direct/room.ts
 #, fuzzy
 msgid "Room at {host}"
@@ -50487,10 +50762,25 @@ msgstr "Місце для будівництва"
 msgid "Room to build is the share of the ground within {elmos} elmos of the start where the building fits. A circle of that size has room for one of each of the game's buildings."
 msgstr "Місце для будівництва - це частка землі в межах {elmos} elmo від старту, де вміщується будівля. Коло такого розміру вміщує по одній з кожної будівлі гри."
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Rooms"
+msgstr "Кімнати"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Rooms get no copies in this symmetry."
+msgstr "Кімнати не мають копій у цій симетрії."
+
 #: src/direct/LanRooms.tsx
 #, fuzzy
 msgid "Rooms on this network will not be listed, but you can still join one by address."
 msgstr "Кімнати в цій мережі не показуватимуться, але до кімнати все одно можна приєднатися за адресою."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Rooms, the top one first"
+msgstr "Кімнати, спершу верхня"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -51675,7 +51965,7 @@ msgid "script"
 msgstr "скрипт"
 
 #: src/content/assetKinds.ts
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Script"
 msgstr "Скрипт"
@@ -52209,6 +52499,7 @@ msgstr "Сейсмічна сигнатура"
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
 msgid "Select"
@@ -53947,7 +54238,7 @@ msgstr "Показати дерева й скелі мапи"
 msgid "Show the nanoframe"
 msgstr "Показувати нанокаркас"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the parts"
 msgstr "Показати деталі"
@@ -53957,7 +54248,7 @@ msgstr "Показати деталі"
 msgid "Show the player's name"
 msgstr "Показувати ім’я гравця"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the script"
 msgstr "Показати скрипт"
@@ -53976,7 +54267,7 @@ msgstr "Показати бічну панель"
 msgid "Show the texture"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Show the timeline"
 msgstr "Показати шкалу часу"
@@ -54127,6 +54418,12 @@ msgstr "Метод зменшення"
 #, fuzzy
 msgid "Shrubs"
 msgstr "Кущі"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Shut"
+msgstr "Зачинені"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -54853,6 +55150,11 @@ msgctxt "the ground"
 msgid "Smooth"
 msgstr "Згладити"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
+msgid "Smooth the heights"
+msgstr "Згладити висоти"
+
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
@@ -54924,6 +55226,17 @@ msgstr "Сонячна батарея (будівля)"
 #, fuzzy
 msgid "Solid"
 msgstr "Суцільний"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "of a building"
+msgid "Solid"
+msgstr "Суцільне"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Solid {number}"
+msgstr "Суцільне {number}"
 
 #: src/lego/pages/components/DrawModeMenu.tsx
 #, fuzzy
@@ -55492,6 +55805,12 @@ msgstr "Текстура спрайта для зброї AircraftBomb, Cannon, 
 #, fuzzy
 msgid "Sprite-only. Lower is more transparent; 0 makes the projectile invisible."
 msgstr "Лише для спрайтів. Менше значення – прозоріше; 0 робить снаряд невидимим."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "corners"
+msgid "Square"
+msgstr "Прямі"
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -56159,6 +56478,12 @@ msgstr "Заставка під час запуску"
 msgid "State"
 msgstr "Стан"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "of a door"
+msgid "State"
+msgstr "Стан"
+
 #: src/conquest/model.ts
 #, fuzzy
 msgid "state.json has no conquests object"
@@ -56354,6 +56679,11 @@ msgstr "Припинити додавання"
 #, fuzzy
 msgid "Stop and return to the built pose"
 msgstr "Зупинити й повернутися до збудованої пози"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Stop drawing"
+msgstr "Припинити малювання"
 
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
@@ -57790,6 +58120,11 @@ msgstr "Це файл coilbox, але не сценарій."
 msgid "the \"{kind}\" zone"
 msgstr "зона \"{kind}\""
 
+#: src/lego/pack.ts
+#, fuzzy
+msgid "The {name} library could not be loaded: {reason}"
+msgstr "Не вдалося завантажити бібліотеку {name}: {reason}"
+
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
 msgid "The {resourceName} cost of each line's finished, living units every {periodSec} seconds, stacked by what each unit is for. A unit counts from the moment it is finished until it is destroyed, and moves with it when it is given away or captured. A unit still being built counts nothing. Costs and kinds come from the unit definitions of the run that analysed the replay, and every panel has the same scale. Metal and energy are never added together."
@@ -59115,6 +59450,11 @@ msgstr "Деталізацію ґрунту плитки {tile} з набору 
 msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
 msgstr "Землю пофарбовано {MOST_PAINTED} матеріалами, більше не можна."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "The ground of the map again."
+msgstr "Знову земля мапи."
+
 #: src/mapconv/groundSize.ts
 #, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -59759,6 +60099,11 @@ msgstr "Висота у світі гри (в ельмо), якій відпов
 #, fuzzy
 msgid "The incursion at {nodeName} is repelled."
 msgstr "Набіг на {nodeName} відбито."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "The inside of walls. Over a room it cuts a piece out."
+msgstr "Нутро стін. Поверх кімнати вирізає шматок."
 
 #: src/content/pages/components/UnitListNotes.tsx
 #, fuzzy
@@ -62383,6 +62728,11 @@ msgstr "Це не кеш. Кожен зникає, коли видалено о�
 msgid "They can join this room and chat. They cannot start the game, because the room gives everybody in it {announced}, which nothing outside your network can dial."
 msgstr "Вони можуть приєднатися до цієї кімнати й спілкуватися. Почати гру вони не можуть, бо кімната дає всім адресу {announced}, на яку ніщо поза вашою мережею не може підключитися."
 
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "they come from a features file of your own"
+msgstr "вони з вашого власного файлу об’єктів"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Thigh swing"
@@ -64291,6 +64641,11 @@ msgstr "Цей юніт не має зброї."
 msgid "This unit has none of the pieces it moves."
 msgstr "Цей юніт не має жодного з елементів, які рухає ця анімація."
 
+#: src/lego/styleFromUnit.ts
+#, fuzzy
+msgid "This unit is built from a parts library that generated units do not use, so no style can be made from it."
+msgstr "Цей юніт побудовано з бібліотеки деталей, яку згенеровані юніти не використовують, тож створити з нього стиль неможливо."
+
 #: src/lego/gameUnits.ts
 #: src/lego/unitGame.ts
 #, fuzzy
@@ -64317,7 +64672,7 @@ msgstr "Цей юніт рухається, але не називає клас�
 msgid "This unit no longer has the skeleton it was generated on, so it cannot be rerolled."
 msgstr "У цього юніта більше немає скелета, на якому його згенеровано, тому його не можна перегенерувати."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "This unit runs its own script, so it has no actions to show. Its motion is in the Script tab."
 msgstr "Цей юніт виконує власний скрипт, тож не має дій для показу. Його рух на вкладці «Скрипт»."
@@ -64684,7 +65039,7 @@ msgid "Time: unknown"
 msgstr "Час: невідомо"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/StripHeader.tsx
 #, fuzzy
 msgid "Timeline"
 msgstr "Шкала часу"
@@ -66515,6 +66870,11 @@ msgstr "невідомо"
 msgid "Unknown"
 msgstr "Невідомо"
 
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Unknown {number}"
+msgstr "Невідоме {number}"
+
 #: src/deeplink/parse.ts
 #, fuzzy
 msgid "Unknown action \"{shownAction}\"."
@@ -67914,6 +68274,17 @@ msgstr "Стіна"
 msgid "Wall must be above 0 and below the radius."
 msgstr "Стінка має бути більшою за 0 і меншою за радіус."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Wall thickness"
+msgstr "Товщина стіни"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a floor"
+msgid "Walled"
+msgstr "Зі стінами"
+
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
@@ -68555,6 +68926,11 @@ msgstr "Що читає середовище місій, скомпільова�
 #, fuzzy
 msgid "What the path does to the ground"
 msgstr "Що шлях робить із землею"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "What the pointer does"
+msgstr "Що робить вказівник"
 
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #, fuzzy
@@ -69238,6 +69614,7 @@ msgstr "ширина"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Width"
@@ -70010,6 +70387,11 @@ msgstr "Записано в {dest}: {done}."
 msgid "Wrote nothing into {dest}."
 msgstr "У {dest} нічого не записано."
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Wrote some of the features as Lua"
+msgstr "Деякі об’єкти записано як Lua"
+
 #: src/play/applyTweakMutatorRoute.ts
 #, fuzzy
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
@@ -70019,11 +70401,6 @@ msgstr "Архів записано в {archiveDir}, але пересканув
 #, fuzzy
 msgid "Wrote the features as Lua"
 msgstr "Об’єкти записано як Lua"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Wrote the features that are turned sideways as Lua"
-msgstr "Об’єкти, повернуті боком, записано як Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

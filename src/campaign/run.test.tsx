@@ -76,17 +76,25 @@ vi.mock("./units", async (importActual) => ({
   loadUnitCopies,
 }));
 vi.mock("../lego/pack", () => ({
-  loadPack: async () => ({
-    library: {
-      atlases: [
-        { tex1: "atlas.png", packId: "base", folder: null },
-        ...installedAtlases.folders.map((folder) => ({
-          tex1: "camo.png",
-          packId: folder,
-          folder,
-        })),
-      ],
-    },
+  loadLibraries: async () => ({
+    all: [
+      {
+        library: {
+          atlases: [
+            {
+              tex1: "atlas.png",
+              packId: "base",
+              file: { name: "atlas.png", folder: null },
+            },
+            ...installedAtlases.folders.map((folder) => ({
+              tex1: "camo.png",
+              packId: folder,
+              file: { name: "camo.png", folder },
+            })),
+          ],
+        },
+      },
+    ],
   }),
 }));
 

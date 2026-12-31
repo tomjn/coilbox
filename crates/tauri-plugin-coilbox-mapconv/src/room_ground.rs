@@ -144,7 +144,7 @@ impl Rooms {
     }
 
     /// The number of the quarter that a place is in, or `None` off the map. A place on a line
-    /// between two is in one of them.
+    /// between two is in the one that `quarterAt` of `roomGrid.ts` says.
     fn quarter_at(&self, (x, z): Place) -> Option<usize> {
         let side = SQUARE as f64;
         if x < 0.0 || z < 0.0 {
@@ -155,11 +155,11 @@ impl Rooms {
             return None;
         }
         let (u, v) = (x - column as f64 * side, z - row as f64 * side);
-        let quarter = match (v < u, v < side - u) {
-            (true, true) => 0,
-            (true, false) => 1,
-            (false, false) => 2,
-            (false, true) => 3,
+        let quarter = match v < u {
+            true if v < side - u => 0,
+            true => 1,
+            false if v > side - u => 2,
+            false => 3,
         };
         Some((row * self.across + column) * 4 + quarter)
     }

@@ -1,12 +1,27 @@
 import { describe, expect, it } from "vitest";
 
-import { exportTextureName, type LegoAtlas, unitAtlas } from "./atlas";
+import {
+  exportTextureName,
+  type LegoAtlas,
+  type PackFile,
+  packFileRef,
+  packFileUrl,
+  unitAtlas,
+} from "./atlas";
 import { newProject } from "./model";
 
 describe("unitAtlas", () => {
   const atlases: LegoAtlas[] = [
-    { tex1: "atlas.png", packId: "base", folder: null },
-    { tex1: "desert.png", packId: "desert", folder: "desert" },
+    {
+      tex1: "atlas.png",
+      packId: "base",
+      file: { name: "atlas.png", folder: null },
+    },
+    {
+      tex1: "desert.png",
+      packId: "desert",
+      file: { name: "desert.png", folder: "desert" },
+    },
   ];
 
   function unit(atlas?: string) {
@@ -86,9 +101,52 @@ describe("exportTextureName", () => {
         }),
         atlas: "arctic.png",
       },
-      [{ tex1: "atlas.png", packId: "base", folder: null }],
+      [
+        {
+          tex1: "atlas.png",
+          packId: "base",
+          file: { name: "atlas.png", folder: null },
+        },
+      ],
     );
     expect(missing.installed).toBeNull();
     expect(exportTextureName(missing.texture)).toBe("coilbox_arctic.png");
+  });
+});
+
+describe("a pack's file", () => {
+  const FIRST: PackFile = { name: "atlas.png", folder: null };
+  const PLAYERS: PackFile = { name: "desert.png", folder: "desert" };
+  const SHIPPED: PackFile = {
+    name: "indoor.png",
+    folder: "indoor",
+    shipped: true,
+  };
+
+  it("is served from the first library, a player's pack or a shipped one", () => {
+    const path = (file: PackFile) =>
+      decodeURIComponent(packFileUrl(file)).replace(/^\w+:\/\/[^/]*\//, "");
+    expect(path(FIRST)).toBe("legopack/atlas.png");
+    expect(path(PLAYERS)).toBe("legopacks/desert/desert.png");
+    expect(path(SHIPPED)).toBe("legoshipped/indoor/indoor.png");
+  });
+
+  it("says that it ships with coilbox only when it does", () => {
+    expect(packFileRef(FIRST, "x.png")).toStrictEqual({
+      name: "atlas.png",
+      pack: null,
+      writeAs: "x.png",
+    });
+    expect(packFileRef(PLAYERS, "x.png")).toStrictEqual({
+      name: "desert.png",
+      pack: "desert",
+      writeAs: "x.png",
+    });
+    expect(packFileRef(SHIPPED, "x.png")).toStrictEqual({
+      name: "indoor.png",
+      pack: "indoor",
+      shipped: true,
+      writeAs: "x.png",
+    });
   });
 });

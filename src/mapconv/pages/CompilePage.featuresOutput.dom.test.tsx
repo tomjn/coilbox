@@ -34,6 +34,8 @@ const m = vi.hoisted(() => ({
   written: [] as { folder: string; features: unknown[] }[],
   writeError: null as string | null,
   compiled: [] as { features?: string }[],
+  withoutVents: [] as unknown[],
+  ventsLeft: false,
   placed: [] as { outDir: string; features: unknown[] }[],
   removed: [] as string[],
   kept: null as string | null,
@@ -42,7 +44,8 @@ const m = vi.hoisted(() => ({
   skipped: [] as unknown[],
   reads: 0,
   types: new Map<string, unknown>(),
-  left: { places: [] as string[], scripts: [] as string[] },
+  left: { places: [] as string[], scripts: [] as string[], runsGaia: false },
+  inFeaturesFile: [] as unknown[],
 }));
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
@@ -72,9 +75,14 @@ vi.mock("../bindings", () => ({
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcSuggestSources: async () => ({}),
   mcCancel: async () => {},
-  mcCompile: async ({ opts }: { opts: { features?: string } }) => {
-    m.compiled.push(opts);
-    return { smfPath: "/m/m.smf", outSuffix: "m" };
+  mcCompile: async (args: {
+    opts: { features?: string };
+    withoutVents?: unknown;
+  }) => {
+    m.compiled.push(args.opts);
+    m.withoutVents.push(args.withoutVents);
+    const { ventsLeft } = m;
+    return { smfPath: "/m/m.smf", outSuffix: "m", ventsLeft };
   },
   mcWriteFeatures: async (args: { folder: string; features: unknown[] }) => {
     m.written.push(args);
@@ -145,6 +153,7 @@ vi.mock("../useCompileFeatures", () => ({
     set: null,
     unmodelled: [],
     fromFiles: [],
+    inFeaturesFile: m.inFeaturesFile,
     types: [],
     custom: [],
     customErrors: [],
@@ -287,7 +296,10 @@ afterEach(() => {
   m.writeError = null;
   m.reads = 0;
   m.types = new Map();
-  m.left = { places: [], scripts: [] };
+  m.left = { places: [], scripts: [], runsGaia: false };
+  m.withoutVents = [];
+  m.ventsLeft = false;
+  m.inFeaturesFile = [];
 });
 
 describe("the Write the features choice", () => {
@@ -513,7 +525,7 @@ describe("a long feature that is turned sideways", () => {
   });
 
   it("stays in the map file beside an author's list, and the problems say so", async () => {
-    m.left = { places: ["mapconfig/featureplacer/set.lua"], scripts: [] };
+    m.left.places = ["mapconfig/featureplacer/set.lua"];
     const features = [fence(90)];
     await ready({ features });
     compile();
@@ -564,6 +576,83 @@ describe("a long feature that is turned sideways", () => {
     await waitFor(() => expect(m.placed).toHaveLength(2));
     expect(m.placed[1]).toEqual({ outDir: "/m", features: [features[1]] });
     expect(m.removed).toEqual([]);
+  });
+});
+
+describe("a geothermal vent", () => {
+  const vent: MapFeature = { name: "GeoVent", x: 8, z: 16, rot: 0 };
+  const fence: MapFeature = { name: "fence", x: 100, z: 200, rot: 90 };
+  const ready = async (doc: object) => {
+    m.types = new Map([
+      ["fence", { footprintX: 8, footprintZ: 2, blocking: true }],
+      ["steam", { footprintX: 1, footprintZ: 1, geoThermal: true }],
+    ]);
+    await setup(doc);
+    await waitFor(() => expect(featuresField().disabled).toBe(true));
+  };
+  const problems = async () =>
+    fireEvent.click(await screen.findByRole("button", { name: /problem/i }));
+
+  it("is placed by Lua beside a turned fence", async () => {
+    await ready({ features: [vent, rock(1, 2), fence] });
+    compile();
+    await waitFor(() => expect(m.placed).toHaveLength(1));
+    expect(m.placed[0].features).toEqual([vent, fence]);
+    expect(m.written).toEqual([{ folder: "/m", features: [rock(1, 2)] }]);
+    expect(m.withoutVents).toEqual([undefined]);
+  });
+
+  it("stays in the map file of a map with no Lua", async () => {
+    await ready({ features: [vent, rock(1, 2)] });
+    compile();
+    await waitFor(() => expect(m.compiled).toHaveLength(1));
+    await act(async () => {});
+    expect(m.written[0].features).toEqual([vent, rock(1, 2)]);
+    expect(m.withoutVents).toEqual([{ folder: "/m", features: [rock(1, 2)] }]);
+    expect(m.placed).toEqual([]);
+    expect(m.removed).toEqual([]);
+  });
+
+  it("is placed by Lua where Compile finds that the map runs some", async () => {
+    m.ventsLeft = true;
+    const steam = { ...vent, name: "Steam" };
+    await ready({ features: [vent, rock(1, 2), steam] });
+    compile();
+    await waitFor(() => expect(m.placed).toHaveLength(1));
+    expect(m.placed[0].features).toEqual([vent, steam]);
+    await waitFor(() => expect(m.saved.length).toBeGreaterThan(0));
+    expect(JSON.parse(m.saved[m.saved.length - 1]).outputs).toEqual({
+      turnedFeatures: true,
+    });
+  });
+
+  it("goes with the rest where Lua places everything", async () => {
+    const features = [vent, rock(1, 2)];
+    await setup({ features, outputs: { features: "lua" } });
+    compile();
+    await waitFor(() => expect(m.placed).toHaveLength(1));
+    expect(m.placed[0].features).toEqual(features);
+    expect(m.written).toEqual([]);
+    expect(m.withoutVents).toEqual([undefined]);
+  });
+
+  it("is a problem where the author's own main.lua is in the way", async () => {
+    m.left.scripts = ["LuaGaia/main.lua"];
+    m.left.runsGaia = true;
+    await ready({ features: [vent] });
+    await problems();
+    const said = await screen.findByText(/geothermal vent can be missing/);
+    expect(said.textContent).toContain("the map has its own LuaGaia/main.lua");
+  });
+
+  it("is a problem in a features file of the author's on a map that runs Lua", async () => {
+    m.inFeaturesFile = [{ ...vent, name: "geovent" }];
+    m.left.runsGaia = true;
+    await setup();
+    await problems();
+    expect(
+      await screen.findByText(/they come from a features file of your own/),
+    ).toBeTruthy();
   });
 });
 

@@ -4,7 +4,7 @@
  */
 
 import type { Rooms } from "./mapDoc";
-import { FLOOR, LAND, roomGrid } from "./roomGrid";
+import { FLOOR, LAND, laidBy, roomGrid } from "./roomGrid";
 import { isHall } from "./roomShapes";
 
 /** What a floor is laid with, as `room_ground.rs` has it. That also has a second metal, 2, and
@@ -33,13 +33,17 @@ export interface PlacedRooms {
   style: string;
 }
 
+/** Whether any shape lays more than land. One of a kind that is not known yet lays nothing. */
+export const hasLaidRooms = (rooms: Rooms | undefined) =>
+  !!rooms?.shapes.some((shape) => laidBy(shape));
+
 /** The rooms for a map of a size in elmos, or undefined where they lay nothing. */
 export function placedRooms(
   rooms: Rooms | undefined,
   folder: string,
   size: { width: number; height: number },
 ): PlacedRooms | undefined {
-  if (!rooms?.shapes.length) return undefined;
+  if (!rooms || !hasLaidRooms(rooms)) return undefined;
   const { across, down, state, shape } = roomGrid(rooms, size);
   if (state.every((one) => one === LAND)) return undefined;
   const isDark = rooms.shapes.map(isHall);

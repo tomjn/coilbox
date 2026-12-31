@@ -1,5 +1,5 @@
-// Shared height-field tools for the indoor kit. Pure JS, runs in node and the browser.
-// Everything is authored as height in elmos. Normal, AO and wear are derived from that height.
+// Noise, plates and hexagons for the ground of the indoor kit. Pure JS, runs in node and the browser.
+// The texture sheet has its own in src/lego/indoor/field.ts, which gives the same numbers on every computer.
 
 export const clamp = (x, a = 0, b = 1) => (x < a ? a : Math.min(x, b));
 export const mix = (a, b, t) => a + (b - a) * t;
@@ -53,39 +53,8 @@ export function rng(seed) {
   };
 }
 
-// ---- signed distance shapes (negative inside), all in elmos ----
+// ---- signed distance of a polygon (negative inside), in elmos ----
 export const sd = {
-  box:
-    (cx, cy, hw, hh, r = 0) =>
-    (x, y) => {
-      const dx = Math.abs(x - cx) - hw + r,
-        dy = Math.abs(y - cy) - hh + r;
-      return (
-        Math.min(Math.max(dx, dy), 0) +
-        Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) -
-        r
-      );
-    },
-  circle: (cx, cy, r) => (x, y) => Math.hypot(x - cx, y - cy) - r,
-  ring: (cx, cy, r, w) => (x, y) =>
-    Math.abs(Math.hypot(x - cx, y - cy) - r) - w / 2,
-  ngon:
-    (cx, cy, r, n, rot = 0) =>
-    (x, y) => {
-      // r is the inscribed radius
-      const a = Math.atan2(y - cy, x - cx) - rot,
-        k = (2 * Math.PI) / n;
-      const b = a - k * Math.round(a / k);
-      return Math.hypot(x - cx, y - cy) * Math.cos(b) - r;
-    },
-  capsule: (x1, y1, x2, y2, r) => (x, y) => {
-    const px = x - x1,
-      py = y - y1,
-      bx = x2 - x1,
-      by = y2 - y1;
-    const h = clamp((px * bx + py * by) / (bx * bx + by * by || 1));
-    return Math.hypot(px - bx * h, py - by * h) - r;
-  },
   poly: (pts) => (x, y) => {
     let d = Infinity,
       inside = false;
@@ -103,32 +72,6 @@ export const sd = {
     }
     return inside ? -d : d;
   },
-  arc: (cx, cy, r, w, a0, a1) => (x, y) => {
-    // ring segment between angles a0..a1 (radians)
-    let a = Math.atan2(y - cy, x - cx);
-    while (a < a0) a += 2 * Math.PI;
-    const dr = Math.abs(Math.hypot(x - cx, y - cy) - r) - w / 2;
-    if (a <= a1) return dr;
-    const e0 =
-      Math.hypot(x - cx - r * Math.cos(a0), y - cy - r * Math.sin(a0)) - w / 2;
-    const e1 =
-      Math.hypot(x - cx - r * Math.cos(a1), y - cy - r * Math.sin(a1)) - w / 2;
-    return Math.min(e0, e1);
-  },
-  sub: (a, b) => (x, y) => Math.max(a(x, y), -b(x, y)),
-  and: (a, b) => (x, y) => Math.max(a(x, y), b(x, y)),
-  or:
-    (...f) =>
-    (x, y) => {
-      let d = Infinity;
-      for (const g of f) d = Math.min(d, g(x, y));
-      return d;
-    },
-  // hexagon grid: distance to the nearest cell edge (negative inside a cell), pointy-top cells of inscribed radius r
-  hexgrid:
-    (r, gap = 0) =>
-    (x, y) =>
-      -(hexCell(x, y, r).d - gap),
 };
 
 // Pointy-top hexagon lattice. Returns the cell's column and row and the distance from (x,y) to its edge.
@@ -276,79 +219,6 @@ export function plateAt(tree, x, y) {
   _pl.leaf = n;
   _pl.d = d;
   return _pl;
-}
-
-// ---- a height field with material ids and glow ----
-export class Field {
-  constructor(w, h, ppe) {
-    this.w = w;
-    this.h = h;
-    this.s = ppe;
-    this.H = new Float32Array(w * h);
-    this.M = new Uint8Array(w * h);
-    this.G = new Float32Array(w * h);
-    this.T = new Float32Array(w * h); // tint, -1..1
-  }
-  // Paints a shape. rect = [x0,y0,x1,y1] in elmos clips it. o: {h, bevel, round, mode:'add'|'set'|'max', base, mat, glow, inset, tint}
-  paint(f, rect, o) {
-    const s = this.s;
-    const i0 = Math.max(0, Math.floor(rect[0] * s)),
-      i1 = Math.min(this.w, Math.ceil(rect[2] * s));
-    const j0 = Math.max(0, Math.floor(rect[1] * s)),
-      j1 = Math.min(this.h, Math.ceil(rect[3] * s));
-    const bev = o.bevel ?? 0.6,
-      inset = o.inset || 0,
-      mode = o.mode || "add";
-    for (let j = j0; j < j1; j++) {
-      const y = (j + 0.5) / s;
-      for (let i = i0; i < i1; i++) {
-        const d = f((i + 0.5) / s, y);
-        if (d >= 0) continue;
-        const k = j * this.w + i;
-        let t = bev <= 0 ? 1 : Math.min(1, -d / bev);
-        if (o.round) t = Math.sqrt(1 - (1 - t) * (1 - t));
-        if (o.h !== undefined) {
-          if (mode === "set") this.H[k] = (o.base || 0) + o.h * t;
-          else if (mode === "max")
-            this.H[k] = Math.max(this.H[k], (o.base || 0) + o.h * t);
-          else this.H[k] += o.h * t;
-        }
-        if (d < -inset) {
-          if (o.mat !== undefined) this.M[k] = o.mat;
-          if (o.glow !== undefined) this.G[k] = o.glow;
-          if (o.tint !== undefined) this.T[k] = o.tint;
-        }
-      }
-    }
-  }
-}
-
-// Box blur of a float array, radius in pixels, separable. Edges clamp.
-export function blur(src, w, h, r) {
-  const tmp = new Float32Array(w * h),
-    out = new Float32Array(w * h),
-    n = 2 * r + 1;
-  for (let j = 0; j < h; j++) {
-    let acc = 0;
-    const row = j * w;
-    for (let i = -r; i <= r; i++) acc += src[row + clamp(i, 0, w - 1)];
-    for (let i = 0; i < w; i++) {
-      tmp[row + i] = acc / n;
-      acc +=
-        src[row + Math.min(w - 1, i + r + 1)] - src[row + Math.max(0, i - r)];
-    }
-  }
-  for (let i = 0; i < w; i++) {
-    let acc = 0;
-    for (let j = -r; j <= r; j++) acc += tmp[clamp(j, 0, h - 1) * w + i];
-    for (let j = 0; j < h; j++) {
-      out[j * w + i] = acc / n;
-      acc +=
-        tmp[Math.min(h - 1, j + r + 1) * w + i] -
-        tmp[Math.max(0, j - r) * w + i];
-    }
-  }
-  return out;
 }
 
 // Tangent space normal map (RGB bytes, OpenGL convention with v up when the image is drawn top row first).

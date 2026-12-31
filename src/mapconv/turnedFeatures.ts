@@ -3,19 +3,25 @@
  * every feature of a map file with a facing of south (`CFeatureHandler::LoadFeaturesFromMap`),
  * so the ground a long one blocks does not turn with its model. `Spring.CreateFeature` takes
  * the facing from the heading, so coilbox places those with Lua and leaves the rest in the file.
+ *
+ * Vents can not stay in the file either once the map has a `LuaGaia/main.lua` (issue #7520).
  */
 
 import { t } from "@lingui/core/macro";
 import { errorText } from "@/lib/helpers";
+import { isGeovent } from "@/lib/mapFeatures/featuresLayer";
 import { mcResizeLeft } from "./bindings";
+import { isVent } from "./featureEdits";
 import type { MapFeature } from "./mapDoc";
 
-/** What a feature type's definition says of the ground it blocks. */
+/** What a feature type's definition says of the ground it blocks, and of vents. */
 export interface Footprint {
   name: string;
   footprintX: number;
   footprintZ: number;
   blocking: boolean;
+  /** Whether it is a geothermal vent. */
+  geoThermal?: boolean;
 }
 
 /** The engine's heading for an angle in degrees, as `heading` in `features.rs` has it. */
@@ -53,21 +59,47 @@ export function blocksWrongGround(
   });
 }
 
-/** What keeps coilbox's list out of the map, or out of the game: the author's own list, or the
- *  author's own start of LuaGaia, which may not run coilbox's gadget. Null when nothing does.
- *  Where that cannot be told the features stay in the map file. */
-export async function whyNoLua(
+/** The geothermal vents, which the engine knows by their definition, and those of no definition
+ *  by their name. */
+export function ventsOf(
+  features: readonly MapFeature[],
+  types: ReadonlyMap<string, Footprint>,
+): MapFeature[] {
+  return features.filter(({ name }) => {
+    const type = types.get(name.toLowerCase());
+    return type ? type.geoThermal === true : isGeovent(name);
+  });
+}
+
+/** What the map's folder says of its Lua. */
+export interface MapLua {
+  /** What keeps coilbox's list out of the map, or out of the game: the author's own list, or the
+   *  author's own start of LuaGaia, which may not run coilbox's gadget. Null when nothing does.
+   *  Where that cannot be told the features stay in the map file. */
+  why: string | null;
+  /** Whether the map starts LuaGaia without coilbox's list too. Then the game's own gadgets for
+   *  it run, and Splinter Faction has one that deletes the vents of the map file. */
+  runsGaia: boolean;
+}
+
+export async function readMapLua(
   outDir: string,
   folder: string,
-): Promise<string | null> {
+): Promise<MapLua> {
   try {
-    const { places, scripts } = await mcResizeLeft({ outDir, folder });
+    const { places, scripts, runsGaia } = await mcResizeLeft({
+      outDir,
+      folder,
+    });
     const file =
       places.find((path) => path.includes("featureplacer/")) ??
       scripts.find((path) => /^luagaia\/(main|draw)\.lua$/i.test(path));
-    return file === undefined ? null : t`the map has its own ${file}`;
+    return {
+      why: file === undefined ? null : t`the map has its own ${file}`,
+      runsGaia,
+    };
   } catch (e) {
-    return errorText(e);
+    return { why: errorText(e), runsGaia: false };
   }
 }
 
@@ -77,30 +109,44 @@ export interface FeatureSplit {
   inFile: MapFeature[];
   /** Those Lua places. */
   withLua: MapFeature[];
+  /** The vents of `inFile`, which Lua places instead where the map starts LuaGaia. That is known
+   *  only once Compile has written the map's other gadgets. */
+  vents: MapFeature[];
+  /** Whether it does before that. */
+  runsGaia: boolean;
   /** Those that block the wrong ground, because Lua cannot place them. */
   wrong: MapFeature[];
   /** Why it cannot. */
   why: string | null;
 }
 
-/** Splits `features` in two. The types are read only where one is turned sideways. */
+/** Splits `features` in two. The types are read only where they can matter. */
 export async function splitFeatures(
   features: MapFeature[],
   outDir: string,
   folder: string,
   readTypes: () => Promise<ReadonlyMap<string, Footprint>>,
 ): Promise<FeatureSplit> {
-  const whole = { inFile: features, withLua: [], wrong: [], why: null };
-  if (!features.some((f) => facesSideways(f.rot))) return whole;
-  const turned = blocksWrongGround(features, await readTypes());
-  if (turned.length === 0) return whole;
-  const why = await whyNoLua(outDir, folder);
-  if (why !== null) return { ...whole, wrong: turned, why };
-  const apart = new Set(turned);
+  const whole: FeatureSplit = {
+    ...{ inFile: features, withLua: [], vents: [], runsGaia: false },
+    ...{ wrong: [], why: null },
+  };
+  // Any type but the engine's own vent can be one of the author's.
+  const types = features.some((f) => facesSideways(f.rot) || !isVent(f.name))
+    ? await readTypes()
+    : new Map<string, Footprint>();
+  const turned = blocksWrongGround(features, types);
+  const vents = ventsOf(features, types);
+  if (turned.length + vents.length === 0) return whole;
+  const { why, runsGaia } = await readMapLua(outDir, folder);
+  if (why !== null) return { ...whole, runsGaia, wrong: turned, why };
+  if (turned.length === 0) return { ...whole, runsGaia, vents };
+  // The list starts LuaGaia, so the vents go in it as well.
+  const apart = new Set([...turned, ...vents]);
   return {
+    ...whole,
     inFile: features.filter((f) => !apart.has(f)),
-    withLua: turned,
-    wrong: [],
-    why,
+    withLua: features.filter((f) => apart.has(f)),
+    runsGaia,
   };
 }

@@ -42,6 +42,7 @@ import { floorOf, hasFlatFloor, MAX_PART_SCALE } from "./covering";
 import { applyRoleRules } from "./generate";
 import { GENERATOR_TRIES, nextSeed } from "./generateChecked";
 import { GENERATOR_JOBS } from "./generatorJobs";
+import { rerollLibraryRefusal } from "./libraries";
 import { holdsMeshes, liftedModuleRefusal } from "./liftPiece";
 import {
   type LegoGenerated,
@@ -237,6 +238,8 @@ export function rerollPart(
       t`This piece is not a part or compound part, so it cannot be rerolled.`,
     );
   }
+  const refusal = rerollLibraryRefusal(pack);
+  if (refusal) return failed(refusal);
   const tries = options.tries ?? GENERATOR_TRIES;
   const seeds: number[] = [];
   let seed =
@@ -358,6 +361,8 @@ export function rerollRefusal(
   pieceId: string,
   modules: readonly LegoProject[],
 ): string | null {
+  const refusal = rerollLibraryRefusal(pack);
+  if (refusal) return refusal;
   const kind = rerollKind(project, pieceId);
   if (kind === "module") {
     const setup = moduleSetup(project, pieceId, modules);

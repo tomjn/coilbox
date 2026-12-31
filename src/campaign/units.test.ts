@@ -42,7 +42,9 @@ import {
   attachUnit,
   type CampaignUnitCopy,
   composeUnits,
+  launchedUnit,
   libraryChanged,
+  missingAtlasPacks,
   removeUnitsGame,
   updateUnit,
   withoutUnit,
@@ -119,6 +121,16 @@ const baseAtlas: ExportTextures = {
 };
 const packAtlas: ExportTextures = {
   atlas: { name: "camo.png", pack: "camo-pack", writeAs: "coilbox_camo.png" },
+  stored: [],
+};
+
+const shippedAtlas: ExportTextures = {
+  atlas: {
+    name: "indoor.png",
+    pack: "indoor",
+    shipped: true,
+    writeAs: "coilbox_indoor.png",
+  },
   stored: [],
 };
 
@@ -202,6 +214,24 @@ describe("attaching a unit", () => {
     expect((JSON.parse(saved.json) as CampaignUnitCopy).carriesTextures).toBe(
       false,
     );
+  });
+
+  it("carries no atlas that ships with coilbox", async () => {
+    vi.mocked(prepareUnit).mockResolvedValue(prepared("tank", shippedAtlas));
+    await attachUnit(campaign(), {
+      project: project("tank"),
+      pack,
+      raw: null,
+      workshopProjects: [],
+    });
+    const saved = vi.mocked(campaignUnitSave).mock.calls[0][0];
+    expect(saved.atlas).toBeNull();
+    const copy = JSON.parse(saved.json) as CampaignUnitCopy;
+    expect(copy.carriesTextures).toBe(false);
+
+    const kept = { copy, dir: "/copies/tank", files: [] };
+    expect(launchedUnit(kept).payload.textures).toEqual(shippedAtlas);
+    expect(missingAtlasPacks(new Map([["tank", kept]]), new Set())).toEqual([]);
   });
 
   it("carries an atlas pack's atlas and an imported unit's textures", async () => {

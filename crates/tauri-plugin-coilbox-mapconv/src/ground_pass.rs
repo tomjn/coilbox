@@ -260,12 +260,12 @@ pub(crate) fn apply(
     let again = last.map_or(all.clone(), |last| changed(&rows, &last.rows));
 
     let alpha = layers.iter().any(|layer| layer.needs_alpha());
-    let read = |path: &Path| -> Result<Ground, String> {
-        cancel.check()?;
-        let picture = crate::open_image(path).map_err(|e| unread(path, e))?;
-        let ground = Ground::new(picture);
-        Ok(if alpha { ground.with_alpha() } else { ground })
-    };
+    let read =
+        |path: &Path, of: fn(image::DynamicImage) -> Ground<'static>| -> Result<Ground, String> {
+            cancel.check()?;
+            let ground = of(crate::open_image(path).map_err(|e| unread(path, e))?);
+            Ok(if alpha { ground.with_alpha() } else { ground })
+        };
     let print = |ground: &Ground| {
         let prints = prints.then(|| mip_levels::prints(ground, cancel));
         prints.transpose()
@@ -273,11 +273,11 @@ pub(crate) fn apply(
     let kept = if again.is_empty() {
         // Before the other is read, because two of a large map do not fit in memory.
         let author = if prints {
-            print(&read(&source)?)?
+            print(&read(&source, Ground::new)?)?
         } else {
             None
         };
-        let ground = read(&path);
+        let ground = read(&path, Ground::written);
         cancel.check()?;
         // A file that cannot be read is damaged, and all of it is drawn again.
         ground.ok().map(|ground| (ground, author))
@@ -303,7 +303,7 @@ pub(crate) fn apply(
         let (ground, author) = match part {
             Some(done) => done,
             None => {
-                let mut ground = read(&source)?;
+                let mut ground = read(&source, Ground::new)?;
                 let author = print(&ground)?;
                 let mut band = ground.band(all);
                 for layer in layers {

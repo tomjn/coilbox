@@ -158,6 +158,7 @@ vi.mock("@/content/config", () => {
     useUnitsyncScan: () => scan,
     useUnitsyncGameHeaders: () => headers,
     useUnitsyncUnitDataset: () => ({ dataset: null }),
+    useUnitsyncGameInfo: () => ({ info: null }),
   };
 });
 vi.mock("@/workshop/config", () => {

@@ -148,8 +148,16 @@ function pack(): LoadedPack {
     library: {
       packs: [],
       atlases: [
-        { tex1: "atlas.png", packId: "base", folder: null },
-        { tex1: "other.png", packId: "base", folder: null },
+        {
+          tex1: "atlas.png",
+          packId: "base",
+          file: { name: "atlas.png", folder: null },
+        },
+        {
+          tex1: "other.png",
+          packId: "base",
+          file: { name: "other.png", folder: null },
+        },
       ],
       dir: "",
       problems: [],

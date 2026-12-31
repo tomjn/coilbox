@@ -6,12 +6,15 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
+import { useUnitsyncGameInfo } from "@/content/config";
 import { useUnitDefs } from "@/workshop/config";
+import { moveClassOf } from "@/workshop/moveClasses";
 import { type Inspection, mcInspectProject, mcPackageList } from "./bindings";
 import { NO_FAULTS, placeKey, type SpotFaults } from "./extractorSpots";
 import { extractorFootings, type Footing } from "./extractors";
 import { usePlayabilityGame } from "./pages/components/usePlayabilityGame";
 import {
+  CELL,
   type CutOff,
   type Heights,
   moveClassSpecs,
@@ -25,6 +28,7 @@ import {
   type ProblemInputs,
   placedStarts,
 } from "./problems";
+import type { StartUnit } from "./roomProblems";
 
 export const PROBLEMS_DELAY_MS = 400;
 
@@ -170,12 +174,18 @@ export function useProblems({
   const reachWanted = heights !== null && JSON.parse(startsKey).length > 1;
   const spotsKey = JSON.stringify(doc.metalSpots.map(({ x, z }) => [x, z]));
   const spotsWanted = heights !== null && doc.metalSpots.length > 0;
+  const hasRooms = doc.rooms !== undefined;
   const chosen = usePlayabilityGame(game.name, game.onChange);
   const archive = chosen.game?.primaryArchive.name;
   const defs = useUnitDefs(
     chosen.selected?.enginePath,
     chosen.selected?.rootPath,
-    reachWanted || spotsWanted ? archive : undefined,
+    reachWanted || spotsWanted || hasRooms ? archive : undefined,
+  );
+  const { info } = useUnitsyncGameInfo(
+    chosen.selected?.enginePath,
+    chosen.selected?.rootPath,
+    hasRooms ? archive : undefined,
   );
   const classes = useMemo(
     () =>
@@ -184,6 +194,19 @@ export function useProblems({
         : null,
     [defs.defs, defs.defsFor, archive],
   );
+  const startUnit = useMemo(() => {
+    if (!info || !classes || !defs.defs) return null;
+    const { units } = defs.defs;
+    const all = info.sides.flatMap(({ name: side, ...one }): StartUnit[] => {
+      const id = one.startUnit?.toLowerCase() ?? "";
+      const named = moveClassOf(units[id]).toLowerCase();
+      const own = classes.find(({ name }) => name.toLowerCase() === named);
+      if (!own) return [];
+      const name = one.startUnitName || one.startUnit || id;
+      return [{ side, name, width: own.footprint * CELL }];
+    });
+    return all.toSorted((a, b) => b.width - a.width)[0] ?? null;
+  }, [info, classes, defs.defs]);
   const [cutOff, setCutOff] = useState(NO_CUT_OFF);
   useEffect(() => {
     setCutOff(NO_CUT_OFF);
@@ -299,6 +322,7 @@ export function useProblems({
           overlayFiles,
           projectId,
           featureNames,
+          startUnit,
         }),
       );
     }, PROBLEMS_DELAY_MS);
@@ -333,6 +357,7 @@ export function useProblems({
     overlayFiles,
     projectId,
     featureNames,
+    startUnit,
   ]);
   return { problems, spotFaults, decompiled: facts?.decompiled ?? false };
 }

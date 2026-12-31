@@ -1,136 +1,34 @@
-// Builds the interior parts sheet from height. usage: node tools/sheet.mjs [size=4096]
-// Writes data/sheet-normal.png, sheet-height.png, sheet-<style>-color.png, sheet-<style>-mat.png and panels.json.
-// Every panel is authored as height in elmos plus a material id and a glow amount. Nothing is drawn as a line of colour.
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+/**
+ * The panels of the indoor sheet, apart from those of metal spots and vents. Each is drawn as
+ * height, with a material and a glow. No line of colour is drawn: the dark of a seam and the
+ * light of an edge come from the height, in `sheet.ts`.
+ *
+ * All lengths are in elmos, from the top left of the panel.
+ */
+
+import { portableCos, portableHypot, portableSin } from "../portableAngles";
 import {
-  blur,
-  clamp,
-  Field,
-  fbm,
-  hash2,
-  hexCell,
-  makePlates,
-  mix,
-  normalMap,
-  plateAt,
-  rng,
-  sd,
-  sstep,
-} from "../field.mjs";
-import { MAT, STYLES } from "../styles.mjs";
-import { writePNG } from "./png.mjs";
+  boltRow,
+  type Canvas,
+  frame,
+  type Panel,
+  panelList,
+  plating,
+  stripes,
+} from "./canvas";
+import { clamp, fbm, hash2, rng, sd, sstep } from "./field";
+import { MAT as M } from "./styles";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const SZ = Number(process.argv[2] || 4096);
-const EL = 1024; // elmos across the sheet
-const PPE = SZ / EL;
-const F = new Field(SZ, SZ, PPE);
-const panels = {};
-mkdirSync(join(here, "../data"), { recursive: true });
-const M = MAT;
+const B = sd.box;
+const C = sd.circle;
+const TAU = 6.2832;
 
-// ---- shelf packer ----
-let shelfX = 0,
-  shelfY = 0,
-  shelfH = 0;
-const GUT = 2;
-function panel(name, w, h, mat, paintFn) {
-  if (shelfX + w > EL) {
-    shelfX = 0;
-    shelfY += shelfH + GUT;
-    shelfH = 0;
-  }
-  const x = shelfX,
-    y = shelfY;
-  if (y + h > EL) throw new Error(`sheet full at ${name}`);
-  shelfX += w + GUT;
-  shelfH = Math.max(shelfH, h);
-  panels[name] = { x, y, w, h };
-  const rect = [x - 1, y - 1, x + w + 1, y + h + 1]; // one elmo of bleed
-  const local = (f) => (X, Y) => f(X - x, Y - y);
-  const c = {
-    w,
-    h,
-    p: (f, o) => F.paint(local(f), rect, o),
-    fill: (m, tint = 0) => F.paint(() => -1, rect, { mat: m, tint, bevel: 0 }),
-    groove: (x1, y1, x2, y2, wd = 0.5, dp = 0.5) =>
-      F.paint(local(sd.capsule(x1, y1, x2, y2, wd)), rect, {
-        h: -dp,
-        bevel: wd,
-      }),
-    bolt: (cx, cy, r = 1.1, m) =>
-      F.paint(local(sd.circle(cx, cy, r)), rect, {
-        h: 0.3,
-        bevel: r,
-        round: true,
-        mat: m,
-      }),
-    up: (f, h2 = 1, bev = 0.8, m, extra = {}) =>
-      F.paint(local(f), rect, { h: h2, bevel: bev, mat: m, ...extra }),
-    down: (f, h2 = 1, bev = 0.8, m, extra = {}) =>
-      F.paint(local(f), rect, { h: -h2, bevel: bev, mat: m, ...extra }),
-    glow: (f, m, g = 1, h2 = 0.3) =>
-      F.paint(local(f), rect, {
-        h: h2,
-        bevel: 0.6,
-        round: true,
-        mat: m,
-        glow: g,
-      }),
-    each: (fn) => {
-      const i0 = Math.max(0, Math.floor(rect[0] * PPE)),
-        i1 = Math.min(SZ, Math.ceil(rect[2] * PPE));
-      const j0 = Math.max(0, Math.floor(rect[1] * PPE)),
-        j1 = Math.min(SZ, Math.ceil(rect[3] * PPE));
-      for (let j = j0; j < j1; j++)
-        for (let i = i0; i < i1; i++)
-          fn((i + 0.5) / PPE - x, (j + 0.5) / PPE - y, j * SZ + i);
-    },
-  };
-  c.fill(mat);
-  if (paintFn) paintFn(c);
-  return c;
-}
-const B = sd.box,
-  C = sd.circle;
-// frame: a raised border of width t round the panel
-const frame = (c, t = 2, h = 0.8, m) =>
-  c.up(
-    sd.sub(
-      B(c.w / 2, c.h / 2, c.w / 2, c.h / 2),
-      B(c.w / 2, c.h / 2, c.w / 2 - t, c.h / 2 - t, 1),
-    ),
-    h,
-    0.8,
-    m,
-  );
-const plating = (c, seed, o = {}) => {
-  const t = makePlates(seed, -8, -8, c.w + 8, c.h + 8, {
-    maxArea: o.area || 2600,
-    minW: o.minW || 10,
-    diag: o.diag ?? 0.75,
-    snap: 4,
-  });
-  c.each((x, y, k) => {
-    const p = plateAt(t, x, y);
-    F.H[k] +=
-      p.leaf.step * (o.step ?? 0.5) -
-      (1 - clamp(p.d / (o.seam || 0.7))) * (o.depth || 0.55);
-    F.T[k] = (p.leaf.tint - 0.5) * (o.tint ?? 0.5);
-  });
-};
-const boltsRect = (c, x0, y0, x1, y1, n, m) => {
-  for (let i = 0; i < n; i++) {
-    const t = n === 1 ? 0.5 : i / (n - 1);
-    c.bolt(mix(x0, x1, t), mix(y0, y1, t), 1, m);
-  }
-};
+export const KIT_PANELS = new Map<string, Panel>();
+const { panel, tiled } = panelList(KIT_PANELS);
 
 // ================= WALL =================
 // run: the wall's plinth and rim, unwrapped. v 0..20 plinth, 20..96 cornice and rim top. Tiles along u every 128.
-panel("run", 128, 96, M.face, (c) => {
+tiled("run", 128, 96, M.face, (c) => {
   c.p(B(64, 10, 70, 10), { mat: M.hull });
   for (const x of [0, 32, 64, 96, 128]) c.groove(x, 1, x, 19, 0.5, 0.5);
   c.up(B(64, 4, 70, 2.2), 0.6, 0.8, M.trim);
@@ -156,7 +54,7 @@ panel("run", 128, 96, M.face, (c) => {
   for (let x = 6; x < 128; x += 12) c.bolt(x, 91, 0.8);
 });
 // kerb: the deck edge base, v 0..24 outer face, 24..56 top. Tiles every 128.
-panel("kerb", 128, 56, M.hull, (c) => {
+tiled("kerb", 128, 56, M.hull, (c) => {
   for (const x of [0, 40, 64, 104, 128]) c.groove(x, 0, x, 56, 0.5, 0.5);
   c.p(B(64, 26, 70, 2.5), { mat: M.trim });
   c.p(B(64, 53, 70, 3.5), { mat: M.trim });
@@ -166,7 +64,7 @@ panel("kerb", 128, 56, M.hull, (c) => {
   c.up(B(20, 40, 9, 4, 1), 0.6, 0.8, M.accent);
   c.up(B(88, 40, 14, 4, 1), 0.6, 0.8, M.face);
 });
-const bay = (name, w, fn) =>
+const bay = (name: string, w: number, fn: (c: Canvas) => void) =>
   panel(name, w, 32, M.face, (c) => {
     c.down(B(w / 2, 16, w / 2 - 3, 13, 2), 1.2, 1.2);
     fn(c);
@@ -175,20 +73,28 @@ bay("bay-plain-a", 64, (c) => {
   c.groove(22, 4, 22, 28);
   c.groove(22, 16, 60, 16);
   c.up(B(12, 16, 6, 9, 1.5), 0.8, 0.8, M.accent);
-  boltsRect(c, 8, 9, 16, 9, 2);
-  boltsRect(c, 8, 23, 16, 23, 2);
+  boltRow(c, [8, 9, 16, 9], 2);
+  boltRow(c, [8, 23, 16, 23], 2);
   c.down(B(42, 9, 12, 3, 1), 0.8, 0.8, M.recess);
 });
 bay("bay-plain-b", 64, (c) => {
-  plating(c, 11, { area: 500, minW: 6, depth: 0.5, step: 0.3, tint: 0.25 });
+  c.f.sparse = true;
+  plating(c, 11, {
+    area: 500,
+    minW: 6,
+    depth: 0.5,
+    step: 0.3,
+    tint: 0.25,
+    seam: 1,
+  });
   c.up(B(50, 24, 7, 3, 1), 0.8, 0.8, M.trim);
 });
 bay("bay-vent", 64, (c) => {
   c.down(B(32, 16, 24, 10, 2), 1.5, 1.2, M.recess);
   for (let y = 9; y < 25; y += 3.4)
     c.up(B(32, y, 22, 1, 0.4), 1.6, 1.4, M.hull);
-  boltsRect(c, 5, 5, 59, 5, 2);
-  boltsRect(c, 5, 27, 59, 27, 2);
+  boltRow(c, [5, 5, 59, 5], 2);
+  boltRow(c, [5, 27, 59, 27], 2);
 });
 bay("bay-screen", 64, (c) => {
   c.down(B(32, 14, 24, 9, 1.5), 1, 1, M.black);
@@ -230,6 +136,7 @@ bay("bay-locker", 64, (c) => {
   }
 });
 bay("bay-wide-plain", 96, (c) => {
+  c.f.sparse = true;
   plating(c, 23, { area: 900, minW: 8, depth: 0.5, step: 0.3, tint: 0.25 });
   c.up(B(18, 16, 8, 9, 1.5), 0.8, 0.8, M.accent);
   c.down(B(70, 22, 16, 3, 1), 0.8, 0.8, M.recess);
@@ -249,8 +156,8 @@ panel("buttress", 32, 64, M.face, (c) => {
   c.up(B(16, 44, 9, 14, 2), 1, 1, M.accent);
   c.down(B(16, 14, 9, 6, 1.5), 1, 1, M.recess);
   for (let y = 10; y < 19; y += 3) c.up(B(16, y, 8, 0.8, 0.3), 1, 1, M.hull);
-  boltsRect(c, 9, 33, 23, 33, 2);
-  boltsRect(c, 9, 56, 23, 56, 2);
+  boltRow(c, [9, 33, 23, 33], 2);
+  boltRow(c, [9, 56, 23, 56], 2);
 });
 panel("cap", 32, 32, M.trim, (c) => {
   frame(c, 2, 0.5);
@@ -259,33 +166,33 @@ panel("cap", 32, 32, M.trim, (c) => {
 });
 
 // ================= TRIM STRIPS (tile every 128 along u) =================
-const strip = (name, h, mat, fn) => panel(name, 128, h, mat, fn);
-strip("trim", 8, M.trim, (c) => {
+
+tiled("trim", 128, 8, M.trim, (c) => {
   for (const x of [0, 40, 88, 128]) c.groove(x, 0, x, 8, 0.4, 0.4);
   c.groove(-2, 6.4, 130, 6.4, 0.4, 0.3);
 });
-strip("trim-dark", 8, M.hull, (c) => {
+tiled("trim-dark", 128, 8, M.hull, (c) => {
   for (const x of [0, 56, 128]) c.groove(x, 0, x, 8, 0.4, 0.4);
   for (let x = 8; x < 128; x += 16) c.bolt(x, 4, 0.8);
 });
-strip("trim-face", 8, M.face, (c) => {
+tiled("trim-face", 128, 8, M.face, (c) => {
   for (const x of [0, 64, 128]) c.groove(x, 0, x, 8, 0.4, 0.4);
 });
-strip("trim-accent", 8, M.accent, (c) => {
+tiled("trim-accent", 128, 8, M.accent, (c) => {
   for (const x of [0, 32, 96, 128]) c.groove(x, 0, x, 8, 0.4, 0.4);
 });
-strip("pipe", 12, M.accent, (c) => {
+tiled("pipe", 128, 12, M.accent, (c) => {
   for (const x of [0, 64, 128]) {
     c.up(B(x, 6, 2.5, 7), 0.8, 0.8, M.trim);
   }
   for (const x of [30, 98]) c.groove(x, 0, x, 12, 0.4, 0.4);
 });
-strip("cable", 12, M.black, (c) => {
+tiled("cable", 128, 12, M.black, (c) => {
   for (const y of [2, 6, 10])
     c.up(B(64, y, 70, 1.6), 1.2, 1.6, undefined, { round: true });
   for (const x of [0, 43, 86, 128]) c.up(B(x, 6, 1.8, 7), 1.4, 0.6, M.trim);
 });
-strip("hazard", 8, M.hazard, (c) => {
+tiled("hazard", 128, 8, M.hazard, (c) => {
   for (let x = -8; x < 136; x += 16)
     c.p(
       sd.poly([
@@ -297,11 +204,11 @@ strip("hazard", 8, M.hazard, (c) => {
       { mat: M.black },
     );
 });
-strip("rail", 8, M.trim, (c) => {
+tiled("rail", 128, 8, M.trim, (c) => {
   c.down(B(64, 4, 70, 1.4), 0.8, 0.8, M.recess);
   for (let x = 8; x < 128; x += 16) c.bolt(x, 1.4, 0.7);
 });
-strip("grille-strip", 12, M.recess, (c) => {
+tiled("grille-strip", 128, 12, M.recess, (c) => {
   for (let x = 2; x < 128; x += 4) c.up(B(x, 6, 1, 5, 0.3), 1.2, 1, M.hull);
 });
 for (const [n, m] of [
@@ -310,8 +217,8 @@ for (const [n, m] of [
   ["warn", M.warn],
   ["red", M.red],
   ["green", M.green],
-]) {
-  strip(`strip-${n}`, 6, M.recess, (c) => {
+] as const) {
+  tiled(`strip-${n}`, 128, 6, M.recess, (c) => {
     c.glow(B(64, 3, 70, 1.6), m, 1, 0.5);
     for (const x of [0, 64, 128])
       c.up(B(x, 3, 1.5, 3.5), 0.6, 0.5, M.trim, { glow: 0 });
@@ -347,7 +254,7 @@ panel("hull", 384, 256, M.hull, (c) => {
     }
   }
 });
-panel("armour", 128, 64, M.face, (c) => {
+tiled("armour", 128, 64, M.face, (c) => {
   for (const y of [0, 22, 44, 64]) c.groove(-2, y, 130, y, 0.9, 0.9);
   for (const [x, y] of [
     [34, 11],
@@ -386,13 +293,13 @@ for (const [n, m] of [
   ["white", M.white],
   ["hazard", M.hazard],
   ["glass", M.glass],
-]) {
+] as const) {
   panel(
     `c-${n}`,
     32,
     32,
     m,
-    n === "glass" ? (c) => c.p(() => -1, { glow: 0.3 }) : null,
+    n === "glass" ? (c) => c.p(() => -1, { glow: 0.3 }) : undefined,
   );
 }
 for (const [n, m] of [
@@ -401,7 +308,7 @@ for (const [n, m] of [
   ["warn", M.warn],
   ["red", M.red],
   ["green", M.green],
-]) {
+] as const) {
   panel(`g-${n}`, 16, 16, m, (c) => c.p(() => -1, { glow: 1 }));
   panel(`lens-${n}`, 16, 16, M.trim, (c) => {
     c.down(C(8, 8, 6), 0.6, 0.8, M.recess);
@@ -409,43 +316,14 @@ for (const [n, m] of [
   });
 }
 
-// ================= FLOOR PLATES (tile every 128) =================
-panel("hex", 128, 128, M.floorD, (c) => {
-  // 4 cells across: pointy-top lattice with r = 16 repeats every 32 in x and 55.4 in y. Two rows per 55.4, so scale y to fit 128.
-  c.each((x, y, k) => {
-    const hc = hexCell(x, (y * 110.85) / 128, 16);
-    F.H[k] += clamp(hc.d / 1.4) * 0.9 - 0.9;
-    F.T[k] =
-      (hash2(((hc.i % 4) + 4) % 4, ((hc.j % 4) + 4) % 4, 5) - 0.5) * 0.35;
-    if (hc.d > 5 && hc.d < 6.2) F.H[k] -= 0.25;
-  });
-});
-panel("cobble", 128, 128, M.floorD, (c) => {
-  for (let j = 0; j < 8; j++)
-    for (let i = 0; i < 8; i++) {
-      const a = (i + j) % 2 ? 0.6 : -0.6;
-      c.up(
-        sd.capsule(
-          8 + i * 16 - a * 4,
-          8 + j * 16 - 4 * (a > 0 ? 1 : -1) * 0.8,
-          8 + i * 16 + a * 4,
-          8 + j * 16 + 4 * (a > 0 ? 1 : -1) * 0.8,
-          1.6,
-        ),
-        0.7,
-        1.4,
-        undefined,
-        { round: true },
-      );
-    }
-});
+// ================= GRILLES =================
 panel("grille", 128, 128, M.recess, (c) => {
   frame(c, 3, 1.2, M.hull);
   for (let j = 0; j < 5; j++)
     for (let i = 0; i < 12; i++)
       c.down(B(11.5 + i * 9.5, 17 + j * 23.5, 3, 9, 1.5), 1.6, 1.2, M.black);
   c.each((_x, _y, k) => {
-    if (F.M[k] === M.recess) F.M[k] = M.hull;
+    if (c.f.M[k] === M.recess) c.lay(k, M.hull);
   });
 });
 panel("grating", 128, 128, M.black, (c) => {
@@ -454,36 +332,25 @@ panel("grating", 128, 128, M.black, (c) => {
       b = Math.abs((((x - y + 512) / Math.SQRT2) % 8) - 4);
     const d = Math.min(a, b);
     if (d < 1.2) {
-      F.H[k] += 1.2 * clamp((1.2 - d) / 0.8);
-      F.M[k] = M.hull;
+      c.f.H[k] += 1.2 * clamp((1.2 - d) / 0.8);
+      c.lay(k, M.hull);
     }
   });
   frame(c, 3, 1.4, M.trim);
 });
-panel("slab", 128, 128, M.floorL, (c) => {
-  plating(c, 31, {
-    area: 4200,
-    minW: 20,
-    depth: 0.45,
-    step: 0.15,
-    tint: 0.3,
-    seam: 0.8,
-  });
-});
-
 // ================= MEDALLIONS AND SET PIECES =================
 panel("med-a", 192, 192, M.floorL, (c) => {
   const o = 96;
   c.up(sd.ring(o, o, 90, 8), 1, 1.2, M.trim);
   c.down(sd.ring(o, o, 76, 14), 0.8, 1, M.inlay);
   for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * 6.2832;
+    const a = (i / 16) * TAU;
     c.up(
       sd.capsule(
-        o + Math.cos(a) * 70,
-        o + Math.sin(a) * 70,
-        o + Math.cos(a) * 82,
-        o + Math.sin(a) * 82,
+        o + portableCos(a) * 70,
+        o + portableSin(a) * 70,
+        o + portableCos(a) * 82,
+        o + portableSin(a) * 82,
         1.6,
       ),
       1,
@@ -493,13 +360,13 @@ panel("med-a", 192, 192, M.floorL, (c) => {
   }
   c.up(sd.ring(o, o, 64, 4), 0.8, 1, M.trim);
   for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * 6.2832 + 0.3927,
+    const a = (i / 8) * TAU + 0.3927,
       a2 = a + 0.3;
     c.down(
       sd.poly([
-        [o + Math.cos(a - 0.3) * 58, o + Math.sin(a - 0.3) * 58],
-        [o + Math.cos(a2) * 58, o + Math.sin(a2) * 58],
-        [o + Math.cos(a) * 26, o + Math.sin(a) * 26],
+        [o + portableCos(a - 0.3) * 58, o + portableSin(a - 0.3) * 58],
+        [o + portableCos(a2) * 58, o + portableSin(a2) * 58],
+        [o + portableCos(a) * 26, o + portableSin(a) * 26],
       ]),
       0.9,
       1,
@@ -572,49 +439,49 @@ panel("ring-set", 256, 256, M.floorD, (c) => {
   const o = 128;
   c.up(sd.ring(o, o, 122, 10), 1.2, 1.4, M.trim);
   for (let i = 0; i < 24; i++) {
-    const a = (i / 24) * 6.2832;
+    const a = (i / 24) * TAU;
     c.groove(
-      o + Math.cos(a) * 118,
-      o + Math.sin(a) * 118,
-      o + Math.cos(a) * 126,
-      o + Math.sin(a) * 126,
+      o + portableCos(a) * 118,
+      o + portableSin(a) * 118,
+      o + portableCos(a) * 126,
+      o + portableSin(a) * 126,
       0.5,
       0.5,
     );
   }
   c.p(sd.ring(o, o, 104, 24), { mat: M.floorL });
   for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * 6.2832 + 0.13;
+    const a = (i / 12) * TAU + 0.13;
     c.groove(
-      o + Math.cos(a) * 93,
-      o + Math.sin(a) * 93,
-      o + Math.cos(a) * 115,
-      o + Math.sin(a) * 115,
+      o + portableCos(a) * 93,
+      o + portableSin(a) * 93,
+      o + portableCos(a) * 115,
+      o + portableSin(a) * 115,
       0.7,
       0.7,
     );
   }
   for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * 6.2832 + 0.39;
+    const a = (i / 12) * TAU + 0.39;
     c.down(sd.arc(o, o, 104, 7, a - 0.09, a + 0.09), 0.8, 1, M.recess);
     c.glow(sd.arc(o, o, 104, 3, a - 0.06, a + 0.06), M.energy, 0.9, 0.3);
   }
   c.up(sd.ring(o, o, 88, 5), 1, 1, M.trim);
   c.down(sd.ring(o, o, 79, 7), 1, 1.2, M.recess);
   for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * 6.2832 + 0.2;
+    const a = (i / 4) * TAU + 0.2;
     c.glow(sd.arc(o, o, 79, 3.2, a, a + 1.17), M.energy, 1, 0.5);
   }
   c.up(sd.ring(o, o, 70, 6), 1.2, 1.2, M.trim);
   c.p(C(o, o, 66), { mat: M.hull });
   for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * 6.2832 + 0.2 + 1.37;
+    const a = (i / 4) * TAU + 0.2 + 1.37;
     c.up(
       sd.capsule(
-        o + Math.cos(a) * 60,
-        o + Math.sin(a) * 60,
-        o + Math.cos(a) * 72,
-        o + Math.sin(a) * 72,
+        o + portableCos(a) * 60,
+        o + portableSin(a) * 60,
+        o + portableCos(a) * 72,
+        o + portableSin(a) * 72,
         4,
       ),
       1.4,
@@ -664,12 +531,12 @@ panel("pad", 96, 96, M.floorD, (c) => {
   c.glow(sd.ring(o, o, 36, 1.6), M.energy, 1, 0.4);
   c.up(C(o, o, 30), 0.8, 1.4, M.hull);
   for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * 6.2832;
+    const a = (i / 6) * TAU;
     c.groove(
-      o + Math.cos(a) * 10,
-      o + Math.sin(a) * 10,
-      o + Math.cos(a) * 29,
-      o + Math.sin(a) * 29,
+      o + portableCos(a) * 10,
+      o + portableSin(a) * 10,
+      o + portableCos(a) * 29,
+      o + portableSin(a) * 29,
       0.6,
       0.6,
     );
@@ -726,13 +593,13 @@ panel("fan", 64, 64, M.hull, (c) => {
   c.up(sd.ring(32, 32, 28, 6), 1.2, 1.2, M.trim);
   c.down(C(32, 32, 25), 2.5, 2, M.black);
   for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * 6.2832;
+    const a = (i / 7) * TAU;
     c.up(
       sd.capsule(
-        32 + Math.cos(a) * 5,
-        32 + Math.sin(a) * 5,
-        32 + Math.cos(a + 0.5) * 22,
-        32 + Math.sin(a + 0.5) * 22,
+        32 + portableCos(a) * 5,
+        32 + portableSin(a) * 5,
+        32 + portableCos(a + 0.5) * 22,
+        32 + portableSin(a + 0.5) * 22,
         2.6,
       ),
       1.6,
@@ -760,20 +627,15 @@ panel("door-blast", 128, 64, M.face, (c) => {
       1.2,
       i % 2 ? M.face : M.accent,
     );
-  c.p(B(64, 60, 60, 2.2), { mat: M.hazard });
-  for (let x = 4; x < 124; x += 10)
-    c.p(
-      sd.and(
-        B(64, 60, 60, 2.2),
-        sd.poly([
-          [x, 64],
-          [x + 5, 56],
-          [x + 10, 56],
-          [x + 5, 64],
-        ]),
-      ),
-      { mat: M.black },
-    );
+  stripes(c, B(64, 60, 60, 2.2), {
+    top: 56,
+    bottom: 64,
+    from: 4,
+    to: 124,
+    every: 10,
+    wide: 5,
+    lean: 5,
+  });
   for (let x = 12; x < 128; x += 20) c.bolt(x, 5.5, 1.2, M.bare);
 });
 panel("door-light", 96, 48, M.trim, (c) => {
@@ -907,32 +769,32 @@ panel("nozzle", 96, 96, M.hull, (c) => {
   const o = 48;
   c.up(sd.ring(o, o, 43, 8), 1.6, 1.6, M.trim);
   for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * 6.2832;
+    const a = (i / 12) * TAU;
     c.groove(
-      o + Math.cos(a) * 39,
-      o + Math.sin(a) * 39,
-      o + Math.cos(a) * 47,
-      o + Math.sin(a) * 47,
+      o + portableCos(a) * 39,
+      o + portableSin(a) * 39,
+      o + portableCos(a) * 47,
+      o + portableSin(a) * 47,
       0.6,
       0.6,
     );
   }
   c.down(C(o, o, 38), 3, 6, M.recess);
   c.each((x, y, k) => {
-    const d = Math.hypot(x - o, y - o);
+    const d = portableHypot(x - o, y - o);
     if (d < 33) {
-      F.M[k] = M.energy;
-      F.G[k] = clamp(1.15 - d / 34);
+      c.lay(k, M.energy);
+      c.f.G[k] = clamp(1.15 - d / 34);
     }
   });
   for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * 6.2832;
+    const a = (i / 8) * TAU;
     c.up(
       sd.capsule(
-        o + Math.cos(a) * 26,
-        o + Math.sin(a) * 26,
-        o + Math.cos(a) * 36,
-        o + Math.sin(a) * 36,
+        o + portableCos(a) * 26,
+        o + portableSin(a) * 26,
+        o + portableCos(a) * 36,
+        o + portableSin(a) * 36,
         1.2,
       ),
       1.4,
@@ -946,174 +808,22 @@ panel("plume", 32, 128, M.energy, (c) => {
   c.each((x, y, k) => {
     const t = y / 128,
       wd = 15 * (1 - t * 0.75);
-    F.G[k] = clamp(1 - Math.abs(x - 16) / wd) ** 1.5 * (1 - t) ** 1.4;
+    const across = clamp(1 - Math.abs(x - 16) / wd);
+    c.f.G[k] = across * Math.sqrt(across) * (1 - t) * Math.sqrt(1 - t);
   });
 });
 panel("barrier", 64, 32, M.energy, (c) => {
   c.each((x, y, k) => {
-    F.G[k] =
+    c.f.G[k] =
       0.16 +
-      0.1 * Math.sin(y * 2.2) +
+      0.1 * portableSin(y * 2.2) +
       0.5 * clamp(1 - Math.min(y, 32 - y) / 3) +
       0.35 * sstep(0.8, 1, fbm(x * 0.2, y * 0.4, 3));
   });
 });
 panel("beam", 16, 64, M.energy, (c) => {
   c.each((x, _y, k) => {
-    F.G[k] = clamp(1 - Math.abs(x - 8) / 7) ** 2;
+    const across = clamp(1 - Math.abs(x - 8) / 7);
+    c.f.G[k] = across * across;
   });
 });
-// stencil digits and arrows as paint on the dark floor material
-const SEG = {
-  0: "abcdef",
-  1: "bc",
-  2: "abged",
-  3: "abgcd",
-  4: "fgbc",
-  5: "afgcd",
-  6: "afgedc",
-  7: "abc",
-  8: "abcdefg",
-  9: "abfgcd",
-};
-for (let n = 0; n < 10; n++)
-  panel(`digit-${n}`, 24, 36, M.floorD, (c) => {
-    const s = {
-      a: [6, 5, 18, 5],
-      b: [19, 7, 19, 16],
-      c: [19, 20, 19, 29],
-      d: [6, 31, 18, 31],
-      e: [5, 20, 5, 29],
-      f: [5, 7, 5, 16],
-      g: [7, 18, 17, 18],
-    };
-    for (const ch of SEG[n]) c.p(sd.capsule(...s[ch], 1.9), { mat: M.white });
-  });
-panel("arrow", 48, 48, M.floorD, (c) => {
-  c.p(
-    sd.poly([
-      [24, 4],
-      [44, 26],
-      [32, 26],
-      [32, 44],
-      [16, 44],
-      [16, 26],
-      [4, 26],
-    ]),
-    { mat: M.white },
-  );
-});
-panel("chevrons", 64, 32, M.floorD, (c) => {
-  for (let i = 0; i < 3; i++) {
-    const x = 8 + i * 18;
-    c.p(
-      sd.poly([
-        [x, 4],
-        [x + 8, 4],
-        [x + 18, 16],
-        [x + 8, 28],
-        [x, 28],
-        [x + 10, 16],
-      ]),
-      { mat: M.hazard },
-    );
-  }
-});
-
-// ================= DERIVE =================
-console.log(
-  "painted",
-  Object.keys(panels).length,
-  "panels, used height",
-  shelfY + shelfH,
-  "of",
-  EL,
-);
-const N = SZ * SZ,
-  H = F.H;
-const b1 = blur(H, SZ, SZ, Math.round(1.2 * PPE)),
-  b2 = blur(H, SZ, SZ, Math.round(5 * PPE));
-const normal = new Uint8Array(N * 3);
-normalMap(H, SZ, SZ, PPE, normal, 3, 1);
-writePNG(join(here, "../data/sheet-normal.png"), SZ, SZ, normal, 3);
-const hg = new Uint8Array(N);
-for (let k = 0; k < N; k++) hg[k] = clamp(128 + H[k] * 28, 0, 255);
-writePNG(join(here, "../data/sheet-height.png"), SZ, SZ, hg, 1);
-
-for (const [sname, S] of Object.entries(STYLES)) {
-  const col = new Uint8Array(N * 3),
-    mat = new Uint8Array(N * 3);
-  const P = S.mats;
-  for (let j = 0; j < SZ; j++)
-    for (let i = 0; i < SZ; i++) {
-      const k = j * SZ + i,
-        m = P[F.M[k]] || P[0],
-        x = i / PPE,
-        y = j / PPE;
-      const cav =
-        clamp((b1[k] - H[k]) * 1.6, -1, 1) * 0.6 +
-        clamp((b2[k] - H[k]) * 0.7, -1, 1) * 0.4; // + in hollows, - on edges
-      const ao = 1 - clamp(cav, 0, 1) * 0.42;
-      const edge = clamp(-cav * 2.2);
-      const n1 = fbm(x * 0.09, y * 0.09, 3, 3),
-        n2 = fbm(x * 0.9, y * 0.9, 9, 2);
-      let r = m.c[0],
-        g = m.c[1],
-        b = m.c[2],
-        refl = m.refl,
-        gloss = m.gloss;
-      const glow = F.G[k];
-      if (glow < 0.5) {
-        const tint = 1 + F.T[k] * 0.22 + (n1 - 0.5) * 0.1;
-        r *= tint;
-        g *= tint;
-        b *= tint;
-        // wear: paint goes to bare metal on convex edges, more where the noise says so
-        if (m.paint && S.wear > 0) {
-          const wv =
-            clamp(
-              (edge * 1.5 +
-                sstep(0.62, 0.8, n2) * 0.5 * sstep(0.5, 0.7, n1) -
-                0.42) *
-                3,
-            ) * S.wear;
-          const bm = P[M.bare];
-          r = mix(r, bm.c[0], wv);
-          g = mix(g, bm.c[1], wv);
-          b = mix(b, bm.c[2], wv);
-          refl = mix(refl, bm.refl, wv);
-          gloss = mix(gloss, bm.gloss, wv);
-        }
-        // chamfer highlight and soft occlusion, both from height
-        const hl = 1 + edge * S.edgeLight;
-        r *= ao * hl;
-        g *= ao * hl;
-        b *= ao * hl;
-        if (S.grime > 0) {
-          const gv =
-            clamp(
-              clamp(cav, 0, 1) * 1.2 +
-                sstep(0.5, 0.75, fbm(x * 0.05, y * 0.05, 31, 4)) * 0.6,
-            ) * S.grime;
-          r = mix(r, S.grimeC[0], gv);
-          g = mix(g, S.grimeC[1], gv);
-          b = mix(b, S.grimeC[2], gv);
-          gloss *= 1 - gv * 0.6;
-        }
-        gloss = clamp(gloss + (n2 - 0.5) * 0.12 * (m.paint ? 1 : 0.5));
-      }
-      col[k * 3] = clamp(r, 0, 255);
-      col[k * 3 + 1] = clamp(g, 0, 255);
-      col[k * 3 + 2] = clamp(b, 0, 255);
-      mat[k * 3] = clamp(glow * (m.glowK ?? 1), 0, 1) * 255;
-      mat[k * 3 + 1] = clamp(refl) * 255;
-      mat[k * 3 + 2] = clamp(gloss) * 255;
-    }
-  writePNG(join(here, `../data/sheet-${sname}-color.png`), SZ, SZ, col, 3);
-  writePNG(join(here, `../data/sheet-${sname}-mat.png`), SZ, SZ, mat, 3);
-  console.log("wrote", sname);
-}
-writeFileSync(
-  join(here, "../data/panels.json"),
-  JSON.stringify({ elmos: EL, size: SZ, panels }, null, 0),
-);

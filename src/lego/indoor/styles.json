@@ -1,0 +1,409 @@
+{
+  "flagship": {
+    "wear": 0,
+    "grime": 0,
+    "grimeColour": "#000000",
+    "edgeLight": 0.22,
+    "materials": {
+      "hull": {
+        "colour": "#48423b",
+        "metal": 0.6,
+        "gloss": 0.55
+      },
+      "face": {
+        "colour": "#7b6442",
+        "metal": 0.7,
+        "gloss": 0.6
+      },
+      "trim": {
+        "colour": "#cfa650",
+        "metal": 1,
+        "gloss": 0.8
+      },
+      "accent": {
+        "colour": "#93703a",
+        "metal": 0.9,
+        "gloss": 0.66
+      },
+      "recess": {
+        "colour": "#211d1b",
+        "metal": 0.3,
+        "gloss": 0.35
+      },
+      "black": {
+        "colour": "#121214",
+        "metal": 0.2,
+        "gloss": 0.4
+      },
+      "glass": {
+        "colour": "#2a6fa8",
+        "metal": 0.9,
+        "gloss": 0.92
+      },
+      "hazard": {
+        "colour": "#eadfc4",
+        "metal": 0.3,
+        "gloss": 0.6
+      },
+      "light": {
+        "colour": "#fff1cf",
+        "metal": 0,
+        "gloss": 0.5
+      },
+      "energy": {
+        "colour": "#58f2e2",
+        "metal": 0,
+        "gloss": 0.5
+      },
+      "warn": {
+        "colour": "#ffc24a",
+        "metal": 0,
+        "gloss": 0.5
+      },
+      "inlay": {
+        "colour": "#1d4c9f",
+        "metal": 0.75,
+        "gloss": 0.92
+      },
+      "bare": {
+        "colour": "#dccb9c",
+        "metal": 1,
+        "gloss": 0.8
+      },
+      "floorL": {
+        "colour": "#c9ad72",
+        "metal": 1,
+        "gloss": 0.72
+      },
+      "floorD": {
+        "colour": "#4c3e30",
+        "metal": 0.9,
+        "gloss": 0.7
+      },
+      "white": {
+        "colour": "#efe6d0",
+        "metal": 0.3,
+        "gloss": 0.6
+      },
+      "red": {
+        "colour": "#ff4030",
+        "metal": 0,
+        "gloss": 0.5
+      },
+      "green": {
+        "colour": "#6dffb0",
+        "metal": 0,
+        "gloss": 0.5
+      }
+    }
+  },
+  "military": {
+    "wear": 0.9,
+    "grime": 0.28,
+    "grimeColour": "#26211b",
+    "edgeLight": 0.16,
+    "materials": {
+      "hull": {
+        "colour": "#3d4247",
+        "metal": 0.55,
+        "gloss": 0.45
+      },
+      "face": {
+        "colour": "#5b6240",
+        "metal": 0.18,
+        "gloss": 0.32,
+        "paint": true
+      },
+      "trim": {
+        "colour": "#82888d",
+        "metal": 0.8,
+        "gloss": 0.52
+      },
+      "accent": {
+        "colour": "#8c7a52",
+        "metal": 0.15,
+        "gloss": 0.3,
+        "paint": true
+      },
+      "recess": {
+        "colour": "#1c1f22",
+        "metal": 0.2,
+        "gloss": 0.3
+      },
+      "black": {
+        "colour": "#101112",
+        "metal": 0.15,
+        "gloss": 0.3
+      },
+      "glass": {
+        "colour": "#1f5870",
+        "metal": 0.9,
+        "gloss": 0.9
+      },
+      "hazard": {
+        "colour": "#e2a616",
+        "metal": 0.15,
+        "gloss": 0.4,
+        "paint": true
+      },
+      "light": {
+        "colour": "#ffbb6a",
+        "metal": 0,
+        "gloss": 0.5
+      },
+      "energy": {
+        "colour": "#86d6ff",
+        "metal": 0,
+        "gloss": 0.5
+      },
+      "warn": {
+        "colour": "#ff8a1a",
+        "metal": 0,
+        "gloss": 0.5
+      },
+      "inlay": {
+        "colour": "#8e3b2a",
+        "metal": 0.15,
+        "gloss": 0.4,
+        "paint": true
+      },
+      "bare": {
+        "colour": "#b6babd",
+        "metal": 0.95,
+        "gloss": 0.62
+      },
+      "floorL": {
+        "colour": "#8b8d88",
+        "metal": 0.35,
+        "gloss": 0.5
+      },
+      "floorD": {
+        "colour": "#42474d",
+        "metal": 0.6,
+        "gloss": 0.5
+      },
+      "white": {
+        "colour": "#d9d6c8",
+        "metal": 0.15,
+        "gloss": 0.4,
+        "paint": true
+      },
+      "red": {
+        "colour": "#ff3020",
+        "metal": 0,
+        "gloss": 0.5
+      },
+      "green": {
+        "colour": "#5dff7a",
+        "metal": 0,
+        "gloss": 0.5
+      }
+    }
+  },
+  "research": {
+    "wear": 0.05,
+    "grime": 0,
+    "grimeColour": "#000000",
+    "edgeLight": 0.2,
+    "materials": {
+      "hull": {
+        "colour": "#3c4753",
+        "metal": 0.6,
+        "gloss": 0.6
+      },
+      "face": {
+        "colour": "#c9d1d8",
+        "metal": 0.3,
+        "gloss": 0.72
+      },
+      "trim": {
+        "colour": "#eef2f5",
+        "metal": 0.4,
+        "gloss": 0.78
+      },
+      "accent": {
+        "colour": "#8ea2b4",
+        "metal": 0.55,
+        "gloss": 0.68
+      },
+      "recess": {
+        "colour": "#222a33",
+        "metal": 0.3,
+        "gloss": 0.4
+      },
+      "black": {
+        "colour": "#0d1014",
+        "metal": 0.2,
+        "gloss": 0.5
+      },
+      "glass": {
+        "colour": "#2ba3be",
+        "metal": 0.9,
+        "gloss": 0.95
+      },
+      "hazard": {
+        "colour": "#ff8a3a",
+        "metal": 0.2,
+        "gloss": 0.6,
+        "paint": true
+      },
+      "light": {
+        "colour": "#e9fbff",
+        "metal": 0,
+        "gloss": 0.5
+      },
+      "energy": {
+        "colour": "#47f3ff",
+        "metal": 0,
+        "gloss": 0.5
+      },
+      "warn": {
+        "colour": "#ffb040",
+        "metal": 0,
+        "gloss": 0.5
+      },
+      "inlay": {
+        "colour": "#19bcd2",
+        "metal": 0.7,
+        "gloss": 0.9
+      },
+      "bare": {
+        "colour": "#dfe6ea",
+        "metal": 0.9,
+        "gloss": 0.8
+      },
+      "floorL": {
+        "colour": "#b9c2c9",
+        "metal": 0.4,
+        "gloss": 0.75
+      },
+      "floorD": {
+        "colour": "#2a3648",
+        "metal": 0.7,
+        "gloss": 0.8
+      },
+      "white": {
+        "colour": "#ffffff",
+        "metal": 0.2,
+        "gloss": 0.7
+      },
+      "red": {
+        "colour": "#ff3a6a",
+        "metal": 0,
+        "gloss": 0.5
+      },
+      "green": {
+        "colour": "#5dffc0",
+        "metal": 0,
+        "gloss": 0.5
+      }
+    }
+  },
+  "dim": {
+    "wear": 0.7,
+    "grime": 0.6,
+    "grimeColour": "#18120e",
+    "edgeLight": 0.14,
+    "materials": {
+      "hull": {
+        "colour": "#24282c",
+        "metal": 0.5,
+        "gloss": 0.5
+      },
+      "face": {
+        "colour": "#343a30",
+        "metal": 0.15,
+        "gloss": 0.3,
+        "paint": true
+      },
+      "trim": {
+        "colour": "#4c5053",
+        "metal": 0.75,
+        "gloss": 0.55
+      },
+      "accent": {
+        "colour": "#4c3c28",
+        "metal": 0.15,
+        "gloss": 0.3,
+        "paint": true
+      },
+      "recess": {
+        "colour": "#0e1012",
+        "metal": 0.2,
+        "gloss": 0.3
+      },
+      "black": {
+        "colour": "#060707",
+        "metal": 0.15,
+        "gloss": 0.3
+      },
+      "glass": {
+        "colour": "#0d222a",
+        "metal": 0.9,
+        "gloss": 0.9,
+        "glow": 0.3
+      },
+      "hazard": {
+        "colour": "#8c6c12",
+        "metal": 0.15,
+        "gloss": 0.35,
+        "paint": true
+      },
+      "light": {
+        "colour": "#ff5436",
+        "metal": 0,
+        "gloss": 0.5,
+        "glow": 0.9
+      },
+      "energy": {
+        "colour": "#35c8b4",
+        "metal": 0,
+        "gloss": 0.5,
+        "glow": 0.55
+      },
+      "warn": {
+        "colour": "#ff7a12",
+        "metal": 0,
+        "gloss": 0.5
+      },
+      "inlay": {
+        "colour": "#5c201b",
+        "metal": 0.2,
+        "gloss": 0.5,
+        "paint": true
+      },
+      "bare": {
+        "colour": "#8c867a",
+        "metal": 0.9,
+        "gloss": 0.6
+      },
+      "floorL": {
+        "colour": "#3c4145",
+        "metal": 0.5,
+        "gloss": 0.8
+      },
+      "floorD": {
+        "colour": "#181c20",
+        "metal": 0.6,
+        "gloss": 0.9
+      },
+      "white": {
+        "colour": "#8f8c82",
+        "metal": 0.15,
+        "gloss": 0.4,
+        "paint": true
+      },
+      "red": {
+        "colour": "#ff1f2d",
+        "metal": 0,
+        "gloss": 0.5
+      },
+      "green": {
+        "colour": "#2fd070",
+        "metal": 0,
+        "gloss": 0.5,
+        "glow": 0.6
+      }
+    }
+  }
+}

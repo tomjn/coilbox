@@ -135,7 +135,7 @@ const project = {
 
 const pack = {
   library: {
-    atlases: [{ tex1: "atlas.png", folder: undefined }],
+    atlases: [{ tex1: "atlas.png", file: { name: "atlas.png", folder: null } }],
   },
 } as unknown as LoadedPack;
 
@@ -635,7 +635,7 @@ describe("the .glb of a unit built from parts", () => {
     expect(legoAtlasPng).toHaveBeenCalledWith({
       atlas: {
         name: "atlas.png",
-        pack: undefined,
+        pack: null,
         writeAs: "coilbox_atlas.png",
       },
     });

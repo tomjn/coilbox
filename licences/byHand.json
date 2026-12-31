@@ -776,8 +776,20 @@
       "by": "KaiserJ",
       "licence": "do whatever the heck you'd like with these",
       "url": "https://springrts.com/phpbb/viewtopic.php?t=22283",
-      "files": ["src-tauri/legoparts"],
+      "files": [
+        "src-tauri/legoparts/atlas.png",
+        "src-tauri/legoparts/pack.json",
+        "src-tauri/legoparts/parts.bin.gz"
+      ],
       "texts": ["repo:src-tauri/legoparts/LICENCE.txt"]
+    },
+    {
+      "name": "Coilbox indoor LEGO textures",
+      "by": "Coilbox",
+      "licence": "CC0-1.0",
+      "url": "https://github.com/tomjn/coilbox",
+      "files": ["src-tauri/legoparts/packs/indoor"],
+      "texts": ["repo:src-tauri/legoparts/packs/indoor/LICENCE.txt"]
     },
     {
       "name": "Armada solar collector",
