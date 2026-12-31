@@ -56,6 +56,19 @@ pub(super) struct Palette {
     pub wet: bool,
 }
 
+/// The colours that a style has on the minimap alone. `wall` and `door` are `trim` and `hazard` in
+/// `src/lego/indoor/styles.json`, but the doors of the dim style are as much brighter as its paint is.
+pub(super) struct Marks {
+    pub wall: Colour,
+    pub door: Colour,
+    pub metal: Colour,
+    pub vent: Colour,
+    /// How many times as bright as in the game floors are, and solid. It is less for what is bright
+    /// already.
+    pub floor: f64,
+    pub solid: f64,
+}
+
 fn colour(hex: u32) -> Colour {
     let [_, red, green, blue] = hex.to_be_bytes();
     [red, green, blue].map(f64::from)
@@ -65,6 +78,23 @@ impl Style {
     /// The colour of energy, each part from 0 to 1.
     pub(crate) fn energy(self) -> Colour {
         self.palette().lights[1].map(|part| part / 255.0)
+    }
+
+    pub(super) fn marks(self) -> Marks {
+        let (wall, door, floor, solid) = match self {
+            Self::Flagship => (0xd2994c, 0xeadfc4, 1.4, 0.6),
+            Self::Military => (0x82888d, 0xe2a616, 1.0, 0.6),
+            Self::Research => (0xe4ebf0, 0xff8a3a, 1.2, 0.6),
+            Self::Dim => (0x7b8285, 0xe8b320, 2.2, 1.2),
+        };
+        Marks {
+            wall: colour(wall),
+            door: colour(door),
+            metal: colour(0xb58cff),
+            vent: colour(0xff9a3c),
+            floor,
+            solid,
+        }
     }
 
     pub(super) fn palette(self) -> Palette {

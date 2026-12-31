@@ -170,6 +170,16 @@ const withoutProps = (view: PieceView): PieceView => ({
  *  doors on. */
 const SMALL_SIDE = 256;
 
+/** How far the dark ground of a door goes beyond its stripes, in pixels of that
+ *  minimap, and its colour. `room_ground/small.rs` has the same. */
+const DOOR_EDGE = 0.75;
+const DOOR_GROUND = "#101010";
+
+/** The colour of the stripes. Those of the dim style are too dark on a minimap,
+ *  so `styles.rs` and this have a lighter one. */
+const stripeColour = (style: PieceView["style"]) =>
+  style === "dim" ? "#e8b320" : styles[style].materials.hazard.colour;
+
 /** How far the outer stripes of a door's frame are from its middle, in elmos. */
 const stripeOf = (width: number) =>
   Math.max(
@@ -180,8 +190,9 @@ const stripeOf = (width: number) =>
 
 /**
  * The stripes across the floor before and behind each door, made wide enough for
- * a small minimap. A frame has them in the same colour, and the state of the
- * door shows between them. Its group is in elmos from the north west corner.
+ * a small minimap. A frame has them in the same colour. The ground under them is
+ * dark, or painted arrows in a hall would pass for a door. The state of the door
+ * shows between them. The group is in elmos from the north west corner.
  */
 function doorStripes(
   { grid, height, style }: PieceView,
@@ -191,32 +202,38 @@ function doorStripes(
   root.name = "minimap-doors";
   const deep = side / SMALL_SIDE;
   const geometry = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-  const material = new THREE.MeshBasicMaterial({
-    color: styles[style].materials.hazard.colour,
-  });
+  const stripe = new THREE.MeshBasicMaterial({ color: stripeColour(style) });
+  const ground = new THREE.MeshBasicMaterial({ color: DOOR_GROUND });
   for (const { from, to, middle, clear, trouble } of grid.doors) {
     if (trouble === "nowhere" || !DOOR_WIDTHS.includes(clear)) continue;
     const long = Math.hypot(to.x - from.x, to.z - from.z);
     const along = { x: (to.x - from.x) / long, z: (to.z - from.z) / long };
-    const away = stripeOf(clear) + deep / 2;
-    for (const front of [-away, away]) {
+    const strip = stripeOf(clear);
+    /** Over the floor and under the models. */
+    const lay = (
+      material: THREE.Material,
+      ...[front, wide, over]: [front: number, wide: number, over: number]
+    ) => {
       const mesh = new THREE.Mesh(geometry, material);
       mesh.position.set(
         middle.x - along.z * front,
-        // Over the floor and under the models.
-        height + OVER + 0.5,
+        height + OVER + over,
         middle.z + along.x * front,
       );
       mesh.rotation.y = Math.atan2(-along.z, along.x);
-      mesh.scale.set(clear, 1, deep);
+      mesh.scale.set(clear, 1, wide);
       root.add(mesh);
-    }
+    };
+    lay(ground, 0, 2 * (strip + (1 + DOOR_EDGE) * deep), 0.25);
+    const away = strip + deep / 2;
+    for (const front of [-away, away]) lay(stripe, front, deep, 0.5);
   }
   return {
     root,
     dispose: () => {
       geometry.dispose();
-      material.dispose();
+      stripe.dispose();
+      ground.dispose();
       root.removeFromParent();
     },
   };

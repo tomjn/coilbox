@@ -166,7 +166,7 @@ pub(super) fn glow(rooms: &Rooms, size: (u32, u32)) -> Option<RgbaImage> {
     glow_at(rooms, size, COARSE)
 }
 
-fn glow_at(rooms: &Rooms, size: (u32, u32), step: u32) -> Option<RgbaImage> {
+pub(super) fn glow_at(rooms: &Rooms, size: (u32, u32), step: u32) -> Option<RgbaImage> {
     let palette = rooms.style.palette();
     let lamps = Lamps::new(rooms, &palette);
     let haze = Haze::new(rooms, &palette);

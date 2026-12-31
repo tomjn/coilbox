@@ -154,8 +154,43 @@ describe("the minimap of a map with rooms", () => {
     // The floors are one mesh.
     expect(drawn["map-room-pieces"].count).toBe(walls.length + 1);
     expect(drawn["map-room-pieces"].low).toBeGreaterThan(LAND);
-    expect(drawn["minimap-doors"].count).toBe(2);
+    expect(drawn["minimap-doors"].count).toBe(3);
   });
+
+  it.each([
+    ["military", "#e2a616"],
+    ["dim", "#e8b320"],
+  ] as const)(
+    "has the stripes of a door in %s on a dark ground that shows round them",
+    async (style, colour) => {
+      let doors: { colour: string; from: number; to: number; high: number }[] =
+        [];
+      draw.mockImplementation(() => {
+        const root = scene.getObjectByName("minimap-doors");
+        // The hall goes south, so the parts of its door lie from north to south.
+        doors = ((root?.children ?? []) as THREE.Mesh[]).map((mesh) => ({
+          colour: `#${(mesh.material as THREE.MeshBasicMaterial).color.getHexString()}`,
+          from: mesh.position.z - mesh.scale.z / 2,
+          to: mesh.position.z + mesh.scale.z / 2,
+          high: mesh.position.y,
+        }));
+      });
+      const rooms = roomsOf(false);
+      const view = { ...rooms.view, style };
+      await makeMinimap(handle, { ...rooms, view }, null, () => true);
+      const [ground, ...stripes] = doors;
+      expect(ground.colour).toBe("#101010");
+      expect(stripes.map((one) => one.colour)).toEqual([colour, colour]);
+      const [north, south] = stripes.sort((a, b) => a.from - b.from);
+      const one = SIDE / 256;
+      expect(north.to - north.from).toBeCloseTo(one);
+      // The strips of the frame are 20 elmos from its middle.
+      expect(south.from - north.to).toBeCloseTo(40);
+      expect(north.from - ground.from).toBeCloseTo(0.75 * one);
+      expect(ground.to - south.to).toBeCloseTo(0.75 * one);
+      expect(north.high).toBeGreaterThan(ground.high);
+    },
+  );
 
   it("has what stands on the solid and round metal spots with the features", async () => {
     await make(true);
