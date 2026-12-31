@@ -10582,6 +10582,11 @@ msgstr "En fabrikk som åpner byggeplassen og venter på at sitt eget skript ska
 msgid "a feature"
 msgstr "et kartobjekt"
 
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "A feature or another spot is in the way at {names}."
+msgstr "Et objekt eller en annen plass er i veien: {names}."
+
 #: src/blueprint/pages/components/ImportPackForm.tsx
 #, fuzzy
 msgid "A file of blueprints is what the community gallery hands you, and what a game writes its own saved bases into. Coilbox reads every blueprint in it, draws each one, and keeps only the ones you tick. The file itself is never written to."
@@ -15270,6 +15275,12 @@ msgstr "Automatiske kartobjekter: {groundWhyNot}"
 msgid "Automatic ground"
 msgstr "Automatisk bakke"
 
+#. placeholder {0}: looks[automatic]
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Automatic: {0}"
+msgstr "Automatisk: {0}"
+
 #: src/campaign/pages/components/MediaPlayer.tsx
 #, fuzzy
 msgid "Autoplay"
@@ -17503,6 +17514,11 @@ msgstr "Etter størrelse"
 #, fuzzy
 msgid "By unit"
 msgstr "Etter enhet"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Cable to the wall"
+msgstr "Kabel til veggen"
 
 #: src/mapconv/indoorNames.ts
 #, fuzzy
@@ -32578,6 +32594,11 @@ msgstr "I en 1v1 er hver start et lag på én, så resultatet for en posisjon er
 msgid "In a free for all every player is a team of one, so there is no team to split by. A position's record is not controlled for how many players there were or who they were."
 msgstr "I alle mot alle er hver spiller et lag på én, så det finnes ikke noe lag å dele etter. Resultatet for en posisjon er ikke kontrollert for hvor mange spillere det var eller hvem de var."
 
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "In a hall or a doorway, where a building closes the way: {names}."
+msgstr "I en gang eller en døråpning, der en bygning stenger veien: {names}."
+
 #: src/hub/maps/pictureSweep.ts
 #, fuzzy
 msgid "in a loose working folder"
@@ -36014,6 +36035,12 @@ msgstr "Største lengde"
 msgid "Longest time without a kill"
 msgstr "Lengste tid uten et drap"
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Look"
+msgstr "Utseende"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/LookPicker.tsx
 #, fuzzy
@@ -37615,6 +37642,11 @@ msgstr "Metall sendt"
 msgctxt "an indoor piece"
 msgid "Metal spot"
 msgstr "Metallpunkt"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "metal spot {number}"
+msgstr "metallplass {number}"
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
@@ -42146,6 +42178,12 @@ msgstr "normal"
 #, fuzzy
 msgid "Normal"
 msgstr "Normal"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Normal"
+msgstr "Vanlig"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #, fuzzy
@@ -46992,6 +47030,12 @@ msgctxt "an indoor piece"
 msgid "poor"
 msgstr "fattig"
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Poor"
+msgstr "Fattig"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Poor targets"
@@ -51194,6 +51238,12 @@ msgstr "Riflet metall"
 msgctxt "an indoor piece"
 msgid "rich"
 msgstr "rik"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Rich"
+msgstr "Rik"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -61325,6 +61375,11 @@ msgstr "Kartet har ikke to steder som er koblet sammen."
 msgid "The map has no version."
 msgstr "Kartet har ingen versjon."
 
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "The map has rooms and no metal. Metal Factions leaves out its rules for the ground on a map without metal."
+msgstr "Kartet har rom og ikke noe metall. Metal Factions utelater reglene sine for bakken på et kart uten metall."
+
 #. placeholder {0}: units.width
 #. placeholder {1}: units.height
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -63444,6 +63499,11 @@ msgstr "Det mangler et spillnavn å laste ned."
 #, fuzzy
 msgid "There is no map name to download."
 msgstr "Det mangler et kartnavn å laste ned."
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "There is no room for a cable between the spot and the wall behind it."
+msgstr "Det er ikke plass til en kabel mellom plassen og veggen bak."
 
 #: src/deeplink/build.ts
 #, fuzzy
@@ -66028,6 +66088,11 @@ msgstr "Vis eller skjul sidepanelet"
 msgid "too big for any tweak slot"
 msgstr "for stor for alle justeringsplasser"
 
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "Too close to a wall or an edge: {names}. A spot needs {AROUND_SPOT} elmos of floor to each side."
+msgstr "For nær en vegg eller kant: {names}. En plass trenger {AROUND_SPOT} elmo gulv til hver side."
+
 #: src/content/pages/components/FilePreview.tsx
 #, fuzzy
 msgid "Too large to preview ({fileSize})."
@@ -66696,6 +66761,11 @@ msgstr "svinghastighet per elmo per frame flyfart"
 #, fuzzy
 msgid "Turn the next tile"
 msgstr "Drei neste flis"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Turn the open side"
+msgstr "Snu den åpne siden"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #, fuzzy
@@ -67601,6 +67671,11 @@ msgstr "Enheter kan krysse skyen på kartet, fordi ingen terrengtype stopper dem
 #, fuzzy
 msgid "Units can cross the map's lava, because no terrain type stops them."
 msgstr "Enheter kan krysse lavaen på kartet, fordi ingen terrengtype stopper dem."
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "Units cannot get to the open side of {names}."
+msgstr "Enheter kommer ikke til den åpne siden: {names}."
 
 #: src/content/metricLabels.ts
 #, fuzzy
@@ -68738,6 +68813,11 @@ msgstr "lufteventil"
 msgctxt "an indoor piece"
 msgid "Vent"
 msgstr "Gasskilde"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "vent {number}"
+msgstr "gasskilde {number}"
 
 #: src/mapconv/indoorNames.ts
 #, fuzzy

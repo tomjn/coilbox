@@ -22,7 +22,7 @@ import type { FeatureType } from "@/content/bindings";
 import { clampToMap } from "@/placement/pointer";
 import type { MapFeature, MapPoint, Mark } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
-import { copyWays, turnedCopy } from "./placedCopies";
+import { copiedLook, copyWays, turnedCopy } from "./placedCopies";
 import {
   mirroredFeature,
   mirroredMarks,
@@ -86,10 +86,13 @@ function copiesOf(feature: MapFeature, rule: MirrorRule) {
 function featureCopies(feature: MapFeature, rule: MirrorRule): MapFeature[] {
   const { symmetry, worldWidth: w, worldHeight: h } = rule;
   const marks = mirroredMarks(feature, symmetry, w, h);
+  const { name, indoor } = feature;
+  const ways = indoor ? copyWays(feature, symmetry, w, h) : [];
   return copiesOf(feature, rule).map((copy, i) => ({
-    name: feature.name,
+    name,
     ...copy,
     ...(marks[i] && { marks: marks[i] }),
+    ...(indoor && { indoor: copiedLook(indoor, ways[i]) }),
   }));
 }
 

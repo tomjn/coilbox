@@ -42,11 +42,26 @@ export interface Mark extends MapPoint {
   picture: string;
 }
 
+export const SPOT_LOOKS = ["poor", "normal", "rich"] as const;
+export type SpotLook = (typeof SPOT_LOOKS)[number];
+
+/** What an author chose for the pieces round a metal spot or a vent in a room, where coilbox
+ *  picks what is not there. It says nothing for one outdoors. */
+export interface IndoorLook {
+  /** How much metal it looks like. Not for a vent. */
+  look?: SpotLook;
+  /** The side with nothing in the way of a builder: 0 is south, and it goes on clockwise. */
+  open?: 0 | 1 | 2 | 3;
+  /** A cable on the floor, from the other side to the wall. */
+  trunk?: boolean;
+}
+
 /** A place to build an extractor, and how much metal it gives. */
 export interface MetalSpot extends MapPoint {
   metal: number;
   /** The pictures drawn on the ground there. */
   marks?: Mark[];
+  indoor?: IndoorLook;
 }
 
 /** One team's start: where its players begin and the areas it may start in. */
@@ -68,6 +83,8 @@ export interface MapFeature extends MapPoint {
   /** For a geothermal vent, the pictures drawn on the ground there, in place of
    *  the document's `ventMark`. */
   marks?: Mark[];
+  /** For a geothermal vent, what stands round it in a room. */
+  indoor?: IndoorLook;
   /** The id of the terrain tile it came with, until the author edits it. */
   tile?: string;
   /** Its number among the features of that tile. */
@@ -836,6 +853,26 @@ function marks(raw: Record<string, unknown>, path: string) {
     : { marks: each(raw.marks, `${path}.marks`, mark) };
 }
 
+/** What the author chose for a spot or a vent in a room, or nothing where none is written. */
+function indoor({ indoor: v }: Record<string, unknown>, path: string) {
+  if (v === undefined) return {};
+  const at = `${path}.indoor`;
+  const { look, open, trunk, ...rest } = record(v, at);
+  const made: IndoorLook = { ...rest };
+  if (look !== undefined)
+    made.look =
+      SPOT_LOOKS.find((one) => one === look) ??
+      fail(`${at}.look`, "poor, normal or rich");
+  if (open !== undefined)
+    made.open =
+      ([0, 1, 2, 3] as const).find((one) => one === open) ??
+      fail(`${at}.open`, "0, 1, 2 or 3");
+  if (trunk !== undefined)
+    made.trunk =
+      typeof trunk === "boolean" ? trunk : fail(`${at}.trunk`, "true or false");
+  return { indoor: made };
+}
+
 function markPictures(v: unknown, path: string): Record<string, string> {
   return Object.fromEntries(
     Object.entries(record(v, path)).map(([name, file]) => [
@@ -851,6 +888,7 @@ function metalSpot(v: unknown, path: string): MetalSpot {
     ...point(raw, path),
     metal: number(raw.metal, `${path}.metal`),
     ...marks(raw, path),
+    ...indoor(raw, path),
   };
 }
 
@@ -941,6 +979,7 @@ function feature(v: unknown, path: string): MapFeature {
     name: text(raw.name, `${path}.name`),
     rot: number(raw.rot, `${path}.rot`),
     ...marks(raw, path),
+    ...indoor(raw, path),
     ...(raw.tile === undefined ? {} : { tile: text(raw.tile, `${path}.tile`) }),
     ...numbers(raw, path, "tileFeature"),
     ...(raw.room === undefined ? {} : lengths(raw, path, true, "room")),

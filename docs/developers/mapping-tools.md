@@ -522,7 +522,7 @@ These change many pieces at once:
 - Style is one look for all rooms: Military base, Flagship, Research outpost or Dim base. It sets which pieces the walls get and the colours of the floors.
 - Other pieces makes another pick for every bay you did not choose. The number beside it is how many pieces the rooms have.
 - Use says what the selected room is for, such as Lab or Storage, and gives it pieces that go with that.
-- Furnish puts props for that use along the walls of the selected room and of its mirrored copies, such as crates in Storage and tanks in a Lab. They are ordinary features from then on, so you move or delete them with the Features tool, and one undo takes all of them away. They stay where they are when you move the room. A way 96 elmos wide stays free from door to door, and no prop stands at a door, a metal spot or a start position. Furnish is off when no more fits. Choose a use first.
+- Furnish puts props for that use along the walls of the selected room and of its mirrored copies, such as crates in Storage and tanks in a Lab. They are ordinary features from then on, so you move or delete them with the Features tool, and one undo takes all of them away. They stay where they are when you move the room. A way 96 elmos wide stays free from door to door, and no prop stands at a door, a metal spot, a vent or a start position. Furnish is off when no more fits. Choose a use first.
 
 A line turns red where a side or a corner cannot go, such as where an outline would cross itself. Letting go there leaves the room as it was.
 
@@ -545,6 +545,8 @@ The list of problems warns about these, and stops nothing:
 - A deck edge where the ground is higher than the floor, so that nothing drops there.
 - A room that is partly outside the map.
 - A door that has no frame, because its width is none of the three. It is an open way.
+- A metal spot or a vent in a room that has less than 128 elmos of floor to each side, is in a hall or a doorway, has a feature or another spot in its way, or has an open side that no builder can get to.
+- A map with rooms that gets no metal at all. Metal Factions leaves out its rules for the ground on such a map.
 
 The engine has room for 32,000 features on a map, and every piece counts. If the rooms and the other features come to more, Compile stops until you make some rooms smaller or take features away. The rules of [Automatic features](#automatic-features) stay 48 elmos away from rooms.
 
@@ -582,6 +584,22 @@ Coilbox also checks that players of that game can build on each spot you placed.
 If the map already has metal, from its metal map or from a `mapconfig/map_metal_layout.lua`, the panel offers to use those spots. Nothing changes until you select the offer.
 
 Mark on the ground is the picture drawn on the ground at the selected spot, and at the next one you place. The list holds the pictures in the project. Add picture adds one of your own, and a map imported from Total Annihilation brings its own with it. The picture moves with its spot, and the stage shows it as you will see it in the game. Compile stamps the pictures onto a copy of your texture, `coilbox-ground.png`, so your own file does not change. Use for all spots gives every metal spot the mark that is chosen there, or takes the marks off them all when None is chosen. It is off when every spot has that mark already, and when the selected spot has several pictures.
+
+#### Metal spots and vents in a room
+
+A metal spot on the floor of a [room](#rooms) becomes a socket with a clamp at each corner and lumps of raw metal round it. Coilbox adds them, and they go along when you move the spot. The metal stays as you set it. For a spot in a room, the panel has these in place of Mark on the ground:
+
+- Look is Poor, Normal or Rich. Automatic goes by the middle amount of all spots on the map: two thirds of it or less is Poor, and one and a half times or more is Rich.
+- Turn the open side moves the side without lumps, where a builder comes in, on by a quarter. At first it is the side away from the nearest wall.
+- Cable to the wall lays a cable on the floor from the spot to the wall behind it. It is off where the wall is too close or another spot is in the way.
+
+A geothermal vent on the floor of a room gets a socket and clamps too, with two chimneys in place of the lumps. Select it with the [Features](#features) tool to turn it or lay its cable. If the vent comes from a features file in the project, take the features into the project first, or it stays a plain vent.
+
+A spot or a vent that you move out of the room has its mark on the ground again. With Mirror what I place on, the copies change as well.
+
+Buildings of up to 9 by 9 squares fit between the clamps. In a narrow hall there is no room for clamps, so a spot there is the socket alone.
+
+`src/mapconv/indoorSpots.ts` works out what stands round a spot. Only what the author changed is saved, in the `indoor` field of the spot or the vent. Nothing that blocks may be closer than 80 elmos to the middle, because the engine refuses a building that has a blocking feature under it.
 
 Under Write the spots as:
 

@@ -10582,6 +10582,11 @@ msgstr "工厂打开其场地，等待自己的脚本准备好后再建造，这
 msgid "a feature"
 msgstr "地图物体"
 
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "A feature or another spot is in the way at {names}."
+msgstr "有物件或其他地点挡住：{names}。"
+
 #: src/blueprint/pages/components/ImportPackForm.tsx
 #, fuzzy
 msgid "A file of blueprints is what the community gallery hands you, and what a game writes its own saved bases into. Coilbox reads every blueprint in it, draws each one, and keeps only the ones you tick. The file itself is never written to."
@@ -15270,6 +15275,12 @@ msgstr "自动物体：{groundWhyNot}"
 msgid "Automatic ground"
 msgstr "自动地面"
 
+#. placeholder {0}: looks[automatic]
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Automatic: {0}"
+msgstr "自动：{0}"
+
 #: src/campaign/pages/components/MediaPlayer.tsx
 #, fuzzy
 msgid "Autoplay"
@@ -17503,6 +17514,11 @@ msgstr "按大小"
 #, fuzzy
 msgid "By unit"
 msgstr "按单位"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Cable to the wall"
+msgstr "通往墙壁的电缆"
 
 #: src/mapconv/indoorNames.ts
 #, fuzzy
@@ -32578,6 +32594,11 @@ msgstr "在 1v1 中每个出生点都是一人一队，所以某个位置的战�
 msgid "In a free for all every player is a team of one, so there is no team to split by. A position's record is not controlled for how many players there were or who they were."
 msgstr "在混战中每名玩家都是一人一队，所以无法按队伍划分。某个位置的战绩没有考虑玩家人数或玩家是谁。"
 
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "In a hall or a doorway, where a building closes the way: {names}."
+msgstr "位于走廊或门口，建筑会堵住通道：{names}。"
+
 #: src/hub/maps/pictureSweep.ts
 #, fuzzy
 msgid "in a loose working folder"
@@ -36014,6 +36035,12 @@ msgstr "最大长度"
 msgid "Longest time without a kill"
 msgstr "最长时间无击杀"
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Look"
+msgstr "外观"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/LookPicker.tsx
 #, fuzzy
@@ -37615,6 +37642,11 @@ msgstr "金属发送"
 msgctxt "an indoor piece"
 msgid "Metal spot"
 msgstr "金属点"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "metal spot {number}"
+msgstr "金属点 {number}"
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
@@ -42144,6 +42176,12 @@ msgstr "普通"
 #: src/scenario/pages/components/DifficultyRangeFields.tsx
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #, fuzzy
+msgid "Normal"
+msgstr "普通"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
 msgid "Normal"
 msgstr "普通"
 
@@ -46992,6 +47030,12 @@ msgctxt "an indoor piece"
 msgid "poor"
 msgstr "贫"
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Poor"
+msgstr "贫瘠"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Poor targets"
@@ -51194,6 +51238,12 @@ msgstr "棱纹金属"
 msgctxt "an indoor piece"
 msgid "rich"
 msgstr "富"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Rich"
+msgstr "富裕"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -61325,6 +61375,11 @@ msgstr "地图中没有任何两个地点通过连线相连。"
 msgid "The map has no version."
 msgstr "地图没有版本。"
 
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "The map has rooms and no metal. Metal Factions leaves out its rules for the ground on a map without metal."
+msgstr "地图有房间但没有金属。在没有金属的地图上，Metal Factions 不使用它的地面规则。"
+
 #. placeholder {0}: units.width
 #. placeholder {1}: units.height
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -63444,6 +63499,11 @@ msgstr "没有可下载的游戏名称。"
 #, fuzzy
 msgid "There is no map name to download."
 msgstr "没有可下载的地图名称。"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "There is no room for a cable between the spot and the wall behind it."
+msgstr "该点与后面的墙之间没有空间放电缆。"
 
 #: src/deeplink/build.ts
 #, fuzzy
@@ -66028,6 +66088,11 @@ msgstr "显示或隐藏侧边栏"
 msgid "too big for any tweak slot"
 msgstr "对任何调整槽位都太大"
 
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "Too close to a wall or an edge: {names}. A spot needs {AROUND_SPOT} elmos of floor to each side."
+msgstr "离墙或边缘太近：{names}。每个点的每一侧需要 {AROUND_SPOT} elmo 的地板。"
+
 #: src/content/pages/components/FilePreview.tsx
 #, fuzzy
 msgid "Too large to preview ({fileSize})."
@@ -66696,6 +66761,11 @@ msgstr "飞行速度每帧每 elmo 对应的转向速度"
 #, fuzzy
 msgid "Turn the next tile"
 msgstr "旋转下一个图块"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Turn the open side"
+msgstr "转动开口的一侧"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #, fuzzy
@@ -67601,6 +67671,11 @@ msgstr "单位可以穿越地图的云层，因为没有地形类型阻止它们
 #, fuzzy
 msgid "Units can cross the map's lava, because no terrain type stops them."
 msgstr "单位可以穿越地图的熔岩，因为没有地形类型阻止它们。"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "Units cannot get to the open side of {names}."
+msgstr "单位无法到达开口的一侧：{names}。"
 
 #: src/content/metricLabels.ts
 #, fuzzy
@@ -68738,6 +68813,11 @@ msgstr "通风口"
 msgctxt "an indoor piece"
 msgid "Vent"
 msgstr "地热口"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "vent {number}"
+msgstr "地热口 {number}"
 
 #: src/mapconv/indoorNames.ts
 #, fuzzy

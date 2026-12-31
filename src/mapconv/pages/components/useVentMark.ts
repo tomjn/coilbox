@@ -11,6 +11,7 @@ import type { MapScene3D } from "@/lib/mapScene";
 import { errorText } from "../../../lib/helpers";
 import { mcReadVentMark } from "../../bindings";
 import { plainVents } from "../../featureEdits";
+import { outdoorDoc } from "../../indoorSpots";
 import { type MapDoc, placedMarks } from "../../mapDoc";
 import {
   createVentMarkLayer,
@@ -40,7 +41,7 @@ export function useVentMark({
   worldWidth,
   worldHeight,
   folder,
-  doc,
+  doc: whole,
 }: {
   handle: MapScene3D | null;
   worldWidth: number;
@@ -49,6 +50,10 @@ export function useVentMark({
   folder: string;
   doc: MapDoc;
 }): VentMarkState {
+  const doc = useMemo(
+    () => outdoorDoc(whole, { width: worldWidth, height: worldHeight }),
+    [whole, worldWidth, worldHeight],
+  );
   const path = doc.ventMark;
   const [read, setRead] = useState<ReadonlyMap<string, VentMarkState>>(
     new Map(),

@@ -15,6 +15,7 @@ import { type BuiltModel, buildModel, MIRRORS } from "@/content/unitModel";
 import { featureName, indoorPiece, placedPiece } from "@/lego/indoorPieces";
 import type { MapScene3D } from "@/lib/mapScene";
 import { UNOWNED_COLOR } from "@/placement/placements";
+import type { SpotPiece } from "../../indoorSpots";
 import { baysIn } from "../../roomBayPick";
 import { FLOOR, type RoomGrid, SOLID } from "../../roomGrid";
 import type { RoomStyle } from "../../roomGround";
@@ -33,6 +34,8 @@ export interface PieceView extends Pick<RoomPieces, "pieces" | "noBays"> {
   /** The height of the floors, in elmos. */
   height: number;
   style: RoomStyle;
+  /** What stands round the metal spots and the vents. */
+  spots?: readonly SpotPiece[];
 }
 
 /** By the names of their features. */
@@ -153,7 +156,7 @@ export function createRoomPiecesLayer({
 
   const drawPieces = () => {
     const lists = new Map<string, THREE.Matrix4[]>();
-    for (const one of view?.pieces ?? []) {
+    for (const one of [...(view?.pieces ?? []), ...(view?.spots ?? [])]) {
       if (one.shape !== undefined && hidden?.has(one.shape)) continue;
       const [{ x, z, rot }] = placedPiece(one.piece, one, one.rot);
       const at = new THREE.Matrix4().makeRotationY((rot * Math.PI) / 180);

@@ -13,7 +13,9 @@
 
 import { hashString } from "@/conquest/rng";
 import { pieceOfFeature } from "@/lego/indoorPieces";
+import { isVent } from "./featureEdits";
 import { BAY_GAP, LINE, markSize } from "./floorPaint";
+import { AROUND_SPOT } from "./indoorSpots";
 import type {
   FloorMark,
   FloorZone,
@@ -67,8 +69,6 @@ export const STRIP = 96;
 const BEFORE_DOOR = 60;
 /** The least size of a room that gets anything. */
 const LEAST = 256;
-/** How far markings keep from the middle of a metal spot or a vent, as props do. */
-const FROM_SPOT = 112;
 
 /** How much paint each style has. The flagship has none, and research has thin lines and signs only. */
 const PAINT: Record<RoomStyle, "all" | "clean" | "none"> = {
@@ -679,8 +679,17 @@ export function roomFloors(
   { features, metalSpots }: OnMap,
 ): RoomFloor[] {
   const style = styleOf(rooms);
-  const isVent = ({ name }: MapFeature) => name.toLowerCase() === "geovent";
-  const spots: MapPoint[] = [...metalSpots, ...features.filter(isVent)];
+  const spots: MapPoint[] = [
+    ...metalSpots,
+    ...features.filter(({ name }) => isVent(name)),
+  ];
+  /** Whether nothing that stands round a spot is this close to a place. */
+  const isOffSpots = ({ x, z }: MapPoint, reach = 0) =>
+    spots.every(
+      (spot) =>
+        Math.max(Math.abs(spot.x - x), Math.abs(spot.z - z)) >=
+        AROUND_SPOT + reach,
+    );
   const props = features
     .map((one) => ({ x: one.x, z: one.z, reach: reachOf(one) }))
     .filter(({ reach }) => reach > 0);
@@ -741,10 +750,10 @@ export function roomFloors(
     const place: Place = {
       ...{ shape, style, use, isOwn, chance },
       isRoofed: roofed.has(index),
-      isFree: (at) => spots.every((spot) => awayFrom(spot, at) >= FROM_SPOT),
+      isFree: (at) => isOffSpots(at),
       isBare: (at, radius) =>
         props.every((prop) => awayFrom(prop, at) >= prop.reach + radius) &&
-        spots.every((spot) => awayFrom(spot, at) >= FROM_SPOT),
+        isOffSpots(at, radius),
       doors: isRoom(shape)
         ? doors.toSorted((a, b) => chance(a.name) - chance(b.name))
         : [],

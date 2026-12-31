@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { box } from "../../layoutRooms";
 import { emptyMapDoc, type MapDoc, type MetalSpot } from "../../mapDoc";
 import { MetalToolPanel } from "./MetalToolPanel";
 import type { ExtractorChoice } from "./useExtractorChoice";
@@ -292,4 +293,53 @@ it("shows amounts alone for a game with no extractor", () => {
   render(<Marked spots={oneSpot} />);
   expect(screen.queryByRole("textbox", { name: "Income" })).toBeNull();
   expect(screen.queryByText(/a second/)).toBeNull();
+});
+
+describe("a spot in a room", () => {
+  const rooms = {
+    height: 90,
+    shapes: [box("r", [2, 2, 14, 14], { border: 64 })],
+  };
+  const spots = [
+    { x: 512, z: 400, metal: 2, marks },
+    { x: 32, z: 32, metal: 2, marks },
+  ];
+  function InRoom() {
+    const [doc, change] = useState<MapDoc>({
+      ...emptyMapDoc(),
+      ...{ rooms, metalSpots: spots },
+    });
+    m.spots = doc.metalSpots;
+    return <MetalToolPanel doc={doc} change={change} />;
+  }
+  const show = (selected: number) => {
+    m.selected = selected;
+    render(<InRoom />);
+  };
+
+  it("has its look, its turn and a cable in place of the mark", () => {
+    show(0);
+    expect(screen.queryByText("Mark on the ground")).toBeNull();
+    expect(screen.getByRole("combobox", { name: "Look" }).textContent).toBe(
+      "Automatic: Normal",
+    );
+    const turn = screen.getByRole("button", { name: "Turn the open side" });
+    fireEvent.click(turn);
+    // It was open to the south, where the most floor is.
+    expect(m.spots[0]).toEqual({ ...spots[0], indoor: { open: 1 } });
+    fireEvent.click(turn);
+    expect(m.spots[0].indoor).toEqual({ open: 2 });
+    const cable = screen.getByRole("switch", { name: "Cable to the wall" });
+    fireEvent.click(cable);
+    expect(m.spots[0].indoor).toEqual({ open: 2, trunk: true });
+    fireEvent.click(cable);
+    expect(m.spots[0].indoor).toEqual({ open: 2 });
+    expect(m.spots[1]).toEqual(spots[1]);
+  });
+
+  it("is not one that is outdoors, which keeps its mark", () => {
+    show(1);
+    expect(screen.getByText("Mark on the ground")).toBeTruthy();
+    expect(screen.queryByRole("combobox", { name: "Look" })).toBeNull();
+  });
 });

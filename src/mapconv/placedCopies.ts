@@ -3,7 +3,7 @@
  * symmetric (issue #6103), and for a map that is extended with a copy of itself (#6675).
  */
 
-import type { MapPoint, Mark } from "./mapDoc";
+import type { IndoorLook, MapPoint, Mark } from "./mapDoc";
 import {
   anyAngleWays,
   copyFolds,
@@ -80,17 +80,34 @@ export const copyWays = (
     worldHeight,
   ).map(({ fold }) => fold.way);
 
+/** What goes round a spot in a room as a copy has it. Its open side is on the side that the
+ *  copy puts it, or on the nearest one for a copy that is turned by less than a quarter. */
+export function copiedLook(look: IndoorLook, way: TileWay): IndoorLook {
+  if (look.open === undefined) return look;
+  // The side is where a feature with this heading looks to.
+  const heading = headingOf(-90 * look.open, way);
+  const open = [0, 1, 2, 3] as const;
+  const quarters = Math.round(heading / 90) % 4;
+  return { ...look, open: open[(8 - quarters) % 4] };
+}
+
 /** A copy that lay one way and now lies another, as when its original moves from one axis to
  *  the other. Its marks are its own, so they are turned and not taken from the original. */
-export function turnedCopy<T extends { marks?: Mark[] }>(
+export function turnedCopy<T extends { marks?: Mark[]; indoor?: IndoorLook }>(
   copy: T,
   from: TileWay,
   to: TileWay,
 ): T {
-  if (!copy.marks || sameWay(from, to)) return copy;
+  const { marks, indoor } = copy;
+  if ((!marks && !indoor) || sameWay(from, to)) return copy;
   const way = between(from, to);
-  const marks = copy.marks.map((mark) => ({ ...mark, ...offsetOf(mark, way) }));
-  return { ...copy, marks };
+  return {
+    ...copy,
+    ...(marks && {
+      marks: marks.map((mark) => ({ ...mark, ...offsetOf(mark, way) })),
+    }),
+    ...(indoor && { indoor: copiedLook(indoor, way) }),
+  };
 }
 
 /** A point of an overlay as a copy has it. A `marks` it carries is a field that coilbox does
@@ -110,14 +127,15 @@ export function copiedPoint<T extends MapPoint & { rot?: number }>(
 /** A metal spot, a feature or a mark as a copy has it. Its own marks keep their place beside
  *  it, and their pictures are not turned over. */
 export function copiedThing<
-  T extends MapPoint & { rot?: number; marks?: Mark[] },
+  T extends MapPoint & { rot?: number; marks?: Mark[]; indoor?: IndoorLook },
 >(thing: T, copy: PlacedCopy): T {
-  const { marks } = thing;
+  const { marks, indoor } = thing;
   return {
     ...copiedPoint(thing, copy),
     ...(marks && {
       marks: marks.map((mark) => ({ ...mark, ...offsetOf(mark, copy.way) })),
     }),
+    ...(indoor && { indoor: copiedLook(indoor, copy.way) }),
   };
 }
 

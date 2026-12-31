@@ -10582,6 +10582,11 @@ msgstr "Una fabbrica che apre il cantiere e aspetta che il suo script sia pronto
 msgid "a feature"
 msgstr "un oggetto della mappa"
 
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "A feature or another spot is in the way at {names}."
+msgstr "Un elemento o un altro punto è d'intralcio: {names}."
+
 #: src/blueprint/pages/components/ImportPackForm.tsx
 #, fuzzy
 msgid "A file of blueprints is what the community gallery hands you, and what a game writes its own saved bases into. Coilbox reads every blueprint in it, draws each one, and keeps only the ones you tick. The file itself is never written to."
@@ -15270,6 +15275,12 @@ msgstr "Oggetti automatici: {groundWhyNot}"
 msgid "Automatic ground"
 msgstr "Terreno automatico"
 
+#. placeholder {0}: looks[automatic]
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Automatic: {0}"
+msgstr "Automatico: {0}"
+
 #: src/campaign/pages/components/MediaPlayer.tsx
 #, fuzzy
 msgid "Autoplay"
@@ -17503,6 +17514,11 @@ msgstr "Per dimensione"
 #, fuzzy
 msgid "By unit"
 msgstr "Per unità"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Cable to the wall"
+msgstr "Cavo fino alla parete"
 
 #: src/mapconv/indoorNames.ts
 #, fuzzy
@@ -32578,6 +32594,11 @@ msgstr "In un 1v1 ogni partenza è una squadra di uno, quindi i risultati di una
 msgid "In a free for all every player is a team of one, so there is no team to split by. A position's record is not controlled for how many players there were or who they were."
 msgstr "In un tutti contro tutti ogni giocatore è una squadra di uno, quindi non c’è una squadra per cui dividere. I risultati di una posizione non tengono conto di quanti giocatori c’erano né di chi fossero."
 
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "In a hall or a doorway, where a building closes the way: {names}."
+msgstr "In un corridoio o in una porta, dove un edificio chiude il passaggio: {names}."
+
 #: src/hub/maps/pictureSweep.ts
 #, fuzzy
 msgid "in a loose working folder"
@@ -36014,6 +36035,12 @@ msgstr "Lunghezza massima"
 msgid "Longest time without a kill"
 msgstr "Più tempo senza uccisioni"
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Look"
+msgstr "Aspetto"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/LookPicker.tsx
 #, fuzzy
@@ -37615,6 +37642,11 @@ msgstr "Metallo inviato"
 msgctxt "an indoor piece"
 msgid "Metal spot"
 msgstr "Punto di metallo"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "metal spot {number}"
+msgstr "punto di metallo {number}"
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
@@ -42144,6 +42176,12 @@ msgstr "normale"
 #: src/scenario/pages/components/DifficultyRangeFields.tsx
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #, fuzzy
+msgid "Normal"
+msgstr "Normale"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
 msgid "Normal"
 msgstr "Normale"
 
@@ -46992,6 +47030,12 @@ msgctxt "an indoor piece"
 msgid "poor"
 msgstr "povero"
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Poor"
+msgstr "Povero"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Poor targets"
@@ -51194,6 +51238,12 @@ msgstr "Metallo nervato"
 msgctxt "an indoor piece"
 msgid "rich"
 msgstr "ricco"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Rich"
+msgstr "Ricco"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -61325,6 +61375,11 @@ msgstr "La mappa non ha due luoghi uniti da un collegamento."
 msgid "The map has no version."
 msgstr "La mappa non ha una versione."
 
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "The map has rooms and no metal. Metal Factions leaves out its rules for the ground on a map without metal."
+msgstr "La mappa ha stanze e nessun metallo. Metal Factions tralascia le sue regole per il terreno su una mappa senza metallo."
+
 #. placeholder {0}: units.width
 #. placeholder {1}: units.height
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -63444,6 +63499,11 @@ msgstr "Non c’è il nome di un gioco da scaricare."
 #, fuzzy
 msgid "There is no map name to download."
 msgstr "Non c’è il nome di una mappa da scaricare."
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "There is no room for a cable between the spot and the wall behind it."
+msgstr "Non c'è spazio per un cavo tra il punto e la parete dietro."
 
 #: src/deeplink/build.ts
 #, fuzzy
@@ -66028,6 +66088,11 @@ msgstr "Mostra o nascondi la barra laterale"
 msgid "too big for any tweak slot"
 msgstr "troppo grande per qualsiasi slot di ritocco"
 
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "Too close to a wall or an edge: {names}. A spot needs {AROUND_SPOT} elmos of floor to each side."
+msgstr "Troppo vicino a una parete o a un bordo: {names}. Un punto ha bisogno di {AROUND_SPOT} elmo di pavimento per lato."
+
 #: src/content/pages/components/FilePreview.tsx
 #, fuzzy
 msgid "Too large to preview ({fileSize})."
@@ -66696,6 +66761,11 @@ msgstr "velocità di rotazione per elmo per frame di velocità di volo"
 #, fuzzy
 msgid "Turn the next tile"
 msgstr "Ruota la prossima tessera"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Turn the open side"
+msgstr "Gira il lato aperto"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #, fuzzy
@@ -67601,6 +67671,11 @@ msgstr "Le unità possono attraversare le nubi della mappa, perché nessun tipo 
 #, fuzzy
 msgid "Units can cross the map's lava, because no terrain type stops them."
 msgstr "Le unità possono attraversare la lava della mappa, perché nessun tipo di terreno le ferma."
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "Units cannot get to the open side of {names}."
+msgstr "Le unità non possono raggiungere il lato aperto: {names}."
 
 #: src/content/metricLabels.ts
 #, fuzzy
@@ -68738,6 +68813,11 @@ msgstr "presa d'aria"
 msgctxt "an indoor piece"
 msgid "Vent"
 msgstr "Sfiato"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "vent {number}"
+msgstr "sfiato {number}"
 
 #: src/mapconv/indoorNames.ts
 #, fuzzy

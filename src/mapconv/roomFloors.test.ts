@@ -130,7 +130,9 @@ describe("the floor that coilbox picks", () => {
       const doc = docOf([usedRoom(use)], { metalSpots: spots });
       for (const at of markPlaces(floorOf(doc)))
         for (const spot of spots)
-          expect(Math.hypot(at.x - spot.x, at.z - spot.z)).toBeGreaterThan(76);
+          expect(
+            Math.max(Math.abs(at.x - spot.x), Math.abs(at.z - spot.z)),
+          ).toBeGreaterThan(112);
     }
   });
 

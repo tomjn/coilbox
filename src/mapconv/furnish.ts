@@ -13,7 +13,9 @@ import {
   indoorPiece,
   pieceOfFeature,
 } from "@/lego/indoorPieces";
+import { isVent } from "./featureEdits";
 import { placeOf, withBlocks } from "./indoorFeatures";
+import { AROUND_SPOT } from "./indoorSpots";
 import type { MapDoc, MapFeature, MapPoint } from "./mapDoc";
 import { joinedChains, placeAt, turnOf, wayOf } from "./roomChains";
 import { gridOf } from "./roomDraw";
@@ -93,9 +95,7 @@ const APART = 8;
 /** How wide the way for a commander is. */
 const WAY = 96;
 const CELL = 16;
-/** How far props keep from the middle of a metal spot, whose socket is 152 across, and from a
- *  start position, where a player builds first. */
-const FROM_METAL = 112;
+/** How far props keep from a start position, where a player builds first. */
 const FROM_START = 192;
 /** How far props keep from the line of a door, and from each side of its way. */
 const FROM_DOOR = 144;
@@ -104,14 +104,14 @@ const BESIDE_DOOR = 32;
 const FOR_TABLE = 448;
 
 /** A rectangle along the axes of the map. */
-interface Box {
+export interface Box {
   x: number;
   z: number;
   wide: number;
   deep: number;
 }
 
-const boxesOf = (features: readonly MapFeature[]): Box[] =>
+export const boxesOf = (features: readonly MapFeature[]): Box[] =>
   withBlocks(features).flatMap(({ name, x, z, rot }): Box[] => {
     const block = /^cbi_block_(\d+)x(\d+)$/.exec(name);
     const piece = pieceOfFeature(name);
@@ -130,7 +130,7 @@ const boxesOf = (features: readonly MapFeature[]): Box[] =>
     return [{ x, z, wide: 96, deep: 96 }];
   });
 
-const meet = (a: Box, b: Box, apart: number) =>
+export const meet = (a: Box, b: Box, apart: number) =>
   Math.abs(a.x - b.x) < (a.wide + b.wide) / 2 + apart &&
   Math.abs(a.z - b.z) < (a.deep + b.deep) / 2 + apart;
 
@@ -291,7 +291,17 @@ export function furniture(
   const ownerOf = (run: Run, along: number) =>
     grid.shape[quarterAt(grid, placeAt(run.from, wayOf(run), along, 4))];
 
-  const taken = boxesOf(doc.features);
+  // Round a spot is what stands there by itself, and a way to its building has to stay as well.
+  const spots = [
+    ...doc.metalSpots,
+    ...doc.features.filter(({ name }) => isVent(name)),
+  ];
+  const taken = [
+    ...boxesOf(doc.features.filter(({ name }) => !isVent(name))),
+    ...spots.map(({ x, z }) => ({
+      ...{ x, z, wide: 2 * AROUND_SPOT, deep: 2 * AROUND_SPOT },
+    })),
+  ];
   const made: MapFeature[] = [];
   /** The ways through each shape that gets something, before and after. */
   const ways = new Map<number, { now: Ways; joins: string }>();
@@ -327,8 +337,6 @@ export function furniture(
         if (!isOwn(at, of)) return false;
       }
     if (taken.some((other) => meet(box, other, APART))) return false;
-    if (doc.metalSpots.some((spot) => awayFrom(box, spot) < FROM_METAL))
-      return false;
     if (starts.some((start) => awayFrom(box, start) < FROM_START)) return false;
     return !grid.doors.some(({ from, to, clear }) => {
       const middle = { x: (from.x + to.x) / 2, z: (from.z + to.z) / 2 };
