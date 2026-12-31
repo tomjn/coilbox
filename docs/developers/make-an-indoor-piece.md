@@ -70,7 +70,7 @@ In Metal Factions the lamps of your piece glow and its metal shines with no more
 
 Coilbox keeps the lines when you edit the feature later. Leave out the one with `normaltex` if you did not copy the file.
 
-Do not mirror parts of a piece for this game. The bumps on a mirrored part are lit from below there.
+Do not mirror parts of a piece for this game. The bumps on a mirrored part are lit from below there, and the unit builder shows it.
 
 ## What a piece of your own does not have
 

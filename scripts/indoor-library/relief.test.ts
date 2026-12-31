@@ -78,21 +78,14 @@ const BOLTS = [
 ];
 const HALFWAY = 0.6;
 
-type Frame = (
-  normal: THREE.Vector3,
-  alongU: THREE.Vector3,
-  upPicture: THREE.Vector3,
-) => THREE.Vector3;
-/** Splinter Faction's shader, and `lightAsMetal` of the 3D views of a map. */
-const asTheGame: Frame = (normal, alongU) => normal.clone().cross(alongU);
-/** three's own way, which the unit builder draws with. */
-const asTheBuilder: Frame = (_, __, upPicture) => upPicture;
-
 /**
  * For each bolt on a side of the model, how much brighter its upper half is than its lower one
  * under light from above and in front.
+ *
+ * The second direction of the frame is the cross of the normal and the first one. Splinter
+ * Faction's shader has it so, and `lightAsMetal` does the same for the map and the unit builder.
  */
-function boltsOf({ vertices, indices }: Mesh, frame: Frame): number[] {
+function boltsOf({ vertices, indices }: Mesh): number[] {
   const found: number[] = [];
   const vector = (at: number) =>
     new THREE.Vector3(vertices[at], vertices[at + 1], vertices[at + 2]);
@@ -126,7 +119,7 @@ function boltsOf({ vertices, indices }: Mesh, frame: Frame): number[] {
       .addScaledVector(e1, -u2)
       .divideScalar(-det)
       .normalize();
-    const second = frame(normal, alongU, upPicture);
+    const second = normal.clone().cross(alongU);
     const up = new THREE.Vector3(0, 1, 0);
     up.addScaledVector(normal, -normal.y).normalize();
     const light = new THREE.Vector3(0, 1, 0).add(normal).normalize();
@@ -183,33 +176,24 @@ const allUp = (bolts: number[]) => {
 describe("a bolt under light from above is brighter on its upper half", () => {
   // The corner has one arm that is turned by 90 degrees, and one that is mirrored.
   it.each(["wall-plain-a", "rampart-plain", "rampart-corner-out-o90"])(
-    "on the shipped piece %s, in a game and on a map",
-    (name) => allUp(boltsOf(meshOf(indoorPiece(name), parts), asTheGame)),
+    "on the shipped piece %s",
+    (name) => allUp(boltsOf(meshOf(indoorPiece(name), parts))),
   );
 
   const quarter = Math.PI / 2;
   it.each([
     ["straight", new THREE.Matrix4()],
-    ["mirrored", new THREE.Matrix4().makeScale(-1, 1, 1)],
     ["turned by 90 degrees", new THREE.Matrix4().makeRotationY(quarter)],
     ["lying on its end", new THREE.Matrix4().makeRotationZ(quarter)],
-    [
-      "mirrored and on its end",
-      new THREE.Matrix4()
-        .makeRotationZ(quarter)
-        .multiply(new THREE.Matrix4().makeScale(-1, 1, 1)),
-    ],
-  ])("on a part in the unit builder, %s", (_, matrix) =>
-    allUp(boltsOf(placed("rampart-side-64", matrix), asTheBuilder)),
+  ])("on a part of a unit, %s", (_, matrix) =>
+    allUp(boltsOf(placed("rampart-side-64", matrix))),
   );
 
-  // Not for a mirrored part. The game lights its bumps from below, because it takes it that no
-  // texture is mirrored.
-  it.each([
-    ["straight", new THREE.Matrix4()],
-    ["turned by 90 degrees", new THREE.Matrix4().makeRotationY(quarter)],
-    ["lying on its end", new THREE.Matrix4().makeRotationZ(quarter)],
-  ])("on a part of an exported unit in a game, %s", (_, matrix) =>
-    allUp(boltsOf(placed("rampart-side-64", matrix), asTheGame)),
-  );
+  // The shader takes it that no texture is mirrored.
+  it("but not on a part that a unit has mirrored, where it is the lower half", () => {
+    const mirror = new THREE.Matrix4().makeScale(-1, 1, 1);
+    const bolts = boltsOf(placed("rampart-side-64", mirror));
+    expect(bolts.length).toBeGreaterThan(0);
+    expect(Math.max(...bolts)).toBeLessThan(-0.1);
+  });
 });
