@@ -159,12 +159,12 @@ it("warns of floors that are too close to the water for a drop", () => {
   const deck = [DROP, box("a", [2, 2, 8, 8], { border: undefined })];
   const at = (height: number, shapes: RoomShape[] = deck) =>
     textsOf(shapes, { doc: { ...emptyMapDoc(), rooms: { height, shapes } } });
-  expect(at(32)).toEqual([
-    "The floors are too close to the water for a drop beside a deck. Raise them to 40 or higher.",
+  expect(at(48)).toEqual([
+    "The floors are too close to the water for a drop beside a deck. Raise them to 56 or higher.",
   ]);
-  expect(at(40)).toEqual([]);
+  expect(at(56)).toEqual([]);
   // A room with walls has no drop beside its floor.
-  expect(at(32, [box("a", [2, 2, 8, 8])])).toEqual([]);
+  expect(at(48, [box("a", [2, 2, 8, 8])])).toEqual([]);
 });
 
 it("names what a newer coilbox saved", () => {

@@ -96,7 +96,7 @@ const HIGHER = 8;
 
 /** How far below the floors the bottom of a drop is at least, as `heights.rs` has it. Units walk
  *  down into one that is not so deep. */
-const LEAST_DROP = 32;
+const LEAST_DROP = 48;
 /** The lowest floors that have the bottom of such a drop above the water. */
 const LEAST_FLOOR = LEAST_DROP + 8;
 

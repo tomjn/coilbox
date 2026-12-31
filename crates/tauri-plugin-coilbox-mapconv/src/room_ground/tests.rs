@@ -229,10 +229,10 @@ fn a_drop_falls_to_the_bottom_and_land_is_eased_to_a_floor() {
         (row, range)
     };
     let near = |found: f64, want: f64| assert!((found - want).abs() < 0.02, "{found} {want}");
-    // Land is at 100, and its lowest is over the floor. The drop is 32 deep all the same.
+    // Land is at 100, and its lowest is over the floor. The drop is 48 deep all the same.
     let (row, range) = raise(&rooms, (0.0, 400.0));
     assert_eq!(range, (0.0, 400.0));
-    near(row[80], HEIGHT - 32.0);
+    near(row[80], HEIGHT - 48.0);
     near(row[24], 100.0);
     near(row[28], 80.0);
     near(row[32], HEIGHT);
@@ -249,11 +249,11 @@ fn a_drop_falls_to_the_bottom_and_land_is_eased_to_a_floor() {
     near(row[110], 0.0);
 
     // One that is close to the water has a drop that goes under it.
-    rooms.height = 40.0;
+    rooms.height = 56.0;
     near(raise(&rooms, low).0[72], 8.0);
-    rooms.height = 24.0;
-    let (row, range) = raise(&rooms, (0.0, 60.0));
-    assert_eq!(range, (-8.0, 60.0));
+    rooms.height = 40.0;
+    let (row, range) = raise(&rooms, (0.0, 90.0));
+    assert_eq!(range, (-8.0, 90.0));
     near(row[72], -8.0);
 }
 

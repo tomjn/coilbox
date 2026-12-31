@@ -26,8 +26,10 @@ pub(super) const RIDGE: f64 = 48.0;
 const TOP: f64 = 11.0;
 
 /// How far the bottom of a drop is below the floors at least, in elmos. Its side is as wide
-/// whatever its depth is, and bots walk down one that is 24 deep (#7552). From 28 on they stay.
-const LEAST_DROP: f64 = 32.0;
+/// whatever its depth is, so bots walk down one that is not deep (#7552). By the engine's formula
+/// one of 40 is over 54 degrees steep, straight or slanted, which is what the bots of Metal
+/// Factions and Zero-K can climb. This has the rest to spare.
+const LEAST_DROP: f64 = 48.0;
 
 /// How far from a floor land is eased to its height.
 const EASED: f64 = 64.0;
