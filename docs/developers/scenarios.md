@@ -541,6 +541,21 @@ With all three the mission is on the **Standalone scenarios** card under **Play 
 
 The export is built from `src/scenario/fixtures/jericho.json` by `bun scripts/build-jericho-export.mjs`, and `src/scenario/example.test.ts` fails if the two ever drift apart.
 
+### Play the indoor example
+
+**Stop the launch** is a mission in a base with doors. You take a deck to open the gate, clear the main hall, and hold the radio deck to open the silo while the hall shuts behind you. Download it as an export: [stop-the-launch.json](/scenarios/stop-the-launch.json).
+
+It plays on a sample map that comes with coilbox, so make that map first. You need Splinter Faction installed, and **Mapping tools** and **Mission builders** turned on in Settings > General.
+
+1. In Mapping tools > Projects, select **Start a new project**, then **Sample map** and **Military base over a canyon**. Keep the name Canyon Base.
+2. Select **Compile**, then **Package**, then **Install**. The map is now installed as Canyon Base 1.0, which is the name the mission asks for.
+3. In **Campaign builder > Scenarios**, select **Import** and choose the file.
+4. Open the scenario and press **Test in game**.
+
+All doors are open on the map itself, so that it works in a skirmish. The scenario sets the gate and the silo door to start shut. If you move a door in the project and install the map again, the mission still finds it.
+
+The export is built from `src/scenario/fixtures/stop-the-launch.json` by the same script. `src/scenario/stopTheLaunch.test.ts` checks it against the rooms of the sample map.
+
 ## Win and loss
 
 The runtime ends a mission by calling the engine's own game over with the winning ally teams, so the outcome lands in the replay and coilbox reads it back with the same replay detection campaigns already use. There is no separate channel.

@@ -213,6 +213,14 @@ export default defineConfig({
               link: "/developers/sculpt-and-paint",
             },
             {
+              text: "Make a map of rooms",
+              link: "/developers/make-an-indoor-map",
+            },
+            {
+              text: "Make your own piece for an indoor map",
+              link: "/developers/make-an-indoor-piece",
+            },
+            {
               text: "Turn a Total Annihilation map into a Recoil map",
               link: "/developers/import-ta-map",
             },

@@ -4,7 +4,7 @@ Mapping tools is where you make a map for the engine. You start a project, shape
 
 Coilbox compiles maps with SpringMapConvNG, which comes with coilbox, so there is nothing else to install.
 
-This page says what each part of the tools is for and what it writes. To follow one map from start to finish, read [Make a map from start to finish](make-a-map.md). To make the ground of a map in coilbox, read [Shape and paint the ground of a map](sculpt-and-paint.md). To start from a Total Annihilation or TA: Kingdoms map, read [Turn a Total Annihilation map into a Recoil map](import-ta-map.md). If you use PyMapConv today, [Coming from PyMapConv](from-pymapconv.md) says where each of its options is in coilbox. The detail of the map format belongs to the engine's own guides, listed under [Map making guides](#map-making-guides) at the end.
+This page says what each part of the tools is for and what it writes. To follow one map from start to finish, read [Make a map from start to finish](make-a-map.md). To make the ground of a map in coilbox, read [Shape and paint the ground of a map](sculpt-and-paint.md). To make a base or a starship, read [Make a map of rooms](make-an-indoor-map.md). To start from a Total Annihilation or TA: Kingdoms map, read [Turn a Total Annihilation map into a Recoil map](import-ta-map.md). If you use PyMapConv today, [Coming from PyMapConv](from-pymapconv.md) says where each of its options is in coilbox. The detail of the map format belongs to the engine's own guides, listed under [Map making guides](#map-making-guides) at the end.
 
 ## Turn on Mapping tools
 
@@ -46,6 +46,7 @@ Under Start from, choose one of these. Generated land is chosen the first time, 
 - Image files starts from a ground picture you already have. Pick it under Texture. Each side must be a multiple of 1024 pixels, and New project says which size is nearest if yours is not. Pick a Heightmap too if you have one. Without one the ground is flat until you pick one under Terrain.
 - Blank map starts from flat ground of one colour. Type the Width and Height in map size units as even numbers, the Ground colour and the Ground height above the sea. Its Min height is 400 elmos below the ground and its Max height is 400 above it, so you can dig and raise it with the [Sculpt](#sculpt) tool. [Automatic ground](#automatic-ground) is on, so the ground you shape gets rock, sand and a sea bed by itself. Choose a [Look](#look) to start with grass, sand, snow or metal and a sky to match.
 - Generated land makes hills, valleys and sea for you, with a preview beside the form. Choose the Planet, the Land layout, a Seed, and how high the Highest ground and how deep the Deepest sea are.
+- Sample map starts from one of two finished maps of rooms, to play, take apart or change. Both are 14 by 10, for two players. Military base over a canyon is Canyon Base, with a player on each cliff and a base hung between them. Flagship in space is a ship with a player on each side of it. Nothing is downloaded. The project is one like any other, so you can change all that is in it.
 - Total Annihilation or TA: Kingdoms map starts from a map in your own copy of either game. See [Turn a Total Annihilation map into a Recoil map](import-ta-map.md) for the steps, and for what comes across and what does not.
 
 For a Total Annihilation or TA: Kingdoms map, fill in these fields:
@@ -482,7 +483,7 @@ With Mirror what I place on, a path gets its copies, with their rough edges mirr
 
 ### Rooms
 
-The Rooms tool draws the inside of a base or a starship: rooms, the halls that join them, open decks over a drop, and doors. You draw where the floors are, and coilbox works out where the walls and deck edges stand.
+The Rooms tool draws the inside of a base or a starship: rooms, the halls that join them, open decks over a drop, and doors. You draw where the floors are, and coilbox works out where the walls and deck edges stand. To follow one small map from an empty project to a match, read [Make a map of rooms](make-an-indoor-map.md).
 
 Compile makes the ground of the rooms:
 
@@ -526,7 +527,6 @@ What they do not do:
 - For an aircraft, the fog lifts over the floor of the next room. The units there stay hidden.
 - In a game with a coarse map of sight, such as Metal Factions, the fog lifts over the floor behind a shut door. The units there stay hidden.
 - A plane that is parked in a room does not fight.
-- A door of 320 has no frame yet, so it is an open way whatever its State is. Units still walk through a barrier.
 
 Splinter Faction has rain, fog and night. Compile asks it to keep them out of a map with rooms, in `custom.weather` of `mapinfo.lua`:
 
@@ -842,7 +842,7 @@ To have trees and rocks that follow the land when you change it, use [Automatic 
 
 Import features brings in placements from other tools: a PyMapConv feature map with its feature list, a PyMapConv placement file, or a SpringBoard `model.lua`. Imported features are added to what is already there.
 
-Add your own makes a feature from an `.s3o` model of your own. The map carries the model, and the picker lists it under This map.
+Add your own makes a feature from an `.s3o` model of your own. [Make your own piece for an indoor map](make-an-indoor-piece.md) follows one from the unit builder to a room. The map carries the model, and the picker lists it under This map.
 
 On a map with [rooms](#rooms), Pick a feature starts with a group called Indoor pieces. It has the walls, doors, deck edges, machines and other parts of a base or a starship. See [Indoor pieces](#indoor-pieces).
 

@@ -23202,6 +23202,10 @@ msgctxt "a style of rooms"
 msgid "Flagship"
 msgstr "Flagship"
 
+#: src/mapconv/samples/index.ts
+msgid "Flagship in space"
+msgstr "Flagship in space"
+
 #: src/content/unitFieldNotes.ts
 msgid "Flame growth rate"
 msgstr "Flame growth rate"
@@ -29938,6 +29942,7 @@ msgstr "map"
 #: src/hub/pages/BrowsePage.tsx
 #: src/hub/pages/ItemPage.tsx
 #: src/lego/pages/components/TestDrawer.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
@@ -30871,6 +30876,10 @@ msgstr "Military"
 msgctxt "a style of rooms"
 msgid "Military base"
 msgstr "Military base"
+
+#: src/mapconv/samples/index.ts
+msgid "Military base over a canyon"
+msgstr "Military base over a canyon"
 
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "Millimetres"
@@ -37664,6 +37673,10 @@ msgstr "Pick a map."
 msgid "Pick a replay"
 msgstr "Pick a replay"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Pick a sample map, name it and pick where it goes."
+msgstr "Pick a sample map, name it and pick where it goes."
+
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 msgid "Pick a setup to choose the map this scenario is authored on."
 msgstr "Pick a setup to choose the map this scenario is authored on."
@@ -42461,6 +42474,10 @@ msgstr "Same name and size"
 #: src/content/pages/components/DuplicateContent.tsx
 msgid "Same name, different sizes"
 msgstr "Same name, different sizes"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Sample map"
+msgstr "Sample map"
 
 #: src/mapconv/materialText.ts
 msgctxt "ground texture"

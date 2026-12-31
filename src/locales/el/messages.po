@@ -28569,6 +28569,11 @@ msgctxt "a style of rooms"
 msgid "Flagship"
 msgstr "Ναυαρχίδα"
 
+#: src/mapconv/samples/index.ts
+#, fuzzy
+msgid "Flagship in space"
+msgstr "Ναυαρχίδα στο διάστημα"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Flame growth rate"
@@ -36862,6 +36867,7 @@ msgstr "χάρτης"
 #: src/hub/pages/BrowsePage.tsx
 #: src/hub/pages/ItemPage.tsx
 #: src/lego/pages/components/TestDrawer.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
@@ -38005,6 +38011,11 @@ msgstr "Στρατιωτικά"
 msgctxt "a style of rooms"
 msgid "Military base"
 msgstr "Στρατιωτική βάση"
+
+#: src/mapconv/samples/index.ts
+#, fuzzy
+msgid "Military base over a canyon"
+msgstr "Στρατιωτική βάση πάνω από φαράγγι"
 
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "Millimetres"
@@ -46387,6 +46398,11 @@ msgstr "Επιλέξτε χάρτη."
 msgid "Pick a replay"
 msgstr "Επιλέξτε επανάληψη"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Pick a sample map, name it and pick where it goes."
+msgstr "Διάλεξε ένα δείγμα χάρτη, δώσε του όνομα και διάλεξε πού θα μπει."
+
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
 msgid "Pick a setup to choose the map this scenario is authored on."
@@ -52275,6 +52291,11 @@ msgstr "Ίδιο όνομα και μέγεθος"
 #, fuzzy
 msgid "Same name, different sizes"
 msgstr "Ίδιο όνομα, διαφορετικά μεγέθη"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Sample map"
+msgstr "Δείγμα χάρτη"
 
 #: src/mapconv/materialText.ts
 #, fuzzy
