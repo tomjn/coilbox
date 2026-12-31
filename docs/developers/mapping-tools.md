@@ -565,6 +565,7 @@ The rooms are the `rooms` field of `coilbox-map.json`. What they come to is work
 - `src/mapconv/furnish.ts` works out what Furnish adds. It fills places at even distances along each edge of the room, and skips one that has something on it. It takes no prop that would cut off a way for a square of 96. The seed, the shape and the side decide what stands where.
 - A shape can hold `use` and `bays`, the bays that the author chose, and `rooms` can hold `style` and `seed`.
 - `src/mapconv/roomFloors.ts` works out the zones and markings of each floor: parking bays and a lane in a Hangar, a ring in a Command room, a field in a Lab, and so on. They hang on the use, the style and the seed, and nothing of them is saved. They leave a strip along the walls for the props of Furnish. `src/mapconv/floorPaint.ts` turns a marking into lines and filled shapes. Neither is on the map yet, because Compile does not send them.
+- `src/mapconv/roomLights.ts` works out the light on the floors from the lamps that are there: the light bays of walls, the posts of decks and the props. A new piece with a lamp needs a line in its table. Doors give no light, because a mission can change them. Compile does not send the lights yet either.
 - A shape can also hold what an author chose for its floor: `floor`, `zones`, `marks` and `lights`. Their places are those of the map, so `mapShape` moves and mirrors them with the shape. Without a list coilbox picks, and an empty list is for none.
 
 ### Metal
