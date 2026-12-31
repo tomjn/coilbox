@@ -39,7 +39,7 @@ import {
   mcResizeLeft,
 } from "./bindings";
 import { withGeoVent } from "./featureEdits";
-import { readCustomFeatures } from "./featureModels";
+import { pieceModelsOf, readCustomFeatures } from "./featureModels";
 import { splitPieces, withoutBlocks } from "./indoorFeatures";
 import type { MapFeature } from "./mapDoc";
 import { ROOM_STYLES, type RoomStyle } from "./roomGround";
@@ -459,16 +459,7 @@ export function useCompileFeatures({
   const custom =
     folder && ownRead?.folder === folder ? ownRead.custom : NO_CUSTOM;
   const own = useMemo(() => customTypes(custom), [custom]);
-  const pieceModels = useMemo(
-    () =>
-      new Map(
-        custom.features.flatMap(({ name, object }) => {
-          const model = object ? custom.models[object] : undefined;
-          return model && pieceOfFeature(name) ? [[name, model] as const] : [];
-        }),
-      ),
-    [custom],
-  );
+  const pieceModels = useMemo(() => pieceModelsOf(custom), [custom]);
   const fromDoc = useMemo(() => docFeatureSpots(docFeatures), [docFeatures]);
   // The list that coilbox wrote has the pieces of the rooms as they were at the last compile, and
   // the page has them as they are now.
