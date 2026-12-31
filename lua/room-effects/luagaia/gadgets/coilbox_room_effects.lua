@@ -305,8 +305,8 @@ local function giveUp(why)
 	works = false
 end
 
-local function makeShader(matrices)
-	local header = "#version 420\n" .. matrices .. "\n" .. KINDS
+local function makeShader(engine)
+	local header = "#version 420\n" .. engine .. "\n" .. KINDS
 	shader = gl.CreateShader({
 		-- The engine clips what it draws here by the water, and wants a distance from everybody.
 		vertex = header .. "#define NOT_CLIPPED gl_ClipDistance[0] = 1.0;\nout float gl_ClipDistance[1];\n" .. VERTEX,
@@ -504,11 +504,13 @@ function gadget:Initialize()
 	if VFS.FileExists(ROOMS, VFS.MAP) then
 		rooms = VFS.Include(ROOMS, {}, VFS.MAP)
 	end
-	-- Without OpenGL 4 the engine has no matrices to give.
-	local matrices = gl.GetEngineUniformBufferDef and gl.GetEngineUniformBufferDef(0)
-	if not (matrices and gl.CreateShader and gl.GetVBO and gl.GetVAO) then
+	-- The matrices of the camera, and then the time, the fog and the sun. Without OpenGL 4 the engine
+	-- has none to give.
+	local ask = gl.GetEngineUniformBufferDef
+	local matrices, values = ask and ask(0), ask and ask(1)
+	if not (matrices and values and gl.CreateShader and gl.GetVBO and gl.GetVAO) then
 		return giveUp("it needs OpenGL 4")
-	elseif not makeShader(matrices) then
+	elseif not makeShader(matrices .. "\n" .. values) then
 		return giveUp("the shader did not compile: " .. tostring(gl.GetShaderLog()))
 	elseif not makeCorners() then
 		return giveUp("there is no vertex buffer")

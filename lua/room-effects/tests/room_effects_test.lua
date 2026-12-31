@@ -90,8 +90,12 @@ local function load(world)
 			end,
 		},
 		gl = {
-			GetEngineUniformBufferDef = function()
-				return not world.oldOpenGL and "// matrices" or nil
+			-- Two buffers, as UniformConstants.h has them. Only what the shader may use is in here.
+			GetEngineUniformBufferDef = function(n)
+				return not world.oldOpenGL and ({
+					[0] = "mat4 cameraProj; mat4 cameraViewProj; mat4 cameraViewInv;",
+					"vec4 timeInfo; vec4 viewGeometry; vec4 fogParams; vec4 sunAmbientModel; vec4 sunDiffuseModel;",
+				})[n] or nil
 			end,
 			CreateShader = function(parts)
 				world.shader = parts
@@ -399,6 +403,14 @@ do
 	load(world)
 	local text = world.shader.vertex
 	check("the vertices give the engine a distance to clip by", text:find("NOT_CLIPPED", 1, true) ~= nil and text:find("gl_ClipDistance[0] = 1.0", 1, true) ~= nil, true)
+	-- What the shader reads of the engine's is declared in both halves.
+	for _, half in pairs({ world.shader.vertex, world.shader.fragment }) do
+		for name in half:gmatch("[%a]+") do
+			if name:find("^camera%u") or name:find("^sun%u") or name == "timeInfo" or name == "fogParams" or name == "viewGeometry" then
+				check("the engine gives " .. name, half:find("[t%d]4? ?" .. name .. ";") ~= nil, true)
+			end
+		end
+	end
 	check("a map without any piece draws nothing", world.step(), 0)
 end
 
