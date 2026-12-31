@@ -16188,6 +16188,12 @@ msgstr "Ανήκει στο {presetGame}, και αυτή η αίθουσα εκ
 msgid "Belongs to {presetGame}. Take the game as well, or leave this out."
 msgstr "Ανήκει στο {presetGame}. Πάρτε και το παιχνίδι ή παραλείψτε αυτό."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what is under the decks"
+msgid "Below"
+msgstr "Από κάτω"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Below 1, the unit can target further above or below itself than sideways. At 0, height to the target is ignored entirely for targeting."
@@ -24508,7 +24514,7 @@ msgstr "Δυσκολία {filled} από {scale}"
 msgid "Difficulty {value} of 5"
 msgstr "Δυσκολία {value} από 5"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Dim base"
@@ -28371,7 +28377,7 @@ msgstr "Σταθερές θέσεις εκκίνησης: η ομάδα N εμφ
 msgid "Flags"
 msgstr "Σημαίες"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Flagship"
@@ -28902,6 +28908,12 @@ msgstr "για κάποιον που δεν βρίσκεται στο δίκτυ
 #, fuzzy
 msgid "For stockpile weapons this is spent over time as it stockpiles; otherwise it's spent immediately on firing."
 msgstr "Για όπλα με απόθεμα ξοδεύεται σταδιακά κατά τη συγκέντρωση του αποθέματος. Αλλιώς ξοδεύεται αμέσως κατά τη βολή."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "For this style"
+msgstr "Ανάλογα με το στιλ"
 
 #: src/multiplayer/battle/MemberRow.tsx
 #, fuzzy
@@ -30698,6 +30710,12 @@ msgstr "Υπολογισμός hash παιχνιδιού…"
 #, fuzzy
 msgid "Hashing map…"
 msgstr "Υπολογισμός hash χάρτη…"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Haze"
+msgstr "Καταχνιά"
 
 #: src/content/pages/PlayerDossierPage.tsx
 #, fuzzy
@@ -36282,6 +36300,12 @@ msgctxt "the ground"
 msgid "Lower"
 msgstr "Χαμήλωμα"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Lower decks"
+msgstr "Χαμηλότερα καταστρώματα"
+
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -37712,7 +37736,7 @@ msgstr "Ορόσημα"
 msgid "Military"
 msgstr "Στρατιωτικά"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Military base"
@@ -44491,6 +44515,11 @@ msgstr "Ανοιχτή θέση"
 msgid "Open source licences"
 msgstr "Άδειες ανοιχτού κώδικα"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Open space round the rooms"
+msgstr "Άνοιγμα κενού γύρω από τα δωμάτια"
+
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
 msgid "Open the {name} folder"
@@ -50655,7 +50684,7 @@ msgstr "Η νέα σάρωση ολοκληρώθηκε. Η λίστα σενα�
 msgid "Rescanning…"
 msgstr "Νέα σάρωση…"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Research outpost"
@@ -56323,6 +56352,12 @@ msgstr "Νοτιοδυτικά"
 msgid "Space"
 msgstr "Διάστημα"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Space"
+msgstr "Διάστημα"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Space separated category names this unit refuses to pursue."
@@ -61056,6 +61091,12 @@ msgstr ""
 #, fuzzy
 msgid "The keys work while focus is in the map or the timeline."
 msgstr "Τα πλήκτρα λειτουργούν όσο η εστίαση είναι στον χάρτη ή στη χρονογραμμή."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "The land"
+msgstr "Το έδαφος"
 
 #: src/campaign/map/CampaignMapView.tsx
 #: src/runlite/RunMapView.tsx
@@ -68561,6 +68602,11 @@ msgstr "Χρήση του κέντρου του πλαισίου οριοθέτ�
 #, fuzzy
 msgid "Use the footprint as the volume"
 msgstr "Χρήση του αποτυπώματος ως όγκου"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Use the light of this style"
+msgstr "Χρήση του φωτός αυτού του στιλ"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #, fuzzy

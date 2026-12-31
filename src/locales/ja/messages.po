@@ -16188,6 +16188,12 @@ msgstr "{presetGame} 用ですが、このルームでは {currentGameName} を�
 msgid "Belongs to {presetGame}. Take the game as well, or leave this out."
 msgstr "{presetGame} 用です。ゲームも一緒に取り込むか、これを外してください。"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what is under the decks"
+msgid "Below"
+msgstr "下"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Below 1, the unit can target further above or below itself than sideways. At 0, height to the target is ignored entirely for targeting."
@@ -24508,7 +24514,7 @@ msgstr "難易度 {filled} / {scale}"
 msgid "Difficulty {value} of 5"
 msgstr "難易度 {value} / 5"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Dim base"
@@ -28371,7 +28377,7 @@ msgstr "固定の開始位置：チーム N はマップの開始位置 N に出
 msgid "Flags"
 msgstr "旗"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Flagship"
@@ -28902,6 +28908,12 @@ msgstr "ネットワークの外にいる人向け。このルームに参加し
 #, fuzzy
 msgid "For stockpile weapons this is spent over time as it stockpiles; otherwise it's spent immediately on firing."
 msgstr "ストック武器では、ストック中に時間をかけて消費します。それ以外では発射時にすぐ消費します。"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "For this style"
+msgstr "スタイルに合わせる"
 
 #: src/multiplayer/battle/MemberRow.tsx
 #, fuzzy
@@ -30698,6 +30710,12 @@ msgstr "ゲームのハッシュを計算中…"
 #, fuzzy
 msgid "Hashing map…"
 msgstr "マップのハッシュを計算中…"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Haze"
+msgstr "もや"
 
 #: src/content/pages/PlayerDossierPage.tsx
 #, fuzzy
@@ -36282,6 +36300,12 @@ msgctxt "the ground"
 msgid "Lower"
 msgstr "下げる"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Lower decks"
+msgstr "下層デッキ"
+
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -37712,7 +37736,7 @@ msgstr "マイルストーン"
 msgid "Military"
 msgstr "軍事"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Military base"
@@ -44491,6 +44515,11 @@ msgstr "空きスロット"
 msgid "Open source licences"
 msgstr "オープンソースライセンス"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Open space round the rooms"
+msgstr "部屋の周りに空間を開ける"
+
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
 msgid "Open the {name} folder"
@@ -50655,7 +50684,7 @@ msgstr "再スキャンしました。シナリオ一覧は最新です。"
 msgid "Rescanning…"
 msgstr "再スキャン中…"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Research outpost"
@@ -56323,6 +56352,12 @@ msgstr "南西"
 msgid "Space"
 msgstr "スペース"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Space"
+msgstr "宇宙"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Space separated category names this unit refuses to pursue."
@@ -61056,6 +61091,12 @@ msgstr ""
 #, fuzzy
 msgid "The keys work while focus is in the map or the timeline."
 msgstr "キー操作は、マップかタイムラインにフォーカスがあるときに使えます。"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "The land"
+msgstr "地面"
 
 #: src/campaign/map/CampaignMapView.tsx
 #: src/runlite/RunMapView.tsx
@@ -68561,6 +68602,11 @@ msgstr "バウンディングボックスの中心を使う"
 #, fuzzy
 msgid "Use the footprint as the volume"
 msgstr "占有範囲を範囲として使う"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Use the light of this style"
+msgstr "このスタイルの光を使う"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #, fuzzy

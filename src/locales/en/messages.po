@@ -13101,6 +13101,11 @@ msgstr "Belongs to {presetGame}, and this room is running {currentGameName}."
 msgid "Belongs to {presetGame}. Take the game as well, or leave this out."
 msgstr "Belongs to {presetGame}. Take the game as well, or leave this out."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "what is under the decks"
+msgid "Below"
+msgstr "Below"
+
 #: src/content/unitFieldNotes.ts
 msgid "Below 1, the unit can target further above or below itself than sideways. At 0, height to the target is ignored entirely for targeting."
 msgstr "Below 1, the unit can target further above or below itself than sideways. At 0, height to the target is ignored entirely for targeting."
@@ -19893,7 +19898,7 @@ msgstr "Difficulty {filled} of {scale}"
 msgid "Difficulty {value} of 5"
 msgstr "Difficulty {value} of 5"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 msgctxt "a style of rooms"
 msgid "Dim base"
 msgstr "Dim base"
@@ -23039,7 +23044,7 @@ msgstr "Fixed start positions: team N spawns at the map's start position N."
 msgid "Flags"
 msgstr "Flags"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 msgctxt "a style of rooms"
 msgid "Flagship"
 msgstr "Flagship"
@@ -23467,6 +23472,11 @@ msgstr "for somebody who is not on your network, who can join this room and chat
 #: src/content/unitFieldNotes.ts
 msgid "For stockpile weapons this is spent over time as it stockpiles; otherwise it's spent immediately on firing."
 msgstr "For stockpile weapons this is spent over time as it stockpiles; otherwise it's spent immediately on firing."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "below the decks"
+msgid "For this style"
+msgstr "For this style"
 
 #: src/multiplayer/battle/MemberRow.tsx
 msgid "Force spectate"
@@ -24929,6 +24939,11 @@ msgstr "Hashing game…"
 #: src/multiplayer/battles/HostBattleForm.tsx
 msgid "Hashing map…"
 msgstr "Hashing map…"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "below the decks"
+msgid "Haze"
+msgstr "Haze"
 
 #: src/content/pages/PlayerDossierPage.tsx
 msgid "Head-to-head with you ({me})"
@@ -29461,6 +29476,11 @@ msgctxt "the ground"
 msgid "Lower"
 msgstr "Lower"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "below the decks"
+msgid "Lower decks"
+msgstr "Lower decks"
+
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -30629,7 +30649,7 @@ msgstr "Milestones"
 msgid "Military"
 msgstr "Military"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 msgctxt "a style of rooms"
 msgid "Military base"
 msgstr "Military base"
@@ -36118,6 +36138,10 @@ msgstr "Open slot"
 msgid "Open source licences"
 msgstr "Open source licences"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "Open space round the rooms"
+msgstr "Open space round the rooms"
+
 #: src/content/pages/StorageSection.tsx
 msgid "Open the {name} folder"
 msgstr "Open the {name} folder"
@@ -41141,7 +41165,7 @@ msgstr "Rescanned. The scenario list is up to date."
 msgid "Rescanning…"
 msgstr "Rescanning…"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 msgctxt "a style of rooms"
 msgid "Research outpost"
 msgstr "Research outpost"
@@ -45745,6 +45769,11 @@ msgstr "South west"
 msgid "Space"
 msgstr "Space"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "below the decks"
+msgid "Space"
+msgstr "Space"
+
 #: src/content/unitFieldNotes.ts
 msgid "Space separated category names this unit refuses to pursue."
 msgstr "Space separated category names this unit refuses to pursue."
@@ -49572,6 +49601,11 @@ msgstr "The key of the point overlay {label} is not allowed, so its file cannot 
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "The keys work while focus is in the map or the timeline."
 msgstr "The keys work while focus is in the map or the timeline."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "below the decks"
+msgid "The land"
+msgstr "The land"
 
 #: src/campaign/map/CampaignMapView.tsx
 #: src/runlite/RunMapView.tsx
@@ -55645,6 +55679,10 @@ msgstr "Use the bounding box centre"
 #: src/content/unitFieldNotes.ts
 msgid "Use the footprint as the volume"
 msgstr "Use the footprint as the volume"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "Use the light of this style"
+msgstr "Use the light of this style"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 msgid "Use the measured box"

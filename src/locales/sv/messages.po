@@ -16188,6 +16188,12 @@ msgstr "Tillhör {presetGame}, och det här rummet kör {currentGameName}."
 msgid "Belongs to {presetGame}. Take the game as well, or leave this out."
 msgstr "Tillhör {presetGame}. Ta med spelet också, eller utelämna det här."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what is under the decks"
+msgid "Below"
+msgstr "Under"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Below 1, the unit can target further above or below itself than sideways. At 0, height to the target is ignored entirely for targeting."
@@ -24508,7 +24514,7 @@ msgstr "Svårighetsgrad {filled} av {scale}"
 msgid "Difficulty {value} of 5"
 msgstr "Svårighetsgrad {value} av 5"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Dim base"
@@ -28371,7 +28377,7 @@ msgstr "Fasta startpositioner: lag N startar på kartans startposition N."
 msgid "Flags"
 msgstr "Flaggor"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Flagship"
@@ -28902,6 +28908,12 @@ msgstr "för någon som inte är på ditt nätverk, som kan gå med i det här r
 #, fuzzy
 msgid "For stockpile weapons this is spent over time as it stockpiles; otherwise it's spent immediately on firing."
 msgstr "För lagringsvapen förbrukas detta över tid medan det lagras upp, annars förbrukas det direkt vid avfyrning."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "For this style"
+msgstr "Enligt stilen"
 
 #: src/multiplayer/battle/MemberRow.tsx
 #, fuzzy
@@ -30698,6 +30710,12 @@ msgstr "Beräknar hash för spelet…"
 #, fuzzy
 msgid "Hashing map…"
 msgstr "Beräknar hash för kartan…"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Haze"
+msgstr "Dis"
 
 #: src/content/pages/PlayerDossierPage.tsx
 #, fuzzy
@@ -36282,6 +36300,12 @@ msgctxt "the ground"
 msgid "Lower"
 msgstr "Sänk"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Lower decks"
+msgstr "Lägre däck"
+
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -37712,7 +37736,7 @@ msgstr "Milstolpar"
 msgid "Military"
 msgstr "Militärt"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Military base"
@@ -44491,6 +44515,11 @@ msgstr "Öppen plats"
 msgid "Open source licences"
 msgstr "Licenser för öppen källkod"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Open space round the rooms"
+msgstr "Öppna tomrum runt rummen"
+
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
 msgid "Open the {name} folder"
@@ -50655,7 +50684,7 @@ msgstr "Skannat igen. Scenariolistan är uppdaterad."
 msgid "Rescanning…"
 msgstr "Skannar om…"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Research outpost"
@@ -56323,6 +56352,12 @@ msgstr "Sydväst"
 msgid "Space"
 msgstr "Blanksteg"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Space"
+msgstr "Rymden"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Space separated category names this unit refuses to pursue."
@@ -61056,6 +61091,12 @@ msgstr ""
 #, fuzzy
 msgid "The keys work while focus is in the map or the timeline."
 msgstr "Tangenterna fungerar när fokus är i kartan eller tidslinjen."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "The land"
+msgstr "Marken"
 
 #: src/campaign/map/CampaignMapView.tsx
 #: src/runlite/RunMapView.tsx
@@ -68561,6 +68602,11 @@ msgstr "Använd mitten av den omslutande lådan"
 #, fuzzy
 msgid "Use the footprint as the volume"
 msgstr "Använd fotavtrycket som volym"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Use the light of this style"
+msgstr "Använd stilens ljus"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #, fuzzy
