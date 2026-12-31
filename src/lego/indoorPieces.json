@@ -3303,7 +3303,9 @@
       "tags": ["energy"],
       "forward": 32,
       "open": true,
-      "effects": [{ "name": "barrier", "at": [0, 24, 0], "size": [96, 44, 0] }],
+      "effects": [
+        { "name": "barrier", "at": [0, 29.5, 0], "size": [96, 55, 0] }
+      ],
       "parts": [
         {
           "part": "block-64x16x32-hull",
@@ -3492,7 +3494,7 @@
       "forward": 32,
       "open": true,
       "effects": [
-        { "name": "barrier", "at": [0, 24, 0], "size": [192, 44, 0] }
+        { "name": "barrier", "at": [0, 29.5, 0], "size": [192, 55, 0] }
       ],
       "parts": [
         {
