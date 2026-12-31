@@ -455,6 +455,72 @@ interface LaidShape extends RoomShapeBase {
    *  picks. One that this version does not know counts as none. */
   use?: string;
   bays?: BayChoice[];
+  /** `light` or `dark`. Absent for what coilbox picks, as for any other word. */
+  floor?: string;
+  /** What lies on the floor and what gives light there, in places of the map. Without a list
+   *  coilbox picks them, and an empty one is for none. */
+  zones?: FloorZone[];
+  marks?: FloorMark[];
+  lights?: FloorLight[];
+}
+
+/** A part of a floor with another material (issue #7505). */
+export interface FloorZone {
+  /** Unique in the document. */
+  id: string;
+  /** One of `ZONES` in `roomFloors.ts`. One that this version does not know lays nothing. */
+  is: string;
+  /** `outline` has corners, `ring` a middle and two radii, and `side` a side of its shape. */
+  kind: string;
+  corners?: MapPoint[];
+  x?: number;
+  z?: number;
+  outer?: number;
+  /** Absent or 0 for a round zone without a hole. */
+  inner?: number;
+  /** The side, as a door names it, and how far the zone reaches from it, in elmos. */
+  from?: string;
+  on?: string;
+  width?: number;
+  /** Any field this version does not know. */
+  [unknown: string]: unknown;
+}
+
+/** A painted marking on a floor. */
+export interface FloorMark extends MapPoint {
+  /** Unique in the document. */
+  id: string;
+  /** One of `MARKS` in `floorPaint.ts`. One that this version does not know paints nothing. */
+  is: string;
+  /** Degrees clockwise. At 0 a text is read from the south. */
+  turn: number;
+  /** For a marking with a first end, such as a row of bays, in a mirrored copy. */
+  flip?: boolean;
+  /** Along the marking and across it, in elmos. */
+  long?: number;
+  wide?: number;
+  count?: number;
+  text?: string;
+  /** `white` or `yellow`. */
+  colour?: string;
+  /** For a line round a deck. */
+  corners?: MapPoint[];
+  /** Any field this version does not know. */
+  [unknown: string]: unknown;
+}
+
+/** A light on a floor that the author chose. */
+export interface FloorLight extends MapPoint {
+  /** Unique in the document. */
+  id: string;
+  /** How far it reaches, in elmos. */
+  reach: number;
+  /** 1 for that of a strong lamp. */
+  strength: number;
+  /** `ordinary`, `energy`, `alarm` or `edge`. */
+  colour: string;
+  /** Any field this version does not know. */
+  [unknown: string]: unknown;
 }
 
 /** A bay of a wall or a deck edge that the author chose. It counts for the bay that is on its
@@ -1069,6 +1135,66 @@ function bayChoice(v: unknown, path: string): BayChoice {
   };
 }
 
+const places = (v: unknown, path: string): MapPoint[] =>
+  each(v, path, (one, at) => point(record(one, at), at));
+
+function floorZone(v: unknown, path: string): FloorZone {
+  const raw = record(v, path);
+  const base = {
+    ...raw,
+    id: text(raw.id, `${path}.id`),
+    is: text(raw.is, `${path}.is`),
+    kind: text(raw.kind, `${path}.kind`),
+  };
+  // A later version has more kinds, and its maps have to open.
+  if (base.kind === "outline")
+    return { ...base, corners: places(raw.corners, `${path}.corners`) };
+  if (base.kind === "ring")
+    return {
+      ...{ ...base, ...point(raw, path) },
+      ...lengths(raw, path, false, "outer"),
+      ...(raw.inner !== undefined && lengths(raw, path, true, "inner")),
+    };
+  if (base.kind === "side")
+    return {
+      ...{ ...base, from: text(raw.from, `${path}.from`) },
+      ...texts(raw, path, "on"),
+      ...lengths(raw, path, false, "width"),
+    };
+  return base;
+}
+
+function floorMark(v: unknown, path: string): FloorMark {
+  const raw = record(v, path);
+  const { flip } = raw;
+  if (flip !== undefined && typeof flip !== "boolean")
+    fail(`${path}.flip`, "true or false");
+  return {
+    ...{ ...raw, ...point(raw, path) },
+    id: text(raw.id, `${path}.id`),
+    is: text(raw.is, `${path}.is`),
+    turn: number(raw.turn, `${path}.turn`),
+    ...(raw.long !== undefined && lengths(raw, path, false, "long")),
+    ...(raw.wide !== undefined && lengths(raw, path, false, "wide")),
+    ...(raw.count !== undefined && lengths(raw, path, false, "count")),
+    ...texts(raw, path, "text", "colour"),
+    ...(raw.corners !== undefined && {
+      corners: places(raw.corners, `${path}.corners`),
+    }),
+  };
+}
+
+function floorLight(v: unknown, path: string): FloorLight {
+  const raw = record(v, path);
+  return {
+    ...{ ...raw, ...point(raw, path) },
+    id: text(raw.id, `${path}.id`),
+    ...lengths(raw, path, false, "reach"),
+    ...lengths(raw, path, true, "strength"),
+    colour: text(raw.colour, `${path}.colour`),
+  };
+}
+
 function roomShape(v: unknown, path: string): RoomShape {
   const raw = record(v, path);
   const base = {
@@ -1089,6 +1215,16 @@ function roomShape(v: unknown, path: string): RoomShape {
     ...texts(raw, path, "use"),
     ...(raw.bays !== undefined && {
       bays: each(raw.bays, `${path}.bays`, bayChoice),
+    }),
+    ...texts(raw, path, "floor"),
+    ...(raw.zones !== undefined && {
+      zones: each(raw.zones, `${path}.zones`, floorZone),
+    }),
+    ...(raw.marks !== undefined && {
+      marks: each(raw.marks, `${path}.marks`, floorMark),
+    }),
+    ...(raw.lights !== undefined && {
+      lights: each(raw.lights, `${path}.lights`, floorLight),
     }),
   };
   const place = (one: unknown, at: string) => {
