@@ -4,6 +4,7 @@
  */
 
 import type { IndoorLook, MapPoint, Mark } from "./mapDoc";
+import { imageOf } from "./pieceImages";
 import {
   anyAngleWays,
   copyFolds,
@@ -127,11 +128,19 @@ export function copiedPoint<T extends MapPoint & { rot?: number }>(
 /** A metal spot, a feature or a mark as a copy has it. Its own marks keep their place beside
  *  it, and their pictures are not turned over. */
 export function copiedThing<
-  T extends MapPoint & { rot?: number; marks?: Mark[]; indoor?: IndoorLook },
+  T extends MapPoint & {
+    name?: string;
+    rot?: number;
+    marks?: Mark[];
+    indoor?: IndoorLook;
+  },
 >(thing: T, copy: PlacedCopy): T {
-  const { marks, indoor } = thing;
+  const { name, marks, indoor } = thing;
+  const placed = copiedPoint(thing, copy);
+  const { x, z, rot } = placed;
   return {
-    ...copiedPoint(thing, copy),
+    ...placed,
+    ...(copy.way.mirror && rot !== undefined && imageOf(name, { x, z, rot })),
     ...(marks && {
       marks: marks.map((mark) => ({ ...mark, ...offsetOf(mark, copy.way) })),
     }),

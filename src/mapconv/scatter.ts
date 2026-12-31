@@ -22,7 +22,7 @@ import { randomRot } from "./featureEdits";
 import type { MapFeature, MapPoint } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
 import { type Heights, slopeMap } from "./playability";
-import { mirroredFeature } from "./symmetry";
+import { mirrored, mirroredFeature } from "./symmetry";
 
 /** The least spacing, in elmos: the heightmap's own. */
 export const MIN_SPACING = 8;
@@ -212,7 +212,7 @@ function filler(
     const name = pick(random, settings.types);
     const rot = randomRot(random);
     const turned = mirror.on
-      ? mirroredFeature({ ...at, rot }, mirror.symmetry, w, h)
+      ? mirroredFeature({ name, ...at, rot }, mirror.symmetry, w, h)
       : [];
     for (const f of [
       { name, x: at.x, z: at.z, rot },
@@ -295,13 +295,13 @@ function eraser(
       if (fromSegment(f, from, to) > r * r) continue;
       removed.add(f);
       if (!mirror.on) continue;
-      for (const copy of mirroredFeature(
-        f,
-        mirror.symmetry,
-        mirror.worldWidth,
-        mirror.worldHeight,
-      )) {
-        const found = byPlace.get(key(f.name, copy.x, copy.z));
+      const { symmetry, worldWidth: w, worldHeight: h } = mirror;
+      // Where the copy of an indoor piece was before #7632, which an old map can still have.
+      const before = mirrored(f, symmetry, w, h);
+      for (const [n, copy] of mirroredFeature(f, symmetry, w, h).entries()) {
+        const found =
+          byPlace.get(key(copy.name ?? f.name, copy.x, copy.z)) ??
+          byPlace.get(key(f.name, before[n].x, before[n].z));
         if (found) removed.add(found);
       }
     }

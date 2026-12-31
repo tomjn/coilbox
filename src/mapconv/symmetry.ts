@@ -17,6 +17,7 @@
 
 import type { MapPoint, Mark } from "./mapDoc";
 import type { MirrorName } from "./metalSpots";
+import { type Copy, imageOf } from "./pieceImages";
 import { headingOf, offsetOf, type TileWay } from "./tileTurn";
 
 /** So many equal slices round the middle of the map, as a project names them: `ring5`. */
@@ -322,21 +323,20 @@ export function copyFolds(
   );
 }
 
-/** What a feature's copies are given: where, and which way they face. */
-export interface FeatureCopy extends MapPoint {
-  rot: number;
-}
+/** Whether a fold mirrors things, and does not only turn them. */
+const isMirror = ({ rot }: Fold) => normalRot(rot(90) - rot(0)) === 270;
 
 /**
  * The copies of a feature, as {@link mirrored} places them, each facing the way
- * the original's reflection or turn would, in degrees from 0 up to 360.
+ * the original's reflection or turn would, in degrees from 0 up to 360. With a `name` that is
+ * of an indoor piece, a mirrored one is what the image of that piece is.
  */
 export function mirroredFeature(
-  feature: MapPoint & { rot: number },
+  feature: MapPoint & { rot: number; name?: string },
   symmetry: Symmetry,
   worldWidth: number,
   worldHeight: number,
-): FeatureCopy[] {
+): Copy[] {
   if (symmetry === "none" || !usable(symmetry, worldWidth, worldHeight)) {
     return [];
   }
@@ -347,7 +347,10 @@ export function mirroredFeature(
     symmetry,
     worldWidth,
     worldHeight,
-  ).map(({ fold, at }) => ({ ...at, rot: normalRot(fold.rot(feature.rot)) }));
+  ).map(({ fold, at }) => {
+    const copy = { ...at, rot: normalRot(fold.rot(feature.rot)) };
+    return isMirror(fold) ? imageOf(feature.name, copy) : copy;
+  });
 }
 
 /**

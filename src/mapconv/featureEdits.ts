@@ -9,7 +9,9 @@
  * The document keeps no link between a feature and its copies on the other side
  * of the symmetry. A feature's copies are found by name and position: they are
  * the features of the same type that sit where `mirroredFeature` puts the old
- * one. A copy the author has since deleted is not found, and is not put back.
+ * one. A copy the author has since deleted is not found, and is not put back. An
+ * indoor piece can have another piece for its copy, such as the left fin for the
+ * right one.
  *
  * A selection is a list of indices into `features`. When a selection moves or
  * turns, a feature that is itself selected goes where the selection takes it,
@@ -24,6 +26,7 @@ import type { MapFeature, MapPoint, Mark } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
 import { copiedLook, copyWays, turnedCopy } from "./placedCopies";
 import {
+  mirrored,
   mirroredFeature,
   mirroredMarks,
   near,
@@ -145,6 +148,9 @@ function finder(features: MapFeature[]): Find {
  * `mirroredFeature` lists them, or null where none stands. A feature answers for
  * one place only, and none in `taken` answers at all. Each one found is added to
  * `taken`.
+ *
+ * Before #7632 the copy of an indoor piece was always the same piece, turned as if its halves
+ * were alike. A map can still have one of those, and it is found as well.
  */
 function copiesAt(
   old: MapFeature,
@@ -152,8 +158,16 @@ function copiesAt(
   taken: Set<number>,
   rule: MirrorRule,
 ): (number | null)[] {
-  return copiesOf(old, rule).map((place) => {
-    const found = find(old.name, place, taken);
+  const before = mirrored(
+    old,
+    rule.symmetry,
+    rule.worldWidth,
+    rule.worldHeight,
+  );
+  return copiesOf(old, rule).map((place, n) => {
+    const found =
+      find(place.name ?? old.name, place, taken) ??
+      find(old.name, before[n], taken);
     if (found === undefined) return null;
     taken.add(found);
     return found;
@@ -224,7 +238,7 @@ export function placeFeature(
   };
   const next = [...features, placed];
   for (const copy of featureCopies(placed, rule)) {
-    if (!next.some((f) => sameType(f.name, placed.name) && near(f, copy))) {
+    if (!next.some((f) => sameType(f.name, copy.name) && near(f, copy))) {
       next.push(copy);
     }
   }
@@ -233,7 +247,8 @@ export function placeFeature(
 
 /**
  * Change each selected feature by `change`, and its copies to where the symmetry
- * now puts them, each copy keeping its own name. When a feature has copies in one
+ * now puts them, each copy keeping its own name unless it is an indoor piece whose image is
+ * another. When a feature has copies in one
  * place and not the other, because it moved onto or off an axis, its old copies
  * go and it gets the new ones.
  */
