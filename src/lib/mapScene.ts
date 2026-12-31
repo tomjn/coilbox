@@ -100,6 +100,8 @@ export interface MapScene3D {
     /** Has `materials` mirror the land and the sky, and whatever these become later, until
      *  the answer is called. */
     add: (materials: readonly THREE.MeshStandardMaterial[]) => () => void;
+    /** Has them mirror the sky of the minimap, until the answer is called. */
+    forMinimap: () => () => void;
   };
   /** The light standing for the map's sun. Absent on the map-free grid. */
   sun?: THREE.DirectionalLight;
