@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/select";
 import { describeError } from "@/i18n/uiError";
 import { legoThumbUrl } from "../../lib/assetUrl";
+import { atlasName } from "../atlasName";
 import { BODY_PLANS, type BodyPlan, projectFromPlan } from "../bodyPlans";
 import type { RoleFindings } from "../inferRoles";
 import { type LegoProject, newProject, type SkeletonTarget } from "../model";
@@ -154,7 +155,7 @@ interface Renaming {
  * so somebody who has never opened a model sees the page exactly as it was.
  */
 export default function ProjectsPage() {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const { projects, unread, root, loading, error } = useLegoProjects();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -527,7 +528,7 @@ export default function ProjectsPage() {
                 <SelectContent>
                   {atlases.map((option) => (
                     <SelectItem key={option.tex1} value={option.tex1}>
-                      {option.packId}
+                      {atlasName(option, i18n)}
                     </SelectItem>
                   ))}
                 </SelectContent>
