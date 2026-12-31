@@ -81,6 +81,7 @@ import { HEIGHTS_DELAY_MS } from "../../heightsDelay";
 import { getHeightWords, getImageInfo } from "../../imageCache";
 import { useImageVersion } from "../../imageFiles";
 import { type LiveHeights, useLiveHeights } from "../../liveHeights";
+import { drawFogByDistance, mapFog, sightRange } from "../../mapFog";
 import type { ShownMaterials } from "../../materialLayers";
 import {
   CELLS_DEFINE,
@@ -94,14 +95,17 @@ import {
   WALLS_DEFINE,
 } from "../../materialShader";
 import { COPIES_NAME, WATER_NAME } from "../../minimapRender";
-import { clearOfFog } from "../../noFog";
 import { patternNumber } from "../../seaFloorShader";
 import {
   type SkyboxProblem,
   skyboxFromDds,
   skyboxNote,
 } from "../../skyboxNote";
-import { generatedSkyCanvas, spaceSkyCanvas } from "../../skyCanvas";
+import {
+  gameSkyCanvas,
+  generatedSkyCanvas,
+  spaceSkyCanvas,
+} from "../../skyCanvas";
 import { unmirroredSky } from "../../skyCube";
 import { skyboxImageKind } from "../../skyPanorama";
 import { PREVIEW_SUN_DIR } from "../../sunAngles";
@@ -133,7 +137,9 @@ type Rgb = [number, number, number];
 /** A colour of 0 to 255 in parts from 0 to 1. */
 const fraction = ([r, g, b]: Rgb): Rgb => [r / 255, g / 255, b / 255];
 
-/** A three.js colour from a mapinfo `{r,g,b}` (0–1) triple, or a hex fallback. */
+/** A three.js colour from a mapinfo `{r,g,b}` (0–1) triple, or a hex fallback. It takes the
+ *  triple for an amount of light, as the strengths of the lights here were set for. A colour
+ *  that the engine puts on the screen as it is goes through `setRGB` as sRGB instead. */
 function colorFrom(rgb: Rgb | null | undefined, fallback: number): THREE.Color {
   return rgb
     ? new THREE.Color(rgb[0], rgb[1], rgb[2])
@@ -291,12 +297,18 @@ function ddsSkyboxCube(buffer: ArrayBuffer): SkyboxLoad {
   return { sky: tex };
 }
 
-/**
- * The sky built from the map's `mapinfo.lua` colours, for a map with no
- * skybox of its own (#5089). Linear, like every other mapinfo colour in this
- * scene, so its horizon is the same colour the fog reaches.
- */
-function generatedSkyTexture(appearance?: MapAppearance | null): THREE.Texture {
+/** The sky of a map with no skybox of its own, from its `mapinfo.lua` colours. Those are the
+ *  values the screen shows (#7585). */
+function gameSkyTexture(appearance?: MapAppearance | null): THREE.Texture {
+  const tex = new THREE.CanvasTexture(gameSkyCanvas(appearance));
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** The sky that metal mirrors in the minimap of such a map. It is lighter than a game's,
+ *  and stays so that a minimap made again comes out as it was. */
+function minimapSkyTexture(appearance?: MapAppearance | null): THREE.Texture {
   const tex = new THREE.CanvasTexture(generatedSkyCanvas(appearance));
   tex.mapping = THREE.EquirectangularReflectionMapping;
   tex.colorSpace = THREE.LinearSRGBColorSpace;
@@ -843,12 +855,10 @@ export function MapPreview3D({
    */
   stillWater?: boolean;
   /**
-   * Skip the distance fog `atmosphere.fogColor` would otherwise draw (issue #2332).
+   * Skip the haze that a game draws over the map (issue #2332).
    *
-   * The fog band runs from `BASE * 0.6` to `BASE * 2.8` while the camera can
-   * orbit out to `BASE * 3`, so pulling back far enough to see the whole map
-   * is exactly when it fogs into a flat coloured square. Fine on a map being
-   * admired, wrong on one being worked on, so an editing surface asks for
+   * With a low `atmosphere.fogStart` it is a pale sheet over the whole map from
+   * far above. An editing surface that is not about the look of the map asks for
    * clear air. Nothing else about the fogged map changes when this is off,
    * it is simply never attached.
    */
@@ -988,7 +998,8 @@ export function MapPreview3D({
     appearance?.waterBaseColor,
     appearance?.waterMinColor,
     appearance?.waterPlaneColor,
-    clearOfFog(appearance?.fogStart),
+    appearance?.fogStart,
+    appearance?.fogEnd,
     skyboxSrc,
     starry,
   ]);
@@ -1097,11 +1108,12 @@ export function MapPreview3D({
 
       {
         const scene = new THREE.Scene();
-        // The sky built from the mapinfo colours, up straight away. The map's
+        // The sky of the mapinfo colours, up straight away. The map's
         // own skybox replaces it when it arrives and reads (`setSky`).
         // `showSky=false` stays transparent, so the canvas layers over
         // whatever is behind it.
-        let builtSky = showSky ? generatedSkyTexture(appearance) : null;
+        let shownWith = appearance;
+        let builtSky = showSky ? gameSkyTexture(appearance) : null;
         if (builtSky) scene.background = builtSky;
         disposables.push({ dispose: () => builtSky?.dispose() });
         let skyCube: THREE.WebGLCubeRenderTarget | undefined;
@@ -1670,20 +1682,33 @@ float dntsMix = 0.0;
 
         renderer.localClippingEnabled = voidWater; // honour the terrain clip plane
         renderer.setClearColor(0x000000, 0); // transparent; the card shows through
-        // Distance fog for maps that declare `atmosphere.fogColor`. Distances are
-        // approximate. Mapinfo expresses fogStart/fogEnd as fractions of the engine's
-        // viewRange, which a standalone preview lacks, so they're derived from the
-        // fixed scene scale. Taken off for the reflection capture below, so it
-        // never tints the water's environment map.
+        // The haze, whose distances are set for the camera of each frame. Taken off
+        // for the reflection capture below, so it never tints the water's environment
+        // map.
+        const haze = clearAir ? null : mapFog(appearance);
         const fog =
-          appearance?.fogColor && !clearAir && !clearOfFog(appearance.fogStart)
-            ? new THREE.Fog(
-                colorFrom(appearance.fogColor, 0xb3b3cc),
-                BASE * 0.6,
-                BASE * 2.8,
-              )
-            : null;
+          haze &&
+          new THREE.Fog(
+            new THREE.Color().setRGB(...haze.colour, THREE.SRGBColorSpace),
+          );
+        if (fog) drawFogByDistance();
         scene.fog = fog;
+        const placeFog = () => {
+          if (!fog || !haze) return;
+          const { width, depth } = covered;
+          const { x, y, z } = camera.position;
+          const range = sightRange(
+            {
+              x: (x - covered.x + width / 2) / s,
+              y: y / s,
+              z: (z - covered.z + depth / 2) / s,
+              down: Math.max(0, -camera.getWorldDirection(looks).y),
+            },
+            { width: width / s, height: depth / s, lowest: reliefLow },
+          );
+          fog.near = haze.start * range * s;
+          fog.far = haze.end * range * s;
+        };
         const cover: MapScene3D["cover"] = (area) => {
           if (cancelled) return;
           covered = area ?? { x: 0, z: 0, width: planeW, depth: planeH };
@@ -1702,11 +1727,6 @@ float dntsMix = 0.0;
               );
             }
           }
-          if (fog) {
-            // As far off as it will be on a map of that size.
-            fog.near = BASE * 0.6 * larger();
-            fog.far = BASE * 2.8 * larger();
-          }
           // The camera stands further off too.
           placeClouds();
         };
@@ -1724,10 +1744,16 @@ float dntsMix = 0.0;
         // The features' metal mirrors it as well.
         let envRT: THREE.WebGLRenderTarget | undefined;
         const mirrors = new Set<THREE.MeshStandardMaterial>();
-        const mirror = (material: THREE.MeshStandardMaterial) => {
-          if (!envRT) return;
-          material.envMap = envRT.texture;
+        const mirror = (
+          material: THREE.MeshStandardMaterial,
+          seen = envRT?.texture,
+        ) => {
+          if (!seen) return;
+          material.envMap = seen;
           material.needsUpdate = true;
+        };
+        const mirrorAll = (seen?: THREE.Texture) => {
+          for (const one of [waterMat, ...mirrors]) mirror(one, seen);
         };
         const reflections: MapScene3D["reflections"] = {
           add: (materials) => {
@@ -1739,13 +1765,36 @@ float dntsMix = 0.0;
               for (const one of materials) mirrors.delete(one);
             };
           },
+          forMinimap: () => {
+            if (!envRT || !builtSky || scene.background !== builtSky)
+              return () => {};
+            const sky = minimapSkyTexture(shownWith);
+            scene.background = sky;
+            // Without what other layers stood on the map, which would make the minimap
+            // depend on what had loaded when the water last looked.
+            const others = scene.children.filter(
+              (child) =>
+                child.visible &&
+                child !== terrain &&
+                child !== cloudMesh &&
+                !(child as THREE.Light).isLight,
+            );
+            for (const one of others) one.visible = false;
+            const seen = surroundings();
+            for (const one of others) one.visible = true;
+            scene.background = builtSky;
+            sky.dispose();
+            mirrorAll(seen.texture);
+            return () => {
+              mirrorAll();
+              seen.dispose();
+            };
+          },
         };
         let reliefLive = false;
-        const captureReflection = () => {
-          if (!reliefLive) return;
+        const surroundings = () => {
           const pmrem = new THREE.PMREMGenerator(renderer);
           const prevBg = scene.background;
-          wOwnSky.value = prevBg && prevBg !== builtSky ? 0 : 1;
           if (!prevBg) scene.background = new THREE.Color(0x9fb8cc);
           scene.fog = null;
           const shown = waterMesh.visible;
@@ -1759,18 +1808,24 @@ float dntsMix = 0.0;
           scene.background = prevBg;
           scene.fog = fog;
           waterMesh.visible = shown;
+          pmrem.dispose();
+          return next;
+        };
+        const captureReflection = () => {
+          if (!reliefLive) return;
+          const { background } = scene;
+          wOwnSky.value = background && background !== builtSky ? 0 : 1;
+          const next = surroundings();
           envRT?.dispose();
           envRT = next;
-          waterMat.envMap = next.texture;
-          waterMat.needsUpdate = true;
-          for (const one of mirrors) mirror(one);
-          pmrem.dispose();
+          mirrorAll();
         };
         disposables.push({ dispose: () => envRT?.dispose() });
 
         // It is kept 2 units or more over the ground, so the near plane clips none. Any
         // nearer, the depth buffer could not tell land a few elmos up from the water.
         const camera = new THREE.PerspectiveCamera(45, 1, 0.5, OUTER_SEA * 2);
+        const looks = new THREE.Vector3();
         camera.position.set(0, BASE * 0.7, BASE * 1.0);
         // The canvas is sized from the moment it exists. The camera is the one
         // thing that arrives after the build, so it catches up here.
@@ -1855,6 +1910,7 @@ float dntsMix = 0.0;
           if (cancelled) return;
           if (controls) holdAboveFloor(camera, controls.target, camFloor);
           placeFineGrid();
+          placeFog();
           renderer.render(scene, camera);
         };
         renderRef.current = render;
@@ -2117,7 +2173,8 @@ float dntsMix = 0.0;
           placeSunLight(sun, dir);
           if (builtSky) {
             const old = builtSky;
-            builtSky = generatedSkyTexture(next);
+            shownWith = next;
+            builtSky = gameSkyTexture(next);
             if (scene.background === old) scene.background = builtSky;
             old.dispose();
           }

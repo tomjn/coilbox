@@ -56,7 +56,8 @@ vi.mock("./bindings", () => ({
   mcReadFeatures: m.read,
   mcResizeLeft: m.left,
 }));
-vi.mock("./featureModels", () => ({
+vi.mock("./featureModels", async (original) => ({
+  ...(await original<typeof import("./featureModels")>()),
   readCustomFeatures: async (_folder: string, pieces?: string) => {
     m.pieces = pieces;
     return m.custom;

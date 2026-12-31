@@ -488,6 +488,7 @@ export function withFormAppearance(
     skyColor: form.skyColor,
     fogColor: form.fogColor,
     fogStart: form.fogStart,
+    fogEnd: form.fogEnd,
     skySunColor: form.sunColor,
     sunDir: form.sunDir,
     groundAmbientColor: form.groundAmbientColor,

@@ -19,6 +19,7 @@ import { useEffect } from "react";
 import { MemoryRouter } from "react-router";
 import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { box } from "../layoutRooms";
 import type { MapDoc, MapFeature } from "../mapDoc";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
@@ -183,9 +184,12 @@ vi.mock("./components/MapPreview3D", () => ({
     return null;
   },
 }));
+vi.mock("../featureModels", () => ({
+  readPieceModels: async (...of: unknown[]) => of,
+}));
 vi.mock("../minimapRender", () => ({
-  makeMinimap: async (_handle: unknown, set: unknown) => {
-    m.minimap(set);
+  makeMinimap: async (_handle: unknown, rooms: unknown, set: unknown) => {
+    m.minimap(set, rooms);
     return null;
   },
 }));
@@ -380,7 +384,32 @@ describe("the features of points", () => {
     );
     await waitFor(() => expect(m.minimap).toHaveBeenCalled());
     // It is the same for every game, so it does not take the light of the chosen one.
-    expect(m.minimap.mock.lastCall?.[0]).toEqual({ placed: [] });
+    expect(m.minimap.mock.lastCall).toEqual([{ placed: [] }, null]);
+  });
+
+  it("are no rooms, which are on the minimap with every layer off", async () => {
+    m.handle = {
+      scene: new THREE.Scene(),
+      render: () => {},
+      scale: 1,
+      terrain: { material: { map: {} } },
+    };
+    const shapes = [box("a", [2, 2, 8, 8], { border: 64 })];
+    await setup({ rooms: { height: 64, shapes, style: "dim" } });
+    fireEvent.click(screen.getByRole("heading", { name: /^Source maps$/ }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Make from the 3D view" }),
+    );
+    await waitFor(() => expect(m.minimap).toHaveBeenCalled());
+    expect(m.minimap.mock.lastCall).toEqual([
+      null,
+      {
+        view: expect.objectContaining({ height: 64, style: "dim" }),
+        // The page has read none for the view.
+        models: ["/m", "dim"],
+        withFeatures: false,
+      },
+    ]);
   });
 
   it("stay the same list through an edit that moves and changes none", async () => {
