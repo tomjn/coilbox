@@ -50,7 +50,6 @@ import { cancelViewFrame, requestViewFrame, viewNow } from "@/lib/viewHold";
 import { groundHeight, type HeightField } from "@/placement/terrain";
 import { useReduceMotion } from "../../../general/display";
 import type { MapAppearance, SeaFloor } from "../../bindings";
-import { drawFogAsEngine, mapFog, viewRange } from "../../engineFog";
 import {
   ENGINE_FLOOR_CHUNK,
   ENGINE_FLOOR_UNIFORMS,
@@ -82,6 +81,7 @@ import { HEIGHTS_DELAY_MS } from "../../heightsDelay";
 import { getHeightWords, getImageInfo } from "../../imageCache";
 import { useImageVersion } from "../../imageFiles";
 import { type LiveHeights, useLiveHeights } from "../../liveHeights";
+import { drawFogByDistance, mapFog, sightRange } from "../../mapFog";
 import type { ShownMaterials } from "../../materialLayers";
 import {
   CELLS_DEFINE,
@@ -1691,13 +1691,13 @@ float dntsMix = 0.0;
           new THREE.Fog(
             new THREE.Color().setRGB(...haze.colour, THREE.SRGBColorSpace),
           );
-        if (fog) drawFogAsEngine();
+        if (fog) drawFogByDistance();
         scene.fog = fog;
         const placeFog = () => {
           if (!fog || !haze) return;
           const { width, depth } = covered;
           const { x, y, z } = camera.position;
-          const range = viewRange(
+          const range = sightRange(
             {
               x: (x - covered.x + width / 2) / s,
               y: y / s,

@@ -1,37 +1,37 @@
 import { ShaderChunk } from "three";
 import { describe, expect, it } from "vitest";
-import { drawFogAsEngine, mapFog, viewRange } from "./engineFog";
+import { drawFogByDistance, mapFog, sightRange } from "./mapFog";
 import { defaultMapinfoDraft } from "./mapinfoForm";
 import { mapLook } from "./tileLook";
 
 const MAP = { width: 6144, height: 4096, lowest: 100 };
 const middle = { x: 3072, z: 2048 };
 
-describe("how far the engine sees", () => {
+describe("how far a game sees", () => {
   it("is twice the height over the lowest ground from far above", () => {
-    expect(viewRange({ ...middle, y: 9100, down: 1 }, MAP)).toBe(18000);
+    expect(sightRange({ ...middle, y: 9100, down: 1 }, MAP)).toBe(18000);
     // The sea is the lowest where the ground goes under it.
     const sunk = { ...MAP, lowest: -500 };
-    expect(viewRange({ ...middle, y: 9100, down: 1 }, sunk)).toBe(18200);
+    expect(sightRange({ ...middle, y: 9100, down: 1 }, sunk)).toBe(18200);
   });
 
   it("is the way to the furthest corner from low down, and up to twice that", () => {
     const corner = Math.hypot(3072, 2048);
     const low = { ...middle, y: 300 };
-    expect(viewRange({ ...low, down: 0 }, MAP)).toBeCloseTo(corner);
-    expect(viewRange({ ...low, down: 0.5 }, MAP)).toBeCloseTo(corner * 1.5);
+    expect(sightRange({ ...low, down: 0 }, MAP)).toBeCloseTo(corner);
+    expect(sightRange({ ...low, down: 0.5 }, MAP)).toBeCloseTo(corner * 1.5);
     // From south of the map the north corners are the furthest.
     const south = { x: 3072, z: 5000, y: 300, down: 0 };
-    expect(viewRange(south, MAP)).toBeCloseTo(Math.hypot(3072, 5000));
+    expect(sightRange(south, MAP)).toBeCloseTo(Math.hypot(3072, 5000));
   });
 
   it("stops at 32768", () => {
-    expect(viewRange({ ...middle, y: 20000, down: 1 }, MAP)).toBe(32768);
+    expect(sightRange({ ...middle, y: 20000, down: 1 }, MAP)).toBe(32768);
   });
 });
 
 describe("the fog of a map", () => {
-  it("is the engine's own where the map sets none", () => {
+  it("is what a game takes where the map sets none", () => {
     expect(mapFog({})).toEqual({ colour: [0.7, 0.7, 0.8], start: 0.1, end: 1 });
   });
 
@@ -67,6 +67,6 @@ it("replaces fog in three's shaders by name, so a new three must still have them
     "fog_fragment",
   ] as const;
   for (const name of names) expect(ShaderChunk[name]).toContain("USE_FOG");
-  drawFogAsEngine();
+  drawFogByDistance();
   for (const name of names) expect(ShaderChunk[name]).toContain("vFogPlace");
 });
