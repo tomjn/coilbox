@@ -48,12 +48,12 @@ export interface RoomPiecesLayer {
   dispose: () => void;
 }
 
-/** The light floor, the dark one and the solid of each style, from `styles.mjs`. */
+/** The light floor, the dark one and the solid of each style, from `styles.rs`. */
 const GROUND: Record<RoomStyle, readonly [string, string, string]> = {
   military: ["#a3a299", "#596067", "#454b51"],
-  flagship: ["#c7ab70", "#54432f", "#4b453e"],
+  flagship: ["#b8955c", "#54402b", "#534330"],
   research: ["#b4bec6", "#2c394b", "#3f4a56"],
-  dim: ["#34393d", "#15191d", "#202428"],
+  dim: ["#2d3236", "#15191d", "#202428"],
 };
 
 /** The copies that a kind has room for at first. It doubles from there. */
