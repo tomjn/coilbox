@@ -17,14 +17,13 @@ import {
 } from "@/lib/mapFeatures/featuresLayer";
 import type { MapScene3D } from "@/lib/mapScene";
 import { groundHeight } from "@/placement/terrain";
+import { type RoomPictures, roomCut } from "./pages/components/roomGroundLayer";
 import {
   createRoomPiecesLayer,
-  OVER,
   type PieceModels,
   type PieceView,
-  SOLID_TOP,
 } from "./pages/components/roomPiecesLayer";
-import { FLOOR, SOLID, stateAt } from "./roomGrid";
+import { groundWithRooms, OVER } from "./roomHeights";
 
 /** The side of every Spring minimap. */
 export const MINIMAP_SIDE = 1024;
@@ -154,6 +153,8 @@ async function pngBytes(
 export interface MinimapRooms {
   view: PieceView;
   models: PieceModels;
+  /** Those of the ground, or null for plain floors. They are not freed here. */
+  pictures: RoomPictures | null;
   /** Whether what stands on the solid and round metal spots and vents is on it too. */
   withFeatures: boolean;
 }
@@ -221,24 +222,20 @@ function doorStripes(
   };
 }
 
-/** The ground that features stand on, with the floors and the solid of the
- *  rooms, which are `lift` over their height. */
-function groundWithRooms(
+/** The ground that features stand on, with the rooms `lift` over their height. */
+function heightsWithRooms(
   { field, minHeight, maxHeight, worldWidth, worldHeight }: FeatureGround,
-  { grid, height }: PieceView,
+  view: PieceView,
   lift: number,
 ): FeatureHeights {
+  const landAt = ({ x, z }: { x: number; z: number }) =>
+    groundHeight(
+      ...([field, x, z, worldWidth, worldHeight] as const),
+      ...([minHeight, maxHeight] as const),
+    );
   return {
     ...{ worldWidth, worldHeight },
-    groundAt: ({ x, z }) => {
-      const state = stateAt(grid, { x, z });
-      if (state === FLOOR) return height + OVER + lift;
-      if (state === SOLID) return height + SOLID_TOP + lift;
-      return groundHeight(
-        ...([field, x, z, worldWidth, worldHeight] as const),
-        ...([minHeight, maxHeight] as const),
-      );
-    },
+    groundAt: groundWithRooms(view, landAt, lift),
   };
 }
 
@@ -254,8 +251,13 @@ export async function makeMinimap(
   current: () => boolean,
 ): Promise<Uint8Array | null> {
   // Layers of its own, so the rooms and the features are in the picture whether
-  // or not the view shows them. They ask for no frames and stay hidden on screen.
-  const quiet: MapScene3D = { ...handle, render: () => {} };
+  // or not the view shows them. They ask for no frames and stay hidden on screen,
+  // and the land they take away is gone only while the picture is drawn.
+  const quiet: MapScene3D = {
+    ...handle,
+    render: () => {},
+    cutLand: undefined,
+  };
   const layers: { root: THREE.Group; dispose: () => void }[] = [];
   const own = <L extends { root: THREE.Group; dispose: () => void }>(
     layer: L,
@@ -265,8 +267,8 @@ export async function makeMinimap(
     return layer;
   };
   const side = Math.max(handle.planeWidth, handle.planeDepth) / handle.scale;
-  // Compile cuts the land down to the rooms and the view does not. Over all of
-  // it, no hill covers them, and from above their height does not show.
+  // Over all of the land, no hill beside a room covers its walls, and from above
+  // their height does not show.
   const lift = side;
   try {
     if (rooms) {
@@ -275,8 +277,11 @@ export async function makeMinimap(
           handle: quiet,
           worldWidth: handle.planeWidth / handle.scale,
           worldHeight: handle.planeDepth / handle.scale,
+          // It would hang on where the camera is.
+          shines: false,
         }),
       );
+      layer.setPictures(rooms.pictures);
       layer.root.position.y = lift * handle.scale;
       layer.setModels(rooms.models);
       layer.draw(rooms.withFeatures ? rooms.view : withoutProps(rooms.view));
@@ -287,7 +292,7 @@ export async function makeMinimap(
     }
     if (features && handle.ground) {
       const ground = rooms
-        ? groundWithRooms(handle.ground, rooms.view, lift)
+        ? heightsWithRooms(handle.ground, rooms.view, lift)
         : handle.ground;
       await own(createFeaturesLayer(quiet, ground)).draw(features);
     }
@@ -298,11 +303,19 @@ export async function makeMinimap(
         .map(({ root }) => waitForTextures(root, TEXTURE_WAIT_MS)),
     );
     if (!current()) return null;
-    const { rgba, width, height } = renderMinimap(
-      handle,
-      layers.map(({ root }) => root),
-    );
-    return await pngBytes(rgba, width, height);
+    const cut = rooms && roomCut(rooms.view);
+    const putLandBack = cut && handle.cutLand?.(cut);
+    let made: ReturnType<typeof renderMinimap>;
+    try {
+      made = renderMinimap(
+        handle,
+        layers.map(({ root }) => root),
+      );
+    } finally {
+      putLandBack?.();
+      cut?.mask.dispose();
+    }
+    return await pngBytes(made.rgba, made.width, made.height);
   } finally {
     for (const layer of layers) layer.dispose();
   }

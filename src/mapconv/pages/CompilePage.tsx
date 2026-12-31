@@ -48,6 +48,7 @@ import {
 } from "lucide-react";
 import {
   type CSSProperties,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -312,8 +313,8 @@ import {
 } from "../resizePlaced";
 import { gridOf } from "../roomDraw";
 import { placedFloors } from "../roomFloors";
-import { FLOOR, stateAt } from "../roomGrid";
 import {
+  belowOf,
   chosenBelow,
   hasDrop,
   hasLaidRooms,
@@ -323,6 +324,7 @@ import {
   type RoomStyle,
   styleOf,
 } from "../roomGround";
+import { dropBottom, groundWithRooms, lowestOf } from "../roomHeights";
 import { roomLights } from "../roomLights";
 import {
   copiedChanges,
@@ -517,6 +519,7 @@ import { usePatchToolState } from "./components/usePatchToolState";
 import { usePathToolState } from "./components/usePathToolState";
 import { usePointToolState } from "./components/usePointToolState";
 import { useRampToolState } from "./components/useRampToolState";
+import { useRoomGround } from "./components/useRoomGround";
 import { useRoomToolState } from "./components/useRoomToolState";
 import { useSceneLayer } from "./components/useSceneLayer";
 import { useSculptToolState } from "./components/useSculptToolState";
@@ -1219,28 +1222,7 @@ export default function CompilePage() {
       ventMark: ventMark && { ...ventMark, ...(paint && { paint }) },
       tileLook,
       tileFeatures: placedNames(),
-      rooms: laidRooms && {
-        ...laidRooms,
-        ...(rooms &&
-          textureInfo &&
-          placedFloors(rooms, textureInfo, {
-            features: besidePieces,
-            metalSpots: ownSpots,
-          })),
-        ...(spotsInRooms.length > 0 && { spots: groundSpots(spotsInRooms) }),
-        ...(rooms &&
-          madePieces &&
-          textureInfo &&
-          // Without its lamps on the map a floor has no light.
-          featuresFromDoc !== false && {
-            lights: roomLights(
-              gridOf(rooms, textureInfo),
-              rooms,
-              madePieces,
-              besidePieces,
-            ),
-          }),
-      },
+      rooms: roomsWithFloors(),
       protectedGround: placedProtected(),
     };
   }
@@ -2857,6 +2839,37 @@ export default function CompilePage() {
   const [groundAt, setGroundAt] = useState<((pos: StartPos) => number) | null>(
     null,
   );
+  const [layersOn, setLayer] = useCompileLayers();
+  const metalToolOn = tool.id === "metal";
+  // The rooms, on with the features and always under the Rooms tool, which changes them.
+  const showsRooms =
+    tool.id === "rooms" || metalToolOn || layersOn.has("features");
+  const roomsDressed = pieceFeatures.length > 0 && showsRooms;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the scene has other heights with each `groundAt`
+  const pieceView = useMemo<PieceView | null>(() => {
+    if (!rooms || !madePieces || !textureInfo) return null;
+    const grid = gridOf(rooms, textureInfo);
+    const land = hasDrop(grid) ? sceneHandle?.ground : undefined;
+    return {
+      ...{ pieces: madePieces.pieces, noBays: madePieces.noBays },
+      ...{ grid, shapes: rooms.shapes, spots: roundSpots },
+      ...{ height: rooms.height, style: styleOf(rooms), below: belowOf(rooms) },
+      bottom: dropBottom(grid, rooms.height, land ? lowestOf(land) : 0),
+    };
+  }, [rooms, madePieces, textureInfo, roundSpots, sceneHandle, groundAt]);
+  // What stands in a room is on the floor that the view shows there, and not on the land under it.
+  // A new one moves all of it, so it is the same until the rooms lie elsewhere.
+  const { grid, height, bottom, below } = pieceView ?? {};
+  const standsAt = useMemo(
+    () =>
+      groundAt && roomsDressed && grid && below && height !== undefined
+        ? groundWithRooms(
+            { grid, height, bottom: bottom ?? height, below },
+            groundAt,
+          )
+        : groundAt,
+    [groundAt, roomsDressed, grid, height, bottom, below],
+  );
   // A field left blank keeps what the folder's mapinfo.lua already sets, and
   // a new file gets the writer's default.
   const [folderInfo, setFolderInfo] = useState<MapinfoRead | null>(null);
@@ -2876,7 +2889,7 @@ export default function CompilePage() {
     starts,
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
-    groundAt,
+    groundAt: standsAt,
     draggable: tool.id !== "measure" && tool.id !== "sun",
     onMove: (team, pos) => {
       const from = startRows?.[team];
@@ -3110,7 +3123,6 @@ export default function CompilePage() {
   );
   const shownGrid = metalFromSpots ? (drawnMetal?.grid ?? null) : metal.grid;
   const shownError = metalFromSpots ? null : metal.error;
-  const [layersOn, setLayer] = useCompileLayers();
   function chooseTool(id: string) {
     setToolId(id);
     // A tool's settings are in the panel.
@@ -3169,19 +3181,6 @@ export default function CompilePage() {
     overlay.kinds.some((kind) => kind.feature),
   );
   const metalShown = layersOn.has("metal") && !metalWhyNot;
-  const metalToolOn = tool.id === "metal";
-  const showsRooms =
-    tool.id === "rooms" || metalToolOn || layersOn.has("features");
-  // A spot in a room is on the floor that the view shows there, and not on the ground under it.
-  const spotGround = useMemo(() => {
-    if (!groundAt || !rooms || !laidRooms || !textureInfo || !showsRooms)
-      return groundAt;
-    const grid = gridOf(rooms, textureInfo);
-    return (at: StartPos) =>
-      stateAt(grid, at) === FLOOR
-        ? Math.max(rooms.height, groundAt(at))
-        : groundAt(at);
-  }, [groundAt, rooms, laidRooms, textureInfo, showsRooms]);
   const savedSpots = mapDoc.doc.metalSpots;
   const selected =
     selectedSpot !== null && selectedSpot < savedSpots.length
@@ -3243,7 +3242,7 @@ export default function CompilePage() {
     handle: sceneHandle,
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
-    groundAt: spotGround,
+    groundAt: standsAt,
     grid: metalShown ? shownGrid : null,
     spots:
       metalShown || metalToolOn || drawnSpots === startSpots
@@ -3282,7 +3281,7 @@ export default function CompilePage() {
     active: metalToolOn && mapDoc.ready,
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
-    groundAt: spotGround,
+    groundAt: standsAt,
     spots: savedSpots,
     selected,
     amount: Number.isFinite(typedAmount) ? typedAmount : null,
@@ -3899,9 +3898,55 @@ export default function CompilePage() {
     active: tool.id === "path" && mapDoc.ready,
     bare: patchTool.bare,
   });
-  // The walls of the rooms, on with the features and always under the Rooms tool, which changes
-  // them.
-  const roomsDressed = pieceFeatures.length > 0 && showsRooms;
+  /** What Compile puts on the ground for the rooms. The 3D view draws the same. */
+  const roomsWithFloors = useCallback(
+    (): PlacedRooms | undefined =>
+      laidRooms && {
+        ...laidRooms,
+        ...(rooms &&
+          textureInfo &&
+          placedFloors(rooms, textureInfo, {
+            features: besidePieces,
+            metalSpots: ownSpots,
+          })),
+        ...(spotsInRooms.length > 0 && { spots: groundSpots(spotsInRooms) }),
+        ...(rooms &&
+          madePieces &&
+          textureInfo &&
+          // Without its lamps on the map a floor has no light.
+          featuresFromDoc !== false && {
+            lights: roomLights(
+              gridOf(rooms, textureInfo),
+              rooms,
+              madePieces,
+              besidePieces,
+            ),
+          }),
+      },
+    [
+      laidRooms,
+      rooms,
+      textureInfo,
+      besidePieces,
+      ownSpots,
+      spotsInRooms,
+      madePieces,
+      featuresFromDoc,
+    ],
+  );
+  const roomsToDraw = useMemo(
+    () => pieceView && { view: pieceView, placed: roomsWithFloors },
+    [pieceView, roomsWithFloors],
+  );
+  const roomGround = useRoomGround(roomsToDraw, {
+    ...{ on: roomsDressed, folder: docFolder },
+    width: textureInfo?.width ?? 0,
+    height: textureInfo?.height ?? 0,
+    onError: (error) => {
+      const line = t`The 3D view shows plain floors, because their ground could not be drawn: ${error}`;
+      setLogLines((all) => [...all, { stream: "err", line }]);
+    },
+  });
   const pieceLayer = useSceneLayer(createRoomPiecesLayer, {
     ...{ handle: hasRooms ? sceneHandle : null, groundAt },
     worldWidth: textureInfo?.width ?? 0,
@@ -3921,7 +3966,13 @@ export default function CompilePage() {
     heights: patchTool.heights,
     focusOn,
     dressed: roomsDressed,
-    hidePieces: (shapes) => pieceLayer?.hide(shapes),
+    hidePieces: (shapes) => {
+      if (!shapes || !pieceView || !textureInfo)
+        return pieceLayer?.hide(shapes);
+      const others = pieceView.shapes.filter(({ id }) => !shapes.has(id));
+      const grid = gridOf({ shapes: others }, textureInfo);
+      pieceLayer?.hide(shapes, { ...pieceView, grid, shapes: others });
+    },
     pieceModels: features.pieceModels,
     pieceCount: madePieces?.pieces.length ?? 0,
     starts: placedStarts,
@@ -3930,15 +3981,9 @@ export default function CompilePage() {
       rooms && !hasStyleLight(styleOf(rooms), pageInfo) ? takeStyleLight : null,
     lightOff: running || resizing || !docFolder || !mapDoc.ready || !fileRead,
   });
-  const pieceView = useMemo<PieceView | null>(() => {
-    if (!rooms || !madePieces || !textureInfo) return null;
-    return {
-      ...{ pieces: madePieces.pieces, noBays: madePieces.noBays },
-      grid: gridOf(rooms, textureInfo),
-      shapes: rooms.shapes.map(({ id }) => id),
-      ...{ height: rooms.height, style: styleOf(rooms), spots: roundSpots },
-    };
-  }, [rooms, madePieces, textureInfo, roundSpots]);
+  useEffect(() => {
+    pieceLayer?.setPictures(roomGround.pictures);
+  }, [pieceLayer, roomGround.pictures]);
   useEffect(() => {
     pieceLayer?.setModels(features.pieceModels, features.light);
   }, [pieceLayer, features.pieceModels, features.light]);
@@ -4348,7 +4393,7 @@ export default function CompilePage() {
     active: tool.id === "measure",
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
-    groundAt,
+    groundAt: standsAt,
   });
   const resetMeasure = measureTool.reset;
   // Points from another map mean nothing on this one.
@@ -4399,7 +4444,7 @@ export default function CompilePage() {
     handle: sceneHandle,
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
-    groundAt,
+    groundAt: standsAt,
     doc: mapDoc.doc,
     change: changeDoc,
     rule: mirrorRule,
@@ -4426,7 +4471,7 @@ export default function CompilePage() {
   const boxTool = useBoxToolState({
     active: tool.id === "startBoxes" && mapDoc.ready,
     handle: sceneHandle,
-    groundAt,
+    groundAt: standsAt,
     doc: mapDoc.doc,
     change: changeDoc,
     rule: mirrorRule,
@@ -4456,7 +4501,7 @@ export default function CompilePage() {
     ready: mapDoc.ready,
     shown: layersOn.has("points") && pointCount > 0,
     handle: sceneHandle,
-    groundAt,
+    groundAt: standsAt,
     doc: mapDoc.doc,
     change: changeDoc,
     rule: mirrorRule,
@@ -4737,7 +4782,7 @@ export default function CompilePage() {
       controls.maxDistance,
       Math.max(controls.minDistance, focusDistance(radius) * scale),
     );
-    const height = (groundAt?.(point) ?? 0) * scale;
+    const height = (standsAt?.(point) ?? 0) * scale;
     const stand = focusCamera(at, distance);
     controls.target.set(at.x, height, at.z);
     camera.position.set(stand.x, height + stand.y, stand.z);
@@ -4783,6 +4828,7 @@ export default function CompilePage() {
           view: pieceView,
           // The view may not have read them, or in another style.
           models: await readPieceModels(folder, pieceView.style),
+          pictures: await roomGround.latest(),
           withFeatures: minimapFeatures,
         },
         // The minimap is of the map in every game.
@@ -5439,6 +5485,7 @@ export default function CompilePage() {
                         features={featuresShown ? features.set : null}
                         pointFeatures={features.pointSet}
                         featurePosts
+                        featuresStandOn={roomsDressed ? standsAt : null}
                         featureSwitch={false}
                         water={water}
                         onWaterChange={setWater}

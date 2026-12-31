@@ -48073,6 +48073,10 @@ msgstr "The <0>mapcompile</0> was not found. Bundle SpringMapConvNG or set <1>MA
 msgid "The <0>mapdecompile</0> was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>."
 msgstr "The <0>mapdecompile</0> was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The 3D view shows plain floors, because their ground could not be drawn: {error}"
+msgstr "The 3D view shows plain floors, because their ground could not be drawn: {error}"
+
 #: src/widgets/pages/WidgetUpdateMark.tsx
 msgid "The address answered with HTTP status {status}."
 msgstr "The address answered with HTTP status {status}."

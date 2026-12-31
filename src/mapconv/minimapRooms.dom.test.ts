@@ -49,14 +49,15 @@ function roomsOf(withFeatures: boolean): MinimapRooms {
   const rooms = { height: FLOORS, shapes: SHAPES };
   const grid = roomGrid(rooms, { width: SIDE, height: SIDE });
   const view: PieceView = {
-    ...{ grid, height: FLOORS, style: "military", shapes: ["a", "h"] },
+    ...{ grid, height: FLOORS, style: "military", shapes: SHAPES },
+    ...{ bottom: 16, below: "haze" },
     ...roomPieces(grid, rooms),
     spots: [{ piece: "crates", x: 640, z: 640, rot: 0 } as never],
   };
   const models = new Map(
     INDOOR_PIECES.map(({ name }) => [featureName(name), MODEL]),
   );
-  return { view, models, withFeatures };
+  return { view, models, withFeatures, pictures: null };
 }
 
 /** A rock on the floor and one on the land. */
@@ -170,6 +171,29 @@ describe("the minimap of a map with rooms", () => {
     await make(true, { ...ROCKS, placed: placed.slice(0, 1) });
     expect(drawn["map-features"].low).toBeCloseTo(SIDE + FLOORS + 1);
   });
+
+  it.each(["made", "failed"])(
+    "takes the land under the rooms away only while the picture is drawn, when it is %s",
+    async (how) => {
+      let isCut = false;
+      const seen: boolean[] = [];
+      handle.cutLand = () => {
+        isCut = true;
+        return () => {
+          isCut = false;
+        };
+      };
+      draw.mockImplementation(() => {
+        seen.push(isCut);
+        if (how === "failed") throw new Error("no context");
+      });
+      const made = makeMinimap(handle, roomsOf(true), null, () => true);
+      expect(isCut).toBe(false);
+      await made.catch(() => {});
+      expect(seen).toEqual([true]);
+      expect(isCut).toBe(false);
+    },
+  );
 
   it.each(["made", "failed", "left"])(
     "leaves the view as it was when it is %s",

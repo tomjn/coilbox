@@ -11,6 +11,16 @@ export interface HeightRect {
   z1: number;
 }
 
+/** What the rooms of a map take away of its land. */
+export interface RoomGroundCut {
+  /** A pixel for each square of 64 elmos from the north west, with a part for each of its quarters
+   *  from the north on clockwise. Land with 0 stays, with 128 it goes down to `bottom`, and with
+   *  255 it goes. */
+  mask: THREE.DataTexture;
+  /** In elmos. */
+  bottom: number;
+}
+
 /**
  * A built scene, handed to a view that has its own content to put on the map.
  *
@@ -94,6 +104,9 @@ export interface MapScene3D {
   cover?: (
     area: { x: number; z: number; width: number; depth: number } | null,
   ) => void;
+  /** Takes land away until the answer is called. The last one counts. Draws no frame. Absent where
+   *  the view has no terrain. */
+  cutLand?: (cut: RoomGroundCut) => () => void;
   /** What the features' metal mirrors. Absent where the view has no picture of its
    *  surroundings. */
   reflections?: {
@@ -105,6 +118,11 @@ export interface MapScene3D {
   };
   /** The light standing for the map's sun. Absent on the map-free grid. */
   sun?: THREE.DirectionalLight;
+  /** The two lights of the map's ground as the engine has them. */
+  groundLight?: {
+    ambient: readonly [number, number, number];
+    diffuse: readonly [number, number, number];
+  };
   /** A preview that moves the view for a while and gives it back, such as the one of
    *  another map size (`useNewMapView.ts`). */
   viewPreview?: {

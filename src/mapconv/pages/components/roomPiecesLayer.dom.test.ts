@@ -9,13 +9,13 @@ import { box, hall } from "../../layoutRooms";
 import type { RoomShape, Rooms } from "../../mapDoc";
 import { roomGrid } from "../../roomGrid";
 import { type RoomStyle, styleOf } from "../../roomGround";
+import { SOLID_TOP } from "../../roomHeights";
 import { roomPieces } from "../../roomPieces";
 import { SQUARE } from "../../roomShapes";
 import {
   createRoomPiecesLayer,
   type PieceModels,
   type PieceView,
-  SOLID_TOP,
 } from "./roomPiecesLayer";
 
 const SIDE = 40 * SQUARE;
@@ -47,7 +47,7 @@ function viewOf(shapes: RoomShape[], style: RoomStyle = "military"): PieceView {
   return {
     ...{ grid, height: 64, style: styleOf(rooms) },
     ...roomPieces(grid, rooms),
-    shapes: shapes.map(({ id }) => id),
+    ...{ shapes, bottom: 16, below: "haze" },
   };
 }
 const A = box("a", [2, 2, 8, 8], { border: SQUARE });

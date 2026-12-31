@@ -47,13 +47,13 @@ pub(crate) struct MapHeights {
 }
 
 impl MapHeights {
-    /// For a map with a ground picture of `size`.
     /// The lowest of them, in elmos.
     pub fn lowest(&self) -> f64 {
         let all = self.words.iter().map(|&word| height_of(word, self.range));
         all.fold(f64::INFINITY, f64::min)
     }
 
+    /// For a map with a ground picture of `size`.
     pub fn new(words: Vec<u16>, range: (f64, f64), size: (u32, u32)) -> Self {
         Self {
             words,
