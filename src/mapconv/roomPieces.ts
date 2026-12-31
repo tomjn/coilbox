@@ -382,7 +382,7 @@ const roomUse = (shape: RoomShape | undefined) =>
   shape && (isRoom(shape) || isHall(shape)) ? shape.use : undefined;
 
 /** The bay that an author chose for a place, or undefined for none. */
-function choiceFor(
+export function choiceFor(
   shape: RoomShape | undefined,
   side: BaySide,
 ): string | undefined {
