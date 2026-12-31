@@ -805,6 +805,176 @@ describe("a door", () => {
         expect(front, `${way}`).toBeGreaterThan(0);
   });
 
+  /** How much higher the ground at a place gets, with the points of the heightmap in `corners` up
+   *  by 48. */
+  function liftAt(corners: readonly MapPoint[], { x, z }: MapPoint) {
+    const isUp = (px: number, pz: number) => {
+      const turns = corners.map((a, n) => {
+        const b = corners[(n + 1) % 4];
+        return (b.x - a.x) * (pz - a.z) - (b.z - a.z) * (px - a.x);
+      });
+      return turns.every((t) => t > -1e-6) || turns.every((t) => t < 1e-6);
+    };
+    const [i, j] = [Math.floor(x / 8), Math.floor(z / 8)];
+    const [u, v] = [x / 8 - i, z / 8 - j];
+    let up = 0;
+    for (const [a, b, share] of [
+      [i, j, (1 - u) * (1 - v)],
+      [i + 1, j, u * (1 - v)],
+      [i, j + 1, (1 - u) * v],
+      [i + 1, j + 1, u * v],
+    ])
+      if (isUp(a * 8, b * 8)) up += share * 48;
+    return up;
+  }
+
+  /** What the ground of the doors would lift, whether they are shut or not. A piece on a roof is
+   *  on ground of that height already. */
+  function lifted({ pieces, raised, doors: made, grid }: Dressed) {
+    const troubled = new Set(
+      grid.doors.filter(({ trouble }) => trouble).map(({ id }) => id),
+    );
+    const grounds = [
+      ...raised.map(({ corners, door }) => ({ corners, id: door })),
+      ...made.map(({ leaf, id }) => ({ corners: leaf, id })),
+    ].filter(({ id }) => !troubled.has(id));
+    return pieces
+      .filter(({ as }) => as !== "roof")
+      .flatMap((one) => {
+        const [at] = placedPiece(one.piece, one, one.rot);
+        const up = grounds.map(({ corners }) => liftAt(corners, at));
+        return Math.max(0, ...up) > 0.1 ? [`${one.piece} ${near(at)}`] : [];
+      });
+  }
+
+  const wideMap = squares(48);
+  const shutAt = (from: string, at: number, width: number) => [
+    door({ from, at, width, state: "shut" }),
+  ];
+
+  it.each([96, 192, 320])(
+    "of %i lifts no piece beside it, at any turn and place in a hall",
+    (wide) => {
+      let halves = 0;
+      for (const [x, z] of WAYS)
+        for (const width of [passageWidth(wide), 512])
+          for (let at = 12; at < 24; at++) {
+            const points: Pair[] = [
+              [24 - x * 8, 24 - z * 8],
+              [24 + x * 8, 24 + z * 8],
+            ];
+            const made = dress(
+              [
+                DROP_ALL(48, 48),
+                {
+                  ...hall("h", points, { width, border: SQUARE }),
+                  doors: shutAt("c1", at, wide),
+                },
+              ],
+              wideMap,
+            );
+            expect(made.grid.doors[0].trouble).toBeUndefined();
+            expect(lifted(made), `${x},${z} ${width} ${at}`).toEqual([]);
+            expectCovered(made, `${x},${z} ${width} ${at}`);
+            halves += made.pieces.filter(({ as }) => as === "half").length;
+          }
+      expect(halves).toBeGreaterThan(0);
+    },
+  );
+
+  it.each([96, 192, 320])(
+    "of %i lifts no piece beside it near a corner, in a wall and on a deck edge",
+    (wide) => {
+      const all: [string, Dressed][] = [];
+      for (let at = 2; at <= 24; at++) {
+        for (const [x, z] of [
+          [0, 1],
+          [1, 1],
+          [-1, 1],
+        ]) {
+          const points: Pair[] = [
+            [14, 14],
+            [24, 14],
+            [24 + x * 10, 14 + z * 10],
+          ];
+          for (const from of ["c1", "c2"]) {
+            const bent = {
+              ...hall("h", points, {
+                width: passageWidth(wide),
+                border: SQUARE,
+              }),
+              doors: shutAt(from, at, wide),
+            };
+            all.push([
+              `bend ${x},${z} ${from} ${at}`,
+              dress([DROP_ALL(48, 48), bent], wideMap),
+            ]);
+          }
+        }
+        for (const from of ["c1", "c2", "c3", "c4"]) {
+          const base = [
+            DROP_ALL(48, 48),
+            box("n", [16, 2, 32, 15], { border: SQUARE }),
+            box("s", [16, 33, 32, 46], { border: SQUARE }),
+            box("w", [2, 16, 15, 32], { border: SQUARE }),
+            box("e", [33, 16, 46, 32], { border: SQUARE }),
+          ];
+          const cut: Pair[] = [
+            ...([
+              [19, 16],
+              [29, 16],
+              [32, 19],
+              [32, 29],
+              [29, 32],
+              [19, 32],
+              [16, 29],
+              [16, 19],
+            ] as Pair[]),
+          ];
+          const more = { border: SQUARE };
+          for (const own of [
+            box("a", [16, 16, 32, 32], more),
+            room("a", cut, more),
+          ])
+            all.push([
+              `room ${own.corners.length} ${from} ${at}`,
+              dress(
+                [...base, { ...own, doors: shutAt(from, at, wide) }],
+                wideMap,
+              ),
+            ]);
+        }
+        for (const from of ["c1", "c2"])
+          all.push([
+            `deck ${from} ${at}`,
+            dress(
+              [
+                DROP_ALL(48, 48),
+                {
+                  ...box("deck", [16, 16, 32, 32]),
+                  doors: shutAt(from, at, wide),
+                },
+                box("east", [32, 20, 44, 28]),
+                box("north", [20, 4, 28, 16]),
+              ],
+              wideMap,
+            ),
+          ]);
+      }
+      const sound = all.filter(([, { grid }]) => !grid.doors[0]?.trouble);
+      expect(sound.length).toBeGreaterThan(100);
+      for (const [name, made] of sound) expect(lifted(made), name).toEqual([]);
+      // The half of the ground that always stays starts at the line of the door.
+      for (const [name, made] of sound)
+        for (const { along, front } of reached(made, 1)) {
+          // The other arm of a bend is behind the line of the door too.
+          const [{ from, to }] = made.doors;
+          if (Math.abs(along) < Math.hypot(to.x - from.x, to.z - from.z) / 2)
+            expect(front, name).toBeGreaterThan(-8);
+        }
+    },
+  );
+
   it("shows the parts of its state, and names all that a mission can show", () => {
     const parts = {
       open: ["lamp-open"],
