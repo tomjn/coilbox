@@ -79,12 +79,16 @@ export function useRoomGround(
     if (!rooms || !placed) return Promise.resolve(null);
     // A shape can change under another one, and the ground is the same.
     const lies = rooms.view.shapes.map((one) => [one.id, outlineKey(one)]);
-    const key = JSON.stringify([placed, width, height, lies]);
+    // No drop goes lower than the lowest land, so its bottom says enough of that.
+    const lowest = rooms.view.bottom;
+    const key = JSON.stringify([placed, width, height, lowest, lies]);
     if (asked.current?.key === key) return asked.current.made;
     const isLast = () => asked.current?.key === key;
     const make = async (): Promise<RoomPictures | null> => {
       try {
-        const { ground } = await mcRoomGround({ rooms: placed, width, height });
+        const { ground } = await mcRoomGround({
+          ...{ rooms: placed, width, height, lowest },
+        });
         if (!ground || !isLast()) return null;
         const [colour, light, surface, relief] = await Promise.all([
           load(ground.colour, THREE.SRGBColorSpace),
@@ -95,6 +99,7 @@ export function useRoomGround(
         const made = {
           view: rooms.view,
           ...{ colour, light: light || null, surface, relief },
+          lower: ground.lower,
         };
         if (!isLast()) {
           free(made);
