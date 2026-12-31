@@ -93,6 +93,18 @@ export const slantedName = (piece: string) => `${featureName(piece)}_slanted`;
 export const blockName = ([across, deep]: readonly [number, number]) =>
   `${INDOOR_PREFIX}block_${across}x${deep}`;
 
+const BY_FEATURE = new Map(
+  INDOOR_PIECES.flatMap((piece) =>
+    [featureName(piece.name), slantedName(piece.name)].map(
+      (name) => [name, piece] as const,
+    ),
+  ),
+);
+
+/** The piece whose feature is called `name`, in any case. None for one that only blocks. */
+export const pieceOfFeature = (name: string) =>
+  BY_FEATURE.get(name.toLowerCase());
+
 /** The rectangle that the feature of a piece blocks itself, in squares of 16. The engine allows
  *  one, in the middle of the feature. */
 export function ownFootprint({

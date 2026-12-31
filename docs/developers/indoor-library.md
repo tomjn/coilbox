@@ -78,4 +78,4 @@ Rules for a piece:
 - Set `open` where units can stand inside the box round a piece, such as in a doorway. In some games shots hit that box even if the feature does not block.
 - To put a piece on a map, use `placedPiece`. It gives the feature in its right place and those that block beside it.
 
-All models name the pictures `cbi_color.dds`, `cbi_other.dds` and `cbi_normal.dds`. They do not ship with the models.
+All models name the pictures `cbi_color.dds`, `cbi_other.dds` and `cbi_normal.dds`. They do not ship with the models. Compile makes them from the pictures of the library, in `crates/tauri-plugin-coilbox-mapconv/src/indoor_pieces.rs`, and keeps them in the cache.

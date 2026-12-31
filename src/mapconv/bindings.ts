@@ -1557,9 +1557,10 @@ export interface StoredFeatures extends Omit<CustomFeatures, "models"> {
   points: string | null;
 }
 
-/** Use `readCustomFeatures`, which loads the points too. */
+/** Use `readCustomFeatures`, which loads the points too. With `pieces`, the pieces of indoor
+ *  maps that ship with coilbox are in the answer. */
 export const mcReadCustomFeatures = defineCommand<
-  { folder: string },
+  { folder: string; pieces?: boolean },
   StoredFeatures
 >("coilbox-mapconv", "mc_read_custom_features");
 

@@ -32440,6 +32440,11 @@ msgstr "Indeksy w tabeli śladów w resources.lua."
 msgid "Indigo"
 msgstr "Indygo"
 
+#: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
+msgid "Indoor pieces"
+msgstr "Elementy wnętrz"
+
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Inland sea"

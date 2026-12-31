@@ -13,10 +13,14 @@ import type { FeatureType, UnitModelResult } from "@/content/bindings";
  *  with `thisMap` (issue #6088), whose model no game archive holds. */
 export type PickerFeature = FeatureType & {
   thisMap?: { object?: string; model?: UnitModelResult };
+  /** What a piece of indoor maps is called on screen (issue #7495). */
+  piece?: string;
 };
 
 /** The feature types, split the way the picker heads them. */
 export interface FeatureChoices {
+  /** The pieces of indoor maps. */
+  pieces: PickerFeature[];
   /** The features the map being made carries itself. */
   thisMap: PickerFeature[];
   /** The game's and the map's own features: trees, rocks, geovents. */
@@ -46,7 +50,8 @@ export function isUnitRemains(
 /**
  * The types that match `query`, in their own order, split into scenery and a
  * unit's remains. A query matches a type's name or its model's, ignoring case,
- * so "rock" finds a type whose model is a rock under any name.
+ * so "rock" finds a type whose model is a rock under any name. It matches what a
+ * piece is called on screen too.
  */
 export function featureChoices(
   features: readonly PickerFeature[],
@@ -54,6 +59,7 @@ export function featureChoices(
   query = "",
 ): FeatureChoices {
   const q = query.trim().toLowerCase();
+  const pieces: PickerFeature[] = [];
   const thisMap: PickerFeature[] = [];
   const scenery: FeatureType[] = [];
   const remains: FeatureType[] = [];
@@ -61,12 +67,14 @@ export function featureChoices(
     if (
       q &&
       !feature.name.toLowerCase().includes(q) &&
-      !(feature.object ?? "").toLowerCase().includes(q)
+      !(feature.object ?? "").toLowerCase().includes(q) &&
+      !(feature.piece ?? "").toLowerCase().includes(q)
     ) {
       continue;
     }
-    if (feature.thisMap) thisMap.push(feature);
+    if (feature.piece) pieces.push(feature);
+    else if (feature.thisMap) thisMap.push(feature);
     else (isUnitRemains(feature.name, units) ? remains : scenery).push(feature);
   }
-  return { thisMap, scenery, remains };
+  return { pieces, thisMap, scenery, remains };
 }

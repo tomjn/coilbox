@@ -18,6 +18,8 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { unitModelTextureUrl } from "@/lib/assetUrl";
 import {
   cutOutHiddenPixels,
+  lightAsMetal,
+  linearTexture,
   paintTeamColour,
   springTexture,
   springTextureFailed,
@@ -109,6 +111,9 @@ export interface BuildModelOptions {
    */
   atlas?: UnitTextureAtlas | null;
 }
+
+/** Where a material says that it needs surroundings to mirror. Metal without any is black. */
+export const MIRRORS = "mirrorsSurroundings";
 
 /** A model's textures packed into one sheet, and where each of them landed. */
 export interface UnitTextureAtlas {
@@ -389,7 +394,12 @@ export function buildModel(
       // pair for the whole model. A model that names no second texture, or
       // whose second texture is not in the archive, draws whole.
       const mask = model.texture2?.file;
-      if (mask) {
+      const normal = model.normalTexture?.file;
+      if (mask && normal) {
+        cutOutHiddenPixels(material, linearTexture(unitModelTextureUrl(mask)));
+        lightAsMetal(material, linearTexture(unitModelTextureUrl(normal)));
+        material.userData[MIRRORS] = true;
+      } else if (mask) {
         cutOutHiddenPixels(material, modelTexture(mask, model.format));
       }
     }

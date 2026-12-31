@@ -33,6 +33,22 @@ describe("isUnitRemains", () => {
 });
 
 describe("featureChoices", () => {
+  it("lists the pieces of indoor maps by themselves, and finds them by their label", () => {
+    const door = {
+      ...type("cbi_door_96_open", "cbi_door_96_open.s3o"),
+      piece: "Door 96, open",
+      thisMap: {},
+    };
+    const all = [door, type("rock1")];
+    expect(featureChoices(all, new Set())).toEqual({
+      pieces: [door],
+      thisMap: [],
+      scenery: [all[1]],
+      remains: [],
+    });
+    expect(featureChoices(all, new Set(), "96, OPEN").pieces).toEqual([door]);
+  });
+
   const features = [
     type("armcom_dead", "armcom_dead.s3o"),
     type("geovent"),

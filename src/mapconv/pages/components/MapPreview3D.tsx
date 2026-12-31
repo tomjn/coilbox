@@ -1705,7 +1705,25 @@ float dntsMix = 0.0;
         // is when the water can be seen at all.
         // Applied to the water material only (not `scene.environment`), so it never
         // adds image-based light to the terrain, which must match the flat minimap.
+        // The features' metal mirrors it as well.
         let envRT: THREE.WebGLRenderTarget | undefined;
+        const mirrors = new Set<THREE.MeshStandardMaterial>();
+        const mirror = (material: THREE.MeshStandardMaterial) => {
+          if (!envRT) return;
+          material.envMap = envRT.texture;
+          material.needsUpdate = true;
+        };
+        const reflections: MapScene3D["reflections"] = {
+          add: (materials) => {
+            for (const one of materials) {
+              mirrors.add(one);
+              mirror(one);
+            }
+            return () => {
+              for (const one of materials) mirrors.delete(one);
+            };
+          },
+        };
         let reliefLive = false;
         const captureReflection = () => {
           if (!reliefLive) return;
@@ -1729,6 +1747,7 @@ float dntsMix = 0.0;
           envRT = next;
           waterMat.envMap = next.texture;
           waterMat.needsUpdate = true;
+          for (const one of mirrors) mirror(one);
           pmrem.dispose();
         };
         disposables.push({ dispose: () => envRT?.dispose() });
@@ -2204,6 +2223,7 @@ float dntsMix = 0.0;
             water: waterMesh,
             fineGrid,
             cover,
+            reflections,
             sun,
           },
           everyHeight:

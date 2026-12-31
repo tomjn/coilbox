@@ -1,7 +1,8 @@
-//! The features that came with the terrain tiles of a project (issue #6649). Their
-//! definitions, models and pictures are in the project's copies of the tile sets. Compile
-//! writes those that the map uses in its folders, for the engine, and takes away those that
-//! nothing uses any more.
+//! The features that came with the terrain tiles of a project (issue #6649), and the pieces of
+//! indoor maps (issue #7495). The definitions, models and pictures of the first are in the
+//! project's copies of the tile sets, and those of the pieces ship with coilbox. Compile writes
+//! those that the map uses in its folders, for the engine, and takes away those that nothing
+//! uses any more.
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -13,6 +14,7 @@ use crate::archive::archive_root;
 use crate::custom_features::{
     definition, definitions, raw_definitions, used_by_others, Definition, CHOICE,
 };
+use crate::indoor_pieces::{self, Shipped};
 use crate::placer::{self, on_disk, quoted, Placement};
 use crate::project_files;
 use crate::ta_keys::{self, by_game};
@@ -32,8 +34,8 @@ pub(crate) const RECORD_FILE: &str = "coilbox-tile-features.json";
 
 const DEFINITIONS: &str = "features";
 
-/// A file of coilbox's own that Total Annihilation's scenery needs beside its definition. A
-/// set never holds one.
+/// A file of coilbox's own that some features need beside their definition. A set never holds
+/// one.
 struct Helper {
     path: &'static str,
     /// It starts with [`placer::MARKER`].
@@ -42,7 +44,7 @@ struct Helper {
     serves: fn(&Definition) -> bool,
 }
 
-static HELPERS: [Helper; 4] = [
+static HELPERS: [Helper; 5] = [
     Helper {
         path: CHOICE,
         text: ta_models::CHOICE_LUA,
@@ -63,6 +65,11 @@ static HELPERS: [Helper; 4] = [
         text: ta_models::FLOATING_LUA,
         // The gadget knows them by their names.
         serves: |def| def.keys.floating && def.name.starts_with(ta_models::PREFIX),
+    },
+    Helper {
+        path: indoor_pieces::KEEPER,
+        text: indoor_pieces::KEEPER_LUA,
+        serves: |def| def.keys.custom.contains_key(indoor_pieces::KEPT),
     },
 ];
 
@@ -102,7 +109,8 @@ fn is_ours(path: &str) -> bool {
         _ => return false,
     };
     let letter = |c: char| c.is_ascii_alphanumeric() || c == '_';
-    kinds.contains(&kind) && stem.chars().all(letter) && tile_defs::has_hash(stem)
+    let is_piece = stem.starts_with(indoor_pieces::PREFIX);
+    kinds.contains(&kind) && stem.chars().all(letter) && (is_piece || tile_defs::has_hash(stem))
 }
 
 /// The folders in the map that models are written to, the one with the others in it last.
@@ -144,7 +152,8 @@ fn in_sets(
     Ok(out)
 }
 
-/// Every feature that only the map in `project` has: its own, and those of its tiles.
+/// Every feature that only the map in `project` has: its own, and those of its tiles. An indoor
+/// piece is not one of them, because coilbox has it for every map.
 pub(crate) fn defined(project: &Path) -> Defs {
     let mut out = Defs::new();
     // What is wrong with the folder of the tiles is said when they are read.
@@ -156,6 +165,12 @@ pub(crate) fn defined(project: &Path) -> Defs {
     }
     let root = archive_root(project);
     for (name, raw) in raw_definitions(root).0 {
+        let is_shipped = name.starts_with(indoor_pieces::PREFIX)
+            && std::fs::read_to_string(root.join(&raw.file))
+                .is_ok_and(|text| text.starts_with(indoor_pieces::MARKER));
+        if is_shipped {
+            continue;
+        }
         let (keys, root) = (raw.keys, root.to_path_buf());
         out.insert(name, Found { keys, root });
     }
@@ -189,11 +204,11 @@ pub(crate) fn shown(project: &Path) -> Result<Shown, String> {
     })
 }
 
-/// Writes what `placed` needs of the tiles' own features under the map's `root`, and removes
-/// what an earlier compile wrote and nothing needs now. A file of the author's is left as it
-/// is, and a definition of theirs takes the place of a tile's. What theirs turn into is
-/// needed too.
-pub fn write(root: &Path, placed: Option<&Placed>) -> Result<(), String> {
+/// Writes what `placed` needs of the tiles' own features and of the `pieces` under the map's
+/// `root`, and removes what an earlier compile wrote and nothing needs now. A file of the author's is left as it
+/// is, and a definition of theirs takes the place of a tile's or a piece's. What theirs turn into
+/// is needed too.
+pub fn write(root: &Path, placed: Option<&Placed>, pieces: &Shipped) -> Result<(), String> {
     let record_path = root.join(RECORD_FILE);
     let last: Record = std::fs::read(&record_path)
         .ok()
@@ -203,7 +218,9 @@ pub fn write(root: &Path, placed: Option<&Placed>) -> Result<(), String> {
         let tiles = placed.folder.join(tile_set::PROJECT_FOLDER);
         tiles.symlink_metadata().is_ok()
     });
-    if !has_tiles && last.files.is_empty() {
+    let is_piece = |name: &str| name.to_lowercase().starts_with(indoor_pieces::PREFIX);
+    let has_pieces = placed.is_some_and(|placed| placed.names.iter().any(|name| is_piece(name)));
+    if !has_tiles && !has_pieces && last.files.is_empty() {
         return Ok(());
     }
 
@@ -222,37 +239,47 @@ pub fn write(root: &Path, placed: Option<&Placed>) -> Result<(), String> {
     let next = next.filter(|name| !name.is_empty());
     let names = placed.into_iter().flat_map(|placed| &placed.names);
     let names: HashSet<String> = names.chain(next).map(|name| name.to_lowercase()).collect();
-    let sets = match placed {
-        Some(placed) if !names.is_empty() => in_sets(&placed.folder, |name| names.contains(name))?,
+    let mut bundles: Vec<(&str, Bundle)> = match placed {
+        Some(placed) if !names.is_empty() => in_sets(&placed.folder, |name| names.contains(name))?
+            .into_iter()
+            .map(|(.., bundle)| (MARKER, bundle))
+            .collect(),
         _ => Vec::new(),
     };
-    if sets.iter().all(|(.., bundle)| bundle.defs.is_empty()) && last.files.is_empty() {
+    if names.iter().any(|name| is_piece(name)) {
+        let is_authors = |name: &str| authors.iter().any(|own| own.name == name);
+        let bundle = pieces.bundle(|name| names.contains(name) && !is_authors(name))?;
+        bundles.push((indoor_pieces::MARKER, bundle));
+    }
+    if bundles.iter().all(|(_, bundle)| bundle.defs.is_empty()) && last.files.is_empty() {
         return Ok(());
     }
     coilbox_portable::refuse_read_only(root)?;
 
     let mut wanted: BTreeMap<String, Vec<u8>> = BTreeMap::new();
     let mut placed_defs = Vec::new();
-    for (.., bundle) in sets {
+    for (marker, bundle) in bundles {
+        let mut made = BTreeMap::new();
+        let mut needed = HashSet::new();
         for (name, def) in bundle.defs {
             if authors.iter().any(|own| own.name == name) {
                 continue;
             }
             let seen = definition(&name, &Value::Object(def.keys.clone()), false, "");
-            let lua = definition_lua(&name, def.keys, by_game(&seen)).into_bytes();
+            let lua = definition_lua(marker, &name, def.keys, by_game(&seen)).into_bytes();
             placed_defs.push(seen);
-            let files = def.files.into_iter().map(|path| {
-                let bytes = bundle.files[&path].clone();
-                (path, bytes)
-            });
-            for (path, bytes) in files.chain([(format!("{DEFINITIONS}/{name}.lua"), lua)]) {
-                if wanted.get(&path).is_some_and(|other| *other != bytes) {
-                    return Err(format!(
-                        "Two of the map's tile sets have a different {path}. Delete the tiles of one of them."
-                    ));
-                }
-                wanted.insert(path, bytes);
+            needed.extend(def.files);
+            made.insert(format!("{DEFINITIONS}/{name}.lua"), lua);
+        }
+        let files = bundle.files.into_iter();
+        made.extend(files.filter(|(path, _)| needed.contains(path)));
+        for (path, bytes) in made {
+            if wanted.get(&path).is_some_and(|other| *other != bytes) {
+                return Err(format!(
+                    "Two of the map's tile sets have a different {path}. Delete the tiles of one of them."
+                ));
             }
+            wanted.insert(path, bytes);
         }
     }
 
@@ -349,17 +376,22 @@ pub fn write(root: &Path, placed: Option<&Placed>) -> Result<(), String> {
     Ok(())
 }
 
-/// The file of the definition called `name`. The map chooses the folder of its model when it
+/// The file of the definition called `name`, which starts with `marker`. The map chooses the folder of its model when it
 /// has one `by_game`, as in what an import writes.
-fn definition_lua(name: &str, keys: Map<String, Value>, by_game: Option<&str>) -> String {
+fn definition_lua(
+    marker: &str,
+    name: &str,
+    keys: Map<String, Value>,
+    by_game: Option<&str>,
+) -> String {
     let file = Map::from_iter([(name.to_string(), Value::Object(keys))]);
     let table = tile_defs::lua(&Value::Object(file), 0);
     let Some(kind) = by_game else {
-        return format!("{MARKER}\nreturn {table}\n");
+        return format!("{marker}\nreturn {table}\n");
     };
     let (name, choice) = (quoted(name), quoted(CHOICE));
     format!(
-        "{MARKER}\n\
+        "{marker}\n\
          local defs = {table}\n\
          local def = defs[{name}]\n\
          local choice = VFS.Include({choice})\n\

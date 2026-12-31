@@ -32440,6 +32440,11 @@ msgstr "Indici nella tabella delle cicatrici in resources.lua."
 msgid "Indigo"
 msgstr "Indaco"
 
+#: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
+msgid "Indoor pieces"
+msgstr "Pezzi per interni"
+
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Inland sea"

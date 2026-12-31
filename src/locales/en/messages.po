@@ -26336,6 +26336,10 @@ msgstr "Indices into the scar table in resources.lua."
 msgid "Indigo"
 msgstr "Indigo"
 
+#: src/scenario/pages/components/FeaturePicker.tsx
+msgid "Indoor pieces"
+msgstr "Indoor pieces"
+
 #: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Inland sea"
 msgstr "Inland sea"

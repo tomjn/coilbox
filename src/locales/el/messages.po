@@ -32440,6 +32440,11 @@ msgstr "Δείκτες στον πίνακα σημαδιών του resources.l
 msgid "Indigo"
 msgstr "Λουλακί"
 
+#: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
+msgid "Indoor pieces"
+msgstr "Κομμάτια εσωτερικών χώρων"
+
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Inland sea"

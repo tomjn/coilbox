@@ -32440,6 +32440,11 @@ msgstr "Index i ärrtabellen i resources.lua."
 msgid "Indigo"
 msgstr "Indigo"
 
+#: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
+msgid "Indoor pieces"
+msgstr "Inomhusdelar"
+
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Inland sea"

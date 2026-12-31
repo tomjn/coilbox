@@ -40,7 +40,10 @@ export function PointKinds({
     [units],
   );
   // A vent is a spot the engine knows about, which the Features tool places.
-  const offered = useMemo(() => types.filter((f) => !isVent(f.name)), [types]);
+  const offered = useMemo(
+    () => types.filter((f) => !isVent(f.name) && !f.piece),
+    [types],
+  );
 
   return (
     <ToolPart name={t`Kinds`} end={null}>

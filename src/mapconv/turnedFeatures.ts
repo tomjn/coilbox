@@ -4,10 +4,14 @@
  * so the ground a long one blocks does not turn with its model. `Spring.CreateFeature` takes
  * the facing from the heading, so coilbox places those with Lua and leaves the rest in the file.
  *
+ * The pieces of indoor maps go with Lua as well (issue #7495), because a map file holds whole
+ * elmos and a wall at 45 degrees would show gaps.
+ *
  * Vents can not stay in the file either once the map has a `LuaGaia/main.lua` (issue #7520).
  */
 
 import { t } from "@lingui/core/macro";
+import { INDOOR_PREFIX } from "@/lego/indoorPieces";
 import { errorText } from "@/lib/helpers";
 import { isGeovent } from "@/lib/mapFeatures/featuresLayer";
 import { mcResizeLeft } from "./bindings";
@@ -137,12 +141,15 @@ export async function splitFeatures(
     : new Map<string, Footprint>();
   const turned = blocksWrongGround(features, types);
   const vents = ventsOf(features, types);
-  if (turned.length + vents.length === 0) return whole;
+  const pieces = features.filter((f) =>
+    f.name.toLowerCase().startsWith(INDOOR_PREFIX),
+  );
+  if (turned.length + vents.length + pieces.length === 0) return whole;
   const { why, runsGaia } = await readMapLua(outDir, folder);
   if (why !== null) return { ...whole, runsGaia, wrong: turned, why };
-  if (turned.length === 0) return { ...whole, runsGaia, vents };
+  if (turned.length + pieces.length === 0) return { ...whole, runsGaia, vents };
   // The list starts LuaGaia, so the vents go in it as well.
-  const apart = new Set([...turned, ...vents]);
+  const apart = new Set([...turned, ...vents, ...pieces]);
   return {
     ...whole,
     inFile: features.filter((f) => !apart.has(f)),

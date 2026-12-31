@@ -32440,6 +32440,11 @@ msgstr "resources.lua の弾痕テーブルのインデックス。"
 msgid "Indigo"
 msgstr "インディゴ"
 
+#: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
+msgid "Indoor pieces"
+msgstr "屋内パーツ"
+
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
 msgid "Inland sea"

@@ -17,6 +17,7 @@ import {
   typeCounts,
 } from "../../featureEdits";
 import { renameInRules } from "../../featureRuleEdits";
+import { featureLabel } from "../../indoorFeatures";
 import {
   type FeaturesOutput,
   featuresOutput,
@@ -101,9 +102,10 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
   const selectedTypes = new Set(
     selected.map((i) => features[i].name.toLowerCase()),
   );
-  const onlyType =
+  const onlyName =
     selectedTypes.size === 1 ? features[selected[0]].name : undefined;
-  const ofOnlyType = onlyType ? featuresOfType(features, onlyType).length : 0;
+  const onlyType = onlyName && featureLabel(onlyName);
+  const ofOnlyType = onlyName ? featuresOfType(features, onlyName).length : 0;
 
   const ventMarks = one ? one.marks : marksOf(doc, tool.newMark);
   const chooseMark = (name: string | null, from: MapDoc) => {
@@ -222,7 +224,7 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
                   className="justify-between"
                   onClick={() => tool.select(all)}
                 >
-                  <span className="truncate">{name}</span>
+                  <span className="truncate">{featureLabel(name)}</span>
                   <span>{count}</span>
                 </ListRow>
               </li>
@@ -232,7 +234,7 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
       )}
       {inHand && (
         <ToolPart
-          name={tool.chosen}
+          name={featureLabel(tool.chosen)}
           end={
             <PutDownButton
               label={t`Put down`}
@@ -262,7 +264,11 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
       )}
       {selected.length > 0 && (
         <ToolPart
-          name={one ? one.name : t`${selected.length} features selected`}
+          name={
+            one
+              ? featureLabel(one.name)
+              : t`${selected.length} features selected`
+          }
           end={
             <PutDownButton
               label={t`Clear selection`}
@@ -289,13 +295,13 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
             </>
           )}
           <div className="flex flex-wrap gap-1.5">
-            {onlyType && ofOnlyType > selected.length && (
+            {onlyName && ofOnlyType > selected.length && (
               <Button
                 size="sm"
                 variant="outline"
                 className="h-7 px-2"
                 onClick={() => {
-                  const edit = deleteType(features, onlyType);
+                  const edit = deleteType(features, onlyName);
                   setFeatures(edit.features);
                   tool.select(edit.selected);
                 }}
