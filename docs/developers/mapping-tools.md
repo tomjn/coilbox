@@ -78,7 +78,7 @@ Drag the line between the stage and the panel to change the panel's width. In a 
 
 The stage shows the map as ground, from the texture and the heightmap, with its water, sky and sun. It draws the heights the compile will write, so what you see is the map you will get.
 
-A map with no picture of a sky has the engine's own, as in a game: the Sky colour over the Fog colour, half of each straight up and nearly all fog at the horizon, with the sun and the clouds. Fog colour counts even with No fog on. In a game the clouds drift, and here they stand still. Write sky makes another sky from the same colours, which the view shows once it is written.
+A map with no picture of a sky has about the sky of a game: the Sky colour over the Fog colour, half of each straight up and nearly all fog at the horizon, with a glow round the sun. Fog colour counts even with No fog on. The clouds have the colour of a game's and hide about as much of the sky, so you can set Cloud colour and Cloud density by them. Their shapes are coilbox's own, and they stand still where a game's drift. Write sky makes another sky from the same colours, which the view shows once it is written.
 
 - Scroll to zoom. A map opens with all of it in view, and stays that way when you resize the window or the panel until you move the view yourself.
 - With the Select tool, drag to turn the view. With any tool, drag with the middle or right button to move the map.

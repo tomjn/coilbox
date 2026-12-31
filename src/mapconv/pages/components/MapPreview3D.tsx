@@ -102,7 +102,7 @@ import {
   skyboxNote,
 } from "../../skyboxNote";
 import {
-  engineSkyCanvas,
+  gameSkyCanvas,
   generatedSkyCanvas,
   spaceSkyCanvas,
 } from "../../skyCanvas";
@@ -297,16 +297,16 @@ function ddsSkyboxCube(buffer: ArrayBuffer): SkyboxLoad {
   return { sky: tex };
 }
 
-/** The sky the engine makes from the map's `mapinfo.lua` colours, for a map with no skybox of
- *  its own. Those are the values the screen shows (#7585). */
-function engineSkyTexture(appearance?: MapAppearance | null): THREE.Texture {
-  const tex = new THREE.CanvasTexture(engineSkyCanvas(appearance));
+/** The sky of a map with no skybox of its own, from its `mapinfo.lua` colours. Those are the
+ *  values the screen shows (#7585). */
+function gameSkyTexture(appearance?: MapAppearance | null): THREE.Texture {
+  const tex = new THREE.CanvasTexture(gameSkyCanvas(appearance));
   tex.mapping = THREE.EquirectangularReflectionMapping;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
-/** The sky that metal mirrors in the minimap of such a map. It is lighter than the engine's,
+/** The sky that metal mirrors in the minimap of such a map. It is lighter than a game's,
  *  and stays so that a minimap made again comes out as it was. */
 function minimapSkyTexture(appearance?: MapAppearance | null): THREE.Texture {
   const tex = new THREE.CanvasTexture(generatedSkyCanvas(appearance));
@@ -1109,12 +1109,12 @@ export function MapPreview3D({
 
       {
         const scene = new THREE.Scene();
-        // The engine's sky in the mapinfo colours, up straight away. The map's
+        // The sky of the mapinfo colours, up straight away. The map's
         // own skybox replaces it when it arrives and reads (`setSky`).
         // `showSky=false` stays transparent, so the canvas layers over
         // whatever is behind it.
         let shownWith = appearance;
-        let builtSky = showSky ? engineSkyTexture(appearance) : null;
+        let builtSky = showSky ? gameSkyTexture(appearance) : null;
         if (builtSky) scene.background = builtSky;
         disposables.push({ dispose: () => builtSky?.dispose() });
         let skyCube: THREE.WebGLCubeRenderTarget | undefined;
@@ -2168,7 +2168,7 @@ float dntsMix = 0.0;
           if (builtSky) {
             const old = builtSky;
             shownWith = next;
-            builtSky = engineSkyTexture(next);
+            builtSky = gameSkyTexture(next);
             if (scene.background === old) scene.background = builtSky;
             old.dispose();
           }
