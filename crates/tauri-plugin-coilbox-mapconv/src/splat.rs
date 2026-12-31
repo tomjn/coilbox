@@ -48,10 +48,13 @@ use crate::landforms::Landform;
 use crate::luapatch::{apply, Key, Mode, Val};
 use crate::material_ground::{GroundMaterials, Material};
 use crate::project_files::{self, Aside};
+use crate::room_ground::{textures, Rooms};
 use crate::rough;
+use crate::shine::Record;
 use crate::smf;
 use crate::strokes::Squares;
 use crate::tile_ground::{self, lay_details, Placed};
+use crate::tile_look::{self, is_as_written};
 use crate::Cancel;
 
 /// The distribution's channels, in the order the engine pairs them with
@@ -81,7 +84,7 @@ pub const DNTS_SIZE: u32 = 512;
 
 /// Bumped whenever a texture's recipe changes, so a cache made by an older
 /// build is not reused.
-const DNTS_VERSION: u32 = 4;
+const DNTS_VERSION: u32 = 5;
 
 /// Elmos between heightmap vertices.
 const SQUARE: f64 = 8.0;
@@ -95,6 +98,12 @@ pub enum Dnts {
     Sand,
     Snow,
     Shore,
+    /// Brushed metal, for the floors of rooms.
+    Metal,
+    /// Small raised hexagons.
+    Hexagons,
+    /// Panels of a hull.
+    Hull,
 }
 
 impl Dnts {
@@ -106,6 +115,9 @@ impl Dnts {
             Dnts::Sand => "sand",
             Dnts::Snow => "snow",
             Dnts::Shore => "shore",
+            Dnts::Metal => "metal",
+            Dnts::Hexagons => "hexagons",
+            Dnts::Hull => "hull",
         }
     }
 
@@ -113,13 +125,16 @@ impl Dnts {
         format!("dnts_{}.png", self.name())
     }
 
-    const ALL: [Dnts; 6] = [
+    const ALL: [Dnts; 9] = [
         Dnts::Rock,
         Dnts::Pebbles,
         Dnts::Grass,
         Dnts::Sand,
         Dnts::Snow,
         Dnts::Shore,
+        Dnts::Metal,
+        Dnts::Hexagons,
+        Dnts::Hull,
     ];
 }
 
@@ -159,7 +174,7 @@ fn mean_colour(path: &Path) -> Result<[f64; 3], String> {
 // The author's choices.
 
 /// Where a layer's texture comes from. `Ground` is grass, sand or snow by the
-/// colour of the map's texture, and `File` the author's own.
+/// colour of the map's texture, and `File` the author's own. The last three are for rooms.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Source {
@@ -168,6 +183,9 @@ pub enum Source {
     Ground,
     Shore,
     File,
+    Metal,
+    Hexagons,
+    Hull,
 }
 
 /// One of the four detail textures, weighed by one channel of the distribution.
@@ -275,6 +293,9 @@ impl Source {
             Source::Ground => Some(ground),
             Source::Shore => Some(Dnts::Shore),
             Source::File => None,
+            Source::Metal => Some(Dnts::Metal),
+            Source::Hexagons => Some(Dnts::Hexagons),
+            Source::Hull => Some(Dnts::Hull),
         }
     }
 }
@@ -497,6 +518,27 @@ fn stone(u: f64, v: f64, cells: i64, seed: u32, share: f64) -> (f64, f64) {
     (round * size / 0.38, unit(c.id))
 }
 
+/// The height of brushed metal with faint pits, and how bright the brushing is.
+fn brushed(u: f64, v: f64) -> (f64, f64) {
+    let brush = stretched(u, v, (16, 64), 91);
+    let dents = 0.5 * value(u, v, 8, 92) + 0.3 * value(u, v, 24, 93);
+    let pits = value(u, v, 96, 94);
+    (dents + 0.3 * brush + 0.12 * pits, brush)
+}
+
+/// How far a place is from the side of its hexagon, where they are 1 wide and their rows 1 apart.
+fn hexagon(x: f64, y: f64) -> f64 {
+    let near = y.round() as i64;
+    let rows = near - 1..=near + 1;
+    let all = rows.map(|row| {
+        let off = if row.rem_euclid(2) == 1 { 0.5 } else { 0.0 };
+        let across = (x - off - (x - off).round()).abs();
+        let down = (y - row as f64).abs();
+        0.5 - across.max(across * 0.5 + down * 0.75)
+    });
+    all.fold(f64::MIN, f64::max)
+}
+
 /// Height (any scale) and brightness (0 to 1, 0.5 leaves the map's colour as it
 /// is) of `kind` at (u, v) in its tile, and how strongly the height bends the
 /// normal.
@@ -565,6 +607,26 @@ fn surface(kind: Dnts, u: f64, v: f64) -> (f64, f64) {
             let b = 0.46 + 0.04 * (ripple - 0.5) + 0.08 * (grain - 0.5) + 0.06 * pebble;
             (h, b)
         }
+        Dnts::Metal => {
+            let (h, brush) = brushed(u, v);
+            (h, 0.5 + 0.05 * (brush - 0.5))
+        }
+        Dnts::Hexagons => {
+            // Seven across and eight down are within a hundredth of even, and repeat.
+            let inside = hexagon(u * 7.0, v * 8.0);
+            let h = smoothstep(0.04, 0.12, inside);
+            (h + 0.2 * brushed(u, v).0, 0.47 + 0.04 * h)
+        }
+        Dnts::Hull => {
+            // One panel with a thin seam round it and a bolt in each corner. More seams than that
+            // look like bricks.
+            let side = |at: f64| (at - at.round()).abs();
+            let (across, down) = (side(u), side(v));
+            let bolt = (across - 0.07).hypot(down - 0.07);
+            let h = smoothstep(0.002, 0.008, across.min(down))
+                + 0.3 * (1.0 - smoothstep(0.008, 0.014, bolt));
+            (0.5 * h + 0.5 * brushed(v, u).0, 0.48 + 0.02 * h)
+        }
     }
 }
 
@@ -577,6 +639,9 @@ fn strength(kind: Dnts) -> f64 {
         Dnts::Sand => 4.0,
         Dnts::Snow => 5.0,
         Dnts::Shore => 5.0,
+        Dnts::Metal => 2.5,
+        Dnts::Hexagons => 9.0,
+        Dnts::Hull => 7.0,
     }
 }
 
@@ -602,7 +667,7 @@ fn evened(values: &mut [f64], n: usize) {
 
 /// A unit normal with z up, as a pixel. `nx` and `ny` are the tilt along the
 /// image's columns and rows, which are world +x and +z.
-fn encode(nx: f64, ny: f64, alpha: f64) -> Rgba<u8> {
+pub(crate) fn encode(nx: f64, ny: f64, alpha: f64) -> Rgba<u8> {
     let len = (nx * nx + ny * ny + 1.0).sqrt();
     let q = |c: f64| ((c / len * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8;
     Rgba([
@@ -628,7 +693,10 @@ pub fn dnts(kind: Dnts, size: u32) -> RgbaImage {
         }
     }
     // These cover wide ground.
-    if !matches!(kind, Dnts::Rock | Dnts::Pebbles) {
+    if !matches!(
+        kind,
+        Dnts::Rock | Dnts::Pebbles | Dnts::Hexagons | Dnts::Hull
+    ) {
         evened(&mut height, n);
         evened(&mut bright, n);
     }
@@ -793,6 +861,8 @@ pub struct Over<'a> {
     pub painted: Option<&'a Painted>,
     /// The ramps and paths, whose materials are under the paint.
     pub landforms: &'a [Landform],
+    /// The rooms, which are over the tiles and under the paint.
+    pub rooms: Option<&'a Rooms>,
 }
 
 /// These tiles and nothing else.
@@ -909,13 +979,35 @@ fn middle(at: u32) -> f64 {
 ///
 /// Names a tile, a painted square, or a ramp or path that cannot be used.
 pub fn distribution(map: &Heights, over: Over) -> Result<RgbaImage, String> {
-    let kinds = Kinds {
-        land: &|x, y| weights(map, f64::from(x) + 0.5, f64::from(y) + 0.5),
-        of: &|material| Some(over.materials?.detail_of(material)?.weights()),
+    let on_land = |weights: [f64; 4]| match over.rooms {
+        Some(rooms) => textures::folded(rooms, weights),
+        None => weights,
     };
-    mixed(map, over, &kinds, |picture| match over.tiles {
-        Some(tiles) if !tiles.tiles.is_empty() => lay_details(tiles, picture),
-        _ => Ok(()),
+    let kinds = Kinds {
+        land: &|x, y| on_land(weights(map, f64::from(x) + 0.5, f64::from(y) + 0.5)),
+        of: &|material| {
+            let detail = over.materials?.detail_of(material)?;
+            Some(on_land(detail.weights()))
+        },
+    };
+    mixed(map, over, &kinds, |picture| {
+        if let Some(tiles) = over.tiles.filter(|tiles| !tiles.tiles.is_empty()) {
+            let before = over.rooms.map(|_| picture.clone());
+            lay_details(tiles, picture)?;
+            // Those of a tile are rock, pebbles, ground and shore.
+            for (pixel, before) in picture
+                .pixels_mut()
+                .zip(before.iter().flat_map(|all| all.pixels()))
+            {
+                if pixel != before {
+                    pixel.0 = bytes(on_land(pixel.0.map(|part| f64::from(part) / 255.0)));
+                }
+            }
+        }
+        if let Some(rooms) = over.rooms {
+            textures::lay_weights(rooms, picture);
+        }
+        Ok(())
     })
 }
 
@@ -1571,6 +1663,60 @@ fn splat_edits(
     out
 }
 
+/// Beside the map's folders while what [`write_splats`] wrote is for a map with rooms. It has the
+/// hash of the relief and of what that was made from.
+pub(crate) const ROOMS_RECORD: &str = "coilbox-rooms-detail.txt";
+
+/// Takes away what [`write_splats`] wrote for a map that had rooms and has none now, with its
+/// names in the `mapinfo.lua` that is in `dir`. Its seams would stay on the land.
+///
+/// # Errors
+///
+/// Says which file cannot be read, changed or removed.
+pub(crate) fn forget_rooms(dir: &Path) -> Result<(), String> {
+    let project = archive_root(dir);
+    let record = project.join(ROOMS_RECORD);
+    if !record.is_file() {
+        return Ok(());
+    }
+    // Those of the author's own pictures stay.
+    let mut ours: Vec<String> = Dnts::ALL.map(Dnts::file).into();
+    ours.extend([DISTRIBUTION, DETAIL_NORMALS].map(String::from));
+    let info = dir.join("mapinfo.lua");
+    project_files::refuse_way_out(project, &info)?;
+    if info.is_file() {
+        let src = std::fs::read_to_string(&info)
+            .map_err(|e| format!("could not read {}: {e}", info.display()))?;
+        let resources = Resources::read(dir, &src)?;
+        let mut after = src.clone();
+        let made = |name: &str| ours.iter().any(|own| name.eq_ignore_ascii_case(own));
+        let mut keys = Vec::new();
+        for key in OWNED_KEYS {
+            if resources.name(key).is_some_and(made) {
+                keys.push(["resources", key]);
+            }
+        }
+        if !keys.is_empty() {
+            keys.push(["resources", "splatDetailNormalDiffuseAlpha"]);
+            keys.extend(["texScales", "texMults"].map(|key| ["splats", key]));
+        }
+        for key in keys {
+            after = crate::luapatch::remove(&after, &name_path(&key))?;
+        }
+        if after != src {
+            project_files::write(project, &info, after)?;
+        }
+    }
+    let maps = crate::archive::maps_dir(dir);
+    for name in ours {
+        let path = maps.join(name);
+        if path.is_file() {
+            project_files::remove(project, &path)?;
+        }
+    }
+    project_files::remove(project, &record)
+}
+
 /// Generate the splat detail for the map compiled as `<dir>/<suffix>.smf` and
 /// name it in `<dir>/mapinfo.lua`. `texture` is the diffuse texture the ground
 /// type is picked from, grass when there is none or it cannot be read. `cache`
@@ -1625,6 +1771,23 @@ pub fn write_splats(
     }
     let map = read_heights(&smf_path)?;
     let ground = ground_for(texture, over.materials);
+    let rooms = over.rooms;
+    // An author who chose textures or a distribution of their own keeps them, and the rooms then
+    // have relief alone.
+    let is_own = choices.distribution.path().is_some()
+        || (0..4).any(|n| choices.layers[n].texture != Choices::default().layers[n].texture);
+    let of_rooms = rooms.filter(|_| !is_own);
+    let mut choices = choices.clone();
+    if let Some(rooms) = of_rooms {
+        for (layer, texture) in choices.layers.iter_mut().zip(textures::sources(rooms)) {
+            layer.texture = texture;
+        }
+    }
+    let choices = &choices;
+    let over = Over {
+        rooms: of_rooms,
+        ..over
+    };
 
     // The four names, and where each file that goes under one comes from. An
     // author's file is checked before anything is written.
@@ -1734,6 +1897,9 @@ pub fn write_splats(
     // Also when there is nothing to write, because textures are deleted from it below.
     project_files::make_folder(project, &maps)?;
 
+    let record = project.join(ROOMS_RECORD);
+    let mut relief = None;
+
     // Everything is written aside first, so a failure leaves the map as it was.
     let mut aside = Aside::default();
     let mut files = Vec::new();
@@ -1744,14 +1910,38 @@ pub fn write_splats(
     };
     if let Some(mut dist) = dist {
         let rocks = rocks(choices.layers.each_ref().map(|layer| layer.texture));
-        let normals = (!has(OwnImage::DetailNormals))
-            .then(|| dds(&detail_normals(&map, &dist, detail_density(&map), rocks)));
+        let normals = (!has(OwnImage::DetailNormals)).then(|| {
+            let land = detail_normals(&map, &dist, detail_density(&map), rocks);
+            let size = ((map.w as u32 - 1) * PIXEL, (map.h as u32 - 1) * PIXEL);
+            let Some(rooms) = rooms else {
+                return Some(dds(&land));
+            };
+            let from = textures::relief_from(rooms, size, &land);
+            let last = Record::read(&record).filter(|last| {
+                last.from.as_ref() == Some(&from)
+                    && is_as_written(&maps.join(DETAIL_NORMALS), &last.texture)
+            });
+            if last.is_some() {
+                relief = last;
+                return None;
+            }
+            let bytes = dds(&textures::relief(rooms, size, &land));
+            relief = Some(Record {
+                texture: tile_look::hash(&bytes),
+                from: Some(from),
+            });
+            Some(bytes)
+        });
         thin_on_steep(&mut dist, &map, rocks);
         if !has(OwnImage::Distribution) {
             aside.picture(project, &place(DISTRIBUTION), &dist.into())?;
         }
         if let Some(normals) = normals {
-            aside.write(project, &place(DETAIL_NORMALS), &normals)?;
+            let path = place(DETAIL_NORMALS);
+            // Without any, the relief that is there is that of the same rooms.
+            if let Some(normals) = normals {
+                aside.write(project, &path, &normals)?;
+            }
         }
     }
     // One at a time, because each can take gigabytes while it converts.
@@ -1769,7 +1959,15 @@ pub fn write_splats(
     if after != src {
         aside.write(project, &info, after.as_bytes())?;
     }
+    if rooms.is_some() {
+        let Record { texture, from } = relief.unwrap_or_default();
+        let lines = format!("{texture}\n{}\n", from.unwrap_or_default());
+        aside.write(project, &record, lines.as_bytes())?;
+    }
     aside.put_in_place()?;
+    if rooms.is_none() && record.is_file() {
+        project_files::remove(project, &record)?;
+    }
     // The textures an earlier run copied in and this one no longer names would
     // still be packaged.
     let dropped = resources
@@ -1808,7 +2006,7 @@ pub fn write_splats(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     fn temp_dir(tag: &str) -> PathBuf {
@@ -2078,7 +2276,7 @@ mod tests {
 
     /// The levels of a DDS this module wrote, read the way nv_dds reads them:
     /// each level's blocks flipped as it loads, then decoded.
-    fn load_like_the_engine(bytes: &[u8]) -> (u32, Vec<RgbaImage>) {
+    pub(crate) fn load_like_the_engine(bytes: &[u8]) -> (u32, Vec<RgbaImage>) {
         let word = |i: usize| u32::from_le_bytes(bytes[4 + i * 4..8 + i * 4].try_into().unwrap());
         assert_eq!(&bytes[..4], b"DDS ");
         assert_eq!(
@@ -2601,6 +2799,88 @@ mod tests {
             std::fs::read_to_string(dir.join("mapinfo.lua")).unwrap(),
             "return {}"
         );
+    }
+
+    /// Rooms on a map of 1024 elmos: a floor in the west half and solid or land in the east.
+    fn half_floor(east: u8) -> Rooms {
+        let state: Vec<u8> = (0..16 * 16 * 4)
+            .map(|n| if n / 4 % 16 < 8 { 1 } else { east })
+            .collect();
+        serde_json::from_value(serde_json::json!({
+            "folder": "", "across": 16, "down": 16, "floors": vec![0; state.len()],
+            "state": state, "height": 60, "drop": 20, "style": "military",
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn rooms_bring_textures_and_relief_of_their_own_and_take_them_away_again() {
+        for (east, first, fourth) in [(2, "metal", "rock"), (0, "rock", "hull")] {
+            let dir = temp_dir("rooms-detail");
+            write_smf(&dir, "mymap", 128, |x, _| (x * 90) as u16);
+            let bare = "return {\n\tname = \"x\",\n}\n";
+            std::fs::write(dir.join("mapinfo.lua"), bare).unwrap();
+            let rooms = half_floor(east);
+            let write = |choices: &Choices, rooms: Option<&Rooms>| {
+                let over = Over {
+                    rooms,
+                    ..Over::default()
+                };
+                let cache = dir.join("cache");
+                write_splats(&dir, "mymap", None, &cache, choices, over, &|_| {}).unwrap()
+            };
+            write(&Choices::default(), Some(&rooms));
+            let res = eval(&dir)["resources"].clone();
+            assert_eq!(res["splatDetailNormalTex1"], format!("dnts_{first}.png"));
+            assert_eq!(res["splatDetailNormalTex4"], format!("dnts_{fourth}.png"));
+            let maps = dir.join("maps");
+            // They take the place of the relief by their sum.
+            let dist = image::open(maps.join(DISTRIBUTION)).unwrap().into_rgba8();
+            let sum = |x, y| -> u32 { dist.get_pixel(x, y).0.map(u32::from).iter().sum() };
+            assert!((40..=128).contains(&sum(30, 60)), "{}", sum(30, 60));
+            // One pixel for each 2 elmos.
+            let normals = std::fs::read(maps.join(DETAIL_NORMALS)).unwrap();
+            let (_, levels) = load_like_the_engine(&normals);
+            assert_eq!(levels[0].dimensions(), (512, 512));
+            assert_eq!(levels[0].get_pixel(100, 100)[3], 255);
+
+            // The relief is not made again until the rooms change.
+            let written = || {
+                let file = std::fs::metadata(maps.join(DETAIL_NORMALS)).unwrap();
+                file.modified().unwrap()
+            };
+            let first_time = written();
+            write(&Choices::default(), Some(&rooms));
+            assert_eq!(written(), first_time);
+            let mut other = rooms.clone();
+            other.seed += 1;
+            write(&Choices::default(), Some(&other));
+            assert_ne!(written(), first_time);
+            assert_ne!(std::fs::read(maps.join(DETAIL_NORMALS)).unwrap(), normals);
+
+            // An author's own texture stays, and the relief is there all the same.
+            let mut own = Choices::default();
+            own.layers[1].texture = Source::Rock;
+            write(&own, Some(&rooms));
+            let res = eval(&dir)["resources"].clone();
+            assert_eq!(res["splatDetailNormalTex1"], "dnts_rock.png");
+            let normals = std::fs::read(maps.join(DETAIL_NORMALS)).unwrap();
+            assert_eq!(load_like_the_engine(&normals).1[0].dimensions(), (512, 512));
+
+            forget_rooms(&dir).unwrap();
+            let left = eval(&dir);
+            for key in OWNED_KEYS {
+                assert!(left["resources"][key].is_null(), "{key}");
+            }
+            assert_eq!(std::fs::read_dir(&maps).unwrap().count(), 0);
+            // Without rooms the step writes its own as before, and that is not taken away.
+            write(&Choices::default(), None);
+            forget_rooms(&dir).unwrap();
+            assert_eq!(
+                eval(&dir)["resources"]["splatDetailNormalTex1"],
+                "dnts_rock.png"
+            );
+        }
     }
 
     #[test]

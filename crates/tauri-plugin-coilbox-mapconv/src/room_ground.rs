@@ -5,15 +5,18 @@
 //! squares and edges are known, and no shapes. `heights.rs` puts the rooms on the heightmap after
 //! everything else that changes it. `floor.rs` is the layer of `ground_pass.rs` over the painted
 //! sea floor, so patches and paint lie on a floor. `scripts/indoor-kit/ground.js` is the picture
-//! that both follow.
+//! that both follow. `textures.rs` makes relief, shine and glow of the same rule, which
+//! `picture.rs` has.
 
 use serde::{Deserialize, Serialize};
 
 mod edges;
 mod floor;
 pub(crate) mod heights;
+mod picture;
 mod plates;
 mod styles;
+pub(crate) mod textures;
 
 pub(crate) use floor::Floors;
 pub(crate) use heights::apply;
@@ -39,11 +42,36 @@ const HEXAGONS: u8 = 4;
 /// A place of the map in elmos.
 type Place = (f64, f64);
 
-/// A metal spot or a vent on a floor, which has hexagons round it.
+/// How much metal there is at a spot, or that it is a vent.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SpotKind {
+    Poor,
+    Normal,
+    Rich,
+    Vent,
+}
+
+/// A metal spot or a vent on a floor, which has hexagons and light round it.
 #[derive(Debug, Clone, Copy, Deserialize, Serialize)]
 pub struct Spot {
     pub x: f64,
     pub z: f64,
+    pub kind: SpotKind,
+}
+
+/// Light on a floor.
+#[derive(Debug, Clone, Copy, Deserialize, Serialize)]
+pub struct Pool {
+    pub x: f64,
+    pub z: f64,
+    /// How far from its middle there is any, in elmos. More than 0.
+    pub reach: f64,
+    /// How bright it is, from 0 to 1.
+    pub strength: f64,
+    /// Whether it has the second colour of light that the style has.
+    #[serde(default)]
+    pub second: bool,
 }
 
 /// The rooms of a map, as the page has worked them out.
@@ -68,6 +96,8 @@ pub struct Rooms {
     pub clear: bool,
     #[serde(default)]
     pub spots: Vec<Spot>,
+    #[serde(default)]
+    pub pools: Vec<Pool>,
     /// Ground that is as high as solid whatever is there, each by its four corners in order.
     #[serde(default)]
     pub raised: Vec<[Place; 4]>,
@@ -100,7 +130,11 @@ impl Rooms {
             && self.state.iter().all(|&state| state < END)
             && self.floors.iter().all(|&laid| laid & !HEXAGONS <= SECOND);
         let places = self.raised.iter().flatten().copied();
-        let mut places = places.chain(self.spots.iter().map(|spot| (spot.x, spot.z)));
+        let places = places.chain(self.spots.iter().map(|spot| (spot.x, spot.z)));
+        let places = places.chain(self.pools.iter().map(|pool| (pool.x, pool.z)));
+        let lights = |pool: &Pool| pool.reach > 0.0 && pool.strength.is_finite();
+        let right = right && self.pools.iter().all(lights);
+        let mut places = places;
         let finite = self.height.is_finite() && self.drop.is_finite();
         if right && finite && places.all(|(x, z)| x.is_finite() && z.is_finite()) {
             Ok(())
@@ -128,6 +162,11 @@ impl Rooms {
             false => 3,
         };
         Some((row * self.across + column) * 4 + quarter)
+    }
+
+    /// Whether anything of the rooms is at a place of the map.
+    pub(crate) fn covers(&self, place: Place) -> bool {
+        !matches!(self.state_at(place), LAND | END)
     }
 
     /// What is at a place, and [`END`] off the map.

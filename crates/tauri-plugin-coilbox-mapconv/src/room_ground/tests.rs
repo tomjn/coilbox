@@ -5,12 +5,14 @@ use serde_json::{json, Value};
 
 use super::edges::{Edges, REACH};
 use super::heights::{HEIGHT_FILE, RIDGE};
+use super::textures::{gloss, relief, write_glow, GLOW_FILE, GLOW_RECORD};
 use super::*;
 use crate::ground_pass::{Keys, Layer, GROUND_FILE};
 use crate::ground_picture::Ground;
 use crate::heightmap::Words;
 use crate::mip_levels::tests::nothing;
 use crate::sidecar::CompileOpts;
+use crate::splat::tests::load_like_the_engine;
 use crate::test_dir::temp_dir;
 use crate::tile_ground::height_of;
 use crate::{prepare, Cancel, Made};
@@ -45,6 +47,7 @@ fn empty() -> Rooms {
         style: Style::Military,
         clear: false,
         spots: Vec::new(),
+        pools: Vec::new(),
         raised: Vec::new(),
         seed: 1,
     }
@@ -396,7 +399,7 @@ fn drawn(rooms: &Rooms) -> RgbImage {
 fn a_slanted_trim_has_straight_sides() {
     let picture = drawn(&wall(1, 2.0));
     // The wall starts on the line where x and z add up to 1024.
-    let trim = Style::Military.palette().trim;
+    let trim = Style::Military.palette().trim.0;
     let middle = |x: u32| {
         // The ground is lit less near a wall, so the trim is known by its blue against its red.
         let mut found = Vec::new();
@@ -442,7 +445,11 @@ fn a_spot_and_a_painted_floor_have_hexagons() {
     let bare = drawn(&rooms);
     let differs =
         |picture: &RgbImage, x: u32, y: u32| picture.get_pixel(x, y) != bare.get_pixel(x, y);
-    rooms.spots = vec![Spot { x: 512.0, z: 512.0 }];
+    rooms.spots = vec![Spot {
+        x: 512.0,
+        z: 512.0,
+        kind: SpotKind::Normal,
+    }];
     let spot = drawn(&rooms);
     for (x, y, wanted) in [(512, 512, true), (590, 512, true), (512, 710, false)] {
         assert_eq!(differs(&spot, x, y), wanted, "{x} {y}");
@@ -644,5 +651,198 @@ fn a_drop_that_is_clear_is_a_hole_and_nothing_else_is() {
         let (x, y) = (f64::from(x) + 0.5, f64::from(y) + 0.5);
         let is_hole = x > 642.0 && y < 254.0;
         assert_eq!(alpha, if is_hole { 0 } else { 255 }, "{x} {y}");
+    }
+}
+
+fn flat() -> RgbaImage {
+    RgbaImage::from_pixel(1, 1, Rgba([128, 128, 255, 9]))
+}
+
+#[test]
+fn relief_leans_to_where_the_surface_falls() {
+    // Solid south of a floor, from 512 to 576 elmos. The trim is from 11 to 21 off the line.
+    let mut rooms = empty();
+    lay(&mut rooms, FLOOR, |_, _| true);
+    lay(&mut rooms, SOLID, |_, z| z > 8.0 && z < 9.0);
+    let made = relief(&rooms, (SIDE, SIDE), &flat());
+    assert_eq!(made.dimensions(), (512, 512));
+    // Away from any seam, all along the line. A pixel is 2 elmos.
+    let green = |z: u32| {
+        let mut row: Vec<u8> = (100..400).map(|x| made.get_pixel(x, z)[1]).collect();
+        row.sort_unstable();
+        row[150]
+    };
+    // To the south it rises on to the trim, and falls off it near the wall.
+    assert!(green((512 - 20) / 2) < 110, "{}", green((512 - 20) / 2));
+    assert!(green((512 - 12) / 2) > 146, "{}", green((512 - 12) / 2));
+    assert_eq!(green((512 - 16) / 2), 128);
+    assert!(made.pixels().all(|pixel| pixel[3] == 255));
+}
+
+#[test]
+fn a_slanted_trim_has_the_same_relief_all_along() {
+    let made = relief(&wall(1, 2.0), (SIDE, SIDE), &flat());
+    // Across the trim, for each place along the wall. It is on the line where x and z are 1024.
+    let across = |x: u32| -> Vec<[u8; 4]> {
+        (4..16)
+            .map(|off| made.get_pixel(x, 512 - x - off).0)
+            .collect()
+    };
+    let places: Vec<Vec<[u8; 4]>> = (150..350).map(across).collect();
+    // A seam of the floor crosses it in some.
+    let most = places
+        .iter()
+        .map(|one| places.iter().filter(|other| *other == one).count())
+        .max();
+    assert!(most.unwrap() > 120, "{most:?}");
+}
+
+#[test]
+fn land_keeps_the_relief_of_the_land() {
+    let mut rooms = wall(0, 1.0);
+    lay(&mut rooms, LAND, |_, z| z > 12.0);
+    let made = relief(&rooms, (SIDE, SIDE), &flat());
+    assert_eq!(made.get_pixel(100, 500).0, [128, 128, 255, 9]);
+    assert_eq!(made.get_pixel(100, 300)[3], 255);
+}
+
+#[test]
+fn nothing_is_higher_than_the_floor_at_a_spot() {
+    let mut rooms = empty();
+    lay(&mut rooms, FLOOR, |x, _| x > 4.0);
+    lay(&mut rooms, SOLID, |x, _| x < 4.0);
+    let trim = |rooms: &Rooms| {
+        let made = relief(rooms, (SIDE, SIDE), &flat());
+        // In a corner of the square round the spot, where its hexagons do not reach.
+        made.get_pixel((256 + 12) / 2, 175)[0]
+    };
+    let before = trim(&rooms);
+    rooms.spots = vec![Spot {
+        x: 425.0,
+        z: 500.0,
+        kind: SpotKind::Rich,
+    }];
+    assert!(before.abs_diff(128) > 15 && trim(&rooms).abs_diff(128) < 5);
+}
+
+#[test]
+fn floors_shine_with_an_exponent_of_5_to_10_and_drops_do_not_shine() {
+    let mut rooms = random(3);
+    lay(&mut rooms, DROP, |x, z| x < 3.0 && z < 3.0);
+    for style in [
+        Style::Flagship,
+        Style::Military,
+        Style::Research,
+        Style::Dim,
+    ] {
+        rooms.style = style;
+        let made = gloss(&rooms, (SIDE, SIDE));
+        assert_eq!(made.dimensions(), (256, 256));
+        for (x, y, &Rgba([metal, _, is_room, sharp])) in made.enumerate_pixels() {
+            let place = (f64::from(x * 4 + 2), f64::from(y * 4 + 2));
+            match rooms.state_at(place) {
+                FLOOR | SOLID => {
+                    assert!(is_room == 255 && metal > 0);
+                    assert!((80..=159).contains(&sharp), "{sharp}");
+                }
+                DROP => assert!(is_room == 0 || (80..=159).contains(&sharp)),
+                _ => {}
+            }
+        }
+    }
+}
+
+#[test]
+fn the_shine_of_a_room_is_in_the_texture_and_goes_with_the_room() {
+    let folder = project("rooms-shine");
+    let info = folder.join("mapinfo.lua");
+    std::fs::write(&info, "return { name = 'x' }").unwrap();
+    run(&folder, opts(json!({})), Some(boxed())).unwrap();
+    let path = folder.join("maps").join(crate::shine::SHINE_FILE);
+    let (_, levels) = load_like_the_engine(&std::fs::read(&path).unwrap());
+    assert_eq!(levels[0].dimensions(), (256, 256));
+    let Rgba([red, .., sharp]) = *levels[0].get_pixel(80, 64);
+    assert!(red > 8 && (78..=161).contains(&sharp), "{red} {sharp}");
+    assert_eq!(levels[0].get_pixel(20, 200).0[..3], [0; 3]);
+    assert!(std::fs::read_to_string(&info)
+        .unwrap()
+        .contains("specularTex"));
+    run(&folder, opts(json!({})), None).unwrap();
+    assert!(!path.exists());
+    assert!(!std::fs::read_to_string(&info)
+        .unwrap()
+        .contains("specularTex"));
+}
+
+#[test]
+fn light_has_no_alpha_on_any_level_and_goes_with_its_pools() {
+    let folder = temp_dir("rooms-glow");
+    let info = folder.join("mapinfo.lua");
+    std::fs::write(&info, "return { name = 'x' }").unwrap();
+    let mut rooms = boxed();
+    let write = |rooms: Option<&Rooms>| {
+        write_glow(rooms, (SIDE, SIDE), &folder, &Cancel::default()).unwrap();
+        let path = folder.join("maps").join(GLOW_FILE);
+        let named = std::fs::read_to_string(&info)
+            .unwrap()
+            .contains("lightEmissionTex");
+        assert_eq!(
+            (path.exists(), folder.join(GLOW_RECORD).exists()),
+            (named, named)
+        );
+        named.then(|| std::fs::read(path).unwrap())
+    };
+    // No glow, no file and no key.
+    assert_eq!(write(Some(&rooms)), None);
+    rooms.pools = vec![Pool {
+        x: 350.0,
+        z: 260.0,
+        reach: 120.0,
+        strength: 0.5,
+        second: false,
+    }];
+    rooms.spots = vec![Spot {
+        x: 460.0,
+        z: 260.0,
+        kind: SpotKind::Vent,
+    }];
+    let bytes = write(Some(&rooms)).unwrap();
+    let (_, levels) = load_like_the_engine(&bytes);
+    assert_eq!(levels.len(), 9);
+    for level in &levels {
+        assert!(level.pixels().all(|pixel| pixel[3] == 0));
+    }
+    let at = |x: u32, z: u32| levels[0].get_pixel(x / 4, z / 4).0;
+    assert!(at(350, 260)[0] > 60 && at(460, 260)[0] > at(460, 260)[2]);
+    assert_eq!(at(900, 900), [0; 4]);
+    // The same again is not written again, and another is.
+    let stamp = || crate::file_stamp(folder.join("maps").join(GLOW_FILE));
+    let before = stamp();
+    write(Some(&rooms));
+    assert_eq!(stamp(), before);
+    rooms.pools[0].strength = 0.9;
+    assert_ne!(write(Some(&rooms)).unwrap(), bytes);
+    assert_eq!(write(None), None);
+}
+
+#[test]
+fn an_authors_own_light_stays() {
+    let folder = temp_dir("rooms-own-glow");
+    let info = folder.join("mapinfo.lua");
+    std::fs::write(
+        &info,
+        "return { resources = { lightEmissionTex = 'mine.png' } }",
+    )
+    .unwrap();
+    let mut rooms = boxed();
+    rooms.spots = vec![Spot {
+        x: 460.0,
+        z: 260.0,
+        kind: SpotKind::Poor,
+    }];
+    let names = || crate::mapinfo_write::GLOW.replaced_by(&folder);
+    for rooms in [Some(&rooms), None] {
+        write_glow(rooms, (SIDE, SIDE), &folder, &Cancel::default()).unwrap();
+        assert_eq!(names().unwrap(), "mine.png (resources.lightEmissionTex)");
     }
 }

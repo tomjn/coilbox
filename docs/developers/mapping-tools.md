@@ -442,7 +442,16 @@ With Mirror what I place on, a path gets its copies, with their rough edges mirr
 
 The Rooms tool draws the inside of a base or a starship: rooms, the halls that join them, open decks over a drop, and doors. You draw where the floors are, and coilbox works out where the walls and deck edges stand.
 
-Compile does not build the rooms yet. They are saved in the project and shown on the 3D view, and the ground and the walls come later.
+Compile makes the ground of the rooms:
+
+- Every floor is level at the Floor height. Land beside a floor slopes to it over 64 elmos.
+- The ground inside a wall is 48 elmos higher than the floor. In Splinter Faction, units on the floor cannot see, shoot or walk through it.
+- A drop goes down to 20 elmos above the water, or to the lowest ground of the map if that is higher.
+- The floors, the walls and the drops get metal plates in place of your ground picture. The floors have seams and shine in the sun. The metal and the seams are ground detail, which Compile writes by itself for a map with rooms. If you brought ground detail textures or a distribution of your own, those stay, and the rooms have only the seams.
+- Where the rooms do not fit between Min height and Max height, the map gets a wider range. The fields stay as you set them.
+- Smooth the heights is left out, because it would take the walls down.
+
+The pieces that stand on this ground come later: wall panels, doors, lamps and railings. Until then a door is an open way through the wall, and the 3D view shows the rooms as colours and lines on the ground of the map without rooms.
 
 1. Select the Rooms tool. On a map with no rooms, Room is on.
 2. Drag on the ground to draw a room. Its walls and its size show while you drag. For any other shape, click each corner instead, then press Enter or click the first corner again. A side runs straight or at 45 degrees. If none fits between the last corner and the first, coilbox adds one more corner.
