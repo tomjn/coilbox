@@ -181,3 +181,21 @@ it("is part of the problems list, and turns nothing off", () => {
     ...{ level: "warning", where: { tool: "rooms" } },
   });
 });
+
+it("warns of a corner of solid that is too sharp for wall pieces", () => {
+  const corners = [
+    [4, 4],
+    [8, 8],
+    [4, 8],
+  ].map(([x, z], n) => ({ id: `c${n + 1}`, x: x * SQUARE, z: z * SQUARE }));
+  const wedge = box("w", [0, 0, 1, 1], { ...{ is: "solid", corners } });
+  const [found, ...others] = problemsOf([
+    DROP,
+    { ...wedge, border: undefined },
+  ]);
+  expect(others).toEqual([]);
+  expect(found.text).toBe(
+    "The solid has 2 corners that are too sharp for wall pieces.",
+  );
+  expect(found.where).toMatchObject({ tool: "rooms", room: "w" });
+});

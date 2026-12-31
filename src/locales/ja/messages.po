@@ -1879,6 +1879,12 @@ msgstr "{0, plural, other {このマップには、オブジェクトを#個配�
 msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once you place one here the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once you place one here the 3D view does not show them.}}"
 msgstr "{0, plural, other {このマップには、オブジェクトを#個配置する独自の Lua があります。それらはそのまま残り、ここで1個でも配置すると3Dビューには表示されません。}}"
 
+#. placeholder {0}: sharp.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {The solid has # corner that is too sharp for wall pieces.} other {The solid has # corners that are too sharp for wall pieces.}}"
+msgstr "{0, plural, other {壁の中身に、壁パーツには鋭すぎる角が # か所あります。}}"
+
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
 #, fuzzy
@@ -20675,6 +20681,7 @@ msgstr "色はこのマップ上の場所どうしを比較するもので、別
 msgid "Colours compare places on this map with each other, not with another picture. {made} on {exported}."
 msgstr "色はこのマップ上の場所どうしを比較するもので、別の画像との比較ではありません。{exported} に {made}。"
 
+#: src/lego/pages/components/ColourwaySwitch.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy

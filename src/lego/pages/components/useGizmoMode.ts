@@ -41,6 +41,15 @@ export function useGizmoMode(
 
   useEffect(() => {
     const state = sceneRef.current;
-    if (state) state.uniformScale = uniformScale;
+    if (!state) return;
+    state.uniformScale = uniformScale;
+    // The lock decides whether a part has the gizmo or the face plates.
+    attachGizmo(
+      state,
+      state.projectRef.current,
+      state.selectedIdsRef.current,
+      state.placingAnchorRef.current,
+    );
+    state.render();
   }, [sceneRef, uniformScale]);
 }

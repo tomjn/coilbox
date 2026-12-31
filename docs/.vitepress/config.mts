@@ -246,6 +246,10 @@ export default defineConfig({
               link: "/developers/indoor-sheet",
             },
             {
+              text: "Indoor parts library",
+              link: "/developers/indoor-library",
+            },
+            {
               text: "What the engine reloads",
               link: "/developers/engine-reload",
             },

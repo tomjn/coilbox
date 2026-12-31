@@ -1,0 +1,81 @@
+# Change the library of indoor and starship parts
+
+The unit builder's second parts library holds walls, deck edges, doors, pipes, lamps, floor plates and the outside of ships. A script makes the parts from a table, so no part is modelled by hand. This page is for people working on the coilbox code, who want to add or change a part. The parts take their surfaces from the [indoor texture sheet](indoor-sheet.md).
+
+The library is under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+## Make the library
+
+```
+bun run indoor:library
+```
+
+This writes `pack.json` and `parts.bin.gz` to `src-tauri/legoparts/packs/indoor/`, in the [parts pack format](../reference/lego-parts-pack.md). The same code gives the same parts on every computer.
+
+| Option | What it does |
+|---|---|
+| `--kit` | Writes the pieces of the mockups, built from these parts, to `scripts/indoor-kit/data/`, and nothing else |
+| `--unlock` | Accepts changes to parts that units may already use. See the rules below |
+
+## Where things are
+
+The code is in `scripts/indoor-library/`.
+
+| File | What it holds |
+|---|---|
+| `parts.ts` | The table: every part with its id, name, category, colourway, tags, shape and panels |
+| `generators.ts` | The shapes: a strip, a prism, a turned profile, a flat plane and a lump of raw metal |
+| `connectors.ts` | Where parts join |
+| `library.ts` | Makes the meshes, the swatches and the round panels |
+| `ids.lock.json` | What units hold of each part |
+| `mockup.json`, `mockup.ts` | Which parts make each piece of the mockups, and where they go |
+| `pieces.ts`, `writeS3o.ts` | Make the models and definitions of the pieces |
+| `holes.ts` | Finds faces that a model leaves out and a player could see |
+| `examples.ts` | A wall bay, a lamp and a small building, which the tests export |
+
+## Ids and sizes
+
+An id is a family and its sizes in elmos: across, high, deep. `block-64x8x32-hull` is a hull block 64 across, 8 high and 32 deep. In `wall-rim-d64`, `d64` is the diagonal of a square of 64, which a wall at 45 degrees needs.
+
+Someone who drags a side of a part gets the nearest size of the same family. So give a new part the `shape` of its family, and the same size on its other two sides.
+
+## Rules
+
+- Once a release has the library, a part's id, box, colourway, family and connectors can never change. Units save the id, and work out places and joins from the rest. The script and a test both stop when one of them differs from `ids.lock.json`.
+- If a part turns out wrong, leave it, give it the tag `old`, and add a new part. `--unlock` is only for the time before the first release with the library.
+- Name, tags, category, chamfer, panels and the shape inside the box may change at any time.
+- Close every part all round, because people turn parts any way they like.
+- A corner of a wall is one mitred part and the same part mirrored. Join the `+x` ends of the two. [Joins](lego-builder.md#joins) says how to do that in the builder.
+- Use `portableSin` and `portableCos` from `src/lego/portableAngles.ts`. `Math.sin` can give another last digit on another computer.
+- Only parts of the colourway `team` may use the panels `team` and `strip-team`.
+
+## Add a part
+
+1. Add it to `parts.ts`, in the family it belongs to.
+2. Run `bun run indoor:library`. It adds a line to `ids.lock.json`.
+3. Run `bun run test scripts/indoor-library` and `scripts/vitest-v8.sh`.
+4. Look at the part on the Lego parts page, with **Library** set to Indoor.
+
+To see parts in a whole room, run `bun scripts/indoor-library/build.ts --kit` and draw a mockup with `&library=1` in its address, as `scripts/indoor-kit/README.md` says.
+
+## The pieces
+
+A piece is a small assembly of these parts, such as a wall bay, a door or a console. `src/lego/indoorPieces.json` describes each one once. From that come a map feature, which is a model with a definition, and a built in compound part in the unit builder.
+
+To change a piece:
+
+1. Edit `src/lego/indoorPieces.json`. `src/lego/indoorPieces.ts` says what each field means.
+2. Run `bun run indoor:pieces`. It writes the models and definitions to `src-tauri/indoorpieces/`. Commit them.
+3. Run `bun run test scripts/indoor-library src/lego/indoor`. A test fails if the models do not match the description.
+
+Rules for a piece:
+
+- Never change its name once a release has it, because maps hold it.
+- `at` is the middle of a part. A piece of a wall, a deck edge or a hull runs along x, with its inner side at +z. A bay starts at x = 0, and a corner has its turn there.
+- `hide` names the sides of a part that nobody sees in a map. The feature has no faces there. The compound part keeps them, because people can turn it round. A test looks at each piece from above and from the floor, and fails if a hidden side shows.
+- `blocks` lists rectangles in squares of 16 elmos. Each middle is a multiple of 8, because the engine moves it there otherwise. One rectangle in the middle of the feature is its own footprint. Any others become features without a model.
+- The engine cannot turn a rectangle by 45 degrees. `blocksSlanted` lists the squares that block in its place.
+- Set `open` where units can stand inside the box round a piece, such as in a doorway. In some games shots hit that box even if the feature does not block.
+- To put a piece on a map, use `placedPiece`. It gives the feature in its right place and those that block beside it.
+
+All models name the pictures `cbi_color.dds`, `cbi_other.dds` and `cbi_normal.dds`. They do not ship with the models.

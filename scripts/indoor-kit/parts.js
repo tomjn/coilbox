@@ -465,12 +465,20 @@ function xform(raw, pos, rot, out) {
 
 // Builds a piece from its part list into { solid, fx } raw meshes. lib maps piece names to definitions, profs names to profiles.
 const cache = new Map();
+// Pieces built from the parts of the unit builder's library, by name. Each has the pieces inside it too.
+let library = null;
+export function setLibrary(pieces) {
+  library = pieces;
+}
 export function buildPiece(name, lib, profs) {
   if (cache.has(name)) return cache.get(name);
   const def = lib[name];
   if (!def) throw new Error(`no piece ${name}`);
   const out = { solid: { v: [], i: [] }, fx: { v: [], i: [] } };
+  const own = library?.[name];
+  if (own) out.solid = own;
   for (const part of def.parts) {
+    if (own && !part.fx) continue;
     const multi = part.rep && typeof part.rep === "object";
     const copies = multi ? part.rep.n : 1;
     for (let c = 0; c < copies; c++) {

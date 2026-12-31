@@ -283,7 +283,7 @@ describe("drawing", () => {
     // Second tile across, below the Saved modules heading and the parts row:
     // the centre of a tile 88 square, 96 apart, under a 24 heading and 8 gap.
     expect(groups[0].position.x).toBe(44);
-    expect(groups[0].position.y).toBe(-(24 + 114 + 8 + 24 + 44));
+    expect(groups[0].position.y).toBe(-(24 + 128 + 8 + 24 + 44));
   });
 });
 
@@ -597,10 +597,10 @@ describe("scrolling with the page", () => {
     render(<Page />);
     const page = screen.getByTestId("page");
     expect(page.querySelector('[class*="overflow-y-auto"]')).toBeNull();
-    // 600 wide holds 6 tiles of 88 with gaps of 8, so 30 are 5 rows of 114
+    // 600 wide holds 6 tiles of 88 with gaps of 8, so 30 are 5 rows of 128
     // under a heading of 24, less the last gap.
     const content = page.firstElementChild as HTMLElement;
-    expect(content.style.height).toBe(`${24 + 5 * 114 - 8}px`);
+    expect(content.style.height).toBe(`${24 + 5 * 128 - 8}px`);
   });
 
   // A flex item with no width is as wide as its content. Here the only content
@@ -627,11 +627,11 @@ describe("scrolling with the page", () => {
     const tall = Array.from({ length: 60 }, (_, i) => part(`t${i}`));
     const { container } = render(<Page parts={tall} />);
     const page = screen.getByTestId("page");
-    // Page Down is 4 rows down. Row 4 starts at 24 + 4 * 114 = 480 and its
-    // tile ends 106 lower, so the page scrolls until that is its bottom.
+    // Page Down is 4 rows down. Row 4 starts at 24 + 4 * 128 = 536 and its
+    // tile ends 120 lower, so the page scrolls until that is its bottom.
     fireEvent.keyDown(tiles(container)[0], { key: "PageDown" });
     expect(focused(container).dataset.index).toBe("24");
-    expect(page.scrollTop).toBe(480 + 106 - 400);
+    expect(page.scrollTop).toBe(536 + 120 - 400);
   });
 });
 

@@ -268,6 +268,9 @@ export function useLegoDocument(
 
   useEffect(() => {
     return () => {
+      // A save that is still being written would photograph a canvas that has
+      // gone, and put a blank picture in place of the last one.
+      captureRef.current = null;
       // Leaving before the timer fires still writes the document. The canvas is
       // already going, so this one cannot refresh the thumbnail.
       if (dirtyRef.current && projectRef.current)

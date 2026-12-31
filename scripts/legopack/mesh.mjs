@@ -35,14 +35,10 @@ export function buildMesh(object, source) {
   if (object.faces.length === 0) return null;
 
   let fanFallbacks = 0;
-  let flipped = 0;
-  let degenerate = 0;
   let cornersWithoutUv = 0;
   let cornersWithoutNormal = 0;
 
-  const packed = [];
-  const indices = [];
-  const seen = new Map();
+  const corners = [];
   const materialFaces = new Map();
 
   for (const face of object.faces) {
@@ -60,7 +56,7 @@ export function buildMesh(object, source) {
     const outward = faceNormal(face, positions, normals);
 
     for (const triangle of triangles) {
-      const emitted = [];
+      const vertices = [];
       for (const cornerIndex of triangle) {
         const corner = face.corners[cornerIndex];
         const position = positions[corner.v];
@@ -76,54 +72,19 @@ export function buildMesh(object, source) {
           cornersWithoutUv++;
           uv = [0, 0];
         }
-
-        const vertex = [
-          Math.fround(position[0]),
-          Math.fround(position[1]),
-          Math.fround(position[2]),
-          Math.fround(normal[0]),
-          Math.fround(normal[1]),
-          Math.fround(normal[2]),
-          Math.fround(uv[0]),
-          Math.fround(uv[1]),
-        ];
-        const key = vertex.join(",");
-        let index = seen.get(key);
-        if (index === undefined) {
-          index = packed.length;
-          seen.set(key, index);
-          packed.push(vertex);
-        }
-        emitted.push(index);
+        vertices.push([...position, ...normal, ...uv]);
       }
-
-      if (emitted.length !== 3 || isDegenerate(emitted, packed)) {
-        // Judged after rounding to float32 and merging duplicates, because a
-        // triangle with area in the source can collapse to a line by here.
-        degenerate++;
-        continue;
-      }
-      if (!facesOutward(emitted, packed, outward)) {
-        emitted.reverse();
-        flipped++;
-      }
-      indices.push(...emitted);
+      corners.push({ vertices, outward });
     }
   }
 
-  if (packed.length === 0 || indices.length === 0) return null;
+  const merged = mergeTriangles(corners);
+  if (!merged) return null;
+  const { packed, indices, flipped, degenerate, bbox, centre } = merged;
   if (packed.length > 0xffff) {
     throw new Error(
       `part ${object.name} has ${packed.length} vertices, over the uint16 index limit`,
     );
-  }
-
-  // Recentre on the bounding box so a part's own origin is its middle, which is
-  // what makes the derived snap anchors symmetric.
-  const bbox = bounds(packed, 0, 3);
-  const centre = bbox.min.map((min, i) => (min + bbox.max[i]) / 2);
-  for (const vertex of packed) {
-    for (let i = 0; i < 3; i++) vertex[i] = Math.fround(vertex[i] - centre[i]);
   }
 
   const vertices = Float32Array.from(packed.flat());
@@ -149,6 +110,57 @@ export function buildMesh(object, source) {
       cornersWithoutNormal,
     },
   };
+}
+
+/**
+ * Merges the corners that are the same into one vertex, drops the triangles that have no area,
+ * turns round those that look away from `outward`, and puts the middle of the box at the origin.
+ * Null when nothing is left. `scripts/indoor-library` uses it too.
+ *
+ * @param {Array<{ vertices: number[][], outward: number[] }>} triangles three vertices each, of
+ *   x y z nx ny nz u v
+ */
+export function mergeTriangles(triangles) {
+  let flipped = 0;
+  let degenerate = 0;
+  const packed = [];
+  const indices = [];
+  const seen = new Map();
+  for (const { vertices, outward } of triangles) {
+    const emitted = vertices.map((values) => {
+      const vertex = values.map(Math.fround);
+      const key = vertex.join(",");
+      let index = seen.get(key);
+      if (index === undefined) {
+        index = packed.length;
+        seen.set(key, index);
+        packed.push(vertex);
+      }
+      return index;
+    });
+
+    if (emitted.length !== 3 || isDegenerate(emitted, packed)) {
+      // Judged after rounding to float32 and merging duplicates, because a
+      // triangle with area in the source can collapse to a line by here.
+      degenerate++;
+      continue;
+    }
+    if (!facesOutward(emitted, packed, outward)) {
+      emitted.reverse();
+      flipped++;
+    }
+    indices.push(...emitted);
+  }
+  if (packed.length === 0 || indices.length === 0) return null;
+
+  // Recentre on the bounding box so a part's own origin is its middle, which is
+  // what makes the derived snap anchors symmetric.
+  const bbox = bounds(packed, 0, 3);
+  const centre = bbox.min.map((min, i) => (min + bbox.max[i]) / 2);
+  for (const vertex of packed) {
+    for (let i = 0; i < 3; i++) vertex[i] = Math.fround(vertex[i] - centre[i]);
+  }
+  return { packed, indices, flipped, degenerate, bbox, centre };
 }
 
 /**
@@ -200,7 +212,7 @@ function isDegenerate([i, j, k], packed) {
   );
 }
 
-function bounds(rows, offset, width) {
+export function bounds(rows, offset, width) {
   const min = new Array(width).fill(Number.POSITIVE_INFINITY);
   const max = new Array(width).fill(Number.NEGATIVE_INFINITY);
   for (const row of rows) {

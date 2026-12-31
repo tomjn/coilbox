@@ -34,6 +34,7 @@ export default defineConfig({
       "src/**/*.test.ts",
       "src/**/*.test.tsx",
       "scripts/**/*.test.mjs",
+      "scripts/indoor-library/*.test.ts",
       "docs/.vitepress/**/*.test.ts",
     ],
     server: {

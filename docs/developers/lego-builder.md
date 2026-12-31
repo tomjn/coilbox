@@ -113,6 +113,8 @@ Every part has six faces, named for the unit's directions: top, bottom, front, b
 
 **Broken joins.** A join that names a face its part no longer has is broken, which a part swap can cause. The piece stays where it was, Joined to reads **Broken** in red, its tree mark is red, and the problem is listed above the viewport. Detach it, or drag it onto a face again.
 
+**Corners.** The Indoor library's corner parts, with `mitre` in their names, are cut at one end, and a corner is one part and its mirror image. Place the first part. Click the same part again in the inventory with nothing selected, point at the cut end of the first, press `N` until the two cut ends meet, and click. The second part now runs the wrong way. Type `-1` in its **Scale** field and the corner closes. **Mirror** does not do this, as it moves the part to the other side of the unit.
+
 **Copies.** Duplicate keeps the original's join. Mirroring a part, in place or as a copy, joins the copy to the face where its reflection sits, and so does a twin made in symmetry mode. When no face is there, the copy is free. A twin follows its partner: slide the partner along its face and the twin stays joined, drag the partner free and the twin goes free too. A pasted part lands free, keeping the joins inside what you copied.
 
 **Symmetry round the axis.** The symmetry options next to the button switch a new piece from one mirrored twin to a ring of copies round the vertical axis of the root piece, from 2 to 12 of them. Place a leg and the others follow it at equal angles. Each copy keeps the original's role and is a compound part instance of its own, so a ring of legs is not a walker by itself. A piece on the axis waits until it is moved off it. Change the count and the selected ring gains or loses copies in one undo step. Break in the piece panel lets the ring go and leaves the pieces where they are.
@@ -268,6 +270,8 @@ With **Compound parts** chosen there is a category menu beside the search box. S
 ### Built in compound parts
 
 The Inventory lists a set of compound parts that come with the app, under a "Built in compound parts" heading above your own. There are nine: a wheel, an axle with two wheels, a turret with a barrel and a muzzle flare, a leg, a pair of legs, a build arm, a hull section, a long hull section and a deck plate. Each one has its roles, joins, mount, category and tags set, and carries the presets that drive it: **Wheels turning** for the wheels, **Walk, two legs** for the legs, **Turret sweep** and **Recoil on firing** for the turret, and **Aim while building** and **Nano from the nozzle** for the arm. The turret and the build arm are the same pieces the Weapon and Build arm buttons add.
+
+With the indoor library, the list has 129 pieces of rooms and ships in place of those nine: wall bays, deck edges, hull sides, doors, props, floor plates, roof parts, the outside of ships, and what stands round metal spots and vents. [Change the library of indoor and starship parts](indoor-library.md#the-pieces) says where they come from.
 
 A single leg is the front left one. Its walk needs a right leg too, so it is held back until the unit has one. The pair of legs brings the walk with it.
 
@@ -1240,6 +1244,6 @@ Record any further outcome here, and on [issue #565](https://github.com/tomjn/co
 
 The bundled pack is derived from KaiserJ's original v2 lego parts, released on the [Spring forums](https://springrts.com/phpbb/viewtopic.php?t=22283) with "do whatever the heck you'd like with these". Several packs can be installed for it at once and they share its atlas, so parts from all of them can sit in the same unit. A pack picker appears once there is more than one, in the strip's parts filters and at the top of the Lego parts page. The format, where extension packs go and how to build one are in [the parts pack guide](../reference/lego-parts-pack.md).
 
-Coilbox can ship more than one [parts library](../reference/lego-parts-pack.md#several-libraries), each with an atlas of its own. **New model** then has a **Library** field above the game, and the Lego parts page has a **Library** menu at the top, which remembers your choice. A unit is built from one library and shows only that library's parts and compound parts. Adding or pasting something made from another library is refused, and the message names both.
+Coilbox ships two [parts libraries](../reference/lego-parts-pack.md#several-libraries), each with an atlas of its own: Lego blocks, and Indoor, which has [parts for bases and starships](indoor-library.md). So **New model** has a **Library** field above the game, and the Lego parts page has a **Library** menu at the top, which remembers your choice. A unit is built from one library and shows only that library's parts and compound parts. Adding or pasting something made from another library is refused, and the message names both.
 
 A unit records the pack it was built against. Opening one whose pack is not installed still works: the pieces keep their names, hierarchy and transforms, and any piece whose part is missing draws nothing and is counted in the warnings above the viewport.

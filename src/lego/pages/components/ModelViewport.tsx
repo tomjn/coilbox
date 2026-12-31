@@ -1708,7 +1708,12 @@ export function ModelViewport({
             renderer,
             scene,
             root,
-            [state.hoverOverlay, state.anchors, ...state.selectOverlays],
+            [
+              state.hoverOverlay,
+              state.anchors,
+              ...state.joinMarks,
+              ...state.selectOverlays,
+            ],
             shot,
           );
           restoreMode();

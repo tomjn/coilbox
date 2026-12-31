@@ -1879,6 +1879,12 @@ msgstr "{0, plural, one {La mappa ha un suo Lua che piazza # oggetto. Resta com�
 msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once you place one here the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once you place one here the 3D view does not show them.}}"
 msgstr "{0, plural, one {La mappa ha un suo Lua che piazza # oggetto. Resta com’è e, quando ne piazzi uno qui, la vista 3D non lo mostra.} other {La mappa ha un suo Lua che piazza # oggetti. Restano come sono e, quando ne piazzi uno qui, la vista 3D non li mostra.}}"
 
+#. placeholder {0}: sharp.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {The solid has # corner that is too sharp for wall pieces.} other {The solid has # corners that are too sharp for wall pieces.}}"
+msgstr "{0, plural, one {Il pieno ha # angolo troppo acuto per i pezzi di muro.} other {Il pieno ha # angoli troppo acuti per i pezzi di muro.}}"
+
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
 #, fuzzy
@@ -20675,6 +20681,7 @@ msgstr "I colori confrontano i punti di questa mappa tra loro, non con un’altr
 msgid "Colours compare places on this map with each other, not with another picture. {made} on {exported}."
 msgstr "I colori confrontano i punti di questa mappa tra loro, non con un’altra immagine. {made} il {exported}."
 
+#: src/lego/pages/components/ColourwaySwitch.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy

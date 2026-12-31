@@ -2,7 +2,7 @@
 
 A parts pack is a library of pre-textured geometry the unit builder assembles units from. It is a documented format, not a coilbox internal, so anyone can build and ship one.
 
-Coilbox bundles one pack, derived from KaiserJ's original v2 lego parts, released on the [Spring forums](https://springrts.com/phpbb/viewtopic.php?t=22283) with "do whatever the heck you'd like with these". The "lego style" approach is how Splinter Faction and Evolution RTS build their units, each with its own separate part set: a single fixed UV atlas carries hundreds of small pre-mapped pieces, and units are assembled from those pieces rather than modelled and unwrapped from scratch.
+Coilbox bundles two libraries. The second is its own [indoor and starship parts](../developers/indoor-library.md). The first is one pack, derived from KaiserJ's original v2 lego parts, released on the [Spring forums](https://springrts.com/phpbb/viewtopic.php?t=22283) with "do whatever the heck you'd like with these". The "lego style" approach is how Splinter Faction and Evolution RTS build their units, each with its own separate part set: a single fixed UV atlas carries hundreds of small pre-mapped pieces, and units are assembled from those pieces rather than modelled and unwrapped from scratch.
 
 ## Layout
 
@@ -32,7 +32,7 @@ A pack in `legoparts/packs/` is a library of its own when it has neither `extend
 
 Only coilbox itself can ship another library for now. A pack in the player's folder with neither field is skipped, and the Lego parts screen says why. It can extend or redraw any library, not only the first. A pack in `.coilbox/legoparts/` replaces the first library and leaves the others as they are.
 
-A unit is built from one library, chosen when the unit is created. The unit records it in `packId`. It can change while the unit has no part and no shape, with **Library** in the unit's card, or by pasting a piece of the other library. From then on it cannot. A part, a shape or a compound part from another library cannot be added to it or pasted into it, because the unit's s3o names one texture. A piece with a mesh of its own can go into any unit. The generator, the built in compound parts, **Reroll** and the **Weapon** and **Build arm** buttons use the first library only.
+A unit is built from one library, chosen when the unit is created. The unit records it in `packId`. It can change while the unit has no part and no shape, with **Library** in the unit's card, or by pasting a piece of the other library. From then on it cannot. A part, a shape or a compound part from another library cannot be added to it or pasted into it, because the unit's s3o names one texture. A piece with a mesh of its own can go into any unit. The generator, **Reroll** and the **Weapon** and **Build arm** buttons use the first library only. The built in compound parts of the first library are parts of units, and those of the indoor library are pieces of rooms and ships.
 
 These have to be unique over all libraries:
 
@@ -85,7 +85,7 @@ A pack that extends nothing, extends a pack that is not installed, or names a te
 
 A pack that brings its own atlas *instead of* parts is a different thing. See atlas packs below.
 
-**Part ids have to be unique across a library's packs.** The first pack to claim one keeps it: the base pack loads first, then the extension packs that ship with coilbox, then the player's, each by folder name. A later pack's part whose id is already taken is skipped and reported. Nothing silently changes what an id draws, which is what would otherwise break every saved unit that used it. Content-hash ids, as `scripts/legopack/` generates, give this for free.
+**Part ids have to be unique across a library's packs.** The first pack to claim one keeps it: the base pack loads first, then the extension packs that ship with coilbox, then the player's, each by folder name. A later pack's part whose id is already taken is skipped and reported. Nothing silently changes what an id draws, which is what would otherwise break every saved unit that used it. Content-hash ids, as `scripts/legopack/` generates, give this for free. An id can also be words, such as `wall-rim-64` in the indoor library. Then a part keeps its id when its mesh gets better, and you have to keep its box and its connectors as they were.
 
 Parts from every pack of a library sit in one grid, filtered by pack alongside the existing search and category. A unit is free to mix them.
 
@@ -241,6 +241,12 @@ The bundled pack states 0.25. Counting its 373 parts from `pack.json` to within 
 - Parts are centred on their bounding box, so a face connector sits half a side from the middle. That half side is on a 0.25 step for 207 parts and on a 0.125 step for 295. A part 0.75 wide has its side faces half a step off the grid.
 
 Choose a `unit` for your own pack by the same count: the step that most of its parts' sides fall on.
+
+### Size of a new shape
+
+`shapeSize` in the manifest is how big a new [generated shape](#swatches) is, in the same units as `bbox`. A new cylinder fills a cube with that side. It is a positive number and optional. A pack that states none, or states something else, gets 1.
+
+Set it when the pack's parts are far from 1 to 6 units long, as the bundled pack's are. The Indoor library is built in elmos, with walls 16 to 128 long, and states 16. Only the base pack's value counts.
 
 ### Sizes in the bundled pack
 

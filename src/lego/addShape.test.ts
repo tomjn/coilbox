@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addShape } from "./addShape";
+import { addShape, packShapes } from "./addShape";
 import { type LegoProject, newProject } from "./model";
 import type { LegoPartInfo, LoadedPack } from "./pack";
 import { roundNumbers } from "./roundShape";
@@ -196,5 +196,29 @@ describe("addShape", () => {
     expect(added("cylinder", withWheel, SWATCHES, "root")?.rotation).toEqual([
       0, 0, 0,
     ]);
+  });
+});
+
+describe("packShapes", () => {
+  const sized = (shapeSize?: number) =>
+    packShapes({
+      manifest: { shapeSize } as LoadedPack["manifest"],
+    });
+
+  it("gives every length of a shape the size that the library states", () => {
+    const shapes = new Map(sized(16).map((shape) => [shape.id, shape]));
+    expect(shapes.get("tube")).toMatchObject({
+      label: "Tube",
+      size: [16, 16, 16],
+      options: { axis: 1, inner: 4 },
+    });
+    expect(shapes.get("dome")?.size).toEqual([16, 8, 16]);
+    const sides = kindOf("cylinder").options?.sides;
+    expect(shapes.get("cylinder")?.options?.sides).toBe(sides);
+  });
+
+  it("leaves the shapes as they are without a usable size", () => {
+    for (const none of [undefined, 0, -1, Number.NaN])
+      expect(sized(none)).toBe(SHAPE_KINDS);
   });
 });

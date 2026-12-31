@@ -71,8 +71,20 @@ export function libraryRefusal(
 ): string | null {
   const theirs =
     foreignLibrary(pack, incoming)?.name ?? absentLibrary(pack, incoming);
-  if (!theirs) return null;
-  const ours = libraryName(pack);
+  return theirs ? oneLibrary(theirs, libraryName(pack)) : null;
+}
+
+/**
+ * Why the weapon and build arm buttons add nothing to a unit built from `pack`,
+ * or null when they can. They use the first library's parts only.
+ */
+export function builtInRefusal(pack: LoadedPack): string | null {
+  const { later, others } = pack.library;
+  const first = others?.[0];
+  return later && first ? oneLibrary(first.name, libraryName(pack)) : null;
+}
+
+function oneLibrary(theirs: string, ours: string): string {
   return t`It is made of parts from ${theirs}, and this unit is built from ${ours}. A unit takes parts from one library.`;
 }
 

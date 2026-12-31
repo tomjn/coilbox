@@ -1879,6 +1879,12 @@ msgstr "{0, plural, one {Kartan har egen Lua som placerar # kartobjekt. Det för
 msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once you place one here the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once you place one here the 3D view does not show them.}}"
 msgstr "{0, plural, one {Kartan har egen Lua som placerar # kartobjekt. Det förblir som det är, och när du placerar ett här visar 3D-vyn det inte.} other {Kartan har egen Lua som placerar # kartobjekt. De förblir som de är, och när du placerar ett här visar 3D-vyn dem inte.}}"
 
+#. placeholder {0}: sharp.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {The solid has # corner that is too sharp for wall pieces.} other {The solid has # corners that are too sharp for wall pieces.}}"
+msgstr "{0, plural, one {Det massiva har # hörn som är för spetsigt för väggdelar.} other {Det massiva har # hörn som är för spetsiga för väggdelar.}}"
+
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
 #, fuzzy
@@ -20675,6 +20681,7 @@ msgstr "Färgerna jämför platser på den här kartan med varandra, inte med en
 msgid "Colours compare places on this map with each other, not with another picture. {made} on {exported}."
 msgstr "Färgerna jämför platser på den här kartan med varandra, inte med en annan bild. {made} den {exported}."
 
+#: src/lego/pages/components/ColourwaySwitch.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy

@@ -24,9 +24,10 @@
 
 import { useMemo, useState } from "react";
 
+import { packShapes } from "./addShape";
 import type { LegoPartInfo, LoadedPack } from "./pack";
 import { packShapeGroups, sortByShape } from "./partOrder";
-import { SHAPE_KINDS, type ShapeKind } from "./shapes";
+import type { ShapeKind } from "./shapes";
 
 /**
  * The category button for generated shapes (#3337). Not a colour, so it cannot
@@ -121,10 +122,12 @@ export function usePartFilter(pack: LoadedPack | null): PartFilter {
   );
   // A pack that lists no swatches cannot give a shape its surface, so it
   // offers no shapes.
-  const hasSwatches = (pack?.manifest.swatches?.length ?? 0) > 0;
   const shapes = useMemo(
-    () => (hasSwatches ? filterShapes(SHAPE_KINDS, query, category) : []),
-    [hasSwatches, query, category],
+    () =>
+      pack?.manifest.swatches?.length
+        ? filterShapes(packShapes(pack), query, category)
+        : [],
+    [pack, query, category],
   );
   return {
     query,
