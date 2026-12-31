@@ -611,6 +611,8 @@ export interface Rooms {
   /** What is under every drop: `space`, `haze`, `decks` or `land`. Absent for the one that goes with
    *  the style. One that this version does not know counts as absent. */
   below?: string;
+  /** Whether the game's weather comes into the rooms too. Absent for no. */
+  weather?: boolean;
   /** Any field this version does not know. */
   [unknown: string]: unknown;
 }
@@ -1315,6 +1317,7 @@ function rooms(v: unknown, path: string): Rooms {
     shapes: each(raw.shapes, `${path}.shapes`, roomShape),
     ...texts(raw, path, "style", "below"),
     ...numbers(raw, path, "seed"),
+    ...(raw.weather !== undefined && { weather: raw.weather === true }),
   };
 }
 

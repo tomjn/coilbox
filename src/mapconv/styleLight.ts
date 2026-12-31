@@ -79,6 +79,15 @@ function hasOwn(
   });
 }
 
+/** Fog that lies over no room. It has to start below the 1 where a game sees no further: up to 0.2.26,
+ *  Splinter Faction has rain by how far below that it is once a player turns the weather off. The
+ *  engine divides by the difference of the two. */
+const ROOM_FOG = { fogStart: 0.995, fogEnd: 1 };
+
+/** The fog that a map with rooms gets, or nothing where the author chose one. */
+export const roomFog = (page: PageInfo) =>
+  hasOwn(["fogStart", "fogEnd"], page) ? {} : ROOM_FOG;
+
 /** Whether the light, the sky or the Look of the map is one that its author chose. A style may not
  *  replace those. What the author has changed of the light of a style stays without this. */
 export function choseLight({ tileLook }: MapDoc, page: PageInfo): boolean {

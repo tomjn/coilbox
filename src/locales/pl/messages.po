@@ -70180,6 +70180,11 @@ msgctxt "the ground"
 msgid "Weather"
 msgstr "Eroduj"
 
+#: src/mapconv/pages/components/RoomWeatherSwitch.tsx
+#, fuzzy
+msgid "Weather in the rooms"
+msgstr "Pogoda w pomieszczeniach"
+
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Weather preview"
