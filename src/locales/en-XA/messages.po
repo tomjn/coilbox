@@ -47474,6 +47474,14 @@ msgstr ""
 msgid "Team {team} is cut off from the other starts for {named}."
 msgstr ""
 
+#: src/mapconv/roomProblems.ts
+msgid "Team {team} starts in a room that large aircraft cannot leave. They need open doors of 192 or wider, and halls of that width."
+msgstr ""
+
+#: src/mapconv/roomProblems.ts
+msgid "Team {team} starts in a room that no aircraft can leave. No door on the way out is open."
+msgstr ""
+
 #: src/mapconv/problems.ts
 msgid "Team {team} starts outside the map."
 msgstr ""
@@ -56367,6 +56375,10 @@ msgstr ""
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 msgctxt "a tool"
 msgid "Walls"
+msgstr ""
+
+#: src/mapconv/roomProblems.ts
+msgid "Walls cut the map in two for aircraft. None can fly from team {team} to team {other}."
 msgstr ""
 
 #: src/runlite/galaxyAdapter.ts
