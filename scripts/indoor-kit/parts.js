@@ -71,6 +71,7 @@ class Raw {
 
 // Extrudes a profile along +x. prof: [[o, y, t, smooth?]...] where o is the offset to the room side (+z),
 // t is the place across the panel in elmos. ka and kb shear the two ends for mitres (x shift per unit o).
+// rise is how much higher the strip gets for each elmo along it, for the side of a ramp.
 export function strip(a) {
   const R = new Raw(),
     p = panelOf(a.panel),
@@ -78,13 +79,15 @@ export function strip(a) {
     len = a.len,
     ka = a.ka || 0,
     kb = a.kb || 0,
-    u0 = a.u0 || 0;
+    u0 = a.u0 || 0,
+    rise = a.rise || 0;
   const segN = [];
   for (let k = 0; k < prof.length - 1; k++) {
     const d0 = prof[k + 1][0] - prof[k][0],
       dy = prof[k + 1][1] - prof[k][1],
       l = Math.hypot(d0, dy) || 1;
-    segN.push([0, -d0 / l, dy / l]);
+    const tilt = Math.hypot(1, (rise * d0) / l);
+    segN.push([(rise * d0) / l / tilt, -d0 / l / tilt, dy / l / tilt]);
   }
   const vn = (k, seg) => {
     if (!prof[k][3] || k === 0 || k === prof.length - 1) return segN[seg];
@@ -104,10 +107,10 @@ export function strip(a) {
         xx <= 1e-6 ? ka * o : xx >= len - 1e-6 ? len + kb * o : xx;
       R.face(
         [
-          [X(x, P[0]), P[1], P[0]],
-          [X(xb, P[0]), P[1], P[0]],
-          [X(xb, Q[0]), Q[1], Q[0]],
-          [X(x, Q[0]), Q[1], Q[0]],
+          [X(x, P[0]), P[1] + rise * x, P[0]],
+          [X(xb, P[0]), P[1] + rise * xb, P[0]],
+          [X(xb, Q[0]), Q[1] + rise * xb, Q[0]],
+          [X(x, Q[0]), Q[1] + rise * x, Q[0]],
         ],
         [
           UV(p, ph, P[2]),

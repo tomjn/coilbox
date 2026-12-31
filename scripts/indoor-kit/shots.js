@@ -1,6 +1,7 @@
 // One function per picture. render.html?shot=<name> runs one. final.mjs lists the names and sizes.
 import * as THREE from "three";
 import { LAYOUTS } from "./layouts.js";
+import { LEVEL_SHOTS } from "./level-shots.js";
 import { label, stage } from "./page.js";
 import { Batch } from "./parts.js";
 import { PIECES, PROFS } from "./pieces.js";
@@ -95,6 +96,7 @@ const num = (k, d) => Number(Q.get(k) || d);
 
 const SHOTS = {
   ...RESOURCE_SHOTS,
+  ...LEVEL_SHOTS,
   async flagship() {
     const w = await view({
       layout: "flagship",

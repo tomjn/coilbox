@@ -7,6 +7,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { rng } from "./field.mjs";
 import { buildGround, DEPTH, detailNormal } from "./ground.js";
+import { LOOKS, levelPieces, placeRamps, roofPieces } from "./level-pieces.js";
 import { lightsOf } from "./lights.js";
 import { Batch, buildPiece, setLibrary, setPanels } from "./parts.js";
 import { MASS_H, PIECES, PROFS } from "./pieces.js";
@@ -78,7 +79,11 @@ export async function loadSheet(style) {
     };
   return sheetCache[style];
 }
-export const piece = (name) => buildPiece(name, PIECES, PROFS);
+// &ledge= picks one of the ways to show the edge of a floor.
+const LOOK =
+  LOOKS[new URLSearchParams(location.search).get("ledge")] || LOOKS.design;
+const ALL = { ...PIECES, ...levelPieces(LOOK), ...roofPieces() };
+export const piece = (name) => buildPiece(name, ALL, PROFS);
 
 // Feature material. tex2 is read as the engine reads it: red glow, green metal. Blue is roughness, for games with a PBR shader.
 export function featureMaterial(sheet, o = {}) {
@@ -388,6 +393,13 @@ const PICK = {
   },
 };
 PICK.dim = PICK.military;
+for (const pick of new Set(Object.values(PICK)))
+  Object.assign(pick, {
+    ledge: ["light", "plain"],
+    ledgeD: ["d-light", "d-plain"],
+    roof: ["plain"],
+    roofD: ["d-plain"],
+  });
 
 export async function buildWorld(layout, styleName, o = {}) {
   await loadKit();
@@ -399,7 +411,7 @@ export async function buildWorld(layout, styleName, o = {}) {
     placed = [];
   const sets = layout.pick?.[styleName] || PICK[styleName];
   const emit = (name, x, z, rot, info = {}) => {
-    placed.push([name, x, z, rot]);
+    placed.push([name, x, z, rot, info.y]);
     batch.add(piece(name), name, [x, info.y || 0, z], rot);
   };
   placeChains(chains, emit, (cat, kind, serial, x, z, info) => {
@@ -408,8 +420,10 @@ export async function buildWorld(layout, styleName, o = {}) {
     const list = kind === "d" ? sets[`${cat}D`] || [`d-plain`] : sets[cat];
     return `${cat}-${list[serial % list.length]}`;
   });
-  const place = (name, cx, cz, rot = 0, y = 0, tilt) => {
-    placed.push([name, cx * CELL, cz * CELL, rot]);
+  placeRamps(grid.ramps, CELL, emit);
+  const place = (name, cx, cz, rot = 0, up = 0, tilt) => {
+    const y = up + grid.heightAt(cx * CELL, cz * CELL);
+    placed.push([name, cx * CELL, cz * CELL, rot, y]);
     batch.add(piece(name), name, [cx * CELL, y, cz * CELL], rot, tilt);
   };
   if (layout.props) layout.props(place, styleName);
@@ -419,6 +433,7 @@ export async function buildWorld(layout, styleName, o = {}) {
     style,
     lightsOf(placed),
     glowOf(style, o.ground),
+    LOOK,
   );
   // dress the mass tops: raised plates and plant, kept clear of the rims
   if (layout.topDress !== false) {
@@ -484,7 +499,13 @@ export async function buildWorld(layout, styleName, o = {}) {
       batch.add(
         piece(nm),
         nm,
-        [x, MASS_H + (nm.startsWith("hull-plate") ? 0 : 0.2), z],
+        [
+          x,
+          grid.heightAt(x, z) +
+            MASS_H +
+            (nm.startsWith("hull-plate") ? 0 : 0.2),
+          z,
+        ],
         ((r() * 8) | 0) * 45,
       );
     }
@@ -638,7 +659,8 @@ export function render(renderer, scene, camera, o = {}) {
 }
 
 // Plain blocks in place of units, to show the scale.
-export function addUnits(scene, list) {
+// heightAt gives the ground under them. A unit on a ramp leans with it.
+export function addUnits(scene, list, heightAt = () => 0) {
   for (const u of list) {
     const [w, h, d] = UNIT_SIZES[u.name];
     const m = new THREE.Mesh(
@@ -650,8 +672,23 @@ export function addUnits(scene, list) {
         metalness: 0.05,
       }),
     );
-    m.position.set(u.x * CELL, (u.y || 0) + h / 2, u.z * CELL);
-    m.rotation.y = ((u.rot || 0) * Math.PI) / 180;
+    const x = u.x * CELL,
+      z = u.z * CELL,
+      up = new THREE.Vector3(
+        (heightAt(x - 8, z) - heightAt(x + 8, z)) / 16,
+        1,
+        (heightAt(x, z - 8) - heightAt(x, z + 8)) / 16,
+      ).normalize(),
+      turn = new THREE.Quaternion().setFromAxisAngle(
+        new THREE.Vector3(0, 1, 0),
+        ((u.rot || 0) * Math.PI) / 180,
+      );
+    m.quaternion
+      .setFromUnitVectors(new THREE.Vector3(0, 1, 0), up)
+      .multiply(turn);
+    m.position
+      .set(x, (u.y || 0) + heightAt(x, z), z)
+      .addScaledVector(up, h / 2);
     m.castShadow = true;
     m.receiveShadow = true;
     scene.add(m);

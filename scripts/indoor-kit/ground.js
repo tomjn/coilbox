@@ -16,7 +16,7 @@ import {
 } from "./field.mjs";
 import { lightField } from "./lights.js";
 import { MASS_H } from "./pieces.js";
-import { CELL, ST } from "./world.js";
+import { CELL, rampOutline, ST } from "./world.js";
 
 export const DEPTH = 380;
 
@@ -57,8 +57,44 @@ const puddle = (x, z) => {
   return sum ? 9 * Math.log(sum) : -99;
 };
 
+// Chevrons that point up a ramp, in the paint of the style.
+function rampPaint(x, ramps, style) {
+  for (const r of ramps) {
+    x.save();
+    x.translate(r.low[0] * CELL, r.low[1] * CELL);
+    x.rotate(Math.atan2(r.dir[1], r.dir[0]));
+    x.fillStyle = `rgb(${style.paint.yellow.join(",")})`;
+    const half = Math.min(r.width * 0.26, 64),
+      back = half * 0.6,
+      thick = 13;
+    for (const at of [0.28, 0.5, 0.72]) {
+      const tip = r.length * at + half * 0.3;
+      x.beginPath();
+      for (const [u, v] of [
+        [tip, 0],
+        [tip - back, half],
+        [tip - back - thick, half],
+        [tip - thick, 0],
+        [tip - back - thick, -half],
+        [tip - back, -half],
+      ])
+        x.lineTo(u, v);
+      x.fill();
+    }
+    x.restore();
+  }
+}
+
 // lights come from lightsOf in lights.js. glow is how much the material multiplies the emission picture.
-export function buildGround(grid, layout, style, lights = [], glow = 1) {
+// look says how the ground helps to show the edge of a floor, see level-pieces.js.
+export function buildGround(
+  grid,
+  layout,
+  style,
+  lights = [],
+  glow = 1,
+  look = {},
+) {
   const W = grid.W * CELL,
     H = grid.H * CELL,
     N = W * H;
@@ -131,6 +167,71 @@ export function buildGround(grid, layout, style, lights = [], glow = 1) {
       }
     }
 
+  // How high the ground is, and how far each place on a floor is from the nearest edge of a level.
+  // drop is how deep that edge is, above 0 on its high side.
+  const Hp = new Float32Array(N),
+    edge = new Float32Array(N).fill(1e6),
+    drop = new Float32Array(N);
+  if (layout.levels) {
+    for (let j = 0; j < H; j++)
+      for (let i = 0; i < W; i++)
+        Hp[j * W + i] = grid.heightAt(i + 0.5, j + 0.5);
+    const compare = (k, n) => {
+      const d = Hp[k] - Hp[n];
+      if (S[k] !== ST.floor || S[n] !== ST.floor || Math.abs(d) < 3) return;
+      edge[k] = edge[n] = 0.5;
+      drop[k] = d;
+      drop[n] = -d;
+    };
+    const pass = (k, n, c) => {
+      if (S[k] === ST.floor && edge[n] + c < edge[k]) {
+        edge[k] = edge[n] + c;
+        drop[k] = drop[n];
+      }
+    };
+    const near = [
+      [1, 1],
+      [W, 1],
+      [W + 1, Math.SQRT2],
+      [W - 1, Math.SQRT2],
+    ];
+    for (let k = W; k < N; k++) {
+      compare(k, k - 1);
+      compare(k, k - W);
+    }
+    for (let k = W + 1; k < N; k++)
+      for (const [n, c] of near) pass(k, k - n, c);
+    for (let k = N - W - 2; k >= 0; k--)
+      for (const [n, c] of near) pass(k, k + n, c);
+  }
+  // The height of a ramp at a place on it or on its side, for one that stands on the lower floor.
+  const onRamp = (x, z) => {
+    for (const r of grid.ramps) {
+      const l = Math.hypot(...r.dir),
+        dx = x - r.low[0] * CELL,
+        dz = z - r.low[1] * CELL,
+        up = (dx * r.dir[0] + dz * r.dir[1]) / l,
+        across = (dz * r.dir[0] - dx * r.dir[1]) / l;
+      if (
+        !r.cut &&
+        Math.abs(across) < r.width / 2 + 0.5 &&
+        up > -0.5 &&
+        up < r.length + 0.5
+      )
+        return r.from + ((r.to - r.from) * clamp(up, 0, r.length)) / r.length;
+    }
+    return null;
+  };
+  // how far up a ramp a place is, or below 0
+  const upRamp = (x, z) => {
+    const r = grid.ramps[grid.rampOf[grid.triAt(x, z)]];
+    if (!r) return -1;
+    return (
+      ((x - r.low[0] * CELL) * r.dir[0] + (z - r.low[1] * CELL) * r.dir[1]) /
+      Math.hypot(...r.dir)
+    );
+  };
+
   const mk = () => {
     const c = document.createElement("canvas");
     c.width = W;
@@ -155,19 +256,36 @@ export function buildGround(grid, layout, style, lights = [], glow = 1) {
     pal[k] = { c: hexc(G[k][0]), m: G[k][1], r: G[k][2] };
   const deep = hexc(G.deep),
     rock = hexc(G.rock || "#6d5f4e");
-  const zone = draw(layout.zones, "#000");
-  const paint = draw((x) => layout.paint?.(x, style));
+  const zone = draw((x) => {
+    layout.zones?.(x);
+    // a ramp is of the dark plate
+    x.globalCompositeOperation = "source-over";
+    x.globalAlpha = 1;
+    x.fillStyle = "#ff0000";
+    for (const r of grid.ramps) {
+      x.beginPath();
+      for (const [a, b] of rampOutline(r)) x.lineTo(a * CELL, b * CELL);
+      x.fill();
+    }
+  }, "#000");
+  const paint = draw((x) => {
+    layout.paint?.(x, style);
+    rampPaint(x, grid.ramps, style);
+  });
   const pools = draw((x) => {
     x.globalCompositeOperation = "lighter";
     if (layout.pools) layout.pools(x, style);
   }, "#000");
 
+  const at = (x, z) => clamp(z | 0, 0, H - 1) * W + clamp(x | 0, 0, W - 1);
   const lit = lightField(
       lights,
       W,
       H,
-      (x, z) =>
-        S[clamp(z | 0, 0, H - 1) * W + clamp(x | 0, 0, W - 1)] === ST.mass,
+      (x, z, top) => {
+        const k = at(x, z);
+        return S[k] === ST.mass || Hp[k] > top;
+      },
       Object.fromEntries(
         Object.entries(SC.lamps).map(([k, c]) => [
           k,
@@ -175,6 +293,7 @@ export function buildGround(grid, layout, style, lights = [], glow = 1) {
         ]),
       ),
       SC.lampFade,
+      (x, z, top) => Hp[at(x, z)] > top,
     ),
     L = [0, 0, 0];
 
@@ -284,6 +403,31 @@ export function buildGround(grid, layout, style, lights = [], glow = 1) {
           } else if (d > 24 && d < 26.5) h -= 0.35;
           if (lb === ST.mass) f *= 0.66 + 0.34 * sstep(2, 54, d);
         }
+        const up = upRamp(x, z);
+        if (edge[k] < 80) {
+          const e = edge[k],
+            deep = clamp(Math.abs(drop[k]) / 32);
+          if (drop[k] > 0 && look.plate && up < 0) {
+            // a plate of trim behind the lip
+            const T = pal.trim,
+              on = sstep(18, 20, e) * sstep(31, 29, e);
+            r = mix(r, T.c[0], on);
+            g = mix(g, T.c[1], on);
+            b = mix(b, T.c[2], on);
+            mt = mix(mt, T.m, on);
+            rg = mix(rg, T.r, on);
+            f = mix(f, 1, on);
+            h += (0.8 + zr * 0.7) * on;
+          }
+          if (drop[k] < 0 && look.shade)
+            f *= 1 - deep * look.shade * (1 - sstep(4, look.wide || 46, e));
+        }
+        if (up >= 0) {
+          // ribs across the way up, for grip
+          const rib = up % 16;
+          h += 1.1 * clamp(Math.min(rib - 5, 11 - rib) / 1.5);
+        }
+        if (look.tone) f *= 1 + clamp(Hp[k] / 32, -1, 1) * look.tone;
         lampK = 1;
         if (G.wet) {
           const water = puddle(x, z);
@@ -459,7 +603,20 @@ export function buildGround(grid, layout, style, lights = [], glow = 1) {
         lb = Lb[k];
       let y = 0,
         ok = 1;
-      if (s === ST.mass) y = MASS_H * sstep(5, 13, d);
+      if (layout.levels && s !== ST.void) {
+        // The lowest of the floors that touch the point, so that the ground is low up to an edge and rises behind it.
+        // The sides of a ramp slope outside it, so that units have all of its width.
+        const ramp = s === ST.floor ? onRamp(i * STEP, j * STEP) : null;
+        y = ramp ?? grid.heightAt(px + 0.5, pz + 0.5);
+        for (let n = 0; n < 16 && ramp === null; n++) {
+          const a = (n * Math.PI) / 8 + 0.01,
+            qx = clamp(i * STEP + Math.cos(a), 0.5, W - 0.5),
+            qz = clamp(j * STEP + Math.sin(a), 0.5, H - 0.5);
+          if (grid.stateAt(qx, qz) === s && onRamp(qx, qz) === null)
+            y = Math.min(y, grid.heightAt(qx, qz));
+        }
+      }
+      if (s === ST.mass) y += MASS_H * sstep(5, 13, d);
       else if (s === ST.rock)
         y =
           (fbm(px * 0.006, pz * 0.006, 29, 3) - 0.45) *
