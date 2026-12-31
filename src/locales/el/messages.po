@@ -58456,6 +58456,16 @@ msgstr "Η ομάδα {team} είναι αποκομμένη από τις άλ�
 msgid "Team {team} is cut off from the other starts for {named}."
 msgstr "Η ομάδα {team} είναι αποκομμένη από τις άλλες αφετηρίες για: {named}."
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "Team {team} starts in a room that large aircraft cannot leave. They need open doors of 192 or wider, and halls of that width."
+msgstr "Η ομάδα {team} ξεκινά σε δωμάτιο από το οποίο δεν μπορούν να βγουν τα μεγάλα αεροσκάφη. Χρειάζονται ανοιχτές πόρτες πλάτους 192 ή περισσότερο και διαδρόμους με το ίδιο πλάτος."
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "Team {team} starts in a room that no aircraft can leave. No door on the way out is open."
+msgstr "Η ομάδα {team} ξεκινά σε δωμάτιο από το οποίο δεν μπορεί να βγει κανένα αεροσκάφος. Καμία πόρτα στη διαδρομή προς τα έξω δεν είναι ανοιχτή."
+
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "Team {team} starts outside the map."
@@ -69448,6 +69458,11 @@ msgstr "Με τοίχους"
 msgctxt "a tool"
 msgid "Walls"
 msgstr "Τοίχοι"
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "Walls cut the map in two for aircraft. None can fly from team {team} to team {other}."
+msgstr "Οι τοίχοι κόβουν τον χάρτη στα δύο για τα αεροσκάφη. Κανένα δεν μπορεί να πετάξει από την ομάδα {team} στην ομάδα {other}."
 
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx

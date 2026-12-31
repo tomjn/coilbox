@@ -545,6 +545,9 @@ The list of problems warns about these, and stops nothing:
 - Floors lower than 56 elmos above the water beside a drop. The bottom of the drop would be in the water.
 - A deck edge where the ground is higher than the floor, so that nothing drops there.
 - A room that is partly outside the map.
+- A start position in a room that no aircraft can leave, because no door on the way out is open. A shut door and a barrier count as walls, although a mission can open them.
+- A start position in a room that large aircraft cannot leave. In Splinter Faction those are the three with wings of more than 88 elmos. They need open doors of 192 and halls of at least that width.
+- Two start positions that no aircraft can fly between, because walls or solid ground go across the whole map.
 - A door that has no frame, because its width is none of the three. It is an open way.
 - A metal spot or a vent in a room that has less than 128 elmos of floor to each side, is in a hall or a doorway, has a feature or another spot in its way, or has an open side that no builder can get to.
 - A map with rooms that gets no metal at all. Metal Factions leaves out its rules for the ground on such a map.
