@@ -7,7 +7,9 @@ use super::edges::{Edges, REACH};
 use super::heights::{HEIGHT_FILE, RIDGE};
 use super::light::LightColour;
 use super::picture::Picture;
-use super::textures::{gloss, glow, relief, relief_from, write_glow, GLOW_FILE, GLOW_RECORD};
+use super::textures::{
+    gloss, glow, relief, relief_from, shown, write_glow, GLOW_FILE, GLOW_RECORD,
+};
 use super::*;
 use crate::ground_pass::{Keys, Layer, GROUND_FILE};
 use crate::ground_picture::Ground;
@@ -914,6 +916,39 @@ fn glows<const N: usize>(rooms: &Rooms, places: [(u32, u32); N]) -> [u32; N] {
         let [red, green, blue, _] = made.get_pixel(x / 4, z / 4).0;
         u32::from(red) + u32::from(green) + u32::from(blue)
     })
+}
+
+#[test]
+fn what_the_3d_view_is_shown_is_what_compile_draws() {
+    let mut rooms = boxed();
+    lay(&mut rooms, DROP, |x, z| x > 10.0 && z < 4.0);
+    rooms.clear = true;
+    rooms.lights = vec![lamp((350.0, 260.0), 200.0)];
+    let size = (SIDE, SIDE);
+    let made = shown(&rooms, size, &Cancel::default()).unwrap();
+    assert_eq!(made.colour.dimensions(), (256, 256));
+    assert_eq!(made.light, glow(&rooms, size));
+    assert_eq!(made.surface, gloss(&rooms, size));
+    let whole = drawn(&rooms);
+    let near = |x: u32, z: u32| {
+        let own = made.colour.get_pixel(x / 4, z / 4).0;
+        let theirs = whole.get_pixel(x, z).0;
+        assert_eq!(own[3], 255);
+        (0..3).all(|n| own[n].abs_diff(theirs[n]) < 4)
+    };
+    assert!(near(350, 260) && near(150, 260));
+    // Land and a drop that one sees through are clear.
+    assert_eq!(made.colour.get_pixel(20, 220)[3], 0);
+    assert_eq!(made.colour.get_pixel(210, 20)[3], 0);
+
+    rooms.lights.clear();
+    assert!(shown(&rooms, size, &Cancel::default())
+        .unwrap()
+        .light
+        .is_none());
+    let stopped = Cancel::default();
+    stopped.0.store(true, std::sync::atomic::Ordering::SeqCst);
+    assert!(shown(&rooms, size, &stopped).is_err());
 }
 
 #[test]

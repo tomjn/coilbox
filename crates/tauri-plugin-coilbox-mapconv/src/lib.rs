@@ -2129,6 +2129,67 @@ async fn mc_ground_weights(
     }
 }
 
+/// The run id of [`mc_room_ground`]. Only the last request is drawn to its end.
+const ROOM_GROUND: &str = "room-ground";
+
+/// `mc_room_ground` draws the ground of `rooms` as a compile would, for the 3D view of a map of
+/// `width` by `height` elmos, and writes nothing. A new request stops the one before it. Returns
+/// `{ ground }`, which is null without rooms and `{ colour, light, surface, relief }` as `data:` URLs
+/// otherwise. `light` is null where nothing gives any.
+#[tauri::command]
+async fn mc_room_ground(
+    flags: State<'_, CancelFlags>,
+    rooms: Option<room_ground::Rooms>,
+    width: u32,
+    height: u32,
+) -> Result<CliResult, ()> {
+    let cancel = Cancel::default();
+    let own = cancel.0.clone();
+    let last = flags
+        .lock()
+        .unwrap()
+        .insert(ROOM_GROUND.into(), own.clone());
+    if let Some(last) = last {
+        last.store(true, Ordering::SeqCst);
+    }
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        let Some(rooms) = rooms.filter(|rooms| !rooms.is_empty()) else {
+            return Ok(json!({ "ground": null }));
+        };
+        let size = (width, height);
+        rooms.check(size)?;
+        let shown = room_ground::textures::shown(&rooms, size, &cancel)?;
+        let pictures = [
+            Some(shown.colour),
+            shown.light,
+            Some(shown.surface),
+            Some(shown.relief),
+        ];
+        let mut urls = Vec::new();
+        for picture in pictures {
+            cancel.check()?;
+            urls.push(picture.map(preview_url).transpose()?);
+        }
+        let [colour, light, surface, relief] = [0, 1, 2, 3].map(|n| urls[n].take());
+        Ok::<_, String>(json!({
+            "ground": { "colour": colour, "light": light, "surface": surface, "relief": relief },
+        }))
+    })
+    .await;
+    let mut flags = flags.lock().unwrap();
+    if flags
+        .get(ROOM_GROUND)
+        .is_some_and(|now| Arc::ptr_eq(now, &own))
+    {
+        flags.remove(ROOM_GROUND);
+    }
+    Ok(match result {
+        Ok(Ok(v)) => CliResult::ok(v),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("room ground task failed: {e}")),
+    })
+}
+
 /// `mc_package_map` writes `<outDir>/<outSuffix>.sdz`, or `.sd7` when `format`
 /// asks for it, from a finished compile and the `mapinfo.lua` beside it. Returns
 /// `{ path, files }`.
@@ -4122,6 +4183,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_write_splats,
             mc_ground_textures,
             mc_ground_weights,
+            mc_room_ground,
             mc_package_map,
             mc_package_list,
             mc_inspect_project,
