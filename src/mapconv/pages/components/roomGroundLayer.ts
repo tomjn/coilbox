@@ -103,11 +103,19 @@ varying vec2 vRoomUv;`;
 /** A clear pixel is black, so what is mixed with some is divided by what is left. */
 const COLOUR = /* glsl */ `
 vec4 roomTexel = texture2D( roomColour, vRoomUv );
+float roomAround = texture2D( roomColour, vRoomUv, 4.0 ).a;
 vec4 roomLean = texture2D( roomRelief, vRoomUv );
+vec4 gloss = texture2D( roomSurface, vRoomUv );
 bool isPictured = vHasPicture > 0.5;
+bool isDrop = vHasPicture > 1.5;
+bool isSpace = vHasPicture > 2.5;
+// At its edge a pixel of a drop has some of the deck in it, which is high above.
+float ownShare = isDrop ? 1.0 - gloss.b : 1.0;
 if ( isPictured ) {
   if ( roomTexel.a < 0.5 ) discard;
-  diffuseColor.rgb = roomTexel.rgb / roomTexel.a;
+  // So is the rim that the pictures keep beside a deck over space.
+  if ( isSpace && roomAround < 0.9 ) discard;
+  diffuseColor.rgb = roomTexel.rgb / roomTexel.a * ownShare * ownShare;
 }`;
 const NORMAL = /* glsl */ `
 if ( isPictured && vIsFlat > 0.5 && roomLean.a > 0.5 ) {
@@ -125,11 +133,10 @@ const LIT = /* glsl */ `
   vec3 shown = own * ( groundAmbient + groundDiffuse * saturate( dot( sunAt, normal ) ) )
     * ( 210.0 / 255.0 );
   if ( isPictured ) {
-    vec4 gloss = texture2D( roomSurface, vRoomUv );
     vec3 halfway = normalize( sunAt + normalize( vViewPosition ) );
     float facing = clamp( dot( halfway, normal ), 0.001, 1.0 );
-    shown += texture2D( roomLight, vRoomUv ).rgb;
-    shown += roomShine * gloss.b * mix( vec3( 16.0 / 255.0 ), own * 0.9, gloss.r )
+    shown += texture2D( roomLight, vRoomUv ).rgb * ownShare * ownShare;
+    if ( ! isDrop ) shown += roomShine * gloss.b * mix( vec3( 16.0 / 255.0 ), own * 0.9, gloss.r )
       * pow( facing, gloss.a * 16.0 );
   }
   outgoingLight = sRGBTransferEOTF( vec4( shown, 1.0 ) ).rgb;
@@ -155,17 +162,13 @@ function picturedIn(
   const old = pictures?.view;
   if (old?.grid.across !== grid.across || old.grid.down !== grid.down)
     return () => false;
-  const places = new Map(old.shapes.map((one, n) => [one.id, n]));
-  const before = shapes.map((shape) => {
-    const n = places.get(shape.id);
-    const isSame =
-      n !== undefined && outlineKey(old.shapes[n]) === outlineKey(shape);
-    return isSame ? n : null;
-  });
+  const keysOf = (all: readonly RoomShape[]) =>
+    all.map((shape) => `${shape.id} ${outlineKey(shape)}`);
+  const [before, now] = [keysOf(old.shapes), keysOf(shapes)];
   return (n) =>
     old.grid.state[n] === grid.state[n] &&
     old.grid.dark[n] === grid.dark[n] &&
-    old.grid.shape[n] === (grid.shape[n] < 0 ? -1 : before[grid.shape[n]]);
+    before[old.grid.shape[n]] === now[grid.shape[n]];
 }
 
 /** The corners and faces of the ground, which are put together bit by bit. */
@@ -182,6 +185,7 @@ class Faces {
     /** How high each kind of flat ground is, from the first. */
     private readonly levels: readonly number[],
     private readonly size: Flat,
+    private readonly isSpace: boolean,
   ) {}
 
   private corner(
@@ -197,7 +201,10 @@ class Faces {
     this.normals.push(...normal);
     this.tints.push(r, g, b);
     this.uvs.push((x + east) / this.size[0], 1 - (z + south) / this.size[1]);
-    this.flags.push(kind > PICTURED ? 1 : 0);
+    // 1 has its picture, 2 is a drop as well, and 3 is one over space.
+    if (kind < PICTURED) this.flags.push(0);
+    else if (kind !== BOTTOM + PICTURED) this.flags.push(1);
+    else this.flags.push(this.isSpace ? 3 : 2);
   }
 
   flat(kind: number, ...outline: Flat[]) {
@@ -215,15 +222,21 @@ class Faces {
     foot: number,
     [topA, topB]: Flat,
     kind: number,
-    beside?: Flat,
+    beside: Flat = [0, 0],
+    /** How much nearer to its middle the colour of its ends is. */
+    inward = 0,
   ) {
     const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const by = Math.min(inward, long / 2) / long;
+    const [east, south] = [(b[0] - a[0]) * by, (b[1] - a[1]) * by];
+    const besideA: Flat = [beside[0] + east, beside[1] + south];
+    const besideB: Flat = [beside[0] - east, beside[1] - south];
     const normal = [(b[1] - a[1]) / long, 0, (a[0] - b[0]) / long] as const;
     const first = this.places.length / 3;
-    this.corner(a[0], foot, a[1], normal, kind, beside);
-    this.corner(b[0], foot, b[1], normal, kind, beside);
-    this.corner(b[0], topB, b[1], normal, kind, beside);
-    this.corner(a[0], topA, a[1], normal, kind, beside);
+    this.corner(a[0], foot, a[1], normal, kind, besideA);
+    this.corner(b[0], foot, b[1], normal, kind, besideB);
+    this.corner(b[0], topB, b[1], normal, kind, besideB);
+    this.corner(a[0], topA, a[1], normal, kind, besideA);
     for (const k of [0, 1, 2, 0, 2, 3]) this.corners.push(first + k);
   }
 
@@ -259,6 +272,7 @@ function groundFaces(
     PLAIN[view.style].map((hex) => new THREE.Color(hex)),
     [foot, foot, top, bottom],
     size,
+    below === "space",
   );
   const isLow = below === "land";
 
@@ -287,8 +301,9 @@ function groundFaces(
     if (kind === 0) return;
     const away = one === of ? -BESIDE : BESIDE;
     const beside: Flat = [to[0] * away, to[1] * away];
+    // Beside the end of one at an inner corner is the deck next to it.
     if (!isLand || !landAt)
-      return faces.side(line, bottom, [foot, foot], kind, beside);
+      return faces.side(line, bottom, [foot, foot], kind, beside, 2 * BESIDE);
     const [[ax, az], [bx, bz]] = line;
     const steps = Math.ceil(Math.hypot(bx - ax, bz - az) / ALONG_LAND);
     const at = (k: number): Flat => [

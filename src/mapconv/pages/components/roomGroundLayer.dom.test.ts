@@ -60,7 +60,7 @@ function facesOf({ geometry }: THREE.Mesh) {
       low: Math.min(...three.map((k) => at.getY(k))),
       high: Math.max(...three.map((k) => at.getY(k))),
       isFlat: normal.getY(three[0]) === 1,
-      hasPicture: three.every((k) => has.getX(k) === 1),
+      hasPicture: three.every((k) => has.getX(k) > 0),
     };
   });
 }
@@ -93,6 +93,14 @@ describe("the ground of rooms", () => {
     const layer = layerOf();
     layer.setPictures(picturesOf(viewOf([A, B])));
     layer.draw({ ...viewOf([{ ...A, use: "lab" }, B]), style: "dim" }, null);
+    expect(facesOf(layer.mesh).every((one) => one.hasPicture)).toBe(true);
+  });
+
+  it("has its pictures in a file with two shapes of one id", () => {
+    const layer = layerOf();
+    const view = viewOf([A, { ...B, id: "a" }]);
+    layer.setPictures(picturesOf(view));
+    layer.draw(view, null);
     expect(facesOf(layer.mesh).every((one) => one.hasPicture)).toBe(true);
   });
 
