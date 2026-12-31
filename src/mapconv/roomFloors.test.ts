@@ -73,8 +73,7 @@ describe("the floor that coilbox picks", () => {
         const { zones } = floorOf(docOf([usedRoom(use)]), style);
         const kinds = new Set(zones.map(({ is }) => is));
         expect(kinds.size).toBeLessThanOrEqual(2);
-        // A store has its lane and its signs.
-        expect(zones.length > 0).toBe(use !== "storage");
+        expect(zones.length).toBeGreaterThan(0);
       }
   });
 
@@ -150,17 +149,119 @@ describe("the floor that coilbox picks", () => {
     expect(new Set(all).size).toBeGreaterThan(1);
   });
 
-  it("is dark in halls and in the command rooms of the flagship", () => {
+  it("is light or dark by what the room is for, in each style", () => {
+    const dark = Object.fromEntries(
+      ROOM_STYLES.map((style) => [
+        style,
+        ROOM_USES.filter(
+          (use) => floorOf(docOf([usedRoom(use)]), style).floor === "dark",
+        ).toSorted(),
+      ]),
+    );
+    expect(dark).toEqual({
+      military: ["command", "storage"],
+      research: ["command", "storage"],
+      dim: ["command", "storage"],
+      flagship: ["command", "hangar"],
+    });
+  });
+
+  it("is dark on every deck but those of the flagship, which go by their use", () => {
+    for (const style of ROOM_STYLES)
+      for (const use of USES) {
+        const deck = usedRoom(use, { border: undefined, doors: [] });
+        expect([style, use, floorOf(docOf([deck]), style).floor]).toEqual([
+          ...[style, use],
+          style !== "flagship" || use === "command" || use === "hangar"
+            ? "dark"
+            : "light",
+        ]);
+      }
+  });
+
+  it("is dark in halls, and what the author chose anywhere", () => {
     const passage = hall("hall", [
       [22, 11],
       [30, 11],
     ]);
-    const doc = docOf([usedRoom("command"), passage]);
-    expect(floorOf(doc, "flagship").floor).toBe("dark");
-    expect(floorOf(doc, "military").floor).toBe("light");
+    const doc = docOf([usedRoom("hangar"), passage]);
     expect(floorOf(doc, "military", 1, "hall").floor).toBe("dark");
-    const light = docOf([usedRoom("command", { floor: "light" })]);
-    expect(floorOf(light, "flagship").floor).toBe("light");
+    for (const floor of ["light", "dark"])
+      for (const use of USES)
+        for (const border of [128, undefined]) {
+          const own = docOf([usedRoom(use, { floor, border })]);
+          expect(floorOf(own).floor).toBe(floor);
+        }
+  });
+
+  /** Rooms in a row, each with a hall to the next. */
+  const row = (rooms: object[]) =>
+    docOf(
+      rooms.flatMap((own, n) => [
+        {
+          ...box(`r${n}`, [2 + 10 * n, 4, 8 + 10 * n, 10], { border: 64 }),
+          ...own,
+        } as RoomShape,
+        ...(n > 0
+          ? [
+              hall(`h${n}`, [
+                [10 * n - 3, 7],
+                [10 * n + 3, 7],
+              ]),
+            ]
+          : []),
+      ]),
+    );
+  const floorsIn = (doc: MapDoc, style = "military") =>
+    floorsOf(doc, style)
+      .filter(({ shape }) => shape.startsWith("r"))
+      .map(({ floor }) => floor);
+
+  it("is not that of the rooms beside it in a room that is for nothing", () => {
+    for (const style of ROOM_STYLES) {
+      const all = floorsIn(row([{}, {}, {}, {}]), style);
+      for (let n = 1; n < all.length; n++) expect(all[n]).not.toBe(all[n - 1]);
+    }
+    expect(floorsIn(row([{ use: "hangar" }, {}, { use: "hall" }]))).toEqual([
+      ...["light", "dark", "light"],
+    ]);
+    expect(floorsIn(row([{ use: "storage" }, {}, { floor: "dark" }]))).toEqual([
+      ...["dark", "light", "dark"],
+    ]);
+  });
+
+  it("is the same in both rooms of a pair, whatever is beside them", () => {
+    const pair = { group: "pair" };
+    const all = floorsIn(row([pair, { use: "hangar" }, {}, pair]));
+    expect(all[0]).toBe(all[3]);
+  });
+
+  it("has a plate on one of two dark decks and hexagons on the next", () => {
+    const deck = { border: undefined };
+    const kinds = floorsOf(row([deck, deck, deck]), "military")
+      .filter(({ shape }) => shape.startsWith("r"))
+      .map(({ zones }) => zones[0]?.is);
+    expect(kinds).toEqual(["metal", "hexagons", "metal"]);
+  });
+
+  it("keeps half of the plate of a deck where a metal spot is in the way", () => {
+    const deck = usedRoom(undefined, { border: undefined, doors: [] });
+    const area = (doc: MapDoc) => {
+      const corners =
+        floorOf(doc).zones.find(({ id }) => id === "plate")?.corners ?? [];
+      return Math.abs(
+        corners.reduce((sum, one, n) => {
+          const next = corners[(n + 1) % corners.length];
+          return sum + (one.x * next.z - next.x * one.z) / 2;
+        }, 0),
+      );
+    };
+    const whole = area(docOf([deck]));
+    const spot = { x: 800, z: 736, metal: 2 };
+    const half = area(docOf([deck], { metalSpots: [spot] }));
+    expect(whole).toBeGreaterThan(0);
+    expect(half / whole).toBeGreaterThan(0.3);
+    expect(half / whole).toBeLessThan(0.6);
   });
 
   it("gives way to what the author chose, also to nothing", () => {

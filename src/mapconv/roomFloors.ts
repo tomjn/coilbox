@@ -79,6 +79,18 @@ const PAINT: Record<RoomStyle, "all" | "clean" | "none"> = {
 };
 const CLEAN = new Set(["bays", "lane", "arrows", "code", "border"]);
 
+/** The uses whose rooms have a dark floor in each style, as in the mockups of #7487. `decks` says
+ *  whether every open deck has one too. */
+const DARK_FLOORS: Record<
+  RoomStyle,
+  { rooms: ReadonlySet<RoomUse>; decks: boolean }
+> = {
+  military: { rooms: new Set(["command", "storage"]), decks: true },
+  research: { rooms: new Set(["command", "storage"]), decks: true },
+  dim: { rooms: new Set(["command", "storage"]), decks: true },
+  flagship: { rooms: new Set(["command", "hangar"]), decks: false },
+};
+
 /** The letter of the signs of a room. */
 const LETTERS: Record<RoomUse | "deck", string> = {
   ...{ command: "C", hangar: "H", lab: "L", storage: "S", hall: "P" },
@@ -200,6 +212,8 @@ interface Place {
   chance: (what: string) => number;
   /** The sign of the room, such as S2. */
   sign: string;
+  /** Whether hexagons lie at its corners where another dark deck beside it has a plate. */
+  hasHexagons: boolean;
 }
 
 type Found = { zones: FloorZone[]; marks: FloorMark[] };
@@ -534,11 +548,12 @@ function wayThrough(place: Place, middle: MapPoint, half: number) {
   return down.long > across.long ? down : across;
 }
 
-function storage(place: Place, middle: MapPoint): Found {
+function storage(place: Place, middle: MapPoint, depth: number): Found {
   const wide = 128;
   const { way, long, at } = wayThrough(offDoors(place), middle, wide / 2);
   return {
-    zones: [],
+    zones:
+      place.isRoofed || place.hasHexagons ? [] : plateOf(place, middle, depth),
     marks: [
       ...(long >= 256 && !isCovered(place.large, turnedBox(at, way, long, wide))
         ? [{ id: "lane", is: "lane", ...at, turn: way.x ? 0 : 90, long, wide }]
@@ -548,9 +563,17 @@ function storage(place: Place, middle: MapPoint): Found {
   };
 }
 
-function plain({ shape, isOwn, isFree, chance }: Place): Found {
+/** Hexagons at one or two corners of a room, clear of the markings that are there. */
+function hexagonsAt(
+  { shape, isOwn, isFree, chance }: Place,
+  marks: readonly FloorMark[] = [],
+): FloorZone[] {
   const { corners } = shape as Room;
   const way = signedArea(corners) > 0 ? 1 : -1;
+  const painted = marks
+    .filter(({ is }) => is !== "border")
+    .map((mark) => ({ corners: outlineOfMark(mark), isSmall: false }))
+    .filter((one) => one.corners.length > 2);
   const fields = corners.flatMap((corner, n) => {
     const before = directionOf(corner, corners.at(n - 1) ?? corner);
     const after = directionOf(corner, corners[(n + 1) % corners.length]);
@@ -561,21 +584,66 @@ function plain({ shape, isOwn, isFree, chance }: Place): Found {
     const radius = 128 + 48 * chance(`${corner.id} size`);
     const at = plus(corner, unit({ x: a.x + b.x, z: a.z + b.z }), 150);
     const isHome = circle(at, radius - 40).filter(isOwn).length >= 16;
-    return isHome && isOwn(at) && isFree(at)
+    return isHome &&
+      isOwn(at) &&
+      isFree(at) &&
+      !isCovered(painted, circle(at, radius - 24))
       ? [{ at, radius, order: chance(corner.id), name: corner.id }]
       : [];
   });
   const count = chance("corners") < 0.5 ? 1 : 2;
-  return {
-    zones: fields
-      .toSorted((a, b) => a.order - b.order)
-      .slice(0, count)
-      .map(({ at, radius, name }) => ({
-        ...{ id: `field ${name}`, is: "hexagons", kind: "ring" },
-        ...{ x: at.x, z: at.z, outer: Math.round(radius), inner: 0 },
-      })),
-    marks: [],
-  };
+  return fields
+    .toSorted((a, b) => a.order - b.order)
+    .slice(0, count)
+    .map(({ at, radius, name }) => ({
+      ...{ id: `field ${name}`, is: "hexagons", kind: "ring" },
+      ...{ x: at.x, z: at.z, outer: Math.round(radius), inner: 0 },
+    }));
+}
+
+/** The part of a shape that is on the side of a line through `at` which `way` points to. */
+function halfOf(
+  corners: readonly MapPoint[],
+  at: MapPoint,
+  way: MapPoint,
+): MapPoint[] {
+  const far = (one: MapPoint) =>
+    (one.x - at.x) * way.x + (one.z - at.z) * way.z;
+  return corners.flatMap((one, n) => {
+    const next = corners[(n + 1) % corners.length];
+    const [a, b] = [far(one), far(next)];
+    const kept = a >= 0 ? [one] : [];
+    if (a >= 0 === b >= 0) return kept;
+    const by = a / (a - b);
+    return [
+      ...kept,
+      { x: one.x + (next.x - one.x) * by, z: one.z + (next.z - one.z) * by },
+    ];
+  });
+}
+
+/** The plate in the middle of a deck, or the half of it at one side where the whole would meet a
+ *  metal spot or something large. */
+function plateOf(
+  { shape, isOwn, isFree, large, chance }: Place,
+  middle: MapPoint,
+  depth: number,
+): FloorZone[] {
+  const { outline, sides } = sidesOf(shape as Room);
+  const plate = insetBy(outline, Math.max(100, depth * 0.45));
+  if (depth < 160 || !plate) return [];
+  const halves = sides
+    .filter(({ isStraight }) => isStraight)
+    .toSorted((a, b) => chance(a.name) - chance(b.name))
+    .map(({ inward }) =>
+      halfOf(plate, middle, { x: 0 - inward.x, z: 0 - inward.z }),
+    );
+  const found = [plate, ...halves].find(
+    (one) =>
+      !isCrossed(large, one) &&
+      along(one).every((at) => isOwn(at) && isFree(at)),
+  );
+  return found ? [zoneOf("metal", found, "plate")] : [];
 }
 
 function deck(place: Place, middle: MapPoint, depth: number): Found {
@@ -608,9 +676,7 @@ function deck(place: Place, middle: MapPoint, depth: number): Found {
     });
     return out;
   }
-  const plate = insetBy(outline, Math.max(100, depth * 0.45));
-  if (depth >= 160 && isClear(plate))
-    out.zones.push(zoneOf("metal", plate, "plate"));
+  if (!place.hasHexagons) out.zones.push(...plateOf(place, middle, depth));
   // The sign lies between the edge line and the plate, at a side without a way in.
   const boxAt = (
     { at, inward }: { at: MapPoint; inward: MapPoint },
@@ -754,23 +820,24 @@ function automatic(place: Place): Found {
   const { shape, style, use, isRoofed } = place;
   const paint = PAINT[style];
   let found: Found = { zones: [], marks: [] };
+  const at = middleOf(place);
   if (isHall(shape)) found = hallway(place);
-  else {
-    const at = middleOf(place);
-    if (use === "hangar" && at) found = hangar(place);
-    else if (use === "lab" && at) found = lab(place);
-    else if (use === "command" && at)
-      found = command(place, at.middle, at.depth);
-    else if (use === "storage" && at) found = storage(place, at.middle);
-    else if (use === "hall" && at) {
+  else if (at) {
+    if (use === "hangar") found = hangar(place);
+    else if (use === "lab") found = lab(place);
+    else if (use === "command") found = command(place, at.middle, at.depth);
+    else if (use === "storage") found = storage(place, at.middle, at.depth);
+    else if (use === "hall") {
       const wide = Math.min(192, at.depth);
       const { way, long, at: on } = wayThrough(place, at.middle, wide / 2);
       if (long >= LEAST)
         found.zones = [
           zoneOf("metal", turnedBox(on, way, long, wide), "walkway"),
         ];
-    } else if (at && !isRoofed) found = deck(place, at.middle, at.depth);
-    else if (at) found = plain(place);
+    } else if (!isRoofed) found = deck(place, at.middle, at.depth);
+    // The field of a lab goes to all of its corners.
+    if (use !== "lab" && found.zones.every(({ id }) => id !== "plate"))
+      found.zones = [...found.zones, ...hexagonsAt(place, found.marks)];
   }
   return {
     zones: found.zones,
@@ -778,6 +845,60 @@ function automatic(place: Place): Found {
       ({ is }) => paint === "all" || (paint === "clean" && CLEAN.has(is)),
     ),
   };
+}
+
+/** The rooms that one comes to from each room, straight or through one hall, by their places in the
+ *  list of shapes. */
+function neighboursOf(grid: RoomGrid, rooms: Rooms): Map<number, Set<number>> {
+  const touching = new Map<number, Set<number>>();
+  const join = (a: number, b: number) => {
+    const there = touching.get(a);
+    if (there) there.add(b);
+    else touching.set(a, new Set([b]));
+  };
+  const { across, state, shape } = grid;
+  for (let n = 0; n < shape.length; n++)
+    for (const next of [(n + 1) % across ? n + 1 : -1, n + across]) {
+      if (next < 0 || next >= shape.length || shape[n] === shape[next])
+        continue;
+      if (state[n] !== FLOOR || state[next] !== FLOOR) continue;
+      join(shape[n], shape[next]);
+      join(shape[next], shape[n]);
+    }
+  const isPassage = (n: number) => isHall(rooms.shapes[n]);
+  return new Map(
+    [...touching]
+      .filter(([own]) => !isPassage(own))
+      .map(([own, beside]) => {
+        const near = [...beside].flatMap((n) =>
+          isPassage(n) ? [...(touching.get(n) ?? [])] : n,
+        );
+        return [own, new Set(near.filter((n) => n !== own && !isPassage(n)))];
+      }),
+  );
+}
+
+/** One of two ways for each room, so that rooms beside each other have different ones as often as
+ *  that can be. `given` says what is settled already. A mirrored copy has the way of its original. */
+function takeTurns(
+  list: readonly { index: number; group: string; first: boolean }[],
+  neighbours: ReadonlyMap<number, ReadonlySet<number>>,
+  given: ReadonlyMap<number, boolean> = new Map(),
+): Map<number, boolean> {
+  const ways = new Map(given);
+  const groups = new Map<string, boolean>();
+  for (const { index, group, first } of list) {
+    if (ways.has(index)) continue;
+    const beside = [...(neighbours.get(index) ?? [])].flatMap(
+      (n) => ways.get(n) ?? [],
+    );
+    const yes = beside.filter(Boolean).length;
+    const no = beside.length - yes;
+    const way = groups.get(group) ?? (yes === no ? first : yes < no);
+    groups.set(group, way);
+    ways.set(index, way);
+  }
+  return ways;
 }
 
 const known = new WeakMap<Rooms, OnMap & Size & { made: RoomFloor[] }>();
@@ -832,6 +953,38 @@ export function roomFloors(
   const roofed = new Set<number>();
   for (const [n, one] of grid.shape.entries())
     if (one >= 0 && grid.roofed[n]) roofed.add(one);
+
+  const neighbours = neighboursOf(grid, rooms);
+  const laid = rooms.shapes.flatMap((shape, index) =>
+    isRoom(shape) && laidBy(shape) === FLOOR
+      ? [
+          {
+            ...{ shape, index, group: shape.group ?? shape.id },
+            use: ROOM_USES.find((one) => one === shape.use),
+            isRoofed: roofed.has(index),
+          },
+        ]
+      : [],
+  );
+  const { rooms: darkUses, decks } = DARK_FLOORS[style];
+  const settled = new Map<number, boolean>();
+  for (const { shape, index, use, isRoofed } of laid)
+    if (shape.floor === "light" || shape.floor === "dark")
+      settled.set(index, shape.floor === "dark");
+    else if (decks && !isRoofed) settled.set(index, true);
+    else if (use) settled.set(index, darkUses.has(use));
+  const dark = takeTurns(
+    laid.map((one) => ({ ...one, first: false })),
+    neighbours,
+    settled,
+  );
+  // Of dark decks beside each other, one has a plate and the next has hexagons.
+  const hexagons = takeTurns(
+    laid
+      .filter(({ index, isRoofed }) => !isRoofed && dark.get(index))
+      .map((one) => ({ ...one, first: false })),
+    neighbours,
+  );
 
   return rooms.shapes.flatMap((shape, index): RoomFloor[] => {
     if ((!isRoom(shape) && !isHall(shape)) || laidBy(shape) !== FLOOR)
@@ -889,18 +1042,16 @@ export function roomFloors(
         ? doors.toSorted((a, b) => chance(a.name) - chance(b.name))
         : [],
       sign: `${letter}${((Math.max(1, number) - 1) % 9) + 1}`,
+      hasHexagons: hexagons.get(index) ?? false,
     };
     const own = automatic(place);
-    const isDark = isHall(shape) || (style === "flagship" && use === "command");
-    const floor = shape.floor === "light" || shape.floor === "dark";
+    const isDark = isHall(shape)
+      ? shape.floor !== "light"
+      : (dark.get(index) ?? false);
     return [
       {
         shape: shape.id,
-        floor: floor
-          ? (shape.floor as RoomFloor["floor"])
-          : isDark
-            ? "dark"
-            : "light",
+        floor: isDark ? "dark" : "light",
         zones: shape.zones ?? own.zones,
         marks: shape.marks ?? own.marks,
       },

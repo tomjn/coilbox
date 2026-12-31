@@ -1172,6 +1172,174 @@
         "x": 4704,
         "z": 424,
         "rot": 270
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 1500,
+        "z": 2448,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 5668,
+        "z": 2672,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 1500,
+        "z": 2672,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 5668,
+        "z": 2448,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 1240,
+        "z": 2448,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 5928,
+        "z": 2672,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 1240,
+        "z": 2672,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 5928,
+        "z": 2448,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 980,
+        "z": 2448,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 6188,
+        "z": 2672,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 980,
+        "z": 2672,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 6188,
+        "z": 2448,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 820,
+        "z": 2200,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 6348,
+        "z": 2920,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 820,
+        "z": 1940,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 6348,
+        "z": 3180,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 1290,
+        "z": 1100,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 5878,
+        "z": 4020,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 860,
+        "z": 2960,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 6308,
+        "z": 2160,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 930,
+        "z": 3240,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 6238,
+        "z": 1880,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 1070,
+        "z": 3500,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 6098,
+        "z": 1620,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 1270,
+        "z": 3700,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 5898,
+        "z": 1420,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 1500,
+        "z": 3790,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 5668,
+        "z": 1330,
+        "rot": 180
       }
     ],
     "outputs": {},
@@ -1222,15 +1390,6 @@
           "tileSize": 512,
           "angle": 0,
           "detail": "shore"
-        },
-        {
-          "id": "soil",
-          "builtIn": "soil",
-          "picture": "soil.png",
-          "tileSize": 512,
-          "angle": 0,
-          "detail": "pebbles",
-          "rough": true
         }
       ],
       "cover": "sand"
@@ -1460,216 +1619,6 @@
         },
         "group": "6a38c660-bb65-4902-b91d-0aca38443e05",
         "name": "Path 6"
-      },
-      {
-        "id": "e022e94e-182a-47a1-a7c9-e181f50397dd",
-        "kind": "path",
-        "curved": true,
-        "mode": "none",
-        "width": 170,
-        "side": 70,
-        "amount": 0,
-        "height": 0,
-        "points": [
-          {
-            "x": 832,
-            "z": 2560,
-            "height": 400
-          },
-          {
-            "x": 1216,
-            "z": 2579.2,
-            "height": 400
-          },
-          {
-            "x": 1600,
-            "z": 2560,
-            "height": 400
-          }
-        ],
-        "rough": {
-          "strength": 24,
-          "size": 180,
-          "seed": 40
-        },
-        "group": "9b170efb-ec45-4e34-a1f5-28e30589bfe0",
-        "name": "Path 7",
-        "material": "soil"
-      },
-      {
-        "id": "e022e94e-182a-47a1-a7c9-e181f50397dd-1",
-        "kind": "path",
-        "curved": true,
-        "mode": "none",
-        "width": 170,
-        "side": 70,
-        "amount": 0,
-        "height": 0,
-        "points": [
-          {
-            "x": 6336,
-            "z": 2560,
-            "height": 400
-          },
-          {
-            "x": 5952,
-            "z": 2540.8,
-            "height": 400
-          },
-          {
-            "x": 5568,
-            "z": 2560,
-            "height": 400
-          }
-        ],
-        "rough": {
-          "strength": 24,
-          "size": 180,
-          "seed": 40
-        },
-        "group": "9b170efb-ec45-4e34-a1f5-28e30589bfe0",
-        "material": "soil",
-        "name": "Path 8"
-      },
-      {
-        "id": "f147df7d-4dda-4214-af1c-d56e0dca460f",
-        "kind": "path",
-        "curved": true,
-        "mode": "none",
-        "width": 170,
-        "side": 70,
-        "amount": 0,
-        "height": 0,
-        "points": [
-          {
-            "x": 832,
-            "z": 2432,
-            "height": 400
-          },
-          {
-            "x": 992,
-            "z": 1728,
-            "height": 400
-          },
-          {
-            "x": 1472,
-            "z": 1216,
-            "height": 400
-          }
-        ],
-        "rough": {
-          "strength": 24,
-          "size": 180,
-          "seed": 27
-        },
-        "group": "b56ab984-1d80-44d2-a190-c959b2de55cd",
-        "name": "Path 9",
-        "material": "soil"
-      },
-      {
-        "id": "f147df7d-4dda-4214-af1c-d56e0dca460f-1",
-        "kind": "path",
-        "curved": true,
-        "mode": "none",
-        "width": 170,
-        "side": 70,
-        "amount": 0,
-        "height": 0,
-        "points": [
-          {
-            "x": 6336,
-            "z": 2688,
-            "height": 400
-          },
-          {
-            "x": 6176,
-            "z": 3392,
-            "height": 400
-          },
-          {
-            "x": 5696,
-            "z": 3904,
-            "height": 400
-          }
-        ],
-        "rough": {
-          "strength": 24,
-          "size": 180,
-          "seed": 27
-        },
-        "group": "b56ab984-1d80-44d2-a190-c959b2de55cd",
-        "material": "soil",
-        "name": "Path 10"
-      },
-      {
-        "id": "d37b4235-9265-4090-b2c5-22aa7a2a97b4",
-        "kind": "path",
-        "curved": true,
-        "mode": "none",
-        "width": 170,
-        "side": 70,
-        "amount": 0,
-        "height": 0,
-        "points": [
-          {
-            "x": 832,
-            "z": 2688,
-            "height": 400
-          },
-          {
-            "x": 1024,
-            "z": 3392,
-            "height": 400
-          },
-          {
-            "x": 1728,
-            "z": 3904,
-            "height": 400
-          }
-        ],
-        "rough": {
-          "strength": 24,
-          "size": 180,
-          "seed": 53
-        },
-        "group": "e8d26941-f58f-4f40-b829-c8012b9f6429",
-        "name": "Path 11",
-        "material": "soil"
-      },
-      {
-        "id": "d37b4235-9265-4090-b2c5-22aa7a2a97b4-1",
-        "kind": "path",
-        "curved": true,
-        "mode": "none",
-        "width": 170,
-        "side": 70,
-        "amount": 0,
-        "height": 0,
-        "points": [
-          {
-            "x": 6336,
-            "z": 2432,
-            "height": 400
-          },
-          {
-            "x": 6144,
-            "z": 1728,
-            "height": 400
-          },
-          {
-            "x": 5440,
-            "z": 1216,
-            "height": 400
-          }
-        ],
-        "rough": {
-          "strength": 24,
-          "size": 180,
-          "seed": 53
-        },
-        "group": "e8d26941-f58f-4f40-b829-c8012b9f6429",
-        "material": "soil",
-        "name": "Path 12"
       }
     ],
     "rooms": {
@@ -2009,7 +1958,6 @@
           "name": "Fuel deck",
           "group": "943e97ae-eb4b-4d59-b860-ed1a6128e35b",
           "use": "storage",
-          "zones": [],
           "marks": [
             {
               "id": "lane",
@@ -2024,13 +1972,14 @@
               "id": "b0e92f24-b700-4f23-b367-0895f3d47574",
               "is": "code",
               "x": 3040,
-              "z": 1408,
+              "z": 1344,
               "turn": 0,
               "wide": 64,
               "text": "F1",
               "colour": "yellow"
             }
-          ]
+          ],
+          "floor": "light"
         },
         {
           "is": "floor",
@@ -2064,7 +2013,6 @@
           ],
           "group": "943e97ae-eb4b-4d59-b860-ed1a6128e35b",
           "use": "storage",
-          "zones": [],
           "marks": [
             {
               "id": "07ddc4bf-1547-4805-9436-37a51afecee8",
@@ -2079,13 +2027,14 @@
               "id": "fa09b977-787b-4556-8efa-875e25a3b4c9",
               "is": "code",
               "x": 4128,
-              "z": 3712,
+              "z": 3776,
               "turn": 180,
               "wide": 64,
               "text": "F1",
               "colour": "yellow"
             }
-          ]
+          ],
+          "floor": "light"
         },
         {
           "is": "floor",
@@ -2120,7 +2069,6 @@
           "name": "Radio deck",
           "group": "66ac2bf5-9181-40ac-90c9-931d44ba9906",
           "use": "command",
-          "zones": [],
           "marks": [
             {
               "id": "1dd0fe8e-2014-4bca-8a9a-2f12a3faab16",
@@ -2166,7 +2114,6 @@
           ],
           "group": "66ac2bf5-9181-40ac-90c9-931d44ba9906",
           "use": "command",
-          "zones": [],
           "marks": [
             {
               "id": "7a9f6a3b-1130-4167-80c9-13ae4f603b46",
