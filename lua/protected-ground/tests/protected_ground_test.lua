@@ -354,7 +354,10 @@ do -- Each change is worked out by itself, and all of it is.
 		check(name .. " goes back", world.off(px, pz), 0)
 		check(name .. " makes one call", #world.calls, 1)
 		local call = world.calls[1] or { x1 = 0, x2 = 0, z1 = 0, z2 = 0 }
-		check(name .. " has an area", (call.x2 - call.x1) * (call.z2 - call.z1) > 0, true)
+		check(name .. " is widened to the west", call.x1, math.max(px - 1, 0))
+		check(name .. " is widened to the east", call.x2, math.min(px + 1, 64))
+		check(name .. " is widened to the north", call.z1, math.max(pz - 1, 0))
+		check(name .. " is widened to the south", call.z2, math.min(pz + 1, 64))
 		world.second()
 		check(name .. " is then left alone", #world.calls, 0)
 	end
@@ -436,6 +439,7 @@ do -- The little of a change that lies in the next block goes back with the rest
 	check("the point to the east", world.off(512, 511), 0)
 	check("the point to the south", world.off(511, 512), 0)
 	check("the point at the corner", world.off(512, 512), 0)
+	check("the point further up the side", world.off(512, 509), 0)
 end
 
 do -- A building on a large map.
@@ -495,7 +499,11 @@ do -- Many changes at once are shared out.
 	check("the most changes in a frame", calls, 10)
 	local worst = 0
 	for n = 1, 40 do
-		worst = math.max(worst, world.off(n * 16 + 7, 503))
+		for pz = 500, 507 do
+			for px = n * 16 + 4, n * 16 + 11 do
+				worst = math.max(worst, world.off(px, pz))
+			end
+		end
 	end
 	check("and all go back", worst, 0)
 end

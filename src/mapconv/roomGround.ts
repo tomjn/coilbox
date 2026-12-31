@@ -8,6 +8,7 @@ import { gridOf } from "./roomDraw";
 import { FLOOR, LAND, laidBy } from "./roomGrid";
 import { type RoomPieces, roomPieces } from "./roomPieces";
 import { isHall } from "./roomShapes";
+import { type PlacedWalls, placedWalls } from "./roomWalls";
 
 /** What a floor is laid with, as `room_ground.rs` has it. That also has a second metal, 2, and
  *  hexagons, which add 4 to any of them. Issue #7505 lets an author choose those. */
@@ -37,6 +38,8 @@ export interface PlacedRooms {
   /** Ground that is as high as solid, each by its four corners in order. It holds up what fills
    *  a doorway beside its frame, and the leaf of a door that is shut. */
   raised: [number, number][][];
+  /** For the gadgets that make a wall stop sight, shots and aircraft. */
+  walls: PlacedWalls;
 }
 
 /** The styles, as `scripts/indoor-kit/styles.mjs` and `styles.rs` have them. */
@@ -79,9 +82,11 @@ export function placedRooms(
   size: Size,
 ): PlacedRooms | undefined {
   if (!rooms || !hasLaidRooms(rooms)) return undefined;
-  const { across, down, state, shape } = gridOf(rooms, size);
+  const grid = gridOf(rooms, size);
+  const { across, down, state, shape } = grid;
   if (state.every((one) => one === LAND)) return undefined;
   const isDark = rooms.shapes.map(isHall);
+  const pieces = piecesOf(rooms, size);
   return {
     ...{ folder, across, down, state: Array.from(state) },
     floors: Array.from(state, (one, n) =>
@@ -90,8 +95,9 @@ export function placedRooms(
     ...{ height: rooms.height, drop: DROP_BOTTOM, style: styleOf(rooms) },
     ...(rooms.seed !== undefined && { seed: seedOf(rooms.seed) }),
     // No door moves in a game yet, so a shut one is as good as a wall (#7510).
-    raised: piecesOf(rooms, size).raised.map(({ corners }) =>
+    raised: pieces.raised.map(({ corners }) =>
       corners.map(({ x, z }: MapPoint): [number, number] => [x, z]),
     ),
+    walls: placedWalls(grid, pieces),
   };
 }

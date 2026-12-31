@@ -53,8 +53,10 @@ mod patch_heights;
 mod placer;
 mod project;
 mod project_files;
+mod protected_ground;
 mod resize;
 mod room_ground;
+mod room_walls;
 mod rough;
 mod sea_floor;
 mod shine;
@@ -1753,6 +1755,7 @@ async fn mc_compile<R: Runtime>(
             rooms,
         };
         let has_rooms = made.rooms.as_ref().is_some_and(|rooms| !rooms.is_empty());
+        let rooms = made.rooms.clone().filter(|_| has_rooms);
         let wants_smooth = opts.smooth;
         let opts = prepare(opts, made, &cwd, &cancel)?;
         if wants_smooth && !opts.smooth {
@@ -1771,6 +1774,10 @@ async fn mc_compile<R: Runtime>(
         }
         let root = archive::archive_root(&cwd);
         tile_features::write(root, tile_features.as_ref(), &pieces)?;
+        for line in room_walls::write(root, rooms.as_ref())? {
+            let stream = "err".into();
+            let _ = on_log.send(LogLine { stream, line });
+        }
         let (opts, vents_left) = features::leave_vents(opts, root, without_vents.as_ref())?;
         let args = build_compile_args(&opts);
         let log = on_log.clone();
@@ -1783,6 +1790,15 @@ async fn mc_compile<R: Runtime>(
                     stream: "err".into(),
                     line: format!("The lobby pictures were not written: {e}"),
                 });
+            }
+            let is_protected = |x, z| rooms.as_ref().is_some_and(|rooms| rooms.makes_ground(x, z));
+            let said = match protected_ground::write(&cwd, &opts.out_suffix, is_protected) {
+                Ok(left) => left,
+                Err(e) => Some(format!("The ground of the rooms is not protected: {e}")),
+            };
+            if let Some(line) = said {
+                let stream = "err".into();
+                let _ = log.send(LogLine { stream, line });
             }
         }
         Ok::<_, String>((done.0, vents_left))
