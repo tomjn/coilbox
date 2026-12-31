@@ -116,10 +116,24 @@ describe("renderMinimap", () => {
   it("draws the features given and puts the scene back", () => {
     const { handle, drawn, features, sky, terrain, visible } = scene();
     const before = visible();
-    renderMinimap(handle, features);
+    renderMinimap(handle, [features]);
     expect(drawn[0].names).toContain("features");
     expect(visible()).toEqual(before);
     expect(handle.scene.background).toBe(sky);
     expect(terrain.material.wireframe).toBe(true);
+  });
+
+  it("has metal mirror the minimap's own sky for the picture only", () => {
+    const { handle, drawn } = scene();
+    const order: string[] = [];
+    handle.reflections = {
+      add: () => () => {},
+      forMinimap: () => {
+        order.push(`on, ${drawn.length} drawn`);
+        return () => order.push(`off, ${drawn.length} drawn`);
+      },
+    };
+    renderMinimap(handle);
+    expect(order).toEqual(["on, 0 drawn", "off, 1 drawn"]);
   });
 });

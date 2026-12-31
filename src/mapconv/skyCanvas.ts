@@ -1,4 +1,5 @@
 import type { MapAppearance } from "./bindings";
+import { gameSkyColourAt } from "./gameSky";
 import { generateSkyPanorama, skyInputs } from "./skyPanorama";
 import { SPACE_HEIGHT, SPACE_SEED, SPACE_WIDTH, spaceSky } from "./spaceSky";
 
@@ -24,6 +25,16 @@ export function generatedSkyCanvas(
     PREVIEW_WIDTH,
     PREVIEW_HEIGHT,
     () => generateSkyPanorama(app, PREVIEW_WIDTH, PREVIEW_HEIGHT),
+  );
+}
+
+/** The same for the sky that a map with no picture of one has in a game. It has no
+ *  hard edges, so half the size shows no pixels. */
+export function gameSkyCanvas(app?: MapAppearance | null): HTMLCanvasElement {
+  const width = PREVIEW_WIDTH / 2;
+  const height = PREVIEW_HEIGHT / 2;
+  return kept(`game ${JSON.stringify(skyInputs(app))}`, width, height, () =>
+    generateSkyPanorama(app, width, height, gameSkyColourAt),
   );
 }
 

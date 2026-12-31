@@ -161,6 +161,7 @@ import { seaPaint } from "../engineSea";
 import { extendDoc, extendStartRows } from "../extendPlaced";
 import { NO_FAULTS, placeKey } from "../extractorSpots";
 import { plainVents } from "../featureEdits";
+import { readPieceModels } from "../featureModels";
 import { MANY_FEATURES, MOST_FEATURES } from "../featureRules";
 import { isFolderGone, useFolderGone } from "../folderGone";
 import {
@@ -4766,6 +4767,12 @@ export default function CompilePage() {
     try {
       const png = await makeMinimap(
         handle,
+        pieceView && {
+          view: pieceView,
+          // The view may not have read them, or in another style.
+          models: await readPieceModels(folder, pieceView.style),
+          withFeatures: minimapFeatures,
+        },
         // The minimap is of the map in every game.
         minimapFeatures && features.set
           ? { ...features.set, light: undefined }
