@@ -5,10 +5,13 @@
  */
 
 import { createContext, useContext } from "react";
-import type { Rooms } from "../../mapDoc";
+import type { FloorItem, MarkChange } from "../../floorEdits";
+import type { MarkKind } from "../../floorPaint";
+import type { FloorLight, FloorMark, FloorZone, Rooms } from "../../mapDoc";
 import type { Bay } from "../../roomBayPick";
 import type { Lay } from "../../roomDraw";
 import type { DoorChange, ShapeChange } from "../../roomEdits";
+import type { ZoneKind } from "../../roomFloors";
 import type { RoomStyle } from "../../roomGround";
 import type { PieceModels } from "./roomPiecesLayer";
 
@@ -20,6 +23,19 @@ export interface RoomSelection {
   /** Only this corner of it, or this door. */
   corner?: string;
   door?: string;
+  /** Something on its floor. */
+  item?: FloorItem;
+}
+
+/** What lies on the floor of the selected shape, saved or picked by coilbox. */
+export interface SelectedFloor {
+  zones: readonly FloorZone[];
+  marks: readonly FloorMark[];
+  lights: readonly FloorLight[];
+  /** It has a lamp. */
+  hasLamps: boolean;
+  /** A line can go round it. */
+  hasBorder: boolean;
 }
 
 /** What the next room, hall or door is like. */
@@ -53,7 +69,19 @@ export interface RoomToolState {
   furnish: (() => void) | null;
   /** Change the selected door. */
   editDoor: (change: DoorChange) => void;
-  /** Delete the selected door, corner or shape. */
+  /** The floor of the selected room or hall. Null for what is no floor. */
+  floor: SelectedFloor | null;
+  /** Shows where something on that floor is, or null for nothing. */
+  pointAt: (item: FloorItem | null) => void;
+  /** Turns the zones or the markings of it off, or gives both back to coilbox. */
+  setFloorList: (list: "zones" | "marks", to: "auto" | "none") => void;
+  /** Change the selected marking, zone or light. */
+  editMark: (change: MarkChange) => void;
+  setZone: (is: ZoneKind) => void;
+  editLight: (change: Partial<Pick<FloorLight, "colour" | "reach">>) => void;
+  /** Puts a marking or a light on the floor, and selects it. */
+  addToFloor: (what: MarkKind | "light") => void;
+  /** Delete the selected door, corner, shape or thing on a floor. */
   remove: () => void;
   canReorder: (id: string, by: 1 | -1) => boolean;
   reorder: (id: string, by: 1 | -1) => void;
@@ -99,6 +127,13 @@ const NONE: RoomToolState = {
   copy: () => {},
   furnish: null,
   editDoor: () => {},
+  floor: null,
+  pointAt: () => {},
+  setFloorList: () => {},
+  editMark: () => {},
+  setZone: () => {},
+  editLight: () => {},
+  addToFloor: () => {},
   remove: () => {},
   canReorder: () => false,
   reorder: () => {},

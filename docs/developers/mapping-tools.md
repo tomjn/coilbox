@@ -90,7 +90,7 @@ The haze is that of a game with the same camera. It begins at Fog start and is f
 - Look from above, beside it, looks straight down with north at the top, from as far away as before. Dragging with the Select tool then moves the map and does not tilt it. All tools work as usual. Select the button again to go back to the view you had when you turned it on, even if you have moved the map since.
 - The full screen button at the top left opens the stage full screen. Select it again to go back, or press Esc with the Select tool on. With another tool on, Esc is for the tool first.
 
-The line at the bottom left gives the position, height and slope of the ground under the pointer. A note at the bottom right names the map's symmetry when it has one.
+The line at the bottom left gives the position, height and slope of the ground under the pointer. In a room that is the floor. A note at the bottom right names the map's symmetry when it has one.
 
 The numbered markers are the start positions. With the Select tool, drag a marker to move that start.
 
@@ -551,6 +551,7 @@ Everything stays as you drew it, and nothing is merged. The list has the shapes 
 Choose Select, or press Escape, to change what is there:
 
 - Drag a room to move it, or hold Alt to drag a copy.
+- With a room selected, click what lies on its floor to select that. See [The floor of a room](#the-floor-of-a-room).
 - With a room selected, drag a side to move that side, and a corner to move both of its sides. Click a side to put a corner in there. Delete removes the chosen corner.
 - Corners cuts all square corners of the room back by 64, 128 or 192 elmos, or only the chosen one.
 - Wall thickness is how much solid there is round the room. It goes in steps of 64 elmos.
@@ -577,6 +578,30 @@ These change many pieces at once:
 - Other pieces makes another pick for every bay you did not choose. The number beside it is how many pieces the rooms have.
 - Use says what the selected room is for, such as Lab or Storage, and gives it pieces that go with that.
 - Furnish puts props for that use along the walls of the selected room and of its mirrored copies, such as crates in Storage and tanks in a Lab. They are ordinary features from then on, so you move or delete them with the Features tool, and one undo takes all of them away. They stay where they are when you move the room. A way 96 elmos wide stays free from door to door, and no prop stands at a door, a metal spot, a vent or a start position. Furnish is off when no more fits. Choose a use first.
+
+#### The floor of a room
+
+Every floor starts with zones, painted markings and light that go with the style and the use of the room. A hangar has parking bays and a lane, for example. Select a room to change them:
+
+- Floor is Light or Dark. Automatic goes by the style and the use.
+- Zones are parts of the floor with another material. Markings are the paint. None turns all of them off in this room, and Automatic has coilbox pick them.
+- Lighting turns off the light that the lamps in the room throw on its floor. The lamps stay.
+
+A row is only there where the room has something to turn off. Below them is a list of what lies on the floor. Point at a row to see where that is. Click it, or click the thing itself in the 3D view, to select it:
+
+- Drag it to move it in steps of 8 elmos, or use the arrow keys.
+- Turn takes degrees. The keys `[` and `]` turn a marking too.
+- A code is a letter and a digit, such as B7. Parking bays have a First number, and Bays says how many there are.
+- A zone is Second metal, Hexagons, Grate or Inlay.
+- Delete removes it. Close, or Escape, goes back to the room.
+
+Parking bays take the plates under them along, and a lane takes its plate and its arrows.
+
+Add to the floor puts a marking or a light at a free place near the middle of the room. A light has a colour and a size, and is there beside those of the lamps.
+
+The first change to a zone or a marking saves all zones and markings of the room as they lie there. So nothing else in it moves, then or when you change its use or the style. The two rows say Own. Automatic gives both back to coilbox, but ones that you set to None stay off. A mirrored copy of the room gets each change mirrored, and its numbers can still be read.
+
+A changed marking shows in plain colours for a moment, until its new ground is drawn.
 
 A line turns red where a side or a corner cannot go, such as where an outline would cross itself. Letting go there leaves the room as it was.
 
@@ -636,7 +661,8 @@ The rooms are the `rooms` field of `coilbox-map.json`. What they come to is work
 - `void_ground.rs` writes `voidGround` and takes `water.planeColor` out. `coilbox-void-ground.json` beside the map says what was changed, so that an author's own line stays.
 - `mc_room_ground` draws the colour, light, shine and relief of the rooms for the 3D view from the rule that Compile draws with, at 4 elmos to a pixel and at most 2,048 pixels to a side. It writes nothing.
 - `src/mapconv/minimapRender.ts` draws the rooms on the minimap with a layer of its own from `createRoomPiecesLayer`, so what that layer draws for the view is on the minimap too. It lifts the layer over all land, so that no hill beside a room covers its walls. The ground does not reflect the sun there, because that hangs on where the camera is.
-- A shape can also hold what an author chose for its floor: `floor`, `zones`, `marks` and `lights`. Their places are those of the map, so `mapShape` moves and mirrors them with the shape. Without a list coilbox picks, and an empty list is for none.
+- `src/mapconv/floorEdits.ts` has the changes to a floor. A zone or a marking whose `with` is the id of a marking moves, turns and goes with that one. A copy in the same group as its original has the same number in its signs, or a change to one would change the sign of the other. `flatFloor.ts` draws what the pictures of the ground do not have yet.
+- A shape can also hold what an author chose for its floor: `floor`, `zones`, `marks`, `lights` and `lamps`, which is `false` where the lamps light nothing. `lights` are there beside those of the lamps. Their places are those of the map, so `mapShape` moves and mirrors them with the shape. Without a list coilbox picks, and an empty list is for none.
 
 ### Metal
 

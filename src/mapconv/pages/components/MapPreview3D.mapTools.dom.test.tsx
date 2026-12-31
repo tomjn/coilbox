@@ -862,6 +862,19 @@ describe("the ground with every height", () => {
       await screen.findByText(/· height 50 ·/);
     });
 
+    it("is the floor of a room where one hides the land", async () => {
+      await pointed();
+      cleanup();
+      const view = await shown({
+        heightWords: LOW,
+        featuresStandOn: () => 80,
+      });
+      view.handle.camera.updateMatrixWorld();
+      const canvas = document.querySelector("canvas") as HTMLCanvasElement;
+      fireEvent.pointerMove(canvas, { clientX: 0, clientY: 0 });
+      await screen.findByText(/· height 80 ·/);
+    });
+
     it("follows a drag, and goes back with it", async () => {
       const live = createLiveHeights();
       await pointed({ liveHeights: live });

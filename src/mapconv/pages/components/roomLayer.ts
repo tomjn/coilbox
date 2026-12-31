@@ -19,6 +19,7 @@ import {
   SOLID,
 } from "../../roomGrid";
 import { alongEdge, LIFT_ELMOS } from "./boxLayer";
+import { type FlatFloor, flatFloor } from "./flatFloor";
 import { elmoLabel } from "./markLabel";
 import {
   type MarkLine,
@@ -84,6 +85,8 @@ export interface RoomView {
   dressed?: boolean;
   /** The only shapes that need a picture, as those in hand do. Absent for all of them. */
   painted?: ReadonlySet<number>;
+  /** What lies on a floor and is not in its picture yet, such as a marking in hand. */
+  laid?: FlatFloor;
   /** What the gesture asks for cannot be made. */
   refused: boolean;
   /** How large the shape in hand is, and where to say it. */
@@ -272,6 +275,13 @@ export function createRoomLayer({
       const open = draft.length > 1 ? along(draft) : [];
       setLine("wrong", refused ? [...own, ...open] : []);
       setLine("preview", refused ? [] : open);
+      if (view?.laid) {
+        const flat = flatFloor(view.laid, (at) => place(at));
+        if (flat) {
+          root.add(flat.object);
+          owned.push(flat);
+        }
+      }
       for (const door of grid?.doors ?? []) bar(door, door.id === view?.door);
       for (const one of view?.handles ?? [])
         disc(one, one.chosen ? CHOSEN_COLOUR : HANDLE_COLOUR);

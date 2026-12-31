@@ -1,5 +1,5 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { Button, cn } from "@picoframe/frame";
+import { Button } from "@picoframe/frame";
 import {
   Armchair,
   ArrowDown,
@@ -16,8 +16,6 @@ import {
   Sun,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { OptionSelect } from "@/components/OptionSelect";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   DOOR_STATES,
   type RoomDoor,
@@ -47,94 +45,20 @@ import {
 import { ROOM_USES, type RoomUse } from "../../roomMixes";
 import { isHall, isRoom, SQUARE, squareCorners } from "../../roomShapes";
 import { STYLE_NAMES } from "../../styleLight";
-import { BarTip } from "./BarTip";
 import type { MapToolPanelProps } from "./mapTools";
+import { type Choice, Choices, Menu } from "./PanelChoices";
 import { RoomBayPart } from "./RoomBayPart";
+import { FloorItemPart, FloorList, FloorMenus } from "./RoomFloorPart";
 import { DOOR_COLOURS, ROOM_COLOURS } from "./roomLayer";
 import { ROOM_MODES, type RoomMode, useRoomTool } from "./roomToolContext";
 import {
   DeleteButton,
   ListRow,
   PutDownButton,
-  TOGGLE,
   ToolButton,
 } from "./ToolButtons";
 import { NameField, ToolField } from "./ToolField";
 import { ToolPart } from "./ToolPart";
-
-interface Choice {
-  value: string;
-  label: string;
-  /** What it does, in its tooltip. */
-  tip?: string;
-  icon?: LucideIcon;
-  /** The colour that it has on the map. */
-  colour?: string;
-}
-
-/** One of a few, in a row with its name before it. */
-function Choices({
-  label,
-  hideLabel,
-  value,
-  choices,
-  onChange,
-}: {
-  label: string;
-  hideLabel?: boolean;
-  /** Empty where it is none of them. */
-  value: string;
-  choices: readonly Choice[];
-  onChange: (value: string) => void;
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      {!hideLabel && (
-        <span aria-hidden className="w-12 shrink-0 text-xs">
-          {label}
-        </span>
-      )}
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        size="sm"
-        spacing={1}
-        // The names do not fit on one row in every language.
-        className="min-w-0 flex-1 flex-wrap"
-        aria-label={label}
-        value={value}
-        onValueChange={(next) => {
-          if (next) onChange(next);
-        }}
-      >
-        {choices.map(({ value, label, tip, icon: Icon, colour }) => {
-          const item = (
-            <ToggleGroupItem
-              value={value}
-              className={cn(TOGGLE, "w-full min-w-fit gap-1 px-1.5")}
-              aria-description={tip}
-            >
-              {Icon && <Icon className="size-3.5" />}
-              {colour && (
-                <span
-                  aria-hidden
-                  className="size-2.5 shrink-0 rounded-sm border border-border"
-                  style={{ background: colour }}
-                />
-              )}
-              {label}
-            </ToggleGroupItem>
-          );
-          return (
-            <span key={value} className="flex min-w-fit flex-1">
-              {tip ? <BarTip tip={tip}>{item}</BarTip> : item}
-            </span>
-          );
-        })}
-      </ToggleGroup>
-    </div>
-  );
-}
 
 const inElmos = (widths: readonly number[]): Choice[] =>
   widths.map((width) => ({ value: String(width), label: String(width) }));
@@ -220,35 +144,6 @@ function DoorChoices({
         onChange={onState}
       />
     </>
-  );
-}
-
-/** One of a list, with its name before it. */
-function Menu<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (value: T) => void;
-}) {
-  return (
-    <div className="flex min-w-36 grow items-center gap-2">
-      <span aria-hidden className="shrink-0 text-xs">
-        {label}
-      </span>
-      <OptionSelect
-        size="sm"
-        className="h-7 min-w-0 text-xs"
-        ariaLabel={label}
-        value={value}
-        onValueChange={(next) => onChange(next as T)}
-        options={options}
-      />
-    </div>
   );
 }
 
@@ -454,8 +349,10 @@ function ShapePart({
           {(lay === "walled" || lay === "deck") && (
             <UseMenu value={shape.use} />
           )}
+          {tool.floor && <FloorMenus shape={shape} floor={tool.floor} />}
         </div>
       )}
+      {number === 0 && tool.floor && <FloorList floor={tool.floor} />}
       <div className="flex justify-end gap-1.5">
         {isKnown &&
           number === 0 &&
@@ -599,6 +496,13 @@ export function RoomToolPanel({ doc }: MapToolPanelProps) {
       : undefined;
   let part: ReactNode = null;
   if (door) part = <DoorPart door={door} name={names[place]} />;
+  else if (own && selected?.item && tool.floor)
+    part = (
+      <>
+        <FloorList floor={tool.floor} />
+        <FloorItemPart item={selected.item} floor={tool.floor} />
+      </>
+    );
   else if (own)
     part = (
       <ShapePart shape={own} name={names[place]} corner={selected?.corner} />

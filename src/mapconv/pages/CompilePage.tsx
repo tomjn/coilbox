@@ -3886,17 +3886,17 @@ export default function CompilePage() {
     active: tool.id === "path" && mapDoc.ready,
     bare: patchTool.bare,
   });
+  /** What the zones and markings of the floors go round. */
+  const onFloors = useMemo(
+    () => ({ features: besidePieces, metalSpots: ownSpots }),
+    [besidePieces, ownSpots],
+  );
   /** What Compile puts on the ground for the rooms. The 3D view draws the same. */
   const roomsWithFloors = useCallback(
     (): PlacedRooms | undefined =>
       laidRooms && {
         ...laidRooms,
-        ...(rooms &&
-          textureInfo &&
-          placedFloors(rooms, textureInfo, {
-            features: besidePieces,
-            metalSpots: ownSpots,
-          })),
+        ...(rooms && textureInfo && placedFloors(rooms, textureInfo, onFloors)),
         ...(spotsInRooms.length > 0 && { spots: groundSpots(spotsInRooms) }),
         ...(rooms &&
           madePieces &&
@@ -3916,7 +3916,7 @@ export default function CompilePage() {
       rooms,
       textureInfo,
       besidePieces,
-      ownSpots,
+      onFloors,
       spotsInRooms,
       madePieces,
       featuresFromDoc,
@@ -3964,6 +3964,8 @@ export default function CompilePage() {
     pieceModels: features.pieceModels,
     pieceCount: madePieces?.pieces.length ?? 0,
     starts: placedStarts,
+    ...{ onMap: onFloors, roomPieces: madePieces },
+    groundPictures: roomGround.pictures,
     changeStyle: pickStyle,
     takeStyleLight:
       rooms && !hasStyleLight(styleOf(rooms), pageInfo) ? takeStyleLight : null,
