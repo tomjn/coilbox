@@ -66,7 +66,8 @@ export type Corners = [MapPoint, MapPoint, MapPoint, MapPoint];
 export interface RoomPieces {
   pieces: RoomPiece[];
   noBays: NoBay[];
-  /** Ground under what fills a doorway, as high as solid. */
+  /** Ground under what fills a doorway, as high as solid. Where one ends and the next starts, no
+   *  sample of the ground is in both, so a leaf that opens takes nothing from beside it. */
   raised: { corners: Corners; as: "filler" | "leaf"; door: string }[];
   /** The doors that no piece fits. */
   missing: { door: string; why: "width" }[];
@@ -445,16 +446,18 @@ function dressDoor(door: DoorPlace, width: number, out: RoomPieces) {
   const state = DOOR_PIECE[door.state] ?? "open";
   put(`door-${width}-${state}`, 0);
   const frame = passageWidth(width);
-  if (state === "shut") raise(-frame / 2, frame / 2, "leaf");
+  // The posts of a slanted door are behind its jambs, so ground keeps units out of those.
+  const beside = door.slanted ? width / 2 + 8 : frame / 2;
+  if (state === "shut") raise(1 - beside, beside - 1, "leaf");
   const long = Math.hypot(to.x - from.x, to.z - from.z);
   let at = frame / 2;
   for (const { piece, long: own } of fillersFor((long - frame) / 2)) {
     for (const side of [-1, 1]) put(piece, side * (at + own / 2));
     at += own;
   }
-  if (at === frame / 2) return;
-  raise(-at, -frame / 2, "filler");
-  raise(frame / 2, at, "filler");
+  if (at === beside) return;
+  raise(-at, -beside, "filler");
+  raise(beside, at, "filler");
 }
 
 /** The pieces for the rooms that a grid was made from. */

@@ -26,6 +26,7 @@ import {
   type Chain,
   edgeKind,
   FLOOR,
+  passageWidth,
   roomGrid,
   roomRuns,
   SOLID,
@@ -572,7 +573,8 @@ describe("a door", () => {
       raised[0].corners.map((at) => Math.round(at[axis])),
     );
     expect([Math.min(...xs), Math.max(...xs)]).toEqual([468, 492]);
-    expect([Math.min(...zs), Math.max(...zs)]).toEqual([320, 448]);
+    // From the first sample of the ground beside solid to the last.
+    expect([Math.min(...zs), Math.max(...zs)]).toEqual([321, 447]);
   });
 
   it("has fillers from its frame to the walls in a wider or slanted hall", () => {
@@ -619,6 +621,142 @@ describe("a door", () => {
       const [filled, open] = across(points, width, wide);
       expect(filled).toBe(open);
     }
+  });
+
+  /** The squares of 8 elmos that a unit can get to from one side of a door, as the engine sees it.
+   *  A unit is a square along the axes of the map that is never turned. No post may be in it, and
+   *  its middle may not be on a slope. `size` is its `footprintX`, and the engine takes one square
+   *  less than that comes to. */
+  function reached({ pieces, raised, grid }: Dressed, size: number) {
+    const at = grid.doors[0].middle;
+    const [frame] = pieces.filter(({ as }) => as === "door");
+    const way = wayOfTurn(frame.rot);
+    const isIn = (corners: readonly MapPoint[], { x, z }: MapPoint) =>
+      corners.every((a, n) => {
+        const b = corners[(n + 1) % 4];
+        const side = (b.x - a.x) * (z - a.z) - (b.z - a.z) * (x - a.x);
+        return side < 1e-6;
+      });
+    const near = 40;
+    const key = (i: number, j: number) => `${i},${j}`;
+    const posts = new Set<string>();
+    for (const one of pieces.filter(({ as }) => as === "door"))
+      for (const { name, x, z, rot } of placedPiece(one.piece, one, one.rot)) {
+        const [, wide, deep] = name.match(/block_(\d+)x(\d+)/) ?? [];
+        if (!wide) continue;
+        const [w, d] = rot % 180 ? [+deep, +wide] : [+wide, +deep];
+        for (let i = -w; i < w; i++)
+          for (let j = -d; j < d; j++)
+            posts.add(key((x - at.x) / 8 + i, (z - at.z) / 8 + j));
+      }
+    const place = (i: number, j: number) => ({
+      x: at.x + i * 8,
+      z: at.z + j * 8,
+    });
+    const canStand = (i: number, j: number) => {
+      if (stateAt(grid, place(i + 0.5, j + 0.5)) !== FLOOR) return false;
+      for (const corner of [0, 1, 2, 3]) {
+        const point = place(i + (corner & 1), j + (corner >> 1));
+        if (raised.some(({ corners }) => isIn(corners, point))) return false;
+      }
+      for (let di = 1 - size; di < size; di++)
+        for (let dj = 1 - size; dj < size; dj++)
+          if (posts.has(key(i + di, j + dj))) return false;
+      return true;
+    };
+    /** Along the door and in front of it, in elmos. */
+    const fromDoor = (i: number, j: number) => {
+      const angle = (way * Math.PI) / 4;
+      const [x, z] = [(i + 0.5) * 8, (j + 0.5) * 8];
+      return {
+        along: x * Math.cos(angle) + z * Math.sin(angle),
+        front: z * Math.cos(angle) - x * Math.sin(angle),
+      };
+    };
+    const seen = new Set<string>();
+    const next: [number, number][] = [];
+    const go = (i: number, j: number) => {
+      if (Math.max(Math.abs(i), Math.abs(j)) > near) return;
+      if (seen.has(key(i, j)) || !canStand(i, j)) return;
+      seen.add(key(i, j));
+      next.push([i, j]);
+    };
+    for (let i = -near; i <= near; i++)
+      for (let j = -near; j <= near; j++) {
+        const { along, front } = fromDoor(i, j);
+        if (front > 180 && Math.abs(along) < 8) go(i, j);
+      }
+    const places: ReturnType<typeof fromDoor>[] = [];
+    for (let own = next.pop(); own; own = next.pop()) {
+      const [i, j] = own;
+      places.push(fromDoor(i, j));
+      go(i + 1, j);
+      go(i - 1, j);
+      go(i, j + 1);
+      go(i, j - 1);
+    }
+    return places;
+  }
+
+  const WAYS: Pair[] = [
+    ...([
+      [1, 0],
+      [1, 1],
+      [0, 1],
+      [-1, 1],
+      [-1, 0],
+      [-1, -1],
+      [0, -1],
+      [1, -1],
+    ] as Pair[]),
+  ];
+  const inHall = ([x, z]: Pair, wide: number, state: string) => {
+    const by = x && z ? 8 : 10;
+    const from: Pair = [16 - x * by, 16 - z * by];
+    const to: Pair = [16 + x * by, 16 + z * by];
+    const at = by * 2;
+    return dress(
+      [
+        DROP_ALL(32, 32),
+        {
+          ...hall("h", [from, to], {
+            width: passageWidth(wide),
+            border: SQUARE,
+          }),
+          doors: [door({ from: "c1", at, width: wide, state })],
+        },
+      ],
+      squares(32),
+    );
+  };
+
+  it.each([96, 192])(
+    "of %i lets the same units through at every turn, and keeps wider ones out",
+    (wide) => {
+      const turns = new Set<number>();
+      // A square of the engine less than the way through is the widest that fits.
+      const fits = wide / 16;
+      for (const way of WAYS) {
+        const made = inHall(way, wide, "open");
+        turns.add(made.pieces.find(({ as }) => as === "door")?.rot ?? -1);
+        const isThrough = (size: number) =>
+          reached(made, size).some(({ front }) => front < -150);
+        expect([1, fits, fits + 1].map(isThrough), `${way}`).toEqual([
+          ...[true, true, false],
+        ]);
+        // Its middle stays out of what stands beside the way.
+        for (const { along, front } of reached(made, 1))
+          if (Math.abs(front) < 12)
+            expect(Math.abs(along), `${way}`).toBeLessThan(wide / 2 + 4);
+      }
+      expect(turns.size).toBe(8);
+    },
+  );
+
+  it("lets nothing through at any turn when it is shut", () => {
+    for (const way of WAYS)
+      for (const { front } of reached(inHall(way, 96, "shut"), 1))
+        expect(front, `${way}`).toBeGreaterThan(0);
   });
 
   it("is named where no piece has its width, and stands nowhere without a way", () => {

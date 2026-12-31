@@ -68,7 +68,10 @@ export interface IndoorPiece {
   vent?: true;
   blocks?: IndoorBlock[];
   /** What blocks in place of `blocks` once the piece is turned by 45 degrees: the middles of
-   *  squares of 16, along the axes of the map. The engine cannot turn a rectangle by 45. */
+   *  squares of 16, along the axes of the map. The engine cannot turn a rectangle by 45.
+   *
+   *  The engine does not turn the footprint of a unit either, so at 45 degrees a unit takes up the
+   *  diagonal of it. The posts of a door are that much further apart there. */
   blocksSlanted?: [number, number][];
   effects?: IndoorEffect[];
   parts: IndoorPart[];
@@ -91,7 +94,7 @@ export const INDOOR_PREFIX = "cbi_";
 export const featureName = (piece: string) =>
   `${INDOOR_PREFIX}${piece.replaceAll("-", "_")}`;
 
-/** The feature that a piece with `blocksSlanted` has at 45 degrees. It does not block itself. */
+/** The feature that a piece has at 45 degrees where {@link hasSlanted} says so. It does not block. */
 export const slantedName = (piece: string) => `${featureName(piece)}_slanted`;
 
 /** A feature without a model that only blocks. */
@@ -121,6 +124,10 @@ export function ownFootprint({
   const [{ at, size }] = blocks;
   return at[0] === along && at[1] === forward ? size : null;
 }
+
+/** Whether the feature of a piece blocks itself, and needs another at 45 degrees that does not. */
+export const hasSlanted = (piece: IndoorPiece) =>
+  !!piece.blocksSlanted && ownFootprint(piece) !== null;
 
 /** The sizes of all features that only block. */
 export function blockSizes(): [number, number][] {
@@ -198,7 +205,8 @@ export function placedPiece(
         rot: 0,
       };
     });
-    return [{ name: slantedName(name), ...itself }, ...squares];
+    const own = hasSlanted(piece) ? slantedName(name) : featureName(name);
+    return [{ name: own, ...itself }, ...squares];
   }
 
   const apart = ownFootprint(piece) ? [] : (piece.blocks ?? []);

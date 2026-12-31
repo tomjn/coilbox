@@ -76,7 +76,7 @@ Rules for a piece:
 - A wall, a deck edge and a hull need a corner for each turn that `src/mapconv/roomChains.ts` can name, or `src/mapconv/roomPieces.ts` puts a post there. A deck edge and a hull have none for 135 degrees.
 - `hide` names the sides of a part that nobody sees in a map. The feature has no faces there. The compound part keeps them, because people can turn it round. A test looks at each piece from above and from the floor, and fails if a hidden side shows.
 - `blocks` lists rectangles in squares of 16 elmos. Each middle is a multiple of 8, because the engine moves it there otherwise. One rectangle in the middle of the feature is its own footprint. Any others become features without a model.
-- The engine cannot turn a rectangle by 45 degrees. `blocksSlanted` lists the squares that block in its place.
+- The engine cannot turn a rectangle by 45 degrees. `blocksSlanted` lists the squares that block in its place. The engine does not turn the footprint of a unit either, so on a slant a unit needs room for its diagonal. The posts of a slanted door are 1.41 times as far apart as those of a straight one, and both let the same units through.
 - Set `open` where units can stand inside the box round a piece, such as in a doorway. In some games shots hit that box even if the feature does not block.
 - To put a piece on a map, use `placedPiece`. It gives the feature in its right place and those that block beside it.
 

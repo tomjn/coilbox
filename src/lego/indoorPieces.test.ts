@@ -202,6 +202,23 @@ describe("a placed piece", () => {
     ]);
   });
 
+  it("has a door's posts further apart on a slant, where a unit takes up its diagonal", () => {
+    for (const clear of [96, 192])
+      for (const rot of [45, 135, 225, 315]) {
+        const name = `door-${clear}-open`;
+        const [door, ...posts] = placedPiece(name, AT, rot);
+        expect(door.name).toBe(featureName(name));
+        expect(posts).toHaveLength(6);
+        const angle = (rot * Math.PI) / 180;
+        const nearest = posts.map(({ x, z }) => {
+          const along =
+            (x - AT.x) * Math.cos(angle) - (z - AT.z) * Math.sin(angle);
+          return Math.abs(along) - 8 * Math.SQRT2;
+        });
+        expect(Math.min(...nearest)).toBeCloseTo((clear / 2) * Math.SQRT2);
+      }
+  });
+
   it("blocks by squares on a slant, along the piece", () => {
     const falling = [
       ...rectangle(640, 1264, 656, 1280),
