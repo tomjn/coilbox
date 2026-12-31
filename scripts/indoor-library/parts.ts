@@ -139,7 +139,8 @@ const LIGHTS = [
 
 const DIAGONAL = { d32: 45.2548, d64: 90.5097 } as const;
 /** The tangent of half the turn of a corner. */
-const TANGENT = { 45: 0.41421356, 90: 1 } as const;
+const TANGENT = { 45: 0.41421356, 90: 1, 135: 2.41421356 } as const;
+type Turn = keyof typeof TANGENT;
 
 const FOOT: Joints = { kind: "foot" };
 const BOX: Joints = { kind: "box" };
@@ -392,7 +393,7 @@ const wallPanel = (kind: string, panel: string): StripFamily => ({
 function addStrip(
   family: StripFamily,
   size: string,
-  mitre?: readonly ["in" | "out", 45 | 90],
+  mitre?: readonly ["in" | "out", Turn],
 ): void {
   const long = DIAGONAL[size as keyof typeof DIAGONAL] ?? Number(size);
   const base = mitre
@@ -423,33 +424,41 @@ function addStrip(
       length: long,
       panel: family.panel,
       plain: family.plain,
-      // The cut end is at the panel's seam, so the two arms of a corner mirror each other.
+      // The cut end is at the panel's seam, so the two arms of a corner mirror each other. On the
+      // wide panel the other end is at the middle, so the halves of a bay make one whole panel.
       ...(degrees
-        ? { start: 64 - long, shear: -inwards * TANGENT[degrees as 45 | 90] }
+        ? {
+            start: family.panel === WIDE_PLAIN ? 48 : 64 - long,
+            shear: -inwards * TANGENT[degrees as Turn],
+          }
         : {}),
+      // Its front would run to a spike in front of the pillar.
+      ...(way === "out" && degrees === 135 ? { blunt: true } : {}),
     },
   });
 }
+const WIDE_PLAIN = "bay-wide-plain";
 const RUNS = ["16", "32", "64", "128", "d32", "d64"];
-const MITRES = [
+const MITRES: (readonly ["in" | "out", Turn])[] = [
   ["in", 45],
   ["in", 90],
   ["out", 45],
   ["out", 90],
-] as const;
+];
+
+/** Solid between two rooms can end in a point. The outside of solid never does
+ *  (`solidGaps.ts`). */
+const WALL_MITRES = [...MITRES, ["in", 135], ["out", 135]] as typeof MITRES;
 
 for (const family of [...STRIPS, wallPanel("plain", "bay-plain-b")]) {
   const isPanel = family.shape.startsWith("wall-panel");
-  for (const size of RUNS)
-    addStrip(
-      // A diagonal bay has a panel of its own, because a panel of 64 would start again on it.
-      isPanel && size.startsWith("d")
-        ? wallPanel("plain", "bay-wide-plain")
-        : family,
-      size,
-    );
-  for (const mitre of MITRES)
-    for (const size of ["32", "d32"]) addStrip(family, size, mitre);
+  // A diagonal bay has a panel of its own, because a panel of 64 would start again on it.
+  const familyOf = (size: string) =>
+    isPanel && size.startsWith("d") ? wallPanel("plain", WIDE_PLAIN) : family;
+  for (const size of RUNS) addStrip(familyOf(size), size);
+  const mitres = family.shape.startsWith("wall-") ? WALL_MITRES : MITRES;
+  for (const mitre of mitres)
+    for (const size of ["32", "d32"]) addStrip(familyOf(size), size, mitre);
 }
 for (const [kind, panel] of [
   ["ribbed", "bay-plain-a"],
@@ -1002,6 +1011,13 @@ for (const high of [18, 14, 34])
     cutBox(6, high, 8, 1.5, along("pilaster")),
     { tags: ["rail"] },
   );
+one(
+  "deck",
+  "hull",
+  "deck-post-62",
+  cutBox(30, 62, 48, 5, plain("c-hull"), { top: whole("cap") }),
+  { tags: ["post", "end"] },
+);
 for (const wide of [60, 84])
   one(
     "deck",
@@ -1565,6 +1581,30 @@ one(
     { chamfer: 1 },
   ),
   { turn: "rib", tags: ["ship"] },
+);
+one(
+  "hull",
+  "face",
+  "hull-post-134",
+  solid(
+    [
+      [17, 42],
+      [17, 56],
+      [13, 60],
+      [-12, 60],
+      [-16, 55],
+      [-28, 16],
+      [-48, -18],
+      [-30, -74],
+      [-10, -74],
+      [-10, 20],
+      [0, 42],
+    ],
+    22,
+    along("trim-face"),
+    { chamfer: 1.5 },
+  ),
+  { turn: "rib", tags: ["ship", "end", "corner"] },
 );
 one(
   "outside",

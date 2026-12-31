@@ -66,6 +66,9 @@ export interface DoorPlace {
    *  loose or on a deck. */
   from: MapPoint;
   to: MapPoint;
+  /** Where the middle of its frame is. In a side of a room that is in the opening, half of its
+   *  first row behind the side, because a frame on the side would stand in the room. */
+  middle: MapPoint;
   slanted: boolean;
   /** As saved. Any that is not in `DOOR_STATES` counts as open. */
   state: string;
@@ -412,6 +415,11 @@ function inSide(
       grid.shape[quarter] = shape;
     });
   const ends = [placeOn(side, at - half), placeOn(side, at + half)];
+  const behind = isSlanted(side.dir) ? STEP / 2 : STEP;
+  const frame = {
+    x: middle.x + out.x * behind,
+    z: middle.z + out.z * behind,
+  };
   const back = leftOf(leftOf(side.dir));
   return () => {
     let trouble: DoorTrouble | false = false;
@@ -420,7 +428,7 @@ function inSide(
       trouble = "short";
     else if (isLoose(grid, ends[0], back) || isLoose(grid, ends[1], side.dir))
       trouble = "loose";
-    return doorPlace(door, side, ends, trouble);
+    return doorPlace(door, side, ends, frame, trouble);
   };
 }
 
@@ -455,18 +463,19 @@ function acrossHall(grid: RoomGrid, side: Side, door: RoomDoor, width: number) {
     isLoose(grid, ends[1], leftOf(leftOf(left)))
   )
     trouble = "loose";
-  return doorPlace(door, side, ends, trouble);
+  return doorPlace(door, side, ends, middle, trouble);
 }
 
 function doorPlace(
   { id, state, width }: RoomDoor,
   { dir }: Side,
   [from, to]: MapPoint[],
+  middle: MapPoint,
   trouble: DoorTrouble | false,
 ): Omit<DoorPlace, "shape"> {
   const long = Math.hypot(to.x - from.x, to.z - from.z);
   return {
-    ...{ id, from, to, slanted: isSlanted(dir), state },
+    ...{ id, from, to, middle, slanted: isSlanted(dir), state },
     ...{ clear: Math.min(width, long), top: WALL_TOP },
     ...(trouble && { trouble }),
   };
@@ -526,6 +535,10 @@ export interface RunSide extends SideName {
   /** The first of its steps that the run lies on, and how many. */
   at: number;
   steps: number;
+  /** How many steps into the run it starts. */
+  into: number;
+  /** The side runs the other way than the run, as in a mirrored copy of a room. */
+  back?: true;
 }
 
 /** A straight stretch of an edge. */
@@ -682,6 +695,7 @@ function sidesFinder(shapes: readonly RoomShape[]) {
         const last = found.at(-1);
         const goesOn =
           last?.shape === shape &&
+          last.into + last.steps === n &&
           sameSide(last, side) &&
           (step === last.at - 1 || step === last.at + last.steps);
         if (goesOn) {
@@ -691,7 +705,8 @@ function sidesFinder(shapes: readonly RoomShape[]) {
           found.push({
             ...{ shape, from: side.from },
             ...(side.on !== undefined && { on: side.on }),
-            ...{ at: step, steps: 1 },
+            ...{ at: step, steps: 1, into: n },
+            ...(way !== sign && { back: true as const }),
           });
         break;
       }

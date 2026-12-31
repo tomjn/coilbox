@@ -41,12 +41,17 @@ const pieceOf = (piece: StoredPiece, bytes: ArrayBuffer): UnitModelPiece => ({
   children: piece.children.map((child) => pieceOf(child, bytes)),
 });
 
-/** The features that a map brings itself, with their models. Models that cannot be loaded
+/** The features that a map brings itself, with their models, and with `pieces` those of indoor
+ *  maps. Models that cannot be loaded
  *  are an error, and the features are there without them. */
 export async function readCustomFeatures(
   folder: string,
+  pieces = false,
 ): Promise<CustomFeatures> {
-  const { points, models, ...rest } = await mcReadCustomFeatures({ folder });
+  const { points, models, ...rest } = await mcReadCustomFeatures({
+    folder,
+    ...(pieces && { pieces }),
+  });
   if (!points) return { ...rest, models: {} };
   try {
     const response = await fetch(mapconvThumbUrl(points));

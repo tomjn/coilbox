@@ -104,7 +104,7 @@ function moduleOf(pack: LoadedPack, piece: IndoorPiece): LegoProject | null {
     pieces: [root, ...parts],
     ...(mount ? { mount } : {}),
     category: piece.category,
-    tags: [...piece.tags],
+    ...(piece.tags.length > 0 ? { tags: [...piece.tags] } : {}),
   };
 }
 

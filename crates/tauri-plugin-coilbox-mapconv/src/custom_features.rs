@@ -17,6 +17,7 @@ use serde_json::{Map, Value};
 
 use crate::archive::archive_root;
 use crate::features::MAX_NAME_BYTES;
+use crate::indoor_pieces::Shipped;
 use crate::open_image;
 use crate::project_files;
 use crate::ta_keys;
@@ -111,6 +112,10 @@ pub struct Model {
     textures: Vec<Texture>,
     #[serde(skip_serializing_if = "Option::is_none")]
     texture2: Option<Texture>,
+    /// The picture of its bumps, for one whose definition asks a game to light it by the
+    /// metal and the roughness in its second texture.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    normal_texture: Option<Texture>,
     palette_faces: u32,
     errors: Vec<String>,
 }
@@ -700,6 +705,7 @@ fn read_3do(
         root: piece_of(flat.root, &named, points),
         textures,
         texture2: None,
+        normal_texture: None,
         palette_faces: flat.palette_faces,
         errors: Vec::new(),
     })
@@ -728,10 +734,17 @@ fn piece(from: &coilbox_s3o::Piece, texture: Option<&str>, points: &mut Points) 
     }
 }
 
-/// The `.s3o` that definitions call `object`, with the textures that `find` answers for the
+/// The picture of the bumps of a feature that a game lights by its second texture. Splinter
+/// Faction does so for one with both of these keys.
+fn normal_of(custom: &BTreeMap<String, String>) -> Option<&str> {
+    custom.get("cuspbr").filter(|value| *value == "1")?;
+    in_textures(custom.get("normaltex")?)
+}
+
+/// The `.s3o` that `feature` calls `object`, with the textures that `find` answers for the
 /// names in it.
 fn drawn(
-    object: &str,
+    (feature, object): (&Definition, &str),
     model: &coilbox_s3o::Model,
     find: impl Fn(&str) -> Option<Texture>,
     points: &mut Points,
@@ -746,15 +759,16 @@ fn drawn(
         root: piece(&model.root, texture, points),
         textures: texture.and_then(&find).into_iter().collect(),
         texture2: find(&model.texture2),
+        normal_texture: normal_of(&feature.keys.custom).and_then(&find),
         palette_faces: 0,
         errors: Vec::new(),
     }
 }
 
 /// The definitions under the root of the map in the folder `project`, those that came with
-/// its terrain tiles, and their models, with the textures copied into `cache` and the points
-/// into the thumbnail cache `thumbs`.
-pub fn read(project: &Path, cache: &Path, thumbs: &Path) -> Project {
+/// its terrain tiles, the `pieces` of indoor maps where it has any, and their models, with the
+/// textures copied into `cache` and the points into the thumbnail cache `thumbs`.
+pub fn read(project: &Path, cache: &Path, thumbs: &Path, pieces: Option<&Shipped>) -> Project {
     let root = archive_root(project);
     let (mut features, mut errors) = definitions(root);
     let own = features.len();
@@ -766,9 +780,30 @@ pub fn read(project: &Path, cache: &Path, thumbs: &Path) -> Project {
     });
     let theirs = tiles.features.into_iter();
     features.extend(theirs.filter(|f| !names.contains(&f.name)));
-    let files = tiles.files;
+    let mut files = tiles.files;
+    if let Some(pieces) = pieces {
+        match pieces.bundle(|name| !names.contains(name)) {
+            Ok(bundle) => {
+                files.extend(bundle.files);
+                let defs = bundle.defs.into_iter();
+                features.extend(
+                    defs.map(|(name, def)| definition(&name, &Value::Object(def.keys), false, "")),
+                );
+            }
+            Err(e) => errors.push(e),
+        }
+    }
     let mut models = BTreeMap::new();
     let mut points = Points::default();
+    // A picture that many models share is put in the cache once.
+    let shared: BTreeMap<&String, Option<Texture>> = files
+        .iter()
+        .filter_map(|(path, bytes)| {
+            let name = path.strip_prefix(&format!("{PICTURES}/"))?;
+            let file = cache_bytes(bytes, &extension(name), cache, true);
+            Some((path, file.map(|file| texture(name, file))))
+        })
+        .collect();
     for (at, feature) in features.iter().enumerate() {
         let Some(object) = &feature.object else {
             continue;
@@ -782,14 +817,13 @@ pub fn read(project: &Path, cache: &Path, thumbs: &Path) -> Project {
             let Some(bytes) = files.get(&format!("{MODELS}/{object}")) else {
                 continue;
             };
-            let find = |name: &str| {
-                let bytes = files.get(&format!("{PICTURES}/{name}"))?;
-                let file = cache_bytes(bytes, &extension(name), cache, true)?;
-                Some(texture(name, file))
-            };
+            let find = |name: &str| shared.get(&format!("{PICTURES}/{name}"))?.clone();
             match parse_model(bytes) {
                 Ok(model) => {
-                    models.insert(object.clone(), drawn(object, &model, find, &mut points));
+                    models.insert(
+                        object.clone(),
+                        drawn((feature, object), &model, find, &mut points),
+                    );
                 }
                 Err(e) => errors.push(format!("could not read {object}: {e}")),
             }
@@ -815,7 +849,10 @@ pub fn read(project: &Path, cache: &Path, thumbs: &Path) -> Project {
             }
         };
         let find = |name: &str| cached_texture(root, cache, name);
-        models.insert(object.clone(), drawn(object, &model, find, &mut points));
+        models.insert(
+            object.clone(),
+            drawn((feature, object), &model, find, &mut points),
+        );
     }
     let points = (!models.is_empty()).then(|| points.save(thumbs));
     let points = points.transpose().unwrap_or_else(|e| {
@@ -1309,7 +1346,7 @@ mod tests {
         ] {
             assert!(map.join(file).is_file(), "{file}");
         }
-        let project = read(&map, &dir.join("cache"), &dir.join("thumbs"));
+        let project = read(&map, &dir.join("cache"), &dir.join("thumbs"), None);
         assert!(project.errors.is_empty(), "{:?}", project.errors);
         assert_eq!(
             project.features,
@@ -1362,7 +1399,7 @@ mod tests {
             b"[slab]\n{\n object=slab.s3o;\n}\n",
         );
 
-        let project = read(&map, &dir.join("cache"), &thumbs);
+        let project = read(&map, &dir.join("cache"), &thumbs, None);
         assert!(project.errors.is_empty(), "{:?}", project.errors);
         let name = project.points.unwrap();
         let bytes = std::fs::read(thumbs.join(&name)).unwrap();
@@ -1384,7 +1421,7 @@ mod tests {
 
         // The same models are the same file, and one that was cut short is written again.
         std::fs::write(thumbs.join(&name), &bytes[..50]).unwrap();
-        let again = read(&map, &dir.join("cache"), &thumbs);
+        let again = read(&map, &dir.join("cache"), &thumbs, None);
         assert_eq!(again.points.as_ref(), Some(&name));
         assert_eq!(std::fs::read(thumbs.join(&name)).unwrap(), bytes);
         assert_eq!(std::fs::read_dir(&thumbs).unwrap().count(), 1);
@@ -1392,7 +1429,7 @@ mod tests {
         // Without a cache the features are still there.
         let blocked = dir.join("file");
         put(blocked.clone(), b"");
-        let bare = read(&map, &dir.join("cache"), &blocked);
+        let bare = read(&map, &dir.join("cache"), &blocked, None);
         assert_eq!((bare.features.len(), bare.models.len()), (2, 0));
         assert_eq!((bare.points, bare.errors.len()), (None, 1));
         let _ = std::fs::remove_dir_all(&dir);
@@ -1649,7 +1686,12 @@ mod tests {
         )
         .unwrap();
 
-        let project = read(&map.join("maps"), &dir.join("cache"), &dir.join("thumbs"));
+        let project = read(
+            &map.join("maps"),
+            &dir.join("cache"),
+            &dir.join("thumbs"),
+            None,
+        );
 
         assert!(project.errors.is_empty(), "{:?}", project.errors);
         let [one, two] = &project.features[..] else {
@@ -1723,7 +1765,7 @@ mod tests {
             b"[stump]\n{\n object=stump.3do;\n}\n",
         );
 
-        let bare = read(&map, &dir.join("cache"), &dir.join("thumbs"));
+        let bare = read(&map, &dir.join("cache"), &dir.join("thumbs"), None);
         assert!(bare.errors.is_empty(), "{:?}", bare.errors);
         let model = &bare.models["stump.3do"];
         assert_eq!(model.format, "3do");
@@ -1735,7 +1777,7 @@ mod tests {
         image::RgbaImage::from_pixel(4, 4, image::Rgba([1, 2, 3, 0]))
             .save(tile)
             .unwrap();
-        let textured = read(&map, &dir.join("cache"), &dir.join("thumbs"));
+        let textured = read(&map, &dir.join("cache"), &dir.join("thumbs"), None);
         let file = &textured.models["stump.3do"].textures[0].file;
         assert!(dir.join("cache").join(file).is_file(), "{file}");
         let _ = std::fs::remove_dir_all(&dir);
@@ -1751,11 +1793,11 @@ mod tests {
             b"[plain]\n{\n object=rock;\n}\n",
         );
         assert_eq!(
-            read(&map, &dir.join("cache"), &dir.join("thumbs")).models["rock"].format,
+            read(&map, &dir.join("cache"), &dir.join("thumbs"), None).models["rock"].format,
             "s3o"
         );
         put(map.join("objects3d/rock.3do"), &a_3do());
-        let project = read(&map, &dir.join("cache"), &dir.join("thumbs"));
+        let project = read(&map, &dir.join("cache"), &dir.join("thumbs"), None);
         assert_eq!(project.models["rock"].format, "3do");
         assert_eq!(project.models["rock.s3o"].format, "s3o");
         let _ = std::fs::remove_dir_all(&dir);
@@ -1769,7 +1811,7 @@ mod tests {
             map.join("features/grass.tdf"),
             b"[grass]\n{\n seqname=grass1;\n}\n",
         );
-        let project = read(&map, &dir.join("cache"), &dir.join("thumbs"));
+        let project = read(&map, &dir.join("cache"), &dir.join("thumbs"), None);
         assert_eq!(project.features[0].object, None);
         assert!(project.models.is_empty());
         let _ = std::fs::remove_dir_all(&dir);

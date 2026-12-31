@@ -20,7 +20,13 @@ const STRAIGHT = 32;
 const SLANTED = 45.2548;
 
 /** From where players see a piece, in degrees round it and above the floor. */
-function viewsOf({ category }: IndoorPiece): [number, number][] {
+function viewsOf({ name, category }: IndoorPiece): [number, number][] {
+  // From the front of its first arm one looks at the back of the second, which is in solid.
+  if (/-in-\w+135$/.test(name))
+    return [
+      [0, 90],
+      [-67.5, 50],
+    ];
   const inside: [number, number][] = [
     [0, 90],
     [0, 50],
@@ -66,15 +72,15 @@ function neighboursOf(
   const half = (slanted: boolean) =>
     indoorPiece(`${family}-${slanted ? "d-" : ""}half`);
   const put = (slanted: boolean, x: number, z: number, degrees: number) => {
-    const forward = half(slanted).forward ?? 0;
+    const { along = 0, forward = 0 } = half(slanted);
     // In the space of the feature, whose origin is in front.
     const matrix = new THREE.Matrix4()
-      .makeTranslation(x, 0, z - (piece.forward ?? 0))
+      .makeTranslation(x - (piece.along ?? 0), 0, z - (piece.forward ?? 0))
       .multiply(new THREE.Matrix4().makeRotationY((degrees * Math.PI) / 180))
-      .multiply(new THREE.Matrix4().makeTranslation(0, 0, forward));
+      .multiply(new THREE.Matrix4().makeTranslation(along, 0, forward));
     return moved(meshOf(half(slanted), parts), matrix);
   };
-  const corner = piece.name.match(/-corner-(in|out)-([od])([od]?)(45|90)$/);
+  const corner = piece.name.match(/-corner-(in|out)-([od])([od]?)(45|90|135)$/);
   if (corner) {
     const before = corner[2] === "d";
     const after = (corner[3] || corner[2]) === "d";
@@ -98,6 +104,18 @@ function neighboursOf(
   if (piece.category === "Roof") return [];
   const slanted = /^\w+-d-/.test(piece.name);
   const own = slanted ? SLANTED : STRAIGHT;
+  // One end of these is at a deck, and is seen.
+  const end = piece.name.match(/^hull-(start|end)-([od])$/);
+  if (end)
+    return BESIDE.map((n) => {
+      const step = end[2] === "d" ? SLANTED : STRAIGHT;
+      return put(
+        end[2] === "d",
+        (end[1] === "end" ? -n - 2 : n + 1) * step,
+        0,
+        0,
+      );
+    });
   const long = piece.name.endsWith("-half") ? 1 : 2;
   return BESIDE.flatMap((n) => [
     put(slanted, -(n + 1) * own, 0, 0),

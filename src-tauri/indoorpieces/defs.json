@@ -22,9 +22,9 @@
       24.5
     ],
     "collisionvolumeoffsets": [
+      -3,
       0,
-      0,
-      0
+      -10.25
     ],
     "customparams": {
       "cuspbr": "1",
@@ -55,9 +55,9 @@
       24.5
     ],
     "collisionvolumeoffsets": [
+      -3,
       0,
-      0,
-      0
+      -10.25
     ],
     "customparams": {
       "cuspbr": "1",
@@ -88,9 +88,9 @@
       24.5
     ],
     "collisionvolumeoffsets": [
+      -3,
       0,
-      0,
-      0
+      -10.25
     ],
     "customparams": {
       "cuspbr": "1",
@@ -121,9 +121,9 @@
       24.5
     ],
     "collisionvolumeoffsets": [
+      -3,
       0,
-      0,
-      0
+      -10.25
     ],
     "customparams": {
       "cuspbr": "1",
@@ -154,9 +154,9 @@
       24.5
     ],
     "collisionvolumeoffsets": [
+      -3,
       0,
-      0,
-      0
+      -10.25
     ],
     "customparams": {
       "cuspbr": "1",
@@ -187,9 +187,9 @@
       24.5
     ],
     "collisionvolumeoffsets": [
+      -3,
       0,
-      0,
-      0
+      -10.25
     ],
     "customparams": {
       "cuspbr": "1",
@@ -220,9 +220,9 @@
       24.5
     ],
     "collisionvolumeoffsets": [
+      -3,
       0,
-      0,
-      0
+      -10.25
     ],
     "customparams": {
       "cuspbr": "1",
@@ -255,7 +255,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -10.25
     ],
     "customparams": {
       "cuspbr": "1",
@@ -286,9 +286,9 @@
       24.5
     ],
     "collisionvolumeoffsets": [
+      -2.9999,
       0,
-      0,
-      0
+      -10.25
     ],
     "customparams": {
       "cuspbr": "1",
@@ -319,9 +319,9 @@
       24.5
     ],
     "collisionvolumeoffsets": [
+      -2.9999,
       0,
-      0,
-      0
+      -10.25
     ],
     "customparams": {
       "cuspbr": "1",
@@ -354,7 +354,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -10.25
     ],
     "customparams": {
       "cuspbr": "1",
@@ -387,7 +387,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -7
     ],
     "customparams": {
       "cuspbr": "1",
@@ -451,9 +451,9 @@
       2
     ],
     "collisionvolumeoffsets": [
-      -5.75,
+      -6.5,
       -24,
-      -5.25
+      -4.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -484,9 +484,9 @@
       2
     ],
     "collisionvolumeoffsets": [
-      -5.75,
+      -9.8137,
       -24,
-      -11.8774
+      -4.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -517,9 +517,9 @@
       2
     ],
     "collisionvolumeoffsets": [
-      -20.5052,
+      -15.3787,
       -24,
-      -8.7855
+      -4.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -550,9 +550,9 @@
       2
     ],
     "collisionvolumeoffsets": [
-      -15.819,
+      -10.6924,
       -24,
-      -4.0992
+      -4.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -583,9 +583,9 @@
       48.5
     ],
     "collisionvolumeoffsets": [
+      0.25,
       0,
-      0,
-      0
+      -15.75
     ],
     "customparams": {
       "cuspbr": "1",
@@ -616,9 +616,9 @@
       61.7548
     ],
     "collisionvolumeoffsets": [
+      -3.0637,
       0,
-      0,
-      0
+      -22.3774
     ],
     "customparams": {
       "cuspbr": "1",
@@ -649,9 +649,9 @@
       58.753
     ],
     "collisionvolumeoffsets": [
+      3.5355,
       0,
-      0,
-      0
+      -20.8765
     ],
     "customparams": {
       "cuspbr": "1",
@@ -682,9 +682,141 @@
       49.3805
     ],
     "collisionvolumeoffsets": [
+      3.5355,
       0,
+      -16.1903
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_corner_in_od135": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall corner, inward, straight to slanted, 135",
+    "object": "cbi_wall_corner_in_od135.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -4.3787,
+      -24,
+      -0.5
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_corner_in_do135": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall corner, inward, slanted to straight, 135",
+    "object": "cbi_wall_corner_in_do135.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -7.6924,
+      -24,
+      -0.5
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_corner_out_od135": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall corner, outward, straight to slanted, 135",
+    "object": "cbi_wall_corner_out_od135.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      58.753,
+      62,
+      55.5711
+    ],
+    "collisionvolumeoffsets": [
+      -4.8765,
       0,
-      0
+      -19.2855
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_corner_out_do135": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall corner, outward, slanted to straight, 135",
+    "object": "cbi_wall_corner_out_do135.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      61.7548,
+      62,
+      46.1985
+    ],
+    "collisionvolumeoffsets": [
+      -3.0637,
+      0,
+      -14.5993
     ],
     "customparams": {
       "cuspbr": "1",
@@ -715,9 +847,9 @@
       2
     ],
     "collisionvolumeoffsets": [
-      0,
+      3.5,
       -9.6,
-      -13
+      -24.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -748,9 +880,9 @@
       2
     ],
     "collisionvolumeoffsets": [
-      0,
+      -3.1274,
       -9.6,
-      -19.6274
+      -24.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -781,9 +913,9 @@
       2
     ],
     "collisionvolumeoffsets": [
-      -21.7113,
+      -7.9228,
       -9.6,
-      -15.1213
+      -24.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -814,9 +946,9 @@
       2
     ],
     "collisionvolumeoffsets": [
-      -17.0252,
+      -14.5502,
       -9.6,
-      -10.435
+      -24.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -847,9 +979,9 @@
       56.9221
     ],
     "collisionvolumeoffsets": [
+      8.2184,
       0,
-      0,
-      0
+      -27.9757
     ],
     "customparams": {
       "cuspbr": "1",
@@ -880,9 +1012,9 @@
       56.9221
     ],
     "collisionvolumeoffsets": [
+      1.591,
       0,
-      0,
-      0
+      -27.9757
     ],
     "customparams": {
       "cuspbr": "1",
@@ -913,9 +1045,9 @@
       65.7929
     ],
     "collisionvolumeoffsets": [
+      3.1954,
       0,
-      0,
-      0
+      -34.6807
     ],
     "customparams": {
       "cuspbr": "1",
@@ -946,9 +1078,9 @@
       63.0072
     ],
     "collisionvolumeoffsets": [
+      -3.432,
       0,
-      0,
-      0
+      -33.2878
     ],
     "customparams": {
       "cuspbr": "1",
@@ -982,6 +1114,39 @@
       0,
       0,
       0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_post": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge post",
+    "object": "cbi_edge_post.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      30,
+      87.2,
+      48
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      -25.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1045,9 +1210,9 @@
       45
     ],
     "collisionvolumeoffsets": [
+      -1.5,
       0,
-      0,
-      0
+      -24.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1080,7 +1245,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -24.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1113,7 +1278,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -31
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1144,9 +1309,9 @@
       45
     ],
     "collisionvolumeoffsets": [
+      -2,
       0,
-      0,
-      0
+      -24.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1179,7 +1344,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -24.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1210,9 +1375,9 @@
       45
     ],
     "collisionvolumeoffsets": [
+      -1.5,
       0,
-      0,
-      0
+      -24.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1245,7 +1410,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -24.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1278,7 +1443,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -24.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1311,7 +1476,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -24.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1342,9 +1507,9 @@
       45
     ],
     "collisionvolumeoffsets": [
+      -1.5,
       0,
-      0,
-      0
+      -24.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1371,13 +1536,13 @@
     "collisionvolumetype": "box",
     "collisionvolumescales": [
       32,
-      58,
+      76,
       45
     ],
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -24.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1408,9 +1573,9 @@
       45
     ],
     "collisionvolumeoffsets": [
+      -1.4999,
       0,
-      0,
-      0
+      -24.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1441,9 +1606,9 @@
       45
     ],
     "collisionvolumeoffsets": [
+      0.0001,
       0,
-      0,
-      0
+      -24.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1474,9 +1639,9 @@
       46
     ],
     "collisionvolumeoffsets": [
+      0.0001,
       0,
-      0,
-      0
+      -25
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1507,9 +1672,9 @@
       45
     ],
     "collisionvolumeoffsets": [
+      -1.9999,
       0,
-      0,
-      0
+      -24.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1536,13 +1701,13 @@
     "collisionvolumetype": "box",
     "collisionvolumescales": [
       45.2548,
-      58,
+      76,
       45
     ],
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -24.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1573,9 +1738,9 @@
       76
     ],
     "collisionvolumeoffsets": [
+      6,
       0,
-      0,
-      0
+      -6
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1606,9 +1771,9 @@
       89.2548
     ],
     "collisionvolumeoffsets": [
+      -0.6274,
       0,
-      0,
-      0
+      0.6274
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1639,9 +1804,9 @@
       86.6066
     ],
     "collisionvolumeoffsets": [
+      15.5564,
       0,
-      0,
-      0
+      -0.6967
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1672,9 +1837,9 @@
       77.234
     ],
     "collisionvolumeoffsets": [
+      4.2427,
       0,
-      0,
-      0
+      -5.383
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1705,9 +1870,9 @@
       2
     ],
     "collisionvolumeoffsets": [
-      0,
+      -0.5,
       56,
-      10.5
+      2
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1738,9 +1903,9 @@
       2
     ],
     "collisionvolumeoffsets": [
-      0,
+      -3.8137,
       56,
-      17.1274
+      2
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1771,9 +1936,9 @@
       2
     ],
     "collisionvolumeoffsets": [
-      -18.1967,
+      -12.8934,
       56,
-      26.0563
+      2
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1804,9 +1969,174 @@
       2
     ],
     "collisionvolumeoffsets": [
-      -13.5104,
+      -8.2071,
       56,
-      21.3701
+      2
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_post": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull side post",
+    "object": "cbi_hull_post.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      22,
+      134,
+      65
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      -15.5
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_end_o": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull side end at a deck, straight",
+    "object": "cbi_hull_end_o.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      7.5,
+      58,
+      2
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_end_d": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull side end at a deck, slanted",
+    "object": "cbi_hull_end_d.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      7.5,
+      58,
+      2
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_start_o": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull side start at a deck, straight",
+    "object": "cbi_hull_start_o.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -7.5,
+      58,
+      2
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_start_d": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull side start at a deck, slanted",
+    "object": "cbi_hull_start_d.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -7.5,
+      58,
+      2
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1839,7 +2169,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -14.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1872,7 +2202,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -18.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1905,7 +2235,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -18.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1938,7 +2268,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -14.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -1969,9 +2299,9 @@
       67
     ],
     "collisionvolumeoffsets": [
+      0.0001,
       0,
-      0,
-      0
+      -18.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -2004,7 +2334,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -14.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -2070,7 +2400,7 @@
     "collisionvolumeoffsets": [
       -56,
       -0.6,
-      0
+      -32
     ],
     "customparams": {
       "cuspbr": "1",
@@ -2136,7 +2466,7 @@
     "collisionvolumeoffsets": [
       -56,
       -0.6,
-      0
+      -32
     ],
     "customparams": {
       "cuspbr": "1",
@@ -2202,7 +2532,7 @@
     "collisionvolumeoffsets": [
       -112,
       -0.6,
-      0
+      -32
     ],
     "customparams": {
       "cuspbr": "1",
@@ -2268,7 +2598,7 @@
     "collisionvolumeoffsets": [
       -112,
       -0.6,
-      0
+      -32
     ],
     "customparams": {
       "cuspbr": "1",
@@ -2301,7 +2631,40 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -32
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_filler_64": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door filler, wide",
+    "object": "cbi_door_filler_64.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      64,
+      57,
+      49
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      -32
     ],
     "customparams": {
       "cuspbr": "1",
@@ -2368,7 +2731,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -2.3439
     ],
     "customparams": {
       "cuspbr": "1",
@@ -2402,7 +2765,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -2.3439
     ],
     "customparams": {
       "cuspbr": "1",
@@ -2602,9 +2965,9 @@
       20.8775
     ],
     "collisionvolumeoffsets": [
+      -4,
       0,
-      0,
-      0
+      -1.4387
     ],
     "customparams": {
       "cuspbr": "1",
@@ -2636,9 +2999,9 @@
       30.5466
     ],
     "collisionvolumeoffsets": [
+      0.7733,
       0,
-      0,
-      0
+      1.2733
     ],
     "customparams": {
       "cuspbr": "1",
@@ -2706,7 +3069,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      2.6964
     ],
     "customparams": {
       "cuspbr": "1",
@@ -2740,7 +3103,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      2
     ],
     "customparams": {
       "cuspbr": "1",
@@ -3201,9 +3564,9 @@
       200
     ],
     "collisionvolumeoffsets": [
+      5,
       0,
-      0,
-      0
+      -20
     ],
     "customparams": {
       "cuspbr": "1",
@@ -3234,9 +3597,9 @@
       130
     ],
     "collisionvolumeoffsets": [
+      10,
       0,
-      0,
-      0
+      5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -3269,7 +3632,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      3
     ],
     "customparams": {
       "cuspbr": "1",
@@ -3335,7 +3698,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -3366,9 +3729,9 @@
       130
     ],
     "collisionvolumeoffsets": [
+      -5,
       0,
-      0,
-      0
+      -25
     ],
     "customparams": {
       "cuspbr": "1",
@@ -3632,7 +3995,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      1
     ],
     "customparams": {
       "cuspbr": "1",
@@ -3665,7 +4028,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      0.5981
     ],
     "customparams": {
       "cuspbr": "1",
@@ -3697,7 +4060,7 @@
       147.0782
     ],
     "collisionvolumeoffsets": [
-      0,
+      128,
       0,
       0
     ],
@@ -3730,9 +4093,9 @@
       251.5116
     ],
     "collisionvolumeoffsets": [
+      200,
       0,
-      0,
-      0
+      -33.7559
     ],
     "customparams": {
       "cuspbr": "1",
@@ -3763,9 +4126,9 @@
       251.5116
     ],
     "collisionvolumeoffsets": [
+      200,
       0,
-      0,
-      0
+      33.7559
     ],
     "customparams": {
       "cuspbr": "1",
@@ -3798,7 +4161,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      4.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -3829,7 +4192,7 @@
       64
     ],
     "collisionvolumeoffsets": [
-      0,
+      171,
       0,
       0
     ],
@@ -3985,7 +4348,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -2.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -4019,7 +4382,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -2.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -4053,7 +4416,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -2.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -4087,7 +4450,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      -2.5
     ],
     "customparams": {
       "cuspbr": "1",
@@ -4189,7 +4552,7 @@
     "collisionvolumeoffsets": [
       0,
       0,
-      0
+      0.9607
     ],
     "customparams": {
       "cuspbr": "1",

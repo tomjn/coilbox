@@ -92,7 +92,8 @@ export function featureMaterial(sheet, o = {}) {
   if (pbr) m.normalScale.set(o.ns ?? 1.1, o.ns ?? 1.1);
   const uni = {
     matTex: { value: sheet.mat },
-    glowK: { value: o.glow ?? 3.2 },
+    // The sheet holds a fifth of the glow, for games.
+    glowK: { value: (o.glow ?? 3.2) * 5 },
     pbr: { value: pbr ? 1 : 0 },
   };
   m.onBeforeCompile = (sh) => {
@@ -123,7 +124,7 @@ export function fxMaterial(sheet, k = 2.2) {
     uniforms: {
       map: { value: sheet.color },
       matTex: { value: sheet.mat },
-      k: { value: k },
+      k: { value: k * 5 },
     },
     vertexShader:
       "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",

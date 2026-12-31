@@ -114,6 +114,13 @@ describe("splitFeatures", () => {
     expect(vents).toEqual([]);
   });
 
+  it("leaves the pieces of indoor maps to Lua, whichever way they face", async () => {
+    const all = [feature("rock", 0), feature("Cbi_wall_plain_a", 0)];
+    const { inFile, withLua } = await split(...all);
+    expect(inFile).toEqual([all[0]]);
+    expect(withLua).toEqual([all[1]]);
+  });
+
   it("keeps vents in the map file where none is turned, and names them for Compile", async () => {
     m.left.mockResolvedValue({ places: [], scripts: [], runsGaia: true });
     const all = [feature("rock", 0), feature("GeoVent", 0)];

@@ -58,8 +58,8 @@ function rectangle(x0: number, z0: number, x1: number, z1: number) {
 }
 
 describe("the description of the indoor pieces", () => {
-  it("has every piece of the mockup and the filler of a slanted door", () => {
-    expect(INDOOR_PIECES).toHaveLength(129);
+  it("has every piece of the mockup, and those that close a gap which it leaves", () => {
+    expect(INDOOR_PIECES).toHaveLength(140);
     expect(indoorPiece("door-filler").parts).toHaveLength(1);
     expect(() => indoorPiece("nothing")).toThrow("nothing");
   });
@@ -140,14 +140,14 @@ describe("a placed piece", () => {
   const AT = { x: 640, z: 1280 };
 
   it.each([
-    [0, { x: 640, z: 1288 }],
-    [90, { x: 648, z: 1280 }],
-    [180, { x: 640, z: 1272 }],
-    [270, { x: 632, z: 1280 }],
-    [45, { x: 645.66, z: 1285.66 }],
-    [-45, { x: 634.34, z: 1285.66 }],
+    [0, { x: 672, z: 1288 }],
+    [90, { x: 648, z: 1248 }],
+    [180, { x: 608, z: 1272 }],
+    [270, { x: 632, z: 1312 }],
+    [45, { x: 668.28, z: 1263.03 }],
+    [-45, { x: 656.97, z: 1308.28 }],
   ])(
-    "has the feature of a wall in front of its line at %i degrees",
+    "has the feature of a wall in front of the middle of its line at %i degrees",
     (rot, stands) => {
       expect(placedPiece("wall-plain-a", AT, rot)).toEqual([
         { name: "cbi_wall_plain_a", ...stands, rot: (rot + 360) % 360 },

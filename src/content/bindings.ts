@@ -4272,6 +4272,10 @@ export interface UnitModelResult {
    *  what the channels mean, since the name that tried the latter said team mask
    *  and the team-colour mask is the first texture's alpha (issue #1910). */
   texture2?: UnitModelTexture;
+  /** The normal map of a map's own feature whose definition asks for the light of
+   *  Splinter Faction's shader. The second texture then has glow in red, metal in
+   *  green and roughness in blue. */
+  normalTexture?: UnitModelTexture;
   /** Faces a `.3do` names no texture for and whose Total Annihilation palette
    *  entry could not be resolved, because `unittextures/tatex/palette.pal` was
    *  not found in the archive or the entry named is outside the 256 it holds.

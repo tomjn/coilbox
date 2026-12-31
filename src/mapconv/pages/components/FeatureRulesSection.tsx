@@ -85,7 +85,7 @@ export function FeatureRulesSection({
   );
   // A vent is a place to build on, so its place is for the author to choose.
   const types = useMemo(
-    () => files.types.filter(({ name }) => !isVent(name)),
+    () => files.types.filter((f) => !isVent(f.name) && !f.piece),
     [files.types],
   );
   const nameOf = (one: FeatureRule) =>

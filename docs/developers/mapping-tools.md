@@ -498,6 +498,13 @@ The list of problems warns about these, and stops nothing:
 
 The rooms are the `rooms` field of `coilbox-map.json`. What they come to is worked out again after each change, in `src/mapconv/roomGrid.ts`. The gaps between walls are filled in `src/mapconv/solidGaps.ts`.
 
+`src/mapconv/roomPieces.ts` works out which pieces stand on the edges of the rooms: bays, corners, posts, doors and roof parts. Nothing calls it yet. It reads the same grid as the ground, so a wall piece is where the wall of the ground is.
+
+- A corner piece takes one step of 32 elmos, or 45.25 on a slant, of each edge that meets there. A bay takes two. Whole bays and at most one half bay fill the rest. Where an edge is too short for the corners at both ends, one of them becomes a post.
+- Which bays there are comes from the style and the use of the room, in `src/mapconv/roomMixes.ts`. The choice hangs on the seed, the shape and the step of its side, so a room keeps its bays when another one moves.
+- `src/mapconv/roomChains.ts` joins edges that look like one, such as a hull that goes on from a drop to land. Where two floors touch in a point it follows the solid between them.
+- A shape can hold `use` and `bays`, the bays that the author chose, and `rooms` can hold `style` and `seed`.
+
 ### Metal
 
 The Metal tool places metal spots. Type an amount in Metal first, then click the ground to place a spot. Drag a spot to move it, and press Delete to remove the selected spot.
@@ -631,6 +638,8 @@ Import features brings in placements from other tools: a PyMapConv feature map w
 
 Add your own makes a feature from an `.s3o` model of your own. The map carries the model, and the picker lists it under This map.
 
+On a map with [rooms](#rooms), Pick a feature starts with a group called Indoor pieces. It has the walls, doors, deck edges, machines and other parts of a base or a starship. See [Indoor pieces](#indoor-pieces).
+
 Vent mark is a small picture Compile stamps onto the ground texture under each geothermal vent, so the vent has a mark on the ground. A vent on a map imported from Total Annihilation has its own picture, and that one is used in place of Vent mark. Mark on the ground changes it for the selected vent.
 
 #### Place, turn and select features
@@ -641,6 +650,18 @@ Vent mark is a small picture Compile stamps onto the ground texture under each g
 - `[` and `]` turn the feature in hand, or the selected ones, by 15 degrees.
 - Click a feature to select it, or drag it to move it. That puts down the one in hand.
 - Drag on bare ground to select several. With a feature in hand, hold Shift and drag instead, from anywhere on the map. If the box has a feature in it, that puts down the one in hand.
+
+#### Indoor pieces
+
+Coilbox brings the indoor pieces itself, so a map with them needs no files of yours. You place, turn and move them like any other feature, with three differences:
+
+- A piece goes on a grid of 8 elmos, so that two wall bays meet.
+- A door has posts that units cannot walk through, and a slanted console blocks in small squares. Coilbox adds these when it writes the map. They move with the piece, and you do not see them on the stage.
+- Pieces always go into the map with Lua, also with In the map file. A map file holds whole elmos, and walls at 45 degrees would have gaps.
+
+Compile puts the models, the definitions and three pictures of the pieces you used into the map. The pictures take 33.6 MB before the map is packed, however many pieces there are. Compile also adds a gadget that keeps the pieces standing, because some games delete features near a new building or let units walk through them. When the last piece goes, the next Compile takes all of this away again. It leaves a file or a definition of your own with the same name.
+
+`src/mapconv/indoorFeatures.ts` works out what blocks beside a piece. `indoor_pieces.rs` finds what ships with coilbox and makes the pictures, and `tile_features.rs` writes everything into the map. To change a piece, see [the indoor library](indoor-library.md#the-pieces).
 
 #### How features reach the game
 
@@ -670,7 +691,7 @@ If a map has a `LuaGaia/main.lua`, the engine also runs the gadgets that the gam
 
 So on a map that has a `LuaGaia/main.lua`, Compile leaves the vents out of the map file and writes them as Lua. They then appear after the game's gadget has looked. Coilbox writes that file when:
 
-- it places a long feature that is turned sideways
+- it places a long feature that is turned sideways, or an [indoor piece](#indoor-pieces)
 - the map has the look of a world with lava, or with ground that only aircraft can cross
 - the map has features from terrain tiles that burn, float or are marks on the ground
 - the map was imported from Total Annihilation with any of these, or with ground that glows

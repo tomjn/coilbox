@@ -217,13 +217,17 @@ function FeatureList({
           place: ++place,
         });
     };
+    add("pieces", t`Indoor pieces`, choices.pieces);
     add("thisMap", t`This map`, choices.thisMap);
     add("scenery", t`Features`, choices.scenery);
     add("remains", t`Unit corpses and heaps`, choices.remains);
     return out;
   }, [choices, t]);
   const total =
-    choices.thisMap.length + choices.scenery.length + choices.remains.length;
+    choices.pieces.length +
+    choices.thisMap.length +
+    choices.scenery.length +
+    choices.remains.length;
 
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
   const [viewportHeight, setViewportHeight] = useState(0);
@@ -371,7 +375,7 @@ function FeatureList({
                     >
                       <FeaturePicture source={source} feature={row.feature} />
                       <span className="min-w-0 flex-1 truncate">
-                        {row.feature.name}
+                        {row.feature.piece ?? row.feature.name}
                       </span>
                       <span className="max-w-[45%] truncate font-mono text-xs text-muted-foreground">
                         {(row.feature.thisMap
