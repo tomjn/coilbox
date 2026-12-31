@@ -176,18 +176,23 @@ msgstr "« {folder} » se nomme « {id} », qui est l’identifiant du pack 
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" calls itself \"{id}\", which is the id of a pack for another library."
+msgstr "« {folder} » se nomme « {id} », qui est l’identifiant d’un pack d’une autre bibliothèque."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{baseId}\"."
 msgstr "« {folder} » étend « {extended} », et le pack de base installé est « {baseId} »."
 
 #: src/lego/pack.ts
 #, fuzzy
 msgid "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
-msgstr "« {folder} » étend « {extended} », et les packs de base installés sont {installed}."
+msgstr "« {folder} » étend « {extended} », et les packs de base installés sont {installed}."
 
 #: src/lego/pack.ts
 #, fuzzy
 msgid "\"{folder}\" has a pack.json that holds no pack."
-msgstr "« {folder} » a un pack.json qui ne contient aucun pack."
+msgstr "« {folder} » a un pack.json qui ne contient aucun pack."
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -207,7 +212,7 @@ msgstr "« {folder} » ne nomme aucun pack de base, il ne peut donc pas y êtr
 #: src/lego/pack.ts
 #, fuzzy
 msgid "\"{folder}\" names no texture, so its parts have nothing to draw with."
-msgstr "« {folder} » n’indique aucune texture, ses éléments ne peuvent donc pas être dessinés."
+msgstr "« {folder} » n’indique aucune texture, ses éléments ne peuvent donc pas être dessinés."
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -222,7 +227,7 @@ msgstr "« {folder} » réhabille « {reskinned} », et le pack de base inst
 #: src/lego/pack.ts
 #, fuzzy
 msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
-msgstr "« {folder} » change l’aspect de « {reskinned} », et les packs de base installés sont {ids}."
+msgstr "« {folder} » change l’aspect de « {reskinned} », et les packs de base installés sont {ids}."
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -559,7 +564,7 @@ msgstr "{ \"id\": \"…\" }, ou laisser vide"
 #: src/lego/pack.ts
 #, fuzzy
 msgid "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
-msgstr "{0, plural, one {« {packId} » indique # échantillon dont l’identifiant est déjà utilisé par une autre bibliothèque, les formes ne peuvent donc pas l’utiliser : {ids}.} many {« {packId} » indique # échantillons dont les identifiants sont déjà utilisés par une autre bibliothèque, les formes ne peuvent donc pas les utiliser : {ids}.} other {« {packId} » indique # échantillons dont les identifiants sont déjà utilisés par une autre bibliothèque, les formes ne peuvent donc pas les utiliser : {ids}.}}"
+msgstr "{0, plural, one {« {packId} » indique # échantillon dont l’identifiant est déjà utilisé par une autre bibliothèque, les formes ne peuvent donc pas l’utiliser : {ids}.} many {« {packId} » indique # échantillons dont les identifiants sont déjà utilisés par une autre bibliothèque, les formes ne peuvent donc pas les utiliser : {ids}.} other {« {packId} » indique # échantillons dont les identifiants sont déjà utilisés par une autre bibliothèque, les formes ne peuvent donc pas les utiliser : {ids}.}}"
 
 #. placeholder {0}: rest.length
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -33032,6 +33037,11 @@ msgstr "Elle est verrouillée, vous n’avez donc pas été déplacé. Vous rejo
 
 #: src/lego/libraries.ts
 #, fuzzy
+msgid "It is made of parts from {library}, so it is in the list of that library."
+msgstr "Il est fait d’éléments de {library}, il est donc dans la liste de cette bibliothèque."
+
+#: src/lego/libraries.ts
+#, fuzzy
 msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
 msgstr "Il est fait d’éléments de {theirs}, et cette unité est construite avec {ours}. Une unité prend ses éléments dans une seule bibliothèque."
 
@@ -34811,10 +34821,16 @@ msgstr "Niveler les bords"
 msgid "Level wall"
 msgstr "Niveler un mur"
 
+#: src/lego/pages/components/LibraryPicker.tsx
+#, fuzzy
+msgid "library"
+msgstr "bibliothèque"
+
 #: src/content/index.ts
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/LibraryPicker.tsx
 #: src/lego/pages/components/NewUnitPopover.tsx
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -58123,7 +58139,7 @@ msgstr "la zone « {kind} »"
 #: src/lego/pack.ts
 #, fuzzy
 msgid "The {name} library could not be loaded: {reason}"
-msgstr "La bibliothèque {name} n’a pas pu être chargée : {reason}"
+msgstr "La bibliothèque {name} n’a pas pu être chargée : {reason}"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
@@ -61552,6 +61568,11 @@ msgstr "La même graine et les mêmes options construisent toujours le même sen
 #, fuzzy
 msgid "The same seed and rules against this game always produce the same mod."
 msgstr "La même graine et les mêmes règles pour ce jeu produisent toujours le même mod."
+
+#: src/lego/projects.ts
+#, fuzzy
+msgid "The saved compound parts could not be read."
+msgstr "Impossible de lire les éléments composés enregistrés."
 
 #: src/lego/pages/components/WriteSkeletons.tsx
 #, fuzzy

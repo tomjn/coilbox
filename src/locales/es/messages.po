@@ -176,6 +176,11 @@ msgstr "\"{folder}\" se llama a sí mismo \"{id}\", que es el id del propio paqu
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" calls itself \"{id}\", which is the id of a pack for another library."
+msgstr "\"{folder}\" se llama \"{id}\", que es el id de un paquete de otra biblioteca."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{baseId}\"."
 msgstr "\"{folder}\" extiende \"{extended}\", y el paquete base instalado es \"{baseId}\"."
 
@@ -33032,6 +33037,11 @@ msgstr "Está bloqueada, así que no se te movió. Te unes si se desbloquea."
 
 #: src/lego/libraries.ts
 #, fuzzy
+msgid "It is made of parts from {library}, so it is in the list of that library."
+msgstr "Está hecho con piezas de {library}, así que está en la lista de esa biblioteca."
+
+#: src/lego/libraries.ts
+#, fuzzy
 msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
 msgstr "Está hecho con piezas de {theirs}, y esta unidad está construida con {ours}. Una unidad toma piezas de una sola biblioteca."
 
@@ -34811,10 +34821,16 @@ msgstr "Nivelar los bordes"
 msgid "Level wall"
 msgstr "Nivelar muro"
 
+#: src/lego/pages/components/LibraryPicker.tsx
+#, fuzzy
+msgid "library"
+msgstr "biblioteca"
+
 #: src/content/index.ts
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/LibraryPicker.tsx
 #: src/lego/pages/components/NewUnitPopover.tsx
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -61552,6 +61568,11 @@ msgstr "La misma semilla y las mismas opciones crean siempre la misma senda de g
 #, fuzzy
 msgid "The same seed and rules against this game always produce the same mod."
 msgstr "La misma semilla y reglas con este juego siempre producen el mismo mod."
+
+#: src/lego/projects.ts
+#, fuzzy
+msgid "The saved compound parts could not be read."
+msgstr "No se pudieron leer las piezas compuestas guardadas."
 
 #: src/lego/pages/components/WriteSkeletons.tsx
 #, fuzzy

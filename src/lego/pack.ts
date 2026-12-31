@@ -241,6 +241,27 @@ export interface LoadedPack {
 /** Every library installed, the first one first. */
 export interface LegoLibraries {
   all: readonly [LoadedPack, ...LoadedPack[]];
+  /**
+   * An empty stand in for each library that ships with coilbox and is not
+   * there. A unit built from it opens with this rather than with the first
+   * library, so it cannot take parts that would be the missing ones once its
+   * own library is back. Nothing offers these as a choice.
+   */
+  absent?: readonly LoadedPack[];
+}
+
+/**
+ * The libraries that ship with coilbox beside the first, by pack id. Listed
+ * here because a unit's document holds only the id, and one whose library did
+ * not load has to be told from one whose pack a player took away.
+ */
+const SHIPPED_LIBRARIES: ReadonlyMap<string, string> = new Map([
+  ["coilbox-indoor", "Indoor"],
+]);
+
+/** What a library that ships with coilbox is called, whether it loaded or not. */
+export function shippedLibraryName(packId: string): string | undefined {
+  return SHIPPED_LIBRARIES.get(packId);
 }
 
 /** Every pack's parts as one library, plus what merging had to leave out. */
@@ -409,8 +430,9 @@ export async function loadPackFor(document: {
 /**
  * The library that holds the pack `packId`. That can be an extension pack,
  * because the Weapon and Build arm buttons save the pack of the part they use.
- * A pack that is not installed gives the first library, and
- * `projectPackProblems` then says which pack is missing.
+ * A library that ships with coilbox and is not there gives its empty stand in.
+ * Any other pack that is not installed gives the first library. For both
+ * `projectPackProblems` says which pack is missing.
  */
 export function libraryOf(
   libraries: LegoLibraries,
@@ -419,7 +441,9 @@ export function libraryOf(
   return (
     libraries.all.find((pack) =>
       pack.library.packs.some((manifest) => manifest.id === packId),
-    ) ?? libraries.all[0]
+    ) ??
+    libraries.absent?.find((pack) => pack.manifest.id === packId) ??
+    libraries.all[0]
   );
 }
 
@@ -657,6 +681,15 @@ export function groupPacks(
   }
 
   const ids = libraries.map(({ base }) => base.manifest.id);
+  // A document names one pack, and its library is found by that id alone.
+  const takenIdProblem = (id: string, folder: string, home: LibraryPacks) =>
+    libraries.some(
+      ({ extensions }) =>
+        extensions !== home.extensions &&
+        extensions.some(({ manifest }) => manifest.id === id),
+    )
+      ? t`"${folder}" calls itself "${id}", which is the id of a pack for another library.`
+      : null;
   const named = (id: string | undefined) =>
     libraries.find(({ base }) => base.manifest.id === id) ?? libraries[0];
   for (const pack of found) {
@@ -677,7 +710,9 @@ export function groupPacks(
     }
     const home = named(raw.extends);
     const base = home.base.manifest;
-    const problem = extensionProblem(base, raw, place.folder, ids);
+    const problem =
+      extensionProblem(base, raw, place.folder, ids) ??
+      takenIdProblem(raw.id, place.folder, home);
     if (problem) {
       problems.push(problem);
       continue;
@@ -1005,6 +1040,9 @@ export function assembleLibraries(
     const { problems: own, ...rest } = merged;
     problems.push(...own);
     const manifest = { ...rest.manifest };
+    // Said outright once there are several, so that `shapeIn` does not take the
+    // swatch of another library for one that lists none.
+    if (loaded.length > 1) manifest.swatches ??= [];
     const free = ({ id }: { id: string }) => !taken.has(id);
     const swatches = manifest.swatches?.filter(free);
     const dropped = (manifest.swatches ?? []).filter((s) => !free(s));
@@ -1052,7 +1090,54 @@ export function assembleLibraries(
       };
     },
   );
-  return { all: [first, ...later] };
+  const all = [first, ...later] as const;
+  const installed = new Set(
+    libraries.flatMap(({ packs }) => packs.map(({ id }) => id)),
+  );
+  return {
+    all,
+    absent: [...SHIPPED_LIBRARIES]
+      .filter(([id]) => !installed.has(id))
+      .map(([id, name]) => absentLibrary(id, name, all)),
+  };
+}
+
+/** The stand in for a library that is not there. See `LegoLibraries.absent`. */
+function absentLibrary(
+  id: string,
+  name: string,
+  all: LegoLibraries["all"],
+): LoadedPack {
+  const [first] = all;
+  return {
+    manifest: {
+      ...first.manifest,
+      id,
+      name,
+      version: "",
+      categories: [],
+      colourways: undefined,
+      swatches: [],
+      roundPanels: [],
+      parts: [],
+    },
+    parts: [],
+    byId: new Map(),
+    vertices: new Float32Array(),
+    indices: new Uint16Array(),
+    library: {
+      later: true,
+      others: all.map((pack) => ({
+        name: libraryName(pack),
+        packs: pack.library.packs.map((manifest) => manifest.id),
+      })),
+      packs: [],
+      // Something to draw with, for what the unit has beside its parts.
+      atlases: first.library.atlases.slice(0, 1),
+      dir: first.library.dir,
+      problems: first.library.problems,
+    },
+  };
 }
 
 /** Give shapes the swatches and round panels of every library. */

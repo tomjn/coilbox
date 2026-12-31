@@ -348,6 +348,19 @@ describe("ShapeFields colourway (#4423)", () => {
     expect(choice("Grey").getAttribute("aria-pressed")).toBe("true");
   });
 
+  it("marks the library's own first for a swatch of another library", () => {
+    const [grey] = SWATCHES;
+    setShapeSwatches([{ ...grey, id: "other" }, ...SWATCHES]);
+    render(
+      <ShapeFields
+        shape={{ ...tube, swatch: "other" }}
+        pack={pack}
+        onChange={onChange}
+      />,
+    );
+    expect(choice("Grey").getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("changes the swatch and keeps the rest of the shape", () => {
     render(<ShapeFields shape={tube} pack={pack} onChange={onChange} />);
     fireEvent.click(choice("Tan"));

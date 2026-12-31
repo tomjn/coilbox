@@ -176,6 +176,11 @@ msgstr "\"{folder}\" 自称 \"{id}\"，这是基础包自己的 id。"
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" calls itself \"{id}\", which is the id of a pack for another library."
+msgstr "\"{folder}\" 自称 \"{id}\"，而这是另一个库的零件包的 id。"
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{baseId}\"."
 msgstr "\"{folder}\" 扩展了 \"{extended}\"，而已安装的基础包是 \"{baseId}\"。"
 
@@ -33032,6 +33037,11 @@ msgstr "房间已锁定，所以你没有被移入。解锁后你就会加入。
 
 #: src/lego/libraries.ts
 #, fuzzy
+msgid "It is made of parts from {library}, so it is in the list of that library."
+msgstr "它由 {library} 的零件组成，因此位于该库的列表中。"
+
+#: src/lego/libraries.ts
+#, fuzzy
 msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
 msgstr "它由 {theirs} 的零件组成，而此单位由 {ours} 构建。一个单位只能使用一个库中的零件。"
 
@@ -34811,10 +34821,16 @@ msgstr "平整边缘"
 msgid "Level wall"
 msgstr "平整墙"
 
+#: src/lego/pages/components/LibraryPicker.tsx
+#, fuzzy
+msgid "library"
+msgstr "库"
+
 #: src/content/index.ts
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/LibraryPicker.tsx
 #: src/lego/pages/components/NewUnitPopover.tsx
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -61552,6 +61568,11 @@ msgstr "相同的种子和选项总会生成相同的征途。"
 #, fuzzy
 msgid "The same seed and rules against this game always produce the same mod."
 msgstr "对此游戏使用相同的种子和规则，总是会产生相同的模组。"
+
+#: src/lego/projects.ts
+#, fuzzy
+msgid "The saved compound parts could not be read."
+msgstr "无法读取已保存的组合零件。"
 
 #: src/lego/pages/components/WriteSkeletons.tsx
 #, fuzzy

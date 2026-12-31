@@ -176,6 +176,11 @@ msgstr "\"{folder}\" nazywa siebie \"{id}\", a to identyfikator samej paczki baz
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" calls itself \"{id}\", which is the id of a pack for another library."
+msgstr "\"{folder}\" nazywa się \"{id}\", a to identyfikator paczki innej biblioteki."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{baseId}\"."
 msgstr "\"{folder}\" rozszerza \"{extended}\", a zainstalowana paczka bazowa to \"{baseId}\"."
 
@@ -33032,6 +33037,11 @@ msgstr "Jest zablokowany, więc nie przeniesiono cię. Dołączysz, gdy zostanie
 
 #: src/lego/libraries.ts
 #, fuzzy
+msgid "It is made of parts from {library}, so it is in the list of that library."
+msgstr "Składa się z części z biblioteki {library}, więc jest na liście tej biblioteki."
+
+#: src/lego/libraries.ts
+#, fuzzy
 msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
 msgstr "Składa się z części z biblioteki {theirs}, a ta jednostka jest zbudowana z biblioteki {ours}. Jednostka korzysta z części tylko jednej biblioteki."
 
@@ -34811,10 +34821,16 @@ msgstr "Wyrównaj krawędzie"
 msgid "Level wall"
 msgstr "Wyrównaj mur"
 
+#: src/lego/pages/components/LibraryPicker.tsx
+#, fuzzy
+msgid "library"
+msgstr "biblioteka"
+
 #: src/content/index.ts
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/LibraryPicker.tsx
 #: src/lego/pages/components/NewUnitPopover.tsx
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -61552,6 +61568,11 @@ msgstr "To samo ziarno i te same opcje zawsze tworzą tę samą ścieżkę wojen
 #, fuzzy
 msgid "The same seed and rules against this game always produce the same mod."
 msgstr "To samo ziarno i reguły dla tej gry zawsze dają ten sam mod."
+
+#: src/lego/projects.ts
+#, fuzzy
+msgid "The saved compound parts could not be read."
+msgstr "Nie udało się odczytać zapisanych części złożonych."
 
 #: src/lego/pages/components/WriteSkeletons.tsx
 #, fuzzy

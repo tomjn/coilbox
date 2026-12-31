@@ -142,6 +142,10 @@ msgid "\"{folder}\" calls itself \"{id}\", which is the base pack's own id."
 msgstr "\"{folder}\" calls itself \"{id}\", which is the base pack's own id."
 
 #: src/lego/pack.ts
+msgid "\"{folder}\" calls itself \"{id}\", which is the id of a pack for another library."
+msgstr "\"{folder}\" calls itself \"{id}\", which is the id of a pack for another library."
+
+#: src/lego/pack.ts
 msgid "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{baseId}\"."
 msgstr "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{baseId}\"."
 
@@ -26818,6 +26822,10 @@ msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "It is locked, so you were not moved. You join if it is unlocked."
 
 #: src/lego/libraries.ts
+msgid "It is made of parts from {library}, so it is in the list of that library."
+msgstr "It is made of parts from {library}, so it is in the list of that library."
+
+#: src/lego/libraries.ts
 msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
 msgstr "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
 
@@ -28260,10 +28268,15 @@ msgstr "Level the edges"
 msgid "Level wall"
 msgstr "Level wall"
 
+#: src/lego/pages/components/LibraryPicker.tsx
+msgid "library"
+msgstr "library"
+
 #: src/content/index.ts
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/LibraryPicker.tsx
 #: src/lego/pages/components/NewUnitPopover.tsx
 #: src/lego/pages/PartsPage.tsx
 msgid "Library"
@@ -49955,6 +49968,10 @@ msgstr "The same seed and options always build the same warpath."
 #: src/workshop/pages/components/RandomModDrawer.tsx
 msgid "The same seed and rules against this game always produce the same mod."
 msgstr "The same seed and rules against this game always produce the same mod."
+
+#: src/lego/projects.ts
+msgid "The saved compound parts could not be read."
+msgstr "The saved compound parts could not be read."
 
 #: src/lego/pages/components/WriteSkeletons.tsx
 msgid "The saved units could not be read: {loadMessage}"
