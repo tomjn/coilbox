@@ -453,7 +453,7 @@ Compile makes the ground of the rooms:
 
 Nothing can change this ground in a match. Weapons dig no craters in it. In Zero-K, players cannot terraform it. If a building levels a part that is not flat, it goes back when the building is gone. Compile does this in two ways:
 
-- It gives the squares of the rooms terrain types of their own in the type map. Each has the speeds and tracks of the ground that was there, and a hardness of 1,000,000,000. The rows are in `mapinfo.lua`, with the highest free numbers. `coilbox-protected-ground.json` beside the map says which rows those are. The list of terrain types in the form leaves them out.
+- It gives the squares of the rooms terrain types of their own in the type map. Each has the speeds and tracks of the ground that was there, and a hardness of 1,000,000,000. The rows are in `mapinfo.lua`, with the highest free numbers. `coilbox-protected-ground.json` beside the map says which rows those are. The list of terrain types in the form leaves them out. A map with doors gets one row more, Coilbox barrier, on which no unit moves. No ground of the map file has it. The gadget for doors puts it under a door while its ground is up, because bots of Metal Factions walk over the low foot of a barrier.
 - It writes the gadget `LuaRules/Gadgets/coilbox_protected_ground.lua`. If you have a file of your own with that name, it stays, and the output of Compile says so.
 
 When the last room goes, the next Compile takes all of it away.
