@@ -360,7 +360,7 @@ describe("the features of points", () => {
   });
 
   it("are not counted as features, or drawn on the minimap", async () => {
-    m.set = { placed: [] };
+    m.set = { placed: [], light: "engine" };
     // Only what the minimap and the layers that are on ask of a view.
     m.handle = {
       scene: new THREE.Scene(),
@@ -379,7 +379,8 @@ describe("the features of points", () => {
       screen.getByRole("button", { name: "Make from the 3D view" }),
     );
     await waitFor(() => expect(m.minimap).toHaveBeenCalled());
-    expect(m.minimap.mock.lastCall?.[0]).toBe(m.set);
+    // It is the same for every game, so it does not take the light of the chosen one.
+    expect(m.minimap.mock.lastCall?.[0]).toEqual({ placed: [] });
   });
 
   it("stay the same list through an edit that moves and changes none", async () => {
