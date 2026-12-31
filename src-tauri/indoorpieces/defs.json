@@ -4006,19 +4006,19 @@
     "metal": 0,
     "energy": 0,
     "damage": 1000000,
-    "description": "Crystal core",
+    "description": "Set piece, crystal core",
     "object": "cbi_core.s3o",
     "blocking": false,
     "footprintx": 1,
     "footprintz": 1,
     "collisionvolumetype": "box",
     "collisionvolumescales": [
-      248,
-      148,
-      248
+      2,
+      2,
+      2
     ],
     "collisionvolumeoffsets": [
-      0,
+      136,
       0,
       0
     ],
@@ -4721,6 +4721,105 @@
     "collisionvolumeoffsets": [
       0,
       0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_silo_hatch": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Set piece, silo hatch",
+    "object": "cbi_silo_hatch.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      -25,
+      -48
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_containment": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Set piece, containment vessel",
+    "object": "cbi_containment.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      -44,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_lab_ring": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Set piece, ring of glass",
+    "object": "cbi_lab_ring.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      -28.5,
       0
     ],
     "customparams": {
@@ -5911,6 +6010,68 @@
       "coilbox_blocks": "1"
     }
   },
+  "cbi_block_1x4": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Part of an indoor piece that blocks",
+    "blocking": true,
+    "footprintx": 1,
+    "footprintz": 4,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      16,
+      64,
+      64
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      32,
+      0
+    ],
+    "customparams": {
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_block_2x2": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Part of an indoor piece that blocks",
+    "blocking": true,
+    "footprintx": 2,
+    "footprintz": 2,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      32,
+      64,
+      32
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      32,
+      0
+    ],
+    "customparams": {
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
   "cbi_block_2x3": {
     "upright": true,
     "reclaimable": false,
@@ -5960,6 +6121,68 @@
     "collisionvolumetype": "box",
     "collisionvolumescales": [
       32,
+      64,
+      128
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      32,
+      0
+    ],
+    "customparams": {
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_block_4x1": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Part of an indoor piece that blocks",
+    "blocking": true,
+    "footprintx": 4,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      64,
+      64,
+      16
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      32,
+      0
+    ],
+    "customparams": {
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_block_8x8": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Part of an indoor piece that blocks",
+    "blocking": true,
+    "footprintx": 8,
+    "footprintz": 8,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      128,
       64,
       128
     ],

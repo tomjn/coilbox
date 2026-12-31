@@ -723,6 +723,15 @@ The parts of a ship go beside its hull, and each has its own place:
 | Docking arm | On a deck, 8 or 16 elmos inside its edge, in the middle of a rail or a bench | The same |
 | Observatory dome | On solid that is at least 256 elmos wide | Any |
 
+Each style has a set piece for the middle of a large room. Units walk between its parts, and what blocks turns with it in steps of 45 degrees.
+
+| Set piece | Style | Room it takes |
+|---|---|---|
+| Crystal core | Flagship | A drop of 4 by 4 squares with cut corners. Put the piece on the floor, 8 elmos outside the middle of one side of the drop. At angle 0 that is the west side, and the core hangs in the middle |
+| Ring of glass | Research | 384 elmos across |
+| Silo hatch | Military | 304 elmos across |
+| Containment vessel | Dim | 304 elmos across |
+
 An engine or a fin that you put over the drop itself falls to the bottom. An engine needs 128 elmos of the side for itself. A left and a right fin beside each other sweep apart.
 
 Compile puts the models, the definitions and three pictures of the pieces you used into the map. The pictures take 33.6 MB before the map is packed, however many pieces there are. Compile also adds a gadget that keeps the pieces standing, because some games delete features near a new building or let units walk through them. When the last piece goes, the next Compile takes all of this away again. It leaves a file or a definition of your own with the same name.

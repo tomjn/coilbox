@@ -273,6 +273,57 @@ describe("a deck edge", () => {
   });
 });
 
+describe("the floor pieces", () => {
+  const FLOOR = INDOOR_PIECES.filter(({ category }) => category === "Floor");
+
+  it.each([0, 45])(
+    "are at most 1 high where units walk, turned by %i",
+    (rot) => {
+      for (const { name } of FLOOR) {
+        // It hangs in a shaft, where nobody walks.
+        if (name === "core") continue;
+        const [itself, ...blocks] = placedPiece(name, { x: 512, z: 512 }, rot);
+        const turn = new THREE.Matrix4()
+          .makeRotationY((itself.rot * Math.PI) / 180)
+          .setPosition(itself.x, 0, itself.z);
+        const boxes = blocks.map((block) => {
+          const [across, deep] = block.name.match(/\d+/g)?.map(Number) ?? [];
+          const isAcross = block.rot % 180 === 0;
+          return {
+            ...block,
+            wide: (isAcross ? across : deep) * 8,
+            long: (isAcross ? deep : across) * 8,
+          };
+        });
+        const { vertices } = modelOf(name);
+        const at = new THREE.Vector3();
+        for (let k = 0; k < vertices.length; k += 8) {
+          at.fromArray(vertices, k).applyMatrix4(turn);
+          if (at.y <= 1.01) continue;
+          // In a square that blocks. Turned, the vessel has squares only round it.
+          const reach = name === "containment" ? [1, 1.25, 1.5, 2, 3] : [1];
+          const isIn = reach.some((far) =>
+            boxes.some(
+              ({ x, z, wide, long }) =>
+                Math.abs((at.x - 512) * far - (x - 512)) <= wide + 12 &&
+                Math.abs((at.z - 512) * far - (z - 512)) <= long + 12,
+            ),
+          );
+          expect(isIn, `${name} at ${at.toArray().map(Math.round)}`).toBe(true);
+        }
+      }
+    },
+  );
+
+  it("have a set piece for each style", () => {
+    const styles = ["military", "flagship", "research", "dim"];
+    const sets = FLOOR.filter(({ label }) => label.startsWith("Set piece"));
+    expect(
+      styles.filter((style) => sets.some(({ tags }) => tags.includes(style))),
+    ).toEqual(styles);
+  });
+});
+
 describe("the outside of a base on land", () => {
   it("leaves room for units that walk beside it", () => {
     const names = INDOOR_PIECES.map(({ name }) => name);
