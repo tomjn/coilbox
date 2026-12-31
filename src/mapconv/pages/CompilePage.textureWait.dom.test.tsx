@@ -35,6 +35,7 @@ const m = vi.hoisted(() => ({
   },
   marks: vi.fn(),
   compile: vi.fn(async (_args: unknown) => ({})),
+  wrote: vi.fn((_args: { features: { name: string }[] }) => {}),
   splats: vi.fn(async (_args: unknown) => ({ files: [] })),
   texture: (): Promise<{ width: number; height: number; thumb: string }> =>
     new Promise(() => {}),
@@ -68,6 +69,10 @@ vi.mock("../bindings", () => ({
   mcSuggestSources: async () => ({}),
   mcCancel: async () => {},
   mcCompile: (args: unknown) => m.compile(args),
+  mcWriteFeatures: async (args: { features: { name: string }[] }) => {
+    m.wrote(args);
+    return { path: "/m/coilbox-features.txt" };
+  },
   mcInstallMap: async () => ({ installed: true }),
   mcOpenPath: async () => {},
   mcPackMap: async () => ({}),
@@ -107,7 +112,10 @@ vi.mock("../useCompileFeatures", () => {
     chooseGame: () => {},
     set: null,
     unmodelled: [],
-    fromFiles: [],
+    fromFiles: [{ name: "fir", x: 900, z: 900, rot: 0 }],
+    inFeaturesFile: [],
+    pieceModels: new Map(),
+    readTypes: async () => new Map(),
     types: [],
     typesLoading: false,
     source: null,
@@ -257,8 +265,17 @@ describe("a project with rooms", () => {
     fireEvent.click(compile());
     await waitFor(() => expect(m.compile).toHaveBeenCalledTimes(1));
     expect(m.compile.mock.calls[0][0]).toMatchObject({
-      rooms: { folder: "/m", across: 16, down: 32, height: 90 },
+      rooms: {
+        ...{ folder: "/m", across: 16, down: 32, height: 90 },
+        ...{ style: "military", raised: [] },
+      },
     });
+    // The walls go into the map file beside what the project's own files place.
+    const [{ features }] = m.wrote.mock.calls[0];
+    const names = features.map(({ name }) => name);
+    expect(names).toContain("fir");
+    // Four corners, and five bays on each side.
+    expect(names.filter((n) => n.startsWith("cbi_wall"))).toHaveLength(24);
   });
 
   it("writes their ground detail after each compile, though nobody asked", async () => {

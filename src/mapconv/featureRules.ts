@@ -28,6 +28,7 @@ import {
 import type { FeatureRule, Landform, MapFeature, MapPoint } from "./mapDoc";
 import { amountAt, type GroundParts, shareOf } from "./materialsAt";
 import type { Heights } from "./playability";
+import { type GridSize, LAND, quarterAt } from "./roomQuarters";
 import {
   heightAt,
   MIN_SPACING,
@@ -59,6 +60,9 @@ export interface FeatureJob {
   /** What the author placed. */
   placed: readonly (MapPoint & Pick<MapFeature, "room">)[];
   symmetry: Symmetry;
+  /** The rooms of the map, which the rules keep off, and `count` as many features as their
+   *  walls and doors are. */
+  rooms?: (GridSize & { state: Uint8Array; count: number }) | null;
 }
 
 export interface MadeFeatures {
@@ -70,6 +74,10 @@ export interface MadeFeatures {
 
 /** How far from the flat middle of a ramp or a path a feature stands, in elmos. */
 const ROADSIDE = 16;
+
+/** How far from a floor, a wall or a drop a feature stands, in elmos: outside the hull, which is
+ *  the widest piece and reaches 44 past its line. */
+const FROM_ROOMS = 48;
 
 /** Slopes thin out over the last few degrees, as the Shore rule does. */
 const SLOPE_FADE = 5;
@@ -239,6 +247,21 @@ function footOf(heights: Heights, distance: number, slope: number) {
   };
 }
 
+/** Answers whether a place is outside the rooms, their walls and their drops, with room beside it. */
+function outsideOf(rooms: FeatureJob["rooms"]) {
+  if (!rooms) return () => true;
+  const near = Array.from({ length: 8 }, (_, n) => ({
+    x: FROM_ROOMS * Math.cos((n * Math.PI) / 4),
+    z: FROM_ROOMS * Math.sin((n * Math.PI) / 4),
+  }));
+  const isLand = (x: number, z: number) => {
+    const n = quarterAt(rooms, { x, z });
+    return n < 0 || rooms.state[n] === LAND;
+  };
+  return ({ x, z }: MapPoint) =>
+    isLand(x, z) && near.every((by) => isLand(x + by.x, z + by.z));
+}
+
 /** Answers how good the land at a place is for a rule, from 0 for not at all to 1. */
 function landFor(rule: FeatureRule, job: FeatureJob) {
   const { ground, metal, starts, off } = job;
@@ -249,6 +272,7 @@ function landFor(rule: FeatureRule, job: FeatureJob) {
     rule.avoidRoads && job.roads.length > 0
       ? roadsOf(job.roads, sides)
       : () => false;
+  const isOutside = outsideOf(job.rooms);
   const foot =
     rule.cliffDistance > 0
       ? footOf(heights, rule.cliffDistance, rule.cliffSlope)
@@ -261,6 +285,7 @@ function landFor(rule: FeatureRule, job: FeatureJob) {
   // Where the ground can be under water there is no height to count from.
   const low = Math.max(heightFrom, heights.minHeight);
   return (p: MapPoint): number => {
+    if (!isOutside(p)) return 0;
     const height = heightAt(heights, p);
     if (height < heightFrom || (heightTo !== undefined && height > heightTo))
       return 0;
@@ -372,7 +397,7 @@ export function featuresOf(job: FeatureJob): MadeFeatures {
   const { rules, placed, symmetry } = job;
   const map = { ...sidesOfMap(job.ground.heights), symmetry };
   const features: MapFeature[][] = [];
-  let left = MOST_FEATURES - placed.length;
+  let left = MOST_FEATURES - placed.length - (job.rooms?.count ?? 0);
   for (const rule of rules) {
     // The larger of two rooms counts, whichever rule is first. So nothing else changes when
     // the features of one become the author's own, with that room.

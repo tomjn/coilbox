@@ -158,6 +158,8 @@ export interface CompileFeatures {
   types: PickerFeature[];
   /** The map's own definitions, from its `features/` folder. */
   custom: CustomFeature[];
+  /** The models of the pieces of indoor maps, by the names of their features. */
+  pieceModels: ReadonlyMap<string, UnitModelResult>;
   /** The files of those that would not read. */
   customErrors: string[];
   /** The names the chosen game defines. */
@@ -333,6 +335,7 @@ export function useCompileFeatures({
   filesVersion = 0,
   pointFeatures = NO_POINTS,
   hasRooms = false,
+  drawsRooms = false,
 }: {
   /** The project's folder, where its `mapconfig` is. */
   folder: string | undefined;
@@ -356,6 +359,8 @@ export function useCompileFeatures({
   pointFeatures?: readonly MapFeature[];
   /** The map has rooms, so the pieces of indoor maps are offered. */
   hasRooms?: boolean;
+  /** Those of the rooms are on the view, so their models are wanted. */
+  drawsRooms?: boolean;
 }): CompileFeatures {
   const key = [folder, featuresFile, String(refresh)].join("\u0000");
   const [read, setRead] = useState<{
@@ -416,7 +421,8 @@ export function useCompileFeatures({
     custom: CustomFeatures;
   } | null>(null);
   const pointsWanted = pointFeatures.length > 0;
-  const ownWanted = !!folder && (on || picking || pointsWanted);
+  const ownWanted =
+    !!folder && (on || picking || pointsWanted || (hasRooms && drawsRooms));
   useEffect(() => {
     if (!folder || !ownWanted) return;
     let live = true;
@@ -437,6 +443,16 @@ export function useCompileFeatures({
   const custom =
     folder && ownRead?.folder === folder ? ownRead.custom : NO_CUSTOM;
   const own = useMemo(() => customTypes(custom), [custom]);
+  const pieceModels = useMemo(
+    () =>
+      new Map(
+        custom.features.flatMap(({ name, object }) => {
+          const model = object ? custom.models[object] : undefined;
+          return model && pieceOfFeature(name) ? [[name, model] as const] : [];
+        }),
+      ),
+    [custom],
+  );
   const fromDoc = useMemo(() => docFeatureSpots(docFeatures), [docFeatures]);
   const inFiles = useMemo(
     () => featuresFromSpots(current?.spots ?? NO_FEATURES),
@@ -540,6 +556,7 @@ export function useCompileFeatures({
     unmodelled,
     types: offered,
     custom: custom.features,
+    pieceModels,
     customErrors: custom.errors,
     gameNames,
     typesLoading: scanning || defs.loading,

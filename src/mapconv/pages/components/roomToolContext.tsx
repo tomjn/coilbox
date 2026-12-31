@@ -5,10 +5,13 @@
  */
 
 import { createContext, useContext } from "react";
+import type { Rooms } from "../../mapDoc";
+import type { Bay } from "../../roomBayPick";
 import type { Lay } from "../../roomDraw";
 import type { DoorChange, ShapeChange } from "../../roomEdits";
+import type { PieceModels } from "./roomPiecesLayer";
 
-export const ROOM_MODES = ["select", "room", "hall", "door"] as const;
+export const ROOM_MODES = ["select", "room", "hall", "door", "walls"] as const;
 export type RoomMode = (typeof ROOM_MODES)[number];
 
 export interface RoomSelection {
@@ -52,6 +55,17 @@ export interface RoomToolState {
   canReorder: (id: string, by: 1 | -1) => boolean;
   reorder: (id: string, by: 1 | -1) => void;
   setFloorHeight: (height: number) => void;
+  /** The bay that is selected in the way Walls, and what the author chose for it. */
+  bay: (Bay & { chosen?: string }) | null;
+  /** Puts another bay there, or `none` for no wall. Undefined gives it back to coilbox. */
+  chooseBay: (piece: string | undefined) => void;
+  dropBay: () => void;
+  /** The models of the pieces, for their pictures. */
+  pieceModels: PieceModels;
+  /** How many pieces the rooms have. */
+  pieceCount: number;
+  /** Changes the style of the rooms, or the bays that coilbox picks. */
+  setLook: (look: Partial<Pick<Rooms, "style" | "seed">>) => void;
   /** A deck has too little under it for a drop that looks deep. */
   shallow: boolean;
   /** The symmetry of the map is one that rooms get no copies of. */
@@ -77,6 +91,12 @@ const NONE: RoomToolState = {
   canReorder: () => false,
   reorder: () => {},
   setFloorHeight: () => {},
+  bay: null,
+  chooseBay: () => {},
+  dropBay: () => {},
+  pieceModels: new Map(),
+  pieceCount: 0,
+  setLook: () => {},
   shallow: false,
   noCopies: false,
 };
