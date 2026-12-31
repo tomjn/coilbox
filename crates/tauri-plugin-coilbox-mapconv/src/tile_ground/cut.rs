@@ -416,6 +416,7 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
             materials: source.materials,
             painted: painted_with.as_ref(),
             landforms: placed.patches.as_ref().map_or(&[], |all| &all.landforms),
+            rooms: None,
         };
         Some(splat::distribution(&map, over)?)
     } else {

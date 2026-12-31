@@ -134,7 +134,7 @@ fn a_long_map_has_a_coarser_texture() {
     let side = |long: u32| {
         let ground = RgbImage::from_pixel(long, 64, Rgb(STEEL));
         let small = shrink(&Ground::new(ground.into()), Over::default());
-        draw(&small, &shine, None).unwrap().width()
+        draw(&small, &shine, None, None).unwrap().width()
     };
     assert_eq!((side(FINE), side(FINE + 1024)), (2048, 1152));
 }
@@ -286,6 +286,7 @@ fn laid_ground(
         tiles: None,
         patches: Some(&patches),
         materials: (!laid.is_empty()).then_some(&materials),
+        rooms: None,
     };
     apply(&opts, None, over, &dir.join("maps"), &Cancel::default()).unwrap();
     named(&dir).map(|_| texture(&dir))

@@ -35,6 +35,7 @@ const m = vi.hoisted(() => ({
   },
   marks: vi.fn(),
   compile: vi.fn(async (_args: unknown) => ({})),
+  splats: vi.fn(async (_args: unknown) => ({ files: [] })),
   texture: (): Promise<{ width: number; height: number; thumb: string }> =>
     new Promise(() => {}),
 }));
@@ -72,6 +73,8 @@ vi.mock("../bindings", () => ({
   mcPackMap: async () => ({}),
   mcReadTeams: async () => ({ teams: [] }),
   mcWriteMapinfo: async () => ({}),
+  mcWriteSplats: (args: unknown) => m.splats(args),
+  mcGroundTextures: async () => ({ layers: [], closeUp: null, foreign: [] }),
   mcReadMapDoc: async () => ({ text: m.docText }),
   mcWriteMapDoc: async () => {},
   mcReadMetalLayout: async () => ({ spots: m.layout }),
@@ -177,6 +180,7 @@ const READY = {
 afterEach(() => {
   cleanup();
   m.compile.mockClear();
+  m.splats.mockClear();
 });
 
 function open(
@@ -254,6 +258,20 @@ describe("a project with rooms", () => {
     await waitFor(() => expect(m.compile).toHaveBeenCalledTimes(1));
     expect(m.compile.mock.calls[0][0]).toMatchObject({
       rooms: { folder: "/m", across: 16, down: 32, height: 90 },
+    });
+  });
+
+  it("writes their ground detail after each compile, though nobody asked", async () => {
+    m.texture = async () => ({ width: 1024, height: 1024, thumb: "" });
+    m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
+    open({ rooms });
+    await waitFor(() =>
+      expect(compile().getAttribute("aria-disabled")).toBeNull(),
+    );
+    fireEvent.click(compile());
+    await waitFor(() => expect(m.splats).toHaveBeenCalledTimes(1));
+    expect(m.splats.mock.calls[0][0]).toMatchObject({
+      rooms: { across: 16, down: 16 },
     });
   });
 

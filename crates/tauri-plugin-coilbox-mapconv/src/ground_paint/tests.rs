@@ -558,6 +558,7 @@ fn detail(folder: &Path, tiled: &tile_ground::Placed, cover: bool, held: &Stroke
         materials: Some(&all),
         painted: Some(&painted),
         landforms: &[],
+        rooms: None,
     };
     splat::distribution(&map, over).unwrap()
 }
