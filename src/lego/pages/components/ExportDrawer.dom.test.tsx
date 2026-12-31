@@ -147,13 +147,14 @@ function show(
   onRememberLoadout = vi.fn(),
   onLoadoutUnitName = vi.fn(),
   onStale = vi.fn(),
+  from = pack,
 ) {
   return render(
     <ExportDrawer
       open
       onOpenChange={vi.fn()}
       project={shown}
-      pack={pack}
+      pack={from}
       raw={raw}
       onRemember={onRemember}
       onStale={onStale}
@@ -648,6 +649,128 @@ describe("the .glb of a unit built from parts", () => {
  * (issue #3245): the drawer sends the fields the build decides beside the
  * last export's values, and lists what the export changed and kept.
  */
+describe("the textures of a unit's atlas (issue #7491)", () => {
+  const shippedIn = (folder: string, name: string) => ({
+    name,
+    folder,
+    shipped: true as const,
+  });
+  const normal = shippedIn("indoor", "indoor-normal.png");
+  const style = (folder: string, tex1: string, tex2: string) => ({
+    tex1,
+    packId: folder,
+    file: shippedIn(folder, tex1),
+    tex2: shippedIn(folder, tex2),
+    normal,
+  });
+  const indoor = {
+    library: {
+      atlases: [
+        style("indoor", "indoor-military.png", "indoor-military-tex2.png"),
+        style("indoor-dim", "indoor-dim.png", "indoor-dim-tex2.png"),
+      ],
+    },
+  } as unknown as LoadedPack;
+  const NORMALTEX = 'normaltex = "unittextures/coilbox_indoor-normal.png"';
+
+  async function sent(shown: typeof project, from: LoadedPack, over = {}) {
+    legoGameLanguage.mockResolvedValue({ texts: {} });
+    legoExport.mockResolvedValue(exportResult(over));
+    show(
+      shown,
+      undefined,
+      null,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      from,
+    );
+    await waitFor(() =>
+      expect(screen.getByText(/goes into the definition/)).toBeTruthy(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
+    await waitFor(() => expect(legoExport).toHaveBeenCalled());
+    return legoExport.mock.calls[0][0];
+  }
+
+  it("are the atlas alone for a unit of the first library", async () => {
+    const call = await sent(project, pack);
+    expect(call.textures).toStrictEqual({
+      atlas: { name: "atlas.png", pack: null, writeAs: "coilbox_atlas.png" },
+      stored: [],
+    });
+    for (const { model } of [call, call.wreck]) {
+      expect(model.texture1).toBe("coilbox_atlas.png");
+      expect(model.texture2 ?? "").toBe("");
+    }
+    expect(call.unitDef).not.toContain("normaltex");
+  });
+
+  it.each([
+    ["the library's own style", undefined, "indoor", "indoor-military"],
+    ["another style", "indoor-dim.png", "indoor-dim", "indoor-dim"],
+  ])("are three files for %s", async (_, atlas, folder, name) => {
+    const call = await sent({ ...project, atlas }, indoor);
+    const place = (pack: string, file: string) => ({
+      name: file,
+      pack,
+      shipped: true,
+      writeAs: `coilbox_${file}`,
+    });
+    expect(call.textures).toStrictEqual({
+      atlas: place(folder, `${name}.png`),
+      also: [
+        place(folder, `${name}-tex2.png`),
+        place("indoor", "indoor-normal.png"),
+      ],
+      stored: [],
+    });
+    for (const { model } of [call, call.wreck]) {
+      expect(model.texture1).toBe(`coilbox_${name}.png`);
+      expect(model.texture2).toBe(`coilbox_${name}-tex2.png`);
+    }
+    expect(call.unitDef).toContain(NORMALTEX);
+  });
+
+  const unplaced = { ...project, exportTexture: false };
+  const placedBefore = {
+    ...unplaced,
+    exported: {
+      dir: "/games/some.sdd",
+      at: "",
+      unitName: "skyfort",
+      def: {
+        customparams: { normaltex: "unittextures/coilbox_indoor-normal.png" },
+      },
+      files: [],
+    },
+  };
+
+  it("names no normal map that no export has placed", async () => {
+    const call = await sent(unplaced, indoor);
+    expect(call.textures).toBeNull();
+    expect(call.unitDef).not.toContain("normaltex");
+  });
+
+  it("goes on naming the one that an earlier export placed", async () => {
+    const call = await sent(placedBefore, indoor);
+    expect(call.textures).toBeNull();
+    expect(call.unitDef).toContain(NORMALTEX);
+  });
+
+  it("says which of them the game had already", async () => {
+    await sent(project, indoor, {
+      textureKept: true,
+      texturesKept: ["coilbox_indoor-military-tex2.png"],
+    });
+    await waitFor(() =>
+      expect(screen.getAllByText(/^A texture called/)).toHaveLength(2),
+    );
+    expect(screen.queryByText(/that name is the game's own/)).toBeNull();
+  });
+});
+
 describe("re-export", () => {
   const exportedBefore = {
     ...project,

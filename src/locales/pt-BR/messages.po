@@ -21824,8 +21824,8 @@ msgstr "Cópias em volta do eixo"
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
-msgid "Copies the atlas into <0>unittextures</0> as <1>{atlasFile}</1>. Every unit sampling this atlas uses it, so this only needs doing once per game. A file already at that name is left alone unless \"Replace textures already there\" below is checked."
-msgstr "Copia o atlas para <0>unittextures</0> como <1>{atlasFile}</1>. Todas as unidades que usam este atlas o utilizam, então isto só precisa ser feito uma vez por jogo. Um arquivo que já tenha esse nome não é mexido, a menos que “Substituir texturas existentes” abaixo esteja marcado."
+msgid "Copies the atlas into <0>unittextures</0> as <1>{placedFiles}</1>. Every unit sampling this atlas uses it, so this only needs doing once per game. A file already at that name is left alone unless \"Replace textures already there\" below is checked."
+msgstr "Copia o atlas para <0>unittextures</0> como <1>{placedFiles}</1>. Todas as unidades que usam este atlas o utilizam, então isto só precisa ser feito uma vez por jogo. Um arquivo que já tenha esse nome não é mexido, a menos que “Substituir texturas existentes” abaixo esteja marcado."
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy

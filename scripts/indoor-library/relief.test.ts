@@ -202,4 +202,14 @@ describe("a bolt under light from above is brighter on its upper half", () => {
   ])("on a part in the unit builder, %s", (_, matrix) =>
     allUp(boltsOf(placed("rampart-side-64", matrix), asTheBuilder)),
   );
+
+  // Not for a mirrored part. The game lights its bumps from below, because it takes it that no
+  // texture is mirrored.
+  it.each([
+    ["straight", new THREE.Matrix4()],
+    ["turned by 90 degrees", new THREE.Matrix4().makeRotationY(quarter)],
+    ["lying on its end", new THREE.Matrix4().makeRotationZ(quarter)],
+  ])("on a part of an exported unit in a game, %s", (_, matrix) =>
+    allUp(boltsOf(placed("rampart-side-64", matrix), asTheGame)),
+  );
 });

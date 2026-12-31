@@ -60,6 +60,7 @@ import {
   luaRulesEntries,
   type MutatorArgs,
   type MutatorUnit,
+  prepareUnit,
   writeMutator,
 } from "./mutator";
 import type { LegoPartInfo, LoadedPack } from "./pack";
@@ -809,5 +810,67 @@ describe("writeMutator pruning a unit that stays", () => {
         ],
       }),
     );
+  });
+});
+
+describe("the textures of a unit of a library with a normal map", () => {
+  const file = (name: string, folder: string) => ({
+    name,
+    folder,
+    shipped: true as const,
+  });
+  const pack = {
+    library: {
+      atlases: [
+        {
+          tex1: "indoor.png",
+          packId: "indoor",
+          file: file("indoor.png", "indoor"),
+          tex2: file("indoor-tex2.png", "indoor"),
+          normal: file("indoor-normal.png", "indoor"),
+        },
+      ],
+    },
+  } as unknown as LoadedPack;
+  const project = newProject({
+    id: "u",
+    rootPieceId: "root",
+    name: "Bay",
+    unitName: "bay",
+    packId: "coilbox-indoor",
+    packVersion: "1",
+    now: "2026-12-31T00:00:00.000Z",
+  });
+  const context = {
+    baseGame: "",
+    workshopProjects: [],
+    gameWeapons: null,
+    gameMovement: null,
+  };
+
+  it("all go into a test match", async () => {
+    const made = await prepareUnit(context, { project, pack, raw: null });
+    expect(made.textureFiles).toEqual([
+      "coilbox_indoor.png",
+      "coilbox_indoor-tex2.png",
+      "coilbox_indoor-normal.png",
+    ]);
+    expect(made.payload.textures?.also).toHaveLength(2);
+    expect(made.payload.model.texture2).toBe("coilbox_indoor-tex2.png");
+    expect(made.payload.unitDef).toContain(
+      'normaltex = "unittextures/coilbox_indoor-normal.png"',
+    );
+  });
+
+  it("are not named where they are not taken", async () => {
+    const made = await prepareUnit(
+      context,
+      { project, pack, raw: null },
+      () => false,
+    );
+    expect(made.textureFiles).toEqual(["coilbox_indoor.png"]);
+    expect(made.payload.textures).not.toHaveProperty("also");
+    expect(made.payload.model.texture2 ?? "").toBe("");
+    expect(made.payload.unitDef).not.toContain("normaltex");
   });
 });

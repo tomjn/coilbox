@@ -21824,8 +21824,8 @@ msgstr "Kopior runt axeln"
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
-msgid "Copies the atlas into <0>unittextures</0> as <1>{atlasFile}</1>. Every unit sampling this atlas uses it, so this only needs doing once per game. A file already at that name is left alone unless \"Replace textures already there\" below is checked."
-msgstr "Kopierar atlasen till <0>unittextures</0> som <1>{atlasFile}</1>. Alla enheter som använder den här atlasen använder den, så det behöver bara göras en gång per spel. En fil som redan har det namnet lämnas orörd om inte ”Ersätt texturer som redan finns” nedan är markerat."
+msgid "Copies the atlas into <0>unittextures</0> as <1>{placedFiles}</1>. Every unit sampling this atlas uses it, so this only needs doing once per game. A file already at that name is left alone unless \"Replace textures already there\" below is checked."
+msgstr "Kopierar atlasen till <0>unittextures</0> som <1>{placedFiles}</1>. Alla enheter som använder den här atlasen använder den, så det behöver bara göras en gång per spel. En fil som redan har det namnet lämnas orörd om inte ”Ersätt texturer som redan finns” nedan är markerat."
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy

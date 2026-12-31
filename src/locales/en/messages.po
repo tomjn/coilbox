@@ -17704,8 +17704,8 @@ msgid "Copies round the axis"
 msgstr "Copies round the axis"
 
 #: src/lego/pages/components/ExportDrawer.tsx
-msgid "Copies the atlas into <0>unittextures</0> as <1>{atlasFile}</1>. Every unit sampling this atlas uses it, so this only needs doing once per game. A file already at that name is left alone unless \"Replace textures already there\" below is checked."
-msgstr "Copies the atlas into <0>unittextures</0> as <1>{atlasFile}</1>. Every unit sampling this atlas uses it, so this only needs doing once per game. A file already at that name is left alone unless \"Replace textures already there\" below is checked."
+msgid "Copies the atlas into <0>unittextures</0> as <1>{placedFiles}</1>. Every unit sampling this atlas uses it, so this only needs doing once per game. A file already at that name is left alone unless \"Replace textures already there\" below is checked."
+msgstr "Copies the atlas into <0>unittextures</0> as <1>{placedFiles}</1>. Every unit sampling this atlas uses it, so this only needs doing once per game. A file already at that name is left alone unless \"Replace textures already there\" below is checked."
 
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "Copies this unit's own {placeCount, plural, one {texture} other {textures}} into <0>unittextures</0>, under the {placeCount, plural, one {name} other {names}} the model already gives {placeCount, plural, one {it} other {them}}. A file already at that name is left alone unless \"Replace textures already there\" below is checked, since it may be the game's own."
