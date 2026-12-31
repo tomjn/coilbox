@@ -295,23 +295,24 @@ it("shows amounts alone for a game with no extractor", () => {
   expect(screen.queryByText(/a second/)).toBeNull();
 });
 
+const rooms = {
+  height: 90,
+  shapes: [box("r", [2, 2, 14, 14], { border: 64 })],
+};
+const spots = [
+  { x: 512, z: 400, metal: 2, marks },
+  { x: 32, z: 32, metal: 2, marks },
+];
+function InRoom() {
+  const [doc, change] = useState<MapDoc>({
+    ...emptyMapDoc(),
+    ...{ rooms, metalSpots: spots },
+  });
+  m.spots = doc.metalSpots;
+  return <MetalToolPanel doc={doc} change={change} />;
+}
+
 describe("a spot in a room", () => {
-  const rooms = {
-    height: 90,
-    shapes: [box("r", [2, 2, 14, 14], { border: 64 })],
-  };
-  const spots = [
-    { x: 512, z: 400, metal: 2, marks },
-    { x: 32, z: 32, metal: 2, marks },
-  ];
-  function InRoom() {
-    const [doc, change] = useState<MapDoc>({
-      ...emptyMapDoc(),
-      ...{ rooms, metalSpots: spots },
-    });
-    m.spots = doc.metalSpots;
-    return <MetalToolPanel doc={doc} change={change} />;
-  }
   const show = (selected: number) => {
     m.selected = selected;
     render(<InRoom />);
