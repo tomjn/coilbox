@@ -61,6 +61,32 @@ local function finite(n)
   return n
 end
 
+-- An indoor map that coilbox made has the parts of every state of its doors there, and a gadget
+-- puts what does not show under the floor (issue #7510). Each state shows these:
+local SHOWN = {
+  open = { open = true }, shut = { leaf = true, shut = true },
+  barrier = { bar = true, shut = true }, broken = { broken = true },
+}
+local ROOMS = 'mapconfig/coilbox_rooms.lua'
+local hidden = {}
+local hasRooms, rooms = false, nil
+if VFS.FileExists(ROOMS) then hasRooms, rooms = pcall(VFS.Include, ROOMS) end
+local function placeKey(name, x, z) return string.format('%s %.2f %.2f', string.lower(name), x, z) end
+if hasRooms and type(rooms) == 'table' and type(rooms.doors) == 'table' then
+  for _, door in ipairs(rooms.doors) do
+    local shown = type(door) == 'table' and SHOWN[door.state]
+    if shown and type(door.parts) == 'table' then
+      for kind, part in pairs(door.parts) do
+        local x = type(part) == 'table' and finite(part[2]) or nil
+        local z = type(part) == 'table' and finite(part[3]) or nil
+        if not shown[kind] and x and z and type(part[1]) == 'string' then
+          hidden[placeKey(part[1], x, z)] = true
+        end
+      end
+    end
+  end
+end
+
 local rows = {}
 local skipped = 0
 for _, entry in ipairs(list or {}) do
@@ -69,7 +95,9 @@ for _, entry in ipairs(list or {}) do
   local z = type(entry) == 'table' and finite(entry.z) or nil
   if type(name) == 'string' and name ~= '' and x and z then
     local rot = finite(entry.rot) or 0
-    rows[#rows + 1] = '[' .. json_string(name) .. ',' .. string.format('%.9g,%.9g,%.9g', x, z, rot) .. ']'
+    if not hidden[placeKey(name, x, z)] then
+      rows[#rows + 1] = '[' .. json_string(name) .. ',' .. string.format('%.9g,%.9g,%.9g', x, z, rot) .. ']'
+    end
   else
     skipped = skipped + 1
   end
@@ -563,6 +591,44 @@ mod tests {
             ]
         );
         assert!(doc.notes.is_empty());
+    }
+
+    #[test]
+    fn the_parts_of_a_door_that_its_state_does_not_show_are_left_out() {
+        let set = r#"return { objectlist = {
+            { name = 'cbi_door_96_frame', x = 45.25, z = 8 },
+            { name = 'cbi_door_96_leaf', x = 45.25, z = 8 },
+            { name = 'cbi_door_96_lamp_open', x = 45.25, z = 8 },
+            { name = 'cbi_door_96_lamp_shut', x = 45.25, z = 8 },
+            { name = 'cbi_door_96_leaf', x = 64, z = 8 } } }"#;
+        let rooms = |state: &str| {
+            format!(
+                "return {{ doors = {{ {{ state = '{state}', parts = {{
+                    leaf = {{ 'cbi_door_96_leaf', 45.25, 8 }},
+                    open = {{ 'cbi_door_96_lamp_open', 45.25, 8 }},
+                    shut = {{ 'cbi_door_96_lamp_shut', 45.25, 8 }} }} }} }} }}"
+            )
+        };
+        let shown = |rooms: &str| -> Vec<String> {
+            let out = run_script(&[
+                ("mapconfig/featureplacer/config.lua", set),
+                ("mapconfig/coilbox_rooms.lua", rooms),
+            ]);
+            let names = placer_doc(&out).features.into_iter().map(|row| row.0);
+            names.map(|name| name.replace("cbi_door_96_", "")).collect()
+        };
+        // The last leaf is of another door, which no list has.
+        assert_eq!(shown(&rooms("open")), ["frame", "lamp_open", "leaf"]);
+        assert_eq!(
+            shown(&rooms("shut")),
+            ["frame", "leaf", "lamp_shut", "leaf"]
+        );
+        assert_eq!(shown(&rooms("barrier")), ["frame", "lamp_shut", "leaf"]);
+        assert_eq!(shown("error('boom')").len(), 5);
+        assert_eq!(
+            shown("return { doors = { 7, { state = 'open' } } }").len(),
+            5
+        );
     }
 
     #[test]

@@ -443,6 +443,13 @@ export function useMapKeyboard(deps: MapKeyboardDeps): MapKeyboard {
             say(what);
             return;
           }
+          // A door that the mission does not use is only the map's.
+          if (
+            removeOnMap(things.scenario, key, layoutEdit) === things.scenario
+          ) {
+            say(t`Nothing deleted.`);
+            return;
+          }
           // Named before it goes, because afterwards there is nothing left to
           // name it by.
           const what = thingWords(things, key);

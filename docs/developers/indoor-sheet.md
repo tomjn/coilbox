@@ -61,6 +61,7 @@ The military style is part of the library. Each of the others is an [atlas pack]
 | `edgeLight` | How much lighter an edge is |
 | `grain` | How uneven the colour and the gloss are. 1 is worn paint and 0 is a clean glaze |
 | `wet` | How much water stands on it and runs down it. The film shows in the shine, and the dirt that it carries in the colour |
+| `outside` | How bright the outer walls are beside the same paint inside. In the sun, the dim style had the brightest walls of all on its outside, so it is 0.75 there and 1 in the others |
 
 Each material has a colour, `metal` and `gloss` from 0 to 1. `burnished` makes bare metal change softly from place to place, in its shine and a little in its colour. A panel with `upright` set in `panels.ts` is the side of a wall or a machine, and gets streaks and a dark foot in a wet style.
 
@@ -69,7 +70,7 @@ Rules for a style:
 - Give it materials of its own, and not only colours. A test compares the metal and the roughness of a plain wall in the four styles.
 - Teal and cyan are energy and screens, amber is caution, red is locked or dangerous, and green is open. Only the ordinary light has another colour in each style, and it is never red. A test compares them.
 - Raw metal stays a neutral grey. Its colour is in `styles.ts`, once for all styles.
-- Look at a new style in a game before you ship it. Bare metal there shows little but the sky, and with a dark sky it is nearly black. So metal that covers a large part of a wall has no more than about 0.6 of `metal`, and the rest is in its colour.
+- Look at a new style in a game before you ship it. Bare metal there shows little but the sky, and with a dark sky it is nearly black. So metal that covers a large part of a wall has no more than about 0.6 of `metal`, and the rest is in its colour. In Metal Factions gold still looks like paint, because it has no highlights there.
 - Look at blue and red units on both floors. Add `&teams=1` to the address of a mockup to get them.
 
 ## Where things are

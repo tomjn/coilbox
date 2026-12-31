@@ -35,6 +35,31 @@ describe("placedWalls", () => {
     expect(walls.roofed).toEqual(Array.from(grid.roofed));
   });
 
+  it("says what of a door moves, for each that has a frame", () => {
+    const { walls } = wallsOf(room({ name: "Gate" }));
+    const [door] = walls.doors;
+    expect(door.name).toBe("Gate");
+    expect(door.leaf).toHaveLength(4);
+    // Its two long sides are along the door.
+    expect(door.leaf?.map(([, z]) => z)).toEqual(
+      [660, 660, 684, 684].map((z) => expect.closeTo(z)),
+    );
+    const names = Object.entries(door.parts ?? {}).map(([kind, part]) => {
+      expect(Object.keys(part)).toEqual(["name", "x", "z"]);
+      return [kind, part.name];
+    });
+    expect(Object.fromEntries(names)).toEqual({
+      ...{ leaf: "cbi_door_96_leaf", bar: "cbi_door_96_bar" },
+      open: "cbi_door_96_lamp_open",
+      shut: "cbi_door_96_lamp_shut",
+      broken: "cbi_door_96_lamp_broken",
+    });
+    // Nothing would move in one with no frame.
+    const [bare] = wallsOf(room({ width: 256 })).walls.doors;
+    expect(bare).not.toHaveProperty("leaf");
+    expect(bare).not.toHaveProperty("parts");
+  });
+
   it("has every door that opens nothing as open, or not at all", () => {
     const stateOf = (door: Partial<RoomDoor>) =>
       wallsOf(room(door)).walls.doors.map(({ state }) => state);

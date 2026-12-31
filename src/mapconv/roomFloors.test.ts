@@ -1,0 +1,339 @@
+import { describe, expect, it } from "vitest";
+import { type FloorPaint, paintFor } from "./floorPaint";
+import { furniture } from "./furnish";
+import { withBlocks } from "./indoorFeatures";
+import { box, hall } from "./layoutRooms";
+import {
+  emptyMapDoc,
+  type FloorMark,
+  type MapDoc,
+  type MapFeature,
+  type MapPoint,
+  parseMapDoc,
+  type RoomShape,
+  serializeMapDoc,
+} from "./mapDoc";
+import { symmetryCopies } from "./placedCopies";
+import { foldedShape, movedShape, withNewIds } from "./roomEdits";
+import { placedZone, type RoomFloor, roomFloors } from "./roomFloors";
+import { FLOOR, quarterAt, roomGrid } from "./roomGrid";
+import { ROOM_STYLES } from "./roomGround";
+import { ROOM_USES } from "./roomMixes";
+import { isHall, isRoom, SQUARE } from "./roomShapes";
+
+const WIDE = 40;
+const SIZE = { width: WIDE * SQUARE, height: WIDE * SQUARE };
+const door = (from: string, at: number, width = 96) => ({
+  ...{ id: `${from} ${at}`, from, at, width, state: "open" },
+});
+const usedRoom = (use?: string, over: object = {}): RoomShape => ({
+  ...box("room", [8, 6, 22, 17], { border: 128, cut: 2 }),
+  ...{ use, doors: [door("c2", 10), door("c3", 14, 192)] },
+  ...over,
+});
+const docOf = (shapes: RoomShape[], more: Partial<MapDoc> = {}): MapDoc => ({
+  ...emptyMapDoc(),
+  rooms: { height: 100, shapes },
+  ...more,
+});
+const floorsOf = (doc: MapDoc, style?: string, seed?: number): RoomFloor[] => {
+  const rooms = { ...{ height: 0, shapes: [] }, ...doc.rooms, style, seed };
+  return roomFloors(roomGrid(rooms, SIZE), rooms, doc);
+};
+const floorOf = (doc: MapDoc, style?: string, seed?: number, id = "room") => {
+  const found = floorsOf(doc, style, seed).find(({ shape }) => shape === id);
+  if (!found) throw new Error(`no floor for ${id}`);
+  return found;
+};
+const placesOf = (paint: FloorPaint) =>
+  ("fill" in paint ? paint.fill : paint.line).map(([x, z]) => ({ x, z }));
+const markPlaces = (floor: RoomFloor) =>
+  floor.marks.flatMap((mark) => paintFor(mark).flatMap(placesOf));
+const kindsOf = (floor: RoomFloor) => [
+  ...new Set(floor.marks.map(({ is }) => is)),
+];
+
+const readBack = (doc: MapDoc): MapDoc => {
+  const read = parseMapDoc(serializeMapDoc(doc));
+  if (!("doc" in read)) throw new Error(read.error);
+  return read.doc;
+};
+
+const USES = [...ROOM_USES, undefined];
+
+describe("the floor that coilbox picks", () => {
+  it("has zones for each use in each style, of at most two kinds", () => {
+    for (const style of ROOM_STYLES)
+      for (const use of USES) {
+        const { zones } = floorOf(docOf([usedRoom(use)]), style);
+        const kinds = new Set(zones.map(({ is }) => is));
+        expect(kinds.size).toBeLessThanOrEqual(2);
+        // A store has its lane and its signs.
+        expect(zones.length > 0).toBe(use !== "storage");
+      }
+  });
+
+  it("has the paint of its style", () => {
+    const paintOf = (style: string) =>
+      new Set(
+        USES.flatMap((use) => kindsOf(floorOf(docOf([usedRoom(use)]), style))),
+      );
+    expect(paintOf("flagship").size).toBe(0);
+    for (const style of ["military", "dim"])
+      for (const is of ["bays", "arrows", "stripes", "code", "emblem"])
+        expect(paintOf(style)).toContain(is);
+    expect(paintOf("research")).toContain("code");
+    for (const is of ["stripes", "chevrons", "emblem", "landing"])
+      expect(paintOf("research")).not.toContain(is);
+  });
+
+  it("stays on the floor of its room", () => {
+    for (const use of USES)
+      for (const seed of [1, 2, 3, 4]) {
+        const doc = docOf([usedRoom(use)]);
+        const grid = roomGrid(doc.rooms ?? { shapes: [] }, SIZE);
+        const floor = floorOf(doc, "military", seed);
+        for (const at of markPlaces(floor)) {
+          const n = quarterAt(grid, at);
+          expect([use, grid.state[n], grid.shape[n]]).toEqual([use, FLOOR, 0]);
+        }
+      }
+  });
+
+  it("has nothing in a doorway", () => {
+    for (const use of USES) {
+      const doc = docOf([usedRoom(use)]);
+      const grid = roomGrid(doc.rooms ?? { shapes: [] }, SIZE);
+      expect(grid.doors).toHaveLength(2);
+      for (const { middle } of grid.doors)
+        for (const at of markPlaces(floorOf(doc)))
+          expect(Math.hypot(at.x - middle.x, at.z - middle.z)).toBeGreaterThan(
+            48,
+          );
+    }
+  });
+
+  it("has nothing in a small room", () => {
+    const small = {
+      ...box("room", [8, 6, 11, 17], { border: 128 }),
+      use: "hangar",
+    };
+    expect(floorOf(docOf([small]))).toMatchObject({ zones: [], marks: [] });
+  });
+
+  it("goes round metal spots", () => {
+    for (const use of USES) {
+      const spots = [
+        { x: 960, z: 730, metal: 2 },
+        { x: 740, z: 560, metal: 2 },
+      ];
+      const doc = docOf([usedRoom(use)], { metalSpots: spots });
+      for (const at of markPlaces(floorOf(doc)))
+        for (const spot of spots)
+          expect(
+            Math.max(Math.abs(at.x - spot.x), Math.abs(at.z - spot.z)),
+          ).toBeGreaterThan(112);
+    }
+  });
+
+  it("is the same for the same seed, and another for some other", () => {
+    const doc = docOf([usedRoom()]);
+    expect(floorOf(doc, "military", 5)).toEqual(floorOf(doc, "military", 5));
+    const all = [1, 2, 3, 4, 5, 6].map((seed) =>
+      JSON.stringify(floorOf(doc, "military", seed)),
+    );
+    expect(new Set(all).size).toBeGreaterThan(1);
+  });
+
+  it("is dark in halls and in the command rooms of the flagship", () => {
+    const passage = hall("hall", [
+      [22, 11],
+      [30, 11],
+    ]);
+    const doc = docOf([usedRoom("command"), passage]);
+    expect(floorOf(doc, "flagship").floor).toBe("dark");
+    expect(floorOf(doc, "military").floor).toBe("light");
+    expect(floorOf(doc, "military", 1, "hall").floor).toBe("dark");
+    const light = docOf([usedRoom("command", { floor: "light" })]);
+    expect(floorOf(light, "flagship").floor).toBe("light");
+  });
+
+  it("gives way to what the author chose, also to nothing", () => {
+    const own = [
+      { id: "z", is: "grate", kind: "ring", x: 900, z: 700, outer: 90 },
+    ];
+    const chosen = floorOf(docOf([usedRoom("hangar", { zones: own })]));
+    expect(chosen.zones).toEqual(own);
+    expect(kindsOf(chosen)).toContain("bays");
+    const none = floorOf(docOf([usedRoom("hangar", { zones: [], marks: [] })]));
+    expect(none).toMatchObject({ zones: [], marks: [] });
+  });
+
+  it("is mirrored in a mirrored copy", () => {
+    const [copy] = symmetryCopies("eastWest", SIZE.width, SIZE.height);
+    for (const use of USES)
+      for (const seed of [1, 2, 3]) {
+        const own = usedRoom(use, {
+          ...box("room", [4, 6, 16, 17], { border: 128, cut: 2 }),
+          ...{ use, doors: [door("c2", 10)], group: "g" },
+        });
+        const other = { ...foldedShape(own, copy), id: "other" };
+        const doc = docOf([own, other]);
+        const spots = (id: string, at = (place: MapPoint) => place) =>
+          floorOf(doc, "military", seed, id)
+            .marks.filter(({ is }) => is !== "code")
+            .map(({ is, x, z }) => {
+              const to = at({ x, z });
+              return `${is} ${Math.round(to.x)} ${Math.round(to.z)}`;
+            })
+            .toSorted();
+        expect(spots("other")).toEqual(spots("room", copy.at));
+      }
+  });
+
+  it("has no paint under the props that Furnish puts there", () => {
+    const boxesOf = (features: readonly MapFeature[]) =>
+      withBlocks(features).filter(({ name }) => name.startsWith("cbi_"));
+    for (const style of ROOM_STYLES)
+      for (const use of ROOM_USES) {
+        const doc = docOf([usedRoom(use)]);
+        const styled = {
+          ...doc,
+          rooms: { ...{ height: 0, shapes: [] }, ...doc.rooms, style },
+        };
+        const features = furniture(styled, "room", {
+          ...{ ...SIZE, symmetry: "none", starts: [] },
+        });
+        expect(features.length).toBeGreaterThan(0);
+        const floor = floorOf({ ...styled, features }, style);
+        for (const at of markPlaces(floor))
+          for (const prop of boxesOf(features))
+            expect([
+              style,
+              use,
+              prop.name,
+              Math.hypot(at.x - prop.x, at.z - prop.z),
+            ]).toSatisfy((all: unknown[]) => Number(all[3]) > 24);
+      }
+  });
+});
+
+describe("a saved floor", () => {
+  const marks: FloorMark[] = [
+    { id: "m1", is: "code", x: 640, z: 640, turn: 0, text: "A7" },
+    { id: "m2", is: "bays", x: 900, z: 700, turn: 90, count: 2 },
+  ];
+  const zones = [
+    {
+      ...{ id: "z1", is: "metal", kind: "outline" },
+      corners: [
+        { x: 600, z: 600 },
+        { x: 700, z: 600 },
+        { x: 700, z: 700 },
+      ],
+    },
+    { id: "z2", is: "grate", kind: "ring", x: 900, z: 700, outer: 90 },
+    { id: "z3", is: "metal", kind: "side", from: "c1", width: 96 },
+  ];
+  const lights = [
+    { id: "l1", x: 700, z: 800, reach: 200, strength: 1, colour: "alarm" },
+  ];
+  const own = () =>
+    usedRoom("lab", { floor: "dark", zones, marks, lights }) as RoomShape;
+
+  it("comes back from the file, with kinds of a later version", () => {
+    const later = {
+      zones: [...zones, { id: "z9", is: "moss", kind: "blob", size: 4 }],
+      marks: [...marks, { ...marks[0], id: "m9", is: "later", size: 4 }],
+    };
+    const doc = docOf([{ ...own(), ...later } as RoomShape]);
+    const back = readBack(doc);
+    expect(back.rooms?.shapes[0]).toEqual(doc.rooms?.shapes[0]);
+    const floor = floorOf(back);
+    expect(floor.zones).toHaveLength(4);
+    const shape = back.rooms?.shapes[0];
+    if (!shape || !isRoom(shape)) throw new Error("no room");
+    expect(floor.zones.map((one) => placedZone(shape, one) !== null)).toEqual([
+      ...[true, true, true, false],
+    ]);
+    expect(paintFor(floor.marks[2])).toEqual([]);
+  });
+
+  it("moves with its room", () => {
+    const moved = movedShape(own(), { x: 64, z: -128 });
+    expect(moved).toMatchObject({
+      marks: [
+        { x: 704, z: 512, turn: 0 },
+        { x: 964, z: 572, turn: 90 },
+      ],
+      zones: [
+        { corners: [{ x: 664, z: 472 }, {}, {}] },
+        { x: 964, z: 572 },
+        {},
+      ],
+      lights: [{ x: 764, z: 672 }],
+    });
+  });
+
+  it("turns and mirrors with its room, and its text can still be read", () => {
+    const [mirror] = symmetryCopies("eastWest", SIZE.width, SIZE.height);
+    const [turn] = symmetryCopies("centre", SIZE.width, SIZE.height);
+    expect(foldedShape(own(), mirror)).toMatchObject({
+      marks: [{ x: 1920, z: 640, turn: 180, flip: true }, { turn: 90 }],
+    });
+    expect(foldedShape(own(), turn)).toMatchObject({
+      marks: [{ x: 1920, z: 1920, turn: 180 }, { turn: 270 }],
+    });
+    const text = (mark: FloorMark) =>
+      paintFor(mark).map((one) =>
+        placesOf(one).map(({ x, z }) =>
+          [x - mark.x, z - mark.z].map((n) => Math.round(n) + 0),
+        ),
+      );
+    for (const copy of [mirror, turn]) {
+      const made = foldedShape(own(), copy);
+      if (!isRoom(made) || !made.marks) throw new Error("no marks");
+      expect(text(made.marks[0])).toEqual(text(marks[0]));
+    }
+  });
+
+  it("goes to the other side of a mirrored hall", () => {
+    const [mirror] = symmetryCopies("eastWest", SIZE.width, SIZE.height);
+    const passage = {
+      ...hall("hall", [
+        [6, 11],
+        [16, 11],
+      ]),
+      zones: [
+        {
+          id: "z",
+          is: "metal",
+          kind: "side",
+          from: "c1",
+          on: "left",
+          width: 40,
+        },
+      ],
+    } as RoomShape;
+    const made = foldedShape(passage, mirror);
+    if (!isHall(passage) || !isHall(made) || !made.zones || !passage.zones)
+      throw new Error("no hall");
+    const [a, b] = [
+      placedZone(passage, passage.zones[0]),
+      placedZone(made, made.zones[0]),
+    ];
+    if (!a || !b || !("outline" in a) || !("outline" in b))
+      throw new Error("no zone");
+    const rows = (all: [number, number][]) =>
+      [...new Set(all.map(([, z]) => z))].toSorted();
+    expect(rows(b.outline)).toEqual(rows(a.outline));
+  });
+
+  it("gets ids of its own in a copy", () => {
+    const made = withNewIds(own());
+    if (!isRoom(made)) throw new Error("no room");
+    expect(made.marks?.[0].id).not.toBe("m1");
+    expect(made.zones?.[0].id).not.toBe("z1");
+    expect(made.lights?.[0].id).not.toBe("l1");
+  });
+});

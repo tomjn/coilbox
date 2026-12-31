@@ -185,18 +185,24 @@ export async function panoramaJpeg(
   app: MapAppearance | null | undefined,
 ): Promise<Uint8Array> {
   const pixels = generateSkyPanorama(app, PANORAMA_WIDTH, PANORAMA_HEIGHT);
+  return jpegOf(pixels, PANORAMA_WIDTH, PANORAMA_HEIGHT, 0.92);
+}
+
+/** RGBA bytes as a JPEG. */
+export async function jpegOf(
+  pixels: Uint8ClampedArray<ArrayBuffer>,
+  width: number,
+  height: number,
+  quality: number,
+): Promise<Uint8Array> {
   const canvas = document.createElement("canvas");
-  canvas.width = PANORAMA_WIDTH;
-  canvas.height = PANORAMA_HEIGHT;
+  canvas.width = width;
+  canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("no 2D canvas to encode the sky with");
-  ctx.putImageData(
-    new ImageData(pixels, PANORAMA_WIDTH, PANORAMA_HEIGHT),
-    0,
-    0,
-  );
+  ctx.putImageData(new ImageData(pixels, width, height), 0, 0);
   const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, "image/jpeg", 0.92),
+    canvas.toBlob(resolve, "image/jpeg", quality),
   );
   if (!blob) throw new Error("the sky would not encode as a JPEG");
   return new Uint8Array(await blob.arrayBuffer());

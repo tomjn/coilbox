@@ -148,6 +148,6 @@ indoor-military-tex2-mips.png 0e9b627a
 indoor-research.png e8c80c5b
 indoor-research-tex2.png 820b5277
 indoor-research-tex2-mips.png deda8348
-indoor-dim.png e2bcb8d9
-indoor-dim-tex2.png 71bc26e3
-indoor-dim-tex2-mips.png f6eb468d
+indoor-dim.png 423a179e
+indoor-dim-tex2.png 5add36cf
+indoor-dim-tex2-mips.png 38f700cd

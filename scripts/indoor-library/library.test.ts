@@ -128,7 +128,7 @@ describe("the shipped library", () => {
   it("loads beside the first one with nothing to report", () => {
     expect(pack.library.problems).toEqual([]);
     expect(pack.manifest.name).toBe("Indoor");
-    expect(pack.parts).toHaveLength(584);
+    expect(pack.parts).toHaveLength(625);
     expect(pack.manifest.swatches).toHaveLength(COLOURWAYS.length);
     expect(pack.manifest.roundPanels).toEqual(roundPanels());
     expect(pack.manifest.swatches).toEqual(swatches());
@@ -327,7 +327,7 @@ describe("a drag on a side", () => {
     const mitred = built.filter(({ part }) =>
       /-(in|out)(45|90|135)-32$/.test(part.id),
     );
-    expect(mitred).toHaveLength(34);
+    expect(mitred).toHaveLength(42);
     for (const { part } of mitred) {
       if (CUT_AT_THE_BACK.includes(part.id)) continue;
       const sizes = sizeChoices(pack, pack.byId.get(part.id) as never, 0);

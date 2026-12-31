@@ -5,6 +5,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { UnitModelResult } from "@/content/bindings";
 import { featureName, indoorPiece } from "@/lego/indoorPieces";
 import { frontPicture } from "@/lib/mapFeatures/featurePictures";
+import { indoorName } from "../../indoorNames";
 import { bayPiece, baysOf } from "../../roomMixes";
 import { useRoomTool } from "./roomToolContext";
 import { PutDownButton, TOGGLE } from "./ToolButtons";
@@ -33,7 +34,7 @@ function PiecePicture({ model }: { model: UnitModelResult | undefined }) {
 
 /** The label of a piece without what sort of piece it is. */
 const shortLabel = (piece: string) => {
-  const { label } = indoorPiece(piece);
+  const label = indoorName(indoorPiece(piece).label);
   const name = label.slice(label.indexOf(",") + 1).trim();
   return name.charAt(0).toUpperCase() + name.slice(1);
 };
@@ -58,6 +59,7 @@ export function RoomBayPart() {
     wall: t({ message: "Wall", context: "a bay" }),
     deck: t({ message: "Deck edge", context: "a bay" }),
     hull: t({ message: "Hull", context: "a bay" }),
+    rampart: t({ message: "Outer armour", context: "a bay" }),
   };
   const family = names[kind];
   const now = bays.find((one) => one.value === piece)?.label;

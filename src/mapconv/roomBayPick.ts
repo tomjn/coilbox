@@ -97,7 +97,9 @@ export const chosenFor = (
   );
 
 /** How far the pieces of a bay reach to its inner side and to the other, in elmos. */
-const REACH = { wall: [12, 16], deck: [8, 40], hull: [16, 40] } as const;
+const REACH = {
+  ...{ wall: [12, 16], deck: [8, 40], hull: [16, 40], rampart: [16, 24] },
+} as const;
 
 /** The corners of the ground that a bay is on. */
 export function outlineOfBay({ from, to, kind }: Bay): MapPoint[] {

@@ -19,6 +19,7 @@ import { resolveMutatorDataDir } from "../downloads/config";
 import { MUTATOR_FOLDER } from "../lib/generatedGames";
 import { scenarioTestMutator } from "./bindings";
 import { compileScenario, luaString } from "./compile";
+import type { MapRooms } from "./mapRooms";
 import type { Scenario } from "./model";
 import {
   type MapExtent,
@@ -108,6 +109,8 @@ export async function writeTestMutator(
   dependOn?: string,
   /** The feature types to check placed features against, when they were read. */
   features?: { name: string }[],
+  /** The rooms and doors of the map, or null for a map with none, when they were read. */
+  rooms?: MapRooms | null,
 ): Promise<TestMutator> {
   const result = await scenarioTestMutator({
     dataDir: await resolveMutatorDataDir(dataDir),
@@ -128,6 +131,7 @@ export async function writeTestMutator(
       map,
       units,
       features,
+      rooms,
     ),
   };
 }

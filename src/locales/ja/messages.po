@@ -2935,6 +2935,11 @@ msgstr "{count, plural, other {# 件の診断}}"
 msgid "{count, plural, one {# dialogue clip could not be read, so it is not in this share:} other {# dialogue clips could not be read, so they are not in this share:}}"
 msgstr "{count, plural, other {# 個のセリフのクリップを読み込めなかったため、この共有には含まれていません：}}"
 
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "{count, plural, one {# door} other {# doors}}"
+msgstr "{count, plural, other {ドア #}}"
+
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
 msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
@@ -3373,6 +3378,11 @@ msgstr "{done} / {total} を送信済み"
 #, fuzzy
 msgid "{done} of {total}: {member}"
 msgstr "{done} / {total}：{member}"
+
+#: src/scenario/pages/components/selection.ts
+#, fuzzy
+msgid "{doorCount, plural, one {# door} other {# doors}}"
+msgstr "{doorCount, plural, other {ドア #}}"
 
 #: src/downloads/pages/components/ProgressBar.tsx
 #, fuzzy
@@ -9511,6 +9521,11 @@ msgstr "{who}：{when} にゲーム自身のスクリプトで除去"
 msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
 msgstr "{wholeTableFiles, plural, other {# 個のファイルが customParams テーブル全体を読み込んでいるため、ガジェットが名前を指定せずに使っている可能性があります。}}"
 
+#: src/scenario/mapRooms.ts
+#, fuzzy
+msgid "{wide} wide · x {across}, z {down}"
+msgstr "幅 {wide} · x {across}, z {down}"
+
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "{width} × {height} × {length} elmos"
 msgstr ""
@@ -10527,10 +10542,20 @@ msgstr "このページのマップと大きさが異なる"
 msgid "a different size from this page's map, so it is left out"
 msgstr "このページのマップと大きさが異なるため除外"
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "A door called {to} already exists"
+msgstr "{to} という名前のドアは既にあります"
+
 #: src/mapconv/roomProblems.ts
 #, fuzzy
 msgid "A door has a state of a newer coilbox. This one makes it an open door."
 msgstr "新しい coilbox の状態を持つドアがあります。この版では開いたドアになります。"
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "A door needs a name"
+msgstr "ドアには名前が必要です"
 
 #: src/mapconv/roomProblems.ts
 #, fuzzy
@@ -10581,6 +10606,11 @@ msgstr "工場がヤードを開き、自身のスクリプトの準備ができ
 #, fuzzy
 msgid "a feature"
 msgstr "マップオブジェクト"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "A feature or another spot is in the way at {names}."
+msgstr "オブジェクトか別のスポットが邪魔です: {names}。"
 
 #: src/blueprint/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -12581,6 +12611,11 @@ msgstr "条件を追加"
 #, fuzzy
 msgid "Add a Content Folder so Coilbox can find the game."
 msgstr "Coilbox がゲームを見つけられるように、コンテンツフォルダーを追加してください。"
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Add a door"
+msgstr "ドアを追加"
 
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
@@ -14875,6 +14910,17 @@ msgstr ""
 msgid "as it dies"
 msgstr "撃破時"
 
+#: src/scenario/mapRooms.ts
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "As on the map"
+msgstr "マップのまま"
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "As on the map: {state}"
+msgstr "マップのまま: {state}"
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "As team 1"
@@ -15269,6 +15315,12 @@ msgstr "自動オブジェクト: {groundWhyNot}"
 #, fuzzy
 msgid "Automatic ground"
 msgstr "自動地面"
+
+#. placeholder {0}: looks[automatic]
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Automatic: {0}"
+msgstr "自動: {0}"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
 #, fuzzy
@@ -15762,6 +15814,7 @@ msgid "Barrel lift"
 msgstr "砲身の上昇"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Barrier"
@@ -16177,6 +16230,12 @@ msgstr "{presetGame} 用ですが、このルームでは {currentGameName} を�
 msgid "Belongs to {presetGame}. Take the game as well, or leave this out."
 msgstr "{presetGame} 用です。ゲームも一緒に取り込むか、これを外してください。"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what is under the decks"
+msgid "Below"
+msgstr "下"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Below 1, the unit can target further above or below itself than sideways. At 0, height to the target is ignored entirely for targeting."
@@ -16191,6 +16250,12 @@ msgstr "0 未満で航空機は着陸します。0 以上では空中に留ま�
 #, fuzzy
 msgid "bench"
 msgstr "bench"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "bench"
+msgstr "ベンチ"
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -16826,7 +16891,14 @@ msgstr "一斉送信"
 msgid "Broadcast (dialog)"
 msgstr "一斉送信（ダイアログ）"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "broken"
+msgstr "破損"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Broken"
@@ -17419,6 +17491,12 @@ msgstr "バーストの拡散"
 msgid "Busy week"
 msgstr "忙しい一週間"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "buttress"
+msgstr "控え柱"
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "By"
@@ -17485,6 +17563,17 @@ msgstr "サイズ順"
 #, fuzzy
 msgid "By unit"
 msgstr "ユニット別"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Cable to the wall"
+msgstr "壁までのケーブル"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Cable trunk"
+msgstr "ケーブルダクト"
 
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
@@ -19069,6 +19158,12 @@ msgstr "ハブの自分のプレイヤーページを申請"
 #, fuzzy
 msgid "Claimed. This is your hub page."
 msgstr "申請が承認されました。これが自分のハブのページです。"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Clamp"
+msgstr "クランプ"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
@@ -21318,6 +21413,18 @@ msgstr "コンクエストに勝利"
 msgid "Conquests won"
 msgstr "勝利したコンクエスト"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "console"
+msgstr "コンソール"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Console"
+msgstr "コンソール"
+
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
 msgid "Contact and network"
@@ -21332,6 +21439,12 @@ msgstr "敵襲！北の峠から襲撃部隊が接近中。"
 #, fuzzy
 msgid "Contacting {fetching} and checking what it sends back."
 msgstr "{fetching} に接続し、返ってきた内容を確認しています。"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "containment vessel"
+msgstr "封じ込め容器"
 
 #: src/multiplayer/battle/battleOptions.ts
 #, fuzzy
@@ -21530,6 +21643,12 @@ msgstr "形状とテクスチャのタイルを独自のユニットに変換す
 #, fuzzy
 msgid "Cooldown is a number of seconds"
 msgstr "クールダウンは秒数で指定します"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Cooling fins"
+msgstr "冷却フィン"
 
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #, fuzzy
@@ -22637,6 +22756,12 @@ msgstr "配置したタイルの下で、このタイルでマップを覆いま
 msgid "Cover the whole map"
 msgstr "マップ全体を覆う"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Crane gantry"
+msgstr "ガントリークレーン"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crash drag"
@@ -22646,6 +22771,12 @@ msgstr "墜落時の抵抗"
 #, fuzzy
 msgid "Crash effects"
 msgstr "墜落時のエフェクト"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Crate stack"
+msgstr "積まれた木箱"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -22672,6 +22803,12 @@ msgstr "クレーター強度のボーナス"
 #, fuzzy
 msgid "Crater strength multiplier"
 msgstr "クレーター強度の倍率"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "crates"
+msgstr "木箱"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
@@ -22916,6 +23053,12 @@ msgstr "粉砕への耐性"
 #, fuzzy
 msgid "crystal"
 msgstr "水晶"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "crystal core"
+msgstr "クリスタルコア"
 
 #: src/skins/readSkin.ts
 #, fuzzy
@@ -23304,11 +23447,41 @@ msgctxt "a floor"
 msgid "Deck {number}"
 msgstr "デッキ {number}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck corner post"
+msgstr "デッキの角柱"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck corner tower"
+msgstr "デッキの角塔"
+
 #: src/mapconv/pages/components/RoomBayPart.tsx
 #, fuzzy
 msgctxt "a bay"
 msgid "Deck edge"
 msgstr "デッキの縁"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck edge"
+msgstr "デッキ端"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck edge corner"
+msgstr "デッキ端の角"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck edge post"
+msgstr "デッキ端の柱"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -24384,7 +24557,7 @@ msgstr "難易度 {filled} / {scale}"
 msgid "Difficulty {value} of 5"
 msgstr "難易度 {value} / 5"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Dim base"
@@ -24604,6 +24777,12 @@ msgstr "書き込まない"
 msgid "Dock and repair"
 msgstr "ドックで修理"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Docking arm"
+msgstr "ドッキングアーム"
+
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #, fuzzy
 msgid "Does it build?"
@@ -24689,12 +24868,35 @@ msgctxt "a tool"
 msgid "Door"
 msgstr "ドア"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Door"
+msgstr "ドア"
+
+#: src/scenario/pages/components/mapKeyboard.ts
+#, fuzzy
+msgid "door {doorName}"
+msgstr "ドア {doorName}"
+
+#: src/scenario/mapRooms.ts
+#, fuzzy
+msgid "Door {number}"
+msgstr "ドア {number}"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Door filler"
+msgstr "ドア横の埋め材"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "Door in {name}"
 msgstr "{name} のドア"
 
 #: src/lego/animPresets.ts
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Doors"
 msgstr "ドア"
@@ -26010,6 +26212,12 @@ msgstr "メールドメイン"
 msgid "Emerald"
 msgstr "エメラルド"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Emergency lamp"
+msgstr "非常灯"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Emits a wake and moves no piece."
@@ -26077,6 +26285,12 @@ msgstr "ルーターで UPnP か NAT-PMP を有効にするか、<0/> を手動�
 #, fuzzy
 msgid "Enable UPnP or NAT-PMP in your router, or forward <0/> to <1>{lan}</1>."
 msgstr "ルーターで UPnP か NAT-PMP を有効にするか、<0/> を <1>{lan}</1> に転送してください。"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "end"
+msgstr "端"
 
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #, fuzzy
@@ -26160,6 +26374,12 @@ msgstr "エネルギー"
 #, fuzzy
 msgid "Energy"
 msgstr "エネルギー"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "energy barrier"
+msgstr "エネルギーバリア"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/UnitStatsTable.tsx
@@ -27487,6 +27707,18 @@ msgstr "失敗しました。理由はリプレイを開いて確認してくだ
 msgid "Failing"
 msgstr "悪化中"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Fallen girder"
+msgstr "落ちた鉄骨"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Fallen plates"
+msgstr "落ちた装甲板"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Falls back to the collision volume's offset."
@@ -28199,7 +28431,7 @@ msgstr "固定の開始位置：チーム N はマップの開始位置 N に出
 msgid "Flags"
 msgstr "旗"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Flagship"
@@ -28365,6 +28597,36 @@ msgstr "浮く"
 msgid "Floats on water"
 msgstr "水に浮く"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Flood lamp"
+msgstr "投光器"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor emblem"
+msgstr "床のエンブレム"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor grating"
+msgstr "床グレーチング"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor grille"
+msgstr "床グリル"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor hatch"
+msgstr "床ハッチ"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "Floor height"
@@ -28374,6 +28636,12 @@ msgstr "床の高さ"
 #, fuzzy
 msgid "Floor or wall"
 msgstr "床または壁"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor rings"
+msgstr "床のリング"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
@@ -28694,6 +28962,12 @@ msgstr "ネットワークの外にいる人向け。このルームに参加し
 #, fuzzy
 msgid "For stockpile weapons this is spent over time as it stockpiles; otherwise it's spent immediately on firing."
 msgstr "ストック武器では、ストック中に時間をかけて消費します。それ以外では発射時にすぐ消費します。"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "For this style"
+msgstr "スタイルに合わせる"
 
 #: src/multiplayer/battle/MemberRow.tsx
 #, fuzzy
@@ -29242,6 +29516,12 @@ msgstr "関数名"
 #, fuzzy
 msgid "Function to call"
 msgstr "呼び出す関数"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "put props in a room"
+msgid "Furnish"
+msgstr "小物を配置"
 
 #: src/content/pages/components/CompatMode.tsx
 #, fuzzy
@@ -30318,6 +30598,12 @@ msgstr "砲 , 重"
 msgid "Half"
 msgstr "1/2"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "half bay"
+msgstr "半区画"
+
 #: src/mapconv/pages/components/MapCopyFields.tsx
 #: src/mapconv/symmetryText.ts
 #, fuzzy
@@ -30478,6 +30764,12 @@ msgstr "ゲームのハッシュを計算中…"
 #, fuzzy
 msgid "Hashing map…"
 msgstr "マップのハッシュを計算中…"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Haze"
+msgstr "もや"
 
 #: src/content/pages/PlayerDossierPage.tsx
 #, fuzzy
@@ -31403,6 +31695,11 @@ msgstr "ホバーする"
 msgid "hovers over its target"
 msgstr "目標の上空でホバーする"
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "How {id} starts"
+msgstr "{id} の開始時の状態"
+
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #, fuzzy
 msgid "How big?"
@@ -31769,6 +32066,12 @@ msgctxt "a bay"
 msgid "Hull"
 msgstr "外壁"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull fin"
+msgstr "船体フィン"
+
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
 msgid "Hull height"
@@ -31784,10 +32087,46 @@ msgstr "本体が旋回時に傾く"
 msgid "Hull length"
 msgstr "本体の長さ"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull plate"
+msgstr "船体プレート"
+
 #: src/runlite/pages/components/RunEndScreen.tsx
 #, fuzzy
 msgid "Hull remaining"
 msgstr "残りの船体"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side"
+msgstr "船体側面"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side corner"
+msgstr "船体側面の角"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side end at a deck"
+msgstr "デッキに接する船体側面の終端"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side post"
+msgstr "船体側面の柱"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side start at a deck"
+msgstr "デッキに接する船体側面の始端"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -32331,6 +32670,11 @@ msgstr "1v1 では各開始位置が 1 人のチームなので、位置の戦�
 #, fuzzy
 msgid "In a free for all every player is a team of one, so there is no team to split by. A position's record is not controlled for how many players there were or who they were."
 msgstr "個人戦では全プレイヤーが 1 人のチームなので、チームで分けられません。位置の戦績は、プレイヤーの人数や顔ぶれを考慮していません。"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "In a hall or a doorway, where a building closes the way: {names}."
+msgstr "通路か出入口にあり、建物が道をふさぎます: {names}。"
 
 #: src/hub/maps/pictureSweep.ts
 #, fuzzy
@@ -32899,6 +33243,12 @@ msgstr "招待済み"
 #, fuzzy
 msgid "Invulnerable"
 msgstr "無敵"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "inward"
+msgstr "内向き"
 
 #: src/multiplayer/admin/BansSection.tsx
 #: src/multiplayer/admin/ChannelsSection.tsx
@@ -34132,6 +34482,24 @@ msgctxt "what a room is for"
 msgid "Lab"
 msgstr "研究室"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "lamp"
+msgstr "ランプ"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "lamp mast"
+msgstr "照明柱"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Lamp post"
+msgstr "街灯"
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Lanczos"
@@ -34195,6 +34563,12 @@ msgstr "読み込まれた言語パック：{loadedList}"
 msgid "Lap ends"
 msgstr "ラップの終了"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "large"
+msgstr "大"
+
 #: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
@@ -34205,6 +34579,18 @@ msgstr "大"
 #, fuzzy
 msgid "Large beam laser texturing"
 msgstr "大型ビームレーザーのテクスチャ"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Large medallion"
+msgstr "大型メダリオン"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Large specimen tank"
+msgstr "大型標本タンク"
 
 #: src/content/libraryMaps.ts
 #: src/content/pages/ReplaysPage.tsx
@@ -34487,6 +34873,12 @@ msgstr "最大出力時の傾き"
 msgid "Lean per shot"
 msgstr "1 発ごとの傾き"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Leaning glass panel"
+msgstr "傾いたガラスパネル"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Leans away from each shot, which no fixed pose can hold."
@@ -34693,6 +35085,12 @@ msgstr "履帯の跡を残す"
 
 #: src/lego/connectors.ts
 #, fuzzy
+msgid "left"
+msgstr "左"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
 msgid "left"
 msgstr "左"
 
@@ -35063,6 +35461,12 @@ msgstr "持ち上げ中。"
 #, fuzzy
 msgid "Lifts the fog over a zone for a team, for a set time or the rest of the mission."
 msgstr "チームに対して、ゾーンの霧を一定時間またはミッション終了まで晴らします。"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "light"
+msgstr "照明"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -35569,6 +35973,12 @@ msgstr "ロック中。レベル {top} でコンクエストに勝利してく�
 msgid "Locked. Win a conquest."
 msgstr "ロック中。コンクエストに勝利してください。"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "locker"
+msgstr "ロッカー"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
 msgid "Locks every loadout that holds it"
@@ -35701,6 +36111,12 @@ msgstr "最大の長さ"
 #, fuzzy
 msgid "Longest time without a kill"
 msgstr "撃破なしの最長時間"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Look"
+msgstr "見た目"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/LookPicker.tsx
@@ -35943,6 +36359,12 @@ msgctxt "the ground"
 msgid "Lower"
 msgstr "下げる"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Lower decks"
+msgstr "下層デッキ"
+
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -36017,6 +36439,12 @@ msgstr "Lua ユニットスクリプト"
 msgid "lualibs/cob_vars.lua was already there and has been left alone."
 msgstr "lualibs/cob_vars.lua はすでにあったため、そのままにしました。"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "machine"
+msgstr "機械"
+
 #: src/content/achievements.ts
 #, fuzzy
 msgid "Machine breaker"
@@ -36037,6 +36465,12 @@ msgstr "coilbox で作成"
 #, fuzzy
 msgid "Made with coilbox {0}"
 msgstr "coilbox {0} で作成"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Main engine"
+msgstr "メインエンジン"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -37032,6 +37466,12 @@ msgstr "中央値"
 msgid "median {median}"
 msgstr "中央値 {median}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "medium"
+msgstr "中"
+
 #: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
@@ -37204,6 +37644,12 @@ msgstr "1 発あたりのメタルコスト"
 msgid "Metal excess"
 msgstr "メタルの余剰"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Metal feed trunk"
+msgstr "メタル供給管"
+
 #: src/content/pages/components/AdvantageChart.tsx
 #, fuzzy
 msgid "Metal income"
@@ -37274,6 +37720,17 @@ msgstr "メタル受取"
 msgid "Metal sent"
 msgstr "メタル送信"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Metal spot"
+msgstr "メタルスポット"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "metal spot {number}"
+msgstr "メタルスポット {number}"
+
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
 msgid "Metal spots"
@@ -37338,7 +37795,7 @@ msgstr "マイルストーン"
 msgid "Military"
 msgstr "軍事"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Military base"
@@ -38530,6 +38987,11 @@ msgstr "名前に使えるのは英字、数字、アンダースコアだけで
 #, fuzzy
 msgid "Name of {guideLabel}"
 msgstr "{guideLabel} の名前"
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "Name of {id}"
+msgstr "{id} の名前"
 
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
@@ -39775,11 +40237,6 @@ msgstr "配布プロファイルが読み込まれていません"
 #, fuzzy
 msgid "No domains are blocked."
 msgstr "ブロックされているドメインはありません。"
-
-#: src/scenario/validate.ts
-#, fuzzy
-msgid "no door called \"{inMap}\" on this map"
-msgstr "このマップに「{inMap}」というドアはありません"
 
 #: src/downloads/pages/components/EngineInstaller.tsx
 #, fuzzy
@@ -41671,6 +42128,11 @@ msgstr "まだ獲得していません。残り {total} 個です。"
 msgid "none found"
 msgstr "見つかりません"
 
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "None in use"
+msgstr "使用中のものはありません"
+
 #: src/play/pages/components/EngineOverrideField.tsx
 #, fuzzy
 msgid "none installed"
@@ -41792,12 +42254,24 @@ msgstr "なし。"
 msgid "None. Channels you join are added here; add one to auto-join it on connect."
 msgstr "なし。参加したチャンネルはここに追加されます。チャンネルを追加すると、接続時に自動で参加します。"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "normal"
+msgstr "標準"
+
 #: src/play/scenarioDifficulty.ts
 #: src/scenario/pages/components/DifficultyRangeFields.tsx
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #, fuzzy
 msgid "Normal"
 msgstr "ノーマル"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Normal"
+msgstr "普通"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #, fuzzy
@@ -42079,6 +42553,7 @@ msgid "not known"
 msgstr "不明"
 
 #: src/account/pages/SettingsSection.tsx
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Not known yet"
 msgstr "まだ不明"
@@ -42425,6 +42900,11 @@ msgstr "何も選択されていません"
 #, fuzzy
 msgid "Nothing counted yet"
 msgstr "まだ何も数えていません"
+
+#: src/scenario/pages/components/useMapKeyboard.ts
+#, fuzzy
+msgid "Nothing deleted."
+msgstr "何も削除されませんでした。"
 
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -43067,6 +43547,18 @@ msgstr "目標"
 msgid "Objects"
 msgstr "オブジェクト"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Observatory dome"
+msgstr "観測ドーム"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Octagon medallion"
+msgstr "八角形メダリオン"
+
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
 msgid "of {campaignsStarted} started"
@@ -43490,6 +43982,12 @@ msgstr "地面全体に重ねる 1 枚の灰色のテクスチャです。エン
 msgid "One height"
 msgstr "一定の高さ"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "one light"
+msgstr "ライト1個"
+
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
 #, fuzzy
 msgid "One line for a single payload, or several for a whole set of slots."
@@ -43731,6 +44229,12 @@ msgstr "オパール"
 msgid "Opcodes"
 msgstr "オペコード"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "open"
+msgstr "開"
+
 #: src/content/pages/components/EngineRow.tsx
 #: src/content/pages/components/FolderRow.tsx
 #: src/deeplink/DeepLinkHandler.tsx
@@ -43745,6 +44249,7 @@ msgid "Open"
 msgstr "開く"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Open"
@@ -44080,6 +44585,11 @@ msgstr "空きスロット"
 #, fuzzy
 msgid "Open source licences"
 msgstr "オープンソースライセンス"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Open space round the rooms"
+msgstr "部屋の周りに空間を開ける"
 
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
@@ -44679,6 +45189,42 @@ msgstr "結果不明 — リプレイを読み込めませんでした。"
 msgid "Outcome unknown — the winner couldn't be determined."
 msgstr "結果不明 — 勝者を特定できませんでした。"
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Outer armour"
+msgstr "外部装甲"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour"
+msgstr "外部装甲"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour corner"
+msgstr "外部装甲の角"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour end at a deck"
+msgstr "デッキに接する外部装甲の終端"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour post"
+msgstr "外部装甲の柱"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour start at a deck"
+msgstr "デッキに接する外部装甲の始端"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -44707,6 +45253,12 @@ msgstr "出力名"
 #, fuzzy
 msgid "Output name"
 msgstr "出力名"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "outward"
+msgstr "外向き"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -45445,6 +45997,12 @@ msgstr "体積あたり"
 msgid "Performance mode"
 msgstr "パフォーマンスモード"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Perimeter pylon"
+msgstr "外周パイロン"
+
 #. placeholder {0}: option.perk.label
 #: src/runlite/progress.ts
 #, fuzzy
@@ -45501,6 +46059,11 @@ msgstr "建物を選択してマップをクリックしてください。クリ
 #, fuzzy
 msgid "Pick a collection"
 msgstr "コレクションを選択"
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Pick a door"
+msgstr "ドアを選択"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
 #, fuzzy
@@ -45839,6 +46402,18 @@ msgstr "固定"
 msgid "Pinned to {pinned}"
 msgstr "{pinned} に固定"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "pipes"
+msgstr "配管"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Pipes beside a bridge"
+msgstr "橋の脇の配管"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Pitch speed"
@@ -45966,6 +46541,12 @@ msgstr "ゲーム開始時に編集した {unitLabel} を配置するため、�
 msgid "Placing this copies it into the scenario, so what you share carries the layout rather than pointing at your library. It arrives with nothing a trigger can address and nothing queued."
 msgstr "これを配置するとシナリオにコピーされるため、共有するとライブラリを参照するのではなくレイアウト自体が含まれます。トリガーで指定できるものや、キューに入った命令は含まれません。"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "plain"
+msgstr "プレーン"
+
 #: src/content/keyboardLayout.ts
 #: src/lego/environment.ts
 #, fuzzy
@@ -46008,6 +46589,12 @@ msgstr "森を植えています…"
 #, fuzzy
 msgid "Plants"
 msgstr "植物"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "plate"
+msgstr "装甲板"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -46541,6 +47128,18 @@ msgstr "ユニットが建設しているものに建設アームを向け、作
 #, fuzzy
 msgid "Pond"
 msgstr "池"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "poor"
+msgstr "低"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Poor"
+msgstr "少ない"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -47109,6 +47708,12 @@ msgstr "弾の透明度"
 msgid "Projectiles per shot"
 msgstr "1 発あたりの弾数"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Projection table"
+msgstr "投影テーブル"
+
 #: src/mapconv/index.ts
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
@@ -47552,6 +48157,12 @@ msgstr "半径 Z"
 msgid "Radius Z must be above 0."
 msgstr "半径 Z は 0 より大きくしてください。"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "rail"
+msgstr "手すり"
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "Rainbow"
@@ -47801,6 +48412,12 @@ msgstr "レート"
 #, fuzzy
 msgid "Rating"
 msgstr "レーティング"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Raw metal"
+msgstr "原鉱"
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -48750,6 +49367,12 @@ msgstr "赤色巨星"
 msgid "Red giant"
 msgstr "赤色巨星"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "red light"
+msgstr "赤い照明"
+
 #: src/mapconv/worlds.ts
 #, fuzzy
 msgid "red planet"
@@ -49235,6 +49858,7 @@ msgid "Remove {dmPeer} from friends"
 msgstr "{dmPeer} をフレンドから外す"
 
 #: src/content/pages/components/UnitPicker.tsx
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Remove {id}"
 msgstr "{id} を外す"
@@ -49567,6 +50191,11 @@ msgstr "ゲームにより削除"
 #, fuzzy
 msgid "Removed def tags in use"
 msgstr "使用中の削除された def タグ"
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Removed door \"{id}\"."
+msgstr "ドア「{id}」を外しました。"
 
 #: src/content/compatReport.ts
 #, fuzzy
@@ -50137,7 +50766,7 @@ msgstr "再スキャンしました。シナリオ一覧は最新です。"
 msgid "Rescanning…"
 msgstr "再スキャン中…"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Research outpost"
@@ -50703,11 +51332,29 @@ msgstr "書き直し中…"
 msgid "RGB colour, with the team-colour mask packed into its alpha. This is <0>{colourName}</0>, what the unit is painted with."
 msgstr "チームカラーのマスクをアルファに格納した RGB カラー。これがユニットの塗装に使われる <0>{colourName}</0> です。"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "rib"
+msgstr "リブ"
+
 #: src/mapconv/materialText.ts
 #, fuzzy
 msgctxt "ground texture"
 msgid "Ribbed metal"
 msgstr "リブ付き金属"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "rich"
+msgstr "高"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Rich"
+msgstr "豊富"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -50722,6 +51369,12 @@ msgstr "尾根"
 
 #: src/lego/connectors.ts
 #, fuzzy
+msgid "right"
+msgstr "右"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
 msgid "right"
 msgstr "右"
 
@@ -50747,6 +51400,12 @@ msgstr "リング"
 msgctxt "alert a player"
 msgid "Ring"
 msgstr "通知"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "ring of glass"
+msgstr "ガラスの輪"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
@@ -50882,6 +51541,36 @@ msgstr "飛行速度 1 フレーム 1 elmo あたりのロール速度"
 msgid "Rolling resistance"
 msgstr "転がり抵抗"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof antenna"
+msgstr "屋上アンテナ"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof duct"
+msgstr "屋上ダクト"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof fan"
+msgstr "屋上ファン"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof hatch"
+msgstr "屋上ハッチ"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof pipes"
+msgstr "屋上配管"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgctxt "a tool"
@@ -51014,6 +51703,18 @@ msgstr "効果範囲 0 とほぼ同じですが、その値による副作用が
 msgctxt "shape of a brush"
 msgid "Round"
 msgstr "円形"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Round medallion"
+msgstr "円形メダリオン"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Round pad"
+msgstr "円形パッド"
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #, fuzzy
@@ -52114,6 +52815,12 @@ msgstr "偵察"
 #, fuzzy
 msgid "Scouting"
 msgstr "偵察"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "screen"
+msgstr "スクリーン"
 
 #: src/content/pages/components/BrandingScreenshots.tsx
 #, fuzzy
@@ -53317,6 +54024,12 @@ msgstr "サーバーメッセージ"
 msgid "Server message from {serverName}"
 msgstr "{serverName} からのサーバーメッセージ"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Server rack"
+msgstr "サーバーラック"
+
 #: src/multiplayer/battles/HostBattleForm.tsx
 #, fuzzy
 msgid "Server relay"
@@ -53469,6 +54182,12 @@ msgstr "最低エンジンバージョンを設定…"
 #, fuzzy
 msgid "Set name"
 msgstr "セット名"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Set piece"
+msgstr "中央オブジェ"
 
 #: src/content/pages/components/EngineRow.tsx
 #, fuzzy
@@ -53834,6 +54553,12 @@ msgstr "{sharedName} と同じチームです — チームの設定は最初の
 #, fuzzy
 msgid "Sharing"
 msgstr "共有"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Shell rack"
+msgstr "砲弾ラック"
 
 #: src/workshop/weaponSlots.ts
 #, fuzzy
@@ -54585,7 +55310,14 @@ msgstr "縮小の方法"
 msgid "Shrubs"
 msgstr "低木"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "shut"
+msgstr "閉"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Shut"
@@ -54857,6 +55589,12 @@ msgstr "ログアウトはこのコンピューターにのみ影響します。
 msgid "Signs in with your browser"
 msgstr "ブラウザーでログインします"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "silo hatch"
+msgstr "サイロハッチ"
+
 #: src/lego/pages/components/GameFitSection.tsx
 #, fuzzy
 msgid "Similar units use {suggestions}."
@@ -55111,6 +55849,48 @@ msgstr "空と光"
 msgid "Sky colour"
 msgstr "空の色"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "slanted"
+msgstr "斜め"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted deck edge"
+msgstr "斜めデッキ端"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted hull side"
+msgstr "斜め船体側面"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted outer armour"
+msgstr "斜め外部装甲"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "slanted to straight"
+msgstr "斜めから直線へ"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted wall bay"
+msgstr "斜め壁区画"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted wall half bay"
+msgstr "斜め壁半区画"
+
 #: src/mapconv/worlds.ts
 #, fuzzy
 msgid "slate"
@@ -55242,6 +56022,12 @@ msgstr "ユニットが横滑りしている間に減速させます。"
 #, fuzzy
 msgid "SM3 map, not supported since Spring 95.0"
 msgstr "SM3 マップ（Spring 95.0 以降は非対応）"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "small"
+msgstr "小"
 
 #: src/conquest/unlocks.ts
 #: src/lego/generate.ts
@@ -55649,6 +56435,12 @@ msgstr "南西"
 msgid "Space"
 msgstr "スペース"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Space"
+msgstr "宇宙"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Space separated category names this unit refuses to pursue."
@@ -55705,6 +56497,12 @@ msgstr "話者"
 #, fuzzy
 msgid "Speaker of line {n}"
 msgstr "セリフ {n} の話者"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Specimen tanks"
+msgstr "標本タンク"
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/battleFilters.ts
@@ -56648,6 +57446,12 @@ msgstr "スタート、最大の間隔"
 msgid "Startup splash"
 msgstr "起動時のスプラッシュ画面"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Stasis cell"
+msgstr "ステーシスセル"
+
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -57027,10 +57831,22 @@ msgstr "離陸時に着陸装置を収納し、着陸時に下ろします。そ
 msgid "strafes past its target"
 msgstr "目標を掃射しながら通過する"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "straight"
+msgstr "直線"
+
 #: src/lego/drive.ts
 #, fuzzy
 msgid "Straight ahead"
 msgstr "直進"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "straight to slanted"
+msgstr "直線から斜めへ"
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -57572,6 +58388,12 @@ msgstr "戦車"
 msgid "Tank speed"
 msgstr "戦車の速度"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "tanks"
+msgstr "タンク"
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Target server"
@@ -57668,6 +58490,16 @@ msgstr "{named} ほか {more} 種類で、チーム {team} がほかの開始位
 #, fuzzy
 msgid "Team {team} is cut off from the other starts for {named}."
 msgstr "{named} で、チーム {team} がほかの開始位置から切り離されています。"
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "Team {team} starts in a room that large aircraft cannot leave. They need open doors of 192 or wider, and halls of that width."
+msgstr "チーム {team} は、大型の航空機が出られない部屋から始まります。幅 192 以上の開いたドアと、同じ幅の通路が必要です。"
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "Team {team} starts in a room that no aircraft can leave. No door on the way out is open."
+msgstr "チーム {team} は、航空機が出られない部屋から始まります。外への道に開いているドアがありません。"
 
 #: src/mapconv/problems.ts
 #, fuzzy
@@ -58763,6 +59595,11 @@ msgstr "配布版自体の外観"
 #, fuzzy
 msgid "The document and the compiled mission move into {gameName}. Coilbox keeps no second copy, so the game is where this mission is edited from now on. Take it out again to bring it back."
 msgstr "ドキュメントとコンパイルしたミッションは {gameName} に移動します。Coilbox は 2 つ目のコピーを持たないため、今後このミッションはゲームから編集します。戻すには再び取り出してください。"
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "The doors of this map could not be read."
+msgstr "このマップのドアを読み込めませんでした。"
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -60353,6 +61190,12 @@ msgstr ""
 msgid "The keys work while focus is in the map or the timeline."
 msgstr "キー操作は、マップかタイムラインにフォーカスがあるときに使えます。"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "The land"
+msgstr "地面"
+
 #: src/campaign/map/CampaignMapView.tsx
 #: src/runlite/RunMapView.tsx
 #, fuzzy
@@ -60670,6 +61513,11 @@ msgstr "マップにはリンクでつながった 2 つの場所がありませ
 #, fuzzy
 msgid "The map has no version."
 msgstr "マップにバージョンがありません。"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "The map has rooms and no metal. Metal Factions leaves out its rules for the ground on a map without metal."
+msgstr "このマップには部屋があり、メタルがありません。Metal Factions はメタルのないマップでは地面のルールを使いません。"
 
 #. placeholder {0}: units.width
 #. placeholder {1}: units.height
@@ -62791,6 +63639,11 @@ msgstr "ダウンロードするゲーム名がありません。"
 msgid "There is no map name to download."
 msgstr "ダウンロードするマップ名がありません。"
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "There is no room for a cable between the spot and the wall behind it."
+msgstr "スポットと後ろの壁の間にケーブルを置く場所がありません。"
+
 #: src/deeplink/build.ts
 #, fuzzy
 msgid "There is no URL to share."
@@ -63403,8 +64256,18 @@ msgstr "これは回転しません。グループのユニットはすべて南
 
 #: src/scenario/validate.ts
 #, fuzzy
+msgid "this door has no leaves on the map, so it does not move"
+msgstr "このドアにはマップ上で扉がないため、動きません"
+
+#: src/scenario/validate.ts
+#, fuzzy
 msgid "this door is broken on the map, so it does not move"
 msgstr "このドアはマップ上で壊れているため、動きません"
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this door is not on the map"
+msgstr "このドアはマップにありません"
 
 #: src/operations/pages/OperationsPage.tsx
 #, fuzzy
@@ -65088,6 +65951,12 @@ msgstr "脅威レベル"
 msgid "Three enemy factions"
 msgstr "敵勢力 3 つ"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "three lights"
+msgstr "ライト3個"
+
 #: src/lego/buildPicture.ts
 #, fuzzy
 msgid "Three-quarter, left"
@@ -65368,6 +66237,11 @@ msgstr "サイドバーの表示を切り替え"
 msgid "too big for any tweak slot"
 msgstr "どの調整スロットにも大きすぎる"
 
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "Too close to a wall or an edge: {names}. A spot needs {AROUND_SPOT} elmos of floor to each side."
+msgstr "壁か端に近すぎます: {names}。スポットには各方向に {AROUND_SPOT} elmo の床が必要です。"
+
 #: src/content/pages/components/FilePreview.tsx
 #, fuzzy
 msgid "Too large to preview ({fileSize})."
@@ -65466,6 +66340,12 @@ msgstr "上面ビュー（平行投影）"
 #, fuzzy
 msgid "Topic text"
 msgstr "トピックのテキスト"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Toppled crates"
+msgstr "倒れた木箱"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -66031,6 +66911,11 @@ msgstr "飛行速度 1 フレーム 1 elmo あたりの旋回速度"
 msgid "Turn the next tile"
 msgstr "次のタイルを回転"
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Turn the open side"
+msgstr "開いた側を回す"
+
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #, fuzzy
 msgid "Turn the selected patch"
@@ -66228,6 +67113,12 @@ msgstr "敵勢力 2 つ"
 #, fuzzy
 msgid "Two legs"
 msgstr "2 本脚"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "two lights"
+msgstr "ライト2個"
 
 #: src/multiplayer/battles/zerokBattle.ts
 #, fuzzy
@@ -66929,6 +67820,11 @@ msgstr "通行を止める地形の種類がないため、ユニットがマッ
 #, fuzzy
 msgid "Units can cross the map's lava, because no terrain type stops them."
 msgstr "通行を止める地形の種類がないため、ユニットがマップの溶岩を横断できます。"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "Units cannot get to the open side of {names}."
+msgstr "ユニットが開いた側に行けません: {names}。"
 
 #: src/content/metricLabels.ts
 #, fuzzy
@@ -67736,6 +68632,11 @@ msgstr "すべてのスポットに使う"
 msgid "Use Host on LAN to pick a name."
 msgstr "名前を選ぶには「LAN でルームを作成」を使ってください。"
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "Use in the mission"
+msgstr "ミッションで使う"
+
 #: src/challenge/SubstitutedMapNote.tsx
 #: src/deeplink/pages/ImportSection.tsx
 #, fuzzy
@@ -67814,6 +68715,11 @@ msgstr "バウンディングボックスの中心を使う"
 #, fuzzy
 msgid "Use the footprint as the volume"
 msgstr "占有範囲を範囲として使う"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Use the light of this style"
+msgstr "このスタイルの光を使う"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #, fuzzy
@@ -68049,10 +68955,45 @@ msgstr "植生マップ"
 msgid "vehicle"
 msgstr "車両"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vehicle lift hatch"
+msgstr "車両リフトのハッチ"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "vent"
+msgstr "通気口"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vent"
+msgstr "噴気孔"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "vent {number}"
+msgstr "噴気孔 {number}"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vent clamp"
+msgstr "噴気孔クランプ"
+
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
 msgid "Vent mark"
 msgstr "噴出孔のマーク"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vent stack"
+msgstr "排気筒"
 
 #: src/account/pages/SettingsSection.tsx
 #: src/multiplayer/VerificationCodeDialog.tsx
@@ -68512,6 +69453,36 @@ msgctxt "shape of the ground"
 msgid "Wall"
 msgstr "壁"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall bay"
+msgstr "壁区画"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall buttress"
+msgstr "壁の控え柱"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall corner"
+msgstr "壁の角"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall corner post"
+msgstr "壁の角柱"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall half bay"
+msgstr "壁半区画"
+
 #: src/lego/roundShape.ts
 #, fuzzy
 msgid "Wall must be above 0 and below the radius."
@@ -68533,6 +69504,11 @@ msgstr "壁つき"
 msgctxt "a tool"
 msgid "Walls"
 msgstr "壁"
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "Walls cut the map in two for aircraft. None can fly from team {team} to team {other}."
+msgstr "壁がマップを航空機にとって二つに分けています。チーム {team} からチーム {other} へ飛べる航空機はありません。"
 
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
@@ -69576,6 +70552,11 @@ msgstr "このユニットの建設中に、ワイヤーフレームの建設ア
 msgid "Whether this row would record a rule that follows the game, or a fixed number, once follow game updates is ticked."
 msgstr "「ゲームのアップデートに追従」にチェックしたとき、この行がゲームに追従するルールを記録するか、固定値を記録するか。"
 
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Which door of the map {id} is"
+msgstr "{id} がマップのどのドアか"
+
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/pages/components/ReplayEventLayers.tsx
 #, fuzzy
@@ -69831,6 +70812,12 @@ msgstr "{label} を直接書き込めない理由"
 msgid "Why?"
 msgstr "理由は？"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "wide"
+msgstr "広い"
+
 #: src/blueprint/pages/components/BlueprintWidgetButton.tsx
 #: src/hub/api.ts
 #: src/widgets/pages/AddWidgetDrawer.tsx
@@ -69996,6 +70983,12 @@ msgstr "風"
 #, fuzzy
 msgid "Wind generation cap"
 msgstr "風力発電の上限"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "window"
+msgstr "窓"
 
 #: src/content/replayTrack/fault.ts
 #, fuzzy
@@ -70349,6 +71342,12 @@ msgstr "残骸 {name}、{0}"
 #, fuzzy
 msgid "Wreck pose"
 msgstr "残骸のポーズ"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wrecked machine"
+msgstr "壊れた機械"
 
 #: src/content/pages/components/ReplayBattles.tsx
 #, fuzzy

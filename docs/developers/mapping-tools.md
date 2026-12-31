@@ -453,7 +453,7 @@ Compile makes the ground of the rooms:
 
 Nothing can change this ground in a match. Weapons dig no craters in it. In Zero-K, players cannot terraform it. If a building levels a part that is not flat, it goes back when the building is gone. Compile does this in two ways:
 
-- It gives the squares of the rooms terrain types of their own in the type map. Each has the speeds and tracks of the ground that was there, and a hardness of 1,000,000,000. The rows are in `mapinfo.lua`, with the highest free numbers. `coilbox-protected-ground.json` beside the map says which rows those are. The list of terrain types in the form leaves them out.
+- It gives the squares of the rooms terrain types of their own in the type map. Each has the speeds and tracks of the ground that was there, and a hardness of 1,000,000,000. The rows are in `mapinfo.lua`, with the highest free numbers. `coilbox-protected-ground.json` beside the map says which rows those are. The list of terrain types in the form leaves them out. A map with doors gets one row more, Coilbox barrier, on which no unit moves. No ground of the map file has it. The gadget for doors puts it under a door while its ground is up, because bots of Metal Factions walk over the low foot of a barrier.
 - It writes the gadget `LuaRules/Gadgets/coilbox_protected_ground.lua`. If you have a file of your own with that name, it stays, and the output of Compile says so.
 
 When the last room goes, the next Compile takes all of it away.
@@ -462,13 +462,14 @@ In Zero-K, a support power that is aimed at a place cannot be aimed at protected
 
 The walls, deck edges, doors and roof parts are features that stand on this ground. Compile puts them on the map beside the features you placed. If you set Features to Do not write them, the rooms get no walls and no doors, and the list of problems says so.
 
-A door does not open or shut in a game yet. An open door is a frame that units walk through, and a shut one is as good as a wall.
+A door starts in the State you gave it. Nothing on the map moves it. A [mission](mission-runtime.md) can, or other Lua, and then its leaves sink into the floor or rise out of it. A broken door stays as it is.
 
-A map with rooms also gets three gadgets in `LuaGaia/Gadgets/`, which run in every game:
+A map with rooms also gets gadgets in `LuaGaia/Gadgets/`, which run in every game:
 
-- `coilbox_walls.lua` stops sight, shots and blasts at a wall, however tall the unit is or however high the shot flies. A room with walls is closed from above.
+- `coilbox_walls.lua` stops sight, shots and blasts at a wall, however tall the unit is or however high the shot flies. A room with walls is closed from above. It also hides units behind a shut door, because the engine sees through one in games with a coarse map of sight.
 - `coilbox_walls_air.lua` keeps aircraft from crossing a wall. In a room, gunships and transports fly low and planes park on the floor. On an order a plane moves out through the doors and takes off outside.
 - `coilbox_walls_holds.lua` refuses buildings on a wall, over a drop and in a doorway, and keeps units that are thrown or pushed on their deck.
+- `coilbox_walls_doors.lua` opens and shuts the doors. A map without doors does not get it. Its top says how other Lua moves a door.
 
 They read the rooms from `mapconfig/coilbox_rooms.lua`, which Compile writes too. The top of `coilbox_walls.lua` describes that file. A file of your own with one of these names stays, and the output of Compile says so. When the last room goes, the next Compile takes all of them away.
 
@@ -478,8 +479,11 @@ What they do not do:
 - Very tall radar towers show dots of units in a room.
 - A unit that is ordered to shoot at something behind a wall walks round the wall, and then it may shoot.
 - For an aircraft, the fog lifts over the floor of the next room. The units there stay hidden.
+- In a game with a coarse map of sight, such as Metal Factions, the fog lifts over the floor behind a shut door. The units there stay hidden.
 - A plane that is parked in a room does not fight.
 - A door of 320 has no frame yet, so it is an open way whatever its State is. Units still walk through a barrier.
+
+Some games, such as Splinter Faction, scatter metal spots at random over every map. On a map with rooms they would land in the middle of a room or a hall. So when coilbox starts a match on such a map, it asks the game for the metal spots that you placed. This works in a game with an option `placementalgo` that has the value `map_defined`, and on a map with at least one metal spot. It holds for Test play, Skirmish, scenarios and campaign missions. A value that somebody chose for the option stays. On a lobby server the host has to choose Map Defined.
 
 The 3D view shows the pieces while the Rooms tool or the Features layer is on. They stand on plain floors at the Floor height. The ground round them is that of the map without rooms, so a hill can stick through a floor there. Compile cuts it away.
 
@@ -517,9 +521,13 @@ A bay you chose goes along when you move or resize its room, and every side of a
 
 These change many pieces at once:
 
-- Style is one look for all rooms: Military base, Flagship, Research outpost or Dim base. It sets what the walls and floors look like, and which pieces the walls get. After a change of style, the 3D view keeps the old walls until the new ones are read. The next Compile writes the new pictures into the map.
+- Style is one look for all rooms: Military base, Flagship, Research outpost or Dim base. It sets what the walls and floors look like, and which pieces the walls get. After a change of style, the 3D view keeps the old walls until the new ones are read. The next Compile writes the new pictures into the map. It also gives the map a sun, a sky and fog that go with it, as one step of undo with the style. A map keeps a sky, a light or a [Look](#look) that you chose, and what you change after that stays too.
+- Use the light of this style gives the map all of that light, over the sky and light you have. It leaves the water and a sky picture of your own as they are. The button is there while the map has another light.
+- Below is what lies under every drop: Space, Haze, Lower decks, or The land. For this style is Lower decks for a Military base, Space for a Flagship, and Haze for the other two. Space gives the map a sky full of stars, which the 3D view shows and Compile writes to `maps/generated_sky.dds`. A sky picture of your own stays. If you chose the colours of the sky yourself, pick Space to get stars over them. When you pick something else, the next Compile takes the stars out. The ground in the drops looks the same for all four, because Compile does not change it yet.
+- Open space round the rooms puts one drop over the whole map, under all rooms. It is there in place of Below on a map with no drop.
 - Other pieces makes another pick for every bay you did not choose. The number beside it is how many pieces the rooms have.
 - Use says what the selected room is for, such as Lab or Storage, and gives it pieces that go with that.
+- Furnish puts props for that use along the walls of the selected room and of its mirrored copies, such as crates in Storage and tanks in a Lab. They are ordinary features from then on, so you move or delete them with the Features tool, and one undo takes all of them away. They stay where they are when you move the room. A way 96 elmos wide stays free from door to door, and no prop stands at a door, a metal spot, a vent or a start position. Furnish is off when no more fits. Choose a use first.
 
 A line turns red where a side or a corner cannot go, such as where an outline would cross itself. Letting go there leaves the room as it was.
 
@@ -541,7 +549,12 @@ The list of problems warns about these, and stops nothing:
 - Floors lower than 56 elmos above the water beside a drop. The bottom of the drop would be in the water.
 - A deck edge where the ground is higher than the floor, so that nothing drops there.
 - A room that is partly outside the map.
+- A start position in a room that no aircraft can leave, because no door on the way out is open. A shut door and a barrier count as walls, although a mission can open them.
+- A start position in a room that large aircraft cannot leave. In Splinter Faction those are the three with wings of more than 88 elmos. They need open doors of 192 and halls of at least that width.
+- Two start positions that no aircraft can fly between, because walls or solid ground go across the whole map.
 - A door that has no frame, because its width is none of the three. It is an open way.
+- A metal spot or a vent in a room that has less than 128 elmos of floor to each side, is in a hall or a doorway, has a feature or another spot in its way, or has an open side that no builder can get to.
+- A map with rooms that gets no metal at all. Metal Factions leaves out its rules for the ground on such a map.
 
 The engine has room for 32,000 features on a map, and every piece counts. If the rooms and the other features come to more, Compile stops until you make some rooms smaller or take features away. The rules of [Automatic features](#automatic-features) stay 48 elmos away from rooms.
 
@@ -551,13 +564,23 @@ The rooms are the `rooms` field of `coilbox-map.json`. What they come to is work
 
 - A corner piece takes one step of 32 elmos, or 45.25 on a slant, of each edge that meets there. A bay takes two. Whole bays and at most one half bay fill the rest. Where an edge is too short for the corners at both ends, one of them becomes a post.
 - Which bays there are comes from the style and the use of the room, in `src/mapconv/roomMixes.ts`. The choice hangs on the seed, the shape and the step of its side, so a room keeps its bays when another one moves.
+- In a dim base, light bays on up to half of the way round a room are red ones. They are on sides that follow each other, so the rest of the room stays dark. An author can choose a red one in any style.
 - A bay that the author chose does not change the pick for the others.
+- The outside of solid has hull pieces over a drop and armour beside land. Units walk past the armour, so it is not as deep, and one post stands where the two meet.
 - `src/mapconv/roomChains.ts` joins edges that look like one, such as a hull that goes on from a drop to land. Where two floors touch in a point it follows the solid between them.
 - `src/mapconv/pages/components/roomPiecesLayer.ts` draws them. It keeps the model of each piece, so a change writes only where the copies are. It also draws the plain floors, until the view has the ground of the rooms.
-- `placedRooms` in `src/mapconv/roomGround.ts` is what Compile gets for the ground: the grid, the style, the seed, and the places in doorways where the ground is as high as inside a wall.
-- A door is several pieces with one origin: a frame, a leaf, the foot of a barrier, what is left of a broken leaf, and a pair of lamps for each state. `pieces` has what shows in the state that the author chose. `doors` lists every part that a mission can show, with the ground under the leaf, for the gadgets of the map.
+- `placedRooms` in `src/mapconv/roomGround.ts` is what Compile gets for the ground: the grid, the style, what is below, the seed, and the places in doorways where the ground is as high as inside a wall.
+- A door is several pieces with one origin: a frame, a leaf, the foot of a barrier, what is left of a broken leaf, and a pair of lamps for each state. `pieces` has what shows in the state that the author chose. `doors` lists every part that a mission can show, with the ground under the leaf, for the gadgets of the map. `featuresOfRooms` in `indoorFeatures.ts` puts all of those parts on the map, because the gadget makes no features of its own. It hides what does not show before the match starts. So a door counts as six features beside its posts, or seven if it is broken. The list of features that the map viewers read, in `mapfeatures.rs`, leaves the hidden ones out.
 - `raised` is the ground under a shut leaf and beside a frame. On a slant it goes under the jambs too, because the posts of a slanted door stand behind them. No sample of the ground is in two of its places, so a leaf that opens takes nothing from the wall beside it.
-- A shape can hold `use` and `bays`, the bays that the author chose, and `rooms` can hold `style` and `seed`.
+- The engine puts a feature as high as the ground at its origin, so the ground of a door may be under no piece but its own parts. A wall bay whose middle is behind a door is two half bays, and a buttress there is left out. Near a corner of the walls the raised ground is narrower on that side, down to half of its depth. The page tests check this at every width and turn.
+- `src/mapconv/furnish.ts` works out what Furnish adds. It fills places at even distances along each edge of the room, and skips one that has something on it. It takes no prop that would cut off a way for a square of 96. The seed, the shape and the side decide what stands where.
+- A shape can hold `use` and `bays`, the bays that the author chose, and `rooms` can hold `style`, `seed` and `below`.
+- `src/mapconv/styleLight.ts` decides whether a style may light the map, and `lookSkies.ts` has the values. The light is a `tileLook` whose planet is `coilbox flagship` and so on, so the code of Looks takes it off and undoes it. Values of the engine's own and those that a new Blank map starts with do not count as chosen.
+- `src/mapconv/spaceSky.ts` makes the stars. It places them by direction, with a gap between them, because stars placed on the flat picture bunch up straight below. The picture is 1,536 pixels high, which makes a file of 57 MB that takes 4 MB in a package. At 1,024 the stars are blobs.
+- `outputs.starrySky` says that the sky in the map's folder is the stars. It is `over sky` where they took the place of a sky from Write sky, which comes back when the map is no longer Space.
+- `src/mapconv/roomFloors.ts` works out the zones and markings of each floor: parking bays and a lane in a Hangar, a ring in a Command room, a field in a Lab, and so on. They hang on the use, the style and the seed, and nothing of them is saved. They leave a strip along the walls for the props of Furnish. `src/mapconv/floorPaint.ts` turns a marking into lines and filled shapes. Neither is on the map yet, because Compile does not send them.
+- `src/mapconv/roomLights.ts` works out the light on the floors from the lamps that are there: the light bays of walls, the posts of decks and the props. A new piece with a lamp needs a line in its table. Doors give no light, because a mission can change them. Compile does not send the lights yet either.
+- A shape can also hold what an author chose for its floor: `floor`, `zones`, `marks` and `lights`. Their places are those of the map, so `mapShape` moves and mirrors them with the shape. Without a list coilbox picks, and an empty list is for none.
 
 ### Metal
 
@@ -574,6 +597,22 @@ Coilbox also checks that players of that game can build on each spot you placed.
 If the map already has metal, from its metal map or from a `mapconfig/map_metal_layout.lua`, the panel offers to use those spots. Nothing changes until you select the offer.
 
 Mark on the ground is the picture drawn on the ground at the selected spot, and at the next one you place. The list holds the pictures in the project. Add picture adds one of your own, and a map imported from Total Annihilation brings its own with it. The picture moves with its spot, and the stage shows it as you will see it in the game. Compile stamps the pictures onto a copy of your texture, `coilbox-ground.png`, so your own file does not change. Use for all spots gives every metal spot the mark that is chosen there, or takes the marks off them all when None is chosen. It is off when every spot has that mark already, and when the selected spot has several pictures.
+
+#### Metal spots and vents in a room
+
+A metal spot on the floor of a [room](#rooms) becomes a socket with a clamp at each corner and lumps of raw metal round it. Coilbox adds them, and they go along when you move the spot. The metal stays as you set it. For a spot in a room, the panel has these in place of Mark on the ground:
+
+- Look is Poor, Normal or Rich. Automatic goes by the middle amount of all spots on the map: two thirds of it or less is Poor, and one and a half times or more is Rich.
+- Turn the open side moves the side without lumps, where a builder comes in, on by a quarter. At first it is the side away from the nearest wall.
+- Cable to the wall lays a cable on the floor from the spot to the wall behind it. It is off where the wall is too close or another spot is in the way.
+
+A geothermal vent on the floor of a room gets a socket and clamps too, with two chimneys in place of the lumps. Select it with the [Features](#features) tool to turn it or lay its cable. If the vent comes from a features file in the project, take the features into the project first, or it stays a plain vent.
+
+A spot or a vent that you move out of the room has its mark on the ground again. With Mirror what I place on, the copies change as well.
+
+Buildings of up to 9 by 9 squares fit between the clamps. In a narrow hall there is no room for clamps, so a spot there is the socket alone.
+
+`src/mapconv/indoorSpots.ts` works out what stands round a spot. Only what the author changed is saved, in the `indoor` field of the spot or the vent. Nothing that blocks may be closer than 80 elmos to the middle, because the engine refuses a building that has a blocking feature under it.
 
 Under Write the spots as:
 
@@ -707,12 +746,32 @@ Vent mark is a small picture Compile stamps onto the ground texture under each g
 
 #### Indoor pieces
 
-Coilbox brings the indoor pieces itself, so a map with them needs no files of yours. You place, turn and move them like any other feature, with four differences:
+Coilbox brings the indoor pieces itself, so a map with them needs no files of yours. You place, turn and move them like any other feature, with five differences:
 
+- The list has them under Indoor pieces in the language of the app, and the search finds them by that name. Props, floor pieces and doors come first. The walls, edges and roof parts that the Rooms tool lays by itself come last.
 - A piece goes on a grid of 8 elmos, so that two wall bays meet.
 - A door is in the list once for each width and state. It goes down as a frame, its leaf or barrier and its lamps, and you select and move these together. A shut door that you place by hand does not raise the ground under it, and one of the Rooms tool does.
-- A door has posts that units cannot walk through, and a slanted console blocks in small squares. Coilbox adds these when it writes the map. They move with the piece, and you do not see them on the stage.
+- A door has posts that units cannot walk through, and many props block in small squares, always at 45 degrees. Coilbox adds these when it writes the map. They move with the piece, and you do not see them on the stage.
 - Pieces always go into the map with Lua, also with In the map file. A map file holds whole elmos, and walls at 45 degrees would have gaps.
+
+The parts of a ship go beside its hull, and each has its own place:
+
+| Piece | Where to put it | Angle |
+|---|---|---|
+| Main engine, hull fin | On the solid, 24 elmos inside its edge | 0 for one that points east, 90 for north, 180 for west and 270 for south |
+| Docking arm | On a deck, 8 or 16 elmos inside its edge, in the middle of a rail or a bench | The same |
+| Observatory dome | On solid that is at least 256 elmos wide | Any |
+
+Each style has a set piece for the middle of a large room. Units walk between its parts, and what blocks turns with it in steps of 45 degrees.
+
+| Set piece | Style | Room it takes |
+|---|---|---|
+| Crystal core | Flagship | A drop of 4 by 4 squares with cut corners. Put the piece on the floor, 8 elmos outside the middle of one side of the drop. At angle 0 that is the west side, and the core hangs in the middle |
+| Ring of glass | Research | 384 elmos across |
+| Silo hatch | Military | 304 elmos across |
+| Containment vessel | Dim | 304 elmos across |
+
+An engine or a fin that you put over the drop itself falls to the bottom. An engine needs 128 elmos of the side for itself. A left and a right fin beside each other sweep apart.
 
 Compile puts the models, the definitions and three pictures of the pieces you used into the map. The pictures take 33.6 MB before the map is packed, however many pieces there are. Compile also adds a gadget that keeps the pieces standing, because some games delete features near a new building or let units walk through them. When the last piece goes, the next Compile takes all of this away again. It leaves a file or a definition of your own with the same name.
 

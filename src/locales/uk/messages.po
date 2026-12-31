@@ -2935,6 +2935,11 @@ msgstr "{count, plural, one {# діагностичне повідомлення
 msgid "{count, plural, one {# dialogue clip could not be read, so it is not in this share:} other {# dialogue clips could not be read, so they are not in this share:}}"
 msgstr "{count, plural, one {# кліп діалогу не вдалося прочитати, тому його немає в цьому поширенні:} few {# кліпи діалогу не вдалося прочитати, тому їх немає в цьому поширенні:} many {# кліпів діалогу не вдалося прочитати, тому їх немає в цьому поширенні:} other {# кліпу діалогу не вдалося прочитати, тому їх немає в цьому поширенні:}}"
 
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "{count, plural, one {# door} other {# doors}}"
+msgstr "{count, plural, one {# двері} few {# двері} many {# дверей} other {# дверей}}"
+
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
 msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
@@ -3373,6 +3378,11 @@ msgstr "Надіслано {done} з {total}"
 #, fuzzy
 msgid "{done} of {total}: {member}"
 msgstr "{done} з {total}: {member}"
+
+#: src/scenario/pages/components/selection.ts
+#, fuzzy
+msgid "{doorCount, plural, one {# door} other {# doors}}"
+msgstr "{doorCount, plural, one {# двері} few {# двері} many {# дверей} other {# дверей}}"
 
 #: src/downloads/pages/components/ProgressBar.tsx
 #, fuzzy
@@ -9511,6 +9521,11 @@ msgstr "{who}: прибрано власним скриптом гри о {when}
 msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
 msgstr "{wholeTableFiles, plural, one {# файл читає всю таблицю customParams, тому гаджет може використовувати її, не називаючи.} few {# файли читають усю таблицю customParams, тому гаджет може використовувати її, не називаючи.} many {# файлів читають усю таблицю customParams, тому гаджет може використовувати її, не називаючи.} other {# файлу читають усю таблицю customParams, тому гаджет може використовувати її, не називаючи.}}"
 
+#: src/scenario/mapRooms.ts
+#, fuzzy
+msgid "{wide} wide · x {across}, z {down}"
+msgstr "ширина {wide} · x {across}, z {down}"
+
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "{width} × {height} × {length} elmos"
 msgstr ""
@@ -10527,10 +10542,20 @@ msgstr "інший розмір, ніж мапа цієї сторінки"
 msgid "a different size from this page's map, so it is left out"
 msgstr "інший розмір, ніж мапа цієї сторінки, тому не враховано"
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "A door called {to} already exists"
+msgstr "Двері з назвою {to} вже є"
+
 #: src/mapconv/roomProblems.ts
 #, fuzzy
 msgid "A door has a state of a newer coilbox. This one makes it an open door."
 msgstr "Двері мають стан із новішого coilbox. Цей робить їх відчиненими."
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "A door needs a name"
+msgstr "Двері повинні мати назву"
 
 #: src/mapconv/roomProblems.ts
 #, fuzzy
@@ -10581,6 +10606,11 @@ msgstr "Завод відкриває свій майданчик і чекає,
 #, fuzzy
 msgid "a feature"
 msgstr "об’єкт мапи"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "A feature or another spot is in the way at {names}."
+msgstr "Об'єкт або інша точка заважає: {names}."
 
 #: src/blueprint/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -12581,6 +12611,11 @@ msgstr "Додати умову"
 #, fuzzy
 msgid "Add a Content Folder so Coilbox can find the game."
 msgstr "Додайте папку вмісту, щоб Coilbox міг знайти гру."
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Add a door"
+msgstr "Додати двері"
 
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
@@ -14875,6 +14910,17 @@ msgstr ""
 msgid "as it dies"
 msgstr "під час знищення"
 
+#: src/scenario/mapRooms.ts
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "As on the map"
+msgstr "Як на карті"
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "As on the map: {state}"
+msgstr "Як на карті: {state}"
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "As team 1"
@@ -15269,6 +15315,12 @@ msgstr "Автоматичні об’єкти: {groundWhyNot}"
 #, fuzzy
 msgid "Automatic ground"
 msgstr "Автоматична земля"
+
+#. placeholder {0}: looks[automatic]
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Automatic: {0}"
+msgstr "Автоматично: {0}"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
 #, fuzzy
@@ -15762,6 +15814,7 @@ msgid "Barrel lift"
 msgstr "Підйом ствола"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Barrier"
@@ -16177,6 +16230,12 @@ msgstr "Належить грі {presetGame}, а в цій кімнаті – {c
 msgid "Belongs to {presetGame}. Take the game as well, or leave this out."
 msgstr "Належить грі {presetGame}. Візьміть і гру або не включайте це."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what is under the decks"
+msgid "Below"
+msgstr "Знизу"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Below 1, the unit can target further above or below itself than sideways. At 0, height to the target is ignored entirely for targeting."
@@ -16191,6 +16250,12 @@ msgstr "Нижче нуля літак приземляється. Нуль аб
 #, fuzzy
 msgid "bench"
 msgstr "запас"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "bench"
+msgstr "лава"
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -16826,7 +16891,14 @@ msgstr "Розсилка"
 msgid "Broadcast (dialog)"
 msgstr "Розсилка (діалог)"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "broken"
+msgstr "зламані"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Broken"
@@ -17419,6 +17491,12 @@ msgstr "Розкид черги"
 msgid "Busy week"
 msgstr "Насичений тиждень"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "buttress"
+msgstr "контрфорс"
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "By"
@@ -17485,6 +17563,17 @@ msgstr "За розміром"
 #, fuzzy
 msgid "By unit"
 msgstr "За юнітом"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Cable to the wall"
+msgstr "Кабель до стіни"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Cable trunk"
+msgstr "Кабельний канал"
 
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
@@ -19069,6 +19158,12 @@ msgstr "Заявити права на мою сторінку гравця в �
 #, fuzzy
 msgid "Claimed. This is your hub page."
 msgstr "Підтверджено. Це ваша сторінка в хабі."
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Clamp"
+msgstr "Затискач"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
@@ -21318,6 +21413,18 @@ msgstr "Завоювання виграно"
 msgid "Conquests won"
 msgstr "Виграні завоювання"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "console"
+msgstr "консоль"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Console"
+msgstr "Консоль"
+
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
 msgid "Contact and network"
@@ -21332,6 +21439,12 @@ msgstr "Контакт! Рейдери наближаються з північ�
 #, fuzzy
 msgid "Contacting {fetching} and checking what it sends back."
 msgstr "Зв’язок із {fetching} і перевірка того, що він надсилає у відповідь."
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "containment vessel"
+msgstr "ізоляційна камера"
 
 #: src/multiplayer/battle/battleOptions.ts
 #, fuzzy
@@ -21530,6 +21643,12 @@ msgstr "Перетворює його геометрію й текстурні �
 #, fuzzy
 msgid "Cooldown is a number of seconds"
 msgstr "Затримка – це кількість секунд"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Cooling fins"
+msgstr "Ребра охолодження"
 
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #, fuzzy
@@ -22637,6 +22756,12 @@ msgstr "Покриває мапу цією плиткою, під плиткам
 msgid "Cover the whole map"
 msgstr "Покрити всю мапу"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Crane gantry"
+msgstr "Козловий кран"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crash drag"
@@ -22646,6 +22771,12 @@ msgstr "Опір під час падіння"
 #, fuzzy
 msgid "Crash effects"
 msgstr "Ефекти падіння"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Crate stack"
+msgstr "Штабель ящиків"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -22672,6 +22803,12 @@ msgstr "Бонус сили кратера"
 #, fuzzy
 msgid "Crater strength multiplier"
 msgstr "Множник сили кратера"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "crates"
+msgstr "ящики"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
@@ -22916,6 +23053,12 @@ msgstr "Опір розчавлюванню"
 #, fuzzy
 msgid "crystal"
 msgstr "кристал"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "crystal core"
+msgstr "кристалічне ядро"
 
 #: src/skins/readSkin.ts
 #, fuzzy
@@ -23304,11 +23447,41 @@ msgctxt "a floor"
 msgid "Deck {number}"
 msgstr "Платформа {number}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck corner post"
+msgstr "Кутовий стовп палуби"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck corner tower"
+msgstr "Кутова вежа палуби"
+
 #: src/mapconv/pages/components/RoomBayPart.tsx
 #, fuzzy
 msgctxt "a bay"
 msgid "Deck edge"
 msgstr "Край платформи"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck edge"
+msgstr "Край палуби"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck edge corner"
+msgstr "Кут краю палуби"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck edge post"
+msgstr "Стовп краю палуби"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -24384,7 +24557,7 @@ msgstr "Складність {filled} з {scale}"
 msgid "Difficulty {value} of 5"
 msgstr "Складність {value} з 5"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Dim base"
@@ -24604,6 +24777,12 @@ msgstr "Не записувати їх"
 msgid "Dock and repair"
 msgstr "Пристикуватися й відремонтуватися"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Docking arm"
+msgstr "Стикувальна стріла"
+
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #, fuzzy
 msgid "Does it build?"
@@ -24689,12 +24868,35 @@ msgctxt "a tool"
 msgid "Door"
 msgstr "Двері"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Door"
+msgstr "Двері"
+
+#: src/scenario/pages/components/mapKeyboard.ts
+#, fuzzy
+msgid "door {doorName}"
+msgstr "двері {doorName}"
+
+#: src/scenario/mapRooms.ts
+#, fuzzy
+msgid "Door {number}"
+msgstr "Двері {number}"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Door filler"
+msgstr "Заповнення біля дверей"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "Door in {name}"
 msgstr "Двері в {name}"
 
 #: src/lego/animPresets.ts
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Doors"
 msgstr "Двері"
@@ -26010,6 +26212,12 @@ msgstr "Поштові домени"
 msgid "Emerald"
 msgstr "Смарагдовий"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Emergency lamp"
+msgstr "Аварійна лампа"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Emits a wake and moves no piece."
@@ -26077,6 +26285,12 @@ msgstr "Увімкніть UPnP або NAT-PMP у роутері або пере
 #, fuzzy
 msgid "Enable UPnP or NAT-PMP in your router, or forward <0/> to <1>{lan}</1>."
 msgstr "Увімкніть UPnP або NAT-PMP у роутері або перенаправте <0/> на <1>{lan}</1>."
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "end"
+msgstr "кінець"
 
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #, fuzzy
@@ -26160,6 +26374,12 @@ msgstr "енергія"
 #, fuzzy
 msgid "Energy"
 msgstr "Енергія"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "energy barrier"
+msgstr "енергетичний бар'єр"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/UnitStatsTable.tsx
@@ -27487,6 +27707,18 @@ msgstr "Не вдалося. Відкрийте повтор, щоб дізна�
 msgid "Failing"
 msgstr "Слабне"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Fallen girder"
+msgstr "Обвалена балка"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Fallen plates"
+msgstr "Обвалені плити"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Falls back to the collision volume's offset."
@@ -28199,7 +28431,7 @@ msgstr "Фіксовані стартові позиції: команда N з�
 msgid "Flags"
 msgstr "Прапори"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Flagship"
@@ -28365,6 +28597,36 @@ msgstr "Плаває"
 msgid "Floats on water"
 msgstr "Плаває на воді"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Flood lamp"
+msgstr "Прожектор"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor emblem"
+msgstr "Емблема на підлозі"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor grating"
+msgstr "Решітчастий настил"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor grille"
+msgstr "Ґрати в підлозі"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor hatch"
+msgstr "Люк у підлозі"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "Floor height"
@@ -28374,6 +28636,12 @@ msgstr "Висота підлоги"
 #, fuzzy
 msgid "Floor or wall"
 msgstr "Підлога або стіна"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor rings"
+msgstr "Кільця на підлозі"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
@@ -28694,6 +28962,12 @@ msgstr "для когось поза вашою мережею, хто може 
 #, fuzzy
 msgid "For stockpile weapons this is spent over time as it stockpiles; otherwise it's spent immediately on firing."
 msgstr "Для зброї із запасом боєприпасів це витрачається поступово під час накопичення, інакше – одразу під час пострілу."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "For this style"
+msgstr "Відповідно до стилю"
 
 #: src/multiplayer/battle/MemberRow.tsx
 #, fuzzy
@@ -29242,6 +29516,12 @@ msgstr "Назва функції"
 #, fuzzy
 msgid "Function to call"
 msgstr "Функція для виклику"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "put props in a room"
+msgid "Furnish"
+msgstr "Обставити"
 
 #: src/content/pages/components/CompatMode.tsx
 #, fuzzy
@@ -30318,6 +30598,12 @@ msgstr "гармата, важка"
 msgid "Half"
 msgstr "Половина"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "half bay"
+msgstr "півсекція"
+
 #: src/mapconv/pages/components/MapCopyFields.tsx
 #: src/mapconv/symmetryText.ts
 #, fuzzy
@@ -30478,6 +30764,12 @@ msgstr "Обчислення хешу гри…"
 #, fuzzy
 msgid "Hashing map…"
 msgstr "Обчислення хешу мапи…"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Haze"
+msgstr "Імла"
 
 #: src/content/pages/PlayerDossierPage.tsx
 #, fuzzy
@@ -31403,6 +31695,11 @@ msgstr "Зависає"
 msgid "hovers over its target"
 msgstr "зависає над ціллю"
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "How {id} starts"
+msgstr "Початковий стан: {id}"
+
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #, fuzzy
 msgid "How big?"
@@ -31769,6 +32066,12 @@ msgctxt "a bay"
 msgid "Hull"
 msgstr "Зовнішня стіна"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull fin"
+msgstr "Кіль корпусу"
+
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
 msgid "Hull height"
@@ -31784,10 +32087,46 @@ msgstr "Корпус нахиляється в поворотах"
 msgid "Hull length"
 msgstr "Довжина корпусу"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull plate"
+msgstr "Плита корпусу"
+
 #: src/runlite/pages/components/RunEndScreen.tsx
 #, fuzzy
 msgid "Hull remaining"
 msgstr "Залишок корпусу"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side"
+msgstr "Борт"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side corner"
+msgstr "Кут борту"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side end at a deck"
+msgstr "Кінець борту біля палуби"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side post"
+msgstr "Стовп борту"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side start at a deck"
+msgstr "Початок борту біля палуби"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -32331,6 +32670,11 @@ msgstr "У 1v1 кожна стартова позиція – команда з 
 #, fuzzy
 msgid "In a free for all every player is a team of one, so there is no team to split by. A position's record is not controlled for how many players there were or who they were."
 msgstr "У грі «кожен сам за себе» кожен гравець – команда з одного, тож немає команди для розбиття. Рахунок позиції не враховує, скільки було гравців і хто вони."
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "In a hall or a doorway, where a building closes the way: {names}."
+msgstr "У коридорі або дверному отворі, де будівля закриває прохід: {names}."
 
 #: src/hub/maps/pictureSweep.ts
 #, fuzzy
@@ -32899,6 +33243,12 @@ msgstr "запрошено"
 #, fuzzy
 msgid "Invulnerable"
 msgstr "Невразливість"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "inward"
+msgstr "досередини"
 
 #: src/multiplayer/admin/BansSection.tsx
 #: src/multiplayer/admin/ChannelsSection.tsx
@@ -34132,6 +34482,24 @@ msgctxt "what a room is for"
 msgid "Lab"
 msgstr "Лабораторія"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "lamp"
+msgstr "лампа"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "lamp mast"
+msgstr "щогла з ліхтарем"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Lamp post"
+msgstr "Ліхтарний стовп"
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Lanczos"
@@ -34195,6 +34563,12 @@ msgstr "Завантажено мовних пакетів: {loadedList}"
 msgid "Lap ends"
 msgstr "Кінець циклу"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "large"
+msgstr "великий"
+
 #: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
@@ -34205,6 +34579,18 @@ msgstr "Великий"
 #, fuzzy
 msgid "Large beam laser texturing"
 msgstr "Текстурування великого променевого лазера"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Large medallion"
+msgstr "Великий медальйон"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Large specimen tank"
+msgstr "Великий резервуар зі зразком"
 
 #: src/content/libraryMaps.ts
 #: src/content/pages/ReplaysPage.tsx
@@ -34487,6 +34873,12 @@ msgstr "Нахил на повній потужності"
 msgid "Lean per shot"
 msgstr "Нахил за постріл"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Leaning glass panel"
+msgstr "Похила скляна панель"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Leans away from each shot, which no fixed pose can hold."
@@ -34695,6 +35087,12 @@ msgstr "Залишає сліди"
 #, fuzzy
 msgid "left"
 msgstr "ліворуч"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "left"
+msgstr "лівий"
 
 #: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
@@ -35063,6 +35461,12 @@ msgstr "Піднімання."
 #, fuzzy
 msgid "Lifts the fog over a zone for a team, for a set time or the rest of the mission."
 msgstr "Розсіює туман над зоною для команди на заданий час або до кінця місії."
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "light"
+msgstr "світло"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -35569,6 +35973,12 @@ msgstr "Заблоковано. Виграйте завоювання на рі�
 msgid "Locked. Win a conquest."
 msgstr "Заблоковано. Виграйте завоювання."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "locker"
+msgstr "шафка"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
 msgid "Locks every loadout that holds it"
@@ -35701,6 +36111,12 @@ msgstr "Найбільша довжина"
 #, fuzzy
 msgid "Longest time without a kill"
 msgstr "Найдовше без знищень"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Look"
+msgstr "Вигляд"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/LookPicker.tsx
@@ -35943,6 +36359,12 @@ msgctxt "the ground"
 msgid "Lower"
 msgstr "Опустити"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Lower decks"
+msgstr "Нижні палуби"
+
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -36017,6 +36439,12 @@ msgstr "Скрипт юніта на Lua"
 msgid "lualibs/cob_vars.lua was already there and has been left alone."
 msgstr "lualibs/cob_vars.lua уже був на місці, його не змінено."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "machine"
+msgstr "машина"
+
 #: src/content/achievements.ts
 #, fuzzy
 msgid "Machine breaker"
@@ -36037,6 +36465,12 @@ msgstr "Створено в coilbox"
 #, fuzzy
 msgid "Made with coilbox {0}"
 msgstr "Створено в coilbox {0}"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Main engine"
+msgstr "Головний двигун"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -37032,6 +37466,12 @@ msgstr "Медіана"
 msgid "median {median}"
 msgstr "медіана {median}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "medium"
+msgstr "середній"
+
 #: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
@@ -37204,6 +37644,12 @@ msgstr "Вартість металу за постріл"
 msgid "Metal excess"
 msgstr "Надлишок металу"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Metal feed trunk"
+msgstr "Канал подачі металу"
+
 #: src/content/pages/components/AdvantageChart.tsx
 #, fuzzy
 msgid "Metal income"
@@ -37274,6 +37720,17 @@ msgstr "Отриманий метал"
 msgid "Metal sent"
 msgstr "Надісланий метал"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Metal spot"
+msgstr "Родовище металу"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "metal spot {number}"
+msgstr "точка металу {number}"
+
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
 msgid "Metal spots"
@@ -37338,7 +37795,7 @@ msgstr "Віхи"
 msgid "Military"
 msgstr "Військове"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Military base"
@@ -38530,6 +38987,11 @@ msgstr "Назва містить не лише літери, цифри й пі
 #, fuzzy
 msgid "Name of {guideLabel}"
 msgstr "Назва {guideLabel}"
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "Name of {id}"
+msgstr "Назва: {id}"
 
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
@@ -39775,11 +40237,6 @@ msgstr "Профіль дистрибуції не завантажено"
 #, fuzzy
 msgid "No domains are blocked."
 msgstr "Жоден домен не заблоковано."
-
-#: src/scenario/validate.ts
-#, fuzzy
-msgid "no door called \"{inMap}\" on this map"
-msgstr "на цій карті немає дверей із назвою «{inMap}»"
 
 #: src/downloads/pages/components/EngineInstaller.tsx
 #, fuzzy
@@ -41671,6 +42128,11 @@ msgstr "Ще нічого не отримано. Залишилося: {total}."
 msgid "none found"
 msgstr "нічого не знайдено"
 
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "None in use"
+msgstr "Жодні не використовуються"
+
 #: src/play/pages/components/EngineOverrideField.tsx
 #, fuzzy
 msgid "none installed"
@@ -41792,10 +42254,22 @@ msgstr "Немає."
 msgid "None. Channels you join are added here; add one to auto-join it on connect."
 msgstr "Немає. Сюди додаються канали, до яких ви приєднуєтеся; додайте канал, щоб автоматично приєднуватися до нього під час підключення."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "normal"
+msgstr "звичайне"
+
 #: src/play/scenarioDifficulty.ts
 #: src/scenario/pages/components/DifficultyRangeFields.tsx
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #, fuzzy
+msgid "Normal"
+msgstr "Звичайна"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
 msgid "Normal"
 msgstr "Звичайна"
 
@@ -42079,6 +42553,7 @@ msgid "not known"
 msgstr "невідомо"
 
 #: src/account/pages/SettingsSection.tsx
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Not known yet"
 msgstr "Ще невідомо"
@@ -42425,6 +42900,11 @@ msgstr "Нічого не вибрано"
 #, fuzzy
 msgid "Nothing counted yet"
 msgstr "Ще нічого не пораховано"
+
+#: src/scenario/pages/components/useMapKeyboard.ts
+#, fuzzy
+msgid "Nothing deleted."
+msgstr "Нічого не видалено."
 
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -43067,6 +43547,18 @@ msgstr "Цілі"
 msgid "Objects"
 msgstr "Об’єкти"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Observatory dome"
+msgstr "Оглядовий купол"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Octagon medallion"
+msgstr "Восьмикутний медальйон"
+
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
 msgid "of {campaignsStarted} started"
@@ -43490,6 +43982,12 @@ msgstr "Одна сіра текстура, накладена на весь ґ�
 msgid "One height"
 msgstr "Одна висота"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "one light"
+msgstr "один вогник"
+
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
 #, fuzzy
 msgid "One line for a single payload, or several for a whole set of slots."
@@ -43731,6 +44229,12 @@ msgstr "Опал"
 msgid "Opcodes"
 msgstr "Коди операцій"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "open"
+msgstr "відчинені"
+
 #: src/content/pages/components/EngineRow.tsx
 #: src/content/pages/components/FolderRow.tsx
 #: src/deeplink/DeepLinkHandler.tsx
@@ -43745,6 +44249,7 @@ msgid "Open"
 msgstr "Відкрити"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Open"
@@ -44080,6 +44585,11 @@ msgstr "Відкритий слот"
 #, fuzzy
 msgid "Open source licences"
 msgstr "Ліцензії відкритого коду"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Open space round the rooms"
+msgstr "Відкрити порожнечу навколо кімнат"
 
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
@@ -44679,6 +45189,42 @@ msgstr "Результат невідомий – не вдалося прочи
 msgid "Outcome unknown — the winner couldn't be determined."
 msgstr "Результат невідомий – не вдалося визначити переможця."
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Outer armour"
+msgstr "Зовнішня броня"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour"
+msgstr "Зовнішня броня"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour corner"
+msgstr "Кут зовнішньої броні"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour end at a deck"
+msgstr "Кінець зовнішньої броні біля палуби"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour post"
+msgstr "Стовп зовнішньої броні"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour start at a deck"
+msgstr "Початок зовнішньої броні біля палуби"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -44707,6 +45253,12 @@ msgstr "вихідна назва"
 #, fuzzy
 msgid "Output name"
 msgstr "Вихідна назва"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "outward"
+msgstr "назовні"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -45445,6 +45997,12 @@ msgstr "На об’єм"
 msgid "Performance mode"
 msgstr "Режим продуктивності"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Perimeter pylon"
+msgstr "Пілон периметра"
+
 #. placeholder {0}: option.perk.label
 #: src/runlite/progress.ts
 #, fuzzy
@@ -45501,6 +46059,11 @@ msgstr "Виберіть будівлю й клацніть на мапі. Кл�
 #, fuzzy
 msgid "Pick a collection"
 msgstr "Виберіть колекцію"
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Pick a door"
+msgstr "Виберіть двері"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
 #, fuzzy
@@ -45839,6 +46402,18 @@ msgstr "Закріплене"
 msgid "Pinned to {pinned}"
 msgstr "Закріплено на {pinned}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "pipes"
+msgstr "труби"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Pipes beside a bridge"
+msgstr "Труби біля мосту"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Pitch speed"
@@ -45966,6 +46541,12 @@ msgstr "Розміщує змінений юніт {unitLabel} на початк
 msgid "Placing this copies it into the scenario, so what you share carries the layout rather than pointing at your library. It arrives with nothing a trigger can address and nothing queued."
 msgstr "Розміщення копіює це в сценарій, тож те, чим ви ділитеся, містить розташування, а не посилається на вашу бібліотеку. Воно з’являється без нічого, до чого може звертатися тригер, і без черги."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "plain"
+msgstr "гладка"
+
 #: src/content/keyboardLayout.ts
 #: src/lego/environment.ts
 #, fuzzy
@@ -46008,6 +46589,12 @@ msgstr "Висадження лісу…"
 #, fuzzy
 msgid "Plants"
 msgstr "Рослини"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "plate"
+msgstr "плита"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -46541,6 +47128,18 @@ msgstr "Спрямовує будівельну руку на те, що буд�
 #, fuzzy
 msgid "Pond"
 msgstr "Ставок"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "poor"
+msgstr "бідне"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Poor"
+msgstr "Бідна"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -47109,6 +47708,12 @@ msgstr "Прозорість снаряда"
 msgid "Projectiles per shot"
 msgstr "Снарядів за постріл"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Projection table"
+msgstr "Проєкційний стіл"
+
 #: src/mapconv/index.ts
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
@@ -47552,6 +48157,12 @@ msgstr "Радіус Z"
 msgid "Radius Z must be above 0."
 msgstr "Радіус Z має бути більшим за 0."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "rail"
+msgstr "поручень"
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "Rainbow"
@@ -47801,6 +48412,12 @@ msgstr "Темп"
 #, fuzzy
 msgid "Rating"
 msgstr "Рейтинг"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Raw metal"
+msgstr "Необроблений метал"
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -48750,6 +49367,12 @@ msgstr "червоний гігант"
 msgid "Red giant"
 msgstr "Червоний гігант"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "red light"
+msgstr "червоне світло"
+
 #: src/mapconv/worlds.ts
 #, fuzzy
 msgid "red planet"
@@ -49235,6 +49858,7 @@ msgid "Remove {dmPeer} from friends"
 msgstr "Прибрати {dmPeer} з друзів"
 
 #: src/content/pages/components/UnitPicker.tsx
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Remove {id}"
 msgstr "Прибрати {id}"
@@ -49567,6 +50191,11 @@ msgstr "прибрано грою"
 #, fuzzy
 msgid "Removed def tags in use"
 msgstr "Використовуються видалені теги def"
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Removed door \"{id}\"."
+msgstr "Двері «{id}» прибрано."
 
 #: src/content/compatReport.ts
 #, fuzzy
@@ -50137,7 +50766,7 @@ msgstr "Пересканувано. Список сценаріїв актуал
 msgid "Rescanning…"
 msgstr "Пересканування…"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Research outpost"
@@ -50703,11 +51332,29 @@ msgstr "Переписування…"
 msgid "RGB colour, with the team-colour mask packed into its alpha. This is <0>{colourName}</0>, what the unit is painted with."
 msgstr "Колір RGB із маскою кольору команди в альфа-каналі. Це <0>{colourName}</0>, яким фарбується юніт."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "rib"
+msgstr "ребро"
+
 #: src/mapconv/materialText.ts
 #, fuzzy
 msgctxt "ground texture"
 msgid "Ribbed metal"
 msgstr "Ребристий метал"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "rich"
+msgstr "багате"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Rich"
+msgstr "Багата"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -50724,6 +51371,12 @@ msgstr "Хребет"
 #, fuzzy
 msgid "right"
 msgstr "праворуч"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "right"
+msgstr "правий"
 
 #: src/lego/pivot.ts
 #, fuzzy
@@ -50747,6 +51400,12 @@ msgstr "Кільце"
 msgctxt "alert a player"
 msgid "Ring"
 msgstr "Нагадати"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "ring of glass"
+msgstr "скляне коло"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
@@ -50882,6 +51541,36 @@ msgstr "швидкість крену на ельмо за кадр швидко
 msgid "Rolling resistance"
 msgstr "Опір коченню"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof antenna"
+msgstr "Антена на даху"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof duct"
+msgstr "Короб на даху"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof fan"
+msgstr "Вентилятор на даху"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof hatch"
+msgstr "Люк на даху"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof pipes"
+msgstr "Труби на даху"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgctxt "a tool"
@@ -51014,6 +51703,18 @@ msgstr "Приблизно те саме, що нульова зона ураж�
 msgctxt "shape of a brush"
 msgid "Round"
 msgstr "Круглий"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Round medallion"
+msgstr "Круглий медальйон"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Round pad"
+msgstr "Круглий майданчик"
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #, fuzzy
@@ -52114,6 +52815,12 @@ msgstr "Розвідник"
 #, fuzzy
 msgid "Scouting"
 msgstr "Розвідка"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "screen"
+msgstr "екран"
 
 #: src/content/pages/components/BrandingScreenshots.tsx
 #, fuzzy
@@ -53317,6 +54024,12 @@ msgstr "Повідомлення сервера"
 msgid "Server message from {serverName}"
 msgstr "Повідомлення сервера від {serverName}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Server rack"
+msgstr "Серверна шафа"
+
 #: src/multiplayer/battles/HostBattleForm.tsx
 #, fuzzy
 msgid "Server relay"
@@ -53469,6 +54182,12 @@ msgstr "Задати мінімальну версію рушія…"
 #, fuzzy
 msgid "Set name"
 msgstr "Назва набору"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Set piece"
+msgstr "Центральний об'єкт"
 
 #: src/content/pages/components/EngineRow.tsx
 #, fuzzy
@@ -53834,6 +54553,12 @@ msgstr "В одній команді з {sharedName} – налаштуванн�
 #, fuzzy
 msgid "Sharing"
 msgstr "Поширення"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Shell rack"
+msgstr "Стелаж зі снарядами"
 
 #: src/workshop/weaponSlots.ts
 #, fuzzy
@@ -54585,7 +55310,14 @@ msgstr "Метод зменшення"
 msgid "Shrubs"
 msgstr "Кущі"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "shut"
+msgstr "зачинені"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Shut"
@@ -54857,6 +55589,12 @@ msgstr "Вихід впливає лише на цей комп’ютер. Ві
 msgid "Signs in with your browser"
 msgstr "Вхід через браузер"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "silo hatch"
+msgstr "люк шахти"
+
 #: src/lego/pages/components/GameFitSection.tsx
 #, fuzzy
 msgid "Similar units use {suggestions}."
@@ -55111,6 +55849,48 @@ msgstr "Небо та світло"
 msgid "Sky colour"
 msgstr "Колір неба"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "slanted"
+msgstr "скісний"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted deck edge"
+msgstr "Скісний край палуби"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted hull side"
+msgstr "Скісний борт"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted outer armour"
+msgstr "Скісна зовнішня броня"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "slanted to straight"
+msgstr "від скісного до прямого"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted wall bay"
+msgstr "Скісна секція стіни"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted wall half bay"
+msgstr "Півсекція скісної стіни"
+
 #: src/mapconv/worlds.ts
 #, fuzzy
 msgid "slate"
@@ -55242,6 +56022,12 @@ msgstr "Сповільнює юніт, поки він заносить."
 #, fuzzy
 msgid "SM3 map, not supported since Spring 95.0"
 msgstr "Мапа SM3, не підтримується з Spring 95.0"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "small"
+msgstr "малий"
 
 #: src/conquest/unlocks.ts
 #: src/lego/generate.ts
@@ -55649,6 +56435,12 @@ msgstr "Південний захід"
 msgid "Space"
 msgstr "Пробіл"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Space"
+msgstr "Космос"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Space separated category names this unit refuses to pursue."
@@ -55705,6 +56497,12 @@ msgstr "Мовець"
 #, fuzzy
 msgid "Speaker of line {n}"
 msgstr "Мовець репліки {n}"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Specimen tanks"
+msgstr "Резервуари зі зразками"
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/battleFilters.ts
@@ -56648,6 +57446,12 @@ msgstr "Старти, найбільший проміжок"
 msgid "Startup splash"
 msgstr "Заставка під час запуску"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Stasis cell"
+msgstr "Камера стазису"
+
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -57027,10 +57831,22 @@ msgstr "Прибирає шасі під час зльоту й опускає �
 msgid "strafes past its target"
 msgstr "проходить повз ціль з обстрілом"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "straight"
+msgstr "прямий"
+
 #: src/lego/drive.ts
 #, fuzzy
 msgid "Straight ahead"
 msgstr "Прямо вперед"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "straight to slanted"
+msgstr "від прямого до скісного"
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -57572,6 +58388,12 @@ msgstr "Танк"
 msgid "Tank speed"
 msgstr "Швидкість танків"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "tanks"
+msgstr "резервуари"
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Target server"
@@ -57668,6 +58490,16 @@ msgstr "Команда {team} відрізана від інших старті�
 #, fuzzy
 msgid "Team {team} is cut off from the other starts for {named}."
 msgstr "Команда {team} відрізана від інших стартів для: {named}."
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "Team {team} starts in a room that large aircraft cannot leave. They need open doors of 192 or wider, and halls of that width."
+msgstr "Команда {team} починає в кімнаті, яку не можуть залишити великі літальні апарати. Їм потрібні відчинені двері завширшки 192 або більше і такі самі широкі коридори."
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "Team {team} starts in a room that no aircraft can leave. No door on the way out is open."
+msgstr "Команда {team} починає в кімнаті, яку не може залишити жоден літальний апарат. На шляху назовні немає відчинених дверей."
 
 #: src/mapconv/problems.ts
 #, fuzzy
@@ -58763,6 +59595,11 @@ msgstr "Власний вигляд дистрибуції"
 #, fuzzy
 msgid "The document and the compiled mission move into {gameName}. Coilbox keeps no second copy, so the game is where this mission is edited from now on. Take it out again to bring it back."
 msgstr "Документ і скомпільована місія переходять у {gameName}. Coilbox не зберігає другої копії, тож відтепер місія редагується з гри. Заберіть її з гри, щоб повернути."
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "The doors of this map could not be read."
+msgstr "Не вдалося прочитати двері цієї карти."
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -60353,6 +61190,12 @@ msgstr ""
 msgid "The keys work while focus is in the map or the timeline."
 msgstr "Клавіші працюють, коли фокус на мапі чи шкалі часу."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "The land"
+msgstr "Місцевість"
+
 #: src/campaign/map/CampaignMapView.tsx
 #: src/runlite/RunMapView.tsx
 #, fuzzy
@@ -60670,6 +61513,11 @@ msgstr "На мапі немає двох локацій, з’єднаних з
 #, fuzzy
 msgid "The map has no version."
 msgstr "Мапа не має версії."
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "The map has rooms and no metal. Metal Factions leaves out its rules for the ground on a map without metal."
+msgstr "На карті є кімнати й немає металу. Metal Factions не застосовує свої правила для ґрунту на карті без металу."
 
 #. placeholder {0}: units.width
 #. placeholder {1}: units.height
@@ -62791,6 +63639,11 @@ msgstr "Немає назви гри, яку треба завантажити."
 msgid "There is no map name to download."
 msgstr "Немає назви мапи, яку треба завантажити."
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "There is no room for a cable between the spot and the wall behind it."
+msgstr "Між точкою та стіною за нею немає місця для кабелю."
+
 #: src/deeplink/build.ts
 #, fuzzy
 msgid "There is no URL to share."
@@ -63403,8 +64256,18 @@ msgstr "Це не повертається. Юніти групи дивлять
 
 #: src/scenario/validate.ts
 #, fuzzy
+msgid "this door has no leaves on the map, so it does not move"
+msgstr "ці двері не мають стулок на карті, тому не рухаються"
+
+#: src/scenario/validate.ts
+#, fuzzy
 msgid "this door is broken on the map, so it does not move"
 msgstr "ці двері на карті зламані, тому вони не рухаються"
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this door is not on the map"
+msgstr "цих дверей немає на карті"
 
 #: src/operations/pages/OperationsPage.tsx
 #, fuzzy
@@ -65088,6 +65951,12 @@ msgstr "Рівень загрози"
 msgid "Three enemy factions"
 msgstr "Три ворожі фракції"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "three lights"
+msgstr "три вогники"
+
 #: src/lego/buildPicture.ts
 #, fuzzy
 msgid "Three-quarter, left"
@@ -65368,6 +66237,11 @@ msgstr "Показати чи сховати бічну панель"
 msgid "too big for any tweak slot"
 msgstr "завелике для будь-якого слота правок"
 
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "Too close to a wall or an edge: {names}. A spot needs {AROUND_SPOT} elmos of floor to each side."
+msgstr "Надто близько до стіни або краю: {names}. Точці потрібно {AROUND_SPOT} елмо підлоги з кожного боку."
+
 #: src/content/pages/components/FilePreview.tsx
 #, fuzzy
 msgid "Too large to preview ({fileSize})."
@@ -65466,6 +66340,12 @@ msgstr "Вигляд згори без перспективи"
 #, fuzzy
 msgid "Topic text"
 msgstr "Текст теми"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Toppled crates"
+msgstr "Перекинуті ящики"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -66031,6 +66911,11 @@ msgstr "швидкість повороту на ельмо за кадр шви
 msgid "Turn the next tile"
 msgstr "Повернути наступну плитку"
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Turn the open side"
+msgstr "Повернути відкритий бік"
+
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #, fuzzy
 msgid "Turn the selected patch"
@@ -66228,6 +67113,12 @@ msgstr "Дві ворожі фракції"
 #, fuzzy
 msgid "Two legs"
 msgstr "Дві ноги"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "two lights"
+msgstr "два вогники"
 
 #: src/multiplayer/battles/zerokBattle.ts
 #, fuzzy
@@ -66929,6 +67820,11 @@ msgstr "Юніти можуть проходити крізь хмари мап�
 #, fuzzy
 msgid "Units can cross the map's lava, because no terrain type stops them."
 msgstr "Юніти можуть проходити крізь лаву мапи, бо жоден тип рельєфу їх не зупиняє."
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "Units cannot get to the open side of {names}."
+msgstr "Юніти не можуть дістатися відкритого боку: {names}."
 
 #: src/content/metricLabels.ts
 #, fuzzy
@@ -67736,6 +68632,11 @@ msgstr "Застосувати до всіх точок"
 msgid "Use Host on LAN to pick a name."
 msgstr "Скористайтеся «Створити в LAN», щоб вибрати назву."
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "Use in the mission"
+msgstr "Використати в місії"
+
 #: src/challenge/SubstitutedMapNote.tsx
 #: src/deeplink/pages/ImportSection.tsx
 #, fuzzy
@@ -67814,6 +68715,11 @@ msgstr "Використати центр обмежувального об’є
 #, fuzzy
 msgid "Use the footprint as the volume"
 msgstr "Використовувати контур як об’єм"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Use the light of this style"
+msgstr "Використати світло цього стилю"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #, fuzzy
@@ -68049,10 +68955,45 @@ msgstr "Карта рослинності"
 msgid "vehicle"
 msgstr "техніка"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vehicle lift hatch"
+msgstr "Люк ліфта для техніки"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "vent"
+msgstr "вентиляція"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vent"
+msgstr "Геотермальний отвір"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "vent {number}"
+msgstr "геотермальний отвір {number}"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vent clamp"
+msgstr "Затискач геотермального отвору"
+
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
 msgid "Vent mark"
 msgstr "Мітка гейзера"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vent stack"
+msgstr "Димар"
 
 #: src/account/pages/SettingsSection.tsx
 #: src/multiplayer/VerificationCodeDialog.tsx
@@ -68512,6 +69453,36 @@ msgctxt "shape of the ground"
 msgid "Wall"
 msgstr "Стіна"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall bay"
+msgstr "Секція стіни"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall buttress"
+msgstr "Контрфорс стіни"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall corner"
+msgstr "Кут стіни"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall corner post"
+msgstr "Кутовий стовп стіни"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall half bay"
+msgstr "Півсекція стіни"
+
 #: src/lego/roundShape.ts
 #, fuzzy
 msgid "Wall must be above 0 and below the radius."
@@ -68533,6 +69504,11 @@ msgstr "Зі стінами"
 msgctxt "a tool"
 msgid "Walls"
 msgstr "Стіни"
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "Walls cut the map in two for aircraft. None can fly from team {team} to team {other}."
+msgstr "Стіни ділять карту навпіл для літальних апаратів. Жоден не може долетіти від команди {team} до команди {other}."
 
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
@@ -69576,6 +70552,11 @@ msgstr "Чи малюється каркасна анімація будівни
 msgid "Whether this row would record a rule that follows the game, or a fixed number, once follow game updates is ticked."
 msgstr "Чи записав би цей рядок правило, що стежить за грою, чи фіксоване число, щойно позначено «Стежити за оновленнями гри»."
 
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Which door of the map {id} is"
+msgstr "Які двері карти — {id}"
+
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/pages/components/ReplayEventLayers.tsx
 #, fuzzy
@@ -69831,6 +70812,12 @@ msgstr "Чому {label} не можна записати безпосередн
 msgid "Why?"
 msgstr "Чому?"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "wide"
+msgstr "широке"
+
 #: src/blueprint/pages/components/BlueprintWidgetButton.tsx
 #: src/hub/api.ts
 #: src/widgets/pages/AddWidgetDrawer.tsx
@@ -69996,6 +70983,12 @@ msgstr "Вітер"
 #, fuzzy
 msgid "Wind generation cap"
 msgstr "Обмеження вітрогенерації"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "window"
+msgstr "вікно"
 
 #: src/content/replayTrack/fault.ts
 #, fuzzy
@@ -70349,6 +71342,12 @@ msgstr "Уламки: {name}, {0}"
 #, fuzzy
 msgid "Wreck pose"
 msgstr "Поза уламків"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wrecked machine"
+msgstr "Розбита машина"
 
 #: src/content/pages/components/ReplayBattles.tsx
 #, fuzzy

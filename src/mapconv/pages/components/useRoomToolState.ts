@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MapScene3D } from "@/lib/mapScene";
+import { furniture } from "../../furnish";
 import type { MapDoc, MapPoint, RoomShape } from "../../mapDoc";
 import type { MapSides } from "../../patchEdits";
 import type { Heights } from "../../playability";
@@ -55,13 +56,14 @@ import {
   roomFromRect,
   roomShapesOf,
   shapeFollowers,
+  withDropAround,
   withFloorHeight,
   withMovedCorner,
   withMovedSide,
   withRoomLook,
 } from "../../roomEdits";
 import { barOf, FLOOR, type RoomGrid, SOLID, stateAt } from "../../roomGrid";
-import { piecesOf } from "../../roomGround";
+import { hasDrop, piecesOf, type RoomStyle } from "../../roomGround";
 import type { BaySide } from "../../roomPieces";
 import {
   boundsOf,
@@ -150,6 +152,13 @@ export interface RoomToolOptions {
   /** The models of the pieces, for their pictures, and how many pieces there are. */
   pieceModels: PieceModels;
   pieceCount: number;
+  /** Changes the document to one with another style, and the light with it where it may. */
+  changeStyle: (next: MapDoc, style: RoomStyle) => void;
+  /** Gives the map the light of its style, or null where it has that. */
+  takeStyleLight: (() => void) | null;
+  lightOff: boolean;
+  /** Where players start, which props keep free. */
+  starts: readonly MapPoint[];
 }
 
 export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
@@ -203,6 +212,22 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
   const selected = useMemo(
     () => heldSelection(shapes, picked),
     [shapes, picked],
+  );
+
+  const { starts } = opts;
+  const furnished =
+    selected?.corner === undefined && selected?.door === undefined
+      ? selected?.shape
+      : undefined;
+  const props = useMemo(
+    () =>
+      active && furnished !== undefined && worldWidth > 0 && worldHeight > 0
+        ? furniture(doc, furnished, {
+            ...{ width: worldWidth, height: worldHeight, starts },
+            symmetry: copiesTiles(symmetry) ? symmetry : "none",
+          })
+        : [],
+    [active, furnished, doc, worldWidth, worldHeight, symmetry, starts],
   );
 
   const select = useCallback((to: RoomSelection | null) => {
@@ -708,6 +733,10 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
       change(made);
       select(newIn(made, doc));
     },
+    furnish:
+      props.length > 0
+        ? () => change({ ...doc, features: [...doc.features, ...props] })
+        : null,
     editDoor: (by) => {
       if (selected?.door) change(changeDoor(doc, selected.door, map, by));
     },
@@ -717,6 +746,12 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     ...{ bay, chooseBay: setBay, dropBay: () => setBayAt(null) },
     ...{ pieceModels: opts.pieceModels, pieceCount: opts.pieceCount },
     setLook: (look) => change(withRoomLook(doc, look)),
+    setStyle: (style) => opts.changeStyle(withRoomLook(doc, { style }), style),
+    ...{ takeStyleLight: opts.takeStyleLight, lightOff: opts.lightOff },
+    openSpace:
+      hasShapes && grid && !hasDrop(grid)
+        ? () => change(withDropAround(doc, map))
+        : null,
     shallow:
       doc.rooms !== undefined &&
       grid !== null &&

@@ -1,4 +1,4 @@
-//! What makes the walls of rooms stop more than units (issue #7516): three gadgets in the map's
+//! What makes the walls of rooms stop more than units (issue #7516): gadgets in the map's
 //! `LuaGaia/`, and the file that they read the rooms from. The top of `coilbox_walls.lua`
 //! describes that file. `src/mapconv/roomWalls.ts` has what the page sends for it.
 
@@ -28,11 +28,48 @@ const GADGETS: [(&str, &str); 3] = [
         include_str!("../../../lua/indoor-walls/luagaia/gadgets/coilbox_walls_holds.lua"),
     ),
 ];
+/// The one that opens and shuts doors, for a map that has any (issue #7510).
+const DOORS: (&str, &str) = (
+    "LuaGaia/Gadgets/coilbox_walls_doors.lua",
+    include_str!("../../../lua/indoor-walls/luagaia/gadgets/coilbox_walls_doors.lua"),
+);
+
+/// A feature of a door, by its name and place.
+#[derive(Debug, Clone, Deserialize)]
+struct Part {
+    name: String,
+    x: f64,
+    z: f64,
+}
+
+/// All that a door can show. The last three are its lamps.
+#[derive(Debug, Clone, Deserialize)]
+struct Parts {
+    leaf: Part,
+    bar: Part,
+    open: Part,
+    shut: Part,
+    broken: Part,
+}
+
+impl Parts {
+    fn all(&self) -> [(&str, &Part); 5] {
+        [
+            ("leaf", &self.leaf),
+            ("bar", &self.bar),
+            ("open", &self.open),
+            ("shut", &self.shut),
+            ("broken", &self.broken),
+        ]
+    }
+}
 
 /// A door as a line across its opening, in elmos.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Door {
     id: String,
+    #[serde(default)]
+    name: Option<String>,
     x1: f64,
     z1: f64,
     x2: f64,
@@ -40,6 +77,28 @@ pub struct Door {
     state: String,
     top: f64,
     clear: f64,
+    /// The ground that rises when it shuts, by its corners in order. A door without it and its
+    /// parts never moves.
+    #[serde(default)]
+    leaf: Option<[(f64, f64); 4]>,
+    #[serde(default)]
+    parts: Option<Parts>,
+}
+
+impl Door {
+    fn moves(&self) -> bool {
+        self.leaf.is_some() && self.parts.is_some()
+    }
+
+    fn is_finite(&self) -> bool {
+        let line = [self.x1, self.z1, self.x2, self.z2, self.top, self.clear];
+        let corners = self.leaf.iter().flatten().flat_map(|&(x, z)| [x, z]);
+        let parts = self.parts.iter().flat_map(Parts::all);
+        line.into_iter()
+            .chain(corners)
+            .chain(parts.flat_map(|(_, part)| [part.x, part.z]))
+            .all(f64::is_finite)
+    }
 }
 
 /// What the page has worked out of the rooms for the gadgets alone.
@@ -55,13 +114,9 @@ pub struct Walls {
 impl Walls {
     /// Whether they fit a grid with this many quarters.
     pub(crate) fn fits(&self, quarters: usize) -> bool {
-        let is_finite = |door: &Door| {
-            let numbers = [door.x1, door.z1, door.x2, door.z2, door.top, door.clear];
-            numbers.iter().all(|number| number.is_finite())
-        };
         self.roofed.len() == quarters
             && self.ceiling.is_finite()
-            && self.doors.iter().all(is_finite)
+            && self.doors.iter().all(Door::is_finite)
     }
 }
 
@@ -76,10 +131,25 @@ fn rooms_lua(rooms: &Rooms, walls: &Walls) -> String {
         let [x1, z1, x2, z2] = [door.x1, door.z1, door.x2, door.z2].map(place);
         let (top, clear) = (place(door.top), place(door.clear));
         // Nothing can go wrong when a string is written to.
-        let _ = writeln!(
+        let _ = write!(
             out,
-            "\t\t{{ id = {id}, x1 = {x1}, z1 = {z1}, x2 = {x2}, z2 = {z2}, state = {state}, top = {top}, clear = {clear} }},"
+            "\t\t{{ id = {id}, x1 = {x1}, z1 = {z1}, x2 = {x2}, z2 = {z2}, state = {state}, top = {top}, clear = {clear}"
         );
+        if let Some(name) = &door.name {
+            let _ = write!(out, ", name = {}", quoted(name));
+        }
+        if let (Some(leaf), Some(parts)) = (&door.leaf, &door.parts) {
+            let corners = leaf.map(|(x, z)| format!("{{ {}, {} }}", place(x), place(z)));
+            let _ = writeln!(out, ",\n\t\t\tleaf = {{ {} }},", corners.join(", "));
+            out.push_str("\t\t\tparts = {\n");
+            for (kind, part) in parts.all() {
+                let (name, x, z) = (quoted(&part.name), place(part.x), place(part.z));
+                let _ = writeln!(out, "\t\t\t\t{kind} = {{ {name}, {x}, {z} }},");
+            }
+            out.push_str("\t\t\t},\n\t\t},\n");
+        } else {
+            out.push_str(" },\n");
+        }
     }
     out.push_str("\t},\n\trows = {\n");
     let quarters: Vec<char> = rooms
@@ -101,6 +171,12 @@ fn rooms_lua(rooms: &Rooms, walls: &Walls) -> String {
     out
 }
 
+/// Whether any door of the rooms can move.
+pub(crate) fn has_doors(rooms: &Rooms) -> bool {
+    let doors = rooms.walls.iter().flat_map(|walls| &walls.doors);
+    doors.into_iter().any(Door::moves)
+}
+
 /// Writes the gadgets and their file for the `rooms` of the map at `root`. For a map without
 /// rooms it takes away what an earlier compile wrote.
 ///
@@ -108,7 +184,7 @@ fn rooms_lua(rooms: &Rooms, walls: &Walls) -> String {
 pub(crate) fn write(root: &Path, rooms: Option<&Rooms>) -> Result<Vec<String>, String> {
     let mut placement = Placement::default();
     let Some((rooms, walls)) = rooms.and_then(|rooms| Some((rooms, rooms.walls.as_ref()?))) else {
-        for (path, _) in GADGETS {
+        for (path, _) in GADGETS.into_iter().chain([DOORS]) {
             placer::remove_ours(root, path, &mut placement)?;
         }
         if !placement.removed.is_empty() {
@@ -123,12 +199,17 @@ pub(crate) fn write(root: &Path, rooms: Option<&Rooms>) -> Result<Vec<String>, S
         return Ok(Vec::new());
     };
     placer::write_ours(root, ROOMS, &rooms_lua(rooms, walls), &mut placement)?;
-    for (path, text) in GADGETS {
+    let has_doors = has_doors(rooms);
+    let gadgets = GADGETS.into_iter().chain(has_doors.then_some(DOORS));
+    for (path, text) in gadgets.clone() {
         placer::write_ours(root, path, text, &mut placement)?;
+    }
+    if !has_doors {
+        placer::remove_ours(root, DOORS.0, &mut placement)?;
     }
     placer::write_handlers(root)?;
     let mut said = Vec::new();
-    for path in GADGETS.iter().map(|(path, _)| *path).chain([ROOMS]) {
+    for path in gadgets.map(|(path, _)| path).chain([ROOMS]) {
         if placer::is_theirs(root, path)? {
             said.push(placer::left_alone(path));
         }

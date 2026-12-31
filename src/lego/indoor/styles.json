@@ -6,6 +6,7 @@
     "edgeLight": 0.1,
     "grain": 0.5,
     "wet": 0,
+    "outside": 1,
     "materials": {
       "hull": {
         "colour": "#624a33",
@@ -112,6 +113,7 @@
     "edgeLight": 0.16,
     "grain": 1,
     "wet": 0,
+    "outside": 1,
     "materials": {
       "hull": {
         "colour": "#3d4247",
@@ -217,6 +219,7 @@
     "edgeLight": 0.16,
     "grain": 0.2,
     "wet": 0,
+    "outside": 1,
     "materials": {
       "hull": {
         "colour": "#3c4753",
@@ -317,6 +320,7 @@
     "edgeLight": 0.18,
     "grain": 1,
     "wet": 1,
+    "outside": 0.75,
     "materials": {
       "hull": {
         "colour": "#3a4147",

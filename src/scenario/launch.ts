@@ -33,6 +33,7 @@ import { isMutatorArchive } from "../lib/generatedGames";
 import type { BattleConfig } from "../play/bindings";
 import type { CompatTarget } from "../play/compatTarget";
 import { missingLaunchDependency } from "../play/launchContent";
+import { mapMetalAtLaunch } from "../play/mapMetal";
 import { applyRestrictions, toBattleConfig } from "../play/participants";
 import {
   scenarioGameMissionFile,
@@ -44,6 +45,7 @@ import {
 } from "./bindings";
 import { compileScenario, missionPath } from "./compile";
 import { missionDrifted } from "./drift";
+import type { MapRooms } from "./mapRooms";
 import type { Difficulty, Scenario } from "./model";
 import { writeTestMutator } from "./mutator";
 import type { GameOrigin } from "./storage";
@@ -343,6 +345,11 @@ export interface ScenarioLaunchInput {
   reader: ScenarioReader;
   /** The content root the engine is run against. */
   dataDir: string;
+  /**
+   * The engine the scenario is played on. With it, a map with rooms plays with
+   * its own metal spots in a game that would scatter them (issue #7528).
+   */
+  enginePath?: string;
   /** The installed games, from the current content scan. */
   games: GameItem[];
   /**
@@ -384,6 +391,11 @@ export interface ScenarioLaunchInput {
    * test passes them. A player is not refused a mission over a missing rock.
    */
   features?: { name: string }[];
+  /**
+   * The rooms and doors of the map, or null for a map with none (issue #7510). Only the editor's
+   * test passes them, for the reason that `features` has.
+   */
+  rooms?: MapRooms | null;
   /**
    * Where the scenario came from, when it is one of a game's own missions. The
    * game already holds the compiled mission, so that one is read out of the
@@ -564,6 +576,7 @@ async function readFromGame(
   map?: MapExtent,
   units?: { name: string }[],
   features?: { name: string }[],
+  rooms?: MapRooms | null,
 ): Promise<{ mission: string; issues: MissionIssue[] }> {
   const path = missionPath(origin.folder);
   let source: string;
@@ -577,7 +590,13 @@ async function readFromGame(
   if (!missionDrifted(scenario, source)) {
     return {
       mission: path,
-      issues: await validateCompiledMissionText(source, map, units, features),
+      issues: await validateCompiledMissionText(
+        source,
+        map,
+        units,
+        features,
+        rooms,
+      ),
     };
   }
 
@@ -606,6 +625,7 @@ async function readFromGame(
         map,
         units,
         features,
+        rooms,
       ),
     };
   }
@@ -615,6 +635,7 @@ async function readFromGame(
     map,
     units,
     features,
+    rooms,
   );
   const drifted = missionDriftedFromDocument(reader, origin.gameName);
   return {
@@ -636,6 +657,7 @@ async function writeIntoGame(
   map?: MapExtent,
   units?: { name: string }[],
   features?: { name: string }[],
+  rooms?: MapRooms | null,
 ): Promise<{ mission: string; issues: MissionIssue[] }> {
   await scenarioWriteMission({
     root,
@@ -650,6 +672,7 @@ async function writeIntoGame(
       map,
       units,
       features,
+      rooms,
     ),
   };
 }
@@ -667,6 +690,7 @@ export async function launchScenario(
     scenario,
     reader,
     dataDir,
+    enginePath,
     games,
     rescan,
     launch,
@@ -674,6 +698,7 @@ export async function launchScenario(
     map,
     units,
     features,
+    rooms,
     origin,
     difficulty,
     campaignVars,
@@ -727,10 +752,18 @@ export async function launchScenario(
       map,
       units,
       features,
+      rooms,
     );
   } else if (adopted) {
     dir = adopted;
-    written = await writeIntoGame(adopted, scenario, map, units, features);
+    written = await writeIntoGame(
+      adopted,
+      scenario,
+      map,
+      units,
+      features,
+      rooms,
+    );
   } else {
     // A game's own mission may have no document to compile from, so on this
     // route it travels as the bytes the archive holds. A read that fails is a
@@ -761,6 +794,7 @@ export async function launchScenario(
       source,
       baseType,
       features,
+      rooms,
     );
     dir = mutator.dir;
     written = { mission: missionPath(scenario.id), issues: mutator.issues };
@@ -802,10 +836,19 @@ export async function launchScenario(
   // is not `scenario.restrictions`, which is the runtime's build and command
   // rules.
   const captured = scenario.setup.restrictions;
+  const { mapName, modOptionValues } = scenario.setup;
+  const chosen = enginePath
+    ? await mapMetalAtLaunch(modOptionValues, {
+        enginePath,
+        dataDir,
+        gameArchive: game.primaryArchive.name,
+        mapName,
+      })
+    : modOptionValues;
   const config = applyRestrictions(
     toBattleConfig({
       participants: scenario.setup.participants,
-      mapName: scenario.setup.mapName,
+      mapName,
       gameType,
       compatBase: compat?.baseName,
       startPosType: scenario.setup.startPosType,
@@ -816,7 +859,7 @@ export async function launchScenario(
         ...(disabledUnits ?? []),
       ],
       modOptions: {
-        ...scenario.setup.modOptionValues,
+        ...chosen,
         [MISSION_MODOPTION]: folder,
         ...(difficulty ? { [DIFFICULTY_MODOPTION]: difficulty } : {}),
         ...campaignModOptions(campaignVars),

@@ -2935,6 +2935,11 @@ msgstr "{count, plural, one {# diagnosemelding} other {# diagnosemeldinger}}"
 msgid "{count, plural, one {# dialogue clip could not be read, so it is not in this share:} other {# dialogue clips could not be read, so they are not in this share:}}"
 msgstr "{count, plural, one {# replikklipp kunne ikke leses, så det er ikke med i denne delingen:} other {# replikklipp kunne ikke leses, så de er ikke med i denne delingen:}}"
 
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "{count, plural, one {# door} other {# doors}}"
+msgstr "{count, plural, one {# dør} other {# dører}}"
+
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
 msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
@@ -3373,6 +3378,11 @@ msgstr "{done} av {total} sendt"
 #, fuzzy
 msgid "{done} of {total}: {member}"
 msgstr "{done} av {total}: {member}"
+
+#: src/scenario/pages/components/selection.ts
+#, fuzzy
+msgid "{doorCount, plural, one {# door} other {# doors}}"
+msgstr "{doorCount, plural, one {# dør} other {# dører}}"
 
 #: src/downloads/pages/components/ProgressBar.tsx
 #, fuzzy
@@ -9511,6 +9521,11 @@ msgstr "{who}: fjernet av spillets eget skript {when}"
 msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
 msgstr "{wholeTableFiles, plural, one {# fil leser hele customParams-tabellen, så en gadget kan fortsatt bruke den uten å nevne den.} other {# filer leser hele customParams-tabellen, så en gadget kan fortsatt bruke den uten å nevne den.}}"
 
+#: src/scenario/mapRooms.ts
+#, fuzzy
+msgid "{wide} wide · x {across}, z {down}"
+msgstr "{wide} bred · x {across}, z {down}"
+
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "{width} × {height} × {length} elmos"
 msgstr ""
@@ -10527,10 +10542,20 @@ msgstr "en annen størrelse enn kartet på denne siden"
 msgid "a different size from this page's map, so it is left out"
 msgstr "en annen størrelse enn kartet på denne siden, så den er utelatt"
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "A door called {to} already exists"
+msgstr "Det finnes allerede en dør som heter {to}"
+
 #: src/mapconv/roomProblems.ts
 #, fuzzy
 msgid "A door has a state of a newer coilbox. This one makes it an open door."
 msgstr "En dør har en tilstand fra et nyere coilbox. Dette gjør den til en åpen dør."
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "A door needs a name"
+msgstr "En dør må ha et navn"
 
 #: src/mapconv/roomProblems.ts
 #, fuzzy
@@ -10581,6 +10606,11 @@ msgstr "En fabrikk som åpner byggeplassen og venter på at sitt eget skript ska
 #, fuzzy
 msgid "a feature"
 msgstr "et kartobjekt"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "A feature or another spot is in the way at {names}."
+msgstr "Et objekt eller en annen plass er i veien: {names}."
 
 #: src/blueprint/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -12581,6 +12611,11 @@ msgstr "Legg til en betingelse"
 #, fuzzy
 msgid "Add a Content Folder so Coilbox can find the game."
 msgstr "Legg til en innholdsmappe så Coilbox kan finne spillet."
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Add a door"
+msgstr "Legg til en dør"
 
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
@@ -14875,6 +14910,17 @@ msgstr ""
 msgid "as it dies"
 msgstr "når den dør"
 
+#: src/scenario/mapRooms.ts
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "As on the map"
+msgstr "Som på kartet"
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "As on the map: {state}"
+msgstr "Som på kartet: {state}"
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "As team 1"
@@ -15269,6 +15315,12 @@ msgstr "Automatiske kartobjekter: {groundWhyNot}"
 #, fuzzy
 msgid "Automatic ground"
 msgstr "Automatisk bakke"
+
+#. placeholder {0}: looks[automatic]
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Automatic: {0}"
+msgstr "Automatisk: {0}"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
 #, fuzzy
@@ -15762,6 +15814,7 @@ msgid "Barrel lift"
 msgstr "Løpsløft"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Barrier"
@@ -16177,6 +16230,12 @@ msgstr "Tilhører {presetGame}, og dette rommet kjører {currentGameName}."
 msgid "Belongs to {presetGame}. Take the game as well, or leave this out."
 msgstr "Tilhører {presetGame}. Ta med spillet også, eller utelat dette."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what is under the decks"
+msgid "Below"
+msgstr "Under"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Below 1, the unit can target further above or below itself than sideways. At 0, height to the target is ignored entirely for targeting."
@@ -16191,6 +16250,12 @@ msgstr "Under null lander flyet. Null eller over holder det i luften og sier hvo
 #, fuzzy
 msgid "bench"
 msgstr "bench"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "bench"
+msgstr "benk"
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -16826,7 +16891,14 @@ msgstr "Kringkast"
 msgid "Broadcast (dialog)"
 msgstr "Kringkast (dialog)"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "broken"
+msgstr "ødelagt"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Broken"
@@ -17419,6 +17491,12 @@ msgstr "Salvespredning"
 msgid "Busy week"
 msgstr "Travel uke"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "buttress"
+msgstr "støttepilar"
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "By"
@@ -17485,6 +17563,17 @@ msgstr "Etter størrelse"
 #, fuzzy
 msgid "By unit"
 msgstr "Etter enhet"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Cable to the wall"
+msgstr "Kabel til veggen"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Cable trunk"
+msgstr "Kabelkanal"
 
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
@@ -19069,6 +19158,12 @@ msgstr "Gjør krav på spillersiden min på huben"
 #, fuzzy
 msgid "Claimed. This is your hub page."
 msgstr "Kravet er godkjent. Dette er hubsiden din."
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Clamp"
+msgstr "Klemme"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
@@ -21318,6 +21413,18 @@ msgstr "Erobring vunnet"
 msgid "Conquests won"
 msgstr "Erobringer vunnet"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "console"
+msgstr "konsoll"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Console"
+msgstr "Konsoll"
+
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
 msgid "Contact and network"
@@ -21332,6 +21439,12 @@ msgstr "Kontakt! Raidere på vei fra nordpasset."
 #, fuzzy
 msgid "Contacting {fetching} and checking what it sends back."
 msgstr "Kontakter {fetching} og sjekker hva den sender tilbake."
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "containment vessel"
+msgstr "inneslutningsbeholder"
 
 #: src/multiplayer/battle/battleOptions.ts
 #, fuzzy
@@ -21530,6 +21643,12 @@ msgstr "Gjør geometrien og teksturflisene om til en egen enhet, så en senere o
 #, fuzzy
 msgid "Cooldown is a number of seconds"
 msgstr "Nedkjøling er et antall sekunder"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Cooling fins"
+msgstr "Kjøleribber"
 
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #, fuzzy
@@ -22637,6 +22756,12 @@ msgstr "Dekk kartet med denne flisen, under flisene du har plassert."
 msgid "Cover the whole map"
 msgstr "Dekk hele kartet"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Crane gantry"
+msgstr "Portalkran"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crash drag"
@@ -22646,6 +22771,12 @@ msgstr "Krasjmotstand"
 #, fuzzy
 msgid "Crash effects"
 msgstr "Krasjeffekter"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Crate stack"
+msgstr "Kassestabel"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -22672,6 +22803,12 @@ msgstr "Bonus for kraterstyrke"
 #, fuzzy
 msgid "Crater strength multiplier"
 msgstr "Multiplikator for kraterstyrke"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "crates"
+msgstr "kasser"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
@@ -22916,6 +23053,12 @@ msgstr "Knusemotstand"
 #, fuzzy
 msgid "crystal"
 msgstr "krystall"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "crystal core"
+msgstr "krystallkjerne"
 
 #: src/skins/readSkin.ts
 #, fuzzy
@@ -23304,11 +23447,41 @@ msgctxt "a floor"
 msgid "Deck {number}"
 msgstr "Dekk {number}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck corner post"
+msgstr "Hjørnestolpe for dekk"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck corner tower"
+msgstr "Hjørnetårn for dekk"
+
 #: src/mapconv/pages/components/RoomBayPart.tsx
 #, fuzzy
 msgctxt "a bay"
 msgid "Deck edge"
 msgstr "Plattformkant"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck edge"
+msgstr "Dekkskant"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck edge corner"
+msgstr "Hjørne på dekkskant"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Deck edge post"
+msgstr "Stolpe på dekkskant"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -24384,7 +24557,7 @@ msgstr "Vanskelighetsgrad {filled} av {scale}"
 msgid "Difficulty {value} of 5"
 msgstr "Vanskelighetsgrad {value} av 5"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Dim base"
@@ -24604,6 +24777,12 @@ msgstr "Ikke skriv dem"
 msgid "Dock and repair"
 msgstr "Legg til og reparer"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Docking arm"
+msgstr "Dokkingarm"
+
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #, fuzzy
 msgid "Does it build?"
@@ -24689,12 +24868,35 @@ msgctxt "a tool"
 msgid "Door"
 msgstr "Dør"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Door"
+msgstr "Dør"
+
+#: src/scenario/pages/components/mapKeyboard.ts
+#, fuzzy
+msgid "door {doorName}"
+msgstr "dør {doorName}"
+
+#: src/scenario/mapRooms.ts
+#, fuzzy
+msgid "Door {number}"
+msgstr "Dør {number}"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Door filler"
+msgstr "Dørfyll"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "Door in {name}"
 msgstr "Dør i {name}"
 
 #: src/lego/animPresets.ts
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Doors"
 msgstr "Dører"
@@ -26010,6 +26212,12 @@ msgstr "E-postdomener"
 msgid "Emerald"
 msgstr "Smaragd"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Emergency lamp"
+msgstr "Nødlampe"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Emits a wake and moves no piece."
@@ -26077,6 +26285,12 @@ msgstr "Slå på UPnP eller NAT-PMP i ruteren din, eller videresend <0/> manuelt
 #, fuzzy
 msgid "Enable UPnP or NAT-PMP in your router, or forward <0/> to <1>{lan}</1>."
 msgstr "Slå på UPnP eller NAT-PMP i ruteren din, eller videresend <0/> til <1>{lan}</1>."
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "end"
+msgstr "ende"
 
 #: src/mapconv/pages/components/RampToolPanel.tsx
 #, fuzzy
@@ -26160,6 +26374,12 @@ msgstr "energi"
 #, fuzzy
 msgid "Energy"
 msgstr "Energi"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "energy barrier"
+msgstr "energibarriere"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/UnitStatsTable.tsx
@@ -27487,6 +27707,18 @@ msgstr "Mislyktes. Åpne reprisen for å se hvorfor."
 msgid "Failing"
 msgstr "Svikter"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Fallen girder"
+msgstr "Fallen bjelke"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Fallen plates"
+msgstr "Falne plater"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Falls back to the collision volume's offset."
@@ -28199,7 +28431,7 @@ msgstr "Faste startposisjoner: lag N dukker opp på kartets startposisjon N."
 msgid "Flags"
 msgstr "Flagg"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Flagship"
@@ -28365,6 +28597,36 @@ msgstr "Flyter"
 msgid "Floats on water"
 msgstr "Flyter på vann"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Flood lamp"
+msgstr "Flomlys"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor emblem"
+msgstr "Gulvemblem"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor grating"
+msgstr "Strekkmetallgulv"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor grille"
+msgstr "Gulvrist"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor hatch"
+msgstr "Gulvluke"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "Floor height"
@@ -28374,6 +28636,12 @@ msgstr "Gulvhøyde"
 #, fuzzy
 msgid "Floor or wall"
 msgstr "Gulv eller vegg"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Floor rings"
+msgstr "Gulvringer"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
@@ -28694,6 +28962,12 @@ msgstr "for noen som ikke er på nettverket ditt, som kan bli med i dette rommet
 #, fuzzy
 msgid "For stockpile weapons this is spent over time as it stockpiles; otherwise it's spent immediately on firing."
 msgstr "For lagringsvåpen brukes dette over tid mens det lagres opp, ellers brukes det umiddelbart ved skyting."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "For this style"
+msgstr "Etter stilen"
 
 #: src/multiplayer/battle/MemberRow.tsx
 #, fuzzy
@@ -29242,6 +29516,12 @@ msgstr "Funksjonsnavn"
 #, fuzzy
 msgid "Function to call"
 msgstr "Funksjon som skal kalles"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "put props in a room"
+msgid "Furnish"
+msgstr "Møbler"
 
 #: src/content/pages/components/CompatMode.tsx
 #, fuzzy
@@ -30318,6 +30598,12 @@ msgstr "kanon, tung"
 msgid "Half"
 msgstr "Halv"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "half bay"
+msgstr "halvt felt"
+
 #: src/mapconv/pages/components/MapCopyFields.tsx
 #: src/mapconv/symmetryText.ts
 #, fuzzy
@@ -30478,6 +30764,12 @@ msgstr "Beregner hash for spill…"
 #, fuzzy
 msgid "Hashing map…"
 msgstr "Beregner hash for kart…"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Haze"
+msgstr "Dis"
 
 #: src/content/pages/PlayerDossierPage.tsx
 #, fuzzy
@@ -31403,6 +31695,11 @@ msgstr "Svever"
 msgid "hovers over its target"
 msgstr "svever over målet sitt"
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "How {id} starts"
+msgstr "Hvordan {id} starter"
+
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #, fuzzy
 msgid "How big?"
@@ -31769,6 +32066,12 @@ msgctxt "a bay"
 msgid "Hull"
 msgstr "Yttervegg"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull fin"
+msgstr "Skrogfinne"
+
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
 msgid "Hull height"
@@ -31784,10 +32087,46 @@ msgstr "Skroget lener seg inn i svinger"
 msgid "Hull length"
 msgstr "Skroglengde"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull plate"
+msgstr "Skrogplate"
+
 #: src/runlite/pages/components/RunEndScreen.tsx
 #, fuzzy
 msgid "Hull remaining"
 msgstr "Skrog igjen"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side"
+msgstr "Skrogside"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side corner"
+msgstr "Hjørne på skrogside"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side end at a deck"
+msgstr "Slutt på skrogside ved dekk"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side post"
+msgstr "Stolpe på skrogside"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Hull side start at a deck"
+msgstr "Start på skrogside ved dekk"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -32331,6 +32670,11 @@ msgstr "I en 1v1 er hver start et lag på én, så resultatet for en posisjon er
 #, fuzzy
 msgid "In a free for all every player is a team of one, so there is no team to split by. A position's record is not controlled for how many players there were or who they were."
 msgstr "I alle mot alle er hver spiller et lag på én, så det finnes ikke noe lag å dele etter. Resultatet for en posisjon er ikke kontrollert for hvor mange spillere det var eller hvem de var."
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "In a hall or a doorway, where a building closes the way: {names}."
+msgstr "I en gang eller en døråpning, der en bygning stenger veien: {names}."
 
 #: src/hub/maps/pictureSweep.ts
 #, fuzzy
@@ -32899,6 +33243,12 @@ msgstr "invitert"
 #, fuzzy
 msgid "Invulnerable"
 msgstr "Usårbar"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "inward"
+msgstr "innover"
 
 #: src/multiplayer/admin/BansSection.tsx
 #: src/multiplayer/admin/ChannelsSection.tsx
@@ -34132,6 +34482,24 @@ msgctxt "what a room is for"
 msgid "Lab"
 msgstr "Laboratorium"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "lamp"
+msgstr "lampe"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "lamp mast"
+msgstr "lampemast"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Lamp post"
+msgstr "Lyktestolpe"
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Lanczos"
@@ -34195,6 +34563,12 @@ msgstr "Språkpakker lastet: {loadedList}"
 msgid "Lap ends"
 msgstr "Runden slutter"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "large"
+msgstr "stor"
+
 #: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
@@ -34205,6 +34579,18 @@ msgstr "Stor"
 #, fuzzy
 msgid "Large beam laser texturing"
 msgstr "Teksturering for stor strålelaser"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Large medallion"
+msgstr "Stor medaljong"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Large specimen tank"
+msgstr "Stor prøvetank"
 
 #: src/content/libraryMaps.ts
 #: src/content/pages/ReplaysPage.tsx
@@ -34487,6 +34873,12 @@ msgstr "Helning ved full kraft"
 msgid "Lean per shot"
 msgstr "Helning per skudd"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Leaning glass panel"
+msgstr "Skråstilt glasspanel"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Leans away from each shot, which no fixed pose can hold."
@@ -34693,6 +35085,12 @@ msgstr "Etterlater spor"
 
 #: src/lego/connectors.ts
 #, fuzzy
+msgid "left"
+msgstr "venstre"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
 msgid "left"
 msgstr "venstre"
 
@@ -35063,6 +35461,12 @@ msgstr "Løfter."
 #, fuzzy
 msgid "Lifts the fog over a zone for a team, for a set time or the rest of the mission."
 msgstr "Fjerner tåken over en sone for et lag, i en angitt tid eller resten av oppdraget."
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "light"
+msgstr "lys"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -35569,6 +35973,12 @@ msgstr "Låst. Vinn en erobring på nivå {top}."
 msgid "Locked. Win a conquest."
 msgstr "Låst. Vinn en erobring."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "locker"
+msgstr "skap"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
 msgid "Locks every loadout that holds it"
@@ -35701,6 +36111,12 @@ msgstr "Største lengde"
 #, fuzzy
 msgid "Longest time without a kill"
 msgstr "Lengste tid uten et drap"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Look"
+msgstr "Utseende"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/LookPicker.tsx
@@ -35943,6 +36359,12 @@ msgctxt "the ground"
 msgid "Lower"
 msgstr "Senk"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Lower decks"
+msgstr "Lavere dekk"
+
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -36017,6 +36439,12 @@ msgstr "Lua-enhetsskript"
 msgid "lualibs/cob_vars.lua was already there and has been left alone."
 msgstr "lualibs/cob_vars.lua fantes allerede og er latt være i fred."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "machine"
+msgstr "maskin"
+
 #: src/content/achievements.ts
 #, fuzzy
 msgid "Machine breaker"
@@ -36037,6 +36465,12 @@ msgstr "Laget med coilbox"
 #, fuzzy
 msgid "Made with coilbox {0}"
 msgstr "Laget med coilbox {0}"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Main engine"
+msgstr "Hovedmotor"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -37032,6 +37466,12 @@ msgstr "Median"
 msgid "median {median}"
 msgstr "median {median}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "medium"
+msgstr "middels"
+
 #: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
@@ -37204,6 +37644,12 @@ msgstr "Metallkostnad per skudd"
 msgid "Metal excess"
 msgstr "Metalloverskudd"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Metal feed trunk"
+msgstr "Matekanal for metall"
+
 #: src/content/pages/components/AdvantageChart.tsx
 #, fuzzy
 msgid "Metal income"
@@ -37274,6 +37720,17 @@ msgstr "Metall mottatt"
 msgid "Metal sent"
 msgstr "Metall sendt"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Metal spot"
+msgstr "Metallpunkt"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "metal spot {number}"
+msgstr "metallplass {number}"
+
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
 msgid "Metal spots"
@@ -37338,7 +37795,7 @@ msgstr "Milepæler"
 msgid "Military"
 msgstr "Militært"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Military base"
@@ -38530,6 +38987,11 @@ msgstr "Navnet består ikke bare av bokstaver, sifre og understreker"
 #, fuzzy
 msgid "Name of {guideLabel}"
 msgstr "Navn på {guideLabel}"
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "Name of {id}"
+msgstr "Navn på {id}"
 
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
@@ -39775,11 +40237,6 @@ msgstr "Ingen distribusjonsprofil lastet inn"
 #, fuzzy
 msgid "No domains are blocked."
 msgstr "Ingen domener er blokkert."
-
-#: src/scenario/validate.ts
-#, fuzzy
-msgid "no door called \"{inMap}\" on this map"
-msgstr "ingen dør med navnet «{inMap}» på dette kartet"
 
 #: src/downloads/pages/components/EngineInstaller.tsx
 #, fuzzy
@@ -41671,6 +42128,11 @@ msgstr "Ingen oppnådd ennå. {total} igjen."
 msgid "none found"
 msgstr "fant ingen"
 
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "None in use"
+msgstr "Ingen i bruk"
+
 #: src/play/pages/components/EngineOverrideField.tsx
 #, fuzzy
 msgid "none installed"
@@ -41792,12 +42254,24 @@ msgstr "Ingen."
 msgid "None. Channels you join are added here; add one to auto-join it on connect."
 msgstr "Ingen. Kanaler du blir med i, legges til her. Legg til en for å bli med automatisk ved tilkobling."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "normal"
+msgstr "normal"
+
 #: src/play/scenarioDifficulty.ts
 #: src/scenario/pages/components/DifficultyRangeFields.tsx
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #, fuzzy
 msgid "Normal"
 msgstr "Normal"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Normal"
+msgstr "Vanlig"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #, fuzzy
@@ -42079,6 +42553,7 @@ msgid "not known"
 msgstr "ukjent"
 
 #: src/account/pages/SettingsSection.tsx
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Not known yet"
 msgstr "Ikke kjent ennå"
@@ -42425,6 +42900,11 @@ msgstr "Ingenting valgt"
 #, fuzzy
 msgid "Nothing counted yet"
 msgstr "Ingenting talt ennå"
+
+#: src/scenario/pages/components/useMapKeyboard.ts
+#, fuzzy
+msgid "Nothing deleted."
+msgstr "Ingenting ble slettet."
 
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -43067,6 +43547,18 @@ msgstr "Mål"
 msgid "Objects"
 msgstr "Gjenstander"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Observatory dome"
+msgstr "Observasjonskuppel"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Octagon medallion"
+msgstr "Åttekantet medaljong"
+
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
 msgid "of {campaignsStarted} started"
@@ -43490,6 +43982,12 @@ msgstr "Én grå tekstur blandet over hele bakken. Motoren tegner den bare når 
 msgid "One height"
 msgstr "Én høyde"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "one light"
+msgstr "ett lys"
+
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
 #, fuzzy
 msgid "One line for a single payload, or several for a whole set of slots."
@@ -43731,6 +44229,12 @@ msgstr "Opal"
 msgid "Opcodes"
 msgstr "Opkoder"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "open"
+msgstr "åpen"
+
 #: src/content/pages/components/EngineRow.tsx
 #: src/content/pages/components/FolderRow.tsx
 #: src/deeplink/DeepLinkHandler.tsx
@@ -43745,6 +44249,7 @@ msgid "Open"
 msgstr "Åpne"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Open"
@@ -44080,6 +44585,11 @@ msgstr "Åpen plass"
 #, fuzzy
 msgid "Open source licences"
 msgstr "Lisenser for åpen kildekode"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Open space round the rooms"
+msgstr "Åpne tomrom rundt rommene"
 
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
@@ -44679,6 +45189,42 @@ msgstr "Ukjent utfall – reprisen kunne ikke leses."
 msgid "Outcome unknown — the winner couldn't be determined."
 msgstr "Ukjent utfall – vinneren kunne ikke fastslås."
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Outer armour"
+msgstr "Ytre pansring"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour"
+msgstr "Ytre pansring"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour corner"
+msgstr "Hjørne på ytre pansring"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour end at a deck"
+msgstr "Slutt på ytre pansring ved dekk"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour post"
+msgstr "Stolpe på ytre pansring"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Outer armour start at a deck"
+msgstr "Start på ytre pansring ved dekk"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -44707,6 +45253,12 @@ msgstr "utdatanavn"
 #, fuzzy
 msgid "Output name"
 msgstr "Utdatanavn"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "outward"
+msgstr "utover"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -45445,6 +45997,12 @@ msgstr "Per volum"
 msgid "Performance mode"
 msgstr "Ytelsesmodus"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Perimeter pylon"
+msgstr "Perimetermast"
+
 #. placeholder {0}: option.perk.label
 #: src/runlite/progress.ts
 #, fuzzy
@@ -45501,6 +46059,11 @@ msgstr "Velg en bygning og klikk på kartet. Klikk legger til i basen du har val
 #, fuzzy
 msgid "Pick a collection"
 msgstr "Velg en samling"
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Pick a door"
+msgstr "Velg en dør"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
 #, fuzzy
@@ -45839,6 +46402,18 @@ msgstr "Festet"
 msgid "Pinned to {pinned}"
 msgstr "Festet til {pinned}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "pipes"
+msgstr "rør"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Pipes beside a bridge"
+msgstr "Rør ved siden av bro"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Pitch speed"
@@ -45966,6 +46541,12 @@ msgstr "Plasserer den redigerte {unitLabel} når spillet starter, så det er ing
 msgid "Placing this copies it into the scenario, so what you share carries the layout rather than pointing at your library. It arrives with nothing a trigger can address and nothing queued."
 msgstr "Når du plasserer dette, kopieres det inn i scenarioet, så det du deler, har med seg oppsettet i stedet for å peke til biblioteket ditt. Det kommer uten noe en utløser kan henvende seg til og uten noe i kø."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "plain"
+msgstr "enkel"
+
 #: src/content/keyboardLayout.ts
 #: src/lego/environment.ts
 #, fuzzy
@@ -46008,6 +46589,12 @@ msgstr "Planter skogen…"
 #, fuzzy
 msgid "Plants"
 msgstr "Planter"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "plate"
+msgstr "plate"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -46541,6 +47128,18 @@ msgstr "Retter byggearmen mot det enheten bygger og holder den der til jobben st
 #, fuzzy
 msgid "Pond"
 msgstr "Dam"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "poor"
+msgstr "fattig"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Poor"
+msgstr "Fattig"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -47109,6 +47708,12 @@ msgstr "Prosjektilets gjennomsiktighet"
 msgid "Projectiles per shot"
 msgstr "Prosjektiler per skudd"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Projection table"
+msgstr "Projeksjonsbord"
+
 #: src/mapconv/index.ts
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
@@ -47552,6 +48157,12 @@ msgstr "Radius Z"
 msgid "Radius Z must be above 0."
 msgstr "Radius Z må være over 0."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "rail"
+msgstr "rekkverk"
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "Rainbow"
@@ -47801,6 +48412,12 @@ msgstr "Rate"
 #, fuzzy
 msgid "Rating"
 msgstr "Poengsum"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Raw metal"
+msgstr "Råmetall"
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -48750,6 +49367,12 @@ msgstr "rød kjempe"
 msgid "Red giant"
 msgstr "Rød kjempe"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "red light"
+msgstr "rødt lys"
+
 #: src/mapconv/worlds.ts
 #, fuzzy
 msgid "red planet"
@@ -49235,6 +49858,7 @@ msgid "Remove {dmPeer} from friends"
 msgstr "Fjern {dmPeer} fra venner"
 
 #: src/content/pages/components/UnitPicker.tsx
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Remove {id}"
 msgstr "Fjern {id}"
@@ -49567,6 +50191,11 @@ msgstr "fjernet av spillet"
 #, fuzzy
 msgid "Removed def tags in use"
 msgstr "Fjernede def-merker i bruk"
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Removed door \"{id}\"."
+msgstr "Fjernet døren «{id}»."
 
 #: src/content/compatReport.ts
 #, fuzzy
@@ -50137,7 +50766,7 @@ msgstr "Skannet på nytt. Scenariolisten er oppdatert."
 msgid "Rescanning…"
 msgstr "Skanner på nytt…"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Research outpost"
@@ -50703,11 +51332,29 @@ msgstr "Skriver om…"
 msgid "RGB colour, with the team-colour mask packed into its alpha. This is <0>{colourName}</0>, what the unit is painted with."
 msgstr "RGB-farge, med lagfargemasken pakket inn i alfakanalen. Dette er <0>{colourName}</0>, det enheten males med."
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "rib"
+msgstr "ribbe"
+
 #: src/mapconv/materialText.ts
 #, fuzzy
 msgctxt "ground texture"
 msgid "Ribbed metal"
 msgstr "Riflet metall"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "rich"
+msgstr "rik"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Rich"
+msgstr "Rik"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -50722,6 +51369,12 @@ msgstr "Fjellrygg"
 
 #: src/lego/connectors.ts
 #, fuzzy
+msgid "right"
+msgstr "høyre"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
 msgid "right"
 msgstr "høyre"
 
@@ -50747,6 +51400,12 @@ msgstr "Ring"
 msgctxt "alert a player"
 msgid "Ring"
 msgstr "Ring"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "ring of glass"
+msgstr "glassring"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
@@ -50882,6 +51541,36 @@ msgstr "rullehastighet per elmo per frame flyfart"
 msgid "Rolling resistance"
 msgstr "Rullemotstand"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof antenna"
+msgstr "Takantenne"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof duct"
+msgstr "Takkanal"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof fan"
+msgstr "Takvifte"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof hatch"
+msgstr "Takluke"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Roof pipes"
+msgstr "Takrør"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgctxt "a tool"
@@ -51014,6 +51703,18 @@ msgstr "Omtrent det samme som et virkningsområde på null, men uten bivirkninge
 msgctxt "shape of a brush"
 msgid "Round"
 msgstr "Rund"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Round medallion"
+msgstr "Rund medaljong"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Round pad"
+msgstr "Rund plate"
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #, fuzzy
@@ -52114,6 +52815,12 @@ msgstr "Speider"
 #, fuzzy
 msgid "Scouting"
 msgstr "Speiding"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "screen"
+msgstr "skjerm"
 
 #: src/content/pages/components/BrandingScreenshots.tsx
 #, fuzzy
@@ -53317,6 +54024,12 @@ msgstr "Servermelding"
 msgid "Server message from {serverName}"
 msgstr "Servermelding fra {serverName}"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Server rack"
+msgstr "Serverskap"
+
 #: src/multiplayer/battles/HostBattleForm.tsx
 #, fuzzy
 msgid "Server relay"
@@ -53469,6 +54182,12 @@ msgstr "Angi minste motorversjon…"
 #, fuzzy
 msgid "Set name"
 msgstr "Navn på sett"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Set piece"
+msgstr "Midtstykke"
 
 #: src/content/pages/components/EngineRow.tsx
 #, fuzzy
@@ -53834,6 +54553,12 @@ msgstr "Deler lag med {sharedName} – laginnstillingene kommer fra det første 
 #, fuzzy
 msgid "Sharing"
 msgstr "Deling"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Shell rack"
+msgstr "Granatstativ"
 
 #: src/workshop/weaponSlots.ts
 #, fuzzy
@@ -54585,7 +55310,14 @@ msgstr "Krymp med"
 msgid "Shrubs"
 msgstr "Busker"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "shut"
+msgstr "lukket"
+
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Shut"
@@ -54857,6 +55589,12 @@ msgstr "Å logge ut påvirker bare denne datamaskinen. Det fjerner ikke noe du a
 msgid "Signs in with your browser"
 msgstr "Logger inn med nettleseren"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "silo hatch"
+msgstr "siloluke"
+
 #: src/lego/pages/components/GameFitSection.tsx
 #, fuzzy
 msgid "Similar units use {suggestions}."
@@ -55111,6 +55849,48 @@ msgstr "Himmel og lys"
 msgid "Sky colour"
 msgstr "Himmelfarge"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "slanted"
+msgstr "skrå"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted deck edge"
+msgstr "Skrå dekkskant"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted hull side"
+msgstr "Skrå skrogside"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted outer armour"
+msgstr "Skrå ytre pansring"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "slanted to straight"
+msgstr "fra skrå til rett"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted wall bay"
+msgstr "Skrått veggfelt"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Slanted wall half bay"
+msgstr "Halvt skrått veggfelt"
+
 #: src/mapconv/worlds.ts
 #, fuzzy
 msgid "slate"
@@ -55242,6 +56022,12 @@ msgstr "Bremser en enhet mens den sklir."
 #, fuzzy
 msgid "SM3 map, not supported since Spring 95.0"
 msgstr "SM3-kart, ikke støttet siden Spring 95.0"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "small"
+msgstr "liten"
 
 #: src/conquest/unlocks.ts
 #: src/lego/generate.ts
@@ -55649,6 +56435,12 @@ msgstr "Sørvest"
 msgid "Space"
 msgstr "Mellomrom"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Space"
+msgstr "Verdensrommet"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Space separated category names this unit refuses to pursue."
@@ -55705,6 +56497,12 @@ msgstr "Taler"
 #, fuzzy
 msgid "Speaker of line {n}"
 msgstr "Taler i replikk {n}"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Specimen tanks"
+msgstr "Prøvetanker"
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/battleFilters.ts
@@ -56648,6 +57446,12 @@ msgstr "Starter, største gap"
 msgid "Startup splash"
 msgstr "Velkomstbilde ved oppstart"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Stasis cell"
+msgstr "Stasecelle"
+
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -57027,10 +57831,22 @@ msgstr "Feller inn understellet ved avgang og senker det ved landing, én gang h
 msgid "strafes past its target"
 msgstr "strafer forbi målet"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "straight"
+msgstr "rett"
+
 #: src/lego/drive.ts
 #, fuzzy
 msgid "Straight ahead"
 msgstr "Rett fram"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "straight to slanted"
+msgstr "fra rett til skrå"
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -57572,6 +58388,12 @@ msgstr "Stridsvogn"
 msgid "Tank speed"
 msgstr "Stridsvognfart"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "tanks"
+msgstr "tanker"
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Target server"
@@ -57668,6 +58490,16 @@ msgstr "Lag {team} er avskåret fra de andre startene for {named} og {more} til.
 #, fuzzy
 msgid "Team {team} is cut off from the other starts for {named}."
 msgstr "Lag {team} er avskåret fra de andre startene for {named}."
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "Team {team} starts in a room that large aircraft cannot leave. They need open doors of 192 or wider, and halls of that width."
+msgstr "Lag {team} starter i et rom som store luftfartøy ikke kan forlate. De trenger åpne dører på 192 eller mer og ganger med samme bredde."
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "Team {team} starts in a room that no aircraft can leave. No door on the way out is open."
+msgstr "Lag {team} starter i et rom som ingen luftfartøy kan forlate. Ingen dør på veien ut er åpen."
 
 #: src/mapconv/problems.ts
 #, fuzzy
@@ -58763,6 +59595,11 @@ msgstr "Distribusjonens eget utseende"
 #, fuzzy
 msgid "The document and the compiled mission move into {gameName}. Coilbox keeps no second copy, so the game is where this mission is edited from now on. Take it out again to bring it back."
 msgstr "Dokumentet og det kompilerte oppdraget flyttes inn i {gameName}. Coilbox beholder ingen ekstra kopi, så spillet er stedet dette oppdraget redigeres fra nå. Ta det ut igjen for å hente det tilbake."
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "The doors of this map could not be read."
+msgstr "Dørene på dette kartet kunne ikke leses."
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -60353,6 +61190,12 @@ msgstr ""
 msgid "The keys work while focus is in the map or the timeline."
 msgstr "Tastene virker mens fokus er i kartet eller tidslinjen."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "The land"
+msgstr "Landskapet"
+
 #: src/campaign/map/CampaignMapView.tsx
 #: src/runlite/RunMapView.tsx
 #, fuzzy
@@ -60670,6 +61513,11 @@ msgstr "Kartet har ikke to steder som er koblet sammen."
 #, fuzzy
 msgid "The map has no version."
 msgstr "Kartet har ingen versjon."
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "The map has rooms and no metal. Metal Factions leaves out its rules for the ground on a map without metal."
+msgstr "Kartet har rom og ikke noe metall. Metal Factions utelater reglene sine for bakken på et kart uten metall."
 
 #. placeholder {0}: units.width
 #. placeholder {1}: units.height
@@ -62791,6 +63639,11 @@ msgstr "Det mangler et spillnavn å laste ned."
 msgid "There is no map name to download."
 msgstr "Det mangler et kartnavn å laste ned."
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "There is no room for a cable between the spot and the wall behind it."
+msgstr "Det er ikke plass til en kabel mellom plassen og veggen bak."
+
 #: src/deeplink/build.ts
 #, fuzzy
 msgid "There is no URL to share."
@@ -63403,8 +64256,18 @@ msgstr "Denne dreier ikke. Alle enhetene i en gruppe vender mot sør."
 
 #: src/scenario/validate.ts
 #, fuzzy
+msgid "this door has no leaves on the map, so it does not move"
+msgstr "denne døren har ingen dørblader på kartet, så den beveger seg ikke"
+
+#: src/scenario/validate.ts
+#, fuzzy
 msgid "this door is broken on the map, so it does not move"
 msgstr "denne døren er ødelagt på kartet, så den beveger seg ikke"
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this door is not on the map"
+msgstr "denne døren finnes ikke på kartet"
 
 #: src/operations/pages/OperationsPage.tsx
 #, fuzzy
@@ -65088,6 +65951,12 @@ msgstr "Trusselnivå"
 msgid "Three enemy factions"
 msgstr "Tre fiendtlige fraksjoner"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "three lights"
+msgstr "tre lys"
+
 #: src/lego/buildPicture.ts
 #, fuzzy
 msgid "Three-quarter, left"
@@ -65368,6 +66237,11 @@ msgstr "Vis eller skjul sidepanelet"
 msgid "too big for any tweak slot"
 msgstr "for stor for alle justeringsplasser"
 
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "Too close to a wall or an edge: {names}. A spot needs {AROUND_SPOT} elmos of floor to each side."
+msgstr "For nær en vegg eller kant: {names}. En plass trenger {AROUND_SPOT} elmo gulv til hver side."
+
 #: src/content/pages/components/FilePreview.tsx
 #, fuzzy
 msgid "Too large to preview ({fileSize})."
@@ -65466,6 +66340,12 @@ msgstr "Visning ovenfra, uten perspektiv"
 #, fuzzy
 msgid "Topic text"
 msgstr "Emnetekst"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Toppled crates"
+msgstr "Veltede kasser"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -66031,6 +66911,11 @@ msgstr "svinghastighet per elmo per frame flyfart"
 msgid "Turn the next tile"
 msgstr "Drei neste flis"
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Turn the open side"
+msgstr "Snu den åpne siden"
+
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #, fuzzy
 msgid "Turn the selected patch"
@@ -66228,6 +67113,12 @@ msgstr "To fiendtlige fraksjoner"
 #, fuzzy
 msgid "Two legs"
 msgstr "To bein"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "two lights"
+msgstr "to lys"
 
 #: src/multiplayer/battles/zerokBattle.ts
 #, fuzzy
@@ -66929,6 +67820,11 @@ msgstr "Enheter kan krysse skyen på kartet, fordi ingen terrengtype stopper dem
 #, fuzzy
 msgid "Units can cross the map's lava, because no terrain type stops them."
 msgstr "Enheter kan krysse lavaen på kartet, fordi ingen terrengtype stopper dem."
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "Units cannot get to the open side of {names}."
+msgstr "Enheter kommer ikke til den åpne siden: {names}."
 
 #: src/content/metricLabels.ts
 #, fuzzy
@@ -67736,6 +68632,11 @@ msgstr "Bruk på alle plassene"
 msgid "Use Host on LAN to pick a name."
 msgstr "Bruk Vær vert på LAN for å velge et navn."
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "Use in the mission"
+msgstr "Bruk i oppdraget"
+
 #: src/challenge/SubstitutedMapNote.tsx
 #: src/deeplink/pages/ImportSection.tsx
 #, fuzzy
@@ -67814,6 +68715,11 @@ msgstr "Bruk midten av avgrensningsboksen"
 #, fuzzy
 msgid "Use the footprint as the volume"
 msgstr "Bruk fotavtrykket som volum"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Use the light of this style"
+msgstr "Bruk lyset til denne stilen"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #, fuzzy
@@ -68049,10 +68955,45 @@ msgstr "Vegetasjonskart"
 msgid "vehicle"
 msgstr "kjøretøy"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vehicle lift hatch"
+msgstr "Luke for kjøretøyheis"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "vent"
+msgstr "lufteventil"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vent"
+msgstr "Gasskilde"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "vent {number}"
+msgstr "gasskilde {number}"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vent clamp"
+msgstr "Klemme for gasskilde"
+
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
 msgid "Vent mark"
 msgstr "Kildemerke"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Vent stack"
+msgstr "Skorstein"
 
 #: src/account/pages/SettingsSection.tsx
 #: src/multiplayer/VerificationCodeDialog.tsx
@@ -68512,6 +69453,36 @@ msgctxt "shape of the ground"
 msgid "Wall"
 msgstr "Mur"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall bay"
+msgstr "Veggfelt"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall buttress"
+msgstr "Veggstøtte"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall corner"
+msgstr "Vegghjørne"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall corner post"
+msgstr "Hjørnestolpe for vegg"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wall half bay"
+msgstr "Halvt veggfelt"
+
 #: src/lego/roundShape.ts
 #, fuzzy
 msgid "Wall must be above 0 and below the radius."
@@ -68533,6 +69504,11 @@ msgstr "Med vegger"
 msgctxt "a tool"
 msgid "Walls"
 msgstr "Vegger"
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "Walls cut the map in two for aircraft. None can fly from team {team} to team {other}."
+msgstr "Vegger deler kartet i to for luftfartøy. Ingen kan fly fra lag {team} til lag {other}."
 
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
@@ -69576,6 +70552,11 @@ msgstr "Om trådmodell-animasjonen for bygging tegnes mens denne enheten bygges.
 msgid "Whether this row would record a rule that follows the game, or a fixed number, once follow game updates is ticked."
 msgstr "Om denne raden ville registrere en regel som følger spillet, eller et fast tall, når Følg spilloppdateringer er krysset av."
 
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Which door of the map {id} is"
+msgstr "Hvilken dør på kartet {id} er"
+
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/pages/components/ReplayEventLayers.tsx
 #, fuzzy
@@ -69831,6 +70812,12 @@ msgstr "Hvorfor {label} ikke kan skrives direkte"
 msgid "Why?"
 msgstr "Hvorfor?"
 
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "wide"
+msgstr "bred"
+
 #: src/blueprint/pages/components/BlueprintWidgetButton.tsx
 #: src/hub/api.ts
 #: src/widgets/pages/AddWidgetDrawer.tsx
@@ -69996,6 +70983,12 @@ msgstr "Vind"
 #, fuzzy
 msgid "Wind generation cap"
 msgstr "Grense for vindproduksjon"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "window"
+msgstr "vindu"
 
 #: src/content/replayTrack/fault.ts
 #, fuzzy
@@ -70349,6 +71342,12 @@ msgstr "Vrak {name}, {0}"
 #, fuzzy
 msgid "Wreck pose"
 msgstr "Vrakpositur"
+
+#: src/mapconv/indoorNames.ts
+#, fuzzy
+msgctxt "an indoor piece"
+msgid "Wrecked machine"
+msgstr "Ødelagt maskin"
 
 #: src/content/pages/components/ReplayBattles.tsx
 #, fuzzy

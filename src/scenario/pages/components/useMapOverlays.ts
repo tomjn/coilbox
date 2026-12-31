@@ -20,10 +20,13 @@ import { useMemo } from "react";
 import type { MapScene3D } from "@/lib/mapScene";
 import type { Placement } from "@/placement/placements";
 import type { Point, Scenario, ScenarioGroup, ScenarioZone } from "../../model";
+import { type NamedMapDoor, parseDoorKey } from "./doors";
+import type { DoorsLayer } from "./doorsLayer";
 import { type PathRef, parsePathKey, parsePathLineKey } from "./groups";
 import type { PathSource } from "./orderPaths";
 import type { PathsLayer } from "./pathsLayer";
 import { startMarkers } from "./startPositions";
+import { useScenarioDoors } from "./useScenarioDoors";
 import { useScenarioPaths } from "./useScenarioPaths";
 import { useScenarioStarts } from "./useScenarioStarts";
 import { useScenarioZones } from "./useScenarioZones";
@@ -42,6 +45,8 @@ export interface MapOverlaysDeps {
   paths: PathSource[];
   /** The map's own start positions, straight off the map through unitsync. */
   startPositions: Point[];
+  /** The doors of the map that a mission can use (issue #7510). */
+  doors: readonly NamedMapDoor[];
   /** The path a panel elsewhere is putting points into, so the map draws that
    *  one with knobs while it is being drawn (#847). */
   pickingPathId: string | undefined;
@@ -53,6 +58,8 @@ export interface MapOverlaysDeps {
 export interface MapOverlaysApi {
   pickedZone: ScenarioZone | null;
   zonesLayer: ZonesLayer | null;
+  pickedDoor: NamedMapDoor | null;
+  doorsLayer: DoorsLayer | null;
   pathRef: PathRef | null;
   pickedGroup: ScenarioGroup | null;
   selectedLine: string | null;
@@ -68,6 +75,7 @@ export function useMapOverlays({
   draftZones,
   paths,
   startPositions,
+  doors,
   pickingPathId,
   picked,
 }: MapOverlaysDeps): MapOverlaysApi {
@@ -127,9 +135,22 @@ export function useMapOverlays({
     pathRef ? selected : null,
   );
 
+  const doorId = selected ? parseDoorKey(selected) : null;
+  const pickedDoor = doors.find(({ id }) => id === doorId) ?? null;
+  const doorsLayer = useScenarioDoors(
+    handle,
+    doors,
+    scenario.doors,
+    map,
+    groundAt,
+    pickedDoor?.id ?? null,
+  );
+
   return {
     pickedZone,
     zonesLayer,
+    pickedDoor,
+    doorsLayer,
     pathRef,
     pickedGroup,
     selectedLine,

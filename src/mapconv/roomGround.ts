@@ -3,9 +3,9 @@
  * out, and what each floor is laid with. `room_ground.rs` draws it and puts it on the heightmap.
  */
 
-import type { MapPoint, Rooms } from "./mapDoc";
+import type { MapPoint, Rooms, SpotLook } from "./mapDoc";
 import { gridOf } from "./roomDraw";
-import { FLOOR, LAND, laidBy } from "./roomGrid";
+import { DROP, FLOOR, LAND, laidBy, type RoomGrid } from "./roomGrid";
 import { type RoomPieces, roomPieces } from "./roomPieces";
 import { type PlacedWalls, placedWalls } from "./roomWalls";
 
@@ -17,6 +17,11 @@ export const DARK = 1;
 /** The height of the bottom of a drop, in elmos. Where all ground of a map is higher, Rust takes
  *  the lowest of that. */
 export const DROP_BOTTOM = 20;
+
+/** A metal spot or a vent on a floor, as `Spot` in `room_ground.rs`. */
+export interface PlacedSpot extends MapPoint {
+  kind: SpotLook | "vent";
+}
 
 export interface PlacedRooms {
   /** The project's folder. */
@@ -32,11 +37,15 @@ export interface PlacedRooms {
   height: number;
   drop: number;
   style: RoomStyle;
+  /** What is under the drops. Rust does not read it yet. */
+  below: Below;
   /** Which plates the floors and the solid are made of. Absent for 0. */
   seed?: number;
   /** Ground that is as high as solid, each by its four corners in order. It holds up what fills
    *  a doorway beside its frame, and the leaf of a door that is shut. */
   raised: [number, number][][];
+  /** The metal spots and the vents on floors, which get hexagons and light round them. */
+  spots?: PlacedSpot[];
   /** For the gadgets that make a wall stop sight, shots and aircraft. */
   walls: PlacedWalls;
 }
@@ -50,6 +59,27 @@ export type RoomStyle = (typeof ROOM_STYLES)[number];
 /** The style of the rooms. One of a later version counts as the first. */
 export const styleOf = ({ style }: Pick<Rooms, "style">): RoomStyle =>
   ROOM_STYLES.find((one) => one === style) ?? ROOM_STYLES[0];
+
+/** What can be under the drops of a map: the stars, a deep haze, other decks far down in one, or
+ *  the author's own ground. */
+export const BELOWS = [...(["space", "haze", "decks", "land"] as const)];
+export type Below = (typeof BELOWS)[number];
+
+const BELOW_OF: Record<RoomStyle, Below> = {
+  ...{ military: "decks", flagship: "space", research: "haze", dim: "haze" },
+};
+
+/** What the author chose for under the drops. One of a later version counts as none. */
+export const chosenBelow = ({ below }: Pick<Rooms, "below">) =>
+  BELOWS.find((one) => one === below);
+
+/** What is under the drops, by the style where the author chose nothing. */
+export const belowOf = (rooms: Pick<Rooms, "below" | "style">): Below =>
+  chosenBelow(rooms) ?? BELOW_OF[styleOf(rooms)];
+
+/** Whether any of the map is a drop. */
+export const hasDrop = ({ state }: { state: RoomGrid["state"] | number[] }) =>
+  state.includes(DROP);
 
 interface Size {
   width: number;
@@ -91,8 +121,8 @@ export function placedRooms(
       one === FLOOR && dark[n] ? DARK : LIGHT,
     ),
     ...{ height: rooms.height, drop: DROP_BOTTOM, style: styleOf(rooms) },
+    below: belowOf(rooms),
     ...(rooms.seed !== undefined && { seed: seedOf(rooms.seed) }),
-    // No door moves in a game yet, so a shut one is as good as a wall (#7510).
     raised: pieces.raised.map(({ corners }) =>
       corners.map(({ x, z }: MapPoint): [number, number] => [x, z]),
     ),

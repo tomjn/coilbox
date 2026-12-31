@@ -163,6 +163,28 @@ A zone is a named area: a box with two corners or a circle with a centre and a r
 
 The **name** is what triggers refer to, so it is the only thing worth editing after you have drawn one. Membership is the engine's own spatial query, so a zone contains what everything else in the game would say it contains, including units nobody can see.
 
+### Doors
+
+A map with rooms made in coilbox can have doors, and a mission can open and shut them. On any other map, and on a map with no doors, the editor shows nothing about them.
+
+The map scene draws a bar across each door, in the colour of its state: green for open, orange for shut, light blue for a barrier and grey for broken. The thick bars are the doors your scenario uses. To use another one, do one of these:
+
+- Click its bar on the map, then press **Use in the mission**.
+- Open the **Doors** panel under the map and pick it in **Add a door**. The list says how wide each door is and where.
+
+A door goes by the name it has in the map project. One without a name is called Door and a number, such as Door 3. The numbers count all doors of the map from north to south, and from west to east in a row. The map scene shows the same names.
+
+For each door you use, set these on its bar on the map or in the **Doors** panel:
+
+- Its name in the scenario, which is what you pick in a trigger. Renaming a door renames it in every trigger. No two doors have the same name.
+- How it starts: open, shut or as a barrier. **As on the map** leaves it in the state the map project gave it. A broken door stays broken, and **Door open** always holds for it.
+
+Coilbox reads the doors again when you compile the map under the same name. A door that is still in the map project stays connected, also if it moved. If a door is gone, the list of problems says so, and **Test in game** does not start. In the **Doors** panel pick the door of the map it should be now, and your triggers stay as they are. Or remove it.
+
+A change of map does not remove the doors either, so they all become problems until you pick doors of the new map.
+
+A building in a doorway keeps that door from shutting, and one in a wall stands there all the same. The list of problems warns about both.
+
 ### The neutral team
 
 Tick **Neutral team** under the participants to add a team that owns placed units but plays no side. It is for things nobody should fight over until the mission says so, like a building the player has to capture. Pick its colour next to the tick box. The game draws it white otherwise.
@@ -324,7 +346,7 @@ Both work in a multiplayer mission and in a replay. With no team set, any player
 
 `gift_units` and `release_group` are separate on purpose. A mission that hands over a rescued convoy gifts it and releases it in the same trigger. One that lends an escort gifts it now and releases it when the loan ends, which one flag on the gift could not say. Releasing a group the mission still has orders for is the mission's own bug, and it is reported in the infolog rather than refused. A scenario using `release_group` needs mission runtime 3.
 
-`open_door`, `shut_door` and `door_open` work on a map that has rooms made in coilbox. The scenario lists the doors it uses, and may say how each one starts. The editor has no way to pick a door yet, so for now that list is written by hand in the scenario's `doors` field. A door needs 19 frames, about two thirds of a second, before units can pass, and `door_open` holds from then on. So send a group through from a second trigger that waits for `door_open`. A scenario that uses doors needs mission runtime 26.
+`open_door`, `shut_door` and `door_open` work on a map that has rooms made in coilbox. Add the doors to the scenario first, as [Doors](#doors) says. A door needs 19 frames, about two thirds of a second, before units can pass. The door of a cargo hall, which is 320 wide, is slower and needs 38. Either way `door_open` holds from then on. So send a group through from a second trigger that waits for `door_open`. A scenario that uses doors needs mission runtime 26.
 
 `camera_pan` and `map_marker` with no participant named reach everyone, which is what a single player scenario wants. Naming one is for a co-op or head-to-head mission, where yanking both players' cameras to one side's ambush shows the other player what is coming. A scenario that names one needs mission runtime 3.
 

@@ -35,7 +35,9 @@ const m = vi.hoisted(() => ({
   },
   marks: vi.fn(),
   compile: vi.fn(async (_args: unknown) => ({})),
-  wrote: vi.fn((_args: { features: { name: string }[] }) => {}),
+  wrote: vi.fn(
+    (_args: { features: { name: string; x: number; z: number }[] }) => {},
+  ),
   splats: vi.fn(async (_args: unknown) => ({ files: [] })),
   texture: (): Promise<{ width: number; height: number; thumb: string }> =>
     new Promise(() => {}),
@@ -69,7 +71,7 @@ vi.mock("../bindings", () => ({
   mcSuggestSources: async () => ({}),
   mcCancel: async () => {},
   mcCompile: (args: unknown) => m.compile(args),
-  mcWriteFeatures: async (args: { features: { name: string }[] }) => {
+  mcWriteFeatures: async (args: Parameters<typeof m.wrote>[0]) => {
     m.wrote(args);
     return { path: "/m/coilbox-features.txt" };
   },
@@ -188,6 +190,7 @@ const READY = {
 afterEach(() => {
   cleanup();
   m.compile.mockClear();
+  m.wrote.mockClear();
   m.splats.mockClear();
 });
 
@@ -276,6 +279,53 @@ describe("a project with rooms", () => {
     expect(names).toContain("fir");
     // Four corners, and five bays on each side.
     expect(names.filter((n) => n.startsWith("cbi_wall"))).toHaveLength(24);
+  });
+
+  it("puts pieces round the spots and vents in them, and tells the ground", async () => {
+    m.texture = async () => ({ width: 1024, height: 1024, thumb: "" });
+    const vent = { name: "GeoVent", rot: 0 };
+    open({
+      rooms: {
+        ...rooms,
+        shapes: [
+          {
+            ...rooms.shapes[0],
+            corners: corners.map(({ id, x, z }) => ({
+              ...{ id, x: x === 512 ? 896 : x, z },
+            })),
+          },
+        ],
+      },
+      metalSpots: [
+        { x: 320, z: 320, metal: 0.002 },
+        { x: 960, z: 960, metal: 0.002 },
+      ],
+      features: [
+        { ...vent, x: 704, z: 320 },
+        { ...vent, x: 64, z: 960 },
+      ],
+    });
+    await waitFor(() =>
+      expect(compile().getAttribute("aria-disabled")).toBeNull(),
+    );
+    fireEvent.click(compile());
+    await waitFor(() => expect(m.compile).toHaveBeenCalledTimes(1));
+    expect(m.compile.mock.calls[0][0]).toMatchObject({
+      rooms: {
+        spots: [
+          { x: 320, z: 320, kind: "normal" },
+          { x: 704, z: 320, kind: "vent" },
+        ],
+      },
+    });
+    const [{ features }] = m.wrote.mock.calls[0];
+    const at = (name: string) =>
+      features.filter((one) => one.name === name).map(({ x, z }) => [x, z]);
+    expect(at("cbi_metal_socket_normal")).toEqual([[320, 320]]);
+    expect(at("cbi_metal_socket_vent")).toEqual([[704, 320]]);
+    expect(at("cbi_metal_clamp_2")).toHaveLength(4);
+    // Only the vent outdoors is one of the engine's own.
+    expect(at("GeoVent")).toEqual([[64, 960]]);
   });
 
   it("writes their ground detail after each compile, though nobody asked", async () => {

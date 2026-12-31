@@ -9,6 +9,7 @@ import type { Rooms } from "../../mapDoc";
 import type { Bay } from "../../roomBayPick";
 import type { Lay } from "../../roomDraw";
 import type { DoorChange, ShapeChange } from "../../roomEdits";
+import type { RoomStyle } from "../../roomGround";
 import type { PieceModels } from "./roomPiecesLayer";
 
 export const ROOM_MODES = ["select", "room", "hall", "door", "walls"] as const;
@@ -48,6 +49,8 @@ export interface RoomToolState {
   /** Cut back every square corner of the selected shape, or the selected one alone. */
   cut: (length: number) => void;
   copy: () => void;
+  /** Puts props for its use in the selected room. Null where none fits or is missing. */
+  furnish: (() => void) | null;
   /** Change the selected door. */
   editDoor: (change: DoorChange) => void;
   /** Delete the selected door, corner or shape. */
@@ -64,8 +67,16 @@ export interface RoomToolState {
   pieceModels: PieceModels;
   /** How many pieces the rooms have. */
   pieceCount: number;
-  /** Changes the style of the rooms, or the bays that coilbox picks. */
-  setLook: (look: Partial<Pick<Rooms, "style" | "seed">>) => void;
+  /** Changes the bays that coilbox picks, or what is under the drops. */
+  setLook: (look: Partial<Pick<Rooms, "seed" | "below">>) => void;
+  /** Changes the style of the rooms. The map gets its light where it has none of its own. */
+  setStyle: (style: RoomStyle) => void;
+  /** Gives the map all of the light of its style. Null while it has that. */
+  takeStyleLight: (() => void) | null;
+  /** That cannot be done now. */
+  lightOff: boolean;
+  /** Puts a drop under all rooms, over the whole map. Null where the map has a drop. */
+  openSpace: (() => void) | null;
   /** A deck has too little under it for a drop that looks deep. */
   shallow: boolean;
   /** The symmetry of the map is one that rooms get no copies of. */
@@ -86,6 +97,7 @@ const NONE: RoomToolState = {
   edit: () => {},
   cut: () => {},
   copy: () => {},
+  furnish: null,
   editDoor: () => {},
   remove: () => {},
   canReorder: () => false,
@@ -97,6 +109,10 @@ const NONE: RoomToolState = {
   pieceModels: new Map(),
   pieceCount: 0,
   setLook: () => {},
+  setStyle: () => {},
+  takeStyleLight: null,
+  lightOff: false,
+  openSpace: null,
   shallow: false,
   noCopies: false,
 };
