@@ -440,6 +440,7 @@
       "tags": [],
       "forward": 8,
       "open": true,
+      "image": { "turn": 90 },
       "parts": [
         {
           "part": "wall-foot-in90-32",
@@ -492,6 +493,7 @@
       "tags": [],
       "forward": 8,
       "open": true,
+      "image": { "turn": 90 },
       "parts": [
         {
           "part": "wall-foot-in90-d32",
@@ -543,6 +545,7 @@
       "tags": [],
       "forward": 8,
       "open": true,
+      "image": { "piece": "wall-corner-in-do45", "turn": 45 },
       "parts": [
         {
           "part": "wall-foot-in45-32",
@@ -595,6 +598,7 @@
       "tags": [],
       "forward": 8,
       "open": true,
+      "image": { "piece": "wall-corner-in-od45", "turn": 45 },
       "parts": [
         {
           "part": "wall-foot-in45-d32",
@@ -646,6 +650,7 @@
       "along": -8,
       "tags": [],
       "forward": 8,
+      "image": { "turn": 270 },
       "parts": [
         {
           "part": "wall-foot-out90-32",
@@ -699,6 +704,7 @@
       "along": -11.3137,
       "tags": [],
       "forward": 8,
+      "image": { "turn": 270 },
       "parts": [
         {
           "part": "wall-foot-out90-d32",
@@ -751,6 +757,7 @@
       "category": "Wall",
       "tags": [],
       "forward": 8,
+      "image": { "piece": "wall-corner-out-do45", "turn": 315 },
       "parts": [
         {
           "part": "wall-foot-out45-32",
@@ -804,6 +811,7 @@
       "along": -11.3137,
       "tags": [],
       "forward": 8,
+      "image": { "piece": "wall-corner-out-od45", "turn": 315 },
       "parts": [
         {
           "part": "wall-foot-out45-d32",
@@ -858,6 +866,7 @@
       "tags": [],
       "forward": 4,
       "open": true,
+      "image": { "piece": "wall-corner-in-do135", "turn": 135 },
       "parts": [
         {
           "part": "wall-foot-in135-32",
@@ -910,6 +919,7 @@
       "tags": [],
       "forward": 4,
       "open": true,
+      "image": { "piece": "wall-corner-in-od135", "turn": 135 },
       "parts": [
         {
           "part": "wall-foot-in135-d32",
@@ -961,6 +971,7 @@
       "along": -8,
       "tags": [],
       "forward": 8,
+      "image": { "piece": "wall-corner-out-do135", "turn": 225 },
       "parts": [
         {
           "part": "wall-foot-out135-32",
@@ -1014,6 +1025,7 @@
       "along": -11.3137,
       "tags": [],
       "forward": 8,
+      "image": { "piece": "wall-corner-out-od135", "turn": 225 },
       "parts": [
         {
           "part": "wall-foot-out135-d32",
@@ -1067,6 +1079,7 @@
       "tags": [],
       "forward": 8,
       "open": true,
+      "image": { "turn": 90 },
       "parts": [
         {
           "part": "deck-kerb-in90-32",
@@ -1116,6 +1129,7 @@
       "tags": [],
       "forward": 8,
       "open": true,
+      "image": { "turn": 90 },
       "parts": [
         {
           "part": "deck-kerb-in90-d32",
@@ -1165,6 +1179,7 @@
       "tags": [],
       "forward": 8,
       "open": true,
+      "image": { "piece": "edge-corner-in-do45", "turn": 45 },
       "parts": [
         {
           "part": "deck-kerb-in45-32",
@@ -1210,6 +1225,7 @@
       "tags": [],
       "forward": 8,
       "open": true,
+      "image": { "piece": "edge-corner-in-od45", "turn": 45 },
       "parts": [
         {
           "part": "deck-kerb-in45-d32",
@@ -1254,6 +1270,7 @@
       "category": "Deck edge",
       "tags": [],
       "forward": 8,
+      "image": { "turn": 270 },
       "parts": [
         {
           "part": "deck-kerb-out90-32",
@@ -1309,6 +1326,7 @@
       "category": "Deck edge",
       "tags": [],
       "forward": 8,
+      "image": { "turn": 270 },
       "parts": [
         {
           "part": "deck-kerb-out90-d32",
@@ -1364,6 +1382,7 @@
       "category": "Deck edge",
       "tags": [],
       "forward": 8,
+      "image": { "piece": "edge-corner-out-do45", "turn": 315 },
       "parts": [
         {
           "part": "deck-kerb-out45-32",
@@ -1419,6 +1438,7 @@
       "category": "Deck edge",
       "tags": [],
       "forward": 8,
+      "image": { "piece": "edge-corner-out-od45", "turn": 315 },
       "parts": [
         {
           "part": "deck-kerb-out45-d32",
@@ -2038,6 +2058,7 @@
       "label": "Hull side corner, inward, 90",
       "category": "Hull",
       "tags": [],
+      "image": { "turn": 90 },
       "parts": [
         {
           "part": "hull-rim-in90-32",
@@ -2075,6 +2096,7 @@
       "label": "Hull side corner, inward, slanted, 90",
       "category": "Hull",
       "tags": [],
+      "image": { "turn": 90 },
       "parts": [
         {
           "part": "hull-rim-in90-d32",
@@ -2112,6 +2134,7 @@
       "label": "Hull side corner, inward, straight to slanted",
       "category": "Hull",
       "tags": [],
+      "image": { "piece": "hull-corner-in-do45", "turn": 45 },
       "parts": [
         {
           "part": "hull-rim-in45-32",
@@ -2149,6 +2172,7 @@
       "label": "Hull side corner, inward, slanted to straight",
       "category": "Hull",
       "tags": [],
+      "image": { "piece": "hull-corner-in-od45", "turn": 45 },
       "parts": [
         {
           "part": "hull-rim-in45-d32",
@@ -2188,6 +2212,7 @@
       "along": -8,
       "tags": [],
       "open": true,
+      "image": { "turn": 270 },
       "parts": [
         {
           "part": "hull-rim-out90-32",
@@ -2223,6 +2248,7 @@
       "along": -11.3137,
       "tags": [],
       "open": true,
+      "image": { "turn": 270 },
       "parts": [
         {
           "part": "hull-rim-out90-d32",
@@ -2257,6 +2283,7 @@
       "category": "Hull",
       "tags": [],
       "open": true,
+      "image": { "piece": "hull-corner-out-do45", "turn": 315 },
       "parts": [
         {
           "part": "hull-rim-out45-32",
@@ -2296,6 +2323,7 @@
       "along": -11.3137,
       "tags": [],
       "open": true,
+      "image": { "piece": "hull-corner-out-od45", "turn": 315 },
       "parts": [
         {
           "part": "hull-rim-out45-d32",
@@ -2342,6 +2370,7 @@
       "along": -16,
       "tags": ["end"],
       "open": true,
+      "image": { "piece": "hull-start-o" },
       "parts": [
         { "part": "hull-rim-out90-32", "at": [-8.5, 51.5, 2], "hide": ["-x"] },
         {
@@ -2358,6 +2387,7 @@
       "along": -22.6274,
       "tags": ["end"],
       "open": true,
+      "image": { "piece": "hull-start-d" },
       "parts": [
         {
           "part": "hull-rim-out90-d32",
@@ -2378,6 +2408,7 @@
       "along": 16,
       "tags": ["end"],
       "open": true,
+      "image": { "piece": "hull-end-o" },
       "parts": [
         {
           "part": "hull-rim-out90-32",
@@ -2400,6 +2431,7 @@
       "along": 22.6274,
       "tags": ["end"],
       "open": true,
+      "image": { "piece": "hull-end-d" },
       "parts": [
         {
           "part": "hull-rim-out90-d32",
@@ -2511,6 +2543,7 @@
       "label": "Outer armour corner, inward, 90",
       "category": "Hull",
       "tags": [],
+      "image": { "turn": 90 },
       "parts": [
         {
           "part": "hull-rim-in90-32",
@@ -2561,6 +2594,7 @@
       "label": "Outer armour corner, inward, slanted, 90",
       "category": "Hull",
       "tags": [],
+      "image": { "turn": 90 },
       "parts": [
         {
           "part": "hull-rim-in90-d32",
@@ -2611,6 +2645,7 @@
       "label": "Outer armour corner, inward, straight to slanted",
       "category": "Hull",
       "tags": [],
+      "image": { "piece": "rampart-corner-in-do45", "turn": 45 },
       "parts": [
         {
           "part": "hull-rim-in45-32",
@@ -2661,6 +2696,7 @@
       "label": "Outer armour corner, inward, slanted to straight",
       "category": "Hull",
       "tags": [],
+      "image": { "piece": "rampart-corner-in-od45", "turn": 45 },
       "parts": [
         {
           "part": "hull-rim-in45-d32",
@@ -2713,6 +2749,7 @@
       "along": -8,
       "tags": [],
       "open": true,
+      "image": { "turn": 270 },
       "parts": [
         {
           "part": "hull-rim-out90-32",
@@ -2760,6 +2797,7 @@
       "along": -11.3137,
       "tags": [],
       "open": true,
+      "image": { "turn": 270 },
       "parts": [
         {
           "part": "hull-rim-out90-d32",
@@ -2806,6 +2844,7 @@
       "category": "Hull",
       "tags": [],
       "open": true,
+      "image": { "piece": "rampart-corner-out-do45", "turn": 315 },
       "parts": [
         {
           "part": "hull-rim-out45-32",
@@ -2857,6 +2896,7 @@
       "along": -11.3137,
       "tags": [],
       "open": true,
+      "image": { "piece": "rampart-corner-out-od45", "turn": 315 },
       "parts": [
         {
           "part": "hull-rim-out45-d32",
@@ -2917,6 +2957,7 @@
       "along": -16,
       "tags": ["end"],
       "open": true,
+      "image": { "piece": "rampart-start-o" },
       "parts": [
         { "part": "hull-rim-out90-32", "at": [-8.5, 51.5, 2], "hide": ["-x"] },
         {
@@ -2938,6 +2979,7 @@
       "along": -22.6274,
       "tags": ["end"],
       "open": true,
+      "image": { "piece": "rampart-start-d" },
       "parts": [
         {
           "part": "hull-rim-out90-d32",
@@ -2963,6 +3005,7 @@
       "along": 16,
       "tags": ["end"],
       "open": true,
+      "image": { "piece": "rampart-end-o" },
       "parts": [
         {
           "part": "hull-rim-out90-32",
@@ -2991,6 +3034,7 @@
       "along": 22.6274,
       "tags": ["end"],
       "open": true,
+      "image": { "piece": "rampart-end-d" },
       "parts": [
         {
           "part": "hull-rim-out90-d32",
@@ -4353,6 +4397,7 @@
       "effects": [
         { "name": "beam", "at": [136, -150, 0], "size": [30, 300, 30] }
       ],
+      "image": { "turn": 180 },
       "parts": [
         { "part": "crystal-148", "at": [136, 4, 0] },
         { "part": "ring-100", "at": [136, 0, 0] },
@@ -6000,6 +6045,7 @@
       "effects": [
         { "name": "plume", "at": [428, -54, 0], "size": [300, 84, 84] }
       ],
+      "image": { "turn": 180 },
       "parts": [
         { "part": "engine-nozzle-256", "at": [152, -54, 0] },
         { "part": "engine-band-140", "at": [92, -54, 0] },
@@ -6034,6 +6080,7 @@
       "category": "Outside",
       "tags": ["flagship", "ship"],
       "open": true,
+      "image": { "piece": "fin-r", "turn": 180 },
       "parts": [
         { "part": "hull-fin-400", "at": [230, -37, -33.7559] },
         {
@@ -6050,6 +6097,7 @@
       "category": "Outside",
       "tags": ["flagship", "ship"],
       "open": true,
+      "image": { "piece": "fin", "turn": 180 },
       "parts": [
         {
           "part": "hull-fin-400",
@@ -6109,6 +6157,7 @@
       "category": "Outside",
       "tags": ["ship"],
       "open": true,
+      "image": { "turn": 180 },
       "parts": [
         { "part": "armour-beam-128", "at": [104, -9, 0], "hide": ["+x"] },
         { "part": "armour-beam-128", "at": [232, -9, 0], "hide": ["-x", "+x"] },

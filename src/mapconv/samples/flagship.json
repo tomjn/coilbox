@@ -199,7 +199,7 @@
         "name": "cbi_engine",
         "x": 600,
         "z": 2816,
-        "rot": 0
+        "rot": 180
       },
       {
         "name": "cbi_engine",
@@ -229,7 +229,7 @@
         "name": "cbi_dock_arm",
         "x": 4640,
         "z": 4600,
-        "rot": 90
+        "rot": 270
       },
       {
         "name": "cbi_fin",

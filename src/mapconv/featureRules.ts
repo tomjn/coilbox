@@ -8,6 +8,7 @@
  */
 
 import { hashString } from "@/conquest/rng";
+import { pieceOfFeature } from "@/lego/indoorPieces";
 import {
   cellHash,
   DRAWS,
@@ -367,16 +368,18 @@ function madeBy(
         need /= share;
       }
       const rot = Math.floor(pattern.draw(column, row, DRAWS.angle) * 360);
-      const places = [
+      const placesOf = (name?: string) => [
         ...(isOn(at) ? [{ ...at, rot }] : []),
-        ...mirroredFeature({ ...at, rot }, symmetry, width, height)
+        ...mirroredFeature({ name, ...at, rot }, symmetry, width, height)
           .filter(isOn)
           .map((copy) => ({
+            ...copy,
             x: Math.round(copy.x),
             z: Math.round(copy.z),
             rot: Math.round(copy.rot * 1000) / 1000,
           })),
       ];
+      const places = placesOf();
       if (
         places.length === 0 ||
         !places.every((place) => need < landAt(place)) ||
@@ -385,7 +388,9 @@ function madeBy(
       )
         continue;
       const name = typeFor(rule, hashes, column, row);
-      for (const place of places) made.push({ name, ...place });
+      // Few types have an image, and their places only matter once one stands there.
+      const own = pieceOfFeature(name)?.image ? placesOf(name) : places;
+      for (const place of own) made.push({ name, ...place });
       // Counting the rest of what cannot be used would take seconds.
       if (made.length > most) return null;
     }

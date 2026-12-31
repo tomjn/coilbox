@@ -47,6 +47,15 @@ export interface IndoorEffect {
   size: Vec3;
 }
 
+/** How the mirror image of a piece is made, because a feature on a map can be turned and not
+ *  mirrored. */
+export interface IndoorImage {
+  /** The piece that is its image. Itself if left out. */
+  piece?: string;
+  /** Degrees more than a piece is turned whose left half is like its right half. */
+  turn?: number;
+}
+
 export interface IndoorPiece {
   /** Maps hold it, so it never changes after a release. */
   name: string;
@@ -67,6 +76,10 @@ export interface IndoorPiece {
   open?: true;
   /** A geothermal building can stand on it. */
   vent?: true;
+  /** Its mirror image, left to right about its own origin. Left out where it is the piece itself,
+   *  or where no piece is much like it. `scripts/indoor-library/images.test.ts` compares this with
+   *  the models. */
+  image?: IndoorImage;
   blocks?: IndoorBlock[];
   /** How much of the floor it covers, across and deep in elmos, where `blocks` do not say. */
   covers?: [number, number];

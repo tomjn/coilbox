@@ -17,6 +17,7 @@ import {
 import { findProblems, type ProblemInputs } from "../problems";
 import { piecesOf, placedRooms } from "../roomGround";
 import { START_HIGH } from "../startHeights";
+import { mirroredFeature, near } from "../symmetry";
 import { roomHeightsRequest } from "../useRoomHeights";
 import {
   loadSample,
@@ -177,4 +178,23 @@ describe.each(SAMPLE_IDS)("the sample %s", (id) => {
     expect(doors.length).toBeGreaterThan(0);
     expect(missing).toEqual([]);
   });
+});
+
+it.each(SAMPLE_IDS)("has a right copy of each feature of %s", async (id) => {
+  const map = await loadSample(id);
+  const { width, height } = sizeOf(map);
+  const { features, symmetry } = map.doc;
+  const wrong = features.flatMap((own) =>
+    mirroredFeature(own, symmetry, width, height).flatMap((copy) => {
+      const wanted = { name: own.name, ...copy };
+      const isThere = features.some(
+        (one) =>
+          one.name === wanted.name &&
+          near(one, wanted) &&
+          Math.round(one.rot - wanted.rot) % 360 === 0,
+      );
+      return isThere ? [] : [{ own, wanted }];
+    }),
+  );
+  expect(wrong).toEqual([]);
 });
