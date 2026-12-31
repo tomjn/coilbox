@@ -11,6 +11,7 @@ import {
   type RoomShape,
 } from "./mapDoc";
 import type { Problem, ProblemPlace } from "./problems";
+import { airWays } from "./roomAir";
 import { gridOf, layOf, shapeNames } from "./roomDraw";
 import { middleOfShape } from "./roomEdits";
 import {
@@ -154,12 +155,15 @@ export function roomProblems({
   texture,
   groundAt,
   startUnit,
+  starts = [],
 }: {
   doc: MapDoc;
   texture: { width: number; height: number } | null;
   /** The height of the author's ground, or null while it is not known. */
   groundAt: ((at: MapPoint) => number) | null;
   startUnit?: StartUnit | null;
+  /** Where the teams start, each with its number. */
+  starts?: readonly (MapPoint & { team: number })[];
 }): Problem[] {
   const { rooms } = doc;
   if (!rooms || !texture) return [];
@@ -263,6 +267,26 @@ export function roomProblems({
       }),
       { at: high[0] },
     );
+
+  // Aircraft.
+  const { shutIn, largeShutIn, apart } = airWays(grid, starts);
+  for (const { team, x, z } of shutIn)
+    warn(
+      t`Team ${team} starts in a room that no aircraft can leave. No door on the way out is open.`,
+      { at: { x, z } },
+    );
+  for (const { team, x, z } of largeShutIn)
+    warn(
+      t`Team ${team} starts in a room that large aircraft cannot leave. They need open doors of 192 or wider, and halls of that width.`,
+      { at: { x, z } },
+    );
+  if (apart) {
+    const [{ team }, { team: other, x, z }] = apart;
+    warn(
+      t`Walls cut the map in two for aircraft. None can fly from team ${team} to team ${other}.`,
+      { at: { x, z } },
+    );
+  }
 
   // Doors.
   const inTrouble = (trouble: DoorPlace["trouble"]) =>

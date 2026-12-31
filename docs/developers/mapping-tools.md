@@ -544,6 +544,9 @@ The list of problems warns about these, and stops nothing:
 - Floors lower than 56 elmos above the water beside a drop. The bottom of the drop would be in the water.
 - A deck edge where the ground is higher than the floor, so that nothing drops there.
 - A room that is partly outside the map.
+- A start position in a room that no aircraft can leave, because no door on the way out is open. A shut door and a barrier count as walls, although a mission can open them.
+- A start position in a room that large aircraft cannot leave. In Splinter Faction those are the three with wings of more than 88 elmos. They need open doors of 192 and halls of at least that width.
+- Two start positions that no aircraft can fly between, because walls or solid ground go across the whole map.
 - A door that has no frame, because its width is none of the three. It is an open way.
 
 The engine has room for 32,000 features on a map, and every piece counts. If the rooms and the other features come to more, Compile stops until you make some rooms smaller or take features away. The rules of [Automatic features](#automatic-features) stay 48 elmos away from rooms.

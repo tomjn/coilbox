@@ -58323,6 +58323,16 @@ msgstr "Team {team} is afgesneden van de andere starts voor {named} en nog {more
 msgid "Team {team} is cut off from the other starts for {named}."
 msgstr "Team {team} is afgesneden van de andere starts voor {named}."
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "Team {team} starts in a room that large aircraft cannot leave. They need open doors of 192 or wider, and halls of that width."
+msgstr "Team {team} begint in een kamer die grote vliegtuigen niet kunnen verlaten. Ze hebben open deuren van 192 of breder nodig, en gangen van die breedte."
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "Team {team} starts in a room that no aircraft can leave. No door on the way out is open."
+msgstr "Team {team} begint in een kamer die geen enkel vliegtuig kan verlaten. Er staat geen deur open op de weg naar buiten."
+
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "Team {team} starts outside the map."
@@ -69265,6 +69275,11 @@ msgstr "Met muren"
 msgctxt "a tool"
 msgid "Walls"
 msgstr "Muren"
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "Walls cut the map in two for aircraft. None can fly from team {team} to team {other}."
+msgstr "Muren delen de kaart voor vliegtuigen in tweeën. Geen enkel kan van team {team} naar team {other} vliegen."
 
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx

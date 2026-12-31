@@ -223,3 +223,27 @@ it("warns of a door that no piece is as wide as", () => {
   });
   expect(wide(192)).toEqual([]);
 });
+
+it("says what aircraft cannot do from a start position", () => {
+  const start = { team: 2, x: 5 * SQUARE, z: 5 * SQUARE };
+  const land = { team: 3, x: 20 * SQUARE, z: 12 * SQUARE };
+  const ofDoor = (over: Partial<RoomDoor>) =>
+    problemsOf([box("a", [2, 2, 8, 8], { doors: [door(over)] })], {
+      starts: [start, land],
+    });
+  expect(ofDoor({ width: 96, state: "shut" })).toEqual([
+    {
+      level: "warning",
+      text: "Team 2 starts in a room that no aircraft can leave. No door on the way out is open.",
+      where: { tool: "rooms", at: { x: start.x, z: start.z } },
+    },
+  ]);
+  expect(ofDoor({ width: 96 }).map(({ text }) => text)).toEqual([
+    "Team 2 starts in a room that large aircraft cannot leave. They need open doors of 192 or wider, and halls of that width.",
+  ]);
+  expect(ofDoor({ at: 6, width: 192 })).toEqual([]);
+  const wall = box("w", [10, 0, 12, 16], { is: "solid", border: undefined });
+  expect(textsOf([wall], { starts: [{ ...start, team: 1 }, land] })).toEqual([
+    "Walls cut the map in two for aircraft. None can fly from team 1 to team 3.",
+  ]);
+});

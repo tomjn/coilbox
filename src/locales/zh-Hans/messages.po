@@ -58323,6 +58323,16 @@ msgstr "对于 {named} 和另外 {more} 种单位，队伍 {team} 与其他出�
 msgid "Team {team} is cut off from the other starts for {named}."
 msgstr "对于 {named}，队伍 {team} 与其他出生点之间没有通路。"
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "Team {team} starts in a room that large aircraft cannot leave. They need open doors of 192 or wider, and halls of that width."
+msgstr "队伍 {team} 的起始房间大型飞行器无法离开。它们需要宽度至少为 192 的打开的门，以及同样宽的走廊。"
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "Team {team} starts in a room that no aircraft can leave. No door on the way out is open."
+msgstr "队伍 {team} 的起始房间没有任何飞行器能够离开。通往外面的路上没有打开的门。"
+
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "Team {team} starts outside the map."
@@ -69265,6 +69275,11 @@ msgstr "有墙"
 msgctxt "a tool"
 msgid "Walls"
 msgstr "墙"
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "Walls cut the map in two for aircraft. None can fly from team {team} to team {other}."
+msgstr "墙壁将地图对飞行器分成两半。没有飞行器能从队伍 {team} 飞到队伍 {other}。"
 
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
