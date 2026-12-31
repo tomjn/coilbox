@@ -796,6 +796,12 @@ msgstr "{0, plural, one {# def με αυτό το σχήμα} other {# defs με
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr "{0, plural, one {# μονάδα που καταστράφηκε δεν έχει κόστος μετάλλου σε αυτή τη λίστα μονάδων και δεν μετρά.} other {# μονάδες που καταστράφηκαν δεν έχουν κόστος μετάλλου σε αυτή τη λίστα μονάδων και δεν μετρούν.}}"
 
+#. placeholder {0}: missing.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door has no frame, because there is none of its width yet. It is an open way.} other {# doors have no frame, because there is none of their width yet. They are open ways.}}"
+msgstr "{0, plural, one {# πόρτα δεν έχει πλαίσιο, επειδή δεν υπάρχει ακόμη στο πλάτος της. Είναι ανοιχτό πέρασμα.} other {# πόρτες δεν έχουν πλαίσιο, επειδή δεν υπάρχει ακόμη στο πλάτος τους. Είναι ανοιχτά περάσματα.}}"
+
 #. placeholder {0}: grid.lostDoors.length
 #: src/mapconv/roomProblems.ts
 #, fuzzy
@@ -3618,6 +3624,11 @@ msgstr "{failureCount, plural, one {# ενσωματωμένο skin δεν πε�
 #, fuzzy
 msgid "{failureCount, plural, one {# language pack was not used} other {# language packs were not used}}"
 msgstr "{failureCount, plural, one {# πακέτο γλώσσας δεν χρησιμοποιήθηκε} other {# πακέτα γλώσσας δεν χρησιμοποιήθηκαν}}"
+
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgid "{family}: {now}"
+msgstr "{family}: {now}"
 
 #: src/placement/preview.ts
 #, fuzzy
@@ -7069,6 +7080,7 @@ msgstr "{pieceCount, plural, one {# τμήμα.} other {# τμήματα.}}"
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/BuilderPage.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "{pieceCount, plural, one {# piece} other {# pieces}}"
 msgstr "{pieceCount, plural, one {# τμήμα} other {# τμήματα}}"
@@ -15227,6 +15239,12 @@ msgstr "Ψηφοφορία autohost"
 msgid "Automatic"
 msgstr "Αυτόματο"
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a piece that coilbox picks"
+msgid "Automatic"
+msgstr "Αυτόματα"
+
 #: src/mapconv/pages/components/PointFields.tsx
 msgid "Automatic ({picked})"
 msgstr ""
@@ -19181,6 +19199,7 @@ msgstr "Καθαρισμός διαμόρφωσης"
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomBayPart.tsx
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
@@ -20737,6 +20756,12 @@ msgstr "Διοίκηση"
 msgctxt "sent to a server"
 msgid "Command"
 msgstr "Εντολή"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "Command"
+msgstr "Διοίκηση"
 
 #: src/multiplayer/store.tsx
 #, fuzzy
@@ -23279,6 +23304,12 @@ msgctxt "a floor"
 msgid "Deck {number}"
 msgstr "Εξέδρα {number}"
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Deck edge"
+msgstr "Άκρη εξέδρας"
+
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
 msgid "Deck height"
@@ -24352,6 +24383,12 @@ msgstr "Δυσκολία {filled} από {scale}"
 #, fuzzy
 msgid "Difficulty {value} of 5"
 msgstr "Δυσκολία {value} από 5"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a style of rooms"
+msgid "Dim base"
+msgstr "Σκοτεινή βάση"
 
 #: src/content/pages/components/GameSourcesTab.tsx
 #: src/direct/hostingRoute.ts
@@ -28156,6 +28193,12 @@ msgstr "Σταθερές θέσεις εκκίνησης: η ομάδα N εμφ
 msgid "Flags"
 msgstr "Σημαίες"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a style of rooms"
+msgid "Flagship"
+msgstr "Ναυαρχίδα"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Flame growth rate"
@@ -30281,6 +30324,12 @@ msgctxt "a tool"
 msgid "Hall"
 msgstr "Διάδρομος"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "Hall"
+msgstr "Διάδρομος"
+
 #: src/mapconv/roomDraw.ts
 #, fuzzy
 msgid "Hall {number}"
@@ -30303,6 +30352,12 @@ msgstr "Χειροποίητος χάρτης"
 #, fuzzy
 msgid "Hands a group's units to another team, though the mission keeps ordering them."
 msgstr "Παραδίδει τις μονάδες μιας ομάδας μονάδων σε άλλη ομάδα, αν και η αποστολή συνεχίζει να τους δίνει εντολές."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "Hangar"
+msgstr "Υπόστεγο"
 
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
@@ -31696,6 +31751,12 @@ msgstr "Ιστότοπος hub"
 #, fuzzy
 msgid "Hull"
 msgstr "Σκάφος"
+
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Hull"
+msgstr "Εξωτερικός τοίχος"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -34048,6 +34109,12 @@ msgstr "Είδη μονάδων"
 #, fuzzy
 msgid "Knee bend"
 msgstr "Κάμψη γονάτου"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "Lab"
+msgstr "Εργαστήριο"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -37249,6 +37316,12 @@ msgstr "Ορόσημα"
 #, fuzzy
 msgid "Military"
 msgstr "Στρατιωτικά"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a style of rooms"
+msgid "Military base"
+msgstr "Στρατιωτική βάση"
 
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "Millimetres"
@@ -41540,6 +41613,18 @@ msgstr "κανένα"
 msgid "None"
 msgstr "Κανένα"
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "no wall"
+msgid "None"
+msgstr "Κανένας"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "None"
+msgstr "Καμία"
+
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "none across"
@@ -44468,6 +44553,11 @@ msgstr "Άλλα πεδία μηχανής"
 msgid "Other ground at each side"
 msgstr "Διαφορετικό έδαφος σε κάθε πλευρά"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Other pieces"
+msgstr "Άλλα κομμάτια"
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Other pieces stay where they are."
@@ -45622,6 +45712,12 @@ msgstr "Εικόνες, μοντέλα, ήχοι και δεδομένα"
 #, fuzzy
 msgid "Piece"
 msgstr "Τμήμα"
+
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "of a wall"
+msgid "Piece"
+msgstr "Κομμάτι"
 
 #: src/lego/moduleFile.ts
 #, fuzzy
@@ -50004,6 +50100,12 @@ msgstr "Η νέα σάρωση ολοκληρώθηκε. Η λίστα σενα�
 #, fuzzy
 msgid "Rescanning…"
 msgstr "Νέα σάρωση…"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a style of rooms"
+msgid "Research outpost"
+msgstr "Ερευνητικός σταθμός"
 
 #: src/account/pages/SettingsSection.tsx
 #, fuzzy
@@ -56848,6 +56950,12 @@ msgstr "Σταματά για να βάλλει"
 msgid "Storage"
 msgstr "Αποθηκευτικός χώρος"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "Storage"
+msgstr "Αποθήκη"
+
 #: src/multiplayer/admin/ServerAdminHelp.tsx
 #, fuzzy
 msgid "Stored channel history older than 14 days is deleted."
@@ -56933,6 +57041,12 @@ msgstr "Ακινητοποιεί αντί να προκαλεί ζημιά"
 
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #, fuzzy
+msgid "Style"
+msgstr "Στιλ"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "of rooms"
 msgid "Style"
 msgstr "Στιλ"
 
@@ -60422,6 +60536,14 @@ msgid "The map for this warpath could not be generated."
 msgstr "Δεν ήταν δυνατή η δημιουργία του χάρτη για αυτό το Μονοπάτι Μάχης."
 
 #. placeholder {0}: formatNumber(featureCount)
+#. placeholder {1}: formatNumber(MOST_FEATURES)
+#. placeholder {2}: formatNumber(pieceFeatures.length)
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The map has {0} features, and the engine has room for {1}. The rooms have {2} of them. Make some rooms smaller, or take away features that you placed."
+msgstr "Ο χάρτης έχει {0} αντικείμενα και η μηχανή έχει χώρο για {1}. Τα {2} από αυτά ανήκουν στα δωμάτια. Μικρύνετε μερικά δωμάτια ή αφαιρέστε αντικείμενα που τοποθετήσατε."
+
+#. placeholder {0}: formatNumber(featureCount)
 #. placeholder {1}: formatNumber(MANY_FEATURES)
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -61524,6 +61646,11 @@ msgstr "Η ψηφοφορία της αίθουσας για αυτό δεν π�
 #, fuzzy
 msgid "The room's vote on it was still open after {seconds}s."
 msgstr "Η ψηφοφορία της αίθουσας για αυτό ήταν ακόμη ανοιχτή μετά από {seconds} δ."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The rooms get no walls and doors, because the project does not write its features."
+msgstr "Τα δωμάτια δεν αποκτούν τοίχους και πόρτες, επειδή το έργο δεν γράφει τα αντικείμενά του."
 
 #: src/lego/model.ts
 #, fuzzy
@@ -67467,6 +67594,12 @@ msgstr "Αναφορά χρήσης"
 msgid "Use"
 msgstr "Χρήση"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "of a room"
+msgid "Use"
+msgstr "Χρήση"
+
 #: src/scenario/pages/components/SetupPanel.tsx
 #, fuzzy
 msgid "Use \"{presetName}\""
@@ -68296,6 +68429,12 @@ msgstr "βαδιστικό"
 msgid "Wall"
 msgstr "Τοίχωμα"
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Wall"
+msgstr "Τοίχος"
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgctxt "shape of the ground"
@@ -68317,6 +68456,12 @@ msgstr "Πάχος τοίχου"
 msgctxt "a floor"
 msgid "Walled"
 msgstr "Με τοίχους"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Walls"
+msgstr "Τοίχοι"
 
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx

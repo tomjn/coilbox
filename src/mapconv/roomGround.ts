@@ -3,8 +3,10 @@
  * out, and what each floor is laid with. `room_ground.rs` draws it and puts it on the heightmap.
  */
 
-import type { Rooms } from "./mapDoc";
-import { FLOOR, LAND, laidBy, roomGrid } from "./roomGrid";
+import type { MapPoint, Rooms } from "./mapDoc";
+import { gridOf } from "./roomDraw";
+import { FLOOR, LAND, laidBy } from "./roomGrid";
+import { type RoomPieces, roomPieces } from "./roomPieces";
 import { isHall } from "./roomShapes";
 
 /** What a floor is laid with, as `room_ground.rs` has it. That also has a second metal, 2, and
@@ -29,9 +31,42 @@ export interface PlacedRooms {
   /** How high the floors are, in elmos above the water. */
   height: number;
   drop: number;
-  /** One of the styles in `scripts/indoor-kit/styles.mjs`. */
-  style: string;
+  style: RoomStyle;
+  /** Which plates the floors and the solid are made of. Absent for 0. */
+  seed?: number;
+  /** Ground that is as high as solid, each by its four corners in order. It holds up what fills
+   *  a doorway beside its frame, and the leaf of a door that is shut. */
+  raised: [number, number][][];
 }
+
+/** The styles, as `scripts/indoor-kit/styles.mjs` and `styles.rs` have them. */
+export const ROOM_STYLES = [
+  ...(["military", "flagship", "research", "dim"] as const),
+];
+export type RoomStyle = (typeof ROOM_STYLES)[number];
+
+/** The style of the rooms. One of a later version counts as the first. */
+export const styleOf = ({ style }: Pick<Rooms, "style">): RoomStyle =>
+  ROOM_STYLES.find((one) => one === style) ?? ROOM_STYLES[0];
+
+interface Size {
+  width: number;
+  height: number;
+}
+
+const known = new WeakMap<Rooms, Size & { made: RoomPieces }>();
+
+/** The pieces of the rooms on a map of a size in elmos, kept for as long as the rooms are there. */
+export function piecesOf(rooms: Rooms, { width, height }: Size): RoomPieces {
+  const before = known.get(rooms);
+  if (before?.width === width && before.height === height) return before.made;
+  const made = roomPieces(gridOf(rooms, { width, height }), rooms);
+  known.set(rooms, { width, height, made });
+  return made;
+}
+
+/** A seed as Rust takes it: a whole number from 0 on, of 32 bits. */
+const seedOf = (seed: number) => Math.trunc(seed) >>> 0;
 
 /** Whether any shape lays more than land. One of a kind that is not known yet lays nothing. */
 export const hasLaidRooms = (rooms: Rooms | undefined) =>
@@ -41,10 +76,10 @@ export const hasLaidRooms = (rooms: Rooms | undefined) =>
 export function placedRooms(
   rooms: Rooms | undefined,
   folder: string,
-  size: { width: number; height: number },
+  size: Size,
 ): PlacedRooms | undefined {
   if (!rooms || !hasLaidRooms(rooms)) return undefined;
-  const { across, down, state, shape } = roomGrid(rooms, size);
+  const { across, down, state, shape } = gridOf(rooms, size);
   if (state.every((one) => one === LAND)) return undefined;
   const isDark = rooms.shapes.map(isHall);
   return {
@@ -52,6 +87,11 @@ export function placedRooms(
     floors: Array.from(state, (one, n) =>
       one === FLOOR && isDark[shape[n]] ? DARK : LIGHT,
     ),
-    ...{ height: rooms.height, drop: DROP_BOTTOM, style: "military" },
+    ...{ height: rooms.height, drop: DROP_BOTTOM, style: styleOf(rooms) },
+    ...(rooms.seed !== undefined && { seed: seedOf(rooms.seed) }),
+    // No door moves in a game yet, so a shut one is as good as a wall (#7510).
+    raised: piecesOf(rooms, size).raised.map(({ corners }) =>
+      corners.map(({ x, z }: MapPoint): [number, number] => [x, z]),
+    ),
   };
 }

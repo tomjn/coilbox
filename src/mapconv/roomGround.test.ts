@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { RoomShape } from "./mapDoc";
 import { FLOOR, quarterAt, SOLID } from "./roomGrid";
-import { DARK, hasLaidRooms, LIGHT, placedRooms } from "./roomGround";
+import { DARK, hasLaidRooms, LIGHT, piecesOf, placedRooms } from "./roomGround";
 
 const size = { width: 1024, height: 1024 };
 
@@ -44,6 +44,52 @@ describe("placedRooms", () => {
 
   it("goes on with the floor through a door", () => {
     expect(at(320, 520)).toEqual({ state: FLOOR, laid: LIGHT });
+  });
+
+  it("raises what fills a doorway, and the leaf of a door that is shut", () => {
+    const across = (state: string) => {
+      const doors = [{ id: "n", from: "a", at: 6, width: 96, state }];
+      const wide = { ...shapes[1], width: 256, doors };
+      return placedRooms({ height: 80, shapes: [wide] }, "/map", size)?.raised;
+    };
+    /** From where to where each goes across the hall, in elmos. */
+    const spans = (state: string) =>
+      across(state)
+        ?.map((corners) => {
+          const zs = corners.map(([, z]) => Math.round(z));
+          return [Math.min(...zs), Math.max(...zs)];
+        })
+        .toSorted(([a], [b]) => a - b);
+    const [north, leaf, south] = [
+      ...[
+        [192, 256],
+        [256, 384],
+        [384, 448],
+      ],
+    ];
+    expect(spans("open")).toEqual([north, south]);
+    expect(spans("shut")).toEqual([north, leaf, south]);
+    expect(across("shut")?.every((one) => one.length === 4)).toBe(true);
+  });
+
+  it("sends a style that Rust knows, and a seed only once there is one", () => {
+    const sent = (more: { style?: string; seed?: number }) => {
+      const got = placedRooms({ height: 80, shapes, ...more }, "/map", size);
+      return [got?.style, got?.seed];
+    };
+    expect(sent({})).toEqual(["military", undefined]);
+    expect(sent({ style: "dim", seed: 3 })).toEqual(["dim", 3]);
+    expect(sent({ style: "later", seed: -1 })).toEqual([
+      ...["military", 4294967295],
+    ]);
+  });
+
+  it("works the pieces out once for the same rooms and size", () => {
+    const rooms = { height: 80, shapes };
+    const first = piecesOf(rooms, size);
+    expect(piecesOf(rooms, { ...size })).toBe(first);
+    expect(piecesOf({ ...rooms }, size)).not.toBe(first);
+    expect(piecesOf(rooms, { width: 2048, height: 1024 })).not.toBe(first);
   });
 
   it("has a place on a diagonal in the quarter that Rust says", () => {

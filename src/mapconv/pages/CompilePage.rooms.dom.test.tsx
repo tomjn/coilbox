@@ -105,6 +105,11 @@ vi.mock("../useCompileFeatures", () => {
     set: null,
     unmodelled: [],
     fromFiles: [],
+    inFeaturesFile: [],
+    authorsOwn: 0,
+    inFileCount: 0,
+    pieceModels: new Map(),
+    readTypes: async () => new Map(),
     types: [],
     typesLoading: false,
     source: null,
@@ -559,4 +564,159 @@ it("shows a problem with its room selected", async () => {
     }),
   );
   expect(await panel().findByRole("region", { name: "Room 1" })).toBeTruthy();
+});
+
+describe("the walls", () => {
+  const part = () =>
+    panel().queryByRole("region", { name: /^(Wall|Deck edge)/ });
+  const pieces = () => within(part() as HTMLElement);
+  const pickPiece = (name: string) =>
+    fireEvent.click(pieces().getByRole("radio", { name }));
+  const bays = async (check: unknown) =>
+    saved(({ shapes }) => expect((shapes[0] as Room).bays).toEqual(check));
+  const layer = () =>
+    (m.handle as MapScene3D).scene.getObjectByName("map-room-pieces");
+
+  it("change by a click on one and on another piece, each as one step", async () => {
+    await setup(TWO);
+    choose("Walls");
+    expect(part()).toBeNull();
+    click(240, 130);
+    expect(pieces().getAllByRole("radio").length).toBeGreaterThan(5);
+    expect(
+      pieces().getByRole("radio", { name: "Automatic" }).ariaChecked ??
+        pieces().getByRole("radio", { name: "Automatic" }).dataset.state,
+    ).toMatch(/true|on/);
+    pickPiece("Vent");
+    await bays([expect.objectContaining({ piece: "vent", from: "c1" })]);
+    expect(panel().getByRole("region", { name: "Wall: Vent" })).toBeTruthy();
+    pickPiece("Automatic");
+    await bays(undefined);
+    fireEvent.click(undo());
+    fireEvent.click(undo());
+    expect((undo() as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("are taken away by None and by Delete, and a click finds the gap", async () => {
+    await setup(TWO);
+    choose("Walls");
+    click(240, 130);
+    pickPiece("None");
+    await bays([expect.objectContaining({ piece: "none" })]);
+    key("Escape");
+    expect(part()).toBeNull();
+    expect(isOn("Walls")).toBe(true);
+    click(240, 130);
+    pickPiece("Automatic");
+    await bays(undefined);
+    key("Delete");
+    await bays([expect.objectContaining({ piece: "none" })]);
+    expect(names()).toEqual(["Room 2", "Room 1"]);
+  });
+
+  it("of a deck have a rail, and no None", async () => {
+    const drop = room("d", [0, 0, 1024, 1024], {
+      is: "drop",
+      border: undefined,
+    });
+    const deck = room("a", [128, 128, 512, 512], { border: undefined });
+    await setup({ rooms: { height: 400, shapes: [drop, deck] } });
+    choose("Walls");
+    click(300, 130);
+    expect(part()?.getAttribute("aria-label") ?? part()?.textContent).toMatch(
+      /Deck edge/,
+    );
+    expect(pieces().queryByRole("radio", { name: "None" })).toBeNull();
+    key("Delete");
+    expect((undo() as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("are put down by a click beside them, and by another way of the tool", async () => {
+    await setup(TWO);
+    choose("Walls");
+    click(240, 130);
+    click(500, 700);
+    expect(part()).toBeNull();
+    click(240, 130);
+    choose("Select");
+    expect(part()).toBeNull();
+    choose("Walls");
+    expect(part()).toBeNull();
+  });
+
+  it("change on both sides of a symmetric map", async () => {
+    await setup({ symmetry: "eastWest" });
+    drag([64, 128], [320, 384]);
+    choose("Walls");
+    click(240, 130);
+    pickPiece("Vent");
+    await saved(({ shapes }) => {
+      expect(shapes).toHaveLength(2);
+      for (const shape of shapes) expect((shape as Room).bays).toHaveLength(1);
+    });
+  });
+
+  it("get another pick, another style, and each room a use", async () => {
+    await setup(TWO);
+    expect(panel().getByText(/^\d+ pieces$/)).toBeTruthy();
+    fireEvent.click(button("Other pieces"));
+    await saved((rooms) => expect(rooms.seed).toBe(2));
+    fireEvent.click(undo());
+    await saved((rooms) => expect(rooms.seed).toBeUndefined());
+    const set = (menu: string, name: string) => {
+      fireEvent.click(panel().getByRole("combobox", { name: menu }));
+      fireEvent.click(screen.getByRole("option", { name }));
+    };
+    set("Style", "Flagship");
+    await saved((rooms) => expect(rooms.style).toBe("flagship"));
+    click(200, 250);
+    set("Use", "Lab");
+    await saved(({ shapes }) =>
+      expect(shapes[0]).toMatchObject({ use: "lab" }),
+    );
+    set("Use", "None");
+    await saved(({ shapes }) => expect(shapes[0]).not.toHaveProperty("use"));
+  });
+
+  it("of a room are off the view while it is dragged", async () => {
+    await setup(TWO);
+    const floors = () =>
+      (layer()?.getObjectByName("map-room-floors") as THREE.Mesh | undefined)
+        ?.geometry.index?.count ?? 0;
+    const both = floors();
+    expect(both).toBeGreaterThan(0);
+    pointer("pointerdown", 200, 250);
+    pointer("pointermove", 260, 380);
+    expect(floors()).toBeGreaterThan(0);
+    expect(floors()).toBeLessThan(both);
+    pointer("pointerup", 260, 380);
+    await waitFor(() => expect(floors()).toBe(both));
+  });
+});
+
+it("says that rooms get no walls while the project writes no features", async () => {
+  await setup({ ...TWO, outputs: { features: "none" } });
+  key("Escape");
+  key("Escape");
+  fireEvent.click(await screen.findByRole("button", { name: /Problems/ }));
+  expect(
+    await screen.findByText(
+      "The rooms get no walls and doors, because the project does not write its features.",
+    ),
+  ).toBeTruthy();
+});
+
+it("says that walls and features together are more than a map can have", async () => {
+  const features = Array.from({ length: 31_990 }, (_, n) => ({
+    ...{ id: `f${n}`, name: "fir", x: 512, z: 900, rot: 0 },
+  }));
+  await setup({ ...TWO, features });
+  key("Escape");
+  key("Escape");
+  fireEvent.click(await screen.findByRole("button", { name: /Problems/ }));
+  expect(
+    await screen.findByText(
+      /^The map has 32,\d+ features, and the engine has room for 32,000\. The rooms have \d+ of them\. Make some rooms smaller/,
+    ),
+  ).toBeTruthy();
 });

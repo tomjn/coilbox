@@ -53,6 +53,7 @@ export function useFeatureRules({
   metal,
   starts,
   placed,
+  rooms = null,
   symmetry,
 }: {
   /** The project's folder. */
@@ -65,7 +66,7 @@ export function useFeatureRules({
   ground: Omit<GroundParts, "heights" | "patches"> & { patches?: MapPatch[] };
 } & Pick<
   FeatureJob,
-  "roads" | "off" | "metal" | "starts" | "placed" | "symmetry"
+  "roads" | "off" | "metal" | "starts" | "placed" | "symmetry" | "rooms"
 >): RuledFeatures {
   // The paint of a large map is many megabytes to send.
   const looks = rules.some(
@@ -80,7 +81,7 @@ export function useFeatureRules({
     () =>
       heights && rules.length > 0
         ? {
-            ...{ rules, roads, off, metal, starts, symmetry },
+            ...{ rules, roads, off, metal, starts, symmetry, rooms },
             placed: placed.map(({ x, z, room }) => ({ x, z, room })),
             ground: {
               ...{ heights: sentHeights(heights), cover, rules: laid, rough },
@@ -97,6 +98,7 @@ export function useFeatureRules({
       metal,
       starts,
       symmetry,
+      rooms,
       placed,
       cover,
       laid,

@@ -586,12 +586,14 @@ export const placesFeatures = (
 
 /**
  * The way the project's features are written. A project that has placed
- * features, or has a rule that does, and has not chosen starts on the map file. A value this version does
+ * features, or has a rule that does, and has not chosen starts on the map file. So does one whose
+ * rooms have walls (`hasRooms`). A value this version does
  * not know, from a newer coilbox, writes nothing.
  */
-export function featuresOutput(doc: MapDoc): FeaturesOutput {
+export function featuresOutput(doc: MapDoc, hasRooms = false): FeaturesOutput {
   const chosen = doc.outputs.features;
-  if (chosen === undefined) return placesFeatures(doc) ? "smf" : "none";
+  if (chosen === undefined)
+    return hasRooms || placesFeatures(doc) ? "smf" : "none";
   return chosen === "smf" || chosen === "lua" ? chosen : "none";
 }
 

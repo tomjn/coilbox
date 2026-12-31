@@ -704,7 +704,12 @@ do
 		local list = doors()
 		list[2].state = state
 		u = throw("at a door that is " .. state, { doors = list }, 1024, 300, 0, 4, 6)
-		near("it stops right in front of a door that is " .. state, u.z, 351, 0.1)
+		-- On its line it would stand on the raised ground, and come down on either side.
+		near("it stops in front of the ground of a door that is " .. state, u.z, 352 - 25, 0.1)
+		u = throw("fast at a door that is " .. state, { doors = list }, 1024, 300, 0, 4, 60)
+		near("also a fast one", u.z, 352 - 25, 0.1)
+		u = throw("along a wall at a door that is " .. state, { doors = list }, 961, 310, -3, 4, 9)
+		check("and one that comes along a wall", u.z <= 352 - 25 + 0.1, true)
 	end
 end
 
@@ -807,6 +812,23 @@ do
 	u.x, u.y = 124, w.height(124, 300)
 	w.run(30)
 	near("a step over the line is left", u.x, 124, 0.1)
+	-- It has walked 100 along the edge since the last look, and is a step over it when it is hit.
+	u.x, u.y, u.z = 131, 400, 200
+	w.run(15)
+	u.x, u.y, u.z = 126, w.height(126, 300), 300
+	w.push(1, 0, 0.5, 0.3)
+	w.run(3)
+	near("one that is hit there is not taken back along the edge", u.z, 301, 2)
+	near("but only to its line", u.x, 129, 1.5)
+	-- Over a drop of 20 nobody comes to be much lower than the deck.
+	local low = newWorld(data(20, 12, base, doors()), { depth = 20 })
+	local v = low.add(1, BOT, 134, 300)
+	low.run(15)
+	v.x = 117
+	v.y = low.height(117, 300)
+	check("11 over an edge it is hardly lower", v.y > 392, true)
+	low.run(15)
+	near("and it is taken back to the deck", v.x, 129, 1)
 	-- Up on a wall.
 	w.add(2, BOT, 840, 200)
 	w.run(15)

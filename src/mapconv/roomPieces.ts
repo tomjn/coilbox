@@ -308,31 +308,28 @@ function dressChain(
       const choice = side && choiceFor(own, side);
       return { slot, side, own, choice, order };
     });
+    // What coilbox picks, as if the author had chosen none. So a choice changes only its own bay.
     let last: string | undefined;
-    const names = bays.map(({ slot, side, own, choice, order }) => {
-      if (choice === "none" && kind === "wall") {
-        last = undefined;
-        return null;
-      }
+    const names = bays.map(({ slot, side, own: shape, choice, order }) => {
+      const isGone = choice === "none" && kind === "wall";
       if (slot.steps === 1)
-        return `${FAMILY[kind]}-${run.slanted ? "d-" : ""}half`;
+        return isGone ? null : `${FAMILY[kind]}-${run.slanted ? "d-" : ""}half`;
       const mix = mixFor(
         ...([kind, run.slanted, rooms.style] as const),
-        roomUse(own ?? owner),
+        roomUse(shape ?? owner),
       );
       const name = side
         ? `${looks.get(side.shape)} ${sideLook(side)}`
         : `${lookOf(owner)} ${run.steps}`;
       const count = side ? side.at >> 1 : order;
       const first = Math.floor(chance(name) * mix.length);
+      // A side can have steps before its start, which count below 0.
+      const next = mix.at((first + count) % mix.length);
+      last = next === last ? mix.at((first + count + 1) % mix.length) : next;
+      if (isGone) return null;
       // Something has to hold on a deck edge.
-      let bay = choice === "none" ? NO_BAY[kind] : choice;
-      for (let k = 0; !bay && k < mix.length; k++) {
-        const next = mix[(first + count + k) % mix.length];
-        if (next !== last || k === mix.length - 1) bay = next;
-      }
-      last = bay ?? mix[0];
-      return bayPiece(kind, run.slanted, last);
+      const own = choice === "none" ? NO_BAY[kind] : choice;
+      return bayPiece(kind, run.slanted, own ?? last ?? mix[0]);
     });
 
     for (const [k, { slot, side }] of bays.entries()) {
@@ -382,7 +379,7 @@ const roomUse = (shape: RoomShape | undefined) =>
   shape && (isRoom(shape) || isHall(shape)) ? shape.use : undefined;
 
 /** The bay that an author chose for a place, or undefined for none. */
-function choiceFor(
+export function choiceFor(
   shape: RoomShape | undefined,
   side: BaySide,
 ): string | undefined {

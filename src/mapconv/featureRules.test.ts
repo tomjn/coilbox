@@ -10,6 +10,7 @@ import {
 } from "./featureRules";
 import { NO_PAINT, PLANE } from "./groundPaint";
 import { edgeNoise } from "./landforms";
+import { box } from "./layoutRooms";
 import {
   emptyMapDoc,
   type FeatureRule,
@@ -20,6 +21,7 @@ import {
 } from "./mapDoc";
 import { keptBy } from "./mirrorPlaced";
 import { type Heights, heightsOf } from "./playability";
+import { roomGrid } from "./roomGrid";
 import { heightAt, slopeDegreesAt } from "./scatter";
 import { isLine, mirrored, type Symmetry } from "./symmetry";
 
@@ -530,4 +532,29 @@ it("answers the same for a place whatever was asked before", () => {
     for (const [key, has] of ask(cells.toReversed(), symmetry))
       expect(has).toBe(forward.get(key));
   }
+});
+
+describe("the rooms of a map", () => {
+  const shapes = [box("a", [8, 8, 20, 20], { border: 64 })];
+  const grid = roomGrid({ shapes }, MAP);
+
+  it("have nothing in them, nor beside their walls", () => {
+    const all = one([every()]);
+    // The solid round the room starts at 7 squares, and what a piece needs 48 before that.
+    const isNear = ({ x, z }: MapPoint) =>
+      [x, z].every((v) => v > 448 - 33 && v < 1344 + 33);
+    expect(all.some(isNear)).toBe(true);
+    const kept = one([every()], FLAT, { rooms: { ...grid, count: 0 } });
+    expect(kept.filter(isNear)).toEqual([]);
+    const isFar = ({ x, z }: MapPoint) => x > 1450 || z > 1450;
+    expect(kept.filter(isFar)).toEqual(all.filter(isFar));
+  });
+
+  it("count for the features that the engine has room for", () => {
+    const all = one([every()], FLAT, { rooms: { ...grid, count: 0 } }).length;
+    const tooMany = (count: number) =>
+      featuresOf(job([every()], FLAT, { rooms: { ...grid, count } })).tooMany;
+    expect(tooMany(MOST_FEATURES - all)).toBe(false);
+    expect(tooMany(MOST_FEATURES - all + 1)).toBe(true);
+  });
 });

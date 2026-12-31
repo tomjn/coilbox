@@ -27,6 +27,7 @@ import {
 } from "../../mapDoc";
 import { type MirrorRule, withMarks } from "../../metalEdits";
 import { renameKindFeature } from "../../overlayEdits";
+import { hasLaidRooms } from "../../roomGround";
 import { normalRot } from "../../symmetry";
 import { useMirror } from "../../useMirror";
 import { useImageFilters } from "./AdvancedOptions";
@@ -444,7 +445,7 @@ function WriteFeatures({ doc, change }: MapToolPanelProps) {
     { value: "lua", label: t`With Lua, when the match starts` },
     { value: "none", label: t`Do not write them` },
   ];
-  const value = featuresOutput(doc);
+  const value = featuresOutput(doc, hasLaidRooms(doc.rooms));
   return (
     <fieldset className="space-y-2">
       <legend className="mb-2 text-sm font-medium">
