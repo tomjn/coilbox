@@ -20,7 +20,7 @@ pub(crate) mod textures;
 
 pub(crate) use floor::Floors;
 pub(crate) use heights::apply;
-use styles::Style;
+pub(crate) use styles::Style;
 
 /// The side of a square of the grid, in elmos.
 const SQUARE: usize = 64;

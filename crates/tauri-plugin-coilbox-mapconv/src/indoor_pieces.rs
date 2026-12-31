@@ -13,6 +13,7 @@ use image::RgbaImage;
 use serde_json::{Map, Value};
 use tauri::{AppHandle, Runtime};
 
+use crate::room_ground::Style;
 use crate::tile_defs::{Bundle, Taken, MODELS, PICTURES};
 use crate::tile_look::hash;
 use crate::{open_image, splat};
@@ -34,45 +35,58 @@ pub(crate) const KEEPER_LUA: &str =
 /// Raise this when the same sheet would give other pictures than before.
 const RULE: u32 = 1;
 
-/// A picture of the sheet, and what it is called in a map.
+/// A picture of a sheet in the library's folder of packs, and what it is called in a map. That
+/// name is the same in every style, so a map changes its style without other models.
 struct Sheet {
     name: &'static str,
-    source: &'static str,
+    source: String,
     /// The picture that holds its smaller copies.
-    small: Option<&'static str>,
+    small: Option<String>,
     is_normal: bool,
 }
 
-const SHEETS: [Sheet; 3] = [
-    Sheet {
-        name: "cbi_color.dds",
-        source: "indoor-military.png",
-        small: None,
-        is_normal: false,
-    },
-    Sheet {
-        name: "cbi_other.dds",
-        source: "indoor-military-tex2.png",
-        small: Some("indoor-military-tex2-mips.png"),
-        is_normal: false,
-    },
-    Sheet {
-        name: "cbi_normal.dds",
-        source: "indoor-normal.png",
-        small: None,
-        is_normal: true,
-    },
-];
+/// The pictures of a style. `sheetFiles` in `styles.ts` has the same names.
+fn sheets(style: Style) -> [Sheet; 3] {
+    let (folder, id) = match style {
+        Style::Military => ("indoor", "indoor-military"),
+        Style::Flagship => ("indoor-flagship", "indoor-flagship"),
+        Style::Research => ("indoor-research", "indoor-research"),
+        Style::Dim => ("indoor-dim", "indoor-dim"),
+    };
+    [
+        Sheet {
+            name: "cbi_color.dds",
+            source: format!("{folder}/{id}.png"),
+            small: None,
+            is_normal: false,
+        },
+        Sheet {
+            name: "cbi_other.dds",
+            source: format!("{folder}/{id}-tex2.png"),
+            small: Some(format!("{folder}/{id}-tex2-mips.png")),
+            is_normal: false,
+        },
+        // All of them have the same bumps.
+        Sheet {
+            name: "cbi_normal.dds",
+            source: "indoor/indoor-normal.png".into(),
+            small: None,
+            is_normal: true,
+        },
+    ]
+}
 
 /// The folders that ship with coilbox.
 #[derive(Debug, Clone)]
 pub struct Shipped {
     /// `defs.json` and `objects3d/`.
     pub pieces: PathBuf,
-    /// The indoor library, with the pictures.
-    pub library: PathBuf,
+    /// The packs of the unit builder, with the pictures of each style.
+    pub packs: PathBuf,
     /// Where the pictures are kept once they are made.
     pub cache: Option<PathBuf>,
+    /// The look of the pieces.
+    pub style: Style,
 }
 
 /// Where the folder `name` of the resources is. The Windows installer moves it into
@@ -96,22 +110,29 @@ fn source_dir() -> PathBuf {
 }
 
 impl Shipped {
-    pub fn find<R: Runtime>(app: &AppHandle<R>) -> Self {
+    pub fn find<R: Runtime>(app: &AppHandle<R>, style: Style) -> Self {
         let resources = coilbox_portable::resource_dir(app);
         let source = cfg!(debug_assertions).then(source_dir);
         Self::within(
             resources.as_deref(),
             source.as_deref(),
             crate::thumb_cache_dir(app),
+            style,
         )
     }
 
-    fn within(resources: Option<&Path>, source: Option<&Path>, cache: Option<PathBuf>) -> Self {
+    fn within(
+        resources: Option<&Path>,
+        source: Option<&Path>,
+        cache: Option<PathBuf>,
+        style: Style,
+    ) -> Self {
         let dir = |name| shipped_dir(resources, source, name);
         Self {
             pieces: dir("indoorpieces"),
-            library: dir("legoparts/packs/indoor"),
+            packs: dir("legoparts/packs"),
             cache,
+            style,
         }
     }
 
@@ -125,6 +146,7 @@ impl Shipped {
     /// The definitions that `wanted` takes, with their models and the pictures.
     pub(crate) fn bundle(&self, wanted: impl Fn(&str) -> bool) -> Result<Bundle, String> {
         let mut out = Bundle::default();
+        let sheets = sheets(self.style);
         for (name, keys) in self.definitions()? {
             if !wanted(&name) {
                 continue;
@@ -140,7 +162,7 @@ impl Shipped {
                     out.files.insert(path.clone(), bytes);
                 }
                 files.push(path);
-                for sheet in &SHEETS {
+                for sheet in &sheets {
                     let path = format!("{PICTURES}/{}", sheet.name);
                     if !out.files.contains_key(&path) {
                         out.files.insert(path.clone(), self.picture(sheet)?);
@@ -157,11 +179,11 @@ impl Shipped {
     /// The bytes of a picture as a map has it. It takes seconds to make, so it is kept.
     fn picture(&self, sheet: &Sheet) -> Result<Vec<u8>, String> {
         let read = |name: &str| {
-            let path = self.library.join(name);
+            let path = self.packs.join(name);
             std::fs::read(&path).map_err(|e| format!("could not read {}: {e}", path.display()))
         };
-        let mut from = hash(&read(sheet.source)?);
-        if let Some(small) = sheet.small {
+        let mut from = hash(&read(&sheet.source)?);
+        if let Some(small) = &sheet.small {
             from += &hash(&read(small)?);
         }
         let key = hash(format!("{RULE} {from}").as_bytes());
@@ -177,13 +199,13 @@ impl Shipped {
 
     fn made(&self, sheet: &Sheet) -> Result<Vec<u8>, String> {
         let open = |name: &str| {
-            let path = self.library.join(name);
+            let path = self.packs.join(name);
             let picture = open_image(&path);
             let picture = picture.map_err(|e| format!("could not read {}: {e}", path.display()));
             Ok::<_, String>(picture?.to_rgba8())
         };
-        let picture = open(sheet.source)?;
-        if let Some(small) = sheet.small {
+        let picture = open(&sheet.source)?;
+        if let Some(small) = &sheet.small {
             let small = open(small)?;
             let side = picture.width();
             if picture.height() != side || small.dimensions() != (side / 4 * 3, side / 2) {

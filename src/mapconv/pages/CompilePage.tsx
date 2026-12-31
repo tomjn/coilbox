@@ -1185,7 +1185,10 @@ export default function CompilePage() {
     const names = new Set(
       [...writtenFeatures, ...pointFeatures(overlays)].map(({ name }) => name),
     );
-    return { folder: docFolder, names: [...names].sort() };
+    return {
+      ...{ folder: docFolder, names: [...names].sort() },
+      ...(rooms && { style: styleOf(rooms) }),
+    };
   }
 
   /** The map as it is now, to cut a terrain tile from. */
@@ -3595,6 +3598,7 @@ export default function CompilePage() {
     filesVersion: filesVersion + library.brought,
     pointFeatures: onPoints,
     hasRooms,
+    roomStyle: rooms && styleOf(rooms),
     drawsRooms: layersOn.has("features") || tool.id === "rooms",
   });
   // The pieces of rooms go beside the features of the project's own files, where it has placed
