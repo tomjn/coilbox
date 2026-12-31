@@ -79,6 +79,7 @@ function rowsOf(list) {
           ...(flat ? [c, 0, -s] : [0, 1, 0]),
           ...[1, across, along],
           ...[((((x * 0.013 + z * 0.029) % 1) + 1) % 1) * 17, low],
+          ...[pos[0], pos[1], pos[2], 1],
         ]);
       if (kind === "barrier") {
         row(at[1], kind, size[0], size[1], foot);
@@ -110,9 +111,9 @@ function effectsMesh(rows, camera, energy, [w, h]) {
   );
   const all = new THREE.InstancedInterleavedBuffer(
     new Float32Array(rows.flat()),
-    12,
+    16,
   );
-  for (const [n, name] of ["place", "axis", "size"].entries())
+  for (const [n, name] of ["place", "axis", "size", "piece"].entries())
     geometry.setAttribute(
       name,
       new THREE.InterleavedBufferAttribute(all, 4, n * 4),
@@ -137,6 +138,7 @@ function effectsMesh(rows, camera, energy, [w, h]) {
       sunAmbientModel: { value: new THREE.Vector4(0.45, 0.45, 0.5, 1) },
       sunDiffuseModel: { value: new THREE.Vector4(0.8, 0.75, 0.7, 1) },
       fades: { value: new THREE.Vector2(4000, 5000) },
+      pieceFades: { value: new THREE.Vector2(4500, 6000) },
       energy: { value: energy },
     },
     blending: THREE.CustomBlending,

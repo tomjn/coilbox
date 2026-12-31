@@ -63,14 +63,18 @@ local FEW_PARTICLES = 10000
 -- How far from the camera an effect starts to fade, and where it is gone. A plume goes on to twice
 -- that, because a ship is seen as a whole.
 local FADES, GONE = 4000, 5000
+-- Where the engine starts to fade features and where it lets go of them, if the settings say nothing.
+local PIECE_FADES, PIECE_GONE = 4500, 6000
 
 local VERTEX = [[
 layout (location = 0) in vec2 corner;
 layout (location = 1) in vec4 place; // The middle, and the kind.
 layout (location = 2) in vec4 axis;  // The way it runs, and how strong it is.
 layout (location = 3) in vec4 size;  // Across and along that way, a number of its own, the foot.
+layout (location = 4) in vec4 piece; // Where the feature is.
 
 uniform vec2 fades;
+uniform vec2 pieceFades;
 
 out vec2 at;   // From the middle, in elmos: across and along.
 out vec3 world;
@@ -88,6 +92,9 @@ void main() {
 	float reach = kind == PLUME ? 2.0 : 1.0;
 	strength = axis.w * (1.0 - smoothstep(fades.x * reach, fades.y * reach, far));
 	strength *= clamp((fogParams.y - far) * fogParams.w, 0.0, 1.0);
+	// No effect without its piece: this is how the engine fades the feature, and what it measures.
+	float away = distance(cameraViewInv[3].xyz, piece.xyz);
+	strength *= 1.0 - clamp((away - pieceFades.x) / max(pieceFades.y - pieceFades.x, 0.01), 0.0, 1.0);
 
 	at = (corner - 0.5) * size.xy;
 	vec3 along = axis.xyz;
@@ -297,10 +304,12 @@ local room, count = 0, 0
 --   level          how strong it is, from 0 to 1
 --   x, y, z        the middle of its box, once `isPlaced`
 --   ax, ay, az     the way it runs
+--   px, py, pz     where its feature is
 local effects, bars = {}, {}
 -- Whether the buffer is to be written again.
 local isOld = false
 local onlyBarriers = false
+local pieceFades, pieceGone = PIECE_FADES, PIECE_GONE
 -- Whether the game's handler says which pass it draws. The engine's own handler does not.
 local knowsPass = false
 
@@ -319,7 +328,7 @@ local function makeShader(engine)
 	if not shader then
 		return false
 	end
-	for _, name in ipairs({ "fades", "energy" }) do
+	for _, name in ipairs({ "fades", "pieceFades", "energy" }) do
 		loc[name] = gl.GetUniformLocation(shader, name)
 	end
 	return true
@@ -348,6 +357,7 @@ local function makePlaces(wanted)
 		{ id = 1, name = "place", size = 4 },
 		{ id = 2, name = "axis", size = 4 },
 		{ id = 3, name = "size", size = 4 },
+		{ id = 4, name = "piece", size = 4 },
 	})
 	quad:AttachVertexBuffer(corners)
 	quad:AttachInstanceBuffer(places)
@@ -369,6 +379,8 @@ local function readSettings()
 	if few ~= onlyBarriers then
 		onlyBarriers, isOld = few, true
 	end
+	pieceGone = Spring.GetConfigFloat("FeatureDrawDistance", PIECE_GONE)
+	pieceFades = math.min(Spring.GetConfigFloat("FeatureFadeDistance", PIECE_FADES), pieceGone)
 end
 
 -- How far up the bar of a door is, from 0 to 1.
@@ -397,6 +409,7 @@ local function put(featureID, effect)
 		return false
 	end
 	local at, piece = effect.piece.at, effect.piece
+	effect.px, effect.py, effect.pz = x, y, z
 	-- The bar of a door sinks, and the field stays where it is.
 	if piece.bar and rooms.height then
 		y = rooms.height
@@ -420,12 +433,13 @@ local function write()
 	local data = {}
 	count = 0
 	local function add(effect, y, kind, across, along, foot)
-		local n = count * 12
+		local n = count * 16
 		data[n + 1], data[n + 2], data[n + 3], data[n + 4] = effect.x, y, effect.z, kind
 		data[n + 5], data[n + 6], data[n + 7], data[n + 8] = effect.ax, effect.ay, effect.az, effect.level
 		-- The number is by its place, so that two beside each other do not move as one.
 		data[n + 9], data[n + 10], data[n + 11] = across, along, (effect.x * 0.013 + effect.z * 0.029) % 1 * 17
 		data[n + 12] = foot
+		data[n + 13], data[n + 14], data[n + 15], data[n + 16] = effect.px, effect.py, effect.pz, 1
 		count = count + 1
 	end
 	for featureID, effect in pairs(effects) do
@@ -444,7 +458,7 @@ local function write()
 		return false
 	end
 	if count > 0 then
-		places:Upload(data, -1, 0, 1, count * 12)
+		places:Upload(data, -1, 0, 1, count * 16)
 	end
 	return true
 end
@@ -479,6 +493,7 @@ local function draw()
 	gl.Blending(GL.ONE, GL.ONE_MINUS_SRC_ALPHA)
 	gl.UseShader(shader)
 	gl.Uniform(loc.fades, FADES, GONE)
+	gl.Uniform(loc.pieceFades, pieceFades, pieceGone)
 	local energy = rooms.energy or FLAGSHIP
 	gl.Uniform(loc.energy, energy[1], energy[2], energy[3])
 	quad:DrawArrays(GL.TRIANGLES, 6, 0, count)

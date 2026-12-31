@@ -515,7 +515,7 @@ A map with rooms also gets gadgets in `LuaGaia/Gadgets/`, which run in every gam
 - `coilbox_walls_air.lua` keeps aircraft from crossing a wall. In a room, gunships and transports fly low and planes park on the floor. On an order a plane moves out through the doors and takes off outside.
 - `coilbox_walls_holds.lua` refuses buildings on a wall, over a drop and in a doorway, and keeps units that are thrown or pushed on their deck.
 - `coilbox_walls_doors.lua` opens and shuts the doors. A map without doors does not get it. Its top says how other Lua moves a door.
-- `coilbox_room_effects.lua` draws what moves and glows: the field of an energy barrier, the plume of an engine, the beam under a crystal core, the picture over a projection table and the steam of a vent stack. A map with none of those pieces does not get it. It takes its colour from `energy` in the file of rooms.
+- `coilbox_room_effects.lua` draws what moves and glows: the field of an energy barrier, the plume of an engine, the beam under a crystal core, the picture over a projection table and the steam of a vent stack. Each fades with its piece, where the `FeatureFadeDistance` and `FeatureDrawDistance` of the player say, so no plume burns where the engine draws no nozzle any more. A map with none of those pieces does not get it. It takes its colour from `energy` in the file of rooms.
 
 One more goes to `LuaRules/Gadgets/`. `coilbox_room_vents.lua` keeps Splinter Faction from adding geothermal vents of its own, which would come up through the floors. It has to run before the game's own gadget, and `LuaGaia` starts too late for that.
 
