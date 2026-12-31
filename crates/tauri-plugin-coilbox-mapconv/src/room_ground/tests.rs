@@ -50,6 +50,7 @@ fn empty() -> Rooms {
         pools: Vec::new(),
         raised: Vec::new(),
         seed: 1,
+        walls: None,
     }
 }
 

@@ -56,6 +56,7 @@ mod project_files;
 mod protected_ground;
 mod resize;
 mod room_ground;
+mod room_walls;
 mod rough;
 mod sea_floor;
 mod shine;
@@ -1773,6 +1774,10 @@ async fn mc_compile<R: Runtime>(
         }
         let root = archive::archive_root(&cwd);
         tile_features::write(root, tile_features.as_ref(), &pieces)?;
+        for line in room_walls::write(root, rooms.as_ref())? {
+            let stream = "err".into();
+            let _ = on_log.send(LogLine { stream, line });
+        }
         let (opts, vents_left) = features::leave_vents(opts, root, without_vents.as_ref())?;
         let args = build_compile_args(&opts);
         let log = on_log.clone();

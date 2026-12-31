@@ -464,6 +464,23 @@ The walls, deck edges, doors and roof parts are features that stand on this grou
 
 A door does not open or shut in a game yet. An open door is a frame that units walk through, and a shut one is as good as a wall.
 
+A map with rooms also gets three gadgets in `LuaGaia/Gadgets/`, which run in every game:
+
+- `coilbox_walls.lua` stops sight, shots and blasts at a wall, however tall the unit is or however high the shot flies. A room with walls is closed from above.
+- `coilbox_walls_air.lua` keeps aircraft from crossing a wall. In a room, gunships and transports fly low and planes park on the floor. On an order a plane moves out through the doors and takes off outside.
+- `coilbox_walls_holds.lua` refuses buildings on a wall, over a drop and in a doorway, and keeps units that are thrown or pushed on their deck.
+
+They read the rooms from `mapconfig/coilbox_rooms.lua`, which Compile writes too. The top of `coilbox_walls.lua` describes that file. A file of your own with one of these names stays, and the output of Compile says so. When the last room goes, the next Compile takes all of them away.
+
+What they do not do:
+
+- A game that hurts units with its own Lua, and names no attacker, is not stopped by a wall.
+- Very tall radar towers show dots of units in a room.
+- A unit that is ordered to shoot at something behind a wall walks round the wall, and then it may shoot.
+- For an aircraft, the fog lifts over the floor of the next room. The units there stay hidden.
+- A plane that is parked in a room does not fight.
+- A door of 320 has no frame yet, so it is an open way whatever its State is. Units still walk through a barrier.
+
 The 3D view shows the pieces while the Rooms tool or the Features layer is on. They stand on plain floors at the Floor height. The ground round them is that of the map without rooms, so a hill can stick through a floor there. Compile cuts it away.
 
 1. Select the Rooms tool. On a map with no rooms, Room is on.

@@ -154,7 +154,7 @@ pub(crate) fn quoted(text: &str) -> String {
 
 /// A place in elmos with two decimals. Whole elmos would leave a gap between two wall bays at 45
 /// degrees, which are 90.51 long.
-fn place(at: f64) -> f64 {
+pub(crate) fn place(at: f64) -> f64 {
     // Adding 0 turns -0 into 0.
     (at * 100.0).round() / 100.0 + 0.0
 }
