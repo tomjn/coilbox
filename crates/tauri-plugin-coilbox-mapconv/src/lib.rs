@@ -1774,7 +1774,8 @@ async fn mc_compile<R: Runtime>(
         }
         let root = archive::archive_root(&cwd);
         tile_features::write(root, tile_features.as_ref(), &pieces)?;
-        for line in room_walls::write(root, rooms.as_ref())? {
+        let features = tile_features.map_or_else(Vec::new, |placed| placed.names);
+        for line in room_walls::write(root, rooms.as_ref(), &features)? {
             let stream = "err".into();
             let _ = on_log.send(LogLine { stream, line });
         }
