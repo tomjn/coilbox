@@ -143,14 +143,18 @@ export function secondSource(): PackSource {
 }
 
 /** A pack's geometry as its blob file holds it. */
-export function packBlob({ vertices, indices }: PackSource): Uint8Array {
+export function packBlob({
+  manifest,
+  vertices,
+  indices,
+}: PackSource): Uint8Array {
   const start = 32;
   const blob = new Uint8Array(start + vertices.byteLength + indices.byteLength);
   blob.set(new TextEncoder().encode("CBLEGO\0\0"));
   const view = new DataView(blob.buffer);
   const header = [
     1,
-    32,
+    manifest.parts.length,
     start,
     vertices.byteLength,
     start + vertices.byteLength,
@@ -159,8 +163,10 @@ export function packBlob({ vertices, indices }: PackSource): Uint8Array {
   for (const [i, value] of header.entries()) {
     view.setUint32(8 + i * 4, value, true);
   }
-  blob.set(new Uint8Array(vertices.buffer), start);
-  blob.set(new Uint8Array(indices.buffer), start + vertices.byteLength);
+  const bytes = ({ buffer, byteOffset, byteLength }: ArrayBufferView) =>
+    new Uint8Array(buffer, byteOffset, byteLength);
+  blob.set(bytes(vertices), start);
+  blob.set(bytes(indices), start + vertices.byteLength);
   return blob;
 }
 

@@ -485,6 +485,7 @@ fn made(folder: &Path, tiles: &[(&str, i32, i32, f64)]) -> Made {
         patches: None,
         materials: None,
         look: None,
+        rooms: None,
     }
 }
 

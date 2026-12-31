@@ -1,0 +1,156 @@
+//! The ground of rooms (issue #7503): floors, the solid between them, and drops, as heights and
+//! as colour.
+//!
+//! The page works out what each quarter of a square is, in `src/mapconv/roomGrid.ts`. Here only
+//! squares and edges are known, and no shapes. `heights.rs` puts the rooms on the heightmap after
+//! everything else that changes it. `floor.rs` is the layer of `ground_pass.rs` over the painted
+//! sea floor, so patches and paint lie on a floor. `scripts/indoor-kit/ground.js` is the picture
+//! that both follow.
+
+use serde::{Deserialize, Serialize};
+
+mod edges;
+mod floor;
+pub(crate) mod heights;
+mod plates;
+mod styles;
+
+pub(crate) use floor::Floors;
+pub(crate) use heights::apply;
+use styles::Style;
+
+/// The side of a square of the grid, in elmos.
+const SQUARE: usize = 64;
+
+/// What a quarter of a square is, as `roomGrid.ts` has it.
+const LAND: u8 = 0;
+const FLOOR: u8 = 1;
+const SOLID: u8 = 2;
+const DROP: u8 = 3;
+/// What is beside the map. No quarter is this.
+const END: u8 = 4;
+
+/// What a floor is laid with, where it is not light. The page sends these numbers.
+const DARK: u8 = 1;
+const SECOND: u8 = 2;
+/// Added to one of the others for a floor that has hexagons in it.
+const HEXAGONS: u8 = 4;
+
+/// A place of the map in elmos.
+type Place = (f64, f64);
+
+/// A metal spot or a vent on a floor, which has hexagons round it.
+#[derive(Debug, Clone, Copy, Deserialize, Serialize)]
+pub struct Spot {
+    pub x: f64,
+    pub z: f64,
+}
+
+/// The rooms of a map, as the page has worked them out.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Rooms {
+    /// The project's folder.
+    pub folder: String,
+    /// How many squares there are from west to east, and from north to south.
+    pub across: usize,
+    pub down: usize,
+    /// What each quarter is: north, east, south and west of each square.
+    pub state: Vec<u8>,
+    /// What each quarter is laid with, where it is a floor.
+    pub floors: Vec<u8>,
+    /// How high the floors are, in elmos above the water.
+    pub height: f64,
+    /// How high the bottom of a drop is, where no ground of the map is so low.
+    pub drop: f64,
+    pub style: Style,
+    /// Whether one sees through the drops to what is behind the map.
+    #[serde(default)]
+    pub clear: bool,
+    #[serde(default)]
+    pub spots: Vec<Spot>,
+    /// Ground that is as high as solid whatever is there, each by its four corners in order.
+    #[serde(default)]
+    pub raised: Vec<[Place; 4]>,
+    /// Which plates the floors and the solid are made of.
+    #[serde(default)]
+    pub seed: u32,
+}
+
+impl Rooms {
+    /// Whether nothing is laid.
+    pub(crate) fn is_empty(&self) -> bool {
+        self.raised.is_empty() && self.state.iter().all(|&state| state == LAND)
+    }
+
+    /// Refuses what does not fit a map with a ground picture of `size`.
+    pub(crate) fn check(&self, size: (u32, u32)) -> Result<(), String> {
+        let squares = |side: u32| (side as usize).div_ceil(SQUARE);
+        if (self.across, self.down) != (squares(size.0), squares(size.1)) {
+            return Err(format!(
+                "The rooms are {} by {} squares, and the texture has {} by {}.",
+                self.across,
+                self.down,
+                squares(size.0),
+                squares(size.1),
+            ));
+        }
+        let quarters = self.across * self.down * 4;
+        let right = self.state.len() == quarters
+            && self.floors.len() == quarters
+            && self.state.iter().all(|&state| state < END)
+            && self.floors.iter().all(|&laid| laid & !HEXAGONS <= SECOND);
+        let places = self.raised.iter().flatten().copied();
+        let mut places = places.chain(self.spots.iter().map(|spot| (spot.x, spot.z)));
+        let finite = self.height.is_finite() && self.drop.is_finite();
+        if right && finite && places.all(|(x, z)| x.is_finite() && z.is_finite()) {
+            Ok(())
+        } else {
+            Err("The rooms of this map cannot be read.".into())
+        }
+    }
+
+    /// The number of the quarter that a place is in, or `None` off the map. A place on a line
+    /// between two is in the one that `quarterAt` of `roomGrid.ts` says.
+    fn quarter_at(&self, (x, z): Place) -> Option<usize> {
+        let side = SQUARE as f64;
+        if x < 0.0 || z < 0.0 {
+            return None;
+        }
+        let (column, row) = ((x / side) as usize, (z / side) as usize);
+        if column >= self.across || row >= self.down {
+            return None;
+        }
+        let (u, v) = (x - column as f64 * side, z - row as f64 * side);
+        let quarter = match v < u {
+            true if v < side - u => 0,
+            true => 1,
+            false if v > side - u => 2,
+            false => 3,
+        };
+        Some((row * self.across + column) * 4 + quarter)
+    }
+
+    /// What is at a place, and [`END`] off the map.
+    fn state_at(&self, place: Place) -> u8 {
+        self.quarter_at(place).map_or(END, |at| self.state[at])
+    }
+}
+
+/// From 0 at `from` to 1 at `to`, level at both ends.
+fn smooth(from: f64, to: f64, at: f64) -> f64 {
+    let t = ((at - from) / (to - from)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+/// A number from 0 up to 1 for a place on a grid, the same each time.
+fn hash(x: i32, y: i32, seed: u32) -> f64 {
+    let mut hash = (x as u32).wrapping_mul(374_761_393)
+        ^ (y as u32).wrapping_mul(668_265_263)
+        ^ seed.wrapping_add(1).wrapping_mul(1_442_695_041);
+    hash = (hash ^ (hash >> 13)).wrapping_mul(1_274_126_177);
+    hash ^= hash >> 16;
+    f64::from(hash) / 4_294_967_296.0
+}
+
+#[cfg(test)]
+mod tests;

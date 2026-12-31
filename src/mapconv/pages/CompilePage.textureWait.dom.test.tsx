@@ -179,11 +179,11 @@ afterEach(() => {
   m.compile.mockClear();
 });
 
-function open() {
+function open(
+  doc: object = { metalSpots: [{ x: 512, z: 512, metal: 0.002 }] },
+) {
   m.draft = READY;
-  m.docText = JSON.stringify({
-    metalSpots: [{ x: 512, z: 512, metal: 0.002 }],
-  });
+  m.docText = JSON.stringify(doc);
   render(
     <MemoryRouter>
       <CompilePage />
@@ -228,6 +228,43 @@ describe("a project with placed metal spots", () => {
     expect(
       await screen.findByText(/The texture has not been read yet/),
     ).toBeTruthy();
+    expect(m.compile).not.toHaveBeenCalled();
+  });
+});
+
+describe("a project with rooms", () => {
+  const corners = [
+    [128, 128],
+    [512, 128],
+    [512, 512],
+    [128, 512],
+  ].map(([x, z], n) => ({ id: `c${n}`, x, z }));
+  const rooms = {
+    height: 90,
+    shapes: [{ id: "r", kind: "room", is: "floor", border: 64, corners }],
+  };
+
+  it("compiles them for the size of the texture", async () => {
+    m.texture = async () => ({ width: 1024, height: 2048, thumb: "" });
+    open({ rooms });
+    await waitFor(() =>
+      expect(compile().getAttribute("aria-disabled")).toBeNull(),
+    );
+    fireEvent.click(compile());
+    await waitFor(() => expect(m.compile).toHaveBeenCalledTimes(1));
+    expect(m.compile.mock.calls[0][0]).toMatchObject({
+      rooms: { folder: "/m", across: 16, down: 32, height: 90 },
+    });
+  });
+
+  it("says so when the texture cannot be read", async () => {
+    m.texture = () => Promise.reject(new Error("broken"));
+    open({ rooms });
+    await waitFor(() =>
+      expect(compile().getAttribute("aria-disabled")).toBeNull(),
+    );
+    fireEvent.click(compile());
+    expect(await screen.findByText(/the rooms cannot be laid/)).toBeTruthy();
     expect(m.compile).not.toHaveBeenCalled();
   });
 });

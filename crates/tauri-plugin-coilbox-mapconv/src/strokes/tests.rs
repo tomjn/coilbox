@@ -80,6 +80,7 @@ fn made(folder: &Path, patches: Option<patch_ground::Placed>) -> Made {
         patches,
         materials: None,
         look: None,
+        rooms: None,
     }
 }
 

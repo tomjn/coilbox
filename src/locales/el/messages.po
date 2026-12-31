@@ -176,6 +176,11 @@ msgstr "Το «{folder}» αυτοαποκαλείται «{id}», που είν
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" calls itself \"{id}\", which is the id of a pack for another library."
+msgstr "Το «{folder}» ονομάζεται «{id}», που είναι το αναγνωριστικό ενός πακέτου άλλης βιβλιοθήκης."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{baseId}\"."
 msgstr "Το «{folder}» επεκτείνει το «{extended}», και το εγκατεστημένο βασικό πακέτο είναι το «{baseId}»."
 
@@ -791,6 +796,36 @@ msgstr "{0, plural, one {# def με αυτό το σχήμα} other {# defs με
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr "{0, plural, one {# μονάδα που καταστράφηκε δεν έχει κόστος μετάλλου σε αυτή τη λίστα μονάδων και δεν μετρά.} other {# μονάδες που καταστράφηκαν δεν έχουν κόστος μετάλλου σε αυτή τη λίστα μονάδων και δεν μετρούν.}}"
 
+#. placeholder {0}: grid.lostDoors.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door has no wall to stand in.} other {# doors have no wall to stand in.}}"
+msgstr "{0, plural, one {# πόρτα δεν έχει τοίχο για να σταθεί.} other {# πόρτες δεν έχουν τοίχο για να σταθούν.}}"
+
+#. placeholder {0}: twice.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door is in the same place as another.} other {# doors are in the same place as another.}}"
+msgstr "{0, plural, one {# πόρτα βρίσκεται στο ίδιο σημείο με άλλη.} other {# πόρτες βρίσκονται στο ίδιο σημείο με άλλη.}}"
+
+#. placeholder {0}: short.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door is wider than its wall or hall.} other {# doors are wider than their wall or hall.}}"
+msgstr "{0, plural, one {# πόρτα είναι πιο φαρδιά από τον τοίχο ή τον διάδρομό της.} other {# πόρτες είναι πιο φαρδιές από τον τοίχο ή τον διάδρομό τους.}}"
+
+#. placeholder {0}: nowhere.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door leads nowhere. There is a drop, a wall or the end of the map behind it.} other {# doors lead nowhere. There is a drop, a wall or the end of the map behind them.}}"
+msgstr "{0, plural, one {# πόρτα δεν οδηγεί πουθενά. Πίσω της υπάρχει κενό, τοίχος ή το τέλος του χάρτη.} other {# πόρτες δεν οδηγούν πουθενά. Πίσω τους υπάρχει κενό, τοίχος ή το τέλος του χάρτη.}}"
+
+#. placeholder {0}: lost.doors
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# door} other {# doors}}"
+msgstr "{0, plural, one {# πόρτα} other {# πόρτες}}"
+
 #. placeholder {0}: state.report.groups.length
 #: src/content/pages/components/DuplicateContent.tsx
 #, fuzzy
@@ -858,7 +893,7 @@ msgid "{0, plural, one {# feature is outside the map.} other {# features are out
 msgstr "{0, plural, one {# αντικείμενο βρίσκεται εκτός χάρτη.} other {# αντικείμενα βρίσκονται εκτός χάρτη.}}"
 
 #. placeholder {0}: wrong.length
-#: src/mapconv/useWrongGround.ts
+#: src/mapconv/useMapFileProblems.ts
 #, fuzzy
 msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
 msgstr "{0, plural, one {# αντικείμενο που είναι στραμμένο στο πλάι μπλοκάρει λάθος έδαφος, επειδή βρίσκεται στο αρχείο χάρτη. Το Coilbox δεν μπορεί να το τοποθετήσει με Lua: {why}.} other {# αντικείμενα που είναι στραμμένα στο πλάι μπλοκάρουν λάθος έδαφος, επειδή βρίσκονται στο αρχείο χάρτη. Το Coilbox δεν μπορεί να τα τοποθετήσει με Lua: {why}.}}"
@@ -922,6 +957,12 @@ msgstr "{0, plural, one {# παιχνίδι στο ευρετήριο} other {# 
 #, fuzzy
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr "{0, plural, one {# παιχνίδι} other {# παιχνίδια}}"
+
+#. placeholder {0}: lost.length
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# geothermal vent can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place it with Lua: {why}.} other {# geothermal vents can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, one {# γεωθερμική ατμίδα μπορεί να λείπει σε ορισμένα παιχνίδια, όπως το Splinter Faction. Διαγράφουν τις ατμίδες του αρχείου χάρτη σε χάρτη με LuaGaia/main.lua. Το Coilbox δεν μπορεί να την τοποθετήσει με Lua: {why}.} other {# γεωθερμικές ατμίδες μπορεί να λείπουν σε ορισμένα παιχνίδια, όπως το Splinter Faction. Διαγράφουν τις ατμίδες του αρχείου χάρτη σε χάρτη με LuaGaia/main.lua. Το Coilbox δεν μπορεί να τις τοποθετήσει με Lua: {why}.}}"
 
 #. placeholder {0}: scenery.grass.length
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -1269,6 +1310,24 @@ msgstr "{0, plural, one {# επανάληψη ταιριάζει, {matchBytes}.}
 #, fuzzy
 msgid "{0, plural, one {# replay} other {# replays}}"
 msgstr "{0, plural, one {# επανάληψη} other {# επαναλήψεις}}"
+
+#. placeholder {0}: closed.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# room has no way in. Join it with a hall or a door.} other {# rooms have no way in. Join them with halls or doors.}}"
+msgstr "{0, plural, one {# δωμάτιο δεν έχει είσοδο. Συνδέστε το με διάδρομο ή πόρτα.} other {# δωμάτια δεν έχουν είσοδο. Συνδέστε τα με διαδρόμους ή πόρτες.}}"
+
+#. placeholder {0}: outside.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# room or hall is partly outside the map.} other {# rooms or halls are partly outside the map.}}"
+msgstr "{0, plural, one {# δωμάτιο ή διάδρομος βρίσκεται εν μέρει εκτός χάρτη.} other {# δωμάτια ή διάδρομοι βρίσκονται εν μέρει εκτός χάρτη.}}"
+
+#. placeholder {0}: lost.rooms
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# room} other {# rooms}}"
+msgstr "{0, plural, one {# δωμάτιο} other {# δωμάτια}}"
 
 #. placeholder {0}: family.duplicates
 #: src/content/pages/components/MapAggregate.tsx
@@ -1753,6 +1812,12 @@ msgstr "{0, plural, one {Αντικατάσταση αυτού του συνόλ
 msgid "{0, plural, one {Replays: {matches} of this map. # has something on this layer, {events}{inWindow}.} other {Replays: {matches} of this map. # have something on this layer, {events}{inWindow}.}}"
 msgstr "{0, plural, one {Επαναλήψεις: {matches} αυτού του χάρτη. # έχει κάτι σε αυτό το επίπεδο, {events}{inWindow}.} other {Επαναλήψεις: {matches} αυτού του χάρτη. # έχουν κάτι σε αυτό το επίπεδο, {events}{inWindow}.}}"
 
+#. placeholder {0}: thin.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {Rooms touch at # corner, with no wall between them there. Units see through it.} other {Rooms touch at # corners, with no wall between them there. Units see through them.}}"
+msgstr "{0, plural, one {Δωμάτια αγγίζουν το ένα το άλλο σε # γωνία, χωρίς τοίχο ανάμεσα. Οι μονάδες βλέπουν από εκεί.} other {Δωμάτια αγγίζουν το ένα το άλλο σε # γωνίες, χωρίς τοίχο ανάμεσα. Οι μονάδες βλέπουν από εκεί.}}"
+
 #. placeholder {0}: players.length
 #: src/content/pages/components/PlayerPicker.tsx
 #, fuzzy
@@ -1789,6 +1854,12 @@ msgstr "{0, plural, one {Ο # αγώνας σε αυτόν τον χάρτη σ�
 #, fuzzy
 msgid "{0, plural, one {the first # minute} other {the first # minutes}}"
 msgstr "{0, plural, one {το πρώτο # λεπτό} other {τα πρώτα # λεπτά}}"
+
+#. placeholder {0}: high.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {The ground is higher than the floor at # deck edge.} other {The ground is higher than the floor at # deck edges.}}"
+msgstr "{0, plural, one {Το έδαφος είναι ψηλότερα από το δάπεδο σε # άκρη εξέδρας.} other {Το έδαφος είναι ψηλότερα από το δάπεδο σε # άκρες εξέδρας.}}"
 
 #. placeholder {0}: window.minutes
 #: src/content/mapAggregate.ts
@@ -1843,6 +1914,12 @@ msgstr "{0, plural, one {Το όριο αυτής της ώρας για το {g
 #, fuzzy
 msgid "{0, plural, one {This pack needs # tweakdefs slot, but this game only declares {available}.} other {This pack needs # tweakdefs slots, but this game only declares {available}.}}"
 msgstr "{0, plural, one {Αυτό το πακέτο χρειάζεται # θέση tweakdefs, αλλά αυτό το παιχνίδι δηλώνει μόνο {available}.} other {Αυτό το πακέτο χρειάζεται # θέσεις tweakdefs, αλλά αυτό το παιχνίδι δηλώνει μόνο {available}.}}"
+
+#. placeholder {0}: loose.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {Units can get past # door. There is open floor or another door right beside it.} other {Units can get past # doors. There is open floor or another door right beside each.}}"
+msgstr "{0, plural, one {Οι μονάδες μπορούν να παρακάμψουν # πόρτα. Ακριβώς δίπλα υπάρχει ελεύθερο δάπεδο ή άλλη πόρτα.} other {Οι μονάδες μπορούν να παρακάμψουν # πόρτες. Ακριβώς δίπλα σε καθεμία υπάρχει ελεύθερο δάπεδο ή άλλη πόρτα.}}"
 
 #. placeholder {0}: errors.length
 #: src/content/pages/components/states.tsx
@@ -3289,6 +3366,11 @@ msgstr "{done} από {total}: {member}"
 #, fuzzy
 msgid "{downloaded} of {total}"
 msgstr "{downloaded} από {total}"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "{draftCorners, plural, one {# corner} other {# corners}}"
+msgstr "{draftCorners, plural, one {# γωνία} other {# γωνίες}}"
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -6357,6 +6439,11 @@ msgstr "{name}, {whose}"
 msgid "{name}, corner {0}"
 msgstr "{name}, γωνία {0}"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "{name}, corner {number}"
+msgstr "{name}, γωνία {number}"
+
 #. placeholder {0}: kind.from
 #: src/mapconv/pages/components/PointFields.tsx
 msgid "{name}, from {0}"
@@ -7427,6 +7514,16 @@ msgstr "Το {role} περιστρέφεται γύρω από τον {letter}, 
 #, fuzzy
 msgid "{roleId, select, buildarm_nano {nano emit point} aim {aim point} flare {muzzle flare} turret {turret} barrel {barrel} buildarm_base {build arm base} buildarm_arm {build arm} wheel {wheel} other {{label}}}"
 msgstr "{roleId, select, buildarm_nano {σημείο εκπομπής νανοψεκασμού} aim {σημείο σκόπευσης} flare {λάμψη κάννης} turret {πυργίσκος} barrel {κάννη} buildarm_base {βάση βραχίονα κατασκευής} buildarm_arm {βραχίονας κατασκευής} wheel {τροχός} other {{label}}}"
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{room} is from a newer coilbox, and this one leaves it out."
+msgstr "Το {room} είναι από νεότερο coilbox και αυτό το παραλείπει."
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{room} is too narrow for the {unit} of {side}, which is {width} elmos wide."
+msgstr "Το {room} είναι πολύ στενό για το {unit} της πλευράς {side}, με πλάτος {width} elmos."
 
 #: src/runlite/unitLimit.ts
 #, fuzzy
@@ -10412,6 +10509,16 @@ msgstr "διαφορετικό μέγεθος από τον χάρτη αυτή�
 msgid "a different size from this page's map, so it is left out"
 msgstr "διαφορετικό μέγεθος από τον χάρτη αυτής της σελίδας, οπότε παραλείπεται"
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "A door has a state of a newer coilbox. This one makes it an open door."
+msgstr "Μια πόρτα έχει κατάσταση νεότερου coilbox. Αυτό την κάνει ανοιχτή."
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "A door of {room} is too narrow for the {unit} of {side}, which is {width} elmos wide."
+msgstr "Μια πόρτα του {room} είναι πολύ στενή για το {unit} της πλευράς {side}, με πλάτος {width} elmos."
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "A dot is where a player's start was set before the game. The engine can move a start into its start box, so the commander may have appeared a short way off."
@@ -10634,6 +10741,11 @@ msgstr "Μια υπόδειξη προς τον κώδικα κίνησης στ
 #, fuzzy
 msgid "A hip on two legs, walking."
 msgstr "Ένα ισχίο σε δύο πόδια, που περπατά."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "A hole in a floor, or the open space round a deck."
+msgstr "Μια τρύπα στο δάπεδο ή το κενό γύρω από μια εξέδρα."
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -15625,6 +15737,12 @@ msgstr "Μήκος κάννης"
 msgid "Barrel lift"
 msgstr "Ανύψωση κάννης"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Barrier"
+msgstr "Φράγμα"
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "Bars"
@@ -16297,11 +16415,6 @@ msgstr "Σχέδια σε αυτό το σενάριο"
 msgid "Blueprints of buildings you can put down anywhere. A blueprint has no map and no team, so the same one works in a mission, in a skirmish, and in somebody else's game."
 msgstr "Σχέδια κτιρίων που μπορείτε να τοποθετήσετε οπουδήποτε. Ένα σχέδιο δεν έχει χάρτη ούτε ομάδα, οπότε το ίδιο λειτουργεί σε αποστολή, σε αψιμαχία και στο παιχνίδι κάποιου άλλου."
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "Blur the texture"
-msgstr "Θόλωμα της υφής"
-
 #: src/conquest/mapEditor/LocationPanel.tsx
 #, fuzzy
 msgid "Blurb"
@@ -16688,6 +16801,12 @@ msgstr "Μετάδοση"
 #, fuzzy
 msgid "Broadcast (dialog)"
 msgstr "Μετάδοση (παράθυρο)"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Broken"
+msgstr "Σπασμένη"
 
 #: src/lego/pages/components/PieceTree.tsx
 #, fuzzy
@@ -19056,6 +19175,7 @@ msgstr "Καθαρισμός διαμόρφωσης"
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "Clear selection"
@@ -21480,6 +21600,7 @@ msgstr "Αντιγράφει {placeCount, plural, one {την υφή} other {τ�
 #: src/direct/ReachablePorts.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/lego/pages/components/ScriptTab.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/scenario/pages/components/MissionLuaView.tsx
 #: src/uberstress/pages/components/SeedSqlForm.tsx
 #: src/workshop/pages/components/DecodedSlotCard.tsx
@@ -21677,6 +21798,12 @@ msgstr "Συντρίμμια Core"
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
+msgid "Corners"
+msgstr "Γωνίες"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "how far they are cut"
 msgid "Corners"
 msgstr "Γωνίες"
 
@@ -22859,6 +22986,12 @@ msgstr "Προσαρμοσμένος χάρτης"
 msgid "Custom parameters"
 msgstr "Προσαρμοσμένες παράμετροι"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "corners"
+msgid "Cut {cut}"
+msgstr "Κοπή {cut}"
+
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
@@ -23121,11 +23254,23 @@ msgstr "Απώλειες, Ζημιά που προκλήθηκε, Ολοκληρ
 msgid "Debrief"
 msgstr "Απολογισμός"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a floor"
+msgid "Deck"
+msgstr "Εξέδρα"
+
 #: src/mapconv/pages/components/BrushShapeFields.tsx
 #, fuzzy
 msgctxt "shape of a brush"
 msgid "Deck"
 msgstr "Πλατφόρμα"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgctxt "a floor"
+msgid "Deck {number}"
+msgstr "Εξέδρα {number}"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -24488,6 +24633,17 @@ msgstr "Τέλος."
 msgid "Door"
 msgstr "Πόρτα"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Door"
+msgstr "Πόρτα"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Door in {name}"
+msgstr "Πόρτα στο {name}"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Doors"
@@ -24969,6 +25125,11 @@ msgstr "Σύρετε για να προσθέσετε αντικείμενα. Σ
 msgid "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
 msgstr "Σύρετε για να σχεδιάσετε ένα ορθογώνιο, ή πατήστε Προσθήκη περιοχής και κάντε κλικ σε κάθε γωνία. Σύρετε μια γωνία για να τη μετακινήσετε."
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Drag to draw a room, or click each of its corners. Draw a hall from one room to another, and click a wall or a hall to put a door there."
+msgstr "Σύρετε για να σχεδιάσετε ένα δωμάτιο ή κάντε κλικ σε κάθε γωνία του. Σχεδιάστε έναν διάδρομο από ένα δωμάτιο σε άλλο και κάντε κλικ σε έναν τοίχο ή διάδρομο για να βάλετε εκεί πόρτα."
+
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 #, fuzzy
 msgid "Drag to move {label}, or use the arrow keys. Home sends it to the top and End to the bottom."
@@ -25154,6 +25315,17 @@ msgstr "Κινείται προς τα εμπρός σε μια διαδρομή
 #, fuzzy
 msgid "Driving along a path"
 msgstr "Κίνηση σε διαδρομή"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "in a floor"
+msgid "Drop"
+msgstr "Κενό"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Drop {number}"
+msgstr "Κενό {number}"
 
 #: src/animation/pages/CobPage.tsx
 #, fuzzy
@@ -25740,6 +25912,7 @@ msgstr "Ελλειψοειδές"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/StartTable.tsx
@@ -27678,6 +27851,11 @@ msgstr "Αναζήτηση πλακιδίων που ταιριάζουν…"
 msgid "Finds the map files on this computer that the hub does not have yet, so you can choose which to upload. Reading each one takes a while on a large library."
 msgstr "Βρίσκει τα αρχεία χαρτών σε αυτόν τον υπολογιστή που δεν έχει ακόμη το hub, ώστε να επιλέξετε ποια θα μεταφορτώσετε. Σε μεγάλη βιβλιοθήκη η ανάγνωση του καθενός παίρνει ώρα."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Finish (Enter)"
+msgstr "Τέλος (Enter)"
+
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
 msgid "Finish or cancel downloads first"
@@ -28130,6 +28308,26 @@ msgstr "Επιπλέει"
 #, fuzzy
 msgid "Floats on water"
 msgstr "Επιπλέει στο νερό"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor height"
+msgstr "Ύψος δαπέδου"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor or wall"
+msgstr "Δάπεδο ή τοίχος"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor with walls round it. Over another room it joins the two."
+msgstr "Δάπεδο με τοίχους γύρω του. Πάνω από άλλο δωμάτιο ενώνει τα δύο."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor without walls."
+msgstr "Δάπεδο χωρίς τοίχους."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -30069,6 +30267,17 @@ msgstr "Μισό"
 #, fuzzy
 msgid "Half turn"
 msgstr "Μισή στροφή"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Hall"
+msgstr "Διάδρομος"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Hall {number}"
+msgstr "Διάδρομος {number}"
 
 #: src/scenario/pages/components/SetupPanel.tsx
 #, fuzzy
@@ -32828,6 +33037,11 @@ msgstr "Είναι κλειδωμένη, οπότε δεν μετακινηθή�
 
 #: src/lego/libraries.ts
 #, fuzzy
+msgid "It is made of parts from {library}, so it is in the list of that library."
+msgstr "Αποτελείται από εξαρτήματα της βιβλιοθήκης {library}, οπότε βρίσκεται στη λίστα εκείνης της βιβλιοθήκης."
+
+#: src/lego/libraries.ts
+#, fuzzy
 msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
 msgstr "Αποτελείται από εξαρτήματα της βιβλιοθήκης {theirs}, και αυτή η μονάδα είναι φτιαγμένη από τη βιβλιοθήκη {ours}. Μια μονάδα παίρνει εξαρτήματα από μία βιβλιοθήκη."
 
@@ -33834,6 +34048,17 @@ msgctxt "ground on a map"
 msgid "Land"
 msgstr "Έδαφος"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "round rooms"
+msgid "Land"
+msgstr "Γη"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Land {number}"
+msgstr "Γη {number}"
+
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
 msgid "Land built"
@@ -34596,10 +34821,16 @@ msgstr "Ισοπέδωση των άκρων"
 msgid "Level wall"
 msgstr "Ισοπέδωση τοίχου"
 
+#: src/lego/pages/components/LibraryPicker.tsx
+#, fuzzy
+msgid "library"
+msgstr "βιβλιοθήκη"
+
 #: src/content/index.ts
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/LibraryPicker.tsx
 #: src/lego/pages/components/NewUnitPopover.tsx
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -37640,12 +37871,14 @@ msgstr "Μετακίνηση πάνω: {missionTitle}"
 
 #: src/mapconv/pages/components/LandformList.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "Move {name} down"
 msgstr "Μετακίνηση προς τα κάτω: {name}"
 
 #: src/mapconv/pages/components/LandformList.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "Move {name} up"
 msgstr "Μετακίνηση προς τα πάνω: {name}"
@@ -38118,6 +38351,7 @@ msgstr "Πρόγραμμα mysql"
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OverlayFields.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
@@ -43382,6 +43616,12 @@ msgstr "Opcodes"
 msgid "Open"
 msgstr "Άνοιγμα"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Open"
+msgstr "Ανοιχτή"
+
 #: src/multiplayer/battles/BattleList.tsx
 #, fuzzy
 msgctxt "battles to join"
@@ -47205,6 +47445,11 @@ msgstr "Ανύψωση ή χαμήλωμα"
 msgid "Raise or lower this tile to meet the tiles beside it."
 msgstr "Ανεβάζει ή κατεβάζει αυτό το πλακίδιο ώστε να συναντά τα διπλανά του."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Raise the floors to {RAISED_FLOORS}"
+msgstr "Ανύψωση δαπέδων στα {RAISED_FLOORS}"
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Raised area"
@@ -50487,6 +50732,17 @@ msgstr "ταχύτητα κύλισης ανά elmo ανά καρέ ταχύτη
 msgid "Rolling resistance"
 msgstr "Αντίσταση κύλισης"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Room"
+msgstr "Δωμάτιο"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Room {number}"
+msgstr "Δωμάτιο {number}"
+
 #: src/direct/room.ts
 #, fuzzy
 msgid "Room at {host}"
@@ -50522,10 +50778,25 @@ msgstr "Χώρος για κτίσματα"
 msgid "Room to build is the share of the ground within {elmos} elmos of the start where the building fits. A circle of that size has room for one of each of the game's buildings."
 msgstr "Χώρος για κτίσματα είναι το μερίδιο του εδάφους σε απόσταση έως {elmos} elmos από την εκκίνηση όπου χωράει το κτίριο. Ένας κύκλος αυτού του μεγέθους χωράει ένα από κάθε κτίριο του παιχνιδιού."
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Rooms"
+msgstr "Δωμάτια"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Rooms get no copies in this symmetry."
+msgstr "Τα δωμάτια δεν αποκτούν αντίγραφα σε αυτή τη συμμετρία."
+
 #: src/direct/LanRooms.tsx
 #, fuzzy
 msgid "Rooms on this network will not be listed, but you can still join one by address."
 msgstr "Οι αίθουσες αυτού του δικτύου δεν θα εμφανίζονται, αλλά μπορείτε να μπείτε σε μία μέσω διεύθυνσης."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Rooms, the top one first"
+msgstr "Δωμάτια, με το επάνω πρώτο"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -52244,6 +52515,7 @@ msgstr "Σεισμικό αποτύπωμα"
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
 msgid "Select"
@@ -54163,6 +54435,12 @@ msgstr "Μέθοδος σμίκρυνσης"
 msgid "Shrubs"
 msgstr "Θάμνοι"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Shut"
+msgstr "Κλειστή"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Shuts the doors when the build stops, and an action that plays once never goes back to rest."
@@ -54888,6 +55166,11 @@ msgctxt "the ground"
 msgid "Smooth"
 msgstr "Εξομάλυνση"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
+msgid "Smooth the heights"
+msgstr "Εξομάλυνση των υψών"
+
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
@@ -54959,6 +55242,17 @@ msgstr "Ηλιακός συλλέκτης (κτίριο)"
 #, fuzzy
 msgid "Solid"
 msgstr "Συμπαγές"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "of a building"
+msgid "Solid"
+msgstr "Συμπαγές"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Solid {number}"
+msgstr "Συμπαγές {number}"
 
 #: src/lego/pages/components/DrawModeMenu.tsx
 #, fuzzy
@@ -55527,6 +55821,12 @@ msgstr "Υφή sprite για όπλα AircraftBomb, Cannon, EMG και Flame, η
 #, fuzzy
 msgid "Sprite-only. Lower is more transparent; 0 makes the projectile invisible."
 msgstr "Μόνο για sprite. Χαμηλότερη τιμή σημαίνει μεγαλύτερη διαφάνεια. Το 0 κάνει το βλήμα αόρατο."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "corners"
+msgid "Square"
+msgstr "Ορθές"
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -56194,6 +56494,12 @@ msgstr "Οθόνη υποδοχής"
 msgid "State"
 msgstr "Κατάσταση"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "of a door"
+msgid "State"
+msgstr "Κατάσταση"
+
 #: src/conquest/model.ts
 #, fuzzy
 msgid "state.json has no conquests object"
@@ -56389,6 +56695,11 @@ msgstr "Τέλος προσθήκης"
 #, fuzzy
 msgid "Stop and return to the built pose"
 msgstr "Διακοπή και επιστροφή στη στάση κατασκευής"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Stop drawing"
+msgstr "Διακοπή σχεδίασης"
 
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
@@ -59155,6 +59466,11 @@ msgstr "Η λεπτομέρεια εδάφους του πλακιδίου {tile
 msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
 msgstr "Το έδαφος είναι βαμμένο με {MOST_PAINTED} υλικά, που είναι τα περισσότερα που μπορεί να έχει."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "The ground of the map again."
+msgstr "Ξανά το έδαφος του χάρτη."
+
 #: src/mapconv/groundSize.ts
 #, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -59799,6 +60115,11 @@ msgstr "Το ύψος στον κόσμο (σε elmos) στο οποίο αντ�
 #, fuzzy
 msgid "The incursion at {nodeName} is repelled."
 msgstr "Η εισβολή στο {nodeName} αποκρούστηκε."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "The inside of walls. Over a room it cuts a piece out."
+msgstr "Το εσωτερικό των τοίχων. Πάνω από δωμάτιο αφαιρεί ένα κομμάτι."
 
 #: src/content/pages/components/UnitListNotes.tsx
 #, fuzzy
@@ -61248,6 +61569,11 @@ msgstr "Το ίδιο seed με τις ίδιες επιλογές δημιου�
 msgid "The same seed and rules against this game always produce the same mod."
 msgstr "Το ίδιο seed και οι ίδιοι κανόνες για αυτό το παιχνίδι παράγουν πάντα το ίδιο mod."
 
+#: src/lego/projects.ts
+#, fuzzy
+msgid "The saved compound parts could not be read."
+msgstr "Δεν ήταν δυνατή η ανάγνωση των αποθηκευμένων σύνθετων εξαρτημάτων."
+
 #: src/lego/pages/components/WriteSkeletons.tsx
 #, fuzzy
 msgid "The saved units could not be read: {loadMessage}"
@@ -61710,6 +62036,11 @@ msgstr "Το αρχείο υφής άλλαξε."
 #, fuzzy
 msgid "The texture has not been read yet, so the metal map cannot be drawn."
 msgstr "Η υφή δεν έχει διαβαστεί ακόμη, οπότε ο χάρτης μετάλλου δεν μπορεί να σχεδιαστεί."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The texture has not been read yet, so the rooms cannot be laid."
+msgstr "Η υφή δεν έχει διαβαστεί ακόμη, οπότε τα δωμάτια δεν μπορούν να τοποθετηθούν."
 
 #: src/lego/sandboxReload.ts
 #, fuzzy
@@ -62417,6 +62748,11 @@ msgstr "Δεν είναι κρυφή μνήμη. Καθεμία φεύγει ό�
 #, fuzzy
 msgid "They can join this room and chat. They cannot start the game, because the room gives everybody in it {announced}, which nothing outside your network can dial."
 msgstr "Μπορούν να μπουν σε αυτή την αίθουσα και να συνομιλήσουν. Δεν μπορούν να ξεκινήσουν το παιχνίδι, επειδή η αίθουσα δίνει σε όλους {announced}, στο οποίο δεν μπορεί να συνδεθεί τίποτα εκτός του δικτύου σας."
+
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "they come from a features file of your own"
+msgstr "προέρχονται από δικό σας αρχείο αντικειμένων"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -66555,6 +66891,11 @@ msgstr "άγνωστο"
 msgid "Unknown"
 msgstr "Άγνωστο"
 
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Unknown {number}"
+msgstr "Άγνωστο {number}"
+
 #: src/deeplink/parse.ts
 #, fuzzy
 msgid "Unknown action \"{shownAction}\"."
@@ -67954,6 +68295,17 @@ msgstr "Τείχος"
 msgid "Wall must be above 0 and below the radius."
 msgstr "Το τείχος πρέπει να είναι μεγαλύτερο από 0 και μικρότερο από την ακτίνα."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Wall thickness"
+msgstr "Πάχος τοίχου"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a floor"
+msgid "Walled"
+msgstr "Με τοίχους"
+
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
@@ -68595,6 +68947,11 @@ msgstr "Τι διαβάζει το περιβάλλον εκτέλεσης απ�
 #, fuzzy
 msgid "What the path does to the ground"
 msgstr "Τι κάνει η διαδρομή στο έδαφος"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "What the pointer does"
+msgstr "Τι κάνει ο δείκτης"
 
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #, fuzzy
@@ -69278,6 +69635,7 @@ msgstr "πλάτος"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Width"
@@ -70050,6 +70408,11 @@ msgstr "Γράφτηκαν στο {dest}: {done}."
 msgid "Wrote nothing into {dest}."
 msgstr "Δεν γράφτηκε τίποτα στο {dest}."
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Wrote some of the features as Lua"
+msgstr "Ορισμένα από τα αντικείμενα χάρτη γράφτηκαν ως Lua"
+
 #: src/play/applyTweakMutatorRoute.ts
 #, fuzzy
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
@@ -70059,11 +70422,6 @@ msgstr "Η αρχειοθήκη γράφτηκε στο {archiveDir} αλλά η
 #, fuzzy
 msgid "Wrote the features as Lua"
 msgstr "Τα αντικείμενα χάρτη γράφτηκαν ως Lua"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Wrote the features that are turned sideways as Lua"
-msgstr "Τα αντικείμενα χάρτη που είναι στραμμένα στο πλάι γράφτηκαν ως Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

@@ -30,9 +30,19 @@ function gadget:GameStart()
 	local reported = {}
 	for _, row in ipairs(VFS.Include(LIST).objectlist or {}) do
 		local name = tostring(row.name)
-		if FeatureDefNames[name:lower()] then
+		local def = FeatureDefNames[name:lower()]
+		if not def and name:lower():find("geovent", 1, true) then
+			-- The engine makes a vent of such a name only where the map file has it.
+			name = "geovent"
+			def = FeatureDefNames[name]
+		end
+		if def then
 			local y = Spring.GetGroundHeight(row.x, row.z)
-			Spring.CreateFeature(name, row.x, y, row.z, row.rot)
+			local id = Spring.CreateFeature(name, row.x, y, row.z, row.rot)
+			if id and def.geoThermal then
+				-- Splinter Faction deletes vents without this when its LuaGaia starts.
+				Spring.SetFeatureRulesParam(id, "customGeovent", 1, { public = true })
+			end
 		elseif not reported[name] then
 			reported[name] = true
 			Spring.Echo("Coilbox feature placer: this game has no feature named " .. name)

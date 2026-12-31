@@ -13,7 +13,7 @@ import {
   withLandforms,
   withNames,
 } from "./landformEdits";
-import type { Landform, MapDoc, MapPoint, StartBox } from "./mapDoc";
+import type { Landform, MapDoc, MapPoint, RoomShape, StartBox } from "./mapDoc";
 import type { MapinfoDraft } from "./mapinfoForm";
 import { middle } from "./mirrorPlaced";
 import { foldedPatch } from "./patchEdits";
@@ -24,9 +24,17 @@ import {
   type Resized,
   resizeDoc,
   resizeStartRows,
+  roomShowsOn,
   showsOn,
   startOf,
 } from "./resizePlaced";
+import {
+  foldedShape,
+  roomShapesOf,
+  sameShape as sameRoom,
+  withNewIds,
+  withRoomShapes,
+} from "./roomEdits";
 import { laid, newIds, overlap, type TileWorld, withTiles } from "./tileEdits";
 import { combined, UNTURNED, wayOf, wrongLight } from "./tileTurn";
 
@@ -200,7 +208,41 @@ export function extendDoc(
     }),
   };
 
-  const next = withLandforms(extendedDoc, landformsOf(extendedDoc));
+  const shapedDoc = withLandforms(extendedDoc, landformsOf(extendedDoc));
+  const next = moved.rooms
+    ? withRoomShapes(shapedDoc, withCopiedRooms(roomShapesOf(moved)))
+    : shapedDoc;
+
+  /** Each room with its copies right after it, so that what is cut out of rooms is cut out of
+   *  their copies too. Groups are as those of landforms below. */
+  function withCopiedRooms(all: readonly RoomShape[]): RoomShape[] {
+    const groups = new Map<string, string>();
+    const groupIn = (key: string) => {
+      const known = groups.get(key) ?? crypto.randomUUID();
+      groups.set(key, known);
+      return known;
+    };
+    const isOne = symmetry !== "none";
+    return all.flatMap((one) => {
+      if (!roomShowsOn(one, own)) return [one];
+      const group = one.group ?? (isOne ? one.id : undefined);
+      const made: RoomShape[] = [group === undefined ? one : { ...one, group }];
+      for (const [nth, copy] of copies.entries()) {
+        const { group: _, name: __, ...copied } = foldedShape(one, copy);
+        // One across a join can be its own copy, or that of another in its group.
+        const isThere = (other: RoomShape) =>
+          sameRoom(other, copied as RoomShape);
+        if (made.some(isThere) || (joins && all.some(isThere))) continue;
+        const its =
+          group === undefined || isOne ? group : groupIn(`${nth} ${group}`);
+        made.push({
+          ...withNewIds(copied as RoomShape),
+          ...(its !== undefined && { group: its }),
+        });
+      }
+      return made;
+    });
+  }
 
   /** Each landform with its copies right under it, as the members of a group have to follow
    *  each other. With a symmetry the copies are of its group, and that joins them where they

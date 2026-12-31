@@ -5,6 +5,9 @@
  * library draws its parts from its own. So a compound part, a pasted piece or a
  * swap from another library is kept out, with a reason. Pieces that carry their
  * own mesh and texture belong to no library, and go into a unit of any.
+ *
+ * A unit with no part and no shape yet is built from a library in name only, so
+ * it can still change to another (`rebuiltFrom`).
  */
 
 import { t } from "@lingui/core/macro";
@@ -15,13 +18,26 @@ import {
   type LoadedPack,
   libraryName,
   libraryOf,
+  shippedLibraryName,
 } from "./pack";
 
 type FromLibrary = Pick<LegoProject, "packId" | "pieces">;
 
 /** Whether a document has a piece that a library draws. */
-function drawsFromLibrary({ pieces }: FromLibrary): boolean {
+export function drawsFromLibrary({ pieces }: FromLibrary): boolean {
   return pieces.some((piece) => piece.partId !== null || !!piece.shape);
+}
+
+/**
+ * The unit with `pack` as its library. Only for one that `drawsFromLibrary` says
+ * draws nothing from the library it has. Its atlas goes, as that is drawn for
+ * the other library's parts.
+ */
+export function rebuiltFrom(pack: LoadedPack, unit: LegoProject): LegoProject {
+  const { id, version } = pack.manifest;
+  if (unit.packId === id || drawsFromLibrary(unit)) return unit;
+  const { atlas: _other, ...rest } = unit;
+  return { ...rest, packId: id, packVersion: version };
 }
 
 /** The installed library a document is made of, when it is not `pack`. */
@@ -32,18 +48,30 @@ function foreignLibrary(pack: LoadedPack, document: FromLibrary) {
   );
 }
 
+/** The shipped library a document is made of, when it is not there. */
+function absentLibrary(pack: LoadedPack, document: FromLibrary) {
+  const { packId } = document;
+  const own =
+    pack.manifest.id === packId ||
+    pack.library.packs.some(({ id }) => id === packId);
+  return own || !drawsFromLibrary(document)
+    ? undefined
+    : shippedLibraryName(packId);
+}
+
 /**
  * Why a compound part or a pasted piece cannot go into a unit built from
  * `pack`, or null when it can. One made of a pack that is not installed can,
- * and its pieces are then reported as missing.
+ * and its pieces are then reported as missing, unless that pack is a library
+ * that ships with coilbox. Its pieces would be the missing ones for good.
  */
 export function libraryRefusal(
   pack: LoadedPack,
   incoming: FromLibrary,
 ): string | null {
-  const other = foreignLibrary(pack, incoming);
-  if (!other) return null;
-  const theirs = other.name;
+  const theirs =
+    foreignLibrary(pack, incoming)?.name ?? absentLibrary(pack, incoming);
+  if (!theirs) return null;
   const ours = libraryName(pack);
   return t`It is made of parts from ${theirs}, and this unit is built from ${ours}. A unit takes parts from one library.`;
 }
@@ -69,6 +97,25 @@ export function listedWith(pack: LoadedPack, module: FromLibrary): boolean {
     !drawsFromLibrary(module) ||
     pack.library.packs.some(({ id }) => id === module.packId)
   );
+}
+
+/**
+ * The library a loaded compound part is listed with, when that is not the one
+ * on screen, so a page can say where it went.
+ */
+export function listedElsewhere(
+  libraries: LegoLibraries | null,
+  shown: LoadedPack | null,
+  module: FromLibrary,
+): string | null {
+  if (!libraries || !shown || listedWith(shown, module)) return null;
+  const home = libraries.all.find((pack) => listedWith(pack, module));
+  return home ? libraryName(home) : null;
+}
+
+/** The words for `listedElsewhere`. */
+export function listedInWords(library: string): string {
+  return t`It is made of parts from ${library}, so it is in the list of that library.`;
 }
 
 /**

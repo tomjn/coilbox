@@ -168,6 +168,7 @@ fn made(over: impl FnOnce(&mut Made)) -> Made {
         patches: None,
         materials: None,
         look: None,
+        rooms: None,
     };
     over(&mut made);
     made

@@ -176,18 +176,23 @@ msgstr "« {folder} » se nomme « {id} », qui est l’identifiant du pack 
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{folder}\" calls itself \"{id}\", which is the id of a pack for another library."
+msgstr "« {folder} » se nomme « {id} », qui est l’identifiant d’un pack d’une autre bibliothèque."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{baseId}\"."
 msgstr "« {folder} » étend « {extended} », et le pack de base installé est « {baseId} »."
 
 #: src/lego/pack.ts
 #, fuzzy
 msgid "\"{folder}\" extends \"{extended}\", and the installed base packs are {installed}."
-msgstr "« {folder} » étend « {extended} », et les packs de base installés sont {installed}."
+msgstr "« {folder} » étend « {extended} », et les packs de base installés sont {installed}."
 
 #: src/lego/pack.ts
 #, fuzzy
 msgid "\"{folder}\" has a pack.json that holds no pack."
-msgstr "« {folder} » a un pack.json qui ne contient aucun pack."
+msgstr "« {folder} » a un pack.json qui ne contient aucun pack."
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -207,7 +212,7 @@ msgstr "« {folder} » ne nomme aucun pack de base, il ne peut donc pas y êtr
 #: src/lego/pack.ts
 #, fuzzy
 msgid "\"{folder}\" names no texture, so its parts have nothing to draw with."
-msgstr "« {folder} » n’indique aucune texture, ses éléments ne peuvent donc pas être dessinés."
+msgstr "« {folder} » n’indique aucune texture, ses éléments ne peuvent donc pas être dessinés."
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -222,7 +227,7 @@ msgstr "« {folder} » réhabille « {reskinned} », et le pack de base inst
 #: src/lego/pack.ts
 #, fuzzy
 msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base packs are {ids}."
-msgstr "« {folder} » change l’aspect de « {reskinned} », et les packs de base installés sont {ids}."
+msgstr "« {folder} » change l’aspect de « {reskinned} », et les packs de base installés sont {ids}."
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -559,7 +564,7 @@ msgstr "{ \"id\": \"…\" }, ou laisser vide"
 #: src/lego/pack.ts
 #, fuzzy
 msgid "{0, plural, one {\"{packId}\" states # swatch with an id another library already uses, so shapes cannot take it: {ids}.} other {\"{packId}\" states # swatches with ids another library already uses, so shapes cannot take them: {ids}.}}"
-msgstr "{0, plural, one {« {packId} » indique # échantillon dont l’identifiant est déjà utilisé par une autre bibliothèque, les formes ne peuvent donc pas l’utiliser : {ids}.} many {« {packId} » indique # échantillons dont les identifiants sont déjà utilisés par une autre bibliothèque, les formes ne peuvent donc pas les utiliser : {ids}.} other {« {packId} » indique # échantillons dont les identifiants sont déjà utilisés par une autre bibliothèque, les formes ne peuvent donc pas les utiliser : {ids}.}}"
+msgstr "{0, plural, one {« {packId} » indique # échantillon dont l’identifiant est déjà utilisé par une autre bibliothèque, les formes ne peuvent donc pas l’utiliser : {ids}.} many {« {packId} » indique # échantillons dont les identifiants sont déjà utilisés par une autre bibliothèque, les formes ne peuvent donc pas les utiliser : {ids}.} other {« {packId} » indique # échantillons dont les identifiants sont déjà utilisés par une autre bibliothèque, les formes ne peuvent donc pas les utiliser : {ids}.}}"
 
 #. placeholder {0}: rest.length
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -791,6 +796,36 @@ msgstr "{0, plural, one {# def de cette forme} other {# defs de cette forme}}"
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr "{0, plural, one {# unité détruite n’a pas de coût en métal dans cette liste d’unités et ne compte pas.} other {# unités détruites n’ont pas de coût en métal dans cette liste d’unités et ne comptent pas.}}"
 
+#. placeholder {0}: grid.lostDoors.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door has no wall to stand in.} other {# doors have no wall to stand in.}}"
+msgstr "{0, plural, one {# porte n'a pas de mur où se placer.} other {# portes n'ont pas de mur où se placer.}}"
+
+#. placeholder {0}: twice.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door is in the same place as another.} other {# doors are in the same place as another.}}"
+msgstr "{0, plural, one {# porte est au même endroit qu'une autre.} other {# portes sont au même endroit qu'une autre.}}"
+
+#. placeholder {0}: short.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door is wider than its wall or hall.} other {# doors are wider than their wall or hall.}}"
+msgstr "{0, plural, one {# porte est plus large que son mur ou son couloir.} other {# portes sont plus larges que leur mur ou leur couloir.}}"
+
+#. placeholder {0}: nowhere.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door leads nowhere. There is a drop, a wall or the end of the map behind it.} other {# doors lead nowhere. There is a drop, a wall or the end of the map behind them.}}"
+msgstr "{0, plural, one {# porte ne mène nulle part. Derrière, il y a un vide, un mur ou le bord de la carte.} other {# portes ne mènent nulle part. Derrière, il y a un vide, un mur ou le bord de la carte.}}"
+
+#. placeholder {0}: lost.doors
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# door} other {# doors}}"
+msgstr "{0, plural, one {# porte} other {# portes}}"
+
 #. placeholder {0}: state.report.groups.length
 #: src/content/pages/components/DuplicateContent.tsx
 #, fuzzy
@@ -858,7 +893,7 @@ msgid "{0, plural, one {# feature is outside the map.} other {# features are out
 msgstr "{0, plural, one {# élément de décor est hors de la carte.} other {# éléments de décor sont hors de la carte.}}"
 
 #. placeholder {0}: wrong.length
-#: src/mapconv/useWrongGround.ts
+#: src/mapconv/useMapFileProblems.ts
 #, fuzzy
 msgid "{0, plural, one {# feature that is turned sideways blocks the wrong ground, because the map file holds it. Coilbox cannot place it with Lua: {why}.} other {# features that are turned sideways block the wrong ground, because the map file holds them. Coilbox cannot place them with Lua: {why}.}}"
 msgstr "{0, plural, one {# élément de décor tourné de côté bloque le mauvais terrain, car il est dans le fichier de carte. Coilbox ne peut pas le placer avec Lua : {why}.} other {# éléments de décor tournés de côté bloquent le mauvais terrain, car ils sont dans le fichier de carte. Coilbox ne peut pas les placer avec Lua : {why}.}}"
@@ -922,6 +957,12 @@ msgstr "{0, plural, one {# partie indexée} other {# parties indexées}}"
 #, fuzzy
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr "{0, plural, one {# partie} other {# parties}}"
+
+#. placeholder {0}: lost.length
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# geothermal vent can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place it with Lua: {why}.} other {# geothermal vents can be missing in some games, such as Splinter Faction. They delete the vents of the map file on a map with a LuaGaia/main.lua. Coilbox cannot place them with Lua: {why}.}}"
+msgstr "{0, plural, one {# évent géothermique peut manquer dans certains jeux, comme Splinter Faction. Ils suppriment les évents du fichier de carte sur une carte qui a un LuaGaia/main.lua. Coilbox ne peut pas le placer avec Lua : {why}.} other {# évents géothermiques peuvent manquer dans certains jeux, comme Splinter Faction. Ils suppriment les évents du fichier de carte sur une carte qui a un LuaGaia/main.lua. Coilbox ne peut pas les placer avec Lua : {why}.}}"
 
 #. placeholder {0}: scenery.grass.length
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -1269,6 +1310,24 @@ msgstr "{0, plural, one {# rediffusion correspond, {matchBytes}.} other {# redif
 #, fuzzy
 msgid "{0, plural, one {# replay} other {# replays}}"
 msgstr "{0, plural, one {# rediffusion} other {# rediffusions}}"
+
+#. placeholder {0}: closed.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# room has no way in. Join it with a hall or a door.} other {# rooms have no way in. Join them with halls or doors.}}"
+msgstr "{0, plural, one {# salle n'a pas d'accès. Reliez-la par un couloir ou une porte.} other {# salles n'ont pas d'accès. Reliez-les par des couloirs ou des portes.}}"
+
+#. placeholder {0}: outside.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# room or hall is partly outside the map.} other {# rooms or halls are partly outside the map.}}"
+msgstr "{0, plural, one {# salle ou couloir est en partie hors de la carte.} other {# salles ou couloirs sont en partie hors de la carte.}}"
+
+#. placeholder {0}: lost.rooms
+#: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
+msgid "{0, plural, one {# room} other {# rooms}}"
+msgstr "{0, plural, one {# salle} other {# salles}}"
 
 #. placeholder {0}: family.duplicates
 #: src/content/pages/components/MapAggregate.tsx
@@ -1753,6 +1812,12 @@ msgstr "{0, plural, one {Remplacer ce jeu de tuiles ? Les cartes qui l’utilis
 msgid "{0, plural, one {Replays: {matches} of this map. # has something on this layer, {events}{inWindow}.} other {Replays: {matches} of this map. # have something on this layer, {events}{inWindow}.}}"
 msgstr "{0, plural, one {Rediffusions : {matches} de cette carte. # a quelque chose sur ce calque, {events}{inWindow}.} other {Rediffusions : {matches} de cette carte. # ont quelque chose sur ce calque, {events}{inWindow}.}}"
 
+#. placeholder {0}: thin.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {Rooms touch at # corner, with no wall between them there. Units see through it.} other {Rooms touch at # corners, with no wall between them there. Units see through them.}}"
+msgstr "{0, plural, one {Des salles se touchent à # coin, sans mur entre elles. Les unités voient à travers.} other {Des salles se touchent à # coins, sans mur entre elles. Les unités voient à travers.}}"
+
 #. placeholder {0}: players.length
 #: src/content/pages/components/PlayerPicker.tsx
 #, fuzzy
@@ -1789,6 +1854,12 @@ msgstr "{0, plural, one {La # partie sur cette carte dans votre bibliothèque es
 #, fuzzy
 msgid "{0, plural, one {the first # minute} other {the first # minutes}}"
 msgstr "{0, plural, one {la première # minute} other {les # premières minutes}}"
+
+#. placeholder {0}: high.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {The ground is higher than the floor at # deck edge.} other {The ground is higher than the floor at # deck edges.}}"
+msgstr "{0, plural, one {Le terrain est plus haut que le sol à # bord de plateforme.} other {Le terrain est plus haut que le sol à # bords de plateforme.}}"
 
 #. placeholder {0}: window.minutes
 #: src/content/mapAggregate.ts
@@ -1843,6 +1914,12 @@ msgstr "{0, plural, one {Le quota horaire de {game} a été épuisé alors qu’
 #, fuzzy
 msgid "{0, plural, one {This pack needs # tweakdefs slot, but this game only declares {available}.} other {This pack needs # tweakdefs slots, but this game only declares {available}.}}"
 msgstr "{0, plural, one {Ce pack a besoin de # emplacement tweakdefs, mais ce jeu n’en déclare que {available}.} other {Ce pack a besoin de # emplacements tweakdefs, mais ce jeu n’en déclare que {available}.}}"
+
+#. placeholder {0}: loose.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {Units can get past # door. There is open floor or another door right beside it.} other {Units can get past # doors. There is open floor or another door right beside each.}}"
+msgstr "{0, plural, one {Les unités peuvent contourner # porte. Il y a un sol libre ou une autre porte juste à côté.} other {Les unités peuvent contourner # portes. Il y a un sol libre ou une autre porte juste à côté de chacune.}}"
 
 #. placeholder {0}: errors.length
 #: src/content/pages/components/states.tsx
@@ -3289,6 +3366,11 @@ msgstr "{done} sur {total} : {member}"
 #, fuzzy
 msgid "{downloaded} of {total}"
 msgstr "{downloaded} sur {total}"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "{draftCorners, plural, one {# corner} other {# corners}}"
+msgstr "{draftCorners, plural, one {# coin} other {# coins}}"
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -6357,6 +6439,11 @@ msgstr "{name}, {whose}"
 msgid "{name}, corner {0}"
 msgstr "{name}, coin {0}"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "{name}, corner {number}"
+msgstr "{name}, coin {number}"
+
 #. placeholder {0}: kind.from
 #: src/mapconv/pages/components/PointFields.tsx
 msgid "{name}, from {0}"
@@ -7427,6 +7514,16 @@ msgstr "{role} tourne autour de {letter}, et la rotation de repos de cette pièc
 #, fuzzy
 msgid "{roleId, select, buildarm_nano {nano emit point} aim {aim point} flare {muzzle flare} turret {turret} barrel {barrel} buildarm_base {build arm base} buildarm_arm {build arm} wheel {wheel} other {{label}}}"
 msgstr "{roleId, select, buildarm_nano {point d’émission nano} aim {point de visée} flare {flamme de bouche} turret {tourelle} barrel {canon} buildarm_base {base de bras de construction} buildarm_arm {bras de construction} wheel {roue} other {{label}}}"
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{room} is from a newer coilbox, and this one leaves it out."
+msgstr "{room} vient d'un coilbox plus récent, et celui-ci l'ignore."
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{room} is too narrow for the {unit} of {side}, which is {width} elmos wide."
+msgstr "{room} est trop étroit pour {unit} de {side}, large de {width} elmos."
 
 #: src/runlite/unitLimit.ts
 #, fuzzy
@@ -10412,6 +10509,16 @@ msgstr "d’une taille différente de la carte de cette page"
 msgid "a different size from this page's map, so it is left out"
 msgstr "d’une taille différente de la carte de cette page, elle est donc exclue"
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "A door has a state of a newer coilbox. This one makes it an open door."
+msgstr "Une porte a un état d'un coilbox plus récent. Celui-ci en fait une porte ouverte."
+
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "A door of {room} is too narrow for the {unit} of {side}, which is {width} elmos wide."
+msgstr "Une porte de {room} est trop étroite pour {unit} de {side}, large de {width} elmos."
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "A dot is where a player's start was set before the game. The engine can move a start into its start box, so the commander may have appeared a short way off."
@@ -10634,6 +10741,11 @@ msgstr "Une indication au code de vol à voilure fixe sur le cercle dont cet avi
 #, fuzzy
 msgid "A hip on two legs, walking."
 msgstr "Un bassin sur deux jambes, qui marche."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "A hole in a floor, or the open space round a deck."
+msgstr "Un trou dans un sol, ou le vide autour d'une plateforme."
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -15625,6 +15737,12 @@ msgstr "Longueur du canon"
 msgid "Barrel lift"
 msgstr "Levée du canon"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Barrier"
+msgstr "Barrière"
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "Bars"
@@ -16297,11 +16415,6 @@ msgstr "Plans de ce scénario"
 msgid "Blueprints of buildings you can put down anywhere. A blueprint has no map and no team, so the same one works in a mission, in a skirmish, and in somebody else's game."
 msgstr "Des plans de bâtiments à poser n’importe où. Un plan n’a ni carte ni équipe, le même fonctionne donc dans une mission, dans une escarmouche, et dans la partie de quelqu’un d’autre."
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "Blur the texture"
-msgstr "Flouter la texture"
-
 #: src/conquest/mapEditor/LocationPanel.tsx
 #, fuzzy
 msgid "Blurb"
@@ -16688,6 +16801,12 @@ msgstr "Diffuser"
 #, fuzzy
 msgid "Broadcast (dialog)"
 msgstr "Diffuser (fenêtre)"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Broken"
+msgstr "Détruite"
 
 #: src/lego/pages/components/PieceTree.tsx
 #, fuzzy
@@ -19056,6 +19175,7 @@ msgstr "Effacer le modelage"
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "Clear selection"
@@ -21480,6 +21600,7 @@ msgstr "Copie {placeCount, plural, one {la texture propre} other {les textures p
 #: src/direct/ReachablePorts.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/lego/pages/components/ScriptTab.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/scenario/pages/components/MissionLuaView.tsx
 #: src/uberstress/pages/components/SeedSqlForm.tsx
 #: src/workshop/pages/components/DecodedSlotCard.tsx
@@ -21677,6 +21798,12 @@ msgstr "Épaves Core"
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
+msgid "Corners"
+msgstr "Coins"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "how far they are cut"
 msgid "Corners"
 msgstr "Coins"
 
@@ -22859,6 +22986,12 @@ msgstr "Carte personnalisée"
 msgid "Custom parameters"
 msgstr "Paramètres personnalisés"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "corners"
+msgid "Cut {cut}"
+msgstr "Coupe {cut}"
+
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
@@ -23121,11 +23254,23 @@ msgstr "Morts, Dégâts infligés, Bâtiments terminés et les deux calques d’
 msgid "Debrief"
 msgstr "Débriefing"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a floor"
+msgid "Deck"
+msgstr "Plateforme"
+
 #: src/mapconv/pages/components/BrushShapeFields.tsx
 #, fuzzy
 msgctxt "shape of a brush"
 msgid "Deck"
 msgstr "Plateforme"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgctxt "a floor"
+msgid "Deck {number}"
+msgstr "Plateforme {number}"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -24488,6 +24633,17 @@ msgstr "Terminé."
 msgid "Door"
 msgstr "Porte"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Door"
+msgstr "Porte"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Door in {name}"
+msgstr "Porte dans {name}"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Doors"
@@ -24969,6 +25125,11 @@ msgstr "Faites glisser pour ajouter des éléments de décor. Shift et glisser l
 msgid "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
 msgstr "Faites glisser pour tracer un rectangle, ou appuyez sur Ajouter une zone et cliquez sur chaque coin. Faites glisser un coin pour le déplacer."
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Drag to draw a room, or click each of its corners. Draw a hall from one room to another, and click a wall or a hall to put a door there."
+msgstr "Faites glisser pour dessiner une salle, ou cliquez sur chacun de ses coins. Dessinez un couloir d'une salle à l'autre, et cliquez sur un mur ou un couloir pour y mettre une porte."
+
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 #, fuzzy
 msgid "Drag to move {label}, or use the arrow keys. Home sends it to the top and End to the bottom."
@@ -25154,6 +25315,17 @@ msgstr "Avance le long d’un chemin, ralentit dans les virages, et s’arrête 
 #, fuzzy
 msgid "Driving along a path"
 msgstr "Rouler le long d’un chemin"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "in a floor"
+msgid "Drop"
+msgstr "Vide"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Drop {number}"
+msgstr "Vide {number}"
 
 #: src/animation/pages/CobPage.tsx
 #, fuzzy
@@ -25740,6 +25912,7 @@ msgstr "Ellipsoïde"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/StartTable.tsx
@@ -27678,6 +27851,11 @@ msgstr "Recherche des tuiles qui s’ajustent…"
 msgid "Finds the map files on this computer that the hub does not have yet, so you can choose which to upload. Reading each one takes a while on a large library."
 msgstr "Trouve les fichiers de cartes de cet ordinateur que le hub n’a pas encore, pour que vous choisissiez lesquels envoyer. Lire chacun d’eux prend du temps sur une grande bibliothèque."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Finish (Enter)"
+msgstr "Terminer (Entrée)"
+
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
 msgid "Finish or cancel downloads first"
@@ -28130,6 +28308,26 @@ msgstr "Flotte"
 #, fuzzy
 msgid "Floats on water"
 msgstr "Flotte sur l’eau"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor height"
+msgstr "Hauteur du sol"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor or wall"
+msgstr "Sol ou mur"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor with walls round it. Over another room it joins the two."
+msgstr "Un sol entouré de murs. Sur une autre salle, il réunit les deux."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Floor without walls."
+msgstr "Un sol sans murs."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -30069,6 +30267,17 @@ msgstr "Moitié"
 #, fuzzy
 msgid "Half turn"
 msgstr "Demi-tour"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Hall"
+msgstr "Couloir"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Hall {number}"
+msgstr "Couloir {number}"
 
 #: src/scenario/pages/components/SetupPanel.tsx
 #, fuzzy
@@ -32828,6 +33037,11 @@ msgstr "Elle est verrouillée, vous n’avez donc pas été déplacé. Vous rejo
 
 #: src/lego/libraries.ts
 #, fuzzy
+msgid "It is made of parts from {library}, so it is in the list of that library."
+msgstr "Il est fait d’éléments de {library}, il est donc dans la liste de cette bibliothèque."
+
+#: src/lego/libraries.ts
+#, fuzzy
 msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
 msgstr "Il est fait d’éléments de {theirs}, et cette unité est construite avec {ours}. Une unité prend ses éléments dans une seule bibliothèque."
 
@@ -33834,6 +34048,17 @@ msgctxt "ground on a map"
 msgid "Land"
 msgstr "Terrain"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "round rooms"
+msgid "Land"
+msgstr "Terrain"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Land {number}"
+msgstr "Terrain {number}"
+
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
 msgid "Land built"
@@ -34596,10 +34821,16 @@ msgstr "Niveler les bords"
 msgid "Level wall"
 msgstr "Niveler un mur"
 
+#: src/lego/pages/components/LibraryPicker.tsx
+#, fuzzy
+msgid "library"
+msgstr "bibliothèque"
+
 #: src/content/index.ts
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/LibraryPicker.tsx
 #: src/lego/pages/components/NewUnitPopover.tsx
 #: src/lego/pages/PartsPage.tsx
 #, fuzzy
@@ -37640,12 +37871,14 @@ msgstr "Monter {missionTitle}"
 
 #: src/mapconv/pages/components/LandformList.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "Move {name} down"
 msgstr "Descendre {name}"
 
 #: src/mapconv/pages/components/LandformList.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "Move {name} up"
 msgstr "Monter {name}"
@@ -38118,6 +38351,7 @@ msgstr "Programme mysql"
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OverlayFields.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
@@ -43382,6 +43616,12 @@ msgstr "Opcodes"
 msgid "Open"
 msgstr "Ouvrir"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Open"
+msgstr "Ouverte"
+
 #: src/multiplayer/battles/BattleList.tsx
 #, fuzzy
 msgctxt "battles to join"
@@ -47205,6 +47445,11 @@ msgstr "Élever ou abaisser"
 msgid "Raise or lower this tile to meet the tiles beside it."
 msgstr "Relever ou abaisser cette tuile pour rejoindre les tuiles voisines."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Raise the floors to {RAISED_FLOORS}"
+msgstr "Relever les sols à {RAISED_FLOORS}"
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Raised area"
@@ -50487,6 +50732,17 @@ msgstr "vitesse de roulis par elmo par image de vitesse de vol"
 msgid "Rolling resistance"
 msgstr "Résistance au roulement"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Room"
+msgstr "Salle"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Room {number}"
+msgstr "Salle {number}"
+
 #: src/direct/room.ts
 #, fuzzy
 msgid "Room at {host}"
@@ -50522,10 +50778,25 @@ msgstr "Place pour construire"
 msgid "Room to build is the share of the ground within {elmos} elmos of the start where the building fits. A circle of that size has room for one of each of the game's buildings."
 msgstr "La place pour construire est la part du terrain à moins de {elmos} elmos du départ où le bâtiment tient. Un cercle de cette taille peut contenir un exemplaire de chaque bâtiment du jeu."
 
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Rooms"
+msgstr "Salles"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Rooms get no copies in this symmetry."
+msgstr "Les salles n'ont pas de copies avec cette symétrie."
+
 #: src/direct/LanRooms.tsx
 #, fuzzy
 msgid "Rooms on this network will not be listed, but you can still join one by address."
 msgstr "Les salons de ce réseau ne seront pas listés, mais vous pouvez toujours en rejoindre un par adresse."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Rooms, the top one first"
+msgstr "Salles, celle du dessus en premier"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -52244,6 +52515,7 @@ msgstr "Signature sismique"
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
 msgid "Select"
@@ -54163,6 +54435,12 @@ msgstr "Réduire avec"
 msgid "Shrubs"
 msgstr "Arbustes"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a door"
+msgid "Shut"
+msgstr "Fermée"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Shuts the doors when the build stops, and an action that plays once never goes back to rest."
@@ -54888,6 +55166,11 @@ msgctxt "the ground"
 msgid "Smooth"
 msgstr "Lisser"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
+msgid "Smooth the heights"
+msgstr "Lisser les hauteurs"
+
 #: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
@@ -54959,6 +55242,17 @@ msgstr "Collecteur solaire (un bâtiment)"
 #, fuzzy
 msgid "Solid"
 msgstr "Plein"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "of a building"
+msgid "Solid"
+msgstr "Plein"
+
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Solid {number}"
+msgstr "Plein {number}"
 
 #: src/lego/pages/components/DrawModeMenu.tsx
 #, fuzzy
@@ -55527,6 +55821,12 @@ msgstr "Texture de sprite pour les armes AircraftBomb, Cannon, EMG et Flame, tex
 #, fuzzy
 msgid "Sprite-only. Lower is more transparent; 0 makes the projectile invisible."
 msgstr "Sprites uniquement. Plus bas est plus transparent. 0 rend le projectile invisible."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "corners"
+msgid "Square"
+msgstr "Droits"
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -56194,6 +56494,12 @@ msgstr "Écran de démarrage"
 msgid "State"
 msgstr "État"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "of a door"
+msgid "State"
+msgstr "État"
+
 #: src/conquest/model.ts
 #, fuzzy
 msgid "state.json has no conquests object"
@@ -56389,6 +56695,11 @@ msgstr "Arrêter l’ajout"
 #, fuzzy
 msgid "Stop and return to the built pose"
 msgstr "Arrêter et revenir à la pose construite"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Stop drawing"
+msgstr "Arrêter de dessiner"
 
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
@@ -57828,7 +58139,7 @@ msgstr "la zone « {kind} »"
 #: src/lego/pack.ts
 #, fuzzy
 msgid "The {name} library could not be loaded: {reason}"
-msgstr "La bibliothèque {name} n’a pas pu être chargée : {reason}"
+msgstr "La bibliothèque {name} n’a pas pu être chargée : {reason}"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
@@ -59155,6 +59466,11 @@ msgstr "Le détail du sol de la tuile {tile} de {set} est endommagé. Supprimez-
 msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
 msgstr "Le sol est peint avec {MOST_PAINTED} matériaux, le maximum possible."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "The ground of the map again."
+msgstr "De nouveau le terrain de la carte."
+
 #: src/mapconv/groundSize.ts
 #, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -59799,6 +60115,11 @@ msgstr "La hauteur dans le monde (en elmos) correspondant au blanc pur : le poi
 #, fuzzy
 msgid "The incursion at {nodeName} is repelled."
 msgstr "L’incursion à {nodeName} est repoussée."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "The inside of walls. Over a room it cuts a piece out."
+msgstr "L'intérieur des murs. Sur une salle, il en retire un morceau."
 
 #: src/content/pages/components/UnitListNotes.tsx
 #, fuzzy
@@ -61248,6 +61569,11 @@ msgstr "La même graine et les mêmes options construisent toujours le même sen
 msgid "The same seed and rules against this game always produce the same mod."
 msgstr "La même graine et les mêmes règles pour ce jeu produisent toujours le même mod."
 
+#: src/lego/projects.ts
+#, fuzzy
+msgid "The saved compound parts could not be read."
+msgstr "Impossible de lire les éléments composés enregistrés."
+
 #: src/lego/pages/components/WriteSkeletons.tsx
 #, fuzzy
 msgid "The saved units could not be read: {loadMessage}"
@@ -61710,6 +62036,11 @@ msgstr "Le fichier de texture a changé."
 #, fuzzy
 msgid "The texture has not been read yet, so the metal map cannot be drawn."
 msgstr "La texture n’a pas encore été lue, la carte de métal ne peut donc pas être dessinée."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The texture has not been read yet, so the rooms cannot be laid."
+msgstr "La texture n’a pas encore été lue, les salles ne peuvent donc pas être posées."
 
 #: src/lego/sandboxReload.ts
 #, fuzzy
@@ -62417,6 +62748,11 @@ msgstr "Elles ne sont pas un cache. Chacune disparaît quand la dernière rediff
 #, fuzzy
 msgid "They can join this room and chat. They cannot start the game, because the room gives everybody in it {announced}, which nothing outside your network can dial."
 msgstr "Ils peuvent rejoindre ce salon et discuter. Ils ne peuvent pas lancer la partie, car le salon donne à tous {announced}, injoignable depuis l’extérieur de votre réseau."
+
+#: src/mapconv/useMapFileProblems.ts
+#, fuzzy
+msgid "they come from a features file of your own"
+msgstr "ils viennent de votre propre fichier d’éléments de décor"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -66555,6 +66891,11 @@ msgstr "inconnu"
 msgid "Unknown"
 msgstr "Inconnu"
 
+#: src/mapconv/roomDraw.ts
+#, fuzzy
+msgid "Unknown {number}"
+msgstr "Inconnu {number}"
+
 #: src/deeplink/parse.ts
 #, fuzzy
 msgid "Unknown action \"{shownAction}\"."
@@ -67954,6 +68295,17 @@ msgstr "Mur"
 msgid "Wall must be above 0 and below the radius."
 msgstr "La paroi doit être supérieure à 0 et inférieure au rayon."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Wall thickness"
+msgstr "Épaisseur du mur"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a floor"
+msgid "Walled"
+msgstr "Avec murs"
+
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
@@ -68595,6 +68947,11 @@ msgstr "Ce que lit le runtime de mission, compilé à partir de ce document. Il 
 #, fuzzy
 msgid "What the path does to the ground"
 msgstr "Ce que le chemin fait au sol"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "What the pointer does"
+msgstr "Ce que fait le pointeur"
 
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #, fuzzy
@@ -69278,6 +69635,7 @@ msgstr "largeur"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Width"
@@ -70050,6 +70408,11 @@ msgstr "Écrit dans {dest} : {done}."
 msgid "Wrote nothing into {dest}."
 msgstr "Rien écrit dans {dest}."
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "Wrote some of the features as Lua"
+msgstr "Certains éléments de décor écrits en Lua"
+
 #: src/play/applyTweakMutatorRoute.ts
 #, fuzzy
 msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
@@ -70059,11 +70422,6 @@ msgstr "Archive écrite dans {archiveDir} mais la nouvelle analyse ne l’a pas 
 #, fuzzy
 msgid "Wrote the features as Lua"
 msgstr "Éléments de décor écrits en Lua"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "Wrote the features that are turned sideways as Lua"
-msgstr "Éléments de décor tournés de côté écrits en Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

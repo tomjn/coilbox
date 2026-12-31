@@ -4,12 +4,16 @@ Indoor maps are military bases, starships and research outposts with rooms, hall
 
 This document says how the kit is built, what it looks like and what it costs. The look was settled on 30 December 2026 with mockups drawn in three.js. They are in [issue #7487](https://github.com/tomjn/coilbox/issues/7487), and `scripts/indoor-kit/` holds the code that draws them. That code is not part of the app.
 
+A room was then built and tried in a game: Splinter Faction 0.2.26 on engine 2026.11.08, for [issue #7488](https://github.com/tomjn/coilbox/issues/7488). This document is corrected to what was seen. Where it says "planned", no run has shown it yet.
+
 ## Decisions
 
 1. Wide floors are ground, because the engine gives ground a normal map and a sheen in every game. Flat inlays and the pools of light on a floor are part of that ground. Everything raised, and every object that gives light of its own, is a map feature with a 3D model.
 2. The pieces have a LEGO library and a texture sheet of their own. The parts coilbox already has draw dark lines on every panel, which look like ink.
-3. Solid walls block sight. Players can see across open decks.
+3. Solid walls block sight, shots and aircraft. Players can see and shoot across open decks.
 4. Missions can open and shut doors.
+5. Every indoor map carries a small gadget, a piece of Lua, that makes the walls hold. The ground alone does not do it. "The rules on walls" below says what it does.
+6. Every deck edge has something along it that would hold a person. There is no open edge.
 
 ## Words used here
 
@@ -35,10 +39,10 @@ This document says how the kit is built, what it looks like and what it costs. T
 | Straight bay | 64 | One recessed bay and one pilaster, a flat upright post between bays. |
 | Diagonal bay | 90.5 | One cell diagonal. |
 | Corner arms | 32 straight, 45.25 diagonal | A corner piece reaches this far along each wall. A run between two corners is then always whole bays plus at most one half bay. |
-| Wall height | 57 to the rim, mass top at 48 | Above a commander (45). At a 60 degree camera it covers 33 elmos of floor behind it (57 / tan 60), so a light bot against a near wall still shows its top. |
+| Wall height | 57 to the rim, mass top at 48 | Above the first commander (45). At a 60 degree camera it covers 33 elmos of floor behind it (57 / tan 60), so a light bot against a near wall still shows its top. |
 | Wall thickness | 10 out from the room line over the floor, 14.5 in over the mass | Hides the ridge of ground inside the wall. |
 | Deck edge | kerb 6 high, 6 in and 39 out, skirt 52 down | Machines stand on the kerb, outside the line units can walk to. The skirt is the panel that hangs below it. |
-| Narrow hall and bridge | 128 | The door leaves 96 clear, with a 16 wide post on each side. |
+| Narrow hall and bridge | 128 | The door leaves 96 clear, with a 16 wide post on each side. The posts block, see "Doors". |
 | Main hall | 256, or 181 on a diagonal | The door leaves 192 clear. |
 
 The wall from the floor up:
@@ -70,8 +74,53 @@ Features carry everything raised or moulded, and every object that gives light o
 
 The ground also does the blocking:
 
-- Under a wall it rises to 48 by 13 elmos inside the room line. The slope between 5 and 13 is hidden inside the wall.
-- Under a deck edge it falls away instead, starting 2 elmos out and hidden by the kerb. A drop stops movement but not sight, which is right for an open deck.
+- Under a wall it rises to 48 by 13 elmos inside the room line. The slope between 5 and 13 is hidden inside the wall. It stops units, their paths and level shots, also at 45 degrees. It must be flat on top for at least 24 elmos. A single row of heights let 8 of 63 shots through at 45 degrees, and units saw over it.
+- Under a shut door it rises to 48 as well, right across the doorway. The mockup's leaf, 14 thick, cannot hide that much ground. A leaf 40 thick was tried and hides it. The leaf's origin is on the floor in front of the ridge, because the engine puts a feature as high as the ground at its origin.
+- Under a deck edge it falls away instead, starting 2 elmos out and hidden by the kerb. A drop stops units that walk, but not sight, which is right for an open deck. It does not stop a unit that is pushed or thrown. Such a unit fell 380 elmos, lived, and could not get back.
+- The model of a wall stops no shot in Splinter Faction, because its weapons pass through features. The ground and the gadget do that.
+- The ground of walls has a hardness of 1,000,000,000. Ten blasts of a crater strength of 5,000 did not change it. On ground of hardness 1, three blasts of 1,000 were enough for a commander to see over. Splinter Faction's own weapons make no craters.
+
+Splinter Faction switches the blocking of all features off at frame 30. Pieces that have to block are on a list, and a script in the map switches them on again (planned, #7495).
+
+### Ground that is not drawn
+
+Space under a deck is ground that is see-through. To units and shots it is ordinary ground at its own height. If it is as high as the floor, units walk out on it. If it is low, it is a drop.
+
+Low ground has a steep side below the deck edge, and that shows as a dark smear with stars through it. Ground at the height of the floor looks clean. The skirt has to hide the steep side, or the side has to be see-through from the edge on.
+
+## The rules on walls
+
+Issue #7516 holds the full text. The gadget is needed on every indoor map, not only on maps with large units. Splinter Faction puts the eye of each walker 50 elmos over its middle, where the engine's own value is 20. So its smallest bot has an eye at 63 and sees over a wall of 57. The first commander's eye is at 72 and the fully upgraded one's at 112.
+
+Seen to hold in the game:
+
+- No unit sees over a wall. The gadget lowers the eye of a unit to 36.
+- No shot crosses a wall, and no blast hurts through one. That holds for shells, missiles, beams and bombs, on an order or by a unit's own choice. Damage was 0 with a wall between and up to 8,800 without the gadget.
+- Aircraft outside go round a building. One case failed: a bomber made in a bay 600 wide got 24 elmos over the building.
+- It takes 0.8 ms more for each frame, with 200 units and 20 aircraft on an M1 Pro.
+
+Planned:
+
+- Aircraft may be in rooms, for example from a factory there. No aircraft crosses a wall, from inside or from outside, at any height. Solid ground without a room in it is wall for aircraft too.
+- An open door is a way through for an aircraft if it is wide enough for its wings and 4 elmos more on each side. A shut door and an energy barrier are wall.
+- In a room, gunships, transports and air engineers fly at 60 elmos. Planes park on the floor. On an order the gadget moves them slowly through halls and doors, and they take off outside. In a hall of 800 or more they fly.
+- An aircraft sees and shoots what a unit on the ground at the same place could.
+- No room is open to the sky. A yard under the sky is a deck.
+- The gadget holds a unit that is pushed or thrown at a deck edge, so that it stays on the deck. The kerb has no ridge of ground in it. Aircraft cross deck edges freely.
+
+## Doors
+
+Ground stops a unit by its middle alone. A unit 184 wide walked through a door 96 wide, with its sides in the walls. Between two small posts that block, 96 apart, units up to 72 wide found a path and units of 104 and 184 did not.
+
+So a door frame has a small blocking post at each side, exactly as far apart as the door is clear. The keeper of #7495 has to keep them blocking in games that switch it off (planned).
+
+| Door, clear | Who gets through |
+|---|---|
+| 96 | Bots, tanks and the first commander. Not units wider than 96 |
+| 192 | Every ground unit that was tried, up to 184 wide |
+| 320 | For the main door of a large building. The kit has no piece for it yet. Every aircraft of Splinter Faction fits by its wings (calculated) |
+
+All units that were tried and fit also went through a hall and over a bridge of 128.
 
 ## Mass tops
 
@@ -129,6 +178,16 @@ The sheet is 4096 x 4096 at 4 pixels per elmo and holds 140 panels. `src/lego/in
 - a plain panel and a strip in the team colour, which no map piece uses
 
 Texture 1 is colour. Texture 2 holds glow in red, metal in green and roughness in blue, which is how Splinter Faction reads it. One normal map serves every style.
+
+Splinter Faction reads the second texture this way only for a feature with `cuspbr` in its `customparams`, and the normal map only with `normaltex`. Every piece has both keys. Without `cuspbr` the metal turns white, as if there were no second texture. The engine's own shader uses red and green, ignores blue and has no normal map, so pieces look smoother and paler there.
+
+## The surface of the ground
+
+A plain floor gets its sheen, its seams, its pools of light and the shadows on it from the engine's full ground shader. All of these were seen.
+
+- Do not use `skyReflectModTex`. With it, engine 2026.11.08 rejects its own full shader on every graphics card but AMD and Intel, and the ground loses its sheen, seams, glow and shadows. A fix for the engine exists and is not in a release. The reflection of the sky has not been seen, and the floor does not need it.
+- The sheen is a broad brightening and never a sharp highlight, because the exponent cannot go over 16. From the usual camera, an exponent of 2 lifts light steel from 102 to 150 out of 255, 5 to 126, 10 to 108 and 16 not at all. Use 5 to 10. With 2 the floor is only brighter from everywhere, and with 16 it is dull unless one looks towards the sun.
+- The normal map of the ground has green for +z, the other way round from the kit's.
 
 ## Styles
 
@@ -277,12 +336,44 @@ These are counted from the two mockup layouts, the flagship and the military bas
 
 An 8192 x 8192 map built at the same density over its whole area would hold about 8,300 features and 750,000 to 780,000 triangles. That is about a quarter of the 32,000 feature limit.
 
-## Risks to test in the engine
+Frame rate at 2560 x 1440 on an M1 Pro on battery, with 95 triangles for each feature on average:
 
-- See-through ground over space: whether units and shots treat it as a drop, and how its 8 elmo edge looks under the kerb.
-- The ground's trim band and paint at 1 pixel per elmo. In a close view of a diagonal, the band's edge wobbles in the mockup.
-- The range of the specular exponent on metal ground, and whether the sky's reflection gives a sheen without a mirror.
-- Features fade out at 4500, which leaves bare plateaus and drops. The ground must carry the look alone.
+| Features | At playing height | From 3,000 up |
+|---|---|---|
+| 653 | 50 | 67 |
+| 2,075 | 61 | 56 |
+| 8,300 | 46 | 38 |
+
+At playing height, the map was slower with 653 features than with 2,075, so each figure can be off by about 10. They were taken with the engine's plain ground shader. The full one costs more, and how much was not measured.
+
+## What a game adds
+
+Splinter Faction changes how every map looks, indoor maps too:
+
+- Its weather sets the sun, the light and the fog in every frame, with day and night. The map's own sun direction is lost, and by day its light is mixed with the game's. It also rains in rooms, with splashes on the floor. A player can switch the weather off in the graphics options, but up to 0.2.26 the rain goes on then, on every map with a `fogStart` below 1.
+- It scatters 20 metal spots at random on small maps, also on the floors of rooms. The host can choose the map's own spots with the option `placementalgo=map_defined`.
+
+A map has no switch of its own for any of these. [A pull request to the game](https://github.com/SplinterFaction/SplinterFaction/pull/26) adds one for the weather, with a mask that keeps rain and fog out of rooms. It was tried on the test room. The other ways were read in the game's code:
+
+- Sun and light: a gadget in the map cannot set them again, because the scripts of a map run before the game's weather in each frame. Rooms get their light from surfaces that glow.
+- Metal spots: coilbox can set the option where it starts the game itself (planned, #7528).
+- Rain: a map can switch the widget off, but that changes the player's own settings for all later games, so it should not.
+
+## Answers from the engine
+
+| Question | Answer |
+|---|---|
+| Is see-through ground a drop? | Only if it is low. See "Ground that is not drawn". |
+| Does the ground get a sheen? | Yes, a broad one. See "The surface of the ground". |
+| Do rooms read without features? | Yes. Features begin to go at 4,500 and are gone at 6,000 with the engine's own settings. From 6,500 up the floors, bands and mass still read as rooms. Splinter Faction raises the distance to 150,000. |
+| What does blue in texture 2 mean? | Roughness, not gloss. |
+| Do units find their way along 45 degree ridges? | Yes. |
+| Are there gaps at 45 degree joints? | None were seen. |
+
+## Risks that are left
+
 - Engine plumes, barriers, beams and projections are drawn as added light in the mockup. They need a Lua effect or a feature with transparency.
-- The mockups add bloom and ambient occlusion over the whole picture. A game may have neither.
-- Whether units find their way along 45 degree ridges.
+- The mockups add bloom and ambient occlusion over the whole picture. A game may have neither. Splinter Faction has ambient occlusion.
+- The tops of diagonal walls that face the sun show fine white hatching from 3,000 up. The mip levels of the sheet's pictures should soften it (planned, #7492).
+- No aircraft has flown in a room yet, and no plane has been moved through a door.
+- The ground's trim band and paint at 1 pixel per elmo. In a close view of a diagonal, the band's edge wobbles in the mockup.

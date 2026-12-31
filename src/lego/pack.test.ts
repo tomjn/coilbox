@@ -988,6 +988,20 @@ describe("groupPacks", () => {
     expect(problems).toHaveLength(2);
   });
 
+  it("keeps an extension pack's id to one library", () => {
+    const { libraries, problems } = groupPacks(first, [
+      shipped("indoor", indoor),
+      players("one", extending("twin", first.id)),
+      players("two", extending("twin", indoor.id)),
+    ]);
+    expect(libraries.map(({ extensions }) => extensions.length)).toEqual([
+      1, 0,
+    ]);
+    expect(problems).toEqual([
+      '"two" calls itself "twin", which is the id of a pack for another library.',
+    ]);
+  });
+
   it("refuses a library with no texture or for another schema", () => {
     const { textures: _none, ...bare } = indoor;
     const { libraries, problems } = groupPacks(first, [
@@ -1134,8 +1148,12 @@ describe("loadLibraries", () => {
   it("leaves out a second library that will not load, and says why", async () => {
     const broken = { ...INDOOR, indoor: { raw: second.manifest } };
     const packs = { dir: "/packs", names: [], shipped: Object.keys(broken) };
-    const { loaded } = await load(packs, broken);
+    const { fresh, loaded } = await load(packs, broken);
     expect(loaded.all).toHaveLength(1);
+    const absent = await fresh.loadPackFor({ packId: "coilbox-indoor" });
+    expect(absent.manifest.id).toBe("coilbox-indoor");
+    expect(absent.parts).toEqual([]);
+    expect(await fresh.loadPackFor({ packId: "gone" })).toBe(loaded.all[0]);
     expect(loaded.all[0].parts.length).toBe(bundledPack().parts.length);
     expect(loaded.all[0].library.problems).toEqual([
       "The Indoor library could not be loaded: could not read parts.bin: 404",
@@ -1161,5 +1179,20 @@ describe("loadLibraries", () => {
     ]);
     const drawn = shapes.shapeSwatches().filter(({ id }) => id === taken.id);
     expect(drawn).toEqual([taken]);
+  });
+});
+
+describe("the fixture's blob", () => {
+  it("counts the parts and reads views of a larger buffer", () => {
+    const source = secondSource();
+    const whole = packBlob(source);
+    expect(new DataView(whole.buffer).getUint32(12, true)).toBe(
+      source.manifest.parts.length,
+    );
+    const padded = new Float32Array(source.vertices.length + 8);
+    padded.set(source.vertices, 8);
+    expect(packBlob({ ...source, vertices: padded.subarray(8) })).toEqual(
+      whole,
+    );
   });
 });

@@ -847,6 +847,9 @@ fn what_cannot_be_moved_is_named() {
         [metal_layout::LAYOUT_FILE, "mapconfig/featureplacer/set.lua"]
     );
     assert_eq!(found.scripts, ["LuaGaia/Gadgets/lava.lua"]);
+    assert!(!found.runs_gaia, "nothing starts it");
+    fs::write(root.join("LuaGaia/main.lua"), placer::MARKER).unwrap();
+    assert!(left(&out, &root).unwrap().runs_gaia);
     assert_eq!(found.pictures, ["shine.dds (resources.specularTex)"]);
     assert!(found.detail && !found.painted_light);
     // Compile makes that one again only where it made it before.

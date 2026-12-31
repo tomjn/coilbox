@@ -22,6 +22,7 @@ import { render } from "@testing-library/react";
 import { act, useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { twoLibraries } from "./fixtures/secondLibrary";
 import { type LegoProject, newProject } from "./model";
 
 const saveProject = vi.fn(async (project: LegoProject) => project);
@@ -522,5 +523,37 @@ describe("the first picture of a unit that arrived from outside the builder", ()
 
     expect(asked).toBe(settled);
     expect(saveThumbnail).not.toHaveBeenCalled();
+  });
+});
+
+describe("a piece of another library in a unit that has nothing of its own (#7490)", () => {
+  it("goes in and changes the library as one step", () => {
+    const { all } = twoLibraries();
+    const indoor = all[1];
+    if (!indoor) throw new Error("no second library");
+    const session = open();
+    const cutting: LegoProject = {
+      ...walker(),
+      id: "cut",
+      packId: indoor.manifest.id,
+      rootPieceId: "bay",
+      pieces: [
+        {
+          ...walker().pieces[0],
+          id: "bay",
+          name: "bay",
+          partId: indoor.parts[0].id,
+        },
+      ],
+    };
+    act(() => {
+      session.doc().insert(cutting, "base", false, indoor);
+    });
+    expect(session.doc().project?.packId).toBe("coilbox-indoor");
+    expect(session.doc().project?.pieces).toHaveLength(2);
+    act(() => session.doc().undo());
+    expect(session.doc().project?.packId).toBe("lego");
+    expect(session.doc().project?.pieces).toHaveLength(1);
+    expect(session.doc().canUndo).toBe(false);
   });
 });

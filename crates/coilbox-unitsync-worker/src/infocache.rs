@@ -143,7 +143,8 @@ pub fn custom_params_key(game_archive: &str, identity: &str) -> String {
 /// the key because its `features/` folder adds to the answer.
 pub fn feature_defs_key(game_archive: &str, content: &str, map_identity: Option<&str>) -> String {
     let identity = format!("{content}|{}", map_identity.unwrap_or(""));
-    checksum_key(game_archive, &identity, "featuredefs", 'f')
+    // `featuredefs-2`: an entry from before says of no feature that it is a vent.
+    checksum_key(game_archive, &identity, "featuredefs-2", 'f')
 }
 
 /// The shared body of the checksum-keyed identities above: the cache version,

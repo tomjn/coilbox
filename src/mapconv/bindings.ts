@@ -19,6 +19,7 @@ import type {
   Strokes,
 } from "./mapDoc";
 import type { PackageFormat } from "./publishName";
+import type { PlacedRooms } from "./roomGround";
 import type { BlendWidth } from "./tileBlend";
 
 /**
@@ -426,11 +427,25 @@ export const mcCompile = defineCommand<
      * are removed.
      */
     tileFeatures?: { folder: string; names: string[] };
+    /**
+     * The rooms. With them, `coilbox-rooms-height.png` is written into `folder` and compiled,
+     * and Min height and Max height are made wider where the rooms do not fit between them.
+     */
+    rooms?: PlacedRooms;
+    /**
+     * The features without the vents, which are compiled in place of `opts.features` where
+     * the map starts its LuaGaia. The answer has `ventsLeft` then, and Lua has to place the
+     * vents.
+     */
+    withoutVents?: {
+      folder: string;
+      features: { name: string; x: number; z: number; rot: number }[];
+    };
     outDir: string;
     runId: string;
     onLog: Channel<LogLine>;
   },
-  { smfPath: string; outSuffix: string }
+  { smfPath: string; outSuffix: string; ventsLeft?: boolean }
 >("coilbox-mapconv", "mc_compile");
 
 /** The vent picture as the 3D view draws it, white pixels clear. With `folder`,
@@ -1472,6 +1487,8 @@ export interface CustomFeature {
   height: number;
   blocking: boolean;
   reclaimable: boolean;
+  /** Whether it is a geothermal vent. */
+  geoThermal?: boolean;
   metal: number;
   energy: number;
   damage: number;
@@ -2032,6 +2049,9 @@ export interface ResizeLeft {
   places: string[];
   /** Other Lua of the map's, which can hold places. */
   scripts: string[];
+  /** Whether the engine starts LuaGaia for the map, but for coilbox's list of placed
+   *  features. */
+  runsGaia: boolean;
   /** Pictures over the whole map that only `mapinfo.lua` names. */
   pictures: string[];
   /** Whether Write ground detail has written pictures over the whole map. */

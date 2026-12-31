@@ -19,7 +19,7 @@ import type { LegoProject } from "./model";
 import { getPartGeometry, type LoadedPack } from "./pack";
 import { seatPieceMesh } from "./pivot";
 import { worldMatrix } from "./reparent";
-import { getShapeGeometry } from "./shapes";
+import { getShapeGeometry, shapeIn } from "./shapes";
 import { THUMBNAIL_PIXELS, thumbnailCamera } from "./thumbnail";
 
 /** The kept renderers this draws on. See `../lib/keptRenderer`. */
@@ -47,7 +47,7 @@ export function unitObject(
   const group = new THREE.Group();
   for (const piece of unit.pieces) {
     const geometry = piece.shape
-      ? getShapeGeometry(piece.shape)
+      ? getShapeGeometry(shapeIn(pack, piece.shape))
       : piece.partId
         ? getPartGeometry(pack, piece.partId)
         : null;

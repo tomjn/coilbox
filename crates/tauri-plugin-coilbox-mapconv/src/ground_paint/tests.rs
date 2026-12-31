@@ -305,6 +305,7 @@ fn made(folder: &Path, tiles: Option<tile_ground::Placed>, placed: patch_ground:
         patches: Some(placed),
         materials: None,
         look: None,
+        rooms: None,
     }
 }
 

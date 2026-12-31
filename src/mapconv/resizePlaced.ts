@@ -5,10 +5,19 @@
 
 import { movedLandform, withLandforms } from "./landformEdits";
 import { pathPieces, pathReach, rampCorners } from "./landforms";
-import type { Landform, MapDoc, MapPatch, MapPoint, StartBox } from "./mapDoc";
+import type {
+  Landform,
+  MapDoc,
+  MapPatch,
+  MapPoint,
+  RoomShape,
+  StartBox,
+} from "./mapDoc";
 import type { MapinfoDraft } from "./mapinfoForm";
 import { patchCorners } from "./patchEdits";
 import { eachSide, type Side, UNIT } from "./resizeSides";
+import { movedShape, roomShapesOf, withRoomShapes } from "./roomEdits";
+import { isHall, isRoom, outlineOf } from "./roomShapes";
 import { type TileWorld, withTiles } from "./tileEdits";
 
 export interface Resized {
@@ -41,6 +50,10 @@ export interface Lost {
   patches: number;
   ramps: number;
   paths: number;
+  /** Rooms, halls and decks. */
+  rooms: number;
+  /** Those of the rooms that go. */
+  doors: number;
   metalSpots: number;
   features: number;
   groundMarks: number;
@@ -62,6 +75,8 @@ export const NOTHING_LOST: Lost = {
   patches: 0,
   ramps: 0,
   paths: 0,
+  rooms: 0,
+  doors: 0,
   metalSpots: 0,
   features: 0,
   groundMarks: 0,
@@ -190,6 +205,23 @@ export function landformShowsOn(
   );
 }
 
+/** The same for a room, a hall or a deck, without the solid round it. */
+export const roomShowsOn = (
+  shape: RoomShape,
+  { x = 0, z = 0, width, height }: Resized["from"] & Partial<MapPoint>,
+): boolean =>
+  outlineOf(shape).polygons.some(
+    (polygon) =>
+      areaOf(
+        clipped(polygon, [
+          { axis: "x", edge: x, sign: 1 },
+          { axis: "z", edge: z, sign: 1 },
+          { axis: "x", edge: x + width, sign: -1 },
+          { axis: "z", edge: z + height, sign: -1 },
+        ]),
+      ) > 0,
+  );
+
 /** The document with everything placed at its new place, without what is cut off. The
  *  marks of a spot or a vent are from their owner, so they stay as they are. */
 export function resizeDoc(
@@ -272,6 +304,13 @@ export function resizeDoc(
     if (!stays) lost[one.kind === "ramp" ? "ramps" : "paths"]++;
     return stays;
   });
+  const rooms = roomShapesOf(before).filter((one) => {
+    const moved = movedShape(one, by);
+    if (!roomShowsOn(one, from) || roomShowsOn(moved, to)) return true;
+    lost.rooms++;
+    if (isRoom(one) || isHall(one)) lost.doors += one.doors?.length ?? 0;
+    return false;
+  });
   const others: MapDoc = {
     ...rest,
     metalSpots: keep(before.metalSpots, "metalSpots"),
@@ -299,10 +338,16 @@ export function resizeDoc(
       })),
     }),
   };
-  const next = withLandforms(
+  const shapedDoc = withLandforms(
     others,
     landforms.map((one) => movedLandform(one, by)),
   );
+  const next = before.rooms
+    ? withRoomShapes(
+        shapedDoc,
+        rooms.map((one) => movedShape(one, by)),
+      )
+    : shapedDoc;
   if (!before.tiles?.length) return { doc: next, lost };
   const tiles = before.tiles.filter((tile) => !gone.has(tile.id)).map(move);
   return { doc: withTiles(next, tiles, { ...world, ...to }), lost };

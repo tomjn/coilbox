@@ -293,6 +293,7 @@ import {
   resizedBy,
   resizeStartRows,
 } from "../resizePlaced";
+import { hasLaidRooms, placedRooms } from "../roomGround";
 import {
   copiedChanges,
   mirroredChanges as mirrorChanges,
@@ -334,6 +335,7 @@ import { useImportFloor } from "../useImportFloor";
 import { useLandformPaint } from "../useLandformPaint";
 import { useMakeSymmetric } from "../useMakeSymmetric";
 import { useMapDoc } from "../useMapDoc";
+import { useMapFileProblems } from "../useMapFileProblems";
 import { useMapResize } from "../useMapResize";
 import { useMaterials } from "../useMaterials";
 import { MIRROR_SETTING, MirrorProvider } from "../useMirror";
@@ -343,7 +345,6 @@ import { useProjectTiles } from "../useProjectTiles";
 import { useShore } from "../useShore";
 import { hasAny, useStrokes } from "../useStrokes";
 import { useTileGround, useTileHeightFile } from "../useTileGround";
-import { useWrongGround } from "../useWrongGround";
 import { shownWorld, type World, worldOf } from "../worlds";
 import {
   type AdvancedCompileOpts,
@@ -428,6 +429,7 @@ import {
   useProjectPictures,
 } from "./components/projectPictures";
 import { RampToolProvider } from "./components/rampToolContext";
+import { RoomToolProvider } from "./components/roomToolContext";
 import { SeaFloorSwitch } from "./components/SeaFloorSwitch";
 import { type HeightPair, SeaLevelControl } from "./components/SeaLevelControl";
 import { Section } from "./components/Section";
@@ -465,6 +467,7 @@ import { usePatchToolState } from "./components/usePatchToolState";
 import { usePathToolState } from "./components/usePathToolState";
 import { usePointToolState } from "./components/usePointToolState";
 import { useRampToolState } from "./components/useRampToolState";
+import { useRoomToolState } from "./components/useRoomToolState";
 import { useSculptToolState } from "./components/useSculptToolState";
 import { useSettingsPanel } from "./components/useSettingsPanel";
 import { useSizeOutline } from "./components/useSizeOutline";
@@ -711,8 +714,11 @@ export default function CompilePage() {
   // The folder and name the compile used, kept apart from the form, which stays
   // editable. The mapinfo.lua written afterwards describes this compile.
   const [result, setResult] = useState<Compiled | null>(null);
-  // What `result` was compiled from, so Test play knows when to compile again.
-  const compiledFrom = useRef<string | null>(null);
+  // What `result` was compiled from, and whether its vents were left for Lua, so Test play
+  // knows when to compile again.
+  const compiledFrom = useRef<{ inputs: string; ventsLeft: boolean } | null>(
+    null,
+  );
   // The features that the last compile left for Lua, with the map file holding the rest.
   // `wrote` says that one since the page opened left some, which undo does not take back.
   const besideFile = useRef<{
@@ -1026,12 +1032,12 @@ export default function CompilePage() {
    * files cannot be looked at.
    */
   async function compileInputs(
-    ground = placedGround(),
-    split?: FeatureSplit | null,
+    ground: ReturnType<typeof placedGround>,
+    split: FeatureSplit | null,
   ): Promise<string | null> {
     const opts = buildOpts();
-    const { ventMark, tiles, patches, materials, tileLook, tileFeatures } =
-      ground;
+    const { ventMark, tiles, patches, materials, tileLook } = ground;
+    const { tileFeatures, rooms } = ground;
     const paths = [
       ...SOURCE_KEYS.map((k) => opts[k]),
       ...MIP_KEYS.map((k) => opts[k]),
@@ -1061,7 +1067,8 @@ export default function CompilePage() {
     ].filter((p): p is string => !!p);
     try {
       const { stamps } = await mcFileStamps({ paths });
-      const placed = split === undefined ? await featureSplit() : split;
+      // The compile itself can change whether LuaGaia runs.
+      const placed = split && { ...split, runsGaia: undefined };
       const metalPlaced = drawnMetal ? metalCells(drawnMetal.grid) : null;
       return JSON.stringify([
         opts,
@@ -1075,6 +1082,7 @@ export default function CompilePage() {
         materials,
         tileLook,
         tileFeatures,
+        rooms,
         stamps,
       ]);
     } catch {
@@ -1085,7 +1093,12 @@ export default function CompilePage() {
   /** The last compile, or null when a new one would not give the same map. */
   async function upToDate(): Promise<Compiled | null> {
     if (!result || compiledFrom.current === null) return null;
-    if ((await compileInputs()) !== compiledFrom.current) return null;
+    const { inputs, ventsLeft } = compiledFrom.current;
+    const split = await featureSplit();
+    if ((await compileInputs(placedGround(), split)) !== inputs) return null;
+    // Lua that was added or deleted since.
+    if (split && split.vents.length > 0 && split.runsGaia !== ventsLeft)
+      return null;
     const { stamps } = await mcFileStamps({ paths: [result.smfPath] });
     return stamps[0] ? result : null;
   }
@@ -1141,6 +1154,7 @@ export default function CompilePage() {
       ventMark: ventMark && { ...ventMark, ...(paint && { paint }) },
       tileLook,
       tileFeatures: placedNames(),
+      rooms: laidRooms,
     };
   }
 
@@ -1325,6 +1339,10 @@ export default function CompilePage() {
       // Read first, so an image saved during the compile is compiled again.
       compiledFrom.current = null;
       const ground = placedGround();
+      if (hasRooms && !textureInfo)
+        throw new Error(
+          t`The texture has not been read yet, so the rooms cannot be laid.`,
+        );
       const split = await featureSplit();
       const inputs = await compileInputs(ground, split);
       // Refused before anything is written, so the spot can be put right.
@@ -1359,6 +1377,14 @@ export default function CompilePage() {
         materials: ground.materials,
         tileLook: ground.tileLook,
         tileFeatures: ground.tileFeatures,
+        rooms: ground.rooms,
+        withoutVents:
+          split && split.vents.length > 0
+            ? {
+                folder: docFolder,
+                features: split.inFile.filter((f) => !split.vents.includes(f)),
+              }
+            : undefined,
         outDir,
         runId: job.id,
         onLog,
@@ -1367,7 +1393,8 @@ export default function CompilePage() {
       // The rows are filled before the result shows, so Write mapinfo.lua is
       // never pressed while they still describe an earlier folder.
       await loadTeams(outDir);
-      const withLua = split?.withLua ?? [];
+      const ventsLeft = res.ventsLeft === true;
+      const withLua = (ventsLeft ? split?.vents : split?.withLua) ?? [];
       besideFile.current = {
         outDir,
         features: withLua,
@@ -1400,7 +1427,7 @@ export default function CompilePage() {
       };
       setResult(compiled);
       if (home === "") setHome(outDir);
-      compiledFrom.current = inputs;
+      compiledFrom.current = inputs === null ? null : { inputs, ventsLeft };
       // Record (or refresh) this map as a project, remembering its compile
       // options and the lobby picture that was written beside the map.
       // A new project compiles into a folder inside its own, so it is found
@@ -2305,7 +2332,16 @@ export default function CompilePage() {
   const tileBlend = mapDoc.doc.tileBlend ?? DEFAULT_BLEND;
   // Both are drawn at the size of the texture.
   const hasRules = (mapDoc.doc.featureRules?.length ?? 0) > 0;
-  const sizeWanted = metalFromSpots || raised || hasRules;
+  const { rooms } = mapDoc.doc;
+  const hasRooms = hasLaidRooms(rooms);
+  const laidRooms = useMemo(
+    () =>
+      textureInfo && docFolder
+        ? placedRooms(rooms, docFolder, textureInfo)
+        : undefined,
+    [rooms, docFolder, textureInfo],
+  );
+  const sizeWanted = metalFromSpots || raised || hasRules || hasRooms;
   // Read here as well as by the texture field, which is not there while its
   // section is shut, as it is at first.
   const [unreadTexture, setUnreadTexture] = useState<string | null>(null);
@@ -3564,6 +3600,20 @@ export default function CompilePage() {
     active: tool.id === "path" && mapDoc.ready,
     bare: patchTool.bare,
   });
+  // Drawing and changing rooms, halls and their doors under the Rooms tool.
+  const roomTool = useRoomToolState({
+    active: tool.id === "rooms" && mapDoc.ready,
+    handle: sceneHandle,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    symmetry: mirrorOn ? symmetry : "none",
+    groundAt,
+    folder: docFolder,
+    doc: mapDoc.doc,
+    change: changeDoc,
+    heights: patchTool.heights,
+    focusOn,
+  });
   // The run takes a while, so what it replaces is read when it ends.
   const current = useRef({ doc: mapDoc.doc, mapinfo, advanced, library });
   current.current = { doc: mapDoc.doc, mapinfo, advanced, library };
@@ -4500,8 +4550,14 @@ export default function CompilePage() {
     extractorRadius,
   });
   useEffect(() => setSpotFaults(foundFaults), [foundFaults]);
-  const wrongGround = useWrongGround({
-    features: featureWay === "smf" ? allFeatures : null,
+  const mapFileProblems = useMapFileProblems({
+    features:
+      featureWay === "smf"
+        ? allFeatures
+        : featuresFromDoc === false
+          ? features.inFeaturesFile
+          : undefined,
+    own: featuresFromDoc === false,
     outDir,
     folder: docFolder,
     readTypes: features.readTypes,
@@ -4532,7 +4588,7 @@ export default function CompilePage() {
           },
         ]
       : []),
-    ...(wrongGround ? [wrongGround] : []),
+    ...mapFileProblems,
     ...problems,
   ];
   const releaseBlocked = found.some((p) => p.level === "error");
@@ -4577,7 +4633,9 @@ export default function CompilePage() {
       const { sizeX, sizeZ } = library.sizeOf(tile);
       const middle = { x: tile.x + sizeX / 2, z: tile.z + sizeZ / 2 };
       focusOn(middle, Math.max(sizeX, sizeZ) / 2);
-    } else if (where.patch) patchTool.tool.pick(where.patch);
+    } else if (where.room)
+      roomTool.pick({ shape: where.room, door: where.door });
+    else if (where.patch) patchTool.tool.pick(where.patch);
     else if (where.at) focusOn(where.at);
     setShown({ ...where });
   }
@@ -5060,14 +5118,16 @@ export default function CompilePage() {
                                       <PaintToolProvider value={paintTool}>
                                         <RampToolProvider value={rampTool}>
                                           <PathToolProvider value={pathTool}>
-                                            <ProjectPicturesProvider
-                                              value={pictures}
-                                            >
-                                              <tool.panel
-                                                doc={mapDoc.doc}
-                                                change={changeDoc}
-                                              />
-                                            </ProjectPicturesProvider>
+                                            <RoomToolProvider value={roomTool}>
+                                              <ProjectPicturesProvider
+                                                value={pictures}
+                                              >
+                                                <tool.panel
+                                                  doc={mapDoc.doc}
+                                                  change={changeDoc}
+                                                />
+                                              </ProjectPicturesProvider>
+                                            </RoomToolProvider>
                                           </PathToolProvider>
                                         </RampToolProvider>
                                       </PaintToolProvider>
@@ -5808,9 +5868,7 @@ export default function CompilePage() {
                           {featureWay === "lua" ? (
                             <Trans>Wrote the features as Lua</Trans>
                           ) : (
-                            <Trans>
-                              Wrote the features that are turned sideways as Lua
-                            </Trans>
+                            <Trans>Wrote some of the features as Lua</Trans>
                           )}
                         </p>
                       )}

@@ -53,6 +53,7 @@ mod placer;
 mod project;
 mod project_files;
 mod resize;
+mod room_ground;
 mod rough;
 mod sea_floor;
 mod shine;
@@ -1367,6 +1368,7 @@ struct Made {
     patches: Option<patch_ground::Placed>,
     materials: Option<material_ground::GroundMaterials>,
     look: Option<tile_look::Look>,
+    rooms: Option<room_ground::Rooms>,
 }
 
 /// Makes `folder`, which a map compiles into. The author chose the project that it is
@@ -1384,12 +1386,12 @@ fn make_output(folder: &Path) -> Result<(), String> {
 fn level_ground(opts: &CompileOpts, folder: &str, cwd: &Path) -> Result<String, String> {
     if opts.minh.is_none() {
         return Err(
-            "Sculpted ground, ramps and paths need a Min height, and there is none.".into(),
+            "Sculpted ground, ramps, paths and rooms need a Min height, and there is none.".into(),
         );
     }
     if opts.maxh.is_none() {
         return Err(
-            "Sculpted ground, ramps and paths need a Max height, and there is none.".into(),
+            "Sculpted ground, ramps, paths and rooms need a Max height, and there is none.".into(),
         );
     }
     let folder = Path::new(folder);
@@ -1463,13 +1465,16 @@ fn prepare(
         patches,
         materials,
         look,
+        rooms,
     } = made;
+    let rooms = rooms.filter(|rooms| !rooms.is_empty());
     make_output(cwd)?;
     let folders = [
         tiles.as_ref().map(|tiles| &tiles.folder),
         patches.as_ref().map(|patches| &patches.folder),
         materials.as_ref().map(|materials| &materials.folder),
         look.as_ref().map(|look| &look.folder),
+        rooms.as_ref().map(|rooms| &rooms.folder),
     ];
     for folder in folders.into_iter().flatten() {
         make_output(Path::new(folder))?;
@@ -1481,6 +1486,9 @@ fn prepare(
     let sources: Vec<PathBuf> = sources.map(|path| cwd.join(path)).collect();
     if let Some(patches) = &patches {
         patches.check(&sources)?;
+    }
+    if let Some(rooms) = &rooms {
+        rooms.refuse(&sources)?;
     }
     let all_sources: Vec<PathBuf> = {
         let vent = vent_mark.iter().flat_map(vent_mark::Stamp::files);
@@ -1520,8 +1528,15 @@ fn prepare(
     let source = cwd.join(&opts.maintexture);
     let size = heightmap::dimensions(&source)
         .map_err(|e| format!("could not read {}: {e}", source.display()))?;
+    if let Some(rooms) = &rooms {
+        rooms.check(size)?;
+        if opts.heightmap.is_none() && height_convert.is_none() {
+            opts.heightmap = Some(level_ground(&opts, &rooms.folder, cwd)?);
+        }
+    }
     let materials_go_by = materials.as_ref().is_some_and(|all| all.needs_heights());
-    if materials_go_by || tiles.is_some() || patches.is_some() || look.is_some() {
+    if materials_go_by || tiles.is_some() || patches.is_some() || look.is_some() || rooms.is_some()
+    {
         // All of these go by the converted heights, which also say what is under water.
         opts = heightmap::apply(opts, height_convert.take(), cwd)?;
         cancel.check()?;
@@ -1537,8 +1552,10 @@ fn prepare(
     });
     let under = match tiled {
         Some(tiled) => Some(tiled),
-        None if materials_go_by || sea_floor.is_some() || patches_go_by => {
-            let must = has_rules || patches.as_ref().is_some_and(|all| all.have_heights());
+        None if materials_go_by || sea_floor.is_some() || patches_go_by || rooms.is_some() => {
+            let must = has_rules
+                || rooms.is_some()
+                || patches.as_ref().is_some_and(|all| all.have_heights());
             bare_heights(&opts, size, has_rules, must, cwd)?
         }
         None => None,
@@ -1546,7 +1563,14 @@ fn prepare(
     let raised;
     (opts, raised) =
         patch_ground::apply(opts, patches.as_ref(), under.as_ref(), size, cwd, cancel)?;
-    let finished = raised.as_ref().or(under.as_ref());
+    let mut finished = raised.as_ref().or(under.as_ref());
+    // Last, so that a floor is level whatever lies under it.
+    let laid;
+    if let Some(rooms) = &rooms {
+        let before = finished.ok_or("Rooms need a Min height and a Max height.")?;
+        (opts, laid) = room_ground::apply(opts, rooms, before, size, cancel)?;
+        finished = Some(&laid);
+    }
     // Level ground that has no heightmap is for the rules alone.
     let known = finished.filter(|_| opts.heightmap.is_some());
     if tiles.is_some() || patches.is_some() || look.is_some() {
@@ -1591,6 +1615,9 @@ fn prepare(
             heights,
         }));
     }
+    if let Some(rooms) = &rooms {
+        layers.push(Box::new(room_ground::Floors { rooms }));
+    }
     if let Some(placed) = patches.as_ref().filter(|placed| placed.has_art()) {
         layers.push(Box::new(patch_ground::Laid {
             placed,
@@ -1611,6 +1638,7 @@ fn prepare(
         materials.as_ref().map(|materials| &materials.folder),
         look.as_ref().map(|look| &look.folder),
         of_marks.as_ref(),
+        rooms.as_ref().map(|rooms| &rooms.folder),
     ];
     let folder = folder.into_iter().flatten().next();
     let folder = folder.map_or(cwd, |folder| Path::new(folder));
@@ -1669,7 +1697,8 @@ fn prepare(
 }
 
 /// `mc_compile` — run `mapcompile` in `out_dir`, streaming output. Success means
-/// exit 0 AND `<out_dir>/<outSuffix>.smf` exists.
+/// exit 0 AND `<out_dir>/<outSuffix>.smf` exists. With `without_vents`, those features are
+/// compiled in place of `opts.features` where the map starts LuaGaia, and `ventsLeft` says so.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 async fn mc_compile<R: Runtime>(
@@ -1685,6 +1714,8 @@ async fn mc_compile<R: Runtime>(
     materials: Option<material_ground::GroundMaterials>,
     tile_look: Option<tile_look::Look>,
     tile_features: Option<tile_features::Placed>,
+    rooms: Option<room_ground::Rooms>,
+    without_vents: Option<features::WithoutVents>,
     out_dir: String,
     run_id: String,
     on_log: Channel<LogLine>,
@@ -1712,9 +1743,19 @@ async fn mc_compile<R: Runtime>(
             patches,
             materials,
             look: tile_look,
+            rooms,
         };
+        let wants_smooth = opts.smooth;
         let opts = prepare(opts, made, &cwd, &cancel)?;
-        tile_features::write(archive::archive_root(&cwd), tile_features.as_ref())?;
+        if wants_smooth && !opts.smooth {
+            let _ = on_log.send(LogLine {
+                stream: "err".into(),
+                line: "-smooth was left out, because it blurs the walls of rooms.".into(),
+            });
+        }
+        let root = archive::archive_root(&cwd);
+        tile_features::write(root, tile_features.as_ref())?;
+        let (opts, vents_left) = features::leave_vents(opts, root, without_vents.as_ref())?;
         let args = build_compile_args(&opts);
         let log = on_log.clone();
         let done = run_blocking(bin, args, Some(cwd.clone()), run_id, reg, on_log, &cancel)?;
@@ -1728,16 +1769,20 @@ async fn mc_compile<R: Runtime>(
                 });
             }
         }
-        Ok::<_, String>(done)
+        Ok::<_, String>((done.0, vents_left))
     })
     .await;
     flags.lock().unwrap().remove(&run);
 
     Ok(match result {
-        Ok(Ok((status, _))) => {
+        Ok(Ok((status, vents_left))) => {
             let smf = out_dir.join(format!("{suffix}.smf"));
             if status.success() && smf.exists() {
-                CliResult::ok(json!({ "smfPath": smf.to_string_lossy(), "outSuffix": suffix }))
+                CliResult::ok(json!({
+                    "smfPath": smf.to_string_lossy(),
+                    "outSuffix": suffix,
+                    "ventsLeft": vents_left,
+                }))
             } else if status.success() {
                 CliResult::err(format!(
                     "mapcompile finished but {} was not written",
@@ -4323,6 +4368,7 @@ mod tests {
                 });
                 let opts = json!({ "maintexture": dir.join("t.png"), "outSuffix": "m" });
                 let made = Made {
+                    rooms: None,
                     metal_image: None,
                     vent_mark: None,
                     height_convert: None,
@@ -6521,6 +6567,7 @@ mod tests {
             patches: None,
             materials: None,
             look: None,
+            rooms: None,
         };
         let outside = Outside::new();
         outside.link(&dir, &["m.smf", "m.smt"]);
