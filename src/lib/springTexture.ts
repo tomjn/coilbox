@@ -266,7 +266,8 @@ function shade(
       // Its red is light the model gives off by itself.
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <emissivemap_fragment>",
-        "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * texture2D( alphaMap, vAlphaMapUv ).r;",
+        "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * texture2D( alphaMap, vAlphaMapUv ).r" +
+          (metal ? ` * ${METAL_GLOW.toFixed(1)};` : ";"),
       );
     }
   };
@@ -351,6 +352,15 @@ export function paintTeamColourIfMasked(
   return stop;
 }
 
+/** How much stronger Splinter Faction's shader shows the glow of such a feature than one does
+ *  here that adds its colour once. Worked out from pictures of the same lamp with 0.12 and 0.35
+ *  of its glow, in version 0.2.26, which gave 4.4 and 5.5. */
+const METAL_GLOW = 5;
+
+/** The surroundings light every side of a material as well, and the map's own light does that
+ *  already. */
+const METAL_SURROUNDINGS = 0.5;
+
 /**
  * Light a material as Splinter Faction lights a feature with `cuspbr`: metal and
  * roughness from its second texture, and bumps from `normal`. Call it after
@@ -361,6 +371,7 @@ export function lightAsMetal(
   normal: THREE.Texture,
 ): void {
   material.normalMap = normal;
+  material.envMapIntensity = METAL_SURROUNDINGS;
   // A second texture that does not load leaves a plain material.
   if (material.alphaMap) shade(material, { metal: true });
 }
