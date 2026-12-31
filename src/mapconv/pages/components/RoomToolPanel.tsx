@@ -3,14 +3,17 @@ import { Button, cn } from "@picoframe/frame";
 import {
   ArrowDown,
   ArrowUp,
+  BrickWall,
   Copy,
   DoorOpen,
   type LucideIcon,
   MousePointer2,
   RectangleHorizontal,
+  Shuffle,
   Slash,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { OptionSelect } from "@/components/OptionSelect";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { DOOR_STATES, type RoomDoor, type RoomShape } from "../../mapDoc";
 import {
@@ -26,9 +29,12 @@ import {
   toSquare,
 } from "../../roomDraw";
 import { roomShapesOf } from "../../roomEdits";
+import { ROOM_STYLES, type RoomStyle, styleOf } from "../../roomGround";
+import { ROOM_USES, type RoomUse } from "../../roomMixes";
 import { isHall, isRoom, SQUARE, squareCorners } from "../../roomShapes";
 import { BarTip } from "./BarTip";
 import type { MapToolPanelProps } from "./mapTools";
+import { RoomBayPart } from "./RoomBayPart";
 import { DOOR_COLOURS, ROOM_COLOURS } from "./roomLayer";
 import { ROOM_MODES, type RoomMode, useRoomTool } from "./roomToolContext";
 import {
@@ -202,6 +208,102 @@ function DoorChoices({
   );
 }
 
+/** One of a list, with its name before it. */
+function Menu<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="flex min-w-36 grow items-center gap-2">
+      <span aria-hidden className="shrink-0 text-xs">
+        {label}
+      </span>
+      <OptionSelect
+        size="sm"
+        className="h-7 min-w-0 text-xs"
+        ariaLabel={label}
+        value={value}
+        onValueChange={(next) => onChange(next as T)}
+        options={options}
+      />
+    </div>
+  );
+}
+
+/** No use at all, for a menu that has to have a value. */
+const NO_USE = "none";
+
+/** What a room is for. */
+function UseMenu({ value }: { value: string | undefined }) {
+  const { t } = useLingui();
+  const tool = useRoomTool();
+  const names: Record<RoomUse, string> = {
+    command: t({ message: "Command", context: "what a room is for" }),
+    hangar: t({ message: "Hangar", context: "what a room is for" }),
+    lab: t({ message: "Lab", context: "what a room is for" }),
+    storage: t({ message: "Storage", context: "what a room is for" }),
+    hall: t({ message: "Hall", context: "what a room is for" }),
+  };
+  return (
+    <Menu<string>
+      label={t({ message: "Use", context: "of a room" })}
+      value={ROOM_USES.find((one) => one === value) ?? NO_USE}
+      options={[
+        {
+          value: NO_USE,
+          label: t({ message: "None", context: "what a room is for" }),
+        },
+        ...ROOM_USES.map((one) => ({ value: one, label: names[one] })),
+      ]}
+      onChange={(next) =>
+        tool.edit({ use: next === NO_USE ? undefined : next })
+      }
+    />
+  );
+}
+
+/** The style of all rooms, another pick of their pieces, and how many there are. */
+function LookRow({ doc }: { doc: MapToolPanelProps["doc"] }) {
+  const { t } = useLingui();
+  const { setLook, pieceCount } = useRoomTool();
+  const { rooms } = doc;
+  if (!rooms) return null;
+  const names: Record<RoomStyle, string> = {
+    military: t({ message: "Military base", context: "a style of rooms" }),
+    flagship: t({ message: "Flagship", context: "a style of rooms" }),
+    research: t({ message: "Research outpost", context: "a style of rooms" }),
+    dim: t({ message: "Dim base", context: "a style of rooms" }),
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <Menu
+        label={t({ message: "Style", context: "of rooms" })}
+        value={styleOf(rooms)}
+        options={ROOM_STYLES.map((one) => ({ value: one, label: names[one] }))}
+        onChange={(style) => setLook({ style })}
+      />
+      <Button
+        size="sm"
+        variant="outline"
+        className="h-7 px-2"
+        onClick={() => setLook({ seed: (rooms.seed ?? 1) + 1 })}
+      >
+        <Shuffle /> <Trans>Other pieces</Trans>
+      </Button>
+      <span className="text-xs text-muted-foreground">
+        <Plural value={pieceCount} one="# piece" other="# pieces" />
+      </span>
+    </div>
+  );
+}
+
 /** The fields of the selected room or hall, or of one of its corners. */
 function ShapePart({
   shape,
@@ -282,6 +384,9 @@ function ShapePart({
               }
             />
           )}
+          {(lay === "walled" || lay === "deck") && (
+            <UseMenu value={shape.use} />
+          )}
         </div>
       )}
       <div className="flex justify-end gap-1.5">
@@ -333,7 +438,7 @@ function DoorPart({ door, name }: { door: RoomDoor; name: string }) {
 }
 
 /** What the next room, hall or door is like, and the corners of one that is drawn by clicks. */
-function NextPart({ mode }: { mode: Exclude<RoomMode, "select"> }) {
+function NextPart({ mode }: { mode: Exclude<RoomMode, "select" | "walls"> }) {
   const { t } = useLingui();
   const tool = useRoomTool();
   const { next, setNext, draftCorners, finish } = tool;
@@ -400,6 +505,10 @@ export function RoomToolPanel({ doc }: MapToolPanelProps) {
     },
     hall: { label: t({ message: "Hall", context: "a tool" }), icon: Slash },
     door: { label: t({ message: "Door", context: "a tool" }), icon: DoorOpen },
+    walls: {
+      label: t({ message: "Walls", context: "a tool" }),
+      icon: BrickWall,
+    },
   };
   const place = shapes.findIndex(({ id }) => id === selected?.shape);
   const own = shapes[place];
@@ -427,7 +536,11 @@ export function RoomToolPanel({ doc }: MapToolPanelProps) {
         choices={ROOM_MODES.map((value) => ({ value, ...modes[value] }))}
         onChange={(next) => tool.setMode(next as RoomMode)}
       />
-      {mode !== "select" && <NextPart mode={mode} />}
+      {mode === "walls" ? (
+        <RoomBayPart />
+      ) : (
+        mode !== "select" && <NextPart mode={mode} />
+      )}
       {doc.rooms && (
         <div className="flex flex-wrap items-center gap-1.5">
           <ToolField
@@ -448,6 +561,7 @@ export function RoomToolPanel({ doc }: MapToolPanelProps) {
           )}
         </div>
       )}
+      {shapes.length > 0 && <LookRow doc={doc} />}
       {shapes.length > 0 && (
         <ul
           aria-label={t`Rooms, the top one first`}

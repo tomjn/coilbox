@@ -262,6 +262,12 @@ describe("parseMapDoc", () => {
 });
 
 describe("featuresOutput", () => {
+  it("starts on the map file where rooms have walls", () => {
+    expect(featuresOutput(emptyMapDoc(), true)).toBe("smf");
+    const none = { ...emptyMapDoc(), outputs: { features: "none" } };
+    expect(featuresOutput(none, true)).toBe("none");
+  });
+
   const placed = { ...emptyMapDoc(), features: FULL.features };
 
   it("starts a project with placed features on the map file", () => {

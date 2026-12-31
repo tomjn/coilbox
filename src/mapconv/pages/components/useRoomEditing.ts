@@ -61,6 +61,8 @@ export interface RoomEditing {
   drafting: boolean;
   /** Whether something is selected that the keys can change. */
   hasSelection: boolean;
+  /** Whether a click here selects something that no drag moves. */
+  isOver: (pointed: Pointed) => boolean;
   /** What a drag from here would move, or null. */
   partAt: (pointed: Pointed) => RoomPart | null;
   /** The pointer has moved with no button down. Null once it has left. */
@@ -177,7 +179,11 @@ export function useRoomEditing(opts: RoomEditing): void {
         // The camera is being panned with another button.
         if (event.buttons !== 0) return;
         const under = pointed(event);
-        dom.style.cursor = restingCursor(latest.current.partAt(under));
+        const part = latest.current.partAt(under);
+        dom.style.cursor =
+          !part && latest.current.isOver(under)
+            ? "pointer"
+            : restingCursor(part);
         latest.current.onHover(under);
         return;
       }

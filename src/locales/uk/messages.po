@@ -796,6 +796,12 @@ msgstr "{0, plural, one {# визначення такої форми} few {# в
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr "{0, plural, one {# знищений юніт не має вартості в металі в цьому списку юнітів і не рахується.} few {# знищені юніти не мають вартості в металі в цьому списку юнітів і не рахуються.} many {# знищених юнітів не мають вартості в металі в цьому списку юнітів і не рахуються.} other {# знищеного юніта не має вартості в металі в цьому списку юнітів і не рахується.}}"
 
+#. placeholder {0}: missing.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {# door has no frame, because there is none of its width yet. It is an open way.} other {# doors have no frame, because there is none of their width yet. They are open ways.}}"
+msgstr "{0, plural, one {# двері не мають рами, бо рами такої ширини ще немає. Це відкритий прохід.} few {# дверей не мають рами, бо рами такої ширини ще немає. Це відкриті проходи.} many {# дверей не мають рами, бо рами такої ширини ще немає. Це відкриті проходи.} other {# дверей не мають рами, бо рами такої ширини ще немає. Це відкриті проходи.}}"
+
 #. placeholder {0}: grid.lostDoors.length
 #: src/mapconv/roomProblems.ts
 #, fuzzy
@@ -3618,6 +3624,11 @@ msgstr "{failureCount, plural, one {# вбудований скін не про�
 #, fuzzy
 msgid "{failureCount, plural, one {# language pack was not used} other {# language packs were not used}}"
 msgstr "{failureCount, plural, one {Не використано # мовний пакет} few {Не використано # мовні пакети} many {Не використано # мовних пакетів} other {Не використано # мовного пакета}}"
+
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgid "{family}: {now}"
+msgstr "{family}: {now}"
 
 #: src/placement/preview.ts
 #, fuzzy
@@ -7069,6 +7080,7 @@ msgstr "{pieceCount, plural, one {# елемент.} few {# елементи.} m
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/BuilderPage.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
 msgid "{pieceCount, plural, one {# piece} other {# pieces}}"
 msgstr "{pieceCount, plural, one {# елемент} few {# елементи} many {# елементів} other {# елемента}}"
@@ -15227,6 +15239,12 @@ msgstr "Голосування автохоста"
 msgid "Automatic"
 msgstr "Автоматично"
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a piece that coilbox picks"
+msgid "Automatic"
+msgstr "Автоматично"
+
 #: src/mapconv/pages/components/PointFields.tsx
 msgid "Automatic ({picked})"
 msgstr ""
@@ -19181,6 +19199,7 @@ msgstr "Очистити ліплення"
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomBayPart.tsx
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
@@ -20737,6 +20756,12 @@ msgstr "Командування"
 msgctxt "sent to a server"
 msgid "Command"
 msgstr "Команда"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "Command"
+msgstr "Командний пункт"
 
 #: src/multiplayer/store.tsx
 #, fuzzy
@@ -23279,6 +23304,12 @@ msgctxt "a floor"
 msgid "Deck {number}"
 msgstr "Платформа {number}"
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Deck edge"
+msgstr "Край платформи"
+
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
 msgid "Deck height"
@@ -24352,6 +24383,12 @@ msgstr "Складність {filled} з {scale}"
 #, fuzzy
 msgid "Difficulty {value} of 5"
 msgstr "Складність {value} з 5"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a style of rooms"
+msgid "Dim base"
+msgstr "Темна база"
 
 #: src/content/pages/components/GameSourcesTab.tsx
 #: src/direct/hostingRoute.ts
@@ -28156,6 +28193,12 @@ msgstr "Фіксовані стартові позиції: команда N з�
 msgid "Flags"
 msgstr "Прапори"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a style of rooms"
+msgid "Flagship"
+msgstr "Флагман"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Flame growth rate"
@@ -30281,6 +30324,12 @@ msgctxt "a tool"
 msgid "Hall"
 msgstr "Коридор"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "Hall"
+msgstr "Коридор"
+
 #: src/mapconv/roomDraw.ts
 #, fuzzy
 msgid "Hall {number}"
@@ -30303,6 +30352,12 @@ msgstr "Мапа, зроблена вручну"
 #, fuzzy
 msgid "Hands a group's units to another team, though the mission keeps ordering them."
 msgstr "Передає юніти групи іншій команді, але місія далі віддає їм накази."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "Hangar"
+msgstr "Ангар"
 
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
@@ -31696,6 +31751,12 @@ msgstr "Сайт хабу"
 #, fuzzy
 msgid "Hull"
 msgstr "Корпус"
+
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Hull"
+msgstr "Зовнішня стіна"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -34048,6 +34109,12 @@ msgstr "Типи юнітів"
 #, fuzzy
 msgid "Knee bend"
 msgstr "Згин коліна"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "Lab"
+msgstr "Лабораторія"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -37249,6 +37316,12 @@ msgstr "Віхи"
 #, fuzzy
 msgid "Military"
 msgstr "Військове"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a style of rooms"
+msgid "Military base"
+msgstr "Військова база"
 
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "Millimetres"
@@ -41540,6 +41613,18 @@ msgstr "немає"
 msgid "None"
 msgstr "Немає"
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "no wall"
+msgid "None"
+msgstr "Немає"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "None"
+msgstr "Немає"
+
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "none across"
@@ -44468,6 +44553,11 @@ msgstr "Інші поля рушія"
 msgid "Other ground at each side"
 msgstr "Інший ґрунт з кожного боку"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Other pieces"
+msgstr "Інші деталі"
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Other pieces stay where they are."
@@ -45622,6 +45712,12 @@ msgstr "Зображення, моделі, звуки й дані"
 #, fuzzy
 msgid "Piece"
 msgstr "Елемент"
+
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "of a wall"
+msgid "Piece"
+msgstr "Деталь"
 
 #: src/lego/moduleFile.ts
 #, fuzzy
@@ -50004,6 +50100,12 @@ msgstr "Пересканувано. Список сценаріїв актуал
 #, fuzzy
 msgid "Rescanning…"
 msgstr "Пересканування…"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a style of rooms"
+msgid "Research outpost"
+msgstr "Дослідницький аванпост"
 
 #: src/account/pages/SettingsSection.tsx
 #, fuzzy
@@ -56848,6 +56950,12 @@ msgstr "Зупиняється, щоб стріляти"
 msgid "Storage"
 msgstr "Місце на диску"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what a room is for"
+msgid "Storage"
+msgstr "Склад"
+
 #: src/multiplayer/admin/ServerAdminHelp.tsx
 #, fuzzy
 msgid "Stored channel history older than 14 days is deleted."
@@ -56933,6 +57041,12 @@ msgstr "Оглушує замість шкоди"
 
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #, fuzzy
+msgid "Style"
+msgstr "Стиль"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "of rooms"
 msgid "Style"
 msgstr "Стиль"
 
@@ -60422,6 +60536,14 @@ msgid "The map for this warpath could not be generated."
 msgstr "Не вдалося згенерувати мапу для цього походу Шляхом війни."
 
 #. placeholder {0}: formatNumber(featureCount)
+#. placeholder {1}: formatNumber(MOST_FEATURES)
+#. placeholder {2}: formatNumber(pieceFeatures.length)
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The map has {0} features, and the engine has room for {1}. The rooms have {2} of them. Make some rooms smaller, or take away features that you placed."
+msgstr "Кількість об’єктів на карті: {0}, а рушій вміщує {1}. З них кімнатам належать {2}. Зменште деякі кімнати або приберіть об’єкти, які ви розмістили."
+
+#. placeholder {0}: formatNumber(featureCount)
 #. placeholder {1}: formatNumber(MANY_FEATURES)
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -61524,6 +61646,11 @@ msgstr "Голосування кімнати щодо цього не прой�
 #, fuzzy
 msgid "The room's vote on it was still open after {seconds}s."
 msgstr "Голосування кімнати щодо цього усе ще було відкрите через {seconds} с."
+
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The rooms get no walls and doors, because the project does not write its features."
+msgstr "Кімнати не отримують стін і дверей, бо проєкт не записує свої об’єкти."
 
 #: src/lego/model.ts
 #, fuzzy
@@ -67467,6 +67594,12 @@ msgstr "Звіт про використання"
 msgid "Use"
 msgstr "Використати"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "of a room"
+msgid "Use"
+msgstr "Призначення"
+
 #: src/scenario/pages/components/SetupPanel.tsx
 #, fuzzy
 msgid "Use \"{presetName}\""
@@ -68296,6 +68429,12 @@ msgstr "крокохід"
 msgid "Wall"
 msgstr "Стінка"
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Wall"
+msgstr "Стіна"
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgctxt "shape of the ground"
@@ -68317,6 +68456,12 @@ msgstr "Товщина стіни"
 msgctxt "a floor"
 msgid "Walled"
 msgstr "Зі стінами"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
+msgid "Walls"
+msgstr "Стіни"
 
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
