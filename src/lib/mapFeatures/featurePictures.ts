@@ -92,7 +92,10 @@ function whenTexturesSettled(object: THREE.Object3D): Promise<void> {
 }
 
 /** Draw one model to a data URL. */
-async function drawPicture(model: UnitModelResult): Promise<string | null> {
+async function drawPicture(
+  model: UnitModelResult,
+  view?: [number, number, number],
+): Promise<string | null> {
   if (!model.root) return null;
   const atlas = await prepareTextureAtlas(model);
   const colour = new THREE.Color().setRGB(
@@ -115,7 +118,7 @@ async function drawPicture(model: UnitModelResult): Promise<string | null> {
       const scene = new THREE.Scene();
       addStandardLights(scene);
       scene.add(built.object);
-      renderer.render(scene, thumbnailCamera(built.object));
+      renderer.render(scene, thumbnailCamera(built.object, view));
       // Read in the same task as the draw, before the buffer is discarded.
       return renderer.domElement.toDataURL("image/png");
     } finally {
@@ -134,6 +137,18 @@ export function modelPicture(model: UnitModelResult): Promise<string | null> {
   if (!picture) {
     picture = drawPicture(model).catch(() => null);
     drawnModels.set(model, picture);
+  }
+  return picture;
+}
+
+const drawnFronts = new WeakMap<UnitModelResult, Promise<string | null>>();
+
+/** The same from the front and a little above, for a piece of a wall, whose back is in solid. */
+export function frontPicture(model: UnitModelResult): Promise<string | null> {
+  let picture = drawnFronts.get(model);
+  if (!picture) {
+    picture = drawPicture(model, [0.15, 0.35, 1]).catch(() => null);
+    drawnFronts.set(model, picture);
   }
   return picture;
 }

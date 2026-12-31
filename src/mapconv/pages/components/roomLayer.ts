@@ -69,6 +69,11 @@ export interface RoomView {
   door: string | null;
   /** The corners that are down, with the place of the next one. */
   draft: readonly MapPoint[];
+  /** The ground under the selected bay, and under the one that the pointer is over. */
+  bay?: readonly MapPoint[];
+  overBay?: readonly MapPoint[];
+  /** The walls and deck edges are there as pieces, so they need no lines. */
+  dressed?: boolean;
   /** What the gesture asks for cannot be made. */
   refused: boolean;
   /** How large the shape in hand is, and where to say it. */
@@ -233,7 +238,7 @@ export function createRoomLayer({
       const freeOld = clear();
       const grid = view?.grid ?? null;
       const pieces: Record<EdgeKind, number[]> = { wall: [], deck: [] };
-      if (grid)
+      if (grid && !view?.dressed)
         edgePieces(grid, (kind, ax, az, bx, bz) => {
           pieces[kind].push(
             ...place({ x: ax, z: az }),
@@ -244,8 +249,14 @@ export function createRoomLayer({
       setLine("deckEdge", pieces.deck);
       const outlines = (all: RoomView["selected"] = []) => all.flatMap(along);
       const refused = view?.refused ?? false;
-      const own = outlines(view?.selected);
-      setLine("copy", outlines(view?.copies));
+      const own = [
+        ...outlines(view?.selected),
+        ...(view?.bay ? along(view.bay) : []),
+      ];
+      setLine("copy", [
+        ...outlines(view?.copies),
+        ...(view?.overBay ? along(view.overBay) : []),
+      ]);
       setLine("selected", refused ? [] : own);
       const draft = view?.draft ?? [];
       const open = draft.length > 1 ? along(draft) : [];

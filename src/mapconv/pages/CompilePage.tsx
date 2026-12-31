@@ -65,6 +65,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { useWriteRoot } from "@/downloads/config";
+import { pieceOfFeature } from "@/lego/indoorPieces";
 import { StripResizer } from "@/lego/pages/components/StripResizer";
 import { useMoreBelow } from "@/lego/pages/components/useMoreBelow";
 import { usePanelHeight, usePanelWidth } from "@/lego/panels";
@@ -174,7 +175,7 @@ import { useCleanGround } from "../groundPictures";
 import { useHeightSource } from "../heightSource";
 import { getImageInfo, invalidateImage } from "../imageCache";
 import { refreshImages, useImageVersion } from "../imageFiles";
-import { withBlocks } from "../indoorFeatures";
+import { featuresOfPieces, withBlocks } from "../indoorFeatures";
 import { landformsOf, raiseLandforms } from "../landformEdits";
 import { landformMaterials } from "../landformPaint";
 import { type LayerId, useCompileLayers } from "../layers";
@@ -294,7 +295,15 @@ import {
   resizedBy,
   resizeStartRows,
 } from "../resizePlaced";
-import { hasLaidRooms, type PlacedRooms, placedRooms } from "../roomGround";
+import { gridOf } from "../roomDraw";
+import {
+  hasLaidRooms,
+  type PlacedRooms,
+  piecesOf,
+  placedRooms,
+  styleOf,
+} from "../roomGround";
+import { isHall } from "../roomShapes";
 import {
   copiedChanges,
   mirroredChanges as mirrorChanges,
@@ -430,6 +439,10 @@ import {
   useProjectPictures,
 } from "./components/projectPictures";
 import { RampToolProvider } from "./components/rampToolContext";
+import {
+  createRoomPiecesLayer,
+  type PieceView,
+} from "./components/roomPiecesLayer";
 import { RoomToolProvider } from "./components/roomToolContext";
 import { SeaFloorSwitch } from "./components/SeaFloorSwitch";
 import { type HeightPair, SeaLevelControl } from "./components/SeaLevelControl";
@@ -469,6 +482,7 @@ import { usePathToolState } from "./components/usePathToolState";
 import { usePointToolState } from "./components/usePointToolState";
 import { useRampToolState } from "./components/useRampToolState";
 import { useRoomToolState } from "./components/useRoomToolState";
+import { useSceneLayer } from "./components/useSceneLayer";
 import { useSculptToolState } from "./components/useSculptToolState";
 import { useSettingsPanel } from "./components/useSettingsPanel";
 import { useSizeOutline } from "./components/useSizeOutline";
@@ -611,6 +625,7 @@ function numOr(s: string, fallback: number): number {
 }
 
 const NO_ROADS: Landform[] = [];
+const NO_PIECES: MapFeature[] = [];
 const NO_PATCHES: MapPatch[] = [];
 
 /** Build a `.smf`/`.smt` from source images via the `mapcompile` sidecar. */
@@ -1351,6 +1366,7 @@ export default function CompilePage() {
       // Refused before anything is written, so the spot can be put right.
       const metalImage = placedMetalImage();
       if (featuresFromDoc && ruledWhyNot) throw new Error(ruledWhyNot);
+      if (roomsWhyNot) throw new Error(roomsWhyNot);
       // Placed features go in the map file through a file written from them,
       // which the author's own features file never stands in for.
       let compileOpts = opts;
@@ -2346,6 +2362,27 @@ export default function CompilePage() {
         : undefined,
     [rooms, docFolder, textureInfo],
   );
+  // The walls, doors and all else that stands on the edges of the rooms.
+  const madePieces = useMemo(
+    () =>
+      rooms && laidRooms && textureInfo ? piecesOf(rooms, textureInfo) : null,
+    [rooms, laidRooms, textureInfo],
+  );
+  const pieceFeatures = useMemo(
+    () => (madePieces ? featuresOfPieces(madePieces.pieces) : NO_PIECES),
+    [madePieces],
+  );
+  const roomsInWay = useMemo(
+    () =>
+      laidRooms
+        ? {
+            ...{ across: laidRooms.across, down: laidRooms.down },
+            state: Uint8Array.from(laidRooms.state),
+            count: pieceFeatures.length,
+          }
+        : null,
+    [laidRooms, pieceFeatures],
+  );
   const sizeWanted = metalFromSpots || raised || hasRules || hasRooms;
   // Read here as well as by the texture field, which is not there while its
   // section is shut, as it is at first.
@@ -2513,7 +2550,9 @@ export default function CompilePage() {
     testing ||
     publishing;
   const featureWay =
-    mapDoc.ready && docFolder !== "" ? featuresOutput(mapDoc.doc) : undefined;
+    mapDoc.ready && docFolder !== ""
+      ? featuresOutput(mapDoc.doc, hasRooms)
+      : undefined;
   // While the placed features are written, one way or the other, they stand in
   // for the Source maps section's features file.
   const featuresFromDoc =
@@ -3496,6 +3535,7 @@ export default function CompilePage() {
     metal: savedSpots.length > 0 ? savedSpots : metalSpots,
     starts: placedStarts,
     placed: allPlaced,
+    rooms: roomsInWay,
     symmetry,
   });
   // Lets a compile go on that waits for them.
@@ -3521,11 +3561,8 @@ export default function CompilePage() {
     () => [...mapDoc.doc.features, ...ruled.all],
     [mapDoc.doc.features, ruled.all],
   );
-  // What goes into the map, where a door has posts that block beside it.
-  const writtenFeatures = useMemo(() => withBlocks(allFeatures), [allFeatures]);
-  // Compile would write the features of the land before.
-  const compileWaits = pageWaits || (featuresFromDoc !== false && ruled.busy);
-  const canRun = compileWhyNot === undefined && !compileWaits;
+  /** The project places features of its own, and not only the pieces of its rooms. */
+  const ownsFeatures = placesFeatures(mapDoc.doc);
   // Without those squares the features would stand where the author wants none.
   const offFault = hasRules
     ? featuresFaultText(sculpted.featuresDamaged)
@@ -3547,7 +3584,7 @@ export default function CompilePage() {
     folder: docFolder || undefined,
     featuresFile: advanced.features.trim(),
     docFeatures: allFeatures,
-    ownsFeatures: placesFeatures(mapDoc.doc),
+    ownsFeatures,
     refresh: pickId,
     on: layersOn.has("features") || minimapFeatures,
     picking:
@@ -3558,21 +3595,61 @@ export default function CompilePage() {
     filesVersion: filesVersion + library.brought,
     pointFeatures: onPoints,
     hasRooms,
+    drawsRooms: layersOn.has("features") || tool.id === "rooms",
   });
+  // The pieces of rooms go beside the features of the project's own files, where it has placed
+  // none itself. A list that coilbox wrote as Lua has both in it already.
+  const besideFiles = !ownsFeatures && pieceFeatures.length > 0;
+  const besidePieces = useMemo(
+    () =>
+      !besideFiles
+        ? allFeatures
+        : (featuresFromDoc === "lua"
+            ? features.inFeaturesFile
+            : features.fromFiles
+          ).filter(({ name }) => !pieceOfFeature(name)),
+    [
+      besideFiles,
+      allFeatures,
+      featuresFromDoc,
+      features.inFeaturesFile,
+      features.fromFiles,
+    ],
+  );
+  // What goes into the map, where a door has posts that block beside it.
+  const writtenFeatures = useMemo(
+    () => [...withBlocks(besidePieces), ...pieceFeatures],
+    [besidePieces, pieceFeatures],
+  );
+  // Compile would write the features of the land before.
+  const compileWaits =
+    pageWaits ||
+    (featuresFromDoc !== false &&
+      (ruled.busy || (besideFiles && features.loading)));
+  const canRun = compileWhyNot === undefined && !compileWaits;
   // What stands on the points of overlays and what the author's own Lua places are on the map
   // however the project's features are written. A features file is only where they are not.
   const featureCount =
-    (featuresFromDoc === false ? features.inFileCount : allFeatures.length) +
+    (featuresFromDoc === false
+      ? features.inFileCount
+      : writtenFeatures.length) +
     allPlaced.length -
     mapDoc.doc.features.length +
     features.authorsOwn;
+  /** The engine leaves out what is over its limit, which would be walls. */
+  const roomsWhyNot =
+    featuresFromDoc !== false &&
+    pieceFeatures.length > 0 &&
+    featureCount > MOST_FEATURES
+      ? t`The map has ${formatNumber(featureCount)} features, and the engine has room for ${formatNumber(MOST_FEATURES)}. The rooms have ${formatNumber(pieceFeatures.length)} of them. Make some rooms smaller, or take away features that you placed.`
+      : null;
   const manyFeatures =
-    featureCount > MANY_FEATURES
+    roomsWhyNot === null && featureCount > MANY_FEATURES
       ? t`The map has ${formatNumber(featureCount)} features. A match gets slow above ${formatNumber(MANY_FEATURES)}.`
       : null;
   const featuresWhyNot = features.loading
     ? t`Reading the features…`
-    : features.placed.length === 0
+    : features.placed.length + pieceFeatures.length === 0
       ? features.errors.length > 0
         ? t`The features could not be read: ${features.errors[0]}`
         : t`This project places no features.`
@@ -3608,6 +3685,16 @@ export default function CompilePage() {
     active: tool.id === "path" && mapDoc.ready,
     bare: patchTool.bare,
   });
+  // The walls of the rooms, on with the features and always under the Rooms tool, which changes
+  // them.
+  const roomsDressed =
+    pieceFeatures.length > 0 &&
+    (tool.id === "rooms" || layersOn.has("features"));
+  const pieceLayer = useSceneLayer(createRoomPiecesLayer, {
+    ...{ handle: hasRooms ? sceneHandle : null, groundAt },
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+  });
   // Drawing and changing rooms, halls and their doors under the Rooms tool.
   const roomTool = useRoomToolState({
     active: tool.id === "rooms" && mapDoc.ready,
@@ -3621,7 +3708,27 @@ export default function CompilePage() {
     change: changeDoc,
     heights: patchTool.heights,
     focusOn,
+    dressed: roomsDressed,
+    hidePieces: (shapes) => pieceLayer?.hide(shapes),
+    pieceModels: features.pieceModels,
+    pieceCount: madePieces?.pieces.length ?? 0,
   });
+  const pieceView = useMemo<PieceView | null>(() => {
+    if (!rooms || !madePieces || !textureInfo) return null;
+    return {
+      pieces: madePieces.pieces,
+      grid: gridOf(rooms, textureInfo),
+      shapes: rooms.shapes.map(({ id }) => id),
+      halls: new Set(rooms.shapes.filter(isHall).map(({ id }) => id)),
+      ...{ height: rooms.height, style: styleOf(rooms) },
+    };
+  }, [rooms, madePieces, textureInfo]);
+  useEffect(() => {
+    pieceLayer?.setModels(features.pieceModels);
+  }, [pieceLayer, features.pieceModels]);
+  useEffect(() => {
+    pieceLayer?.draw(roomsDressed ? pieceView : null);
+  }, [pieceLayer, roomsDressed, pieceView]);
   // The run takes a while, so what it replaces is read when it ends.
   const current = useRef({ doc: mapDoc.doc, mapinfo, advanced, library });
   current.current = { doc: mapDoc.doc, mapinfo, advanced, library };
@@ -4530,7 +4637,8 @@ export default function CompilePage() {
     unfitSpots: drawnMetal?.unfit ?? NO_UNFIT,
     featuresInSmf: featureWay === "smf",
     // The compile takes this file only while the document places nothing.
-    featuresFile: featuresFromDoc ? "" : advanced.features.trim(),
+    featuresFile:
+      featuresFromDoc && !besideFiles ? "" : advanced.features.trim(),
     ground: maintexture,
     heights: sourceHeights.heights,
     heightmapError: heightSource.error,
@@ -4582,6 +4690,23 @@ export default function CompilePage() {
             level: writesRules ? ("error" as const) : ("warning" as const),
             text: ruledWhyNot,
             where: { section: "autoFeatures" as const },
+          },
+        ]
+      : []),
+    ...(roomsWhyNot
+      ? [
+          {
+            ...{ level: "error" as const, text: roomsWhyNot },
+            where: { tool: "rooms" as const },
+          },
+        ]
+      : []),
+    ...(pieceFeatures.length > 0 && featureWay === "none"
+      ? [
+          {
+            level: "warning" as const,
+            text: t`The rooms get no walls and doors, because the project does not write its features.`,
+            where: { tool: "features" as const },
           },
         ]
       : []),
@@ -4927,7 +5052,7 @@ export default function CompilePage() {
                             icon: TreePine,
                             count: featuresWhyNot
                               ? undefined
-                              : features.placed.length,
+                              : features.placed.length + pieceFeatures.length,
                             unavailable: featuresWhyNot,
                             note: <FeatureNote features={features} />,
                           },
@@ -5612,7 +5737,7 @@ export default function CompilePage() {
                     {...section("sources")}
                   >
                     <SourceMapsOptions
-                      featuresFromDoc={featuresFromDoc}
+                      featuresFromDoc={!besideFiles && featuresFromDoc}
                       value={advanced}
                       onChange={changeAdvanced}
                       defaultPath={cfg.lastTextureDir}

@@ -10,6 +10,14 @@ import type { MapDoc, MapPoint, RoomShape } from "../../mapDoc";
 import type { MapSides } from "../../patchEdits";
 import type { Heights } from "../../playability";
 import {
+  awayFrom,
+  type Bay,
+  bayOn,
+  baysIn,
+  chosenFor,
+  outlineOfBay,
+} from "../../roomBayPick";
+import {
   doorSpot,
   gridOf,
   isShallow,
@@ -28,6 +36,7 @@ import {
   addShape,
   changeDoor,
   changeShape,
+  chooseBay,
   copyShape,
   cutCorners,
   deleteCorner,
@@ -49,8 +58,11 @@ import {
   withFloorHeight,
   withMovedCorner,
   withMovedSide,
+  withRoomLook,
 } from "../../roomEdits";
-import type { RoomGrid } from "../../roomGrid";
+import { FLOOR, type RoomGrid, SOLID, stateAt } from "../../roomGrid";
+import { piecesOf } from "../../roomGround";
+import type { BaySide } from "../../roomPieces";
 import {
   boundsOf,
   doorPoint,
@@ -63,6 +75,7 @@ import {
 } from "../../roomShapes";
 import { copiesTiles } from "../../symmetry";
 import { createRoomLayer, type RoomHandle, type RoomView } from "./roomLayer";
+import { type PieceModels, SOLID_TOP } from "./roomPiecesLayer";
 import type {
   NewRoomParts,
   RoomMode,
@@ -82,10 +95,15 @@ const NEW_PARTS: NewRoomParts = {
 };
 const NO_DRAFT: MapPoint[] = [];
 const NO_ROOMS = { shapes: [] };
+const NO_BAYS: Bay[] = [];
 
 /** How near a press has to be to take hold of something, in pixels. */
 const CORNER_PX = 14;
 const LINE_PX = 9;
+/** How near a press has to be to the line of a bay to take it, in pixels and in elmos. The pieces
+ *  of a deck stand up to 39 behind it. */
+const BAY_PX = 14;
+const BAY_ELMOS = 40;
 /** From a shape to its copy. */
 const COPY_BY = { x: 2 * SQUARE, z: 2 * SQUARE };
 /** Floors go by steps of this, in elmos. */
@@ -118,11 +136,18 @@ export interface RoomToolOptions {
   heights: Heights | null;
   /** Turn the camera to a place, to show this many elmos round it. */
   focusOn: (at: MapPoint, radius: number) => void;
+  /** The pieces of the rooms are on the view. */
+  dressed: boolean;
+  /** Takes the pieces of these shapes off it, or puts all of them back. */
+  hidePieces: (shapes: ReadonlySet<string> | null) => void;
+  /** The models of the pieces, for their pictures, and how many pieces there are. */
+  pieceModels: PieceModels;
+  pieceCount: number;
 }
 
 export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
-  const { handle, active, worldWidth, worldHeight, symmetry, groundAt } = opts;
-  const { folder, doc, change, heights } = opts;
+  const { handle, active, worldWidth, worldHeight, symmetry } = opts;
+  const { folder, doc, change, heights, dressed, hidePieces } = opts;
   const map: MapSides = { width: worldWidth, height: worldHeight, symmetry };
   const [mode, setModeOnly] = useState<RoomMode>("room");
   const [next, setNext] = useState(NEW_PARTS);
@@ -134,6 +159,36 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
   const isDown = useRef(false);
 
   const shapes = roomShapesOf(doc);
+  const [bayAt, setBayAt] = useState<BaySide | null>(null);
+  const isWalls = active && mode === "walls";
+  const bays = useMemo(
+    () =>
+      isWalls && doc.rooms && worldWidth > 0 && worldHeight > 0
+        ? baysIn(
+            piecesOf(doc.rooms, { width: worldWidth, height: worldHeight }),
+          )
+        : NO_BAYS,
+    [isWalls, doc.rooms, worldWidth, worldHeight],
+  );
+  const bay = useMemo(() => {
+    const one = bayAt && bayOn(bays, bayAt);
+    if (!one) return null;
+    return { ...one, chosen: chosenFor(roomShapesOf(doc), one) };
+  }, [bays, bayAt, doc]);
+  // With the pieces the floors are on the view at their own height, which a deck over a drop has
+  // far from the ground.
+  const groundAt = useMemo(() => {
+    const own = opts.groundAt;
+    const { rooms } = doc;
+    if (!own || !dressed || !rooms || worldWidth <= 0 || worldHeight <= 0)
+      return own;
+    const size = { width: worldWidth, height: worldHeight };
+    return (at: MapPoint) => {
+      const what = stateAt(gridOf(rooms, size), at);
+      if (what === FLOOR) return rooms.height;
+      return what === SOLID ? rooms.height + SOLID_TOP : own(at);
+    };
+  }, [opts.groundAt, dressed, doc, worldWidth, worldHeight]);
   const selected = useMemo(
     () => heldSelection(shapes, picked),
     [shapes, picked],
@@ -146,6 +201,7 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
   const setMode = useCallback((to: RoomMode) => {
     setModeOnly(to);
     setDraft(NO_DRAFT);
+    setBayAt(null);
     setPicked(to === "select" ? last.current : null);
     last.current = null;
     isDown.current = to === "select";
@@ -155,6 +211,7 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
   useEffect(() => {
     last.current = null;
     select(null);
+    setBayAt(null);
     setDraft(NO_DRAFT);
   }, [folder, select]);
   const hasShapes = shapes.length > 0;
@@ -166,10 +223,11 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
   useEffect(() => {
     last.current = null;
     setDraft(NO_DRAFT);
+    setBayAt(null);
     if (active) setModeOnly(hadShapes.current ? "select" : "room");
   }, [active, folder]);
 
-  const now = { ...opts, map, mode, next, draft, selected };
+  const now = { ...opts, map, mode, next, draft, selected, bays, bay };
   const latest = useRef(now);
   latest.current = now;
 
@@ -206,12 +264,27 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
   const rest = () => {
     const { active, doc, selected, mode, draft } = latest.current;
     if (!active) return null;
-    return viewOf({ doc, selected }, { draft, handles: mode === "select" });
+    const { bay, dressed } = latest.current;
+    return {
+      ...viewOf({ doc, selected }, { draft, handles: mode === "select" }),
+      ...(bay && { bay: outlineOfBay(bay) }),
+      dressed,
+    };
   };
   // biome-ignore lint/correctness/useExhaustiveDependencies: what `rest` reads are the triggers
   useEffect(() => {
     layer?.draw(rest());
-  }, [layer, active, doc.rooms, selected, mode, draft, groundAt, symmetry]);
+  }, [
+    layer,
+    active,
+    doc.rooms,
+    selected,
+    mode,
+    draft,
+    groundAt,
+    symmetry,
+    bay,
+  ]);
 
   /** The height of the floors for the first room: that of the ground under it. */
   const firstHeight = (shape: RoomShape) =>
@@ -299,10 +372,21 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     return door ? { doc: made, selected: { shape, door } } : null;
   };
 
+  const bayUnder = ({ at, pixels }: Pointed): Bay | null => {
+    const near = (one: Bay) => {
+      const away = at ? awayFrom(one, at) : Number.POSITIVE_INFINITY;
+      if (away <= BAY_ELMOS) return away;
+      const far = pixels.toLine(one.from, one.to);
+      return far <= BAY_PX ? BAY_ELMOS + far : Number.POSITIVE_INFINITY;
+    };
+    return nearest(latest.current.bays, near, BAY_ELMOS + BAY_PX);
+  };
+
   const partAt = ({ at, isOn, pixels }: Pointed): RoomPart | null => {
     const { mode, doc, selected } = latest.current;
     const grid = gridFor(doc);
-    if (!grid || !doc.rooms || mode === "room" || mode === "hall") return null;
+    if (!grid || !doc.rooms) return null;
+    if (mode !== "select" && mode !== "door") return null;
     const own = roomShapesOf(doc).find((one) => one.id === selected?.shape);
     if (own && mode === "select") {
       const corner = nearest(cornersOf(own), pixels.to, CORNER_PX);
@@ -365,6 +449,12 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     const { mode, next, draft } = latest.current;
     const at = pointed?.at ?? null;
     if (mode === "select") return show("", rest);
+    if (mode === "walls") {
+      const over = pointed ? bayUnder(pointed) : null;
+      const key = over ? `bay ${over.from.x} ${over.from.z} ${over.to.x}` : "";
+      const overBay = over && { overBay: outlineOfBay(over) };
+      return show(key, () => ({ ...(rest() ?? EMPTY), ...overBay }));
+    }
     const over = at ? steps(at) : "";
     if (mode === "door") {
       // A door that is there is taken, and not doubled.
@@ -384,7 +474,21 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     });
   };
 
+  /** The shape in hand and its copies, whose walls go along only once it is put down. */
+  const inHand = (drag: RoomDrag): ReadonlySet<string> | null => {
+    if (drag.kind === "draw" || drag.copy) return null;
+    const { doc, map } = latest.current;
+    const { shape } = drag.part;
+    const others = shapeFollowers(doc, shape, map).map(({ id }) => id);
+    return new Set([shape, ...others]);
+  };
+  const hiddenFor = useRef<RoomDrag["kind"] | null>(null);
   const onDrag = (drag: RoomDrag | null) => {
+    const isPart = drag?.kind === "part" && !drag.copy;
+    if (isPart !== (hiddenFor.current !== null)) {
+      hiddenFor.current = isPart ? "part" : null;
+      hidePieces(isPart ? inHand(drag) : null);
+    }
     if (!drag) return show("", rest);
     const key =
       drag.kind === "draw"
@@ -409,6 +513,10 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
   const onClick = ({ at, isOn, pixels }: Pointed, part: RoomPart | null) => {
     const { mode, draft, doc, selected } = latest.current;
     shown.current = "";
+    if (mode === "walls") {
+      const under = bayUnder({ at, isOn, pixels });
+      return setBayAt(under?.side ?? null);
+    }
     if (mode === "door") {
       const made = part ? null : withDoorAt(at);
       if (made) commit(made);
@@ -448,7 +556,13 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     select(under && under.id !== selected?.shape ? { shape: under.id } : null);
   };
 
+  const setBay = (piece: string | undefined) => {
+    if (!bay) return;
+    change(chooseBay(doc, bay.side.shape, map, bay.side, piece));
+  };
   const remove = () => {
+    // Only a wall can have none.
+    if (bay) return bay.kind === "wall" ? setBay("none") : undefined;
     if (!selected) return;
     const { shape, corner, door } = selected;
     if (door !== undefined) change(deleteDoor(doc, door, map));
@@ -461,9 +575,10 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
   useRoomEditing({
     ...{ handle, active, worldWidth, worldHeight, groundAt },
     draws: (mode === "room" || mode === "hall") && draft.length === 0,
-    placing: mode !== "select",
+    placing: mode !== "select" && mode !== "walls",
     drafting: draft.length > 0,
-    hasSelection: selected !== null,
+    hasSelection: selected !== null || bay !== null,
+    isOver: (pointed) => mode === "walls" && bayUnder(pointed) !== null,
     partAt,
     onHover,
     onPress: (part) => {
@@ -505,6 +620,10 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     onEscape: () => {
       if (draft.length > 0) {
         setDraft(NO_DRAFT);
+        return true;
+      }
+      if (bay) {
+        setBayAt(null);
         return true;
       }
       if (mode !== "select") {
@@ -578,6 +697,9 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     canReorder: (id, by) => reorderShape(doc, id, by) !== doc,
     reorder: (id, by) => change(reorderShape(doc, id, by)),
     setFloorHeight: (height) => change(withFloorHeight(doc, height)),
+    ...{ bay, chooseBay: setBay, dropBay: () => setBayAt(null) },
+    ...{ pieceModels: opts.pieceModels, pieceCount: opts.pieceCount },
+    setLook: (look) => change(withRoomLook(doc, look)),
     shallow:
       doc.rooms !== undefined &&
       grid !== null &&
