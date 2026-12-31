@@ -39,6 +39,8 @@ const m = vi.hoisted(() => ({
   scenes: 0,
   /** The sky behind the map each time its surroundings were drawn for the water. */
   skies: [] as unknown[],
+  /** Whether any of those had fog in it. */
+  mirroredFog: false,
   /** What reading the texture's file gives, or null where it cannot be read. */
   file: "data:ground" as string | null,
 }));
@@ -98,8 +100,9 @@ vi.mock("@/lib/useCanvas3D", () => ({
 vi.mock("three", async (original) => ({
   ...(await original<typeof import("three")>()),
   PMREMGenerator: class {
-    fromScene = (scene: { background: unknown }) => {
+    fromScene = (scene: { background: unknown; fog: unknown }) => {
       m.skies.push(scene.background);
+      m.mirroredFog ||= !!scene.fog;
       return { texture: null, dispose: () => {} };
     };
     dispose = () => {};
@@ -156,6 +159,7 @@ beforeEach(() => {
   loaded = [];
   m.frames = [];
   m.skies = [];
+  m.mirroredFog = false;
   m.scenes = 0;
   m.file = "data:ground";
   vi.spyOn(TextureLoader.prototype, "loadAsync").mockImplementation(
@@ -369,4 +373,49 @@ it("draws the sky and the fog in the colours of the map as they are", async () =
   expect((m.skies.at(-1) as Texture).colorSpace).toBe(LinearSRGBColorSpace);
   expect(shown.background).toBe(sky);
   back?.();
+});
+
+it("puts the haze where Fog start and Fog end say, for each view of the map", async () => {
+  const scenes: MapScene3D[] = [];
+  const hazy = (appearance: MapAppearance) => (
+    <PersistentStoreProvider storage={memoryStorage()}>
+      <MapPreview3D
+        heightWords={HEIGHTS}
+        appearance={appearance}
+        minHeight={-20}
+        maxHeight={300}
+        worldWidth={512}
+        worldHeight={512}
+        stillWater
+        onScene={(on) => {
+          if (on) scenes.push(on);
+        }}
+      />
+    </PersistentStoreProvider>
+  );
+  /** Where the haze starts and is full, in elmos, from `up` elmos over the middle. */
+  const from = (up: number) => {
+    const { camera, controls, scale, scene, render } = scenes.at(
+      -1,
+    ) as MapScene3D;
+    controls.maxDistance = Number.POSITIVE_INFINITY;
+    controls.target.set(0, 0, 0);
+    camera.position.set(0, up * scale, 0.001);
+    controls.update();
+    render();
+    const fog = scene.fog as Fog | null;
+    return fog && [fog.near, fog.far].map((at) => Math.round(at / scale));
+  };
+  const { rerender } = render(hazy({}));
+  await waitFor(() => expect(m.skies.length).toBeGreaterThan(0));
+  // The engine sees twice as far as the camera is high from there.
+  expect(from(2000)).toEqual([400, 4000]);
+  expect(from(3000)).toEqual([600, 6000]);
+  rerender(hazy({ fogStart: 0.8 }));
+  expect(from(2000)).toEqual([3200, 4000]);
+  rerender(hazy({ fogStart: 0.1, fogEnd: 0.5 }));
+  expect(from(2000)).toEqual([400, 2000]);
+  rerender(hazy({ fogStart: 1, fogEnd: 1.5 }));
+  expect(from(2000)).toBeNull();
+  expect(m.mirroredFog).toBe(false);
 });

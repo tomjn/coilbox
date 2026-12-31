@@ -50,6 +50,7 @@ import { cancelViewFrame, requestViewFrame, viewNow } from "@/lib/viewHold";
 import { groundHeight, type HeightField } from "@/placement/terrain";
 import { useReduceMotion } from "../../../general/display";
 import type { MapAppearance, SeaFloor } from "../../bindings";
+import { drawFogAsEngine, mapFog, viewRange } from "../../engineFog";
 import {
   ENGINE_FLOOR_CHUNK,
   ENGINE_FLOOR_UNIFORMS,
@@ -94,7 +95,6 @@ import {
   WALLS_DEFINE,
 } from "../../materialShader";
 import { COPIES_NAME, WATER_NAME } from "../../minimapRender";
-import { clearOfFog } from "../../noFog";
 import { patternNumber } from "../../seaFloorShader";
 import {
   type SkyboxProblem,
@@ -855,12 +855,10 @@ export function MapPreview3D({
    */
   stillWater?: boolean;
   /**
-   * Skip the distance fog `atmosphere.fogColor` would otherwise draw (issue #2332).
+   * Skip the haze that a game draws over the map (issue #2332).
    *
-   * The fog band runs from `BASE * 0.6` to `BASE * 2.8` while the camera can
-   * orbit out to `BASE * 3`, so pulling back far enough to see the whole map
-   * is exactly when it fogs into a flat coloured square. Fine on a map being
-   * admired, wrong on one being worked on, so an editing surface asks for
+   * With a low `atmosphere.fogStart` it is a pale sheet over the whole map from
+   * far above. An editing surface that is not about the look of the map asks for
    * clear air. Nothing else about the fogged map changes when this is off,
    * it is simply never attached.
    */
@@ -1000,7 +998,8 @@ export function MapPreview3D({
     appearance?.waterBaseColor,
     appearance?.waterMinColor,
     appearance?.waterPlaneColor,
-    clearOfFog(appearance?.fogStart),
+    appearance?.fogStart,
+    appearance?.fogEnd,
     skyboxSrc,
     starry,
   ]);
@@ -1683,23 +1682,33 @@ float dntsMix = 0.0;
 
         renderer.localClippingEnabled = voidWater; // honour the terrain clip plane
         renderer.setClearColor(0x000000, 0); // transparent; the card shows through
-        // Distance fog for maps that declare `atmosphere.fogColor`. Distances are
-        // approximate. Mapinfo expresses fogStart/fogEnd as fractions of the engine's
-        // viewRange, which a standalone preview lacks, so they're derived from the
-        // fixed scene scale. Taken off for the reflection capture below, so it
-        // never tints the water's environment map.
+        // The haze, whose distances are set for the camera of each frame. Taken off
+        // for the reflection capture below, so it never tints the water's environment
+        // map.
+        const haze = clearAir ? null : mapFog(appearance);
         const fog =
-          appearance?.fogColor && !clearAir && !clearOfFog(appearance.fogStart)
-            ? new THREE.Fog(
-                new THREE.Color().setRGB(
-                  ...appearance.fogColor,
-                  THREE.SRGBColorSpace,
-                ),
-                BASE * 0.6,
-                BASE * 2.8,
-              )
-            : null;
+          haze &&
+          new THREE.Fog(
+            new THREE.Color().setRGB(...haze.colour, THREE.SRGBColorSpace),
+          );
+        if (fog) drawFogAsEngine();
         scene.fog = fog;
+        const placeFog = () => {
+          if (!fog || !haze) return;
+          const { width, depth } = covered;
+          const { x, y, z } = camera.position;
+          const range = viewRange(
+            {
+              x: (x - covered.x + width / 2) / s,
+              y: y / s,
+              z: (z - covered.z + depth / 2) / s,
+              down: Math.max(0, -camera.getWorldDirection(looks).y),
+            },
+            { width: width / s, height: depth / s, lowest: reliefLow },
+          );
+          fog.near = haze.start * range * s;
+          fog.far = haze.end * range * s;
+        };
         const cover: MapScene3D["cover"] = (area) => {
           if (cancelled) return;
           covered = area ?? { x: 0, z: 0, width: planeW, depth: planeH };
@@ -1717,11 +1726,6 @@ float dntsMix = 0.0;
                 false,
               );
             }
-          }
-          if (fog) {
-            // As far off as it will be on a map of that size.
-            fog.near = BASE * 0.6 * larger();
-            fog.far = BASE * 2.8 * larger();
           }
           // The camera stands further off too.
           placeClouds();
@@ -1821,6 +1825,7 @@ float dntsMix = 0.0;
         // It is kept 2 units or more over the ground, so the near plane clips none. Any
         // nearer, the depth buffer could not tell land a few elmos up from the water.
         const camera = new THREE.PerspectiveCamera(45, 1, 0.5, OUTER_SEA * 2);
+        const looks = new THREE.Vector3();
         camera.position.set(0, BASE * 0.7, BASE * 1.0);
         // The canvas is sized from the moment it exists. The camera is the one
         // thing that arrives after the build, so it catches up here.
@@ -1905,6 +1910,7 @@ float dntsMix = 0.0;
           if (cancelled) return;
           if (controls) holdAboveFloor(camera, controls.target, camFloor);
           placeFineGrid();
+          placeFog();
           renderer.render(scene, camera);
         };
         renderRef.current = render;

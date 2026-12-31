@@ -125,6 +125,8 @@ export interface MapAppearance {
   fogColor?: [number, number, number] | null;
   /** Where the fog starts, where 1 is as far as the engine draws. */
   fogStart?: number | null;
+  /** Where it is full, on the same scale. Only the Compile page reads it. */
+  fogEnd?: number | null;
   cloudColor?: [number, number, number] | null;
   cloudDensity?: number | null;
   sunDir?: [number, number, number] | null;
