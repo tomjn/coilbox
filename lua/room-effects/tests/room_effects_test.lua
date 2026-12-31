@@ -27,6 +27,7 @@ local FLOOR = 400
 --   features    { name =, x =, y =, z =, turn = } by id
 --   rooms       what the file of rooms gives, or nil for a map without one
 --   particles   the player's MaxParticles
+--   fadesAt, goneAt   the player's FeatureFadeDistance and FeatureDrawDistance
 --   synced, oldOpenGL, badShader, noBuffers, unseen
 local function load(world)
 	world.features = world.features or {}
@@ -56,8 +57,8 @@ local function load(world)
 		end
 		function buffer:Upload(data, _, offset, first, last)
 			if first then
-				assert(offset == 0 and first == 1 and last <= self.count * 12 and #data >= last, "what is uploaded fits")
-				world.uploads, world.data, world.count = world.uploads + 1, data, last / 12
+				assert(offset == 0 and first == 1 and last <= self.count * 16 and #data >= last, "what is uploaded fits")
+				world.uploads, world.data, world.count = world.uploads + 1, data, last / 16
 			end
 		end
 		function buffer:Delete()
@@ -140,6 +141,9 @@ local function load(world)
 			GetConfigInt = function(_, other)
 				return world.particles or other + 1
 			end,
+			GetConfigFloat = function(name, other)
+				return ({ FeatureFadeDistance = world.fadesAt, FeatureDrawDistance = world.goneAt })[name] or other
+			end,
 			GetAllFeatures = function()
 				local all = {}
 				for id in pairs(world.features) do
@@ -198,12 +202,12 @@ local function load(world)
 		assert(#world.draws <= 1, "all in one call")
 		local all, lines = world.draws[1] and world.draws[1].count or 0, 0
 		for n = 1, all do
-			if world.data[n * 12 - 8] == 5 then
+			if world.data[n * 16 - 12] == 5 then
 				lines = lines + 1
 				-- It is along the top of the field before it.
-				local at = n * 12 - 12
-				assert(world.data[at - 8] == 0 and world.data[at + 2] == world.data[at - 10] + world.data[at - 2] / 2)
-				assert(world.data[at + 10] == world.data[at - 3] and world.data[at + 8] == world.data[at - 4])
+				local at = n * 16 - 16
+				assert(world.data[at - 12] == 0 and world.data[at + 2] == world.data[at - 14] + world.data[at - 6] / 2)
+				assert(world.data[at + 10] == world.data[at - 7] and world.data[at + 8] == world.data[at - 8])
 			end
 		end
 		return all - lines
@@ -240,6 +244,7 @@ do
 		local along = one.effect == "plume" and size[1] or size[2]
 		check(name .. ": as large as it is", d[9] .. " " .. d[10], across .. " " .. along)
 		check(name .. ": at full strength", d[8], 1)
+		check(name .. ": it knows where its feature is", d[13] .. " " .. d[14] .. " " .. d[15], one.x .. " " .. FLOOR .. " " .. one.z)
 		seen[one.feature:gsub("_slanted$", "")] = true
 	end
 	-- One that is in the gadget alone would never be tested.
@@ -357,6 +362,23 @@ do
 	world.rooms.energy = { 0.5, 0.25, 1 }
 	world.step()
 	check("and that of the map", world.energy, "0.5 0.25 1")
+end
+
+-- The engine lets go of a feature far from the camera, and its effect goes with it.
+do
+	local world = { rooms = { height = FLOOR }, features = { { name = "cbi_engine", x = 900, z = 100 } } }
+	load(world)
+	world.step()
+	check("features fade as the engine does by itself", world.pieceFades, "4500 6000")
+	world.fadesAt, world.goneAt = 3000, 150000
+	world.step(31)
+	check("not at once with another setting", world.pieceFades, "4500 6000")
+	world.step(60)
+	check("but within a second", world.pieceFades, "3000 150000")
+	world.goneAt = 2500
+	world.step(90)
+	check("none fades after it is gone", world.pieceFades, "2500 2500")
+	check("the shader fades by that", world.shader.vertex:find("(away - pieceFades.x)", 1, true) ~= nil, true)
 end
 
 -- When it draws ------------------------------------------------------------------------
