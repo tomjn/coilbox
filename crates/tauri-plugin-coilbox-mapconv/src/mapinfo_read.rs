@@ -8,6 +8,7 @@ use serde_json::Value;
 
 use crate::mapinfo::{lua_bool, lua_string};
 use crate::mapinfo_write::{seed_mapinfo, teams_in, MapinfoForm, TerrainTypeForm};
+use crate::protected_ground;
 
 /// The field `name` (lowercase) of a table.
 fn field<'a>(table: Option<&'a Value>, name: &str) -> Option<&'a Value> {
@@ -47,6 +48,7 @@ fn triple(value: Option<&Value>) -> Option<[f64; 3]> {
 
 /// The `terrainTypes` entries by typemap value, in order, leaving out any that
 /// sets nothing the page has a field for.
+/// Coilbox's own for protected ground are in it too, which [`form_in`] leaves out.
 fn terrain_types(table: Option<&Value>) -> Vec<TerrainTypeForm> {
     // A table written as a list has Lua keys from 1.
     let entries: Vec<(u8, &Value)> = match table {
@@ -88,22 +90,35 @@ fn terrain_types(table: Option<&Value>) -> Vec<TerrainTypeForm> {
     rows
 }
 
-/// The values `src`, a `mapinfo.lua` in `root`, sets. Each is read from where
-/// [`crate::mapinfo_write::edits`] writes it.
-pub fn form_in(root: &Path, src: &str) -> Result<MapinfoForm, String> {
-    let value = SpringLua::new(root)
+/// Every `terrainTypes` entry of `src`, a `mapinfo.lua` in `root`.
+pub(crate) fn terrain_rows(root: &Path, src: &str) -> Result<Vec<TerrainTypeForm>, String> {
+    let value = lowered(root, src)?;
+    Ok(terrain_types(field(Some(&value), "terraintypes")))
+}
+
+/// What `src`, a `mapinfo.lua` in `root`, evaluates to, with its keys in lower case.
+fn lowered(root: &Path, src: &str) -> Result<Value, String> {
+    SpringLua::new(root)
         .and_then(|lua| {
             lua.eval_expr_value(
                 &format!("__lowerkeys((function()\n{src}\nend)())"),
                 "mapinfo.lua",
             )
         })
-        .map_err(|e| format!("could not evaluate it: {e}"))?;
+        .map_err(|e| format!("could not evaluate it: {e}"))
+}
+
+/// The values `src`, a `mapinfo.lua` in `root`, sets. Each is read from where
+/// [`crate::mapinfo_write::edits`] writes it.
+pub fn form_in(root: &Path, src: &str) -> Result<MapinfoForm, String> {
+    let value = lowered(root, src)?;
     let top = |name: &str| field(Some(&value), name);
     let atmosphere = |name: &str| field(top("atmosphere"), name);
     let lighting = |name: &str| field(top("lighting"), name);
     let water = |name: &str| field(top("water"), name);
-    let types = terrain_types(top("terraintypes"));
+    let mut types = terrain_types(top("terraintypes"));
+    let ours = protected_ground::Record::read(root);
+    types.retain(|row| !ours.wrote(row));
     let teams = teams_in(root, src)?;
     Ok(MapinfoForm {
         name: text(top("name")),

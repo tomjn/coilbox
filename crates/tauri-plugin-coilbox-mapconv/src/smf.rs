@@ -273,6 +273,24 @@ pub fn read_smf_types(path: &std::path::Path) -> Result<(u32, u32, Vec<u8>), Str
     Ok((width as u32, height as u32, types))
 }
 
+/// Puts `types` in the type map of a compiled map, which has as many squares.
+pub fn write_smf_types(path: &std::path::Path, types: &[u8]) -> Result<(), String> {
+    use std::io::{Seek, SeekFrom, Write};
+    let (width, height, _) = read_smf_types(path)?;
+    if types.len() as u64 != u64::from(width) * u64::from(height) {
+        return Err("the type map has another size".into());
+    }
+    let offset = Smf::open(path)?.pointer(OFF_TYPEMAP_PTR);
+    let could_not = |e| format!("could not write {}: {e}", path.display());
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .open(path)
+        .map_err(could_not)?;
+    file.seek(SeekFrom::Start(offset))
+        .and_then(|_| file.write_all(types))
+        .map_err(could_not)
+}
+
 /// The DXT1 blocks of the minimap's largest level, 1024 by 1024 pixels.
 pub fn read_smf_minimap(path: &std::path::Path) -> Result<Vec<u8>, String> {
     let mut smf = Smf::open(path)?;
@@ -358,8 +376,20 @@ pub fn read_smf_features(path: &std::path::Path) -> Result<Vec<SmfFeature>, Stri
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
+
+    /// A map of `side` squares of 16 elmos each way that has only a type map, and a few bytes
+    /// after it.
+    pub(crate) fn with_types(side: u8, types: &[u8]) -> Vec<u8> {
+        let mut all = header(i32::from(side) * 2, i32::from(side) * 2, 8, 0.0, 100.0);
+        all.resize(HEADER_LEN as usize, 0);
+        all[OFF_TYPEMAP_PTR..OFF_TYPEMAP_PTR + 4]
+            .copy_from_slice(&(HEADER_LEN as u32).to_le_bytes());
+        all.extend(types);
+        all.extend(b"after");
+        all
+    }
 
     fn header(mapx: i32, mapy: i32, square: i32, minh: f32, maxh: f32) -> Vec<u8> {
         let mut b = vec![0u8; HEADER_MIN];

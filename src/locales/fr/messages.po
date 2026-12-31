@@ -59096,6 +59096,11 @@ msgstr "La texture d’éclair pour un BeamLaser normal, ou l’échappement dir
 msgid "The floor that range-dependent damage cannot drop below."
 msgstr "Le plancher sous lequel les dégâts selon la portée ne peuvent pas descendre."
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "The floors are too close to the water for a drop beside a deck. Raise them to {LEAST_FLOOR} or higher."
+msgstr "Les sols sont trop près de l'eau pour un vide à côté d'une plateforme. Relevez-les à {LEAST_FLOOR} ou plus."
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "The folder holding <0>objects3d</0> and <1>unittextures</1>. For a game you are working on, that is the <2>.sdd</2> directory."

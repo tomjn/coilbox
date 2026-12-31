@@ -59096,6 +59096,11 @@ msgstr "De flaretextuur voor een gewone BeamLaser, of de gerichte mondingsuitlaa
 msgid "The floor that range-dependent damage cannot drop below."
 msgstr "De ondergrens waar bereikafhankelijke schade niet onder kan zakken."
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "The floors are too close to the water for a drop beside a deck. Raise them to {LEAST_FLOOR} or higher."
+msgstr "De vloeren liggen te dicht bij het water voor een diepte naast een dek. Zet ze op {LEAST_FLOOR} of hoger."
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "The folder holding <0>objects3d</0> and <1>unittextures</1>. For a game you are working on, that is the <2>.sdd</2> directory."

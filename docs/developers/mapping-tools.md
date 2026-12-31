@@ -446,10 +446,19 @@ Compile makes the ground of the rooms:
 
 - Every floor is level at the Floor height. Land beside a floor slopes to it over 64 elmos.
 - The ground inside a wall is 48 elmos higher than the floor. In Splinter Faction, units on the floor cannot see, shoot or walk through it.
-- A drop goes down to 20 elmos above the water, or to the lowest ground of the map if that is higher.
+- A drop goes down to 20 elmos above the water, or to the lowest ground of the map if that is higher. It is at least 32 elmos deep, because bots walk down a drop of 24 into the hole.
 - The floors, the walls and the drops get metal plates in place of your ground picture. The floors have seams and shine in the sun. The metal and the seams are ground detail, which Compile writes by itself for a map with rooms. If you brought ground detail textures or a distribution of your own, those stay, and the rooms have only the seams.
 - Where the rooms do not fit between Min height and Max height, the map gets a wider range. The fields stay as you set them.
 - Smooth the heights is left out, because it would take the walls down.
+
+Nothing can change this ground in a match. Weapons dig no craters in it. In Zero-K, players cannot terraform it. If a building levels a part that is not flat, it goes back when the building is gone. Compile does this in two ways:
+
+- It gives the squares of the rooms terrain types of their own in the type map. Each has the speeds and tracks of the ground that was there, and a hardness of 1,000,000,000. The rows are in `mapinfo.lua`, with the highest free numbers. `coilbox-protected-ground.json` beside the map says which rows those are. The list of terrain types in the form leaves them out.
+- It writes the gadget `LuaRules/Gadgets/coilbox_protected_ground.lua`. If you have a file of your own with that name, it stays, and the output of Compile says so.
+
+When the last room goes, the next Compile takes all of it away.
+
+In Zero-K, a support power that is aimed at a place cannot be aimed at protected ground, because the game asks the map the same question as for terraforming.
 
 The pieces that stand on this ground come later: wall panels, doors, lamps and railings. Until then a door is an open way through the wall, and the 3D view shows the rooms as colours and lines on the ground of the map without rooms.
 
@@ -493,6 +502,7 @@ The list of problems warns about these, and stops nothing:
 - A door that leads nowhere, is wider than its wall or hall, stands where another one does, or can be walked round because there is open floor or another door right beside it.
 - A hall or a door that is narrower than the start unit of a side of the game you chose.
 - A point or a notch in the solid that is too sharp for wall pieces, such as the tip of a triangle of Solid.
+- Floors lower than 40 elmos above the water beside a drop. The bottom of the drop would be in the water.
 - A deck edge where the ground is higher than the floor, so that nothing drops there.
 - A room that is partly outside the map.
 

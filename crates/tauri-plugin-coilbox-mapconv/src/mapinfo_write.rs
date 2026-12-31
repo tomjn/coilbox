@@ -31,7 +31,7 @@ use crate::luapatch::{apply, index_keys, remove, Key, Mode, Val};
 use crate::mapinfo_settings::SettingEdit;
 use crate::project_files::{self, Aside};
 use crate::shine::SHINE_FILE;
-use crate::{mapinfo, mapinfo_read, smf};
+use crate::{mapinfo, mapinfo_read, protected_ground, smf};
 
 /// A team's start position, in elmos.
 #[derive(Deserialize, Serialize, Debug, Clone, Copy, PartialEq)]
@@ -390,37 +390,7 @@ pub fn edits(
 
     // Applied after `terrain_hardness`, so a row for type 0 wins over that field.
     for row in form.terrain_types.iter().flatten() {
-        let at = |rest: &[&str]| {
-            let mut path = vec![n("terrainTypes"), Key::Index(i64::from(row.index))];
-            path.extend(rest.iter().map(|s| n(s)));
-            path
-        };
-        let put_at = |out: &mut Vec<Edit>, rest: &[&str], val: Val| {
-            out.push(Edit::Put {
-                path: at(rest),
-                val,
-                mode: Mode::Set,
-            });
-        };
-        if let Some(name) = filled(&row.name) {
-            put_at(&mut out, &["name"], text(name));
-        }
-        if let Some(h) = row.hardness {
-            put_at(&mut out, &["hardness"], Val::Num(h));
-        }
-        if let Some(b) = row.receive_tracks {
-            put_at(&mut out, &["receiveTracks"], Val::Bool(b));
-        }
-        for (key, v) in [
-            ("tank", row.tank),
-            ("kbot", row.kbot),
-            ("hover", row.hover),
-            ("ship", row.ship),
-        ] {
-            if let Some(v) = v {
-                put_at(&mut out, &["moveSpeeds", key], Val::Num(v));
-            }
-        }
+        out.extend(row_edits(row));
     }
 
     // Row `i` is team `i`, so the rows after a removed one move down a slot and
@@ -476,6 +446,43 @@ pub fn edits(
             },
             None => Edit::Remove { path },
         });
+    }
+    out
+}
+
+/// What writes the fields that `row` has.
+pub(crate) fn row_edits(row: &TerrainTypeForm) -> Vec<Edit> {
+    let mut out = Vec::new();
+    let at = |rest: &[&str]| {
+        let mut path = vec![n("terrainTypes"), Key::Index(i64::from(row.index))];
+        path.extend(rest.iter().map(|s| n(s)));
+        path
+    };
+    let put_at = |out: &mut Vec<Edit>, rest: &[&str], val: Val| {
+        out.push(Edit::Put {
+            path: at(rest),
+            val,
+            mode: Mode::Set,
+        });
+    };
+    if let Some(name) = filled(&row.name) {
+        put_at(&mut out, &["name"], text(name));
+    }
+    if let Some(h) = row.hardness {
+        put_at(&mut out, &["hardness"], Val::Num(h));
+    }
+    if let Some(b) = row.receive_tracks {
+        put_at(&mut out, &["receiveTracks"], Val::Bool(b));
+    }
+    for (key, v) in [
+        ("tank", row.tank),
+        ("kbot", row.kbot),
+        ("hover", row.hover),
+        ("ship", row.ship),
+    ] {
+        if let Some(v) = v {
+            put_at(&mut out, &["moveSpeeds", key], Val::Num(v));
+        }
     }
     out
 }
@@ -749,6 +756,7 @@ pub fn write(opts: &WriteOpts) -> Result<Written, String> {
     for made in [SHINE, GLOW, GRAIN] {
         after = made.named(&root, after, made.is_in(&dir))?;
     }
+    after = protected_ground::named(&root, &dir, after)?;
 
     if existing.as_deref().is_some_and(|e| evaluates(&root, e)) && !evaluates(&root, &after) {
         return Err(format!(
