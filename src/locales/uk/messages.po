@@ -16230,6 +16230,12 @@ msgstr "Належить грі {presetGame}, а в цій кімнаті – {c
 msgid "Belongs to {presetGame}. Take the game as well, or leave this out."
 msgstr "Належить грі {presetGame}. Візьміть і гру або не включайте це."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what is under the decks"
+msgid "Below"
+msgstr "Знизу"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Below 1, the unit can target further above or below itself than sideways. At 0, height to the target is ignored entirely for targeting."
@@ -24551,7 +24557,7 @@ msgstr "Складність {filled} з {scale}"
 msgid "Difficulty {value} of 5"
 msgstr "Складність {value} з 5"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Dim base"
@@ -28425,7 +28431,7 @@ msgstr "Фіксовані стартові позиції: команда N з�
 msgid "Flags"
 msgstr "Прапори"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Flagship"
@@ -28956,6 +28962,12 @@ msgstr "для когось поза вашою мережею, хто може 
 #, fuzzy
 msgid "For stockpile weapons this is spent over time as it stockpiles; otherwise it's spent immediately on firing."
 msgstr "Для зброї із запасом боєприпасів це витрачається поступово під час накопичення, інакше – одразу під час пострілу."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "For this style"
+msgstr "Відповідно до стилю"
 
 #: src/multiplayer/battle/MemberRow.tsx
 #, fuzzy
@@ -30752,6 +30764,12 @@ msgstr "Обчислення хешу гри…"
 #, fuzzy
 msgid "Hashing map…"
 msgstr "Обчислення хешу мапи…"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Haze"
+msgstr "Імла"
 
 #: src/content/pages/PlayerDossierPage.tsx
 #, fuzzy
@@ -36341,6 +36359,12 @@ msgctxt "the ground"
 msgid "Lower"
 msgstr "Опустити"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Lower decks"
+msgstr "Нижні палуби"
+
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -37771,7 +37795,7 @@ msgstr "Віхи"
 msgid "Military"
 msgstr "Військове"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Military base"
@@ -44562,6 +44586,11 @@ msgstr "Відкритий слот"
 msgid "Open source licences"
 msgstr "Ліцензії відкритого коду"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Open space round the rooms"
+msgstr "Відкрити порожнечу навколо кімнат"
+
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
 msgid "Open the {name} folder"
@@ -50737,7 +50766,7 @@ msgstr "Пересканувано. Список сценаріїв актуал
 msgid "Rescanning…"
 msgstr "Пересканування…"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Research outpost"
@@ -56406,6 +56435,12 @@ msgstr "Південний захід"
 msgid "Space"
 msgstr "Пробіл"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Space"
+msgstr "Космос"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Space separated category names this unit refuses to pursue."
@@ -61154,6 +61189,12 @@ msgstr ""
 #, fuzzy
 msgid "The keys work while focus is in the map or the timeline."
 msgstr "Клавіші працюють, коли фокус на мапі чи шкалі часу."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "The land"
+msgstr "Місцевість"
 
 #: src/campaign/map/CampaignMapView.tsx
 #: src/runlite/RunMapView.tsx
@@ -68674,6 +68715,11 @@ msgstr "Використати центр обмежувального об’є
 #, fuzzy
 msgid "Use the footprint as the volume"
 msgstr "Використовувати контур як об’єм"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Use the light of this style"
+msgstr "Використати світло цього стилю"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #, fuzzy

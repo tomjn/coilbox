@@ -594,6 +594,9 @@ export interface Rooms {
   style?: string;
   /** Which bays and roof parts coilbox picks. Absent for 1. */
   seed?: number;
+  /** What is under every drop: `space`, `haze`, `decks` or `land`. Absent for the one that goes with
+   *  the style. One that this version does not know counts as absent. */
+  below?: string;
   /** Any field this version does not know. */
   [unknown: string]: unknown;
 }
@@ -1296,7 +1299,7 @@ function rooms(v: unknown, path: string): Rooms {
     ...raw,
     height: number(raw.height, `${path}.height`),
     shapes: each(raw.shapes, `${path}.shapes`, roomShape),
-    ...texts(raw, path, "style"),
+    ...texts(raw, path, "style", "below"),
     ...numbers(raw, path, "seed"),
   };
 }

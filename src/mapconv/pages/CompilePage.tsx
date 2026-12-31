@@ -304,10 +304,13 @@ import {
 import { gridOf } from "../roomDraw";
 import { FLOOR, stateAt } from "../roomGrid";
 import {
+  chosenBelow,
+  hasDrop,
   hasLaidRooms,
   type PlacedRooms,
   piecesOf,
   placedRooms,
+  type RoomStyle,
   styleOf,
 } from "../roomGround";
 import {
@@ -318,8 +321,17 @@ import {
 import { hasSea, seaFloorOf, withSeaFloor } from "../seaFloor";
 import { panoramaJpeg } from "../skyPanorama";
 import { compiledHeightGrid, useSourceHeights } from "../sourceHeights";
+import { spaceJpeg } from "../spaceSky";
 import { START_HIGH, START_LOW, startHeights } from "../startHeights";
 import { samplesOf, strokesOf } from "../strokeHeights";
+import {
+  choseLight,
+  choseSky,
+  hasStyleLight,
+  STYLE_NAMES,
+  styleLook,
+  styleOfSky,
+} from "../styleLight";
 import { PREVIEW_SUN_DIR } from "../sunAngles";
 import { asSymmetry, effective } from "../symmetry";
 import { symmetryNote } from "../symmetryText";
@@ -338,6 +350,7 @@ import {
   sameJson,
   skyBoxIn,
   withOwnSky,
+  withoutSky,
 } from "../tileLook";
 import { type FeatureSplit, splitFeatures } from "../turnedFeatures";
 import {
@@ -565,6 +578,8 @@ const NO_LAYOUT = { spots: [] as MetalSpot[], error: null };
 
 /** The amount the Metal tool gives a new spot until another is typed. */
 const DEFAULT_METAL_AMOUNT = "2";
+/** What `outputs.starrySky` says of stars that took the place of a sky in the map's colours. */
+const OVER_SKY = "over sky";
 
 /** Drawn when no spot is. A constant, so the layer is not redrawn for it. */
 const NO_SPOTS: MetalSpot[] = [];
@@ -780,6 +795,9 @@ export default function CompilePage() {
   const [writingSky, setWritingSky] = useState(false);
   const [skyResult, setSkyResult] = useState<{ path: string } | null>(null);
   const [skyError, setSkyError] = useState<string | null>(null);
+  // Whether the sky in a folder is the stars that Compile put there, as `outputs.starrySky` has it.
+  // That goes with an undo to before the compile.
+  const [starsIn, setStarsIn] = useState<Record<string, boolean | string>>({});
   const [writingSplats, setWritingSplats] = useState(false);
   const [splatResult, setSplatResult] = useState<{
     files: string[];
@@ -1107,6 +1125,7 @@ export default function CompilePage() {
         tileLook,
         tileFeatures,
         rooms,
+        starry,
         stamps,
       ]);
     } catch {
@@ -1480,6 +1499,7 @@ export default function CompilePage() {
       // Without ground detail a room has no seams, because none is painted.
       if (groundAfterCompile === named || compiled.rooms)
         await writeSplats(compiled);
+      await writeStars(compiled);
       return compiled;
     } catch (e) {
       // What Rust says of a run that was stopped is no news to who stopped it.
@@ -1860,6 +1880,7 @@ export default function CompilePage() {
   /** Writes mapinfo.lua. Resolves to whether it was written. */
   async function writeMapinfo(
     compiled: Compiled | null = result,
+    info = mapinfo,
   ): Promise<boolean> {
     if (!compiled) return false;
     // The archive on disk holds the old mapinfo.lua, so it is packaged again.
@@ -1876,9 +1897,9 @@ export default function CompilePage() {
           opts: {
             outDir: compiled.outDir,
             outSuffix: compiled.outSuffix,
-            info: toMapinfoForm(mapinfo),
+            info: toMapinfoForm(info),
             seedFrom,
-            other: toSettingEdits(mapinfo.other),
+            other: toSettingEdits(info.other),
           },
         }),
       );
@@ -1904,7 +1925,7 @@ export default function CompilePage() {
    * Writes the sky the preview shows into the compiled map as
    * `maps/generated_sky.dds` (#5089). It is built from the compiled map's own
    * `mapinfo.lua`, written from the form first, so its horizon is the fog
-   * colour the engine will draw.
+   * colour the engine will draw. A map in space gets its stars.
    */
   async function writeSky() {
     if (!result) return;
@@ -1915,14 +1936,58 @@ export default function CompilePage() {
     try {
       // Always written first, so the sky follows the form as it is now.
       if (!(await writeMapinfo())) return;
-      const info = await mcReadMapinfo({ path: result.outDir });
-      const jpeg = await panoramaJpeg(info);
-      setSkyResult(
-        await mcWriteSkybox({ outDir: result.outDir, jpeg: Array.from(jpeg) }),
-      );
-      setMapinfo(withOwnSky);
-      // mapinfo.lua now names the sky, so its earlier status is out of date.
-      setMapinfoResult(null);
+      await putSky(result.outDir, await mcReadMapinfo({ path: result.outDir }));
+    } catch (e) {
+      setSkyError(errorText(e));
+    } finally {
+      setWritingSky(false);
+      filesChanged();
+    }
+  }
+
+  /** Writes the stars or the sky of the map's colours. `info` is what `mapinfo.lua` says. */
+  async function putSky(dir: string, info: MapAppearance) {
+    const jpeg = await (starry ? spaceJpeg() : panoramaJpeg(info));
+    setSkyResult(await mcWriteSkybox({ outDir: dir, jpeg: Array.from(jpeg) }));
+    setMapinfo(withOwnSky);
+    // mapinfo.lua now names the sky, so its earlier status is out of date.
+    setMapinfoResult(null);
+    keepStars(dir, starry && (stars || (info.skyBox ? OVER_SKY : true)));
+  }
+
+  /** Remembers whether the sky in a folder is the stars. */
+  function keepStars(dir: string, now: boolean | string) {
+    setStarsIn((all) => ({ ...all, [dir]: now }));
+    mapDoc.amend((doc) => {
+      const { starrySky: last = false, ...outputs } = doc.outputs;
+      if (last === now) return doc;
+      return {
+        ...doc,
+        outputs: now ? { ...outputs, starrySky: now } : outputs,
+      };
+    });
+  }
+
+  /** Gives a map in space its stars, and takes them out of one that no longer is. A sky that
+   *  the author had coilbox write before the stars comes back. */
+  async function writeStars(compiled: Compiled) {
+    const { outDir: dir } = compiled;
+    if (!starry && !stars) return;
+    setWritingSky(true);
+    setSkyResult(null);
+    setSkyError(null);
+    try {
+      const old = await mcReadMapinfo({ path: dir });
+      const isOurs = !!old.skyBox && !hasOwnSky(old.skyBox);
+      const goes = !starry && isOurs && stars !== OVER_SKY;
+      if (starry || isOurs) {
+        const next = goes ? withoutSky(mapinfo) : mapinfo;
+        if (!(await writeMapinfo(compiled, next))) return;
+      }
+      const info = await mcReadMapinfo({ path: dir });
+      if (hasOwnSky(info.skyBox) || goes || !(starry || isOurs))
+        keepStars(dir, false);
+      else await putSky(dir, info);
     } catch (e) {
       setSkyError(errorText(e));
     } finally {
@@ -2897,11 +2962,14 @@ export default function CompilePage() {
   const isShownSky =
     formSky === undefined ||
     String(formSky).toLowerCase() === skybox?.name?.toLowerCase();
-  const skyboxSrc = (isShownSky && skybox?.dataUrl) || null;
   const ownSky =
     formSky === undefined
       ? hasOwnSky(appearance?.skyBox) || hasOwnSky(outSky)
       : hasOwnSky(formSky === null ? null : String(formSky));
+  const stars = starsIn[outDir] ?? mapDoc.doc.outputs.starrySky ?? false;
+  // The stars of another choice are not the sky of the map any more.
+  const isLeft = !!stars && !ownSky;
+  const skyboxSrc = (isShownSky && !isLeft && skybox?.dataUrl) || null;
   // What the 3D view shows is what Compile paints the sea floor for.
   const look = useMemo(
     () => mapLook(appearance, mapinfo, folderInfo),
@@ -2926,6 +2994,15 @@ export default function CompilePage() {
   );
   const latestInfo = useRef(pageInfo);
   latestInfo.current = pageInfo;
+  /** The map hangs among stars, which Compile writes. The style alone does not bring them over a
+   *  sky that the author chose. */
+  const starry =
+    !!rooms &&
+    !!laidRooms &&
+    laidRooms.below === "space" &&
+    hasDrop(laidRooms) &&
+    !ownSky &&
+    (chosenBelow(rooms) === "space" || !choseSky(mapDoc.doc, pageInfo));
   const maxMetal =
     typedInfo.maxMetal ?? folderInfo?.maxMetal ?? NUMBER_DEFAULTS.maxMetal;
   const extractorRadius =
@@ -3755,6 +3832,10 @@ export default function CompilePage() {
     pieceModels: features.pieceModels,
     pieceCount: madePieces?.pieces.length ?? 0,
     starts: placedStarts,
+    changeStyle: pickStyle,
+    takeStyleLight:
+      rooms && !hasStyleLight(styleOf(rooms), pageInfo) ? takeStyleLight : null,
+    lightOff: running || resizing || !docFolder || !mapDoc.ready || !fileRead,
   });
   const pieceView = useMemo<PieceView | null>(() => {
     if (!rooms || !madePieces || !textureInfo) return null;
@@ -4329,6 +4410,19 @@ export default function CompilePage() {
     materials.withKinds(kindsOf(look), (copies, doc) =>
       setLookNow.current(look, copies, doc),
     );
+  /** Gives the rooms of the map another style, with its light where the map has none that the
+   *  author chose. One step for undo. */
+  function pickStyle(doc: MapDoc, style: RoomStyle) {
+    if (lookOff || choseLight(mapDoc.doc, pageInfo)) changeDoc(doc);
+    else giveLook(withFloor(styleLook(style), false), false, doc);
+  }
+  /** Gives the map all of the light of its style, over what the author chose. */
+  function takeStyleLight() {
+    const { rooms, tileLook: last } = mapDoc.doc;
+    if (!rooms || lookOff) return;
+    const next = withFloor(styleLook(styleOf(rooms)), false);
+    giveLook(next, !!last && !last.ownGround, mapDoc.doc, true);
+  }
   function paintSeaFloor(on: boolean) {
     const { doc } = mapDoc;
     if (doc.tileLook)
@@ -4339,6 +4433,8 @@ export default function CompilePage() {
     onGround: boolean,
     /** The document that gets the look. */
     now = mapDoc.doc,
+    /** Over what the author has changed since the last look. */
+    all = false,
   ) {
     const writes = infoWrites.current;
     const lastGiven = givenLook;
@@ -4350,6 +4446,7 @@ export default function CompilePage() {
       pageInfo,
       // Until that is read, nothing is taken out that can be the import's.
       importFloor !== false,
+      all,
     );
     const { file } = pageInfo;
     const first = putLook(
@@ -4468,8 +4565,9 @@ export default function CompilePage() {
     () =>
       fileKnown
         ? lookMismatches(mapDoc.doc, pageInfo, tileTool.looks, (planet) => {
-            const own = lookOfSky(planet);
-            return own ? i18n._(own.name) : worldOf(planet)?.name;
+            const style = styleOfSky(planet);
+            const own = style ? STYLE_NAMES[style] : lookOfSky(planet)?.name;
+            return own ? i18n._(own) : worldOf(planet)?.name;
           })
         : [],
     [fileKnown, mapDoc.doc, pageInfo, tileTool.looks, i18n],
@@ -5191,6 +5289,7 @@ export default function CompilePage() {
                         worldHeight={textureInfo?.height ?? 0}
                         appearance={look}
                         skyboxSrc={skyboxSrc}
+                        starry={starry}
                         detailSrc={groundPreview.closeUpSrc ?? detailSrc}
                         splats={groundPreview.splats ?? splats}
                         onScene={setSceneHandle}
