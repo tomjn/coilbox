@@ -76,6 +76,7 @@ import {
   missionWarnings,
   type ScenarioReader,
 } from "../../wording";
+import { useMapRooms } from "./useMapRooms";
 import { useScenarioGate } from "./useScenarioGate";
 import { useScenarioMapExtent } from "./useScenarioMapExtent";
 
@@ -195,6 +196,8 @@ export function ScenarioTestDrawer({
     scenario.setup.mapName,
     checkFeatures,
   );
+  // Nor over a door that the map does not have (issue #7510).
+  const map = useMapRooms(testing ? scenario.setup.mapName : undefined);
   const play = usePlay();
   const reader: ScenarioReader = testing ? "author" : "player";
   const { route, reason, available } = useScenarioGate(
@@ -235,11 +238,13 @@ export function ScenarioTestDrawer({
   // Launching on a scan that has not answered would hand `launchScenario` an
   // empty game list, and it would refuse with "that game is not installed" over
   // a game that is. So the read is waited for rather than blocked on.
-  // The features are waited for too, or a quick press would skip their check.
+  // The features and the doors are waited for too, or a quick press would skip
+  // their check.
   const waiting =
     targetLoading ||
     (!!target && !scan.data && !scan.error) ||
-    (checkFeatures && gameFeatures.loading);
+    (checkFeatures && gameFeatures.loading) ||
+    (map.reading && (scenario.doors?.length ?? 0) > 0);
 
   const scanError = scan.error;
   const blocker = scanError
@@ -318,6 +323,7 @@ export function ScenarioTestDrawer({
         map: mapExtent,
         units: gameUnits.units,
         features: checkFeatures ? gameFeatures.features : undefined,
+        rooms: map.rooms,
         // Left out for a scenario that does not vary by it, so its start script
         // is the one it has always been.
         difficulty: varies ? difficulty : undefined,

@@ -2415,6 +2415,10 @@ msgstr "{count, plural, one {# diagnostic} other {# diagnostics}}"
 msgid "{count, plural, one {# dialogue clip could not be read, so it is not in this share:} other {# dialogue clips could not be read, so they are not in this share:}}"
 msgstr "{count, plural, one {# dialogue clip could not be read, so it is not in this share:} other {# dialogue clips could not be read, so they are not in this share:}}"
 
+#: src/scenario/pages/components/DoorPanel.tsx
+msgid "{count, plural, one {# door} other {# doors}}"
+msgstr "{count, plural, one {# door} other {# doors}}"
+
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
 msgstr "{count, plural, one {# feature would be added.} other {# features would be added.}}"
@@ -2768,6 +2772,10 @@ msgstr "{done} of {total} sent"
 #: src/content/pages/components/Convert3doDrawer.tsx
 msgid "{done} of {total}: {member}"
 msgstr "{done} of {total}: {member}"
+
+#: src/scenario/pages/components/selection.ts
+msgid "{doorCount, plural, one {# door} other {# doors}}"
+msgstr "{doorCount, plural, one {# door} other {# doors}}"
 
 #: src/downloads/pages/components/ProgressBar.tsx
 msgid "{downloaded} of {total}"
@@ -7703,6 +7711,10 @@ msgstr "{who}: removed by the game's own script at {when}"
 msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
 msgstr "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
 
+#: src/scenario/mapRooms.ts
+msgid "{wide} wide · x {across}, z {down}"
+msgstr "{wide} wide · x {across}, z {down}"
+
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "{width} × {height} × {length} elmos"
 msgstr "{width} × {height} × {length} elmos"
@@ -8519,9 +8531,17 @@ msgstr "a different size from this page's map"
 msgid "a different size from this page's map, so it is left out"
 msgstr "a different size from this page's map, so it is left out"
 
+#: src/scenario/pages/components/DoorControls.tsx
+msgid "A door called {to} already exists"
+msgstr "A door called {to} already exists"
+
 #: src/mapconv/roomProblems.ts
 msgid "A door has a state of a newer coilbox. This one makes it an open door."
 msgstr "A door has a state of a newer coilbox. This one makes it an open door."
+
+#: src/scenario/pages/components/DoorControls.tsx
+msgid "A door needs a name"
+msgstr "A door needs a name"
 
 #: src/mapconv/roomProblems.ts
 msgid "A door of {room} is too narrow for the {unit} of {side}, which is {width} elmos wide."
@@ -8562,6 +8582,10 @@ msgstr "A factory opening its yard and waiting for its own script to be ready be
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 msgid "a feature"
 msgstr "a feature"
+
+#: src/mapconv/indoorSpotProblems.ts
+msgid "A feature or another spot is in the way at {names}."
+msgstr "A feature or another spot is in the way at {names}."
 
 #: src/blueprint/pages/components/ImportPackForm.tsx
 msgid "A file of blueprints is what the community gallery hands you, and what a game writes its own saved bases into. Coilbox reads every blueprint in it, draws each one, and keeps only the ones you tick. The file itself is never written to."
@@ -10176,6 +10200,10 @@ msgstr "Add a condition"
 #: src/profile/health.ts
 msgid "Add a Content Folder so Coilbox can find the game."
 msgstr "Add a Content Folder so Coilbox can find the game."
+
+#: src/scenario/pages/components/DoorPanel.tsx
+msgid "Add a door"
+msgstr "Add a door"
 
 #: src/content/pages/EnginesSection.tsx
 msgid "Add a folder in <0>Content folders</0> or download an engine."
@@ -12034,6 +12062,15 @@ msgstr "As imported"
 msgid "as it dies"
 msgstr "as it dies"
 
+#: src/scenario/mapRooms.ts
+#: src/scenario/pages/components/DoorControls.tsx
+msgid "As on the map"
+msgstr "As on the map"
+
+#: src/scenario/pages/components/DoorControls.tsx
+msgid "As on the map: {state}"
+msgstr "As on the map: {state}"
+
 #: src/content/pages/components/MapRecords.tsx
 msgid "As team 1"
 msgstr "As team 1"
@@ -12354,6 +12391,11 @@ msgstr "Automatic features: {groundWhyNot}"
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Automatic ground"
 msgstr "Automatic ground"
+
+#. placeholder {0}: looks[automatic]
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgid "Automatic: {0}"
+msgstr "Automatic: {0}"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
 msgid "Autoplay"
@@ -12755,6 +12797,7 @@ msgid "Barrel lift"
 msgstr "Barrel lift"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 msgctxt "a door"
 msgid "Barrier"
 msgstr "Barrier"
@@ -13628,6 +13671,7 @@ msgid "broken"
 msgstr "broken"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 msgctxt "a door"
 msgid "Broken"
 msgstr "Broken"
@@ -14168,6 +14212,10 @@ msgstr "By size"
 #: src/workshop/pages/components/ProjectChecks.tsx
 msgid "By unit"
 msgstr "By unit"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgid "Cable to the wall"
+msgstr "Cable to the wall"
 
 #: src/mapconv/indoorNames.ts
 msgctxt "an indoor piece"
@@ -20140,6 +20188,14 @@ msgctxt "an indoor piece"
 msgid "Door"
 msgstr "Door"
 
+#: src/scenario/pages/components/mapKeyboard.ts
+msgid "door {doorName}"
+msgstr "door {doorName}"
+
+#: src/scenario/mapRooms.ts
+msgid "Door {number}"
+msgstr "Door {number}"
+
 #: src/mapconv/indoorNames.ts
 msgctxt "an indoor piece"
 msgid "Door filler"
@@ -20150,6 +20206,7 @@ msgid "Door in {name}"
 msgstr "Door in {name}"
 
 #: src/lego/animPresets.ts
+#: src/scenario/pages/components/DoorPanel.tsx
 msgid "Doors"
 msgstr "Doors"
 
@@ -25665,6 +25722,10 @@ msgstr "Hovers"
 msgid "hovers over its target"
 msgstr "hovers over its target"
 
+#: src/scenario/pages/components/DoorControls.tsx
+msgid "How {id} starts"
+msgstr "How {id} starts"
+
 #: src/lego/pages/components/DescribeUnitForm.tsx
 msgid "How big?"
 msgstr "How big?"
@@ -26454,6 +26515,10 @@ msgstr "In a 1v1 each start is a team of one, so a position's record is the reco
 #: src/content/pages/components/MapRecords.tsx
 msgid "In a free for all every player is a team of one, so there is no team to split by. A position's record is not controlled for how many players there were or who they were."
 msgstr "In a free for all every player is a team of one, so there is no team to split by. A position's record is not controlled for how many players there were or who they were."
+
+#: src/mapconv/indoorSpotProblems.ts
+msgid "In a hall or a doorway, where a building closes the way: {names}."
+msgstr "In a hall or a doorway, where a building closes the way: {names}."
 
 #: src/hub/maps/pictureSweep.ts
 msgid "in a loose working folder"
@@ -29244,6 +29309,11 @@ msgstr "Longest length"
 msgid "Longest time without a kill"
 msgstr "Longest time without a kill"
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgctxt "metal spot"
+msgid "Look"
+msgstr "Look"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/LookPicker.tsx
 msgctxt "of a map"
@@ -30551,6 +30621,10 @@ msgctxt "an indoor piece"
 msgid "Metal spot"
 msgstr "Metal spot"
 
+#: src/mapconv/indoorSpotProblems.ts
+msgid "metal spot {number}"
+msgstr "metal spot {number}"
+
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "Metal spots"
 msgstr "Metal spots"
@@ -31578,6 +31652,10 @@ msgstr "Name is not only letters, digits and underscores"
 msgid "Name of {guideLabel}"
 msgstr "Name of {guideLabel}"
 
+#: src/scenario/pages/components/DoorControls.tsx
+msgid "Name of {id}"
+msgstr "Name of {id}"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 msgid "Name of {loadoutName}"
 msgstr "Name of {loadoutName}"
@@ -32581,10 +32659,6 @@ msgstr "No distribution profile loaded"
 #: src/multiplayer/admin/EmailDomainsSection.tsx
 msgid "No domains are blocked."
 msgstr "No domains are blocked."
-
-#: src/scenario/validate.ts
-msgid "no door called \"{inMap}\" on this map"
-msgstr "no door called \"{inMap}\" on this map"
 
 #: src/downloads/pages/components/EngineInstaller.tsx
 msgid "No download destination set — choose a content folder in <0>Content folders settings</0> to enable engine downloads."
@@ -34115,6 +34189,10 @@ msgstr "None earned yet. {total} to go."
 msgid "none found"
 msgstr "none found"
 
+#: src/scenario/pages/components/DoorPanel.tsx
+msgid "None in use"
+msgstr "None in use"
+
 #: src/play/pages/components/EngineOverrideField.tsx
 msgid "none installed"
 msgstr "none installed"
@@ -34220,6 +34298,11 @@ msgstr "normal"
 #: src/play/scenarioDifficulty.ts
 #: src/scenario/pages/components/DifficultyRangeFields.tsx
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
+msgid "Normal"
+msgstr "Normal"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgctxt "metal spot"
 msgid "Normal"
 msgstr "Normal"
 
@@ -34449,6 +34532,7 @@ msgid "not known"
 msgstr "not known"
 
 #: src/account/pages/SettingsSection.tsx
+#: src/scenario/pages/components/DoorPanel.tsx
 msgid "Not known yet"
 msgstr "Not known yet"
 
@@ -34729,6 +34813,10 @@ msgstr "Nothing chosen"
 #: src/scenario/pages/components/VarPanel.tsx
 msgid "Nothing counted yet"
 msgstr "Nothing counted yet"
+
+#: src/scenario/pages/components/useMapKeyboard.ts
+msgid "Nothing deleted."
+msgstr "Nothing deleted."
 
 #: src/downloads/pages/ActivityPage.tsx
 msgid "Nothing downloaded yet."
@@ -35815,6 +35903,7 @@ msgid "Open"
 msgstr "Open"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 msgctxt "a door"
 msgid "Open"
 msgstr "Open"
@@ -37281,6 +37370,10 @@ msgstr "Pick a building and click the map. Clicks add to the base you have selec
 msgid "Pick a collection"
 msgstr "Pick a collection"
 
+#: src/scenario/pages/components/DoorPanel.tsx
+msgid "Pick a door"
+msgstr "Pick a door"
+
 #: src/scenario/pages/components/FeaturePicker.tsx
 msgid "Pick a feature"
 msgstr "Pick a feature"
@@ -38153,6 +38246,11 @@ msgstr "Pond"
 msgctxt "an indoor piece"
 msgid "poor"
 msgstr "poor"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgctxt "metal spot"
+msgid "Poor"
+msgstr "Poor"
 
 #: src/content/unitFieldNotes.ts
 msgid "Poor targets"
@@ -40368,6 +40466,7 @@ msgid "Remove {dmPeer} from friends"
 msgstr "Remove {dmPeer} from friends"
 
 #: src/content/pages/components/UnitPicker.tsx
+#: src/scenario/pages/components/DoorPanel.tsx
 msgid "Remove {id}"
 msgstr "Remove {id}"
 
@@ -40637,6 +40736,10 @@ msgstr "removed by the game"
 #: src/content/compatReport.ts
 msgid "Removed def tags in use"
 msgstr "Removed def tags in use"
+
+#: src/scenario/pages/components/DoorPanel.tsx
+msgid "Removed door \"{id}\"."
+msgstr "Removed door \"{id}\"."
 
 #: src/content/compatReport.ts
 msgid "removed in {version}"
@@ -41579,6 +41682,11 @@ msgstr "Ribbed metal"
 msgctxt "an indoor piece"
 msgid "rich"
 msgstr "rich"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgctxt "metal spot"
+msgid "Rich"
+msgstr "Rich"
 
 #: src/mapconv/ownTiles/names.ts
 msgid "Ridge"
@@ -44795,6 +44903,7 @@ msgid "shut"
 msgstr "shut"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 msgctxt "a door"
 msgid "Shut"
 msgstr "Shut"
@@ -48262,6 +48371,10 @@ msgstr "The distribution's own look"
 msgid "The document and the compiled mission move into {gameName}. Coilbox keeps no second copy, so the game is where this mission is edited from now on. Take it out again to bring it back."
 msgstr "The document and the compiled mission move into {gameName}. Coilbox keeps no second copy, so the game is where this mission is edited from now on. Take it out again to bring it back."
 
+#: src/scenario/pages/components/DoorPanel.tsx
+msgid "The doors of this map could not be read."
+msgstr "The doors of this map could not be read."
+
 #: src/i18n/uiError.ts
 msgid "The download failed part way through."
 msgstr "The download failed part way through."
@@ -49795,6 +49908,10 @@ msgstr "The map has no two locations joined by a link."
 #: src/mapconv/problems.ts
 msgid "The map has no version."
 msgstr "The map has no version."
+
+#: src/mapconv/indoorSpotProblems.ts
+msgid "The map has rooms and no metal. Metal Factions leaves out its rules for the ground on a map without metal."
+msgstr "The map has rooms and no metal. Metal Factions leaves out its rules for the ground on a map without metal."
 
 #. placeholder {0}: units.width
 #. placeholder {1}: units.height
@@ -51509,6 +51626,10 @@ msgstr "There is no game name to download."
 msgid "There is no map name to download."
 msgstr "There is no map name to download."
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgid "There is no room for a cable between the spot and the wall behind it."
+msgstr "There is no room for a cable between the spot and the wall behind it."
+
 #: src/deeplink/build.ts
 msgid "There is no URL to share."
 msgstr "There is no URL to share."
@@ -52001,8 +52122,16 @@ msgid "This does not turn. A group's units all face south."
 msgstr "This does not turn. A group's units all face south."
 
 #: src/scenario/validate.ts
+msgid "this door has no leaves on the map, so it does not move"
+msgstr "this door has no leaves on the map, so it does not move"
+
+#: src/scenario/validate.ts
 msgid "this door is broken on the map, so it does not move"
 msgstr "this door is broken on the map, so it does not move"
+
+#: src/scenario/validate.ts
+msgid "this door is not on the map"
+msgstr "this door is not on the map"
 
 #: src/operations/pages/OperationsPage.tsx
 msgid "This engine could not read your games"
@@ -53591,6 +53720,10 @@ msgstr "Toggle sidebar"
 msgid "too big for any tweak slot"
 msgstr "too big for any tweak slot"
 
+#: src/mapconv/indoorSpotProblems.ts
+msgid "Too close to a wall or an edge: {names}. A spot needs {AROUND_SPOT} elmos of floor to each side."
+msgstr "Too close to a wall or an edge: {names}. A spot needs {AROUND_SPOT} elmos of floor to each side."
+
 #: src/content/pages/components/FilePreview.tsx
 msgid "Too large to preview ({fileSize})."
 msgstr "Too large to preview ({fileSize})."
@@ -54132,6 +54265,10 @@ msgstr "turn speed per elmo a frame of flying speed"
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Turn the next tile"
 msgstr "Turn the next tile"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+msgid "Turn the open side"
+msgstr "Turn the open side"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 msgid "Turn the selected patch"
@@ -54872,6 +55009,10 @@ msgstr "Units can cross the map's cloud, because no terrain type stops them."
 msgid "Units can cross the map's lava, because no terrain type stops them."
 msgstr "Units can cross the map's lava, because no terrain type stops them."
 
+#: src/mapconv/indoorSpotProblems.ts
+msgid "Units cannot get to the open side of {names}."
+msgstr "Units cannot get to the open side of {names}."
+
 #: src/content/metricLabels.ts
 msgid "Units captured"
 msgstr "Units captured"
@@ -55527,6 +55668,10 @@ msgstr "Use for all spots"
 msgid "Use Host on LAN to pick a name."
 msgstr "Use Host on LAN to pick a name."
 
+#: src/scenario/pages/components/DoorControls.tsx
+msgid "Use in the mission"
+msgstr "Use in the mission"
+
 #: src/challenge/SubstitutedMapNote.tsx
 #: src/deeplink/pages/ImportSection.tsx
 msgid "Use it"
@@ -55799,6 +55944,10 @@ msgstr "vent"
 msgctxt "an indoor piece"
 msgid "Vent"
 msgstr "Vent"
+
+#: src/mapconv/indoorSpotProblems.ts
+msgid "vent {number}"
+msgstr "vent {number}"
 
 #: src/mapconv/indoorNames.ts
 msgctxt "an indoor piece"
@@ -57074,6 +57223,10 @@ msgstr "Whether the wireframe build animation is drawn while this unit is under 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 msgid "Whether this row would record a rule that follows the game, or a fixed number, once follow game updates is ticked."
 msgstr "Whether this row would record a rule that follows the game, or a fixed number, once follow game updates is ticked."
+
+#: src/scenario/pages/components/DoorPanel.tsx
+msgid "Which door of the map {id} is"
+msgstr "Which door of the map {id} is"
 
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/pages/components/ReplayEventLayers.tsx

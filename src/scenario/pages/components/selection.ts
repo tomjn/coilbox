@@ -49,6 +49,7 @@ import {
   type ScenarioZone,
 } from "../../model";
 import type { ContentEntry } from "./contents";
+import { type NamedMapDoor, parseDoorKey } from "./doors";
 import { groupSize, orderWaypoints, parsePathKey, pathKey } from "./groups";
 import {
   buildTrouble,
@@ -128,12 +129,16 @@ export function stillThere(
   selection: MapSelection,
   placements: Placement[],
   scenario: Pick<Scenario, "zones" | "groups" | "triggers">,
+  /** The doors of the map, which are there whether the mission uses them or not. */
+  doors: readonly NamedMapDoor[] = [],
 ): MapSelection {
   const drawn = new Set(placements.map((one) => one.key));
   const zones = new Set(scenario.zones.map((one) => one.id));
   return selection.filter((key) => {
     const zone = parseZoneKey(key);
     if (zone) return zones.has(zone.id);
+    const door = parseDoorKey(key);
+    if (door) return doors.some(({ id }) => id === door);
     if (parsePathKey(key)) return pathPointPosition(scenario, key) !== null;
     return drawn.has(key);
   });
@@ -464,6 +469,7 @@ export interface SelectionCount {
   features: number;
   zones: number;
   points: number;
+  doors: number;
   /** All of the above added up, which is the number an announcement leads
    *  with. */
   total: number;
@@ -476,6 +482,7 @@ export function countSelection(selection: MapSelection): SelectionCount {
   const features = new Set<string>();
   const zones = new Set<string>();
   const points = new Set<string>();
+  const doors = new Set<string>();
   for (const key of selection) {
     const zone = parseZoneKey(key);
     if (zone) {
@@ -484,6 +491,10 @@ export function countSelection(selection: MapSelection): SelectionCount {
     }
     if (parsePathKey(key)) {
       points.add(key);
+      continue;
+    }
+    if (parseDoorKey(key)) {
+      doors.add(key);
       continue;
     }
     const ref = parsePlacementKey(key);
@@ -500,13 +511,15 @@ export function countSelection(selection: MapSelection): SelectionCount {
     features: features.size,
     zones: zones.size,
     points: points.size,
+    doors: doors.size,
     total:
       actors.size +
       groups.size +
       buildings.size +
       features.size +
       zones.size +
-      points.size,
+      points.size +
+      doors.size,
   };
 }
 
@@ -548,6 +561,9 @@ export function countWords(selection: MapSelection): string {
     parts.push(
       plural(pointCount, { one: "# path point", other: "# path points" }),
     );
+  const doorCount = count.doors;
+  if (doorCount > 0)
+    parts.push(plural(doorCount, { one: "# door", other: "# doors" }));
   if (parts.length === 0) return "";
   if (parts.length === 1) return parts[0];
   const head = parts.slice(0, -1).join(", ");

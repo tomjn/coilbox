@@ -10,7 +10,7 @@
  * does this trigger's path say", but "which registry does this path belong to
  * at all, and so which panel is it for".
  *
- * A trigger, an objective and a variable are opened by a panel of their own,
+ * A trigger, an objective, a variable and a door are opened by a panel of their own,
  * so the caller is left an id to select there. An actor, a group, a base and a
  * zone have no panel: they live on the map, and the key returned for one is the
  * same selection key `sceneContents` hands `ContentsList`, so asking the map to
@@ -28,6 +28,7 @@ export type ProblemTarget =
   | { kind: "trigger"; triggerId: string }
   | { kind: "objective"; id: string }
   | { kind: "variable"; name: string }
+  | { kind: "door"; id: string }
   | { kind: "map"; key: string };
 
 /**
@@ -65,6 +66,8 @@ export function problemTarget(path: string): ProblemTarget | null {
       return { kind: "objective", id };
     case "vars":
       return { kind: "variable", name: id };
+    case "doors":
+      return { kind: "door", id };
     case "zones":
       return { kind: "map", key: zoneKey(id) };
     case "actors":

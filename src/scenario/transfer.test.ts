@@ -438,3 +438,18 @@ describe("release status through export", () => {
     expect("release" in roundTrip(scenario())).toBe(false);
   });
 });
+
+/** Issue #7510. */
+it("keeps the doors of a scenario, by its file and by its code", () => {
+  const doors = [
+    { id: "gate", door: "3f2a", starts: "barrier" as const },
+    { id: "hatch", door: "9b1c" },
+  ];
+  const made = { scenario: scenario({ doors, dialogue: [] }), media: {} };
+  const code = encodeScenarioCode(made);
+  if (!code.ok) throw new Error(code.message);
+  for (const text of [encodeScenarioExport(made), code.code]) {
+    const read = readScenarioExport(text);
+    expect(read.ok && read.payload.scenario.doors).toEqual(doors);
+  }
+});

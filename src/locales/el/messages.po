@@ -2935,6 +2935,11 @@ msgstr "{count, plural, one {# διαγνωστικό μήνυμα} other {# δ�
 msgid "{count, plural, one {# dialogue clip could not be read, so it is not in this share:} other {# dialogue clips could not be read, so they are not in this share:}}"
 msgstr "{count, plural, one {# απόσπασμα διαλόγου δεν ήταν δυνατό να διαβαστεί, οπότε δεν περιλαμβάνεται σε αυτή την κοινοποίηση:} other {# αποσπάσματα διαλόγου δεν ήταν δυνατό να διαβαστούν, οπότε δεν περιλαμβάνονται σε αυτή την κοινοποίηση:}}"
 
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "{count, plural, one {# door} other {# doors}}"
+msgstr "{count, plural, one {# πόρτα} other {# πόρτες}}"
+
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
 msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
@@ -3373,6 +3378,11 @@ msgstr "Στάλθηκαν {done} από {total}"
 #, fuzzy
 msgid "{done} of {total}: {member}"
 msgstr "{done} από {total}: {member}"
+
+#: src/scenario/pages/components/selection.ts
+#, fuzzy
+msgid "{doorCount, plural, one {# door} other {# doors}}"
+msgstr "{doorCount, plural, one {# πόρτα} other {# πόρτες}}"
 
 #: src/downloads/pages/components/ProgressBar.tsx
 #, fuzzy
@@ -9511,6 +9521,11 @@ msgstr "{who}: αφαιρέθηκε από το script του ίδιου του 
 msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
 msgstr "{wholeTableFiles, plural, one {# αρχείο διαβάζει ολόκληρο τον πίνακα customParams, οπότε ένα gadget μπορεί να το χρησιμοποιεί χωρίς να το ονομάζει.} other {# αρχεία διαβάζουν ολόκληρο τον πίνακα customParams, οπότε ένα gadget μπορεί να το χρησιμοποιεί χωρίς να το ονομάζει.}}"
 
+#: src/scenario/mapRooms.ts
+#, fuzzy
+msgid "{wide} wide · x {across}, z {down}"
+msgstr "πλάτος {wide} · x {across}, z {down}"
+
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "{width} × {height} × {length} elmos"
 msgstr ""
@@ -10527,10 +10542,20 @@ msgstr "διαφορετικό μέγεθος από τον χάρτη αυτή�
 msgid "a different size from this page's map, so it is left out"
 msgstr "διαφορετικό μέγεθος από τον χάρτη αυτής της σελίδας, οπότε παραλείπεται"
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "A door called {to} already exists"
+msgstr "Υπάρχει ήδη πόρτα με το όνομα {to}"
+
 #: src/mapconv/roomProblems.ts
 #, fuzzy
 msgid "A door has a state of a newer coilbox. This one makes it an open door."
 msgstr "Μια πόρτα έχει κατάσταση νεότερου coilbox. Αυτό την κάνει ανοιχτή."
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "A door needs a name"
+msgstr "Μια πόρτα χρειάζεται όνομα"
 
 #: src/mapconv/roomProblems.ts
 #, fuzzy
@@ -10581,6 +10606,11 @@ msgstr "Ένα εργοστάσιο που ανοίγει την αυλή του
 #, fuzzy
 msgid "a feature"
 msgstr "ένα αντικείμενο χάρτη"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "A feature or another spot is in the way at {names}."
+msgstr "Ένα στοιχείο ή άλλο σημείο εμποδίζει: {names}."
 
 #: src/blueprint/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -12581,6 +12611,11 @@ msgstr "Προσθήκη συνθήκης"
 #, fuzzy
 msgid "Add a Content Folder so Coilbox can find the game."
 msgstr "Προσθέστε έναν φάκελο περιεχομένου ώστε το Coilbox να βρει το παιχνίδι."
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Add a door"
+msgstr "Προσθήκη πόρτας"
 
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
@@ -14875,6 +14910,17 @@ msgstr ""
 msgid "as it dies"
 msgstr "καθώς καταστρέφεται"
 
+#: src/scenario/mapRooms.ts
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "As on the map"
+msgstr "Όπως στον χάρτη"
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "As on the map: {state}"
+msgstr "Όπως στον χάρτη: {state}"
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "As team 1"
@@ -15269,6 +15315,12 @@ msgstr "Αυτόματα αντικείμενα: {groundWhyNot}"
 #, fuzzy
 msgid "Automatic ground"
 msgstr "Αυτόματο έδαφος"
+
+#. placeholder {0}: looks[automatic]
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Automatic: {0}"
+msgstr "Αυτόματα: {0}"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
 #, fuzzy
@@ -15762,6 +15814,7 @@ msgid "Barrel lift"
 msgstr "Ανύψωση κάννης"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Barrier"
@@ -16839,6 +16892,7 @@ msgid "broken"
 msgstr "σπασμένη"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Broken"
@@ -17503,6 +17557,11 @@ msgstr "Κατά μέγεθος"
 #, fuzzy
 msgid "By unit"
 msgstr "Ανά μονάδα"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Cable to the wall"
+msgstr "Καλώδιο ως τον τοίχο"
 
 #: src/mapconv/indoorNames.ts
 #, fuzzy
@@ -24809,6 +24868,16 @@ msgctxt "an indoor piece"
 msgid "Door"
 msgstr "Πόρτα"
 
+#: src/scenario/pages/components/mapKeyboard.ts
+#, fuzzy
+msgid "door {doorName}"
+msgstr "πόρτα {doorName}"
+
+#: src/scenario/mapRooms.ts
+#, fuzzy
+msgid "Door {number}"
+msgstr "Πόρτα {number}"
+
 #: src/mapconv/indoorNames.ts
 #, fuzzy
 msgctxt "an indoor piece"
@@ -24821,6 +24890,7 @@ msgid "Door in {name}"
 msgstr "Πόρτα στο {name}"
 
 #: src/lego/animPresets.ts
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Doors"
 msgstr "Πόρτες"
@@ -31607,6 +31677,11 @@ msgstr "Αιωρείται"
 msgid "hovers over its target"
 msgstr "αιωρείται πάνω από τον στόχο του"
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "How {id} starts"
+msgstr "Πώς ξεκινά η πόρτα {id}"
+
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #, fuzzy
 msgid "How big?"
@@ -32577,6 +32652,11 @@ msgstr "Σε 1v1 κάθε εκκίνηση είναι ομάδα ενός, οπ�
 #, fuzzy
 msgid "In a free for all every player is a team of one, so there is no team to split by. A position's record is not controlled for how many players there were or who they were."
 msgstr "Σε όλοι εναντίον όλων κάθε παίκτης είναι ομάδα ενός, οπότε δεν υπάρχει ομάδα για διαχωρισμό. Το ιστορικό μιας θέσης δεν λαμβάνει υπόψη πόσοι παίκτες ήταν ή ποιοι ήταν."
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "In a hall or a doorway, where a building closes the way: {names}."
+msgstr "Σε διάδρομο ή άνοιγμα πόρτας, όπου ένα κτίριο κλείνει το πέρασμα: {names}."
 
 #: src/hub/maps/pictureSweep.ts
 #, fuzzy
@@ -36014,6 +36094,12 @@ msgstr "Μέγιστο μήκος"
 msgid "Longest time without a kill"
 msgstr "Περισσότερος χρόνος χωρίς εξόντωση"
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Look"
+msgstr "Εμφάνιση"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/LookPicker.tsx
 #, fuzzy
@@ -37616,6 +37702,11 @@ msgctxt "an indoor piece"
 msgid "Metal spot"
 msgstr "Σημείο μετάλλου"
 
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "metal spot {number}"
+msgstr "σημείο μετάλλου {number}"
+
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
 msgid "Metal spots"
@@ -38873,6 +38964,11 @@ msgstr "Το όνομα δεν αποτελείται μόνο από γράμμ
 msgid "Name of {guideLabel}"
 msgstr "Όνομα: {guideLabel}"
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "Name of {id}"
+msgstr "Όνομα για {id}"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
 msgid "Name of {loadoutName}"
@@ -40117,11 +40213,6 @@ msgstr "Δεν φορτώθηκε προφίλ διανομής"
 #, fuzzy
 msgid "No domains are blocked."
 msgstr "Δεν έχουν αποκλειστεί τομείς."
-
-#: src/scenario/validate.ts
-#, fuzzy
-msgid "no door called \"{inMap}\" on this map"
-msgstr "καμία πόρτα με όνομα «{inMap}» σε αυτόν τον χάρτη"
 
 #: src/downloads/pages/components/EngineInstaller.tsx
 #, fuzzy
@@ -42013,6 +42104,11 @@ msgstr "Δεν έχει κερδηθεί κανένα ακόμη. Απομένο
 msgid "none found"
 msgstr "δεν βρέθηκε κανένα"
 
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "None in use"
+msgstr "Καμία σε χρήση"
+
 #: src/play/pages/components/EngineOverrideField.tsx
 #, fuzzy
 msgid "none installed"
@@ -42146,6 +42242,12 @@ msgstr "κανονικό"
 #, fuzzy
 msgid "Normal"
 msgstr "Κανονική"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Normal"
+msgstr "Κανονικό"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #, fuzzy
@@ -42427,6 +42529,7 @@ msgid "not known"
 msgstr "άγνωστο"
 
 #: src/account/pages/SettingsSection.tsx
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Not known yet"
 msgstr "Άγνωστο ακόμη"
@@ -42773,6 +42876,11 @@ msgstr "Δεν επιλέχθηκε τίποτα"
 #, fuzzy
 msgid "Nothing counted yet"
 msgstr "Δεν μετρήθηκε τίποτα ακόμη"
+
+#: src/scenario/pages/components/useMapKeyboard.ts
+#, fuzzy
+msgid "Nothing deleted."
+msgstr "Δεν διαγράφηκε τίποτα."
 
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -44117,6 +44225,7 @@ msgid "Open"
 msgstr "Άνοιγμα"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Open"
@@ -45922,6 +46031,11 @@ msgstr "Επιλέξτε ένα κτίριο και κάντε κλικ στον
 msgid "Pick a collection"
 msgstr "Επιλέξτε συλλογή"
 
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Pick a door"
+msgstr "Επιλέξτε πόρτα"
+
 #: src/scenario/pages/components/FeaturePicker.tsx
 #, fuzzy
 msgid "Pick a feature"
@@ -46991,6 +47105,12 @@ msgstr "Λιμνούλα"
 msgctxt "an indoor piece"
 msgid "poor"
 msgstr "φτωχό"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Poor"
+msgstr "Φτωχό"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -49709,6 +49829,7 @@ msgid "Remove {dmPeer} from friends"
 msgstr "Αφαίρεση του {dmPeer} από τους φίλους"
 
 #: src/content/pages/components/UnitPicker.tsx
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Remove {id}"
 msgstr "Αφαίρεση: {id}"
@@ -50041,6 +50162,11 @@ msgstr "αφαιρέθηκε από το παιχνίδι"
 #, fuzzy
 msgid "Removed def tags in use"
 msgstr "Χρησιμοποιούνται ετικέτες ορισμών που αφαιρέθηκαν"
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Removed door \"{id}\"."
+msgstr "Η πόρτα «{id}» αφαιρέθηκε."
 
 #: src/content/compatReport.ts
 #, fuzzy
@@ -51194,6 +51320,12 @@ msgstr "Ραβδωτό μέταλλο"
 msgctxt "an indoor piece"
 msgid "rich"
 msgstr "πλούσιο"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgctxt "metal spot"
+msgid "Rich"
+msgstr "Πλούσιο"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -55156,6 +55288,7 @@ msgid "shut"
 msgstr "κλειστή"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Shut"
@@ -59428,6 +59561,11 @@ msgstr "Η εμφάνιση της ίδιας της διανομής"
 msgid "The document and the compiled mission move into {gameName}. Coilbox keeps no second copy, so the game is where this mission is edited from now on. Take it out again to bring it back."
 msgstr "Το έγγραφο και η μεταγλωττισμένη αποστολή μεταφέρονται στο {gameName}. Το Coilbox δεν κρατά δεύτερο αντίγραφο, οπότε η αποστολή επεξεργάζεται πλέον από το παιχνίδι. Αφαιρέστε την ξανά για να την επαναφέρετε."
 
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "The doors of this map could not be read."
+msgstr "Δεν ήταν δυνατή η ανάγνωση των πορτών αυτού του χάρτη."
+
 #: src/i18n/uiError.ts
 #, fuzzy
 msgid "The download failed part way through."
@@ -61334,6 +61472,11 @@ msgstr "Ο χάρτης δεν έχει δύο τοποθεσίες που να 
 #, fuzzy
 msgid "The map has no version."
 msgstr "Ο χάρτης δεν έχει έκδοση."
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "The map has rooms and no metal. Metal Factions leaves out its rules for the ground on a map without metal."
+msgstr "Ο χάρτης έχει δωμάτια και καθόλου μέταλλο. Το Metal Factions παραλείπει τους κανόνες του για το έδαφος σε χάρτη χωρίς μέταλλο."
 
 #. placeholder {0}: units.width
 #. placeholder {1}: units.height
@@ -63455,6 +63598,11 @@ msgstr "Δεν υπάρχει όνομα παιχνιδιού για λήψη."
 msgid "There is no map name to download."
 msgstr "Δεν υπάρχει όνομα χάρτη για λήψη."
 
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "There is no room for a cable between the spot and the wall behind it."
+msgstr "Δεν υπάρχει χώρος για καλώδιο ανάμεσα στο σημείο και τον τοίχο πίσω του."
+
 #: src/deeplink/build.ts
 #, fuzzy
 msgid "There is no URL to share."
@@ -64067,8 +64215,18 @@ msgstr "Αυτό δεν περιστρέφεται. Όλες οι μονάδες
 
 #: src/scenario/validate.ts
 #, fuzzy
+msgid "this door has no leaves on the map, so it does not move"
+msgstr "αυτή η πόρτα δεν έχει φύλλα στον χάρτη, οπότε δεν κινείται"
+
+#: src/scenario/validate.ts
+#, fuzzy
 msgid "this door is broken on the map, so it does not move"
 msgstr "αυτή η πόρτα είναι χαλασμένη στον χάρτη, οπότε δεν κινείται"
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this door is not on the map"
+msgstr "αυτή η πόρτα δεν υπάρχει στον χάρτη"
 
 #: src/operations/pages/OperationsPage.tsx
 #, fuzzy
@@ -66038,6 +66196,11 @@ msgstr "Εναλλαγή πλαϊνής στήλης"
 msgid "too big for any tweak slot"
 msgstr "πολύ μεγάλο για οποιαδήποτε θέση τροποποίησης"
 
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "Too close to a wall or an edge: {names}. A spot needs {AROUND_SPOT} elmos of floor to each side."
+msgstr "Πολύ κοντά σε τοίχο ή άκρη: {names}. Ένα σημείο χρειάζεται {AROUND_SPOT} elmos δαπέδου σε κάθε πλευρά."
+
 #: src/content/pages/components/FilePreview.tsx
 #, fuzzy
 msgid "Too large to preview ({fileSize})."
@@ -66706,6 +66869,11 @@ msgstr "ταχύτητα στροφής ανά elmo ανά καρέ ταχύτη
 #, fuzzy
 msgid "Turn the next tile"
 msgstr "Περιστροφή του επόμενου πλακιδίου"
+
+#: src/mapconv/pages/components/IndoorSpotFields.tsx
+#, fuzzy
+msgid "Turn the open side"
+msgstr "Στροφή της ανοιχτής πλευράς"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #, fuzzy
@@ -67612,6 +67780,11 @@ msgstr "Οι μονάδες μπορούν να διασχίσουν το σύν
 msgid "Units can cross the map's lava, because no terrain type stops them."
 msgstr "Οι μονάδες μπορούν να διασχίσουν τη λάβα του χάρτη, επειδή κανένας τύπος εδάφους δεν τις σταματά."
 
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "Units cannot get to the open side of {names}."
+msgstr "Οι μονάδες δεν φτάνουν στην ανοιχτή πλευρά: {names}."
+
 #: src/content/metricLabels.ts
 #, fuzzy
 msgid "Units captured"
@@ -68418,6 +68591,11 @@ msgstr "Χρήση σε όλα τα σημεία"
 msgid "Use Host on LAN to pick a name."
 msgstr "Χρησιμοποιήστε τη Φιλοξενία σε LAN για να επιλέξετε όνομα."
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "Use in the mission"
+msgstr "Χρήση στην αποστολή"
+
 #: src/challenge/SubstitutedMapNote.tsx
 #: src/deeplink/pages/ImportSection.tsx
 #, fuzzy
@@ -68748,6 +68926,11 @@ msgstr "εξαερισμός"
 msgctxt "an indoor piece"
 msgid "Vent"
 msgstr "Θερμική οπή"
+
+#: src/mapconv/indoorSpotProblems.ts
+#, fuzzy
+msgid "vent {number}"
+msgstr "θερμική οπή {number}"
 
 #: src/mapconv/indoorNames.ts
 #, fuzzy
@@ -70322,6 +70505,11 @@ msgstr "Αν σχεδιάζεται η κίνηση κατασκευής σε π
 #, fuzzy
 msgid "Whether this row would record a rule that follows the game, or a fixed number, once follow game updates is ticked."
 msgstr "Αν αυτή η γραμμή θα κατέγραφε κανόνα που ακολουθεί το παιχνίδι ή σταθερό αριθμό, μόλις επιλεγεί η ακολούθηση ενημερώσεων παιχνιδιού."
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Which door of the map {id} is"
+msgstr "Ποια πόρτα του χάρτη είναι η {id}"
 
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/pages/components/ReplayEventLayers.tsx

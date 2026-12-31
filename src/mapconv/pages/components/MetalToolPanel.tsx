@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { amountFor, incomeOf } from "../../extractors";
+import { indoorSpots, lookFor } from "../../indoorSpots";
 import {
   type MapPoint,
   type MetalSpot,
@@ -17,16 +18,19 @@ import {
   evenOut,
   keepMarks,
   type MirrorRule,
+  medianMetal,
   moveSpot,
   nearestStart,
   sameMetal,
   setMetal,
   withAllMarks,
+  withIndoor,
   withMarks,
 } from "../../metalEdits";
 import { useMirror } from "../../useMirror";
 import { parseNumber as parse } from "./CommitField";
 import { ExtractorFields } from "./ExtractorFields";
+import { IndoorSpotFields } from "./IndoorSpotFields";
 import { MarkField } from "./MarkField";
 import type { MapToolPanelProps } from "./mapTools";
 import { useMetalTool } from "./metalToolContext";
@@ -148,6 +152,8 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
       }}
     />
   );
+  const size = { width: worldWidth, height: worldHeight };
+  const inside = spot && indoorSpots(doc, size).find((one) => one.of === spot);
   const marks = spot ? spot.marks : marksOf(doc, newMark);
   // A spot joined from several deposits has no one mark to give the others.
   const several = (marks?.length ?? 0) > 1;
@@ -234,7 +240,17 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
               </Trans>
             </p>
           )}
-          {markField}
+          {inside ? (
+            <IndoorSpotFields
+              spot={inside}
+              automatic={lookFor(spot.metal, medianMetal(spots))}
+              onChange={(indoor) =>
+                setSpots(withIndoor(spots, selected, indoor, rule))
+              }
+            />
+          ) : (
+            markField
+          )}
           <div className="flex items-center gap-1.5">
             {distance !== null && (
               <p className="text-xs text-muted-foreground">

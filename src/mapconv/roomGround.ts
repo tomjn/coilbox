@@ -3,7 +3,7 @@
  * out, and what each floor is laid with. `room_ground.rs` draws it and puts it on the heightmap.
  */
 
-import type { MapPoint, Rooms } from "./mapDoc";
+import type { MapPoint, Rooms, SpotLook } from "./mapDoc";
 import { gridOf } from "./roomDraw";
 import { FLOOR, LAND, laidBy } from "./roomGrid";
 import { type RoomPieces, roomPieces } from "./roomPieces";
@@ -17,6 +17,11 @@ export const DARK = 1;
 /** The height of the bottom of a drop, in elmos. Where all ground of a map is higher, Rust takes
  *  the lowest of that. */
 export const DROP_BOTTOM = 20;
+
+/** A metal spot or a vent on a floor, as `Spot` in `room_ground.rs`. */
+export interface PlacedSpot extends MapPoint {
+  kind: SpotLook | "vent";
+}
 
 export interface PlacedRooms {
   /** The project's folder. */
@@ -37,6 +42,8 @@ export interface PlacedRooms {
   /** Ground that is as high as solid, each by its four corners in order. It holds up what fills
    *  a doorway beside its frame, and the leaf of a door that is shut. */
   raised: [number, number][][];
+  /** The metal spots and the vents on floors, which get hexagons and light round them. */
+  spots?: PlacedSpot[];
   /** For the gadgets that make a wall stop sight, shots and aircraft. */
   walls: PlacedWalls;
 }
