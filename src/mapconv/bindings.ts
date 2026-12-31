@@ -144,7 +144,7 @@ export interface MapAppearance {
 }
 
 /** What a new project starts from. */
-export type StartFrom = "images" | "blank" | "generated" | "ta";
+export type StartFrom = "images" | "blank" | "generated" | "sample" | "ta";
 
 /** Plugin config, persisted through the frame settings store. */
 export interface Config {
