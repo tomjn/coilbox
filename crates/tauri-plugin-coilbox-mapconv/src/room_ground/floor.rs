@@ -17,7 +17,7 @@ use crate::patch_ground::origin;
 use crate::Cancel;
 
 /// Raise this when the same rooms would give another picture than before.
-const RULE: u32 = 4;
+const RULE: u32 = 5;
 
 /// The rooms as a layer on the ground.
 pub(crate) struct Floors<'a> {
@@ -41,7 +41,13 @@ fn draw(picture: &Picture, pixel: &mut [u8], place: Place, near: &Near) {
             };
             picture.drop(own, place, near)
         }
-        _ => return,
+        _ => {
+            let own = [pixel[0], pixel[1], pixel[2]].map(f64::from);
+            let Some(colour) = picture.cliff(quarter, own, place, near) else {
+                return;
+            };
+            (colour, false)
+        }
     };
     pixel[..3].copy_from_slice(&colour.map(|part| part.clamp(0.0, 255.0).round() as u8));
     if let Some(alpha) = pixel.get_mut(3) {

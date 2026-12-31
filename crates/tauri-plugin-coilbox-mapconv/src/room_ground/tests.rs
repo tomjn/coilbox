@@ -925,9 +925,17 @@ fn a_drop_with_the_land_in_it_keeps_the_authors_ground() {
     let own = image::open(folder.join("texture.png")).unwrap().into_rgb8();
     let out = run(&folder, opts(json!({})), Some(rooms.clone())).unwrap();
     let made = image::open(out.maintexture).unwrap().into_rgb8();
+    // The side under the deck has the hull's colour, for as far as it slopes.
+    let [red, green, blue] = Style::Military.palette().hull.0.map(|part| part * 0.42);
+    let side = Rgb([red, green, blue].map(|part| part.round() as u8));
     for (x, y, pixel) in made.enumerate_pixels() {
         let is_drop = x >= 256 || y >= 256;
-        assert_eq!(pixel == own.get_pixel(x, y), is_drop, "{x} {y}");
+        let far = f64::from(x.saturating_sub(255)).hypot(f64::from(y.saturating_sub(255)));
+        if is_drop && far < 20.0 {
+            assert_eq!(pixel, &side, "{x} {y}");
+        } else if !is_drop || far > 32.0 {
+            assert_eq!(pixel == own.get_pixel(x, y), is_drop, "{x} {y}");
+        }
     }
     assert_eq!(
         relief(&rooms, (SIDE, SIDE), &flat()).get_pixel(400, 400)[3],

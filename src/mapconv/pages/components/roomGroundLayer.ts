@@ -38,15 +38,16 @@ export interface RoomPictures {
 type Bays = Pick<RoomPieces, "pieces" | "noBays">;
 type Flat = readonly [number, number];
 
-/** The light floor, the dark one and the solid of each style, from `styles.rs`, and the haze in its
- *  drops as it looks in a game. */
-const PLAIN: Record<RoomStyle, readonly [string, string, string, string]> = {
-  military: ["#a3a299", "#596067", "#454b51", "#262e33"],
-  flagship: ["#b8955c", "#54402b", "#534330", "#000000"],
-  research: ["#b4bec6", "#2c394b", "#3f4a56", "#1a3a41"],
-  dim: ["#2d3236", "#15191d", "#202428", "#1d1b24"],
+/** The light floor, the dark one and the solid of each style, from `styles.rs`, the haze in its
+ *  drops as it looks in a game, and the side under a deck over the author's own ground, which is
+ *  `UNDER` of the solid in `picture.rs`. */
+const PLAIN: Record<RoomStyle, readonly string[]> = {
+  military: ["#a3a299", "#596067", "#454b51", "#262e33", "#1d2022"],
+  flagship: ["#b8955c", "#54402b", "#534330", "#000000", "#231c14"],
+  research: ["#b4bec6", "#2c394b", "#3f4a56", "#1a3a41", "#1a1f24"],
+  dim: ["#2d3236", "#15191d", "#202428", "#1d1b24", "#0d0f11"],
 };
-const [LIGHT_FLOOR, DARK_FLOOR, TOP, BOTTOM] = [1, 2, 3, 4];
+const [LIGHT_FLOOR, DARK_FLOOR, TOP, BOTTOM, UNDER] = [1, 2, 3, 4, 5];
 /** Added to one of them where the pictures have the quarter. */
 const PICTURED = 8;
 
@@ -364,8 +365,10 @@ function groundFaces(
     const isDrop = one === DROP || two === DROP;
     const isLand = one === LAND || two === LAND;
     if (isLand && ((isDrop && isLow) || !landAt)) return;
-    // It has the colour of the drop, or that of the room where the drop is land.
-    const of = isDrop && !isLow ? DROP : FLOOR;
+    // No lamp shines on the side under a deck, and the pictures have none where the drop is land.
+    if (isDrop && isLow) return faces.side(line, bottom, [foot, foot], UNDER);
+    // It has the colour of the drop, or that of the room beside land.
+    const of = isDrop ? DROP : FLOOR;
     const kind = kinds[one === of ? n : m];
     if (kind === 0) return;
     const away = one === of ? -BESIDE : BESIDE;

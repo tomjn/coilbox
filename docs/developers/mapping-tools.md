@@ -583,7 +583,7 @@ These change many pieces at once:
   - Space cuts holes in the ground, so the stars show under the decks. Compile adds `voidGround = true` to `mapinfo.lua`, and takes `planeColor` of the water out, because it would paint the lower half of the sky. Both go back when you pick something else.
   - Haze is a dark drop that glows softly, thicker the further it is from a deck. It stays as bright at night. Towards the end of the map it takes the colour of the style's sky, so players do not see where the map ends. If you change that sky yourself, they do.
   - Lower decks puts other decks with lamps far down in that haze. They are ground, and units cannot get back up from one. They need floors that are at least 200 elmos above the lowest land. With less there is plain haze, and the list of problems says so if you chose Lower decks yourself.
-  - The land leaves your own ground in the drop and only lowers it.
+  - The land leaves your own ground in the drop and only lowers it. The side under a deck has the dark metal of the style.
 - Open space round the rooms puts one drop over the whole map, under all rooms. Where that would be less than 380 elmos deep, it also raises the floors to 400. It is there in place of Below on a map with no drop.
 - Other pieces makes another pick for every bay you did not choose. The number beside it is how many pieces the rooms have.
 - Use says what the selected room is for, such as Lab or Storage, and gives it pieces that go with that.

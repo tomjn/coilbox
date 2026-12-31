@@ -37,6 +37,13 @@ const LEVEL: f64 = 160.0;
 /// How far outside the line of a drop that is seen through the hole starts.
 const HOLE: f64 = 2.0;
 
+/// How far from a deck over the author's own ground its side ends. It is as wide as the slope in
+/// `heights.rs`.
+const CLIFF: (f64, f64) = (22.0, 30.0);
+
+/// How much of the colour of the hull the side under a deck has.
+const UNDER: f64 = 0.42;
+
 /// How much of the style's colour for depth the ground of a drop has. With more of it the shadows of
 /// the decks show, and the eye reads a floor.
 const DEEP: f64 = 0.08;
@@ -431,7 +438,7 @@ impl<'a> Picture<'a> {
         }
         let side = match beyond {
             LAND => times(own, 0.6),
-            _ => times(self.palette.hull.0, 0.42),
+            _ => times(self.palette.hull.0, UNDER),
         };
         // The glow has all of the colour at the end of the map, where the sun must add nothing to it.
         let open = times(deep, self.rooms.inland(place));
@@ -441,6 +448,18 @@ impl<'a> Picture<'a> {
             colour = mix(colour, lower_colour(deep, lower, &self.palette), lower.on);
         }
         (colour, false)
+    }
+
+    /// The colour of the side under a deck where the ground below is the author's own, which is
+    /// `own` there. `None` where all of that shows.
+    pub fn cliff(&self, quarter: usize, own: Colour, place: Place, near: &Near) -> Option<Colour> {
+        if self.rooms.state[quarter] != DROP {
+            return None;
+        }
+        let (distance, beyond) = near.nearest(DROP, place);
+        let is_under = matches!(beyond, FLOOR | SOLID) && distance < CLIFF.1;
+        let side = times(self.palette.hull.0, UNDER);
+        is_under.then(|| mix(side, own, smooth(CLIFF.0, CLIFF.1, distance)))
     }
 
     /// How high the surface of a place is over the heightmap, in elmos, and 0 on land.
