@@ -36,7 +36,11 @@ type Editing = {
   onSelect: (indices: number[]) => void;
   onPlace: (at: { x: number; z: number }, rot?: number) => void;
   onHold: (held: { at: { x: number; z: number }; rot: number } | null) => void;
-  onMove: (by: { x: number; z: number }, indices: number[]) => void;
+  onMove: (
+    by: { x: number; z: number },
+    indices: number[],
+    isFree?: boolean,
+  ) => void;
   onDelete: () => void;
   onTurn: (degrees: number) => void;
   onEscape: () => boolean;
@@ -580,6 +584,28 @@ describe("moving, turning and deleting", () => {
     expect(m.editing?.features).toEqual(doc.features);
     // One undo took the whole move back, so there is nothing left to undo.
     expect((undo() as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("puts a medallion in the middle of a room, but not with Shift", async () => {
+    const corner = (id: string, x: number, z: number) => ({ id, x, z });
+    const shape = {
+      ...{ id: "a", kind: "room", is: "floor", border: 64 },
+      corners: [
+        ...[corner("c1", 64, 64), corner("c2", 960, 64)],
+        ...[corner("c3", 960, 960), corner("c4", 64, 960)],
+      ],
+    };
+    const medallion = { name: "cbi_medallion_round", x: 400, z: 512, rot: 0 };
+    await setup({
+      doc: { features: [medallion], rooms: { height: 0, shapes: [shape] } },
+    });
+    chooseFeatures();
+    await waitFor(() => expect(m.editing?.features).toHaveLength(1));
+    act(() => m.editing?.onMove({ x: 96, z: 24 }, [0], false));
+    expect(m.editing?.features[0]).toMatchObject({ x: 512, z: 512 });
+    fireEvent.click(undo());
+    act(() => m.editing?.onMove({ x: 96, z: 24 }, [0], true));
+    expect(m.editing?.features[0]).toMatchObject({ x: 496, z: 536 });
   });
 
   it("moves every feature of a selection by the same amount", async () => {

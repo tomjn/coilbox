@@ -3,7 +3,13 @@
 
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
-import { Plus } from "lucide-react";
+import {
+  Circle,
+  type LucideIcon,
+  PanelBottom,
+  Pentagon,
+  Plus,
+} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,7 +36,12 @@ import type {
 import { ZONES, type ZoneKind } from "../../roomFloors";
 import { LIGHTS, type LightColour } from "../../roomLights";
 import { Choices, Menu } from "./PanelChoices";
-import { type SelectedFloor, useRoomTool } from "./roomToolContext";
+import {
+  type SelectedFloor,
+  useRoomTool,
+  ZONE_FORMS,
+  type ZoneForm,
+} from "./roomToolContext";
 import { DeleteButton, ListRow, PutDownButton } from "./ToolButtons";
 import { NameField, ToolField } from "./ToolField";
 import { ToolPart } from "./ToolPart";
@@ -358,6 +369,104 @@ function LightFields({ light }: { light: FloorLight }) {
   );
 }
 
+/** How wide a zone along a side is, in elmos. */
+const ZONE_WIDTHS = [64, 96, 128, 192];
+
+/** What the next zone is laid with and how it is drawn. */
+export function NextZone() {
+  const { t } = useLingui();
+  const { next, setNext } = useRoomTool();
+  const { zones } = useFloorNames();
+  const forms: Record<
+    ZoneForm,
+    { label: string; tip: string; icon: LucideIcon }
+  > = {
+    outline: {
+      label: t({ message: "Corners", context: "how a zone is drawn" }),
+      tip: t`Drag a box, or click each corner.`,
+      icon: Pentagon,
+    },
+    circle: {
+      label: t({ message: "Circle", context: "how a zone is drawn" }),
+      tip: t`Drag from the middle.`,
+      icon: Circle,
+    },
+    side: {
+      label: t({ message: "Along a side", context: "how a zone is drawn" }),
+      tip: t`Click a side of a room or a hall.`,
+      icon: PanelBottom,
+    },
+  };
+  return (
+    <>
+      <Choices
+        label={t({ message: "Kind", context: "of a floor" })}
+        value={next.zone}
+        choices={ZONES.map((one) => ({ value: one, label: zones[one] }))}
+        onChange={(zone) => setNext({ zone: zone as ZoneKind })}
+      />
+      <Choices
+        label={t({ message: "Shape", context: "of a zone" })}
+        value={next.zoneForm}
+        choices={ZONE_FORMS.map((one) => ({ value: one, ...forms[one] }))}
+        onChange={(form) => setNext({ zoneForm: form as ZoneForm })}
+      />
+      {next.zoneForm === "side" && (
+        <Choices
+          label={t`Width`}
+          value={String(next.zoneWidth)}
+          choices={ZONE_WIDTHS.map((one) => ({
+            value: String(one),
+            label: String(one),
+          }))}
+          onChange={(width) => setNext({ zoneWidth: Number(width) })}
+        />
+      )}
+    </>
+  );
+}
+
+/** The size of a round zone, or of one along a side. */
+function ZoneSize({ zone }: { zone: FloorZone }) {
+  const { t } = useLingui();
+  const { sizeZone } = useRoomTool();
+  const { kind, outer = 0, inner = 0, width = 0 } = zone;
+  if (kind === "side")
+    return (
+      <div className="flex">
+        <ToolField
+          label={t`Width`}
+          unit={t`elmos`}
+          value={String(width)}
+          onCommit={(n) => {
+            if (n >= 16) sizeZone({ width: Math.round(n) });
+          }}
+        />
+      </div>
+    );
+  if (kind !== "ring") return null;
+  return (
+    <div className="flex flex-wrap gap-1">
+      <ToolField
+        label={t({ message: "Radius", context: "of a round zone" })}
+        unit={t`elmos`}
+        value={String(outer)}
+        onCommit={(n) => {
+          if (n >= 24 && n > inner) sizeZone({ outer: Math.round(n) });
+        }}
+      />
+      <ToolField
+        label={t({ message: "Hole", context: "in a round zone" })}
+        unit={t`elmos`}
+        value={String(inner)}
+        onCommit={(n) => {
+          if (n >= 0 && n < outer) sizeZone({ inner: Math.round(n) });
+        }}
+      />
+    </div>
+  );
+}
+
 /** The fields of what is selected on a floor. */
 export function FloorItemPart({
   item,
@@ -399,6 +508,7 @@ export function FloorItemPart({
           onChange={(next) => tool.setZone(next as ZoneKind)}
         />
       )}
+      {zone && <ZoneSize zone={zone} />}
       {light && <LightFields light={light} />}
       <div className="flex justify-end">
         <DeleteButton onClick={tool.remove} />

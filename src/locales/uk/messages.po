@@ -13771,6 +13771,12 @@ msgstr "союзна команда {allyTeam}"
 msgid "Along"
 msgstr "Уздовж"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "how a zone is drawn"
+msgid "Along a side"
+msgstr "Уздовж сторони"
+
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/LobbyStatusButton.tsx
 #, fuzzy
@@ -19185,6 +19191,12 @@ msgstr "коло"
 msgid "Circle"
 msgstr "Коло"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "how a zone is drawn"
+msgid "Circle"
+msgstr "Коло"
+
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy
 msgid "circle · radius {radius}"
@@ -19415,6 +19427,11 @@ msgstr "Клацніть грань, щоб розмістити деталь. {
 #: src/lego/pages/components/ModelViewport.tsx
 msgid "Click a group to pick it. Escape to stop"
 msgstr ""
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgid "Click a side of a room or a hall."
+msgstr "Клацніть сторону кімнати або коридору."
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -22007,6 +22024,12 @@ msgstr "Уламки Core"
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
+msgid "Corners"
+msgstr "Кути"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "how a zone is drawn"
 msgid "Corners"
 msgstr "Кути"
 
@@ -25369,6 +25392,11 @@ msgstr "Перетягніть {label}, щоб пересунути його в 
 msgid "Drag a box round things to select them all, Shift-click to add one, and click bare ground to let go. Middle-drag pans while this mode is on."
 msgstr "Обведіть рамкою об’єкти, щоб вибрати їх усі, клацніть із Shift, щоб додати один, і клацніть на порожній землі, щоб зняти виділення. У цьому режимі перетягування середньою кнопкою панорамує."
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgid "Drag a box, or click each corner."
+msgstr "Перетягніть прямокутник або клацніть кожен кут."
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Drag a handle in the view or set a number."
@@ -25393,6 +25421,11 @@ msgstr "Опір від крил. Обмежено діапазоном від 0
 #, fuzzy
 msgid "Drag from the bottom to the top to make a ramp. Drag an end or the middle of a ramp to move it."
 msgstr "Перетягніть знизу вгору, щоб зробити рампу. Перетягніть кінець або середину рампи, щоб перемістити її."
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgid "Drag from the middle."
+msgstr "Перетягніть від середини."
 
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
@@ -31543,6 +31576,12 @@ msgstr "Виконується, поки ця умова не виконуєть
 #, fuzzy
 msgid "Holds while units can pass a door. A broken door counts as open."
 msgstr "Виконується, поки юніти можуть пройти крізь двері. Зламані двері вважаються відчиненими."
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "in a round zone"
+msgid "Hole"
+msgstr "Отвір"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -48326,6 +48365,12 @@ msgstr "Непомітність для радара"
 msgid "Radius"
 msgstr "Радіус"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "of a round zone"
+msgid "Radius"
+msgstr "Радіус"
+
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
 msgid "radius {radius} elmos"
@@ -54664,6 +54709,12 @@ msgstr "Тіні, вода, частинки й згладжування."
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #: src/mapconv/pages/components/BrushShapeFields.tsx
 #, fuzzy
+msgid "Shape"
+msgstr "Форма"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "of a zone"
 msgid "Shape"
 msgstr "Форма"
 
@@ -71140,6 +71191,7 @@ msgstr "ширина"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomFloorPart.tsx
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -72858,6 +72910,12 @@ msgstr "зона"
 
 #: src/scenario/validate.ts
 #, fuzzy
+msgid "Zone"
+msgstr "Зона"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
 msgid "Zone"
 msgstr "Зона"
 

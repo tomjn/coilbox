@@ -13771,6 +13771,12 @@ msgstr "équipe alliée {allyTeam}"
 msgid "Along"
 msgstr "Le long de"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "how a zone is drawn"
+msgid "Along a side"
+msgstr "Le long d’un côté"
+
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/LobbyStatusButton.tsx
 #, fuzzy
@@ -19185,6 +19191,12 @@ msgstr "cercle"
 msgid "Circle"
 msgstr "Cercle"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "how a zone is drawn"
+msgid "Circle"
+msgstr "Cercle"
+
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy
 msgid "circle · radius {radius}"
@@ -19415,6 +19427,11 @@ msgstr "Cliquez sur une face pour placer l’élément. {faceKey} face suivante,
 #: src/lego/pages/components/ModelViewport.tsx
 msgid "Click a group to pick it. Escape to stop"
 msgstr ""
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgid "Click a side of a room or a hall."
+msgstr "Cliquez sur un côté d’une salle ou d’un couloir."
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -22007,6 +22024,12 @@ msgstr "Épaves Core"
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
+msgid "Corners"
+msgstr "Coins"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "how a zone is drawn"
 msgid "Corners"
 msgstr "Coins"
 
@@ -25369,6 +25392,11 @@ msgstr "Faites glisser {label} pour le déplacer dans le menu, ou utilisez les f
 msgid "Drag a box round things to select them all, Shift-click to add one, and click bare ground to let go. Middle-drag pans while this mode is on."
 msgstr "Tracez une boîte autour d’éléments pour tous les sélectionner, Shift-clic pour en ajouter un, et cliquez sur le sol nu pour relâcher. Le glisser avec le bouton du milieu déplace la vue dans ce mode."
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgid "Drag a box, or click each corner."
+msgstr "Tracez un rectangle ou cliquez sur chaque coin."
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Drag a handle in the view or set a number."
@@ -25393,6 +25421,11 @@ msgstr "Traînée due aux ailes. Bornée entre 0 et 1."
 #, fuzzy
 msgid "Drag from the bottom to the top to make a ramp. Drag an end or the middle of a ramp to move it."
 msgstr "Faites glisser du bas vers le haut pour créer une rampe. Faites glisser une extrémité ou le milieu d'une rampe pour la déplacer."
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgid "Drag from the middle."
+msgstr "Faites glisser depuis le centre."
 
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
@@ -31543,6 +31576,12 @@ msgstr "Rempli tant que cette condition ne l’est pas. Appuyez pour la relire d
 #, fuzzy
 msgid "Holds while units can pass a door. A broken door counts as open."
 msgstr "Vrai tant que les unités peuvent franchir une porte. Une porte détruite compte comme ouverte."
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "in a round zone"
+msgid "Hole"
+msgstr "Trou"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -48326,6 +48365,12 @@ msgstr "Furtivité radar"
 msgid "Radius"
 msgstr "Rayon"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "of a round zone"
+msgid "Radius"
+msgstr "Rayon"
+
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
 msgid "radius {radius} elmos"
@@ -54664,6 +54709,12 @@ msgstr "Ombres, eau, particules et anticrénelage."
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #: src/mapconv/pages/components/BrushShapeFields.tsx
 #, fuzzy
+msgid "Shape"
+msgstr "Forme"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "of a zone"
 msgid "Shape"
 msgstr "Forme"
 
@@ -71140,6 +71191,7 @@ msgstr "largeur"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomFloorPart.tsx
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -72858,6 +72910,12 @@ msgstr "zone"
 
 #: src/scenario/validate.ts
 #, fuzzy
+msgid "Zone"
+msgstr "Zone"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
 msgid "Zone"
 msgstr "Zone"
 

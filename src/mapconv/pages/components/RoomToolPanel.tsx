@@ -14,6 +14,7 @@ import {
   Slash,
   SquareDashed,
   Sun,
+  VectorSquare,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import {
@@ -48,7 +49,12 @@ import { STYLE_NAMES } from "../../styleLight";
 import type { MapToolPanelProps } from "./mapTools";
 import { type Choice, Choices, Menu } from "./PanelChoices";
 import { RoomBayPart } from "./RoomBayPart";
-import { FloorItemPart, FloorList, FloorMenus } from "./RoomFloorPart";
+import {
+  FloorItemPart,
+  FloorList,
+  FloorMenus,
+  NextZone,
+} from "./RoomFloorPart";
 import { DOOR_COLOURS, ROOM_COLOURS } from "./roomLayer";
 import { ROOM_MODES, type RoomMode, useRoomTool } from "./roomToolContext";
 import {
@@ -422,7 +428,9 @@ function NextPart({ mode }: { mode: Exclude<RoomMode, "select" | "walls"> }) {
   const { next, setNext, draftCorners, finish } = tool;
   return (
     <>
-      {mode === "door" ? (
+      {mode === "zone" ? (
+        <NextZone />
+      ) : mode === "door" ? (
         <DoorChoices
           width={next.doorWidth}
           state={next.doorState}
@@ -486,6 +494,10 @@ export function RoomToolPanel({ doc }: MapToolPanelProps) {
     walls: {
       label: t({ message: "Walls", context: "a tool" }),
       icon: BrickWall,
+    },
+    zone: {
+      label: t({ message: "Zone", context: "a tool" }),
+      icon: VectorSquare,
     },
   };
   const place = shapes.findIndex(({ id }) => id === selected?.shape);

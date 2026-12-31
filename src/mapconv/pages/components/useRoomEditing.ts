@@ -26,11 +26,16 @@ export type RoomPart =
   | { kind: "side"; shape: string; from: string; on?: string }
   | { kind: "corner"; shape: string; corner: string }
   | { kind: "door"; shape: string; door: string }
-  | { kind: "item"; shape: string; item: FloorItem };
+  | { kind: "item"; shape: string; item: FloorItem }
+  | { kind: "zoneCorner"; shape: string; item: FloorItem; at: number };
 
-export type RoomDrag =
+export type RoomDrag = {
+  /** Shift is down, and nothing on a floor goes to the grid or to a wall. */
+  free: boolean;
+} & (
   | { kind: "draw"; from: MapPoint; to: MapPoint }
-  | { kind: "part"; part: RoomPart; by: MapPoint; to: MapPoint; copy: boolean };
+  | { kind: "part"; part: RoomPart; by: MapPoint; to: MapPoint; copy: boolean }
+);
 
 /** How far the pointer is on the screen from a place or a line, in pixels. */
 export interface Pixels {
@@ -44,6 +49,8 @@ export interface Pointed {
    *  in the sky. */
   at: MapPoint | null;
   isOn: boolean;
+  /** Shift is down. */
+  free: boolean;
   pixels: Pixels;
 }
 
@@ -125,6 +132,7 @@ export function useRoomEditing(opts: RoomEditing): void {
       return {
         at: on ?? groundUnder(event),
         isOn: on !== null,
+        free: event.shiftKey,
         pixels: {
           to: (place) => {
             const on = screenOf(place);
@@ -205,9 +213,10 @@ export function useRoomEditing(opts: RoomEditing): void {
       const to = groundUnder(event);
       if (!to) return;
       const by = { x: to.x - from.x, z: to.z - from.z };
+      const free = event.shiftKey;
       press.drag = part
-        ? { kind: "part", part, by, to, copy: event.altKey }
-        : { kind: "draw", from, to };
+        ? { kind: "part", part, by, to, copy: event.altKey, free }
+        : { kind: "draw", from, to, free };
       latest.current.onDrag(press.drag);
     };
 

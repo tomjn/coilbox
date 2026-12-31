@@ -13771,6 +13771,12 @@ msgstr "συμμαχική ομάδα {allyTeam}"
 msgid "Along"
 msgstr "Κατά μήκος"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "how a zone is drawn"
+msgid "Along a side"
+msgstr "Κατά μήκος πλευράς"
+
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/LobbyStatusButton.tsx
 #, fuzzy
@@ -19185,6 +19191,12 @@ msgstr "κύκλος"
 msgid "Circle"
 msgstr "Κύκλος"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "how a zone is drawn"
+msgid "Circle"
+msgstr "Κύκλος"
+
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy
 msgid "circle · radius {radius}"
@@ -19415,6 +19427,11 @@ msgstr "Κάντε κλικ σε μια όψη για να τοποθετήσε�
 #: src/lego/pages/components/ModelViewport.tsx
 msgid "Click a group to pick it. Escape to stop"
 msgstr ""
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgid "Click a side of a room or a hall."
+msgstr "Κάντε κλικ σε μια πλευρά δωματίου ή διαδρόμου."
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -22007,6 +22024,12 @@ msgstr "Συντρίμμια Core"
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
+msgid "Corners"
+msgstr "Γωνίες"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "how a zone is drawn"
 msgid "Corners"
 msgstr "Γωνίες"
 
@@ -25369,6 +25392,11 @@ msgstr "Σύρετε το {label} για να το μετακινήσετε στ
 msgid "Drag a box round things to select them all, Shift-click to add one, and click bare ground to let go. Middle-drag pans while this mode is on."
 msgstr "Σύρετε ένα πλαίσιο γύρω από αντικείμενα για να τα επιλέξετε όλα, Shift-κλικ για να προσθέσετε ένα, και κλικ σε γυμνό έδαφος για αποεπιλογή. Η μετατόπιση γίνεται με το μεσαίο κουμπί όσο είναι ενεργή αυτή η λειτουργία."
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgid "Drag a box, or click each corner."
+msgstr "Σύρετε ένα πλαίσιο ή κάντε κλικ σε κάθε γωνία."
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Drag a handle in the view or set a number."
@@ -25393,6 +25421,11 @@ msgstr "Αντίσταση από τα φτερά. Περιορίζεται απ
 #, fuzzy
 msgid "Drag from the bottom to the top to make a ramp. Drag an end or the middle of a ramp to move it."
 msgstr "Σύρετε από κάτω προς τα πάνω για να φτιάξετε μια ράμπα. Σύρετε ένα άκρο ή τη μέση μιας ράμπας για να τη μετακινήσετε."
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgid "Drag from the middle."
+msgstr "Σύρετε από το κέντρο."
 
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
@@ -31543,6 +31576,12 @@ msgstr "Ισχύει όσο αυτή η συνθήκη δεν ισχύει. Πα
 #, fuzzy
 msgid "Holds while units can pass a door. A broken door counts as open."
 msgstr "Ισχύει όσο οι μονάδες μπορούν να περάσουν από μια πόρτα. Μια χαλασμένη πόρτα μετράει ως ανοιχτή."
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "in a round zone"
+msgid "Hole"
+msgstr "Οπή"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -48326,6 +48365,12 @@ msgstr "Αορατότητα στο ραντάρ"
 msgid "Radius"
 msgstr "Ακτίνα"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "of a round zone"
+msgid "Radius"
+msgstr "Ακτίνα"
+
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
 msgid "radius {radius} elmos"
@@ -54664,6 +54709,12 @@ msgstr "Σκιές, νερό, σωματίδια και εξομάλυνση."
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #: src/mapconv/pages/components/BrushShapeFields.tsx
 #, fuzzy
+msgid "Shape"
+msgstr "Σχήμα"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "of a zone"
 msgid "Shape"
 msgstr "Σχήμα"
 
@@ -71140,6 +71191,7 @@ msgstr "πλάτος"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomFloorPart.tsx
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -72858,6 +72910,12 @@ msgstr "ζώνη"
 
 #: src/scenario/validate.ts
 #, fuzzy
+msgid "Zone"
+msgstr "Ζώνη"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
 msgid "Zone"
 msgstr "Ζώνη"
 

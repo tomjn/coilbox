@@ -15,7 +15,9 @@ import type { ZoneKind } from "../../roomFloors";
 import type { RoomStyle } from "../../roomGround";
 import type { PieceModels } from "./roomPiecesLayer";
 
-export const ROOM_MODES = ["select", "room", "hall", "door", "walls"] as const;
+export const ROOM_MODES = [
+  ...(["select", "room", "hall", "door", "walls", "zone"] as const),
+];
 export type RoomMode = (typeof ROOM_MODES)[number];
 
 export interface RoomSelection {
@@ -44,7 +46,20 @@ export interface NewRoomParts {
   hallWidth: number;
   doorWidth: number;
   doorState: string;
+  zone: ZoneKind;
+  zoneForm: ZoneForm;
+  /** Of a zone along a side. */
+  zoneWidth: number;
 }
+
+export const ZONE_FORMS = ["outline", "circle", "side"] as const;
+export type ZoneForm = (typeof ZONE_FORMS)[number];
+
+/** What the next ones are like before anything is chosen. */
+export const NEW_PARTS: NewRoomParts = {
+  ...{ lay: "walled", hallWidth: 128, doorWidth: 96, doorState: "open" },
+  ...{ zone: "metal", zoneForm: "outline", zoneWidth: 96 },
+};
 
 export interface RoomToolState {
   mode: RoomMode;
@@ -78,6 +93,9 @@ export interface RoomToolState {
   /** Change the selected marking, zone or light. */
   editMark: (change: MarkChange) => void;
   setZone: (is: ZoneKind) => void;
+  sizeZone: (
+    size: Partial<Pick<FloorZone, "outer" | "inner" | "width">>,
+  ) => void;
   editLight: (change: Partial<Pick<FloorLight, "colour" | "reach">>) => void;
   /** Puts a marking or a light on the floor, and selects it. */
   addToFloor: (what: MarkKind | "light") => void;
@@ -114,7 +132,7 @@ export interface RoomToolState {
 const NONE: RoomToolState = {
   mode: "room",
   setMode: () => {},
-  next: { lay: "walled", hallWidth: 128, doorWidth: 96, doorState: "open" },
+  next: NEW_PARTS,
   setNext: () => {},
   draftCorners: 0,
   finish: null,
@@ -132,6 +150,7 @@ const NONE: RoomToolState = {
   setFloorList: () => {},
   editMark: () => {},
   setZone: () => {},
+  sizeZone: () => {},
   editLight: () => {},
   addToFloor: () => {},
   remove: () => {},

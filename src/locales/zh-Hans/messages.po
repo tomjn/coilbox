@@ -13771,6 +13771,12 @@ msgstr "盟友队伍 {allyTeam}"
 msgid "Along"
 msgstr "沿"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "how a zone is drawn"
+msgid "Along a side"
+msgstr "沿一侧"
+
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/LobbyStatusButton.tsx
 #, fuzzy
@@ -19185,6 +19191,12 @@ msgstr "圆形"
 msgid "Circle"
 msgstr "圆形"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "how a zone is drawn"
+msgid "Circle"
+msgstr "圆形"
+
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy
 msgid "circle · radius {radius}"
@@ -19415,6 +19427,11 @@ msgstr "点击一个面放置零件。{faceKey} 下一个面，{twistKey} 扭转
 #: src/lego/pages/components/ModelViewport.tsx
 msgid "Click a group to pick it. Escape to stop"
 msgstr ""
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgid "Click a side of a room or a hall."
+msgstr "点击房间或走廊的一侧。"
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -22009,6 +22026,12 @@ msgstr "Core 残骸"
 #, fuzzy
 msgid "Corners"
 msgstr "角"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "how a zone is drawn"
+msgid "Corners"
+msgstr "角点"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #, fuzzy
@@ -25369,6 +25392,11 @@ msgstr "拖动 {label} 可在菜单中移动它，也可使用 Arrow 键。Home 
 msgid "Drag a box round things to select them all, Shift-click to add one, and click bare ground to let go. Middle-drag pans while this mode is on."
 msgstr "拖出一个框以全部选中，Shift 点击可添加一个，点击空地可取消选择。此模式下中键拖动可平移。"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgid "Drag a box, or click each corner."
+msgstr "拖出一个方框，或逐个点击角点。"
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
 msgid "Drag a handle in the view or set a number."
@@ -25393,6 +25421,11 @@ msgstr "机翼产生的阻力。限制在 0 到 1 之间。"
 #, fuzzy
 msgid "Drag from the bottom to the top to make a ramp. Drag an end or the middle of a ramp to move it."
 msgstr "从底部拖到顶部可创建坡道。拖动坡道的一端或中间可移动它。"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgid "Drag from the middle."
+msgstr "从中心向外拖动。"
 
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
@@ -31543,6 +31576,12 @@ msgstr "当此条件不成立时成立。按下可恢复为正向判断。"
 #, fuzzy
 msgid "Holds while units can pass a door. A broken door counts as open."
 msgstr "单位能通过门时成立。损坏的门视为打开。"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "in a round zone"
+msgid "Hole"
+msgstr "孔"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -48326,6 +48365,12 @@ msgstr "雷达隐身"
 msgid "Radius"
 msgstr "半径"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "of a round zone"
+msgid "Radius"
+msgstr "半径"
+
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
 msgid "radius {radius} elmos"
@@ -54664,6 +54709,12 @@ msgstr "阴影、水体、粒子和抗锯齿。"
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #: src/mapconv/pages/components/BrushShapeFields.tsx
 #, fuzzy
+msgid "Shape"
+msgstr "形状"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+#, fuzzy
+msgctxt "of a zone"
 msgid "Shape"
 msgstr "形状"
 
@@ -71140,6 +71191,7 @@ msgstr "宽度"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomFloorPart.tsx
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -72858,6 +72910,12 @@ msgstr "区域"
 
 #: src/scenario/validate.ts
 #, fuzzy
+msgid "Zone"
+msgstr "区域"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "a tool"
 msgid "Zone"
 msgstr "区域"
 

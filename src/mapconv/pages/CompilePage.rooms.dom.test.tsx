@@ -20,7 +20,7 @@ import { MemoryRouter } from "react-router";
 import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
-import type { Hall, Room, RoomShape, Rooms } from "../mapDoc";
+import type { FloorZone, Hall, Room, RoomShape, Rooms } from "../mapDoc";
 import type { PlacedRooms } from "../roomGround";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
@@ -881,6 +881,95 @@ describe("the floor of a room", () => {
       const plates = one.zones?.filter((zone) => zone.with === "bays") ?? [];
       expect(plates.length).toBeGreaterThan(0);
       for (const { is } of plates) expect(is).toBe("hexagons");
+    });
+  });
+
+  describe("gets a zone in the way Zone", () => {
+    const BARE = {
+      rooms: { height: 0, shapes: [room("a", [64, 64, 960, 960])] },
+    };
+    const zones = async (check: (all: FloorZone[]) => void) =>
+      await own((one) =>
+        check((one.zones ?? []).filter(({ id }) => !id.startsWith("field"))),
+      );
+
+    it("as a box, which goes to the walls and is one step", async () => {
+      await setup(BARE);
+      choose("Zone");
+      choose("Grate");
+      drag([72, 300], [330, 410]);
+      await zones((all) =>
+        expect(all).toMatchObject([
+          {
+            ...{ is: "grate", kind: "outline" },
+            corners: [
+              { x: 64, z: 288 },
+              { x: 320, z: 288 },
+              { x: 320, z: 416 },
+              { x: 64, z: 416 },
+            ],
+          },
+        ]),
+      );
+      fireEvent.click(undo());
+      await own((one) => expect(one).not.toHaveProperty("zones"));
+    });
+
+    it("from its corners, in any direction", async () => {
+      await setup(BARE);
+      choose("Zone");
+      click(300, 300);
+      click(500, 340);
+      click(420, 600);
+      key("Enter");
+      await zones((all) =>
+        expect(all[0].corners).toEqual([
+          { x: 288, z: 288 },
+          { x: 512, z: 352 },
+          { x: 416, z: 608 },
+        ]),
+      );
+      // It is what Select has, and its corners can be dragged.
+      key("Escape");
+      drag([512, 352], [610, 290]);
+      await zones((all) =>
+        expect(all[0].corners?.[1]).toEqual({ x: 608, z: 288 }),
+      );
+    });
+
+    it("as a circle about the middle of the room", async () => {
+      await setup(BARE);
+      choose("Zone");
+      choose("Circle");
+      drag([500, 520], [650, 512]);
+      await zones((all) =>
+        expect(all).toMatchObject([
+          { kind: "ring", x: 512, z: 512, outer: 136 },
+        ]),
+      );
+      key("Escape");
+      type("Hole", "100");
+      await zones((all) => expect(all[0].inner).toBe(100));
+    });
+
+    it("along a side, by a click on it", async () => {
+      await setup(BARE);
+      choose("Zone");
+      choose("Along a side");
+      choose("128");
+      click(500, 80);
+      await zones((all) =>
+        expect(all).toMatchObject([{ kind: "side", from: "c1", width: 128 }]),
+      );
+    });
+
+    it("but not where there is no floor", async () => {
+      await setup({
+        rooms: { height: 0, shapes: [room("a", [64, 64, 320, 320])] },
+      });
+      choose("Zone");
+      drag([600, 600], [800, 800]);
+      expect((undo() as HTMLButtonElement).disabled).toBe(true);
     });
   });
 

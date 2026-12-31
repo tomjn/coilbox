@@ -19,6 +19,7 @@ import {
   turnFeatures,
   withCopies,
 } from "../../featureEdits";
+import { toMiddle } from "../../floorSnap";
 import {
   moveOf,
   placeOf,
@@ -72,6 +73,7 @@ export function useFeatureToolState({
   change,
   rule,
   files,
+  middles,
   ground,
   protection,
   project,
@@ -85,6 +87,8 @@ export function useFeatureToolState({
   doc: MapDoc;
   change: (next: MapDoc) => void;
   rule: MirrorRule;
+  /** The middles of the rooms and of the zones on their floors, where medallions go. */
+  middles: () => readonly MapPoint[];
   /** What the chosen game and the project's files offer. */
   files: Pick<
     CompileFeatures,
@@ -184,17 +188,30 @@ export function useFeatureToolState({
     setSelected(next.selected);
   };
 
-  const placeAt = (at: MapPoint, rot: number) =>
-    placeFeature(
+  /** How far features go that are dragged by `by`. A medallion alone goes to the middle of a room. */
+  const farFor = (moved: readonly MapFeature[], by: MapPoint, free = false) => {
+    const far = moveOf(moved, by);
+    const [one, ...others] = moved;
+    if (!one || others.length > 0 || free) return far;
+    const { x, z } = one;
+    const there = { ...one, x: x + far.x, z: z + far.z };
+    const more = toMiddle(there, middles()) ?? { x: 0, z: 0 };
+    return { x: far.x + more.x, z: far.z + more.z };
+  };
+  const placeAt = (to: MapPoint, rot: number) => {
+    const at = placeOf(chosen, to, rot);
+    const more = toMiddle({ name: chosen, ...at, rot }, middles());
+    return placeFeature(
       features,
       {
         name: chosen,
-        at: placeOf(chosen, at, rot),
+        at: more ? { x: at.x + more.x, z: at.z + more.z } : at,
         rot,
         marks: isVent(chosen) ? marksOf(doc, newMark) : undefined,
       },
       rule,
     );
+  };
   const type = useMemo(
     () =>
       files.types.find((t) => t.name.toLowerCase() === chosen.toLowerCase()),
@@ -248,10 +265,10 @@ export function useFeatureToolState({
       const vents = made && isVent(chosen) ? made : NO_VENTS;
       setHeldVents((was) => (was.length > 0 && vents.length > 0 ? was : vents));
     },
-    onMove: (by, dragged) => {
+    onMove: (by, dragged, isFree) => {
       const indices = withWholeDoors(features, dragged);
       const moved = indices.map((i) => features[i]);
-      edit(moveFeatures(features, indices, moveOf(moved, by), rule));
+      edit(moveFeatures(features, indices, farFor(moved, by, isFree), rule));
     },
     onDelete: () => edit(deleteFeatures(features, selected, rule)),
     onTurn: (degrees) => {
@@ -271,12 +288,13 @@ export function useFeatureToolState({
       select([]);
       return true;
     },
-    onPreview: (dragged) => {
+    onPreview: (dragged, isFree) => {
       const by =
         dragged &&
-        moveOf(
+        farFor(
           selected.map((i) => features[i]),
           dragged,
+          isFree,
         );
       layer.preview(
         by && {

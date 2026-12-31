@@ -11140,6 +11140,11 @@ msgstr "ally team {allyTeam}"
 msgid "Along"
 msgstr "Along"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "how a zone is drawn"
+msgid "Along a side"
+msgstr "Along a side"
+
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/LobbyStatusButton.tsx
 msgid "Alpha"
@@ -15551,6 +15556,11 @@ msgstr "circle"
 msgid "Circle"
 msgstr "Circle"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "how a zone is drawn"
+msgid "Circle"
+msgstr "Circle"
+
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 msgid "circle · radius {radius}"
 msgstr "circle · radius {radius}"
@@ -15743,6 +15753,10 @@ msgstr "Click a face to place the part. {faceKey} next face, {twistKey} twist, E
 #: src/lego/pages/components/ModelViewport.tsx
 msgid "Click a group to pick it. Escape to stop"
 msgstr "Click a group to pick it. Escape to stop"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgid "Click a side of a room or a hall."
+msgstr "Click a side of a room or a hall."
 
 #: src/lego/pages/components/CollisionPanel.tsx
 msgid "Click on each piece"
@@ -17853,6 +17867,11 @@ msgid "Core wrecks"
 msgstr "Core wrecks"
 
 #: src/lego/pages/components/ViewKey.tsx
+msgid "Corners"
+msgstr "Corners"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "how a zone is drawn"
 msgid "Corners"
 msgstr "Corners"
 
@@ -20600,6 +20619,10 @@ msgstr "Drag {label} to move it along the menu, or use the arrow keys. Home send
 msgid "Drag a box round things to select them all, Shift-click to add one, and click bare ground to let go. Middle-drag pans while this mode is on."
 msgstr "Drag a box round things to select them all, Shift-click to add one, and click bare ground to let go. Middle-drag pans while this mode is on."
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgid "Drag a box, or click each corner."
+msgstr "Drag a box, or click each corner."
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 msgid "Drag a handle in the view or set a number."
 msgstr "Drag a handle in the view or set a number."
@@ -20619,6 +20642,10 @@ msgstr "Drag caused by the wings. Clamped to 0 up to 1."
 #: src/mapconv/pages/components/mapTools.tsx
 msgid "Drag from the bottom to the top to make a ramp. Drag an end or the middle of a ramp to move it."
 msgstr "Drag from the bottom to the top to make a ramp. Drag an end or the middle of a ramp to move it."
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgid "Drag from the middle."
+msgstr "Drag from the middle."
 
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 msgid "drag it to move it"
@@ -25617,6 +25644,11 @@ msgstr "Holds while this condition does not. Press to read it the right way up a
 #: src/scenario/triggerTypes.ts
 msgid "Holds while units can pass a door. A broken door counts as open."
 msgstr "Holds while units can pass a door. A broken door counts as open."
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "in a round zone"
+msgid "Hole"
+msgstr "Hole"
 
 #: src/i18n/frameStrings.ts
 msgid "Home"
@@ -39242,6 +39274,11 @@ msgstr "Radar stealth"
 msgid "Radius"
 msgstr "Radius"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "of a round zone"
+msgid "Radius"
+msgstr "Radius"
+
 #: src/scenario/pages/components/mapKeyboard.ts
 msgid "radius {radius} elmos"
 msgstr "radius {radius} elmos"
@@ -44401,6 +44438,11 @@ msgstr "Shadows, water, particles and anti-aliasing."
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #: src/mapconv/pages/components/BrushShapeFields.tsx
+msgid "Shape"
+msgstr "Shape"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "of a zone"
 msgid "Shape"
 msgstr "Shape"
 
@@ -57744,6 +57786,7 @@ msgstr "width"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomFloorPart.tsx
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 msgid "Width"
@@ -59137,6 +59180,11 @@ msgid "zone"
 msgstr "zone"
 
 #: src/scenario/validate.ts
+msgid "Zone"
+msgstr "Zone"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "a tool"
 msgid "Zone"
 msgstr "Zone"
 

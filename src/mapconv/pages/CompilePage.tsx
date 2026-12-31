@@ -164,6 +164,7 @@ import { NO_FAULTS, placeKey } from "../extractorSpots";
 import { plainVents } from "../featureEdits";
 import { readPieceModels } from "../featureModels";
 import { MANY_FEATURES, MOST_FEATURES } from "../featureRules";
+import { middlesOf } from "../floorSnap";
 import { isFolderGone, useFolderGone } from "../folderGone";
 import {
   defaultGroundDetail,
@@ -312,7 +313,7 @@ import {
   resizeStartRows,
 } from "../resizePlaced";
 import { gridOf } from "../roomDraw";
-import { placedFloors } from "../roomFloors";
+import { floorsOf, placedFloors } from "../roomFloors";
 import {
   belowOf,
   chosenBelow,
@@ -4451,6 +4452,10 @@ export default function CompilePage() {
     change: changeDoc,
     rule: mirrorRule,
     files: features,
+    middles: () =>
+      rooms && textureInfo
+        ? middlesOf(rooms, floorsOf(rooms, textureInfo, onFloors))
+        : [],
     ground: {
       heights: sourceHeights.heights,
       // The spots the view marks: the saved ones, or else the metal map's.
