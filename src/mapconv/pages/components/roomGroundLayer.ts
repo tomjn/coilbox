@@ -9,6 +9,7 @@
 
 import * as THREE from "three";
 import type { MapScene3D, RoomGroundCut } from "@/lib/mapScene";
+import type { LowerDeck } from "../../bindings";
 import type { MapPoint, RoomShape } from "../../mapDoc";
 import { baysIn } from "../../roomBayPick";
 import { DROP, FLOOR, LAND, SOLID } from "../../roomGrid";
@@ -31,6 +32,7 @@ export interface RoomPictures {
   light: THREE.Texture | null;
   surface: THREE.Texture;
   relief: THREE.Texture;
+  lower: readonly LowerDeck[];
 }
 
 type Bays = Pick<RoomPieces, "pieces" | "noBays">;
@@ -53,6 +55,10 @@ const ALONG_LAND = 16;
 /** How far from a side the place is whose colour it has. A drop is clear from 2 elmos on where one
  *  sees through it, and the pictures have up to 8 elmos to a pixel. */
 const BESIDE = 12;
+
+/** How wide the side of a lower deck is, `SIDE` in `below.rs`, and in how many parts it is drawn. */
+const LOWER_SIDE = 72;
+const LOWER_PARTS = 4;
 
 /** Across the line from each quarter of a square to the next one. */
 const NEXT: readonly Flat[] = [
@@ -240,6 +246,54 @@ class Faces {
     for (const k of [0, 1, 2, 0, 2, 3]) this.corners.push(first + k);
   }
 
+  /** A lower deck, with the slope that goes down from it to the bottom of the drop. */
+  lower({ outline, height }: LowerDeck, bottom: number) {
+    const kind = BOTTOM + PICTURED;
+    const count = outline.length;
+    /** The way out of each side. The corners go round clockwise as seen from above. */
+    const out = outline.map(([x, z], n): Flat => {
+      const [nextX, nextZ] = outline[(n + 1) % count];
+      const long = Math.hypot(nextX - x, nextZ - z);
+      return [(nextZ - z) / long, (x - nextX) / long];
+    });
+    const onMap = (at: number, part: 0 | 1) =>
+      Math.min(Math.max(at, 0), this.size[part]);
+    const ringAt = (part: number) => {
+      const share = part / LOWER_PARTS;
+      const y = height - (height - bottom) * share * share * (3 - 2 * share);
+      const first = this.places.length / 3;
+      outline.forEach(([x, z], n) => {
+        const [a, b] = [out[(n + count - 1) % count], out[n]];
+        const far = (share * LOWER_SIDE) / (1 + a[0] * b[0] + a[1] * b[1]);
+        const [east, south] = [a[0] + b[0], a[1] + b[1]];
+        const lean = new THREE.Vector3(
+          ...[east, LOWER_SIDE / (height - bottom), south],
+        ).normalize();
+        this.corner(
+          // The ground ends with the map, which a deck can be nearer to than its side is wide.
+          onMap(x + east * far, 0),
+          y,
+          onMap(z + south * far, 1),
+          part === 0 ? [0, 1, 0] : [lean.x, lean.y, lean.z],
+          kind,
+        );
+      });
+      return first;
+    };
+    let ring = ringAt(0);
+    for (let k = 2; k < count; k++)
+      this.corners.push(ring, ring + k, ring + k - 1);
+    for (let part = 1; part <= LOWER_PARTS; part++) {
+      const next = ringAt(part);
+      for (let n = 0; n < count; n++) {
+        const m = (n + 1) % count;
+        this.corners.push(ring + n, ring + m, next + n);
+        this.corners.push(ring + m, next + m, next + n);
+      }
+      ring = next;
+    }
+  }
+
   made(): THREE.BufferGeometry {
     const geometry = new THREE.BufferGeometry();
     const set = (name: string, values: number[], size: number) =>
@@ -255,6 +309,21 @@ class Faces {
     geometry.setIndex(this.corners);
     return geometry;
   }
+}
+
+/** Whether there is still a drop where a lower deck is, which an edit since then can change. */
+function isOverDrop({ outline }: LowerDeck, { grid }: GroundView): boolean {
+  const { across, down, state } = grid;
+  const span = (part: 0 | 1): Flat => {
+    const all = outline.map((corner) => corner[part] / SQUARE);
+    return [Math.min(...all), Math.max(...all)];
+  };
+  const [[west, east], [north, south]] = [span(0), span(1)];
+  if (east > across || south > down) return false;
+  for (let row = north; row < south; row++)
+    for (let n = (row * across + west) * 4; n < (row * across + east) * 4; n++)
+      if (state[n] !== DROP) return false;
+  return true;
 }
 
 function groundFaces(
@@ -346,6 +415,10 @@ function groundFaces(
       if (row + 1 < down)
         between(n + 2, n + across * 4, [at[3], at[2]], [0, 1]);
     }
+
+  if (below === "decks" && pictures?.view.grid.across === across)
+    for (const deck of pictures.lower)
+      if (isOverDrop(deck, view)) faces.lower(deck, bottom);
 
   // The side of the solid, which shows where the author took a bay away.
   const here = new Set(view.shapes.map(({ id }) => id));

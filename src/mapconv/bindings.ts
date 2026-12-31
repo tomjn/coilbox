@@ -703,13 +703,21 @@ export interface RoomGround {
   surface: string;
   /** Normals. Red leans to the east and green to the south, as in the ground detail. */
   relief: string;
+  /** The lower decks far down in the haze. */
+  lower: LowerDeck[];
+}
+
+/** The corners of a lower deck in order, and how high it is, in elmos. */
+export interface LowerDeck {
+  outline: [number, number][];
+  height: number;
 }
 
 /** Draws the ground of rooms from the same rule as Compile, for the 3D view, and writes nothing. A
  *  new request stops the last one, which then fails. Null for rooms that lay nothing. `width` and
- *  `height` are those of the map in elmos. */
+ *  `height` are those of the map in elmos, and `lowest` is how high its lowest land is. */
 export const mcRoomGround = defineCommand<
-  { rooms?: PlacedRooms; width: number; height: number },
+  { rooms?: PlacedRooms; width: number; height: number; lowest: number },
   { ground: RoomGround | null }
 >("coilbox-mapconv", "mc_room_ground");
 

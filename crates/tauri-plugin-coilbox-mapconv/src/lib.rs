@@ -2139,14 +2139,16 @@ const ROOM_GROUND: &str = "room-ground";
 
 /// `mc_room_ground` draws the ground of `rooms` as a compile would, for the 3D view of a map of
 /// `width` by `height` elmos, and writes nothing. A new request stops the one before it. Returns
-/// `{ ground }`, which is null without rooms and `{ colour, light, surface, relief }` as `data:` URLs
-/// otherwise. `light` is null where nothing gives any.
+/// `{ ground }`, which is null without rooms and `{ colour, light, surface, relief, lower }` otherwise.
+/// The first four are `data:` URLs, and `light` is null where nothing gives any. `lower` has the
+/// outline and the height of each lower deck, which hangs on `lowest`, the height of the lowest land.
 #[tauri::command]
 async fn mc_room_ground(
     flags: State<'_, CancelFlags>,
     rooms: Option<room_ground::Rooms>,
     width: u32,
     height: u32,
+    lowest: Option<f64>,
 ) -> Result<CliResult, ()> {
     let cancel = Cancel::default();
     let own = cancel.0.clone();
@@ -2158,9 +2160,10 @@ async fn mc_room_ground(
         last.store(true, Ordering::SeqCst);
     }
     let result = tauri::async_runtime::spawn_blocking(move || {
-        let Some(rooms) = rooms.filter(|rooms| !rooms.is_empty()) else {
+        let Some(mut rooms) = rooms.filter(|rooms| !rooms.is_empty()) else {
             return Ok(json!({ "ground": null }));
         };
+        rooms.lowest = lowest;
         let size = (width, height);
         rooms.check(size)?;
         let shown = room_ground::textures::shown(&rooms, size, &cancel)?;
@@ -2177,7 +2180,10 @@ async fn mc_room_ground(
         }
         let [colour, light, surface, relief] = [0, 1, 2, 3].map(|n| urls[n].take());
         Ok::<_, String>(json!({
-            "ground": { "colour": colour, "light": light, "surface": surface, "relief": relief },
+            "ground": {
+                "colour": colour, "light": light, "surface": surface, "relief": relief,
+                "lower": shown.lower,
+            },
         }))
     })
     .await;

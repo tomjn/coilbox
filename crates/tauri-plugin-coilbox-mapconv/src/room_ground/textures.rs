@@ -8,7 +8,7 @@ use std::path::Path;
 
 use image::{Rgba, RgbaImage};
 
-use super::below::Haze;
+use super::below::{shown_decks, Haze, ShownDeck};
 use super::edges::{Edges, Near};
 use super::light::Lamps;
 use super::picture::{Look, Picture};
@@ -225,6 +225,7 @@ pub(crate) struct Shown {
     /// As [`gloss`].
     pub surface: RgbaImage,
     pub relief: RgbaImage,
+    pub lower: Vec<ShownDeck>,
 }
 
 /// The longest side of a picture for the 3D view.
@@ -261,6 +262,7 @@ pub(crate) fn shown(rooms: &Rooms, size: (u32, u32), cancel: &Cancel) -> Result<
         light,
         surface,
         relief: own_relief(rooms, size, step),
+        lower: shown_decks(rooms),
     })
 }
 
