@@ -35,6 +35,13 @@ export function boxOf({ vertices }: Mesh): Box {
 export const middleOf = ({ min, max }: Box) =>
   min.map((v, k) => (v + max[k]) / 2) as [number, number, number];
 
+/** The middle as the model has it, which is over its origin. The engine takes the number from side
+ *  to side the other way round for what shots hit, and as it is for what it draws. Metal Factions
+ *  puts the middle of every feature over its origin. */
+export function middleInModel(mesh: Mesh): [number, number, number] {
+  return [0, middleOf(boxOf(mesh))[1], 0];
+}
+
 /** The textures are the names of files in `unittextures/`. */
 export function writeS3o(
   mesh: Mesh,
@@ -44,7 +51,7 @@ export function writeS3o(
   const { vertices, indices } = mesh;
   const count = vertices.length / 8;
   const box = boxOf(mesh);
-  const middle = middleOf(box);
+  const middle = middleInModel(mesh);
   let radius = 0;
   for (let k = 0; k < vertices.length; k += 8)
     radius = Math.max(

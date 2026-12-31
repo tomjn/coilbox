@@ -31,7 +31,13 @@ import {
 } from "../../src/lego/indoorPieces";
 import { quaternionFromEuler } from "../../src/lego/portableRotation";
 import { type BuiltPart, buildParts } from "./library";
-import { boxOf, type Mesh, middleOf, writeS3o } from "./writeS3o";
+import {
+  boxOf,
+  type Mesh,
+  middleInModel,
+  middleOf,
+  writeS3o,
+} from "./writeS3o";
 
 /** Every piece names the same three pictures. Compile writes those of the map's style. */
 export const PICTURES = {
@@ -116,6 +122,7 @@ export function meshOf(
       if (known !== undefined) return known;
       const own = made.vertices.subarray(from * 8, from * 8 + 8);
       at.fromArray(own).applyMatrix4(matrix);
+      at.x -= piece.along ?? 0;
       at.z -= piece.forward ?? 0;
       normal.fromArray(own, 3).applyMatrix3(turn).normalize();
       const to = vertices.length / 8;
@@ -170,17 +177,18 @@ const LASTING: Definition = {
  */
 function volumeOf(piece: IndoorPiece, mesh: Mesh): Definition {
   const box = boxOf(mesh);
-  const middle = middleOf(box);
+  // The engine counts from the middle that is in the model.
+  const from = middleInModel(mesh);
   const [x, y, z] = piece.parts[0].at;
-  const inside = [x, y, z - (piece.forward ?? 0)];
+  const middle = piece.open
+    ? [x - (piece.along ?? 0), y, z - (piece.forward ?? 0)]
+    : middleOf(box);
   return {
     collisionvolumetype: "box",
     collisionvolumescales: piece.open
       ? [2, 2, 2]
       : box.max.map((v, k) => round(v - box.min[k])),
-    collisionvolumeoffsets: piece.open
-      ? inside.map((v, k) => round(v - middle[k]))
-      : [0, 0, 0],
+    collisionvolumeoffsets: middle.map((v, k) => round(v - from[k])),
   };
 }
 

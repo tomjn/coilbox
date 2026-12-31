@@ -52,6 +52,11 @@ export interface IndoorPiece {
   label: string;
   category: string;
   tags: string[];
+  /** How far along x from the piece's origin that of the feature is, in elmos: about the middle
+   *  of the model. The engine has the box that shots hit on the wrong side of the origin
+   *  otherwise, and Metal Factions has it round the origin. A corner keeps it at x = 0 or before,
+   *  because there may be no floor past it. */
+  along?: number;
   /** How far in front of the piece's origin that of the feature is, in elmos. The engine puts a
    *  feature as high as the ground at its origin, and inside a wall that is not the floor. */
   forward?: number;
@@ -109,11 +114,12 @@ export const pieceOfFeature = (name: string) =>
  *  one, in the middle of the feature. */
 export function ownFootprint({
   blocks,
+  along = 0,
   forward = 0,
 }: IndoorPiece): [number, number] | null {
   if (blocks?.length !== 1) return null;
   const [{ at, size }] = blocks;
-  return at[0] === 0 && at[1] === forward ? size : null;
+  return at[0] === along && at[1] === forward ? size : null;
 }
 
 /** The sizes of all features that only block. */
@@ -142,6 +148,21 @@ const tidy = (v: number) => Math.round(v * 100) / 100 + 0;
 /** The engine cuts the place of what blocks down to a multiple of 8. */
 const onGrid = (v: number) => Math.round(v / 8) * 8 + 0;
 
+/** Where a place of a piece, `along` and in `front` of its origin, is on a map from that origin
+ *  when the piece is turned by `rot` degrees. */
+function turned(along: number, front: number, rot: number) {
+  const angle = (rot * Math.PI) / 180;
+  const [cos, sin] = [portableCos(angle), portableSin(angle)];
+  return { x: along * cos + front * sin, z: front * cos - along * sin };
+}
+
+/** Where the feature of a piece is from the piece's own origin: `beside` in the direction of
+ *  the piece's x, and `ahead` in front of it. */
+export const featureOffset = (
+  { along = 0, forward = 0 }: IndoorPiece,
+  rot: number,
+) => ({ beside: turned(along, 0, rot), ahead: turned(0, forward, rot) });
+
 /**
  * The features for a piece whose origin is at `x` and `z`, turned by `rot` degrees: the piece
  * itself, and then those that only block. A piece that blocks has to be at multiples of 8.
@@ -153,13 +174,11 @@ export function placedPiece(
 ): PlacedFeature[] {
   const piece = indoorPiece(name);
   const turn = ((rot % 360) + 360) % 360;
-  const angle = (turn * Math.PI) / 180;
-  const [cos, sin] = [portableCos(angle), portableSin(angle)];
-  const moved = (along: number, front: number) => ({
-    x: x + along * cos + front * sin,
-    z: z - along * sin + front * cos,
-  });
-  const stands = moved(0, piece.forward ?? 0);
+  const moved = (along: number, front: number) => {
+    const by = turned(along, front, turn);
+    return { x: x + by.x, z: z + by.z };
+  };
+  const stands = moved(piece.along ?? 0, piece.forward ?? 0);
   const itself = {
     x: tidy(stands.x),
     z: tidy(stands.z),

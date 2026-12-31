@@ -72,6 +72,7 @@ Rules for a piece:
 
 - Never change its name once a release has it, because maps hold it.
 - `at` is the middle of a part. A piece of a wall, a deck edge or a hull runs along x, with its inner side at +z. A bay starts at x = 0, and a corner has its turn there.
+- `along` and `forward` say where the feature has its origin. It is in the middle of a bay and on the floor in front of the wall. The box that shots hit is in the wrong place if the origin is at one end.
 - `hide` names the sides of a part that nobody sees in a map. The feature has no faces there. The compound part keeps them, because people can turn it round. A test looks at each piece from above and from the floor, and fails if a hidden side shows.
 - `blocks` lists rectangles in squares of 16 elmos. Each middle is a multiple of 8, because the engine moves it there otherwise. One rectangle in the middle of the feature is its own footprint. Any others become features without a model.
 - The engine cannot turn a rectangle by 45 degrees. `blocksSlanted` lists the squares that block in its place.

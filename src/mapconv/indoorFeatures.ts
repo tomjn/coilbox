@@ -8,12 +8,12 @@
 
 import {
   featureName,
+  featureOffset,
   INDOOR_PREFIX,
   type IndoorPiece,
   pieceOfFeature,
   placedPiece,
 } from "@/lego/indoorPieces";
-import { portableCos, portableSin } from "@/lego/portableAngles";
 import type { PickerFeature } from "@/scenario/pages/components/featureChoices";
 import type { MapFeature, MapPoint } from "./mapDoc";
 
@@ -25,24 +25,21 @@ const onGrid = (v: number) => Math.round(v / GRID) * GRID + 0;
 export const featureLabel = (name: string) =>
   pieceOfFeature(name)?.label ?? name;
 
-/** How far the feature of a piece is from the piece's own origin. */
-function ahead({ forward = 0 }: IndoorPiece, rot: number): MapPoint {
-  const angle = (rot * Math.PI) / 180;
-  return { x: forward * portableSin(angle), z: forward * portableCos(angle) };
-}
-
 const originOf = ({ x, z, rot }: MapFeature, piece: IndoorPiece) => {
-  const by = ahead(piece, rot);
-  return { x: x - by.x, z: z - by.z };
+  const { beside, ahead } = featureOffset(piece, rot);
+  return { x: x - beside.x - ahead.x, z: z - beside.z - ahead.z };
 };
 
-/** Where a feature goes that the author puts at `at`. A piece has its own origin there, on the
- *  grid, or else no wall bay would meet the next. */
+/** Where a feature goes that the author puts at `at`. A wall bay has the middle of its line there,
+ *  and its own origin is on the grid, or else it would not meet the next. */
 export function placeOf(name: string, at: MapPoint, rot: number): MapPoint {
   const piece = pieceOfFeature(name);
   if (!piece) return at;
-  const by = ahead(piece, rot);
-  return { x: onGrid(at.x) + by.x, z: onGrid(at.z) + by.z };
+  const { beside, ahead } = featureOffset(piece, rot);
+  return {
+    x: onGrid(at.x - beside.x) + beside.x + ahead.x,
+    z: onGrid(at.z - beside.z) + beside.z + ahead.z,
+  };
 }
 
 /** How far `features` go when they are dragged by `by`. One piece among them keeps all on the
