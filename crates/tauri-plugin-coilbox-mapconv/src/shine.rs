@@ -15,6 +15,7 @@ use crate::ground_picture::Ground;
 use crate::material_ground::{GroundMaterials, Material};
 use crate::patch_ground::{self, Lie};
 use crate::patch_heights::alpha_at;
+use crate::room_ground::{textures, Rooms};
 use crate::sidecar::CompileOpts;
 use crate::strokes::Squares;
 use crate::tile_ground::{self, Placed};
@@ -106,6 +107,30 @@ fn texel(Rgb(ground): Rgb<u8>, kinds: [(&Gleam, f32); 2]) -> Rgba<u8> {
     Rgba([r, g, b, (sharp * 255.0).round() as u8])
 }
 
+/// The least that anything in a room shines, in white, from 0 to 1.
+const DULL: f32 = 16.0 / 255.0;
+
+/// The texel for a room whose ground has this colour. Metal shines in its own colour and all else
+/// weakly in white.
+fn room_texel(Rgb(ground): Rgb<u8>, metal: f32, shines: bool, sharp: u8) -> Rgba<u8> {
+    if !shines {
+        return Rgba([0, 0, 0, sharp]);
+    }
+    let [r, g, b] = ground.map(|part| {
+        let part = f32::from(part) / 255.0 * 0.9;
+        ((DULL + (part - DULL) * metal).clamp(0.0, 1.0) * 255.0).round() as u8
+    });
+    Rgba([r, g, b, sharp])
+}
+
+/// A room with `left` of its own shine and what lies on it.
+fn mixed(own: Rgba<u8>, laid: Rgba<u8>, left: f32) -> Rgba<u8> {
+    let part = |n: usize| f32::from(own[n]) * left;
+    let light = |n: usize| (part(n) + f32::from(laid[n])).min(255.0).round() as u8;
+    let sharp = part(3) + f32::from(laid[3]) * (1.0 - left);
+    Rgba([light(0), light(1), light(2), sharp.round() as u8])
+}
+
 /// What lies on the author's ground and says itself whether it shines.
 #[derive(Clone, Copy, Default)]
 pub struct Over<'a> {
@@ -114,6 +139,8 @@ pub struct Over<'a> {
     pub patches: Option<&'a patch_ground::Placed>,
     /// The cover and the rules, with their materials and no others.
     pub materials: Option<&'a GroundMaterials>,
+    /// They lie over the cover, the rules and the tiles, and under the rest.
+    pub rooms: Option<&'a Rooms>,
 }
 
 impl Over<'_> {
@@ -130,7 +157,10 @@ impl Over<'_> {
 
     /// Whether anything on the map can shine, by its shine map in `opts` or by itself.
     fn can_shine(&self, opts: &CompileOpts) -> bool {
-        opts.shinemap.is_some() || self.has_shine() || self.tiles.is_some_and(|tiles| tiles.shine)
+        opts.shinemap.is_some()
+            || self.has_shine()
+            || self.rooms.is_some()
+            || self.tiles.is_some_and(|tiles| tiles.shine)
     }
 
     /// The cover and the rules with all materials in one list, each once. `None` is for a map
@@ -163,7 +193,7 @@ impl Over<'_> {
 /// How many pixels of the ground a texel covers. With 8 the shine of Metal lies on a plate as a
 /// soft cloud, and with 4 it follows the brushing.
 fn step(size: (u32, u32), over: Over) -> u32 {
-    if size.0.max(size.1) > FINE && !over.has_shine() {
+    if size.0.max(size.1) > FINE && !over.has_shine() && over.rooms.is_none() {
         8
     } else {
         4
@@ -195,8 +225,13 @@ pub fn small_ground(ground: &Ground, opts: &CompileOpts, over: Over) -> Option<R
 
 /// The texture for the ground whose mean colours are `small`, or nothing where none of it shines.
 /// `shine` is for the author's ground and the tiles, and `laid` is [`splat::shining`] for what
-/// else lies on it.
-fn draw(small: &RgbImage, shine: &GrayImage, laid: Option<&RgbaImage>) -> Option<RgbaImage> {
+/// else lies on it. `gloss` is that of the rooms.
+fn draw(
+    small: &RgbImage,
+    shine: &GrayImage,
+    laid: Option<&RgbaImage>,
+    gloss: Option<&RgbaImage>,
+) -> Option<RgbaImage> {
     let (width, height) = small.dimensions();
     // Its cells have hard edges, as the tiles of the game's ground do.
     let shine = image::imageops::resize(shine, width, height, FilterType::Nearest);
@@ -209,10 +244,15 @@ fn draw(small: &RgbImage, shine: &GrayImage, laid: Option<&RgbaImage>) -> Option
             let Rgba([shines, dull, ..]) = *laid.get_pixel(x, y);
             (part(shines), (1.0 - part(shines) - part(dull)).max(0.0))
         });
-        texel(
-            *small.get_pixel(x, y),
-            [(&TA, own * left), (&PLATES, plates)],
-        )
+        let ground = *small.get_pixel(x, y);
+        if let Some(&Rgba([metal, _, is_room, sharp])) = gloss.map(|gloss| gloss.get_pixel(x, y)) {
+            if is_room > 0 || sharp > 0 {
+                let laid = texel(ground, [(&TA, 0.0), (&PLATES, plates)]);
+                let own = room_texel(ground, part(metal), is_room > 0, sharp);
+                return mixed(own, laid, left);
+            }
+        }
+        texel(ground, [(&TA, own * left), (&PLATES, plates)])
     };
     let parts = bands(height as usize, |rows| {
         let rows = rows.start as u32..rows.end as u32;
@@ -319,10 +359,22 @@ fn laid(
         materials: materials.as_ref(),
         painted: painted.as_ref(),
         landforms: over.patches.map_or(&[], |patches| &patches.landforms),
+        rooms: None,
     };
-    let mut picture = splat::shining(map, ground, |picture| match over.patches {
-        Some(patches) => lay_patches(patches, picture),
-        None => Ok(()),
+    let mut picture = splat::shining(map, ground, |picture| {
+        if let Some(rooms) = over.rooms {
+            // The cover and the rules are under them, and say nothing there.
+            for (x, y, pixel) in picture.enumerate_pixels_mut() {
+                let middle = |at: u32| f64::from(at * 8 + 4);
+                if rooms.covers((middle(x), middle(y))) {
+                    *pixel = Rgba([0; 4]);
+                }
+            }
+        }
+        match over.patches {
+            Some(patches) => lay_patches(patches, picture),
+            None => Ok(()),
+        }
     })?;
     for (x, y, Rgba([shines, dull, ..])) in picture.enumerate_pixels_mut() {
         if is_wet(Some(map), x * 8, y * 8) {
@@ -366,15 +418,16 @@ fn with_tiles(
 }
 
 /// What [`apply`] wrote, a line each in [`RECORD_FILE`].
-struct Record {
+#[derive(Default)]
+pub(crate) struct Record {
     /// The hash of the texture.
-    texture: String,
+    pub texture: String,
     /// The hash of all that it was made from. A project of an earlier coilbox has none.
-    from: Option<String>,
+    pub from: Option<String>,
 }
 
 impl Record {
-    fn read(path: &Path) -> Option<Self> {
+    pub fn read(path: &Path) -> Option<Self> {
         let text = std::fs::read_to_string(path).ok()?;
         let mut lines = text.lines().map(|line| line.trim().to_string());
         Some(Self {
@@ -385,7 +438,12 @@ impl Record {
 }
 
 /// The hash of all that [`draw`] goes by.
-fn key(small: &RgbImage, shine: &GrayImage, laid: Option<&RgbaImage>) -> String {
+fn key(
+    small: &RgbImage,
+    shine: &GrayImage,
+    laid: Option<&RgbaImage>,
+    gloss: Option<&RgbaImage>,
+) -> String {
     let mut all = Sha256::new();
     all.update(format!("{TA:?} {PLATES:?} {:?}", small.dimensions()));
     all.update(small.as_raw());
@@ -393,6 +451,10 @@ fn key(small: &RgbImage, shine: &GrayImage, laid: Option<&RgbaImage>) -> String 
     all.update(shine.as_raw());
     if let Some(laid) = laid {
         all.update(laid.as_raw());
+    }
+    if let Some(gloss) = gloss {
+        all.update("rooms 1");
+        all.update(gloss.as_raw());
     }
     let digest = all.finalize();
     digest.iter().map(|byte| format!("{byte:02x}")).collect()
@@ -447,14 +509,16 @@ pub fn apply(
             .then(|| laid(over, map.as_ref(), size, opts.minh.unwrap_or(1.0)));
         let laid = laid.transpose()?;
         cancel.check()?;
-        let from = key(&small, &shine, laid.as_ref());
+        let gloss = over.rooms.map(|rooms| textures::gloss(rooms, size));
+        let gloss = gloss.as_ref();
+        let from = key(&small, &shine, laid.as_ref(), gloss);
         let is_same = last.as_ref().is_some_and(|last| {
             last.from.as_ref() == Some(&from) && is_as_written(&path, &last.texture)
         });
         if is_same {
             return mapinfo_write::SHINE.name(out_dir, true);
         }
-        draw(&small, &shine, laid.as_ref()).map(|made| (made, from))
+        draw(&small, &shine, laid.as_ref(), gloss).map(|made| (made, from))
     } else {
         None
     };

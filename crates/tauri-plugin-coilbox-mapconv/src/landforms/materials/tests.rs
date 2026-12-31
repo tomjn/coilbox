@@ -268,6 +268,7 @@ fn ground_detail_follows_a_road_and_the_paint_on_it() {
             materials: Some(&all),
             painted,
             landforms,
+            rooms: None,
         };
         splat::distribution(&map, over).unwrap()
     };

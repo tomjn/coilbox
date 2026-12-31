@@ -617,6 +617,12 @@ pub const SHINE: Made = Made {
     file: SHINE_FILE,
 };
 
+/// The light on the floors of rooms.
+pub const GLOW: Made = Made {
+    key: "lightEmissionTex",
+    file: crate::room_ground::textures::GLOW_FILE,
+};
+
 /// The grain of steel that the Metal look has close up.
 pub const GRAIN: Made = Made {
     key: "detailTex",
@@ -636,6 +642,14 @@ impl Made {
             }
             _ => Ok(src),
         }
+    }
+
+    /// Another texture of the map's own that the `mapinfo.lua` in `dir` names in place of this,
+    /// with the key.
+    pub fn replaced_by(&self, dir: &Path) -> Option<String> {
+        let src = std::fs::read_to_string(dir.join("mapinfo.lua")).ok()?;
+        let name = mapinfo::resource_name(dir, &src, self.key)?;
+        (!name.eq_ignore_ascii_case(self.file)).then(|| format!("{name} (resources.{})", self.key))
     }
 
     /// Whether it is in the `maps/` of the map in `dir`.
@@ -732,7 +746,7 @@ pub fn write(opts: &WriteOpts) -> Result<Written, String> {
         wanted.push(default(&["resources", "detailTex"], text(FLAT_DETAIL)));
     }
     let mut after = patch(before, &wanted)?;
-    for made in [SHINE, GRAIN] {
+    for made in [SHINE, GLOW, GRAIN] {
         after = made.named(&root, after, made.is_in(&dir))?;
     }
 

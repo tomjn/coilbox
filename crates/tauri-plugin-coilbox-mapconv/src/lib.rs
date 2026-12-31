@@ -1660,6 +1660,7 @@ fn prepare(
         tiles: tiles.as_ref(),
         patches: patches.as_ref(),
         materials: materials.as_ref(),
+        rooms: rooms.as_ref(),
     };
     let mut small = None;
     let opts = match drawn {
@@ -1691,6 +1692,10 @@ fn prepare(
     // After the check above, which is about the author's own files.
     let opts = heightmap::apply(opts, height_convert, cwd)?;
     shine::apply(&opts, small, over, cwd, cancel)?;
+    room_ground::textures::write_glow(rooms.as_ref(), size, cwd, cancel)?;
+    if rooms.is_none() {
+        splat::forget_rooms(cwd)?;
+    }
     let written = sidecar::compiled_files(&opts.out_suffix);
     project_files::clear_links(written.map(|name| cwd.join(name)))?;
     Ok(opts)
@@ -1745,12 +1750,21 @@ async fn mc_compile<R: Runtime>(
             look: tile_look,
             rooms,
         };
+        let has_rooms = made.rooms.as_ref().is_some_and(|rooms| !rooms.is_empty());
         let wants_smooth = opts.smooth;
         let opts = prepare(opts, made, &cwd, &cancel)?;
         if wants_smooth && !opts.smooth {
             let _ = on_log.send(LogLine {
                 stream: "err".into(),
                 line: "-smooth was left out, because it blurs the walls of rooms.".into(),
+            });
+        }
+        let own = [mapinfo_write::SHINE, mapinfo_write::GLOW];
+        let own = own.iter().filter(|_| has_rooms);
+        for name in own.filter_map(|made| made.replaced_by(&cwd)) {
+            let _ = on_log.send(LogLine {
+                stream: "err".into(),
+                line: format!("mapinfo.lua names {name}, so the rooms have none of theirs."),
             });
         }
         let root = archive::archive_root(&cwd);
@@ -1926,7 +1940,8 @@ const DNTS_CACHE_SUBDIR: &str = "mapconv-dnts";
 /// that the map was compiled with, whose own ground detail is used (#7385), and `materials`
 /// and `painted` what covers the ground and what it is painted with, whose kinds of ground
 /// detail are used (#7360). `landforms` are the ramps and paths, for what those are made of
-/// (#7361). Returns `{ files, mapinfoChanged }`.
+/// (#7361). `rooms` are those that it was compiled with (#7503). Returns
+/// `{ files, mapinfoChanged }`.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 async fn mc_write_splats<R: Runtime>(
@@ -1939,6 +1954,7 @@ async fn mc_write_splats<R: Runtime>(
     materials: Option<material_ground::GroundMaterials>,
     painted: Option<splat::Painted>,
     landforms: Option<Vec<landforms::Landform>>,
+    rooms: Option<room_ground::Rooms>,
     on_progress: Channel<splat::Converting>,
 ) -> CliResult {
     if let Err(e) = coilbox_portable::refuse_read_only(Path::new(&out_dir)) {
@@ -1960,6 +1976,7 @@ async fn mc_write_splats<R: Runtime>(
                 materials: materials.as_ref(),
                 painted: painted.as_ref(),
                 landforms: landforms.as_deref().unwrap_or_default(),
+                rooms: rooms.as_ref().filter(|rooms| !rooms.is_empty()),
             },
             &|converting| {
                 let _ = on_progress.send(converting);
@@ -2065,6 +2082,7 @@ async fn mc_ground_weights(
             materials: materials.as_ref(),
             painted: painted.as_ref(),
             landforms: landforms.as_deref().unwrap_or_default(),
+            rooms: None,
         };
         let mut distribution = splat::distribution(&map, over)?;
         let rocks = splat::rocks(textures);
