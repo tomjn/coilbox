@@ -315,6 +315,7 @@ import {
   type RoomStyle,
   styleOf,
 } from "../roomGround";
+import { roomLights } from "../roomLights";
 import {
   copiedChanges,
   mirroredChanges as mirrorChanges,
@@ -1208,6 +1209,18 @@ export default function CompilePage() {
       rooms: laidRooms && {
         ...laidRooms,
         ...(spotsInRooms.length > 0 && { spots: groundSpots(spotsInRooms) }),
+        ...(rooms &&
+          madePieces &&
+          textureInfo &&
+          // Without its lamps on the map a floor has no light.
+          featuresFromDoc !== false && {
+            lights: roomLights(
+              gridOf(rooms, textureInfo),
+              rooms,
+              madePieces,
+              besidePieces,
+            ),
+          }),
       },
       protectedGround: placedProtected(),
     };
@@ -3885,8 +3898,8 @@ export default function CompilePage() {
     };
   }, [rooms, madePieces, textureInfo, roundSpots]);
   useEffect(() => {
-    pieceLayer?.setModels(features.pieceModels);
-  }, [pieceLayer, features.pieceModels]);
+    pieceLayer?.setModels(features.pieceModels, features.light);
+  }, [pieceLayer, features.pieceModels, features.light]);
   useEffect(() => {
     pieceLayer?.draw(roomsDressed ? pieceView : null);
   }, [pieceLayer, roomsDressed, pieceView]);
@@ -4724,7 +4737,10 @@ export default function CompilePage() {
     try {
       const png = await makeMinimap(
         handle,
-        minimapFeatures ? features.set : null,
+        // The minimap is of the map in every game.
+        minimapFeatures && features.set
+          ? { ...features.set, light: undefined }
+          : null,
         current,
       );
       if (!png || !current()) return;

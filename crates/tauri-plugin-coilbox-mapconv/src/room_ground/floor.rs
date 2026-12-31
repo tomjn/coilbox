@@ -16,7 +16,7 @@ use crate::patch_ground::origin;
 use crate::Cancel;
 
 /// Raise this when the same rooms would give another picture than before.
-const RULE: u32 = 1;
+const RULE: u32 = 2;
 
 /// The rooms as a layer on the ground.
 pub(crate) struct Floors<'a> {

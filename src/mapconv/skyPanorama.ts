@@ -109,7 +109,7 @@ export function skyInputs(app?: MapAppearance | null): SkyInputs {
 /** Angular radius of the sun disc, in radians. */
 const SUN_RADIUS = 0.02;
 /** How many cloud features cross the plane per unit of `x / y`. */
-const CLOUD_SCALE = 2.2;
+export const CLOUD_SCALE = 2.2;
 const CLOUD_OCTAVES = 5;
 
 /**
@@ -214,7 +214,7 @@ function normalise(v: Vec3): Vec3 {
   return l > 0 ? [v[0] / l, v[1] / l, v[2] / l] : [0, 1, 0];
 }
 
-function smoothstep(a: number, b: number, x: number): number {
+export function smoothstep(a: number, b: number, x: number): number {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 }
@@ -240,7 +240,7 @@ function valueNoise(x: number, z: number): number {
 }
 
 /** Fractal noise in 0 to 1. */
-function fbm(x: number, z: number): number {
+export function fbm(x: number, z: number): number {
   let sum = 0;
   let amp = 0.5;
   let norm = 0;

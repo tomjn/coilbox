@@ -78,7 +78,7 @@ Drag the line between the stage and the panel to change the panel's width. In a 
 
 The stage shows the map as ground, from the texture and the heightmap, with its water, sky and sun. It draws the heights the compile will write, so what you see is the map you will get.
 
-A map with no picture of a sky has the engine's own, as in a game: the Sky colour over the Fog colour, half of each straight up and nearly all fog at the horizon, with the sun and the clouds. Fog colour counts even with No fog on. In a game the clouds drift, and here they stand still. Write sky makes another sky from the same colours, which the view shows once it is written.
+A map with no picture of a sky has about the sky of a game: the Sky colour over the Fog colour, half of each straight up and nearly all fog at the horizon, with a glow round the sun. Fog colour counts even with No fog on. The clouds have the colour of a game's and hide about as much of the sky, so you can set Cloud colour and Cloud density by them. Their shapes are coilbox's own, and they stand still where a game's drift. Write sky makes another sky from the same colours, which the view shows once it is written.
 
 The haze is that of a game with the same camera. It begins at Fog start and is full at Fog end, which are shares of how far the engine sees. From far above, the engine sees twice as far as the camera is high. So the ground straight below is about half way there, and a Fog start under 0.5 lays haze over the whole map. From low down it sees as far as the map's furthest corner, and up to twice that the more the camera looks down. A map that sets no fog gets the engine's own, from 0.1 to 1 in a pale violet. No fog takes it away. Splinter Faction and some other games put their own fog in place of the map's, and the view shows the map's.
 
@@ -624,7 +624,8 @@ The rooms are the `rooms` field of `coilbox-map.json`. What they come to is work
 - `src/mapconv/spaceSky.ts` makes the stars. It places them by direction, with a gap between them, because stars placed on the flat picture bunch up straight below. The picture is 1,536 pixels high, which makes a file of 57 MB that takes 4 MB in a package. At 1,024 the stars are blobs.
 - `outputs.starrySky` says that the sky in the map's folder is the stars. It is `over sky` where they took the place of a sky from Write sky, which comes back when the map is no longer Space.
 - `src/mapconv/roomFloors.ts` works out the zones and markings of each floor: parking bays and a lane in a Hangar, a ring in a Command room, a field in a Lab, and so on. They hang on the use, the style and the seed, and nothing of them is saved. They leave a strip along the walls for the props of Furnish. `src/mapconv/floorPaint.ts` turns a marking into lines and filled shapes. Neither is on the map yet, because Compile does not send them.
-- `src/mapconv/roomLights.ts` works out the light on the floors from the lamps that are there: the light bays of walls, the posts of decks and the props. A new piece with a lamp needs a line in its table. Doors give no light, because a mission can change them. Compile does not send the lights yet either.
+- `src/mapconv/roomLights.ts` works out the light on the floors from the lamps that are there: the light bays of walls, the posts of decks and the props. A new piece with a lamp needs a line in its table. Doors give no light, because a mission can change them. `room_ground/light.rs` draws them into the glow texture. The engine adds that texture to the ground and knows nothing of a wall or of the ground's colour, so both are in it: light stops at solid and has the colour of what it falls on. The strengths are in `styles.rs` and were chosen in the game.
+- `mc_room_ground` draws the colour, light, shine and relief of the rooms for the 3D view from the rule that Compile draws with, at 4 elmos to a pixel and at most 2,048 pixels to a side. It writes nothing. The page does not ask for it yet.
 - A shape can also hold what an author chose for its floor: `floor`, `zones`, `marks` and `lights`. Their places are those of the map, so `mapShape` moves and mirrors them with the shape. Without a list coilbox picks, and an empty list is for none.
 
 ### Metal
@@ -763,6 +764,14 @@ The list of problems in the action bar covers points too, and Show takes you to 
 ### Features
 
 The Features tool puts trees, rocks, wrecks and geothermal vents on the map. Pick a feature lists the features of a game you have installed. The game picker at the end of the layer switches chooses which game that is. A feature the game has no model for is drawn as a post, orange for a vent and purple for anything else.
+
+The 3D view lights features the way that game does, which you see on the lamps and the metal of [indoor pieces](#indoor-pieces):
+
+- Splinter Faction and Beyond All Reason show metal, strong lamps and bumps.
+- Zero-K shows the same without the bumps.
+- Metal Factions and other games that leave features to the engine show weaker lamps and flat metal that mirrors the sky.
+
+The game only changes the view. The map has the same features in every game, and the minimap stays the same.
 
 How to add features has three ways:
 

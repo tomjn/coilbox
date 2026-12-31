@@ -180,7 +180,7 @@ const styleSky = (
 export const STYLE_SKIES = {
   "coilbox flagship": styleSky(
     ["-0.55", "1", "0.35"],
-    ...(["#fff0dc", "#5a6377", "#030305", "#030305"] as const),
+    ...(["#fff0dc", "#474e5e", "#030305", "#030305"] as const),
   ),
   "coilbox military": styleSky(
     ["-0.7", "0.85", "0.45"],
@@ -188,11 +188,11 @@ export const STYLE_SKIES = {
   ),
   "coilbox research": styleSky(
     ["-0.6", "0.9", "0.45"],
-    ...(["#eaf6ff", "#7c8c98", "#17262b", "#35555e"] as const),
+    ...(["#eaf6ff", "#66737d", "#17262b", "#35555e"] as const),
   ),
   "coilbox dim": styleSky(
     ["0.6", "0.8", "0.5"],
-    ...(["#a9c0e6", "#7f8eae", "#120e10", "#2a2229"] as const),
+    ...(["#a9c0e6", "#5a6580", "#120e10", "#2a2229"] as const),
   ),
 } satisfies Record<`coilbox ${RoomStyle}`, StyleSky>;
 

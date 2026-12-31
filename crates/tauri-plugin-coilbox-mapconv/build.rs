@@ -25,6 +25,7 @@ const COMMANDS: &[&str] = &[
     "mc_write_splats",
     "mc_ground_textures",
     "mc_ground_weights",
+    "mc_room_ground",
     "mc_package_map",
     "mc_package_list",
     "mc_inspect_project",

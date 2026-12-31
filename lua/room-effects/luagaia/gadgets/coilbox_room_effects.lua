@@ -160,10 +160,11 @@ vec4 barrier(float now) {
 	float edge = 0.6 * exp(-up / 2.2) + 0.7 * exp(-down / 2.4) + 0.5 * exp(-side / 2.0);
 	// Brighter towards the two edges that it hangs between.
 	float hang = pow(abs(2.0 * up / high - 1.0), 3.0);
-	// Bands that drift up, and a slow unrest in them.
-	float unrest = noise(vec2(at.x * 0.045 + box.z, up * 0.06 - now * 0.22));
-	float bands = sin(up * 0.75 - now * 1.3 + unrest * 3.0);
-	float fill = 0.14 + 0.2 * hang + 0.07 * (unrest - 0.5) + 0.035 * bands;
+	// Bands 16 apart that drift up by 10 in a second, bent by a slow unrest. They are as much darker
+	// as they are brighter, so that the field as a whole stays the same.
+	float unrest = noise(vec2(at.x * 0.03 + box.z, up * 0.02 - now * 0.2));
+	float bands = sin(6.2832 * (up / 16.0 - now * 0.625 + unrest * 0.9));
+	float fill = 0.145 + 0.2 * hang + (0.07 + 0.05 * unrest) * bands;
 	vec3 light = energy * fill + mix(energy, vec3(1.0), 0.35) * edge;
 	// It covers little, so that a red unit behind it stays red.
 	return vec4(light, 0.1 + 0.15 * hang + 0.45 * min(edge, 1.0));
@@ -182,22 +183,25 @@ vec4 plume(float now) {
 	float gone = at.y / box.y + 0.5;
 	float off = at.x / (0.5 * box.x);
 	float wide = mix(0.66, 0.3, gone);
-	float waves = noise(vec2(off * 2.5 + box.z, at.y * 0.028 - now * 1.5));
+	// Streaks that run outwards at 80 in a second. At the nozzle, where all is bright, they are weak,
+	// or it would flicker.
+	float streaks = 0.7 * noise(vec2(off * 3.5 + box.z, at.y * 0.018 - now * 1.44))
+		+ 0.3 * noise(vec2(off * 7.0 - box.z, at.y * 0.032 - now * 2.56));
 	float body = bell(off / wide) * pow(1.0 - gone, 1.4);
 	float core = bell(off / (wide * 0.42)) * pow(1.0 - gone, 2.6);
 	float sides = smoothstep(1.0, 0.7, abs(off)) * smoothstep(0.0, 0.03, gone);
-	float shift = 0.85 + 0.3 * waves;
-	vec3 light = energy * body * 0.7 * shift + mix(energy, vec3(1.0), 0.6) * core * 0.75;
+	float shift = 1.0 + mix(0.7, 2.6, smoothstep(0.05, 0.6, gone)) * (streaks - 0.43);
+	vec3 light = energy * body * 0.7 * max(shift, 0.0) + mix(energy, vec3(1.0), 0.6) * core * 0.75 * mix(1.0, shift, 0.2);
 	return vec4(light * sides, 0.0);
 }
 
 vec4 beam(float now) {
 	float off = at.x / (0.5 * box.x);
 	float down = 0.5 - at.y / box.y;
-	// One soft swelling that runs down the shaft in nine seconds.
-	float pulse = bell((fract(now / 9.0 + box.z) * 1.6 - 0.3 - down) / 0.16);
+	// Thicker and thinner places that run down the shaft, 60 in a second.
+	float stream = noise(vec2(off * 1.5 + box.z, at.y * 0.04 + now * 2.4)) - 0.5;
 	float ends = smoothstep(0.0, 0.05, down) * smoothstep(1.0, 0.45, down);
-	float light = (0.28 * bell(off / 0.5) + 0.35 * bell(off / 0.17)) * (1.0 + 0.25 * pulse);
+	float light = (0.28 * bell(off / 0.5) + 0.35 * bell(off / 0.17)) * (1.0 + 1.7 * stream);
 	return vec4(mix(energy, vec3(1.0), 0.25) * light * ends * smoothstep(1.0, 0.8, abs(off)), 0.0);
 }
 
@@ -249,10 +253,10 @@ vec4 steam(float now) {
 	float wide = mix(0.4, 0.95, up);
 	float lean = 0.25 * (noise(vec2(up * 1.6 - now * 0.3, box.z)) - 0.5) * up;
 	float off = at.x / (0.5 * box.x) - lean;
-	float puffs = noise(vec2(at.x * 0.13 + box.z, at.y * 0.09 - now * 0.75));
-	puffs = 0.65 * puffs + 0.35 * noise(vec2(at.x * 0.31, at.y * 0.21 - now * 1.1 + box.z));
+	float puffs = noise(vec2(at.x * 0.13 + box.z, at.y * 0.09 - now * 1.9));
+	puffs = 0.65 * puffs + 0.35 * noise(vec2(at.x * 0.31, at.y * 0.19 - now * 4.0 + box.z));
 	float thick = bell(off / (0.6 * wide)) * smoothstep(0.0, 0.08, up) * pow(1.0 - up, 1.2);
-	float covers = clamp(thick * smoothstep(0.15, 0.75, puffs), 0.0, 1.0) * smoothstep(1.0, 0.75, abs(off));
+	float covers = clamp(thick * smoothstep(0.28, 0.66, puffs), 0.0, 1.0) * smoothstep(1.0, 0.75, abs(off));
 	// As bright as the day, so that it does not glow at night.
 	vec3 day = clamp(sunAmbientModel.rgb + 0.5 * sunDiffuseModel.rgb, 0.0, 1.0);
 	return vec4(day * 0.85 * covers, covers);
