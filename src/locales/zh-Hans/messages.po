@@ -59210,6 +59210,11 @@ msgstr "普通 BeamLaser 的尾焰纹理，或 large BeamLaser 的定向炮口�
 msgid "The floor that range-dependent damage cannot drop below."
 msgstr "随射程变化的伤害不会低于的下限。"
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "The floors are too close to the water for a drop beside a deck. Raise them to {LEAST_FLOOR} or higher."
+msgstr "地板离水面太近，平台旁无法形成深坑。请将其升至 {LEAST_FLOOR} 或更高。"
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "The folder holding <0>objects3d</0> and <1>unittextures</1>. For a game you are working on, that is the <2>.sdd</2> directory."

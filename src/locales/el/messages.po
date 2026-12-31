@@ -59210,6 +59210,11 @@ msgstr "Η υφή λάμψης για ένα κανονικό BeamLaser ή η κ
 msgid "The floor that range-dependent damage cannot drop below."
 msgstr "Το κατώτατο όριο κάτω από το οποίο δεν μπορεί να πέσει η ζημιά που εξαρτάται από την εμβέλεια."
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "The floors are too close to the water for a drop beside a deck. Raise them to {LEAST_FLOOR} or higher."
+msgstr "Τα δάπεδα είναι πολύ κοντά στο νερό για γκρεμό δίπλα σε εξέδρα. Ανεβάστε τα στα {LEAST_FLOOR} ή ψηλότερα."
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "The folder holding <0>objects3d</0> and <1>unittextures</1>. For a game you are working on, that is the <2>.sdd</2> directory."

@@ -59210,6 +59210,11 @@ msgstr "Flaretexturen för en vanlig BeamLaser, eller det riktade mynningsutblå
 msgid "The floor that range-dependent damage cannot drop below."
 msgstr "Golvet som avståndsberoende skada inte kan sjunka under."
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "The floors are too close to the water for a drop beside a deck. Raise them to {LEAST_FLOOR} or higher."
+msgstr "Golven är för nära vattnet för ett stup bredvid ett däck. Höj dem till {LEAST_FLOOR} eller högre."
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "The folder holding <0>objects3d</0> and <1>unittextures</1>. For a game you are working on, that is the <2>.sdd</2> directory."

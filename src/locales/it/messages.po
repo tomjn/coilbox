@@ -59210,6 +59210,11 @@ msgstr "La texture della vampa per un BeamLaser normale, o lo scarico direzional
 msgid "The floor that range-dependent damage cannot drop below."
 msgstr "La soglia sotto cui il danno in base alla gittata non può scendere."
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "The floors are too close to the water for a drop beside a deck. Raise them to {LEAST_FLOOR} or higher."
+msgstr "I pavimenti sono troppo vicini all'acqua per un vuoto accanto a una piattaforma. Alzali a {LEAST_FLOOR} o più."
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "The folder holding <0>objects3d</0> and <1>unittextures</1>. For a game you are working on, that is the <2>.sdd</2> directory."

@@ -229,10 +229,10 @@ fn a_drop_falls_to_the_bottom_and_land_is_eased_to_a_floor() {
         (row, range)
     };
     let near = |found: f64, want: f64| assert!((found - want).abs() < 0.02, "{found} {want}");
-    // Land is at 100, and its lowest is over what a drop would go down to.
+    // Land is at 100, and its lowest is over the floor. The drop is 32 deep all the same.
     let (row, range) = raise(&rooms, (0.0, 400.0));
     assert_eq!(range, (0.0, 400.0));
-    near(row[80], HEIGHT);
+    near(row[80], HEIGHT - 32.0);
     near(row[24], 100.0);
     near(row[28], 80.0);
     near(row[32], HEIGHT);
@@ -247,6 +247,14 @@ fn a_drop_falls_to_the_bottom_and_land_is_eased_to_a_floor() {
     near(row[96], 0.0);
     near(row[88], 20.0);
     near(row[110], 0.0);
+
+    // One that is close to the water has a drop that goes under it.
+    rooms.height = 40.0;
+    near(raise(&rooms, low).0[72], 8.0);
+    rooms.height = 24.0;
+    let (row, range) = raise(&rooms, (0.0, 60.0));
+    assert_eq!(range, (-8.0, 60.0));
+    near(row[72], -8.0);
 }
 
 #[test]
@@ -263,6 +271,28 @@ fn raised_ground_stands_as_high_as_solid() {
     assert!((heights[66 * SAMPLES + 66] - RIDGE).abs() < 0.01);
     assert!(heights[69 * SAMPLES + 66].abs() < 0.01);
     assert!(heights[66 * SAMPLES + 73].abs() < 0.01);
+}
+
+#[test]
+fn ground_is_the_rooms_up_to_their_lines() {
+    let mut rooms = empty();
+    // Its side goes from the north west to the south east through a square of the grid.
+    lay(&mut rooms, FLOOR, |x, z| {
+        x > 4.0 && x < 8.0 && z > 4.0 && z < 8.0 && x > z
+    });
+    let made = |rooms: &Rooms, x: usize, z: usize| rooms.makes_ground(x, z);
+    assert!(made(&rooms, 31, 16) && !made(&rooms, 32, 16) && !made(&rooms, 31, 15));
+    // The diagonal goes through this one, and the next to the south west has nothing.
+    assert!(made(&rooms, 20, 20) && !made(&rooms, 20, 21));
+
+    let mut rooms = empty();
+    rooms.raised = vec![[
+        (512.0, 512.0),
+        (576.0, 512.0),
+        (576.0, 544.0),
+        (512.0, 544.0),
+    ]];
+    assert!(made(&rooms, 33, 33) && !made(&rooms, 40, 40));
 }
 
 #[test]
