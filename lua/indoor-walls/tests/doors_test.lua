@@ -231,71 +231,6 @@ for frames = 0, 30 do
 	checkFrames(name)
 end
 
--- How fast each door is. The ground changes while a leaf hides it, in every frame of each way.
-for _, turn in ipairs({ 0, 45, 90, 135 }) do
-	for width, own in pairs({
-		[96] = { 2, "3:32 11:16 19:0", "9:16 17:32 25:48" },
-		[192] = { 2, "3:32 11:16 19:0", "9:16 17:32 25:48" },
-		[320] = { 1, "6:32 22:16 38:0", "18:16 34:32 50:48" },
-	}) do
-		local speed = own[1]
-		for n, way in ipairs({ "open", "shut", "barrier", "shut", "barrier", "open", "barrier" }) do
-			local name = ("door of %d at %d, order %d, %s"):format(width, turn, n, way)
-			local world = newWorld({ W.door("gate", n % 2 == 1 and "shut" or "open", case(width, turn)) })
-			-- A line of a map from before `clear` was in it has the same speed.
-			check(name .. ": nothing says how wide it is", world.rooms.doors[1].clear, nil)
-			world.run(2)
-			if n > 3 then
-				order(world, ({ [4] = "barrier", [5] = "shut", [6] = "barrier", [7] = "open" })[n])
-				rest(world)
-			end
-			world.lays = {}
-			local from = world.frame + 1
-			order(world, way)
-			local hidden, fastest = true, 0
-			for _ = 1, 100 do
-				local leaf, bar = world.part("gate", "leaf"), world.part("gate", "bar")
-				local cover = math.max(0, leaf + 54, bar + 20)
-				world.step()
-				hidden = hidden and world.ground() <= cover
-				fastest = math.max(fastest, math.abs(world.part("gate", "leaf") - leaf), math.abs(world.part("gate", "bar") - bar))
-			end
-			check(name .. ": hidden all the way", hidden, true)
-			check(name .. ": its speed", fastest, speed)
-			check(name .. ": how it ends", poses(world), ({ open = OPEN, shut = SHUT, barrier = BARRIER })[way])
-			if n < 3 then
-				local steps = {}
-				for k, set in ipairs(world.lays) do
-					steps[k] = ("%d:%d"):format(set.frame - from, set.y)
-				end
-				check(name .. ": the steps of the ground", table.concat(steps, " "), own[n + 1])
-			end
-			checkFrames(name)
-		end
-	end
-end
-
--- Another order in each frame of the way of a slow door.
-for frames = 0, 58 do
-	for _, way in ipairs({ { "open", "shut", "open" }, { "shut", "open", "shut" }, { "shut", "barrier", "open" } }) do
-		local name = ("a door of 320, %s and after %d frames %s"):format(way[2], frames, way[3])
-		local world = newWorld({ W.door("gate", way[1], case(320, 0)) })
-		world.run(2)
-		order(world, way[2])
-		world.run(frames)
-		order(world, way[3])
-		local hidden = true
-		for _ = 1, 100 do
-			local cover = math.max(0, world.part("gate", "leaf") + 54, world.part("gate", "bar") + 20)
-			world.step()
-			hidden = hidden and world.ground() <= cover
-		end
-		check(name .. ": hidden all the way", hidden, true)
-		check(name .. ": how it ends", state(world) .. " " .. poses(world), way[3] .. " " .. (way[3] == "open" and OPEN or SHUT))
-		checkFrames(name)
-	end
-end
-
 -- A barrier, from and to each of the others. What is raised is behind a leaf or a bar all the way.
 for _, way in ipairs({ { "open", "barrier" }, { "barrier", "open" }, { "shut", "barrier" }, { "barrier", "shut" } }) do
 	local name = way[1] .. " to " .. way[2]
@@ -513,7 +448,7 @@ do
 	world.unit(2, "bot", 512 + 150, 512 + 150)
 	world.run(2)
 	order(world, "shut")
-	check("a slanted door: a bot in front of it is not in the way", rest(world), 57)
+	check("a slanted door: a bot in front of it is not in the way", rest(world), 29)
 	world = newWorld({ W.door("gate", "open", case(320, 45)) })
 	world.unit(1, "bot", 512 + 100, 512 - 100)
 	world.run(2)

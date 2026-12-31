@@ -3898,8 +3898,8 @@ export default function CompilePage() {
     };
   }, [rooms, madePieces, textureInfo, roundSpots]);
   useEffect(() => {
-    pieceLayer?.setModels(features.pieceModels);
-  }, [pieceLayer, features.pieceModels]);
+    pieceLayer?.setModels(features.pieceModels, features.light);
+  }, [pieceLayer, features.pieceModels, features.light]);
   useEffect(() => {
     pieceLayer?.draw(roomsDressed ? pieceView : null);
   }, [pieceLayer, roomsDressed, pieceView]);
@@ -4737,7 +4737,10 @@ export default function CompilePage() {
     try {
       const png = await makeMinimap(
         handle,
-        minimapFeatures ? features.set : null,
+        // The minimap is of the map in every game.
+        minimapFeatures && features.set
+          ? { ...features.set, light: undefined }
+          : null,
         current,
       );
       if (!png || !current()) return;

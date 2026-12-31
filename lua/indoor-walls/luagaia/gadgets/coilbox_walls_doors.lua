@@ -64,10 +64,8 @@ local TYPED = SQUARE * 2
 local RAISED = { open = 0, broken = 0, barrier = 16, shut = 48 }
 -- The ground moves by this much at a time, always behind what hides it.
 local STEP = 16
--- How far a leaf and a bar move in a frame. The door that a cargo hall has is heavier than others.
--- The ground of a door goes from jamb to jamb, and from this length on it is such a door. That of
--- a door of 192 is 254 long, and that of one of 320 is 382.
-local SPEED, HEAVY_SPEED, HEAVY = 2, 1, 320
+-- How far a leaf and a bar move in a frame.
+local SPEED = 2
 -- How high the two hide the ground, and how far they sink. The leaves are 54 high and the bar 24,
 -- of which the last 4 are only a strip of light.
 local LEAF_HIGH, LEAF_DOWN = 54, 56
@@ -91,7 +89,6 @@ local settledFor
 -- The doors in the order of the file, and by their id.
 --   x, z            the middle of the ground that rises
 --   ux, uz, half    the way along the door, and half of how long that ground is
---   speed           how far its leaf and its bar move in a frame
 --   points          the points of the heightmap in it: x, z, x, z and so on
 --   squares         the middles of the squares of the type map round those, in the same way
 --   floorType       the terrain type of its floor
@@ -498,16 +495,16 @@ local function step(door, frame)
 	end
 
 	-- Of the leaf and the bar one takes the place of the other only when that one hides the ground.
-	local speed, leafV, barV = door.speed, 0, 0
+	local leafV, barV = 0, 0
 	if goal == "shut" then
-		leafV = leaf.y < 0 and speed or 0
+		leafV = leaf.y < 0 and SPEED or 0
 	elseif leaf.y > -LEAF_DOWN and (goal == "open" or barTop >= STEP) then
-		leafV = -speed
+		leafV = -SPEED
 	end
 	if goal == "barrier" then
-		barV = bar.y < 0 and speed or 0
+		barV = bar.y < 0 and SPEED or 0
 	elseif bar.y > -BAR_DOWN and (goal == "open" or leafTop >= BAR_HIGH) then
-		barV = -speed
+		barV = -SPEED
 	end
 	drive(leaf, leafV)
 	drive(bar, barV)
@@ -604,7 +601,6 @@ local function newDoor(data)
 		ux = dx / long,
 		uz = dz / long,
 		half = long / 2,
-		speed = long >= HEAVY and HEAVY_SPEED or SPEED,
 		points = pointsIn(data.leaf),
 		squares = squaresOf(pointsIn(data.leaf)),
 		top = data.top or walls.grid.ceiling,
