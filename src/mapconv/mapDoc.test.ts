@@ -458,6 +458,8 @@ describe("rooms", () => {
       { id: "c3", x: 256, z: 256 },
     ],
     doors: [{ ...door, ...later }],
+    use: "lab",
+    bays: [{ from: "c2", at: 3, piece: "vent", ...later }],
   };
   const hall = {
     ...{ id: "b", kind: "hall", is: "solid", width: 128, group: "g" },
@@ -474,7 +476,7 @@ describe("rooms", () => {
   };
 
   it("are the same after saving and reading, with fields of a later version", () => {
-    const rooms = { height: 8, shapes: [room, hall], seed: 3 };
+    const rooms = { height: 8, shapes: [room, hall], seed: 3, style: "dim" };
     const doc = { ...emptyMapDoc(), rooms };
     expect(parseMapDoc(serializeMapDoc(doc))).toEqual({ doc });
   });
@@ -512,6 +514,9 @@ describe("rooms", () => {
     );
     expect(errorOf(withDoor({ width: 0 }))).toBe(
       "rooms.shapes[0].doors[0].width must be above 0",
+    );
+    expect(errorOf({ ...room, bays: [{ from: "c2", at: 0.5 }] })).toBe(
+      "rooms.shapes[0].bays[0].at must be a whole number",
     );
     expect(errorOf({ ...room, kind: 4 })).toBe(
       "rooms.shapes[0].kind must be text",

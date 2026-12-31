@@ -119,13 +119,15 @@ function eachTriangle(
 
 /** Deeper than they are long, so their ends meet before their back. Beside a corner, the next
  *  bays reach behind them. */
-const CUT_AT_THE_BACK = ["deck-kerb-out90-32", "hull-side-out90-32"];
+const CUT_AT_THE_BACK = [
+  ...["deck-kerb-out90-32", "hull-side-out90-32", "wall-rim-out135-32"],
+];
 
 describe("the shipped library", () => {
   it("loads beside the first one with nothing to report", () => {
     expect(pack.library.problems).toEqual([]);
     expect(pack.manifest.name).toBe("Indoor");
-    expect(pack.parts).toHaveLength(553);
+    expect(pack.parts).toHaveLength(567);
     expect(pack.manifest.swatches).toHaveLength(COLOURWAYS.length);
     expect(pack.manifest.roundPanels).toEqual(roundPanels());
     expect(pack.manifest.swatches).toEqual(swatches());
@@ -321,9 +323,9 @@ describe("a drag on a side", () => {
 
   it("gives a mitred end its two lengths", () => {
     const mitred = built.filter(({ part }) =>
-      /-(in|out)(45|90)-32$/.test(part.id),
+      /-(in|out)(45|90|135)-32$/.test(part.id),
     );
-    expect(mitred).toHaveLength(24);
+    expect(mitred).toHaveLength(30);
     for (const { part } of mitred) {
       if (CUT_AT_THE_BACK.includes(part.id)) continue;
       const sizes = sizeChoices(pack, pack.byId.get(part.id) as never, 0);
@@ -391,8 +393,10 @@ describe("joins", () => {
   it.each([
     ["in45", 45],
     ["in90", 90],
+    ["in135", 135],
     ["out45", -45],
     ["out90", -90],
+    ["out135", -135],
   ])("turn a wall by a corner cut %s and its mirror", (mitre, degrees) => {
     for (const family of [
       "wall-foot",
@@ -401,7 +405,7 @@ describe("joins", () => {
       "deck-kerb",
       "hull-rim",
       "hull-side",
-    ])
+    ].filter((family) => /^wall/.test(family) || !mitre.endsWith("135")))
       for (const size of ["32", "d32"]) {
         const first = `${family}-${mitre}-32`;
         const second = `${family}-${mitre}-${size}`;

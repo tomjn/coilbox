@@ -451,6 +451,25 @@ interface LaidShape extends RoomShapeBase {
   /** How much solid is laid round a floor, in elmos. Absent for none. */
   border?: number;
   doors?: RoomDoor[];
+  /** What it is for, one of `ROOM_USES` in `roomMixes.ts`. It changes the bays that coilbox
+   *  picks. One that this version does not know counts as none. */
+  use?: string;
+  bays?: BayChoice[];
+}
+
+/** A bay of a wall or a deck edge that the author chose. It counts for the bay that is on its
+ *  step, and stays in the file where none is there. */
+export interface BayChoice {
+  /** The side, as a door names it. For a hall `on` says which. */
+  from: string;
+  on?: string;
+  /** Which step of the side it is, of half a square. */
+  at: number;
+  /** The end of the name of its piece, such as `vent`, or `none`. A deck edge without one still
+   *  has its rail. */
+  piece: string;
+  /** Any field this version does not know. */
+  [unknown: string]: unknown;
 }
 
 export interface RoomCorner extends MapPoint {
@@ -487,6 +506,11 @@ export interface Rooms {
   height: number;
   /** From the bottom to the top. */
   shapes: RoomShape[];
+  /** The style of the floors and pieces: `military`, `flagship`, `research` or `dim`. Absent for
+   *  the first. One that this version does not know counts as that too. */
+  style?: string;
+  /** Which bays and roof parts coilbox picks. Absent for 1. */
+  seed?: number;
   /** Any field this version does not know. */
   [unknown: string]: unknown;
 }
@@ -1032,6 +1056,17 @@ function roomDoor(v: unknown, path: string): RoomDoor {
   };
 }
 
+function bayChoice(v: unknown, path: string): BayChoice {
+  const raw = record(v, path);
+  const at = number(raw.at, `${path}.at`);
+  return {
+    ...raw,
+    ...{ from: text(raw.from, `${path}.from`), ...texts(raw, path, "on") },
+    at: Number.isInteger(at) ? at : fail(`${path}.at`, "a whole number"),
+    piece: text(raw.piece, `${path}.piece`),
+  };
+}
+
 function roomShape(v: unknown, path: string): RoomShape {
   const raw = record(v, path);
   const base = {
@@ -1048,6 +1083,10 @@ function roomShape(v: unknown, path: string): RoomShape {
     ...(raw.border !== undefined && lengths(raw, path, true, "border")),
     ...(raw.doors !== undefined && {
       doors: each(raw.doors, `${path}.doors`, roomDoor),
+    }),
+    ...texts(raw, path, "use"),
+    ...(raw.bays !== undefined && {
+      bays: each(raw.bays, `${path}.bays`, bayChoice),
     }),
   };
   const place = (one: unknown, at: string) => {
@@ -1080,6 +1119,8 @@ function rooms(v: unknown, path: string): Rooms {
     ...raw,
     height: number(raw.height, `${path}.height`),
     shapes: each(raw.shapes, `${path}.shapes`, roomShape),
+    ...texts(raw, path, "style"),
+    ...numbers(raw, path, "seed"),
   };
 }
 

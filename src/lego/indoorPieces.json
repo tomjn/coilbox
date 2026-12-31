@@ -786,6 +786,216 @@
       ]
     },
     {
+      "name": "wall-corner-in-od135",
+      "label": "Wall corner, inward, straight to slanted, 135",
+      "category": "Wall",
+      "along": -8,
+      "tags": [],
+      "forward": 4,
+      "open": true,
+      "parts": [
+        {
+          "part": "wall-foot-in135-32",
+          "at": [-12.3787, 4.5, 3.5],
+          "hide": ["-x", "+x", "-y", "-z"]
+        },
+        {
+          "part": "wall-foot-in135-d32",
+          "at": [-15.9142, 4.5, 10.9645],
+          "turn": [0, -135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y", "-z"]
+        },
+        {
+          "part": "wall-rim-in135-32",
+          "at": [1.503, 48.5, -2.75],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "wall-rim-in135-d32",
+          "at": [-1.6789, 48.5, 5.568],
+          "turn": [0, -135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "wall-panel-in135-32",
+          "at": [-7.5503, 24.5, -5],
+          "hide": ["-x", "+x", "-y", "+y", "-z"]
+        },
+        {
+          "part": "wall-panel-in135-d32",
+          "at": [-6.4896, 24.5, 13.5606],
+          "turn": [0, -135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y", "+y", "-z"]
+        },
+        {
+          "part": "octagon-pillar-14x35-trim",
+          "at": [-1.8478, 26.5, 0.7654],
+          "hide": ["-y", "+y"]
+        }
+      ]
+    },
+    {
+      "name": "wall-corner-in-do135",
+      "label": "Wall corner, inward, slanted to straight, 135",
+      "category": "Wall",
+      "along": -11.3137,
+      "tags": [],
+      "forward": 4,
+      "open": true,
+      "parts": [
+        {
+          "part": "wall-foot-in135-d32",
+          "at": [-19.0061, 4.5, 3.5],
+          "hide": ["-x", "+x", "-y", "-z"]
+        },
+        {
+          "part": "wall-foot-in135-32",
+          "at": [-11.2279, 4.5, 6.2782],
+          "turn": [0, -135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y", "-z"]
+        },
+        {
+          "part": "wall-rim-in135-d32",
+          "at": [-5.1244, 48.5, -2.75],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "wall-rim-in135-32",
+          "at": [3.0074, 48.5, 0.8817],
+          "turn": [0, -135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "wall-panel-in135-d32",
+          "at": [-14.1777, 24.5, -5],
+          "hide": ["-x", "+x", "-y", "+y", "-z"]
+        },
+        {
+          "part": "wall-panel-in135-32",
+          "at": [-1.8033, 24.5, 8.8744],
+          "turn": [0, -135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y", "+y", "-z"]
+        },
+        {
+          "part": "octagon-pillar-14x35-trim",
+          "at": [-1.8478, 26.5, 0.7654],
+          "hide": ["-y", "+y"]
+        }
+      ]
+    },
+    {
+      "name": "wall-corner-out-od135",
+      "label": "Wall corner, outward, straight to slanted, 135",
+      "category": "Wall",
+      "along": -8,
+      "tags": [],
+      "forward": 8,
+      "parts": [
+        {
+          "part": "wall-foot-out135-32",
+          "at": [-16, 4.5, 3.5],
+          "hide": ["-x", "+x", "-y", "-z"]
+        },
+        {
+          "part": "wall-foot-out135-d32",
+          "at": [-13.5251, 4.5, -18.4749],
+          "turn": [0, 135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y", "-z"]
+        },
+        {
+          "part": "wall-rim-out135-32",
+          "at": [-16, 48.5, -2.1274],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "wall-rim-out135-d32",
+          "at": [-17.9445, 48.5, -14.0554],
+          "turn": [0, 135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "wall-panel-out135-32",
+          "at": [-19.6213, 24.5, -5],
+          "hide": ["-x", "+x", "-y", "+y", "-z"]
+        },
+        {
+          "part": "wall-panel-out135-d32",
+          "at": [-22.0962, 24.5, -15.0251],
+          "turn": [0, 135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y", "+y", "-z"]
+        },
+        { "part": "octagon-pillar-26x62", "at": [0, 31, 0], "hide": ["-y"] },
+        {
+          "part": "octagon-collar-33x9-hull",
+          "at": [0, 4.5, 0],
+          "hide": ["-y"]
+        },
+        { "part": "octagon-collar-30x6-trim", "at": [0, 47, 0] }
+      ]
+    },
+    {
+      "name": "wall-corner-out-do135",
+      "label": "Wall corner, outward, slanted to straight, 135",
+      "category": "Wall",
+      "along": -11.3137,
+      "tags": [],
+      "forward": 8,
+      "parts": [
+        {
+          "part": "wall-foot-out135-d32",
+          "at": [-22.6274, 4.5, 3.5],
+          "hide": ["-x", "+x", "-y", "-z"]
+        },
+        {
+          "part": "wall-foot-out135-32",
+          "at": [-8.8388, 4.5, -13.7886],
+          "turn": [0, 135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y", "-z"]
+        },
+        {
+          "part": "wall-rim-out135-d32",
+          "at": [-22.6274, 48.5, -2.75],
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "wall-rim-out135-32",
+          "at": [-12.818, 48.5, -9.8094],
+          "turn": [0, 135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x"]
+        },
+        {
+          "part": "wall-panel-out135-d32",
+          "at": [-26.2487, 24.5, -5],
+          "hide": ["-x", "+x", "-y", "+y", "-z"]
+        },
+        {
+          "part": "wall-panel-out135-32",
+          "at": [-17.4099, 24.5, -10.3388],
+          "turn": [0, 135, 0],
+          "mirror": true,
+          "hide": ["-x", "+x", "-y", "+y", "-z"]
+        },
+        { "part": "octagon-pillar-26x62", "at": [0, 31, 0], "hide": ["-y"] },
+        {
+          "part": "octagon-collar-33x9-hull",
+          "at": [0, 4.5, 0],
+          "hide": ["-y"]
+        },
+        { "part": "octagon-collar-30x6-trim", "at": [0, 47, 0] }
+      ]
+    },
+    {
       "name": "edge-corner-in-o90",
       "label": "Deck edge corner, inward, 90",
       "category": "Deck edge",
@@ -1096,6 +1306,18 @@
       ]
     },
     {
+      "name": "edge-post",
+      "label": "Deck edge post",
+      "category": "Deck edge",
+      "tags": ["end"],
+      "forward": 8,
+      "parts": [
+        { "part": "deck-post-62", "at": [0, -22, -17.5], "hide": ["-y"] },
+        { "part": "bollard-24", "at": [0, 21, -14], "hide": ["-y"] },
+        { "part": "lens-6-energy", "at": [0, 33.6, -14], "hide": ["-y"] }
+      ]
+    },
+    {
       "name": "edge-tower",
       "label": "Deck corner tower",
       "category": "Deck edge",
@@ -1360,7 +1582,11 @@
           "part": "deck-kerb-32",
           "at": [16, -23, -16.5],
           "hide": ["-x", "+x", "-y"]
-        }
+        },
+        { "part": "rail-post-18", "at": [3, 15, -12], "hide": ["-y"] },
+        { "part": "rail-post-18", "at": [29, 15, -12], "hide": ["-y"] },
+        { "part": "rod-32-trim", "at": [16, 20.8759, -12] },
+        { "part": "rod-32-accent", "at": [16, 13.895, -12] }
       ]
     },
     {
@@ -1477,7 +1703,11 @@
           "part": "deck-kerb-d32",
           "at": [22.6274, -23, -16.5],
           "hide": ["-x", "+x", "-y"]
-        }
+        },
+        { "part": "rail-post-18", "at": [9.6274, 15, -12], "hide": ["-y"] },
+        { "part": "rail-post-18", "at": [35.6274, 15, -12], "hide": ["-y"] },
+        { "part": "rod-32-trim", "at": [22.6274, 20.8759, -12] },
+        { "part": "rod-32-accent", "at": [22.6274, 13.895, -12] }
       ]
     },
     {
@@ -1780,6 +2010,95 @@
           "part": "octagon-pillar-24x21",
           "at": [-0.3827, 50.5, 0.9239],
           "hide": ["-y"]
+        }
+      ]
+    },
+    {
+      "name": "hull-post",
+      "label": "Hull side post",
+      "category": "Hull",
+      "tags": ["end"],
+      "parts": [
+        { "part": "hull-post-134", "at": [0, -7, -15.5], "hide": ["-y"] }
+      ]
+    },
+    {
+      "name": "hull-end-o",
+      "label": "Hull side end at a deck, straight",
+      "category": "Hull",
+      "along": -16,
+      "tags": ["end"],
+      "open": true,
+      "parts": [
+        { "part": "hull-rim-out90-32", "at": [-8.5, 51.5, 2], "hide": ["-x"] },
+        {
+          "part": "hull-side-out90-32",
+          "at": [-21.5, -8, -21.5],
+          "hide": ["-x"]
+        }
+      ]
+    },
+    {
+      "name": "hull-end-d",
+      "label": "Hull side end at a deck, slanted",
+      "category": "Hull",
+      "along": -22.6274,
+      "tags": ["end"],
+      "open": true,
+      "parts": [
+        {
+          "part": "hull-rim-out90-d32",
+          "at": [-15.1274, 51.5, 2],
+          "hide": ["-x"]
+        },
+        {
+          "part": "hull-side-out90-d32",
+          "at": [-28.1274, -8, -27.5],
+          "hide": ["-x"]
+        }
+      ]
+    },
+    {
+      "name": "hull-start-o",
+      "label": "Hull side start at a deck, straight",
+      "category": "Hull",
+      "along": 16,
+      "tags": ["end"],
+      "open": true,
+      "parts": [
+        {
+          "part": "hull-rim-out90-32",
+          "at": [8.5, 51.5, 2],
+          "mirror": true,
+          "hide": ["-x"]
+        },
+        {
+          "part": "hull-side-out90-32",
+          "at": [21.5, -8, -21.5],
+          "mirror": true,
+          "hide": ["-x"]
+        }
+      ]
+    },
+    {
+      "name": "hull-start-d",
+      "label": "Hull side start at a deck, slanted",
+      "category": "Hull",
+      "along": 22.6274,
+      "tags": ["end"],
+      "open": true,
+      "parts": [
+        {
+          "part": "hull-rim-out90-d32",
+          "at": [15.1274, 51.5, 2],
+          "mirror": true,
+          "hide": ["-x"]
+        },
+        {
+          "part": "hull-side-out90-d32",
+          "at": [28.1274, -8, -27.5],
+          "mirror": true,
+          "hide": ["-x"]
         }
       ]
     },
@@ -2149,6 +2468,30 @@
       "tags": ["frame", "slanted"],
       "forward": 32,
       "parts": [{ "part": "door-filler-26", "at": [0, 33, 0], "hide": ["-y"] }]
+    },
+    {
+      "name": "door-filler-64",
+      "label": "Door filler, wide",
+      "category": "Door",
+      "tags": ["frame"],
+      "forward": 32,
+      "parts": [
+        { "part": "wall-foot-64", "at": [0, 4.5, 18.0], "hide": ["-y"] },
+        { "part": "wall-rim-64", "at": [0, 48.5, 11.75] },
+        { "part": "wall-panel-ribbed-64", "at": [0, 24.5, 9.5] },
+        {
+          "part": "wall-foot-64",
+          "at": [0, 4.5, -18.0],
+          "turn": [0, 180, 0],
+          "hide": ["-y"]
+        },
+        { "part": "wall-rim-64", "at": [0, 48.5, -11.75], "turn": [0, 180, 0] },
+        {
+          "part": "wall-panel-ribbed-64",
+          "at": [0, 24.5, -9.5],
+          "turn": [0, 180, 0]
+        }
+      ]
     },
     {
       "name": "light-post",
