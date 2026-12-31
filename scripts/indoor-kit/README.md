@@ -1,6 +1,6 @@
 # Indoor kit
 
-Draws the mockups of the indoor maps: a starship, a military base, a research outpost, the same base in a lockdown, and a mining hall with metal spots and a geothermal vent. It makes the 3D parts and the pieces that they are built from. The app does not use any of it yet.
+Draws the mockups of the indoor maps: a starship, a military base, a research outpost, the same base in a lockdown, and a mining hall with metal spots and a geothermal vent. It makes the 3D parts and the pieces that they are built from. The unit builder's [indoor library](../../docs/developers/indoor-library.md) has parts for all of these pieces.
 
 The design is in [`docs/superpowers/specs/2026-12-30-indoor-tile-set-design.md`](../../docs/superpowers/specs/2026-12-30-indoor-tile-set-design.md). [Issue #7487](https://github.com/tomjn/coilbox/issues/7487) shows the pictures you should get, and [issue #7518](https://github.com/tomjn/coilbox/issues/7518) has those of the metal spots and the vent. In both, plain blocks now stand where those pictures have units and buildings from games. The clamps round a metal spot are 6 elmos further out than in the pictures of #7518, so that large buildings fit.
 
@@ -53,6 +53,8 @@ node scripts/indoor-kit/final.mjs 12-mining-hall 14-resource-sizes
 To look round a layout yourself, open `http://127.0.0.1:8772/render.html?shot=zoom&layout=military&x=27&z=22&dist=1400` in a browser. `x` and `z` are the place to look at in cells of 64 elmos, and `dist` is how far away the camera is in elmos. `layout` is `flagship` or `military`. `style`, `pitch` and `head` change the style, the camera's angle above the horizon and its heading.
 
 To see the mining hall in another style, open `http://127.0.0.1:8772/render.html?shot=mining-hall&style=research`. `x` and `z` are in elmos there, and `dist` and `pitch` work as above.
+
+To build the pieces from the parts of the unit builder's library in place of the mockup's own, run `bun scripts/indoor-library/build.ts --kit` and add `&library=1` to any of these addresses.
 
 The blue and red blocks stand in for units, to show the scale. Grey shapes with a blue band stand in for buildings. Their sizes are in `units.js`.
 

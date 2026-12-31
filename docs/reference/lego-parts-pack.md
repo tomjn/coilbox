@@ -2,7 +2,7 @@
 
 A parts pack is a library of pre-textured geometry the unit builder assembles units from. It is a documented format, not a coilbox internal, so anyone can build and ship one.
 
-Coilbox bundles one pack, derived from KaiserJ's original v2 lego parts, released on the [Spring forums](https://springrts.com/phpbb/viewtopic.php?t=22283) with "do whatever the heck you'd like with these". The "lego style" approach is how Splinter Faction and Evolution RTS build their units, each with its own separate part set: a single fixed UV atlas carries hundreds of small pre-mapped pieces, and units are assembled from those pieces rather than modelled and unwrapped from scratch.
+Coilbox bundles two libraries. The second is its own [indoor and starship parts](../developers/indoor-library.md). The first is one pack, derived from KaiserJ's original v2 lego parts, released on the [Spring forums](https://springrts.com/phpbb/viewtopic.php?t=22283) with "do whatever the heck you'd like with these". The "lego style" approach is how Splinter Faction and Evolution RTS build their units, each with its own separate part set: a single fixed UV atlas carries hundreds of small pre-mapped pieces, and units are assembled from those pieces rather than modelled and unwrapped from scratch.
 
 ## Layout
 
@@ -85,7 +85,7 @@ A pack that extends nothing, extends a pack that is not installed, or names a te
 
 A pack that brings its own atlas *instead of* parts is a different thing. See atlas packs below.
 
-**Part ids have to be unique across a library's packs.** The first pack to claim one keeps it: the base pack loads first, then the extension packs that ship with coilbox, then the player's, each by folder name. A later pack's part whose id is already taken is skipped and reported. Nothing silently changes what an id draws, which is what would otherwise break every saved unit that used it. Content-hash ids, as `scripts/legopack/` generates, give this for free.
+**Part ids have to be unique across a library's packs.** The first pack to claim one keeps it: the base pack loads first, then the extension packs that ship with coilbox, then the player's, each by folder name. A later pack's part whose id is already taken is skipped and reported. Nothing silently changes what an id draws, which is what would otherwise break every saved unit that used it. Content-hash ids, as `scripts/legopack/` generates, give this for free. An id can also be words, such as `wall-rim-64` in the indoor library. Then a part keeps its id when its mesh gets better, and you have to keep its box and its connectors as they were.
 
 Parts from every pack of a library sit in one grid, filtered by pack alongside the existing search and category. A unit is free to mix them.
 
