@@ -68,6 +68,10 @@ export interface IndoorPiece {
   /** A geothermal building can stand on it. */
   vent?: true;
   blocks?: IndoorBlock[];
+  /** How much of the floor it covers, across and deep in elmos, where `blocks` do not say. */
+  covers?: [number, number];
+  /** What it covers is a circle. */
+  round?: true;
   /** What blocks in place of `blocks` once the piece is turned by 45 degrees: the middles of
    *  squares of 16, along the axes of the map. The engine cannot turn a rectangle by 45.
    *

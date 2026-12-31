@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type FloorPaint, paintFor } from "./floorPaint";
+import { type FloorPaint, LINE, paintFor, THIN } from "./floorPaint";
 import { furniture } from "./furnish";
 import { withBlocks } from "./indoorFeatures";
 import { box, hall } from "./layoutRooms";
@@ -15,9 +15,14 @@ import {
 } from "./mapDoc";
 import { symmetryCopies } from "./placedCopies";
 import { foldedShape, movedShape, withNewIds } from "./roomEdits";
-import { placedZone, type RoomFloor, roomFloors } from "./roomFloors";
+import {
+  placedFloors,
+  placedZone,
+  type RoomFloor,
+  roomFloors,
+} from "./roomFloors";
 import { FLOOR, quarterAt, roomGrid } from "./roomGrid";
-import { ROOM_STYLES } from "./roomGround";
+import { DARK, LIGHT, ROOM_STYLES } from "./roomGround";
 import { ROOM_USES } from "./roomMixes";
 import { isHall, isRoom, SQUARE } from "./roomShapes";
 
@@ -335,5 +340,40 @@ describe("a saved floor", () => {
     expect(made.marks?.[0].id).not.toBe("m1");
     expect(made.zones?.[0].id).not.toBe("z1");
     expect(made.lights?.[0].id).not.toBe("l1");
+  });
+});
+
+describe("what Compile is given of the floors", () => {
+  const placed = (doc: MapDoc, style: string) => {
+    const rooms = { ...{ height: 0, shapes: [] }, ...doc.rooms, style };
+    return { rooms, ...placedFloors(rooms, SIZE, doc) };
+  };
+
+  it("has the zones and the paint of every room", () => {
+    const doc = docOf([usedRoom("hangar")]);
+    const floor = floorOf(doc, "military");
+    const { zones, paint, floors } = placed(doc, "military");
+    expect(zones).toHaveLength(floor.zones.length);
+    expect(zones.length).toBeGreaterThan(0);
+    expect(paint).toEqual(floor.marks.flatMap((mark) => paintFor(mark)));
+    expect(new Set(floors)).toEqual(new Set([LIGHT]));
+  });
+
+  it("is dark where the room is", () => {
+    const doc = docOf([usedRoom("command")]);
+    const { floors, rooms } = placed(doc, "flagship");
+    const { state } = roomGrid(rooms, SIZE);
+    for (const [n, floor] of floors.entries())
+      expect(floor).toBe(state[n] === FLOOR ? DARK : LIGHT);
+  });
+
+  it("has thin lines in research", () => {
+    const widest = (style: string) => {
+      const { paint } = placed(docOf([usedRoom("storage")]), style);
+      const lane = paint.find((one) => "line" in one && one.line.length === 2);
+      return lane && "wide" in lane ? lane.wide : 0;
+    };
+    expect(widest("research")).toBe(THIN);
+    expect(widest("military")).toBe(LINE);
   });
 });

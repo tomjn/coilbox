@@ -24,7 +24,38 @@ const library = JSON.parse(
 ) as LegoPackManifest;
 const parts = new Map(library.parts.map((part) => [part.id, part]));
 
-/** The squares of 8 elmos that the engine blocks, as "x,z" of their first corner: `GetMapPosStatic`
+it("says how much of a floor each piece without blocks covers, as its parts do", () => {
+  const onFloors = INDOOR_PIECES.filter(
+    ({ name, category, blocks }) =>
+      ["Prop", "Floor", "Roof", "Metal"].includes(category) &&
+      !blocks &&
+      // One fills a hole in the floor. The others lie round a metal spot, which has a place of its own.
+      name !== "core" &&
+      !name.startsWith("metal-socket-"),
+  );
+  expect(onFloors.length).toBeGreaterThan(25);
+  for (const { name, covers, parts: own } of onFloors) {
+    // How far the piece goes from its origin, on the side where it goes furthest.
+    const far = [0, 2].map((axis) =>
+      Math.max(
+        ...own.flatMap(({ part, at, turn }) => {
+          const { min, max } = parts.get(part)?.bbox ?? { min: at, max: at };
+          const isAcross = Math.round((turn?.[1] ?? 0) / 90) % 2 !== 0;
+          const from = isAcross ? 2 - axis : axis;
+          const reach = Math.max(-min[from], max[from]);
+          return [at[axis] + reach, reach - at[axis]];
+        }),
+      ),
+    );
+    for (const [n, half] of far.entries()) {
+      const over = (covers?.[n] ?? 0) - 2 * half;
+      expect([name, n, Math.abs(over) <= 2]).toEqual([name, n, true]);
+    }
+  }
+});
+
+/** The squares of 8 elmos that the engine blocks,
+ as "x,z" of their first corner: `GetMapPosStatic`
  *  in `SolidObject.cpp`, and the facing that `GetFacingFromHeading` gives. */
 function blocked({ x, z, rot }: PlacedFeature, size: readonly number[]) {
   const [across, deep] = Math.round(rot / 90) % 2 ? [size[1], size[0]] : size;

@@ -4547,6 +4547,7 @@
       "label": "Pipes beside a bridge",
       "category": "Prop",
       "tags": ["span"],
+      "covers": [256, 48],
       "parts": [
         { "part": "pipe-18x128", "at": [-64, 0, -10], "hide": ["+x"] },
         { "part": "pipe-18x128", "at": [64, 0, -10], "hide": ["-x"] },
@@ -4814,6 +4815,8 @@
       "category": "Floor",
       "tags": [],
       "walk": true,
+      "covers": [190, 190],
+      "round": true,
       "parts": [
         { "part": "medallion-round-190", "at": [0, 0.5, 0], "hide": ["-y"] }
       ]
@@ -4824,6 +4827,8 @@
       "category": "Floor",
       "tags": ["flagship"],
       "walk": true,
+      "covers": [320, 320],
+      "round": true,
       "parts": [
         { "part": "medallion-round-320", "at": [0, 0.5, 0], "hide": ["-y"] }
       ]
@@ -4834,6 +4839,8 @@
       "category": "Floor",
       "tags": [],
       "walk": true,
+      "covers": [186, 186],
+      "round": true,
       "parts": [
         { "part": "medallion-octagon-186", "at": [0, 0.5, 0], "hide": ["-y"] }
       ]
@@ -4844,6 +4851,8 @@
       "category": "Floor",
       "tags": ["light"],
       "walk": true,
+      "covers": [254, 254],
+      "round": true,
       "parts": [{ "part": "floor-ring-254", "at": [0, 0.5, 0], "hide": ["-y"] }]
     },
     {
@@ -4852,6 +4861,8 @@
       "category": "Floor",
       "tags": ["landing"],
       "walk": true,
+      "covers": [95, 95],
+      "round": true,
       "parts": [{ "part": "floor-pad-95", "at": [0, 0.5, 0], "hide": ["-y"] }]
     },
     {
@@ -4860,6 +4871,7 @@
       "category": "Floor",
       "tags": [],
       "walk": true,
+      "covers": [96, 96],
       "parts": [{ "part": "floor-hatch-96", "at": [0, 0.5, 0], "hide": ["-y"] }]
     },
     {
@@ -4868,6 +4880,7 @@
       "category": "Floor",
       "tags": [],
       "walk": true,
+      "covers": [192, 192],
       "parts": [
         { "part": "floor-hatch-192", "at": [0, 0.5, 0], "hide": ["-y"] }
       ]
@@ -4878,6 +4891,7 @@
       "category": "Floor",
       "tags": [],
       "walk": true,
+      "covers": [128, 128],
       "parts": [
         { "part": "floor-grille-128", "at": [0, 0.4, 0], "hide": ["-y"] }
       ]
@@ -4888,6 +4902,7 @@
       "category": "Floor",
       "tags": [],
       "walk": true,
+      "covers": [128, 128],
       "parts": [
         { "part": "floor-grating-128", "at": [0, 0.4, 0], "hide": ["-y"] }
       ]
@@ -4898,6 +4913,7 @@
       "category": "Floor",
       "tags": ["insignia"],
       "walk": true,
+      "covers": [96, 96],
       "parts": [
         { "part": "floor-emblem-96", "at": [0, 0.15, 0], "hide": ["-y"] }
       ]
@@ -4908,6 +4924,7 @@
       "category": "Floor",
       "tags": ["pipe"],
       "walk": true,
+      "covers": [128, 12],
       "parts": [
         { "part": "cable-trunk-128", "at": [0, 0.5, 0], "hide": ["-y"] }
       ]
@@ -4974,6 +4991,7 @@
         [-56, -136],
         [-136, 56]
       ],
+      "covers": [288, 288],
       "parts": [
         { "part": "silo-leaf-192", "at": [0, 0.5, -48], "hide": ["-y"] },
         {
@@ -5267,6 +5285,7 @@
         [-192, 0],
         [0, 192]
       ],
+      "covers": [288, 288],
       "parts": [
         { "part": "containment-foot-100", "at": [0, 7, 0], "hide": ["-y"] },
         {
@@ -5569,6 +5588,8 @@
         [-184, 24],
         [24, 184]
       ],
+      "covers": [384, 384],
+      "round": true,
       "parts": [
         { "part": "floor-ring-254", "at": [0, 0.5, 0], "hide": ["-y"] },
         { "part": "window-post-58", "at": [-32, 29, -184], "hide": ["-y"] },
@@ -5794,6 +5815,7 @@
       "label": "Hull plate A",
       "category": "Roof",
       "tags": [],
+      "covers": [260, 240],
       "parts": [{ "part": "hull-plate-a", "at": [5, 1.3, -20], "hide": ["-y"] }]
     },
     {
@@ -5801,6 +5823,7 @@
       "label": "Hull plate B",
       "category": "Roof",
       "tags": [],
+      "covers": [200, 140],
       "parts": [{ "part": "hull-plate-b", "at": [10, 1.7, 5], "hide": ["-y"] }]
     },
     {
@@ -5808,6 +5831,7 @@
       "label": "Hull plate C",
       "category": "Roof",
       "tags": [],
+      "covers": [300, 60],
       "parts": [{ "part": "hull-plate-c", "at": [0, 1, 3], "hide": ["-y"] }]
     },
     {
@@ -5815,6 +5839,7 @@
       "label": "Hull plate D",
       "category": "Roof",
       "tags": [],
+      "covers": [100, 100],
       "parts": [{ "part": "hull-plate-d", "at": [0, 2, 0], "hide": ["-y"] }]
     },
     {
@@ -5822,6 +5847,7 @@
       "label": "Hull plate E",
       "category": "Roof",
       "tags": [],
+      "covers": [200, 140],
       "parts": [{ "part": "hull-plate-e", "at": [0, 1.5, -5], "hide": ["-y"] }]
     },
     {
@@ -5829,6 +5855,7 @@
       "label": "Hull plate F",
       "category": "Roof",
       "tags": [],
+      "covers": [140, 180],
       "parts": [
         { "part": "hull-plate-f", "at": [-5, 1.1, -25], "hide": ["-y"] }
       ]
@@ -5838,6 +5865,7 @@
       "label": "Hull plate G",
       "category": "Roof",
       "tags": [],
+      "covers": [104, 32],
       "parts": [{ "part": "hull-plate-g", "at": [0, 1.2, 0], "hide": ["-y"] }]
     },
     {
@@ -5845,6 +5873,7 @@
       "label": "Hull plate H",
       "category": "Roof",
       "tags": [],
+      "covers": [60, 60],
       "parts": [{ "part": "hull-plate-h", "at": [0, 1.6, 0], "hide": ["-y"] }]
     },
     {
@@ -5852,6 +5881,7 @@
       "label": "Roof fan",
       "category": "Roof",
       "tags": [],
+      "covers": [60, 60],
       "parts": [{ "part": "roof-fan-60", "at": [0, 3.5, 0], "hide": ["-y"] }]
     },
     {
@@ -5859,6 +5889,7 @@
       "label": "Roof hatch",
       "category": "Roof",
       "tags": [],
+      "covers": [48, 48],
       "parts": [{ "part": "roof-hatch-48", "at": [0, 1.5, 0], "hide": ["-y"] }]
     },
     {
@@ -5866,6 +5897,7 @@
       "label": "Roof duct",
       "category": "Roof",
       "tags": ["pipe"],
+      "covers": [182, 22],
       "parts": [
         { "part": "roof-duct-128", "at": [-16, 5, 0], "hide": ["+x", "-y"] },
         { "part": "roof-duct-32", "at": [64, 5, 0], "hide": ["-x", "-y"] },
@@ -5878,6 +5910,7 @@
       "label": "Cooling fins",
       "category": "Roof",
       "tags": [],
+      "covers": [68, 48],
       "parts": [
         { "part": "cooling-fin-44", "at": [-28, 7, 0], "hide": ["-y"] },
         { "part": "cooling-fin-44", "at": [-20, 7, 0], "hide": ["-y"] },
@@ -5895,6 +5928,7 @@
       "label": "Roof antenna",
       "category": "Roof",
       "tags": [],
+      "covers": [18, 18],
       "parts": [
         { "part": "antenna-70", "at": [0, 35, 0], "hide": ["-y"] },
         { "part": "antenna-dish-18", "at": [0, 43, 0], "hide": ["-y"] }
@@ -5905,6 +5939,7 @@
       "label": "Roof pipes",
       "category": "Roof",
       "tags": [],
+      "covers": [192, 28],
       "parts": [
         { "part": "pipe-7x128", "at": [-32, 5, -6], "hide": ["+x"] },
         { "part": "pipe-7x64", "at": [64, 5, -6], "hide": ["-x"] },
@@ -6307,6 +6342,7 @@
       "category": "Metal",
       "tags": ["cable"],
       "walk": true,
+      "covers": [64, 14],
       "parts": [
         { "part": "cable-trunk-lit-64", "at": [0, 0.5, 0], "hide": ["-y"] }
       ]
@@ -6316,6 +6352,7 @@
       "label": "Metal feed trunk, end",
       "category": "Metal",
       "tags": ["cable"],
+      "covers": [34, 22],
       "parts": [
         { "part": "trunk-end-30", "at": [0, 6, 0], "hide": ["-y"] },
         { "part": "block-34x4x22-hull", "at": [0, 2, 0], "hide": ["-y"] },

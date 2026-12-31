@@ -465,6 +465,13 @@ describe("the stars that Compile writes", () => {
   });
 });
 
+it("sends what lies on the floors", async () => {
+  await setup({ style: "military" });
+  await compile();
+  expect(m.rooms?.zones?.length).toBeGreaterThan(0);
+  expect(m.rooms?.paint?.length).toBeGreaterThan(0);
+});
+
 describe("the light of the rooms", () => {
   it("goes to Compile from the lamps that are on the map", async () => {
     await setup({ style: "dim" }, PLAIN_SKY, { outputs: { features: "lua" } });
