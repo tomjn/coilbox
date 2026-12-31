@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { FeatureLight } from "@/lib/mapFeatures/gameLight";
 import type { UnitModelResult, UnitModelTexture } from "./bindings";
 
 /**
@@ -15,6 +16,7 @@ const held: (boolean | undefined)[] = [];
 const painted: THREE.Material[] = [];
 const masked: THREE.Material[] = [];
 const inversions: (boolean | undefined)[] = [];
+const lit: string[] = [];
 
 vi.mock("@/lib/springTexture", () => ({
   TEAM_COLOUR: 0x1028cc,
@@ -35,11 +37,22 @@ vi.mock("@/lib/springTexture", () => ({
   cutOutHiddenPixels: (material: THREE.Material) => {
     masked.push(material);
   },
+  linearTexture: (url: string) => {
+    loaded.push(`${url} as numbers`);
+    return new THREE.Texture();
+  },
+  lightAsMetal: (_material: THREE.Material, normal?: THREE.Texture) => {
+    lit.push(normal ? "bumps" : "metal");
+  },
+  lightAsEngine: () => {
+    lit.push("engine");
+  },
 }));
 
 const {
   buildModel,
   countVertices,
+  MIRRORS,
   missingTextures,
   modelFormatLabel,
   prepareTextureAtlas,
@@ -92,6 +105,7 @@ beforeEach(() => {
   painted.length = 0;
   masked.length = 0;
   inversions.length = 0;
+  lit.length = 0;
 });
 
 describe("buildModel", () => {
@@ -217,6 +231,54 @@ describe("buildModel", () => {
     const built = buildModel(model({ textures: [texture("skin.dds")] }));
     expect(painted).toHaveLength(0);
     built.dispose();
+  });
+});
+
+describe("the light of the game", () => {
+  const normalTexture = texture("bumps.dds", "abc_bumps_dds.dds");
+  /** What a model is lit as, what it loads, and whether it mirrors. */
+  const look = (of: UnitModelResult, light?: FeatureLight) => {
+    lit.length = 0;
+    loaded.length = 0;
+    const built = buildModel(of, undefined, { merge: true, light });
+    const all = meshes(built.object);
+    const mirrors = all.map(
+      ({ material }) => (material as THREE.Material).userData[MIRRORS] === true,
+    );
+    built.dispose();
+    return { lit: [...lit], loaded: [...loaded], mirrors };
+  };
+
+  it("shows a feature with a normal map as each kind of game does", () => {
+    const of = model({ normalTexture });
+    const asToday = look(of);
+    expect(asToday.lit).toEqual(["bumps"]);
+    expect(look(of, "bumps")).toEqual(asToday);
+    expect(look(of, "metal").lit).toEqual(["metal"]);
+    const engine = look(of, "engine");
+    expect(engine.lit).toEqual(["engine"]);
+    // One mesh and one material whatever the game, and no picture that is not shown.
+    expect(engine.mirrors).toEqual(asToday.mirrors);
+    expect(engine.loaded.join()).not.toContain("bumps");
+  });
+
+  it("mirrors the sky on a feature with a second texture only by the engine", () => {
+    const asToday = look(model());
+    expect(asToday).toMatchObject({ lit: [], mirrors: [false] });
+    expect(look(model(), "bumps")).toEqual(asToday);
+    expect(look(model(), "metal")).toEqual(asToday);
+    expect(look(model(), "engine")).toMatchObject({
+      lit: ["engine"],
+      mirrors: [true],
+    });
+  });
+
+  it("changes nothing on a feature with one texture", () => {
+    const of = model({ texture2: undefined });
+    const asToday = look(of);
+    expect(asToday).toMatchObject({ lit: [], mirrors: [false] });
+    for (const light of ["bumps", "metal", "engine"] as const)
+      expect(look(of, light)).toEqual(asToday);
   });
 });
 

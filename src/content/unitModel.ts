@@ -16,8 +16,10 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 import { unitModelTextureUrl } from "@/lib/assetUrl";
+import type { FeatureLight } from "@/lib/mapFeatures/gameLight";
 import {
   cutOutHiddenPixels,
+  lightAsEngine,
   lightAsMetal,
   linearTexture,
   paintTeamColour,
@@ -110,6 +112,10 @@ export interface BuildModelOptions {
    * textures rather than a sheet of them.
    */
   atlas?: UnitTextureAtlas | null;
+
+  /** How the game lights a feature that has a second texture (issue #7508). Without it, metal and
+   *  bumps for a feature with a normal map, and the glow alone for any other. */
+  light?: FeatureLight;
 }
 
 /** Where a material says that it needs surroundings to mirror. Metal without any is black. */
@@ -395,9 +401,13 @@ export function buildModel(
       // whose second texture is not in the archive, draws whole.
       const mask = model.texture2?.file;
       const normal = model.normalTexture?.file;
-      if (mask && normal) {
+      const { light } = options;
+      if (mask && (normal || light === "engine")) {
         cutOutHiddenPixels(material, linearTexture(unitModelTextureUrl(mask)));
-        lightAsMetal(material, linearTexture(unitModelTextureUrl(normal)));
+        if (light === "engine") lightAsEngine(material);
+        else if (light === "metal") lightAsMetal(material);
+        else if (normal)
+          lightAsMetal(material, linearTexture(unitModelTextureUrl(normal)));
         material.userData[MIRRORS] = true;
       } else if (mask) {
         cutOutHiddenPixels(material, modelTexture(mask, model.format));

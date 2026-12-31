@@ -15,6 +15,7 @@ import {
   createFeaturesLayer,
   type FeaturesLayer,
 } from "@/lib/mapFeatures/featuresLayer";
+import type { FeatureLight } from "@/lib/mapFeatures/gameLight";
 import { readModels } from "@/lib/mapFeatures/useMapFeatureSet";
 import type { MapScene3D } from "@/lib/mapScene";
 import type { PickerFeature } from "@/scenario/pages/components/featureChoices";
@@ -34,6 +35,8 @@ export function useFeaturePreview(opts: {
   type: PickerFeature | undefined;
   /** Where the game's models are read from. */
   source: FeatureModelSource | null;
+  /** How that game lights them. */
+  light?: FeatureLight;
 }): PreviewFeatures {
   const { handle, type, source } = opts;
   const latest = useRef(opts);
@@ -47,11 +50,12 @@ export function useFeaturePreview(opts: {
   const draw = useCallback(() => {
     if (!shown.current) return;
     const { layer, features } = shown.current;
-    const { type } = latest.current;
+    const { type, light } = latest.current;
     void layer.draw({
       placed: docFeatureSpots(features),
       types: new Map(type ? [[type.name.toLowerCase(), type]] : []),
       models: read.current,
+      light,
     });
   }, []);
 

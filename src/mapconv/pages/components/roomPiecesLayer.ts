@@ -13,6 +13,7 @@ import * as THREE from "three";
 import type { UnitModelResult } from "@/content/bindings";
 import { type BuiltModel, buildModel, MIRRORS } from "@/content/unitModel";
 import { featureName, indoorPiece, placedPiece } from "@/lego/indoorPieces";
+import type { FeatureLight } from "@/lib/mapFeatures/gameLight";
 import type { MapScene3D } from "@/lib/mapScene";
 import { UNOWNED_COLOR } from "@/placement/placements";
 import type { SpotPiece } from "../../indoorSpots";
@@ -44,8 +45,9 @@ export type PieceModels = ReadonlyMap<string, UnitModelResult>;
 export interface RoomPiecesLayer {
   /** Draws these in place of the last ones. */
   draw: (view: PieceView | null) => void;
-  /** The models. Those that are built stay, unless they are others now. */
-  setModels: (models: PieceModels) => void;
+  /** The models, and how the game lights them. Those that are built stay, unless either is another
+   *  now. */
+  setModels: (models: PieceModels, light?: FeatureLight) => void;
   /** Hides what stands on some shapes, as while one is dragged. */
   hide: (shapes: ReadonlySet<string> | null) => void;
   dispose: () => void;
@@ -89,6 +91,7 @@ export function createRoomPiecesLayer({
   handle.scene.add(root);
 
   let models: PieceModels = new Map();
+  let light: FeatureLight | undefined;
   let view: PieceView | null = null;
   let hidden: ReadonlySet<string> | null = null;
   const kinds = new Map<string, Kind>();
@@ -129,7 +132,7 @@ export function createRoomPiecesLayer({
       );
       kind = {
         ...{ model, meshes: [] },
-        built: buildModel(model, colour, { merge: true }),
+        built: buildModel(model, colour, { merge: true, light }),
       };
       kinds.set(name, kind);
     }
@@ -282,11 +285,13 @@ export function createRoomPiecesLayer({
       view = next;
       drawAll();
     },
-    setModels: (next) => {
-      if (next === models) return;
+    setModels: (next, nextLight) => {
+      if (next === models && nextLight === light) return;
+      const isLitAnew = nextLight !== light;
       models = next;
+      light = nextLight;
       for (const [name, { model }] of [...kinds])
-        if (models.get(name) !== model) drop(name);
+        if (isLitAnew || models.get(name) !== model) drop(name);
       drawPieces();
       handle.render();
     },

@@ -761,6 +761,14 @@ The list of problems in the action bar covers points too, and Show takes you to 
 
 The Features tool puts trees, rocks, wrecks and geothermal vents on the map. Pick a feature lists the features of a game you have installed. The game picker at the end of the layer switches chooses which game that is. A feature the game has no model for is drawn as a post, orange for a vent and purple for anything else.
 
+The 3D view lights features the way that game does, which you see on the lamps and the metal of [indoor pieces](#indoor-pieces):
+
+- Splinter Faction and Beyond All Reason show metal, strong lamps and bumps.
+- Zero-K shows the same without the bumps.
+- Metal Factions and other games that leave features to the engine show weaker lamps and flat metal that mirrors the sky.
+
+The game only changes the view. The map has the same features in every game, and the minimap stays the same.
+
 How to add features has three ways:
 
 - Place puts the chosen feature where you click. See [Place, turn and select features](#place-turn-and-select-features).
