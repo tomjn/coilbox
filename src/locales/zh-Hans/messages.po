@@ -16230,6 +16230,12 @@ msgstr "属于 {presetGame}，而此房间运行的是 {currentGameName}。"
 msgid "Belongs to {presetGame}. Take the game as well, or leave this out."
 msgstr "属于 {presetGame}。请同时选用该游戏，或不包括此项。"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what is under the decks"
+msgid "Below"
+msgstr "下方"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Below 1, the unit can target further above or below itself than sideways. At 0, height to the target is ignored entirely for targeting."
@@ -24551,7 +24557,7 @@ msgstr "难度 {filled} / {scale}"
 msgid "Difficulty {value} of 5"
 msgstr "难度 {value} / 5"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Dim base"
@@ -28425,7 +28431,7 @@ msgstr "固定出生点：队伍 N 在地图的出生点 N 出生。"
 msgid "Flags"
 msgstr "旗帜"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Flagship"
@@ -28956,6 +28962,12 @@ msgstr "供不在你网络中的人使用，他们可以加入此房间并聊天
 #, fuzzy
 msgid "For stockpile weapons this is spent over time as it stockpiles; otherwise it's spent immediately on firing."
 msgstr "对弹药储存武器而言，这会在储存期间逐步消耗，否则会在开火时立即消耗。"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "For this style"
+msgstr "随风格而定"
 
 #: src/multiplayer/battle/MemberRow.tsx
 #, fuzzy
@@ -30752,6 +30764,12 @@ msgstr "正在计算游戏哈希…"
 #, fuzzy
 msgid "Hashing map…"
 msgstr "正在计算地图哈希…"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Haze"
+msgstr "雾霭"
 
 #: src/content/pages/PlayerDossierPage.tsx
 #, fuzzy
@@ -36341,6 +36359,12 @@ msgctxt "the ground"
 msgid "Lower"
 msgstr "降低"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Lower decks"
+msgstr "下层甲板"
+
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -37771,7 +37795,7 @@ msgstr "里程碑"
 msgid "Military"
 msgstr "军事"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Military base"
@@ -44562,6 +44586,11 @@ msgstr "空位"
 msgid "Open source licences"
 msgstr "开源许可证"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Open space round the rooms"
+msgstr "在房间周围开出空间"
+
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
 msgid "Open the {name} folder"
@@ -50737,7 +50766,7 @@ msgstr "已重新扫描。场景列表已是最新。"
 msgid "Rescanning…"
 msgstr "重新扫描中…"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Research outpost"
@@ -56406,6 +56435,12 @@ msgstr "西南"
 msgid "Space"
 msgstr "空格"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Space"
+msgstr "太空"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Space separated category names this unit refuses to pursue."
@@ -61154,6 +61189,12 @@ msgstr ""
 #, fuzzy
 msgid "The keys work while focus is in the map or the timeline."
 msgstr "焦点在地图或时间轴上时可以使用这些按键。"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "The land"
+msgstr "地面"
 
 #: src/campaign/map/CampaignMapView.tsx
 #: src/runlite/RunMapView.tsx
@@ -68674,6 +68715,11 @@ msgstr "使用包围盒中心"
 #, fuzzy
 msgid "Use the footprint as the volume"
 msgstr "使用占地作为体积"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Use the light of this style"
+msgstr "使用此风格的光照"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #, fuzzy

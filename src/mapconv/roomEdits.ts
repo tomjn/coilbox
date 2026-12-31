@@ -88,13 +88,28 @@ export function withRoomShapes(
   };
 }
 
-/** The document with another style for the floors and pieces of its rooms, or another seed for
- *  the bays that coilbox picks. */
+/** The document with another style for the floors and pieces of its rooms, another seed for the
+ *  bays that coilbox picks, or something else under its drops. */
 export const withRoomLook = (
   doc: MapDoc,
-  look: Partial<Pick<Rooms, "style" | "seed">>,
+  look: Partial<Pick<Rooms, "style" | "seed" | "below">>,
 ): MapDoc =>
   doc.rooms ? { ...doc, rooms: tidy({ ...doc.rooms, ...look }) } : doc;
+
+/** The document with a drop over the whole map, under all that is there. */
+export function withDropAround(
+  doc: MapDoc,
+  { width, height }: Pick<MapSides, "width" | "height">,
+): MapDoc {
+  const drop = roomFromRect(
+    { x: 0, z: 0 },
+    { x: width, z: height },
+    { is: "drop" },
+  );
+  return doc.rooms && drop
+    ? withRoomShapes(doc, [drop, ...roomShapesOf(doc)])
+    : doc;
+}
 
 /** The document with all floors at a height, in elmos above the water. */
 export const withFloorHeight = (doc: MapDoc, height: number): MapDoc =>

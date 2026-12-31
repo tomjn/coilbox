@@ -26,6 +26,7 @@ import {
   withLays,
   withRenewed,
 } from "./materialEdits";
+import { styleOfSky } from "./styleLight";
 import { lookInEffect, lookSettings, type PageInfo } from "./tileLook";
 
 export interface Look {
@@ -152,10 +153,12 @@ function hasGround(doc: MapDoc, look: Look): boolean {
   );
 }
 
-/** The Look that the map has all of, ground and sky, or undefined for none. */
+/** The Look that the map has all of, ground and sky, or undefined for none. The light of a style of
+ *  rooms goes with Plain. */
 export function shownLook(doc: MapDoc, page: PageInfo): Look | undefined {
   const sky = lookSettings(doc.tileLook?.settings);
-  const look = doc.tileLook ? lookOfSky(sky?.planet) : PLAIN;
+  const isPlain = !doc.tileLook || styleOfSky(sky?.planet) !== undefined;
+  const look = isPlain ? PLAIN : lookOfSky(sky?.planet);
   if (!look || !hasGround(doc, look)) return undefined;
-  return !sky || lookInEffect(sky, page) ? look : undefined;
+  return !sky || isPlain || lookInEffect(sky, page) ? look : undefined;
 }

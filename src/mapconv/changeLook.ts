@@ -6,7 +6,7 @@
 
 import type { MapinfoRead } from "./bindings";
 import type { GroundDetail } from "./groundDetail";
-import { lookSky } from "./lookSkies";
+import { lookSky, styleSkyOf } from "./lookSkies";
 import type { TileLook } from "./mapDoc";
 import {
   COLOUR_DEFAULTS,
@@ -43,6 +43,9 @@ import {
   withLook,
   withoutLook,
 } from "./tileLook";
+
+/** Whether a look is one of coilbox's own, of a map or of a style of rooms. */
+const isOwn = (planet: string) => !!(lookSky(planet) ?? styleSkyOf(planet));
 
 /** What one part of a look put on the page, and what was there without any look. */
 interface Part {
@@ -232,6 +235,8 @@ export interface LookChange {
  * Without that, the settings of a map whose sea floor an import `painted` stay as they
  * are. An import's own light and sky are the same as a look's, and its water is what the
  * floor was painted for.
+ *
+ * With `all` the look goes over what the author has changed since `last` too.
  */
 export function changeLook(
   next: TileLook | undefined,
@@ -240,6 +245,7 @@ export function changeLook(
   given: GivenLook | null,
   { draft, ground: detail, file }: PageInfo,
   painted: boolean,
+  all = false,
 ): LookChange {
   const settings = lookSettings(next?.settings);
   const old = lookSettings(last?.settings);
@@ -259,14 +265,14 @@ export function changeLook(
   }
 
   // Its light on the ground is part of its sky.
-  const setsGround = ground && !!settings && !lookSky(settings.planet);
-  const all = settings && keepingShine(lookPatch(settings, ground), file);
+  const setsGround = ground && !!settings && !isOwn(settings.planet);
+  const whole = settings && keepingShine(lookPatch(settings, ground), file);
   const patch =
-    all && old && lookSky(settings.planet)
-      ? withoutChanged(all, lookPatch(old, !last?.ownGround), {
+    whole && old && !all && isOwn(settings.planet)
+      ? withoutChanged(whole, lookPatch(old, !last?.ownGround), {
           ...{ draft, ground: detail, file },
         })
-      : all;
+      : whole;
   const to = patch ? withLook(base, patch) : base;
   const part = (put: LookPatch): Part => ({
     put,
@@ -290,7 +296,7 @@ export function changeLook(
             tileLook: next,
             // Of a Look that is all of it, but for what it left.
             sky: part(
-              patch && lookSky(settings.planet)
+              patch && isOwn(settings.planet)
                 ? patch
                 : lookPatch(settings, false),
             ),

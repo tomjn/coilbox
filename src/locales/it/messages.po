@@ -16230,6 +16230,12 @@ msgstr "Appartiene a {presetGame}, e questa stanza usa {currentGameName}."
 msgid "Belongs to {presetGame}. Take the game as well, or leave this out."
 msgstr "Appartiene a {presetGame}. Prendi anche il gioco, o escludi questo elemento."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "what is under the decks"
+msgid "Below"
+msgstr "Sotto"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Below 1, the unit can target further above or below itself than sideways. At 0, height to the target is ignored entirely for targeting."
@@ -24551,7 +24557,7 @@ msgstr "Difficoltà {filled} su {scale}"
 msgid "Difficulty {value} of 5"
 msgstr "Difficoltà {value} su 5"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Dim base"
@@ -28425,7 +28431,7 @@ msgstr "Posizioni iniziali fisse: la squadra N compare nella posizione iniziale 
 msgid "Flags"
 msgstr "Bandiere"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Flagship"
@@ -28956,6 +28962,12 @@ msgstr "per qualcuno che non è sulla tua rete, che può entrare in questa stanz
 #, fuzzy
 msgid "For stockpile weapons this is spent over time as it stockpiles; otherwise it's spent immediately on firing."
 msgstr "Per le armi ad accumulo viene speso nel tempo durante l’accumulo, altrimenti viene speso subito allo sparo."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "For this style"
+msgstr "In base allo stile"
 
 #: src/multiplayer/battle/MemberRow.tsx
 #, fuzzy
@@ -30752,6 +30764,12 @@ msgstr "Calcolo dell’hash del gioco…"
 #, fuzzy
 msgid "Hashing map…"
 msgstr "Calcolo dell’hash della mappa…"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Haze"
+msgstr "Foschia"
 
 #: src/content/pages/PlayerDossierPage.tsx
 #, fuzzy
@@ -36341,6 +36359,12 @@ msgctxt "the ground"
 msgid "Lower"
 msgstr "Abbassa"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Lower decks"
+msgstr "Ponti inferiori"
+
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -37771,7 +37795,7 @@ msgstr "Traguardi"
 msgid "Military"
 msgstr "Militare"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Military base"
@@ -44562,6 +44586,11 @@ msgstr "Slot libero"
 msgid "Open source licences"
 msgstr "Licenze open source"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Open space round the rooms"
+msgstr "Apri il vuoto intorno alle stanze"
+
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
 msgid "Open the {name} folder"
@@ -50737,7 +50766,7 @@ msgstr "Scansione completata. L’elenco degli scenari è aggiornato."
 msgid "Rescanning…"
 msgstr "Nuova scansione…"
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 #, fuzzy
 msgctxt "a style of rooms"
 msgid "Research outpost"
@@ -56406,6 +56435,12 @@ msgstr "Sud-ovest"
 msgid "Space"
 msgstr "Spazio"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "Space"
+msgstr "Spazio"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Space separated category names this unit refuses to pursue."
@@ -61154,6 +61189,12 @@ msgstr ""
 #, fuzzy
 msgid "The keys work while focus is in the map or the timeline."
 msgstr "I tasti funzionano quando la mappa o la timeline hanno il focus."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "below the decks"
+msgid "The land"
+msgstr "Il terreno"
 
 #: src/campaign/map/CampaignMapView.tsx
 #: src/runlite/RunMapView.tsx
@@ -68674,6 +68715,11 @@ msgstr "Usa il centro del riquadro di delimitazione"
 #, fuzzy
 msgid "Use the footprint as the volume"
 msgstr "Usa l’ingombro come volume"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgid "Use the light of this style"
+msgstr "Usa la luce di questo stile"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #, fuzzy

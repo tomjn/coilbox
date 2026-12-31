@@ -13134,6 +13134,11 @@ msgstr ""
 msgid "Belongs to {presetGame}. Take the game as well, or leave this out."
 msgstr ""
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "what is under the decks"
+msgid "Below"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Below 1, the unit can target further above or below itself than sideways. At 0, height to the target is ignored entirely for targeting."
 msgstr ""
@@ -19927,7 +19932,7 @@ msgstr ""
 msgid "Difficulty {value} of 5"
 msgstr ""
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 msgctxt "a style of rooms"
 msgid "Dim base"
 msgstr ""
@@ -23082,7 +23087,7 @@ msgstr ""
 msgid "Flags"
 msgstr ""
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 msgctxt "a style of rooms"
 msgid "Flagship"
 msgstr ""
@@ -23509,6 +23514,11 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "For stockpile weapons this is spent over time as it stockpiles; otherwise it's spent immediately on firing."
+msgstr ""
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "below the decks"
+msgid "For this style"
 msgstr ""
 
 #: src/multiplayer/battle/MemberRow.tsx
@@ -24971,6 +24981,11 @@ msgstr ""
 
 #: src/multiplayer/battles/HostBattleForm.tsx
 msgid "Hashing map…"
+msgstr ""
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "below the decks"
+msgid "Haze"
 msgstr ""
 
 #: src/content/pages/PlayerDossierPage.tsx
@@ -29508,6 +29523,11 @@ msgctxt "the ground"
 msgid "Lower"
 msgstr ""
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "below the decks"
+msgid "Lower decks"
+msgstr ""
+
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -30676,7 +30696,7 @@ msgstr ""
 msgid "Military"
 msgstr ""
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 msgctxt "a style of rooms"
 msgid "Military base"
 msgstr ""
@@ -36175,6 +36195,10 @@ msgstr ""
 msgid "Open source licences"
 msgstr ""
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "Open space round the rooms"
+msgstr ""
+
 #: src/content/pages/StorageSection.tsx
 msgid "Open the {name} folder"
 msgstr ""
@@ -41207,7 +41231,7 @@ msgstr ""
 msgid "Rescanning…"
 msgstr ""
 
-#: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/mapconv/styleLight.ts
 msgctxt "a style of rooms"
 msgid "Research outpost"
 msgstr ""
@@ -45812,6 +45836,11 @@ msgstr ""
 msgid "Space"
 msgstr ""
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "below the decks"
+msgid "Space"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Space separated category names this unit refuses to pursue."
 msgstr ""
@@ -49650,6 +49679,11 @@ msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "The keys work while focus is in the map or the timeline."
+msgstr ""
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "below the decks"
+msgid "The land"
 msgstr ""
 
 #: src/campaign/map/CampaignMapView.tsx
@@ -55735,6 +55769,10 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "Use the footprint as the volume"
+msgstr ""
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "Use the light of this style"
 msgstr ""
 
 #: src/lego/pages/components/PieceCollisionFields.tsx

@@ -56,13 +56,14 @@ import {
   roomFromRect,
   roomShapesOf,
   shapeFollowers,
+  withDropAround,
   withFloorHeight,
   withMovedCorner,
   withMovedSide,
   withRoomLook,
 } from "../../roomEdits";
 import { barOf, FLOOR, type RoomGrid, SOLID, stateAt } from "../../roomGrid";
-import { piecesOf } from "../../roomGround";
+import { hasDrop, piecesOf, type RoomStyle } from "../../roomGround";
 import type { BaySide } from "../../roomPieces";
 import {
   boundsOf,
@@ -151,6 +152,11 @@ export interface RoomToolOptions {
   /** The models of the pieces, for their pictures, and how many pieces there are. */
   pieceModels: PieceModels;
   pieceCount: number;
+  /** Changes the document to one with another style, and the light with it where it may. */
+  changeStyle: (next: MapDoc, style: RoomStyle) => void;
+  /** Gives the map the light of its style, or null where it has that. */
+  takeStyleLight: (() => void) | null;
+  lightOff: boolean;
   /** Where players start, which props keep free. */
   starts: readonly MapPoint[];
 }
@@ -740,6 +746,12 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     ...{ bay, chooseBay: setBay, dropBay: () => setBayAt(null) },
     ...{ pieceModels: opts.pieceModels, pieceCount: opts.pieceCount },
     setLook: (look) => change(withRoomLook(doc, look)),
+    setStyle: (style) => opts.changeStyle(withRoomLook(doc, { style }), style),
+    ...{ takeStyleLight: opts.takeStyleLight, lightOff: opts.lightOff },
+    openSpace:
+      hasShapes && grid && !hasDrop(grid)
+        ? () => change(withDropAround(doc, map))
+        : null,
     shallow:
       doc.rooms !== undefined &&
       grid !== null &&

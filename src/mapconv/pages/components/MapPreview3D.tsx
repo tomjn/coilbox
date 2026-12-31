@@ -101,7 +101,7 @@ import {
   skyboxFromDds,
   skyboxNote,
 } from "../../skyboxNote";
-import { generatedSkyCanvas } from "../../skyCanvas";
+import { generatedSkyCanvas, spaceSkyCanvas } from "../../skyCanvas";
 import { unmirroredSky } from "../../skyCube";
 import { skyboxImageKind } from "../../skyPanorama";
 import { PREVIEW_SUN_DIR } from "../../sunAngles";
@@ -300,6 +300,15 @@ function generatedSkyTexture(appearance?: MapAppearance | null): THREE.Texture {
   const tex = new THREE.CanvasTexture(generatedSkyCanvas(appearance));
   tex.mapping = THREE.EquirectangularReflectionMapping;
   tex.colorSpace = THREE.LinearSRGBColorSpace;
+  return tex;
+}
+
+/** The stars of a map that hangs in space, before Compile has written them. In the colours of a
+ *  picture of the sky, which they will be. */
+function starrySkyTexture(): THREE.Texture {
+  const tex = new THREE.CanvasTexture(spaceSkyCanvas());
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
@@ -669,6 +678,7 @@ export function MapPreview3D({
   worldHeight,
   appearance,
   skyboxSrc,
+  starry = false,
   className,
   autoSpin,
   interactive = true,
@@ -777,6 +787,8 @@ export function MapPreview3D({
    * PNG or JPG panorama. When it reads it becomes the sky (and the water's
    * reflection); otherwise the sky is built from the mapinfo colours. */
   skyboxSrc?: string | null;
+  /** The sky is the stars that Compile writes for a map in space, and not `skyboxSrc`. */
+  starry?: boolean;
   className?: string;
   /** Continuous auto-orbit as an `OrbitControls.autoRotateSpeed` multiplier
    * (1 = default). Undefined / 0 = no spin. Disabled under `prefers-reduced-motion`. */
@@ -978,6 +990,7 @@ export function MapPreview3D({
     appearance?.waterPlaneColor,
     clearOfFog(appearance?.fogStart),
     skyboxSrc,
+    starry,
   ]);
 
   const heightsVersion = useImageVersion(heightmapPath);
@@ -1551,8 +1564,8 @@ float dntsMix = 0.0;
         const outer = !showSky
           ? null
           : painted
-            ? outerSea(appearance, !!skyboxSrc)
-            : outerFloor(appearance, !!skyboxSrc);
+            ? outerSea(appearance, starry || !!skyboxSrc)
+            : outerFloor(appearance, starry || !!skyboxSrc);
         if (outer) {
           const outerGeo = outerSeaGeometry(planeW, planeH, OUTER_SEA);
           const color = new THREE.Color().setRGB(
@@ -2633,12 +2646,15 @@ float dntsMix = 0.0;
   // asked for no sky of its own (issue #1650).
   const skybox = useTextures(
     async (keep) => {
-      if (!showSky || !skyboxSrc) return null;
-      const own = await loadSkybox(skyboxSrc);
+      if (!showSky || !(starry || skyboxSrc)) return null;
+      const own: SkyboxLoad =
+        starry || !skyboxSrc
+          ? { sky: starrySkyTexture() }
+          : await loadSkybox(skyboxSrc);
       if (own.sky) keep(own.sky);
       return own;
     },
-    [showSky, skyboxSrc],
+    [showSky, skyboxSrc, starry],
   );
   const skyProblem = skybox?.problem ?? null;
   useEffect(() => {
