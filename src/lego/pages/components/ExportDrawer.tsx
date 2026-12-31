@@ -51,7 +51,7 @@ import {
   languageUnitsFile,
   type TextHome,
 } from "@/workshop/unitText";
-import { exportTextureName, packFileRef, unitAtlas } from "../../atlas";
+import { atlasTextures, unitAtlas } from "../../atlas";
 import {
   type BlenderTextureRef,
   type BlenderTextureWritten,
@@ -115,7 +115,7 @@ import {
   writeSkeletonFiles,
 } from "../../skeletonFile";
 import { sheetSources, sheetTextureNames } from "../../textureSheet";
-import { buildUnitDef, defValue, legoUnitDef, unitWords } from "../../unitDef";
+import { defValue, legoUnitDef, renderUnitDef, unitWords } from "../../unitDef";
 import { exportWeapons } from "../../weaponModule";
 import { worthTotals } from "../../worth";
 import { buildWreck, wreckFeaturePath } from "../../wreck";
@@ -502,6 +502,7 @@ function textureFacts(
   // The same two textures again, named as the PNGs a Blender file can carry.
   const blender = project.imported ? blenderTextures(project.imported) : null;
   const unit = unitAtlas(project, pack.library.atlases);
+  const own = atlasTextures(unit);
   // What the atlas is called once written, which is what the s3o names and
   // what a game folder ends up holding. Never the pack's own name for it: that
   // is generic enough to land on a file the game already has.
@@ -511,11 +512,25 @@ function textureFacts(
     sheetFrom,
     blender,
     atlas: unit.texture,
-    atlasFile: exportTextureName(unit.texture),
+    atlasFile: own.texture1,
+    own,
     // Everything that needs the atlas file itself, rather than only its name,
     // needs it to actually be installed.
     installed: unit.installed,
   };
+}
+
+/** Says that a file of a pack was in the game already and stays as it was. */
+function KeptTexture({ atlasFile }: { atlasFile: string }) {
+  return (
+    <p className="text-muted-foreground">
+      <Trans>
+        A texture called <code>{atlasFile}</code> was already there and has been
+        left alone. Turn on "Replace textures already there" and export again to
+        replace it.
+      </Trans>
+    </p>
+  );
 }
 
 export function ExportDrawer({
@@ -783,7 +798,9 @@ export function ExportDrawer({
   // of the store, and none of the atlas below applies to it.
   const facts = textureFacts(project, pack, raw);
   const { imported, heldBack, sheetFrom, blender } = facts;
-  const { atlas, atlasFile, installed } = facts;
+  const { atlas, atlasFile, installed, own } = facts;
+  const besideAtlas = (own.also ?? []).map((file) => file.writeAs);
+  const placedFiles = [atlasFile, ...besideAtlas].join(", ");
   const sheetNames = sheetTextureNames(project.unitName);
   const credits = liftCredits(project);
   const { unitName } = project;
@@ -803,8 +820,11 @@ export function ExportDrawer({
   const sheetTexture1 = sheetNames.texture1;
   const sheetTexture2 = sheetNames.texture2;
   const done = result.state === "done" ? result : null;
-  const texturesKept = done?.texturesKept.join(", ") ?? "";
-  const texturesKeptCount = done?.texturesKept.length ?? 0;
+  // Those named by an imported model, which are the game's names.
+  const gamesKept =
+    done?.texturesKept.filter((name) => !besideAtlas.includes(name)) ?? [];
+  const texturesKept = gamesKept.join(", ");
+  const texturesKeptCount = gamesKept.length;
   const scaledSizes =
     done?.blenderTextures
       .filter((written) => written.scaled)
@@ -828,7 +848,7 @@ export function ExportDrawer({
   // the same answer to the same question. A mixed unit's is its sheet.
   async function glbColourUrl(
     sheet: CombinedSheet | null,
-    { blender, installed, atlasFile }: ReturnType<typeof textureFacts>,
+    { blender, own }: ReturnType<typeof textureFacts>,
   ): Promise<string | null> {
     if (sheet) return (await decodedTexture(sheet.blender.colour)).dataUrl;
     if (blender) {
@@ -836,11 +856,11 @@ export function ExportDrawer({
         ? (await decodedTexture(blender.colour)).dataUrl
         : null;
     }
-    if (!installed) return null;
+    if (!own.atlas) return null;
     // Through Rust rather than the asset URL: an atlas with no alpha channel
     // reads in the bake as all team colour (#4173).
     const { dataUrl } = await legoAtlasPng({
-      atlas: packFileRef(installed.file, atlasFile),
+      atlas: own.atlas,
     });
     return dataUrl;
   }
@@ -893,7 +913,7 @@ export function ExportDrawer({
     const project = target.unit;
     const facts = textureFacts(project, pack, raw);
     const { imported, heldBack, sheetFrom, blender, atlasFile } = facts;
-    const { installed } = facts;
+    const { installed, own } = facts;
     const writesLanguage = home === "language" && !gameNames(project.unitName);
     if (heldBack) throw new Error(heldBack);
     // A mixed unit's sheet is made first, since the model names it and its
@@ -912,8 +932,8 @@ export function ExportDrawer({
           { sheet: sheet.uv },
         )
       : buildS3o(project, pack, raw, {
-          texture1: imported ? imported.texture1 : atlasFile,
-          texture2: imported?.texture2,
+          texture1: imported ? imported.texture1 : own.texture1,
+          texture2: imported ? imported.texture2 : own.texture2,
         });
     if (!model) throw new Error(t`This unit has no root piece.`);
     // Measured rather than taken off the build: a build's `mid` is the header's,
@@ -927,10 +947,28 @@ export function ExportDrawer({
     const weapons = await exportWeapons(project, workshopProjects, (made) =>
       workshopCompile({ project: made }),
     );
-    const def = legoUnitDef(project, bounds, home, totals, weapons.slots);
     // What coilbox wrote into this folder, which is not always the latest
     // export's receipt (issue #4267).
     const folderReceipt = receiptFor(project, dir);
+    // Named only when this export places it or an earlier one named it, because
+    // a game may fail on one that is not there.
+    const normalMap =
+      !imported &&
+      !sheet &&
+      own.normal &&
+      (withTexture ||
+        defValue(folderReceipt?.def ?? {}, "customparams.normaltex") ===
+          `unittextures/${own.normal}`)
+        ? own.normal
+        : undefined;
+    const def = legoUnitDef(
+      project,
+      bounds,
+      home,
+      totals,
+      weapons.slots,
+      normalMap,
+    );
     // The wreck the unit leaves, painted with the unit's own textures
     // (issue #3310).
     const wreck = buildWreck(
@@ -950,10 +988,8 @@ export function ExportDrawer({
         ? { atlas: null, stored: sheet.place }
         : withTexture
           ? {
-              atlas:
-                !imported && installed
-                  ? packFileRef(installed.file, atlasFile)
-                  : null,
+              atlas: imported ? null : own.atlas,
+              ...(!imported && own.also ? { also: own.also } : {}),
               stored: imported ? imported.place : [],
             }
           : null,
@@ -976,7 +1012,7 @@ export function ExportDrawer({
       // Unlike the atlas and the script, there is no scenario where a
       // built unit should export without one: with no unit definition the
       // engine has nothing to spawn.
-      unitDef: buildUnitDef(project, bounds, home, totals, weapons.slots),
+      unitDef: renderUnitDef(project.unitName, def),
       // The fields the build decides, beside what the last export wrote
       // there, so a re-export updates the ones nobody has changed.
       unitDefFields: derivedFields(def, folderReceipt, dir, project.unitName),
@@ -1129,10 +1165,7 @@ export function ExportDrawer({
             unitName: project.unitName,
             obj: objBuild.obj,
             mtl: objBuild.mtl,
-            atlas:
-              !pictures && installed
-                ? packFileRef(installed.file, atlasFile)
-                : null,
+            atlas: pictures ? null : own.atlas,
             // The colour texture as well this time: an `.mtl` names a file
             // beside it rather than carrying the picture the way a `.glb`
             // does.
@@ -1523,7 +1556,7 @@ export function ExportDrawer({
                       ) : (
                         <Trans>
                           Copies the atlas into <code>unittextures</code> as{" "}
-                          <code>{atlasFile}</code>. Every unit sampling this
+                          <code>{placedFiles}</code>. Every unit sampling this
                           atlas uses it, so this only needs doing once per game.
                           A file already at that name is left alone unless
                           "Replace textures already there" below is checked.
@@ -1887,20 +1920,19 @@ export function ExportDrawer({
                   <code className="break-all">{result.texture}</code>
                 ) : null}
                 {result.textureKept ? (
-                  <p className="text-muted-foreground">
-                    <Trans>
-                      A texture called <code>{atlasFile}</code> was already
-                      there and has been left alone. Turn on "Replace textures
-                      already there" and export again to replace it.
-                    </Trans>
-                  </p>
+                  <KeptTexture atlasFile={atlasFile} />
                 ) : null}
                 {result.textures.map((written) => (
                   <code key={written} className="break-all">
                     {written}
                   </code>
                 ))}
-                {result.texturesKept.length > 0 ? (
+                {result.texturesKept
+                  .filter((name) => besideAtlas.includes(name))
+                  .map((name) => (
+                    <KeptTexture key={name} atlasFile={name} />
+                  ))}
+                {texturesKeptCount > 0 ? (
                   <p className="text-muted-foreground">
                     <Plural
                       value={texturesKeptCount}

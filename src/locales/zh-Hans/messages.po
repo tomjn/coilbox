@@ -21824,8 +21824,8 @@ msgstr "绕轴复制"
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
-msgid "Copies the atlas into <0>unittextures</0> as <1>{atlasFile}</1>. Every unit sampling this atlas uses it, so this only needs doing once per game. A file already at that name is left alone unless \"Replace textures already there\" below is checked."
-msgstr "将图集以 <1>{atlasFile}</1> 复制到 <0>unittextures</0> 中。使用此图集的每个单位都会用到它，因此每个游戏只需复制一次。如果该名称已有文件，除非勾选下方的“替换已有纹理”，否则会保持不变。"
+msgid "Copies the atlas into <0>unittextures</0> as <1>{placedFiles}</1>. Every unit sampling this atlas uses it, so this only needs doing once per game. A file already at that name is left alone unless \"Replace textures already there\" below is checked."
+msgstr "将图集以 <1>{placedFiles}</1> 复制到 <0>unittextures</0> 中。使用此图集的每个单位都会用到它，因此每个游戏只需复制一次。如果该名称已有文件，除非勾选下方的“替换已有纹理”，否则会保持不变。"
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy

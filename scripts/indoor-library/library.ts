@@ -71,6 +71,37 @@ function boxOf(points: readonly Vec3[]) {
   };
 }
 
+/**
+ * What turns the texture of a triangle round in its panel. The new place across the sheet is this
+ * less the old one.
+ */
+export function acrossPanel(
+  uvs: readonly (readonly number[])[],
+  partId: string,
+): number {
+  const [u, v] = [0, 1].map((k) => uvs.reduce((sum, uv) => sum + uv[k], 0) / 3);
+  const [x, y] = [u * SHEET.elmos, (1 - v) * SHEET.elmos];
+  const panel = Object.values(SHEET.panels).find(
+    ([left, top, wide, high]) =>
+      x >= left && x <= left + wide && y >= top && y <= top + high,
+  );
+  if (!panel) throw new Error(`${partId} has a face beside the panels`);
+  return (2 * panel[0] + panel[2]) / SHEET.elmos;
+}
+
+/** Whether the texture of a triangle is mirrored, for corners in any order round it. */
+function isMirrored(vertices: readonly number[][], outward: number[]): boolean {
+  const [a, b, c] = vertices;
+  const along = (to: number[], k: number) => to[k] - a[k];
+  const facing = [0, 1, 2].reduce((sum, k) => {
+    const [m, n] = [(k + 1) % 3, (k + 2) % 3];
+    const cross = along(b, m) * along(c, n) - along(b, n) * along(c, m);
+    return sum + cross * outward[k];
+  }, 0);
+  const turn = along(b, 6) * along(c, 7) - along(b, 7) * along(c, 6);
+  return facing * turn < 0;
+}
+
 export function buildPart(part: Part): BuiltPart {
   const columns = part.turn && TURNS[part.turn];
   const turned = (v: Vec3): Vec3 =>
@@ -94,6 +125,16 @@ export function buildPart(part: Part): BuiltPart {
       const outward = [3, 4, 5].map((k) =>
         vertices.reduce((sum, vertex) => sum + vertex[k], 0),
       );
+      // Splinter Faction takes it that no texture is mirrored, and lights the bumps of one that
+      // is from below.
+      if (isMirrored(vertices, outward)) {
+        const across = acrossPanel(
+          vertices.map((vertex) => vertex.slice(6)),
+          part.id,
+        );
+        for (const vertex of vertices)
+          vertex[6] = across - Math.fround(vertex[6]);
+      }
       return { vertices, outward };
     }),
   );

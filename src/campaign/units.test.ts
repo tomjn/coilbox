@@ -184,7 +184,14 @@ describe("attaching a unit", () => {
         gameMovement: null,
       },
       { project: tank, pack, raw: null },
+      expect.any(Function),
     );
+    // A file of a player's pack would be missing on another computer.
+    const takes = vi.mocked(prepareUnit).mock.calls[0][2];
+    expect(takes?.({ name: "n.png", folder: "indoor", shipped: true })).toBe(
+      true,
+    );
+    expect(takes?.({ name: "n.png", folder: "camo-pack" })).toBe(false);
     expect(unit).toEqual({
       unitName: "tank",
       projectId: "p-tank",

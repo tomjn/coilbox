@@ -917,13 +917,13 @@ It always writes:
 It writes, if you leave the boxes ticked:
 
 - `scripts/<unit>.lua`, the unit script the animations generate.
-- The pack's atlas into `unittextures/`. Every unit built from a pack names the same texture, so this only needs doing once per game rather than once per unit.
+- The pack's atlas into `unittextures/`. Every unit built from a pack names the same texture, so this only needs doing once per game rather than once per unit. A library that has a second texture and a normal map, as Indoor has, gets those beside it. See [Glow, metal and relief](../reference/lego-parts-pack.md#glow-metal-and-relief).
 
 - `unitpics/<unit>.png`, the build picture, but only once you have taken one with **Build picture**. See [The build picture](#the-build-picture).
 
 It can also write a `.glb`, or an `.obj` with its `.mtl` and a copy of the atlas beside them. Neither is read by the engine. Both go into a `blender` folder alongside the game's own, for taking the unit into Blender to check it against the `.s3o` or finish it by hand.
 
-To open the unit in Blender, use the `.glb` or `.obj`, not the `.s3o`. The builder writes no second texture, and the S3O Kit add-on skips its material setup when the second texture name is empty, so an `.s3o` opened with it shows no texture. S3O Kit also draws a PNG atlas mirrored vertically, even though the file is right for the engine. See [the engine load checklist](#the-engine-load-checklist).
+To open the unit in Blender, use the `.glb` or `.obj`, not the `.s3o`. A unit of the first library has no second texture, and the S3O Kit add-on skips its material setup when the second texture name is empty, so an `.s3o` opened with it shows no texture. S3O Kit also draws a PNG atlas mirrored vertically, even though the file is right for the engine. See [the engine load checklist](#the-engine-load-checklist).
 
 Generated shapes are written like parts. See [Exporting a shape](#exporting-a-shape).
 

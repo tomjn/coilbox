@@ -90,6 +90,46 @@ export function exportTextureName(texture: string): string {
   return `${EXPORT_TEXTURE_PREFIX}${texture}`;
 }
 
+/** What an export of a unit that samples an atlas names, and what it copies. */
+export interface AtlasTextures {
+  texture1: string;
+  /** Absent when the atlas has none, and the model then names none. */
+  texture2?: string;
+  /** The normal map, which only the unit's definition can name. */
+  normal?: string;
+  atlas: AtlasRef | null;
+  /** The files beside the atlas. Absent when there are none. */
+  also?: AtlasRef[];
+}
+
+/**
+ * The textures of a unit's own atlas as an export writes them. One that is not
+ * installed is only named, and whether it has more files is not known.
+ *
+ * `takes` leaves out the files beside the atlas that it answers false for.
+ */
+export function atlasTextures(
+  { texture, installed }: Pick<UnitAtlas, "texture" | "installed">,
+  takes: (file: PackFile) => boolean = () => true,
+): AtlasTextures {
+  const texture1 = exportTextureName(texture);
+  if (!installed) return { texture1, atlas: null };
+  const beside = (file: PackFile | undefined) =>
+    file && takes(file)
+      ? packFileRef(file, exportTextureName(file.name))
+      : undefined;
+  const tex2 = beside(installed.tex2);
+  const normal = beside(installed.normal);
+  const also = [tex2, normal].filter((ref) => ref !== undefined);
+  return {
+    texture1,
+    ...(tex2 ? { texture2: tex2.writeAs } : {}),
+    ...(normal ? { normal: normal.writeAs } : {}),
+    atlas: packFileRef(installed.file, texture1),
+    ...(also.length > 0 ? { also } : {}),
+  };
+}
+
 /** Where an atlas's texture is served from. */
 export function atlasUrl(atlas: LegoAtlas): string {
   return packFileUrl(atlas.file);

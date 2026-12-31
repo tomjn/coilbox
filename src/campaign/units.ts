@@ -152,6 +152,9 @@ export async function copyUnit(
   const built = await prepareUnit(
     { baseGame: "", workshopProjects, gameWeapons: null, gameMovement: null },
     { project, pack, raw },
+    // The copy carries one file of a player's pack, the atlas. Another player
+    // has the files that ship with coilbox, and may have no others.
+    (file) => file.shipped === true,
   );
   const textures = built.payload.textures;
   // The first library's atlas has no pack folder, and ships with coilbox, as

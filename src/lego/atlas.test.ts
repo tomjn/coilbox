@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  atlasTextures,
   exportTextureName,
   type LegoAtlas,
   type PackFile,
@@ -148,5 +149,28 @@ describe("a pack's file", () => {
       shipped: true,
       writeAs: "x.png",
     });
+  });
+});
+
+describe("atlasTextures", () => {
+  const plain: LegoAtlas = {
+    tex1: "atlas.png",
+    packId: "base",
+    file: { name: "atlas.png", folder: null },
+  };
+
+  it("gives an atlas with no more files no more than itself", () => {
+    expect(
+      atlasTextures({ texture: "atlas.png", installed: plain }),
+    ).toStrictEqual({
+      texture1: "coilbox_atlas.png",
+      atlas: { name: "atlas.png", pack: null, writeAs: "coilbox_atlas.png" },
+    });
+  });
+
+  it("only names an atlas that is not installed", () => {
+    expect(
+      atlasTextures({ texture: "gone.png", installed: null }),
+    ).toStrictEqual({ texture1: "coilbox_gone.png", atlas: null });
   });
 });
