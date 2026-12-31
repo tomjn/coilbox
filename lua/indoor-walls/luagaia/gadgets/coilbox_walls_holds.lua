@@ -172,6 +172,14 @@ local AIR = 0.01
 local CALM = 3
 -- How far from a wall or an edge a unit is held, in elmos.
 local SHORT = 1
+-- How far from the line of a shut door its raised ground reaches, in elmos. A unit that is stopped
+-- on top of that comes down on either side of the door.
+local RIDGE = 24
+-- How far a walking unit may step over an edge, in elmos. On the first part of a slope it can still
+-- walk, so nobody is moved there.
+local STEP = 8
+-- How far over an edge the way back to the nearest floor is looked for, in elmos.
+local OVER = 16
 
 -- The units on the ground that can move.
 --   def     its type
@@ -248,9 +256,51 @@ local function wayOut(x, z)
 	end
 end
 
+-- Whether nothing on the ground gets through a door.
+local function isClosed(door)
+	return door.state == "shut" or door.state == "barrier"
+end
+
+-- Where a place is beside a door: how far in front of its line, below 0 behind it, and the way
+-- there. Nil when it is beside the opening and not in front of it.
+local function beforeDoor(door, x, z)
+	local dx, dz = door.x2 - door.x1, door.z2 - door.z1
+	local long = sqrt(dx * dx + dz * dz)
+	if long < TOUCH then
+		return nil
+	end
+	dx, dz = dx / long, dz / long
+	local along = (x - door.x1) * dx + (z - door.z1) * dz
+	if along < 0 or along > long then
+		return nil
+	end
+	return (x - door.x1) * dz - (z - door.z1) * dx, dz, -dx
+end
+
+-- The speed that a unit may keep in front of the doors that are shut.
+local function doorSpeed(x, z, vx, vz)
+	local less = false
+	for _, door in pairs(walls.grid.doors) do
+		if isClosed(door) then
+			local far, nx, nz = beforeDoor(door, x, z)
+			if far then
+				if far < 0 then
+					far, nx, nz = -far, -nx, -nz
+				end
+				-- One that is on it already may go down, and no further up.
+				local over = -(vx * nx + vz * nz) - max(0, far - RIDGE - SHORT)
+				if over > 0 then
+					vx, vz, less = vx + nx * over, vz + nz * over, true
+				end
+			end
+		end
+	end
+	return vx, vz, less
+end
+
 -- The speed that a unit at x, z may keep, so that it ends its next frame in front of what is
 -- in its way. It goes on along a wall or an edge. The third value is whether it is less.
-local function heldSpeed(x, z, vx, vz)
+local function wallSpeed(x, z, vx, vz)
 	local less = false
 	-- Twice, because it can slide from one wall into the next.
 	for _ = 1, 2 do
@@ -278,11 +328,54 @@ local function heldSpeed(x, z, vx, vz)
 	return vx * at, vz * at, true
 end
 
--- Puts a unit that has crossed a wall or an edge back to where it crossed it.
+local function heldSpeed(x, z, vx, vz)
+	local slowed, held, again
+	vx, vz, slowed = doorSpeed(x, z, vx, vz)
+	vx, vz, held = wallSpeed(x, z, vx, vz)
+	-- What it has left can go along a wall into a door.
+	vx, vz, again = doorSpeed(x, z, vx, vz)
+	return vx, vz, slowed or held or again
+end
+
+-- The nearest place on the floor for a unit that is a little over an edge or on the foot of a wall,
+-- with how far that is, or nil when it is further than OVER. It is on the side that the unit came
+-- from.
+local function nearestSide(unit, x, z)
+	for far = 1, OVER do
+		for n = 0, 15 do
+			local dx, dz = math.cos(math.rad(22.5 * n)), math.sin(math.rad(22.5 * n))
+			local px, pz = x + dx * far, z + dz * far
+			if isFree(px, pz) and not trace(walls.grid, unit.x, unit.z, px, pz, false, false, true) then
+				if isFree(px + dx * SHORT, pz + dz * SHORT) then
+					px, pz = px + dx * SHORT, pz + dz * SHORT
+				end
+				return px, pz, far
+			end
+		end
+	end
+end
+
+-- Puts a unit that has crossed a wall or an edge back. From a step or two over it that is to the
+-- nearest place, because it may have walked a long way beside the edge since the last look. From
+-- further away it is to where it crossed it.
 local function putBack(unitID, unit, at, x, y, z)
-	local dx, dz = x - unit.x, z - unit.z
-	at = max(0, at - SHORT / sqrt(dx * dx + dz * dz))
-	local bx, bz = unit.x + dx * at, unit.z + dz * at
+	local bx, bz
+	if not isFree(x, z) then
+		bx, bz = nearestSide(unit, x, z)
+	end
+	if not bx then
+		local dx, dz = x - unit.x, z - unit.z
+		at = max(0, at - SHORT / sqrt(dx * dx + dz * dz))
+		bx, bz = unit.x + dx * at, unit.z + dz * at
+	end
+	for _, door in pairs(walls.grid.doors) do
+		local far, nx, nz = beforeDoor(door, bx, bz)
+		if far and isClosed(door) and abs(far) < RIDGE + SHORT then
+			local side = beforeDoor(door, unit.x, unit.z) or far
+			local to = (side < 0 and -1 or 1) * (RIDGE + SHORT)
+			bx, bz = bx + nx * (to - far), bz + nz * (to - far)
+		end
+	end
 	counts.putBack = counts.putBack + 1
 	Spring.SetUnitPosition(unitID, bx, max(y, surface(bx, bz)), bz)
 	return bx, bz
@@ -450,7 +543,14 @@ local function look(unitID, unit)
 	end
 	if isFree(x, z) then
 		unit.x, unit.y, unit.z = x, y, z
-	elseif unit.x and abs(y - unit.y) > OFF and not isHeld(unitID) then
+	elseif unit.x and not isHeld(unitID) then
+		if abs(y - unit.y) <= OFF then
+			-- A drop that is not deep: it is off the deck when it is more than a step over the edge.
+			local _, _, far = nearestSide(unit, x, z)
+			if far and far <= STEP then
+				return
+			end
+		end
 		local at = trace(walls.grid, unit.x, unit.z, x, z, false, false, true)
 		local _, _, _, speed = spGetUnitVelocity(unitID)
 		if not at then
