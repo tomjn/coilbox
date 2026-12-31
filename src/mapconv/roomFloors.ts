@@ -14,7 +14,7 @@
 import { hashString } from "@/conquest/rng";
 import { pieceOfFeature } from "@/lego/indoorPieces";
 import { isVent } from "./featureEdits";
-import { BAY_GAP, LINE, markSize } from "./floorPaint";
+import { BAY_GAP, LINE, markSize, paintFor, THIN } from "./floorPaint";
 import { AROUND_SPOT } from "./indoorSpots";
 import type {
   FloorMark,
@@ -28,7 +28,7 @@ import type {
 } from "./mapDoc";
 import { gridOf } from "./roomDraw";
 import { FLOOR, isInside, laidBy, quarterAt, type RoomGrid } from "./roomGrid";
-import { type RoomStyle, styleOf } from "./roomGround";
+import { DARK, LIGHT, type RoomStyle, styleOf } from "./roomGround";
 import { ROOM_USES, type RoomUse } from "./roomMixes";
 import {
   boundsOf,
@@ -814,4 +814,29 @@ export function placedZone(
   );
   const inward = plus({ x: 0, z: 0 }, right, isRight ? width : -width);
   return { is, outline: [a, b, plus(b, inward), plus(a, inward)].map(pair) };
+}
+
+/** What Compile is given of the floors, in place of the plain ones of `placedRooms`. */
+export function placedFloors(rooms: Rooms, size: Size, on: OnMap) {
+  const grid = gridOf(rooms, size);
+  const made = new Map(
+    floorsOf(rooms, size, on).map((one) => [one.shape, one] as const),
+  );
+  const isDark = rooms.shapes.map(({ id }) => made.get(id)?.floor === "dark");
+  const wide = styleOf(rooms) === "research" ? THIN : LINE;
+  return {
+    floors: Array.from(grid.state, (state, n) =>
+      state === FLOOR && isDark[grid.shape[n]] ? DARK : LIGHT,
+    ),
+    zones: rooms.shapes.flatMap((shape) =>
+      isRoom(shape) || isHall(shape)
+        ? (made.get(shape.id)?.zones ?? []).flatMap(
+            (zone) => placedZone(shape, zone) ?? [],
+          )
+        : [],
+    ),
+    paint: [...made.values()].flatMap(({ marks }) =>
+      marks.flatMap((mark) => paintFor(mark, wide)),
+    ),
+  };
 }

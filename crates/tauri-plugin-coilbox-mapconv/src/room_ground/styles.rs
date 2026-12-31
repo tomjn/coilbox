@@ -34,6 +34,12 @@ pub(super) struct Palette {
     pub second: Metal,
     pub trim: Metal,
     pub hull: Metal,
+    /// The metal that patterns are laid in.
+    pub inlay: Metal,
+    /// White and yellow paint, and how worn it is, from 0 to 1. They are `white`, `hazard` and `wear`
+    /// in `src/lego/indoor/styles.json`.
+    pub paint: [Colour; 2],
+    pub worn: f64,
     /// The bottom of a drop.
     pub deep: Colour,
     /// The colours of light on a floor: ordinary, energy, alarm, and that of the posts of a deck.
@@ -63,7 +69,7 @@ impl Style {
                 [
                     (0x8a7045, 0.4, 0.4),
                     (0x54402b, 0.6, 0.4),
-                    (0x8f7143, 0.5, 0.45),
+                    (0x6b5231, 0.5, 0.45),
                     (0xc89a48, 0.5, 0.35),
                     (0x534330, 0.5, 0.44),
                 ],
@@ -109,6 +115,13 @@ impl Style {
                 [4.6, 6.4, 28.0, 4.7],
             ),
         };
+        // The inlays of the military and the dim style are red in the mockup, which hides red units.
+        let (inlay, paint, worn) = match self {
+            Self::Flagship => ((0x1d4c9f, 0.6, 0.15), [0xefe6d0, 0xeadfc4], 0.0),
+            Self::Military => ((0x585d62, 0.8, 0.3), [0xd9d6c8, 0xe2a616], 0.9),
+            Self::Research => ((0x19bcd2, 0.5, 0.2), [0xdfe5e9, 0xff8a3a], 0.0),
+            Self::Dim => ((0x272b2f, 0.8, 0.3), [0x8f8c82, 0xa07c16], 0.55),
+        };
         let [light, dark, second, trim, hull] =
             metals.map(|(hex, metal, rough)| Metal(colour(hex), metal, rough));
         Palette {
@@ -117,6 +130,9 @@ impl Style {
             second,
             trim,
             hull,
+            inlay: Metal(colour(inlay.0), inlay.1, inlay.2),
+            paint: paint.map(colour),
+            worn,
             deep: colour(deep),
             lights: lights.map(colour),
             powers,

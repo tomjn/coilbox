@@ -8,6 +8,7 @@
 use std::thread;
 
 use super::edges::{Edges, Near, REACH};
+use super::laid::Shape;
 use super::picture::{Picture, HEXAGON, SPOT};
 use super::{Place, Rooms, DROP, FLOOR, LAND, SOLID, SQUARE};
 use crate::ground_pass::{Keys, Layer};
@@ -16,7 +17,7 @@ use crate::patch_ground::origin;
 use crate::Cancel;
 
 /// Raise this when the same rooms would give another picture than before.
-const RULE: u32 = 2;
+const RULE: u32 = 3;
 
 /// The rooms as a layer on the ground.
 pub(crate) struct Floors<'a> {
@@ -60,6 +61,14 @@ impl Layer for Floors<'_> {
         for (row, laid) in rows.enumerate() {
             let north = (row * SQUARE) as f64;
             keys.between(north - REACH, north + SQUARE as f64 + REACH, &laid)?;
+        }
+        for zone in &rooms.zones {
+            let (low, high) = zone.bounds();
+            keys.between(low.1, high.1, zone)?;
+        }
+        for paint in &rooms.paint {
+            let (low, high) = paint.bounds();
+            keys.between(low.1, high.1, paint)?;
         }
         for spot in &rooms.spots {
             let reach = SPOT.1 + 2.0 * HEXAGON;

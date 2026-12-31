@@ -52,6 +52,8 @@ fn empty() -> Rooms {
         clear: false,
         spots: Vec::new(),
         lights: Vec::new(),
+        zones: Vec::new(),
+        paint: Vec::new(),
         raised: Vec::new(),
         seed: 1,
         walls: None,

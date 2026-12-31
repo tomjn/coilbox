@@ -3,8 +3,10 @@
  * out, and what each floor is laid with. `room_ground.rs` draws it and puts it on the heightmap.
  */
 
+import type { FloorPaint } from "./floorPaint";
 import type { MapPoint, Rooms, SpotLook } from "./mapDoc";
 import { gridOf } from "./roomDraw";
+import type { PlacedZone } from "./roomFloors";
 import { DROP, FLOOR, LAND, laidBy, type RoomGrid } from "./roomGrid";
 import type { PlacedLight } from "./roomLights";
 import { type RoomPieces, roomPieces } from "./roomPieces";
@@ -47,6 +49,9 @@ export interface PlacedRooms {
   raised: [number, number][][];
   /** The metal spots and the vents on floors, which get hexagons and light round them. */
   spots?: PlacedSpot[];
+  /** What lies on the floors, from the bottom to the top, and the paint over it. */
+  zones?: PlacedZone[];
+  paint?: FloorPaint[];
   /** What the lamps throw on the floors. */
   lights?: PlacedLight[];
   /** For the gadgets that make a wall stop sight, shots and aircraft. */

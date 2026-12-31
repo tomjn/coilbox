@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 mod edges;
 mod floor;
 pub(crate) mod heights;
+mod laid;
 mod light;
 mod picture;
 mod plates;
@@ -21,6 +22,8 @@ pub(crate) mod textures;
 
 pub(crate) use floor::Floors;
 pub(crate) use heights::apply;
+use laid::Shape;
+pub use laid::{Paint, Zone};
 pub use light::Light;
 pub(crate) use styles::Style;
 
@@ -88,6 +91,12 @@ pub struct Rooms {
     pub spots: Vec<Spot>,
     #[serde(default)]
     pub lights: Vec<Light>,
+    /// What lies on the floors, from the bottom to the top. On anything else it does not show.
+    #[serde(default)]
+    pub zones: Vec<Zone>,
+    /// The paint over all of that.
+    #[serde(default)]
+    pub paint: Vec<Paint>,
     /// Ground that is as high as solid whatever is there, each by its four corners in order.
     #[serde(default)]
     pub raised: Vec<[Place; 4]>,
@@ -125,7 +134,10 @@ impl Rooms {
             && self.floors.iter().all(|&laid| laid & !HEXAGONS <= SECOND);
         let places = self.raised.iter().flatten().copied();
         let places = places.chain(self.spots.iter().map(|spot| (spot.x, spot.z)));
-        let right = right && self.lights.iter().all(Light::is_sound);
+        let right = right
+            && self.lights.iter().all(Light::is_sound)
+            && self.zones.iter().all(Shape::is_sound)
+            && self.paint.iter().all(Shape::is_sound);
         let mut places = places;
         let finite = self.height.is_finite() && self.drop.is_finite();
         if right && finite && places.all(|(x, z)| x.is_finite() && z.is_finite()) {

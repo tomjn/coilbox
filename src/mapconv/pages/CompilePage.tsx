@@ -304,6 +304,7 @@ import {
   resizeStartRows,
 } from "../resizePlaced";
 import { gridOf } from "../roomDraw";
+import { placedFloors } from "../roomFloors";
 import { FLOOR, stateAt } from "../roomGrid";
 import {
   chosenBelow,
@@ -1208,6 +1209,12 @@ export default function CompilePage() {
       tileFeatures: placedNames(),
       rooms: laidRooms && {
         ...laidRooms,
+        ...(rooms &&
+          textureInfo &&
+          placedFloors(rooms, textureInfo, {
+            features: besidePieces,
+            metalSpots: ownSpots,
+          })),
         ...(spotsInRooms.length > 0 && { spots: groundSpots(spotsInRooms) }),
         ...(rooms &&
           madePieces &&
