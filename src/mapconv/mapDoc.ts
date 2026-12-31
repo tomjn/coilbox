@@ -525,7 +525,7 @@ export interface FloorMark extends MapPoint {
   is: string;
   /** Degrees clockwise. At 0 a text is read from the south. */
   turn: number;
-  /** For a marking with a first end, such as a row of bays, in a mirrored copy. */
+  /** In a mirrored copy, for a marking that leans to one side, such as stripes. */
   flip?: boolean;
   /** Along the marking and across it, in elmos. */
   long?: number;

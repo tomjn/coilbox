@@ -106,12 +106,12 @@ export function paintFor(mark: FloorMark, line = LINE): FloorPaint[] {
 
   switch (mark.is) {
     case "bays": {
-      // Open at the end that one drives in by. The first one is at the left, or at the right in a
-      // mirrored copy.
+      // Open at the end that one drives in by. The numbers go up in the direction that they are read
+      // in, also in a mirrored copy, where the row itself lies the other way round.
       const step = long + BAY_GAP;
       const first = Number.parseInt(mark.text ?? "1", 10) || 1;
       return Array.from({ length: count }, (_, n) => {
-        const u = (n - (count - 1) / 2) * step * side;
+        const u = (n - (count - 1) / 2) * step * upright;
         const [a, b] = [u - long / 2, u + long / 2];
         const outline: Place[] = [
           ...([

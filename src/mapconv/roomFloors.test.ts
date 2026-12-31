@@ -343,6 +343,79 @@ describe("a saved floor", () => {
   });
 });
 
+describe("the numbers of a row of bays", () => {
+  const WALLS = ["c1", "c2", "c3", "c4"];
+  /** A hangar with a door in every wall but one. */
+  const hangarAt = (wall: string): RoomShape => ({
+    ...box("room", [8, 6, 24, 22], { border: 128 }),
+    ...{ use: "hangar" },
+    doors: WALLS.filter((one) => one !== wall).map((one) => door(one, 16)),
+  });
+  const middleOf = (paint: FloorPaint[]) => {
+    const all = paint.flatMap(placesOf);
+    const sum = (of: (at: MapPoint) => number) =>
+      all.reduce((n, at) => n + of(at), 0) / all.length;
+    return { x: sum(({ x }) => x), z: sum(({ z }) => z) };
+  };
+  const isLower = (from: MapPoint, to: MapPoint, way: MapPoint) =>
+    (to.x - from.x) * way.x + (to.z - from.z) * way.z > 0;
+  /** Checks that each number is further on than the one before it, in the direction from its 0 to
+   *  the digit after that. */
+  const readsUp = (mark: FloorMark) => {
+    const alone = Array.from({ length: mark.count ?? 0 }, (_, n) =>
+      paintFor({ ...mark, count: 1, text: String(1 + n) }),
+    );
+    // The outline first, and then the two digits.
+    const [, zero, ...digit] = alone[0];
+    const [from, to] = [middleOf([zero]), middleOf(digit)];
+    const way = { x: to.x - from.x, z: to.z - from.z };
+    const all = paintFor(mark);
+    let at = 0;
+    const rows = alone.map(({ length }) => {
+      const own = all.slice(at, at + length);
+      at += length;
+      return middleOf(own.slice(0, 1));
+    });
+    expect(rows.length).toBeGreaterThan(1);
+    for (const [n, one] of rows.slice(1).entries())
+      expect(isLower(rows[n], one, way)).toBe(true);
+  };
+  const baysIn = (shape: RoomShape) => {
+    const { marks } = floorOf(docOf([shape]), "military");
+    const found = marks.find(({ is }) => is === "bays");
+    if (!found) throw new Error("no bays");
+    return found;
+  };
+
+  it("go up in the direction that they are read in, at each wall", () => {
+    const turns = WALLS.map((wall) => {
+      const bays = baysIn(hangarAt(wall));
+      readsUp(bays);
+      return bays.turn;
+    });
+    expect(new Set(turns)).toEqual(new Set([0, 90, 180, 270]));
+  });
+
+  it("do so in a mirrored room, from the same number", () => {
+    for (const symmetry of ["eastWest", "northSouth", "centre"] as const) {
+      const [copy] = symmetryCopies(symmetry, SIZE.width, SIZE.height);
+      for (const wall of WALLS) {
+        const made = foldedShape(hangarAt(wall), copy);
+        readsUp(baysIn(made));
+        // And one that the author changed, which has its marks from the original.
+        const text = "4";
+        const saved = {
+          ...hangarAt(wall),
+          marks: [{ ...baysIn(hangarAt(wall)), text }],
+        } as RoomShape;
+        const bays = baysIn(foldedShape(saved, copy));
+        expect(bays.text).toBe(text);
+        readsUp(bays);
+      }
+    }
+  });
+});
+
 describe("what Compile is given of the floors", () => {
   const placed = (doc: MapDoc, style: string) => {
     const rooms = { ...{ height: 0, shapes: [] }, ...doc.rooms, style };

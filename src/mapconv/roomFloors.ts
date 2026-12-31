@@ -349,7 +349,7 @@ function hangar(place: Place): Found {
     const { side, count, at, way } = row;
     const turn = turnFrom(side.inward);
     out.marks.push({
-      ...{ id: "bays", is: "bays", ...at, turn, count, text: "1", ...flip },
+      ...{ id: "bays", is: "bays", ...at, turn, count, text: "1" },
     });
     for (let n = 0; n < count; n++)
       out.zones.push({
