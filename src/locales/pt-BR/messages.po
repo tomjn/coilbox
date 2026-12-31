@@ -50727,11 +50727,6 @@ msgstr "Substituir {name}? Os mapas que o usam mantêm as próprias cópias."
 msgid "Replace {replacedKey}"
 msgstr "Substituir {replacedKey}"
 
-#: src/lego/pages/components/ExportDrawer.tsx
-#, fuzzy
-msgid "Replace a texture already there"
-msgstr "Substituir uma textura já existente"
-
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
 msgid "Replace existing folder?"

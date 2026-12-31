@@ -50727,11 +50727,6 @@ msgstr "替换 {name}？使用它的地图会保留自己的副本。"
 msgid "Replace {replacedKey}"
 msgstr "替换 {replacedKey}"
 
-#: src/lego/pages/components/ExportDrawer.tsx
-#, fuzzy
-msgid "Replace a texture already there"
-msgstr "替换已有的纹理"
-
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
 msgid "Replace existing folder?"

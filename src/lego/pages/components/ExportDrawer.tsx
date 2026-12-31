@@ -1578,11 +1578,7 @@ export function ExportDrawer({
                   />
                   <div>
                     <Label htmlFor="lego-export-texture-overwrite">
-                      {imported ? (
-                        <Trans>Replace textures already there</Trans>
-                      ) : (
-                        <Trans>Replace a texture already there</Trans>
-                      )}
+                      <Trans>Replace textures already there</Trans>
                     </Label>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       <Trans>

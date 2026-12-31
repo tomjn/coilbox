@@ -50727,11 +50727,6 @@ msgstr "Remplacer {name} ? Les cartes qui l’utilisent gardent leurs propres c
 msgid "Replace {replacedKey}"
 msgstr "Remplacer {replacedKey}"
 
-#: src/lego/pages/components/ExportDrawer.tsx
-#, fuzzy
-msgid "Replace a texture already there"
-msgstr "Remplacer une texture déjà présente"
-
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
 msgid "Replace existing folder?"

@@ -50727,11 +50727,6 @@ msgstr "{name} vervangen? Kaarten die hem gebruiken, houden hun eigen kopieën."
 msgid "Replace {replacedKey}"
 msgstr "{replacedKey} vervangen"
 
-#: src/lego/pages/components/ExportDrawer.tsx
-#, fuzzy
-msgid "Replace a texture already there"
-msgstr "Een textuur vervangen die er al is"
-
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
 msgid "Replace existing folder?"

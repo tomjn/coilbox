@@ -41203,10 +41203,6 @@ msgstr "Replace {name}? Maps that use it keep their own copies."
 msgid "Replace {replacedKey}"
 msgstr "Replace {replacedKey}"
 
-#: src/lego/pages/components/ExportDrawer.tsx
-msgid "Replace a texture already there"
-msgstr "Replace a texture already there"
-
 #: src/workshop/pages/components/PackagePanel.tsx
 msgid "Replace existing folder?"
 msgstr "Replace existing folder?"
