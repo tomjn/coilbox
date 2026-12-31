@@ -805,6 +805,14 @@ do
 	w.sweep()
 	check("and it stays hidden", w.ask("counts").hidden, before)
 
+	-- Given to a third team. The engine clears the bits of all others, also of the one that it was
+	-- hidden from.
+	bot.ally, w.masks["1/1"], w.states["1/1"] = 2, false, nil
+	w.gadget:UnitGiven(1)
+	w.sweep()
+	check("a unit that changes sides is hidden again from the others", w.masks["1/1"], true)
+	check("and not seen", w.seen(1, 1), false)
+
 	-- Given to the team that it was hidden from. The engine sets the bits then.
 	bot.ally, w.masks["1/1"] = 1, "engine"
 	w.gadget:UnitGiven(1)
