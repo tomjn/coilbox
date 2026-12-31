@@ -215,7 +215,7 @@ it("warns of a corner of solid that is too sharp for wall pieces", () => {
 it("warns of a door that no piece is as wide as", () => {
   const wide = (width: number) =>
     problemsOf([box("a", [2, 2, 16, 12], { doors: [door({ width })] })]);
-  const [found, ...others] = wide(320);
+  const [found, ...others] = wide(160);
   expect(others).toEqual([]);
   expect(found).toMatchObject({
     text: "1 door has no frame, because there is none of its width yet. It is an open way.",

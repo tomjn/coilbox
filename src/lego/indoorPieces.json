@@ -2194,14 +2194,23 @@
       ]
     },
     {
-      "name": "door-96-open",
-      "label": "Door 96, open",
+      "name": "door-96-frame",
+      "label": "Door 96, frame",
       "category": "Door",
       "tags": [],
+      "forward": 32,
       "open": true,
       "blocks": [
         { "at": [-56, 0], "size": [1, 3] },
         { "at": [56, 0], "size": [1, 3] }
+      ],
+      "blocksSlanted": [
+        [-56, 56],
+        [-72, 56],
+        [-56, 72],
+        [56, -56],
+        [72, -56],
+        [56, -72]
       ],
       "parts": [
         { "part": "door-jamb-16", "at": [-56, 33, 0], "hide": ["-y"] },
@@ -2210,93 +2219,167 @@
         { "part": "base-21x11x52", "at": [56, 5.5, 0], "hide": ["-y"] },
         { "part": "door-sill-96", "at": [0, 0.3, 0], "hide": ["-y"] },
         { "part": "hazard-strip-96", "at": [0, 0.5, 20], "hide": ["-y"] },
-        { "part": "hazard-strip-96", "at": [0, 0.5, -20], "hide": ["-y"] },
+        { "part": "hazard-strip-96", "at": [0, 0.5, -20], "hide": ["-y"] }
+      ]
+    },
+    {
+      "name": "door-96-leaf",
+      "label": "Door 96, blast doors",
+      "category": "Door",
+      "tags": ["blast"],
+      "forward": 32,
+      "open": true,
+      "parts": [
+        { "part": "door-leaf-48", "at": [-24, 27, 0], "hide": ["-y"] },
+        { "part": "door-leaf-48", "at": [24, 27, 0], "hide": ["-y"] }
+      ]
+    },
+    {
+      "name": "door-96-bar",
+      "label": "Door 96, foot of a barrier",
+      "category": "Door",
+      "tags": ["energy"],
+      "forward": 32,
+      "open": true,
+      "effects": [{ "name": "barrier", "at": [0, 24, 0], "size": [96, 44, 0] }],
+      "parts": [
+        {
+          "part": "block-64x16x32-hull",
+          "at": [-16, 8, 0],
+          "hide": ["+x", "-y"]
+        },
+        {
+          "part": "block-32x16x32-hull",
+          "at": [32, 8, 0],
+          "hide": ["-x", "-y"]
+        },
+        { "part": "crane-beam-64", "at": [-16, 5, 18], "hide": ["+x", "-y"] },
+        { "part": "crane-beam-32", "at": [32, 5, 18], "hide": ["-x", "-y"] },
+        { "part": "crane-beam-64", "at": [-16, 5, -18], "hide": ["+x", "-y"] },
+        { "part": "crane-beam-32", "at": [32, 5, -18], "hide": ["-x", "-y"] },
+        {
+          "part": "block-64x4x16-trim",
+          "at": [-16, 18, 0],
+          "hide": ["+x", "-y"]
+        },
+        {
+          "part": "block-32x4x16-trim",
+          "at": [32, 18, 0],
+          "hide": ["-x", "-y"]
+        },
+        { "part": "light-strip-80-energy", "at": [0, 20.4, 0], "hide": ["-y"] }
+      ]
+    },
+    {
+      "name": "door-96-broken",
+      "label": "Door 96, broken leaves",
+      "category": "Door",
+      "tags": ["blast"],
+      "forward": 32,
+      "open": true,
+      "parts": [
+        {
+          "part": "block-32x32x8-face",
+          "at": [-45, 15, -2],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-16x32x8-hull",
+          "at": [-46, 25, 6],
+          "turn": [-22, 90, 0]
+        },
+        {
+          "part": "block-32x32x8-face",
+          "at": [45, 15, 2],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-16x32x8-hull",
+          "at": [46, 25, -6],
+          "turn": [22, 90, 0]
+        },
+        {
+          "part": "block-16x2x16-face",
+          "at": [-26.400000000000002, 0.6, 9],
+          "turn": [0, 34, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-16x2x8-hull",
+          "at": [-14.399999999999999, 0.6, -10],
+          "turn": [0, -20, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-8x2x8-face",
+          "at": [8.64, 0.6, 4],
+          "turn": [0, 58, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-16x2x16-hull",
+          "at": [29.759999999999998, 0.6, -6],
+          "turn": [0, -50, 0],
+          "hide": ["-y"]
+        }
+      ]
+    },
+    {
+      "name": "door-96-lamp-open",
+      "label": "Door 96, green lamps",
+      "category": "Door",
+      "tags": ["light"],
+      "forward": 32,
+      "open": true,
+      "parts": [
         { "part": "lens-8-green", "at": [-56, 66.6, 0], "hide": ["-y"] },
         { "part": "lens-8-green", "at": [56, 66.6, 0], "hide": ["-y"] }
       ]
     },
     {
-      "name": "door-96-barrier",
-      "label": "Door 96, energy barrier",
+      "name": "door-96-lamp-shut",
+      "label": "Door 96, red lamps",
       "category": "Door",
-      "tags": [],
+      "tags": ["light"],
       "forward": 32,
       "open": true,
-      "blocks": [
-        { "at": [-56, 0], "size": [1, 3] },
-        { "at": [56, 0], "size": [1, 3] }
-      ],
-      "effects": [{ "name": "barrier", "at": [0, 24, 0], "size": [96, 44, 0] }],
       "parts": [
-        { "part": "door-jamb-16", "at": [-56, 33, 0], "hide": ["-y"] },
-        { "part": "base-21x11x52", "at": [-56, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-jamb-16", "at": [56, 33, 0], "hide": ["-y"] },
-        { "part": "base-21x11x52", "at": [56, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-sill-96", "at": [0, 0.3, 0], "hide": ["-y"] },
-        { "part": "hazard-strip-96", "at": [0, 0.5, 20], "hide": ["-y"] },
-        { "part": "hazard-strip-96", "at": [0, 0.5, -20], "hide": ["-y"] },
-        { "part": "lens-8-energy", "at": [-56, 66.6, 0], "hide": ["-y"] },
-        { "part": "lens-8-energy", "at": [56, 66.6, 0], "hide": ["-y"] }
-      ]
-    },
-    {
-      "name": "door-96-blast",
-      "label": "Door 96, half shut",
-      "category": "Door",
-      "tags": ["blast"],
-      "open": true,
-      "blocks": [
-        { "at": [-56, 0], "size": [1, 3] },
-        { "at": [56, 0], "size": [1, 3] }
-      ],
-      "parts": [
-        { "part": "door-jamb-16", "at": [-56, 33, 0], "hide": ["-y"] },
-        { "part": "base-21x11x52", "at": [-56, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-jamb-16", "at": [56, 33, 0], "hide": ["-y"] },
-        { "part": "base-21x11x52", "at": [56, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-sill-96", "at": [0, 0.3, 0], "hide": ["-y"] },
-        { "part": "hazard-strip-96", "at": [0, 0.5, 20], "hide": ["-y"] },
-        { "part": "hazard-strip-96", "at": [0, 0.5, -20], "hide": ["-y"] },
-        { "part": "door-leaf-32", "at": [-37.6, 27, 0], "hide": ["-y"] },
-        { "part": "door-leaf-32", "at": [37.6, 27, 0], "hide": ["-y"] },
-        { "part": "lens-8-amber", "at": [-56, 66.6, 0], "hide": ["-y"] },
-        { "part": "lens-8-amber", "at": [56, 66.6, 0], "hide": ["-y"] }
-      ]
-    },
-    {
-      "name": "door-96-shut",
-      "label": "Door 96, shut",
-      "category": "Door",
-      "tags": ["blast"],
-      "forward": 32,
-      "open": true,
-      "blocks": [
-        { "at": [-56, 0], "size": [1, 3] },
-        { "at": [56, 0], "size": [1, 3] }
-      ],
-      "parts": [
-        { "part": "door-jamb-16", "at": [-56, 33, 0], "hide": ["-y"] },
-        { "part": "base-21x11x52", "at": [-56, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-jamb-16", "at": [56, 33, 0], "hide": ["-y"] },
-        { "part": "base-21x11x52", "at": [56, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-sill-96", "at": [0, 0.3, 0], "hide": ["-y"] },
-        { "part": "hazard-strip-96", "at": [0, 0.5, 20], "hide": ["-y"] },
-        { "part": "hazard-strip-96", "at": [0, 0.5, -20], "hide": ["-y"] },
-        { "part": "door-leaf-48", "at": [-24, 27, 0], "hide": ["-y"] },
-        { "part": "door-leaf-48", "at": [24, 27, 0], "hide": ["-y"] },
         { "part": "lens-8-red", "at": [-56, 66.6, 0], "hide": ["-y"] },
         { "part": "lens-8-red", "at": [56, 66.6, 0], "hide": ["-y"] }
       ]
     },
     {
-      "name": "door-192-open",
-      "label": "Door 192, open",
+      "name": "door-96-lamp-broken",
+      "label": "Door 96, amber lamps",
+      "category": "Door",
+      "tags": ["light"],
+      "forward": 32,
+      "open": true,
+      "parts": [
+        { "part": "lens-8-amber", "at": [-56, 66.6, 0], "hide": ["-y"] },
+        { "part": "lens-8-amber", "at": [56, 66.6, 0], "hide": ["-y"] }
+      ]
+    },
+    {
+      "name": "door-192-frame",
+      "label": "Door 192, frame",
       "category": "Door",
       "tags": [],
+      "forward": 32,
       "open": true,
       "blocks": [
         { "at": [-112, 0], "size": [2, 3] },
         { "at": [112, 0], "size": [2, 3] }
+      ],
+      "blocksSlanted": [
+        [-104, 104],
+        [-120, 104],
+        [-104, 120],
+        [104, -104],
+        [120, -104],
+        [104, -120]
       ],
       "parts": [
         { "part": "door-jamb-32", "at": [-112, 33, 0], "hide": ["-y"] },
@@ -2324,141 +2407,809 @@
           "part": "hazard-strip-96",
           "at": [48, 0.5, -20],
           "hide": ["-x", "-y"]
+        }
+      ]
+    },
+    {
+      "name": "door-192-leaf",
+      "label": "Door 192, blast doors",
+      "category": "Door",
+      "tags": ["blast"],
+      "forward": 32,
+      "open": true,
+      "parts": [
+        { "part": "door-leaf-96", "at": [-48, 27, 0], "hide": ["-y"] },
+        { "part": "door-leaf-96", "at": [48, 27, 0], "hide": ["-y"] }
+      ]
+    },
+    {
+      "name": "door-192-bar",
+      "label": "Door 192, foot of a barrier",
+      "category": "Door",
+      "tags": ["energy"],
+      "forward": 32,
+      "open": true,
+      "effects": [
+        { "name": "barrier", "at": [0, 24, 0], "size": [192, 44, 0] }
+      ],
+      "parts": [
+        {
+          "part": "block-64x16x32-hull",
+          "at": [-64, 8, 0],
+          "hide": ["+x", "-y"]
         },
+        {
+          "part": "block-64x16x32-hull",
+          "at": [0, 8, 0],
+          "hide": ["+x", "-x", "-y"]
+        },
+        {
+          "part": "block-64x16x32-hull",
+          "at": [64, 8, 0],
+          "hide": ["-x", "-y"]
+        },
+        { "part": "crane-beam-128", "at": [-32, 5, 18], "hide": ["+x", "-y"] },
+        { "part": "crane-beam-64", "at": [64, 5, 18], "hide": ["-x", "-y"] },
+        { "part": "crane-beam-128", "at": [-32, 5, -18], "hide": ["+x", "-y"] },
+        { "part": "crane-beam-64", "at": [64, 5, -18], "hide": ["-x", "-y"] },
+        {
+          "part": "block-64x4x16-trim",
+          "at": [-64, 18, 0],
+          "hide": ["+x", "-y"]
+        },
+        {
+          "part": "block-64x4x16-trim",
+          "at": [0, 18, 0],
+          "hide": ["+x", "-x", "-y"]
+        },
+        {
+          "part": "block-64x4x16-trim",
+          "at": [64, 18, 0],
+          "hide": ["-x", "-y"]
+        },
+        {
+          "part": "light-strip-80-energy",
+          "at": [-40, 20.4, 0],
+          "hide": ["-y"]
+        },
+        { "part": "light-strip-80-energy", "at": [40, 20.4, 0], "hide": ["-y"] }
+      ]
+    },
+    {
+      "name": "door-192-broken",
+      "label": "Door 192, broken leaves",
+      "category": "Door",
+      "tags": ["blast"],
+      "forward": 32,
+      "open": true,
+      "parts": [
+        {
+          "part": "block-32x32x8-face",
+          "at": [-93, 15, -2],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-16x32x8-hull",
+          "at": [-94, 25, 6],
+          "turn": [-22, 90, 0]
+        },
+        {
+          "part": "block-32x32x8-face",
+          "at": [93, 15, 2],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-16x32x8-hull",
+          "at": [94, 25, -6],
+          "turn": [22, 90, 0]
+        },
+        {
+          "part": "block-16x2x16-face",
+          "at": [-52.800000000000004, 0.6, 9],
+          "turn": [0, 34, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-16x2x8-hull",
+          "at": [-28.799999999999997, 0.6, -10],
+          "turn": [0, -20, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-8x2x8-face",
+          "at": [17.28, 0.6, 4],
+          "turn": [0, 58, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-16x2x16-hull",
+          "at": [59.519999999999996, 0.6, -6],
+          "turn": [0, -50, 0],
+          "hide": ["-y"]
+        }
+      ]
+    },
+    {
+      "name": "door-192-lamp-open",
+      "label": "Door 192, green lamps",
+      "category": "Door",
+      "tags": ["light"],
+      "forward": 32,
+      "open": true,
+      "parts": [
         { "part": "lens-8-green", "at": [-112, 66.6, 0], "hide": ["-y"] },
         { "part": "lens-8-green", "at": [112, 66.6, 0], "hide": ["-y"] }
       ]
     },
     {
-      "name": "door-192-barrier",
-      "label": "Door 192, energy barrier",
+      "name": "door-192-lamp-shut",
+      "label": "Door 192, red lamps",
       "category": "Door",
-      "tags": [],
+      "tags": ["light"],
       "forward": 32,
       "open": true,
-      "blocks": [
-        { "at": [-112, 0], "size": [2, 3] },
-        { "at": [112, 0], "size": [2, 3] }
-      ],
-      "effects": [
-        { "name": "barrier", "at": [0, 24, 0], "size": [192, 44, 0] }
-      ],
       "parts": [
-        { "part": "door-jamb-32", "at": [-112, 33, 0], "hide": ["-y"] },
-        { "part": "base-37x11x52", "at": [-112, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-jamb-32", "at": [112, 33, 0], "hide": ["-y"] },
-        { "part": "base-37x11x52", "at": [112, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-sill-96", "at": [-48, 0.3, 0], "hide": ["+x", "-y"] },
-        { "part": "door-sill-96", "at": [48, 0.3, 0], "hide": ["-x", "-y"] },
-        {
-          "part": "hazard-strip-96",
-          "at": [-48, 0.5, 20],
-          "hide": ["+x", "-y"]
-        },
-        {
-          "part": "hazard-strip-96",
-          "at": [48, 0.5, 20],
-          "hide": ["-x", "-y"]
-        },
-        {
-          "part": "hazard-strip-96",
-          "at": [-48, 0.5, -20],
-          "hide": ["+x", "-y"]
-        },
-        {
-          "part": "hazard-strip-96",
-          "at": [48, 0.5, -20],
-          "hide": ["-x", "-y"]
-        },
-        { "part": "lens-8-energy", "at": [-112, 66.6, 0], "hide": ["-y"] },
-        { "part": "lens-8-energy", "at": [112, 66.6, 0], "hide": ["-y"] }
+        { "part": "lens-8-red", "at": [-112, 66.6, 0], "hide": ["-y"] },
+        { "part": "lens-8-red", "at": [112, 66.6, 0], "hide": ["-y"] }
       ]
     },
     {
-      "name": "door-192-blast",
-      "label": "Door 192, half shut",
+      "name": "door-192-lamp-broken",
+      "label": "Door 192, amber lamps",
       "category": "Door",
-      "tags": ["blast"],
+      "tags": ["light"],
+      "forward": 32,
       "open": true,
-      "blocks": [
-        { "at": [-112, 0], "size": [2, 3] },
-        { "at": [112, 0], "size": [2, 3] }
-      ],
       "parts": [
-        { "part": "door-jamb-32", "at": [-112, 33, 0], "hide": ["-y"] },
-        { "part": "base-37x11x52", "at": [-112, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-jamb-32", "at": [112, 33, 0], "hide": ["-y"] },
-        { "part": "base-37x11x52", "at": [112, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-sill-96", "at": [-48, 0.3, 0], "hide": ["+x", "-y"] },
-        { "part": "door-sill-96", "at": [48, 0.3, 0], "hide": ["-x", "-y"] },
-        {
-          "part": "hazard-strip-96",
-          "at": [-48, 0.5, 20],
-          "hide": ["+x", "-y"]
-        },
-        {
-          "part": "hazard-strip-96",
-          "at": [48, 0.5, 20],
-          "hide": ["-x", "-y"]
-        },
-        {
-          "part": "hazard-strip-96",
-          "at": [-48, 0.5, -20],
-          "hide": ["+x", "-y"]
-        },
-        {
-          "part": "hazard-strip-96",
-          "at": [48, 0.5, -20],
-          "hide": ["-x", "-y"]
-        },
-        { "part": "door-leaf-64", "at": [-71.2, 27, 0], "hide": ["-y"] },
-        { "part": "door-leaf-64", "at": [71.2, 27, 0], "hide": ["-y"] },
         { "part": "lens-8-amber", "at": [-112, 66.6, 0], "hide": ["-y"] },
         { "part": "lens-8-amber", "at": [112, 66.6, 0], "hide": ["-y"] }
       ]
     },
     {
-      "name": "door-192-shut",
-      "label": "Door 192, shut",
+      "name": "door-320-frame",
+      "label": "Door 320, frame",
+      "category": "Door",
+      "tags": ["cargo"],
+      "forward": 32,
+      "open": true,
+      "blocks": [
+        { "at": [-176, 0], "size": [2, 8] },
+        { "at": [176, 0], "size": [2, 8] }
+      ],
+      "blocksSlanted": [
+        [-128, 128],
+        [-144, 112],
+        [-112, 144],
+        [-160, 96],
+        [-96, 160],
+        [128, -128],
+        [144, -112],
+        [112, -144],
+        [160, -96],
+        [96, -160]
+      ],
+      "parts": [
+        { "part": "door-jamb-32", "at": [-176, 33, -40], "hide": ["-y"] },
+        { "part": "base-37x11x52", "at": [-176, 5.5, -40], "hide": ["-y"] },
+        { "part": "door-jamb-32", "at": [-176, 33, 0], "hide": ["-y"] },
+        { "part": "base-37x11x52", "at": [-176, 5.5, 0], "hide": ["-y"] },
+        { "part": "door-jamb-32", "at": [-176, 33, 40], "hide": ["-y"] },
+        { "part": "base-37x11x52", "at": [-176, 5.5, 40], "hide": ["-y"] },
+        { "part": "block-32x16x32-hull", "at": [-176, 72, 0], "hide": ["-y"] },
+        {
+          "part": "octagon-collar-30x6-trim",
+          "at": [-176, 83, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "octagon-collar-24x5-hull",
+          "at": [-176, 88.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "armour-beam-64",
+          "at": [-176, 68, 30],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "armour-beam-64",
+          "at": [-176, 68, -30],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        { "part": "door-jamb-32", "at": [176, 33, -40], "hide": ["-y"] },
+        { "part": "base-37x11x52", "at": [176, 5.5, -40], "hide": ["-y"] },
+        { "part": "door-jamb-32", "at": [176, 33, 0], "hide": ["-y"] },
+        { "part": "base-37x11x52", "at": [176, 5.5, 0], "hide": ["-y"] },
+        { "part": "door-jamb-32", "at": [176, 33, 40], "hide": ["-y"] },
+        { "part": "base-37x11x52", "at": [176, 5.5, 40], "hide": ["-y"] },
+        { "part": "block-32x16x32-hull", "at": [176, 72, 0], "hide": ["-y"] },
+        {
+          "part": "octagon-collar-30x6-trim",
+          "at": [176, 83, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "octagon-collar-24x5-hull",
+          "at": [176, 88.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "armour-beam-64",
+          "at": [176, 68, 30],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "armour-beam-64",
+          "at": [176, 68, -30],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "door-sill-96",
+          "at": [-112, 0.3, -40],
+          "hide": ["+x", "-y"]
+        },
+        {
+          "part": "door-sill-96",
+          "at": [-16, 0.3, -40],
+          "hide": ["+x", "-x", "-y"]
+        },
+        {
+          "part": "door-sill-96",
+          "at": [80, 0.3, -40],
+          "hide": ["+x", "-x", "-y"]
+        },
+        { "part": "door-sill-32", "at": [144, 0.3, -40], "hide": ["-x", "-y"] },
+        { "part": "door-sill-96", "at": [-112, 0.3, 0], "hide": ["+x", "-y"] },
+        {
+          "part": "door-sill-96",
+          "at": [-16, 0.3, 0],
+          "hide": ["+x", "-x", "-y"]
+        },
+        {
+          "part": "door-sill-96",
+          "at": [80, 0.3, 0],
+          "hide": ["+x", "-x", "-y"]
+        },
+        { "part": "door-sill-32", "at": [144, 0.3, 0], "hide": ["-x", "-y"] },
+        { "part": "door-sill-96", "at": [-112, 0.3, 40], "hide": ["+x", "-y"] },
+        {
+          "part": "door-sill-96",
+          "at": [-16, 0.3, 40],
+          "hide": ["+x", "-x", "-y"]
+        },
+        {
+          "part": "door-sill-96",
+          "at": [80, 0.3, 40],
+          "hide": ["+x", "-x", "-y"]
+        },
+        { "part": "door-sill-32", "at": [144, 0.3, 40], "hide": ["-x", "-y"] },
+        {
+          "part": "hazard-strip-96",
+          "at": [-112, 0.5, 60],
+          "hide": ["+x", "-y"]
+        },
+        {
+          "part": "hazard-strip-96",
+          "at": [-16, 0.5, 60],
+          "hide": ["+x", "-x", "-y"]
+        },
+        {
+          "part": "hazard-strip-96",
+          "at": [80, 0.5, 60],
+          "hide": ["+x", "-x", "-y"]
+        },
+        {
+          "part": "hazard-strip-32",
+          "at": [144, 0.5, 60],
+          "hide": ["-x", "-y"]
+        },
+        {
+          "part": "hazard-strip-96",
+          "at": [-112, 0.5, -60],
+          "hide": ["+x", "-y"]
+        },
+        {
+          "part": "hazard-strip-96",
+          "at": [-16, 0.5, -60],
+          "hide": ["+x", "-x", "-y"]
+        },
+        {
+          "part": "hazard-strip-96",
+          "at": [80, 0.5, -60],
+          "hide": ["+x", "-x", "-y"]
+        },
+        {
+          "part": "hazard-strip-32",
+          "at": [144, 0.5, -60],
+          "hide": ["-x", "-y"]
+        },
+        {
+          "part": "hazard-strip-96",
+          "at": [-112, 0.5, 26],
+          "hide": ["+x", "-y"]
+        },
+        {
+          "part": "hazard-strip-96",
+          "at": [-16, 0.5, 26],
+          "hide": ["+x", "-x", "-y"]
+        },
+        {
+          "part": "hazard-strip-96",
+          "at": [80, 0.5, 26],
+          "hide": ["+x", "-x", "-y"]
+        },
+        {
+          "part": "hazard-strip-32",
+          "at": [144, 0.5, 26],
+          "hide": ["-x", "-y"]
+        },
+        {
+          "part": "hazard-strip-96",
+          "at": [-112, 0.5, -26],
+          "hide": ["+x", "-y"]
+        },
+        {
+          "part": "hazard-strip-96",
+          "at": [-16, 0.5, -26],
+          "hide": ["+x", "-x", "-y"]
+        },
+        {
+          "part": "hazard-strip-96",
+          "at": [80, 0.5, -26],
+          "hide": ["+x", "-x", "-y"]
+        },
+        {
+          "part": "hazard-strip-32",
+          "at": [144, 0.5, -26],
+          "hide": ["-x", "-y"]
+        }
+      ]
+    },
+    {
+      "name": "door-320-leaf",
+      "label": "Door 320, blast doors",
+      "category": "Door",
+      "tags": ["blast", "cargo"],
+      "forward": 32,
+      "open": true,
+      "parts": [
+        { "part": "door-leaf-160", "at": [-80, 23, 0], "hide": ["-y"] },
+        { "part": "door-leaf-160", "at": [80, 23, 0], "hide": ["-y"] },
+        {
+          "part": "armour-beam-128",
+          "at": [-96, 11, 18],
+          "turn": [0, 0, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "armour-beam-32",
+          "at": [-16, 11, 18],
+          "turn": [0, 0, 0],
+          "hide": ["-y"]
+        },
+        { "part": "block-16x32x16-hull", "at": [-40, 16, 23], "hide": ["-y"] },
+        { "part": "block-16x16x16-hull", "at": [-40, 40, 22], "hide": ["-y"] },
+        { "part": "block-16x32x16-hull", "at": [-88, 16, 23], "hide": ["-y"] },
+        { "part": "block-16x16x16-hull", "at": [-88, 40, 22], "hide": ["-y"] },
+        { "part": "block-16x32x16-hull", "at": [-136, 16, 23], "hide": ["-y"] },
+        { "part": "block-16x16x16-hull", "at": [-136, 40, 22], "hide": ["-y"] },
+        { "part": "crane-beam-32", "at": [-6, 20, 27], "turn": [0, 0, 90] },
+        {
+          "part": "armour-beam-128",
+          "at": [-96, 11, -18],
+          "turn": [0, 180, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "armour-beam-32",
+          "at": [-16, 11, -18],
+          "turn": [0, 180, 0],
+          "hide": ["-y"]
+        },
+        { "part": "block-16x32x16-hull", "at": [-40, 16, -23], "hide": ["-y"] },
+        { "part": "block-16x16x16-hull", "at": [-40, 40, -22], "hide": ["-y"] },
+        { "part": "block-16x32x16-hull", "at": [-88, 16, -23], "hide": ["-y"] },
+        { "part": "block-16x16x16-hull", "at": [-88, 40, -22], "hide": ["-y"] },
+        {
+          "part": "block-16x32x16-hull",
+          "at": [-136, 16, -23],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-16x16x16-hull",
+          "at": [-136, 40, -22],
+          "hide": ["-y"]
+        },
+        { "part": "crane-beam-32", "at": [-6, 20, -27], "turn": [0, 0, 90] },
+        {
+          "part": "block-64x8x16-hull",
+          "at": [-40, 50, 0],
+          "turn": [0, 90, 0]
+        },
+        {
+          "part": "block-64x8x16-hull",
+          "at": [-88, 50, 0],
+          "turn": [0, 90, 0]
+        },
+        {
+          "part": "block-64x8x16-hull",
+          "at": [-136, 50, 0],
+          "turn": [0, 90, 0]
+        },
+        {
+          "part": "armour-beam-128",
+          "at": [96, 11, 18],
+          "turn": [0, 0, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "armour-beam-32",
+          "at": [16, 11, 18],
+          "turn": [0, 0, 0],
+          "hide": ["-y"]
+        },
+        { "part": "block-16x32x16-hull", "at": [40, 16, 23], "hide": ["-y"] },
+        { "part": "block-16x16x16-hull", "at": [40, 40, 22], "hide": ["-y"] },
+        { "part": "block-16x32x16-hull", "at": [88, 16, 23], "hide": ["-y"] },
+        { "part": "block-16x16x16-hull", "at": [88, 40, 22], "hide": ["-y"] },
+        { "part": "block-16x32x16-hull", "at": [136, 16, 23], "hide": ["-y"] },
+        { "part": "block-16x16x16-hull", "at": [136, 40, 22], "hide": ["-y"] },
+        { "part": "crane-beam-32", "at": [6, 20, 27], "turn": [0, 0, 90] },
+        {
+          "part": "armour-beam-128",
+          "at": [96, 11, -18],
+          "turn": [0, 180, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "armour-beam-32",
+          "at": [16, 11, -18],
+          "turn": [0, 180, 0],
+          "hide": ["-y"]
+        },
+        { "part": "block-16x32x16-hull", "at": [40, 16, -23], "hide": ["-y"] },
+        { "part": "block-16x16x16-hull", "at": [40, 40, -22], "hide": ["-y"] },
+        { "part": "block-16x32x16-hull", "at": [88, 16, -23], "hide": ["-y"] },
+        { "part": "block-16x16x16-hull", "at": [88, 40, -22], "hide": ["-y"] },
+        { "part": "block-16x32x16-hull", "at": [136, 16, -23], "hide": ["-y"] },
+        { "part": "block-16x16x16-hull", "at": [136, 40, -22], "hide": ["-y"] },
+        { "part": "crane-beam-32", "at": [6, 20, -27], "turn": [0, 0, 90] },
+        { "part": "block-64x8x16-hull", "at": [40, 50, 0], "turn": [0, 90, 0] },
+        { "part": "block-64x8x16-hull", "at": [88, 50, 0], "turn": [0, 90, 0] },
+        {
+          "part": "block-64x8x16-hull",
+          "at": [136, 50, 0],
+          "turn": [0, 90, 0]
+        },
+        {
+          "part": "octagon-collar-25x3-trim",
+          "at": [0, 51.5, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "octagon-collar-16x4-accent",
+          "at": [0, 52, 0],
+          "hide": ["-y"]
+        }
+      ]
+    },
+    {
+      "name": "door-320-bar",
+      "label": "Door 320, foot of a barrier",
+      "category": "Door",
+      "tags": ["energy"],
+      "forward": 32,
+      "open": true,
+      "effects": [
+        { "name": "barrier", "at": [0, 28, 0], "size": [320, 56, 0] }
+      ],
+      "parts": [
+        {
+          "part": "block-64x16x32-hull",
+          "at": [-128, 8, 0],
+          "hide": ["+x", "-y"]
+        },
+        {
+          "part": "block-64x16x32-hull",
+          "at": [-64, 8, 0],
+          "hide": ["+x", "-x", "-y"]
+        },
+        {
+          "part": "block-64x16x32-hull",
+          "at": [0, 8, 0],
+          "hide": ["+x", "-x", "-y"]
+        },
+        {
+          "part": "block-64x16x32-hull",
+          "at": [64, 8, 0],
+          "hide": ["+x", "-x", "-y"]
+        },
+        {
+          "part": "block-64x16x32-hull",
+          "at": [128, 8, 0],
+          "hide": ["-x", "-y"]
+        },
+        { "part": "crane-beam-128", "at": [-96, 5, 18], "hide": ["+x", "-y"] },
+        {
+          "part": "crane-beam-128",
+          "at": [32, 5, 18],
+          "hide": ["+x", "-x", "-y"]
+        },
+        { "part": "crane-beam-64", "at": [128, 5, 18], "hide": ["-x", "-y"] },
+        { "part": "crane-beam-128", "at": [-96, 5, -18], "hide": ["+x", "-y"] },
+        {
+          "part": "crane-beam-128",
+          "at": [32, 5, -18],
+          "hide": ["+x", "-x", "-y"]
+        },
+        { "part": "crane-beam-64", "at": [128, 5, -18], "hide": ["-x", "-y"] },
+        {
+          "part": "block-64x4x16-trim",
+          "at": [-128, 18, 0],
+          "hide": ["+x", "-y"]
+        },
+        {
+          "part": "block-64x4x16-trim",
+          "at": [-64, 18, 0],
+          "hide": ["+x", "-x", "-y"]
+        },
+        {
+          "part": "block-64x4x16-trim",
+          "at": [0, 18, 0],
+          "hide": ["+x", "-x", "-y"]
+        },
+        {
+          "part": "block-64x4x16-trim",
+          "at": [64, 18, 0],
+          "hide": ["+x", "-x", "-y"]
+        },
+        {
+          "part": "block-64x4x16-trim",
+          "at": [128, 18, 0],
+          "hide": ["-x", "-y"]
+        },
+        {
+          "part": "block-32x8x16-hull",
+          "at": [-128, 20, 0],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-32x8x16-hull",
+          "at": [-64, 20, 0],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-32x8x16-hull",
+          "at": [0, 20, 0],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-32x8x16-hull",
+          "at": [64, 20, 0],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-32x8x16-hull",
+          "at": [128, 20, 0],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "light-strip-32-energy",
+          "at": [-96, 20.4, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "light-strip-32-energy",
+          "at": [-32, 20.4, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "light-strip-32-energy",
+          "at": [32, 20.4, 0],
+          "hide": ["-y"]
+        },
+        { "part": "light-strip-32-energy", "at": [96, 20.4, 0], "hide": ["-y"] }
+      ]
+    },
+    {
+      "name": "door-320-broken",
+      "label": "Door 320, broken leaves",
       "category": "Door",
       "tags": ["blast"],
       "forward": 32,
       "open": true,
-      "blocks": [
-        { "at": [-112, 0], "size": [2, 3] },
-        { "at": [112, 0], "size": [2, 3] }
-      ],
       "parts": [
-        { "part": "door-jamb-32", "at": [-112, 33, 0], "hide": ["-y"] },
-        { "part": "base-37x11x52", "at": [-112, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-jamb-32", "at": [112, 33, 0], "hide": ["-y"] },
-        { "part": "base-37x11x52", "at": [112, 5.5, 0], "hide": ["-y"] },
-        { "part": "door-sill-96", "at": [-48, 0.3, 0], "hide": ["+x", "-y"] },
-        { "part": "door-sill-96", "at": [48, 0.3, 0], "hide": ["-x", "-y"] },
         {
-          "part": "hazard-strip-96",
-          "at": [-48, 0.5, 20],
-          "hide": ["+x", "-y"]
+          "part": "block-32x32x16-face",
+          "at": [-161, 16, 4],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
         },
         {
-          "part": "hazard-strip-96",
-          "at": [48, 0.5, 20],
-          "hide": ["-x", "-y"]
+          "part": "block-32x16x16-face",
+          "at": [-162, 7, -10],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
         },
         {
-          "part": "hazard-strip-96",
-          "at": [-48, 0.5, -20],
-          "hide": ["+x", "-y"]
+          "part": "block-16x32x8-hull",
+          "at": [-159, 26, -6],
+          "turn": [-24, 90, 0]
+        },
+        { "part": "crane-beam-32", "at": [-158.5, 15, 18], "turn": [0, 0, 90] },
+        {
+          "part": "block-32x32x16-face",
+          "at": [161, 16, 4],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
         },
         {
-          "part": "hazard-strip-96",
-          "at": [48, 0.5, -20],
-          "hide": ["-x", "-y"]
+          "part": "block-32x16x16-face",
+          "at": [162, 7, -10],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
         },
-        { "part": "door-leaf-96", "at": [-48, 27, 0], "hide": ["-y"] },
-        { "part": "door-leaf-96", "at": [48, 27, 0], "hide": ["-y"] },
-        { "part": "lens-8-red", "at": [-112, 66.6, 0], "hide": ["-y"] },
-        { "part": "lens-8-red", "at": [112, 66.6, 0], "hide": ["-y"] }
+        {
+          "part": "block-16x32x8-hull",
+          "at": [159, 26, -6],
+          "turn": [24, 90, 0]
+        },
+        { "part": "crane-beam-32", "at": [158.5, 15, 18], "turn": [0, 0, 90] },
+        {
+          "part": "block-16x2x16-face",
+          "at": [-88, 0.6, 9],
+          "turn": [0, 34, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-16x2x8-hull",
+          "at": [-48, 0.6, -10],
+          "turn": [0, -20, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-8x2x8-face",
+          "at": [28.799999999999997, 0.6, 4],
+          "turn": [0, 58, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-16x2x16-hull",
+          "at": [99.2, 0.6, -6],
+          "turn": [0, -50, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-32x2x16-face",
+          "at": [-120, 0.6, -9],
+          "turn": [0, 12, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "block-32x2x16-face",
+          "at": [64, 0.6, 11],
+          "turn": [0, -24, 0],
+          "hide": ["-y"]
+        }
+      ]
+    },
+    {
+      "name": "door-320-lamp-open",
+      "label": "Door 320, green lamps",
+      "category": "Door",
+      "tags": ["light"],
+      "forward": 32,
+      "open": true,
+      "parts": [
+        { "part": "lens-10-green", "at": [-176, 91.6, 0], "hide": ["-y"] },
+        {
+          "part": "light-strip-32-green",
+          "at": [-176, 77.4, 39],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "light-strip-32-green",
+          "at": [-176, 77.4, -39],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        { "part": "lens-10-green", "at": [176, 91.6, 0], "hide": ["-y"] },
+        {
+          "part": "light-strip-32-green",
+          "at": [176, 77.4, 39],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "light-strip-32-green",
+          "at": [176, 77.4, -39],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        }
+      ]
+    },
+    {
+      "name": "door-320-lamp-shut",
+      "label": "Door 320, red lamps",
+      "category": "Door",
+      "tags": ["light"],
+      "forward": 32,
+      "open": true,
+      "parts": [
+        { "part": "lens-10-red", "at": [-176, 91.6, 0], "hide": ["-y"] },
+        {
+          "part": "light-strip-32-red",
+          "at": [-176, 77.4, 39],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "light-strip-32-red",
+          "at": [-176, 77.4, -39],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        { "part": "lens-10-red", "at": [176, 91.6, 0], "hide": ["-y"] },
+        {
+          "part": "light-strip-32-red",
+          "at": [176, 77.4, 39],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "light-strip-32-red",
+          "at": [176, 77.4, -39],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        }
+      ]
+    },
+    {
+      "name": "door-320-lamp-broken",
+      "label": "Door 320, amber lamps",
+      "category": "Door",
+      "tags": ["light"],
+      "forward": 32,
+      "open": true,
+      "parts": [
+        { "part": "lens-10-amber", "at": [-176, 91.6, 0], "hide": ["-y"] },
+        {
+          "part": "light-strip-32-amber",
+          "at": [-176, 77.4, 39],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "light-strip-32-amber",
+          "at": [-176, 77.4, -39],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        { "part": "lens-10-amber", "at": [176, 91.6, 0], "hide": ["-y"] },
+        {
+          "part": "light-strip-32-amber",
+          "at": [176, 77.4, 39],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        },
+        {
+          "part": "light-strip-32-amber",
+          "at": [176, 77.4, -39],
+          "turn": [0, 90, 0],
+          "hide": ["-y"]
+        }
       ]
     },
     {
@@ -2476,12 +3227,12 @@
       "tags": ["frame"],
       "forward": 32,
       "parts": [
-        { "part": "wall-foot-64", "at": [0, 4.5, 18.0], "hide": ["-y"] },
+        { "part": "wall-foot-64", "at": [0, 4.5, 18], "hide": ["-y"] },
         { "part": "wall-rim-64", "at": [0, 48.5, 11.75] },
         { "part": "wall-panel-ribbed-64", "at": [0, 24.5, 9.5] },
         {
           "part": "wall-foot-64",
-          "at": [0, 4.5, -18.0],
+          "at": [0, 4.5, -18],
           "turn": [0, 180, 0],
           "hide": ["-y"]
         },

@@ -541,7 +541,7 @@ The list of problems warns about these, and stops nothing:
 - Floors lower than 56 elmos above the water beside a drop. The bottom of the drop would be in the water.
 - A deck edge where the ground is higher than the floor, so that nothing drops there.
 - A room that is partly outside the map.
-- A door of 320 elmos, which has no frame yet. It is an open way.
+- A door that has no frame, because its width is none of the three. It is an open way.
 
 The engine has room for 32,000 features on a map, and every piece counts. If the rooms and the other features come to more, Compile stops until you make some rooms smaller or take features away. The rules of [Automatic features](#automatic-features) stay 48 elmos away from rooms.
 
@@ -555,6 +555,8 @@ The rooms are the `rooms` field of `coilbox-map.json`. What they come to is work
 - `src/mapconv/roomChains.ts` joins edges that look like one, such as a hull that goes on from a drop to land. Where two floors touch in a point it follows the solid between them.
 - `src/mapconv/pages/components/roomPiecesLayer.ts` draws them. It keeps the model of each piece, so a change writes only where the copies are. It also draws the plain floors, until the view has the ground of the rooms.
 - `placedRooms` in `src/mapconv/roomGround.ts` is what Compile gets for the ground: the grid, the style, the seed, and the places in doorways where the ground is as high as inside a wall.
+- A door is several pieces with one origin: a frame, a leaf, the foot of a barrier, what is left of a broken leaf, and a pair of lamps for each state. `pieces` has what shows in the state that the author chose. `doors` lists every part that a mission can show, with the ground under the leaf, for the gadgets of the map.
+- `raised` is the ground under a shut leaf and beside a frame. On a slant it goes under the jambs too, because the posts of a slanted door stand behind them. No sample of the ground is in two of its places, so a leaf that opens takes nothing from the wall beside it.
 - A shape can hold `use` and `bays`, the bays that the author chose, and `rooms` can hold `style` and `seed`.
 
 ### Metal
@@ -705,9 +707,10 @@ Vent mark is a small picture Compile stamps onto the ground texture under each g
 
 #### Indoor pieces
 
-Coilbox brings the indoor pieces itself, so a map with them needs no files of yours. You place, turn and move them like any other feature, with three differences:
+Coilbox brings the indoor pieces itself, so a map with them needs no files of yours. You place, turn and move them like any other feature, with four differences:
 
 - A piece goes on a grid of 8 elmos, so that two wall bays meet.
+- A door is in the list once for each width and state. It goes down as a frame, its leaf or barrier and its lamps, and you select and move these together. A shut door that you place by hand does not raise the ground under it, and one of the Rooms tool does.
 - A door has posts that units cannot walk through, and a slanted console blocks in small squares. Coilbox adds these when it writes the map. They move with the piece, and you do not see them on the stage.
 - Pieces always go into the map with Lua, also with In the map file. A map file holds whole elmos, and walls at 45 degrees would have gaps.
 

@@ -63,7 +63,8 @@ describe("placedRooms", () => {
     const [north, leaf, south] = [
       ...[
         [192, 256],
-        [256, 384],
+        // A sample of the ground on the line is in one of them alone.
+        [257, 383],
         [384, 448],
       ],
     ];

@@ -24,6 +24,7 @@ import {
   blockName,
   blockSizes,
   featureName,
+  hasSlanted,
   INDOOR_PIECES,
   type IndoorPart,
   type IndoorPiece,
@@ -279,7 +280,7 @@ export function shippedPieces(parts: ReadonlyMap<string, BuiltPart>): Shipped {
       mesh,
       ownFootprint(piece),
     );
-    if (piece.blocksSlanted)
+    if (hasSlanted(piece))
       defs[slantedName(piece.name)] = definitionOf(piece, mesh, null);
   }
   for (const size of blockSizes())

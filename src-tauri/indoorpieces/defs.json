@@ -2342,7 +2342,7 @@
       "coilbox_piece": "1"
     }
   },
-  "cbi_door_96_open": {
+  "cbi_door_96_frame": {
     "upright": true,
     "reclaimable": false,
     "autoreclaimable": false,
@@ -2353,8 +2353,8 @@
     "metal": 0,
     "energy": 0,
     "damage": 1000000,
-    "description": "Door 96, open",
-    "object": "cbi_door_96_open.s3o",
+    "description": "Door 96, frame",
+    "object": "cbi_door_96_frame.s3o",
     "blocking": false,
     "footprintx": 1,
     "footprintz": 1,
@@ -2366,40 +2366,7 @@
     ],
     "collisionvolumeoffsets": [
       -56,
-      -0.6,
-      0
-    ],
-    "customparams": {
-      "cuspbr": "1",
-      "normaltex": "unittextures/cbi_normal.dds",
-      "coilbox_piece": "1"
-    }
-  },
-  "cbi_door_96_barrier": {
-    "upright": true,
-    "reclaimable": false,
-    "autoreclaimable": false,
-    "flammable": false,
-    "indestructible": true,
-    "noselect": true,
-    "resurrectable": 0,
-    "metal": 0,
-    "energy": 0,
-    "damage": 1000000,
-    "description": "Door 96, energy barrier",
-    "object": "cbi_door_96_barrier.s3o",
-    "blocking": false,
-    "footprintx": 1,
-    "footprintz": 1,
-    "collisionvolumetype": "box",
-    "collisionvolumescales": [
-      2,
-      2,
-      2
-    ],
-    "collisionvolumeoffsets": [
-      -56,
-      -0.6,
+      0,
       -32
     ],
     "customparams": {
@@ -2408,7 +2375,7 @@
       "coilbox_piece": "1"
     }
   },
-  "cbi_door_96_blast": {
+  "cbi_door_96_leaf": {
     "upright": true,
     "reclaimable": false,
     "autoreclaimable": false,
@@ -2419,8 +2386,107 @@
     "metal": 0,
     "energy": 0,
     "damage": 1000000,
-    "description": "Door 96, half shut",
-    "object": "cbi_door_96_blast.s3o",
+    "description": "Door 96, blast doors",
+    "object": "cbi_door_96_leaf.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -24,
+      0,
+      -32
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_96_bar": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 96, foot of a barrier",
+    "object": "cbi_door_96_bar.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -16,
+      -2.45,
+      -32
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_96_broken": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 96, broken leaves",
+    "object": "cbi_door_96_broken.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -45,
+      -5.4477,
+      -34
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_96_lamp_open": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 96, green lamps",
+    "object": "cbi_door_96_lamp_open.s3o",
     "blocking": false,
     "footprintx": 1,
     "footprintz": 1,
@@ -2432,8 +2498,8 @@
     ],
     "collisionvolumeoffsets": [
       -56,
-      -0.6,
-      0
+      0,
+      -32
     ],
     "customparams": {
       "cuspbr": "1",
@@ -2441,7 +2507,7 @@
       "coilbox_piece": "1"
     }
   },
-  "cbi_door_96_shut": {
+  "cbi_door_96_lamp_shut": {
     "upright": true,
     "reclaimable": false,
     "autoreclaimable": false,
@@ -2452,8 +2518,8 @@
     "metal": 0,
     "energy": 0,
     "damage": 1000000,
-    "description": "Door 96, shut",
-    "object": "cbi_door_96_shut.s3o",
+    "description": "Door 96, red lamps",
+    "object": "cbi_door_96_lamp_shut.s3o",
     "blocking": false,
     "footprintx": 1,
     "footprintz": 1,
@@ -2465,7 +2531,7 @@
     ],
     "collisionvolumeoffsets": [
       -56,
-      -0.6,
+      0,
       -32
     ],
     "customparams": {
@@ -2474,7 +2540,7 @@
       "coilbox_piece": "1"
     }
   },
-  "cbi_door_192_open": {
+  "cbi_door_96_lamp_broken": {
     "upright": true,
     "reclaimable": false,
     "autoreclaimable": false,
@@ -2485,8 +2551,8 @@
     "metal": 0,
     "energy": 0,
     "damage": 1000000,
-    "description": "Door 192, open",
-    "object": "cbi_door_192_open.s3o",
+    "description": "Door 96, amber lamps",
+    "object": "cbi_door_96_lamp_broken.s3o",
     "blocking": false,
     "footprintx": 1,
     "footprintz": 1,
@@ -2497,41 +2563,8 @@
       2
     ],
     "collisionvolumeoffsets": [
-      -112,
-      -0.6,
-      0
-    ],
-    "customparams": {
-      "cuspbr": "1",
-      "normaltex": "unittextures/cbi_normal.dds",
-      "coilbox_piece": "1"
-    }
-  },
-  "cbi_door_192_barrier": {
-    "upright": true,
-    "reclaimable": false,
-    "autoreclaimable": false,
-    "flammable": false,
-    "indestructible": true,
-    "noselect": true,
-    "resurrectable": 0,
-    "metal": 0,
-    "energy": 0,
-    "damage": 1000000,
-    "description": "Door 192, energy barrier",
-    "object": "cbi_door_192_barrier.s3o",
-    "blocking": false,
-    "footprintx": 1,
-    "footprintz": 1,
-    "collisionvolumetype": "box",
-    "collisionvolumescales": [
-      2,
-      2,
-      2
-    ],
-    "collisionvolumeoffsets": [
-      -112,
-      -0.6,
+      -56,
+      0,
       -32
     ],
     "customparams": {
@@ -2540,7 +2573,7 @@
       "coilbox_piece": "1"
     }
   },
-  "cbi_door_192_blast": {
+  "cbi_door_192_frame": {
     "upright": true,
     "reclaimable": false,
     "autoreclaimable": false,
@@ -2551,8 +2584,8 @@
     "metal": 0,
     "energy": 0,
     "damage": 1000000,
-    "description": "Door 192, half shut",
-    "object": "cbi_door_192_blast.s3o",
+    "description": "Door 192, frame",
+    "object": "cbi_door_192_frame.s3o",
     "blocking": false,
     "footprintx": 1,
     "footprintz": 1,
@@ -2564,8 +2597,8 @@
     ],
     "collisionvolumeoffsets": [
       -112,
-      -0.6,
-      0
+      0,
+      -32
     ],
     "customparams": {
       "cuspbr": "1",
@@ -2573,7 +2606,7 @@
       "coilbox_piece": "1"
     }
   },
-  "cbi_door_192_shut": {
+  "cbi_door_192_leaf": {
     "upright": true,
     "reclaimable": false,
     "autoreclaimable": false,
@@ -2584,8 +2617,107 @@
     "metal": 0,
     "energy": 0,
     "damage": 1000000,
-    "description": "Door 192, shut",
-    "object": "cbi_door_192_shut.s3o",
+    "description": "Door 192, blast doors",
+    "object": "cbi_door_192_leaf.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -48,
+      0,
+      -32
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_192_bar": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 192, foot of a barrier",
+    "object": "cbi_door_192_bar.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -64,
+      -2.45,
+      -32
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_192_broken": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 192, broken leaves",
+    "object": "cbi_door_192_broken.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -93,
+      -5.4477,
+      -34
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_192_lamp_open": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 192, green lamps",
+    "object": "cbi_door_192_lamp_open.s3o",
     "blocking": false,
     "footprintx": 1,
     "footprintz": 1,
@@ -2597,7 +2729,304 @@
     ],
     "collisionvolumeoffsets": [
       -112,
-      -0.6,
+      0,
+      -32
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_192_lamp_shut": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 192, red lamps",
+    "object": "cbi_door_192_lamp_shut.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -112,
+      0,
+      -32
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_192_lamp_broken": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 192, amber lamps",
+    "object": "cbi_door_192_lamp_broken.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -112,
+      0,
+      -32
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_320_frame": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 320, frame",
+    "object": "cbi_door_320_frame.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -176,
+      -12.5,
+      -72
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_320_leaf": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 320, blast doors",
+    "object": "cbi_door_320_leaf.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -80,
+      -2,
+      -32
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_320_bar": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 320, foot of a barrier",
+    "object": "cbi_door_320_bar.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -128,
+      -4,
+      -32
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_320_broken": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 320, broken leaves",
+    "object": "cbi_door_320_broken.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -161,
+      -4.9269,
+      -28
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_320_lamp_open": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 320, green lamps",
+    "object": "cbi_door_320_lamp_open.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -176,
+      7.05,
+      -32
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_320_lamp_shut": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 320, red lamps",
+    "object": "cbi_door_320_lamp_shut.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -176,
+      7.05,
+      -32
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_320_lamp_broken": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 320, amber lamps",
+    "object": "cbi_door_320_lamp_broken.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -176,
+      7.05,
       -32
     ],
     "customparams": {
@@ -4743,6 +5172,37 @@
       32,
       64,
       48
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      32,
+      0
+    ],
+    "customparams": {
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_block_2x8": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Part of an indoor piece that blocks",
+    "blocking": true,
+    "footprintx": 2,
+    "footprintz": 8,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      32,
+      64,
+      128
     ],
     "collisionvolumeoffsets": [
       0,
