@@ -5,8 +5,7 @@
  * A map can have thousands of pieces of some 60 kinds, and each change of a room gives another
  * list. So each kind is built once and kept, and a change writes only where its copies are.
  *
- * They stand at the height of the floors and not on the ground that is drawn, because that is the
- * ground without the rooms. The floors here are plain. Compile lays those of the map.
+ * They stand at the height of the floors, on the ground of `roomGroundLayer.ts`.
  */
 
 import * as THREE from "three";
@@ -17,24 +16,19 @@ import type { FeatureLight } from "@/lib/mapFeatures/gameLight";
 import type { MapScene3D } from "@/lib/mapScene";
 import { UNOWNED_COLOR } from "@/placement/placements";
 import type { SpotPiece } from "../../indoorSpots";
-import { baysIn } from "../../roomBayPick";
-import { FLOOR, type RoomGrid, SOLID } from "../../roomGrid";
-import type { RoomStyle } from "../../roomGround";
+import type { MapPoint } from "../../mapDoc";
+import { OVER, SOLID_TOP } from "../../roomHeights";
 import type { RoomPieces } from "../../roomPieces";
-import { SQUARE } from "../../roomShapes";
+import {
+  createRoomGroundLayer,
+  type GroundView,
+  type RoomPictures,
+  roomCut,
+} from "./roomGroundLayer";
 
-/** How much higher than the floors solid is, in elmos: `RIDGE` in `heights.rs`. */
-export const SOLID_TOP = 48;
-/** How far the floors are over their height, so that flat ground under them does not show. */
-export const OVER = 1;
-
-export interface PieceView extends Pick<RoomPieces, "pieces" | "noBays"> {
-  grid: RoomGrid;
-  /** The ids of the shapes, in the order that `grid.shape` counts them. */
-  shapes: readonly string[];
-  /** The height of the floors, in elmos. */
-  height: number;
-  style: RoomStyle;
+export interface PieceView
+  extends GroundView,
+    Pick<RoomPieces, "pieces" | "noBays"> {
   /** What stands round the metal spots and the vents. */
   spots?: readonly SpotPiece[];
 }
@@ -50,18 +44,15 @@ export interface RoomPiecesLayer {
   /** The models, and how the game lights them. Those that are built stay, unless either is another
    *  now. */
   setModels: (models: PieceModels, light?: FeatureLight) => void;
-  /** Hides what stands on some shapes, as while one is dragged. */
-  hide: (shapes: ReadonlySet<string> | null) => void;
+  /** Draws the ground from these, or plain. The caller frees the last ones after that. */
+  setPictures: (pictures: RoomPictures | null) => void;
+  /** Hides some shapes, as while one is dragged. `without` is the ground that is there then. */
+  hide: (
+    shapes: ReadonlySet<string> | null,
+    without?: GroundView | null,
+  ) => void;
   dispose: () => void;
 }
-
-/** The light floor, the dark one and the solid of each style, from `styles.rs`. */
-const GROUND: Record<RoomStyle, readonly [string, string, string]> = {
-  military: ["#a3a299", "#596067", "#454b51"],
-  flagship: ["#b8955c", "#54402b", "#534330"],
-  research: ["#b4bec6", "#2c394b", "#3f4a56"],
-  dim: ["#2d3236", "#15191d", "#202428"],
-};
 
 /** The copies that a kind has room for at first. It doubles from there. */
 const FIRST_ROOM = 16;
@@ -76,10 +67,16 @@ export function createRoomPiecesLayer({
   handle,
   worldWidth,
   worldHeight,
+  groundAt,
+  shines,
 }: {
   handle: MapScene3D;
   worldWidth: number;
   worldHeight: number;
+  /** The height of the author's own ground. Without it no side goes from the rooms to the land. */
+  groundAt?: (at: MapPoint) => number;
+  /** Whether the ground reflects the sun, which it does unless this is false. */
+  shines?: boolean;
 }): RoomPiecesLayer {
   const root = new THREE.Group();
   root.name = "map-room-pieces";
@@ -96,20 +93,17 @@ export function createRoomPiecesLayer({
   let light: FeatureLight | undefined;
   let view: PieceView | null = null;
   let hidden: ReadonlySet<string> | null = null;
+  /** The ground without those. */
+  let bare: GroundView | null = null;
   const kinds = new Map<string, Kind>();
   let stopMirrors: (() => void) | undefined;
 
-  const floor = new THREE.Mesh(
-    new THREE.BufferGeometry(),
-    new THREE.MeshStandardMaterial({
-      ...{ vertexColors: true, roughness: 0.6, metalness: 0.15 },
-      ...{ polygonOffset: true, polygonOffsetFactor: -2 },
-      ...{ polygonOffsetUnits: -2, side: THREE.DoubleSide },
-    }),
-  );
-  floor.name = "map-room-floors";
-  floor.frustumCulled = false;
-  root.add(floor);
+  const ground = createRoomGroundLayer({
+    ...{ worldWidth, worldHeight, landAt: groundAt, shines },
+    light: handle.groundLight,
+  });
+  root.add(ground.mesh);
+  let putLandBack: (() => void) | undefined;
 
   const drop = (name: string) => {
     const kind = kinds.get(name);
@@ -202,74 +196,17 @@ export function createRoomPiecesLayer({
     stopMirrors = handle.reflections?.add([...mirrors]);
   };
 
-  const drawFloor = () => {
-    floor.geometry.dispose();
-    floor.geometry = new THREE.BufferGeometry();
-    if (!view) return;
-    const { across, state, shape, dark } = view.grid;
-    const colours = GROUND[view.style].map((hex) => new THREE.Color(hex));
-    const [places, tints, corners]: number[][] = [[], [], []];
-    const isHidden = view.shapes.map((id) => hidden?.has(id));
-    /** Of a quarter: 0 for none, or 1 more than its colour. */
-    const kindAt = (n: number) => {
-      if (isHidden[shape[n]]) return 0;
-      if (state[n] === SOLID) return 3;
-      if (state[n] !== FLOOR) return 0;
-      return dark[n] ? 2 : 1;
+  const drawGround = () => {
+    const shown = hidden ? (bare ?? view) : view;
+    ground.draw(shown, view);
+    const cut = shown && roomCut(shown);
+    const release = cut && handle.cutLand?.(cut);
+    // The next one first, or all of the land would be there in between.
+    putLandBack?.();
+    putLandBack = () => {
+      release?.();
+      cut?.mask.dispose();
     };
-    const lay = (kind: number, ...outline: [number, number][]) => {
-      const first = places.length / 3;
-      const { r, g, b } = colours[kind - 1];
-      const height = (view?.height ?? 0) + (kind === 3 ? SOLID_TOP : OVER);
-      for (const [x, z] of outline) {
-        places.push(x, height, z);
-        tints.push(r, g, b);
-      }
-      for (let k = 2; k < outline.length; k++)
-        corners.push(first, first + k, first + k - 1);
-    };
-    for (let square = 0; square * 4 < state.length; square++) {
-      const n = square * 4;
-      const all = [0, 1, 2, 3].map((q) => kindAt(n + q));
-      if (!all[0] && !all[1] && !all[2] && !all[3]) continue;
-      const west = (square % across) * SQUARE;
-      const north = Math.floor(square / across) * SQUARE;
-      const at: [number, number][] = [
-        [west, north],
-        [west + SQUARE, north],
-        [west + SQUARE, north + SQUARE],
-        [west, north + SQUARE],
-      ];
-      if (all.every((kind) => kind === all[0])) {
-        lay(all[0], ...at);
-        continue;
-      }
-      const middle: [number, number] = [west + SQUARE / 2, north + SQUARE / 2];
-      for (const [q, kind] of all.entries())
-        if (kind) lay(kind, middle, at[q], at[(q + 1) % 4]);
-    }
-    // The side of the solid, which shows where the author took a bay away.
-    const { r: red, g: green, b: blue } = colours[2];
-    const foot = view.height + OVER;
-    const top = view.height + SOLID_TOP;
-    for (const { from, to, piece, side } of baysIn(view)) {
-      if (piece !== null || hidden?.has(side.shape)) continue;
-      const first = places.length / 3;
-      places.push(from.x, foot, from.z, to.x, foot, to.z);
-      places.push(to.x, top, to.z, from.x, top, from.z);
-      for (let k = 0; k < 4; k++) tints.push(red, green, blue);
-      corners.push(first, first + 1, first + 2, first, first + 2, first + 3);
-    }
-    const { geometry } = floor;
-    const set = (name: string, values: number[]) =>
-      geometry.setAttribute(name, new THREE.Float32BufferAttribute(values, 3));
-    set("position", places);
-    set("color", tints);
-    set(
-      "normal",
-      places.map((_, n) => (n % 3 === 1 ? 1 : 0)),
-    );
-    geometry.setIndex(corners);
   };
 
   let waiting = 0;
@@ -277,7 +214,7 @@ export function createRoomPiecesLayer({
     cancelAnimationFrame(waiting);
     waiting = 0;
     drawPieces();
-    drawFloor();
+    drawGround();
     handle.render();
   };
 
@@ -298,9 +235,14 @@ export function createRoomPiecesLayer({
       drawPieces();
       handle.render();
     },
-    hide: (shapes) => {
+    setPictures: (pictures) => {
+      ground.setPictures(pictures);
+      handle.render();
+    },
+    hide: (shapes, without = null) => {
       if (shapes === hidden) return;
       hidden = shapes;
+      bare = without;
       if (shapes) drawAll();
       // A drop gives another list right after this, and the old one must not show before it.
       else waiting = requestAnimationFrame(drawAll);
@@ -309,8 +251,8 @@ export function createRoomPiecesLayer({
       cancelAnimationFrame(waiting);
       stopMirrors?.();
       for (const name of [...kinds.keys()]) drop(name);
-      floor.geometry.dispose();
-      floor.material.dispose();
+      ground.dispose();
+      putLandBack?.();
       root.removeFromParent();
     },
   };

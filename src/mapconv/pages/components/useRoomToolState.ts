@@ -64,6 +64,7 @@ import {
 } from "../../roomEdits";
 import { barOf, FLOOR, type RoomGrid, SOLID, stateAt } from "../../roomGrid";
 import { hasDrop, piecesOf, type RoomStyle } from "../../roomGround";
+import { SOLID_TOP } from "../../roomHeights";
 import type { BaySide } from "../../roomPieces";
 import {
   boundsOf,
@@ -76,8 +77,9 @@ import {
   STEP,
 } from "../../roomShapes";
 import { copiesTiles } from "../../symmetry";
+import { outlineKey } from "./roomGroundLayer";
 import { createRoomLayer, type RoomHandle, type RoomView } from "./roomLayer";
-import { type PieceModels, SOLID_TOP } from "./roomPiecesLayer";
+import type { PieceModels } from "./roomPiecesLayer";
 import type {
   NewRoomParts,
   RoomMode,
@@ -278,6 +280,14 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
       ? gridOf(doc.rooms ?? NO_ROOMS, map)
       : null;
 
+  /** The shapes of a document that lie where the ones of the view do not. */
+  const otherIn = (made: MapDoc): ReadonlySet<number> => {
+    const lie = (doc: MapDoc) =>
+      roomShapesOf(doc).map((one) => `${one.id} ${outlineKey(one)}`);
+    const there = new Set(lie(latest.current.doc));
+    return new Set(lie(made).flatMap((one, n) => (there.has(one) ? [] : [n])));
+  };
+
   /** What the view shows of a document. */
   const viewOf = (
     { doc, selected, refused = false }: Outcome,
@@ -287,6 +297,7 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     const isWhole = selected !== null && selected.door === undefined;
     return {
       grid: doc.rooms ? gridFor(doc) : null,
+      ...(latest.current.dressed && { painted: otherIn(doc) }),
       selected: own && isWhole ? outlinePieces(own) : [],
       copies:
         own && isWhole

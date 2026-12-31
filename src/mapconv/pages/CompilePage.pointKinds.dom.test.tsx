@@ -41,6 +41,7 @@ const m = vi.hoisted(() => ({
   overlays: [] as { overlays: { points: object[] }[] }[],
   onPoints: [] as MapFeature[],
   minimap: vi.fn(),
+  roomGround: vi.fn(async () => ({ ground: null })),
   set: null as unknown,
   handle: null as unknown,
   skipped: [] as unknown[],
@@ -111,6 +112,7 @@ vi.mock("../bindings", () => ({
   mcPackMap: async () => ({}),
   mcReadTeams: async () => ({ teams: [] }),
   mcWriteMapinfo: async () => ({}),
+  mcRoomGround: m.roomGround,
   mcReadMapDoc: async () => {
     m.reads += 1;
     return { text: m.docText };
@@ -407,9 +409,12 @@ describe("the features of points", () => {
         view: expect.objectContaining({ height: 64, style: "dim" }),
         // The page has read none for the view.
         models: ["/m", "dim"],
+        pictures: null,
         withFeatures: false,
       },
     ]);
+    // Nor has it the ground, which is asked for only now.
+    expect(m.roomGround).toHaveBeenCalledTimes(1);
   });
 
   it("stay the same list through an edit that moves and changes none", async () => {
