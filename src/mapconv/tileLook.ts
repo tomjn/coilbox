@@ -602,7 +602,7 @@ export function suitsTiles(
 
 /**
  * How the map looks: `source`, the map info beside its ground picture, under what the
- * file `written` says of the water, under the form. What Compile paints the sea floor for
+ * file `written` says of the water and the fog, under the form. What Compile paints the sea floor for
  * and what the 3D view shows both come from this.
  */
 export function mapLook(
@@ -617,13 +617,15 @@ export function mapLook(
     const own = written?.[key];
     if (own && draft[key] === rgbToHex(own)) form[key] = own;
   }
-  const water = Object.entries({
+  const read = Object.entries({
     waterColor: written?.waterSurfaceColor,
     waterBaseColor: written?.waterBaseColor,
     waterAlpha: written?.waterSurfaceAlpha,
+    fogStart: written?.fogStart,
+    fogEnd: written?.fogEnd,
   }).filter(([, value]) => value != null);
   const under =
-    water.length > 0 ? { ...source, ...Object.fromEntries(water) } : source;
+    read.length > 0 ? { ...source, ...Object.fromEntries(read) } : source;
   return withFormAppearance(under, form, draft.other);
 }
 
