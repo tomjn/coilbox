@@ -16,8 +16,7 @@ import { useEffect, useId, useState } from "react";
 import { CheckField } from "@/components/Field";
 import { HelpPopover } from "@/components/HelpPopover";
 import { ButtonGroup } from "@/components/ui/button-group";
-import { useColourwayColours } from "../../colourwayColours";
-import { colourwayLabel, type LoadedPack } from "../../pack";
+import type { LoadedPack } from "../../pack";
 import {
   type RoundNumbers,
   roundNumbers,
@@ -41,7 +40,7 @@ import {
   wedgeNumbers,
   withWedgeNumber,
 } from "../../wedgeShape";
-import { ColourwayChip } from "./ColourwayChip";
+import { ColourwaySwitch } from "./ColourwaySwitch";
 import { AXES } from "./TransformFields";
 
 interface Props {
@@ -78,8 +77,6 @@ function ShapeColourway({
   pack,
   onChange,
 }: Props & { pack: LoadedPack }) {
-  const { t } = useLingui();
-  const colours = useColourwayColours(pack);
   const swatches = pack.manifest.swatches ?? [];
   if (swatches.length < 2) return null;
   const current = shapeIn(pack, shape).swatch;
@@ -88,24 +85,13 @@ function ShapeColourway({
       <span className="text-xs text-muted-foreground">
         <Trans>Colourway</Trans>
       </span>
-      <ButtonGroup className="mt-1 flex w-full" aria-label={t`Colourway`}>
-        {swatches.map((swatch) => (
-          <Button
-            key={swatch.id}
-            size="sm"
-            variant={swatch.id === current ? "default" : "outline"}
-            className="h-7 flex-1 px-2.5 text-xs"
-            aria-pressed={swatch.id === current}
-            onClick={() => {
-              if (swatch.id !== current)
-                onChange({ ...shape, swatch: swatch.id });
-            }}
-          >
-            <ColourwayChip colourway={swatch.id} colours={colours} />
-            {colourwayLabel(pack, swatch.id)}
-          </Button>
-        ))}
-      </ButtonGroup>
+      <ColourwaySwitch
+        pack={pack}
+        colourways={swatches.map((swatch) => swatch.id)}
+        current={current}
+        onPick={(swatch) => onChange({ ...shape, swatch })}
+        fill
+      />
     </div>
   );
 }

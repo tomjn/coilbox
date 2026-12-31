@@ -374,6 +374,23 @@ describe("ShapeFields colourway (#4423)", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it("is a menu when the pack lists more than fit the panel", () => {
+    const [grey] = SWATCHES;
+    setShapeSwatches([...SWATCHES, { ...grey, id: "fourth" }]);
+    const many = {
+      ...pack,
+      manifest: {
+        ...pack.manifest,
+        swatches: [...SWATCHES, { ...grey, id: "fourth" }],
+      },
+    };
+    render(<ShapeFields shape={tube} pack={many} onChange={onChange} />);
+    expect(screen.queryByRole("button", { name: "Tan" })).toBeNull();
+    expect(
+      screen.getByRole("combobox", { name: "Colourway" }).textContent,
+    ).toBe("Grey");
+  });
+
   it("is offered on a wedge and a sphere too", () => {
     for (const kind of ["wedge", "sphere"]) {
       render(

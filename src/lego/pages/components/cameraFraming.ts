@@ -144,21 +144,19 @@ function selectionBox(
 }
 
 /**
- * Move the orbit target to `object`'s world-space bounding box and pull the
- * camera in along the direction it is already looking. Returns false, leaving
- * the camera untouched, when the box is empty: an object with no geometry
- * (an empty piece, or a unit that is only empty pieces) has nothing to frame.
+ * Frame the whole unit, keeping the direction the camera is looking. Returns
+ * false, leaving the camera untouched, for a unit that has no geometry yet.
  *
- * Used by the opening frame, which frames the whole unit once as soon as its
- * geometry exists.
+ * Used by the opening frame. It goes by the document's own box, because a
+ * selected piece's pivot dot is in the scene too. A blank unit then counted as
+ * framed, and its first part could land round the camera.
  */
-export function frameObject(
-  state: SceneState,
-  object: THREE.Object3D,
-): boolean {
+export function frameUnit(state: SceneState): boolean {
+  const box = unitBox(state);
+  if (!box) return false;
   let framed = false;
   inPerspective(state, () => {
-    framed = frameBounds(state, new THREE.Box3().setFromObject(object));
+    framed = frameBounds(state, box);
   });
   return framed;
 }

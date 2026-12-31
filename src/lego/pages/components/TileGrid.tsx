@@ -79,9 +79,11 @@ import {
   tilesBetween,
 } from "./sectionGrid";
 
-/** A tile's model square in pixels, with its one line name under it. */
+/** A tile's model square in pixels, with its name on two lines under it.
+ *  On one line the sizes of a block were cut off, and dozens of tiles read the
+ *  same. */
 export const CELL = 88;
-export const LABEL = 18;
+export const LABEL = 32;
 export const GAP = 8;
 const METRICS: GridMetrics = {
   cell: CELL,
@@ -581,9 +583,12 @@ export function TileGrid({
               }
               onPick?.(item, event.altKey);
             }}
-            className="peer absolute inset-0 flex flex-col justify-end rounded-md focus-visible:outline-none"
+            className="peer absolute inset-0 rounded-md focus-visible:outline-none"
           >
-            <span className="block truncate px-0.5 text-center text-[11px] leading-[14px]">
+            <span
+              className="absolute inset-x-0 line-clamp-2 px-0.5 text-center text-[11px] leading-[14px] text-balance break-words"
+              style={{ top: CELL + 4 }}
+            >
               {name}
             </span>
           </button>

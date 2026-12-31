@@ -3,7 +3,7 @@ import type { LegoProject } from "../../model";
 import type { LoadedPack } from "../../pack";
 import type { RawGeometry } from "../../rawGeometry";
 import { showBaked } from "./bakedPlayback";
-import { applySceneScale, frameObject, showFourViews } from "./cameraFraming";
+import { applySceneScale, frameUnit, showFourViews } from "./cameraFraming";
 import { type SceneState, syncScene } from "./sceneState";
 
 /**
@@ -42,7 +42,7 @@ export function useModelSceneSync(
     // first, geometry-less attempt. Once it succeeds, `framed` stops it ever
     // running again for this scene, so it never fights a camera the user has
     // since moved.
-    if (!state.framed && frameObject(state, state.root)) {
+    if (!state.framed && frameUnit(state)) {
       state.framed = true;
       // After the frame, so the perspective view starts on the framed unit.
       if (fourViewsFirst) showFourViews(state, true, []);

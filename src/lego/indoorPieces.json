@@ -334,7 +334,7 @@
           "hide": ["-y"]
         },
         {
-          "part": "lens-6-white",
+          "part": "lens-6-main",
           "at": [0, 30.1854, 13.1706],
           "turn": [72, 0, 0],
           "hide": ["-y"]
@@ -1133,7 +1133,7 @@
           "hide": ["-x", "+x", "-y"]
         },
         { "part": "deck-bench-60", "at": [32, 9.5, -13], "hide": ["-y"] },
-        { "part": "light-strip-56-white", "at": [32, 6.5, 0.5], "hide": ["-y"] }
+        { "part": "light-strip-56-main", "at": [32, 6.5, 0.5], "hide": ["-y"] }
       ]
     },
     {
@@ -1375,7 +1375,7 @@
         },
         { "part": "deck-bench-84", "at": [45.2548, 9.5, -13], "hide": ["-y"] },
         {
-          "part": "light-strip-80-white",
+          "part": "light-strip-80-main",
           "at": [45.2548, 6.5, 0.5],
           "hide": ["-y"]
         }
