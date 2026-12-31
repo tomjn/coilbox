@@ -56735,6 +56735,10 @@ msgctxt "the ground"
 msgid "Weather"
 msgstr "Weather"
 
+#: src/mapconv/pages/components/RoomWeatherSwitch.tsx
+msgid "Weather in the rooms"
+msgstr "Weather in the rooms"
+
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Weather preview"
 msgstr "Weather preview"

@@ -426,6 +426,33 @@ describe("the light of a style", () => {
   });
 });
 
+describe("the weather in the rooms", () => {
+  it("is off until the author wants it, and the fog starts out of sight", async () => {
+    await setup({});
+    await compile();
+    expect(m.rooms).not.toHaveProperty("weather");
+    // That of a new Blank map is nobody's choice.
+    expect(m.info).toMatchObject({ fogStart: 0.995, fogEnd: 1 });
+    fireEvent.click(button("Sky and light") as HTMLElement);
+    const box = () =>
+      panel().getByRole("checkbox", { name: "Weather in the rooms" });
+    fireEvent.click(box());
+    await saved(({ rooms }) => expect(rooms?.weather).toBe(true));
+    await compile();
+    expect(m.rooms?.weather).toBe(true);
+    fireEvent.click(box());
+    await saved(({ rooms }) => expect(rooms).not.toHaveProperty("weather"));
+  });
+
+  it("is no choice on a map without rooms", async () => {
+    await setup({ shapes: [] });
+    fireEvent.click(button("Sky and light") as HTMLElement);
+    expect(
+      panel().queryByRole("checkbox", { name: "Weather in the rooms" }),
+    ).toBeNull();
+  });
+});
+
 describe("the stars that Compile writes", () => {
   it("come with Space and go with it, also after an undo", async () => {
     await setup({ style: "flagship" });

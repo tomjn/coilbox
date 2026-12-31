@@ -89,10 +89,10 @@ export function withRoomShapes(
 }
 
 /** The document with another style for the floors and pieces of its rooms, another seed for the
- *  bays that coilbox picks, or something else under its drops. */
+ *  bays that coilbox picks, something else under its drops, or the weather in them. */
 export const withRoomLook = (
   doc: MapDoc,
-  look: Partial<Pick<Rooms, "style" | "seed" | "below">>,
+  look: Partial<Pick<Rooms, "style" | "seed" | "below" | "weather">>,
 ): MapDoc =>
   doc.rooms ? { ...doc, rooms: tidy({ ...doc.rooms, ...look }) } : doc;
 

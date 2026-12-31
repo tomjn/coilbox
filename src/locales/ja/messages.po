@@ -69896,6 +69896,11 @@ msgctxt "the ground"
 msgid "Weather"
 msgstr "侵食"
 
+#: src/mapconv/pages/components/RoomWeatherSwitch.tsx
+#, fuzzy
+msgid "Weather in the rooms"
+msgstr "部屋の中の天候"
+
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Weather preview"

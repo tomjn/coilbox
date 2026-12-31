@@ -54,6 +54,23 @@ pub struct Setting {
     pub shown: String,
 }
 
+/// All that `src`, a `mapinfo.lua` whose includes are found from `root`, evaluates to. Its keys are in
+/// lower case, as the engine has them.
+pub(crate) fn eval(root: &Path, src: &str) -> Result<Value, String> {
+    let lua = SpringLua::new(root).and_then(|lua| {
+        lua.eval_expr_value(
+            &format!("__lowerkeys((function()\n{src}\nend)())"),
+            "mapinfo.lua",
+        )
+    });
+    lua.map_err(|e| {
+        format!(
+            "{}: could not evaluate it: {e}",
+            root.join("mapinfo.lua").display()
+        )
+    })
+}
+
 /// The settings at `paths`, and every `custom` entry, that the `mapinfo.lua` a
 /// write into `dir` would start from has: the one in `dir`, else the one found
 /// from `seed_from`.
@@ -73,19 +90,7 @@ pub fn read(
             None => return Ok(Vec::new()),
         },
     };
-    let value = SpringLua::new(&root)
-        .and_then(|lua| {
-            lua.eval_expr_value(
-                &format!("__lowerkeys((function()\n{src}\nend)())"),
-                "mapinfo.lua",
-            )
-        })
-        .map_err(|e| {
-            format!(
-                "{}: could not evaluate it: {e}",
-                root.join("mapinfo.lua").display()
-            )
-        })?;
+    let value = eval(&root, &src)?;
 
     let mut out = Vec::new();
     for path in paths {

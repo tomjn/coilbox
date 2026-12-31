@@ -52,6 +52,7 @@ fn empty() -> Rooms {
         style: Style::Military,
         below: Below::Haze,
         lowest: None,
+        weather: false,
         spots: Vec::new(),
         lights: Vec::new(),
         zones: Vec::new(),

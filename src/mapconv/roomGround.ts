@@ -42,6 +42,8 @@ export interface PlacedRooms {
   style: RoomStyle;
   /** What is under the drops, as `below.rs` has it. */
   below: Below;
+  /** Whether the author wants the game's weather in the rooms. */
+  weather?: boolean;
   /** Which plates the floors and the solid are made of. Absent for 0. */
   seed?: number;
   /** Ground that is as high as solid, each by its four corners in order. It holds up what fills
@@ -130,6 +132,7 @@ export function placedRooms(
     ),
     ...{ height: rooms.height, drop: DROP_BOTTOM, style: styleOf(rooms) },
     below: belowOf(rooms),
+    ...(rooms.weather && { weather: true }),
     ...(rooms.seed !== undefined && { seed: seedOf(rooms.seed) }),
     raised: pieces.raised.map(({ corners }) =>
       corners.map(({ x, z }: MapPoint): [number, number] => [x, z]),
