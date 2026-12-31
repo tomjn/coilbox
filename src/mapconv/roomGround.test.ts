@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { box, hall } from "./layoutRooms";
 import type { RoomShape } from "./mapDoc";
 import { FLOOR, quarterAt, SOLID } from "./roomGrid";
 import { DARK, hasLaidRooms, LIGHT, piecesOf, placedRooms } from "./roomGround";
@@ -103,6 +104,25 @@ describe("placedRooms", () => {
     // As `a_place_on_a_diagonal_is_in_the_quarter_that_the_page_says`.
     expect(places.map(([x, z]) => quarterAt(one, { x, z }))).toEqual([
       ...[3, 2, 3, 1],
+    ]);
+  });
+
+  it("leaves the floor of a room as it is where a hall is drawn on into it", () => {
+    const ends: [number, number][] = [
+      [4, 4],
+      [14, 4],
+    ];
+    const both = [
+      box("a", [2, 2, 8, 8], { border: 64 }),
+      hall("h", ends, { border: 64 }),
+    ];
+    const laidAt = (list: RoomShape[], x: number) => {
+      const made = placedRooms({ height: 80, shapes: list }, "/map", size);
+      return made?.floors[(4 * made.across + x) * 4];
+    };
+    expect([5, 10].map((x) => laidAt(both, x))).toEqual([LIGHT, DARK]);
+    expect([5, 10].map((x) => laidAt(both.toReversed(), x))).toEqual([
+      ...[LIGHT, DARK],
     ]);
   });
 

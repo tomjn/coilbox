@@ -35383,6 +35383,11 @@ msgstr "ユニットを読み込み中…"
 msgid "loading versions…"
 msgstr "バージョンを読み込み中…"
 
+#: src/mapconv/pages/components/MapPreview3D.tsx
+#, fuzzy
+msgid "Loading walls…"
+msgstr "壁を読み込み中…"
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Loading your campaign…"

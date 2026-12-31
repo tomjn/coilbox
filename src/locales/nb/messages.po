@@ -35383,6 +35383,11 @@ msgstr "Laster enheter…"
 msgid "loading versions…"
 msgstr "laster versjoner…"
 
+#: src/mapconv/pages/components/MapPreview3D.tsx
+#, fuzzy
+msgid "Loading walls…"
+msgstr "Laster vegger…"
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Loading your campaign…"

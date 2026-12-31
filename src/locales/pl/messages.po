@@ -35383,6 +35383,11 @@ msgstr "Wczytywanie jednostek…"
 msgid "loading versions…"
 msgstr "wczytywanie wersji…"
 
+#: src/mapconv/pages/components/MapPreview3D.tsx
+#, fuzzy
+msgid "Loading walls…"
+msgstr "Wczytywanie ścian…"
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Loading your campaign…"

@@ -688,6 +688,7 @@ export function MapPreview3D({
   expandBounds,
   keepExpanded = false,
   wholeMap = false,
+  piecesPending = false,
   onScene,
   switchesRef,
   onGround,
@@ -852,6 +853,8 @@ export function MapPreview3D({
    * until the author moves the view. With `chrome`, this also offers the buttons that show
    * the whole map again and look at it from above. */
   wholeMap?: boolean;
+  /** The models of the walls of rooms are being read. */
+  piecesPending?: boolean;
   /** Handed the built scene so a view can add its own content to the map and
    * retune the camera. Called with null when that scene is torn down, which is
    * the point at which anything the view added is already gone. Changing the
@@ -2821,10 +2824,14 @@ float dntsMix = 0.0;
         </div>
       )}
 
-      {chrome && stage && (reliefPending || colourPending) && (
+      {chrome && stage && (reliefPending || colourPending || piecesPending) && (
         <p className="pointer-events-none absolute top-2 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded bg-card/70 px-2 py-1 font-mono text-[11px] text-muted-foreground backdrop-blur">
           <Loader2 size={12} className="animate-spin" />
-          {reliefPending ? t`Loading terrain…` : t`Loading colour…`}
+          {reliefPending
+            ? t`Loading terrain…`
+            : colourPending
+              ? t`Loading colour…`
+              : t`Loading walls…`}
         </p>
       )}
 

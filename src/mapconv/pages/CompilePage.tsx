@@ -303,7 +303,6 @@ import {
   placedRooms,
   styleOf,
 } from "../roomGround";
-import { isHall } from "../roomShapes";
 import {
   copiedChanges,
   mirroredChanges as mirrorChanges,
@@ -3723,7 +3722,6 @@ export default function CompilePage() {
       ...{ pieces: madePieces.pieces, noBays: madePieces.noBays },
       grid: gridOf(rooms, textureInfo),
       shapes: rooms.shapes.map(({ id }) => id),
-      halls: new Set(rooms.shapes.filter(isHall).map(({ id }) => id)),
       ...{ height: rooms.height, style: styleOf(rooms) },
     };
   }, [rooms, madePieces, textureInfo]);
@@ -5111,6 +5109,7 @@ export default function CompilePage() {
                       <MapPreview3D
                         framed={false}
                         wholeMap
+                        piecesPending={roomsDressed && features.piecesLoading}
                         keepExpanded={toolOn}
                         className="rounded-md border border-border bg-gradient-to-b from-muted/20 to-muted/40"
                         heightmapPath={
