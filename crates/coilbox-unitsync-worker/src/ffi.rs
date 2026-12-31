@@ -1730,6 +1730,7 @@ impl Unitsync {
                     app.sky_color = read_vec3(&["skyColor", "skycolor"]);
                     app.fog_color = read_vec3(&["fogColor", "fogcolor"]);
                     app.fog_start = read_f32(&["fogStart", "fogstart"]);
+                    app.fog_end = read_f32(&["fogEnd", "fogend"]);
                     app.cloud_color = read_vec3(&["cloudColor", "cloudcolor"]);
                     app.cloud_density = read_f32(&["cloudDensity", "clouddensity"]);
                     app.sun_color = read_vec3(&["sunColor", "suncolor"]);

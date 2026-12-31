@@ -26,6 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { unitAtlas } from "../../atlas";
+import { atlasName } from "../../atlasName";
 import type { LegoProject } from "../../model";
 import type { LoadedPack } from "../../pack";
 
@@ -37,7 +38,7 @@ interface Props {
 }
 
 export function AtlasPicker({ project, pack, onChange }: Props) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const atlases = pack.library.atlases;
   const unit = unitAtlas(project, atlases);
   if (atlases.length < 2 && unit.installed) return null;
@@ -73,7 +74,7 @@ export function AtlasPicker({ project, pack, onChange }: Props) {
           )}
           {atlases.map((atlas) => (
             <SelectItem key={atlas.tex1} value={atlas.tex1}>
-              {atlas.packId}
+              {atlasName(atlas, i18n)}
             </SelectItem>
           ))}
         </SelectContent>

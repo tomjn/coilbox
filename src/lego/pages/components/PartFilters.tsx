@@ -15,7 +15,7 @@
  */
 
 import { t } from "@lingui/core/macro";
-import { Plural, Trans } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { cn, Input } from "@picoframe/frame";
 import { TriangleAlert } from "lucide-react";
 
@@ -28,6 +28,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+import { atlasName } from "../../atlasName";
 import { useColourwayColours } from "../../colourwayColours";
 import {
   categoryFromValue,
@@ -192,6 +193,7 @@ export function PackProblems({ pack }: { pack: LoadedPack }) {
 export function PackAtlases({ pack }: { pack: LoadedPack }) {
   const atlases = pack.library.atlases;
   const atlasCount = atlases.length;
+  const { i18n } = useLingui();
   if (atlases.length < 2) return null;
   return (
     <p className="text-xs text-muted-foreground">
@@ -203,7 +205,7 @@ export function PackAtlases({ pack }: { pack: LoadedPack }) {
       {atlases.map((atlas, index) => (
         <span key={atlas.tex1}>
           {index > 0 ? ", " : null}
-          {atlas.packId} (<code>{atlas.tex1}</code>)
+          {atlasName(atlas, i18n)} (<code>{atlas.tex1}</code>)
         </span>
       ))}
       .

@@ -67,6 +67,8 @@ pub struct MapAppearance {
     pub fog_color: Option<[f32; 3]>,
     /// Where the fog starts, where 1 is as far as the engine draws.
     pub fog_start: Option<f32>,
+    /// Where it is full, on the same scale.
+    pub fog_end: Option<f32>,
     pub cloud_color: Option<[f32; 3]>,
     pub cloud_density: Option<f32>,
     pub sun_dir: Option<[f32; 3]>,
@@ -191,6 +193,7 @@ pub fn parse_appearance(src: &str) -> MapAppearance {
         sky_color: scan_vec3(&lower, "skycolor"),
         fog_color: scan_vec3(&lower, "fogcolor"),
         fog_start: scan_f64(&lower, "fogstart").map(|v| v as f32),
+        fog_end: scan_f64(&lower, "fogend").map(|v| v as f32),
         cloud_color: scan_vec3(&lower, "cloudcolor"),
         cloud_density: scan_f64(&lower, "clouddensity").map(|v| v as f32),
         sun_dir: scan_vec3(&lower, "sundir"),
@@ -249,6 +252,7 @@ struct Atmosphere {
     skycolor: Option<[f32; 3]>,
     fogcolor: Option<[f32; 3]>,
     fogstart: Option<f32>,
+    fogend: Option<f32>,
     cloudcolor: Option<[f32; 3]>,
     clouddensity: Option<f32>,
     suncolor: Option<[f32; 3]>,
@@ -290,6 +294,7 @@ impl From<MapInfoRaw> for MapAppearance {
             sky_color: r.atmosphere.skycolor,
             fog_color: r.atmosphere.fogcolor,
             fog_start: r.atmosphere.fogstart,
+            fog_end: r.atmosphere.fogend,
             cloud_color: r.atmosphere.cloudcolor,
             cloud_density: r.atmosphere.clouddensity,
             sun_dir: r.lighting.sundir,
@@ -736,6 +741,7 @@ mod tests {
             atmosphere = {
                 skyColor = {0.1, 0.15, 0.7},
                 fogStart = 0.8,
+                fogEnd = 0.9,
                 cloudColor = {0.9, 0.9, 1.0},
                 cloudDensity = 0.42,
             },
@@ -772,6 +778,7 @@ mod tests {
         assert_eq!(a.water_min_color, Some([0.02, 0.03, 0.04]));
         assert_eq!(a.cloud_color, Some([0.9, 0.9, 1.0]));
         assert_eq!(a.fog_start, Some(0.8));
+        assert_eq!(a.fog_end, Some(0.9));
         assert_eq!(a.cloud_density, Some(0.42));
         // sunColor is read from `lighting` (canonical), not `atmosphere`.
         assert_eq!(a.sun_color, Some([1.0, 0.9, 0.8]));

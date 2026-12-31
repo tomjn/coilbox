@@ -41,6 +41,7 @@ import {
   withoutModelExtension,
 } from "../../archiveOpen";
 import type { LegoAtlas } from "../../atlas";
+import { atlasName } from "../../atlasName";
 import {
   type DaeImport,
   type GlbImport,
@@ -665,7 +666,7 @@ function Recovered({
   stage: Extract<ImportStage, { state: "recovered" }>;
   onAtlasChange: (atlas: string | null) => void;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const pieceCount = stage.recovery.project.pieces.length;
   const { matched, empty } = stage.recovery;
   const { texture } = stage;
@@ -715,7 +716,7 @@ function Recovered({
             <SelectContent>
               {stage.atlases.map((option) => (
                 <SelectItem key={option.tex1} value={option.tex1}>
-                  {option.packId}
+                  {atlasName(option, i18n)}
                 </SelectItem>
               ))}
             </SelectContent>
