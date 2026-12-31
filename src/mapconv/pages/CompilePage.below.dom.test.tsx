@@ -38,6 +38,7 @@ const m = vi.hoisted(() => ({
   written: null as string | null,
   handle: null as unknown,
   starry: false,
+  water: undefined as boolean | undefined,
   compiles: 0,
   /** The land without the rooms, and what the figures were given last. */
   land: null as Heights | null,
@@ -180,11 +181,14 @@ vi.mock("./components/MapPreview3D", () => ({
   MapPreview3D: ({
     onScene,
     starry,
+    initialWater,
   }: {
     onScene: (h: unknown) => void;
     starry: boolean;
+    initialWater?: boolean;
   }) => {
     m.starry = starry;
+    m.water = initialWater;
     // biome-ignore lint/correctness/useExhaustiveDependencies: once on mount
     useEffect(() => onScene(m.handle), []);
     return null;
@@ -373,11 +377,12 @@ describe("what is under the rooms", () => {
 
   it("is that of the style, and the 3D view has stars for a flagship", async () => {
     await setup({});
-    expect(m.starry).toBe(false);
+    expect([m.starry, m.water]).toEqual([false, undefined]);
     set("Style", "Flagship");
-    expect(m.starry).toBe(true);
+    // No sea lies over the stars. Elsewhere the view goes by the heights.
+    expect([m.starry, m.water]).toEqual([true, false]);
     set("Below", "The land");
-    expect(m.starry).toBe(false);
+    expect([m.starry, m.water]).toEqual([false, undefined]);
   });
 });
 
