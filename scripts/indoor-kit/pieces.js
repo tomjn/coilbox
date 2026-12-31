@@ -154,6 +154,15 @@ const bays = {
       box(46, 5, 15, 17.5, "trim", { c: 1, pos: [35, 0, 0] }),
     ],
   },
+  alarm: {
+    panel: "bay-plain-b",
+    u0: 64,
+    extra: [
+      box(46, 6, 30, 33, "trim", { c: 1, pos: [35, 0, 0.5], bottom: true }),
+      box(46, 5, 15, 17.5, "trim", { c: 1, pos: [35, 0, 0] }),
+      box(40, 3, 18.5, 29, "strip-red", { pos: [35, 0, -1.5], noTop: true }),
+    ],
+  },
   conduit: {
     panel: "bay-conduit",
     u0: 64,
@@ -177,7 +186,7 @@ for (const [k, b] of Object.entries(bays)) {
     `wall-${k}`,
     {
       group: "wall",
-      core: k !== "locker",
+      core: k !== "locker" && k !== "alarm",
       size: [64, WALL_H, 25],
       blocks: "ridge",
       note: "straight bay",
@@ -233,6 +242,23 @@ def(
     { g: "strip", prof: "back", len: DD, panel: "bay-wide-light" },
     pilaster(0),
     box(70, 6, 30, 33, "trim", { c: 1, pos: [48, 0, 0.5], bottom: true }),
+  ],
+);
+def(
+  "wall-d-alarm",
+  {
+    group: "wall",
+    core: false,
+    size: [DD, WALL_H, 25],
+    blocks: "ridge",
+    note: "red light bay for a 45 degree run, for a lockdown",
+  },
+  [
+    ...wallBase(DD, 32),
+    { g: "strip", prof: "back", len: DD, panel: "bay-wide-plain" },
+    pilaster(0),
+    box(70, 6, 30, 33, "trim", { c: 1, pos: [48, 0, 0.5], bottom: true }),
+    box(64, 3, 18.5, 29, "strip-red", { pos: [48, 0, -1.5], noTop: true }),
   ],
 );
 def(

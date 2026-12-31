@@ -64,7 +64,8 @@ async function view(o) {
   scene.add(world.group);
   lightScene(scene, renderer, world, o.light || {});
   scene.background = backdrop(world.style, w, h);
-  if (o.units !== false)
+  // &units=0 leaves the units out, to measure the floor.
+  if (o.units !== false && Q.get("units") !== "0")
     addUnits(
       scene,
       // &teams=1 makes every second unit red, so that both teams stand on both floors.

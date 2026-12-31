@@ -27,16 +27,6 @@ const blob = (x, cx, cy, rx, ry, colr, alpha = 1, rot = 0) => {
   x.fill();
   x.globalAlpha = 1;
 };
-const pool = (x, cx, cy, r, colr, a = 1) => {
-  const g = x.createRadialGradient(cx * C, cy * C, 0, cx * C, cy * C, r * C);
-  g.addColorStop(0, colr);
-  g.addColorStop(0.25, colr);
-  g.addColorStop(1, "#000");
-  x.globalAlpha = a;
-  x.fillStyle = g;
-  x.fillRect((cx - r) * C, (cy - r) * C, 2 * r * C, 2 * r * C);
-  x.globalAlpha = 1;
-};
 const line = (x, pts, w, colr, a = 1) => {
   x.globalAlpha = a;
   x.strokeStyle = colr;
@@ -189,33 +179,6 @@ function flagship() {
       x.arc((52 + OX) * C, (9 + OY) * C, 2.6 * C, 0, 6.2832);
       x.stroke();
       x.globalAlpha = 1;
-    },
-    pools(x, style) {
-      const a = style.scene.pool,
-        b = style.scene.pool2;
-      for (const [cx, cy, r, k] of [
-        [24, 19, 5.2, 0.5],
-        [24, 7, 4, 0.4],
-        [52, 9, 4, 0.45],
-        [9, 33, 3.6, 0.3],
-        [24, 34, 3, 0.25],
-        [18, 34, 2.4, 0.25],
-        [30, 34, 2.4, 0.25],
-        [44, 33, 4, 0.3],
-        [13, 17, 2.6, 0.4],
-        [16, 27, 2, 0.3],
-        [33, 19, 2, 0.3],
-        [24, 28, 2, 0.3],
-      ])
-        pool(x, cx + OX, cy + OY, r, a, k);
-      for (const [cx, cy, r, k] of [
-        [41, 19, 5, 0.75],
-        [24, 19, 2, 0.5],
-        [52, 9, 1.8, 0.5],
-        [9, 33, 2.4, 0.6],
-        [49.6, 33, 2, 0.4],
-      ])
-        pool(x, cx + OX, cy + OY, r, b, k);
     },
     bay(cat, kind, cx) {
       if (cat === "edge" && cx - OX > 46) return "barrier";
@@ -640,35 +603,14 @@ function military() {
         0.5,
       );
     },
-    pools(x, style) {
-      const a = style.scene.pool,
-        b = style.scene.pool2;
-      for (const [cx, cy, r, k] of [
-        [22.5, 19.5, 2.6, 0.5],
-        [26, 19.5, 2.6, 0.5],
-        [29.5, 19.5, 2.6, 0.5],
-        [27, 25, 4, 0.35],
-        [18, 22, 3, 0.5],
-        [28, 9, 3, 0.4],
-        [45, 23, 3.4, 0.4],
-        [45, 36, 4, 0.4],
-        [8, 14, 4.6, 0.35],
-        [38, 23, 2, 0.4],
-        [46, 16.5, 2, 0.4],
-        [45, 29.5, 2, 0.4],
-        [52, 24, 2, 0.4],
-        [52.5, 30.5, 2.4, 0.4],
-        [14, 22, 3, 0.3],
-      ])
-        pool(x, cx, cy, r, a, k);
-      for (const [cx, cy, r, k] of [
-        [46, 8, 3.6, 0.5],
-        [58, 25, 3.4, 0.6],
-        [31.6, 26, 1.6, 0.3],
-      ])
-        pool(x, cx, cy, r, b, k);
-    },
-    bay(cat, kind, cx, cy) {
+    bay(cat, kind, cx, cy, _info, style) {
+      // In a lockdown the north west side of a room has red light. The rest of it stays dark, so that a red unit is easy to find there.
+      if (
+        cat === "wall" &&
+        style === "dim" &&
+        ((cy < 19.9 && cy > 16 && cx > 19.5 && cx < 27) || (cy < 9 && cx < 28))
+      )
+        return kind === "d" ? "d-alarm" : cx % 2 < 1 ? "alarm" : "plain-a";
       if (cat !== "edge") return null;
       for (const b of bridges)
         if (inPts(grow(b, 0.2), cx, cy))
@@ -768,6 +710,8 @@ function military() {
         [20.6, 19.2, 0],
         [41, 23, 90],
         [49, 23, -90],
+        [40.4, 34.6, 45],
+        [49.6, 34.6, -45],
       ])
         P(dim ? "emergency-lamp" : "lamp-mast", x, y, r);
       for (const [x, y] of [

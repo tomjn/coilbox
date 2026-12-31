@@ -58,7 +58,7 @@ To build the pieces from the parts of the unit builder's library in place of the
 
 To compare the styles on five pieces, draw `19-piece-styles`. With `&sky=dusk` in the address, all four stand in the same light. `&style=` also works with `shot=closeup`.
 
-The blue and red blocks stand in for units, to show the scale. Add `&teams=1` to make every second one red, so that both teams stand on both floors. Grey shapes with a blue band stand in for buildings. Their sizes are in `units.js`.
+The blue and red blocks stand in for units, to show the scale. Add `&teams=1` to make every second one red, so that both teams stand on both floors, or `&units=0` to leave them out. Grey shapes with a blue band stand in for buildings. Their sizes are in `units.js`.
 
 ## Draw the moving energy
 
@@ -116,9 +116,10 @@ The code that draws the texture sheet is in `src/lego/indoor/`. [Change the text
 | `pieces.json` | The same pieces with their measured size and triangles. Generated from `pieces.js`. |
 | `resource-pieces.js`, `resource-pieces.json` | The same two for metal spots and vents, and where the pieces stand round a spot |
 | `resource-hall.js` | The layout of the mining hall |
-| `layouts.js` | The rooms, paint, lights and props of the two layouts |
+| `layouts.js` | The rooms, paint and props of the two layouts |
 | `world.js` | Turns a layout into a grid, finds its edges and puts pieces along them |
-| `ground.js` | The height and the pictures of the ground |
+| `lights.js` | Which pieces give light, and how it falls on the floor |
+| `ground.js` | The height and the pictures of the ground, with the water in the dim style |
 | `scene.js` | Puts the ground, pieces and light together in three.js |
 | `shots.js`, `render.html` | One function for each picture, and the page that runs it |
 | `resource-shots.js` | The pictures of metal spots and vents |
