@@ -42,7 +42,7 @@ local mapX, mapZ = Game.mapSizeX, Game.mapSizeZ
 -- How far it is to a wall
 
 -- Nothing looks further than this for a wall, in elmos.
-local REACH = 224
+local REACH = 192
 
 -- The faces of the solid, for each square of the grid those within REACH of it. A face is a list
 -- { x, z, dx, dz, one over its length squared }. Faces of doors have two more, the door and
@@ -464,6 +464,34 @@ local function eachBeside(n, take)
 	end
 end
 
+-- Where planes fly every gap is wide, so a way there goes in steps of this many squares, over the
+-- corners alone.
+local STRIDE = 4
+local function eachFar(n, take)
+	local wide, cell = grid.across + 1, grid.cell * STRIDE
+	local i = n / 2 % wide
+	local j = (n / 2 - i) / wide
+	for dj = -STRIDE, STRIDE, STRIDE do
+		for di = -STRIDE, STRIDE, STRIDE do
+			local oi, oj = i + di, j + dj
+			if (di ~= 0 or dj ~= 0) and oi >= 0 and oj >= 0 and oi <= grid.across and oj <= grid.down then
+				take((oj * wide + oi) * 2, (di == 0 or dj == 0) and cell or cell * 1.41421)
+			end
+		end
+	end
+end
+
+-- Calls `take` for the 16 of those places round x, z.
+local function eachFarRound(x, z, take)
+	local wide = grid.across + 1
+	local i, j = floor(x / grid.cell / STRIDE), floor(z / grid.cell / STRIDE)
+	for oj = max(0, j - 1), min(floor(grid.down / STRIDE), j + 2) do
+		for oi = max(0, i - 1), min(floor(grid.across / STRIDE), i + 2) do
+			take((oj * wide + oi) * STRIDE * 2)
+		end
+	end
+end
+
 -- Calls `take` for the nodes whose squares are r squares from x, z. Stops when it gives true.
 local function eachInRing(x, z, r, take)
 	local ci, cj = floor(x / grid.cell), floor(z / grid.cell)
@@ -514,7 +542,8 @@ local function isOpen(x, z)
 end
 
 -- Starts the search for a way from a to b, `margin` elmos from every wall. `far` is as for
--- `lineFree`. With `leaves` the way ends as soon as it is where planes fly.
+-- `lineFree`, and with `planeRoom` the way is only where planes fly. With `leaves` it ends as soon
+-- as it is there.
 local function newSearch(far, ax, az, bx, bz, margin, leaves)
 	local s = {
 		far = far,
@@ -572,6 +601,10 @@ local function pop(s)
 	return n
 end
 
+-- Which part of the map each node is in. Walls and doors divide the parts, whether the doors are
+-- open or not.
+local partOf = {}
+
 -- How far a node is from every wall in a search, and 0 when it is too close or not on the map.
 local function clearIn(s, n)
 	local d = s.clear[n]
@@ -584,36 +617,59 @@ local function clearIn(s, n)
 		else
 			d = s.far(x, z)
 		end
-		d = d >= s.margin and min(d, REACH) or 0
+		-- On the line of a door a node is in no part.
+		if d < s.margin or (s.among and partOf[n] and not s.among[partOf[n]]) then
+			d = 0
+		end
+		d = min(d, REACH)
 		s.clear[n] = d
 	end
 	return d
 end
 
+-- What the way from a node to the goal costs at least, times a little more than 1. With that a
+-- search looks at far fewer places, and its way is at most that much longer than the best.
+local HASTE = 1.1
+-- How much the way outside counts for which door a way out goes by.
+local ONWARD = 0.5
+-- How far each node is from where planes fly, by halls and doors, whether they are open or not.
+local toOutside = {}
 local function toGoal(s, n)
 	local x, z = nodePlace(n)
-	return sqrt((x - s.bx) ^ 2 + (z - s.bz) ^ 2)
+	x, z = abs(x - s.bx), abs(z - s.bz)
+	local long = max(x, z) + 0.41421 * min(x, z)
+	if s.leaves then
+		return HASTE * (toOutside[n] or 0) + ONWARD * long
+	end
+	return HASTE * long
 end
 
 local function start(s)
 	s.started = true
-	for r = 0, 1 do
-		eachInRing(s.ax, s.az, r, function(n)
-			if clearIn(s, n) > 0 then
-				local x, z = nodePlace(n)
-				if lineFree(s.far, s.ax, s.az, x, z, s.margin) then
-					s.cost[n] = sqrt((x - s.ax) ^ 2 + (z - s.az) ^ 2)
-					push(s, n, s.cost[n] + toGoal(s, n))
-				end
+	local function begin(n)
+		if clearIn(s, n) > 0 then
+			local x, z = nodePlace(n)
+			if lineFree(s.far, s.ax, s.az, x, z, s.margin) then
+				s.cost[n] = sqrt((x - s.ax) ^ 2 + (z - s.az) ^ 2)
+				push(s, n, s.cost[n] + toGoal(s, n))
 			end
-		end)
+		end
+	end
+	local function finish(n)
+		if clearIn(s, n) > 0 then
+			local x, z = nodePlace(n)
+			s.goals[n] = lineFree(s.far, x, z, s.bx, s.bz, min(s.margin, (s.far(s.bx, s.bz)) - 1))
+		end
+	end
+	if s.far == planeRoom then
+		eachFarRound(s.ax, s.az, begin)
+		eachFarRound(s.bx, s.bz, finish)
+		return
+	end
+	for r = 0, 1 do
+		eachInRing(s.ax, s.az, r, begin)
 		if not s.leaves then
-			eachInRing(s.bx, s.bz, r, function(n)
-				if clearIn(s, n) > 0 then
-					local x, z = nodePlace(n)
-					s.goals[n] = lineFree(s.far, x, z, s.bx, s.bz, min(s.margin, (s.far(s.bx, s.bz)) - 1))
-				end
-			end)
+			eachInRing(s.bx, s.bz, r, finish)
 		end
 	end
 end
@@ -627,6 +683,7 @@ local function goOn(s, budget)
 		budget = budget - 10
 	end
 	local n, cost, clear = nil, s.cost, nil
+	local each = s.far == planeRoom and eachFar or eachBeside
 	local function take(m, long)
 		if s.done[m] then
 			return
@@ -674,7 +731,7 @@ local function goOn(s, budget)
 				return way, budget
 			end
 			clear = clearIn(s, n)
-			eachBeside(n, take)
+			each(n, take)
 		end
 	end
 	return false, budget
@@ -687,13 +744,19 @@ local function corners(far, x, z, way, margin)
 	local k = 1
 	while k <= #way do
 		local room = min(COMFORT, (far(way[k].x, way[k].z)))
-		while k < #way do
-			local p = way[k + 1]
-			local more = min(room, (far(p.x, p.z)))
-			if not lineFree(far, x, z, p.x, p.z, max(margin, more - 2)) then
-				break
+		-- In large steps first, because each look costs.
+		local step = 8
+		while step >= 1 and k < #way do
+			local p = way[k + step]
+			local less = room
+			for n = k + 1, p and k + step or 0 do
+				less = min(less, (far(way[n].x, way[n].z)))
 			end
-			room, k = more, k + 1
+			if p and lineFree(far, x, z, p.x, p.z, max(margin, less - 2)) then
+				room, k = less, k + step
+			else
+				step = step / 2
+			end
 		end
 		out[#out + 1] = way[k]
 		x, z = way[k].x, way[k].z
@@ -704,11 +767,10 @@ end
 
 -- Parts of the map with a door between ----------------------------------------
 
--- Which part of the map each node is in. Walls and doors divide the parts, whether the doors are
--- open or not.
-local partOf = {}
 -- For each part the doors at its side, as { the other part, the door }.
 local doorsOf = {}
+-- The parts where planes fly.
+local isOutside = {}
 
 -- Whether a line crosses solid or the line of a door.
 local function crosses(ax, az, bx, bz)
@@ -751,7 +813,7 @@ local function partAt(x, z)
 end
 
 local function divide()
-	partOf, doorsOf = {}, {}
+	partOf, doorsOf, isOutside = {}, {}, {}
 	local count = 0
 	for first = 0, (grid.across + 1) * (grid.down + 1) * 2 - 1 do
 		local half = first % 2
@@ -784,8 +846,35 @@ local function divide()
 				n = queue[at]
 				x, z = nodePlace(n)
 				clear = nodeClear(n)
+				isOutside[count] = isOutside[count] or isOpen(x, z)
 				eachBeside(n, take)
 			end
+		end
+	end
+	-- From the outside inwards.
+	toOutside = {}
+	local s, isDone = { heap = {}, key = {}, size = 0 }, {}
+	for n = 0, (grid.across + 1) * (grid.down + 1) * 2 - 1 do
+		if partOf[n] and isOutside[partOf[n]] and isOpen(nodePlace(n)) then
+			toOutside[n] = 0
+			eachBeside(n, function(m)
+				if partOf[m] and not isOpen(nodePlace(m)) and not toOutside[m] then
+					toOutside[m] = grid.cell
+					push(s, m, grid.cell)
+				end
+			end)
+		end
+	end
+	while s.size > 0 do
+		local n = pop(s)
+		if not isDone[n] then
+			isDone[n] = true
+			eachBeside(n, function(m, long)
+				if nodeWalls[m] and nodeWalls[m] >= 1 and (not toOutside[m] or toOutside[n] + long < toOutside[m]) then
+					toOutside[m] = toOutside[n] + long
+					push(s, m, toOutside[m])
+				end
+			end)
 		end
 	end
 	for _, door in pairs(grid.doors) do
@@ -803,21 +892,40 @@ local function divide()
 	end
 end
 
--- The parts that an aircraft can get to by open doors that are wide enough.
+-- The parts that an aircraft can get to by open doors that are wide enough. The second value has
+-- for each of them the part before it.
 local function partsFrom(part, margin)
-	local reach, queue = { [part] = true }, { part }
+	local reach, queue, before = { [part] = true }, { part }, {}
 	local at = 0
 	while at < #queue do
 		at = at + 1
-		for _, way in ipairs(doorsOf[queue[at]]) do
+		for _, way in ipairs(doorsOf[queue[at]] or {}) do
 			local other, door = way[1], way[2]
 			if not reach[other] and not isShut(door) and door.clear / 2 >= margin then
 				reach[other] = true
+				before[other] = queue[at]
 				queue[#queue + 1] = other
 			end
 		end
 	end
-	return reach
+	return reach, before
+end
+
+-- The parts on the way from one to another through the fewest doors, or nil.
+local function partsBetween(from, to, margin)
+	if not from or not to then
+		return nil
+	end
+	local reach, before = partsFrom(from, margin)
+	if not reach[to] then
+		return nil
+	end
+	local among = {}
+	while to do
+		among[to] = true
+		to = before[to]
+	end
+	return among
 end
 
 -- How many squares away a free place is looked for.
@@ -1056,8 +1164,48 @@ local function waitThenDrop(unitID, unit, frame, tag, isNear)
 end
 
 -- Searches are done one after another, with this many places in a frame for all of them.
-local BUDGET = 60
+local BUDGET = 40
 local queue = {}
+
+-- The last ways that were found. A group that is ordered somewhere shares one.
+local RECENT = 8
+-- How far apart two goals outside may be for one way out of a building.
+local SAME = 1000
+local recent = {}
+
+-- The way of an earlier search that will do for this one, or nil.
+local function sharedWay(s)
+	for _, old in ipairs(recent) do
+		if
+			old.doors == s.doors
+			and old.far == s.far
+			and old.margin >= s.margin
+			and old.leaves == s.leaves
+			and (old.bx - s.bx) ^ 2 + (old.bz - s.bz) ^ 2 < SAME * SAME
+		then
+			local way = old.way
+			-- The last one before the goal has to see the new goal too.
+			local last = s.leaves and #way or #way - 1
+			local first
+			for n = min(6, last), 1, -1 do
+				if lineFree(s.far, s.ax, s.az, way[n].x, way[n].z, s.margin) then
+					first = n
+					break
+				end
+			end
+			if first and (s.leaves or lineFree(s.far, way[last].x, way[last].z, s.bx, s.bz, s.margin)) then
+				local new = {}
+				for n = first, last do
+					new[#new + 1] = way[n]
+				end
+				if not s.leaves then
+					new[#new + 1] = { x = s.bx, z = s.bz }
+				end
+				return new
+			end
+		end
+	end
+end
 
 -- Starts a search for a unit. `found` gets its way, or false.
 local function searchFor(unitID, unit, tag, search, found)
@@ -1080,9 +1228,23 @@ local function goOnSearching()
 				again.doors = doorChange
 				s.unit.search, queue[1], s = again, again, again
 			end
-			way, left = goOn(s, left)
-			if way == nil then
-				return
+			way = not s.started and sharedWay(s)
+			if not way then
+				way, left = goOn(s, left)
+				if way == nil then
+					return
+				elseif way then
+					table.insert(recent, 1, {
+						doors = s.doors,
+						far = s.far,
+						margin = s.margin,
+						leaves = s.leaves,
+						bx = s.bx,
+						bz = s.bz,
+						way = way,
+					})
+					recent[RECENT + 1] = nil
+				end
 			end
 			s.unit.search = nil
 			table.remove(queue, 1)
@@ -1092,6 +1254,103 @@ local function goOnSearching()
 			table.remove(queue, 1)
 		end
 	end
+end
+
+-- How far a plane stays from what is closed to it on its way, in elmos.
+local WIDE = EDGE + 12
+
+-- Finds the way over open ground, where planes fly. `found` gets the corners with b last, or false.
+local function goAcross(unitID, unit, tag, ax, az, bx, bz, found)
+	if lineFree(planeRoom, ax, az, bx, bz, EDGE) then
+		found({ { x = bx, z = bz } })
+		return
+	end
+	searchFor(unitID, unit, tag, newSearch(planeRoom, ax, az, bx, bz, WIDE), function(way)
+		found(way and corners(planeRoom, ax, az, way, WIDE))
+	end)
+end
+
+local function join(way, rest)
+	for _, p in ipairs(rest) do
+		way[#way + 1] = p
+	end
+	return way
+end
+
+-- Finds the way from a to b by halls and doors, in small steps. With `among` it looks only in those
+-- parts first. `found` is as above.
+local goInside
+goInside = function(unitID, unit, tag, ax, az, bx, bz, among, found)
+	local search = newSearch(clearance, ax, az, bx, bz, unit.margin)
+	search.among = among
+	searchFor(unitID, unit, tag, search, function(way)
+		if not way and among then
+			goInside(unitID, unit, tag, ax, az, bx, bz, nil, found)
+			return
+		end
+		found(way and corners(clearance, ax, az, way, unit.margin))
+	end)
+end
+
+-- Finds the way from a room at a to the place where planes fly that is nearest on the way to b.
+-- `found` gets that place too, and with `isBack` the way goes from there to a.
+local function goOutside(unitID, unit, tag, ax, az, bx, bz, isBack, found)
+	if isOpen(ax, az) then
+		found({}, { x = ax, z = az })
+		return
+	end
+	searchFor(unitID, unit, tag, newSearch(clearance, ax, az, bx, bz, unit.margin, true), function(way)
+		if not way then
+			found(false)
+			return
+		end
+		local out = way[#way]
+		if not isBack then
+			found(corners(clearance, ax, az, way, unit.margin), out)
+			return
+		end
+		local back = {}
+		for n = #way - 1, 1, -1 do
+			back[#back + 1] = way[n]
+		end
+		back[#back + 1] = { x = ax, z = az }
+		found(corners(clearance, out.x, out.z, back, unit.margin), out)
+	end)
+end
+
+-- Finds the way from a to b for a gunship. Outside it is looked for in large steps.
+local function goRound(unitID, unit, tag, ax, az, bx, bz, found)
+	local among = partsBetween(partAt(ax, az), partAt(bx, bz), unit.margin)
+	local isIn = among ~= nil
+	for part in pairs(among or {}) do
+		isIn = isIn and not isOutside[part]
+	end
+	if isIn then
+		goInside(unitID, unit, tag, ax, az, bx, bz, among, found)
+		return
+	end
+	local function inSmallSteps()
+		goInside(unitID, unit, tag, ax, az, bx, bz, nil, found)
+	end
+	goOutside(unitID, unit, tag, ax, az, bx, bz, false, function(first, a)
+		if not first then
+			inSmallSteps()
+			return
+		end
+		goOutside(unitID, unit, tag, bx, bz, a.x, a.z, true, function(last, b)
+			if not last then
+				inSmallSteps()
+				return
+			end
+			goAcross(unitID, unit, tag, a.x, a.z, b.x, b.z, function(middle)
+				if middle then
+					found(join(join(first, middle), last))
+				else
+					inSmallSteps()
+				end
+			end)
+		end)
+	end)
 end
 
 -- Flying low ------------------------------------------------------------------
@@ -1127,7 +1386,8 @@ local function isInside(unitID, x, z)
 		return true
 	end
 	local vx, _, vz = spGetUnitVelocity(unitID)
-	return kindAt(grid, x + vx * AHEAD, z + vz * AHEAD) == ROOF
+	local ax, az = x + vx * AHEAD, z + vz * AHEAD
+	return kindAt(grid, ax, az) == ROOF and trace(grid, x, z, ax, az, false) == nil
 end
 
 -- Where a wall stops it -------------------------------------------------------
@@ -1218,18 +1478,24 @@ local function holdGunship(unitID, unit, frame)
 		return
 	end
 	local wx, wz, less = vx, vz, false
+	-- What is slow enough for the nearest wall is slow enough for all.
+	local again = clear <= unit.margin + (vx * vx + vz * vz) / BRAKE
 	local square = squareOf(x, z)
 	-- Twice, because what one wall leaves of the speed can go into the next.
 	for _ = 1, 2 do
-		local again
-		if near[square] then
-			wx, wz, again = slowed(near[square], x, z, wx, wz, unit.margin, unit.need)
-			less = less or again
+		if not again then
+			break
 		end
-		if nearDoors[square] then
-			wx, wz, again = slowed(nearDoors[square], x, z, wx, wz, unit.margin, unit.need)
-			less = less or again
+		again = false
+		for n = 1, 2 do
+			local list = (n == 1 and near or nearDoors)[square]
+			if list then
+				local isLess
+				wx, wz, isLess = slowed(list, x, z, wx, wz, unit.margin, unit.need)
+				again = again or isLess
+			end
 		end
+		less = less or again
 	end
 	if less then
 		counts.brakes = counts.brakes + 1
@@ -1626,14 +1892,21 @@ local function touchDown(unitID, unit, x, z)
 		Spring.SetUnitLandGoal(unitID, x, spGetGroundHeight(x, z), z, 16)
 		return
 	end
-	if Spring.GetUnitMoveTypeData(unitID).aircraftState ~= "landed" and held.touches < TOUCH_LONGEST then
+	local isDown = Spring.GetUnitMoveTypeData(unitID).aircraftState == "landed"
+	if not isDown and held.touches < TOUCH_LONGEST then
 		return
 	end
-	held.touches, held.landed = nil, true
+	held.touches, held.landed = nil, isDown
 	MoveCtrl.Enable(unitID)
 	MoveCtrl.SetTag(unitID, TAG)
 	MoveCtrl.SetNoBlocking(unitID, false)
 	setSpeed(unitID, held, 0, 0, 0)
+	if not isDown then
+		-- An order came in that frame, and it has begun to take off.
+		held.state = "waits"
+		MoveCtrl.SetNoBlocking(unitID, true)
+		return
+	end
 	held.state = "parked"
 	counts.planesParked = counts.planesParked + 1
 end
@@ -1682,6 +1955,11 @@ local function carry(unitID, unit, frame)
 		end
 	end
 	if held.state == "moves" then
+		if select(2, Spring.GetUnitIsStunned(unitID)) then
+			held.speed = 0
+			setSpeed(unitID, held, 0, 0, 0)
+			return
+		end
 		moveOn(unitID, unit, x, y, z)
 	elseif held.state == "glides" then
 		glideOn(unitID, unit, x, y, z)
@@ -1770,6 +2048,80 @@ local function finishOrder(unitID, tag)
 	end
 end
 
+-- Looks for the way of a plane to its goal at px, pz. With `leaves` that is only as far as the
+-- outside, and with `among` it looks in those parts first.
+local lookForWay
+lookForWay = function(unitID, unit, tag, x, z, px, pz, leaves, among)
+	local held = unit.held
+	local search = newSearch(clearance, x, z, px, pz, unit.margin, leaves)
+	search.among = among
+	searchFor(unitID, unit, tag, search, function(way)
+		if unit.held ~= held then
+			return
+		elseif not way then
+			if among then
+				lookForWay(unitID, unit, tag, x, z, px, pz, leaves, nil)
+			else
+				held.tag, held.noWayTag, held.noWay = nil, tag, Spring.GetGameFrame() + FULL
+				held.again = true
+			end
+			return
+		end
+		held.leaves = leaves
+		local part = {}
+		for n, p in ipairs(way) do
+			part[n] = p
+			if isOpen(p.x, p.z) then
+				-- From here it flies.
+				held.leaves, held.place = true, nil
+				break
+			end
+		end
+		setWay(unitID, unit, corners(clearance, x, z, part, unit.margin))
+	end)
+end
+
+-- Sends a plane that is held on its way to the place of an order. Gives false when it cannot get
+-- there, and takes the order away after a while.
+local function setOut(unitID, unit, frame, tag, x, z, gx, gz)
+	local held, margin = unit.held, unit.margin
+	if held.noWayTag ~= tag or frame >= held.noWay then
+		held.noWayTag = nil
+		local leaves = isOpen(gx, gz)
+		local px, pz = gx, gz
+		if not leaves then
+			px, pz = placeFree(gx, gz, margin)
+		end
+		local from, to = partAt(x, z), px and partAt(px, pz)
+		local among = parts.planeWays and partsBetween(from, to, margin)
+		if among then
+			-- To another building it flies, and comes in there.
+			for part in pairs(among) do
+				leaves = leaves or (from ~= to and isOutside[part] == true)
+			end
+			held.place = nil
+			if not leaves then
+				-- It parks at the end of its way, so that has to be a place where it can.
+				local fx, fz = freePlace(unitID, unit, px, pz)
+				if fx and planeRoom(px, pz) <= 0 then
+					px, pz = fx, fz
+					held.place = { x = fx, z = fz }
+				end
+			end
+			held.tag = tag
+			lookForWay(unitID, unit, tag, x, z, px, pz, leaves, not leaves and among or nil)
+			-- It goes on with what it does until the way is there. One on its way elsewhere stops.
+			if held.state == "moves" then
+				held.state, held.way = "waits", nil
+			end
+			return true
+		end
+		held.noWayTag, held.noWay = tag, frame + FULL
+	end
+	waitThenDrop(unitID, unit, frame, tag, true)
+	return false
+end
+
 -- Decides what a plane that the gadget holds does next.
 plan = function(unitID, unit, frame)
 	local held = unit.held
@@ -1819,69 +2171,8 @@ plan = function(unitID, unit, frame)
 		held.again = true
 		return
 	end
-	if id then
-		if held.tag == tag then
-			return
-		end
-		if held.noWayTag == tag and frame < held.noWay then
-			waitThenDrop(unitID, unit, frame, tag, true)
-		else
-			held.noWayTag = nil
-			local part = partAt(x, z)
-			local toOpen = isOpen(gx, gz)
-			local px, pz = gx, gz
-			if not toOpen then
-				px, pz = placeFree(gx, gz, margin)
-			end
-			if parts.planeWays and part and px and partsFrom(part, margin)[partAt(px, pz) or 0] then
-				if not toOpen then
-					-- It parks at the end of its way, so that has to be a place where it can.
-					local fx, fz = freePlace(unitID, unit, px, pz)
-					if fx and planeRoom(px, pz) <= 0 then
-						px, pz = fx, fz
-						held.place = { x = fx, z = fz }
-					end
-				else
-					held.place = nil
-				end
-				held.tag = tag
-				searchFor(
-					unitID,
-					unit,
-					tag,
-					newSearch(clearance, x, z, px, pz, margin, toOpen),
-					function(way)
-						if unit.held ~= held then
-							return
-						end
-						if not way then
-							held.tag, held.noWayTag, held.noWay = nil, tag, frame + FULL
-							held.again = true
-							return
-						end
-						held.leaves = toOpen
-						for n, p in ipairs(way) do
-							if isOpen(p.x, p.z) then
-								-- From here it flies.
-								held.leaves, held.place = true, nil
-								for m = #way, n + 1, -1 do
-									way[m] = nil
-								end
-								break
-							end
-						end
-						setWay(unitID, unit, corners(clearance, x, z, way, margin))
-					end
-				)
-				-- It goes on with what it does until the way is there. One on its way elsewhere stops.
-				if held.state == "moves" then
-					held.state, held.way = "waits", nil
-				end
-				return
-			end
-			held.noWayTag, held.noWay = tag, frame + FULL
-			waitThenDrop(unitID, unit, frame, tag, true)
-		end
+	if id and (held.tag == tag or setOut(unitID, unit, frame, tag, x, z, gx, gz)) then
+		return
 	end
 	-- Nothing to do, or nothing that it can do.
 	if held.tag then
@@ -1906,21 +2197,15 @@ local CIRCLE = 1 / YAW
 -- Which ways it may come from, away from straight in front of the door.
 local ANGLES = { 0, rad(30), rad(-30), rad(60), rad(-60) }
 
--- Sends a plane that has an order into a room to a place in front of the door, and keeps in
--- `inbound` how it goes on: `line`, that place, `door`, the last place where planes fly, and
--- `way` from there. Gives false when it cannot come in there.
-local function comeIn(unitID, unit, tag, way, fromX, fromZ)
-	local last
-	for n = #way, 1, -1 do
-		if isOpen(way[n].x, way[n].z) then
-			last = n
-			break
-		end
-	end
-	if not last or last == #way then
+-- Sends a plane that has an order into a room to a place in front of the door. `back` is the way
+-- from its goal to the outside. Keeps in `inbound` how it goes on: `line`, that place, `door`, the
+-- first place where planes fly, and `way` from there. Gives false when it cannot come in there.
+local function comeIn(unitID, unit, tag, back, goalX, goalZ, fromX, fromZ)
+	local door = back[#back]
+	local inside = back[max(1, #back - 3)]
+	if inside == door then
 		return false
 	end
-	local door, inside = way[last], way[min(#way, last + 3)]
 	local nx, nz = door.x - inside.x, door.z - inside.z
 	local long = sqrt(nx * nx + nz * nz)
 	nx, nz = nx / long, nz / long
@@ -1944,9 +2229,10 @@ local function comeIn(unitID, unit, tag, way, fromX, fromZ)
 		return false
 	end
 	local rest = {}
-	for n = last + 1, #way do
-		rest[#rest + 1] = way[n]
+	for n = #back - 1, 1, -1 do
+		rest[#rest + 1] = back[n]
 	end
+	rest[#rest + 1] = { x = goalX, z = goalZ }
 	unit.inbound = {
 		tag = tag,
 		line = line,
@@ -2077,7 +2363,7 @@ local function sweepGunship(unitID, unit, frame, x, z)
 		end
 		unit.nearTag, isShort = tag, true
 	end
-	searchFor(unitID, unit, tag, newSearch(clearance, x, z, px, pz, margin), function(way)
+	goRound(unitID, unit, tag, x, z, px, pz, function(way)
 		if not way then
 			unit.noWayTag, unit.noWay = tag, frame + FULL
 			return
@@ -2086,7 +2372,6 @@ local function sweepGunship(unitID, unit, frame, x, z)
 		if now ~= tag then
 			return
 		end
-		way = corners(clearance, x, z, way, margin)
 		if not isShort then
 			-- Its own order goes to the goal.
 			way[#way] = nil
@@ -2168,7 +2453,7 @@ local function sweepPlane(unitID, unit, frame, x, z)
 		removeOrder(unitID, tag)
 		return
 	end
-	if unit.way and followWay(unitID, unit, planeRoom, EDGE + 12, x, z, tag, gx, gz) then
+	if unit.way and followWay(unitID, unit, planeRoom, WIDE, x, z, tag, gx, gz) then
 		return
 	end
 	if unit.search then
@@ -2193,9 +2478,10 @@ local function sweepPlane(unitID, unit, frame, x, z)
 			if px and part and partsFrom(part, margin)[partAt(px, pz) or 0] then
 				local fx, fz = freePlace(unitID, unit, px, pz)
 				if fx then
-					searchFor(unitID, unit, tag, newSearch(clearance, x, z, fx, fz, margin), function(way)
+					-- From its goal to the outside. The rest of the way it flies.
+					searchFor(unitID, unit, tag, newSearch(clearance, fx, fz, x, z, margin, true), function(back)
 						local _, now = orderOf(unitID)
-						if now == tag and not (way and comeIn(unitID, unit, tag, way, x, z)) then
+						if now == tag and not (back and comeIn(unitID, unit, tag, back, fx, fz, x, z)) then
 							unit.noWayTag = tag
 						end
 					end)
@@ -2214,12 +2500,11 @@ local function sweepPlane(unitID, unit, frame, x, z)
 	if not gx or lineFree(planeRoom, x, z, gx, gz, EDGE) or (unit.roundAgain and frame < unit.roundAgain) then
 		return
 	end
-	searchFor(unitID, unit, tag, newSearch(planeRoom, x, z, gx, gz, EDGE + 12), function(way)
+	goAcross(unitID, unit, tag, x, z, gx, gz, function(way)
 		local _, now = orderOf(unitID)
 		if not way then
 			unit.roundAgain = frame + FULL
 		elseif now == tag then
-			way = corners(planeRoom, x, z, way, EDGE + 12)
 			way[#way] = nil
 			if #way > 0 then
 				insertMoves(unitID, way)
@@ -2392,7 +2677,8 @@ local function addUnit(unitID, unitDefID)
 		low = false,
 	}
 	unit.need = min(REACH - 1, unit.margin + unit.speed * unit.speed / BRAKE)
-	unit.reach = max(500, TURN * unit.speed * 1.2)
+	-- Further from the edge than this no plane has to turn.
+	unit.reach = TURN * unit.speed + EARLY
 	units[unitID] = unit
 	local sweep = sweeps[unitID % SWEEP]
 	sweep[#sweep + 1] = unitID
@@ -2525,7 +2811,7 @@ end
 
 local function useGrid()
 	grid = walls.grid
-	near, nearDoors, nodeWalls = {}, {}, {}
+	near, nearDoors, nodeWalls, recent = {}, {}, {}, {}
 	for _, face in ipairs(facesOf(grid)) do
 		putNear(near, face)
 	end
@@ -2621,7 +2907,7 @@ function gadget:Initialize()
 		doorChange = doorChange + 1
 		return door(...)
 	end
-	-- "wall", x, z, plane: how far a place is from the nearest wall, up to 224, and 0 in one. With
+	-- "wall", x, z, plane: how far a place is from the nearest wall, up to 192, and 0 in one. With
 	-- `plane` it is how far it is from where no plane flies, below 0 there.
 	walls.asks.wall = function(x, z, plane)
 		if grid ~= walls.grid then

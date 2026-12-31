@@ -6,9 +6,9 @@
 -- blast hurts through one. The ground inside a wall is 48 elmos high and does part
 -- of this. The rest is here.
 --
--- `coilbox_walls_holds.lua` keeps units on their deck and buildings off the walls. What a
--- wall does to aircraft is not in this file either. `GG.CoilboxWalls`, near the end, is what
--- this file gives to a gadget that does such a thing.
+-- `coilbox_walls_holds.lua` keeps units on their deck and buildings off the walls, and
+-- `coilbox_walls_air.lua` keeps aircraft from crossing one. `GG.CoilboxWalls`, near the end, is
+-- what this file gives to them.
 -- What a mission may ask is in `asks`, also near the end.
 --
 -- It runs in LuaGaia, so it works in every game. Without a file of rooms in the map
@@ -457,6 +457,7 @@ local SWEEP = 15
 --   middle              the height of its middle before the gadget lowered it
 --   lowered             by how much
 --   sees, seesAir       how far it sees units on the ground and units in the air
+--   x, y, z, askedIn    where it was in the frame `askedIn`, as a viewer
 --   hidden              the ally teams that the gadget hides it from
 --   carried             true while a transport has it
 local units = {}
@@ -595,13 +596,23 @@ local function reachOf(viewer, unit)
 	return unit.flies and max(viewer.sees, viewer.seesAir) or viewer.sees
 end
 
+-- Where a viewer is. Every unit asks about all of them, so it is asked once in a frame.
+local sightFrame = 0
+local function viewerPlace(id, viewer)
+	if viewer.askedIn ~= sightFrame then
+		viewer.askedIn = sightFrame
+		viewer.x, viewer.y, viewer.z = placeOf(id)
+	end
+	return viewer.x, viewer.y, viewer.z
+end
+
 -- Whether the engine shows a unit to an ally team over a wall, or will soon. It lets
 -- every aircraft see over walls, and lets everybody see an aircraft over them.
 local SOON = 300
 local function seenOverWall(ally, unit, x, y, z)
 	for id, viewer in pairs(unit.flies and units or aircraft) do
 		if viewer.ally == ally then
-			local vx, vy, vz = placeOf(id)
+			local vx, vy, vz = viewerPlace(id, viewer)
 			local reach = reachOf(viewer, unit)
 			if
 				vx
@@ -620,7 +631,7 @@ end
 local function seenByAny(ally, unit, x, y, z)
 	for id, viewer in pairs(units) do
 		if viewer.ally == ally then
-			local vx, vy, vz = placeOf(id)
+			local vx, vy, vz = viewerPlace(id, viewer)
 			local reach = reachOf(viewer, unit)
 			if
 				vx
@@ -1079,6 +1090,7 @@ end
 
 function gadget:GameFrame(frame)
 	local sweep = sweeps[frame % SWEEP]
+	sightFrame = frame
 	for n = #sweep, 1, -1 do
 		if sweep[n] then
 			sweepUnit(sweep[n])

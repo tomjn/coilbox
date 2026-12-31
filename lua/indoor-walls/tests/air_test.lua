@@ -120,8 +120,8 @@ do
 	near("in the hall away from the door", (lib.clearance(26.5 * C, 24 * C)), 64, 0.01)
 	near("in the middle of the door of 192", (lib.clearance(17 * C, 25.5 * C)), 96, 0.01)
 	near("outside", (lib.clearance(15 * C, 21 * C)), 64, 0.01)
-	near("nothing is looked at further than 224", (lib.clearance(500, 500)), 224, 0.01)
-	near("beside the map", (lib.clearance(-500, 500)), 224, 0.01)
+	near("nothing is looked at further than 192", (lib.clearance(500, 500)), 192, 0.01)
+	near("beside the map", (lib.clearance(-500, 500)), 192, 0.01)
 	w.ask("door", "hall", "shut")
 	near("a shut door is a wall", (lib.clearance(28 * C + 20, 24 * C)), 20, 0.01)
 	w.ask("door", "hall", "barrier")
@@ -146,8 +146,8 @@ do
 	for _ = 1, 300 do
 		local x, z = random(1024), random(1024)
 		local solid = w.walls.internals.kindAt(grid, x, z)
-		local slow = 224
-		for r = 1, 223, 2 do
+		local slow = 192
+		for r = 1, 191, 2 do
 			for n = 0, 63 do
 				local a = n * math.pi / 32
 				local px, pz = x + r * math.cos(a), z + r * math.sin(a)
@@ -158,7 +158,7 @@ do
 					break
 				end
 			end
-			if slow < 224 then
+			if slow < 192 then
 				break
 			end
 		end
@@ -231,6 +231,18 @@ do
 	check("and not for the next one", way ~= false, true)
 	w.add(1, "sizeless", 640, 640)
 	check("a model without a size counts with its radius", lib.units[1].margin, 34)
+
+	-- One that fits goes first. The one that does not fit must not take its way.
+	local narrow = W.newWorld(pair(128, 320))
+	local slim = narrow.add(1, "lozwasp", 10 * C, 10 * C, { air = 60 })
+	local wide = narrow.add(2, "loztitan", 9 * C, 10 * C, { air = 60 })
+	narrow.run(16)
+	narrow.order(1, CMD.MOVE, { 26 * C, 400, 10 * C }, 0)
+	narrow.order(2, CMD.MOVE, { 26 * C, 400, 9 * C }, 0)
+	narrow.run(900)
+	check("one goes through the hall", slim.x > 25 * C, true)
+	check("and the other stays before it", wide.x < 16 * C and wide.nearest > 64, true)
+	check("without its order", #wide.queue, 0)
 
 	-- A search that is done in small pieces finds the same.
 	local s = lib.newSearch(lib.clearance, 640, 640, 1664, 640, 54)
@@ -318,6 +330,17 @@ do
 	w.run(600)
 	check("slanted walls hold from both sides", w.crossings, 0)
 	above("with room for the wings", math.min(one.nearest, two.nearest), 35)
+
+	-- A corner of 45 degrees, where each wall sends it into the other.
+	w = W.newWorld(data(24, 24, function(u, v)
+		return v > 4 and v < 20 and u < 20 and v < u and "r" or "s"
+	end))
+	w.neverStops = true
+	local three = w.add(1, "lozwasp", 16 * C, 8 * C, { air = 60 })
+	three.goal = { 0, 3 * C }
+	w.run(500)
+	check("a sharp corner holds", w.crossings, 0)
+	above("with room for the wings", three.nearest, w.lib.units[1].margin - 1)
 
 	-- They go on along a wall.
 	w = newStation(ALL_SHUT)
@@ -517,6 +540,19 @@ do
 	check("orders one after another", frames ~= nil and u.x < 6 * C, true)
 	check("with no wall crossed", w.crossings, 0)
 
+	-- One after another to the same place. The wide one does not take the way of the other.
+	w = newStation()
+	u = w.add(1, "lozwasp", 31 * C, 24 * C, { air = 60 })
+	local wide = w.add(2, "loztitan", MID_B[1], MID_B[2], { air = 60 })
+	w.run(16)
+	w.order(1, CMD.MOVE, { MID_A[1], 400, MID_A[2] }, 0)
+	w.order(2, CMD.MOVE, { MID_A[1] + 100, 400, MID_A[2] }, 0)
+	frames = w.run(3000, function()
+		return #u.queue == 0 and #wide.queue == 0
+	end)
+	check("two of different widths get to one place", frames ~= nil and wide.x < 26 * C, true)
+	above("each with room for its wings", wide.nearest, w.lib.units[2].margin - 2.5)
+
 	-- Transports.
 	w = newStation(ALL_SHUT)
 	w.add(1, "fedcondor", MID_B[1], MID_B[2], { air = 60 })
@@ -595,8 +631,14 @@ do
 		check(name .. " with its order", #u.queue >= 1, true)
 		w.run(1)
 		check(name .. " and takes off at once", u.state, "takeoff")
+		local lowest = u.y
+		w.run(16, function()
+			lowest = math.min(lowest, u.y)
+			return false
+		end)
+		above(name .. " without a drop first", lowest, 459)
 		local dx, dz = u.x - 28 * C, u.z - 28 * C
-		check(name .. " with its nose away from the building", u.fx * dx + u.fz * dz > 0, true)
+		check(name .. " away from the building", u.fx * dx + u.fz * dz > 0, true)
 		frames = w.run(4000, function()
 			return #u.queue == 0
 		end)
@@ -674,6 +716,31 @@ do
 	end) ~= nil, true)
 	check("no wall was crossed", w.crossings, 0)
 
+	-- One that is stunned on its way, and one that gets an order as it lands.
+	w = newStation()
+	u = w.add(1, "fedsparrow", MID_B[1], MID_B[2])
+	w.run(20)
+	w.order(1, CMD.MOVE, { MID_A[1], 400, MID_A[2] }, 0)
+	w.run(120)
+	u.stunned = true
+	w.run(2)
+	local x = u.x
+	w.run(60)
+	check("a stunned plane stands still", u.x, x)
+	u.stunned = nil
+	w.run(60)
+	check("and goes on after that", u.x < x - 100, true)
+	u = w.add(2, "fedsparrow", 4 * C, 26 * C, { air = true })
+	w.order(2, CMD.MOVE, { 24 * C, 400, 24 * C }, 0)
+	check("one that comes in to land", w.run(3000, function()
+		return stateOf(w, 2) == "touches"
+	end) ~= nil, true)
+	w.step()
+	w.order(2, CMD.MOVE, { 20 * C, 400, 28 * C }, 0)
+	w.run(900)
+	check("goes to its next order", stateOf(w, 2) == "parked" and math.abs(u.x - 20 * C) + math.abs(u.z - 28 * C) < 60, true)
+	check("with no wall crossed", w.crossings, 0)
+
 	-- A round of patrol between two rooms.
 	w = newStation()
 	u = w.add(1, "fedsparrow", MID_B[1], MID_B[2])
@@ -749,8 +816,19 @@ do
 		check("then it goes to its place, by another way if it has to", u.x < 26 * C, true)
 		check("and never through the shut door", w.crossings, 0)
 	end
-	local w = newStation({ south = "shut" })
+	-- A door that other Lua shuts without a word to the gadget.
+	local w = newStation()
 	local u = w.add(1, "fedsparrow", MID_B[1], MID_B[2])
+	w.run(20)
+	w.order(1, CMD.MOVE, { MID_A[1], 400, MID_A[2] }, 0)
+	w.run(600, function()
+		return u.x < 28.5 * C
+	end)
+	w.GG.CoilboxWalls.grid.doors.hall.state = "shut"
+	w.run(200)
+	check("nothing goes through a door that shuts in silence", w.crossings, 0)
+	w = newStation({ south = "shut" })
+	u = w.add(1, "fedsparrow", MID_B[1], MID_B[2])
 	w.run(20)
 	w.order(1, CMD.MOVE, { MID_A[1], 400, MID_A[2] }, 0)
 	w.run(600, function()
@@ -980,7 +1058,7 @@ do
 	check("a line away from its wall", lib.lineFree(lib.planeRoom, 1536, 22 * C - 30, 1536, 200, 64), true)
 
 	-- Orders.
-	w.add(1, "fedfalcon", 1536, 700, { air = true })
+	w.add(1, "fedhawk", 1536, 700, { air = true })
 	w.add(2, "bot", 1536, 1536)
 	check("an attack on a unit in the building", w.order(1, CMD.ATTACK, { 2 }, 0), false)
 	check("an order to the edge of it is changed", w.order(1, CMD.MOVE, { 1536, 400, 22 * C - 20 }, 0), false)
@@ -1130,7 +1208,7 @@ do
 	w.order(1, CMD.MOVE, { 5 * C, 400, 5 * C }, 0)
 	w.run(120)
 	check("without walls it is let go and flies", u.scripted == nil and u.state ~= "landed", true)
-	near("and nothing is near", w.ask("wall", MID_A[1], MID_A[2]), 224, 0.01)
+	near("and nothing is near", w.ask("wall", MID_A[1], MID_A[2]), 192, 0.01)
 
 	-- Doors that open while a way is looked for.
 	w = newStation({ hall = "shut", south = "shut" })

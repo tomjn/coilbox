@@ -256,6 +256,9 @@ function M.newWorld(roomsData, options)
 		GetUnitIsBeingBuilt = function(id)
 			return unit(id).unfinished or false
 		end,
+		GetUnitIsStunned = function(id)
+			return unit(id).stunned or false, unit(id).stunned or false, false
+		end,
 		GetUnitBuildFacing = function(id)
 			return unit(id).facing or 0
 		end,
@@ -411,8 +414,9 @@ function M.newWorld(roomsData, options)
 	local function load(file)
 		local env = {
 			math = setmetatable({
+				-- For a b with one bit.
 				bit_and = function(a, b)
-					return bit.band(a, b)
+					return math.floor(a / b) % 2 * b
 				end,
 			}, { __index = math }),
 			string = string,
@@ -422,6 +426,7 @@ function M.newWorld(roomsData, options)
 			next = next,
 			tostring = tostring,
 			type = type,
+			select = select,
 			gadget = {},
 			GG = GG,
 			UnitDefs = UnitDefs,
@@ -466,7 +471,7 @@ function M.newWorld(roomsData, options)
 
 	walls = load("coilbox_walls.lua")
 	air = load("coilbox_walls_air.lua")
-	world.air, world.walls = air, walls
+	world.air, world.walls, world.GG = air, walls, GG
 	if options.unsynced then
 		return world
 	end
@@ -679,6 +684,8 @@ function M.newWorld(roomsData, options)
 				x, z = u.last[1], u.last[2]
 			end
 			if u.scripted then
+				-- The engine looks at an order when it is given, and does nothing with it here.
+				u.fresh = nil
 				u.x, u.y, u.z = u.x + u.velocity[1], u.y + u.velocity[2], u.z + u.velocity[3]
 				u.vx, u.vy, u.vz = u.velocity[1], u.velocity[2], u.velocity[3]
 			elseif UnitDefs[u.def].canFly and not u.unfinished then
