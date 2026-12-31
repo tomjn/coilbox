@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { box, hall } from "./layoutRooms";
 import type { RoomShape } from "./mapDoc";
+import { gridOf } from "./roomDraw";
 import { FLOOR, quarterAt, SOLID } from "./roomGrid";
-import { DARK, hasLaidRooms, LIGHT, piecesOf, placedRooms } from "./roomGround";
+import {
+  DARK,
+  hasDrop,
+  hasLaidRooms,
+  LIGHT,
+  piecesOf,
+  placedRooms,
+} from "./roomGround";
 
 const size = { width: 1024, height: 1024 };
 
@@ -84,6 +92,29 @@ describe("placedRooms", () => {
     expect(sent({ style: "later", seed: -1 })).toEqual([
       ...["military", 4294967295],
     ]);
+  });
+
+  it("sends what is under the drops, by the style where nothing is chosen", () => {
+    const sent = (more: { style?: string; below?: string }) =>
+      placedRooms({ height: 80, shapes, ...more }, "/map", size);
+    expect(sent({})?.below).toBe("decks");
+    expect(sent({ style: "flagship" })?.below).toBe("space");
+    expect(sent({ style: "research" })?.below).toBe("haze");
+    expect(sent({ style: "dim" })?.below).toBe("haze");
+    expect(sent({ style: "dim", below: "land" })?.below).toBe("land");
+    expect(sent({ style: "dim", below: "later" })?.below).toBe("haze");
+    // Rust makes holes of it already, and nothing in `mapinfo.lua` says so yet.
+    expect(sent({ below: "space" })).not.toHaveProperty("clear");
+  });
+
+  it("knows a map with a drop, which a shape over all of it takes away", () => {
+    const whole = [0, 0, 16, 16];
+    const drop = box("d", whole, { is: "drop" });
+    const has = (...all: RoomShape[]) =>
+      hasDrop(gridOf({ height: 80, shapes: all }, size));
+    expect(has(...shapes)).toBe(false);
+    expect(has(drop, ...shapes)).toBe(true);
+    expect(has(drop, box("f", whole))).toBe(false);
   });
 
   it("works the pieces out once for the same rooms and size", () => {

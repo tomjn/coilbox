@@ -1,5 +1,6 @@
 import type { MapAppearance } from "./bindings";
 import { generateSkyPanorama, skyInputs } from "./skyPanorama";
+import { SPACE_HEIGHT, SPACE_SEED, SPACE_WIDTH, spaceSky } from "./spaceSky";
 
 /** The preview draws the generated sky at half the size written into a map.
  * It is the same sky, and builds in about a third of the time. */
@@ -18,7 +19,24 @@ const built = new Map<string, HTMLCanvasElement>();
 export function generatedSkyCanvas(
   app?: MapAppearance | null,
 ): HTMLCanvasElement {
-  const key = JSON.stringify(skyInputs(app));
+  return kept(
+    JSON.stringify(skyInputs(app)),
+    PREVIEW_WIDTH,
+    PREVIEW_HEIGHT,
+    () => generateSkyPanorama(app, PREVIEW_WIDTH, PREVIEW_HEIGHT),
+  );
+}
+
+/** A canvas holding the starry sky, as large as Compile makes it, or its stars would be blobs. */
+export const spaceSkyCanvas = (seed = SPACE_SEED): HTMLCanvasElement =>
+  kept(`space ${seed}`, SPACE_WIDTH, SPACE_HEIGHT, () => spaceSky(seed));
+
+function kept(
+  key: string,
+  width: number,
+  height: number,
+  make: () => Uint8ClampedArray<ArrayBuffer>,
+): HTMLCanvasElement {
   const held = built.get(key);
   if (held) {
     built.delete(key);
@@ -26,19 +44,11 @@ export function generatedSkyCanvas(
     return held;
   }
   const canvas = document.createElement("canvas");
-  canvas.width = PREVIEW_WIDTH;
-  canvas.height = PREVIEW_HEIGHT;
+  canvas.width = width;
+  canvas.height = height;
   canvas
     .getContext("2d")
-    ?.putImageData(
-      new ImageData(
-        generateSkyPanorama(app, PREVIEW_WIDTH, PREVIEW_HEIGHT),
-        PREVIEW_WIDTH,
-        PREVIEW_HEIGHT,
-      ),
-      0,
-      0,
-    );
+    ?.putImageData(new ImageData(make(), width, height), 0, 0);
   built.set(key, canvas);
   for (const old of built.keys()) {
     if (built.size <= KEEP) break;

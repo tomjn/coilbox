@@ -33,6 +33,7 @@ import {
   roomShapesOf,
   sameShape,
   shapeCopies,
+  withDropAround,
   withFloorHeight,
   withRoomShapes,
 } from "./roomEdits";
@@ -177,6 +178,22 @@ describe("the list of shapes", () => {
     expect(kinds(down)).toEqual(["drop", "drop", "floor", "floor"]);
     expect(reorderShape(down, "b", -1)).toBe(down);
     expect(reorderShape(down, "b", 1)).toEqual(doc);
+  });
+
+  it("puts a drop over the whole map under all others", () => {
+    const doc = docOf(rect(1, 1, 4, 4), rect(6, 6, 8, 8, { id: "b" }));
+    const [drop, ...others] = roomShapesOf(withDropAround(doc, NONE));
+    expect(others).toEqual(roomShapesOf(doc));
+    expect(drop).toMatchObject({ is: "drop" });
+    expect(places(drop)).toEqual([
+      ...[
+        [0, 0],
+        [32, 0],
+        [32, 32],
+        [0, 32],
+      ],
+    ]);
+    expect(withDropAround(emptyMapDoc(), NONE)).toEqual(emptyMapDoc());
   });
 
   it("copies a shape with ids of its own", () => {
