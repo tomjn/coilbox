@@ -59868,6 +59868,11 @@ msgstr "Το αρχείο που λήφθηκε δεν ήταν το ίχνος 
 msgid "The drag used once the aircraft is going down. Clamped to 0 up to 1."
 msgstr "Η αντίσταση που χρησιμοποιείται όταν το αεροσκάφος πέφτει. Περιορίζεται από 0 έως 1."
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "The drops are too shallow for lower decks and get plain haze. Raise the floors to {higher} or lower the land."
+msgstr "Οι γκρεμοί είναι πολύ ρηχοί για χαμηλότερα καταστρώματα και παίρνουν μόνο καταχνιά. Ανεβάστε τα δάπεδα στα {higher} ή χαμηλώστε το έδαφος."
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "The earlier track was kept."

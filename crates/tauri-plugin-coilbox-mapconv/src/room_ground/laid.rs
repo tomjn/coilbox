@@ -85,7 +85,7 @@ pub(super) fn to_line((x, z): Place, from: Place, to: Place) -> f64 {
 }
 
 /// How far a place is inside a polygon, and below 0 outside it.
-fn inside_polygon(corners: &[Place], place: Place) -> f64 {
+pub(super) fn inside_polygon(corners: &[Place], place: Place) -> f64 {
     let mut far = f64::INFINITY;
     let mut is_inside = false;
     for (n, &from) in corners.iter().enumerate() {
@@ -105,7 +105,7 @@ fn inside_polygon(corners: &[Place], place: Place) -> f64 {
 }
 
 /// The corners of the box round some places, `more` larger to each side.
-fn bounds(places: &[Place], more: f64) -> (Place, Place) {
+pub(super) fn bounds(places: &[Place], more: f64) -> (Place, Place) {
     let start = (
         (f64::INFINITY, f64::INFINITY),
         (f64::NEG_INFINITY, f64::NEG_INFINITY),

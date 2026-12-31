@@ -174,9 +174,10 @@ const styleSky = (
   ...{ groundSpecularColor: "#1a1a1a", groundShadowDensity: "0.8" },
 });
 
-/** The directions and the suns are those of the mockup (`scripts/indoor-kit/styles.mjs`). The rest
- *  is a guess that nobody has seen in a game yet. Splinter Faction makes a weak sun brighter, so
- *  the dark of Dim base comes from its colours. */
+/** The directions are those of the mockup (`scripts/indoor-kit/styles.mjs`), and the rest was chosen
+ *  by pictures of a game. The sky has the colour of the haze far from any deck, and `beyond` in
+ *  `styles.rs` is the same, so nobody sees where the map ends. Change them together.
+ *  Splinter Faction makes a weak sun brighter, so the dark of Dim base comes from its colours. */
 export const STYLE_SKIES = {
   "coilbox flagship": styleSky(
     ["-0.55", "1", "0.35"],
@@ -184,15 +185,15 @@ export const STYLE_SKIES = {
   ),
   "coilbox military": styleSky(
     ["-0.7", "0.85", "0.45"],
-    ...(["#ffe2bd", "#707b87", "#1e2326", "#465259"] as const),
+    ...(["#d8bf9f", "#626d79", "#273136", "#273136"] as const),
   ),
   "coilbox research": styleSky(
     ["-0.6", "0.9", "0.45"],
-    ...(["#eaf6ff", "#66737d", "#17262b", "#35555e"] as const),
+    ...(["#d2dde6", "#5e6a74", "#1f3c44", "#1f3c44"] as const),
   ),
   "coilbox dim": styleSky(
     ["0.6", "0.8", "0.5"],
-    ...(["#a9c0e6", "#5a6580", "#120e10", "#2a2229"] as const),
+    ...(["#a9c0e6", "#74829f", "#1e1e27", "#1e1e27"] as const),
   ),
 } satisfies Record<`coilbox ${RoomStyle}`, StyleSky>;
 

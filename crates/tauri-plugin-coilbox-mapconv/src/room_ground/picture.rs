@@ -2,6 +2,7 @@
 //! the ground round it. Colour, relief, shine and glow all ask here, so a trim is in the same place in each. `scripts/indoor-kit/ground.js` has the same rule
 //! for the mockup.
 
+use super::below::{foot, lower_colour, LowerDecks};
 use super::edges::Near;
 use super::laid::{self, PaintColour, Shape, ZoneKind};
 use super::plates::{Cut, Plate, Plates};
@@ -22,12 +23,6 @@ const OF_SOLID: Cut = Cut {
     thinnest: 60.0,
     slanted: 0.8,
 };
-const OF_DROPS: Cut = Cut {
-    salt: 3,
-    largest: 90_000.0,
-    thinnest: 120.0,
-    slanted: 0.5,
-};
 
 /// Half the width of a hexagon, in elmos.
 pub(super) const HEXAGON: f64 = 18.0;
@@ -41,6 +36,10 @@ const LEVEL: f64 = 160.0;
 
 /// How far outside the line of a drop that is seen through the hole starts.
 const HOLE: f64 = 2.0;
+
+/// How much of the style's colour for depth the ground of a drop has. With more of it the shadows of
+/// the decks show, and the eye reads a floor.
+const DEEP: f64 = 0.08;
 
 /// How much darker the middle of a seam between two plates is. The relief of a seam shows from some
 /// sides only, and then as a bright line that stops at the next seam. So some of it is colour. The first is for floors, where a darker
@@ -110,7 +109,7 @@ impl From<Metal> for Look {
     }
 }
 
-fn mix(from: Colour, to: Colour, share: f64) -> Colour {
+pub(super) fn mix(from: Colour, to: Colour, share: f64) -> Colour {
     std::array::from_fn(|n| from[n] + (to[n] - from[n]) * share)
 }
 
@@ -134,7 +133,7 @@ fn band(low: f64, high: f64, slope: f64, at: f64) -> f64 {
 }
 
 /// Numbers from 0 to 1 that change slowly from place to place, about 0.5 on average.
-fn cloud((x, z): Place, size: f64, seed: u32) -> f64 {
+pub(super) fn cloud((x, z): Place, size: f64, seed: u32) -> f64 {
     let (mut sum, mut all) = (0.0, 0.0);
     for octave in 0..3 {
         let share = 0.5_f64.powi(octave);
@@ -246,7 +245,7 @@ pub(super) struct Picture<'a> {
     pub palette: Palette,
     floors: Plates,
     solid: Plates,
-    drops: Plates,
+    pub lower: LowerDecks,
     /// Whether any floor has hexagons.
     has_hexagons: bool,
     /// The zones and the paint near each square.
@@ -263,7 +262,7 @@ impl<'a> Picture<'a> {
             palette: rooms.style.palette(),
             floors: plates(&OF_FLOORS),
             solid: plates(&OF_SOLID),
-            drops: plates(&OF_DROPS),
+            lower: LowerDecks::new(rooms),
             has_hexagons: !rooms.spots.is_empty()
                 || rooms.floors.iter().any(|&laid| laid & HEXAGONS != 0)
                 || rooms.zones.iter().any(|zone| zone.is == ZoneKind::Hexagons),
@@ -422,25 +421,26 @@ impl<'a> Picture<'a> {
         )
     }
 
-    /// The colour of a drop where the author's ground is `own`, or `None` for a hole.
-    pub fn drop(&self, own: Colour, place: Place, near: &Near) -> Option<Colour> {
+    /// The colour of a drop where the author's ground is `own`, and whether it is a hole. The minimap
+    /// has no holes and shows the colour.
+    pub fn drop(&self, own: Colour, place: Place, near: &Near) -> (Colour, bool) {
+        let deep = times(self.palette.deep, DEEP);
         let (distance, beyond) = near.nearest(DROP, place);
-        if self.rooms.clear && distance > HOLE {
-            return None;
+        if self.rooms.has_holes() && distance > HOLE {
+            return (deep, true);
         }
-        let tint = self.drops.at(place).tint;
-        // Some plates lie lower than the others.
-        let lower = if tint > 0.72 && distance > 90.0 {
-            0.34
-        } else {
-            0.0
+        let side = match beyond {
+            LAND => times(own, 0.6),
+            _ => times(self.palette.hull.0, 0.42),
         };
-        let deep = times(self.palette.deep, 1.0 + (tint - 0.5) * 0.14 - lower);
-        Some(match beyond {
-            LAND => mix(times(own, 0.6), deep, smooth(40.0, 150.0, distance)),
-            FLOOR | SOLID if distance < 34.0 => times(self.palette.hull.0, 0.5),
-            _ => deep,
-        })
+        // The glow has all of the colour at the end of the map, where the sun must add nothing to it.
+        let open = times(deep, self.rooms.inland(place));
+        let mut colour = mix(side, open, foot((distance, beyond)));
+        if let Some(lower) = self.lower.at(place) {
+            // The same near the end of the map, or no two decks would have a square in common.
+            colour = mix(colour, lower_colour(deep, lower, &self.palette), lower.on);
+        }
+        (colour, false)
     }
 
     /// How high the surface of a place is over the heightmap, in elmos, and 0 on land.
@@ -485,7 +485,6 @@ impl<'a> Picture<'a> {
                 own * band(16.0, f64::INFINITY, 1.5, distance)
                     + 1.2 * band(16.0, 30.0, 1.5, distance)
             }
-            DROP => -2.0 * groove(6.0, self.drops.at(place).edge),
             _ => 0.0,
         }
     }

@@ -59868,6 +59868,11 @@ msgstr "Den nedladdade filen var inte det spår som hubben beskrev, så den kast
 msgid "The drag used once the aircraft is going down. Clamped to 0 up to 1."
 msgstr "Luftmotståndet som används när flygplanet är på väg ned. Begränsas till 0 upp till 1."
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "The drops are too shallow for lower decks and get plain haze. Raise the floors to {higher} or lower the land."
+msgstr "Stupen är för grunda för lägre däck och får bara dis. Höj golven till {higher} eller sänk marken."
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "The earlier track was kept."

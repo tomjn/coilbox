@@ -12,7 +12,8 @@ import {
   type Vec3,
 } from "./skyPanorama";
 
-/** Its cube map gets faces as wide as this is high. At 1,024 the stars are soft blobs in a game. */
+/** Its cube map gets faces of 1,024, as `sky_cube.rs` has it. From a picture that is no higher than
+ *  that, the stars are soft blobs in a game. */
 export const SPACE_WIDTH = 3072;
 export const SPACE_HEIGHT = SPACE_WIDTH / 2;
 

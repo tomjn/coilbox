@@ -560,6 +560,28 @@ it("offers to raise the floors of a deck, and does so as one step", async () => 
   expect(button("Raise the floors to 400")).toBeTruthy();
 });
 
+it("raises low floors with the space that it opens round them, as one step", async () => {
+  await setup();
+  choose("Deck");
+  drag([128, 128], [512, 512]);
+  let height = 0;
+  await saved((rooms) => {
+    height = rooms.height;
+    expect(rooms.shapes).toHaveLength(1);
+  });
+  expect(height).toBeLessThan(400);
+  fireEvent.click(button("Open space round the rooms"));
+  await saved((rooms) => {
+    expect(rooms.shapes).toHaveLength(2);
+    expect(rooms.height).toBe(400);
+  });
+  fireEvent.click(undo());
+  await saved((rooms) => {
+    expect(rooms.shapes).toHaveLength(1);
+    expect(rooms.height).toBe(height);
+  });
+});
+
 it("shows a problem with its room selected", async () => {
   await setup({
     rooms: { height: 64, shapes: [room("a", [768, 128, 1152, 384])] },

@@ -59868,6 +59868,11 @@ msgstr "ダウンロードしたファイルがハブの説明にあるトラッ
 msgid "The drag used once the aircraft is going down. Clamped to 0 up to 1."
 msgstr "機体が降下しているときに使う抗力。0 から 1 に制限されます。"
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "The drops are too shallow for lower decks and get plain haze. Raise the floors to {higher} or lower the land."
+msgstr "段差が浅すぎて下層デッキを置けないため、もやだけになります。床を {higher} まで上げるか、地面を下げてください。"
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "The earlier track was kept."

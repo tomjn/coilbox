@@ -13,7 +13,7 @@ import {
 } from "./mapDoc";
 import type { Problem, ProblemPlace } from "./problems";
 import { airWays } from "./roomAir";
-import { gridOf, layOf, shapeNames } from "./roomDraw";
+import { floorsForLowerDecks, gridOf, layOf, shapeNames } from "./roomDraw";
 import { middleOfShape } from "./roomEdits";
 import {
   type Chain,
@@ -29,7 +29,7 @@ import {
   sharpCorners,
   thinSolid,
 } from "./roomGrid";
-import { piecesOf } from "./roomGround";
+import { chosenBelow, hasDrop, piecesOf } from "./roomGround";
 import { besides } from "./roomQuarters";
 import { boundsOf, isHall, isRoom, leftOf, SQUARE, STEP } from "./roomShapes";
 
@@ -155,6 +155,7 @@ export function roomProblems({
   doc,
   texture,
   groundAt,
+  lowestGround = null,
   startUnit,
   starts = [],
   hasMetal = true,
@@ -163,6 +164,8 @@ export function roomProblems({
   texture: { width: number; height: number } | null;
   /** The height of the author's ground, or null while it is not known. */
   groundAt: ((at: MapPoint) => number) | null;
+  /** How high the lowest ground is, or null while it is not known. */
+  lowestGround?: number | null;
   startUnit?: StartUnit | null;
   /** Where the teams start, each with its number. */
   starts?: readonly (MapPoint & { team: number })[];
@@ -261,6 +264,15 @@ export function roomProblems({
     warn(
       t`The floors are too close to the water for a drop beside a deck. Raise them to ${LEAST_FLOOR} or higher.`,
       { at: drop },
+    );
+  const higher =
+    lowestGround !== null && chosenBelow(rooms) === "decks" && hasDrop(grid)
+      ? floorsForLowerDecks(rooms, lowestGround)
+      : null;
+  if (higher !== null)
+    warn(
+      t`The drops are too shallow for lower decks and get plain haze. Raise the floors to ${higher} or lower the land.`,
+      { at: dropAt(chains) },
     );
   const high = groundAt ? highGround(chains, rooms.height, groundAt) : [];
   if (high.length > 0)

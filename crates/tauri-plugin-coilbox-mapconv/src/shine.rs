@@ -366,7 +366,7 @@ fn laid(
             // The cover and the rules are under them, and say nothing there.
             for (x, y, pixel) in picture.enumerate_pixels_mut() {
                 let middle = |at: u32| f64::from(at * 8 + 4);
-                if rooms.covers((middle(x), middle(y))) {
+                if rooms.draws((middle(x), middle(y))) {
                     *pixel = Rgba([0; 4]);
                 }
             }

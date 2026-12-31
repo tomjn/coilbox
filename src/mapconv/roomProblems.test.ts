@@ -167,6 +167,26 @@ it("warns of floors that are too close to the water for a drop", () => {
   expect(at(48, [box("a", [2, 2, 8, 8])])).toEqual([]);
 });
 
+it("says where a drop is too shallow for the lower decks that were chosen", () => {
+  const shapes = [DROP, box("a", [2, 2, 8, 8], { border: undefined })];
+  const at = (height: number, lowestGround: number | null, below?: string) =>
+    textsOf(shapes, {
+      doc: { ...emptyMapDoc(), rooms: { height, shapes, below } },
+      lowestGround,
+    });
+  expect(at(296, 100, "decks")).toEqual([
+    "The drops are too shallow for lower decks and get plain haze. Raise the floors to 304 or lower the land.",
+  ]);
+  expect(at(304, 100, "decks")).toEqual([]);
+  // The bottom of a drop stays above the water.
+  expect(at(216, -50, "decks")).toHaveLength(1);
+  expect(at(224, -50, "decks")).toEqual([]);
+  // Nobody asked for them, or the ground is not known yet.
+  expect(at(100, 100)).toEqual([]);
+  expect(at(100, 100, "haze")).toEqual([]);
+  expect(at(100, null, "decks")).toEqual([]);
+});
+
 it("names what a newer coilbox saved", () => {
   const doors = [door({ state: "melting" })];
   expect(

@@ -30,7 +30,7 @@ import { LINE, paintFor, THIN } from "../../floorPaint";
 import { furniture } from "../../furnish";
 import type { Hall, MapDoc, MapPoint, Room, RoomShape } from "../../mapDoc";
 import type { MapSides } from "../../patchEdits";
-import type { Heights } from "../../playability";
+import { type Heights, lowestHeight } from "../../playability";
 import {
   awayFrom,
   type Bay,
@@ -49,6 +49,7 @@ import {
   nextCorner,
   nextPoints,
   outlinePieces,
+  RAISED_FLOORS,
   reachingFloor,
   shapeAt,
   toCorner,
@@ -904,13 +905,10 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     },
   });
 
-  const lowest = useMemo(() => {
-    if (!heights) return 0;
-    let word = 65535;
-    for (const one of heights.words) if (one < word) word = one;
-    const { minHeight, maxHeight } = heights;
-    return minHeight + (word * (maxHeight - minHeight)) / 65536;
-  }, [heights]);
+  const lowest = useMemo(
+    () => (heights ? lowestHeight(heights) : 0),
+    [heights],
+  );
   const grid = active && doc.rooms ? gridFor(doc) : null;
   const lamps = useMemo(
     () =>
@@ -1047,7 +1045,13 @@ export function useRoomToolState(opts: RoomToolOptions): RoomToolState {
     ...{ takeStyleLight: opts.takeStyleLight, lightOff: opts.lightOff },
     openSpace:
       hasShapes && grid && !hasDrop(grid)
-        ? () => change(withDropAround(doc, map))
+        ? () => {
+            const open = withDropAround(doc, map);
+            const under = gridFor(open);
+            const isTooLow =
+              open.rooms && under && isShallow(open.rooms, under, lowest);
+            change(isTooLow ? withFloorHeight(open, RAISED_FLOORS) : open);
+          }
         : null,
     shallow:
       doc.rooms !== undefined &&

@@ -1310,7 +1310,7 @@ fn half(img: &RgbaImage) -> RgbaImage {
 }
 
 /// The next level of any other picture: the plain mean.
-fn half_plain(img: &RgbaImage) -> RgbaImage {
+pub(crate) fn half_plain(img: &RgbaImage) -> RgbaImage {
     halve(img, |v| Rgba(v.map(|c| (c * 255.0).round() as u8)))
 }
 

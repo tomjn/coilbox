@@ -59868,6 +59868,11 @@ msgstr "Завантажений файл – не та доріжка, яку �
 msgid "The drag used once the aircraft is going down. Clamped to 0 up to 1."
 msgstr "Опір, що діє, коли літак падає. Обмежується від 0 до 1."
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "The drops are too shallow for lower decks and get plain haze. Raise the floors to {higher} or lower the land."
+msgstr "Прірви замілкі для нижніх палуб і мають лише імлу. Підніміть підлоги до {higher} або опустіть землю."
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "The earlier track was kept."
