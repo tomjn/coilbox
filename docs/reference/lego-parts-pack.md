@@ -32,15 +32,20 @@ A pack in `legoparts/packs/` is a library of its own when it has neither `extend
 
 Only coilbox itself can ship another library for now. A pack in the player's folder with neither field is skipped, and the Lego parts screen says why. It can extend or redraw any library, not only the first. A pack in `.coilbox/legoparts/` replaces the first library and leaves the others as they are.
 
-A unit is built from one library, chosen when the unit is created. The unit records it in `packId`, and it cannot change. A part, a shape or a compound part from another library cannot be added to it or pasted into it, because the unit's s3o names one texture. A piece with a mesh of its own can go into any unit. The generator, the built in compound parts, **Reroll** and the **Weapon** and **Build arm** buttons use the first library only.
+A unit is built from one library, chosen when the unit is created. The unit records it in `packId`. It can change while the unit has no part and no shape, with **Library** in the unit's card, or by pasting a piece of the other library. From then on it cannot. A part, a shape or a compound part from another library cannot be added to it or pasted into it, because the unit's s3o names one texture. A piece with a mesh of its own can go into any unit. The generator, the built in compound parts, **Reroll** and the **Weapon** and **Build arm** buttons use the first library only.
 
 These have to be unique over all libraries:
 
 - The pack ids of the base packs.
 - The file name of every atlas, because atlases of two libraries can end up in one game's `unittextures/`.
-- The id of every swatch and round panel. A later library's swatch with an id that is taken is dropped and reported.
+- The id of every swatch. A later library's swatch with an id that is taken is dropped and reported. Inside one library a [round panel](#round-panels) has the id of the swatch it belongs to, so it needs no id of its own.
+- The id of an extension pack, among those of other libraries. The second one is skipped and reported.
 
 Part ids only have to be unique in their own library.
+
+A library that ships with coilbox can be missing or broken. A unit built from it then opens with its pieces and takes no parts, so that it is right again when the library is back. `SHIPPED_LIBRARIES` in `src/lego/pack.ts` lists these libraries by id, and a new one needs a line there.
+
+A shape whose swatch is missing, or is not in its unit's library, is drawn with that library's first swatch.
 
 `name` in `pack.json` is what the library is called where you choose one. A library without a `name` is called by its id.
 
@@ -80,7 +85,7 @@ A pack that extends nothing, extends a pack that is not installed, or names a te
 
 A pack that brings its own atlas *instead of* parts is a different thing. See atlas packs below.
 
-**Part ids have to be unique across a library's packs.** The first pack to claim one keeps it: the base pack loads first, then extension packs by folder name. A later pack's part whose id is already taken is skipped and reported. Nothing silently changes what an id draws, which is what would otherwise break every saved unit that used it. Content-hash ids, as `scripts/legopack/` generates, give this for free. An id can also be words, such as `wall-rim-64` in the indoor library. Then a part keeps its id when its mesh gets better, and you have to keep its box and its connectors as they were.
+**Part ids have to be unique across a library's packs.** The first pack to claim one keeps it: the base pack loads first, then the extension packs that ship with coilbox, then the player's, each by folder name. A later pack's part whose id is already taken is skipped and reported. Nothing silently changes what an id draws, which is what would otherwise break every saved unit that used it. Content-hash ids, as `scripts/legopack/` generates, give this for free. An id can also be words, such as `wall-rim-64` in the indoor library. Then a part keeps its id when its mesh gets better, and you have to keep its box and its connectors as they were.
 
 Parts from every pack of a library sit in one grid, filtered by pack alongside the existing search and category. A unit is free to mix them.
 

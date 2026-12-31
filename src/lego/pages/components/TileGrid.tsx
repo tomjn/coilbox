@@ -67,7 +67,7 @@ import {
   loadRawGeometry,
   type RawGeometry,
 } from "../../rawGeometry";
-import { getShapeGeometry, type ShapeKind } from "../../shapes";
+import { getShapeGeometry, type ShapeKind, shapeIn } from "../../shapes";
 import { startsDrag } from "./dragToPlace";
 import { type GridWindow, gridScroll, useRootHeight } from "./gridScroll";
 import {
@@ -720,7 +720,7 @@ export function buildModule(
       module,
       (piece) =>
         piece.shape
-          ? getShapeGeometry(piece.shape)
+          ? getShapeGeometry(shapeIn(pack, piece.shape))
           : piece.partId
             ? getPartGeometry(pack, piece.partId)
             : null,
@@ -752,7 +752,7 @@ export function buildModule(
       piece.meshId
         ? getMeshGeometry(raw, piece.meshId)
         : piece.shape
-          ? getShapeGeometry(piece.shape)
+          ? getShapeGeometry(shapeIn(pack, piece.shape))
           : piece.partId
             ? getPartGeometry(pack, piece.partId)
             : null,

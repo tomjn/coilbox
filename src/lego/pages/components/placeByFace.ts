@@ -13,7 +13,7 @@ import { getPartGeometry, type LegoPartInfo, partUnit } from "../../pack";
 import { type FaceTarget, faceUnder, placePart } from "../../placePart";
 import { getMeshGeometry } from "../../rawGeometry";
 import { worldMatrix } from "../../reparent";
-import { getShapeGeometry, type ShapeKind } from "../../shapes";
+import { getShapeGeometry, type ShapeKind, shapeIn } from "../../shapes";
 import type { Vec3 } from "../../snapping";
 import { hitInPart } from "./anchorsAndSnapping";
 import {
@@ -125,7 +125,7 @@ function moduleGeometry(state: SceneState, piece: LegoPiece) {
   return piece.partId
     ? getPartGeometry(pack, piece.partId)
     : piece.shape
-      ? getShapeGeometry(piece.shape)
+      ? getShapeGeometry(shapeIn(pack, piece.shape))
       : raw && piece.meshId
         ? getMeshGeometry(raw, piece.meshId)
         : null;

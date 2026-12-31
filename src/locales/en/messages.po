@@ -142,6 +142,10 @@ msgid "\"{folder}\" calls itself \"{id}\", which is the base pack's own id."
 msgstr "\"{folder}\" calls itself \"{id}\", which is the base pack's own id."
 
 #: src/lego/pack.ts
+msgid "\"{folder}\" calls itself \"{id}\", which is the id of a pack for another library."
+msgstr "\"{folder}\" calls itself \"{id}\", which is the id of a pack for another library."
+
+#: src/lego/pack.ts
 msgid "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{baseId}\"."
 msgstr "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{baseId}\"."
 
@@ -644,6 +648,26 @@ msgstr "{0, plural, one {# def this shape} other {# defs this shape}}"
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 msgstr "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
 
+#. placeholder {0}: grid.lostDoors.length
+#: src/mapconv/roomProblems.ts
+msgid "{0, plural, one {# door has no wall to stand in.} other {# doors have no wall to stand in.}}"
+msgstr "{0, plural, one {# door has no wall to stand in.} other {# doors have no wall to stand in.}}"
+
+#. placeholder {0}: twice.length
+#: src/mapconv/roomProblems.ts
+msgid "{0, plural, one {# door is in the same place as another.} other {# doors are in the same place as another.}}"
+msgstr "{0, plural, one {# door is in the same place as another.} other {# doors are in the same place as another.}}"
+
+#. placeholder {0}: short.length
+#: src/mapconv/roomProblems.ts
+msgid "{0, plural, one {# door is wider than its wall or hall.} other {# doors are wider than their wall or hall.}}"
+msgstr "{0, plural, one {# door is wider than its wall or hall.} other {# doors are wider than their wall or hall.}}"
+
+#. placeholder {0}: nowhere.length
+#: src/mapconv/roomProblems.ts
+msgid "{0, plural, one {# door leads nowhere. There is a drop, a wall or the end of the map behind it.} other {# doors lead nowhere. There is a drop, a wall or the end of the map behind them.}}"
+msgstr "{0, plural, one {# door leads nowhere. There is a drop, a wall or the end of the map behind it.} other {# doors lead nowhere. There is a drop, a wall or the end of the map behind them.}}"
+
 #. placeholder {0}: lost.doors
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "{0, plural, one {# door} other {# doors}}"
@@ -1056,6 +1080,16 @@ msgstr "{0, plural, one {# replay matches, {matchBytes}.} other {# replays match
 msgid "{0, plural, one {# replay} other {# replays}}"
 msgstr "{0, plural, one {# replay} other {# replays}}"
 
+#. placeholder {0}: closed.length
+#: src/mapconv/roomProblems.ts
+msgid "{0, plural, one {# room has no way in. Join it with a hall or a door.} other {# rooms have no way in. Join them with halls or doors.}}"
+msgstr "{0, plural, one {# room has no way in. Join it with a hall or a door.} other {# rooms have no way in. Join them with halls or doors.}}"
+
+#. placeholder {0}: outside.length
+#: src/mapconv/roomProblems.ts
+msgid "{0, plural, one {# room or hall is partly outside the map.} other {# rooms or halls are partly outside the map.}}"
+msgstr "{0, plural, one {# room or hall is partly outside the map.} other {# rooms or halls are partly outside the map.}}"
+
 #. placeholder {0}: lost.rooms
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "{0, plural, one {# room} other {# rooms}}"
@@ -1466,6 +1500,11 @@ msgstr "{0, plural, one {Replace this tile set? Maps that use it keep their own 
 msgid "{0, plural, one {Replays: {matches} of this map. # has something on this layer, {events}{inWindow}.} other {Replays: {matches} of this map. # have something on this layer, {events}{inWindow}.}}"
 msgstr "{0, plural, one {Replays: {matches} of this map. # has something on this layer, {events}{inWindow}.} other {Replays: {matches} of this map. # have something on this layer, {events}{inWindow}.}}"
 
+#. placeholder {0}: thin.length
+#: src/mapconv/roomProblems.ts
+msgid "{0, plural, one {Rooms touch at # corner, with no wall between them there. Units see through it.} other {Rooms touch at # corners, with no wall between them there. Units see through them.}}"
+msgstr "{0, plural, one {Rooms touch at # corner, with no wall between them there. Units see through it.} other {Rooms touch at # corners, with no wall between them there. Units see through them.}}"
+
 #. placeholder {0}: players.length
 #: src/content/pages/components/PlayerPicker.tsx
 msgid "{0, plural, one {Search # player…} other {Search # players…}}"
@@ -1496,6 +1535,11 @@ msgstr "{0, plural, one {The # match on this map in your library is in this pict
 #: src/content/mapAggregate.ts
 msgid "{0, plural, one {the first # minute} other {the first # minutes}}"
 msgstr "{0, plural, one {the first # minute} other {the first # minutes}}"
+
+#. placeholder {0}: high.length
+#: src/mapconv/roomProblems.ts
+msgid "{0, plural, one {The ground is higher than the floor at # deck edge.} other {The ground is higher than the floor at # deck edges.}}"
+msgstr "{0, plural, one {The ground is higher than the floor at # deck edge.} other {The ground is higher than the floor at # deck edges.}}"
 
 #. placeholder {0}: window.minutes
 #: src/content/mapAggregate.ts
@@ -1541,6 +1585,11 @@ msgstr "{0, plural, one {This hour's allowance for {game} ran out with # unit st
 #: src/workshop/pages/components/PackagePanel.tsx
 msgid "{0, plural, one {This pack needs # tweakdefs slot, but this game only declares {available}.} other {This pack needs # tweakdefs slots, but this game only declares {available}.}}"
 msgstr "{0, plural, one {This pack needs # tweakdefs slot, but this game only declares {available}.} other {This pack needs # tweakdefs slots, but this game only declares {available}.}}"
+
+#. placeholder {0}: loose.length
+#: src/mapconv/roomProblems.ts
+msgid "{0, plural, one {Units can get past # door. There is open floor or another door right beside it.} other {Units can get past # doors. There is open floor or another door right beside each.}}"
+msgstr "{0, plural, one {Units can get past # door. There is open floor or another door right beside it.} other {Units can get past # doors. There is open floor or another door right beside each.}}"
 
 #. placeholder {0}: errors.length
 #: src/content/pages/components/states.tsx
@@ -2713,6 +2762,10 @@ msgstr "{done} of {total}: {member}"
 #: src/downloads/pages/components/ProgressBar.tsx
 msgid "{downloaded} of {total}"
 msgstr "{downloaded} of {total}"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "{draftCorners, plural, one {# corner} other {# corners}}"
+msgstr "{draftCorners, plural, one {# corner} other {# corners}}"
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
 msgid "{dropped} is not kept"
@@ -5183,6 +5236,10 @@ msgstr "{name}, {whose}"
 msgid "{name}, corner {0}"
 msgstr "{name}, corner {0}"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "{name}, corner {number}"
+msgstr "{name}, corner {number}"
+
 #. placeholder {0}: kind.from
 #: src/mapconv/pages/components/PointFields.tsx
 msgid "{name}, from {0}"
@@ -6043,6 +6100,14 @@ msgstr "{role} turns about {letter}, and this piece's rest rotation there is {re
 #: src/lego/animPresets.ts
 msgid "{roleId, select, buildarm_nano {nano emit point} aim {aim point} flare {muzzle flare} turret {turret} barrel {barrel} buildarm_base {build arm base} buildarm_arm {build arm} wheel {wheel} other {{label}}}"
 msgstr "{roleId, select, buildarm_nano {nano emit point} aim {aim point} flare {muzzle flare} turret {turret} barrel {barrel} buildarm_base {build arm base} buildarm_arm {build arm} wheel {wheel} other {{label}}}"
+
+#: src/mapconv/roomProblems.ts
+msgid "{room} is from a newer coilbox, and this one leaves it out."
+msgstr "{room} is from a newer coilbox, and this one leaves it out."
+
+#: src/mapconv/roomProblems.ts
+msgid "{room} is too narrow for the {unit} of {side}, which is {width} elmos wide."
+msgstr "{room} is too narrow for the {unit} of {side}, which is {width} elmos wide."
 
 #: src/runlite/unitLimit.ts
 msgid "{rootCount, plural, one {{sideName} has no usable start unit in {gameName}, so the unit limit is based on the # mobile unit that can build and that no other unit builds or morphs into.} other {{sideName} has no usable start unit in {gameName}, so the unit limit is based on the # mobile units that can build and that no other unit builds or morphs into.}}"
@@ -8439,6 +8504,14 @@ msgstr "a different size from this page's map"
 msgid "a different size from this page's map, so it is left out"
 msgstr "a different size from this page's map, so it is left out"
 
+#: src/mapconv/roomProblems.ts
+msgid "A door has a state of a newer coilbox. This one makes it an open door."
+msgstr "A door has a state of a newer coilbox. This one makes it an open door."
+
+#: src/mapconv/roomProblems.ts
+msgid "A door of {room} is too narrow for the {unit} of {side}, which is {width} elmos wide."
+msgstr "A door of {room} is too narrow for the {unit} of {side}, which is {width} elmos wide."
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "A dot is where a player's start was set before the game. The engine can move a start into its start box, so the commander may have appeared a short way off."
 msgstr "A dot is where a player's start was set before the game. The engine can move a start into its start box, so the commander may have appeared a short way off."
@@ -8618,6 +8691,10 @@ msgstr "A hint to the fixed wing movement code about the circle this plane needs
 #: src/lego/bodyPlans.ts
 msgid "A hip on two legs, walking."
 msgstr "A hip on two legs, walking."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "A hole in a floor, or the open space round a deck."
+msgstr "A hole in a floor, or the open space round a deck."
 
 #: src/runlite/pages/RunPage.tsx
 msgid "A hostile garrison. Win to bank salvage; lose and you retreat, scarred."
@@ -12657,6 +12734,11 @@ msgstr "Barrel length"
 msgid "Barrel lift"
 msgstr "Barrel lift"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "a door"
+msgid "Barrier"
+msgstr "Barrier"
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "Bars"
 msgstr "Bars"
@@ -13203,10 +13285,6 @@ msgstr "Blueprints in this scenario"
 msgid "Blueprints of buildings you can put down anywhere. A blueprint has no map and no team, so the same one works in a mission, in a skirmish, and in somebody else's game."
 msgstr "Blueprints of buildings you can put down anywhere. A blueprint has no map and no team, so the same one works in a mission, in a skirmish, and in somebody else's game."
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-msgid "Blur the texture"
-msgstr "Blur the texture"
-
 #: src/conquest/mapEditor/LocationPanel.tsx
 msgid "Blurb"
 msgstr "Blurb"
@@ -13518,6 +13596,11 @@ msgstr "Broadcast"
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 msgid "Broadcast (dialog)"
 msgstr "Broadcast (dialog)"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "a door"
+msgid "Broken"
+msgstr "Broken"
 
 #: src/lego/pages/components/PieceTree.tsx
 msgid "Broken join to {parentName}"
@@ -15462,6 +15545,7 @@ msgstr "Clear sculpting"
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Clear selection"
 msgstr "Clear selection"
@@ -17436,6 +17520,7 @@ msgstr "Copies this unit's own {placeCount, plural, one {texture} other {texture
 #: src/direct/ReachablePorts.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/lego/pages/components/ScriptTab.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/scenario/pages/components/MissionLuaView.tsx
 #: src/uberstress/pages/components/SeedSqlForm.tsx
 #: src/workshop/pages/components/DecodedSlotCard.tsx
@@ -17595,6 +17680,11 @@ msgid "Core wrecks"
 msgstr "Core wrecks"
 
 #: src/lego/pages/components/ViewKey.tsx
+msgid "Corners"
+msgstr "Corners"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "how far they are cut"
 msgid "Corners"
 msgstr "Corners"
 
@@ -18555,6 +18645,11 @@ msgstr "Custom map"
 msgid "Custom parameters"
 msgstr "Custom parameters"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "corners"
+msgid "Cut {cut}"
+msgstr "Cut {cut}"
+
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Cut a tile"
@@ -18767,10 +18862,20 @@ msgstr "Deaths, Damage dealt, Buildings finished and the two starting unit layer
 msgid "Debrief"
 msgstr "Debrief"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "a floor"
+msgid "Deck"
+msgstr "Deck"
+
 #: src/mapconv/pages/components/BrushShapeFields.tsx
 msgctxt "shape of a brush"
 msgid "Deck"
 msgstr "Deck"
+
+#: src/mapconv/roomDraw.ts
+msgctxt "a floor"
+msgid "Deck {number}"
+msgstr "Deck {number}"
 
 #: src/lego/hoverAirShipPlans.ts
 msgid "Deck height"
@@ -19888,6 +19993,15 @@ msgstr "Done."
 msgid "Door"
 msgstr "Door"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "a tool"
+msgid "Door"
+msgstr "Door"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "Door in {name}"
+msgstr "Door in {name}"
+
 #: src/lego/animPresets.ts
 msgid "Doors"
 msgstr "Doors"
@@ -20283,6 +20397,10 @@ msgstr "Drag to add features. Shift drag removes them."
 msgid "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
 msgstr "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
 
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Drag to draw a room, or click each of its corners. Draw a hall from one room to another, and click a wall or a hall to put a door there."
+msgstr "Drag to draw a room, or click each of its corners. Draw a hall from one room to another, and click a wall or a hall to put a door there."
+
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 msgid "Drag to move {label}, or use the arrow keys. Home sends it to the top and End to the bottom."
 msgstr "Drag to move {label}, or use the arrow keys. Home sends it to the top and End to the bottom."
@@ -20431,6 +20549,15 @@ msgstr "Drives forwards along a path, slowing for turns, and stops at the end. G
 #: src/lego/scriptPlayback.ts
 msgid "Driving along a path"
 msgstr "Driving along a path"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "in a floor"
+msgid "Drop"
+msgstr "Drop"
+
+#: src/mapconv/roomDraw.ts
+msgid "Drop {number}"
+msgstr "Drop {number}"
 
 #: src/animation/pages/CobPage.tsx
 msgid "Drop a .bos or .cob file."
@@ -20913,6 +21040,7 @@ msgstr "Ellipsoid"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #: src/mapconv/pages/components/StartTable.tsx
@@ -22486,6 +22614,10 @@ msgstr "Finding tiles that fit…"
 msgid "Finds the map files on this computer that the hub does not have yet, so you can choose which to upload. Reading each one takes a while on a large library."
 msgstr "Finds the map files on this computer that the hub does not have yet, so you can choose which to upload. Reading each one takes a while on a large library."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "Finish (Enter)"
+msgstr "Finish (Enter)"
+
 #: src/content/pages/StorageSection.tsx
 msgid "Finish or cancel downloads first"
 msgstr "Finish or cancel downloads first"
@@ -22849,6 +22981,22 @@ msgstr "Floats"
 #: src/content/unitFieldNotes.ts
 msgid "Floats on water"
 msgstr "Floats on water"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "Floor height"
+msgstr "Floor height"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "Floor or wall"
+msgstr "Floor or wall"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "Floor with walls round it. Over another room it joins the two."
+msgstr "Floor with walls round it. Over another room it joins the two."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "Floor without walls."
+msgstr "Floor without walls."
 
 #: src/content/unitFieldNotes.ts
 msgid "Fly over the smoothed map"
@@ -24425,6 +24573,15 @@ msgstr "Half"
 #: src/mapconv/symmetryText.ts
 msgid "Half turn"
 msgstr "Half turn"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "a tool"
+msgid "Hall"
+msgstr "Hall"
+
+#: src/mapconv/roomDraw.ts
+msgid "Hall {number}"
+msgstr "Hall {number}"
 
 #: src/scenario/pages/components/SetupPanel.tsx
 msgid "Hand them over"
@@ -26665,6 +26822,10 @@ msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "It is locked, so you were not moved. You join if it is unlocked."
 
 #: src/lego/libraries.ts
+msgid "It is made of parts from {library}, so it is in the list of that library."
+msgstr "It is made of parts from {library}, so it is in the list of that library."
+
+#: src/lego/libraries.ts
 msgid "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
 msgstr "It is made of parts from {theirs}, and this unit is built from {ours}. A unit takes parts from one library."
 
@@ -27482,6 +27643,15 @@ msgctxt "ground on a map"
 msgid "Land"
 msgstr "Land"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "round rooms"
+msgid "Land"
+msgstr "Land"
+
+#: src/mapconv/roomDraw.ts
+msgid "Land {number}"
+msgstr "Land {number}"
+
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "Land built"
 msgstr "Land built"
@@ -28098,10 +28268,15 @@ msgstr "Level the edges"
 msgid "Level wall"
 msgstr "Level wall"
 
+#: src/lego/pages/components/LibraryPicker.tsx
+msgid "library"
+msgstr "library"
+
 #: src/content/index.ts
 #: src/content/pages/components/GameLibrarySummary.tsx
 #: src/downloads/index.ts
 #: src/hub/index.tsx
+#: src/lego/pages/components/LibraryPicker.tsx
 #: src/lego/pages/components/NewUnitPopover.tsx
 #: src/lego/pages/PartsPage.tsx
 msgid "Library"
@@ -30576,11 +30751,13 @@ msgstr "Move {missionTitle} up"
 
 #: src/mapconv/pages/components/LandformList.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 msgid "Move {name} down"
 msgstr "Move {name} down"
 
 #: src/mapconv/pages/components/LandformList.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 msgid "Move {name} up"
 msgstr "Move {name} up"
 
@@ -30966,6 +31143,7 @@ msgstr "mysql program"
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OverlayFields.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
@@ -35220,6 +35398,11 @@ msgstr "Opcodes"
 msgid "Open"
 msgstr "Open"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "a door"
+msgid "Open"
+msgstr "Open"
+
 #: src/multiplayer/battles/BattleList.tsx
 msgctxt "battles to join"
 msgid "Open"
@@ -38326,6 +38509,10 @@ msgstr "Raise or lower"
 msgid "Raise or lower this tile to meet the tiles beside it."
 msgstr "Raise or lower this tile to meet the tiles beside it."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "Raise the floors to {RAISED_FLOORS}"
+msgstr "Raise the floors to {RAISED_FLOORS}"
+
 #: src/placement/TerrainControls.tsx
 msgid "Raised area"
 msgstr "Raised area"
@@ -41005,6 +41192,15 @@ msgstr "roll speed per elmo a frame of flying speed"
 msgid "Rolling resistance"
 msgstr "Rolling resistance"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "a tool"
+msgid "Room"
+msgstr "Room"
+
+#: src/mapconv/roomDraw.ts
+msgid "Room {number}"
+msgstr "Room {number}"
+
 #: src/direct/room.ts
 msgid "Room at {host}"
 msgstr "Room at {host}"
@@ -41033,9 +41229,21 @@ msgstr "Room to build"
 msgid "Room to build is the share of the ground within {elmos} elmos of the start where the building fits. A circle of that size has room for one of each of the game's buildings."
 msgstr "Room to build is the share of the ground within {elmos} elmos of the start where the building fits. A circle of that size has room for one of each of the game's buildings."
 
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Rooms"
+msgstr "Rooms"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "Rooms get no copies in this symmetry."
+msgstr "Rooms get no copies in this symmetry."
+
 #: src/direct/LanRooms.tsx
 msgid "Rooms on this network will not be listed, but you can still join one by address."
 msgstr "Rooms on this network will not be listed, but you can still join one by address."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "Rooms, the top one first"
+msgstr "Rooms, the top one first"
 
 #: src/i18n/frameStrings.ts
 msgid "Rose"
@@ -42429,6 +42637,7 @@ msgstr "Seismic signature"
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/scenario/pages/components/modes.tsx
 msgid "Select"
 msgstr "Select"
@@ -43986,6 +44195,11 @@ msgstr "Shrink with"
 msgid "Shrubs"
 msgstr "Shrubs"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "a door"
+msgid "Shut"
+msgstr "Shut"
+
 #: src/lego/animPresets.ts
 msgid "Shuts the doors when the build stops, and an action that plays once never goes back to rest."
 msgstr "Shuts the doors when the build stops, and an action that plays once never goes back to rest."
@@ -44577,6 +44791,10 @@ msgctxt "the ground"
 msgid "Smooth"
 msgstr "Smooth"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Smooth the heights"
+msgstr "Smooth the heights"
+
 #: src/lego/pages/components/SmoothingAngleField.tsx
 msgid "Smoothing angle"
 msgstr "Smoothing angle"
@@ -44635,6 +44853,15 @@ msgstr "Solar collector (a building)"
 #: src/lego/pages/components/DrawModeMenu.tsx
 msgid "Solid"
 msgstr "Solid"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "of a building"
+msgid "Solid"
+msgstr "Solid"
+
+#: src/mapconv/roomDraw.ts
+msgid "Solid {number}"
+msgstr "Solid {number}"
 
 #: src/lego/pages/components/DrawModeMenu.tsx
 msgid "Solid with edges"
@@ -45094,6 +45321,11 @@ msgstr "Sprite texture for AircraftBomb, Cannon, EMG and Flame weapons; the main
 #: src/content/unitFieldNotes.ts
 msgid "Sprite-only. Lower is more transparent; 0 makes the projectile invisible."
 msgstr "Sprite-only. Lower is more transparent; 0 makes the projectile invisible."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "corners"
+msgid "Square"
+msgstr "Square"
 
 #: src/runlite/pages/components/RunHud.tsx
 msgid "Stable"
@@ -45636,6 +45868,11 @@ msgstr "Startup splash"
 msgid "State"
 msgstr "State"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "of a door"
+msgid "State"
+msgstr "State"
+
 #: src/conquest/model.ts
 msgid "state.json has no conquests object"
 msgstr "state.json has no conquests object"
@@ -45793,6 +46030,10 @@ msgstr "Stop adding"
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Stop and return to the built pose"
 msgstr "Stop and return to the built pose"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "Stop drawing"
+msgstr "Stop drawing"
 
 #: src/hub/pages/BrowsePage.tsx
 msgid "Stop filtering by {filterValue}"
@@ -48029,6 +48270,10 @@ msgstr "The ground detail of the tile {tile} from {set} is damaged. Delete it or
 msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
 msgstr "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "The ground of the map again."
+msgstr "The ground of the map again."
+
 #: src/mapconv/groundSize.ts
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
 msgstr "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -48546,6 +48791,10 @@ msgstr "The in-world height (in elmos) that pure white maps to — the map's hig
 #: src/conquest/pages/components/BattleOverlay.tsx
 msgid "The incursion at {nodeName} is repelled."
 msgstr "The incursion at {nodeName} is repelled."
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "The inside of walls. Over a room it cuts a piece out."
+msgstr "The inside of walls. Over a room it cuts a piece out."
 
 #: src/content/pages/components/UnitListNotes.tsx
 msgid "The installed game is read with the match's own mod options, teams and AIs, because a game's unit list can change with them. With the right list, a placed order names a building and a factory order names a unit that moves. A list can still be the wrong one, for a build that is not the match's or a unit that a map adds, and then some orders do not fit."
@@ -49720,6 +49969,10 @@ msgstr "The same seed and options always build the same warpath."
 msgid "The same seed and rules against this game always produce the same mod."
 msgstr "The same seed and rules against this game always produce the same mod."
 
+#: src/lego/projects.ts
+msgid "The saved compound parts could not be read."
+msgstr "The saved compound parts could not be read."
+
 #: src/lego/pages/components/WriteSkeletons.tsx
 msgid "The saved units could not be read: {loadMessage}"
 msgstr "The saved units could not be read: {loadMessage}"
@@ -50092,6 +50345,10 @@ msgstr "The texture file has changed."
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The texture has not been read yet, so the metal map cannot be drawn."
 msgstr "The texture has not been read yet, so the metal map cannot be drawn."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The texture has not been read yet, so the rooms cannot be laid."
+msgstr "The texture has not been read yet, so the rooms cannot be laid."
 
 #: src/lego/sandboxReload.ts
 msgid "The texture is in a file the game did not start with, so relaunch to see it."
@@ -54014,6 +54271,10 @@ msgstr "unknown"
 msgid "Unknown"
 msgstr "Unknown"
 
+#: src/mapconv/roomDraw.ts
+msgid "Unknown {number}"
+msgstr "Unknown {number}"
+
 #: src/deeplink/parse.ts
 msgid "Unknown action \"{shownAction}\"."
 msgstr "Unknown action \"{shownAction}\"."
@@ -55153,6 +55414,15 @@ msgstr "Wall"
 msgid "Wall must be above 0 and below the radius."
 msgstr "Wall must be above 0 and below the radius."
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "Wall thickness"
+msgstr "Wall thickness"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgctxt "a floor"
+msgid "Walled"
+msgstr "Walled"
+
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
 msgid "Warlord"
@@ -55672,6 +55942,10 @@ msgstr "What the mission runtime reads, compiled from this document. It is writt
 #: src/mapconv/pages/components/PathToolPanel.tsx
 msgid "What the path does to the ground"
 msgstr "What the path does to the ground"
+
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+msgid "What the pointer does"
+msgstr "What the pointer does"
 
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 msgid "What the project is for"
@@ -56224,6 +56498,7 @@ msgstr "width"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 msgid "Width"
 msgstr "Width"

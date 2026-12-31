@@ -1870,6 +1870,7 @@ describe("a unit built from the second of two libraries (#7490)", () => {
 
   beforeEach(() => {
     packAsked.mockClear();
+    notice.mockClear();
     packLoad = loadedPack([block]).then((pack) => ({
       ...pack,
       manifest: {
@@ -1911,6 +1912,54 @@ describe("a unit built from the second of two libraries (#7490)", () => {
     });
     expect(insert).not.toHaveBeenCalled();
     readText.mockRestore();
+  });
+
+  it("takes the library of the first piece pasted while it has none", async () => {
+    const lego = {
+      manifest: { id: "lego", version: "1" },
+      byId: new Map(),
+      library: { packs: [{ id: "lego" }] },
+    };
+    const readText = vi
+      .spyOn(navigator.clipboard, "readText")
+      .mockResolvedValue(serializeClipboardPiece(fromLego, "other"));
+    show(unit({ packId: "coilbox-indoor" }));
+    await screen.findByRole("button", { name: "Script" });
+    packLoad = Promise.resolve(lego);
+    const insert = vi.spyOn(doc.current, "insert");
+    fireEvent.keyDown(window, { key: "v", ctrlKey: true, metaKey: true });
+
+    await waitFor(() => expect(insert).toHaveBeenCalledTimes(1));
+    expect(insert.mock.calls[0][3]).toBe(lego);
+    expect(packAsked).toHaveBeenLastCalledWith(
+      expect.objectContaining({ packId: "lego" }),
+    );
+    expect(notice.mock.calls.map(([said]) => said.title)).toEqual([
+      expect.stringContaining("Pasted, but"),
+    ]);
+    readText.mockRestore();
+  });
+
+  it("offers the library in its card only while it has nothing of one", async () => {
+    show(indoorUnit());
+    await screen.findByRole("button", { name: "Script" });
+    fireEvent.click(screen.getByRole("button", { name: "walker" }));
+    expect(screen.queryByRole("combobox", { name: "Library" })).toBeNull();
+    cleanup();
+
+    const empty = unit({ packId: "coilbox-indoor" });
+    show(empty);
+    await screen.findByRole("button", { name: "Script" });
+    fireEvent.click(screen.getByRole("button", { name: "walker" }));
+    packLoad = Promise.resolve({ manifest: { id: "lego", version: "7" } });
+    fireEvent.click(screen.getByRole("combobox", { name: "Library" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Lego blocks" }));
+    const edit = doc.current.edit as ReturnType<typeof vi.fn>;
+    await waitFor(() => expect(edit).toHaveBeenCalledTimes(1));
+    expect(edit.mock.calls[0][0](empty)).toMatchObject({
+      packId: "lego",
+      packVersion: "7",
+    });
   });
 
   it("does not take a compound part of the first", async () => {

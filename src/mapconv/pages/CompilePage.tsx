@@ -293,6 +293,7 @@ import {
   resizedBy,
   resizeStartRows,
 } from "../resizePlaced";
+import { hasLaidRooms, placedRooms } from "../roomGround";
 import {
   copiedChanges,
   mirroredChanges as mirrorChanges,
@@ -428,6 +429,7 @@ import {
   useProjectPictures,
 } from "./components/projectPictures";
 import { RampToolProvider } from "./components/rampToolContext";
+import { RoomToolProvider } from "./components/roomToolContext";
 import { SeaFloorSwitch } from "./components/SeaFloorSwitch";
 import { type HeightPair, SeaLevelControl } from "./components/SeaLevelControl";
 import { Section } from "./components/Section";
@@ -465,6 +467,7 @@ import { usePatchToolState } from "./components/usePatchToolState";
 import { usePathToolState } from "./components/usePathToolState";
 import { usePointToolState } from "./components/usePointToolState";
 import { useRampToolState } from "./components/useRampToolState";
+import { useRoomToolState } from "./components/useRoomToolState";
 import { useSculptToolState } from "./components/useSculptToolState";
 import { useSettingsPanel } from "./components/useSettingsPanel";
 import { useSizeOutline } from "./components/useSizeOutline";
@@ -1033,8 +1036,8 @@ export default function CompilePage() {
     split: FeatureSplit | null,
   ): Promise<string | null> {
     const opts = buildOpts();
-    const { ventMark, tiles, patches, materials, tileLook, tileFeatures } =
-      ground;
+    const { ventMark, tiles, patches, materials, tileLook } = ground;
+    const { tileFeatures, rooms } = ground;
     const paths = [
       ...SOURCE_KEYS.map((k) => opts[k]),
       ...MIP_KEYS.map((k) => opts[k]),
@@ -1079,6 +1082,7 @@ export default function CompilePage() {
         materials,
         tileLook,
         tileFeatures,
+        rooms,
         stamps,
       ]);
     } catch {
@@ -1150,6 +1154,7 @@ export default function CompilePage() {
       ventMark: ventMark && { ...ventMark, ...(paint && { paint }) },
       tileLook,
       tileFeatures: placedNames(),
+      rooms: laidRooms,
     };
   }
 
@@ -1334,6 +1339,10 @@ export default function CompilePage() {
       // Read first, so an image saved during the compile is compiled again.
       compiledFrom.current = null;
       const ground = placedGround();
+      if (hasRooms && !textureInfo)
+        throw new Error(
+          t`The texture has not been read yet, so the rooms cannot be laid.`,
+        );
       const split = await featureSplit();
       const inputs = await compileInputs(ground, split);
       // Refused before anything is written, so the spot can be put right.
@@ -1368,6 +1377,7 @@ export default function CompilePage() {
         materials: ground.materials,
         tileLook: ground.tileLook,
         tileFeatures: ground.tileFeatures,
+        rooms: ground.rooms,
         withoutVents:
           split && split.vents.length > 0
             ? {
@@ -2322,7 +2332,16 @@ export default function CompilePage() {
   const tileBlend = mapDoc.doc.tileBlend ?? DEFAULT_BLEND;
   // Both are drawn at the size of the texture.
   const hasRules = (mapDoc.doc.featureRules?.length ?? 0) > 0;
-  const sizeWanted = metalFromSpots || raised || hasRules;
+  const { rooms } = mapDoc.doc;
+  const hasRooms = hasLaidRooms(rooms);
+  const laidRooms = useMemo(
+    () =>
+      textureInfo && docFolder
+        ? placedRooms(rooms, docFolder, textureInfo)
+        : undefined,
+    [rooms, docFolder, textureInfo],
+  );
+  const sizeWanted = metalFromSpots || raised || hasRules || hasRooms;
   // Read here as well as by the texture field, which is not there while its
   // section is shut, as it is at first.
   const [unreadTexture, setUnreadTexture] = useState<string | null>(null);
@@ -3581,6 +3600,20 @@ export default function CompilePage() {
     active: tool.id === "path" && mapDoc.ready,
     bare: patchTool.bare,
   });
+  // Drawing and changing rooms, halls and their doors under the Rooms tool.
+  const roomTool = useRoomToolState({
+    active: tool.id === "rooms" && mapDoc.ready,
+    handle: sceneHandle,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    symmetry: mirrorOn ? symmetry : "none",
+    groundAt,
+    folder: docFolder,
+    doc: mapDoc.doc,
+    change: changeDoc,
+    heights: patchTool.heights,
+    focusOn,
+  });
   // The run takes a while, so what it replaces is read when it ends.
   const current = useRef({ doc: mapDoc.doc, mapinfo, advanced, library });
   current.current = { doc: mapDoc.doc, mapinfo, advanced, library };
@@ -4600,7 +4633,9 @@ export default function CompilePage() {
       const { sizeX, sizeZ } = library.sizeOf(tile);
       const middle = { x: tile.x + sizeX / 2, z: tile.z + sizeZ / 2 };
       focusOn(middle, Math.max(sizeX, sizeZ) / 2);
-    } else if (where.patch) patchTool.tool.pick(where.patch);
+    } else if (where.room)
+      roomTool.pick({ shape: where.room, door: where.door });
+    else if (where.patch) patchTool.tool.pick(where.patch);
     else if (where.at) focusOn(where.at);
     setShown({ ...where });
   }
@@ -5083,14 +5118,16 @@ export default function CompilePage() {
                                       <PaintToolProvider value={paintTool}>
                                         <RampToolProvider value={rampTool}>
                                           <PathToolProvider value={pathTool}>
-                                            <ProjectPicturesProvider
-                                              value={pictures}
-                                            >
-                                              <tool.panel
-                                                doc={mapDoc.doc}
-                                                change={changeDoc}
-                                              />
-                                            </ProjectPicturesProvider>
+                                            <RoomToolProvider value={roomTool}>
+                                              <ProjectPicturesProvider
+                                                value={pictures}
+                                              >
+                                                <tool.panel
+                                                  doc={mapDoc.doc}
+                                                  change={changeDoc}
+                                                />
+                                              </ProjectPicturesProvider>
+                                            </RoomToolProvider>
                                           </PathToolProvider>
                                         </RampToolProvider>
                                       </PaintToolProvider>

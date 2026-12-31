@@ -1,0 +1,648 @@
+use std::path::Path;
+
+use image::{Luma, Rgb, RgbImage, Rgba, RgbaImage};
+use serde_json::{json, Value};
+
+use super::edges::{Edges, REACH};
+use super::heights::{HEIGHT_FILE, RIDGE};
+use super::*;
+use crate::ground_pass::{Keys, Layer, GROUND_FILE};
+use crate::ground_picture::Ground;
+use crate::heightmap::Words;
+use crate::mip_levels::tests::nothing;
+use crate::sidecar::CompileOpts;
+use crate::test_dir::temp_dir;
+use crate::tile_ground::height_of;
+use crate::{prepare, Cancel, Made};
+
+/// The squares along a side of the test maps, which are 1024 elmos.
+const SQUARES: usize = 16;
+const SIDE: u32 = 1024;
+const SAMPLES: usize = 129;
+
+/// How high the floors of the test maps are.
+const HEIGHT: f64 = 60.0;
+
+struct Random(u32);
+
+impl Random {
+    fn up_to(&mut self, count: u32) -> u32 {
+        self.0 = self.0.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        (self.0 >> 16) % count
+    }
+}
+
+fn empty() -> Rooms {
+    let quarters = SQUARES * SQUARES * 4;
+    Rooms {
+        folder: String::new(),
+        across: SQUARES,
+        down: SQUARES,
+        state: vec![LAND; quarters],
+        floors: vec![0; quarters],
+        height: HEIGHT,
+        drop: 20.0,
+        style: Style::Military,
+        clear: false,
+        spots: Vec::new(),
+        raised: Vec::new(),
+        seed: 1,
+    }
+}
+
+/// Lays `state` in every quarter whose inside is `within`, by the place of that in squares.
+fn lay(rooms: &mut Rooms, state: u8, within: impl Fn(f64, f64) -> bool) {
+    let inside = [(0.5, 0.2), (0.8, 0.5), (0.5, 0.8), (0.2, 0.5)];
+    for (n, own) in rooms.state.iter_mut().enumerate() {
+        let (square, (x, z)) = (n / 4, inside[n % 4]);
+        let (column, row) = (square % rooms.across, square / rooms.across);
+        if within(column as f64 + x, row as f64 + z) {
+            *own = state;
+        }
+    }
+}
+
+/// Boxes of all kinds over each other, straight and slanted.
+fn random(seed: u32) -> Rooms {
+    let mut random = Random(seed);
+    let mut rooms = empty();
+    for _ in 0..9 {
+        let state = [LAND, FLOOR, FLOOR, SOLID, SOLID, DROP][random.up_to(6) as usize];
+        let [x, z] = [(); 2].map(|()| f64::from(random.up_to(17)));
+        let [w, h] = [(); 2].map(|()| f64::from(1 + random.up_to(5)));
+        if random.up_to(2) == 0 {
+            lay(&mut rooms, state, |a, b| {
+                (a - x).abs() < w && (b - z).abs() < h
+            });
+        } else {
+            lay(&mut rooms, state, |a, b| {
+                (a - x + b - z).abs() < w && (a - x - b + z).abs() < h
+            });
+        }
+    }
+    rooms
+}
+
+/// A floor on both sides of solid that is `thick` squares, or half diagonals on a slant.
+fn wall(slant: i32, thick: f64) -> Rooms {
+    let mut rooms = empty();
+    lay(&mut rooms, FLOOR, |_, _| true);
+    lay(&mut rooms, SOLID, |x, z| {
+        let across = match slant {
+            0 => x - 8.0,
+            1 => x + z - 16.0,
+            _ => x - z,
+        };
+        across > 0.0 && across < thick
+    });
+    rooms
+}
+
+/// The heights over the floor of rooms on ground that is level at 100.
+fn over_floor(rooms: &Rooms) -> Vec<f64> {
+    let words = vec![0; SAMPLES * SAMPLES];
+    let (words, range) = rooms
+        .raise(&words, SAMPLES, (100.0, 400.0), &Cancel::default())
+        .unwrap();
+    words
+        .iter()
+        .map(|&word| height_of(word, range) - HEIGHT)
+        .collect()
+}
+
+#[test]
+fn a_floor_has_one_height_to_the_last_step() {
+    let mut floors = 0;
+    for seed in 0..300 {
+        let rooms = random(seed);
+        let words: Vec<u16> = (0..SAMPLES * SAMPLES).map(|n| (n * 37) as u16).collect();
+        let (words, range) = rooms
+            .raise(&words, SAMPLES, (-31.0, 407.3), &Cancel::default())
+            .unwrap();
+        let mut found = Vec::new();
+        for (n, &word) in words.iter().enumerate() {
+            let place = ((n % SAMPLES * 8) as f64, (n / SAMPLES * 8) as f64);
+            // Every sample in a floor or on its line.
+            let round = [(1.0, 2.0), (2.0, 1.0)].into_iter().flat_map(|(a, b)| {
+                [(a, b), (-a, b), (a, -b), (-a, -b)].map(|(a, b)| (place.0 + a, place.1 + b))
+            });
+            if round.into_iter().any(|at| rooms.state_at(at) == FLOOR) {
+                found.push(word);
+            }
+        }
+        floors += found.len();
+        assert!(found.iter().all(|&word| word == found[0]), "seed {seed}");
+        if let Some(&word) = found.first() {
+            let step = (range.1 - range.0) / 65535.0;
+            assert!((height_of(word, range) - HEIGHT).abs() <= step);
+        }
+    }
+    assert!(floors > 300_000, "{floors}");
+}
+
+#[test]
+fn the_thinnest_walls_have_a_top_that_holds() {
+    let rounded = |heights: &[f64], from: usize, step: usize, count: usize| -> Vec<f64> {
+        (0..count)
+            .map(|n| heights[from + n * step].round())
+            .collect()
+    };
+    let straight = over_floor(&wall(0, 1.0));
+    let want = [0.0, 15.0, 48.0, 48.0, 48.0, 48.0, 48.0, 15.0, 0.0];
+    assert_eq!(rounded(&straight, 40 * SAMPLES + 64, 1, 9), want);
+    // Along a row, two samples are on the same line as one step across the wall and one along it.
+    let want = [0.0, 1.0, 48.0, 48.0, 48.0, 48.0, 48.0, 1.0, 0.0];
+    let right = over_floor(&wall(1, 1.0));
+    assert_eq!(rounded(&right, 64 * SAMPLES + 64, 1, 9), want);
+    let left = over_floor(&wall(-1, 1.0));
+    assert_eq!(rounded(&left, 64 * SAMPLES + 64, 1, 9), want);
+}
+
+/// The height of the ground at a place, as the engine has it: each square of 8 elmos is two
+/// triangles, cut from its north east corner to its south west one.
+fn ground_at(heights: &[f64], (x, z): Place) -> f64 {
+    let last = SAMPLES - 2;
+    let (column, row) = (
+        ((x / 8.0) as usize).min(last),
+        ((z / 8.0) as usize).min(last),
+    );
+    let (u, v) = (x / 8.0 - column as f64, z / 8.0 - row as f64);
+    let at = |east, south| heights[(row + south) * SAMPLES + column + east];
+    if u + v <= 1.0 {
+        at(0, 0) + (at(1, 0) - at(0, 0)) * u + (at(0, 1) - at(0, 0)) * v
+    } else {
+        at(1, 1) + (at(0, 1) - at(1, 1)) * (1.0 - u) + (at(1, 0) - at(1, 1)) * (1.0 - v)
+    }
+}
+
+#[test]
+fn no_level_line_gets_through_a_wall() {
+    // The middle of the wall, and the way across it.
+    let slant = std::f64::consts::FRAC_1_SQRT_2;
+    let walls = [
+        (0, (544.0, 512.0), (1.0, 0.0)),
+        (1, (528.0, 528.0), (slant, slant)),
+        (-1, (528.0, 496.0), (slant, -slant)),
+    ];
+    for (kind, middle, across) in walls {
+        let heights = over_floor(&wall(kind, 1.0));
+        let along = (-across.1, across.0);
+        for up in [20.0, 36.0] {
+            let mut lowest = f64::INFINITY;
+            for shift in -40..=40 {
+                for angle in (-60..=60).step_by(5) {
+                    let (sin, cos) = f64::from(angle).to_radians().sin_cos();
+                    let way = (
+                        across.0 * cos + along.0 * sin,
+                        across.1 * cos + along.1 * sin,
+                    );
+                    let start = f64::from(shift) * 1.3;
+                    let start = (middle.0 + along.0 * start, middle.1 + along.1 * start);
+                    let line = (-400..=400).map(|n| {
+                        let far = f64::from(n) * 0.25;
+                        ground_at(&heights, (start.0 + way.0 * far, start.1 + way.1 * far))
+                    });
+                    lowest = lowest.min(line.fold(0.0, f64::max));
+                }
+            }
+            assert!(lowest > up, "wall {kind} has {lowest} on a line at {up}");
+        }
+    }
+}
+
+#[test]
+fn a_drop_falls_to_the_bottom_and_land_is_eased_to_a_floor() {
+    let mut rooms = empty();
+    lay(&mut rooms, FLOOR, |x, _| x > 4.0 && x < 8.0);
+    lay(&mut rooms, DROP, |x, _| x > 8.0 && x < 12.0);
+    let words = vec![65535 / 4; SAMPLES * SAMPLES];
+    let raise = |rooms: &Rooms, range| {
+        let all = rooms.raise(&words, SAMPLES, range, &Cancel::default());
+        let (words, range) = all.unwrap();
+        let row: Vec<f64> = words[..SAMPLES]
+            .iter()
+            .map(|&word| height_of(word, range))
+            .collect();
+        (row, range)
+    };
+    let near = |found: f64, want: f64| assert!((found - want).abs() < 0.02, "{found} {want}");
+    // Land is at 100, and its lowest is over what a drop would go down to.
+    let (row, range) = raise(&rooms, (0.0, 400.0));
+    assert_eq!(range, (0.0, 400.0));
+    near(row[80], HEIGHT);
+    near(row[24], 100.0);
+    near(row[28], 80.0);
+    near(row[32], HEIGHT);
+
+    // A floor over the drop falls to 20, and the cliff behind that starts at the land.
+    rooms.height = 400.0;
+    let low = (-20.0, 60.0);
+    let (row, range) = raise(&rooms, low);
+    assert_eq!(range, (-20.0, 400.0));
+    near(row[64], 400.0);
+    near(row[72], 20.0);
+    near(row[96], 0.0);
+    near(row[88], 20.0);
+    near(row[110], 0.0);
+}
+
+#[test]
+fn raised_ground_stands_as_high_as_solid() {
+    let mut rooms = empty();
+    lay(&mut rooms, FLOOR, |_, _| true);
+    rooms.raised = vec![[
+        (512.0, 512.0),
+        (576.0, 512.0),
+        (576.0, 544.0),
+        (512.0, 544.0),
+    ]];
+    let heights = over_floor(&rooms);
+    assert!((heights[66 * SAMPLES + 66] - RIDGE).abs() < 0.01);
+    assert!(heights[69 * SAMPLES + 66].abs() < 0.01);
+    assert!(heights[66 * SAMPLES + 73].abs() < 0.01);
+}
+
+#[test]
+fn raised_ground_with_no_area_raises_nothing() {
+    let mut rooms = empty();
+    lay(&mut rooms, FLOOR, |_, _| true);
+    let (a, b) = ((512.0, 512.0), (576.0, 512.0));
+    rooms.raised = vec![[a; 4], [a, b, a, b]];
+    assert!(over_floor(&rooms).iter().all(|height| height.abs() < 0.01));
+}
+
+#[test]
+fn a_place_on_a_diagonal_is_in_the_quarter_that_the_page_says() {
+    let quarters = [(16.0, 16.0), (48.0, 48.0), (16.0, 48.0), (48.0, 16.0)];
+    let quarters = quarters.map(|place| empty().quarter_at(place).unwrap());
+    // As `roomGround.test.ts` has them for `quarterAt`.
+    assert_eq!(quarters, [3, 2, 3, 1]);
+}
+
+/// The distance to every edge, one after the other, with what is behind the nearest.
+fn slowly(rooms: &Rooms, state: u8, place: Place) -> (f64, Vec<u8>) {
+    let mut best = REACH;
+    let mut beyond = Vec::new();
+    // Quarters that touch along a side have an edge between them where they differ.
+    let side = SQUARE as f64;
+    let mut add = |a: u8, b: u8, from: Place, to: Place| {
+        let is_edge = a != b && (a.max(b) != END || a.min(b) == FLOOR);
+        if !is_edge || (a != state && b != state) {
+            return;
+        }
+        let (dx, dz) = (to.0 - from.0, to.1 - from.1);
+        let t = ((place.0 - from.0) * dx + (place.1 - from.1) * dz) / (dx * dx + dz * dz);
+        let t = t.clamp(0.0, 1.0);
+        let far = (place.0 - from.0 - dx * t).hypot(place.1 - from.1 - dz * t);
+        if far < best - 1e-9 {
+            best = far;
+            beyond.clear();
+        }
+        if far < best + 1e-9 {
+            beyond.push(if a == state { b } else { a });
+        }
+    };
+    for row in 0..rooms.down {
+        for column in 0..rooms.across {
+            let (x, z) = (column as f64 * side, row as f64 * side);
+            let middle = (x + side / 2.0, z + side / 2.0);
+            let corners = [(x, z), (x + side, z), (x + side, z + side), (x, z + side)];
+            for n in 0..4 {
+                let own = rooms.state[(row * rooms.across + column) * 4 + n];
+                let next = rooms.state[(row * rooms.across + column) * 4 + (n + 1) % 4];
+                add(own, next, middle, corners[(n + 1) % 4]);
+                let (from, to) = (corners[n], corners[(n + 1) % 4]);
+                let out = [(0.0, -1.0), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0)][n];
+                let over = ((from.0 + to.0) / 2.0 + out.0, (from.1 + to.1) / 2.0 + out.1);
+                add(own, rooms.state_at(over), from, to);
+            }
+        }
+    }
+    (best, beyond)
+}
+
+#[test]
+fn an_edge_is_as_far_as_it_is_by_the_slow_way() {
+    for seed in 0..12 {
+        let rooms = random(seed);
+        let edges = Edges::new(&rooms);
+        let mut random = Random(seed + 7);
+        for _ in 0..400 {
+            let [x, z] = [(); 2].map(|()| f64::from(random.up_to(SIDE)) + 0.5);
+            let state = rooms.state_at((x, z));
+            let near = edges.near(x as usize / SQUARE, z as usize / SQUARE);
+            let (far, beyond) = near.nearest(state, (x, z));
+            let (want, behind) = slowly(&rooms, state, (x, z));
+            assert!((far - want).abs() < 1e-9, "{seed}: {x} {z} {far} {want}");
+            assert!(far == REACH || behind.contains(&beyond), "{seed}: {x} {z}");
+        }
+    }
+}
+
+/// Each quarter of `rooms` where `to` moves a place to, on a map of [`SQUARES`] by itself.
+fn moved(rooms: &Rooms, to: impl Fn(Place) -> Place) -> Rooms {
+    let mut out = rooms.clone();
+    let inside = [(32.0, 8.0), (56.0, 32.0), (32.0, 56.0), (8.0, 32.0)];
+    for (n, &state) in rooms.state.iter().enumerate() {
+        let (column, row) = (n / 4 % SQUARES, n / 4 / SQUARES);
+        let (x, z) = inside[n % 4];
+        let place = to(((column * 64) as f64 + x, (row * 64) as f64 + z));
+        out.state[rooms.quarter_at(place).unwrap()] = state;
+    }
+    out
+}
+
+#[test]
+fn edges_are_alike_where_the_map_is_turned_or_mirrored() {
+    let side = f64::from(SIDE);
+    let ways: [fn(Place, f64) -> Place; 2] =
+        [|(x, z), side| (side - z, x), |(x, z), side| (side - x, z)];
+    for seed in 0..20 {
+        let rooms = random(seed);
+        let edges = Edges::new(&rooms);
+        for way in ways {
+            let other = moved(&rooms, |place| way(place, side));
+            let others = Edges::new(&other);
+            let mut random = Random(seed);
+            for _ in 0..2000 {
+                let place = (
+                    f64::from(random.up_to(SIDE)) + 0.5,
+                    f64::from(random.up_to(SIDE)) + 0.5,
+                );
+                if place.0 % 64.0 == place.1 % 64.0 || (place.0 + place.1) % 64.0 == 0.0 {
+                    continue;
+                }
+                let there = way(place, side);
+                let at = |edges: &Edges, rooms: &Rooms, (x, z): Place| {
+                    let near = edges.near(x as usize / SQUARE, z as usize / SQUARE);
+                    near.nearest(rooms.state_at((x, z)), (x, z))
+                };
+                assert_eq!(at(&edges, &rooms, place), at(&others, &other, there));
+            }
+        }
+    }
+}
+
+fn drawn(rooms: &Rooms) -> RgbImage {
+    let own = RgbImage::from_fn(SIDE, SIDE, |x, y| Rgb([x as u8, y as u8, 7]));
+    let mut ground = Ground::new(own.into());
+    Floors { rooms }
+        .draw(&mut ground, &Cancel::default())
+        .unwrap();
+    RgbImage::from_raw(SIDE, SIDE, ground.pixels.into_vec()).unwrap()
+}
+
+#[test]
+fn a_slanted_trim_has_straight_sides() {
+    let picture = drawn(&wall(1, 2.0));
+    // The wall starts on the line where x and z add up to 1024.
+    let trim = Style::Military.palette().trim;
+    let middle = |x: u32| {
+        // The ground is lit less near a wall, so the trim is known by its blue against its red.
+        let mut found = Vec::new();
+        // Off the trim at the end of the map, and not up to the wall itself.
+        for z in 40..SIDE - x - 6 {
+            let [red, _, blue] = picture.get_pixel(x, z).0.map(f64::from);
+            if red > 0.0 && blue / red > (1.0 + trim[2] / trim[0]) / 2.0 - 0.02 {
+                found.push(z + x);
+            }
+        }
+        (found[0], *found.last().unwrap())
+    };
+    let ends: Vec<(u32, u32)> = (300..700).map(middle).collect();
+    let (first, last) = ends[0];
+    assert!(last - first > 12 && last - first < 17, "{first} {last}");
+    for (from, to) in ends {
+        assert!(from.abs_diff(first) <= 1 && to.abs_diff(last) <= 1);
+    }
+}
+
+#[test]
+fn a_slab_has_one_colour_and_land_is_left_alone() {
+    let mut rooms = wall(0, 1.0);
+    lay(&mut rooms, LAND, |_, z| z > 12.0);
+    let picture = drawn(&rooms);
+    let own = |x: u32, y: u32| [x as u8, y as u8, 7];
+    for y in 768..SIDE {
+        assert_eq!(picture.get_pixel(300, y).0, own(300, y));
+    }
+    let mut colours = std::collections::HashSet::new();
+    for y in 60..600 {
+        for x in 60..450 {
+            colours.insert(picture.get_pixel(x, y).0);
+        }
+    }
+    assert!(colours.len() <= 4, "{}", colours.len());
+}
+
+#[test]
+fn a_spot_and_a_painted_floor_have_hexagons() {
+    let mut rooms = empty();
+    lay(&mut rooms, FLOOR, |_, _| true);
+    let bare = drawn(&rooms);
+    let differs =
+        |picture: &RgbImage, x: u32, y: u32| picture.get_pixel(x, y) != bare.get_pixel(x, y);
+    rooms.spots = vec![Spot { x: 512.0, z: 512.0 }];
+    let spot = drawn(&rooms);
+    for (x, y, wanted) in [(512, 512, true), (590, 512, true), (512, 710, false)] {
+        assert_eq!(differs(&spot, x, y), wanted, "{x} {y}");
+    }
+    rooms.spots.clear();
+    rooms.floors[(2 * SQUARES + 2) * 4..][..4].fill(HEXAGONS);
+    let field = drawn(&rooms);
+    assert!(differs(&field, 160, 160) && !differs(&field, 512, 512));
+    // They are darker in a dark floor.
+    rooms.floors[(2 * SQUARES + 2) * 4..][..4].fill(DARK + HEXAGONS);
+    let dark = drawn(&rooms);
+    assert!(dark.get_pixel(160, 160)[0] < field.get_pixel(160, 160)[0]);
+}
+
+fn project(tag: &str) -> std::path::PathBuf {
+    let folder = temp_dir(tag);
+    RgbImage::from_fn(SIDE, SIDE, |x, y| {
+        Rgb([(x / 4) as u8, (y / 4) as u8, (x ^ y) as u8])
+    })
+    .save(folder.join("texture.png"))
+    .unwrap();
+    Words::from_fn(129, 129, |x, z| Luma([(x * 300 + z * 200) as u16]))
+        .save(folder.join("heightmap.png"))
+        .unwrap();
+    folder
+}
+
+fn opts(over: Value) -> CompileOpts {
+    let mut opts = json!({
+        "maintexture": "texture.png", "outSuffix": "m", "heightmap": "heightmap.png",
+        "minh": 0, "maxh": 100, "noclamp": true,
+    });
+    for (key, value) in over.as_object().unwrap() {
+        opts[key] = value.clone();
+    }
+    serde_json::from_value(opts).unwrap()
+}
+
+fn run(folder: &Path, opts: CompileOpts, rooms: Option<Rooms>) -> Result<CompileOpts, String> {
+    let rooms = rooms.map(|rooms| Rooms {
+        folder: folder.to_string_lossy().into_owned(),
+        ..rooms
+    });
+    let made = Made { rooms, ..nothing() };
+    prepare(opts, made, folder, &Cancel::default())
+}
+
+fn boxed() -> Rooms {
+    let mut rooms = empty();
+    lay(&mut rooms, SOLID, |x, z| {
+        x > 2.0 && x < 9.0 && z > 2.0 && z < 6.0
+    });
+    lay(&mut rooms, FLOOR, |x, z| {
+        x > 3.0 && x < 8.0 && z > 3.0 && z < 5.0
+    });
+    rooms
+}
+
+#[test]
+fn without_rooms_nothing_changes() {
+    let folder = project("no-rooms");
+    let bare = format!("{:?}", run(&folder, opts(json!({})), None).unwrap());
+    let empty = run(&folder, opts(json!({})), Some(empty())).unwrap();
+    assert_eq!(format!("{empty:?}"), bare);
+    assert!(!folder.join(HEIGHT_FILE).exists() && !folder.join(GROUND_FILE).exists());
+    let with = run(&folder, opts(json!({})), Some(boxed())).unwrap();
+    assert_eq!(
+        Path::new(with.heightmap.as_ref().unwrap()),
+        folder.join(HEIGHT_FILE)
+    );
+    assert_eq!(Path::new(&with.maintexture), folder.join(GROUND_FILE));
+    let after = run(&folder, opts(json!({})), None).unwrap();
+    assert_eq!(format!("{after:?}"), bare);
+}
+
+#[test]
+fn a_range_that_is_too_small_is_made_wider_and_land_keeps_its_height() {
+    let folder = project("rooms-range");
+    // An author's heightmap with 8 bits, which is stretched to all of its range.
+    image::GrayImage::from_fn(129, 129, |x, z| Luma([((x + z) / 2) as u8]))
+        .save(folder.join("heightmap.png"))
+        .unwrap();
+    let given = opts(json!({ "noclamp": false, "smooth": true }));
+    let out = run(&folder, given, Some(boxed())).unwrap();
+    assert!(out.noclamp && !out.smooth);
+    let range = (out.minh.unwrap(), out.maxh.unwrap());
+    assert_eq!(range, (0.0, HEIGHT + RIDGE));
+    let words = image::open(out.heightmap.unwrap()).unwrap().into_luma16();
+    for (x, z) in [(0, 0), (128, 128), (5, 90), (100, 100)] {
+        let want = f64::from((x + z) / 2) / 128.0 * 100.0;
+        let found = height_of(words.get_pixel(x, z)[0], range);
+        assert!(
+            (found - want).abs() <= 2.0 * range.1 / 65535.0,
+            "{found} {want}"
+        );
+    }
+}
+
+#[test]
+fn rooms_need_no_heightmap_but_a_min_and_a_max_height() {
+    let folder = project("rooms-level");
+    let out = run(&folder, opts(json!({ "heightmap": null })), Some(boxed())).unwrap();
+    let words = image::open(out.heightmap.unwrap()).unwrap().into_luma16();
+    let floor = height_of(words.get_pixel(44, 32)[0], (0.0, HEIGHT + RIDGE));
+    assert!((floor - HEIGHT).abs() < 0.01);
+    for missing in ["minh", "maxh"] {
+        let error = run(&folder, opts(json!({ missing: null })), Some(boxed())).unwrap_err();
+        assert!(error.contains("eight"), "{error}");
+    }
+    let mut wrong = boxed();
+    wrong.across = 8;
+    assert!(run(&folder, opts(json!({})), Some(wrong)).is_err());
+    let error = run(
+        &folder,
+        opts(json!({ "heightmap": HEIGHT_FILE })),
+        Some(boxed()),
+    );
+    assert!(error.unwrap_err().contains(HEIGHT_FILE));
+}
+
+#[test]
+fn a_change_is_drawn_again_as_the_whole_would_be() {
+    let whole = |rooms: &Rooms| {
+        let folder = project("rooms-whole");
+        let out = run(&folder, opts(json!({})), Some(rooms.clone())).unwrap();
+        image::open(out.maintexture).unwrap().into_rgba8()
+    };
+    for clear in [false, true] {
+        let mut rooms = boxed();
+        rooms.clear = clear;
+        lay(&mut rooms, DROP, |x, z| x > 10.0 && z < 4.0);
+        let folder = project("rooms-again");
+        run(&folder, opts(json!({})), Some(rooms.clone())).unwrap();
+        // Another room in the south, and the drop is still there.
+        lay(&mut rooms, SOLID, |x, z| x > 2.0 && x < 7.0 && z > 12.0);
+        let out = run(&folder, opts(json!({})), Some(rooms.clone())).unwrap();
+        let again = image::open(out.maintexture).unwrap().into_rgba8();
+        assert!(again == whole(&rooms), "clear: {clear}");
+        // And then none is seen through.
+        rooms.clear = false;
+        let out = run(&folder, opts(json!({})), Some(rooms.clone())).unwrap();
+        let again = image::open(out.maintexture).unwrap().into_rgba8();
+        assert!(again == whole(&rooms));
+    }
+}
+
+#[test]
+fn a_change_reaches_no_further_than_an_edge_does() {
+    let keys = |rooms: &Rooms| {
+        let mut keys = Keys::new((SIDE, SIDE));
+        Floors { rooms }.key(&mut keys).unwrap();
+        keys.finish()
+    };
+    let rooms = boxed();
+    let before = keys(&rooms);
+    let mut other = rooms.clone();
+    // The squares from 768 to 832 elmos.
+    lay(&mut other, FLOOR, |_, z| z > 12.0 && z < 13.0);
+    let after = keys(&other);
+    let changed: Vec<usize> = (0..before.len())
+        .filter(|&n| before[n] != after[n])
+        .collect();
+    // Rows of 128: those from 598 to 1002.
+    assert_eq!(changed, [4, 5, 6, 7]);
+    let (old, new) = (drawn(&rooms), drawn(&other));
+    let differs =
+        (0..SIDE).filter(|&y| (0..SIDE).any(|x| old.get_pixel(x, y) != new.get_pixel(x, y)));
+    let rows: Vec<u32> = differs.collect();
+    assert!(f64::from(rows[0]) >= 768.0 - REACH);
+    assert!(f64::from(*rows.last().unwrap()) <= 832.0 + REACH);
+}
+
+#[test]
+fn ground_that_is_all_holes_is_read_with_them() {
+    let clear = || image::DynamicImage::from(RgbaImage::new(8, 8));
+    let ours = Ground::written(clear());
+    assert_eq!(ours.channels, 4);
+    assert!(ours
+        .with_alpha()
+        .pixels
+        .into_vec()
+        .iter()
+        .all(|&byte| byte == 0));
+    // An author's is solid, as it is for `mapcompile`.
+    let own = Ground::new(clear()).with_alpha().pixels.into_vec();
+    assert!(own.chunks(4).all(|pixel| pixel[3] == 255));
+}
+
+#[test]
+fn a_drop_that_is_clear_is_a_hole_and_nothing_else_is() {
+    let folder = project("rooms-clear");
+    let mut rooms = boxed();
+    rooms.clear = true;
+    lay(&mut rooms, DROP, |x, z| x > 10.0 && z < 4.0);
+    let out = run(&folder, opts(json!({})), Some(rooms.clone())).unwrap();
+    let picture: RgbaImage = image::open(out.maintexture).unwrap().into_rgba8();
+    for (x, y, &Rgba([.., alpha])) in picture.enumerate_pixels() {
+        // The drop is at the end of the map, where it has no line.
+        let (x, y) = (f64::from(x) + 0.5, f64::from(y) + 0.5);
+        let is_hole = x > 642.0 && y < 254.0;
+        assert_eq!(alpha, if is_hole { 0 } else { 255 }, "{x} {y}");
+    }
+}

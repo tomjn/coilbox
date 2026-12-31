@@ -29,7 +29,7 @@ import {
   SPHERE_BOWL,
   SPHERE_DOME,
   SPHERE_WHOLE,
-  swatchOf,
+  shapeIn,
 } from "../../shapes";
 import {
   type SphereNumbers,
@@ -62,7 +62,7 @@ export function ShapeFields({
       ) : shape.kind === "sphere" ? (
         <SphereFields shape={shape} onChange={onChange} />
       ) : (
-        <RoundFields shape={shape} onChange={onChange} />
+        <RoundFields shape={shape} pack={pack} onChange={onChange} />
       )}
     </>
   );
@@ -82,7 +82,7 @@ function ShapeColourway({
   const colours = useColourwayColours(pack);
   const swatches = pack.manifest.swatches ?? [];
   if (swatches.length < 2) return null;
-  const current = swatchOf(shape)?.id;
+  const current = shapeIn(pack, shape).swatch;
   return (
     <div className="mt-2">
       <span className="text-xs text-muted-foreground">
@@ -238,7 +238,7 @@ function WedgeFields({ shape, onChange }: Props) {
   );
 }
 
-function RoundFields({ shape, onChange }: Props) {
+function RoundFields({ shape, pack, onChange }: Props & { pack: LoadedPack }) {
   const { t } = useLingui();
   const numbers = roundNumbers(shape);
   // About the number just typed. The panel is keyed by piece, so another
@@ -309,7 +309,7 @@ function RoundFields({ shape, onChange }: Props) {
           />
         ))}
       </div>
-      {roundPanelFor(shape) ? (
+      {roundPanelFor(shapeIn(pack, shape)) ? (
         <CheckField
           label={t`Hub on ends`}
           checked={(shape.options?.hub ?? 0) !== 0}

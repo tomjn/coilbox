@@ -88,6 +88,7 @@ pub(crate) fn nothing() -> Made {
         patches: None,
         materials: None,
         look: None,
+        rooms: None,
     }
 }
 

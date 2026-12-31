@@ -23,6 +23,7 @@ import {
   getCachedProject,
   refreshProjects,
   saveCompound,
+  savedCompounds,
   savedUnitsAndModules,
   saveProject,
   saveThumbnailPng,
@@ -67,6 +68,37 @@ describe("built in modules in the store", () => {
       "cannot be deleted",
     );
     expect(legoDelete).not.toHaveBeenCalled();
+  });
+});
+
+describe("the saved compound parts, for a check before one is saved", () => {
+  const answer = (over: object) =>
+    vi.mocked(legoList).mockResolvedValueOnce({
+      projects: [],
+      compounds: [
+        { id: "mine", json: JSON.stringify({ ...builtIn, id: "mine" }) },
+      ],
+      unread: [],
+      root: "/data/lego",
+      ...over,
+    });
+
+  it("are read from the disk each time", async () => {
+    answer({});
+    expect((await savedCompounds("other")).map(({ id }) => id)).toEqual([
+      "mine",
+    ]);
+    answer({ compounds: [] });
+    expect(await savedCompounds("other")).toEqual([]);
+  });
+
+  it("are no answer when the folder or that file could not be read", async () => {
+    answer({ unread: ["compounds"] });
+    await expect(savedCompounds("other")).rejects.toThrow("could not be read");
+    answer({ compounds: [{ id: "broken", json: "{" }] });
+    await expect(savedCompounds("broken")).rejects.toThrow("could not be read");
+    answer({ compounds: [{ id: "broken", json: "{" }] });
+    expect(await savedCompounds("other")).toEqual([]);
   });
 });
 

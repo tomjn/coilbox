@@ -1,0 +1,562 @@
+// @vitest-environment happy-dom
+/**
+ * The Rooms tool on the Compile page (issue #7502): rooms by a drag and by clicks, a hall that
+ * joins them, a door, the selection and its changes, copies of a symmetry, undo and the keys.
+ *
+ * The tool is the real one, gestures and layer included. The 3D view is a stand-in that hands the
+ * page a camera looking straight down at a 1024 by 1024 map, as in the test of the Start boxes.
+ */
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { useEffect } from "react";
+import { MemoryRouter } from "react-router";
+import * as THREE from "three";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { MapScene3D } from "@/lib/mapScene";
+import type { Hall, Room, RoomShape, Rooms } from "../mapDoc";
+import CompilePage from "./CompilePage";
+import { defaultAdvanced } from "./components/AdvancedOptions";
+
+const m = vi.hoisted(() => ({
+  draft: {} as Record<string, unknown>,
+  settings: {} as Record<string, unknown>,
+  docText: null as string | null,
+  written: null as string | null,
+  mapBoxes: null as unknown[] | null,
+  writeBoxes: vi.fn(),
+  removeBoxes: vi.fn(),
+  handle: null as unknown,
+}));
+
+vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
+vi.mock("@picoframe/frame", async () => {
+  const { useState } = await import("react");
+  return {
+    ...(await vi.importActual<Record<string, unknown>>("@picoframe/frame")),
+    useSetting: (key: string, fallback: unknown) => {
+      const [value, set] = useState(m.settings[key] ?? fallback);
+      return [
+        value,
+        (next: unknown) => {
+          m.settings[key] = next;
+          set(next);
+        },
+      ];
+    },
+  };
+});
+vi.mock("../bindings", () => ({
+  mcInspectProject: () => Promise.reject(new Error("not mocked")),
+  mcPackageList: () => Promise.reject(new Error("not mocked")),
+  mcReadMapinfoSettings: () => Promise.reject(new Error("not mocked")),
+  mcProbe: async () => ({ available: true, compile: true, decompile: true }),
+  mcReadMapinfo: async () => ({}),
+  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadSkybox: async () => ({ dataUrl: null }),
+  mcSuggestSources: async () => ({}),
+  mcCancel: async () => {},
+  mcCompile: async () => ({ smfPath: "/m/m.smf", outSuffix: "m" }),
+  mcInstallMap: async () => ({ installed: true }),
+  mcOpenPath: async () => {},
+  mcPackMap: async () => ({}),
+  mcReadTeams: async () => ({ teams: [] }),
+  mcWriteMapinfo: async () => ({}),
+  mcReadMapDoc: async () => ({ text: m.docText }),
+  mcWriteMapDoc: async ({ text }: { text: string }) => {
+    m.written = text;
+  },
+  mcReadMetalLayout: async () => ({ spots: [] }),
+  mcReadStartBoxes: async () => ({ boxes: m.mapBoxes }),
+  mcWriteStartBoxes: async (args: unknown) => {
+    m.writeBoxes(args);
+    return { written: [], removed: [], kept: null };
+  },
+  mcRemoveStartBoxes: async (args: unknown) => {
+    m.removeBoxes(args);
+    return { written: [], removed: [], kept: null };
+  },
+}));
+vi.mock("@tauri-apps/api/core", () => ({
+  Channel: class {
+    onmessage = () => {};
+  },
+}));
+vi.mock("../config", () => ({
+  useMapconvConfig: () => [
+    { defaultCompressionType: 1, lastTextureDir: "" },
+    () => {},
+  ],
+}));
+vi.mock("../useCompileFeatures", () => {
+  const none = {
+    placed: [],
+    errors: [],
+    loading: false,
+    games: [],
+    gameName: "",
+    chooseGame: () => {},
+    set: null,
+    unmodelled: [],
+    fromFiles: [],
+    types: [],
+    typesLoading: false,
+    source: null,
+  };
+  return { useCompileFeatures: () => none };
+});
+vi.mock("../drafts", () => ({
+  useCompileDraft: () => [m.draft, () => {}],
+}));
+vi.mock("../projects", () => ({
+  useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
+}));
+vi.mock("../metalGrid", () => ({
+  useImageMetalGrid: () => ({ grid: null, error: null, settled: false }),
+}));
+vi.mock("../sourceHeights", () => ({
+  useSourceHeights: () => ({ heights: null, error: null }),
+}));
+vi.mock("@/downloads/config", () => ({
+  useWriteRoot: () => ({ path: "/spring/maps" }),
+}));
+vi.mock("./components/MapPreview3D", () => ({
+  MapPreview3D: ({ onScene }: { onScene: (h: unknown) => void }) => {
+    // biome-ignore lint/correctness/useExhaustiveDependencies: once on mount
+    useEffect(() => onScene(m.handle), []);
+    return null;
+  },
+}));
+vi.mock("./components/useMetalLayer", () => ({ useMetalLayer: () => null }));
+vi.mock("./components/useSymmetryLayer", () => ({
+  useSymmetryLayer: () => {},
+}));
+vi.mock("./components/mapDetailTexture", () => ({
+  useFolderDetailTexture: () => undefined,
+  useFolderSplats: () => undefined,
+}));
+vi.mock("./components/PlayabilityPanel", () => ({
+  CompiledPlayability: () => null,
+  PlayabilityPanel: () => null,
+}));
+vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
+vi.mock("./components/PathField", () => ({
+  PathField: ({
+    label,
+    value,
+    onInfo,
+  }: {
+    label: string;
+    value: string;
+    onInfo?: (info: { width: number; height: number }) => void;
+  }) => {
+    // The page learns the map's size from the texture it decodes.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: once on mount
+    useEffect(() => onInfo?.({ width: 1024, height: 1024 }), []);
+    return <input aria-label={label} value={value} readOnly />;
+  },
+}));
+vi.mock("./components/useStartPositionDrag", () => ({
+  useStartPositionDrag: () => {},
+}));
+
+const WORLD = 1024;
+const SCALE = 0.01;
+const SIZE = 1000;
+const HEIGHT = 15;
+
+/** The pixel where a map position lies, from the camera `scene` sets up. */
+const pixel = (elmos: number) =>
+  SIZE / 2 +
+  ((elmos - WORLD / 2) * SCALE * (SIZE / 2)) / (HEIGHT * Math.tan(Math.PI / 8));
+
+function scene() {
+  const dom = document.createElement("canvas");
+  document.body.appendChild(dom);
+  dom.getBoundingClientRect = () =>
+    ({ left: 0, top: 0, width: SIZE, height: SIZE }) as DOMRect;
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+  camera.up.set(0, 0, -1);
+  camera.position.set(0, HEIGHT, 0);
+  camera.lookAt(0, 0, 0);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld(true);
+  const handle = {
+    scene: new THREE.Scene(),
+    renderer: {
+      domElement: dom,
+      getSize: (v: THREE.Vector2) => v.set(SIZE, SIZE),
+    },
+    camera,
+    controls: {
+      ...{ enabled: true, minDistance: 0, maxDistance: 100 },
+      ...{ target: new THREE.Vector3(), update: () => {} },
+    },
+    scale: SCALE,
+    planeWidth: WORLD * SCALE,
+    planeDepth: WORLD * SCALE,
+    render: () => {},
+  } as unknown as MapScene3D;
+  return { dom, handle };
+}
+
+const READY = {
+  maintexture: "/m/texture.png",
+  // The field says how large the texture is.
+  openSections: ["mapinfo", "texture", "output", "playability"],
+  outDir: "/m",
+  outSuffix: "m",
+  advanced: { ...defaultAdvanced, heightmap: "/m/heightmap.png" },
+  mapinfo: { startRows: [{ x: "1", z: "2" }] },
+};
+
+const panel = () => within(screen.getByRole("complementary"));
+const button = (name: string | RegExp) =>
+  panel().getByRole("button", { name }) as HTMLButtonElement;
+const undo = () => screen.getByRole("button", { name: /^Undo$/ });
+const names = () =>
+  panel()
+    .queryAllByRole("list", { name: "Rooms, the top one first" })
+    .flatMap((list) => within(list).getAllByRole("listitem"))
+    .map((li) => li.textContent);
+const choose = (name: string) =>
+  fireEvent.click(panel().getByRole("radio", { name }));
+const isOn = (name: string) =>
+  panel().getByRole("radio", { name }).getAttribute("aria-checked") === "true";
+
+let dom: HTMLCanvasElement;
+
+async function setup(doc?: object) {
+  const s = scene();
+  dom = s.dom;
+  m.handle = s.handle;
+  m.draft = READY;
+  m.docText = doc ? JSON.stringify(doc) : null;
+  render(
+    <MemoryRouter>
+      <CompilePage />
+    </MemoryRouter>,
+  );
+  const tool = screen
+    .getAllByRole("button", { name: "Rooms" })
+    .find((b) => b.getAttribute("aria-pressed") !== null) as HTMLElement;
+  // The document is read before the tool can change anything.
+  await act(async () => {});
+  fireEvent.click(tool);
+  await act(async () => {});
+}
+
+function pointer(type: string, x: number, z: number) {
+  act(() => {
+    dom.dispatchEvent(
+      new PointerEvent(type, {
+        clientX: pixel(x),
+        clientY: pixel(z),
+        button: 0,
+        pointerId: 1,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  });
+}
+
+function click(x: number, z: number) {
+  pointer("pointerdown", x, z);
+  pointer("pointerup", x, z);
+}
+
+function drag(from: [number, number], to: [number, number]) {
+  pointer("pointerdown", ...from);
+  pointer("pointermove", ...to);
+  pointer("pointerup", ...to);
+}
+
+const key = (name: string) => fireEvent.keyDown(window, { key: name });
+
+/** The rooms as last saved to `coilbox-map.json`, once they pass `check`. */
+async function saved(check: (rooms: Rooms) => void) {
+  await waitFor(
+    () =>
+      check(JSON.parse(m.written ?? "{}").rooms ?? { height: 0, shapes: [] }),
+    { timeout: 3000 },
+  );
+}
+const cornersOf = (shape: RoomShape) =>
+  ("corners" in shape ? (shape as Room).corners : (shape as Hall).points).map(
+    ({ x, z }) => [x, z],
+  );
+
+afterEach(() => {
+  cleanup();
+  document.body.innerHTML = "";
+  m.settings = {};
+  m.written = null;
+});
+
+const room = (id: string, [x, z, x1, z1]: number[], over = {}): Room => ({
+  ...{ id, kind: "room", is: "floor", border: 64 },
+  corners: [
+    { id: "c1", x, z },
+    { id: "c2", x: x1, z },
+    { id: "c3", x: x1, z: z1 },
+    { id: "c4", x, z: z1 },
+  ],
+  ...over,
+});
+const TWO = {
+  rooms: {
+    height: 64,
+    shapes: [room("a", [64, 128, 320, 384]), room("b", [640, 128, 896, 384])],
+  },
+};
+
+it("draws two rooms, a hall that joins them and a door, with nothing chosen first", async () => {
+  await setup();
+  expect(isOn("Room")).toBe(true);
+  drag([70, 120], [330, 390]);
+  drag([650, 130], [890, 380]);
+  expect(names()).toEqual(["Room 2", "Room 1"]);
+  choose("Hall");
+  // It stops in front of the floor of the second one.
+  drag([200, 250], [590, 260]);
+  choose("Door");
+  click(480, 256);
+  expect(names()).toEqual(["Hall 1", "Room 2", "Room 1"]);
+  await saved(({ shapes }) => {
+    expect(shapes.map(cornersOf)).toEqual([
+      [
+        [64, 128],
+        [320, 128],
+        [320, 384],
+        [64, 384],
+      ],
+      [
+        [640, 128],
+        [896, 128],
+        [896, 384],
+        [640, 384],
+      ],
+      [
+        [192, 256],
+        [640, 256],
+      ],
+    ]);
+    expect((shapes[2] as Hall).doors).toMatchObject([
+      { from: "c1", at: 9, width: 96, state: "open" },
+    ]);
+  });
+  for (const left of [3, 2, 1, 0]) {
+    fireEvent.click(undo());
+    expect(names()).toHaveLength(left);
+  }
+});
+
+describe("clicks", () => {
+  it("put down corners, and Enter closes the room", async () => {
+    await setup();
+    click(128, 128);
+    click(384, 128);
+    expect(panel().getByText("2 corners")).toBeTruthy();
+    const finish = () =>
+      panel().getByRole("button", {
+        name: "Finish (Enter)",
+      }) as HTMLButtonElement;
+    expect(finish().disabled).toBe(true);
+    click(512, 256);
+    click(512, 512);
+    key("Backspace");
+    click(512, 570);
+    expect(finish().disabled).toBe(false);
+    key("Enter");
+    // One more corner goes where no side fits between the last and the first.
+    await saved(({ shapes }) => {
+      expect(cornersOf(shapes[0]).slice(0, 4)).toEqual([
+        [128, 128],
+        [384, 128],
+        [512, 256],
+        [512, 576],
+      ]);
+      expect(cornersOf(shapes[0])).toHaveLength(5);
+    });
+    fireEvent.click(undo());
+    expect(names()).toEqual([]);
+  });
+
+  it("end a hall with a click on its last point", async () => {
+    await setup(TWO);
+    choose("Hall");
+    click(192, 256);
+    click(192, 576);
+    click(448, 576);
+    click(448, 576);
+    expect(names()).toEqual(["Hall 1", "Room 2", "Room 1"]);
+  });
+
+  it("are put down by Escape, which then goes to Select and then leaves the tool", async () => {
+    await setup();
+    drag([64, 128], [320, 384]);
+    click(512, 512);
+    key("Escape");
+    expect(panel().queryByText("1 corner")).toBeNull();
+    expect(isOn("Room")).toBe(true);
+    key("Escape");
+    expect(isOn("Select")).toBe(true);
+    // The one that was drawn last is selected.
+    expect(panel().getByRole("region", { name: "Room 1" })).toBeTruthy();
+    key("Escape");
+    expect(panel().queryByRole("radio", { name: "Select" })).toBeNull();
+  });
+});
+
+describe("a selected room", () => {
+  it("starts in Select on a map that has rooms, and moves with a drag", async () => {
+    await setup(TWO);
+    expect(isOn("Select")).toBe(true);
+    drag([200, 250], [260, 380]);
+    await saved(({ shapes }) =>
+      expect(cornersOf(shapes[0])[0]).toEqual([128, 256]),
+    );
+    key("ArrowLeft");
+    await saved(({ shapes }) =>
+      expect(cornersOf(shapes[0])[0]).toEqual([64, 256]),
+    );
+  });
+
+  it("makes no step for undo of a drag within a square", async () => {
+    await setup(TWO);
+    drag([200, 250], [222, 262]);
+    expect(panel().getByRole("region", { name: "Room 1" })).toBeTruthy();
+    expect((undo() as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("gets another size by a side and by a corner", async () => {
+    await setup(TWO);
+    click(200, 250);
+    drag([320, 300], [385, 300]);
+    await saved(({ shapes }) =>
+      expect(cornersOf(shapes[0])[1]).toEqual([384, 128]),
+    );
+    drag([384, 384], [448, 512]);
+    await saved(({ shapes }) =>
+      expect(cornersOf(shapes[0])[2]).toEqual([448, 512]),
+    );
+  });
+
+  it("gets a corner by a click on its side, which Delete takes away", async () => {
+    await setup(TWO);
+    click(200, 250);
+    click(192, 128);
+    expect(
+      panel().getByRole("region", { name: "Room 1, corner 2" }),
+    ).toBeTruthy();
+    key("Delete");
+    expect(panel().getByRole("region", { name: "Room 1" })).toBeTruthy();
+    key("Delete");
+    expect(names()).toEqual(["Room 1"]);
+  });
+
+  it("gets no corner from the click that selects it", async () => {
+    await setup(TWO);
+    click(200, 132);
+    expect(panel().getByRole("region", { name: "Room 1" })).toBeTruthy();
+    expect((undo() as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("changes what it is, its corners and its name, each as one step", async () => {
+    await setup(TWO);
+    click(200, 250);
+    const nameField = () =>
+      within(panel().getByRole("region", { name: /1$|Core/ })).getByRole(
+        "textbox",
+        { name: "Name" },
+      );
+    choose("Cut 64");
+    choose("Solid");
+    fireEvent.change(nameField(), {
+      target: { value: "Core" },
+    });
+    fireEvent.blur(nameField());
+    expect(names()).toEqual(["Room 1", "Core"]);
+    await saved(({ shapes }) => {
+      expect(shapes[0]).toMatchObject({ is: "solid", name: "Core" });
+      expect(shapes[0]).not.toHaveProperty("border");
+      expect((shapes[0] as Room).corners.map(({ cut }) => cut)).toEqual([
+        ...[64, 64, 64, 64],
+      ]);
+    });
+    fireEvent.click(undo());
+    fireEvent.click(undo());
+    fireEvent.click(undo());
+    expect((undo() as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("is copied by the button", async () => {
+    await setup(TWO);
+    click(200, 250);
+    fireEvent.click(button("Copy"));
+    expect(names()).toEqual(["Room 3", "Room 2", "Room 1"]);
+    expect(panel().getByRole("region", { name: "Room 3" })).toBeTruthy();
+  });
+});
+
+it("moves a door along its wall and changes it", async () => {
+  const doors = [{ id: "d", from: "c1", at: 4, width: 96, state: "open" }];
+  await setup({
+    rooms: { height: 64, shapes: [room("a", [64, 128, 512, 384], { doors })] },
+  });
+  drag([192, 128], [320, 140]);
+  choose("Shut");
+  choose("192");
+  await saved(({ shapes }) =>
+    expect((shapes[0] as Room).doors).toEqual([
+      { id: "d", from: "c1", at: 8, width: 192, state: "shut" },
+    ]),
+  );
+  key("Delete");
+  await saved(({ shapes }) => expect(shapes[0]).not.toHaveProperty("doors"));
+});
+
+it("gives every side of a symmetric map the same rooms", async () => {
+  await setup({ symmetry: "eastWest" });
+  drag([64, 128], [320, 384]);
+  expect(names()).toEqual(["Room 2", "Room 1"]);
+  fireEvent.click(undo());
+  expect(names()).toEqual([]);
+});
+
+it("offers to raise the floors of a deck, and does so as one step", async () => {
+  await setup();
+  choose("Drop");
+  drag([0, 0], [1024, 1024]);
+  expect(panel().queryByRole("button", { name: /Raise/ })).toBeNull();
+  choose("Deck");
+  drag([128, 128], [512, 512]);
+  fireEvent.click(button("Raise the floors to 400"));
+  await saved(({ height }) => expect(height).toBe(400));
+  expect(panel().queryByRole("button", { name: /Raise/ })).toBeNull();
+  fireEvent.click(undo());
+  expect(button("Raise the floors to 400")).toBeTruthy();
+});
+
+it("shows a problem with its room selected", async () => {
+  await setup({
+    rooms: { height: 64, shapes: [room("a", [768, 128, 1152, 384])] },
+  });
+  key("Escape");
+  key("Escape");
+  const list = await screen.findByRole("button", { name: /Problems/ });
+  fireEvent.click(list);
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: "Show 1 room or hall is partly outside the map.",
+    }),
+  );
+  expect(await panel().findByRole("region", { name: "Room 1" })).toBeTruthy();
+});

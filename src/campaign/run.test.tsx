@@ -40,7 +40,7 @@ const {
   // What the runtime's vars file says after a launch, null for no file.
   varsRead: vi.fn(),
   // The folders of the atlas packs installed, set per test.
-  installedAtlases: { folders: [] as string[] },
+  installedAtlases: { folders: [] as string[], later: [] as string[] },
   launchScenario: vi.fn(),
   loadUnitCopies: vi.fn(),
   playLaunch: vi.fn(),
@@ -92,6 +92,15 @@ vi.mock("../lego/pack", () => ({
               file: { name: "camo.png", folder },
             })),
           ],
+        },
+      },
+      {
+        library: {
+          atlases: installedAtlases.later.map((folder) => ({
+            tex1: "camo.png",
+            packId: folder,
+            file: { name: "camo.png", folder },
+          })),
         },
       },
     ],
@@ -277,6 +286,7 @@ beforeEach(() => {
   loadUnitCopies.mockReset();
   loadUnitCopies.mockResolvedValue(new Map());
   installedAtlases.folders = [];
+  installedAtlases.later = [];
   playLaunch.mockReset();
   playLaunch.mockResolvedValue({ exitCode: null });
   playState.starting = false;
@@ -704,16 +714,19 @@ describe("a campaign whose units need an atlas pack", () => {
     expect(result.current.canStart).toBe(false);
   });
 
-  it("starts once the pack is installed", async () => {
-    loadUnitCopies.mockResolvedValue(copyNeeding([]));
-    installedAtlases.folders = ["camo-pack"];
-    const { result } = run();
+  it.each(["folders", "later"] as const)(
+    "starts once the pack is installed (%s)",
+    async (library) => {
+      loadUnitCopies.mockResolvedValue(copyNeeding([]));
+      installedAtlases[library] = ["camo-pack"];
+      const { result } = run();
 
-    await waitFor(() => expect(loadUnitCopies).toHaveBeenCalled());
-    await act(async () => {});
-    expect(result.current.needs).toEqual([]);
-    expect(result.current.canStart).toBe(true);
-  });
+      await waitFor(() => expect(loadUnitCopies).toHaveBeenCalled());
+      await act(async () => {});
+      expect(result.current.needs).toEqual([]);
+      expect(result.current.canStart).toBe(true);
+    },
+  );
 
   it("asks for nothing when the copy carries its atlas", async () => {
     loadUnitCopies.mockResolvedValue(copyNeeding(["camo.png"]));
