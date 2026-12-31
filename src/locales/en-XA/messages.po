@@ -2538,6 +2538,10 @@ msgid "{count, plural, one {A square of the painted ground cannot be read: {why}
 msgstr ""
 
 #: src/mapconv/problems.ts
+msgid "{count, plural, one {A square of the protected ground cannot be read: {why}} other {# squares of the protected ground cannot be read: {why}}}"
+msgstr ""
+
+#: src/mapconv/problems.ts
 msgid "{count, plural, one {A square of where Automatic features are kept off cannot be read: {why}} other {# squares of where Automatic features are kept off cannot be read: {why}}}"
 msgstr ""
 
@@ -33037,6 +33041,10 @@ msgstr ""
 msgid "No GitHub repo declared for source \"{sourceKey}\"."
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "No ground is painted as protected."
+msgstr ""
+
 #: src/conquest/handmade/library.ts
 msgid "No hand-made map with the id \"{id}\" is installed, and no installed game carries one. A game update may have removed it."
 msgstr ""
@@ -38760,6 +38768,15 @@ msgstr ""
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/GameModelDrawer.tsx
 msgid "Propose a skeleton"
+msgstr ""
+
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+msgid "Protect the ground"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Protected ground"
 msgstr ""
 
 #: src/multiplayer/ConsoleDrawer.tsx
@@ -46858,6 +46875,10 @@ msgstr ""
 msgid "Stop placing a part, a compound part or a connector"
 msgstr ""
 
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+msgid "Stop protecting it"
+msgstr ""
+
 #: src/content/pages/components/FolderRow.tsx
 msgid "Stop reading this folder. Nothing in it is deleted."
 msgstr ""
@@ -49124,6 +49145,10 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "The ground under the building is levelled when it goes up. Only matters for a building."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The ground under these is not protected, because their size is not known: {names}"
 msgstr ""
 
 #: src/runlite/handmadeMap.ts
@@ -51541,6 +51566,10 @@ msgstr ""
 
 #: src/content/pages/components/DeleteEngineButton.tsx
 msgid "The whole folder goes, freeing {freedBytes}. You would have to download this version again to replay a game recorded on it."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The whole map is protected already, because Terrain is not deformable is on."
 msgstr ""
 
 #: src/content/mapAggregate.ts

@@ -6,7 +6,12 @@ import { useSetting } from "@picoframe/frame";
 import { useMemo } from "react";
 import { asShapeOf, PAINT_SHAPES, type PaintShape } from "../../brushShapes";
 import type { ShapeChoice } from "../../brushStamps";
-import { featuresOffAs, rulesOffAs } from "../../groundPaint";
+import {
+  featuresOffAs,
+  PROTECTED,
+  protectedAs,
+  rulesOffAs,
+} from "../../groundPaint";
 import { landformMaterials, onlyMaterials } from "../../landformPaint";
 import {
   type AutoGround,
@@ -73,6 +78,10 @@ export function brushMaterial(
   return isThere ? material : (order.at(-1) ?? "sand");
 }
 
+/** Whether the brush protects the ground, or stops that. */
+export const isOnGround = (way: PaintWay): boolean =>
+  way === "protect" || way === "unprotect";
+
 export function usePaintToolState({
   choice,
   setChoice,
@@ -81,8 +90,9 @@ export function usePaintToolState({
   rules,
   hasFeatureRules,
   tint,
+  protectedTint,
   ground,
-  whyNot,
+  whyNotProtect,
   active,
   landforms,
   ...view
@@ -101,6 +111,8 @@ export function usePaintToolState({
   hasFeatureRules: boolean;
   /** Shows where those are kept off. */
   tint: PaintBrush["tint"];
+  /** Shows the ground that is protected. */
+  protectedTint: PaintBrush["tint"];
   ground: Pick<
     SculptedGround,
     | "painted"
@@ -110,10 +122,14 @@ export function usePaintToolState({
     | "rulesReady"
     | "featuresOff"
     | "featuresReady"
+    | "protected"
+    | "protectedReady"
     | "keepOff"
     | "error"
   >;
   whyNot: string | null;
+  /** Why it has no use to protect ground. */
+  whyNotProtect: string | null;
   /** The ramps and paths, whose materials take room too. */
   landforms?: readonly Landform[];
 }): PaintToolState {
@@ -141,34 +157,54 @@ export function usePaintToolState({
   const [first] = shown;
   const rule = shown.find((name) => name === choice.rule) ?? first ?? RULES[0];
   // A rule that is off does not show, so there is nothing to keep off.
+  const onGround = isOnGround(choice.way);
   const isPaint = choice.way === "paint" || choice.way === "erase";
-  const way = isPaint || first ? choice.way : "paint";
+  const way = isPaint || onGround || first ? choice.way : "paint";
   const onRule = way === "keepOff" || way === "letIn";
+  const alone = onRule || onGround;
+  const whyNot = view.whyNot ?? (onGround ? whyNotProtect : null);
   const onFeatures = onRule && rule === "features";
+  const { protected: safe, protectedReady } = ground;
   const kept = useMemo(
-    () => (onFeatures ? featuresOffAs(featuresOff) : rulesOffAs(rulesOff)),
-    [onFeatures, featuresOff, rulesOff],
+    () =>
+      onGround
+        ? protectedAs(safe)
+        : onFeatures
+          ? featuresOffAs(featuresOff)
+          : rulesOffAs(rulesOff),
+    [onGround, safe, onFeatures, featuresOff, rulesOff],
   );
   const { brush, brushError, pictures } = materials;
-  // Erase and the rules lay no material down.
-  const ready = onRule || way === "erase" || !!brush;
+  // Only paint lays a material down.
+  const ready = way !== "paint" || !!brush;
   usePaintBrush({
     ...{ ...view, ready },
-    ...{ radius, shape, strength: strength / 100 },
-    painted: onRule ? kept : painted,
+    ...{ radius, shape, strength: onGround ? 1 : strength / 100 },
+    painted: alone ? kept : painted,
     // A stroke can start while the picture of its material is copied, or the drag would turn
     // the camera.
     active:
       active &&
       whyNot === null &&
-      (onFeatures
-        ? featuresReady
-        : onRule
-          ? rulesReady
-          : paintReady && (ready || brushError === null)),
-    material: onRule ? rule : way === "erase" ? null : material,
+      (onGround
+        ? protectedReady
+        : onFeatures
+          ? featuresReady
+          : onRule
+            ? rulesReady
+            : paintReady && (ready || brushError === null)),
+    material: onGround
+      ? PROTECTED
+      : onRule
+        ? rule
+        : way === "erase"
+          ? null
+          : material,
     ...(onFeatures && { tint }),
-    ...(onRule && { alone: way === "keepOff" ? "add" : "take" }),
+    ...(onGround && { tint: protectedTint, whole: true }),
+    ...(alone && {
+      alone: way === "keepOff" || way === "protect" ? "add" : "take",
+    }),
     onStroke: (moves) =>
       moves.alone
         ? keepOff(moves)

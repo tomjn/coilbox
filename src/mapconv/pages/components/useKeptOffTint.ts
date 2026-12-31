@@ -1,6 +1,7 @@
 /**
- * Where the rules of Automatic features are kept off, as a tint on the 3D view's ground (issue
- * #7426). Nothing on the ground shows it otherwise, as it does for a rule that lays a material.
+ * Where the rules of Automatic features are kept off (issue #7426) or the ground is protected
+ * (#7524), as a tint on the 3D view's ground. Nothing on the ground shows either otherwise, as
+ * it does for a rule that lays a material.
  */
 
 import { useEffect, useMemo, useRef } from "react";
@@ -15,7 +16,14 @@ import {
 
 /** The most pixels along a side of the tint. All of it is sent again while a stroke is made. */
 const MOST = 1024;
-const COLOUR = [235, 64, 52] as const;
+interface TintLook {
+  colour: readonly [red: number, green: number, blue: number];
+  /** Whether the area is made of whole squares of 16 elmos. The edge of a pixel is then never
+   *  inside one, on a map of up to 32 by 32. */
+  whole?: boolean;
+}
+const RULES_OFF: TintLook = { colour: [235, 64, 52] };
+export const PROTECTED_LOOK: TintLook = { colour: [168, 60, 255], whole: true };
 /** How much of the ground it hides where the rules are off altogether, up to 255. */
 const SOLID = 130;
 
@@ -34,17 +42,21 @@ export class KeptOffPicture {
   private readonly drawn = new Map<string, Uint8Array | null>();
 
   /** The sides of the map in elmos. */
-  constructor(map: { width: number; height: number }) {
+  constructor(
+    map: { width: number; height: number },
+    { colour, whole }: TintLook = RULES_OFF,
+  ) {
     const [across, down] = [map.width, map.height].map((side) =>
       Math.ceil(side / PAINT_STEP),
     );
     [this.across, this.down] = [across, down];
-    this.step = Math.max(1, Math.ceil(Math.max(across, down) / MOST));
+    const step = Math.max(1, Math.ceil(Math.max(across, down) / MOST));
+    this.step = whole ? 2 ** Math.ceil(Math.log2(step)) : step;
     this.width = Math.ceil(across / this.step);
     this.height = Math.ceil(down / this.step);
     this.pixels = new Uint8ClampedArray(this.width * this.height * 4);
     for (let at = 0; at < this.pixels.length; at += 4)
-      this.pixels.set(COLOUR, at);
+      this.pixels.set(colour, at);
   }
 
   /** Draws a part of the squares, in values from the north west, or all that have changed. */
@@ -112,12 +124,13 @@ export function useKeptOffTint(
   /** Of the map, in elmos. */
   width: number,
   height: number,
+  look = RULES_OFF,
 ): Pick<NonNullable<MapScene3D["paint"]>, "show" | "drop"> {
   const layer = useHeatmapSceneLayer(handle, { onWater: true });
   const on = squares !== null && width > 0 && height > 0;
   const picture = useMemo(
-    () => (on ? new KeptOffPicture({ width, height }) : null),
-    [on, width, height],
+    () => (on ? new KeptOffPicture({ width, height }, look) : null),
+    [on, width, height, look],
   );
   const send = () => {
     if (picture)

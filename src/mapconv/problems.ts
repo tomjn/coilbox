@@ -145,6 +145,8 @@ export interface ProblemInputs {
   /** Whether those are an error, which turns Package and Publish off, and not a warning. They
    *  are while there is a rule whose features are written. */
   featuresFaultsStop?: boolean;
+  /** The same of the ground that can never be deformed. */
+  protectedFaults?: Record<string, string>;
   /** The joins of terrain tiles that do not fit, or only nearly do. */
   joins?: Join[];
   /** The worlds of terrain tiles that the map's settings do not suit. */
@@ -781,17 +783,32 @@ export function featuresFaultText(
   });
 }
 
+/** And of the ground that can never be deformed. */
+function protectedFaultText(
+  faults: Readonly<Record<string, string>>,
+): string | null {
+  const [why, ...others] = Object.values(faults);
+  if (why === undefined) return null;
+  const count = others.length + 1;
+  return plural(count, {
+    one: `A square of the protected ground cannot be read: ${why}`,
+    other: `# squares of the protected ground cannot be read: ${why}`,
+  });
+}
+
 /** What to say of the first kind of squares that has any that cannot be read, or null. */
 export const groundFaultText = (faults: {
   heights: Readonly<Record<string, string>>;
   paint: Readonly<Record<string, string>>;
   rulesOff: Readonly<Record<string, string>>;
   featuresOff: Readonly<Record<string, string>>;
+  protected: Readonly<Record<string, string>>;
 }): string | null =>
   strokeFaultText(faults.heights) ??
   paintFaultText(faults.paint) ??
   rulesFaultText(faults.rulesOff) ??
-  featuresFaultText(faults.featuresOff);
+  featuresFaultText(faults.featuresOff) ??
+  protectedFaultText(faults.protected);
 
 /** One error for all that cannot be read of what was sculpted, one for the paint, and one for
  *  each sort of rule that is kept off, at the first of it. Compile stops for them. */
@@ -801,12 +818,14 @@ function strokeProblems({
   rulesFaults = {},
   featuresFaults = {},
   featuresFaultsStop = false,
+  protectedFaults = {},
 }: ProblemInputs): Problem[] {
   const found = [
     [strokeFaultText(strokeFaults), "sculpt", strokeFaults],
     [paintFaultText(paintFaults), "paint", paintFaults],
     [rulesFaultText(rulesFaults), "paint", rulesFaults],
     [featuresFaultText(featuresFaults), "paint", featuresFaults],
+    [protectedFaultText(protectedFaults), "paint", protectedFaults],
   ] as const;
   return found.flatMap(([text, tool, faults]): Problem[] => {
     if (text === null) return [];

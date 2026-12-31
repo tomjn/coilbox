@@ -45,6 +45,8 @@ export interface PaintBrush extends GroundBrush<PaintShape> {
   /** Set where `painted` is where the rules of Automatic ground are kept off, and `material`
    *  is one of the rules. */
   alone?: Alone;
+  /** Set for a brush that takes whole squares of 16 elmos. */
+  whole?: boolean;
   /** Draws `painted` where that is not on the ground, as where the rules of Automatic features
    *  are kept off. It has no part in the ground then. */
   tint?: Pick<NonNullable<MapScene3D["paint"]>, "show" | "drop">;
@@ -75,10 +77,12 @@ export function usePaintBrush(opts: PaintBrush): void {
   const start = (): BrushWork => {
     // The paint does not have that stroke yet, so another on it would take its place.
     if (waiting.current) return IDLE;
-    const { strength, alone } = opts;
+    const { strength, alone, whole } = opts;
     const { worldWidth, worldHeight } = opts;
     const map = { width: worldWidth, height: worldHeight };
-    const stroke = new PaintStroke(painted, material, strength, map, alone);
+    const stroke = new PaintStroke(
+      ...([painted, material, strength, map, alone, whole] as const),
+    );
     /** The parts that were painted since they were last drawn. */
     let done: HeightRect[] = [];
     const add = (rects: HeightRect[]) => {

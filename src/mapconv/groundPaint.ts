@@ -50,6 +50,43 @@ export const featuresOffAs = (squares: PaintSquares): Painted => ({
 });
 const FEATURES_OFF: readonly KeptRule[] = ["features"];
 
+/** What a stroke that protects ground lays, in place of a material. */
+export const PROTECTED = "protected";
+/** The values along a side of a square of 16 elmos. The map has a type of ground for each, so
+ *  protected ground is made of whole ones. */
+const CELL = 4;
+/** The same for ground that can never be deformed (issue #7524), which has one plane. All the
+ *  values in a square of 16 elmos are 0, or all are 255. */
+export const protectedAs = (squares: PaintSquares): Painted => ({
+  order: PROTECTED_ORDER,
+  squares,
+});
+const PROTECTED_ORDER = [PROTECTED];
+
+/** Protected ground in whole squares of 16 elmos, for one that was turned with the map. One with
+ *  half or more at any value is protected, as Compile has it. A square of the map that is whole
+ *  already stays the same array. */
+export function inWholeSquares(squares: PaintSquares): PaintSquares {
+  const next = new Map<string, Uint8Array>();
+  for (const [key, square] of squares) {
+    const own = new Uint8Array(PLANE);
+    for (let at = 0; at < PLANE; at++) {
+      if (square[at] < 128) continue;
+      const [x, z] = [at % PAINT_SQUARE, Math.floor(at / PAINT_SQUARE)];
+      const first = (z - (z % CELL)) * PAINT_SQUARE + x - (x % CELL);
+      if (own[first] === 255) continue;
+      for (let row = 0; row < CELL; row++) {
+        const west = first + row * PAINT_SQUARE;
+        own.fill(255, west, west + CELL);
+      }
+    }
+    const isWhole = own.every((value, at) => value === square[at]);
+    if (isWhole) next.set(key, square);
+    else if (own.includes(255)) next.set(key, own);
+  }
+  return next;
+}
+
 /** What a stroke lays down. */
 export interface PaintMoves {
   /** The id of its material, or null to take paint away. */
@@ -189,6 +226,28 @@ export function* partsOf({ x0, z0, x1, z1 }: HeightRect) {
     }
 }
 
+/** `share` for whole squares of 16 elmos: 1 in one where it is half or more at any value, and 0
+ *  in the others. The rectangle of values starts at one. */
+function wholeCells(
+  [x0, x1]: [number, number],
+  [z0, z1]: [number, number],
+  share: (x: number, z: number) => number,
+): (x: number, z: number) => number {
+  const across = Math.ceil((x1 - x0) / CELL);
+  const cells = new Uint8Array(across * Math.ceil((z1 - z0) / CELL));
+  const cellAt = (column: number, row: number) =>
+    Math.floor((row - z0) / CELL) * across + Math.floor((column - x0) / CELL);
+  for (let row = z0; row < z1; row++)
+    for (let column = x0; column < x1; column++) {
+      const at = cellAt(column, row);
+      if (cells[at] === 1) continue;
+      const [x, z] = [(column + 0.5) * PAINT_STEP, (row + 0.5) * PAINT_STEP];
+      if (share(x, z) >= 0.5) cells[at] = 1;
+    }
+  return (x, z) =>
+    cells[cellAt(Math.floor(x / PAINT_STEP), Math.floor(z / PAINT_STEP))];
+}
+
 /** One stroke of paint, from when the brush is pressed until it is let go. */
 export class PaintStroke {
   /** The paint of the whole map as the stroke leaves it. This one is written to. */
@@ -206,6 +265,9 @@ export class PaintStroke {
     /** In elmos. */
     map: { width: number; height: number },
     private readonly alone?: Alone,
+    /** Set for one that takes all of a square of 16 elmos once half of the brush or more
+     *  reaches a value in it, and nothing of the others. */
+    private readonly whole = false,
   ) {
     this.squares = new Map(before.squares);
     this.plane =
@@ -308,6 +370,15 @@ export class PaintStroke {
     });
   }
 
+  /** Paints where `isInside` says so of the middle of a value, between two corners in elmos. */
+  area(from: MapPoint, to: MapPoint, isInside: (at: MapPoint) => boolean) {
+    this.over(
+      span(from.x, to.x, this.width),
+      span(from.z, to.z, this.height),
+      (x, z) => (isInside({ x, z }) ? 1 : 0),
+    );
+  }
+
   /** What the stroke changed, or null for nothing. */
   moves(): PaintMoves | null {
     const amounts = new Map(
@@ -334,6 +405,23 @@ export class PaintStroke {
     isAnew = false,
   ): HeightRect[] {
     if (x0 >= x1 || z0 >= z1) return [];
+    if (!this.whole) return this.raise([x0, x1], [z0, z1], share, isAnew);
+    const [west, north] = [x0 - (x0 % CELL), z0 - (z0 % CELL)];
+    const to = (at: number) => Math.ceil(at / CELL) * CELL;
+    return this.raise(
+      [west, to(x1)],
+      [north, to(z1)],
+      wholeCells([west, x1], [north, z1], share),
+      isAnew,
+    );
+  }
+
+  private raise(
+    [x0, x1]: [number, number],
+    [z0, z1]: [number, number],
+    share: (x: number, z: number) => number,
+    isAnew: boolean,
+  ): HeightRect[] {
     const { before, plane, strength, alone } = this;
     const most = Math.fround(strength);
     /** What was painted of the rectangle. */

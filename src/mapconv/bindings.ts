@@ -16,6 +16,7 @@ import type {
   MapPatch,
   Material,
   PlacedTile,
+  STROKE_KINDS,
   Strokes,
 } from "./mapDoc";
 import type { PackageFormat } from "./publishName";
@@ -432,6 +433,11 @@ export const mcCompile = defineCommand<
      * and Min height and Max height are made wider where the rooms do not fit between them.
      */
     rooms?: PlacedRooms;
+    /**
+     * The ground that the author protects from being deformed, as `Strokes` in `mapDoc.ts` has
+     * it. That of the rooms is protected without it.
+     */
+    protectedGround?: { folder: string; squares: Squares };
     /**
      * The features without the vents, which are compiled in place of `opts.features` where
      * the map starts its LuaGaia. The answer has `ventsLeft` then, and Lua has to place the
@@ -1848,7 +1854,7 @@ export type Squares = Record<string, string>;
 export type PlacedStrokes = Strokes;
 
 /** The kinds of squares in `.strokes/`. */
-export type StrokeKind = "heights" | "paint" | "rulesOff" | "featuresOff";
+export type StrokeKind = (typeof STROKE_KINDS)[number];
 
 /** Write squares of a project's folder and answer their names. Each has its values as base64.
  *  A square with nothing in it has no file and answers null. */

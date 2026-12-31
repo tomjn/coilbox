@@ -229,9 +229,17 @@ export interface Strokes {
   rulesOff?: Record<string, string>;
   /** Where the rules of Automatic features are kept off, all of them alike. */
   featuresOff?: Record<string, string>;
+  /** The ground that can never be deformed. */
+  protected?: Record<string, string>;
   /** Any field this version does not know. */
   [unknown: string]: unknown;
 }
+
+/** The kinds of squares that {@link Strokes} names. */
+export const STROKE_KINDS = [
+  ...(["heights", "paint", "rulesOff", "featuresOff"] as const),
+  "protected",
+] as const;
 
 /** The rules of Automatic ground, in the order of their planes in `Strokes.rulesOff`. */
 export const RULES = ["slopes", "shore", "seaBed"] as const;
@@ -1073,7 +1081,7 @@ function squares(v: unknown, path: string): Record<string, string> {
 function strokes(v: unknown, path: string): Strokes {
   const raw = record(v, path);
   const read: Strokes = { ...raw };
-  for (const kind of ["heights", "paint", "rulesOff", "featuresOff"] as const)
+  for (const kind of STROKE_KINDS)
     if (raw[kind] !== undefined)
       read[kind] = squares(raw[kind], `${path}.${kind}`);
   if (raw.order !== undefined)
