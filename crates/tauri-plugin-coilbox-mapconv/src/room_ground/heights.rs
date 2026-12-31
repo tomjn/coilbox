@@ -208,6 +208,40 @@ impl Rooms {
         cancel.check()?;
         Ok((made.concat(), wider))
     }
+
+    /// The heights of a map with the rooms on it. `under` are those without them, and `size` is
+    /// that of the ground picture.
+    fn laid_on(
+        &mut self,
+        under: &MapHeights,
+        size: (u32, u32),
+        cancel: &Cancel,
+    ) -> Result<MapHeights, String> {
+        self.lowest = Some(under.lowest());
+        let (words, range) = self.raise(&under.words, under.samples.0, under.range, cancel)?;
+        Ok(MapHeights::new(words, range, size))
+    }
+}
+
+/// The heights that [`apply`] would write for the rooms on a map of `size` elmos whose land has
+/// `words` on `range`.
+///
+/// # Errors
+///
+/// Says that the rooms or the land are not those of such a map, and stops when it is cancelled.
+pub(crate) fn heights_with(
+    mut rooms: Rooms,
+    size: (u32, u32),
+    words: Vec<u16>,
+    range: (f64, f64),
+    cancel: &Cancel,
+) -> Result<MapHeights, String> {
+    rooms.check(size)?;
+    let under = MapHeights::new(words, range, size);
+    if under.words.len() != under.samples.0 * under.samples.1 {
+        return Err("The heights are not those of a map of this size.".into());
+    }
+    rooms.laid_on(&under, size, cancel)
 }
 
 /// The options with the rooms on the heightmap, and those heights. `under` are the heights without
@@ -218,22 +252,22 @@ impl Rooms {
 /// Says what cannot be written, and stops when the run is cancelled.
 pub(crate) fn apply(
     mut opts: CompileOpts,
-    rooms: &Rooms,
+    rooms: &mut Rooms,
     under: &MapHeights,
     size: (u32, u32),
     cancel: &Cancel,
 ) -> Result<(CompileOpts, MapHeights), String> {
-    let folder = Path::new(&rooms.folder);
-    coilbox_portable::refuse_read_only(folder)?;
+    let folder = PathBuf::from(&rooms.folder);
+    coilbox_portable::refuse_read_only(&folder)?;
     let (columns, rows) = samples(size);
-    let (words, range) = rooms.raise(&under.words, columns, under.range, cancel)?;
+    let made = rooms.laid_on(under, size, cancel)?;
     let path = folder.join(HEIGHT_FILE);
-    tile_set::write_heights(&path, (columns as u32, rows as u32), &words)?;
+    tile_set::write_heights(&path, (columns as u32, rows as u32), &made.words)?;
     opts.heightmap = Some(path.to_string_lossy().into_owned());
-    (opts.minh, opts.maxh) = (Some(range.0), Some(range.1));
+    (opts.minh, opts.maxh) = (Some(made.range.0), Some(made.range.1));
     // They are stretched already.
     opts.noclamp = true;
     // It blurs the heights, and a wall would no longer stop sight and shots.
     opts.smooth = false;
-    Ok((opts, MapHeights::new(words, range, size)))
+    Ok((opts, made))
 }

@@ -721,6 +721,22 @@ export const mcRoomGround = defineCommand<
   { ground: RoomGround | null }
 >("coilbox-mapconv", "mc_room_ground");
 
+/** The heights that Compile would write for a map with rooms, by the rule of Compile itself. It
+ *  writes nothing. `heights` is base64 of the little-endian words of the land without the rooms,
+ *  one per 8 elmos, and so is the answer. Its range is wider where the rooms do not fit in that of
+ *  the land. A new request stops the last one, which then fails. */
+export const mcRoomHeights = defineCommand<
+  {
+    rooms: PlacedRooms;
+    width: number;
+    height: number;
+    heights: string;
+    minHeight: number;
+    maxHeight: number;
+  },
+  { heights: string; minHeight: number; maxHeight: number }
+>("coilbox-mapconv", "mc_room_heights");
+
 /** Which of the author's whole map images a write has started to convert. */
 export type GroundConverting = {
   image: "distribution" | "detailNormals" | "specular";

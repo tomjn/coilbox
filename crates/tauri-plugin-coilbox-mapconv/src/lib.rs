@@ -1573,7 +1573,6 @@ fn prepare(
     let laid;
     if let Some(rooms) = &mut rooms {
         let before = finished.ok_or("Rooms need a Min height and a Max height.")?;
-        rooms.lowest = Some(before.lowest());
         (opts, laid) = room_ground::apply(opts, rooms, before, size, cancel)?;
         finished = Some(&laid);
     }
@@ -2137,6 +2136,27 @@ async fn mc_ground_weights(
 /// The run id of [`mc_room_ground`]. Only the last request is drawn to its end.
 const ROOM_GROUND: &str = "room-ground";
 
+/// That of [`mc_room_heights`], which holds in the same way.
+const ROOM_HEIGHTS: &str = "room-heights";
+
+/// Starts a request that stops the last one with the same `id`.
+fn start_last(flags: &CancelFlags, id: &str) -> Cancel {
+    let own = Cancel::default();
+    let last = flags.lock().unwrap().insert(id.into(), own.0.clone());
+    if let Some(last) = last {
+        last.store(true, Ordering::SeqCst);
+    }
+    own
+}
+
+/// Forgets a request of [`start_last`], unless a newer one is in its place.
+fn end_last(flags: &CancelFlags, id: &str, own: &Arc<AtomicBool>) {
+    let mut flags = flags.lock().unwrap();
+    if flags.get(id).is_some_and(|now| Arc::ptr_eq(now, own)) {
+        flags.remove(id);
+    }
+}
+
 /// `mc_room_ground` draws the ground of `rooms` as a compile would, for the 3D view of a map of
 /// `width` by `height` elmos, and writes nothing. A new request stops the one before it. Returns
 /// `{ ground }`, which is null without rooms and `{ colour, light, surface, relief, lower }` otherwise.
@@ -2150,15 +2170,8 @@ async fn mc_room_ground(
     height: u32,
     lowest: Option<f64>,
 ) -> Result<CliResult, ()> {
-    let cancel = Cancel::default();
+    let cancel = start_last(&flags, ROOM_GROUND);
     let own = cancel.0.clone();
-    let last = flags
-        .lock()
-        .unwrap()
-        .insert(ROOM_GROUND.into(), own.clone());
-    if let Some(last) = last {
-        last.store(true, Ordering::SeqCst);
-    }
     let result = tauri::async_runtime::spawn_blocking(move || {
         let Some(mut rooms) = rooms.filter(|rooms| !rooms.is_empty()) else {
             return Ok(json!({ "ground": null }));
@@ -2187,17 +2200,52 @@ async fn mc_room_ground(
         }))
     })
     .await;
-    let mut flags = flags.lock().unwrap();
-    if flags
-        .get(ROOM_GROUND)
-        .is_some_and(|now| Arc::ptr_eq(now, &own))
-    {
-        flags.remove(ROOM_GROUND);
-    }
+    end_last(&flags, ROOM_GROUND, &own);
     Ok(match result {
         Ok(Ok(v)) => CliResult::ok(v),
         Ok(Err(e)) => CliResult::err(e),
         Err(e) => CliResult::err(format!("room ground task failed: {e}")),
+    })
+}
+
+/// `mc_room_heights` answers the heights that a compile would write for a map of `width` by
+/// `height` elmos with `rooms` on it, and writes nothing. `heights` is base64 of the little-endian
+/// words of its land without them, one per 8 elmos, on the range from `min_height` to `max_height`.
+/// A new request stops the one before it. Returns `{ heights, minHeight, maxHeight }` in the same
+/// form, with a wider range where the rooms do not fit in that of the land.
+#[tauri::command]
+async fn mc_room_heights(
+    flags: State<'_, CancelFlags>,
+    rooms: room_ground::Rooms,
+    width: u32,
+    height: u32,
+    heights: String,
+    min_height: f64,
+    max_height: f64,
+) -> Result<CliResult, ()> {
+    let cancel = start_last(&flags, ROOM_HEIGHTS);
+    let own = cancel.0.clone();
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        let bytes = base64::engine::general_purpose::STANDARD
+            .decode(heights)
+            .map_err(|e| format!("could not read the heights of the land: {e}"))?;
+        let words = bytes.as_chunks::<2>().0.iter();
+        let words = words.map(|&word| u16::from_le_bytes(word)).collect();
+        let (size, range) = ((width, height), (min_height, max_height));
+        let made = room_ground::heights_with(rooms, size, words, range, &cancel)?;
+        let bytes: Vec<u8> = made.words.iter().flat_map(|w| w.to_le_bytes()).collect();
+        Ok::<_, String>(json!({
+            "heights": base64_encode(&bytes),
+            "minHeight": made.range.0,
+            "maxHeight": made.range.1,
+        }))
+    })
+    .await;
+    end_last(&flags, ROOM_HEIGHTS, &own);
+    Ok(match result {
+        Ok(Ok(v)) => CliResult::ok(v),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("room heights task failed: {e}")),
     })
 }
 
@@ -4195,6 +4243,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_ground_textures,
             mc_ground_weights,
             mc_room_ground,
+            mc_room_heights,
             mc_package_map,
             mc_package_list,
             mc_inspect_project,

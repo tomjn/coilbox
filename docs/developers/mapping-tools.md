@@ -444,7 +444,7 @@ Width is how wide the flat middle is. It has the slope that the stage shows, fro
 
 Material is what the middle is made of, such as sand for a road. Side material is for the sides, the run in and the run out. Both are None at first, and the lists have the same [materials](#materials) as Paint. A material goes with the ramp when you change it, and the ground that the ramp leaves looks as it did before. A ramp over another ramp or a path covers the materials there too, also where its own is None. [Paint](#paint) lies over them, so you can paint on a ramp.
 
-To see whether a unit can use the ramp, turn on [Passable](#layers) and pick the kind of unit. The layer follows while you drag.
+To see whether a unit can use the ramp, turn on [Passable](#layers) and pick the kind of unit. The layer follows while you drag. On a map with [rooms](#rooms) it follows once you let go.
 
 A ramp stays a ramp, so you can change it at any time. When you move or delete one, the ground that it no longer covers goes back to what it was. The panel lists the ramps and paths with the top one first, and the arrows beside a ramp move it up or down. Each ramp and each copy gets a name with a number when it is made, and keeps it when you move it in the list.
 
@@ -648,6 +648,8 @@ The list of problems warns about these, and stops nothing:
 - A metal spot or a vent in a room that has less than 128 elmos of floor to each side, is in a hall or a doorway, has a feature or another spot in its way, or has an open side that no builder can get to.
 - A map with rooms that gets no metal at all. Metal Factions leaves out its rules for the ground on such a map.
 
+These checks go by the ground with the rooms on it, as Compile makes it: starts that are cut off or under water, metal spots that take no extractor, the figures under Playability and [Compare the starts](#compare-the-starts). So do Max slope and Keep out of water of the Scatter brush. A shut door is closed for them. An open door is a way, and so is a barrier, because the ground under one is level. After an edit the list keeps its last answer until the next one is there.
+
 The engine has room for 32,000 features on a map, and every piece counts. If the rooms and the other features come to more, Compile stops until you make some rooms smaller or take features away. The rules of [Automatic features](#automatic-features) stay 48 elmos away from rooms.
 
 The rooms are the `rooms` field of `coilbox-map.json`. What they come to is worked out again after each change, in `src/mapconv/roomGrid.ts`. The gaps between walls are filled in `src/mapconv/solidGaps.ts`. Halls have a dark floor. Where a hall is drawn on into a room, the floor of the room stays.
@@ -679,6 +681,8 @@ The rooms are the `rooms` field of `coilbox-map.json`. What they come to is work
 - `void_ground.rs` writes `voidGround` and takes `water.planeColor` out. `coilbox-void-ground.json` beside the map says what was changed, so that an author's own line stays.
 - `room_weather.rs` writes `custom.weather` and the mask. `coilbox-room-weather.json` beside the map says whether the one in the file is coilbox's.
 - `mc_room_ground` draws the colour, light, shine and relief of the rooms for the 3D view from the rule that Compile draws with, at 4 elmos to a pixel and at most 2,048 pixels to a side. It writes nothing. It answers with the outline and height of each lower deck too, which `roomGroundLayer.ts` draws with their slopes.
+- `mc_room_heights` answers the heights that Compile would write to `coilbox-rooms-height.png`, from the same function in `room_ground/heights.rs`, and writes nothing. `src/mapconv/useRoomHeights.ts` sends it the land once an edit has sat still for 400 milliseconds, and keeps the last answer until the next one is there. It does not ask for an edit that leaves the ground alone, such as another style with the same thing below the drops. `CompilePage.tsx` has two grounds: `sourceHeights` is the author's own land, and `walked` is that with the rooms. What units walk on and what stands on the ground goes by `walked`. Sculpting, the 3D view's land, the shore, the sea level and the rules of Automatic features stay on `sourceHeights`, and so do the checks of the rooms themselves, which compare the land with the floors.
+- `src/mapconv/samples/samples.test.ts` checks the starts of the sample maps on that ground. Rust's answers for them are in `room_ground/tests/ground/`, and a Rust test checks that they are still right. After a change of the heights or of a sample, write them again with `COILBOX_WRITE_FIXTURES=1`, as that file says.
 - `src/mapconv/minimapRender.ts` draws the rooms on the minimap with a layer of its own from `createRoomPiecesLayer`, so what that layer draws for the view is on the minimap too. It lifts the layer over all land, so that no hill beside a room covers its walls. The ground does not reflect the sun there, because that hangs on where the camera is.
 - `room_ground/small.rs` draws the rooms on the minimap that Compile makes. The ground is on it already, made smaller, and this adds what the ground does not have: the light of the lamps, a line along each wall and deck edge, the doors, and a dot at each metal spot and vent. The widths are in pixels of a minimap of 256, so a small minimap shows them on a map of any size. Floors are lighter than in the game there, and solid is darker, because in some styles both have nearly one colour. `Marks` in `styles.rs` has the numbers. Both minimaps have the same doors, so a change to their measures or to their colour in dim goes in `small.rs` or `styles.rs`, and in `minimapRender.ts`.
 - `src/mapconv/floorSnap.ts` works out where the corners of a zone go, and the middles that a medallion goes to.
@@ -954,8 +958,8 @@ The layer switches colour the ground to show what the map holds. Each one shows 
 - Metal shows where the metal is and marks each spot with a ring at the extractor's reach. Point at a spot with any tool to see its amount. A cross on a spot means that the chosen game has no extractor that can be built there.
 - Features shows the features the project places.
 - Points shows the points of every overlay, with their features. It turns on when you select the Points tool.
-- Slope colours the ground from flat to steep.
-- Passable shows where one kind of unit cannot go. Pick the kind of unit beside it.
+- Slope colours the ground from flat to steep. It shows your own land, without the rooms.
+- Passable shows where one kind of unit cannot go. Pick the kind of unit beside it. On a map with [rooms](#rooms) it goes by the ground that Compile makes, so a bridge is a way and a wall is not.
 - Type map shows the terrain type of each part of the map.
 - Grass shows where grass grows.
 - Protected ground shows in violet what you painted with [Protect the ground](#protect-the-ground).

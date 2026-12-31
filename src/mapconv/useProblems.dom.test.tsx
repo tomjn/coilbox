@@ -1,14 +1,14 @@
 // @vitest-environment happy-dom
 /**
- * The check of the metal spots against the game's extractors (issue #7370): when it
- * runs, and which spots an answer goes with. What it answers is tested in
- * `extractorSpots.test.ts`.
+ * The checks of the metal spots against the game's extractors (issue #7370) and of the starts
+ * against its units: when they run, and what an answer goes with. What they answer is tested in
+ * `extractorSpots.test.ts` and `playability.test.ts`.
  */
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SpotFault, SpotJob } from "./extractorSpots";
 import { emptyMapDoc } from "./mapDoc";
-import { type Heights, heightsOf } from "./playability";
+import { type CutOff, type Heights, heightsOf } from "./playability";
 import { PROBLEMS_DELAY_MS, useProblems } from "./useProblems";
 
 const m = vi.hoisted(() => ({
@@ -20,6 +20,10 @@ const m = vi.hoisted(() => ({
     job: SpotJob;
     signal: AbortSignal;
     answer: (found: (SpotFault | null)[]) => void;
+  }[],
+  reach: [] as {
+    answer: (found: { cutOff: CutOff[] }) => void;
+    fail: (why: Error) => void;
   }[],
 }));
 vi.mock("./bindings", () => ({
@@ -38,6 +42,8 @@ vi.mock("@/workshop/config", () => ({
   },
 }));
 vi.mock("./playabilityJobs", () => ({
+  reachOffThread: () =>
+    new Promise((answer, fail) => m.reach.push({ answer, fail })),
   spotFaultsOffThread: (job: SpotJob, signal: AbortSignal) =>
     new Promise((answer) => m.jobs.push({ job, signal, answer })),
 }));
@@ -50,14 +56,15 @@ const spot = (x: number, metal = 1) => ({ x, z: 5, metal });
 const setup = (
   metalSpots = [spot(1), spot(2)],
   heights = land() as Heights | null,
+  startRows: { x: string; z: string }[] = [],
 ) => {
-  const props = { metalSpots, heights, extractorRadius: 100 };
+  const props = { metalSpots, heights, extractorRadius: 100, startRows };
   const texture = { width: 1024, height: 1024 };
   const game = { name: "Alpha", onChange: () => {} };
   const hook = renderHook(
     (p: typeof props) =>
       useProblems({
-        form: { name: "a", version: "1", startRows: [] },
+        form: { name: "a", version: "1", startRows: p.startRows },
         sources: {
           heightmap: "",
           metalmap: "",
@@ -86,6 +93,10 @@ const setup = (
     { initialProps: props },
   );
   return {
+    cutOff: () =>
+      hook.result.current.problems
+        .map((p) => p.text)
+        .filter((text) => text.includes("cut off")),
     faults: () => Object.fromEntries(hook.result.current.spotFaults),
     texts: () =>
       hook.result.current.problems
@@ -106,6 +117,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   m.asked = [];
   m.jobs = [];
+  m.reach = [];
   m.defs = MEX;
   m.game = { primaryArchive: { name: "alpha.sdz" } };
 });
@@ -186,10 +198,9 @@ describe("the metal spots", () => {
     expect(m.jobs).toHaveLength(1);
   });
 
-  it("lose their answers when the ground, the radius or the units change", async () => {
+  it("lose their answers when the radius or the units change", async () => {
     const { faults, change } = setup();
     const changes = [
-      () => change({ heights: land() }),
       () => change({ extractorRadius: 50 }),
       () => {
         m.defs = { ...MEX, units: { mex: { extractsmetal: 2 } } };
@@ -203,5 +214,63 @@ describe("the metal spots", () => {
       next();
       expect(faults()).toEqual({});
     }
+  });
+
+  it("keep their answers while the ground changes, until the next ones", async () => {
+    const { faults, change } = setup();
+    await wait();
+    await answer(0, ["edge", null]);
+    change({ heights: land() });
+    expect(faults()).toEqual({ "1,5": "edge" });
+    await wait();
+    expect(faults()).toEqual({ "1,5": "edge" });
+    await answer(1, [null, null]);
+    expect(faults()).toEqual({});
+  });
+});
+
+describe("the starts", () => {
+  const row = (x: number) => ({ x: String(x), z: "5" });
+  const TANK = { name: "TANK", speedModClass: 0 };
+  const CUT = { cutOff: [{ start: 1, classes: ["TANK"] }] };
+  const start = async () => {
+    m.defs = { units: {}, moveDefs: [TANK] };
+    const made = setup([], land(), [row(1), row(9)]);
+    await wait();
+    await act(async () => m.reach[0].answer(CUT));
+    await wait();
+    expect(made.cutOff()).toEqual([expect.stringMatching(/^Team 2 is/)]);
+    return made;
+  };
+
+  it("keep their warning while the ground changes, until the next answer", async () => {
+    const { cutOff, change } = await start();
+    change({ heights: land() });
+    for (let n = 0; n < 5; n++) {
+      await wait(PROBLEMS_DELAY_MS / 2);
+      expect(cutOff()).toHaveLength(1);
+    }
+    expect(m.reach).toHaveLength(2);
+    await act(async () => m.reach[1].answer({ cutOff: [] }));
+    await wait();
+    expect(cutOff()).toEqual([]);
+  });
+
+  it("lose it with one of them, with the ground and with an answer that fails", async () => {
+    const { cutOff, change } = await start();
+    change({ startRows: [row(1), row(9), row(5)] });
+    await wait();
+    expect(cutOff()).toEqual([]);
+    await act(async () => m.reach[1].answer(CUT));
+    await wait();
+    expect(cutOff()).toHaveLength(1);
+    change({ heights: land() });
+    await wait();
+    await act(async () => m.reach[2].fail(new Error("stopped")));
+    await wait();
+    expect(cutOff()).toEqual([]);
+    change({ heights: null });
+    await wait();
+    expect(cutOff()).toEqual([]);
   });
 });

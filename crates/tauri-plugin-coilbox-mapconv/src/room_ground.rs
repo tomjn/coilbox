@@ -24,7 +24,7 @@ pub(crate) mod textures;
 
 pub use below::Below;
 pub(crate) use floor::Floors;
-pub(crate) use heights::apply;
+pub(crate) use heights::{apply, heights_with};
 use laid::Shape;
 pub use laid::{Paint, Zone};
 pub use light::Light;

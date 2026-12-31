@@ -13,13 +13,7 @@ import { type Inspection, mcInspectProject, mcPackageList } from "./bindings";
 import { NO_FAULTS, placeKey, type SpotFaults } from "./extractorSpots";
 import { extractorFootings, type Footing } from "./extractors";
 import { usePlayabilityGame } from "./pages/components/usePlayabilityGame";
-import {
-  CELL,
-  type CutOff,
-  type Heights,
-  moveClassSpecs,
-  sentHeights,
-} from "./playability";
+import { CELL, type CutOff, moveClassSpecs, sentHeights } from "./playability";
 import { reachOffThread, spotFaultsOffThread } from "./playabilityJobs";
 import {
   effectiveStarts,
@@ -45,6 +39,7 @@ export function useProblems({
   featuresFile,
   ground,
   heights,
+  land,
   heightmapError,
   tileFaults,
   patchFaults,
@@ -79,6 +74,7 @@ export function useProblems({
   | "wideSpots"
   | "featuresInSmf"
   | "heights"
+  | "land"
   | "heightmapError"
   | "tileFaults"
   | "patchFaults"
@@ -211,10 +207,18 @@ export function useProblems({
     });
     return all.toSorted((a, b) => b.width - a.width)[0] ?? null;
   }, [info, classes, defs.defs]);
-  const [cutOff, setCutOff] = useState(NO_CUT_OFF);
+  // The last answer stays until the next one is there, so that no warning goes and comes back. One
+  // for other starts names the wrong ones.
+  const reachOf = `${folder}|${archive}|${JSON.parse(startsKey).length}`;
+  const [reached, setReached] = useState<{
+    of: string;
+    cutOff: CutOff[];
+  } | null>(null);
   useEffect(() => {
-    setCutOff(NO_CUT_OFF);
-    if (!heights || !classes || !reachWanted) return;
+    if (!heights || !classes || !reachWanted) {
+      setReached(null);
+      return;
+    }
     const abort = new AbortController();
     const id = setTimeout(() => {
       const starts = (JSON.parse(startsKey) as [number, number][]).map(
@@ -228,15 +232,21 @@ export function useProblems({
         },
         abort.signal,
       )
-        .then((r) => setCutOff(r.cutOff))
+        .then((r) => {
+          if (!abort.signal.aborted)
+            setReached({ of: reachOf, cutOff: r.cutOff });
+        })
         // The Playability section says why a map could not be measured.
-        .catch(() => {});
+        .catch(() => {
+          if (!abort.signal.aborted) setReached(null);
+        });
     }, PROBLEMS_DELAY_MS);
     return () => {
       clearTimeout(id);
       abort.abort();
     };
-  }, [heights, classes, startsKey, reachWanted]);
+  }, [heights, classes, startsKey, reachWanted, reachOf]);
+  const cutOff = reached?.of === reachOf ? reached.cutOff : NO_CUT_OFF;
 
   const footings = useMemo(
     () =>
@@ -245,16 +255,16 @@ export function useProblems({
         : [],
     [defs.defs, defs.defsFor, archive],
   );
-  /** What the spots stand on. An answer goes with the one it was worked out for. */
+  /** What the spots stand on. */
   const site = useMemo(
     () =>
       heights && footings.length > 0
-        ? { heights, footings, radius: extractorRadius }
+        ? { heights, footings, radius: extractorRadius, folder }
         : null,
-    [heights, footings, extractorRadius],
+    [heights, footings, extractorRadius, folder],
   );
   const [tested, setTested] = useState<{
-    site: { heights: Heights; footings: Footing[]; radius: number };
+    site: { footings: Footing[]; radius: number; folder: string };
     faults: SpotFaults;
   } | null>(null);
   useEffect(() => {
@@ -265,7 +275,12 @@ export function useProblems({
     const abort = new AbortController();
     const id = setTimeout(() => {
       spotFaultsOffThread(
-        { ...site, heights: sentHeights(site.heights), spots },
+        {
+          heights: sentHeights(site.heights),
+          footings: site.footings,
+          radius: site.radius,
+          spots,
+        },
         abort.signal,
       )
         .then((found) => {
@@ -276,14 +291,23 @@ export function useProblems({
           setTested({ site, faults });
         })
         // With no answer there is nothing to warn of.
-        .catch(() => {});
+        .catch(() => {
+          if (!abort.signal.aborted) setTested(null);
+        });
     }, PROBLEMS_DELAY_MS);
     return () => {
       clearTimeout(id);
       abort.abort();
     };
   }, [site, spotsKey]);
-  const spotFaults = tested && tested.site === site ? tested.faults : NO_FAULTS;
+  // An answer stays while the ground changes, until the next one is there.
+  const isOfSite =
+    tested !== null &&
+    site !== null &&
+    tested.site.footings === site.footings &&
+    tested.site.radius === site.radius &&
+    tested.site.folder === site.folder;
+  const spotFaults = isOfSite ? tested.faults : NO_FAULTS;
 
   const [problems, setProblems] = useState<Problem[]>([]);
   const textureWidth = texture?.width;
@@ -309,6 +333,7 @@ export function useProblems({
           facts,
           missing: current?.missing ?? [],
           heights,
+          land,
           heightmapError,
           tileFaults,
           patchFaults,
@@ -345,6 +370,7 @@ export function useProblems({
     facts,
     current,
     heights,
+    land,
     heightmapError,
     tileFaults,
     patchFaults,

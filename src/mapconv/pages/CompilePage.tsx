@@ -386,6 +386,7 @@ import { MIRROR_SETTING, MirrorProvider } from "../useMirror";
 import { useMirrorPreview } from "../useMirrorPreview";
 import { useProblems } from "../useProblems";
 import { useProjectTiles } from "../useProjectTiles";
+import { useRoomHeights } from "../useRoomHeights";
 import { useShore } from "../useShore";
 import { hasAny, useStrokes } from "../useStrokes";
 import { useTileGround, useTileHeightFile } from "../useTileGround";
@@ -3526,6 +3527,9 @@ export default function CompilePage() {
     raised && !authorHeights.error
       ? { heights: raisedStill, error: null, words: raisedStill?.words }
       : authorHeights;
+  // The checks and the figures go by that with the rooms on it. What shapes or paints the ground
+  // stays on the author's own.
+  const walked = useRoomHeights(sourceHeights, laidRooms, textureInfo);
   // Only asked for where the author is told so.
   const isDry = useMemo(
     () =>
@@ -4457,7 +4461,7 @@ export default function CompilePage() {
         ? middlesOf(rooms, floorsOf(rooms, textureInfo, onFloors))
         : [],
     ground: {
-      heights: sourceHeights.heights,
+      heights: walked.heights,
       // The spots the view marks: the saved ones, or else the metal map's.
       metal: savedSpots.length > 0 ? savedSpots : metalSpots,
       starts: placedStarts,
@@ -4891,7 +4895,7 @@ export default function CompilePage() {
   );
   const startComparison = useStartComparison({
     handle: sceneHandle,
-    heights: sourceHeights.heights,
+    heights: walked.heights,
     starts: placedStarts,
     boxes: mapDoc.doc.startBoxes,
     spots: savedSpots.length > 0 ? savedSpots : foundSpots,
@@ -4906,6 +4910,7 @@ export default function CompilePage() {
     handle: sceneHandle,
     heights: sourceHeights.heights,
     heightsError: sourceHeights.error,
+    withRooms: laidRooms ? walked : null,
     live: patchTool.live,
     settling: raised && raisedNow !== raisedStill,
     on: layersOn,
@@ -4965,7 +4970,8 @@ export default function CompilePage() {
     featuresFile:
       featuresFromDoc && !besideFiles ? "" : advanced.features.trim(),
     ground: maintexture,
-    heights: sourceHeights.heights,
+    heights: walked.heights,
+    land: sourceHeights.heights,
     heightmapError: heightSource.error,
     tileFaults: tileGround.faults,
     patchFaults: patchTool.faults,
@@ -5910,8 +5916,8 @@ export default function CompilePage() {
                         part="movement"
                         underHeading
                         game={gameChoice}
-                        heights={sourceHeights.heights}
-                        heightsError={sourceHeights.error}
+                        heights={walked.heights}
+                        heightsError={walked.error}
                         starts={placedStarts}
                       />
                     ) : (

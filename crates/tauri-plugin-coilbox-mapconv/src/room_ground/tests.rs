@@ -22,6 +22,7 @@ use crate::test_dir::temp_dir;
 use crate::tile_ground::height_of;
 use crate::{prepare, Cancel, Made};
 
+mod ground;
 mod small;
 
 /// The squares along a side of the test maps, which are 1024 elmos.
