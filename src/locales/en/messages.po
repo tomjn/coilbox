@@ -10571,6 +10571,10 @@ msgstr "Add to or remove from a set"
 msgid "Add to queue"
 msgstr "Add to queue"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgid "Add to the floor"
+msgstr "Add to the floor"
+
 #: src/scenario/pages/components/BaseControls.tsx
 msgid "Add to the queue"
 msgstr "Add to the queue"
@@ -10869,6 +10873,11 @@ msgstr "Air superiority"
 #: src/lego/hoverAirShipPlans.ts
 msgid "Aircraft"
 msgstr "Aircraft"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "colour of a light"
+msgid "Alarm"
+msgstr "Alarm"
 
 #: src/multiplayer/battles/SavedSearchSettings.tsx
 msgid "Alert for {description}"
@@ -12037,6 +12046,11 @@ msgstr "Around {x}, {z}, within {radius}"
 msgid "Arrived sound"
 msgstr "Arrived sound"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "painted on a floor"
+msgid "Arrows"
+msgstr "Arrows"
+
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #: src/runlite/pages/components/RunHud.tsx
 msgid "Arsenal"
@@ -12375,6 +12389,11 @@ msgctxt "a piece that coilbox picks"
 msgid "Automatic"
 msgstr "Automatic"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "what is on a floor"
+msgid "Automatic"
+msgstr "Automatic"
+
 #: src/mapconv/pages/components/PointFields.tsx
 msgid "Automatic ({picked})"
 msgstr "Automatic ({picked})"
@@ -12596,6 +12615,10 @@ msgstr "Back to the project details"
 #: src/workshop/pages/components/RandomModDrawer.tsx
 msgid "Back to the randomised mod"
 msgstr "Back to the randomised mod"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgid "Back to the room"
+msgstr "Back to the room"
 
 #: src/direct/HostRoomForm.tsx
 msgid "Back to the room form"
@@ -12977,6 +13000,11 @@ msgstr "Battles"
 #: src/runlite/pages/components/RunEndScreen.tsx
 msgid "Battles won"
 msgstr "Battles won"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "how many to park in"
+msgid "Bays"
+msgstr "Bays"
 
 #: src/content/unitFieldNotes.ts
 msgid "Beam core colour"
@@ -13418,6 +13446,11 @@ msgstr "Bonus for every AI"
 #: src/conquest/mapEditor/LinkPanel.tsx
 msgid "Border"
 msgstr "Border"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "painted on a floor"
+msgid "Border line"
+msgstr "Border line"
 
 #: src/content/engineSettingText.ts
 msgid "Borderless window"
@@ -15231,6 +15264,11 @@ msgstr "Checks the profile, content folders and bundled content, and lists anyth
 msgid "checksum {checksum}"
 msgstr "checksum {checksum}"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "painted on a floor"
+msgid "Chevrons"
+msgstr "Chevrons"
+
 #: src/play/ChobbyPresetsView.tsx
 msgid "Chobby file"
 msgstr "Chobby file"
@@ -16048,6 +16086,11 @@ msgstr "COB tools"
 msgid "Code"
 msgstr "Code"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "painted on a floor"
+msgid "Code"
+msgstr "Code"
+
 #: src/multiplayer/chat/ChatPane.tsx
 msgctxt "text style"
 msgid "Code"
@@ -16841,6 +16884,7 @@ msgstr "Colossal"
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/lego/pages/components/TextureView.tsx
 #: src/mapconv/pages/components/OverlayFields.tsx
+#: src/mapconv/pages/components/RoomFloorPart.tsx
 #: src/workshop/explosionGenerators.ts
 msgid "Colour"
 msgstr "Colour"
@@ -18931,6 +18975,11 @@ msgstr "Damage taken"
 msgid "Dark"
 msgstr "Dark"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "a floor"
+msgid "Dark"
+msgstr "Dark"
+
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 msgid "Darkest"
 msgstr "Darkest"
@@ -19059,6 +19108,11 @@ msgstr "Deck edge post"
 #: src/lego/hoverAirShipPlans.ts
 msgid "Deck height"
 msgstr "Deck height"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "colour of a light"
+msgid "Deck lamp"
+msgstr "Deck lamp"
 
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 msgid "Decks"
@@ -21253,6 +21307,7 @@ msgstr "Ellipsoid"
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
 #: src/mapconv/pages/components/RampToolPanel.tsx
+#: src/mapconv/pages/components/RoomFloorPart.tsx
 #: src/mapconv/pages/components/RoomToolPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
@@ -21288,6 +21343,11 @@ msgstr "Email address to add"
 #: src/multiplayer/admin/tools.tsx
 msgid "Email domains"
 msgstr "Email domains"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "painted on a floor"
+msgid "Emblem"
+msgstr "Emblem"
 
 #: src/i18n/frameStrings.ts
 msgid "Emerald"
@@ -21423,6 +21483,11 @@ msgstr "energy"
 #: src/lego/pages/components/WorthSection.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/scenario/pages/components/StartConditions.tsx
+msgid "Energy"
+msgstr "Energy"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "colour of a light"
 msgid "Energy"
 msgstr "Energy"
 
@@ -22978,6 +23043,11 @@ msgstr "First game"
 msgid "First in the list"
 msgstr "First in the list"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "of parking bays"
+msgid "First number"
+msgstr "First number"
+
 #: src/content/achievements.ts
 msgid "First win"
 msgstr "First win"
@@ -23229,6 +23299,11 @@ msgstr "Floats on water"
 msgctxt "an indoor piece"
 msgid "Flood lamp"
 msgstr "Flood lamp"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "of a room"
+msgid "Floor"
+msgstr "Floor"
 
 #: src/mapconv/indoorNames.ts
 msgctxt "an indoor piece"
@@ -24637,6 +24712,11 @@ msgctxt "ground texture"
 msgid "Grass"
 msgstr "Grass"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "a floor"
+msgid "Grate"
+msgstr "Grate"
+
 #: src/content/unitFieldNotes.ts
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Gravity"
@@ -25173,6 +25253,11 @@ msgstr "Help: {label}"
 #: src/content/pages/components/UnitListNotes.tsx
 msgid "Here {reasonList}."
 msgstr "Here {reasonList}."
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "a floor"
+msgid "Hexagons"
+msgstr "Hexagons"
 
 #: src/scenario/pages/components/ObjectivePanel.tsx
 msgid "hidden"
@@ -26698,6 +26783,11 @@ msgstr "Indoor pieces"
 msgid "Inland sea"
 msgstr "Inland sea"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "a floor"
+msgid "Inlay"
+msgstr "Inlay"
+
 #: src/content/index.ts
 msgid "Input and camera"
 msgstr "Input and camera"
@@ -27972,6 +28062,11 @@ msgstr "Kills"
 msgid "Kind"
 msgstr "Kind"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "of a floor"
+msgid "Kind"
+msgstr "Kind"
+
 #. placeholder {0}: i + 1
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/PointKinds.tsx
@@ -28056,9 +28151,19 @@ msgstr "Land map"
 msgid "Landing gear"
 msgstr "Landing gear"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "painted on a floor"
+msgid "Landing pad"
+msgstr "Landing pad"
+
 #: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Landlocked"
 msgstr "Landlocked"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "painted on a floor"
+msgid "Lane"
+msgstr "Lane"
 
 #: src/general/pages/SettingsSection.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
@@ -28596,6 +28701,7 @@ msgid "length"
 msgstr "length"
 
 #: src/hub/preview.ts
+#: src/mapconv/pages/components/RoomFloorPart.tsx
 #: src/runlite/setup/WarpathSetupFields.tsx
 msgid "Length"
 msgstr "Length"
@@ -28810,6 +28916,16 @@ msgstr "light"
 msgid "Light"
 msgstr "Light"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "a floor"
+msgid "Light"
+msgstr "Light"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "on a floor"
+msgid "Light"
+msgstr "Light"
+
 #: src/mapconv/pages/components/MapCopyFields.tsx
 msgid "Light and shadow painted into the ground fall the wrong way on a mirrored or turned copy."
 msgstr "Light and shadow painted into the ground fall the wrong way on a mirrored or turned copy."
@@ -28825,6 +28941,11 @@ msgstr "Light painted into the picture"
 #: src/lego/variant.ts
 msgid "Lighter"
 msgstr "Lighter"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "of a floor"
+msgid "Lighting"
+msgstr "Lighting"
 
 #: src/lego/scriptPlayback.ts
 msgid "Lightly hit and destroyed"
@@ -30118,6 +30239,11 @@ msgstr "Mark watched"
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 msgid "Markdown supported. Embed bundled media with <0>{mediaExample}</0> — image, audio or video by file extension."
 msgstr "Markdown supported. Embed bundled media with <0>{mediaExample}</0> — image, audio or video by file extension."
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "on a floor"
+msgid "Markings"
+msgstr "Markings"
 
 #: src/lego/environment.ts
 msgid "Markings over the backdrop, nothing solid."
@@ -34205,6 +34331,11 @@ msgctxt "what a room is for"
 msgid "None"
 msgstr "None"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "what is on a floor"
+msgid "None"
+msgstr "None"
+
 #: src/mapconv/pages/components/MetalFigures.tsx
 msgid "none across"
 msgstr "none across"
@@ -35313,6 +35444,11 @@ msgstr "number"
 msgid "Number"
 msgstr "Number"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "painted on a floor"
+msgid "Number"
+msgstr "Number"
+
 #: src/mapconv/problems.ts
 msgid "number {number} in the list"
 msgstr "number {number} in the list"
@@ -35391,6 +35527,11 @@ msgstr "off"
 #: src/mapconv/pages/components/OtherSettings.tsx
 #: src/play/modOptions.ts
 #: src/profile/SettingsSection.tsx
+msgid "Off"
+msgstr "Off"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "the lamps of a room"
 msgid "Off"
 msgstr "Off"
 
@@ -35545,6 +35686,11 @@ msgstr "Oldest"
 msgid "On"
 msgstr "On"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "the lamps of a room"
+msgid "On"
+msgstr "On"
+
 #: src/direct/share.ts
 msgid "On {interfaceName}"
 msgstr "On {interfaceName}"
@@ -35600,6 +35746,10 @@ msgstr "on or off"
 #: src/content/pages/components/ReplayViewAs.tsx
 msgid "On radar, out of sight"
 msgstr "On radar, out of sight"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgid "On the floor"
+msgstr "On the floor"
 
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/pages/components/MapArchivesControl.tsx
@@ -36591,6 +36741,11 @@ msgstr "Orders sent by"
 msgid "Orders the player gave through the engine's own interface, and from a widget calling Spring.GiveOrder. The engine's actions per minute counts these."
 msgstr "Orders the player gave through the engine's own interface, and from a widget calling Spring.GiveOrder. The engine's actions per minute counts these."
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "colour of a light"
+msgid "Ordinary"
+msgstr "Ordinary"
+
 #: src/multiplayer/battles/HostCompatChoice.tsx
 msgid "Original game"
 msgstr "Original game"
@@ -36839,6 +36994,11 @@ msgstr "Overwrite with the pose being held"
 msgid "Overwrite your current config with this copy?"
 msgstr "Overwrite your current config with this copy?"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "what is on a floor"
+msgid "Own"
+msgstr "Own"
+
 #: src/content/unitFieldNotes.ts
 msgid "Own fall speed"
 msgstr "Own fall speed"
@@ -36986,6 +37146,11 @@ msgstr "parameter {name} is an enum with no values"
 #: src/lego/pages/components/SetPanel.tsx
 msgid "Parent piece"
 msgstr "Parent piece"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "painted on a floor"
+msgid "Parking bays"
+msgstr "Parking bays"
 
 #: src/animation/pages/Bos2LuaPage.tsx
 #: src/animation/pages/CobPage.tsx
@@ -43225,6 +43390,11 @@ msgstr "Searching your installed games for maps they carry."
 msgid "Seasoned"
 msgstr "Seasoned"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "a floor"
+msgid "Second metal"
+msgstr "Second metal"
+
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #: src/scenario/pages/components/triggers.ts
 msgid "secondary"
@@ -45233,6 +45403,11 @@ msgstr "Six legs"
 msgid "Size"
 msgstr "Size"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "of a light"
+msgid "Size"
+msgstr "Size"
+
 #: src/lego/pages/components/ProportionsPanel.tsx
 msgid "Size {sizeText}"
 msgstr "Size {sizeText}"
@@ -47041,6 +47216,11 @@ msgstr "Strikethrough"
 #: src/runlite/generate.ts
 msgid "Strip it for salvage"
 msgstr "Strip it for salvage"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "painted on a floor"
+msgid "Stripes"
+msgstr "Stripes"
 
 #: src/content/unitFieldNotes.ts
 msgid "Stun duration"
@@ -54225,6 +54405,11 @@ msgctxt "Conquest turn"
 msgid "Turn"
 msgstr "Turn"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "of a marking"
+msgid "Turn"
+msgstr "Turn"
+
 #: src/content/pages/ArchiveDetailPage.tsx
 #: src/content/pages/GameDetailPage.tsx
 msgid "Turn {archiveName}'s {legacyModels} into .s3o, one shared texture per folder."
@@ -55221,6 +55406,11 @@ msgstr "unknown"
 #: src/content/stats.ts
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #: src/multiplayer/UserBadges.tsx
+msgid "Unknown"
+msgstr "Unknown"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "on a floor"
 msgid "Unknown"
 msgstr "Unknown"
 
@@ -57396,6 +57586,11 @@ msgstr "While this panel is open the viewport's handles are on the volume rather
 msgid "Whispers"
 msgstr "Whispers"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "paint"
+msgid "White"
+msgstr "White"
+
 #: src/content/mapImage.ts
 msgid "White dots are where one team's start was set before one match. Numbered circles are start positions the matches share."
 msgstr "White dots are where one team's start was set before one match. Numbered circles are start positions the matches share."
@@ -58282,6 +58477,11 @@ msgstr "Yaw speed"
 msgid "Yellow"
 msgstr "Yellow"
 
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "paint"
+msgid "Yellow"
+msgstr "Yellow"
+
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "yellow star"
 msgstr "yellow star"
@@ -58942,6 +59142,11 @@ msgstr "Zone name"
 
 #: src/hub/preview.ts
 #: src/scenario/pages/components/modes.tsx
+msgid "Zones"
+msgstr "Zones"
+
+#: src/mapconv/pages/components/RoomFloorPart.tsx
+msgctxt "on a floor"
 msgid "Zones"
 msgstr "Zones"
 
