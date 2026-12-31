@@ -9,7 +9,8 @@ export type LayerId =
   | "slope"
   | "passable"
   | "typemap"
-  | "grass";
+  | "grass"
+  | "protected";
 
 const NONE: string[] = [];
 

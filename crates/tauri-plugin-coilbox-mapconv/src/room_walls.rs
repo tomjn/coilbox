@@ -1,6 +1,6 @@
-//! What makes the walls of rooms stop more than units (issue #7516): gadgets in the map's
-//! `LuaGaia/`, and the file that they read the rooms from. The top of `coilbox_walls.lua`
-//! describes that file. `src/mapconv/roomWalls.ts` has what the page sends for it.
+//! The gadgets of a map with rooms, and the file that they read the rooms from. Most make the walls
+//! stop more than units (issue #7516). The top of `coilbox_walls.lua` describes the file, and
+//! `src/mapconv/roomWalls.ts` has what the page sends for it.
 
 use std::fmt::Write;
 use std::path::Path;
@@ -13,8 +13,9 @@ use crate::room_ground::{Rooms, DROP, FLOOR, SOLID, SQUARE};
 
 const ROOMS: &str = "mapconfig/coilbox_rooms.lua";
 
-/// The gadgets. The first is under the GPL only, which it says at its top.
-const GADGETS: [(&str, &str); 3] = [
+/// The gadgets that every map with rooms has. The first is under the GPL only, which it says at its
+/// top.
+const GADGETS: [(&str, &str); 4] = [
     (
         "LuaGaia/Gadgets/coilbox_walls.lua",
         include_str!("../../../lua/indoor-walls/luagaia/gadgets/coilbox_walls.lua"),
@@ -27,12 +28,34 @@ const GADGETS: [(&str, &str); 3] = [
         "LuaGaia/Gadgets/coilbox_walls_holds.lua",
         include_str!("../../../lua/indoor-walls/luagaia/gadgets/coilbox_walls_holds.lua"),
     ),
+    // `LuaGaia` starts after the game has put its own vents on the map (issue #7518).
+    (
+        "LuaRules/Gadgets/coilbox_room_vents.lua",
+        include_str!("../../../lua/room-vents/luarules/gadgets/coilbox_room_vents.lua"),
+    ),
 ];
 /// The one that opens and shuts doors, for a map that has any (issue #7510).
 const DOORS: (&str, &str) = (
     "LuaGaia/Gadgets/coilbox_walls_doors.lua",
     include_str!("../../../lua/indoor-walls/luagaia/gadgets/coilbox_walls_doors.lua"),
 );
+/// The one that draws moving energy, for a map with a piece that has any (issue #7509).
+const EFFECTS: (&str, &str) = (
+    "LuaGaia/Gadgets/coilbox_room_effects.lua",
+    include_str!("../../../lua/room-effects/luagaia/gadgets/coilbox_room_effects.lua"),
+);
+/// Those pieces, as `PIECES` in the gadget has them. A slanted one has more behind its name.
+const WITH_EFFECTS: [&str; 8] = [
+    "cbi_door_96_bar",
+    "cbi_door_192_bar",
+    "cbi_door_320_bar",
+    "cbi_edge_barrier",
+    "cbi_engine",
+    "cbi_core",
+    "cbi_holo_table",
+    "cbi_metal_vent_stack",
+];
+const SLANTED: &str = "_slanted";
 
 /// A feature of a door, by its name and place.
 #[derive(Debug, Clone, Deserialize)]
@@ -123,8 +146,12 @@ impl Walls {
 /// The text of the file of rooms.
 fn rooms_lua(rooms: &Rooms, walls: &Walls) -> String {
     let mut out = format!(
-        "{MARKER}\nreturn {{\n\tcell = {SQUARE},\n\tacross = {},\n\tdown = {},\n\theight = {},\n\tceiling = {},\n\tdoors = {{\n",
-        rooms.across, rooms.down, rooms.height, walls.ceiling
+        "{MARKER}\nreturn {{\n\tcell = {SQUARE},\n\tacross = {},\n\tdown = {},\n\theight = {},\n\tceiling = {},\n\tenergy = {{ {} }},\n\tdoors = {{\n",
+        rooms.across,
+        rooms.down,
+        rooms.height,
+        walls.ceiling,
+        rooms.style.energy().map(|part| format!("{part:.3}")).join(", ")
     );
     for door in &walls.doors {
         let (id, state) = (quoted(&door.id), quoted(&door.state));
@@ -177,14 +204,26 @@ pub(crate) fn has_doors(rooms: &Rooms) -> bool {
     doors.into_iter().any(Door::moves)
 }
 
-/// Writes the gadgets and their file for the `rooms` of the map at `root`. For a map without
-/// rooms it takes away what an earlier compile wrote.
+/// Whether any of these features has an effect that moves.
+fn has_effects(features: &[String]) -> bool {
+    features.iter().any(|name| {
+        let name = name.to_lowercase();
+        WITH_EFFECTS.contains(&name.strip_suffix(SLANTED).unwrap_or(&name))
+    })
+}
+
+/// Writes the gadgets and their file for the `rooms` of the map at `root`, which has `features` of
+/// these names. For a map without rooms it takes away what an earlier compile wrote.
 ///
 /// Answers what the author should know, which is each file of theirs that is in the way.
-pub(crate) fn write(root: &Path, rooms: Option<&Rooms>) -> Result<Vec<String>, String> {
+pub(crate) fn write(
+    root: &Path,
+    rooms: Option<&Rooms>,
+    features: &[String],
+) -> Result<Vec<String>, String> {
     let mut placement = Placement::default();
     let Some((rooms, walls)) = rooms.and_then(|rooms| Some((rooms, rooms.walls.as_ref()?))) else {
-        for (path, _) in GADGETS.into_iter().chain([DOORS]) {
+        for (path, _) in GADGETS.into_iter().chain([DOORS, EFFECTS]) {
             placer::remove_ours(root, path, &mut placement)?;
         }
         if !placement.removed.is_empty() {
@@ -192,24 +231,33 @@ pub(crate) fn write(root: &Path, rooms: Option<&Rooms>) -> Result<Vec<String>, S
         }
         placer::remove_ours(root, ROOMS, &mut placement)?;
         if !placement.removed.is_empty() {
-            for folder in ["LuaGaia/Gadgets", "LuaGaia", "mapconfig"] {
+            for folder in [
+                "LuaGaia/Gadgets",
+                "LuaGaia",
+                "LuaRules/Gadgets",
+                "LuaRules",
+                "mapconfig",
+            ] {
                 project_files::remove_empty_folder(root, &placer::on_disk(root, folder));
             }
         }
         return Ok(Vec::new());
     };
     placer::write_ours(root, ROOMS, &rooms_lua(rooms, walls), &mut placement)?;
-    let has_doors = has_doors(rooms);
-    let gadgets = GADGETS.into_iter().chain(has_doors.then_some(DOORS));
-    for (path, text) in gadgets.clone() {
-        placer::write_ours(root, path, text, &mut placement)?;
+    let mut gadgets = GADGETS.to_vec();
+    for (gadget, is_needed) in [(DOORS, has_doors(rooms)), (EFFECTS, has_effects(features))] {
+        if is_needed {
+            gadgets.push(gadget);
+        } else {
+            placer::remove_ours(root, gadget.0, &mut placement)?;
+        }
     }
-    if !has_doors {
-        placer::remove_ours(root, DOORS.0, &mut placement)?;
+    for (path, text) in &gadgets {
+        placer::write_ours(root, path, text, &mut placement)?;
     }
     placer::write_handlers(root)?;
     let mut said = Vec::new();
-    for path in gadgets.map(|(path, _)| path).chain([ROOMS]) {
+    for path in gadgets.into_iter().map(|(path, _)| path).chain([ROOMS]) {
         if placer::is_theirs(root, path)? {
             said.push(placer::left_alone(path));
         }

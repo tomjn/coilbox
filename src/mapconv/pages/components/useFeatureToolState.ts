@@ -56,6 +56,12 @@ import { useImageScatter } from "./useImageScatter";
 import { useScatterBrush } from "./useScatterBrush";
 import { useVentMark } from "./useVentMark";
 
+/** The names of features whose ground was not protected, and why. */
+export interface LeftOut {
+  names: readonly string[];
+  why: string;
+}
+
 export function useFeatureToolState({
   active,
   handle,
@@ -67,6 +73,7 @@ export function useFeatureToolState({
   rule,
   files,
   ground,
+  protection,
   project,
 }: {
   /** The Features tool is on and the document has been read. */
@@ -93,6 +100,11 @@ export function useFeatureToolState({
   >;
   /** What the scatter brush keeps features off. */
   ground: ScatterGround;
+  /** What protects the ground under features. */
+  protection: Pick<FeatureToolState, "protectBusy" | "whyNotProtect"> & {
+    protect: (features: MapFeature[]) => void;
+    protectError: LeftOut | null;
+  };
   /** The project an import's grass map is written into. */
   project: FeatureImportTarget;
 }): FeatureToolState {
@@ -103,6 +115,7 @@ export function useFeatureToolState({
   const [newMark, setNewMark] = useState<string | null>(null);
   const [mode, setMode] = useState<FeatureMode>("place");
   const [scatter, setScatterState] = useState<ScatterSettings>(DEFAULT_SCATTER);
+  const { protectError } = protection;
   const scattering = mode === "scatter";
   const scatterNeedsHeights = needsHeights(scatter) && !ground.heights;
   const features = doc.features;
@@ -343,6 +356,18 @@ export function useFeatureToolState({
     source: files.source,
     offer: files.fromFiles,
     authorsOwn: files.authorsOwn,
+    protectBusy: protection.protectBusy,
+    whyNotProtect: protection.whyNotProtect,
+    protectError:
+      protectError &&
+      selected.some((i) => protectError.names.includes(features[i].name))
+        ? protectError.why
+        : null,
+    protect: () =>
+      protection.protect([
+        ...selected.map((i) => features[i]),
+        ...copies.flatMap((one) => one.copies.filter((f) => f !== null)),
+      ]),
     mode,
     setMode: (next) => {
       setMode(next);

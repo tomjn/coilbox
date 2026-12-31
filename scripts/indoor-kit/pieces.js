@@ -321,13 +321,14 @@ def(
 
 // corners: arms of 32 on straight runs and 45.25 on 45 degree runs. kind o = straight, d = diagonal.
 const ARM = { o: 32, d: D };
-function corner(cat, io, k1, k2, turn) {
+export function corner(cat, io, k1, k2, turn, own) {
   const k = Math.tan(((turn / 2) * Math.PI) / 180) * (io === "in" ? -1 : 1);
   const a1 = ARM[k1],
     a2 = ARM[k2],
     ry = io === "in" ? -turn : turn;
   const strips =
-    cat === "wall"
+    own ||
+    (cat === "wall"
       ? [
           ["plinth", "run"],
           ["rim", "run"],
@@ -339,7 +340,7 @@ function corner(cat, io, k1, k2, turn) {
             ["bulwark", "run"],
             ["skirt", "armour"],
             ["under", "armour"],
-          ];
+          ]);
   const parts = [];
   for (const [prof, panel] of strips) {
     parts.push({
@@ -411,7 +412,7 @@ function corner(cat, io, k1, k2, turn) {
     );
   return parts;
 }
-const KINDS = [
+export const KINDS = [
   ["o", "o", 90, "o90"],
   ["d", "d", 90, "d90"],
   ["o", "d", 45, "od45"],

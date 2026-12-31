@@ -35,6 +35,7 @@ import {
   Play,
   Scaling,
   Shapes,
+  ShieldCheck,
   SlidersHorizontal,
   Square,
   Sun,
@@ -172,6 +173,7 @@ import {
 } from "../groundDetail";
 import { isPainted } from "../groundPaint";
 import { useCleanGround } from "../groundPictures";
+import { groundUnder } from "../groundUnder";
 import { useHeightSource } from "../heightSource";
 import { getImageInfo, invalidateImage } from "../imageCache";
 import { refreshImages, useImageVersion } from "../imageFiles";
@@ -482,10 +484,13 @@ import { escapeCloses, pressNow } from "./components/toolKeys";
 import { useBoxToolState } from "./components/useBoxToolState";
 import { useExtendPreview } from "./components/useExtendPreview";
 import { useExtractorChoice } from "./components/useExtractorChoice";
-import { useFeatureToolState } from "./components/useFeatureToolState";
+import {
+  type LeftOut,
+  useFeatureToolState,
+} from "./components/useFeatureToolState";
 import { useGroundMapSwitches } from "./components/useGroundMapSwitches";
 import { useGroundPreview } from "./components/useGroundPreview";
-import { useKeptOffTint } from "./components/useKeptOffTint";
+import { PROTECTED_LOOK, useKeptOffTint } from "./components/useKeptOffTint";
 import { useMeasureTool } from "./components/useMeasureTool";
 import { useMetalLayer } from "./components/useMetalLayer";
 import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
@@ -494,6 +499,7 @@ import {
   brushMaterial,
   FIRST_CHOICE,
   isOnFeatures,
+  isOnGround,
   type PaintChoice,
   usePaintToolState,
 } from "./components/usePaintToolState";
@@ -1080,7 +1086,7 @@ export default function CompilePage() {
   ): Promise<string | null> {
     const opts = buildOpts();
     const { ventMark, tiles, patches, materials, tileLook } = ground;
-    const { tileFeatures, rooms } = ground;
+    const { tileFeatures, rooms, protectedGround } = ground;
     const paths = [
       ...SOURCE_KEYS.map((k) => opts[k]),
       ...MIP_KEYS.map((k) => opts[k]),
@@ -1126,6 +1132,7 @@ export default function CompilePage() {
         tileLook,
         tileFeatures,
         rooms,
+        protectedGround,
         starry,
         stamps,
       ]);
@@ -1215,7 +1222,16 @@ export default function CompilePage() {
             ),
           }),
       },
+      protectedGround: placedProtected(),
     };
+  }
+
+  /** The ground that is painted as protected. */
+  function placedProtected() {
+    const squares = mapDoc.doc.strokes?.protected;
+    return docFolder && squares && hasAny(squares)
+      ? { folder: docFolder, squares }
+      : undefined;
   }
 
   /** The names of the features on the map. Compile writes the definitions of those that
@@ -1442,6 +1458,7 @@ export default function CompilePage() {
         tileLook: ground.tileLook,
         tileFeatures: ground.tileFeatures,
         rooms: ground.rooms,
+        protectedGround: ground.protectedGround,
         withoutVents:
           split && split.vents.length > 0
             ? {
@@ -3424,6 +3441,22 @@ export default function CompilePage() {
     textureInfo?.width ?? 0,
     textureInfo?.height ?? 0,
   );
+  // A map can say that for all of its ground.
+  const whyNotProtect =
+    (typedInfo.notDeformable ?? folderInfo?.notDeformable)
+      ? t`The whole map is protected already, because Terrain is not deformable is on.`
+      : null;
+  const hasProtected = hasAny(mapDoc.doc.strokes?.protected);
+  const protectedTint = useKeptOffTint(
+    sceneHandle,
+    (tool.id === "paint" && isOnGround(paintChoice.way)) ||
+      layersOn.has("protected")
+      ? sculpted.protected
+      : null,
+    textureInfo?.width ?? 0,
+    textureInfo?.height ?? 0,
+    PROTECTED_LOOK,
+  );
   const paintTool = usePaintToolState({
     handle: sceneHandle,
     active: tool.id === "paint" && mapDoc.ready,
@@ -3438,6 +3471,7 @@ export default function CompilePage() {
     rules,
     hasFeatureRules: offersFeatures,
     tint: keptOffTint,
+    ...{ protectedTint, whyNotProtect },
     ground: sculpted,
     landforms: mapDoc.doc.landforms,
     whyNot: materials.whyNot,
@@ -3879,6 +3913,7 @@ export default function CompilePage() {
       paint: sculpted.paintDamaged,
       rulesOff: sculpted.rulesDamaged,
       featuresOff: sculpted.featuresDamaged,
+      protected: sculpted.protectedDamaged,
     });
     if (fault) {
       make.setError(fault);
@@ -4293,6 +4328,29 @@ export default function CompilePage() {
       history.push({ undo: () => place(from), redo: () => place(to) });
     },
   });
+  // Protects the ground under features (issue #7524).
+  const [protectBusy, setProtectBusy] = useState(false);
+  const [protectError, setProtectError] = useState<LeftOut | null>(null);
+  const protectLatest = useRef({ folder: docFolder, sculpted });
+  protectLatest.current = { folder: docFolder, sculpted };
+  async function protectUnder(chosen: MapFeature[]) {
+    if (!textureInfo) return;
+    setProtectBusy(true);
+    setProtectError(null);
+    const types = await features.readTypes();
+    setProtectBusy(false);
+    const { folder, sculpted } = protectLatest.current;
+    if (folder !== docFolder) return;
+    const under = groundUnder(chosen, types, textureInfo, sculpted.protected);
+    if (under.moves) sculpted.keepOff(under.moves);
+    if (under.unknown.length > 0) {
+      const names = formatList(under.unknown, "conjunction");
+      const why = t`The ground under these is not protected, because their size is not known: ${names}`;
+      setProtectError({ names: under.unknown, why });
+    }
+    // The author sees what it did.
+    if (under.unknown.length < chosen.length) setLayer("protected", true);
+  }
   // Placing, moving, selecting and removing features under the Features tool.
   const featureTool = useFeatureToolState({
     active: tool.id === "features" && mapDoc.ready,
@@ -4309,6 +4367,11 @@ export default function CompilePage() {
       // The spots the view marks: the saved ones, or else the metal map's.
       metal: savedSpots.length > 0 ? savedSpots : metalSpots,
       starts: placedStarts,
+    },
+    protection: {
+      protect: (chosen) => void protectUnder(chosen),
+      protectBusy: protectBusy || !sculpted.protectedReady || !textureInfo,
+      ...{ whyNotProtect, protectError },
     },
     project: {
       folder: docFolder,
@@ -4807,6 +4870,7 @@ export default function CompilePage() {
     rulesFaults: sculpted.rulesDamaged,
     featuresFaults: sculpted.featuresDamaged,
     featuresFaultsStop: writesRules,
+    protectedFaults: sculpted.protectedDamaged,
     joins: tileTool.joins,
     looks: lookMismatch,
     crossed,
@@ -5224,6 +5288,14 @@ export default function CompilePage() {
                           },
                           ...terrainSwitches,
                           ...groundMapSwitches,
+                          {
+                            id: "protected",
+                            label: t`Protected ground`,
+                            icon: ShieldCheck,
+                            unavailable: hasProtected
+                              ? undefined
+                              : t`No ground is painted as protected.`,
+                          },
                         ]}
                         on={layersOn}
                         onToggle={(id, on) => setLayer(id as LayerId, on)}

@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { amountsOf } from "./brushShapes";
-import { brushPlaces } from "./brushStamps";
+import { type BrushPlace, brushPlaces } from "./brushStamps";
 import {
+  inWholeSquares,
   NO_PAINT,
   PAINT_SQUARE,
   type Painted,
+  type PaintSquares,
   PaintStroke,
   PLANE,
+  PROTECTED,
+  protectedAs,
   rulesOffAs,
   withPaint,
 } from "./groundPaint";
@@ -143,6 +147,83 @@ it("a stroke that keeps a rule off adds to its plane alone, and Let it back in t
   expect(after("take")).toEqual([100, 100, 9]);
   const none = new PaintStroke(rulesOffAs(new Map()), "seaBed", 1, MAP, "take");
   expect(dot(none, 0, 0, 8).moves()).toBeNull();
+});
+
+describe("a stroke that protects ground", () => {
+  const stroke = (squares: PaintSquares, alone: "add" | "take") =>
+    new PaintStroke(protectedAs(squares), PROTECTED, 1, MAP, alone, true);
+  /** The squares of 16 elmos that are protected, by column and row. */
+  const cellsOf = (squares: PaintSquares) => {
+    const square = squares.get("0,0") ?? new Uint8Array(PLANE);
+    const found: string[] = [];
+    for (let z = 0; z < 32; z++)
+      for (let x = 0; x < 32; x++) {
+        const values = Array.from(
+          { length: 16 },
+          (_, n) => square[(z * 4 + (n >> 2)) * 128 + x * 4 + (n % 4)],
+        );
+        // Never a part of one.
+        expect(new Set(values).size).toBe(1);
+        if (values[0] === 255) found.push(`${x},${z}`);
+      }
+    return found;
+  };
+  const kept = (squares: PaintSquares, one: PaintStroke) => {
+    const moves = one.moves();
+    return moves ? withPaint(protectedAs(squares), moves).squares : squares;
+  };
+  const press = (one: PaintStroke, x: number, z: number, radius: number) => {
+    one.along(
+      [
+        [
+          { x, z },
+          { x, z },
+        ] as const,
+      ],
+      radius,
+      true,
+    );
+    return one;
+  };
+
+  it("takes whole squares of 16 elmos, and shows those that it keeps", () => {
+    const one = press(stroke(new Map(), "add"), 40, 40, 4);
+    expect(cellsOf(one.squares)).toEqual(["2,2"]);
+    // Over an edge, both.
+    press(one, 96, 40, 4);
+    const after = kept(new Map(), one);
+    expect(cellsOf(after)).toEqual(["2,2", "5,2", "6,2"]);
+    expect(cellsOf(one.squares)).toEqual(cellsOf(after));
+  });
+
+  it("lets go of whole squares too, and leaves no file where none is left", () => {
+    const all = kept(new Map(), press(stroke(new Map(), "add"), 48, 48, 4));
+    expect(cellsOf(all)).toHaveLength(4);
+    const less = kept(all, press(stroke(all, "take"), 40, 40, 4));
+    expect(cellsOf(less)).toEqual(["3,2", "2,3", "3,3"]);
+    expect(kept(all, press(stroke(all, "take"), 48, 48, 30)).size).toBe(0);
+    expect(press(stroke(all, "add"), 48, 48, 4).moves()).toBeNull();
+  });
+
+  it("is whole squares again once it was turned with the map", () => {
+    const whole = kept(new Map(), press(stroke(new Map(), "add"), 40, 40, 4));
+    expect(inWholeSquares(whole).get("0,0")).toBe(whole.get("0,0"));
+    const turned = new Uint8Array(PLANE);
+    // Half or more at one value of the third, and less than that in the next.
+    [turned[8], turned[12]] = [128, 127];
+    const after = inWholeSquares(new Map([["0,0", turned]]));
+    expect(cellsOf(after)).toEqual(["2,0"]);
+    expect(inWholeSquares(new Map([["0,0", turned.fill(9)]])).size).toBe(0);
+  });
+
+  it("has a hard edge with a soft brush, at half of what that does", () => {
+    const one = stroke(new Map(), "add");
+    const place: BrushPlace = { x: 256, z: 256 };
+    one.stamp([place], 100);
+    const across = cellsOf(one.squares).filter((cell) => cell.endsWith(",16"));
+    expect(across.length).toBeGreaterThan(4);
+    expect(across.length).toBeLessThan(12);
+  });
 });
 
 describe("the copies of a stroke", () => {

@@ -7,10 +7,15 @@ import type { MapToolPanelProps } from "./mapTools";
 import { type PaintWay, usePaintTool } from "./paintToolContext";
 import { ruleName } from "./ruleText";
 import { TOGGLE } from "./ToolButtons";
-import { KEPT_RULES } from "./usePaintToolState";
+import { isOnGround, KEPT_RULES } from "./usePaintToolState";
 
+const WAYS: readonly PaintWay[] = [
+  ...(["paint", "erase", "keepOff", "letIn"] as const),
+  ...(["protect", "unprotect"] as const),
+];
 /** The Paint tool's panel (issue #7360): what the brush does, its shape, its size and its
- *  strength, and the material that it lays down or the rule that it keeps off. */
+ *  strength, and the material that it lays down or the rule that it keeps off. Protected ground
+ *  is all or nothing, so that has no strength. */
 export function PaintToolPanel({ doc }: MapToolPanelProps) {
   const { t } = useLingui();
   const tool = usePaintTool();
@@ -19,7 +24,10 @@ export function PaintToolPanel({ doc }: MapToolPanelProps) {
     erase: t({ message: "Erase", context: "the paint on the ground" }),
     keepOff: t`Keep a rule off`,
     letIn: t`Let it back in`,
+    protect: t`Protect the ground`,
+    unprotect: t`Stop protecting it`,
   };
+  const onGround = isOnGround(tool.way);
   const onRule = tool.way === "keepOff" || tool.way === "letIn";
   return (
     <div className="space-y-2">
@@ -35,7 +43,7 @@ export function PaintToolPanel({ doc }: MapToolPanelProps) {
           if (value) tool.setWay(value as PaintWay);
         }}
       >
-        {(["paint", "erase", "keepOff", "letIn"] as const).map((way) => (
+        {WAYS.map((way) => (
           <ToggleGroupItem
             key={way}
             value={way}
@@ -79,7 +87,7 @@ export function PaintToolPanel({ doc }: MapToolPanelProps) {
         value={tool.shape}
         onChange={tool.setShape}
       />
-      <BrushSizeFields {...tool} />
+      <BrushSizeFields {...tool} hasStrength={!onGround} />
       {tool.whyNot && (
         <p className="text-xs text-muted-foreground">{tool.whyNot}</p>
       )}
@@ -88,7 +96,7 @@ export function PaintToolPanel({ doc }: MapToolPanelProps) {
           {tool.error}
         </p>
       )}
-      {!onRule && (
+      {!onRule && !onGround && (
         <MaterialList
           doc={doc}
           tool={tool}

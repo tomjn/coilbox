@@ -316,7 +316,22 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
               )}
             </>
           )}
+          {tool.protectError && (
+            <p role="alert" className="break-words text-xs text-destructive">
+              {tool.protectError}
+            </p>
+          )}
           <div className="flex flex-wrap gap-1.5">
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7 px-2"
+              disabled={tool.protectBusy || tool.whyNotProtect !== null}
+              title={tool.whyNotProtect ?? undefined}
+              onClick={tool.protect}
+            >
+              <Trans>Protect the ground</Trans>
+            </Button>
             {onlyName && ofOnlyType > selected.length && (
               <Button
                 size="sm"

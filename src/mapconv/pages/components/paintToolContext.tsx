@@ -27,8 +27,11 @@ export const FIRST_PAINT_BRUSH: SavedPaintBrush = {
 };
 
 /** What the brush does: lay a material down, take paint away, or keep a rule of Automatic
- *  ground, or those of Automatic features, off and let them back in. */
-export type PaintWay = "paint" | "erase" | "keepOff" | "letIn";
+ *  ground, or those of Automatic features, off and let them back in, or protect the ground from
+ *  being deformed in a match and stop that. */
+export type PaintWay =
+  | ("paint" | "erase" | "keepOff" | "letIn")
+  | ("protect" | "unprotect");
 
 export interface PaintToolState {
   way: PaintWay;

@@ -24,6 +24,22 @@ const SHOTS = [
   ["17-resource-amounts", "shot=resource-amounts", 1920, 1080],
   ["18-resource-pieces", "shot=resource-pieces", 460, 400],
   ["19-piece-styles", "shot=piece-styles", 1920, 1600],
+  [
+    "20-levels-play-military",
+    "shot=levels&view=play&style=military",
+    1920,
+    1080,
+  ],
+  ["21-levels-low-military", "shot=levels&view=low&style=military", 1920, 1080],
+  ["22-levels-far-military", "shot=levels&view=far&style=military", 1920, 1080],
+  [
+    "23-levels-play-flagship",
+    "shot=levels&view=play&style=flagship",
+    1920,
+    1080,
+  ],
+  ["24-levels-low-flagship", "shot=levels&view=low&style=flagship", 1920, 1080],
+  ["25-levels-far-flagship", "shot=levels&view=far&style=flagship", 1920, 1080],
 ];
 const want = process.argv.slice(2);
 try {

@@ -10,7 +10,7 @@
 //! written after the map is compiled, so it is read then as well.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
@@ -19,6 +19,7 @@ use crate::luapatch::Key;
 use crate::mapinfo_read::terrain_rows;
 use crate::mapinfo_write::{patch, row_edits, Edit, TerrainTypeForm};
 use crate::placer::{self, Placement};
+use crate::strokes::{self, Squares, PAINT_SIDE};
 use crate::{project_files, smf};
 
 /// The hardness of protected ground. A 32-bit float holds it exactly.
@@ -39,6 +40,56 @@ const GADGET_LUA: &str =
 /// Metal Factions leaves a square of every map at 255. `mapcompile` reads grey 91, 182 and 203 of
 /// a picture as one less, so those would be other types after a decompile.
 const NOT_FREE: [u8; 6] = [0, 91, 137, 182, 203, 255];
+
+/// The squares of 16 elmos along a side of a square of strokes, and the amounts along a side of
+/// one of them.
+const CELLS: usize = strokes::ELMOS / 16;
+const CELL: usize = PAINT_SIDE / CELLS;
+
+/// The ground that the author painted as protected, as the page sends it: the project's folder,
+/// and the name of the file of each square.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub(crate) struct Painted {
+    folder: PathBuf,
+    squares: Squares,
+}
+
+impl Painted {
+    /// Reads the squares.
+    ///
+    /// # Errors
+    ///
+    /// Names one that cannot be read.
+    pub(crate) fn read(&self) -> Result<PaintedCells, String> {
+        let of = strokes::Kind::Protected;
+        of.check(&self.squares)?;
+        let mut cells = BTreeMap::new();
+        for (key, name) in &self.squares {
+            let bytes = strokes::read_bytes(&self.folder, of, name)
+                .map_err(|e| format!("{}: {e}", of.square(key)))?;
+            let mut own = vec![false; CELLS * CELLS];
+            for (at, &amount) in bytes.iter().enumerate() {
+                let (x, z) = (at % PAINT_SIDE / CELL, at / PAINT_SIDE / CELL);
+                own[z * CELLS + x] |= amount >= 128;
+            }
+            cells.insert(strokes::place(key)?, own);
+        }
+        Ok(PaintedCells(cells))
+    }
+}
+
+/// Which squares of 16 elmos are painted, by the column and row of a square of strokes.
+#[derive(Debug, Default)]
+pub(crate) struct PaintedCells(BTreeMap<(usize, usize), Vec<bool>>);
+
+impl PaintedCells {
+    /// Whether the square of 16 elmos in this column and row of the map is painted, which takes
+    /// one amount of half or more in it.
+    pub(crate) fn has(&self, x: usize, z: usize) -> bool {
+        let own = self.0.get(&(x / CELLS, z / CELLS));
+        own.is_some_and(|own| own[z % CELLS * CELLS + x % CELLS])
+    }
+}
 
 /// The type that each one of coilbox's own stands for, and the one named [`BARRIER`].
 #[derive(Debug, Default, PartialEq, Deserialize, Serialize)]

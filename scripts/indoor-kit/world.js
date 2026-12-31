@@ -59,6 +59,21 @@ export const grow = (pts, m) => {
   ]);
 };
 
+const unit = ([x, z]) => [x / Math.hypot(x, z), z / Math.hypot(x, z)];
+// A ramp: low is the middle of its low end in cells, dir the way up, length and width are in elmos, from and to its heights.
+// cut says that it is cut into the higher floor. The others stand on the lower one.
+export const rampOutline = (r) => {
+  const [dx, dz] = unit(r.dir),
+    w = r.width / 2 / CELL,
+    l = r.length / CELL;
+  return [
+    [-w, 0],
+    [w, 0],
+    [w, l],
+    [-w, l],
+  ].map(([v, u]) => [r.low[0] + dx * u - dz * v, r.low[1] + dz * u + dx * v]);
+};
+
 export function makeGrid(layout) {
   const [W, H] = layout.size,
     S = new Uint8Array(W * H * 4).fill(ST[layout.base || "void"]);
@@ -84,16 +99,41 @@ export function makeGrid(layout) {
             S[(j * W + i) * 4 + t] = s;
         }
   }
-  const stateAt = (x, z) => {
+  const triAt = (x, z) => {
     const i = Math.floor(x / CELL),
       j = Math.floor(z / CELL);
-    if (i < 0 || j < 0 || i >= W || j >= H) return ST[layout.base || "void"];
+    if (i < 0 || j < 0 || i >= W || j >= H) return -1;
     const fx = x / CELL - i,
       fy = z / CELL - j;
     const t = fy < fx ? (fy < 1 - fx ? 0 : 1) : fy > 1 - fx ? 2 : 3;
-    return S[(j * W + i) * 4 + t];
+    return (j * W + i) * 4 + t;
   };
-  return { W, H, S, stateAt };
+  const stateAt = (x, z) => S[triAt(x, z)] ?? ST[layout.base || "void"];
+  // How high each part of the grid is, in elmos, and which ramp it is part of.
+  const level = new Int16Array(S.length),
+    rampOf = new Int8Array(S.length).fill(-1),
+    ramps = layout.ramps || [];
+  const mark = (pts, to, v) => {
+    for (let k = 0; k < S.length; k++) {
+      const c = k >> 2,
+        [sx, sy] = SAMPLE[k & 3];
+      if (inPoly(pts, (c % W) + sx, Math.floor(c / W) + sy)) to[k] = v;
+    }
+  };
+  for (const l of layout.levels || []) mark(l.pts, level, l.y);
+  ramps.forEach((r, n) => {
+    mark(rampOutline(r), rampOf, n);
+  });
+  const heightAt = (x, z) => {
+    const k = triAt(x, z);
+    if (k < 0) return 0;
+    if (rampOf[k] < 0) return level[k];
+    const r = ramps[rampOf[k]],
+      [dx, dz] = unit(r.dir),
+      up = (x - r.low[0] * CELL) * dx + (z - r.low[1] * CELL) * dz;
+    return r.from + (r.to - r.from) * Math.max(0, Math.min(1, up / r.length));
+  };
+  return { W, H, S, stateAt, triAt, level, rampOf, ramps, heightAt };
 }
 
 const catOf = (a, b) => {
@@ -110,14 +150,28 @@ const catOf = (a, b) => {
 
 // Finds every boundary and joins it into chains of straight runs. Coordinates are in half cells until the end.
 export function findChains(grid) {
-  const { W, H, S } = grid,
+  const { W, H, S, level, rampOf } = grid,
     edges = [];
   const st = (i, j, t) =>
-    i < 0 || j < 0 || i >= W || j >= H ? -1 : S[(j * W + i) * 4 + t];
+    i < 0 || j < 0 || i >= W || j >= H ? -1 : (j * W + i) * 4 + t;
   const cen = (i, j, t) => [(i + SAMPLE[t][0]) * 2, (j + SAMPLE[t][1]) * 2];
   const add = (a, ca, b, p, q) => {
-    if (a < 0 || b < 0 || a === b) return;
-    const c = catOf(a, b);
+    if (a < 0 || b < 0) return;
+    let c = catOf(S[a], S[b]),
+      y = 0;
+    if (c) y = level[c[1] ? a : b];
+    else if (
+      S[a] === S[b] &&
+      S[a] !== ST.void &&
+      level[a] !== level[b] &&
+      rampOf[a] < 0 &&
+      rampOf[b] < 0
+    ) {
+      // the lower floor, or the lower roof, counts as the side to walk on
+      const roof = S[a] === ST.mass;
+      c = [roof ? "roof" : "ledge", level[a] < level[b]];
+      y = Math.min(level[a], level[b]);
+    }
     if (!c) return;
     // the walkable side sits on the right of the direction of travel (x right, z down)
     const side = c[1]
@@ -126,7 +180,7 @@ export function findChains(grid) {
     const dx = q[0] - p[0],
       dz = q[1] - p[1];
     const right = (side[0] - p[0]) * -dz + (side[1] - p[1]) * dx > 0;
-    edges.push({ cat: c[0], p: right ? p : q, q: right ? q : p });
+    edges.push({ cat: c[0], y, p: right ? p : q, q: right ? q : p });
   };
   for (let j = 0; j < H; j++)
     for (let i = 0; i < W; i++) {
@@ -142,7 +196,7 @@ export function findChains(grid) {
       add(st(i, j, 0), cen(i, j, 0), st(i, j - 1, 2), tl, tr);
       add(st(i, j, 3), cen(i, j, 3), st(i - 1, j, 1), tl, bl);
     }
-  const key = (e, p) => `${e.cat}:${p[0]},${p[1]}`;
+  const key = (e, p) => `${e.cat}${e.y}:${p[0]},${p[1]}`;
   const from = new Map(),
     into = new Map();
   for (const e of edges) {
@@ -186,7 +240,7 @@ export function findChains(grid) {
       r.q = [r.q[0] * 32, r.q[1] * 32];
       r.len = Math.hypot(r.q[0] - r.p[0], r.q[1] - r.p[1]);
     }
-    chains.push({ cat: e0.cat, closed, runs });
+    chains.push({ cat: e0.cat, y: e0.y, closed, runs });
   };
   for (const e of edges) if (!into.has(key(e, e.p))) walk(e);
   for (const e of edges) if (!used.has(e)) walk(e);
@@ -194,10 +248,29 @@ export function findChains(grid) {
 }
 
 // Places pieces along the chains. emit(name, x, z, rotY). pick(cat, kind, index, x, z) names the bay to use.
-export function placeChains(chains, emit, pick) {
+export function placeChains(chains, put, pick) {
   const rotOf = (d) => (Math.atan2(-d[1], d[0]) * 180) / Math.PI;
+  // Where a wall or a hull goes on at another height, one pier stands between the two.
+  const ends = new Map();
+  for (const { cat, y, closed, runs } of chains)
+    if (!closed && (cat === "wall" || cat === "hull"))
+      for (const p of [runs[0].p, runs[runs.length - 1].q])
+        ends.set(`${p}`, [...(ends.get(`${p}`) || []), y]);
+  const steps = new Map(
+    [...ends]
+      .filter(([, ys]) => new Set(ys).size > 1)
+      .map(([p, ys]) => [p, Math.min(...ys)]),
+  );
+  for (const [p, y] of steps)
+    put("wall-step", ...p.split(",").map(Number), 0, { y });
   let serial = 0;
   for (const ch of chains) {
+    const stepped = (p) => steps.has(`${p}`);
+    const emit = (name, x, z, rot, info) =>
+      put(name, x, z, rot, {
+        ...info,
+        y: ch.y + (ch.cat === "roof" ? 48 : 0),
+      });
     const n = ch.runs.length;
     serial += 7;
     for (let k = 0; k < n; k++) {
@@ -240,7 +313,7 @@ export function placeChains(chains, emit, pick) {
             corner: true,
             odd: turn,
           });
-      } else if (ch.cat === "wall")
+      } else if (ch.cat === "wall" && !stepped(r.p))
         emit(
           "buttress",
           r.p[0] + r.dir[0] * 10,
@@ -256,7 +329,7 @@ export function placeChains(chains, emit, pick) {
           rotOf(r.dir),
           { end: true },
         );
-      if (!hasEnd && ch.cat === "wall")
+      if (!hasEnd && ch.cat === "wall" && !stepped(r.q))
         emit(
           "buttress",
           r.q[0] - r.dir[0] * 10,

@@ -1,7 +1,10 @@
+use std::collections::BTreeSet;
+
 use coilbox_springlua::SpringLua;
 use serde_json::{json, Value};
 
 use super::*;
+use crate::room_ground::Style;
 use crate::test_dir::temp_dir;
 
 fn part(kind: &str) -> Value {
@@ -39,7 +42,10 @@ fn read(root: &Path, rel: &str) -> String {
 #[test]
 fn the_file_says_what_each_quarter_is_and_where_the_doors_are() {
     let root = temp_dir("mapconv-room-walls-file");
-    assert_eq!(write(&root, Some(&rooms())).unwrap(), Vec::<String>::new());
+    assert_eq!(
+        write(&root, Some(&rooms()), &[]).unwrap(),
+        Vec::<String>::new()
+    );
     let text = read(&root, ROOMS);
     let lua = SpringLua::new(&root).unwrap();
     let value: Value = lua
@@ -83,7 +89,7 @@ fn the_file_says_what_each_quarter_is_and_where_the_doors_are() {
 #[test]
 fn the_gadgets_go_with_the_last_room() {
     let root = temp_dir("mapconv-room-walls-go");
-    write(&root, Some(&rooms())).unwrap();
+    write(&root, Some(&rooms()), &[]).unwrap();
     for (path, text) in GADGETS.into_iter().chain([DOORS]) {
         assert!(placer::is_ours(text), "{path}");
         assert_eq!(read(&root, path), text);
@@ -91,13 +97,20 @@ fn the_gadgets_go_with_the_last_room() {
     assert!(!placer::needs_handlers(&root));
     assert!(placer::runs_without_list(&root).unwrap());
 
-    write(&root, None).unwrap();
+    write(&root, None, &[]).unwrap();
     assert_eq!(std::fs::read_dir(&root).unwrap().count(), 0);
 
+    // Nothing of the author's folders goes with them.
+    let own = root.join("LuaRules/Gadgets/mine.lua");
+    write(&root, Some(&rooms()), &[]).unwrap();
+    std::fs::write(&own, "-- mine\n").unwrap();
+    write(&root, None, &[]).unwrap();
+    assert!(own.exists());
+
     // Another gadget still needs what starts it.
-    write(&root, Some(&rooms())).unwrap();
+    write(&root, Some(&rooms()), &[]).unwrap();
     std::fs::write(root.join("LuaGaia/Gadgets/mine.lua"), "-- mine\n").unwrap();
-    write(&root, None).unwrap();
+    write(&root, None, &[]).unwrap();
     assert!(root.join("LuaGaia/main.lua").exists());
     assert!(!root.join("mapconfig").exists());
 }
@@ -106,19 +119,68 @@ fn the_gadgets_go_with_the_last_room() {
 fn the_gadget_for_doors_goes_with_the_last_door_that_moves() {
     let root = temp_dir("mapconv-room-walls-doors");
     let mut rooms = rooms();
-    write(&root, Some(&rooms)).unwrap();
+    write(&root, Some(&rooms), &[]).unwrap();
     assert!(root.join(DOORS.0).exists());
     // One with no frame stays in the file, and nothing of it moves.
     let doors = &mut rooms.walls.as_mut().unwrap().doors;
     (doors[0].leaf, doors[0].parts) = (None, None);
-    write(&root, Some(&rooms)).unwrap();
+    write(&root, Some(&rooms), &[]).unwrap();
     assert!(!root.join(DOORS.0).exists());
     assert!(root.join(GADGETS[0].0).exists());
     assert!(read(&root, ROOMS).contains("clear = 96, name = \"Main \\\"gate\\\"\" },\n"));
 
     std::fs::write(root.join(DOORS.0), "-- mine\n").unwrap();
-    assert_eq!(write(&root, Some(&rooms)).unwrap(), Vec::<String>::new());
+    assert_eq!(
+        write(&root, Some(&rooms), &[]).unwrap(),
+        Vec::<String>::new()
+    );
     assert_eq!(read(&root, DOORS.0), "-- mine\n");
+}
+
+#[test]
+fn the_gadget_for_effects_goes_with_the_last_piece_that_has_one() {
+    let root = temp_dir("mapconv-room-walls-effects");
+    let mut rooms = rooms();
+    let names = |names: &[&str]| -> Vec<String> { names.iter().map(ToString::to_string).collect() };
+    for piece in WITH_EFFECTS {
+        for name in [piece.to_string(), format!("CBI{}{SLANTED}", &piece[3..])] {
+            let features = names(&["cbi_door_96_leaf", &name]);
+            write(&root, Some(&rooms), &features).unwrap();
+            assert_eq!(read(&root, EFFECTS.0), EFFECTS.1, "{name}");
+            write(&root, Some(&rooms), &names(&["cbi_door_96_leaf"])).unwrap();
+            assert!(!root.join(EFFECTS.0).exists());
+        }
+    }
+    assert!(placer::is_ours(EFFECTS.1));
+
+    let colours = [
+        (Style::Flagship, "{ 0.345, 0.949, 0.886 }"),
+        (Style::Military, "{ 0.525, 0.839, 1.000 }"),
+        (Style::Research, "{ 0.278, 0.953, 1.000 }"),
+        (Style::Dim, "{ 0.208, 0.784, 0.706 }"),
+    ];
+    for (style, colour) in colours {
+        rooms.style = style;
+        write(&root, Some(&rooms), &names(&["cbi_core"])).unwrap();
+        let line = format!("\n\tenergy = {colour},\n");
+        assert!(read(&root, ROOMS).contains(&line), "{colour}");
+    }
+    write(&root, None, &[]).unwrap();
+    assert_eq!(std::fs::read_dir(&root).unwrap().count(), 0);
+}
+
+#[test]
+fn the_pieces_with_an_effect_are_those_of_the_gadget() {
+    const SHARED: &str = include_str!("../../../../shared/room-effects.json");
+    let shared: Value = serde_json::from_str(SHARED).unwrap();
+    let theirs = shared.as_array().unwrap().iter().map(|row| {
+        let name = row["feature"].as_str().unwrap();
+        name.strip_suffix(SLANTED).unwrap_or(name)
+    });
+    assert_eq!(
+        theirs.collect::<BTreeSet<_>>(),
+        WITH_EFFECTS.into_iter().collect()
+    );
 }
 
 #[test]
@@ -130,9 +192,9 @@ fn an_authors_files_stay_and_are_named() {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, "-- mine\n").unwrap();
     }
-    let said = write(&root, Some(&rooms())).unwrap();
+    let said = write(&root, Some(&rooms()), &[]).unwrap();
     assert_eq!(said, own.map(placer::left_alone));
-    write(&root, None).unwrap();
+    write(&root, None, &[]).unwrap();
     for path in own {
         assert_eq!(read(&root, path), "-- mine\n");
     }
