@@ -442,7 +442,7 @@ With Mirror what I place on, a path gets its copies, with their rough edges mirr
 
 The Rooms tool draws the inside of a base or a starship: rooms, the halls that join them, open decks over a drop, and doors. You draw where the floors are, and coilbox works out where the walls and deck edges stand.
 
-Compile does not build the rooms yet. They are saved in the project and shown on the 3D view, and the ground and the walls come later.
+Compile makes the ground of the rooms: level floors, raised solid that stops sight and shots, and the drops. The pieces of the walls themselves come later. The 3D view shows only the outlines, and only while the Rooms tool is on. If the rooms do not fit between Min height and Max height, Compile makes the map's range wider. It leaves Smooth the heights out on a map with rooms, because that would take the walls down.
 
 1. Select the Rooms tool. On a map with no rooms, Room is on.
 2. Drag on the ground to draw a room. Its walls and its size show while you drag. For any other shape, click each corner instead, then press Enter or click the first corner again. A side runs straight or at 45 degrees. If none fits between the last corner and the first, coilbox adds one more corner.
