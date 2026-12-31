@@ -5,7 +5,7 @@
  * deleted counts as one of Furnish does.
  *
  * `room_ground.rs` draws them: how light falls off, and that it stops at walls. In a room with
- * `lights` of its own the lamps light nothing.
+ * `lamps: false` the lamps light nothing. The `lights` of a room are there beside those of its lamps.
  */
 
 import { indoorPiece, pieceOfFeature } from "@/lego/indoorPieces";
@@ -242,16 +242,12 @@ function joined(grid: RoomGrid, bays: Found[]): Found[] {
   });
 }
 
-const whole = (n: number) => Math.round(n * 10) / 10 + 0;
-const pair = ({ x, z }: MapPoint): [number, number] => [whole(x), whole(z)];
-
-/** The lights of a map with rooms. */
-export function roomLights(
+/** All lamps of a map, also those in a room whose lamps are off. */
+function lampsOn(
   grid: RoomGrid,
-  rooms: Rooms,
   { pieces }: Pick<RoomPieces, "pieces">,
   features: readonly MapFeature[],
-): PlacedLight[] {
+): Found[] {
   const stands: Stands[] = [
     ...pieces,
     ...features.flatMap((feature) => {
@@ -262,15 +258,32 @@ export function roomLights(
       ];
     }),
   ];
-  const chosen = new Set(
+  return stands.flatMap((one) => lampAt(grid, one) ?? []);
+}
+
+/** The places in the list of the shapes that have a lamp. */
+export const shapesWithLamps = (
+  ...of: Parameters<typeof lampsOn>
+): ReadonlySet<number> => new Set(lampsOn(...of).map(({ shape }) => shape));
+
+const whole = (n: number) => Math.round(n * 10) / 10 + 0;
+const pair = ({ x, z }: MapPoint): [number, number] => [whole(x), whole(z)];
+
+/** The lights of a map with rooms. */
+export function roomLights(
+  grid: RoomGrid,
+  rooms: Rooms,
+  pieces: Pick<RoomPieces, "pieces">,
+  features: readonly MapFeature[],
+): PlacedLight[] {
+  const off = new Set(
     rooms.shapes.flatMap((shape, n) =>
-      (isRoom(shape) || isHall(shape)) && shape.lights ? [n] : [],
+      (isRoom(shape) || isHall(shape)) && shape.lamps === false ? [n] : [],
     ),
   );
-  const found = stands.flatMap((one) => {
-    const lamp = lampAt(grid, one);
-    return lamp && !chosen.has(lamp.shape) ? [lamp] : [];
-  });
+  const found = lampsOn(grid, pieces, features).filter(
+    ({ shape }) => !off.has(shape),
+  );
   const lines = joined(
     grid,
     found.filter(({ wall }) => wall),

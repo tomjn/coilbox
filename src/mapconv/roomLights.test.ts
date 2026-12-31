@@ -186,13 +186,16 @@ describe("the lights of rooms", () => {
       { ...own, colour: "energy" },
       { ...own, id: "m", colour: "of a later version" },
     ];
-    expect(lightsOf([{ ...ROOM, lights }])).toEqual([
+    expect(lightsOf([{ ...ROOM, lights, lamps: false }])).toEqual([
       {
         ...{ from: [800, 700], height: 40, reach: 200 },
         ...{ strength: 0.7, colour: "energy" },
       },
     ]);
-    expect(lightsOf([{ ...ROOM, lights: [] }])).toEqual([]);
+    expect(lightsOf([{ ...ROOM, lamps: false }])).toEqual([]);
+    const lamps = lightsOf([ROOM]);
+    expect(lamps.length).toBeGreaterThan(0);
+    expect(lightsOf([{ ...ROOM, lights }])).toHaveLength(lamps.length + 1);
   });
 
   it("are there in a hall", () => {

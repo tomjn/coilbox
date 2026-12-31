@@ -3043,7 +3043,8 @@ float dntsMix = 0.0;
           {mapTools && reliefOn && (
             <GroundReadout
               handle={stage.handle}
-              heightAt={shownHeightAt}
+              // A room hides the land under it.
+              heightAt={featuresStandOn ?? shownHeightAt}
               ground={shownGround}
               worldWidth={worldWidth}
               worldHeight={worldHeight}

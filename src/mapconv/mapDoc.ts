@@ -482,17 +482,21 @@ interface LaidShape extends RoomShapeBase {
   bays?: BayChoice[];
   /** `light` or `dark`. Absent for what coilbox picks, as for any other word. */
   floor?: string;
-  /** What lies on the floor and what gives light there, in places of the map. Without a list
-   *  coilbox picks them, and an empty one is for none. */
+  /** What lies on the floor, in places of the map. Without a list coilbox picks it, and an empty
+   *  one is for none. */
   zones?: FloorZone[];
   marks?: FloorMark[];
+  /** Lights that the author put there. The lamps in the room light it too, but for `false`. */
   lights?: FloorLight[];
+  lamps?: boolean;
 }
 
 /** A part of a floor with another material (issue #7505). */
 export interface FloorZone {
-  /** Unique in the document. */
+  /** Unique in its shape. */
   id: string;
+  /** The id of the marking that it moves and turns with, as the plates under parking bays do. */
+  with?: string;
   /** One of `ZONES` in `roomFloors.ts`. One that this version does not know lays nothing. */
   is: string;
   /** `outline` has corners, `ring` a middle and two radii, and `side` a side of its shape. */
@@ -513,8 +517,10 @@ export interface FloorZone {
 
 /** A painted marking on a floor. */
 export interface FloorMark extends MapPoint {
-  /** Unique in the document. */
+  /** Unique in its shape. */
   id: string;
+  /** The id of the marking that it moves and turns with, as the arrows of a lane do. */
+  with?: string;
   /** One of `MARKS` in `floorPaint.ts`. One that this version does not know paints nothing. */
   is: string;
   /** Degrees clockwise. At 0 a text is read from the south. */
@@ -536,7 +542,7 @@ export interface FloorMark extends MapPoint {
 
 /** A light on a floor that the author chose. */
 export interface FloorLight extends MapPoint {
-  /** Unique in the document. */
+  /** Unique in its shape. */
   id: string;
   /** How far it reaches, in elmos. */
   reach: number;

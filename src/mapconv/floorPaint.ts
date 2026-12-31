@@ -54,8 +54,17 @@ export const markSize = (mark: FloorMark) => {
   return { long: mark.long ?? usual.long, wide: mark.wide ?? usual.wide };
 };
 
-const paintOf = (mark: FloorMark, usual: PaintColour): PaintColour =>
-  PAINTS.find((one) => one === mark.colour) ?? usual;
+/** The colour of a marking that says none. An emblem has both. */
+const USUAL: Partial<Record<MarkKind, PaintColour>> = {
+  ...{ bays: "yellow", lane: "yellow", arrows: "white", chevrons: "yellow" },
+  ...{ stripes: "yellow", code: "white", border: "yellow", landing: "yellow" },
+};
+
+/** The colour of a marking, or undefined for one that has no choice of it. */
+export const colourOfMark = (mark: FloorMark): PaintColour | undefined => {
+  const usual = USUAL[mark.is as MarkKind];
+  return usual && (PAINTS.find((one) => one === mark.colour) ?? usual);
+};
 
 /** The paint of one marking. */
 export function paintFor(mark: FloorMark, line = LINE): FloorPaint[] {
@@ -93,13 +102,13 @@ export function paintFor(mark: FloorMark, line = LINE): FloorPaint[] {
       lines(one, colour, (high / SIGN.high) * SIGN.pen),
     );
   const count = Math.max(1, Math.round(mark.count ?? 1));
+  const colour = colourOfMark(mark) ?? "white";
 
   switch (mark.is) {
     case "bays": {
       // Open at the end that one drives in by. The first one is at the left, or at the right in a
       // mirrored copy.
       const step = long + BAY_GAP;
-      const colour = paintOf(mark, "yellow");
       const first = Number.parseInt(mark.text ?? "1", 10) || 1;
       return Array.from({ length: count }, (_, n) => {
         const u = (n - (count - 1) / 2) * step * side;
@@ -119,7 +128,6 @@ export function paintFor(mark: FloorMark, line = LINE): FloorPaint[] {
       }).flat();
     }
     case "lane": {
-      const colour = paintOf(mark, "yellow");
       return [-1, 1].map((edge) =>
         lines(
           [
@@ -131,7 +139,6 @@ export function paintFor(mark: FloorMark, line = LINE): FloorPaint[] {
       );
     }
     case "arrows": {
-      const colour = paintOf(mark, "white");
       const half = wide / 2;
       return Array.from({ length: count }, (_, n) => {
         const u = ((n + 0.5) / count - 0.5) * long;
@@ -150,7 +157,6 @@ export function paintFor(mark: FloorMark, line = LINE): FloorPaint[] {
       });
     }
     case "chevrons": {
-      const colour = paintOf(mark, "yellow");
       const thick = 14;
       const step = 26;
       const number = Math.max(1, Math.floor(long / step));
@@ -171,7 +177,6 @@ export function paintFor(mark: FloorMark, line = LINE): FloorPaint[] {
       });
     }
     case "stripes": {
-      const colour = paintOf(mark, "yellow");
       // As wide as the gaps between them, and cut off at both ends of the band.
       const number = Math.max(2, Math.round(long / 32));
       const step = long / number;
@@ -188,7 +193,7 @@ export function paintFor(mark: FloorMark, line = LINE): FloorPaint[] {
       }).flatMap((all) => (all.length < 3 ? [] : [fill(all, colour)]));
     }
     case "code":
-      return sign(mark.text ?? "", 0, 0, wide, paintOf(mark, "white"));
+      return sign(mark.text ?? "", 0, 0, wide, colour);
     case "emblem": {
       // Three bars of a chevron in a ring. It belongs to no army and to no other game.
       const radius = long / 2 - line;
@@ -215,7 +220,7 @@ export function paintFor(mark: FloorMark, line = LINE): FloorPaint[] {
       return [
         {
           line: [...corners, corners[0]],
-          ...{ wide: line, colour: paintOf(mark, "yellow") },
+          ...{ wide: line, colour },
         },
       ];
     }
@@ -230,7 +235,7 @@ export function paintFor(mark: FloorMark, line = LINE): FloorPaint[] {
         ];
       };
       return [
-        ring(radius, paintOf(mark, "yellow"), line * 1.6),
+        ring(radius, colour, line * 1.6),
         ring(radius / 2, "white"),
         ...[0, 1, 2, 3].map((n) =>
           fill(
