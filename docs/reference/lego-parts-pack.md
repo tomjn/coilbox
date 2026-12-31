@@ -129,7 +129,7 @@ A unit samples one atlas, chosen when the unit is created and changeable at any 
 
 The unit records the atlas by texture file name, which is what the s3o names. A unit whose atlas is not installed still opens: it is drawn with the base atlas, says so above the viewport, and still names its own atlas when exported, so installing the pack later completes the unit without touching it. An export in that state cannot copy the texture or write the Blender files, and the export drawer says which.
 
-An export writes exactly one atlas, the unit's own. It lands in `unittextures/` under the pack's name for it with `coilbox_` in front, which is also the name the s3o gives it: a pack's own name is unique only among packs, and `atlas.png` is a name a game could already have. A file already at that name is left alone rather than overwritten, and the export drawer says when that happened.
+An export writes exactly one atlas, the unit's own, and its [second texture and normal map](#glow-metal-and-relief) if it has them. It lands in `unittextures/` under the pack's name for it with `coilbox_` in front, which is also the name the s3o gives it: a pack's own name is unique only among packs, and `atlas.png` is a name a game could already have. A file already at that name is left alone rather than overwritten, and the export drawer says when that happened.
 
 ## Glow, metal and relief
 
@@ -151,6 +151,10 @@ A base pack can name two more pictures beside its atlas, and an atlas pack the f
 `textures.normal` is the normal map, with green pointing up in the picture. It belongs to the library, and every atlas pack of it uses the same one.
 
 The unit builder and the Lego parts page show all of this in one way for every game. Games differ. The engine's own shader reads no roughness and no normal map, and Splinter Faction reads the normal map of a unit but not its roughness, and gives a unit less glow than a map feature.
+
+An export writes both pictures into `unittextures/` as they are, with `coilbox_` in front of their names. The model names the second texture, and the unit definition names the normal map in `customparams.normaltex`, where Splinter Faction and other games with the same shader look for it. A pack with neither exports as it did before there were any.
+
+A part whose texture is mirrored on a face has its bumps lit from below in Splinter Faction, because the game's shader takes it that no texture is. The unit builder draws both the right way up, so it does not show. The parts of the indoor library have none, but a part you mirror in a unit does.
 
 A file with a name that another texture of a library already has, or that is not a plain file name, is left out, and the Lego parts page says why. The rest of the pack still loads.
 
