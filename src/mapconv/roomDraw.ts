@@ -4,6 +4,7 @@
  */
 
 import { t } from "@lingui/core/macro";
+import { DOOR_WIDTHS } from "@/lego/indoorPieces";
 import type { Hall, MapPoint, RoomShape, Rooms } from "./mapDoc";
 import type { OnSide } from "./roomEdits";
 import {
@@ -38,7 +39,7 @@ export type Lay = (typeof LAYS)[number];
 
 /** The widths that are offered, in elmos. */
 export const HALL_WIDTHS = [128, 256, 384];
-export const DOOR_WIDTHS = [96, 192, 320];
+export { DOOR_WIDTHS };
 /** How far the corners of a room are cut back, in elmos. 0 is a square one. */
 export const CUTS = [0, 64, 128, 192];
 /** How thick the solid round a new room is, in elmos. */

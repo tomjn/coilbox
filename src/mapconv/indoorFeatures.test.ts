@@ -6,7 +6,9 @@ import {
   placeOf,
   splitPieces,
   withBlocks,
+  withDoorParts,
   withoutBlocks,
+  withWholeDoors,
 } from "./indoorFeatures";
 import type { MapFeature } from "./mapDoc";
 
@@ -23,30 +25,30 @@ const type = (name: string) => ({
 describe("what goes into the map", () => {
   it("adds the posts of a door beside it, and they turn with it", () => {
     const door: MapFeature = {
-      name: "cbi_door_96_open",
+      name: "cbi_door_96_frame",
       x: 800,
-      z: 400,
+      z: 432,
       rot: 0,
     };
     const at = (rot: number) =>
       withBlocks([{ ...door, rot }]).map(({ name, x, z }) => [name, x, z]);
     expect(at(0)).toEqual([
-      ["cbi_door_96_open", 800, 400],
+      ["cbi_door_96_frame", 800, 432],
       ["cbi_block_1x3", 744, 400],
       ["cbi_block_1x3", 856, 400],
     ]);
     expect(at(90).slice(1)).toEqual([
-      ["cbi_block_1x3", 800, 456],
-      ["cbi_block_1x3", 800, 344],
+      ["cbi_block_1x3", 768, 488],
+      ["cbi_block_1x3", 768, 376],
     ]);
   });
 
   it("goes by the piece and not by its feature, which stands in front of it", () => {
-    const shut = placeOf("cbi_door_96_shut", { x: 801, z: 399 }, 90);
+    const shut = placeOf("cbi_door_96_frame", { x: 801, z: 399 }, 90);
     expect(shut.x).toBeCloseTo(832);
     expect(shut.z).toBeCloseTo(400);
     const [, ...posts] = withBlocks([
-      { name: "cbi_door_96_shut", ...shut, rot: 90 },
+      { name: "cbi_door_96_frame", ...shut, rot: 90 },
     ]);
     expect(posts.map(({ x, z }) => [x, z])).toEqual([
       [800, 456],
@@ -92,6 +94,56 @@ describe("placing a piece", () => {
     const rock = { ...wall, name: "rock" };
     expect(moveOf([rock, wall], { x: 13, z: -3 })).toEqual({ x: 16, z: 0 });
     expect(moveOf([rock], { x: 13, z: -3 })).toEqual({ x: 13, z: -3 });
+  });
+});
+
+describe("a whole door", () => {
+  const parts = ["frame", "leaf", "lamp-open", "lamp-shut"].map((part) =>
+    type(featureName(`door-96-${part}`)),
+  );
+
+  it("is in the list once for each state that all of its parts are there for", () => {
+    const { pieces } = splitPieces(parts);
+    expect(pieces.map(({ piece }) => piece)).toEqual([
+      ...["Door 96, open", "Door 96, shut"],
+    ]);
+    const all = splitPieces(
+      INDOOR_PIECES.map((p) => type(featureName(p.name))),
+    );
+    const doors = all.pieces.filter(({ piece }) =>
+      /^Door \d/.test(piece ?? ""),
+    );
+    expect(doors).toHaveLength(12);
+    expect(new Set(doors.map(({ name }) => name)).size).toBe(12);
+  });
+
+  it("goes down as its parts, all in the place of its frame", () => {
+    const [, shut] = splitPieces(parts).pieces;
+    expect(featureLabel(shut.name)).toBe("Door 96, shut");
+    const at = placeOf(shut.name, { x: 801, z: 399 }, 90);
+    expect(at).toEqual(placeOf("cbi_door_96_frame", { x: 801, z: 399 }, 90));
+    const rock = { name: "rock", x: 1, z: 2, rot: 0 };
+    const placed = withDoorParts([rock, { name: shut.name, ...at, rot: 90 }]);
+    expect(placed).toEqual([
+      rock,
+      ...["frame", "leaf", "lamp_shut"].map((part) => ({
+        ...{ name: `cbi_door_96_${part}`, ...at, rot: 90 },
+      })),
+    ]);
+    expect(withDoorParts(placed)).toBe(placed);
+  });
+
+  it("is selected with all of its parts, and with none of another door", () => {
+    const part = (name: string, x: number): MapFeature => ({
+      ...{ name: `cbi_door_${name}`, x, z: 64, rot: 0 },
+    });
+    const features = [
+      ...[part("96_frame", 64), part("96_frame", 640), part("96_leaf", 64)],
+      ...[part("192_leaf", 64), { ...part("96_leaf", 64), name: "rock" }],
+    ];
+    expect(withWholeDoors(features, [2])).toEqual([2, 0]);
+    expect(withWholeDoors(features, [4])).toEqual([4]);
+    expect(withWholeDoors(features, [])).toEqual([]);
   });
 });
 

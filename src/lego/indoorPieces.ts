@@ -140,6 +140,25 @@ export function blockSizes(): [number, number][] {
   return [...sizes.values()].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 }
 
+/** How wide the ways through the doors are, in elmos. */
+export const DOOR_WIDTHS = [96, 192, 320];
+
+/** What each state of a door has beside its frame. An energy barrier has the lamps of a door that
+ *  is shut: nobody gets through. */
+const DOOR_PARTS = {
+  open: ["lamp-open"],
+  shut: ["leaf", "lamp-shut"],
+  barrier: ["bar", "lamp-shut"],
+  broken: ["broken", "lamp-broken"],
+} as const;
+export type DoorState = keyof typeof DOOR_PARTS;
+export const DOOR_STATE_NAMES = Object.keys(DOOR_PARTS) as DoorState[];
+
+/** The pieces that a door in a state is made of. All of them have the same origin, so that a
+ *  mission can sink one and raise another while the frame stays (issue #7510). */
+export const doorPieces = (width: number, state: DoorState): string[] =>
+  ["frame", ...DOOR_PARTS[state]].map((part) => `door-${width}-${part}`);
+
 /** A feature on a map. */
 export interface PlacedFeature {
   name: string;

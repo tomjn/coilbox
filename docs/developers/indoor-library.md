@@ -77,6 +77,8 @@ Rules for a piece:
 - `hide` names the sides of a part that nobody sees in a map. The feature has no faces there. The compound part keeps them, because people can turn it round. A test looks at each piece from above and from the floor, and fails if a hidden side shows.
 - `blocks` lists rectangles in squares of 16 elmos. Each middle is a multiple of 8, because the engine moves it there otherwise. One rectangle in the middle of the feature is its own footprint. Any others become features without a model.
 - The engine cannot turn a rectangle by 45 degrees. `blocksSlanted` lists the squares that block in its place. The engine does not turn the footprint of a unit either, so on a slant a unit needs room for its diagonal. The posts of a slanted door are 1.41 times as far apart as those of a straight one, and both let the same units through.
+- The parts of a door share one origin, 32 in front of its line. A leaf goes into the floor by 56, so it is at most 54 high. A leaf hides ground that is 48 high and 40 deep, and the foot of a barrier hides ground of 16.
+- The door of 320 has towers that reach 63 in front of its line and block where they stand, also on a slant. A slanted one keeps out units with a footprint of 16 or more.
 - Set `open` where units can stand inside the box round a piece, such as in a doorway. In some games shots hit that box even if the feature does not block.
 - To put a piece on a map, use `placedPiece`. It gives the feature in its right place and those that block beside it.
 

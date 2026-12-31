@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   blockName,
   blockSizes,
+  DOOR_STATE_NAMES,
+  DOOR_WIDTHS,
+  doorPieces,
   featureName,
   INDOOR_PIECES,
   indoorPiece,
@@ -59,7 +62,7 @@ function rectangle(x0: number, z0: number, x1: number, z1: number) {
 
 describe("the description of the indoor pieces", () => {
   it("has every piece of the mockup, and those that close a gap which it leaves", () => {
-    expect(INDOOR_PIECES).toHaveLength(140);
+    expect(INDOOR_PIECES).toHaveLength(153);
     expect(indoorPiece("door-filler").parts).toHaveLength(1);
     expect(() => indoorPiece("nothing")).toThrow("nothing");
   });
@@ -97,14 +100,25 @@ describe("the description of the indoor pieces", () => {
   });
 
   it("leaves the clear width of a door between its posts", () => {
-    const doors = INDOOR_PIECES.filter(({ name }) => /^door-\d/.test(name));
-    expect(doors).toHaveLength(8);
+    const doors = INDOOR_PIECES.filter(({ name }) => name.endsWith("-frame"));
+    expect(doors).toHaveLength(DOOR_WIDTHS.length);
     for (const { name, blocks = [] } of doors) {
       const clear = Number(name.split("-")[1]);
       const [left, right] = blocks;
       expect(left.at[0] + left.size[0] * 8, name).toBe(-clear / 2);
       expect(right.at[0] - right.size[0] * 8, name).toBe(clear / 2);
     }
+  });
+
+  it("has every part of a door with one origin, on the floor in front of raised ground", () => {
+    for (const width of DOOR_WIDTHS)
+      for (const state of DOOR_STATE_NAMES)
+        for (const name of doorPieces(width, state)) {
+          const { along, forward, open, blocks } = indoorPiece(name);
+          expect([along, forward, open], name).toEqual([undefined, 32, true]);
+          // What comes and goes blocks nothing. The ground does.
+          if (!name.endsWith("-frame")) expect(blocks, name).toBeUndefined();
+        }
   });
 
   it("blocks nothing that units walk over, and no wall, deck edge, hull or roof", () => {
@@ -166,9 +180,9 @@ describe("a placed piece", () => {
 
   it("has a door's posts beside it at every quarter turn", () => {
     for (const rot of [0, 180]) {
-      const door = placedPiece("door-96-open", AT, rot);
+      const door = placedPiece("door-96-frame", AT, rot);
       expect(door.map(({ name }) => name)).toEqual([
-        "cbi_door_96_open",
+        "cbi_door_96_frame",
         "cbi_block_1x3",
         "cbi_block_1x3",
       ]);
@@ -180,7 +194,7 @@ describe("a placed piece", () => {
       );
     }
     for (const rot of [90, 270])
-      expect(squaresOf(placedPiece("door-96-open", AT, rot))).toEqual(
+      expect(squaresOf(placedPiece("door-96-frame", AT, rot))).toEqual(
         [
           ...rectangle(616, 1216, 664, 1232),
           ...rectangle(616, 1328, 664, 1344),
@@ -188,10 +202,10 @@ describe("a placed piece", () => {
       );
   });
 
-  it("keeps the posts of a shut door on its line, and its model in front", () => {
-    const [door, ...posts] = placedPiece("door-96-shut", AT, 90);
+  it("keeps the posts of a door on its line, and its model in front", () => {
+    const [door, ...posts] = placedPiece("door-96-frame", AT, 90);
     expect(door).toEqual({
-      name: "cbi_door_96_shut",
+      name: "cbi_door_96_frame",
       x: 672,
       z: 1280,
       rot: 90,
@@ -205,7 +219,7 @@ describe("a placed piece", () => {
   it("has a door's posts further apart on a slant, where a unit takes up its diagonal", () => {
     for (const clear of [96, 192])
       for (const rot of [45, 135, 225, 315]) {
-        const name = `door-${clear}-open`;
+        const name = `door-${clear}-frame`;
         const [door, ...posts] = placedPiece(name, AT, rot);
         expect(door.name).toBe(featureName(name));
         expect(posts).toHaveLength(6);

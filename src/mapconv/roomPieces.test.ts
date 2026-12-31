@@ -558,8 +558,10 @@ describe("a door", () => {
 
   it("stands in the opening, and faces the room that it is in", () => {
     const made = between({ at: 8 });
+    const at = [7.5 * SQUARE, 6 * SQUARE, 270];
     expect(doors(made)).toEqual([
-      ["door-96-open", 7.5 * SQUARE, 6 * SQUARE, 270],
+      ["door-96-frame", ...at],
+      ["door-96-lamp-open", ...at],
     ]);
     expectCovered(made, "door");
     expect(made.raised).toEqual([]);
@@ -586,7 +588,9 @@ describe("a door", () => {
           doors: [door({ from: "c1", at: 6, width: wide })],
         },
       ]);
-      const [frame, ...rest] = made.pieces.filter(({ as }) => as === "door");
+      const all = made.pieces.filter(({ as }) => as === "door");
+      const [frame] = all;
+      const rest = all.filter(({ piece }) => piece.includes("filler"));
       const long = Math.max(
         ...rest.map(
           ({ piece, x, z }) =>
@@ -730,13 +734,18 @@ describe("a door", () => {
     );
   };
 
-  it.each([96, 192])(
-    "of %i lets the same units through at every turn, and keeps wider ones out",
-    (wide) => {
+  // The towers of the cargo door block where they stand. On a slant that keeps out units of a
+  // footprint of 16 and more, and the largest that we know has 12.
+  it.each([
+    [96, 6, 6],
+    [192, 12, 12],
+    [320, 20, 15],
+  ])(
+    "of %i lets a footprint of %i through, and of %i on a slant, and none that is larger",
+    (wide, straight, slanted) => {
       const turns = new Set<number>();
-      // A square of the engine less than the way through is the widest that fits.
-      const fits = wide / 16;
       for (const way of WAYS) {
+        const fits = way[0] && way[1] ? slanted : straight;
         const made = inHall(way, wide, "open");
         turns.add(made.pieces.find(({ as }) => as === "door")?.rot ?? -1);
         const isThrough = (size: number) =>
@@ -759,8 +768,60 @@ describe("a door", () => {
         expect(front, `${way}`).toBeGreaterThan(0);
   });
 
+  it("shows the parts of its state, and names all that a mission can show", () => {
+    const parts = {
+      open: ["lamp-open"],
+      shut: ["leaf", "lamp-shut"],
+      barrier: ["bar", "lamp-shut"],
+      broken: ["broken", "lamp-broken"],
+      "of a later version": ["lamp-open"],
+    };
+    for (const [state, own] of Object.entries(parts)) {
+      const made = between({ at: 8, state, name: "Gate" });
+      expect(doors(made).map(([piece]) => piece)).toEqual(
+        ["frame", ...own].map((part) => `door-96-${part}`),
+      );
+      const [{ leaf, parts: all, from, to, ...rest }] = made.doors;
+      const known = state in parts && !state.includes(" ") ? state : "open";
+      expect(rest).toEqual({
+        ...{ id: "d", name: "Gate", state: known, clear: 96 },
+        top: made.grid.doors[0].top,
+      });
+      const { lamps, ...others } = all;
+      const place = { x: 448, z: 384, rot: 270 };
+      expect({ ...others, ...lamps }).toEqual({
+        leaf: { name: "cbi_door_96_leaf", ...place },
+        bar: { name: "cbi_door_96_bar", ...place },
+        open: { name: "cbi_door_96_lamp_open", ...place },
+        shut: { name: "cbi_door_96_lamp_shut", ...place },
+        broken: { name: "cbi_door_96_lamp_broken", ...place },
+      });
+      // Its line goes through its frame, which is behind the side of the room.
+      expect([from.x, to.x]).toEqual([480, 480].map((x) => expect.closeTo(x)));
+      expect(Math.abs(from.z - to.z)).toBeCloseTo(128);
+      expect(leaf).toEqual(between({ at: 8, state: "shut" }).raised[0].corners);
+    }
+  });
+
+  it("raises no ground further than 24 from its line, where units are held", () => {
+    for (const way of WAYS) {
+      const { doors: made } = inHall(way, 320, "shut");
+      const [{ from, to, leaf }] = made;
+      const long = Math.hypot(to.x - from.x, to.z - from.z);
+      const far = ({ x, z }: MapPoint) =>
+        Math.abs(
+          (x - from.x) * (to.z - from.z) - (z - from.z) * (to.x - from.x),
+        ) / long;
+      // The ground falls off to the next sample, which is across a square at most.
+      for (const corner of leaf) {
+        expect(far(corner)).toBeCloseTo(12);
+        expect(far(corner) + 8 * Math.SQRT2).toBeLessThan(24);
+      }
+    }
+  });
+
   it("is named where no piece has its width, and stands nowhere without a way", () => {
-    expect(between({ at: 8, width: 320 }).missing).toEqual([
+    expect(between({ at: 8, width: 160 }).missing).toEqual([
       { door: "d", why: "width" },
     ]);
     const { pieces, grid } = between({ from: "c1", at: 5 });
