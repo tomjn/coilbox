@@ -18,6 +18,7 @@ mod laid;
 mod light;
 mod picture;
 mod plates;
+mod small;
 mod styles;
 pub(crate) mod textures;
 
@@ -27,6 +28,7 @@ pub(crate) use heights::apply;
 use laid::Shape;
 pub use laid::{Paint, Zone};
 pub use light::Light;
+pub(crate) use small::draw_on_minimap;
 pub(crate) use styles::Style;
 
 use crate::room_walls::Walls;
@@ -49,7 +51,7 @@ const SECOND: u8 = 2;
 const HEXAGONS: u8 = 4;
 
 /// A place of the map in elmos.
-type Place = (f64, f64);
+pub(crate) type Place = (f64, f64);
 
 /// How much metal there is at a spot, or that it is a vent.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]

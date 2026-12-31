@@ -1675,7 +1675,7 @@ fn prepare(
             let changed = changed.transpose()?;
             let holes = || mip_holes::holes(&ground);
             let holes = mip_holes::has_mips(&opts).then(holes).flatten();
-            let opts = minimap::apply(opts, Some(&ground), cwd)?;
+            let opts = minimap::apply(opts, Some(&ground), rooms.as_ref(), cwd)?;
             // The ground of a large map does not fit in memory beside its smaller pictures.
             drop(ground);
             let opts = match changed {
@@ -1689,7 +1689,7 @@ fn prepare(
             let holes = || mip_holes::read(&cwd.join(&opts.maintexture));
             let holes = mip_holes::has_mips(&opts).then(holes).flatten();
             let opts = mip_holes::apply(opts, holes, cwd)?;
-            minimap::apply(opts, None, cwd)?
+            minimap::apply(opts, None, None, cwd)?
         }
     };
     cancel.check()?;
@@ -5679,7 +5679,7 @@ mod tests {
             "outSuffix": "m",
         }))
         .unwrap();
-        let args = build_compile_args(&minimap::apply(opts, None, &out).unwrap());
+        let args = build_compile_args(&minimap::apply(opts, None, None, &out).unwrap());
         run(
             &compile,
             &out,

@@ -9,7 +9,7 @@ use serde::Deserialize;
 
 use crate::placer::{self, place, quoted, Placement, MARKER};
 use crate::project_files;
-use crate::room_ground::{Rooms, DROP, FLOOR, SOLID, SQUARE};
+use crate::room_ground::{Place, Rooms, DROP, FLOOR, SOLID, SQUARE};
 
 const ROOMS: &str = "mapconfig/coilbox_rooms.lua";
 
@@ -140,6 +140,19 @@ impl Walls {
         self.roofed.len() == quarters
             && self.ceiling.is_finite()
             && self.doors.iter().all(Door::is_finite)
+    }
+
+    /// The two ends of the way through each door that has a frame, and how far to each side of it
+    /// the outer hazard strips of the frame are. Those are in `src/lego/indoorPieces.json`.
+    pub(crate) fn frames(&self) -> impl Iterator<Item = (Place, Place, f64)> + '_ {
+        self.doors.iter().filter(|door| door.moves()).map(|door| {
+            let (east, south) = (door.x2 - door.x1, door.z2 - door.z1);
+            // The line goes from wall to wall, and the posts of the frame are at both ends of it.
+            let half = door.clear / 2.0 / east.hypot(south);
+            let end = |part: f64| (door.x1 + east * part, door.z1 + south * part);
+            let strip = if door.clear > 192.0 { 60.0 } else { 20.0 };
+            (end(0.5 - half), end(0.5 + half), strip)
+        })
     }
 }
 
