@@ -15,7 +15,6 @@ import {
   type DoorPlace,
   DROP,
   FLOOR,
-  LAND,
   type RoomGrid,
   SOLID,
 } from "../../roomGrid";
@@ -80,8 +79,11 @@ export interface RoomView {
   /** The ground under the selected bay, and under the one that the pointer is over. */
   bay?: BayLines;
   overBay?: BayLines;
-  /** The walls and deck edges are there as pieces, so they need no lines. */
+  /** The ground and the pieces of these rooms are on the view, so they need no picture and no
+   *  lines. */
   dressed?: boolean;
+  /** The only shapes that need a picture, as those in hand do. Absent for all of them. */
+  painted?: ReadonlySet<number>;
   /** What the gesture asks for cannot be made. */
   refused: boolean;
   /** How large the shape in hand is, and where to say it. */
@@ -107,11 +109,11 @@ const PIXELS = {
 
 /** The picture of a grid, the south row first as `drawPixels` takes it. */
 export function roomPicture(
-  { across, down, state, roofed }: RoomGrid,
+  { across, down, state, roofed, shape }: RoomGrid,
   /** Along each side of a square. */
   pixels: number,
-  /** The floors are on the view too, high over a drop, and what is below them is part of it. */
-  isUnder = false,
+  /** The shapes to paint, by their place in the list. Absent for all. */
+  only?: ReadonlySet<number>,
 ): { rgba: Uint8ClampedArray; width: number; height: number } {
   const [width, height] = [across * pixels, down * pixels];
   const out = new Uint32Array(width * height);
@@ -122,9 +124,8 @@ export function roomPicture(
     if (v < u) return v < pixels - u ? 0 : 1;
     return v > pixels - u ? 2 : 3;
   });
-  const isDrop = isUnder && state.includes(DROP);
   const colourOf = (n: number) => {
-    if (isDrop && state[n] !== LAND) return PIXELS.drop;
+    if (only && !only.has(shape[n])) return 0;
     if (state[n] === FLOOR) return roofed[n] ? PIXELS.walled : PIXELS.deck;
     if (state[n] === SOLID) return PIXELS.solid;
     return state[n] === DROP ? PIXELS.drop : 0;
@@ -285,11 +286,11 @@ export function createRoomLayer({
       const dressed = view?.dressed;
       if (painted.grid !== grid || painted.dressed !== dressed) {
         painted = { grid, dressed };
-        if (grid) {
+        if (grid && !dressed) {
           const { rgba, width, height } = roomPicture(
             grid,
             pixelsFor(grid),
-            dressed,
+            view?.painted,
           );
           heat.drawPixels(rgba, width, height);
         } else heat.drawPixels(null, 0, 0);

@@ -222,6 +222,11 @@ export interface FeaturesLayer {
    * without building anything again. It holds for the set being drawn too.
    */
   turn: (rotations: readonly number[]) => void;
+  /**
+   * Stand each feature on this ground in place of the last, without building
+   * anything again. It holds for the set being drawn too.
+   */
+  stand: (on: FeatureGround | FeatureHeights) => void;
   dispose: () => void;
 }
 
@@ -259,6 +264,9 @@ export function createFeaturesLayer(
   /** The features of the set being drawn, and what `turn` last gave them. */
   let spots: readonly FeatureSpot[] = [];
   let rotations: readonly number[] | null = null;
+  let standsOn = ground;
+  /** The copies are not yet those of `spots`. */
+  let isBuilding = false;
 
   /** Put each copy where it stands, or shrink it to nothing when its feature
    *  is hidden. Only features `only` marks are touched, or all for null. */
@@ -302,14 +310,18 @@ export function createFeaturesLayer(
   /** The matrices of a list of features, worked out once per list and shared
    *  by every mesh of their model. */
   const matricesOf = (features: readonly FeatureSpot[]): THREE.Matrix4[] =>
-    features.map((f) => featureMatrix(f, ground, handle.scale));
+    features.map((f) => featureMatrix(f, standsOn, handle.scale));
 
-  /** Put each copy where the last `turn` has it. */
-  const applyTurn = () => {
-    if (!rotations) return;
+  /** Put each copy where the last `turn` and the ground have it. */
+  const moveAll = () => {
     const to = rotations;
     const at = matricesOf(
-      spots.map((spot, i) => ({ ...spot, rotation: to[i] ?? spot.rotation })),
+      to
+        ? spots.map((spot, i) => ({
+            ...spot,
+            rotation: to[i] ?? spot.rotation,
+          }))
+        : spots,
     );
     const each = new THREE.Matrix4();
     for (const { owner, shown, local } of copies) {
@@ -355,6 +367,7 @@ export function createFeaturesLayer(
   const draw = async (set: MapFeatureSet): Promise<FeatureDrawResult> => {
     generation++;
     const mine = generation;
+    isBuilding = true;
     hiddenNow = new Uint8Array(set.placed.length);
     spots = set.placed;
     rotations = null;
@@ -391,6 +404,7 @@ export function createFeaturesLayer(
     }
 
     clear();
+    isBuilding = false;
     let modelled = 0;
     for (const { model, features } of models) {
       built.push(model);
@@ -451,7 +465,7 @@ export function createFeaturesLayer(
       }
     }
     place(null);
-    applyTurn();
+    if (rotations) moveAll();
     handle.render();
     return {
       modelled,
@@ -487,7 +501,15 @@ export function createFeaturesLayer(
     },
     turn: (next) => {
       rotations = next;
-      applyTurn();
+      moveAll();
+      handle.render();
+    },
+    stand: (on) => {
+      if (on === standsOn) return;
+      standsOn = on;
+      // A set that is still being built has other copies than those on the view.
+      if (isBuilding) return;
+      moveAll();
       handle.render();
     },
     dispose: () => {

@@ -59191,6 +59191,11 @@ msgstr "<0>mapcompile</0> не знайдено. Додайте до збірк�
 msgid "The <0>mapdecompile</0> was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>."
 msgstr "<0>mapdecompile</0> не знайдено. Додайте до збірки SpringMapConvNG або задайте <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>."
 
+#: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
+msgid "The 3D view shows plain floors, because their ground could not be drawn: {error}"
+msgstr "3D-вигляд показує прості підлоги, бо їхню поверхню не вдалося намалювати: {error}"
+
 #: src/widgets/pages/WidgetUpdateMark.tsx
 #, fuzzy
 msgid "The address answered with HTTP status {status}."

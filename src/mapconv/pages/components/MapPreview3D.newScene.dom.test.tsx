@@ -17,6 +17,7 @@ import {
 } from "@testing-library/react";
 import { type DependencyList, useLayoutEffect } from "react";
 import {
+  DataTexture,
   type Fog,
   LinearSRGBColorSpace,
   type Mesh,
@@ -334,6 +335,30 @@ it("still looks from above in a new scene, and goes back from there", async () =
   fireEvent.click(button("Look from above"));
   expect(button("Look from above").getAttribute("aria-pressed")).toBe("false");
   expect(next.camera.position.distanceTo(slanted)).toBeCloseTo(0);
+});
+
+it("takes land away for as long as rooms ask for it", async () => {
+  let scene: MapScene3D | null = null;
+  render(
+    page(0, (on) => {
+      scene = on;
+    }),
+  );
+  await waitFor(() => expect(scene).not.toBeNull());
+  const { cutLand, terrain } = scene as unknown as MapScene3D;
+  const isCut = () => "ROOMS_CUT" in (terrain?.material.defines ?? {});
+  const cut = () => ({ mask: new DataTexture(null, 1, 1), bottom: 20 });
+  expect(isCut()).toBe(false);
+  const before = terrain?.material.version ?? 0;
+  const first = cutLand?.(cut());
+  expect(isCut()).toBe(true);
+  // The next one comes before the last one goes, and compiles nothing again.
+  const second = cutLand?.(cut());
+  first?.();
+  expect(isCut()).toBe(true);
+  expect(terrain?.material.version).toBe(before + 1);
+  second?.();
+  expect(isCut()).toBe(false);
 });
 
 it("draws the sky and the fog in the colours of the map as they are", async () => {

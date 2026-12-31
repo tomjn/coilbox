@@ -135,6 +135,23 @@ describe("turning what is drawn", () => {
     layer.dispose();
   });
 
+  it("stands each feature on another ground and builds nothing again", async () => {
+    const layer = createFeaturesLayer(handle(), ground, { posts: true });
+    const other = { ...ground, groundAt: () => 50 };
+    await layer.draw(set([placed("rock"), placed("rock", 100)]));
+    const before = [...layer.root.children];
+    layer.stand(other);
+    expect(facing(layer).map(([, , height]) => height)).toEqual([50, 50]);
+    expect(layer.root.children).toEqual(before);
+    // One that is still being built comes on the ground that is there by then.
+    const drawing = layer.draw(set([placed("rock")]));
+    layer.stand(ground);
+    expect(facing(layer)).toHaveLength(2);
+    await drawing;
+    expect(facing(layer)).toEqual([[0, 1, 30]]);
+    layer.dispose();
+  });
+
   it("turns a set that is still being built", async () => {
     const layer = createFeaturesLayer(handle(), ground, { posts: true });
     const drawing = layer.draw(set([placed("rock")]));
