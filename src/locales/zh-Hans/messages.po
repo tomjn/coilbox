@@ -1879,6 +1879,12 @@ msgstr "{0, plural, other {地图自带的 Lua 会放置 # 个物体。它们保
 msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once you place one here the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once you place one here the 3D view does not show them.}}"
 msgstr "{0, plural, other {地图自带的 Lua 会放置 # 个物体。它们保持不变，在此放置一个后 3D 视图不再显示它们。}}"
 
+#. placeholder {0}: sharp.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {The solid has # corner that is too sharp for wall pieces.} other {The solid has # corners that are too sharp for wall pieces.}}"
+msgstr "{0, plural, other {实心部分有 # 个角对墙体部件来说过于尖锐。}}"
+
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
 #, fuzzy

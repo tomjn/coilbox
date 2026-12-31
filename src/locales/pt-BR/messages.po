@@ -1879,6 +1879,12 @@ msgstr "{0, plural, one {O mapa tem um Lua próprio que coloca # objeto. Ele fic
 msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once you place one here the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once you place one here the 3D view does not show them.}}"
 msgstr "{0, plural, one {O mapa tem um Lua próprio que coloca # objeto. Ele fica como está e, quando você coloca um aqui, a visualização 3D não o mostra.} other {O mapa tem um Lua próprio que coloca # objetos. Eles ficam como estão e, quando você coloca um aqui, a visualização 3D não os mostra.}}"
 
+#. placeholder {0}: sharp.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {The solid has # corner that is too sharp for wall pieces.} other {The solid has # corners that are too sharp for wall pieces.}}"
+msgstr "{0, plural, one {O maciço tem # canto agudo demais para as peças de parede.} other {O maciço tem # cantos agudos demais para as peças de parede.}}"
+
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
 #, fuzzy

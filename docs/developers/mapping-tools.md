@@ -478,6 +478,8 @@ Choose Select, or press Escape, to change what is there:
 
 A line turns red where a side or a corner cannot go, such as where an outline would cross itself. Letting go there leaves the room as it was.
 
+Where the walls of two rooms or of a hall and a room come close, coilbox makes one solid block of them. It does so where the gap is less than 128 elmos wide, or 90.5 at a slant, because no wall piece fits in there. A Drop or Land that you draw over both walls stays, and so does an alley over land that units can walk through.
+
 A door in a wall opens the way through it, up to the next floor or the land outside. A door goes along with its room when you move that.
 
 Floor height is one height for all floors. The first room takes it from the ground under it. When a deck has less than 380 elmos below it, Raise the floors to 400 makes the drop deep.
@@ -490,10 +492,11 @@ The list of problems warns about these, and stops nothing:
 - Two rooms that touch only at a corner. The wall has no thickness there, so units see through it.
 - A door that leads nowhere, is wider than its wall or hall, stands where another one does, or can be walked round because there is open floor or another door right beside it.
 - A hall or a door that is narrower than the start unit of a side of the game you chose.
+- A point or a notch in the solid that is too sharp for wall pieces, such as the tip of a triangle of Solid.
 - A deck edge where the ground is higher than the floor, so that nothing drops there.
 - A room that is partly outside the map.
 
-The rooms are the `rooms` field of `coilbox-map.json`. What they come to is worked out again after each change, in `src/mapconv/roomGrid.ts`.
+The rooms are the `rooms` field of `coilbox-map.json`. What they come to is worked out again after each change, in `src/mapconv/roomGrid.ts`. The gaps between walls are filled in `src/mapconv/solidGaps.ts`.
 
 ### Metal
 

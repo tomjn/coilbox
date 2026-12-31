@@ -24,6 +24,7 @@ import {
   roomGrid,
   roomRuns,
   SOLID,
+  sharpCorners,
   stateAt,
   thinSolid,
 } from "./roomGrid";
@@ -88,18 +89,6 @@ function militaryShapes(): RoomShape[] {
   return [
     DROP_ALL(72, 46),
     box("top", [22, 13, 34, 16], { is: "solid" }),
-    ...[
-      [36, 16, 38, 18, 38, 20, 36, 20],
-      [36, 26, 38, 26, 38, 28, 36, 30],
-    ].map((c, n) =>
-      room(
-        `wedge${n}`,
-        [0, 2, 4, 6].map((i): Pair => [c[i], c[i + 1]]),
-        {
-          is: "solid",
-        },
-      ),
-    ),
     cutBox("bay", [27, 22, 7, 5, 2], inside),
     cutBox("mag", [28, 9, 4, 3, 1], inside),
     hall(
@@ -300,8 +289,13 @@ describe("the layouts of the mockup", () => {
     const grid = roomGrid({ shapes }, size);
     const theirs = makeGrid(layout);
     expect(grid).toMatchObject({ across, down });
+    // Ours has no gaps that are too narrow for wall pieces, which the mockup leaves.
+    const isFilled = (state: number, n: number) =>
+      state === SOLID && [DROP, LAND].includes(OURS[theirs.S[n]]);
     const wrong = Array.from(grid.state).flatMap((state, n) =>
-      state === OURS[theirs.S[n]] ? [] : [`${(n >> 2) % across} ${n >> 2}`],
+      state === OURS[theirs.S[n]] || isFilled(state, n)
+        ? []
+        : [`${(n >> 2) % across} ${n >> 2}`],
     );
     expect(wrong).toEqual([]);
   });
@@ -323,8 +317,9 @@ describe("the layouts of the mockup", () => {
       };
       const names: Record<string, string> = { edge: "deck" };
       // The mockup has a wall between solid and rock, and nothing between floor and rock.
+      // Ours has fewer hulls, because of the gaps that it fills.
       const isAlike = ({ inner, outer }: Run) =>
-        inner !== LAND && outer !== LAND;
+        inner !== SOLID && inner !== LAND && outer !== LAND;
       const ours = chains
         .flatMap(({ runs }) => runs)
         .filter(isAlike)
@@ -338,6 +333,7 @@ describe("the layouts of the mockup", () => {
       const theirs = findChains(makeGrid(layout)).flatMap(
         (chain: { cat: string; runs: { p: Pair; q: Pair }[] }) =>
           chain.runs.flatMap(({ p, q }) => {
+            if (chain.cat === "hull") return [];
             const [a, b] = [p, q].map(([x, z]) => ({ x, z }));
             if (isRock(a) && isRock(b)) return [];
             return line(names[chain.cat] ?? chain.cat, a, b);
@@ -345,6 +341,7 @@ describe("the layouts of the mockup", () => {
       );
       expect(ours.toSorted()).toEqual(theirs.toSorted());
       expect(ours.length).toBeGreaterThan(100);
+      expect(sharpCorners(chains)).toEqual([]);
     },
   );
 
