@@ -14,7 +14,6 @@ import {
   lightScene,
   loadKit,
   loadSheet,
-  loadTex,
   makeEnv,
   makeRenderer,
   piece,
@@ -66,7 +65,15 @@ async function view(o) {
   lightScene(scene, renderer, world, o.light || {});
   scene.background = backdrop(world.style, w, h);
   if (o.units !== false)
-    addUnits(scene, o.units || LAYOUTS[o.layout].units || []);
+    addUnits(
+      scene,
+      // &teams=1 makes every second unit red, so that both teams stand on both floors.
+      (o.units || LAYOUTS[o.layout].units || []).map((unit, n) =>
+        Q.get("teams") === "1"
+          ? { ...unit, team: n % 2 ? "#ff3b30" : "#2f7dff" }
+          : unit,
+      ),
+    );
   const cam = new THREE.PerspectiveCamera(o.fov || 35, w / h, 20, 30000);
   const t = o.target,
     p = o.pos;
@@ -195,7 +202,7 @@ const SHOTS = {
     const L = LAYOUTS.military;
     await view({
       layout: "military",
-      style: "military",
+      style: Q.get("style") || "military",
       target: [18.8, 22, 22],
       pos: [13.2, 96, 24.8],
       fov: 40,
@@ -449,8 +456,10 @@ const SHOTS = {
       stage().appendChild(c);
       label(text, x + 4, y + 4);
     };
-    const { mat, normal } = await loadSheet(style),
-      color = await loadTex(`data/indoor-${style}.png`);
+    const { mat, normal, color: srgb } = await loadSheet(style),
+      color = srgb.clone();
+    // The bytes as they are, without the change that the light needs.
+    color.colorSpace = THREE.NoColorSpace;
     put(color, 10, 40, `Colour, ${STYLES[style].label}`);
     put(normal, 620, 40, "Normal map, shared by every style");
     put(color, 1230, 40, "Team colour: the alpha of the colour", 3);
@@ -458,7 +467,7 @@ const SHOTS = {
     put(mat, 620, 646, "Metal: green", 1);
     put(mat, 1230, 646, "Roughness: blue. Black is a mirror", 2);
     label(
-      "Indoor sheet, 4096 x 4096, 4 pixels per elmo. Every picture comes from one height, so they agree. No line is drawn in the colour.",
+      "Indoor sheet, 4096 x 4096, 4 pixels per elmo. Seams, bumps, shade and bright edges come from one height. The style gives the colour, metal, gloss, wear and grime. No line is drawn in the colour.",
       10,
       8,
       "big",
