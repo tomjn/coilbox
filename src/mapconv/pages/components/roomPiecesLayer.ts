@@ -26,7 +26,7 @@ import { SQUARE } from "../../roomShapes";
 /** How much higher than the floors solid is, in elmos: `RIDGE` in `heights.rs`. */
 export const SOLID_TOP = 48;
 /** How far the floors are over their height, so that flat ground under them does not show. */
-const OVER = 1;
+export const OVER = 1;
 
 export interface PieceView extends Pick<RoomPieces, "pieces" | "noBays"> {
   grid: RoomGrid;
@@ -43,6 +43,8 @@ export interface PieceView extends Pick<RoomPieces, "pieces" | "noBays"> {
 export type PieceModels = ReadonlyMap<string, UnitModelResult>;
 
 export interface RoomPiecesLayer {
+  /** All of it, in elmos from the north west corner of the map. */
+  root: THREE.Group;
   /** Draws these in place of the last ones. */
   draw: (view: PieceView | null) => void;
   /** The models, and how the game lights them. Those that are built stay, unless either is another
@@ -280,6 +282,7 @@ export function createRoomPiecesLayer({
   };
 
   return {
+    root,
     draw: (next) => {
       if (next === view) return;
       view = next;

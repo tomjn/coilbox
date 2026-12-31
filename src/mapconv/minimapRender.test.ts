@@ -116,7 +116,7 @@ describe("renderMinimap", () => {
   it("draws the features given and puts the scene back", () => {
     const { handle, drawn, features, sky, terrain, visible } = scene();
     const before = visible();
-    renderMinimap(handle, features);
+    renderMinimap(handle, [features]);
     expect(drawn[0].names).toContain("features");
     expect(visible()).toEqual(before);
     expect(handle.scene.background).toBe(sky);

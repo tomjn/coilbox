@@ -3,7 +3,12 @@
  * cache, because as JSON they can take over 1 GB of memory (issue #6709).
  */
 
-import type { UnitModelGroup, UnitModelPiece } from "@/content/bindings";
+import type {
+  UnitModelGroup,
+  UnitModelPiece,
+  UnitModelResult,
+} from "@/content/bindings";
+import { pieceOfFeature } from "@/lego/indoorPieces";
 import { mapconvThumbUrl } from "@/lib/assetUrl";
 import { errorText } from "@/lib/helpers";
 import {
@@ -66,4 +71,24 @@ export async function readCustomFeatures(
   } catch (e) {
     return { ...rest, models: {}, errors: [...rest.errors, errorText(e)] };
   }
+}
+
+/** The models of the pieces of indoor maps in it, by the names of their features. */
+export const pieceModelsOf = (
+  custom: CustomFeatures,
+): ReadonlyMap<string, UnitModelResult> =>
+  new Map(
+    custom.features.flatMap(({ name, object }) => {
+      const model = object ? custom.models[object] : undefined;
+      return model && pieceOfFeature(name) ? [[name, model] as const] : [];
+    }),
+  );
+
+/** The same of a map's folder, in a style. Fails where none of them can be read. */
+export async function readPieceModels(folder: string, style: RoomStyle) {
+  const custom = await readCustomFeatures(folder, style);
+  const models = pieceModelsOf(custom);
+  if (models.size === 0 && custom.errors.length > 0)
+    throw new Error(custom.errors[0]);
+  return models;
 }

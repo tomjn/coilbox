@@ -1,17 +1,30 @@
 /**
  * A map's minimap drawn from the 3D view (issue #6092): the preview's own
- * ground, water and sun seen from straight above with no perspective, on an
+ * ground, water, rooms and sun seen from straight above with no perspective, on an
  * offscreen target so the view on screen does not change.
  */
 
 import * as THREE from "three";
 
 import { flipRows, waitForTextures } from "@/hub/assets/renderTop";
+import styles from "@/lego/indoor/styles.json";
+import { DOOR_WIDTHS, doorPieces, indoorPiece } from "@/lego/indoorPieces";
 import {
   createFeaturesLayer,
+  type FeatureGround,
+  type FeatureHeights,
   type MapFeatureSet,
 } from "@/lib/mapFeatures/featuresLayer";
 import type { MapScene3D } from "@/lib/mapScene";
+import { groundHeight } from "@/placement/terrain";
+import {
+  createRoomPiecesLayer,
+  OVER,
+  type PieceModels,
+  type PieceView,
+  SOLID_TOP,
+} from "./pages/components/roomPiecesLayer";
+import { FLOOR, SOLID, stateAt } from "./roomGrid";
 
 /** The side of every Spring minimap. */
 export const MINIMAP_SIDE = 1024;
@@ -53,12 +66,12 @@ export function minimapCamera(
 
 /**
  * Draw the minimap: the ground, the water where the map has any, the lights,
- * and `features` when given. Everything else in the scene, which is what layers
- * and tools put there, is left out. The scene is put back as it was.
+ * and what is `added`. Everything else in the scene, which is what layers and
+ * tools put there, is left out. The scene is put back as it was.
  */
 export function renderMinimap(
   handle: MapScene3D,
-  features?: THREE.Object3D,
+  added: readonly THREE.Object3D[] = [],
 ): { width: number; height: number; rgba: Uint8Array } {
   const { scene, renderer, terrain } = handle;
   const target = new THREE.WebGLRenderTarget(MINIMAP_SIDE, MINIMAP_SIDE, {
@@ -78,7 +91,7 @@ export function renderMinimap(
   const previous = renderer.getRenderTarget();
   try {
     for (const child of scene.children) {
-      if (child === terrain || child === features) child.visible = true;
+      if (child === terrain || added.includes(child)) child.visible = true;
       else if (child.name === WATER_NAME) {
         child.visible = child.userData.onMap === true;
       } else if (!(child as THREE.Light).isLight) child.visible = false;
@@ -135,33 +148,160 @@ async function pngBytes(
   return new Uint8Array(await blob.arrayBuffer());
 }
 
+/** The rooms of a map with the models of their pieces. */
+export interface MinimapRooms {
+  view: PieceView;
+  models: PieceModels;
+  /** Whether what stands on the solid and round metal spots and vents is on it too. */
+  withFeatures: boolean;
+}
+
+/** The walls, the deck edges and the doors, which show where one can go. */
+const withoutProps = (view: PieceView): PieceView => ({
+  ...view,
+  pieces: view.pieces.filter((one) => one.as !== "roof"),
+  spots: [],
+});
+
+/** How many pixels a side the smallest minimap has that a player still finds the
+ *  doors on. */
+const SMALL_SIDE = 256;
+
+/** How far the outer stripes of a door's frame are from its middle, in elmos. */
+const stripeOf = (width: number) =>
+  Math.max(
+    ...indoorPiece(doorPieces(width, "open")[0])
+      .parts.filter(({ part }) => part.startsWith("hazard-strip"))
+      .map(({ at }) => at[2]),
+  );
+
 /**
- * The minimap as a PNG, with `features` stood on the ground when given. Null
- * when `current` says the scene went while the feature models were building.
+ * The stripes across the floor before and behind each door, made wide enough for
+ * a small minimap. A frame has them in the same colour, and the state of the
+ * door shows between them. Its group is in elmos from the north west corner.
+ */
+function doorStripes(
+  { grid, height, style }: PieceView,
+  side: number,
+): { root: THREE.Group; dispose: () => void } {
+  const root = new THREE.Group();
+  root.name = "minimap-doors";
+  const deep = side / SMALL_SIDE;
+  const geometry = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  const material = new THREE.MeshBasicMaterial({
+    color: styles[style].materials.hazard.colour,
+  });
+  for (const { from, to, middle, clear, trouble } of grid.doors) {
+    if (trouble === "nowhere" || !DOOR_WIDTHS.includes(clear)) continue;
+    const long = Math.hypot(to.x - from.x, to.z - from.z);
+    const along = { x: (to.x - from.x) / long, z: (to.z - from.z) / long };
+    const away = stripeOf(clear) + deep / 2;
+    for (const front of [-away, away]) {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(
+        middle.x - along.z * front,
+        // Over the floor and under the models.
+        height + OVER + 0.5,
+        middle.z + along.x * front,
+      );
+      mesh.rotation.y = Math.atan2(-along.z, along.x);
+      mesh.scale.set(clear, 1, deep);
+      root.add(mesh);
+    }
+  }
+  return {
+    root,
+    dispose: () => {
+      geometry.dispose();
+      material.dispose();
+      root.removeFromParent();
+    },
+  };
+}
+
+/** The ground that features stand on, with the floors and the solid of the
+ *  rooms, which are `lift` over their height. */
+function groundWithRooms(
+  { field, minHeight, maxHeight, worldWidth, worldHeight }: FeatureGround,
+  { grid, height }: PieceView,
+  lift: number,
+): FeatureHeights {
+  return {
+    ...{ worldWidth, worldHeight },
+    groundAt: ({ x, z }) => {
+      const state = stateAt(grid, { x, z });
+      if (state === FLOOR) return height + OVER + lift;
+      if (state === SOLID) return height + SOLID_TOP + lift;
+      return groundHeight(
+        ...([field, x, z, worldWidth, worldHeight] as const),
+        ...([minHeight, maxHeight] as const),
+      );
+    },
+  };
+}
+
+/**
+ * The minimap as a PNG, with the rooms of the map, and with `features` stood on
+ * the ground when given. Null when `current` says the scene went while the
+ * models were building.
  */
 export async function makeMinimap(
   handle: MapScene3D,
+  rooms: MinimapRooms | null,
   features: MapFeatureSet | null,
   current: () => boolean,
 ): Promise<Uint8Array | null> {
-  // Its own layer, so the features are in the picture whether or not the view
-  // shows them. It asks for no frames and stays hidden on screen.
-  const layer =
-    features && handle.ground
-      ? createFeaturesLayer({ ...handle, render: () => {} }, handle.ground)
-      : null;
-  if (layer) layer.root.visible = false;
+  // Layers of its own, so the rooms and the features are in the picture whether
+  // or not the view shows them. They ask for no frames and stay hidden on screen.
+  const quiet: MapScene3D = { ...handle, render: () => {} };
+  const layers: { root: THREE.Group; dispose: () => void }[] = [];
+  const own = <L extends { root: THREE.Group; dispose: () => void }>(
+    layer: L,
+  ) => {
+    layer.root.visible = false;
+    layers.push(layer);
+    return layer;
+  };
+  const side = Math.max(handle.planeWidth, handle.planeDepth) / handle.scale;
+  // Compile cuts the land down to the rooms and the view does not. Over all of
+  // it, no hill covers them, and from above their height does not show.
+  const lift = side;
   try {
-    if (layer && features) {
-      await layer.draw(features);
-      // A layer with no meshes never reads as ready.
-      if (layer.root.children.length > 0)
-        await waitForTextures(layer.root, TEXTURE_WAIT_MS);
+    if (rooms) {
+      const layer = own(
+        createRoomPiecesLayer({
+          handle: quiet,
+          worldWidth: handle.planeWidth / handle.scale,
+          worldHeight: handle.planeDepth / handle.scale,
+        }),
+      );
+      layer.root.position.y = lift * handle.scale;
+      layer.setModels(rooms.models);
+      layer.draw(rooms.withFeatures ? rooms.view : withoutProps(rooms.view));
+      const doors = own(doorStripes(rooms.view, side));
+      doors.root.position.copy(layer.root.position);
+      doors.root.scale.copy(layer.root.scale);
+      handle.scene.add(doors.root);
     }
+    if (features && handle.ground) {
+      const ground = rooms
+        ? groundWithRooms(handle.ground, rooms.view, lift)
+        : handle.ground;
+      await own(createFeaturesLayer(quiet, ground)).draw(features);
+    }
+    // A layer with no meshes never reads as ready.
+    await Promise.all(
+      layers
+        .filter(({ root }) => root.children.length > 0)
+        .map(({ root }) => waitForTextures(root, TEXTURE_WAIT_MS)),
+    );
     if (!current()) return null;
-    const { rgba, width, height } = renderMinimap(handle, layer?.root);
+    const { rgba, width, height } = renderMinimap(
+      handle,
+      layers.map(({ root }) => root),
+    );
     return await pngBytes(rgba, width, height);
   } finally {
-    layer?.dispose();
+    for (const layer of layers) layer.dispose();
   }
 }
