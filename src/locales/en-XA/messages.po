@@ -267,6 +267,14 @@ msgid "\"{otherName}\" does not mirror \"{pieceName}\"."
 msgstr ""
 
 #: src/lego/pack.ts
+msgid "\"{pack}\" states \"{name}\" as its \"textures.{key}\", which \"{owner}\" already uses for a texture, so it is left out."
+msgstr ""
+
+#: src/lego/pack.ts
+msgid "\"{pack}\" states a \"textures.{key}\" that is not a file name, so it is left out."
+msgstr ""
+
+#: src/lego/pack.ts
 msgid "\"{packId}\" states a unit of {stated}, and the library's is {unit}, the base pack's. A unit built from several packs has one step size, so this one is ignored."
 msgstr ""
 
@@ -23193,6 +23201,10 @@ msgctxt "a style of rooms"
 msgid "Flagship"
 msgstr ""
 
+#: src/mapconv/samples/index.ts
+msgid "Flagship in space"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Flame growth rate"
 msgstr ""
@@ -29929,6 +29941,7 @@ msgstr ""
 #: src/hub/pages/BrowsePage.tsx
 #: src/hub/pages/ItemPage.tsx
 #: src/lego/pages/components/TestDrawer.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
@@ -30861,6 +30874,10 @@ msgstr ""
 #: src/mapconv/styleLight.ts
 msgctxt "a style of rooms"
 msgid "Military base"
+msgstr ""
+
+#: src/mapconv/samples/index.ts
+msgid "Military base over a canyon"
 msgstr ""
 
 #: src/lego/pages/components/ImportOptions.tsx
@@ -37655,6 +37672,10 @@ msgstr ""
 msgid "Pick a replay"
 msgstr ""
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Pick a sample map, name it and pick where it goes."
+msgstr ""
+
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 msgid "Pick a setup to choose the map this scenario is authored on."
 msgstr ""
@@ -42451,6 +42472,10 @@ msgstr ""
 
 #: src/content/pages/components/DuplicateContent.tsx
 msgid "Same name, different sizes"
+msgstr ""
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Sample map"
 msgstr ""
 
 #: src/mapconv/materialText.ts

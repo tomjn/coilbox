@@ -332,6 +332,16 @@ msgstr "« {otherName} » n’est pas le miroir de « {pieceName} »."
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{pack}\" states \"{name}\" as its \"textures.{key}\", which \"{owner}\" already uses for a texture, so it is left out."
+msgstr "« {pack} » indique « {name} » comme \"textures.{key}\", un nom que « {owner} » utilise déjà pour une texture. Le fichier est donc ignoré."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{pack}\" states a \"textures.{key}\" that is not a file name, so it is left out."
+msgstr "« {pack} » indique un \"textures.{key}\" qui n'est pas un nom de fichier. Il est donc ignoré."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{packId}\" states a unit of {stated}, and the library's is {unit}, the base pack's. A unit built from several packs has one step size, so this one is ignored."
 msgstr "« {packId} » déclare une unité de {stated}, et celle de la bibliothèque est {unit}, celle du pack de base. Une unité construite à partir de plusieurs packs n’a qu’une taille de pas, celle-ci est donc ignorée."
 
@@ -28559,6 +28569,11 @@ msgctxt "a style of rooms"
 msgid "Flagship"
 msgstr "Vaisseau amiral"
 
+#: src/mapconv/samples/index.ts
+#, fuzzy
+msgid "Flagship in space"
+msgstr "Vaisseau amiral dans l'espace"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Flame growth rate"
@@ -36852,6 +36867,7 @@ msgstr "carte"
 #: src/hub/pages/BrowsePage.tsx
 #: src/hub/pages/ItemPage.tsx
 #: src/lego/pages/components/TestDrawer.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
@@ -37995,6 +38011,11 @@ msgstr "Militaire"
 msgctxt "a style of rooms"
 msgid "Military base"
 msgstr "Base militaire"
+
+#: src/mapconv/samples/index.ts
+#, fuzzy
+msgid "Military base over a canyon"
+msgstr "Base militaire au-dessus d'un canyon"
 
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "Millimetres"
@@ -46377,6 +46398,11 @@ msgstr "Choisissez une carte."
 msgid "Pick a replay"
 msgstr "Choisir une rediffusion"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Pick a sample map, name it and pick where it goes."
+msgstr "Choisissez une carte d'exemple, nommez-la et choisissez son emplacement."
+
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
 msgid "Pick a setup to choose the map this scenario is authored on."
@@ -52265,6 +52291,11 @@ msgstr "Même nom et même taille"
 #, fuzzy
 msgid "Same name, different sizes"
 msgstr "Même nom, tailles différentes"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Sample map"
+msgstr "Carte d'exemple"
 
 #: src/mapconv/materialText.ts
 #, fuzzy

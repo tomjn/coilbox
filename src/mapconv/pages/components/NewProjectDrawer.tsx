@@ -37,11 +37,19 @@ import { PLAIN_SKY } from "../../lookSkies";
 import { kindsOf, type Look, PLAIN, skyOf, withGroundLook } from "../../looks";
 import { emptyMapDoc, type Material, serializeMapDoc } from "../../mapDoc";
 import type { MapinfoDraft } from "../../mapinfoForm";
-import { builtInMaterial, withLays } from "../../materialEdits";
+import { builtInMaterial, isMaterialKind, withLays } from "../../materialEdits";
 import { toDoFirst, wholeSides, wrongSidesText } from "../../newProjectChecks";
 import { suggestedLocation } from "../../newProjectLocation";
 import { useWrittenFolders } from "../../projectMapinfo";
 import type { MapProject } from "../../projects";
+import {
+  loadSample,
+  SAMPLE_IDS,
+  SAMPLE_LABELS,
+  SAMPLE_NAMES,
+  type SampleId,
+  sampleStarts,
+} from "../../samples";
 import { START_HIGH, START_LOW } from "../../startHeights";
 import { taMapDoc, taMapinfo } from "../../taProject";
 import { type LookSettings, lookPatch, lookSettings } from "../../tileLook";
@@ -117,7 +125,7 @@ export function NewProjectDrawer({
   onOpenChange: (open: boolean) => void;
   onCreated: (project: NewProject) => void;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const [cfg, setCfg] = useMapconvConfig();
   const [name, setName] = useState("");
   const [parent, setParent] = useState("");
@@ -135,6 +143,7 @@ export function NewProjectDrawer({
   const [colour, setColour] = useState(GROUND_COLOUR);
   const [ground, setGround] = useState("100");
   const [look, setLook] = useState<Look>(PLAIN);
+  const [sample, setSample] = useState<SampleId>("canyon");
   const [land, setLand] = useState<LandFields>(landFieldDefaults);
   /** The TA folder the author picked, or null while they have not. */
   const [pickedTa, setPickedTa] = useState<string | null>(null);
@@ -164,6 +173,7 @@ export function NewProjectDrawer({
     setColour(GROUND_COLOUR);
     setGround("100");
     setLook(PLAIN);
+    setSample("canyon");
     setLand(landFieldDefaults());
     setPickedTa(null);
     setPickedGame(null);
@@ -173,6 +183,14 @@ export function NewProjectDrawer({
     setProgress(null);
     setError(null);
   }, [open]);
+
+  // A sample brings its name, and takes it away again. One that the author typed stays.
+  useEffect(() => {
+    if (!open) return;
+    const names: string[] = Object.values(SAMPLE_NAMES);
+    const own = from === "sample" ? SAMPLE_NAMES[sample] : "";
+    setName((now) => (now === "" || names.includes(now) ? own : now));
+  }, [open, from, sample]);
 
   const written = useWrittenFolders();
   // biome-ignore lint/correctness/useExhaustiveDependencies: suggested once per opening, from the projects as they are then
@@ -252,6 +270,7 @@ export function NewProjectDrawer({
     images: texture !== "" && !pictureError,
     blank: fits && Number.isFinite(groundHeight) && groundHeight > 0,
     generated: fits && scale !== null,
+    sample: true,
     ta: taSize !== null && !tooManyUnits(...taSize) && scenery !== null,
   }[from];
   const nameError = name.includes("..")
@@ -436,6 +455,7 @@ export function NewProjectDrawer({
         groundDetail: true,
       };
     }
+    if (from === "sample") return makeSample(at);
     const made = await mcCreateBlankProject({
       ...at,
       ...units,
@@ -494,6 +514,43 @@ export function NewProjectDrawer({
     };
   }
 
+  async function makeSample(at: {
+    parent: string;
+    name: string;
+  }): Promise<NewProject> {
+    const map = await loadSample(sample);
+    const { width, height, ground: high } = map;
+    const made = await mcCreateBlankProject({
+      ...{ ...at, width, height },
+      colour: channels(map.colour),
+    });
+    const list: Material[] = [];
+    for (const one of map.doc.materials?.list ?? []) {
+      if (!isMaterialKind(one.id)) continue;
+      const { picture } = await mcAddMaterial({
+        ...{ folder: made.folder, builtIn: one.id },
+        ...{ width: width * 512, height: height * 512 },
+      });
+      list.push({ ...one, picture });
+    }
+    const doc = {
+      ...map.doc,
+      ...(map.doc.materials && {
+        materials: { ...map.doc.materials, list },
+      }),
+    };
+    // Without it the project is level ground and nothing else, so a failure is one of all of it.
+    await mcWriteMapDoc({ folder: made.folder, text: serializeMapDoc(doc) });
+    const sky = lookSettings(doc.tileLook?.settings);
+    return {
+      name: at.name,
+      ...made,
+      minHeight: high - START_HIGH,
+      maxHeight: high + START_HIGH,
+      mapinfo: { ...(sky && skyInfo(sky)), startRows: sampleStarts(map) },
+    };
+  }
+
   async function create(e: FormEvent) {
     e.preventDefault();
     if (!canCreate) return;
@@ -546,6 +603,8 @@ export function NewProjectDrawer({
               <Trans>
                 Name the map, pick where its folder goes and its texture.
               </Trans>
+            ) : from === "sample" ? (
+              <Trans>Pick a sample map, name it and pick where it goes.</Trans>
             ) : from === "ta" ? (
               <Trans>
                 Pick a Total Annihilation or TA: Kingdoms map, name it and pick
@@ -585,6 +644,7 @@ export function NewProjectDrawer({
                     { value: "generated", label: t`Generated land` },
                     { value: "blank", label: t`Blank map` },
                     { value: "images", label: t`Image files` },
+                    { value: "sample", label: t`Sample map` },
                     {
                       value: "ta",
                       label: t`Total Annihilation or TA: Kingdoms map`,
@@ -597,6 +657,26 @@ export function NewProjectDrawer({
                   ))}
                 </RadioGroup>
               </fieldset>
+              {from === "sample" && (
+                <fieldset disabled={creating}>
+                  <legend className="mb-2 text-sm font-medium leading-none">
+                    <Trans>Map</Trans>
+                  </legend>
+                  <RadioGroup
+                    value={sample}
+                    onValueChange={(v) => setSample(v as SampleId)}
+                    className="flex flex-col"
+                    aria-label={t`Map`}
+                  >
+                    {SAMPLE_IDS.map((id) => (
+                      <Label key={id} className="py-1 font-normal">
+                        <RadioGroupItem value={id} />
+                        {i18n._(SAMPLE_LABELS[id])}
+                      </Label>
+                    ))}
+                  </RadioGroup>
+                </fieldset>
+              )}
               {from === "ta" && (
                 <PathField
                   label={t`Folder of the installed game`}

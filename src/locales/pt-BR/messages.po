@@ -332,6 +332,16 @@ msgstr "“{otherName}” não espelha “{pieceName}”."
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{pack}\" states \"{name}\" as its \"textures.{key}\", which \"{owner}\" already uses for a texture, so it is left out."
+msgstr "\"{pack}\" indica \"{name}\" como \"textures.{key}\", mas \"{owner}\" já usa esse nome para uma textura, então o arquivo fica de fora."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{pack}\" states a \"textures.{key}\" that is not a file name, so it is left out."
+msgstr "\"{pack}\" indica um \"textures.{key}\" que não é um nome de arquivo, então ele fica de fora."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{packId}\" states a unit of {stated}, and the library's is {unit}, the base pack's. A unit built from several packs has one step size, so this one is ignored."
 msgstr "“{packId}” declara uma unidade de {stated}, e a da biblioteca é {unit}, a do pacote base. Uma unidade montada a partir de vários pacotes tem um único passo, então este é ignorado."
 
@@ -28559,6 +28569,11 @@ msgctxt "a style of rooms"
 msgid "Flagship"
 msgstr "Nave capitânia"
 
+#: src/mapconv/samples/index.ts
+#, fuzzy
+msgid "Flagship in space"
+msgstr "Nave capitânia no espaço"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Flame growth rate"
@@ -36852,6 +36867,7 @@ msgstr "mapa"
 #: src/hub/pages/BrowsePage.tsx
 #: src/hub/pages/ItemPage.tsx
 #: src/lego/pages/components/TestDrawer.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
@@ -37995,6 +38011,11 @@ msgstr "Militar"
 msgctxt "a style of rooms"
 msgid "Military base"
 msgstr "Base militar"
+
+#: src/mapconv/samples/index.ts
+#, fuzzy
+msgid "Military base over a canyon"
+msgstr "Base militar sobre um cânion"
 
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "Millimetres"
@@ -46377,6 +46398,11 @@ msgstr "Escolha um mapa."
 msgid "Pick a replay"
 msgstr "Escolher um replay"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Pick a sample map, name it and pick where it goes."
+msgstr "Escolha um mapa de exemplo, dê um nome e escolha onde ele fica."
+
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
 msgid "Pick a setup to choose the map this scenario is authored on."
@@ -52265,6 +52291,11 @@ msgstr "Mesmo nome e tamanho"
 #, fuzzy
 msgid "Same name, different sizes"
 msgstr "Mesmo nome, tamanhos diferentes"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Sample map"
+msgstr "Mapa de exemplo"
 
 #: src/mapconv/materialText.ts
 #, fuzzy

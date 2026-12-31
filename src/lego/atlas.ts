@@ -63,6 +63,10 @@ export interface LegoAtlas {
   packId: string;
   /** The texture itself, and which pack's folder holds it. */
   file: PackFile;
+  /** The second texture: red is glow, green is metal, blue is roughness. */
+  tex2?: PackFile;
+  /** The normal map, which is that of the library for every atlas in it. */
+  normal?: PackFile;
 }
 
 /**

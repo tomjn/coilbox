@@ -332,6 +332,16 @@ msgstr "\"{otherName}\" 不是 \"{pieceName}\" 的镜像。"
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{pack}\" states \"{name}\" as its \"textures.{key}\", which \"{owner}\" already uses for a texture, so it is left out."
+msgstr "\"{pack}\" 将 \"{name}\" 指定为 \"textures.{key}\"，但 \"{owner}\" 已将该名称用于纹理，因此将其忽略。"
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{pack}\" states a \"textures.{key}\" that is not a file name, so it is left out."
+msgstr "\"{pack}\" 的 \"textures.{key}\" 不是文件名，因此将其忽略。"
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{packId}\" states a unit of {stated}, and the library's is {unit}, the base pack's. A unit built from several packs has one step size, so this one is ignored."
 msgstr "\"{packId}\" 声明的步长单位为 {stated}，而库的单位是基础包的 {unit}。由多个包构建的单位只有一种步长，因此忽略此值。"
 
@@ -28559,6 +28569,11 @@ msgctxt "a style of rooms"
 msgid "Flagship"
 msgstr "旗舰"
 
+#: src/mapconv/samples/index.ts
+#, fuzzy
+msgid "Flagship in space"
+msgstr "太空中的旗舰"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Flame growth rate"
@@ -36852,6 +36867,7 @@ msgstr "地图"
 #: src/hub/pages/BrowsePage.tsx
 #: src/hub/pages/ItemPage.tsx
 #: src/lego/pages/components/TestDrawer.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
@@ -37995,6 +38011,11 @@ msgstr "军事"
 msgctxt "a style of rooms"
 msgid "Military base"
 msgstr "军事基地"
+
+#: src/mapconv/samples/index.ts
+#, fuzzy
+msgid "Military base over a canyon"
+msgstr "峡谷上的军事基地"
 
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "Millimetres"
@@ -46377,6 +46398,11 @@ msgstr "请选择地图。"
 msgid "Pick a replay"
 msgstr "选择回放"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Pick a sample map, name it and pick where it goes."
+msgstr "选择一张示例地图，为它命名并选择存放位置。"
+
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
 msgid "Pick a setup to choose the map this scenario is authored on."
@@ -52265,6 +52291,11 @@ msgstr "名称和大小相同"
 #, fuzzy
 msgid "Same name, different sizes"
 msgstr "名称相同，大小不同"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Sample map"
+msgstr "示例地图"
 
 #: src/mapconv/materialText.ts
 #, fuzzy

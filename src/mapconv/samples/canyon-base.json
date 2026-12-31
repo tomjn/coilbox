@@ -1,0 +1,2833 @@
+{
+  "width": 14,
+  "height": 10,
+  "colour": "#6f6a4f",
+  "ground": 400,
+  "doc": {
+    "version": 1,
+    "symmetry": "centre",
+    "metalSpots": [
+      {
+        "x": 448,
+        "z": 2240,
+        "metal": 2
+      },
+      {
+        "x": 6720,
+        "z": 2880,
+        "metal": 2
+      },
+      {
+        "x": 448,
+        "z": 2880,
+        "metal": 2
+      },
+      {
+        "x": 6720,
+        "z": 2240,
+        "metal": 2
+      },
+      {
+        "x": 1088,
+        "z": 2208,
+        "metal": 2
+      },
+      {
+        "x": 6080,
+        "z": 2912,
+        "metal": 2
+      },
+      {
+        "x": 1088,
+        "z": 2944,
+        "metal": 2
+      },
+      {
+        "x": 6080,
+        "z": 2176,
+        "metal": 2
+      },
+      {
+        "x": 576,
+        "z": 896,
+        "metal": 2
+      },
+      {
+        "x": 6592,
+        "z": 4224,
+        "metal": 2
+      },
+      {
+        "x": 704,
+        "z": 4224,
+        "metal": 2
+      },
+      {
+        "x": 6464,
+        "z": 896,
+        "metal": 2
+      },
+      {
+        "x": 2624,
+        "z": 1056,
+        "metal": 2
+      },
+      {
+        "x": 4544,
+        "z": 4064,
+        "metal": 2
+      },
+      {
+        "x": 3296,
+        "z": 2880,
+        "metal": 2
+      },
+      {
+        "x": 3872,
+        "z": 2240,
+        "metal": 2
+      },
+      {
+        "x": 4096,
+        "z": 1344,
+        "metal": 2
+      },
+      {
+        "x": 3072,
+        "z": 3776,
+        "metal": 2
+      },
+      {
+        "x": 3808,
+        "z": 352,
+        "metal": 4
+      },
+      {
+        "x": 3360,
+        "z": 4768,
+        "metal": 4
+      }
+    ],
+    "startBoxes": [
+      {
+        "nameLong": "West",
+        "nameShort": "W",
+        "startPoints": [
+          {
+            "x": 768,
+            "z": 2560
+          }
+        ],
+        "boxes": [
+          [
+            {
+              "x": 96,
+              "z": 1344
+            },
+            {
+              "x": 1408,
+              "z": 1344
+            },
+            {
+              "x": 1408,
+              "z": 3776
+            },
+            {
+              "x": 96,
+              "z": 3776
+            }
+          ]
+        ]
+      },
+      {
+        "nameLong": "East",
+        "nameShort": "E",
+        "startPoints": [
+          {
+            "x": 6400,
+            "z": 2560
+          }
+        ],
+        "boxes": [
+          [
+            {
+              "x": 7072,
+              "z": 3776
+            },
+            {
+              "x": 5760,
+              "z": 3776
+            },
+            {
+              "x": 5760,
+              "z": 1344
+            },
+            {
+              "x": 7072,
+              "z": 1344
+            }
+          ]
+        ]
+      }
+    ],
+    "features": [
+      {
+        "name": "GeoVent",
+        "x": 3584,
+        "z": 2560,
+        "rot": 0
+      },
+      {
+        "name": "cbi_silo_hatch",
+        "x": 4512,
+        "z": 352,
+        "rot": 0
+      },
+      {
+        "name": "cbi_silo_hatch",
+        "x": 2656,
+        "z": 4768,
+        "rot": 180
+      },
+      {
+        "name": "cbi_lamp_mast",
+        "x": 1472,
+        "z": 2320,
+        "rot": 0
+      },
+      {
+        "name": "cbi_lamp_mast",
+        "x": 5696,
+        "z": 2800,
+        "rot": 180
+      },
+      {
+        "name": "cbi_lamp_mast",
+        "x": 1472,
+        "z": 2800,
+        "rot": 0
+      },
+      {
+        "name": "cbi_lamp_mast",
+        "x": 5696,
+        "z": 2320,
+        "rot": 180
+      },
+      {
+        "name": "cbi_lamp_mast",
+        "x": 848,
+        "z": 1376,
+        "rot": 0
+      },
+      {
+        "name": "cbi_lamp_mast",
+        "x": 6320,
+        "z": 3744,
+        "rot": 180
+      },
+      {
+        "name": "cbi_lamp_mast",
+        "x": 1456,
+        "z": 1960,
+        "rot": 0
+      },
+      {
+        "name": "cbi_lamp_mast",
+        "x": 5712,
+        "z": 3160,
+        "rot": 180
+      },
+      {
+        "name": "cbi_pylon",
+        "x": 1440,
+        "z": 1024,
+        "rot": 0
+      },
+      {
+        "name": "cbi_pylon",
+        "x": 5728,
+        "z": 4096,
+        "rot": 180
+      },
+      {
+        "name": "cbi_pylon",
+        "x": 1440,
+        "z": 1408,
+        "rot": 0
+      },
+      {
+        "name": "cbi_pylon",
+        "x": 5728,
+        "z": 3712,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1696,
+        "z": 2272,
+        "rot": 90
+      },
+      {
+        "name": "cbi_crates",
+        "x": 5472,
+        "z": 2848,
+        "rot": 270
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1752,
+        "z": 2136,
+        "rot": 45
+      },
+      {
+        "name": "cbi_crates",
+        "x": 5416,
+        "z": 2984,
+        "rot": 225
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1928,
+        "z": 2080,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 5240,
+        "z": 3040,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2168,
+        "z": 2080,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 5000,
+        "z": 3040,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2248,
+        "z": 2080,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 4920,
+        "z": 3040,
+        "rot": 180
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 2456,
+        "z": 2080,
+        "rot": 0
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 4712,
+        "z": 3040,
+        "rot": 180
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 2512,
+        "z": 2080,
+        "rot": 0
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 4656,
+        "z": 3040,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2664,
+        "z": 2136,
+        "rot": 315
+      },
+      {
+        "name": "cbi_crates",
+        "x": 4504,
+        "z": 2984,
+        "rot": 135
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 2720,
+        "z": 2272,
+        "rot": 270
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 4448,
+        "z": 2848,
+        "rot": 90
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 2720,
+        "z": 2336,
+        "rot": 270
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 4448,
+        "z": 2784,
+        "rot": 90
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 2720,
+        "z": 2784,
+        "rot": 270
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 4448,
+        "z": 2336,
+        "rot": 90
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 2720,
+        "z": 2848,
+        "rot": 270
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 4448,
+        "z": 2272,
+        "rot": 90
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 2688,
+        "z": 2968,
+        "rot": 225
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 4480,
+        "z": 2152,
+        "rot": 45
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2488,
+        "z": 3040,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 4680,
+        "z": 2080,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2248,
+        "z": 3040,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 4920,
+        "z": 2080,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2168,
+        "z": 3040,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 5000,
+        "z": 2080,
+        "rot": 0
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 1960,
+        "z": 3040,
+        "rot": 180
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 5208,
+        "z": 2080,
+        "rot": 0
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 1904,
+        "z": 3040,
+        "rot": 180
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 5264,
+        "z": 2080,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1752,
+        "z": 2984,
+        "rot": 135
+      },
+      {
+        "name": "cbi_crates",
+        "x": 5416,
+        "z": 2136,
+        "rot": 315
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1696,
+        "z": 2888,
+        "rot": 90
+      },
+      {
+        "name": "cbi_crates",
+        "x": 5472,
+        "z": 2232,
+        "rot": 270
+      },
+      {
+        "name": "cbi_crates",
+        "x": 1696,
+        "z": 2808,
+        "rot": 90
+      },
+      {
+        "name": "cbi_crates",
+        "x": 5472,
+        "z": 2312,
+        "rot": 270
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4048,
+        "z": 2096,
+        "rot": 315
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 3120,
+        "z": 3024,
+        "rot": 135
+      },
+      {
+        "name": "cbi_server",
+        "x": 4120,
+        "z": 2280,
+        "rot": 270
+      },
+      {
+        "name": "cbi_server",
+        "x": 3048,
+        "z": 2840,
+        "rot": 90
+      },
+      {
+        "name": "cbi_server",
+        "x": 4120,
+        "z": 2328,
+        "rot": 270
+      },
+      {
+        "name": "cbi_server",
+        "x": 3048,
+        "z": 2792,
+        "rot": 90
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 3032,
+        "z": 2304,
+        "rot": 90
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4136,
+        "z": 2816,
+        "rot": 270
+      },
+      {
+        "name": "cbi_console",
+        "x": 3080,
+        "z": 2136,
+        "rot": 45
+      },
+      {
+        "name": "cbi_console",
+        "x": 4088,
+        "z": 2984,
+        "rot": 225
+      },
+      {
+        "name": "cbi_console",
+        "x": 3160,
+        "z": 2056,
+        "rot": 45
+      },
+      {
+        "name": "cbi_console",
+        "x": 4008,
+        "z": 3064,
+        "rot": 225
+      },
+      {
+        "name": "cbi_console",
+        "x": 3272,
+        "z": 2008,
+        "rot": 0
+      },
+      {
+        "name": "cbi_console",
+        "x": 3896,
+        "z": 3112,
+        "rot": 180
+      },
+      {
+        "name": "cbi_console",
+        "x": 3328,
+        "z": 2008,
+        "rot": 0
+      },
+      {
+        "name": "cbi_console",
+        "x": 3840,
+        "z": 3112,
+        "rot": 180
+      },
+      {
+        "name": "cbi_console",
+        "x": 3392,
+        "z": 2008,
+        "rot": 0
+      },
+      {
+        "name": "cbi_console",
+        "x": 3776,
+        "z": 3112,
+        "rot": 180
+      },
+      {
+        "name": "cbi_server",
+        "x": 3560,
+        "z": 2024,
+        "rot": 0
+      },
+      {
+        "name": "cbi_server",
+        "x": 3608,
+        "z": 3096,
+        "rot": 180
+      },
+      {
+        "name": "cbi_server",
+        "x": 3608,
+        "z": 2024,
+        "rot": 0
+      },
+      {
+        "name": "cbi_server",
+        "x": 3560,
+        "z": 3096,
+        "rot": 180
+      },
+      {
+        "name": "cbi_console",
+        "x": 4136,
+        "z": 2760,
+        "rot": 270
+      },
+      {
+        "name": "cbi_console",
+        "x": 3032,
+        "z": 2360,
+        "rot": 90
+      },
+      {
+        "name": "cbi_console",
+        "x": 4136,
+        "z": 2880,
+        "rot": 270
+      },
+      {
+        "name": "cbi_console",
+        "x": 3032,
+        "z": 2240,
+        "rot": 90
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 2448,
+        "z": 912,
+        "rot": 45
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4720,
+        "z": 4208,
+        "rot": 225
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2584,
+        "z": 864,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 4584,
+        "z": 4256,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2656,
+        "z": 864,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 4512,
+        "z": 4256,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2736,
+        "z": 864,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 4432,
+        "z": 4256,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2936,
+        "z": 864,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 4232,
+        "z": 4256,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3016,
+        "z": 864,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 4152,
+        "z": 4256,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3176,
+        "z": 920,
+        "rot": 315
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3992,
+        "z": 4200,
+        "rot": 135
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 3240,
+        "z": 1024,
+        "rot": 270
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 3928,
+        "z": 4096,
+        "rot": 90
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 3200,
+        "z": 1496,
+        "rot": 225
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 3968,
+        "z": 3624,
+        "rot": 45
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 2976,
+        "z": 1576,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4192,
+        "z": 3544,
+        "rot": 0
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 2688,
+        "z": 1568,
+        "rot": 180
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 4480,
+        "z": 3552,
+        "rot": 0
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 2624,
+        "z": 1568,
+        "rot": 180
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 4544,
+        "z": 3552,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 2448,
+        "z": 1520,
+        "rot": 135
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4720,
+        "z": 3600,
+        "rot": 315
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4776,
+        "z": 3712,
+        "rot": 270
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 2392,
+        "z": 1408,
+        "rot": 90
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 3968,
+        "z": 856,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 3200,
+        "z": 4264,
+        "rot": 180
+      },
+      {
+        "name": "cbi_server",
+        "x": 4440,
+        "z": 1000,
+        "rot": 270
+      },
+      {
+        "name": "cbi_server",
+        "x": 2728,
+        "z": 4120,
+        "rot": 90
+      },
+      {
+        "name": "cbi_server",
+        "x": 3528,
+        "z": 936,
+        "rot": 45
+      },
+      {
+        "name": "cbi_server",
+        "x": 3640,
+        "z": 4184,
+        "rot": 225
+      },
+      {
+        "name": "cbi_console",
+        "x": 3688,
+        "z": 856,
+        "rot": 0
+      },
+      {
+        "name": "cbi_console",
+        "x": 3480,
+        "z": 4264,
+        "rot": 180
+      },
+      {
+        "name": "cbi_console",
+        "x": 3744,
+        "z": 856,
+        "rot": 0
+      },
+      {
+        "name": "cbi_console",
+        "x": 3424,
+        "z": 4264,
+        "rot": 180
+      },
+      {
+        "name": "cbi_console",
+        "x": 3808,
+        "z": 856,
+        "rot": 0
+      },
+      {
+        "name": "cbi_console",
+        "x": 3360,
+        "z": 4264,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4400,
+        "z": 1520,
+        "rot": 225
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 2768,
+        "z": 3600,
+        "rot": 45
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4160,
+        "z": 1576,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 3008,
+        "z": 3544,
+        "rot": 0
+      },
+      {
+        "name": "cbi_server",
+        "x": 3624,
+        "z": 1560,
+        "rot": 180
+      },
+      {
+        "name": "cbi_server",
+        "x": 3544,
+        "z": 3560,
+        "rot": 0
+      },
+      {
+        "name": "cbi_console",
+        "x": 3560,
+        "z": 1544,
+        "rot": 135
+      },
+      {
+        "name": "cbi_console",
+        "x": 3608,
+        "z": 3576,
+        "rot": 315
+      },
+      {
+        "name": "cbi_server",
+        "x": 3496,
+        "z": 1432,
+        "rot": 90
+      },
+      {
+        "name": "cbi_server",
+        "x": 3672,
+        "z": 3688,
+        "rot": 270
+      },
+      {
+        "name": "cbi_console",
+        "x": 2952,
+        "z": 3544,
+        "rot": 0
+      },
+      {
+        "name": "cbi_console",
+        "x": 4216,
+        "z": 1576,
+        "rot": 180
+      },
+      {
+        "name": "cbi_console",
+        "x": 3072,
+        "z": 3544,
+        "rot": 0
+      },
+      {
+        "name": "cbi_console",
+        "x": 4096,
+        "z": 1576,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3880,
+        "z": 544,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3288,
+        "z": 4576,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3800,
+        "z": 544,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3368,
+        "z": 4576,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3616,
+        "z": 392,
+        "rot": 90
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3552,
+        "z": 4728,
+        "rot": 270
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3616,
+        "z": 312,
+        "rot": 90
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3552,
+        "z": 4808,
+        "rot": 270
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3776,
+        "z": 160,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3392,
+        "z": 4960,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3856,
+        "z": 160,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3312,
+        "z": 4960,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3992,
+        "z": 160,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3176,
+        "z": 4960,
+        "rot": 180
+      },
+      {
+        "name": "cbi_crates",
+        "x": 4072,
+        "z": 160,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 3096,
+        "z": 4960,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4288,
+        "z": 152,
+        "rot": 0
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 2880,
+        "z": 4968,
+        "rot": 180
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 4512,
+        "z": 160,
+        "rot": 0
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 2656,
+        "z": 4960,
+        "rot": 180
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 4576,
+        "z": 160,
+        "rot": 0
+      },
+      {
+        "name": "cbi_ammo_rack",
+        "x": 2592,
+        "z": 4960,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4712,
+        "z": 352,
+        "rot": 270
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 2456,
+        "z": 4768,
+        "rot": 90
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 4480,
+        "z": 552,
+        "rot": 180
+      },
+      {
+        "name": "cbi_light_post",
+        "x": 2688,
+        "z": 4568,
+        "rot": 0
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2464,
+        "z": 4848,
+        "rot": 90
+      },
+      {
+        "name": "cbi_crates",
+        "x": 4704,
+        "z": 272,
+        "rot": 270
+      },
+      {
+        "name": "cbi_crates",
+        "x": 2464,
+        "z": 4696,
+        "rot": 90
+      },
+      {
+        "name": "cbi_crates",
+        "x": 4704,
+        "z": 424,
+        "rot": 270
+      }
+    ],
+    "outputs": {},
+    "autoGround": {
+      "slopes": {
+        "on": true,
+        "material": "rock",
+        "from": 30,
+        "to": 40
+      },
+      "shore": {
+        "on": true,
+        "material": "sand",
+        "land": 64,
+        "water": 64,
+        "height": 16,
+        "steepest": 32
+      },
+      "seaBed": {
+        "on": true,
+        "material": "seabed"
+      }
+    },
+    "materials": {
+      "list": [
+        {
+          "id": "sand",
+          "builtIn": "sand",
+          "picture": "sand.png",
+          "tileSize": 512,
+          "angle": 0,
+          "detail": "shore",
+          "tones": [[0.89, 0.88, 0.85], [1.05, 1.05, 1.07], [0.72, 0.68, 0.64]]
+        },
+        {
+          "id": "rock",
+          "builtIn": "rock",
+          "picture": "rock.png",
+          "tileSize": 512,
+          "angle": 0,
+          "detail": "rock",
+          "rough": true
+        },
+        {
+          "id": "seabed",
+          "builtIn": "seabed",
+          "picture": "seabed.png",
+          "tileSize": 512,
+          "angle": 0,
+          "detail": "shore"
+        },
+        {
+          "id": "soil",
+          "builtIn": "soil",
+          "picture": "soil.png",
+          "tileSize": 512,
+          "angle": 0,
+          "detail": "pebbles",
+          "rough": true
+        }
+      ],
+      "cover": "sand"
+    },
+    "groundLook": "desert",
+    "landforms": [
+      {
+        "id": "3f754cdd-18ed-484f-bfd3-3f9759d53ed7",
+        "kind": "path",
+        "curved": true,
+        "mode": "level",
+        "width": 1664,
+        "side": 150,
+        "amount": 0,
+        "height": 20,
+        "points": [
+          {
+            "x": 3008,
+            "z": -256,
+            "height": 400
+          },
+          {
+            "x": 2624,
+            "z": 1280,
+            "height": 400
+          },
+          {
+            "x": 2816,
+            "z": 2560,
+            "height": 400
+          },
+          {
+            "x": 3008,
+            "z": 3840,
+            "height": 400
+          },
+          {
+            "x": 2624,
+            "z": 5376,
+            "height": 400
+          }
+        ],
+        "rough": {
+          "strength": 56,
+          "size": 420,
+          "seed": 11
+        },
+        "group": "4da5578f-687e-4956-a762-9c2a5f0050de",
+        "name": "Path 1"
+      },
+      {
+        "id": "3f754cdd-18ed-484f-bfd3-3f9759d53ed7-1",
+        "kind": "path",
+        "curved": true,
+        "mode": "level",
+        "width": 1664,
+        "side": 150,
+        "amount": 0,
+        "height": 20,
+        "points": [
+          {
+            "x": 4160,
+            "z": 5376,
+            "height": 400
+          },
+          {
+            "x": 4544,
+            "z": 3840,
+            "height": 400
+          },
+          {
+            "x": 4352,
+            "z": 2560,
+            "height": 400
+          },
+          {
+            "x": 4160,
+            "z": 1280,
+            "height": 400
+          },
+          {
+            "x": 4544,
+            "z": -256,
+            "height": 400
+          }
+        ],
+        "rough": {
+          "strength": 56,
+          "size": 420,
+          "seed": 11
+        },
+        "group": "4da5578f-687e-4956-a762-9c2a5f0050de",
+        "name": "Path 2"
+      },
+      {
+        "id": "a5243250-7f26-4e79-8743-4b93f4d238a7",
+        "kind": "path",
+        "curved": true,
+        "mode": "change",
+        "width": 120,
+        "side": 230,
+        "amount": 130,
+        "height": 0,
+        "points": [
+          {
+            "x": 128,
+            "z": 320,
+            "height": 400
+          },
+          {
+            "x": 640,
+            "z": 160,
+            "height": 400
+          },
+          {
+            "x": 1216,
+            "z": 256,
+            "height": 400
+          }
+        ],
+        "rough": {
+          "strength": 60,
+          "size": 260,
+          "seed": 3
+        },
+        "group": "bb80d46c-2865-442d-94ef-2dfb9e76d807",
+        "name": "Path 3"
+      },
+      {
+        "id": "a5243250-7f26-4e79-8743-4b93f4d238a7-1",
+        "kind": "path",
+        "curved": true,
+        "mode": "change",
+        "width": 120,
+        "side": 230,
+        "amount": 130,
+        "height": 0,
+        "points": [
+          {
+            "x": 7040,
+            "z": 4800,
+            "height": 400
+          },
+          {
+            "x": 6528,
+            "z": 4960,
+            "height": 400
+          },
+          {
+            "x": 5952,
+            "z": 4864,
+            "height": 400
+          }
+        ],
+        "rough": {
+          "strength": 60,
+          "size": 260,
+          "seed": 3
+        },
+        "group": "bb80d46c-2865-442d-94ef-2dfb9e76d807",
+        "name": "Path 4"
+      },
+      {
+        "id": "7e07ecb3-be37-4544-b022-809a4bae36c5",
+        "kind": "path",
+        "curved": true,
+        "mode": "change",
+        "width": 120,
+        "side": 230,
+        "amount": 110,
+        "height": 0,
+        "points": [
+          {
+            "x": 128,
+            "z": 4672,
+            "height": 400
+          },
+          {
+            "x": 704,
+            "z": 4928,
+            "height": 400
+          },
+          {
+            "x": 1280,
+            "z": 4864,
+            "height": 400
+          }
+        ],
+        "rough": {
+          "strength": 60,
+          "size": 260,
+          "seed": 5
+        },
+        "group": "6a38c660-bb65-4902-b91d-0aca38443e05",
+        "name": "Path 5"
+      },
+      {
+        "id": "7e07ecb3-be37-4544-b022-809a4bae36c5-1",
+        "kind": "path",
+        "curved": true,
+        "mode": "change",
+        "width": 120,
+        "side": 230,
+        "amount": 110,
+        "height": 0,
+        "points": [
+          {
+            "x": 7040,
+            "z": 448,
+            "height": 400
+          },
+          {
+            "x": 6464,
+            "z": 192,
+            "height": 400
+          },
+          {
+            "x": 5888,
+            "z": 256,
+            "height": 400
+          }
+        ],
+        "rough": {
+          "strength": 60,
+          "size": 260,
+          "seed": 5
+        },
+        "group": "6a38c660-bb65-4902-b91d-0aca38443e05",
+        "name": "Path 6"
+      },
+      {
+        "id": "e022e94e-182a-47a1-a7c9-e181f50397dd",
+        "kind": "path",
+        "curved": true,
+        "mode": "none",
+        "width": 170,
+        "side": 70,
+        "amount": 0,
+        "height": 0,
+        "points": [
+          {
+            "x": 832,
+            "z": 2560,
+            "height": 400
+          },
+          {
+            "x": 1216,
+            "z": 2579.2,
+            "height": 400
+          },
+          {
+            "x": 1600,
+            "z": 2560,
+            "height": 400
+          }
+        ],
+        "rough": {
+          "strength": 24,
+          "size": 180,
+          "seed": 40
+        },
+        "group": "9b170efb-ec45-4e34-a1f5-28e30589bfe0",
+        "name": "Path 7",
+        "material": "soil"
+      },
+      {
+        "id": "e022e94e-182a-47a1-a7c9-e181f50397dd-1",
+        "kind": "path",
+        "curved": true,
+        "mode": "none",
+        "width": 170,
+        "side": 70,
+        "amount": 0,
+        "height": 0,
+        "points": [
+          {
+            "x": 6336,
+            "z": 2560,
+            "height": 400
+          },
+          {
+            "x": 5952,
+            "z": 2540.8,
+            "height": 400
+          },
+          {
+            "x": 5568,
+            "z": 2560,
+            "height": 400
+          }
+        ],
+        "rough": {
+          "strength": 24,
+          "size": 180,
+          "seed": 40
+        },
+        "group": "9b170efb-ec45-4e34-a1f5-28e30589bfe0",
+        "material": "soil",
+        "name": "Path 8"
+      },
+      {
+        "id": "f147df7d-4dda-4214-af1c-d56e0dca460f",
+        "kind": "path",
+        "curved": true,
+        "mode": "none",
+        "width": 170,
+        "side": 70,
+        "amount": 0,
+        "height": 0,
+        "points": [
+          {
+            "x": 832,
+            "z": 2432,
+            "height": 400
+          },
+          {
+            "x": 992,
+            "z": 1728,
+            "height": 400
+          },
+          {
+            "x": 1472,
+            "z": 1216,
+            "height": 400
+          }
+        ],
+        "rough": {
+          "strength": 24,
+          "size": 180,
+          "seed": 27
+        },
+        "group": "b56ab984-1d80-44d2-a190-c959b2de55cd",
+        "name": "Path 9",
+        "material": "soil"
+      },
+      {
+        "id": "f147df7d-4dda-4214-af1c-d56e0dca460f-1",
+        "kind": "path",
+        "curved": true,
+        "mode": "none",
+        "width": 170,
+        "side": 70,
+        "amount": 0,
+        "height": 0,
+        "points": [
+          {
+            "x": 6336,
+            "z": 2688,
+            "height": 400
+          },
+          {
+            "x": 6176,
+            "z": 3392,
+            "height": 400
+          },
+          {
+            "x": 5696,
+            "z": 3904,
+            "height": 400
+          }
+        ],
+        "rough": {
+          "strength": 24,
+          "size": 180,
+          "seed": 27
+        },
+        "group": "b56ab984-1d80-44d2-a190-c959b2de55cd",
+        "material": "soil",
+        "name": "Path 10"
+      },
+      {
+        "id": "d37b4235-9265-4090-b2c5-22aa7a2a97b4",
+        "kind": "path",
+        "curved": true,
+        "mode": "none",
+        "width": 170,
+        "side": 70,
+        "amount": 0,
+        "height": 0,
+        "points": [
+          {
+            "x": 832,
+            "z": 2688,
+            "height": 400
+          },
+          {
+            "x": 1024,
+            "z": 3392,
+            "height": 400
+          },
+          {
+            "x": 1728,
+            "z": 3904,
+            "height": 400
+          }
+        ],
+        "rough": {
+          "strength": 24,
+          "size": 180,
+          "seed": 53
+        },
+        "group": "e8d26941-f58f-4f40-b829-c8012b9f6429",
+        "name": "Path 11",
+        "material": "soil"
+      },
+      {
+        "id": "d37b4235-9265-4090-b2c5-22aa7a2a97b4-1",
+        "kind": "path",
+        "curved": true,
+        "mode": "none",
+        "width": 170,
+        "side": 70,
+        "amount": 0,
+        "height": 0,
+        "points": [
+          {
+            "x": 6336,
+            "z": 2432,
+            "height": 400
+          },
+          {
+            "x": 6144,
+            "z": 1728,
+            "height": 400
+          },
+          {
+            "x": 5440,
+            "z": 1216,
+            "height": 400
+          }
+        ],
+        "rough": {
+          "strength": 24,
+          "size": 180,
+          "seed": 53
+        },
+        "group": "e8d26941-f58f-4f40-b829-c8012b9f6429",
+        "material": "soil",
+        "name": "Path 12"
+      }
+    ],
+    "rooms": {
+      "height": 400,
+      "shapes": [
+        {
+          "is": "drop",
+          "id": "8cf355a6-54f0-4e27-ac0b-1fb75481292e",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 1856,
+              "z": 5120
+            },
+            {
+              "id": "c2",
+              "x": 1856,
+              "z": 4800
+            },
+            {
+              "id": "c3",
+              "x": 1984,
+              "z": 4672
+            },
+            {
+              "id": "c4",
+              "x": 1984,
+              "z": 4224
+            },
+            {
+              "id": "c5",
+              "x": 2176,
+              "z": 4032
+            },
+            {
+              "id": "c6",
+              "x": 2176,
+              "z": 3392
+            },
+            {
+              "id": "c7",
+              "x": 2048,
+              "z": 3264
+            },
+            {
+              "id": "c8",
+              "x": 2048,
+              "z": 2752
+            },
+            {
+              "id": "c9",
+              "x": 1920,
+              "z": 2624
+            },
+            {
+              "id": "c10",
+              "x": 1920,
+              "z": 2240
+            },
+            {
+              "id": "c11",
+              "x": 1856,
+              "z": 2176
+            },
+            {
+              "id": "c12",
+              "x": 1856,
+              "z": 704
+            },
+            {
+              "id": "c13",
+              "x": 1920,
+              "z": 640
+            },
+            {
+              "id": "c14",
+              "x": 1920,
+              "z": 256
+            },
+            {
+              "id": "c15",
+              "x": 2048,
+              "z": 128
+            },
+            {
+              "id": "c16",
+              "x": 2048,
+              "z": 0
+            },
+            {
+              "id": "c17",
+              "x": 5312,
+              "z": 0
+            },
+            {
+              "id": "c18",
+              "x": 5312,
+              "z": 320
+            },
+            {
+              "id": "c19",
+              "x": 5184,
+              "z": 448
+            },
+            {
+              "id": "c20",
+              "x": 5184,
+              "z": 896
+            },
+            {
+              "id": "c21",
+              "x": 4992,
+              "z": 1088
+            },
+            {
+              "id": "c22",
+              "x": 4992,
+              "z": 1728
+            },
+            {
+              "id": "c23",
+              "x": 5120,
+              "z": 1856
+            },
+            {
+              "id": "c24",
+              "x": 5120,
+              "z": 2368
+            },
+            {
+              "id": "c25",
+              "x": 5248,
+              "z": 2496
+            },
+            {
+              "id": "c26",
+              "x": 5248,
+              "z": 2880
+            },
+            {
+              "id": "c27",
+              "x": 5312,
+              "z": 2944
+            },
+            {
+              "id": "c28",
+              "x": 5312,
+              "z": 4416
+            },
+            {
+              "id": "c29",
+              "x": 5248,
+              "z": 4480
+            },
+            {
+              "id": "c30",
+              "x": 5248,
+              "z": 4864
+            },
+            {
+              "id": "c31",
+              "x": 5120,
+              "z": 4992
+            },
+            {
+              "id": "c32",
+              "x": 5120,
+              "z": 5120
+            }
+          ],
+          "name": "Canyon"
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "6a90e205-571a-49c2-a98f-ee4607b9f4bb",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 1664,
+              "z": 2048,
+              "cut": 128
+            },
+            {
+              "id": "c2",
+              "x": 2752,
+              "z": 2048,
+              "cut": 128
+            },
+            {
+              "id": "c3",
+              "x": 2752,
+              "z": 3072,
+              "cut": 128
+            },
+            {
+              "id": "c4",
+              "x": 1664,
+              "z": 3072,
+              "cut": 128
+            }
+          ],
+          "name": "Hangar",
+          "group": "cdd9c056-58af-4ed3-a899-07e63dcdac80",
+          "use": "hangar",
+          "doors": [
+            {
+              "from": "c4",
+              "at": 16,
+              "width": 320,
+              "state": "open",
+              "name": "Gate",
+              "id": "d1f86c4b-3d29-4e17-b786-695415cc3691"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "157d1bb9-658c-498f-a358-e25ef5ca2b1a",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 5504,
+              "z": 3072,
+              "cut": 128
+            },
+            {
+              "id": "c2",
+              "x": 4416,
+              "z": 3072,
+              "cut": 128
+            },
+            {
+              "id": "c3",
+              "x": 4416,
+              "z": 2048,
+              "cut": 128
+            },
+            {
+              "id": "c4",
+              "x": 5504,
+              "z": 2048,
+              "cut": 128
+            }
+          ],
+          "group": "cdd9c056-58af-4ed3-a899-07e63dcdac80",
+          "use": "hangar",
+          "doors": [
+            {
+              "from": "c4",
+              "at": 16,
+              "width": 320,
+              "state": "open",
+              "id": "b58b534d-2e69-4eed-956f-e2e8dfc7512e"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "25fdbad8-87d7-41c1-8426-488e183c2106",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 3008,
+              "z": 1984,
+              "cut": 192
+            },
+            {
+              "id": "c2",
+              "x": 4160,
+              "z": 1984,
+              "cut": 192
+            },
+            {
+              "id": "c3",
+              "x": 4160,
+              "z": 3136,
+              "cut": 192
+            },
+            {
+              "id": "c4",
+              "x": 3008,
+              "z": 3136,
+              "cut": 192
+            }
+          ],
+          "name": "Main hall",
+          "use": "command",
+          "zones": [
+            {
+              "id": "59a1d19d-557b-4f92-8680-67d2ebeb61b5",
+              "is": "hexagons",
+              "kind": "ring",
+              "x": 3296,
+              "z": 2880,
+              "outer": 170
+            }
+          ],
+          "marks": []
+        },
+        {
+          "is": "floor",
+          "id": "d2ee588e-6638-4351-8c94-f8d5b58df9c6",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 2368,
+              "z": 832,
+              "cut": 128
+            },
+            {
+              "id": "c2",
+              "x": 3264,
+              "z": 832,
+              "cut": 128
+            },
+            {
+              "id": "c3",
+              "x": 3264,
+              "z": 1600,
+              "cut": 128
+            },
+            {
+              "id": "c4",
+              "x": 2368,
+              "z": 1600,
+              "cut": 128
+            }
+          ],
+          "name": "Fuel deck",
+          "group": "943e97ae-eb4b-4d59-b860-ed1a6128e35b",
+          "use": "storage",
+          "zones": [],
+          "marks": [
+            {
+              "id": "lane",
+              "is": "lane",
+              "x": 2816,
+              "z": 1352,
+              "turn": 90,
+              "long": 304,
+              "wide": 128
+            },
+            {
+              "id": "b0e92f24-b700-4f23-b367-0895f3d47574",
+              "is": "code",
+              "x": 3040,
+              "z": 1408,
+              "turn": 0,
+              "wide": 64,
+              "text": "F1",
+              "colour": "yellow"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "id": "918ddef1-53bf-4108-870c-e9bd55962acd",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 4800,
+              "z": 4288,
+              "cut": 128
+            },
+            {
+              "id": "c2",
+              "x": 3904,
+              "z": 4288,
+              "cut": 128
+            },
+            {
+              "id": "c3",
+              "x": 3904,
+              "z": 3520,
+              "cut": 128
+            },
+            {
+              "id": "c4",
+              "x": 4800,
+              "z": 3520,
+              "cut": 128
+            }
+          ],
+          "group": "943e97ae-eb4b-4d59-b860-ed1a6128e35b",
+          "use": "storage",
+          "zones": [],
+          "marks": [
+            {
+              "id": "07ddc4bf-1547-4805-9436-37a51afecee8",
+              "is": "lane",
+              "x": 4352,
+              "z": 3768,
+              "turn": 270,
+              "long": 304,
+              "wide": 128
+            },
+            {
+              "id": "fa09b977-787b-4556-8efa-875e25a3b4c9",
+              "is": "code",
+              "x": 4128,
+              "z": 3712,
+              "turn": 180,
+              "wide": 64,
+              "text": "F1",
+              "colour": "yellow"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "id": "9d1cc1c0-ccca-4be4-b5af-03b2e887452b",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 3456,
+              "z": 832,
+              "cut": 128
+            },
+            {
+              "id": "c2",
+              "x": 4480,
+              "z": 832,
+              "cut": 128
+            },
+            {
+              "id": "c3",
+              "x": 4480,
+              "z": 1600,
+              "cut": 128
+            },
+            {
+              "id": "c4",
+              "x": 3456,
+              "z": 1600,
+              "cut": 128
+            }
+          ],
+          "name": "Radio deck",
+          "group": "66ac2bf5-9181-40ac-90c9-931d44ba9906",
+          "use": "command",
+          "zones": [],
+          "marks": [
+            {
+              "id": "1dd0fe8e-2014-4bca-8a9a-2f12a3faab16",
+              "is": "code",
+              "x": 3648,
+              "z": 1024,
+              "turn": 0,
+              "wide": 64,
+              "text": "R2",
+              "colour": "yellow"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "id": "cec618fc-7a59-4cd8-a40b-e38e284f4189",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 3712,
+              "z": 4288,
+              "cut": 128
+            },
+            {
+              "id": "c2",
+              "x": 2688,
+              "z": 4288,
+              "cut": 128
+            },
+            {
+              "id": "c3",
+              "x": 2688,
+              "z": 3520,
+              "cut": 128
+            },
+            {
+              "id": "c4",
+              "x": 3712,
+              "z": 3520,
+              "cut": 128
+            }
+          ],
+          "group": "66ac2bf5-9181-40ac-90c9-931d44ba9906",
+          "use": "command",
+          "zones": [],
+          "marks": [
+            {
+              "id": "7a9f6a3b-1130-4167-80c9-13ae4f603b46",
+              "is": "code",
+              "x": 3520,
+              "z": 4096,
+              "turn": 180,
+              "wide": 64,
+              "text": "R2",
+              "colour": "yellow"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "c5d4111a-f892-4a55-b015-b3e40c185974",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 3584,
+              "z": 128,
+              "cut": 64
+            },
+            {
+              "id": "c2",
+              "x": 4736,
+              "z": 128,
+              "cut": 64
+            },
+            {
+              "id": "c3",
+              "x": 4736,
+              "z": 576,
+              "cut": 64
+            },
+            {
+              "id": "c4",
+              "x": 3584,
+              "z": 576,
+              "cut": 64
+            }
+          ],
+          "name": "Silo",
+          "group": "58fccb64-b587-416b-b7a4-7d04673920ab",
+          "use": "storage"
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "366dfaa7-f158-4198-b59e-0029dabb27d7",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 3584,
+              "z": 4992,
+              "cut": 64
+            },
+            {
+              "id": "c2",
+              "x": 2432,
+              "z": 4992,
+              "cut": 64
+            },
+            {
+              "id": "c3",
+              "x": 2432,
+              "z": 4544,
+              "cut": 64
+            },
+            {
+              "id": "c4",
+              "x": 3584,
+              "z": 4544,
+              "cut": 64
+            }
+          ],
+          "group": "58fccb64-b587-416b-b7a4-7d04673920ab",
+          "use": "storage"
+        },
+        {
+          "is": "floor",
+          "id": "94ccdc8f-267e-4281-9e5d-56efa9102771",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 896,
+              "z": 1408,
+              "cut": 128
+            },
+            {
+              "id": "c2",
+              "x": 1408,
+              "z": 1408,
+              "cut": 128
+            },
+            {
+              "id": "c3",
+              "x": 1408,
+              "z": 1920,
+              "cut": 128
+            },
+            {
+              "id": "c4",
+              "x": 896,
+              "z": 1920,
+              "cut": 128
+            }
+          ],
+          "name": "Landing pad",
+          "group": "411b8fcf-4452-42a4-99bc-3ec059a1209c",
+          "zones": [
+            {
+              "id": "plate",
+              "is": "metal",
+              "kind": "outline",
+              "corners": [
+                {
+                  "x": 1011.2,
+                  "z": 1583.72
+                },
+                {
+                  "x": 1071.72,
+                  "z": 1523.2
+                },
+                {
+                  "x": 1232.28,
+                  "z": 1523.2
+                },
+                {
+                  "x": 1292.8,
+                  "z": 1583.72
+                },
+                {
+                  "x": 1292.8,
+                  "z": 1744.28
+                },
+                {
+                  "x": 1232.28,
+                  "z": 1804.8
+                },
+                {
+                  "x": 1071.72,
+                  "z": 1804.8
+                },
+                {
+                  "x": 1011.2,
+                  "z": 1744.28
+                }
+              ]
+            }
+          ],
+          "marks": [
+            {
+              "id": "border",
+              "is": "border",
+              "x": 1152,
+              "z": 1664,
+              "turn": 0,
+              "corners": [
+                {
+                  "x": 940,
+                  "z": 1554.23
+                },
+                {
+                  "x": 1042.23,
+                  "z": 1452
+                },
+                {
+                  "x": 1261.77,
+                  "z": 1452
+                },
+                {
+                  "x": 1364,
+                  "z": 1554.23
+                },
+                {
+                  "x": 1364,
+                  "z": 1773.77
+                },
+                {
+                  "x": 1261.77,
+                  "z": 1876
+                },
+                {
+                  "x": 1042.23,
+                  "z": 1876
+                },
+                {
+                  "x": 940,
+                  "z": 1773.77
+                }
+              ],
+              "colour": "yellow"
+            },
+            {
+              "id": "code",
+              "is": "code",
+              "x": 1088,
+              "z": 1486,
+              "turn": 0,
+              "wide": 36,
+              "text": "D1",
+              "colour": "yellow"
+            },
+            {
+              "id": "3c3cd6af-0826-4dcb-94dd-22c5ae2a0029",
+              "is": "landing",
+              "x": 1152,
+              "z": 1664,
+              "turn": 0,
+              "long": 384,
+              "text": "1"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "id": "a9426b1f-efbc-4534-8ac1-f0fd43de8816",
+          "kind": "room",
+          "corners": [
+            {
+              "id": "c1",
+              "x": 6272,
+              "z": 3712,
+              "cut": 128
+            },
+            {
+              "id": "c2",
+              "x": 5760,
+              "z": 3712,
+              "cut": 128
+            },
+            {
+              "id": "c3",
+              "x": 5760,
+              "z": 3200,
+              "cut": 128
+            },
+            {
+              "id": "c4",
+              "x": 6272,
+              "z": 3200,
+              "cut": 128
+            }
+          ],
+          "group": "411b8fcf-4452-42a4-99bc-3ec059a1209c",
+          "zones": [
+            {
+              "id": "197846d9-56a8-44c5-931a-8d6c15548917",
+              "is": "metal",
+              "kind": "outline",
+              "corners": [
+                {
+                  "x": 6157,
+                  "z": 3536
+                },
+                {
+                  "x": 6096,
+                  "z": 3597
+                },
+                {
+                  "x": 5936,
+                  "z": 3597
+                },
+                {
+                  "x": 5875,
+                  "z": 3536
+                },
+                {
+                  "x": 5875,
+                  "z": 3376
+                },
+                {
+                  "x": 5936,
+                  "z": 3315
+                },
+                {
+                  "x": 6096,
+                  "z": 3315
+                },
+                {
+                  "x": 6157,
+                  "z": 3376
+                }
+              ]
+            }
+          ],
+          "marks": [
+            {
+              "id": "edc5c622-e69e-462d-b730-37f4a86d105c",
+              "is": "border",
+              "x": 6016,
+              "z": 3456,
+              "turn": 180,
+              "corners": [
+                {
+                  "x": 6228,
+                  "z": 3566
+                },
+                {
+                  "x": 6126,
+                  "z": 3668
+                },
+                {
+                  "x": 5906,
+                  "z": 3668
+                },
+                {
+                  "x": 5804,
+                  "z": 3566
+                },
+                {
+                  "x": 5804,
+                  "z": 3346
+                },
+                {
+                  "x": 5906,
+                  "z": 3244
+                },
+                {
+                  "x": 6126,
+                  "z": 3244
+                },
+                {
+                  "x": 6228,
+                  "z": 3346
+                }
+              ],
+              "colour": "yellow"
+            },
+            {
+              "id": "4ba11216-dc94-4aa7-8c4e-c0b9aa225154",
+              "is": "code",
+              "x": 6080,
+              "z": 3634,
+              "turn": 180,
+              "wide": 36,
+              "text": "D1",
+              "colour": "yellow"
+            },
+            {
+              "id": "73a91de4-3d77-4686-9412-348b7d5fca6c",
+              "is": "landing",
+              "x": 6016,
+              "z": 3456,
+              "turn": 180,
+              "long": 384,
+              "text": "1"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "id": "2299a4b4-00e8-4c5d-9ccf-5f00c99618f8",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 1408,
+              "z": 1216
+            },
+            {
+              "id": "c2",
+              "x": 2432,
+              "z": 1216
+            }
+          ],
+          "name": "Cliff bridge",
+          "group": "b2b674e0-8003-48f2-bfbd-02ccbb79c24f"
+        },
+        {
+          "is": "floor",
+          "id": "6d8134d3-4d8c-42ca-bf9e-81ad2210fb2f",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 5760,
+              "z": 3904
+            },
+            {
+              "id": "c2",
+              "x": 4736,
+              "z": 3904
+            }
+          ],
+          "group": "b2b674e0-8003-48f2-bfbd-02ccbb79c24f"
+        },
+        {
+          "is": "floor",
+          "id": "0f7bb2dc-c1d5-446b-8725-054975c36cdc",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 3200,
+              "z": 1216
+            },
+            {
+              "id": "c2",
+              "x": 3520,
+              "z": 1216
+            }
+          ],
+          "name": "North bridge",
+          "group": "d2fccb90-996a-4a22-ba35-c3dbc95bb97d"
+        },
+        {
+          "is": "floor",
+          "id": "b7fa9fce-cdec-4e4f-a143-9108661eb5a6",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 3968,
+              "z": 3904
+            },
+            {
+              "id": "c2",
+              "x": 3648,
+              "z": 3904
+            }
+          ],
+          "group": "d2fccb90-996a-4a22-ba35-c3dbc95bb97d"
+        },
+        {
+          "is": "floor",
+          "id": "ba65bd28-39a6-484e-b933-8220c17b11f0",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 4416,
+              "z": 1216
+            },
+            {
+              "id": "c2",
+              "x": 5504,
+              "z": 1216
+            }
+          ],
+          "name": "Far bridge",
+          "group": "1945768a-4c15-458d-9ec0-f71095f16851"
+        },
+        {
+          "is": "floor",
+          "id": "b4a03c9b-4fc4-45be-8186-9b7382ac8344",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 2752,
+              "z": 3904
+            },
+            {
+              "id": "c2",
+              "x": 1664,
+              "z": 3904
+            }
+          ],
+          "group": "1945768a-4c15-458d-9ec0-f71095f16851"
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "4d9bc39b-b23e-47f3-a252-2306dcb65202",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 4160,
+              "z": 512
+            },
+            {
+              "id": "c2",
+              "x": 4160,
+              "z": 896
+            }
+          ],
+          "name": "Silo hall",
+          "group": "c5147c15-1fcc-49a0-b5fd-e43844b119e9",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 5,
+              "width": 192,
+              "state": "open",
+              "name": "Silo door",
+              "id": "c74bb770-7791-4231-9b7a-f73cc78d14b9"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "44315f29-c00a-45ce-896e-1c25988a100e",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 3008,
+              "z": 4608
+            },
+            {
+              "id": "c2",
+              "x": 3008,
+              "z": 4224
+            }
+          ],
+          "group": "c5147c15-1fcc-49a0-b5fd-e43844b119e9",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 5,
+              "width": 192,
+              "state": "open",
+              "id": "cc285107-afe5-4ed3-b84e-781ce2fee439"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "id": "23fe721f-7195-4f8c-b5a3-337fa6b8e2db",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 3840,
+              "z": 1536
+            },
+            {
+              "id": "c2",
+              "x": 3840,
+              "z": 2048
+            }
+          ],
+          "name": "Hall bridge",
+          "group": "47669a69-526d-4003-9138-57b682e34395",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 14,
+              "width": 192,
+              "state": "open",
+              "name": "Hall door",
+              "id": "98f88bc8-7627-415c-b850-e117641adf67"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "id": "1e5333c4-9ae4-4b72-b07f-7cafe9243c71",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 3328,
+              "z": 3584
+            },
+            {
+              "id": "c2",
+              "x": 3328,
+              "z": 3072
+            }
+          ],
+          "group": "47669a69-526d-4003-9138-57b682e34395",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 14,
+              "width": 192,
+              "state": "open",
+              "id": "6bcdd547-c175-4d24-908c-833bfceceec9"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "dcffd103-e952-4a55-89ac-2310ffa1e6b1",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 2688,
+              "z": 2560
+            },
+            {
+              "id": "c2",
+              "x": 3072,
+              "z": 2560
+            }
+          ],
+          "name": "Hangar passage",
+          "group": "f4263987-2dd0-445c-8e6e-e6d0614a762c",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 6,
+              "width": 192,
+              "state": "open",
+              "name": "Hangar door",
+              "id": "7c16b85c-c0d1-4a02-b1a4-f27c4a3cc804"
+            }
+          ]
+        },
+        {
+          "is": "floor",
+          "border": 128,
+          "id": "9671b11c-8afb-4cce-b60c-b3d78e4b92c4",
+          "kind": "hall",
+          "width": 256,
+          "points": [
+            {
+              "id": "c1",
+              "x": 4480,
+              "z": 2560
+            },
+            {
+              "id": "c2",
+              "x": 4096,
+              "z": 2560
+            }
+          ],
+          "group": "f4263987-2dd0-445c-8e6e-e6d0614a762c",
+          "doors": [
+            {
+              "from": "c1",
+              "at": 6,
+              "width": 192,
+              "state": "open",
+              "id": "997c2a88-9d04-479d-a7cc-a7d6301c6090"
+            }
+          ]
+        }
+      ],
+      "style": "military"
+    },
+    "tileLook": {
+      "set": "",
+      "settings": {
+        "planet": "coilbox military",
+        "water": null
+      },
+      "ownGround": true,
+      "seaFloor": false
+    }
+  }
+}

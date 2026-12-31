@@ -332,6 +332,16 @@ msgstr "Το «{otherName}» δεν είναι κατοπτρικό του «{pi
 
 #: src/lego/pack.ts
 #, fuzzy
+msgid "\"{pack}\" states \"{name}\" as its \"textures.{key}\", which \"{owner}\" already uses for a texture, so it is left out."
+msgstr "Το \"{pack}\" δηλώνει το \"{name}\" ως \"textures.{key}\", όνομα που χρησιμοποιεί ήδη το \"{owner}\" για υφή, οπότε παραλείπεται."
+
+#: src/lego/pack.ts
+#, fuzzy
+msgid "\"{pack}\" states a \"textures.{key}\" that is not a file name, so it is left out."
+msgstr "Το \"{pack}\" δηλώνει ένα \"textures.{key}\" που δεν είναι όνομα αρχείου, οπότε παραλείπεται."
+
+#: src/lego/pack.ts
+#, fuzzy
 msgid "\"{packId}\" states a unit of {stated}, and the library's is {unit}, the base pack's. A unit built from several packs has one step size, so this one is ignored."
 msgstr "Το «{packId}» δηλώνει μονάδα μέτρησης {stated}, ενώ της βιβλιοθήκης είναι {unit}, του βασικού πακέτου. Μια μονάδα που φτιάχνεται από πολλά πακέτα έχει ένα μέγεθος βήματος, οπότε αυτή αγνοείται."
 
@@ -28559,6 +28569,11 @@ msgctxt "a style of rooms"
 msgid "Flagship"
 msgstr "Ναυαρχίδα"
 
+#: src/mapconv/samples/index.ts
+#, fuzzy
+msgid "Flagship in space"
+msgstr "Ναυαρχίδα στο διάστημα"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Flame growth rate"
@@ -36852,6 +36867,7 @@ msgstr "χάρτης"
 #: src/hub/pages/BrowsePage.tsx
 #: src/hub/pages/ItemPage.tsx
 #: src/lego/pages/components/TestDrawer.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
@@ -37995,6 +38011,11 @@ msgstr "Στρατιωτικά"
 msgctxt "a style of rooms"
 msgid "Military base"
 msgstr "Στρατιωτική βάση"
+
+#: src/mapconv/samples/index.ts
+#, fuzzy
+msgid "Military base over a canyon"
+msgstr "Στρατιωτική βάση πάνω από φαράγγι"
 
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "Millimetres"
@@ -46377,6 +46398,11 @@ msgstr "Επιλέξτε χάρτη."
 msgid "Pick a replay"
 msgstr "Επιλέξτε επανάληψη"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Pick a sample map, name it and pick where it goes."
+msgstr "Διάλεξε ένα δείγμα χάρτη, δώσε του όνομα και διάλεξε πού θα μπει."
+
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
 msgid "Pick a setup to choose the map this scenario is authored on."
@@ -52265,6 +52291,11 @@ msgstr "Ίδιο όνομα και μέγεθος"
 #, fuzzy
 msgid "Same name, different sizes"
 msgstr "Ίδιο όνομα, διαφορετικά μεγέθη"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
+msgid "Sample map"
+msgstr "Δείγμα χάρτη"
 
 #: src/mapconv/materialText.ts
 #, fuzzy

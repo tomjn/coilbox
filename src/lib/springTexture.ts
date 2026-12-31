@@ -210,6 +210,8 @@ interface SpringShading {
   cutOut?: boolean;
   /** The second texture has metal in green and roughness in blue. */
   metal?: boolean;
+  /** How strongly the red of such a texture glows. */
+  glow?: number;
   /** The engine's own shader reads the second texture. */
   engine?: boolean;
 }
@@ -231,6 +233,7 @@ function shade(
   const shaded: SpringShading = { ...shading.get(material), ...change };
   shading.set(material, shaded);
   const { teamColour, invertMask, cutOut, metal, engine } = shaded;
+  const glow = shaded.glow ?? METAL_GLOW;
   const team = invertMask ? "team-inverted" : "team";
 
   material.onBeforeCompile = (shader) => {
@@ -248,6 +251,7 @@ function shade(
     }
     if (metal) {
       shader.fragmentShader = shader.fragmentShader
+        .replace("#include <normal_fragment_maps>", GAME_BUMPS)
         .replace(
           "#include <roughnessmap_fragment>",
           "float roughnessFactor = texture2D( alphaMap, vAlphaMapUv ).b;",
@@ -276,7 +280,7 @@ if ( most > 1.0 ) outgoingLight = mix( outgoingLight / most, vec3( 1.0 ), min( 1
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <emissivemap_fragment>",
           "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * texture2D( alphaMap, vAlphaMapUv ).r" +
-            (metal ? ` * ${METAL_GLOW.toFixed(1)};` : ";"),
+            (metal ? ` * ${glow.toFixed(1)};` : ";"),
         );
     }
     if (engine) {
@@ -297,7 +301,7 @@ if ( most > 1.0 ) outgoingLight = mix( outgoingLight / most, vec3( 1.0 ), min( 1
   // Without a key of its own three reuses the unpatched program it compiled for
   // another material with the same parameters.
   material.customProgramCacheKey = () =>
-    `coilbox-spring:${teamColour ? team : ""}:${cutOut ? "cutout" : ""}${metal ? ":metal" : ""}${engine ? ":engine" : ""}`;
+    `coilbox-spring:${teamColour ? team : ""}:${cutOut ? "cutout" : ""}${metal ? `:metal${glow === METAL_GLOW ? "" : glow}` : ""}${engine ? ":engine" : ""}`;
 }
 
 /**
@@ -343,6 +347,20 @@ export function teamColourPending(material: THREE.Material): boolean {
   return material.userData[PENDING] === true;
 }
 
+/** Where a material says how many of its own files are still on the way. */
+const AWAITED = "awaitedTextures";
+
+/** Say that `count` more of the material's textures are on the way, or that one of them has
+ *  arrived or given up with -1. It draws without them until then. */
+export function awaitTextures(material: THREE.Material, count: number): void {
+  material.userData[AWAITED] = (material.userData[AWAITED] ?? 0) + count;
+}
+
+/** Whether the material will still change by itself, so that a picture taken now is wrong. */
+export function materialPending(material: THREE.Material): boolean {
+  return teamColourPending(material) || material.userData[AWAITED] > 0;
+}
+
 /**
  * Paint the team colour on a material whose texture at `url` carries an alpha
  * channel, once the file's header has been read. Returns the means to stop.
@@ -379,6 +397,20 @@ export function paintTeamColourIfMasked(
  *  here that adds its colour once. Worked out from pictures of the same lamp with 0.12 and 0.35
  *  of its glow, in version 0.2.26, which gave 4.4 and 5.5. */
 const METAL_GLOW = 5;
+
+/** The same for a unit, which that shader gives 0.3 of the glow of such a feature. */
+export const UNIT_GLOW = METAL_GLOW * 0.3;
+
+/**
+ * Green of a normal map is up in its picture, and v runs up or down the picture by the kind of
+ * file. The game's shader takes the second direction from the normal and the first, whatever v
+ * does, so this does as well. `cus_gl4.frag.glsl` in Splinter Faction 0.2.26 has it as
+ * `cross(worldNormal, worldTangent)`.
+ */
+const GAME_BUMPS = `#ifdef USE_NORMALMAP_TANGENTSPACE
+	tbn[ 1 ] = cross( tbn[ 2 ], tbn[ 0 ] ) * faceDirection;
+#endif
+#include <normal_fragment_maps>`;
 
 /** How far a colour goes to white for each time over that it is brighter than the screen can
  *  show. Without it an amber lamp turns yellow here. Red lamps with four strengths of glow in
@@ -419,11 +451,12 @@ const METAL_SURROUNDINGS = 0.5;
 export function lightAsMetal(
   material: THREE.MeshStandardMaterial,
   normal?: THREE.Texture,
+  glow = METAL_GLOW,
 ): void {
   if (normal) material.normalMap = normal;
   material.envMapIntensity = METAL_SURROUNDINGS;
   // A second texture that does not load leaves a plain material.
-  if (material.alphaMap) shade(material, { metal: true });
+  if (material.alphaMap) shade(material, { metal: true, glow });
 }
 
 /**

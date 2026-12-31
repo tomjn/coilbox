@@ -16,31 +16,51 @@ import * as THREE from "three";
 
 import { legoTextureUrl } from "../lib/assetUrl";
 import {
+  awaitTextures,
   cutOutHiddenPixels,
+  lightAsMetal,
   paintTeamColourIfMasked,
   releaseSpringTexture,
   restoreFullyTransparent,
   springTexture,
+  UNIT_GLOW,
 } from "../lib/springTexture";
 import { textureArrived } from "../lib/textureArrival";
-import { atlasUrl, type LegoAtlas } from "./atlas";
+import { atlasUrl, type LegoAtlas, type PackFile, packFileUrl } from "./atlas";
 import type { LegoImported } from "./model";
 
 interface CachedMaterial {
   material: THREE.MeshStandardMaterial;
-  texture: THREE.Texture;
+  textures: THREE.Texture[];
 }
 
 const materials = new Map<string, CachedMaterial>();
 
-/** The cache key for an atlas's material: the texture it samples. */
+/** The cache key for an atlas's material: the textures it samples. No URL has a space. */
 export function materialCacheKey(atlas: LegoAtlas): string {
-  return atlasUrl(atlas);
+  const others = [atlas.tex2, atlas.normal].map((file) =>
+    file ? packFileUrl(file) : "",
+  );
+  return [atlasUrl(atlas), ...others].join(" ").trimEnd();
+}
+
+/** Set a texture up the way every texture of an atlas is sampled. */
+function asAtlas(texture: THREE.Texture): void {
+  // Some parts reach a neighbouring atlas column through negative u, so the
+  // texture has to repeat. Clamping would smear those parts' edge pixels.
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  // The atlas is a dense sheet of small pieces. Without mipmaps a part shown
+  // small shimmers, and anisotropy keeps it readable at a glancing angle.
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.anisotropy = 4;
 }
 
 export function partMaterial(atlas: LegoAtlas): THREE.MeshStandardMaterial {
-  const textureUrl = materialCacheKey(atlas);
-  const cached = materials.get(textureUrl);
+  const cacheKey = materialCacheKey(atlas);
+  const textureUrl = atlasUrl(atlas);
+  const cached = materials.get(cacheKey);
   if (cached) return cached.material;
 
   // The callback is the one a view drawn on demand needs: see textureArrival.ts.
@@ -52,15 +72,7 @@ export function partMaterial(atlas: LegoAtlas): THREE.MeshStandardMaterial {
       void restoreFullyTransparent(loaded, textureUrl).then(textureArrived),
   );
   texture.colorSpace = THREE.SRGBColorSpace;
-  // Some parts reach a neighbouring atlas column through negative u, so the
-  // texture has to repeat. Clamping would smear those parts' edge pixels.
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  // The atlas is a dense sheet of small pieces. Without mipmaps a part shown
-  // small shimmers, and anisotropy keeps it readable at a glancing angle.
-  texture.generateMipmaps = true;
-  texture.minFilter = THREE.LinearMipmapLinearFilter;
-  texture.anisotropy = 4;
+  asAtlas(texture);
 
   const material = new THREE.MeshStandardMaterial({
     map: texture,
@@ -70,8 +82,75 @@ export function partMaterial(atlas: LegoAtlas): THREE.MeshStandardMaterial {
   // The atlas's alpha is the team colour mask, as it is in an `.s3o`'s first
   // texture. The bundled atlas masks its team colour column (#4364).
   paintTeamColourIfMasked(material, textureUrl);
-  materials.set(textureUrl, { material, texture });
+  const textures = [texture];
+  materials.set(cacheKey, { material, textures });
+  /** Load one of the other two files, and change the material once it is there.
+   *  A file that does not load leaves the material as it is. */
+  const load = (
+    file: PackFile | undefined,
+    arrived: (texture: THREE.Texture) => void,
+  ) => {
+    if (!file) return;
+    awaitTextures(material, 1);
+    const done = () => {
+      awaitTextures(material, -1);
+      material.needsUpdate = true;
+      textureArrived();
+    };
+    const other = new THREE.TextureLoader().load(
+      packFileUrl(file),
+      (loaded) => {
+        arrived(loaded);
+        done();
+      },
+      undefined,
+      done,
+    );
+    asAtlas(other);
+    textures.push(other);
+  };
+  load(atlas.tex2, (loaded) => {
+    cutOutHiddenPixels(material, loaded);
+    lightAsMetal(material, undefined, UNIT_GLOW);
+    material.envMap = surroundings();
+  });
+  load(atlas.normal, (loaded) => {
+    material.normalMap = loaded;
+  });
   return material;
+}
+
+let around: THREE.DataTexture | null = null;
+
+/**
+ * What metal mirrors here: a plain sky over a plain floor. The views have only
+ * lamps, and metal with nothing to mirror is black. It is on the material and
+ * not the scene, so parts without a second texture are lit as ever. Every
+ * renderer makes its own copy of it by itself.
+ */
+function surroundings(): THREE.DataTexture {
+  if (around) return around;
+  const width = 64;
+  const height = 32;
+  const pixels = new Uint8Array(width * height * 4);
+  const floor = new THREE.Color(0x4a4c50);
+  const horizon = new THREE.Color(0xc4ccd4);
+  const top = new THREE.Color(0x8492a2);
+  const at = new THREE.Color();
+  for (let y = 0; y < height; y++) {
+    const up = ((y + 0.5) / height) * 2 - 1;
+    if (up < 0) at.lerpColors(horizon, floor, Math.min(1, -up * 6));
+    else at.lerpColors(horizon, top, up);
+    const [r, g, b] = at.toArray().map((c) => Math.round(c * 255));
+    for (let x = 0; x < width; x++)
+      pixels.set([r, g, b, 255], (y * width + x) * 4);
+  }
+  around = new THREE.DataTexture(pixels, width, height);
+  around.mapping = THREE.EquirectangularReflectionMapping;
+  around.magFilter = THREE.LinearFilter;
+  around.minFilter = THREE.LinearFilter;
+  around.needsUpdate = true;
+  return around;
 }
 
 /**
@@ -163,9 +242,9 @@ export function addStandardLights(scene: THREE.Scene): void {
  * for a full teardown of the session rather than per-view cleanup.
  */
 export function disposeSharedMaterial(): void {
-  for (const { material, texture } of materials.values()) {
+  for (const { material, textures } of materials.values()) {
     material.dispose();
-    texture.dispose();
+    for (const texture of textures) texture.dispose();
   }
   materials.clear();
 }

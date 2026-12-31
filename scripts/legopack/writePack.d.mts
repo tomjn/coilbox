@@ -22,7 +22,7 @@ export function writePack(options: {
   atlas: { width: number; height: number };
   categories: Named[];
   colourways?: Named[];
-  textures?: { tex1: string; tex2?: string };
+  textures?: { tex1: string; tex2?: string; normal?: string };
   unit?: number;
   swatches?: object[];
   shapeSize?: number;
