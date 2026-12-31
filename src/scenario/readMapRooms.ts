@@ -9,14 +9,26 @@ import { type MapRooms, parseMapRooms } from "./mapRooms";
 
 const ROOMS = "mapconfig/coilbox_rooms.lua";
 
-/** `LuaTable::GetBool`, whose keys have no case. */
-function luaBool(table: unknown, key: string): boolean {
-  if (typeof table !== "object" || table === null) return false;
-  const found = Object.entries(table).find(
-    ([name]) => name.toLowerCase() === key,
-  )?.[1];
-  return found === true || found === 1 || found === "1" || found === "true";
-}
+/** `LuaTable::GetBool`. */
+const luaBool = (found: unknown): boolean =>
+  found === true || found === 1 || found === "1" || found === "true";
+
+/**
+ * Lua that gives only `notDeformable` of a `mapinfo.lua`, whatever its case. Most of those files have
+ * tables that start at 0, which do not come across as JSON.
+ */
+export const fixedGroundLua = (mapinfo: string): string => `
+local info = (function(...)
+${mapinfo}
+end)()
+local fixed = false
+for key, value in pairs(info) do
+	if type(key) == "string" and key:lower() == "notdeformable" then
+		fixed = value
+	end
+end
+return { fixed = fixed }
+`;
 
 /**
  * The rooms of a map, or null for a map with none. Throws when the map or its file cannot be read,
@@ -40,7 +52,7 @@ export async function readMapRooms(
   // By the name of its file unitsync finds the archive at once. By the name of the map it opens
   // each archive until one fits.
   const archive = tree.archivePath?.split(/[\\/]/).at(-1) ?? mapName;
-  const evaluated = async (file: string) => {
+  const evaluated = async (file: string, taking = (lua: string) => lua) => {
     // Its own bytes, because a text for a preview ends at 512 KB and the rows of a large map are
     // longer.
     const read = await unitsyncArchiveFile({
@@ -51,7 +63,7 @@ export async function readMapRooms(
     const source = new TextDecoder().decode(
       Uint8Array.from(bytes, (c) => c.charCodeAt(0)),
     );
-    return (await scenarioEvalMission({ source })).mission;
+    return (await scenarioEvalMission({ source: taking(source) })).mission;
   };
 
   const mapinfo = pathOf("mapinfo.lua");
@@ -59,9 +71,10 @@ export async function readMapRooms(
     evaluated(rooms),
     // One that needs the engine to run says nothing about the ground. It can change on nearly
     // every map.
-    mapinfo ? evaluated(mapinfo).catch(() => null) : null,
+    mapinfo ? evaluated(mapinfo, fixedGroundLua).catch(() => null) : null,
   ]);
-  const read = parseMapRooms(file, !luaBool(info, "notdeformable"));
+  const isFixed = luaBool((info as { fixed?: unknown } | null)?.fixed);
+  const read = parseMapRooms(file, !isFixed);
   if (!read) throw new Error(`${rooms} has no rooms in it`);
   return read;
 }
