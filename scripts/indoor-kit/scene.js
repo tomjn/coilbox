@@ -5,7 +5,7 @@ import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { rng } from "./field.mjs";
+import { hex, rng } from "./field.mjs";
 import { buildGround, DEPTH, detailNormal } from "./ground.js";
 import { lightsOf } from "./lights.js";
 import { Batch, buildPiece, setLibrary, setPanels } from "./parts.js";
@@ -310,7 +310,7 @@ export function backdrop(style, w, h) {
   c.height = 256;
   const x = c.getContext("2d"),
     g = x.createLinearGradient(0, 0, 0, 256),
-    col = new THREE.Color(style.ground.deep);
+    col = new THREE.Color(style.scene.haze);
   g.addColorStop(0, `#${col.clone().multiplyScalar(0.35).getHexString()}`);
   g.addColorStop(0.45, `#${col.clone().multiplyScalar(1.15).getHexString()}`);
   g.addColorStop(1, `#${col.getHexString()}`);
@@ -506,8 +506,10 @@ export async function buildWorld(layout, styleName, o = {}) {
   if (style.scene.void !== "space") {
     const far = new THREE.Mesh(
       new THREE.PlaneGeometry(40000, 40000),
+      // As the ground of a drop is far from any deck.
       new THREE.MeshStandardMaterial({
-        color: new THREE.Color(style.ground.deep),
+        color: `rgb(${hex(style.ground.deep).map((v) => Math.round(v * 0.15))})`,
+        emissive: style.scene.haze,
         roughness: 0.85,
         metalness: 0,
       }),

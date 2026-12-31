@@ -1,6 +1,7 @@
 // Builds what the engine's ground would hold for a layout: a height mesh sampled every 8 elmos, and
 // colour, normal, specular and emission pictures at 1 pixel per elmo. Floors and mass tops are ground, not features.
 import * as THREE from "three";
+import { lowerDecks, lowerField, lowerLamps, openness, SIDE } from "./below.js";
 import {
   clamp,
   fbm,
@@ -192,12 +193,10 @@ export function buildGround(grid, layout, style, lights = [], glow = 1) {
     diag: 0.8,
     snap: 8,
   });
-  const depthTree = makePlates(seed + 3, 0, 0, W, H, {
-    maxArea: 90000,
-    minW: 120,
-    diag: 0.5,
-    snap: 32,
-  });
+  const open = mode === "space" ? () => 0 : openness(S, W, H),
+    lower = lowerField(mode === "decks" ? lowerDecks(grid, seed) : [], W, H),
+    haze = hexc(SC.haze || "#000000").map((v) => LINEAR[v] / glow),
+    lamp = hexc(SC.pool).map((v) => LINEAR[v] / glow);
 
   const col = new Uint8ClampedArray(N * 4),
     orm = new Uint8ClampedArray(N * 4),
@@ -340,38 +339,51 @@ export function buildGround(grid, layout, style, lights = [], glow = 1) {
         poolK = 0.8;
         lampK = 1;
       } else {
-        // the drop: haze with a little structure far below
-        const p = plateAt(depthTree, x, z),
-          t = p.leaf.tint;
-        if (lb === ST.rock && d < 150) {
+        // The drop. The haze glows by itself, so it is the same by night and no shadow lies on it. The ground under it is nearly black.
+        const isRock = lb === ST.rock,
+          // The side of a deck is steep, so a few elmos here are all of its height.
+          foot = isRock ? sstep(40, 190, d) : sstep(6, 46, d);
+        const away = lower.away[k],
+          on = away < 0 ? 1 : 1 - sstep(0, SIDE, away),
+          // There is less haze over what is less deep.
+          over = away < SIDE ? lower.level[k] : 1;
+        let glowK = open(x, z) * foot;
+        r = deep[0] * 0.15;
+        g = deep[1] * 0.15;
+        b = deep[2] * 0.15;
+        if (isRock && d < 190) {
           const n = fbm(x * 0.03, z * 0.03, 17, 3),
-            st = 0.8 + 0.2 * Math.sin(d * 0.22 + n * 6),
-            k2 = sstep(40, 150, d);
-          r = mix(rock[0] * 0.62 * st, deep[0], k2);
-          g = mix(rock[1] * 0.6 * st, deep[1], k2);
-          b = mix(rock[2] * 0.58 * st, deep[2], k2);
-          h = n * 12;
-        } else if ((lb === ST.floor || lb === ST.mass) && d < 34) {
-          const A = pal.hull;
-          r = A.c[0] * 0.5;
-          g = A.c[1] * 0.5;
-          b = A.c[2] * 0.5;
+            st = 0.8 + 0.2 * Math.sin(d * 0.22 + n * 6);
+          r = mix(rock[0] * 0.62 * st, r, foot);
+          g = mix(rock[1] * 0.6 * st, g, foot);
+          b = mix(rock[2] * 0.58 * st, b, foot);
+          h = n * 12 * (1 - foot);
         } else {
-          const fade = sstep(760, 380, d),
-            low = t > 0.72 && d > 90 ? 1 : 0;
-          const f = 1 + ((t - 0.5) * 0.14 - low * 0.34) * fade,
-            seam = 1 - clamp(p.d / 6);
-          r = deep[0] * f;
-          g = deep[1] * f;
-          b = deep[2] * f;
-          h = -seam * 2 * fade;
-          if (low && fade > 0.5 && p.d > 30 && i % 96 < 5 && j % 96 < 5) {
-            const pc = hexc(SC.pool);
-            er = pc[0] * 0.7;
-            eg = pc[1] * 0.7;
-            eb = pc[2] * 0.7;
-          }
+          r = mix(pal.hull.c[0] * 0.42, r, foot);
+          g = mix(pal.hull.c[1] * 0.42, g, foot);
+          b = mix(pal.hull.c[2] * 0.42, b, foot);
         }
+        let lamps = 0;
+        if (on > 0) {
+          const C =
+              away < -14 && away > -52
+                ? pal.floorD.c
+                : away < 0
+                  ? pal.hull.c
+                  : [0, 0, 0],
+            solid = on ** 3 * (1 - over) * 0.75;
+          r = mix(r, C[0], solid);
+          g = mix(g, C[1], solid);
+          b = mix(b, C[2], solid);
+          glowK *= mix(1, over * 0.8, on);
+          const { rim, lamp } = lowerLamps(-away, x, z);
+          lamps = (0.05 * rim + 1.2 * lamp) * (1.35 - over);
+        }
+        // Less than a step of colour, or the slow gradient shows in bands.
+        const grain = hash2(i, j, 83) - 0.5;
+        er = bytes(haze[0] * glowK + lamp[0] * lamps) + grain;
+        eg = bytes(haze[1] * glowK + lamp[1] * lamps) + grain;
+        eb = bytes(haze[2] * glowK + lamp[2] * lamps) + grain;
         rg = 0.85;
         mt = 0;
         poolK = 0;
@@ -470,19 +482,17 @@ export function buildGround(grid, layout, style, lights = [], glow = 1) {
           ok = d < 10 ? 1 : 0;
           y = 0;
         } else if (lb === ST.rock)
-          y =
+          y = Math.max(
+            -DEPTH,
             -DEPTH * sstep(0, 150, d) +
-            (fbm(px * 0.02, pz * 0.02, 31, 3) - 0.5) *
-              60 *
-              sstep(10, 80, d) *
-              sstep(260, 120, d);
+              (fbm(px * 0.02, pz * 0.02, 31, 3) - 0.5) *
+                60 *
+                sstep(10, 80, d) *
+                sstep(260, 120, d),
+          );
         else {
-          const pl = plateAt(depthTree, px, pz);
-          y =
-            -DEPTH * sstep(2, 26, d) +
-            (pl.leaf.tint > 0.72 && d > 90 && d < 700
-              ? 130 * sstep(0, 10, pl.d)
-              : 0);
+          const on = 1 - sstep(0, SIDE, lower.away[k]);
+          y = -DEPTH * sstep(2, 26, d) * (1 - on * (1 - lower.level[k]));
         }
       }
       const v = j * nx + i;
