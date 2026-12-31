@@ -4,20 +4,30 @@
  */
 
 import { plural, t } from "@lingui/core/macro";
-import { DOOR_STATES, type MapDoc, type MapPoint } from "./mapDoc";
+import {
+  DOOR_STATES,
+  type MapDoc,
+  type MapPoint,
+  type RoomShape,
+} from "./mapDoc";
 import type { Problem, ProblemPlace } from "./problems";
 import { gridOf, layOf, shapeNames } from "./roomDraw";
 import { middleOfShape } from "./roomEdits";
 import {
+  type Chain,
   type DoorPlace,
   DROP,
   edgeKind,
   FLOOR,
   LAND,
+  quarterAt,
   type RoomGrid,
   roomRuns,
+  SOLID,
+  sharpCorners,
   thinSolid,
 } from "./roomGrid";
+import { besides } from "./roomQuarters";
 import { boundsOf, isHall, isRoom, leftOf, SQUARE, STEP } from "./roomShapes";
 
 /** The widest unit that a side of the chosen game starts with. */
@@ -26,20 +36,6 @@ export interface StartUnit {
   side: string;
   /** In elmos. */
   width: number;
-}
-
-/** The three quarters beside one, or -1 off the map. */
-function besides({ across, down }: RoomGrid, n: number): number[] {
-  const [square, q] = [n >> 2, n & 3];
-  const i = square % across;
-  const j = (square - i) / across;
-  const over = [
-    j > 0 ? n - across * 4 + 2 : -1,
-    i + 1 < across ? n + 4 + 2 : -1,
-    j + 1 < down ? n + across * 4 - 2 : -1,
-    i > 0 ? n - 4 - 2 : -1,
-  ];
-  return [over[q], square * 4 + ((q + 1) % 4), square * 4 + ((q + 3) % 4)];
 }
 
 /** A place in each floor that no way leads to: from the land, or with no floor at the land from the
@@ -99,12 +95,11 @@ const HIGHER = 8;
 
 /** Where the ground beside a deck edge is higher than the floor. */
 function highGround(
-  grid: RoomGrid,
-  { rooms }: Pick<MapDoc, "rooms">,
+  chains: readonly Chain[],
+  floor: number,
   groundAt: (at: MapPoint) => number,
 ): MapPoint[] {
-  if (!rooms) return [];
-  return roomRuns(grid, rooms)
+  return chains
     .flatMap(({ runs }) => runs)
     .filter((run) => edgeKind(run) === "deck" && run.outer === DROP)
     .flatMap(({ from, to, steps }) => {
@@ -114,9 +109,31 @@ function highGround(
         x: from.x + way.x * (n + 0.5) + out.x,
         z: from.z + way.z * (n + 0.5) + out.z,
       }));
-      const high = places.find((at) => groundAt(at) > rooms.height + HIGHER);
+      const high = places.find((at) => groundAt(at) > floor + HIGHER);
       return high ? [high] : [];
     });
+}
+
+/** The shape whose solid is at a corner, one that was drawn as solid before any other. */
+function solidAt(
+  grid: RoomGrid,
+  { x, z }: MapPoint,
+  shapes: readonly RoomShape[],
+): string | undefined {
+  const all = [
+    [8, 3],
+    [3, 8],
+    [-3, 8],
+    [-8, 3],
+    [-8, -3],
+    [-3, -8],
+    [3, -8],
+    [8, -3],
+  ].flatMap(([dx, dz]) => {
+    const n = quarterAt(grid, { x: x + dx, z: z + dz });
+    return n >= 0 && grid.state[n] === SOLID ? [shapes[grid.shape[n]]] : [];
+  });
+  return (all.find((one) => layOf(one) === "solid") ?? all[0])?.id;
 }
 
 export function roomProblems({
@@ -135,6 +152,7 @@ export function roomProblems({
   if (!rooms || !texture) return [];
   const { shapes } = rooms;
   const grid = gridOf(rooms, texture);
+  const chains = roomRuns(grid, rooms);
   const names = shapeNames(shapes);
   const nameOf = (id: string) =>
     names[shapes.findIndex((one) => one.id === id)];
@@ -165,6 +183,15 @@ export function roomProblems({
           "Rooms touch at # corners, with no wall between them there. Units see through them.",
       }),
       { at: thin[0] },
+    );
+  const sharp = sharpCorners(chains);
+  if (sharp.length > 0)
+    warn(
+      plural(sharp.length, {
+        one: "The solid has # corner that is too sharp for wall pieces.",
+        other: "The solid has # corners that are too sharp for wall pieces.",
+      }),
+      { room: solidAt(grid, sharp[0], shapes), at: sharp[0] },
     );
   const outside = known.filter((one) => {
     const lay = layOf(one);
@@ -208,7 +235,7 @@ export function roomProblems({
       );
     }
   }
-  const high = groundAt ? highGround(grid, doc, groundAt) : [];
+  const high = groundAt ? highGround(chains, rooms.height, groundAt) : [];
   if (high.length > 0)
     warn(
       plural(high.length, {

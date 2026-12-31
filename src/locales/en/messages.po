@@ -1556,6 +1556,11 @@ msgstr "{0, plural, one {The map has Lua of its own that places # feature. That 
 msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once you place one here the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once you place one here the 3D view does not show them.}}"
 msgstr "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once you place one here the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once you place one here the 3D view does not show them.}}"
 
+#. placeholder {0}: sharp.length
+#: src/mapconv/roomProblems.ts
+msgid "{0, plural, one {The solid has # corner that is too sharp for wall pieces.} other {The solid has # corners that are too sharp for wall pieces.}}"
+msgstr "{0, plural, one {The solid has # corner that is too sharp for wall pieces.} other {The solid has # corners that are too sharp for wall pieces.}}"
+
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
 msgid "{0, plural, one {There is # more problem with it.} other {There are # more problems with it.}}"

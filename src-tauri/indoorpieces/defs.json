@@ -1,0 +1,4394 @@
+{
+  "cbi_wall_plain_a": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall bay, plain A",
+    "object": "cbi_wall_plain_a.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      70,
+      57,
+      24.5
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_plain_b": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall bay, plain B",
+    "object": "cbi_wall_plain_b.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      70,
+      57,
+      24.5
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_vent": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall bay, vent",
+    "object": "cbi_wall_vent.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      70,
+      57,
+      24.5
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_screen": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall bay, screen",
+    "object": "cbi_wall_screen.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      70,
+      57,
+      24.5
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_light": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall bay, light",
+    "object": "cbi_wall_light.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      70,
+      57,
+      24.5
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_conduit": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall bay, pipes",
+    "object": "cbi_wall_conduit.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      70,
+      57,
+      24.5
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_locker": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall bay, locker",
+    "object": "cbi_wall_locker.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      70,
+      57,
+      24.5
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_half": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall half bay",
+    "object": "cbi_wall_half.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      32,
+      57,
+      24.5
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_d_plain": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Slanted wall bay, plain",
+    "object": "cbi_wall_d_plain.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      96.5098,
+      57,
+      24.5
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_d_light": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Slanted wall bay, light",
+    "object": "cbi_wall_d_light.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      96.5098,
+      57,
+      24.5
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_d_half": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Slanted wall half bay",
+    "object": "cbi_wall_d_half.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      45.2548,
+      57,
+      24.5
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_buttress": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall buttress",
+    "object": "cbi_buttress.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      26,
+      66,
+      34
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_pier": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall corner post",
+    "object": "cbi_pier.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      33,
+      62,
+      33
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_corner_in_o90": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall corner, inward, 90",
+    "object": "cbi_wall_corner_in_o90.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -5.75,
+      -24,
+      -5.25
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_corner_in_d90": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall corner, inward, slanted, 90",
+    "object": "cbi_wall_corner_in_d90.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -5.75,
+      -24,
+      -11.8774
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_corner_in_od45": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall corner, inward, straight to slanted",
+    "object": "cbi_wall_corner_in_od45.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -20.5052,
+      -24,
+      -8.7855
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_corner_in_do45": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall corner, inward, slanted to straight",
+    "object": "cbi_wall_corner_in_do45.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -15.819,
+      -24,
+      -4.0992
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_corner_out_o90": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall corner, outward, 90",
+    "object": "cbi_wall_corner_out_o90.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      48.5,
+      62,
+      48.5
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_corner_out_d90": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall corner, outward, slanted, 90",
+    "object": "cbi_wall_corner_out_d90.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      61.7548,
+      62,
+      61.7548
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_corner_out_od45": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall corner, outward, straight to slanted",
+    "object": "cbi_wall_corner_out_od45.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      71.0711,
+      62,
+      58.753
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_wall_corner_out_do45": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Wall corner, outward, slanted to straight",
+    "object": "cbi_wall_corner_out_do45.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      74.9533,
+      62,
+      49.3805
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_corner_in_o90": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge corner, inward, 90",
+    "object": "cbi_edge_corner_in_o90.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      -9.6,
+      -13
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_corner_in_d90": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge corner, inward, slanted, 90",
+    "object": "cbi_edge_corner_in_d90.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      -9.6,
+      -19.6274
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_corner_in_od45": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge corner, inward, straight to slanted",
+    "object": "cbi_edge_corner_in_od45.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -21.7113,
+      -9.6,
+      -15.1213
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_corner_in_do45": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge corner, inward, slanted to straight",
+    "object": "cbi_edge_corner_in_do45.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -17.0252,
+      -9.6,
+      -10.435
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_corner_out_o90": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge corner, outward, 90",
+    "object": "cbi_edge_corner_out_o90.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      80.4368,
+      341,
+      56.9221
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_corner_out_d90": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge corner, outward, slanted, 90",
+    "object": "cbi_edge_corner_out_d90.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      93.6916,
+      341,
+      56.9221
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_corner_out_od45": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge corner, outward, straight to slanted",
+    "object": "cbi_edge_corner_out_od45.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      70.3907,
+      341,
+      65.7929
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_corner_out_do45": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge corner, outward, slanted to straight",
+    "object": "cbi_edge_corner_out_do45.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      83.6455,
+      341,
+      63.0072
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_bollard": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck corner post",
+    "object": "cbi_bollard.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      14,
+      25.2,
+      14
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_tower": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck corner tower",
+    "object": "cbi_edge_tower.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      34,
+      51,
+      34
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_rail": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge, rail",
+    "object": "cbi_edge_rail.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      67,
+      76,
+      45
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_low": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge, bench",
+    "object": "cbi_edge_low.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      64,
+      65,
+      45
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_machine": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge, machine",
+    "object": "cbi_edge_machine.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      64,
+      116,
+      58
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_window": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge, window",
+    "object": "cbi_edge_window.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      68,
+      108,
+      45
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_console": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge, console",
+    "object": "cbi_edge_console.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      64,
+      93.6669,
+      45
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_mast": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge, lamp mast",
+    "object": "cbi_edge_mast.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      67,
+      127.1082,
+      45
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_tanks": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge, tanks",
+    "object": "cbi_edge_tanks.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      64,
+      105,
+      45
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_pipes": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge, pipes",
+    "object": "cbi_edge_pipes.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      64,
+      80,
+      45
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_crates": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge, crates",
+    "object": "cbi_edge_crates.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      64,
+      102,
+      45
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_barrier": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge, energy barrier",
+    "object": "cbi_edge_barrier.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      67,
+      92,
+      45
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_half": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Deck edge, half bay",
+    "object": "cbi_edge_half.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      32,
+      58,
+      45
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_d_rail": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Slanted deck edge, rail",
+    "object": "cbi_edge_d_rail.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      93.5098,
+      76,
+      45
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_d_low": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Slanted deck edge, bench",
+    "object": "cbi_edge_d_low.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      90.5098,
+      65,
+      45
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_d_machine": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Slanted deck edge, machine",
+    "object": "cbi_edge_d_machine.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      90.5098,
+      104,
+      46
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_d_window": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Slanted deck edge, window",
+    "object": "cbi_edge_d_window.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      94.5098,
+      108,
+      45
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_edge_d_half": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Slanted deck edge, half bay",
+    "object": "cbi_edge_d_half.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      45.2548,
+      58,
+      45
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_corner_in_o90": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull side corner, inward, 90",
+    "object": "cbi_hull_corner_in_o90.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      76,
+      131,
+      76
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_corner_in_d90": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull side corner, inward, slanted, 90",
+    "object": "cbi_hull_corner_in_d90.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      89.2548,
+      131,
+      89.2548
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_corner_in_od45": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull side corner, inward, straight to slanted",
+    "object": "cbi_hull_corner_in_od45.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      95.1127,
+      131,
+      86.6066
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_corner_in_do45": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull side corner, inward, slanted to straight",
+    "object": "cbi_hull_corner_in_do45.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      98.9949,
+      131,
+      77.234
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_corner_out_o90": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull side corner, outward, 90",
+    "object": "cbi_hull_corner_out_o90.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      56,
+      10.5
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_corner_out_d90": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull side corner, outward, slanted, 90",
+    "object": "cbi_hull_corner_out_d90.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      56,
+      17.1274
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_corner_out_od45": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull side corner, outward, straight to slanted",
+    "object": "cbi_hull_corner_out_od45.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -18.1967,
+      56,
+      26.0563
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_corner_out_do45": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull side corner, outward, slanted to straight",
+    "object": "cbi_hull_corner_out_do45.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -13.5104,
+      56,
+      21.3701
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_plain": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull side, plain",
+    "object": "cbi_hull_plain.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      64,
+      127,
+      59
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_rib": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull side, rib",
+    "object": "cbi_hull_rib.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      64,
+      128,
+      67
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_light": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull side, lamp",
+    "object": "cbi_hull_light.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      64,
+      128,
+      67
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_half": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull side, half bay",
+    "object": "cbi_hull_half.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      32,
+      127,
+      59
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_d_plain": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Slanted hull side, rib",
+    "object": "cbi_hull_d_plain.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      90.5098,
+      128,
+      67
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_d_half": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Slanted hull side, half bay",
+    "object": "cbi_hull_d_half.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      45.2548,
+      127,
+      59
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_96_open": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 96, open",
+    "object": "cbi_door_96_open.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -56,
+      -0.6,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_96_barrier": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 96, energy barrier",
+    "object": "cbi_door_96_barrier.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -56,
+      -0.6,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_96_blast": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 96, half shut",
+    "object": "cbi_door_96_blast.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -56,
+      -0.6,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_96_shut": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 96, shut",
+    "object": "cbi_door_96_shut.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -56,
+      -0.6,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_192_open": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 192, open",
+    "object": "cbi_door_192_open.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -112,
+      -0.6,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_192_barrier": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 192, energy barrier",
+    "object": "cbi_door_192_barrier.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -112,
+      -0.6,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_192_blast": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 192, half shut",
+    "object": "cbi_door_192_blast.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -112,
+      -0.6,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_192_shut": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door 192, shut",
+    "object": "cbi_door_192_shut.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -112,
+      -0.6,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_door_filler": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Door filler",
+    "object": "cbi_door_filler.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      26.5,
+      66,
+      40
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_light_post": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Lamp post",
+    "object": "cbi_light_post.s3o",
+    "blocking": true,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      10,
+      38,
+      10
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_console": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Console",
+    "object": "cbi_console.s3o",
+    "blocking": true,
+    "footprintx": 3,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      44,
+      34.5269,
+      22.6878
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_console_slanted": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Console",
+    "object": "cbi_console.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      44,
+      34.5269,
+      22.6878
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_stasis_cell": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Stasis cell",
+    "object": "cbi_stasis_cell.s3o",
+    "blocking": true,
+    "footprintx": 2,
+    "footprintz": 2,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      30,
+      45,
+      30
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_core": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Crystal core",
+    "object": "cbi_core.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      248,
+      148,
+      248
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_server": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Server rack",
+    "object": "cbi_server.s3o",
+    "blocking": true,
+    "footprintx": 2,
+    "footprintz": 3,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      28,
+      40,
+      46
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_tank_big": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Specimen tank",
+    "object": "cbi_tank_big.s3o",
+    "blocking": true,
+    "footprintx": 3,
+    "footprintz": 3,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      40,
+      58,
+      38.0422
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_holo_table": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Projection table",
+    "object": "cbi_holo_table.s3o",
+    "blocking": true,
+    "footprintx": 3,
+    "footprintz": 3,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      60,
+      12,
+      60
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_lab_panel": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Leaning glass panel",
+    "object": "cbi_lab_panel.s3o",
+    "blocking": true,
+    "footprintx": 4,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      66,
+      58,
+      20.8775
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_crates": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Crate stack",
+    "object": "cbi_crates.s3o",
+    "blocking": true,
+    "footprintx": 4,
+    "footprintz": 2,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      57.5466,
+      48,
+      30.5466
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_ammo_rack": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Shell rack",
+    "object": "cbi_ammo_rack.s3o",
+    "blocking": true,
+    "footprintx": 3,
+    "footprintz": 2,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      54,
+      18,
+      26
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_lamp_mast": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Flood lamp",
+    "object": "cbi_lamp_mast.s3o",
+    "blocking": true,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      20,
+      71.1463,
+      21.3928
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_pipe_span": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Pipes beside a bridge",
+    "object": "cbi_pipe_span.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      256,
+      26,
+      44
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_gantry": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Crane gantry",
+    "object": "cbi_gantry.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      2,
+      2,
+      2
+    ],
+    "collisionvolumeoffsets": [
+      -190,
+      -5,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_emergency_lamp": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Emergency lamp",
+    "object": "cbi_emergency_lamp.s3o",
+    "blocking": true,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      10,
+      22,
+      10
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_medallion_round": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Round medallion",
+    "object": "cbi_medallion_round.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      190,
+      1,
+      190
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_medallion_grand": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Large medallion",
+    "object": "cbi_medallion_grand.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      320,
+      1,
+      320
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_medallion_oct": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Octagon medallion",
+    "object": "cbi_medallion_oct.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      186,
+      1,
+      186
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_ring_set": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Floor rings",
+    "object": "cbi_ring_set.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      254,
+      1,
+      254
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_pad": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Round pad",
+    "object": "cbi_pad.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      95,
+      1,
+      95
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hatch": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Floor hatch",
+    "object": "cbi_hatch.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      96,
+      1,
+      96
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hatch_big": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Vehicle lift hatch",
+    "object": "cbi_hatch_big.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      192,
+      1,
+      192
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_grille": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Floor grille",
+    "object": "cbi_grille.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      128,
+      0.8,
+      128
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_grating": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Floor grating",
+    "object": "cbi_grating.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      128,
+      0.8,
+      128
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_emblem": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Floor emblem",
+    "object": "cbi_emblem.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      96,
+      0.3,
+      96
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_cable_trunk": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Cable trunk",
+    "object": "cbi_cable_trunk.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      128,
+      1,
+      12
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_plate_a": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull plate A",
+    "object": "cbi_hull_plate_a.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      250,
+      2.6,
+      200
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_plate_b": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull plate B",
+    "object": "cbi_hull_plate_b.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      180,
+      3.4,
+      130
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_plate_c": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull plate C",
+    "object": "cbi_hull_plate_c.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      300,
+      2,
+      54
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_plate_d": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull plate D",
+    "object": "cbi_hull_plate_d.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      100,
+      4,
+      100
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_plate_e": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull plate E",
+    "object": "cbi_hull_plate_e.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      200,
+      3,
+      130
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_plate_f": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull plate F",
+    "object": "cbi_hull_plate_f.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      130,
+      2.2,
+      130
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_plate_g": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull plate G",
+    "object": "cbi_hull_plate_g.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      104,
+      2.4,
+      32
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_hull_plate_h": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull plate H",
+    "object": "cbi_hull_plate_h.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      60,
+      3.2,
+      60
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_roof_fan": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Roof fan",
+    "object": "cbi_roof_fan.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      60,
+      7,
+      60
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_roof_hatch": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Roof hatch",
+    "object": "cbi_roof_hatch.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      48,
+      3,
+      48
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_roof_duct": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Roof duct",
+    "object": "cbi_roof_duct.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      182,
+      12,
+      22
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_roof_fins": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Cooling fins",
+    "object": "cbi_roof_fins.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      68,
+      14,
+      48
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_roof_antenna": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Roof antenna",
+    "object": "cbi_roof_antenna.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      18,
+      70,
+      17.119
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_roof_pipes": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Roof pipes",
+    "object": "cbi_roof_pipes.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      192,
+      9,
+      26
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_pylon": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Perimeter pylon",
+    "object": "cbi_pylon.s3o",
+    "blocking": true,
+    "footprintx": 2,
+    "footprintz": 2,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      32,
+      104,
+      33.1962
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_engine": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Main engine",
+    "object": "cbi_engine.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      256,
+      147.0782,
+      147.0782
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_fin": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull fin, left",
+    "object": "cbi_fin.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      400,
+      23,
+      251.5116
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_fin_r": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Hull fin, right",
+    "object": "cbi_fin_r.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      400,
+      23,
+      251.5116
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_dome": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Observatory dome",
+    "object": "cbi_dome.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      195.2036,
+      120,
+      193
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_dock_arm": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Docking arm",
+    "object": "cbi_dock_arm.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      342,
+      37.2,
+      64
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_metal_socket_poor": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Metal spot, poor",
+    "object": "cbi_metal_socket_poor.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      152,
+      0.9,
+      152
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_metal_socket_normal": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Metal spot, normal",
+    "object": "cbi_metal_socket_normal.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      152,
+      0.9,
+      152
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_metal_socket_rich": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Metal spot, rich",
+    "object": "cbi_metal_socket_rich.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      152,
+      0.9,
+      152
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_metal_socket_vent": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Vent",
+    "object": "cbi_metal_socket_vent.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "geothermal": true,
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds"
+    }
+  },
+  "cbi_metal_clamp_1": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Clamp, one light",
+    "object": "cbi_metal_clamp_1.s3o",
+    "blocking": true,
+    "footprintx": 2,
+    "footprintz": 2,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      32,
+      16,
+      37
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_metal_clamp_2": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Clamp, two lights",
+    "object": "cbi_metal_clamp_2.s3o",
+    "blocking": true,
+    "footprintx": 2,
+    "footprintz": 2,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      32,
+      16,
+      37
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_metal_clamp_3": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Clamp, three lights",
+    "object": "cbi_metal_clamp_3.s3o",
+    "blocking": true,
+    "footprintx": 2,
+    "footprintz": 2,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      32,
+      16,
+      37
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_metal_clamp_vent": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Vent clamp",
+    "object": "cbi_metal_clamp_vent.s3o",
+    "blocking": true,
+    "footprintx": 2,
+    "footprintz": 2,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      32,
+      16,
+      37
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_metal_lump_small": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Raw metal, small",
+    "object": "cbi_metal_lump_small.s3o",
+    "blocking": true,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      24,
+      26.0753,
+      24
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_metal_lump_medium": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Raw metal, medium",
+    "object": "cbi_metal_lump_medium.s3o",
+    "blocking": true,
+    "footprintx": 2,
+    "footprintz": 2,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      32,
+      38.7758,
+      32
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_metal_lump_large": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Raw metal, large",
+    "object": "cbi_metal_lump_large.s3o",
+    "blocking": true,
+    "footprintx": 3,
+    "footprintz": 3,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      40,
+      49.9811,
+      41.9213
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_metal_trunk": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Metal feed trunk",
+    "object": "cbi_metal_trunk.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      64,
+      1,
+      14
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_metal_trunk_end": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Metal feed trunk, end",
+    "object": "cbi_metal_trunk_end.s3o",
+    "blocking": false,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      34,
+      13.2,
+      22
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1"
+    }
+  },
+  "cbi_metal_vent_stack": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Vent stack",
+    "object": "cbi_metal_vent_stack.s3o",
+    "blocking": true,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      24,
+      35,
+      24
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      0,
+      0
+    ],
+    "customparams": {
+      "cuspbr": "1",
+      "normaltex": "unittextures/cbi_normal.dds",
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_block_1x1": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Part of an indoor piece that blocks",
+    "blocking": true,
+    "footprintx": 1,
+    "footprintz": 1,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      16,
+      64,
+      16
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      32,
+      0
+    ],
+    "customparams": {
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_block_1x3": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Part of an indoor piece that blocks",
+    "blocking": true,
+    "footprintx": 1,
+    "footprintz": 3,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      16,
+      64,
+      48
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      32,
+      0
+    ],
+    "customparams": {
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  },
+  "cbi_block_2x3": {
+    "upright": true,
+    "reclaimable": false,
+    "autoreclaimable": false,
+    "flammable": false,
+    "indestructible": true,
+    "noselect": true,
+    "resurrectable": 0,
+    "metal": 0,
+    "energy": 0,
+    "damage": 1000000,
+    "description": "Part of an indoor piece that blocks",
+    "blocking": true,
+    "footprintx": 2,
+    "footprintz": 3,
+    "collisionvolumetype": "box",
+    "collisionvolumescales": [
+      32,
+      64,
+      48
+    ],
+    "collisionvolumeoffsets": [
+      0,
+      32,
+      0
+    ],
+    "customparams": {
+      "coilbox_piece": "1",
+      "coilbox_blocks": "1"
+    }
+  }
+}

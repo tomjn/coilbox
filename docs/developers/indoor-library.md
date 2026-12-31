@@ -29,6 +29,8 @@ The code is in `scripts/indoor-library/`.
 | `library.ts` | Makes the meshes, the swatches and the round panels |
 | `ids.lock.json` | What units hold of each part |
 | `mockup.json`, `mockup.ts` | Which parts make each piece of the mockups, and where they go |
+| `pieces.ts`, `writeS3o.ts` | Make the models and definitions of the pieces |
+| `holes.ts` | Finds faces that a model leaves out and a player could see |
 | `examples.ts` | A wall bay, a lamp and a small building, which the tests export |
 
 ## Ids and sizes
@@ -55,3 +57,25 @@ Someone who drags a side of a part gets the nearest size of the same family. So 
 4. Look at the part on the Lego parts page, with **Library** set to Indoor.
 
 To see parts in a whole room, run `bun scripts/indoor-library/build.ts --kit` and draw a mockup with `&library=1` in its address, as `scripts/indoor-kit/README.md` says.
+
+## The pieces
+
+A piece is a small assembly of these parts, such as a wall bay, a door or a console. `src/lego/indoorPieces.json` describes each one once. From that come a map feature, which is a model with a definition, and a built in compound part in the unit builder.
+
+To change a piece:
+
+1. Edit `src/lego/indoorPieces.json`. `src/lego/indoorPieces.ts` says what each field means.
+2. Run `bun run indoor:pieces`. It writes the models and definitions to `src-tauri/indoorpieces/`. Commit them.
+3. Run `bun run test scripts/indoor-library src/lego/indoor`. A test fails if the models do not match the description.
+
+Rules for a piece:
+
+- Never change its name once a release has it, because maps hold it.
+- `at` is the middle of a part. A piece of a wall, a deck edge or a hull runs along x, with its inner side at +z. A bay starts at x = 0, and a corner has its turn there.
+- `hide` names the sides of a part that nobody sees in a map. The feature has no faces there. The compound part keeps them, because people can turn it round. A test looks at each piece from above and from the floor, and fails if a hidden side shows.
+- `blocks` lists rectangles in squares of 16 elmos. Each middle is a multiple of 8, because the engine moves it there otherwise. One rectangle in the middle of the feature is its own footprint. Any others become features without a model.
+- The engine cannot turn a rectangle by 45 degrees. `blocksSlanted` lists the squares that block in its place.
+- Set `open` where units can stand inside the box round a piece, such as in a doorway. In some games shots hit that box even if the feature does not block.
+- To put a piece on a map, use `placedPiece`. It gives the feature in its right place and those that block beside it.
+
+All models name the pictures `cbi_color.dds`, `cbi_other.dds` and `cbi_normal.dds`. They do not ship with the models.

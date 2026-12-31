@@ -1879,6 +1879,12 @@ msgstr "{0, plural, one {Ο χάρτης έχει δικό του Lua που τ�
 msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once you place one here the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once you place one here the 3D view does not show them.}}"
 msgstr "{0, plural, one {Ο χάρτης έχει δικό του Lua που τοποθετεί # αντικείμενο. Μένει όπως είναι και, όταν τοποθετήσετε ένα εδώ, η προβολή 3D δεν το δείχνει.} other {Ο χάρτης έχει δικό του Lua που τοποθετεί # αντικείμενα. Μένουν όπως είναι και, όταν τοποθετήσετε ένα εδώ, η προβολή 3D δεν τα δείχνει.}}"
 
+#. placeholder {0}: sharp.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {The solid has # corner that is too sharp for wall pieces.} other {The solid has # corners that are too sharp for wall pieces.}}"
+msgstr "{0, plural, one {Το συμπαγές έχει # γωνία πολύ οξεία για τα κομμάτια τοίχου.} other {Το συμπαγές έχει # γωνίες πολύ οξείες για τα κομμάτια τοίχου.}}"
+
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
 #, fuzzy

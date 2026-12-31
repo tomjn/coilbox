@@ -13,6 +13,7 @@ fi
 
 exec node node_modules/vitest/vitest.mjs run \
   scripts/indoor-library/library.test.ts \
+  scripts/indoor-library/pieces.test.ts \
   src/lego/generate.test.ts \
   src/lego/generatorJobs.test.ts \
   src/lego/indoor/sheetGolden.test.ts \

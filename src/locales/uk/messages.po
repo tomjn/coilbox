@@ -1879,6 +1879,12 @@ msgstr "{0, plural, one {Карта має власний Lua, що розміщ
 msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once you place one here the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once you place one here the 3D view does not show them.}}"
 msgstr "{0, plural, one {Карта має власний Lua, що розміщує # об’єкт. Він лишається як є, а коли ви розмістите тут об’єкт, 3D-вигляд його не показує.} few {Карта має власний Lua, що розміщує # об’єкти. Вони лишаються як є, а коли ви розмістите тут об’єкт, 3D-вигляд їх не показує.} many {Карта має власний Lua, що розміщує # об’єктів. Вони лишаються як є, а коли ви розмістите тут об’єкт, 3D-вигляд їх не показує.} other {Карта має власний Lua, що розміщує # об’єкта. Вони лишаються як є, а коли ви розмістите тут об’єкт, 3D-вигляд їх не показує.}}"
 
+#. placeholder {0}: sharp.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {The solid has # corner that is too sharp for wall pieces.} other {The solid has # corners that are too sharp for wall pieces.}}"
+msgstr "{0, plural, one {Суцільне має # кут, загострий для деталей стін.} few {Суцільне має # кути, загострі для деталей стін.} many {Суцільне має # кутів, загострих для деталей стін.} other {Суцільне має # кута, загострого для деталей стін.}}"
+
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
 #, fuzzy

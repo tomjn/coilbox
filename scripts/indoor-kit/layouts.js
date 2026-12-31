@@ -444,26 +444,6 @@ function military() {
   const ops = [{ s: "rock", pts: rock }];
   for (const k of Object.keys(R)) ops.push({ s: "mass", pts: grow(R[k], 2) });
   ops.push({ s: "mass", pts: rect(22, 13, 34, 16) });
-  ops.push(
-    {
-      s: "mass",
-      pts: [
-        [36, 16],
-        [38, 18],
-        [38, 20],
-        [36, 20],
-      ],
-    },
-    {
-      s: "mass",
-      pts: [
-        [36, 26],
-        [38, 26],
-        [38, 28],
-        [36, 30],
-      ],
-    },
-  );
   R.sdoor = rect(30, 27, 32, 29);
   for (const k of Object.keys(R)) ops.push({ s: "floor", pts: R[k] });
   for (const k of Object.keys(DECK)) ops.push({ s: "floor", pts: DECK[k] });

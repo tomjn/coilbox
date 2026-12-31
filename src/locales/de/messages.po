@@ -1879,6 +1879,12 @@ msgstr "{0, plural, one {Die Karte hat eigenes Lua, das # Kartenobjekt setzt. Es
 msgid "{0, plural, one {The map has Lua of its own that places # feature. That stays as it is, and once you place one here the 3D view does not show it.} other {The map has Lua of its own that places # features. Those stay as they are, and once you place one here the 3D view does not show them.}}"
 msgstr "{0, plural, one {Die Karte hat eigenes Lua, das # Kartenobjekt setzt. Es bleibt, wie es ist, und sobald du hier eins setzt, zeigt die 3D-Ansicht es nicht.} other {Die Karte hat eigenes Lua, das # Kartenobjekte setzt. Sie bleiben, wie sie sind, und sobald du hier eins setzt, zeigt die 3D-Ansicht sie nicht.}}"
 
+#. placeholder {0}: sharp.length
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "{0, plural, one {The solid has # corner that is too sharp for wall pieces.} other {The solid has # corners that are too sharp for wall pieces.}}"
+msgstr "{0, plural, one {Das Massive hat # Ecke, die für Wandteile zu spitz ist.} other {Das Massive hat # Ecken, die für Wandteile zu spitz sind.}}"
+
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
 #, fuzzy

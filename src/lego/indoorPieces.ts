@@ -1,0 +1,186 @@
+/**
+ * The pieces that indoor maps are built from, such as a wall bay or a door (issue #7495).
+ *
+ * `indoorPieces.json` describes each one once, in parts of the indoor library. A script makes the
+ * models and definitions of the map features from it (`bun run indoor:pieces`), and
+ * `indoorModules.ts` the built in compound parts.
+ *
+ * A piece of a wall, a deck edge or a hull runs along x from its origin, and its inner side is +z.
+ * The other pieces have their origin in the middle, on the floor.
+ */
+
+import described from "./indoorPieces.json";
+import { portableCos, portableSin } from "./portableAngles";
+
+type Vec3 = [number, number, number];
+
+/** A side of a part, in its own space before it is turned. */
+export type PartSide = "-x" | "+x" | "-y" | "+y" | "-z" | "+z";
+
+export interface IndoorPart {
+  /** An id of the indoor library. */
+  part: string;
+  /** Where the middle of the part is. */
+  at: Vec3;
+  /** Degrees, XYZ order. */
+  turn?: Vec3;
+  /** Mirrored along its own x, before the turn. */
+  mirror?: true;
+  /** Nobody sees these sides in a map, so the model of the feature has no faces there. */
+  hide?: PartSide[];
+}
+
+/** A rectangle that units cannot enter. */
+export interface IndoorBlock {
+  /** The middle, x and z. */
+  at: [number, number];
+  /** Across and deep, in squares of 16 elmos. */
+  size: [number, number];
+}
+
+/** Something that moves or glows and is not part of the model. Nothing draws it yet (#7509). */
+export interface IndoorEffect {
+  name: "barrier" | "beam" | "plume" | "hologram" | "steam";
+  /** The middle and the size of the box it fills. */
+  at: Vec3;
+  size: Vec3;
+}
+
+export interface IndoorPiece {
+  /** Maps hold it, so it never changes after a release. */
+  name: string;
+  label: string;
+  category: string;
+  tags: string[];
+  /** How far in front of the piece's origin that of the feature is, in elmos. The engine puts a
+   *  feature as high as the ground at its origin, and inside a wall that is not the floor. */
+  forward?: number;
+  /** Units walk over it. */
+  walk?: true;
+  /** There is room to stand in the box round it, so that box may not stop shots. */
+  open?: true;
+  /** A geothermal building can stand on it. */
+  vent?: true;
+  blocks?: IndoorBlock[];
+  /** What blocks in place of `blocks` once the piece is turned by 45 degrees: the middles of
+   *  squares of 16, along the axes of the map. The engine cannot turn a rectangle by 45. */
+  blocksSlanted?: [number, number][];
+  effects?: IndoorEffect[];
+  parts: IndoorPart[];
+}
+
+export const INDOOR_PIECES = described.pieces as unknown as IndoorPiece[];
+
+const BY_NAME = new Map(INDOOR_PIECES.map((piece) => [piece.name, piece]));
+
+export function indoorPiece(name: string): IndoorPiece {
+  const piece = BY_NAME.get(name);
+  if (!piece) throw new Error(`there is no indoor piece "${name}"`);
+  return piece;
+}
+
+/** What the names of all these features start with. */
+export const INDOOR_PREFIX = "cbi_";
+
+/** The name of the piece's feature in a game. */
+export const featureName = (piece: string) =>
+  `${INDOOR_PREFIX}${piece.replaceAll("-", "_")}`;
+
+/** The feature that a piece with `blocksSlanted` has at 45 degrees. It does not block itself. */
+export const slantedName = (piece: string) => `${featureName(piece)}_slanted`;
+
+/** A feature without a model that only blocks. */
+export const blockName = ([across, deep]: readonly [number, number]) =>
+  `${INDOOR_PREFIX}block_${across}x${deep}`;
+
+/** The rectangle that the feature of a piece blocks itself, in squares of 16. The engine allows
+ *  one, in the middle of the feature. */
+export function ownFootprint({
+  blocks,
+  forward = 0,
+}: IndoorPiece): [number, number] | null {
+  if (blocks?.length !== 1) return null;
+  const [{ at, size }] = blocks;
+  return at[0] === 0 && at[1] === forward ? size : null;
+}
+
+/** The sizes of all features that only block. */
+export function blockSizes(): [number, number][] {
+  const sizes = new Map<string, [number, number]>();
+  for (const piece of INDOOR_PIECES) {
+    if (piece.blocks && !ownFootprint(piece))
+      for (const { size } of piece.blocks) sizes.set(blockName(size), size);
+    if (piece.blocksSlanted) sizes.set(blockName([1, 1]), [1, 1]);
+  }
+  return [...sizes.values()].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+
+/** A feature on a map. */
+export interface PlacedFeature {
+  name: string;
+  x: number;
+  z: number;
+  /** Degrees. */
+  rot: number;
+}
+
+/** To the two decimals that a map keeps. It also makes 96 of 95.999999, which the engine would
+ *  put on 88. */
+const tidy = (v: number) => Math.round(v * 100) / 100 + 0;
+/** The engine cuts the place of what blocks down to a multiple of 8. */
+const onGrid = (v: number) => Math.round(v / 8) * 8 + 0;
+
+/**
+ * The features for a piece whose origin is at `x` and `z`, turned by `rot` degrees: the piece
+ * itself, and then those that only block. A piece that blocks has to be at multiples of 8.
+ */
+export function placedPiece(
+  name: string,
+  { x, z }: { x: number; z: number },
+  rot: number,
+): PlacedFeature[] {
+  const piece = indoorPiece(name);
+  const turn = ((rot % 360) + 360) % 360;
+  const angle = (turn * Math.PI) / 180;
+  const [cos, sin] = [portableCos(angle), portableSin(angle)];
+  const moved = (along: number, front: number) => ({
+    x: x + along * cos + front * sin,
+    z: z - along * sin + front * cos,
+  });
+  const stands = moved(0, piece.forward ?? 0);
+  const itself = {
+    x: tidy(stands.x),
+    z: tidy(stands.z),
+    rot: tidy(turn) % 360,
+  };
+
+  // In eighths of a turn. An odd one is a slant.
+  const eighths = Math.round(turn / 45) % 8;
+  if (piece.blocksSlanted && eighths % 2 === 1) {
+    const squares = piece.blocksSlanted.map(([across, deep]) => {
+      let [dx, dz] = [across, deep];
+      for (let k = 1; k < eighths; k += 2) [dx, dz] = [dz, -dx];
+      return {
+        name: blockName([1, 1]),
+        x: onGrid(x + dx),
+        z: onGrid(z + dz),
+        rot: 0,
+      };
+    });
+    return [{ name: slantedName(name), ...itself }, ...squares];
+  }
+
+  const apart = ownFootprint(piece) ? [] : (piece.blocks ?? []);
+  return [
+    { name: featureName(name), ...itself },
+    ...apart.map(({ at, size }) => {
+      const middle = moved(...at);
+      return {
+        name: blockName(size),
+        x: onGrid(middle.x),
+        z: onGrid(middle.z),
+        rot: (Math.round(turn / 90) % 4) * 90,
+      };
+    }),
+  ];
+}
