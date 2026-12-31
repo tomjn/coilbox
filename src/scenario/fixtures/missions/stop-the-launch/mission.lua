@@ -74,9 +74,9 @@ return {
       id = "strike-team",
       team = "kala",
       units = {
-        { def = "fedstorm", count = 6 },
+        { def = "fedstorm", count = 8 },
         { def = "fedak", count = 4 },
-        { def = "fedthud", count = 2 },
+        { def = "fedthud", count = 4 },
       },
       pos = { x = 768, z = 2432 },
       orders = {},
@@ -86,8 +86,8 @@ return {
       id = "second-wave",
       team = "kala",
       units = {
-        { def = "fedstorm", count = 6 },
-        { def = "fedthud", count = 2 },
+        { def = "fedstorm", count = 10 },
+        { def = "fedthud", count = 4 },
       },
       pos = { x = 768, z = 2752 },
       orders = {},
@@ -152,7 +152,7 @@ return {
       id = "counter-attack",
       team = "loz",
       units = {
-        { def = "lozroach", count = 4 },
+        { def = "lozroach", count = 3 },
       },
       pos = { x = 4992, z = 2560 },
       orders = {
@@ -423,14 +423,14 @@ return {
         conditions = {
           {
             type = "time_elapsed",
-            params = { seconds = 600 },
+            params = { seconds = 300 },
           },
         },
       },
       actions = {
         {
           type = "dialogue",
-          params = { line = "ten-minutes" },
+          params = { line = "five-minutes" },
         },
       },
     },
@@ -443,7 +443,7 @@ return {
         conditions = {
           {
             type = "time_elapsed",
-            params = { seconds = 1080 },
+            params = { seconds = 480 },
           },
         },
       },
@@ -463,7 +463,7 @@ return {
         conditions = {
           {
             type = "time_elapsed",
-            params = { seconds = 1200 },
+            params = { seconds = 600 },
           },
         },
       },
@@ -577,7 +577,7 @@ return {
     {
       id = "brief-gate",
       speaker = "Kala Command",
-      text = "You are on the cliff west of the base. A missile leaves its silo in 20 minutes. The gate in front of you is locked.",
+      text = "You are on the cliff west of the base. A missile leaves its silo in 10 minutes. The gate in front of you is locked.",
     },
     {
       id = "brief-deck",
@@ -605,9 +605,9 @@ return {
       text = "The silo door is open. They are shutting the hall behind you. Finish it.",
     },
     {
-      id = "ten-minutes",
+      id = "five-minutes",
       speaker = "Kala Command",
-      text = "Ten minutes until the launch.",
+      text = "Five minutes until the launch.",
     },
     {
       id = "two-minutes",
