@@ -32,7 +32,7 @@ use crate::mapinfo_settings::SettingEdit;
 use crate::project_files::{self, Aside};
 use crate::shine::SHINE_FILE;
 use crate::tile_look::{hash, is_as_written};
-use crate::{mapinfo, mapinfo_read, protected_ground, smf, void_ground};
+use crate::{mapinfo, mapinfo_read, protected_ground, room_weather, smf, void_ground};
 
 /// A team's start position, in elmos.
 #[derive(Deserialize, Serialize, Debug, Clone, Copy, PartialEq)]
@@ -760,6 +760,8 @@ pub fn write(opts: &WriteOpts) -> Result<Written, String> {
     after = protected_ground::named(&root, &dir, after)?;
     let void;
     (after, void) = void_ground::named(&root, &dir, after)?;
+    let weather;
+    (after, weather) = room_weather::named(&root, &dir, after)?;
 
     if existing.as_deref().is_some_and(|e| evaluates(&root, e)) && !evaluates(&root, &after) {
         return Err(format!(
@@ -773,6 +775,7 @@ pub fn write(opts: &WriteOpts) -> Result<Written, String> {
         project_files::write(project, &path, &after)?;
     }
     void_ground::written(&dir, void.as_ref())?;
+    room_weather::save(&dir, weather.as_ref())?;
     forget_sky(&dir, &after)?;
     Ok(Written {
         path,

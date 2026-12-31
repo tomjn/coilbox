@@ -528,6 +528,15 @@ What they do not do:
 - A plane that is parked in a room does not fight.
 - A door of 320 has no frame yet, so it is an open way whatever its State is. Units still walk through a barrier.
 
+Splinter Faction has rain, fog and night. Compile asks it to keep them out of a map with rooms, in `custom.weather` of `mapinfo.lua`:
+
+- A map that is all rooms, decks and drops has no weather, and keeps its own sun and light for the whole match.
+- A map that has open land too keeps its own sun, so it has no night. Rain and fog come and go over the land, over decks that stand on land and over their drops. Rooms with walls stay dry, and so do decks over Space. `maps/coilbox_weather.png` says where, with a pixel for each 16 elmos.
+
+This needs a version of Splinter Faction with [this change](https://github.com/SplinterFaction/SplinterFaction/pull/26). In 0.2.26 and before, and in other games, nothing changes: it still rains into the rooms, and at night the sky turns blue, so players can see where the map ends.
+
+To let the weather in, open Sky and light and turn on Weather in the rooms. If you wrote `custom.weather` yourself, Compile leaves it alone. The fog of the map starts out of sight on a map with rooms, unless you chose a Fog start or a Fog end.
+
 Some games, such as Splinter Faction, scatter metal spots at random over every map. On a map with rooms they would land in the middle of a room or a hall. So when coilbox starts a match on such a map, it asks the game for the metal spots that you placed. This works in a game with an option `placementalgo` that has the value `map_defined`, and on a map with at least one metal spot. It holds for Test play, Skirmish, scenarios and campaign missions. A value that somebody chose for the option stays. On a lobby server the host has to choose Map Defined.
 
 The 3D view shows the rooms while the Rooms or the Metal tool or the Features layer is on. It has their floors, walls and drops as a game shows them, with the zones, the markings and the light of the lamps. Your ground is cut away where they are. A room that you just changed has plain floors for a moment, until its new ground is drawn. Seams and thin lines are weaker than in a game, because the view has at most one pixel for every 4 elmos. It shows no shadows.
@@ -668,7 +677,8 @@ The rooms are the `rooms` field of `coilbox-map.json`. What they come to is work
 - `src/mapconv/roomLights.ts` works out the light on the floors from the lamps that are there: the light bays of walls, the posts of decks and the props. A new piece with a lamp needs a line in its table. Doors give no light, because a mission can change them. `room_ground/light.rs` draws them into the glow texture. The engine adds that texture to the ground and knows nothing of a wall or of the ground's colour, so both are in it: light stops at solid and has the colour of what it falls on. The strengths are in `styles.rs` and were chosen in the game.
 - `room_ground/below.rs` has what is under the drops. The haze is in the glow texture and not in the ground, so no shadow lies on it. The glow has a pixel for each 4 elmos, so anything smaller than 12 is a square. The lower decks hang on the seed and on which squares are drop, and `heights.rs` raises the ground for them.
 - `void_ground.rs` writes `voidGround` and takes `water.planeColor` out. `coilbox-void-ground.json` beside the map says what was changed, so that an author's own line stays.
-- `mc_room_ground` draws the colour, light, shine and relief of the rooms for the 3D view from the rule that Compile draws with, at 4 elmos to a pixel and at most 2,048 pixels to a side. It writes nothing.
+- `room_weather.rs` writes `custom.weather` and the mask. `coilbox-room-weather.json` beside the map says whether the one in the file is coilbox's.
+- `mc_room_ground` draws the colour, light, shine and relief of the rooms for the 3D view from the rule that Compile draws with, at 4 elmos to a pixel and at most 2,048 pixels to a side. It writes nothing. It answers with the outline and height of each lower deck too, which `roomGroundLayer.ts` draws with their slopes.
 - `src/mapconv/minimapRender.ts` draws the rooms on the minimap with a layer of its own from `createRoomPiecesLayer`, so what that layer draws for the view is on the minimap too. It lifts the layer over all land, so that no hill beside a room covers its walls. The ground does not reflect the sun there, because that hangs on where the camera is.
 - `src/mapconv/floorSnap.ts` works out where the corners of a zone go, and the middles that a medallion goes to.
 - `src/mapconv/floorEdits.ts` has the changes to a floor. A zone or a marking whose `with` is the id of a marking moves, turns and goes with that one. A copy in the same group as its original has the same number in its signs, or a change to one would change the sign of the other. `flatFloor.ts` draws what the pictures of the ground do not have yet.

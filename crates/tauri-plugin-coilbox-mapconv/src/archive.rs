@@ -968,6 +968,7 @@ mod tests {
             crate::room_ground::heights::HEIGHT_FILE,
             crate::protected_ground::RECORD_FILE,
             crate::void_ground::RECORD_FILE,
+            crate::room_weather::RECORD_FILE,
             crate::tile_look::TYPES_FILE,
             crate::tile_look::RECORD_FILE,
         ] {
