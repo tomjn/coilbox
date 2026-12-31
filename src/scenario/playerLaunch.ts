@@ -63,6 +63,7 @@ export async function launchScenarioForPlayer(
     // A refusal here is read on a briefing screen, by whoever is playing.
     reader: "player",
     dataDir: target.dataDir,
+    enginePath: target.enginePath,
     games,
     disabledUnits,
     difficulty,

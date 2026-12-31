@@ -481,6 +481,8 @@ What they do not do:
 - A plane that is parked in a room does not fight.
 - A door of 320 has no frame yet, so it is an open way whatever its State is. Units still walk through a barrier.
 
+Some games, such as Splinter Faction, scatter metal spots at random over every map. On a map with rooms they would land in the middle of a room or a hall. So when coilbox starts a match on such a map, it asks the game for the metal spots that you placed. This works in a game with an option `placementalgo` that has the value `map_defined`, and on a map with at least one metal spot. It holds for Test play, Skirmish, scenarios and campaign missions. A value that somebody chose for the option stays. On a lobby server the host has to choose Map Defined.
+
 The 3D view shows the pieces while the Rooms tool or the Features layer is on. They stand on plain floors at the Floor height. The ground round them is that of the map without rooms, so a hill can stick through a floor there. Compile cuts it away.
 
 1. Select the Rooms tool. On a map with no rooms, Room is on.

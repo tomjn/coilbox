@@ -20,6 +20,7 @@ const idle = { data: null, loading: false, error: null };
 vi.mock("@/content/config", () => ({
   useUnitsyncGameHeaders: () => ({ headers: [] }),
   useUnitsyncGameInfo: () => ({ info: null }),
+  useUnitsyncMapInfo: () => ({ info: null }),
   useUnitsyncMapMeta: () => ({ meta: [] }),
   useUnitsyncMinimap: () => ({}),
   useUnitsyncScan: () => idle,

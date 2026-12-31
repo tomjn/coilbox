@@ -53,6 +53,8 @@ const m = vi.hoisted(() => ({
   stamped: [] as string[],
   /** Holds the read of the source files' stamps until it is released. */
   stampGate: null as Promise<void> | null,
+  options: [] as unknown[],
+  rooms: false,
 }));
 
 vi.mock("@picoframe/frame", async () => {
@@ -308,6 +310,11 @@ vi.mock("@/content/config", async () => ({
   ...(await vi.importActual<Record<string, unknown>>("@/content/config")),
   useUnitsyncScan: () => SCAN,
   useScanTargetSelection: () => ({ selected: undefined }),
+  primeGameInfo: async () => ({ options: m.options }),
+  primeMapInfo: async (_engine: string, _data: string, map: string) => {
+    m.calls.push(`read ${map}`);
+    return { options: [], hasRooms: m.rooms, hasMetal: m.rooms };
+  },
   primeScan: async () => {
     m.calls.push("scan");
     return {
@@ -352,6 +359,8 @@ afterEach(() => {
   m.runsGaia = false;
   m.compiled = [];
   m.stamped = [];
+  m.options = [];
+  m.rooms = false;
   m.stampGate = null;
   m.launch.mockReset();
 });
@@ -404,6 +413,30 @@ describe("Test play", () => {
       modOptions: { skipplacement: "1" },
       ais: [{ shortName: "BARb", team: 1 }],
       players: [{ team: 0 }],
+    });
+  });
+
+  it("asks for the map's own metal spots once the map with rooms is scanned", async () => {
+    m.options = [
+      {
+        key: "placementalgo",
+        type: "list",
+        default: "stratified_random",
+        listItems: [{ key: "stratified_random" }, { key: "map_defined" }],
+      },
+    ];
+    m.rooms = true;
+    show();
+    await press();
+    await ended();
+    expect(m.calls).toEqual([
+      ...ALL.slice(0, -1),
+      "read Tumbledown 1",
+      "launch",
+    ]);
+    expect(m.launch.mock.calls[0][1].config.modOptions).toEqual({
+      skipplacement: "1",
+      placementalgo: "map_defined",
     });
   });
 
