@@ -32,6 +32,31 @@ const LAMPS = {
   "stasis-cell": { at: [0, 0], high: 30, reach: 120, power: 0.3, is: "energy" },
   "ring-set": { at: [0, 0], high: 60, reach: 300, power: 0.4, is: "energy" },
   core: { at: [0, 0], high: 90, reach: 400, power: 0.6, is: "energy" },
+  // The posts and masts of a deck's rail. Their pools are small, so they show where a deck ends and leave its middle dark.
+  ...Object.fromEntries(
+    ["in", "out"].flatMap((way) =>
+      ["o90", "d90", "od45", "do45"].map((turn) => [
+        `edge-corner-${way}-${turn}`,
+        { at: [0, 0], high: 40, reach: 150, power: 0.8, is: "edge" },
+      ]),
+    ),
+  ),
+  "edge-mast": { at: [32, 0], high: 46, reach: 150, power: 0.8, is: "edge" },
+  "edge-low": {
+    line: [4, 60],
+    high: 12,
+    reach: 90,
+    power: 0.5,
+    is: "edge",
+  },
+  "edge-d-low": {
+    line: [5, 85],
+    high: 12,
+    reach: 90,
+    power: 0.5,
+    is: "edge",
+  },
+  pylon: { at: [0, 12], high: 70, reach: 200, power: 0.4 },
   pad: { at: [0, 0], high: 26, reach: 110, power: 0.25, is: "energy" },
 };
 // Light bays on one straight wall with at most two other bays between them make one line.
