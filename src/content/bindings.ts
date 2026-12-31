@@ -5032,6 +5032,7 @@ export interface MinimapResult {
   skyColor?: [number, number, number];
   fogColor?: [number, number, number];
   fogStart?: number;
+  fogEnd?: number;
   cloudColor?: [number, number, number];
   cloudDensity?: number;
   sunDir?: [number, number, number];

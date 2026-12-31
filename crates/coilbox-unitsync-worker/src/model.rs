@@ -60,6 +60,7 @@ pub struct MapAppearance {
     pub sky_color: Option<[f32; 3]>,
     pub fog_color: Option<[f32; 3]>,
     pub fog_start: Option<f32>,
+    pub fog_end: Option<f32>,
     pub cloud_color: Option<[f32; 3]>,
     pub cloud_density: Option<f32>,
     pub sun_dir: Option<[f32; 3]>,
@@ -373,6 +374,8 @@ pub struct MinimapOutput {
     pub fog_color: Option<[f32; 3]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fog_start: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fog_end: Option<f32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cloud_color: Option<[f32; 3]>,
     #[serde(skip_serializing_if = "Option::is_none")]
