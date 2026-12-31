@@ -618,8 +618,6 @@ mod tests {
             names.map(|name| name.replace("cbi_door_96_", "")).collect()
         };
         // The last leaf is of another door, which no list has.
-        let [frame, leaf, open, shut] =
-            ["frame", "leaf", "lamp_open", "lamp_shut"].map(|part| format!("cbi_door_96_{part}"));
         assert_eq!(shown(&rooms("open")), ["frame", "lamp_open", "leaf"]);
         assert_eq!(
             shown(&rooms("shut")),
