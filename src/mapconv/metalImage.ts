@@ -43,6 +43,14 @@ const FULL = 255;
 export const SPOTS_MAX_METAL = 1.4;
 
 /**
+ * The `extractorRadius` of the same maps. In a game that extracts metal from the
+ * map, such as Metal Factions, an extractor takes all metal within this. At the
+ * engine's 500 the first of a few near spots took that of its neighbours, and
+ * those gave nothing.
+ */
+export const SPOTS_EXTRACTOR_RADIUS = 100;
+
+/**
  * How far apart Splinter Faction takes two places with metal as two spots, in
  * cells between their middles. No other of the games above splits a disc that
  * it takes as one.

@@ -479,10 +479,13 @@ export function GameplayOptions(props: Props) {
  *  the metal view opens by itself. */
 export function MetalOptions({
   emptyMaxMetal,
+  emptyExtractorRadius,
   ...props
 }: Props & {
   /** What Maximum metal is while its field is empty. */
   emptyMaxMetal?: number;
+  /** The same for Extractor radius. */
+  emptyExtractorRadius?: number;
 }) {
   const { t } = useLingui();
   return (
@@ -499,6 +502,7 @@ export function MetalOptions({
         {...props}
         field="extractorRadius"
         label={t`Extractor radius`}
+        empty={emptyExtractorRadius}
         min={0}
       />
       <DraftFlag

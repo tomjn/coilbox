@@ -202,6 +202,18 @@ describe("the ground of rooms", () => {
     expect(faces.some((one) => !one.isFlat && one.low === BOTTOM)).toBe(true);
   });
 
+  it("has no light of the floor on the side under a deck over the land", () => {
+    const layer = layerOf(() => LAND);
+    const view = viewOf([DROP, A], "land");
+    layer.setPictures(picturesOf(view));
+    layer.draw(view, null);
+    const faces = facesOf(layer.mesh);
+    expect(faces.some((one) => one.isFlat && one.hasPicture)).toBe(true);
+    const sides = faces.filter((one) => !one.isFlat);
+    expect(sides.length).toBeGreaterThan(0);
+    expect(sides.some((one) => one.hasPicture)).toBe(false);
+  });
+
   it("has a side between the floors and the land, up or down", () => {
     for (const land of [LAND, 600]) {
       const layer = layerOf(() => land);

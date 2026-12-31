@@ -250,6 +250,7 @@ import { useImageMetalGrid } from "../metalGrid";
 import {
   drawMetalImage,
   metalCells,
+  SPOTS_EXTRACTOR_RADIUS,
   SPOTS_MAX_METAL,
   type UnfitSpot,
   type WideSpot,
@@ -620,8 +621,8 @@ interface Compiled {
   detail: DetailMaterials;
   /** The rooms in it, whose seams are in the ground detail. */
   rooms?: PlacedRooms;
-  /** The Maximum metal its spots were drawn for, where the map had no `mapinfo.lua`. */
-  spotsMaxMetal?: number;
+  /** The numbers its spots were drawn for, where the map had no `mapinfo.lua`. */
+  spotsMetal?: { maxMetal: number; extractorRadius: number };
   at: Date;
 }
 
@@ -1508,7 +1509,8 @@ export default function CompilePage() {
         },
         detail: detailMaterials(mapDoc.doc, docFolder, rules),
         rooms: ground.rooms,
-        ...(metalImage && spotsChoose && { spotsMaxMetal: maxMetal }),
+        ...(metalImage &&
+          spotsChoose && { spotsMetal: { maxMetal, extractorRadius } }),
         at: new Date(),
       };
       setResult(compiled);
@@ -1933,8 +1935,11 @@ export default function CompilePage() {
         ...toMapinfoForm(info),
         ...(laidRooms && roomFog({ ...pageInfo, draft: info })),
       };
-      // The writer's own default is not what the spots were drawn for.
-      if (folderInfo === null) form.maxMetal ??= compiled.spotsMaxMetal;
+      // The writer's own defaults are not what the spots were drawn for.
+      if (folderInfo === null) {
+        form.maxMetal ??= compiled.spotsMetal?.maxMetal;
+        form.extractorRadius ??= compiled.spotsMetal?.extractorRadius;
+      }
       setMapinfoResult(
         await mcWriteMapinfo({
           opts: {
@@ -3095,10 +3100,10 @@ export default function CompilePage() {
     ? SPOTS_MAX_METAL
     : (folderInfo?.maxMetal ?? NUMBER_DEFAULTS.maxMetal);
   const maxMetal = typedInfo.maxMetal ?? emptyMaxMetal;
-  const extractorRadius =
-    [typedInfo.extractorRadius, folderInfo?.extractorRadius].find(
-      (r) => r != null && r > 0,
-    ) ?? ENGINE_EXTRACTOR_RADIUS;
+  const emptyExtractorRadius = spotsChoose
+    ? SPOTS_EXTRACTOR_RADIUS
+    : folderInfo?.extractorRadius || ENGINE_EXTRACTOR_RADIUS;
+  const extractorRadius = typedInfo.extractorRadius || emptyExtractorRadius;
   // While the spots are written as the metal map, what is shown and measured is
   // the map drawn from them, and the form's metal map is left out.
   const placedSpots = mapDoc.doc.metalSpots;
@@ -5758,6 +5763,7 @@ export default function CompilePage() {
                       />
                       <MetalOptions
                         emptyMaxMetal={emptyMaxMetal}
+                        emptyExtractorRadius={emptyExtractorRadius}
                         value={mapinfo}
                         onChange={setMapinfo}
                         disabled={running}

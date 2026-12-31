@@ -50,7 +50,7 @@ const m = vi.hoisted(() => ({
   chosenSpots: null as object[] | null,
   compile: vi.fn(async (_args: unknown) => ({})),
   /** What the map's `mapinfo.lua` says, or null while there is none. */
-  info: null as null | { maxMetal?: number },
+  info: null as null | { maxMetal?: number; extractorRadius?: number },
   write: vi.fn(async (_args: unknown) => ({})),
 }));
 
@@ -233,11 +233,20 @@ function metalGrid() {
 }
 
 async function setup(
-  opts: { doc?: object; layout?: typeof m.layout; maxMetal?: string } = {},
+  opts: {
+    doc?: object;
+    layout?: typeof m.layout;
+    maxMetal?: string;
+    extractorRadius?: string;
+  } = {},
 ) {
   m.draft = {
     ...READY,
-    mapinfo: { ...READY.mapinfo, maxMetal: opts.maxMetal ?? "" },
+    mapinfo: {
+      ...READY.mapinfo,
+      maxMetal: opts.maxMetal ?? "",
+      extractorRadius: opts.extractorRadius ?? "",
+    },
   };
   m.docText = opts.doc ? JSON.stringify(opts.doc) : null;
   m.layout = opts.layout ?? [];
@@ -647,6 +656,11 @@ describe("writing the spots as the metal map", () => {
       name: "Maximum metal",
       hidden: true,
     }) as HTMLInputElement;
+  const radiusField = () =>
+    screen.getByRole("spinbutton", {
+      name: "Extractor radius",
+      hidden: true,
+    }) as HTMLInputElement;
   const drawnSum = () => {
     const { metalImage } = m.compile.mock.calls[0][0] as {
       metalImage: { cells: number[][] };
@@ -660,7 +674,7 @@ describe("writing the spots as the metal map", () => {
     );
     await waitFor(() => expect(m.write).toHaveBeenCalled());
     return m.write.mock.lastCall?.[0] as {
-      opts: { info: { maxMetal?: number } };
+      opts: { info: { maxMetal?: number; extractorRadius?: number } };
     };
   };
 
@@ -692,12 +706,37 @@ describe("writing the spots as the metal map", () => {
     },
   );
 
+  it.each([
+    // An extractor on one spot leaves the metal of its neighbours.
+    ["", null, "100", 100],
+    ["", 250, "250", undefined],
+    ["", undefined, "500", undefined],
+    ["80", null, "100", 80],
+  ])(
+    "radius %j over a file with %s shows %s and writes what it drew",
+    async (extractorRadius, inFile, empty, written) => {
+      m.info = inFile === null ? null : { extractorRadius: inFile };
+      m.compile.mockResolvedValueOnce({ smfPath: "/m/m.smf", outSuffix: "m" });
+      await setup({ doc: placed, extractorRadius, maxMetal: "1.4" });
+      chooseMetal();
+      await waitFor(() =>
+        expect(imageSwitch().getAttribute("aria-checked")).toBe("true"),
+      );
+      openMetalSection();
+      await waitFor(() => expect(radiusField().placeholder).toBe(empty));
+      compile();
+      await waitFor(() => expect(m.compile).toHaveBeenCalled());
+      expect((await writeInfo()).opts.info.extractorRadius).toBe(written);
+    },
+  );
+
   it("leaves a metal map of the author's own at the engine's value", async () => {
     m.grid = metalGrid();
     m.compile.mockResolvedValueOnce({ smfPath: "/m/m.smf", outSuffix: "m" });
     await setup();
     openMetalSection();
     expect(maxMetalField().placeholder).toBe("0.02");
+    expect(radiusField().placeholder).toBe("500");
     compile();
     await waitFor(() => expect(m.compile).toHaveBeenCalled());
     expect((await writeInfo()).opts.info.maxMetal).toBeUndefined();
