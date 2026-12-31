@@ -109,7 +109,7 @@ export function skyInputs(app?: MapAppearance | null): SkyInputs {
 /** Angular radius of the sun disc, in radians. */
 const SUN_RADIUS = 0.02;
 /** How many cloud features cross the plane per unit of `x / y`. */
-const CLOUD_SCALE = 2.2;
+export const CLOUD_SCALE = 2.2;
 const CLOUD_OCTAVES = 5;
 
 /**
@@ -163,12 +163,13 @@ export function generateSkyPanorama(
   app: MapAppearance | null | undefined,
   width: number,
   height: number,
+  colourAt = skyColourAt,
 ): Uint8ClampedArray<ArrayBuffer> {
   const sky = skyInputs(app);
   const px = new Uint8ClampedArray(width * height * 4);
   for (let row = 0; row < height; row++) {
     for (let col = 0; col < width; col++) {
-      const c = skyColourAt(panoramaDirection(col, row, width, height), sky);
+      const c = colourAt(panoramaDirection(col, row, width, height), sky);
       const o = (row * width + col) * 4;
       px[o] = Math.round(c[0] * 255);
       px[o + 1] = Math.round(c[1] * 255);
@@ -213,7 +214,7 @@ function normalise(v: Vec3): Vec3 {
   return l > 0 ? [v[0] / l, v[1] / l, v[2] / l] : [0, 1, 0];
 }
 
-function smoothstep(a: number, b: number, x: number): number {
+export function smoothstep(a: number, b: number, x: number): number {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 }
@@ -239,7 +240,7 @@ function valueNoise(x: number, z: number): number {
 }
 
 /** Fractal noise in 0 to 1. */
-function fbm(x: number, z: number): number {
+export function fbm(x: number, z: number): number {
   let sum = 0;
   let amp = 0.5;
   let norm = 0;
