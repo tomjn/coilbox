@@ -57,6 +57,9 @@ const LAMPS = {
     is: "edge",
   },
   pylon: { at: [0, 12], high: 70, reach: 200, power: 0.4 },
+  "ledge-light": { line: [14, 50], high: 20, reach: 120, power: 0.6 },
+  "ledge-d-light": { line: [18, 72], high: 20, reach: 120, power: 0.6 },
+  "ledge-post-tall": { at: [0, 0], high: 44, reach: 90, power: 0.5 },
   pad: { at: [0, 0], high: 26, reach: 110, power: 0.25, is: "energy" },
 };
 // Light bays on one straight wall with at most two other bays between them make one line.
@@ -64,11 +67,11 @@ const GAP = 2 * DD + 40;
 // Of two lamps of one colour this close, the weaker one gives no light.
 const NEAR = 128;
 
-// placed: [name, x, z, turn in degrees] of every piece. Gives lights with their ends in elmos on the map.
+// placed: [name, x, z, turn in degrees, height] of every piece. Gives lights with their ends in elmos on the map.
 export function lightsOf(placed) {
   const lines = [],
     points = [];
-  for (const [name, x, z, turn] of placed) {
+  for (const [name, x, z, turn, y = 0] of placed) {
     const l = LAMPS[name];
     if (!l) continue;
     const a = (turn * Math.PI) / 180,
@@ -78,6 +81,7 @@ export function lightsOf(placed) {
     const light = {
       is: l.is || "ordinary",
       high: l.high,
+      top: y + l.high,
       reach: l.reach,
       power: l.power ?? 1,
     };
@@ -93,7 +97,13 @@ export function lightsOf(placed) {
   }
   const along = (l, p) => p[0] * l.dir[0] + p[1] * l.dir[1];
   const key = (l) =>
-    [l.is, l.reach, Math.round(l.dir[0] * 9), Math.round(l.dir[1] * 9)].join();
+    [
+      l.is,
+      l.reach,
+      l.top,
+      Math.round(l.dir[0] * 9),
+      Math.round(l.dir[1] * 9),
+    ].join();
   lines.sort(
     (a, b) =>
       key(a).localeCompare(key(b)) ||
@@ -142,9 +152,17 @@ const far = (l, x, z) => {
 };
 
 const STEP = 4;
-// Adds up the light of every lamp. solid(x, z) says where a wall stands. colours are linear, by the name of the light.
+// Adds up the light of every lamp. solid(x, z, top) says where a wall or a floor stands higher than the lamp. colours are linear, by the name of the light.
 // Returns at(x, z, out): the light that falls there, soft between the places it was worked out for.
-export function lightField(lights, W, H, solid, colours, fade = 1.35) {
+export function lightField(
+  lights,
+  W,
+  H,
+  solid,
+  colours,
+  fade = 1.35,
+  above = () => false,
+) {
   const nx = Math.ceil(W / STEP) + 1,
     nz = Math.ceil(H / STEP) + 1,
     sum = new Float32Array(nx * nz * 3);
@@ -180,7 +198,7 @@ export function lightField(lights, W, H, solid, colours, fade = 1.35) {
           const w = 1 / (1 + ((d - d0) / 40) ** 2);
           let through = 0;
           for (let q = 8; q < d; q += 6)
-            if (solid(a + ((x - a) * q) / d, b + ((z - b) * q) / d))
+            if (solid(a + ((x - a) * q) / d, b + ((z - b) * q) / d, l.top))
               through += 6;
           all += w;
           // The wall's own foot stays lit, so that light meets it without a dark seam.
@@ -194,7 +212,7 @@ export function lightField(lights, W, H, solid, colours, fade = 1.35) {
         const x = i * STEP,
           z = j * STEP,
           d = far(l, x, z);
-        if (d >= l.reach || i >= nx || j >= nz) continue;
+        if (d >= l.reach || i >= nx || j >= nz || above(x, z, l.top)) continue;
         const u = clamp((x - x0) / VS, 0, vx - 1.001),
           v = clamp((z - z0) / VS, 0, vz - 1.001),
           a = Math.floor(u),

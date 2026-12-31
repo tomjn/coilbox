@@ -46,9 +46,21 @@ With the server running, draw the mining hall and the picture of sizes, which ha
 node scripts/indoor-kit/final.mjs 12-mining-hall 14-resource-sizes
 ```
 
+## Draw floors at different heights
+
+This is the hall with a platform 32 elmos up, a vehicle bay 32 down and three ramps. [Issue #7507](https://github.com/tomjn/coilbox/issues/7507) is about them. With the server running, draw it in the military and the flagship style from three heights.
+
+```sh
+node scripts/indoor-kit/final.mjs levels
+```
+
+To look round it, open `http://127.0.0.1:8772/render.html?shot=levels&style=military&x=24&z=14&dist=900` in a browser. `view` is `play`, `low` or `far`. `x`, `z`, `dist`, `pitch` and `head` work as in the next section, and `units=0` leaves the units out.
+
+`ledge` picks one of the ways to show an edge that the design was chosen from: `rim`, `plate`, `bright`, `lamps`, `lit`, `shade`, `stripes`, `tone`, `accent`, `white` or `yellow`. Without it you get the design. The list is `LOOKS` in `level-pieces.js`.
+
 ## What else you can draw
 
-`final.mjs` without a name draws all 19 pictures. A name picks every picture that contains it. The list is at the top of `final.mjs`.
+`final.mjs` without a name draws all 25 pictures. A name picks every picture that contains it. The list is at the top of `final.mjs`.
 
 To look round a layout yourself, open `http://127.0.0.1:8772/render.html?shot=zoom&layout=military&x=27&z=22&dist=1400` in a browser. `x` and `z` are the place to look at in cells of 64 elmos, and `dist` is how far away the camera is in elmos. `layout` is `flagship` or `military`. `style`, `pitch` and `head` change the style, the camera's angle above the horizon and its heading.
 
@@ -116,6 +128,8 @@ The code that draws the texture sheet is in `src/lego/indoor/`. [Change the text
 | `pieces.json` | The same pieces with their measured size and triangles. Generated from `pieces.js`. |
 | `resource-pieces.js`, `resource-pieces.json` | The same two for metal spots and vents, and where the pieces stand round a spot |
 | `resource-hall.js` | The layout of the mining hall |
+| `level-pieces.js` | The pieces where two floors of different height meet, and the sides of ramps |
+| `level-hall.js` | The layout of the hall on three levels |
 | `layouts.js` | The rooms, paint and props of the two layouts |
 | `world.js` | Turns a layout into a grid, finds its edges and puts pieces along them |
 | `lights.js` | Which pieces give light, and how it falls on the floor |
@@ -124,6 +138,7 @@ The code that draws the texture sheet is in `src/lego/indoor/`. [Change the text
 | `scene.js` | Puts the ground, pieces and light together in three.js |
 | `shots.js`, `render.html` | One function for each picture, and the page that runs it |
 | `resource-shots.js` | The pictures of metal spots and vents |
+| `level-shots.js` | The pictures of floors at different heights |
 | `page.js` | The labels on a picture |
 | `units.js` | The sizes of the blocks that stand in for units and buildings |
 | `serve.mjs`, `shot.mjs`, `final.mjs` | The server, a script that saves one picture, and a script that saves the set |
