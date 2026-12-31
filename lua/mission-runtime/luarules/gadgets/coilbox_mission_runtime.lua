@@ -111,6 +111,12 @@ if not UNIT_CONDITIONS then
 	return false
 end
 
+local DOORS, doorsError = includeTable("luarules/mission_runtime/coilbox_doors.lua")
+if not DOORS then
+	log("error", doorsError)
+	return false
+end
+
 local PLAYER_ACTIONS, playerActionsError =
 	includeTable("luarules/mission_runtime/coilbox_player_actions.lua")
 if not PLAYER_ACTIONS then
@@ -488,6 +494,8 @@ if gadgetHandler:IsSyncedCode() then
 	-- The hooks its player conditions want fed: an order a player gave, and what
 	-- a player's client says they have selected.
 	local playerHooks
+	-- The doors of the map that the mission uses.
+	local doors
 	-- The scenario's groups, once registered.
 	local groups
 	-- What ends the mission, and what stops anything else ending it.
@@ -721,6 +729,8 @@ if gadgetHandler:IsSyncedCode() then
 	end
 
 	local function spawn()
+		doors.start()
+
 		local startPositions = {}
 		for _, team in ipairs(teams) do
 			local x, _, z, valid = Spring.GetTeamStartPosition(team.team)
@@ -828,12 +838,13 @@ if gadgetHandler:IsSyncedCode() then
 		return true
 	end
 
-	--- Register the unit and feature conditions, and share the placed features
+	--- Register the unit, feature and door types, and share the placed features
 	-- table with GG. On a reload, take back which feature each placed one is,
 	-- and how the ones that have gone went, from the params placing them wrote.
 	-- Its own function because Initialize is at LuaJIT's limit of 60 upvalues.
 	local function registerUnitConditions(published)
 		unitHooks = UNIT_CONDITIONS.register(triggers, published)
+		doors = DOORS.register(triggers, published)
 		features = published.features
 		if not published.resumed then
 			return

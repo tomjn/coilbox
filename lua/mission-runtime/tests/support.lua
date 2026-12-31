@@ -89,6 +89,7 @@ function M.missionFiles(mission)
 		["luarules/mission_runtime/coilbox_triggers.lua"] = module("luarules/mission_runtime/coilbox_triggers.lua"),
 		["luarules/mission_runtime/coilbox_unit_conditions.lua"] = module(
 			"luarules/mission_runtime/coilbox_unit_conditions.lua"),
+		["luarules/mission_runtime/coilbox_doors.lua"] = module("luarules/mission_runtime/coilbox_doors.lua"),
 		["luarules/mission_runtime/coilbox_player_actions.lua"] = module(
 			"luarules/mission_runtime/coilbox_player_actions.lua"),
 		["luarules/mission_runtime/coilbox_zones.lua"] = module("luarules/mission_runtime/coilbox_zones.lua"),
@@ -1066,6 +1067,16 @@ function M.newEngine(modOptions, files, options)
 				end,
 				__call = function()
 					return options.noLuaUI ~= true
+				end,
+			}),
+			-- The map's own Lua, from `options.gaia`, its globals by name. A map
+			-- that says nothing about it has none of them.
+			LuaGaia = setmetatable({}, {
+				__index = function(_, name)
+					return (options.gaia or {})[name] or function() end
+				end,
+				__call = function(_, name)
+					return (options.gaia or {})[name] ~= nil
 				end,
 			}),
 		},

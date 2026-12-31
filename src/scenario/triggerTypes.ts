@@ -23,7 +23,7 @@ import { msg, t } from "@lingui/core/macro";
 /**
  * What a trigger parameter holds. The id kinds are string cross-references:
  * `zoneId` → `Scenario.zones`, `actorId` → `actors`, `groupId` → `groups`,
- * `baseId` → `bases`, `featureId` → `features`,
+ * `baseId` → `bases`, `featureId` → `features`, `doorId` → `doors`,
  * `triggerId` → `triggers`, `objectiveId` → `objectives`, `dialogueId` →
  * `dialogue`, `teamId` → a `setup.participants` id (and `Scenario.teams` key),
  * `varName` → a `Scenario.vars` key.
@@ -49,6 +49,7 @@ export const PARAM_KINDS = [
   "groupId",
   "baseId",
   "featureId",
+  "doorId",
   "triggerId",
   "objectiveId",
   "dialogueId",
@@ -139,6 +140,12 @@ export const GIVEN_COMMANDS = [
   "unload_units",
   "build",
 ] as const;
+
+/** What a door shuts with: its leaves, or a barrier that units see through. */
+export const DOOR_SHUTS = ["leaf", "barrier"] as const;
+
+/** What a door does when something stands in its way as it shuts. */
+export const DOOR_BLOCKED = ["wait", "crush"] as const;
 
 /** Conditions the runtime implements at runtime version 1. */
 export const CONDITION_TYPES: Record<string, TypeSpec> = {
@@ -251,6 +258,11 @@ export const CONDITION_TYPES: Record<string, TypeSpec> = {
       },
     },
   },
+  /**
+   * Holds while units can pass a door of the map, so for a broken one too. A
+   * door on its way is still what it was until they can (issue #7510).
+   */
+  door_open: { door: { kind: "doorId" } },
   /**
    * Holds once every unit in a group has died. False until the group has been on
    * the map, so a wave waiting for its spawn is not dead (issue #5292).
@@ -641,6 +653,29 @@ export const ACTION_TYPES: Record<string, TypeSpec> = {
    * raise the walls twice.
    */
   spawn_base: { base: { kind: "baseId" } },
+  /** Open a door of the map, and shut one (issue #7510). */
+  open_door: { door: { kind: "doorId" } },
+  shut_door: {
+    door: { kind: "doorId" },
+    /** Absent means its leaves. */
+    as: {
+      kind: "enum",
+      values: DOOR_SHUTS,
+      optional: true,
+      get label() {
+        return t`shut with`;
+      },
+    },
+    /** Absent means it waits, for as long as it takes. */
+    ifBlocked: {
+      kind: "enum",
+      values: DOOR_BLOCKED,
+      optional: true,
+      get label() {
+        return t`if something is in the way`;
+      },
+    },
+  },
 };
 
 /**
@@ -667,6 +702,7 @@ const TYPE_DESCRIPTION_MESSAGES: Record<string, MessageDescriptor> = {
   feature_reclaimed: msg`Holds once a placed feature has been reclaimed.`,
   feature_destroyed: msg`Holds once a placed feature has been destroyed by anything other than a reclaim.`,
   feature_gone: msg`Holds once a placed feature has gone from the map, whether reclaimed, destroyed or raised as a unit.`,
+  door_open: msg`Holds while units can pass a door. A broken door counts as open.`,
   unit_captured: msg`True once an actor changes hands, whether captured or gifted away.`,
   unit_selected: msg`Holds while a player has a unit selected: any unit, one of a type, or one you placed.`,
   command_given: msg`Holds once a player has given an order after this trigger was armed: any order, one command, or building a unit type.`,
@@ -701,6 +737,8 @@ const TYPE_DESCRIPTION_MESSAGES: Record<string, MessageDescriptor> = {
   pause_game: msg`Pauses the game, in single player only. Unpause from a trigger the player wakes, such as one waiting on a dismissed dialogue line.`,
   unpause_game: msg`Starts a paused game again, in single player only.`,
   spawn_base: msg`Places a base that appears from a trigger: its terrain changes, then its buildings.`,
+  open_door: msg`Opens a door of the map.`,
+  shut_door: msg`Shuts a door of the map. It waits for a unit in the doorway, or destroys it if you pick crush.`,
 };
 
 export const TYPE_DESCRIPTIONS: Record<string, string> = resolvedOnRead(
@@ -760,6 +798,7 @@ export const TYPE_GROUPS: Record<string, string> = {
   feature_reclaimed: "Units",
   feature_destroyed: "Units",
   feature_gone: "Units",
+  door_open: "Units",
   unit_selected: "Player",
   command_given: "Player",
   dialogue_dismissed: "Player",
@@ -773,6 +812,8 @@ export const TYPE_GROUPS: Record<string, string> = {
   gift_units: "Units",
   release_group: "Units",
   spawn_base: "Units",
+  open_door: "Units",
+  shut_door: "Units",
   unlock_unit: "Units",
   build_unit: "Units",
   give_resources: "Economy",
@@ -866,6 +907,11 @@ export const TYPE_RUNTIME_VERSION: Record<string, number> = {
   feature_reclaimed: 24,
   feature_destroyed: 24,
   feature_gone: 24,
+  /** Issue #7510. A runtime behind 26 has no implementation for any of them, so
+   *  every door stays as the map has it. */
+  door_open: 26,
+  open_door: 26,
+  shut_door: 26,
 };
 
 /**

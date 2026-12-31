@@ -184,6 +184,10 @@ describe("scenario fixture corpus", () => {
       "a var a campaign carries to its next mission": fixtures.some(
         ({ scenario }) => (scenario.persistentVars?.length ?? 0) > 0,
       ),
+      // Issue #7510.
+      "a door the mission starts in a state": fixtures.some(({ scenario }) =>
+        scenario.doors?.some((door) => door.starts),
+      ),
       "a trigger disarmed at start": allTriggers.some((t) => !t.enabled),
       "a base": allBases.length > 0,
       "a base building with a factory queue": allBuildings.some(

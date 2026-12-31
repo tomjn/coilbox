@@ -24672,7 +24672,13 @@ msgstr "完了 · {finished}"
 msgid "Done."
 msgstr "完了しました。"
 
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "door"
+msgstr "ドア"
+
 #: src/lego/animPresets.ts
+#: src/scenario/validate.ts
 #, fuzzy
 msgid "Door"
 msgstr "ドア"
@@ -31134,6 +31140,11 @@ msgstr "プレイヤーがユニットを選択している間、成立します
 msgid "Holds while this condition does not. Press to read it the right way up again."
 msgstr "この条件が成立しない間、成立します。押すと元の向きに戻します。"
 
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Holds while units can pass a door. A broken door counts as open."
+msgstr "ユニットがドアを通れる間は成立します。壊れたドアは開いているとみなします。"
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "Home"
@@ -31882,6 +31893,11 @@ msgstr "表示されない場合は、Enter を押して <0>/cheat</0>、続い�
 #, fuzzy
 msgid "If nothing arrives, start again and ask for a new code."
 msgstr "何も届かない場合は、最初からやり直して新しいコードを要求してください。"
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "if something is in the way"
+msgstr "何かが通り道にあるとき"
 
 #: src/hub/replaySend/ReplayAutoSendControl.tsx
 #, fuzzy
@@ -38772,6 +38788,11 @@ msgstr "トリガーで出現する基地が必要です"
 msgid "Needs a dialogue line"
 msgstr "セリフが必要"
 
+#: src/scenario/pages/components/triggers.ts
+#, fuzzy
+msgid "Needs a door of the map"
+msgstr "マップのドアが必要です"
+
 #: src/campaign/pages/components/ScenarioWall.tsx
 #, fuzzy
 msgid "Needs a download"
@@ -39749,6 +39770,11 @@ msgstr "配布プロファイルが読み込まれていません"
 #, fuzzy
 msgid "No domains are blocked."
 msgstr "ブロックされているドメインはありません。"
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "no door called \"{inMap}\" on this map"
+msgstr "このマップに「{inMap}」というドアはありません"
 
 #: src/downloads/pages/components/EngineInstaller.tsx
 #, fuzzy
@@ -44273,6 +44299,11 @@ msgstr "序盤、最初の {cutMinutes} 分"
 #, fuzzy
 msgid "Opening…"
 msgstr "開いています…"
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Opens a door of the map."
+msgstr "マップのドアを開けます。"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -54555,6 +54586,16 @@ msgctxt "a door"
 msgid "Shut"
 msgstr "閉"
 
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "shut with"
+msgstr "閉じる方法"
+
+#: src/scenario/triggerTypes.ts
+#, fuzzy
+msgid "Shuts a door of the map. It waits for a unit in the doorway, or destroys it if you pick crush."
+msgstr "マップのドアを閉めます。出入口にユニットがいると待ちます。crush を選ぶと、そのユニットを破壊します。"
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Shuts the doors when the build stops, and an action that plays once never goes back to rest."
@@ -59597,6 +59638,11 @@ msgstr "地面は {MOST_PAINTED} 種類の素材で塗られています。こ�
 msgid "The ground of the map again."
 msgstr "マップの地面に戻します。"
 
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "the ground of this map cannot change, so its doors do not move"
+msgstr "このマップの地面は変えられないため、ドアは動きません"
+
 #: src/mapconv/groundSize.ts
 #, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -63074,6 +63120,16 @@ msgstr "このビルドは音楽を同梱していません。"
 msgid "This builder has nothing on its menu. Add a unit to give it one."
 msgstr "この建設ユニットのメニューには何もありません。ユニットを追加してください。"
 
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this building stands in a wall or over a drop"
+msgstr "この建物は壁の中か、段差の上にあります"
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this building stands in the doorway of \"{name}\", so that door cannot shut"
+msgstr "この建物は「{name}」の出入口にあるため、そのドアは閉まりません"
+
 #: src/campaign/units.ts
 #, fuzzy
 msgid "This campaign has no copy of {unitNames}. Attach it again from the unit builder. A campaign that came with a game has to be exported again by its author."
@@ -63334,6 +63390,11 @@ msgstr "これは回転しません。"
 #, fuzzy
 msgid "This does not turn. A group's units all face south."
 msgstr "これは回転しません。グループのユニットはすべて南を向きます。"
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this door is broken on the map, so it does not move"
+msgstr "このドアはマップ上で壊れているため、動きません"
 
 #: src/operations/pages/OperationsPage.tsx
 #, fuzzy
