@@ -386,7 +386,7 @@ import { MIRROR_SETTING, MirrorProvider } from "../useMirror";
 import { useMirrorPreview } from "../useMirrorPreview";
 import { useProblems } from "../useProblems";
 import { useProjectTiles } from "../useProjectTiles";
-import { useRoomHeights } from "../useRoomHeights";
+import { liftOf, useRoomHeights } from "../useRoomHeights";
 import { useShore } from "../useShore";
 import { hasAny, useStrokes } from "../useStrokes";
 import { useTileGround, useTileHeightFile } from "../useTileGround";
@@ -3530,6 +3530,16 @@ export default function CompilePage() {
   // The checks and the figures go by that with the rooms on it. What shapes or paints the ground
   // stays on the author's own.
   const walked = useRoomHeights(sourceHeights, laidRooms, textureInfo);
+  /** What the 3D view adds to the land for the rules of Automatic ground, as Compile does. */
+  const { land: laidOn, heights: laidHeights } = walked;
+  const showsMaterials = materials.shown !== null;
+  const groundLift = useMemo(
+    () =>
+      showsMaterials && laidOn && laidHeights
+        ? liftOf(laidOn, laidHeights)
+        : null,
+    [showsMaterials, laidOn, laidHeights],
+  );
   // Only asked for where the author is told so.
   const isDry = useMemo(
     () =>
@@ -3656,7 +3666,7 @@ export default function CompilePage() {
     folder: docFolder,
     heights: mirroredView
       ? (mirroredGround.heights ?? mirroredHeights)
-      : sourceHeights.heights,
+      : walked.heights,
     shore: rules?.shore.on ? rules.shore : null,
   });
   // The preview of Make symmetric shows those of another document.
@@ -5477,6 +5487,7 @@ export default function CompilePage() {
                         landformPaint={landformPaint.painted}
                         rulesOff={mirroredRulesOff ?? rulesOff}
                         shoreNear={shoreNear}
+                        groundLift={mirroredView ? null : groundLift}
                         liveHeights={patchTool.live}
                         everyHeight
                         texturePath={maintexture}

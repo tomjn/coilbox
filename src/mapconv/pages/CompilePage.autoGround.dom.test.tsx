@@ -2,6 +2,7 @@
 /** The Automatic ground section of the Compile page and the brush that keeps a rule off (issue
  *  #7359): what they do to the document, and what the 3D view, Compile and ground detail are
  *  given. How the view draws the rules is tested in the browser. */
+
 import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
 import {
   act,
@@ -23,8 +24,10 @@ import {
   it,
   vi,
 } from "vitest";
+import { toBase64 } from "@/lib/base64";
 import { RULES_ON } from "../autoGround";
 import { type PaintSquares, PLANE } from "../groundPaint";
+import { box as roomBox } from "../layoutRooms";
 import { emptyMapDoc, type MapDoc, type Material } from "../mapDoc";
 import { builtInMaterial } from "../materialEdits";
 import type { ShownMaterials } from "../materialLayers";
@@ -47,6 +50,7 @@ const m = vi.hoisted(() => ({
     rulesOff?: PaintSquares;
     groundPaint?: PaintSquares;
     shoreNear?: Uint8Array | null;
+    groundLift?: Float32Array | null;
   },
   /** The files whose stamps Compile looks at. */
   stamped: [] as string[],
@@ -80,6 +84,11 @@ vi.mock("../bindings", () => ({
   mcWriteMapDoc: async ({ text }: { text: string }) => {
     m.saved.push(text);
   },
+  // The rooms raise all of the land to 50 elmos above the water.
+  mcRoomHeights: async () => ({
+    heights: toBase64(new Uint8Array(129 * 129 * 2).fill(255)),
+    ...{ minHeight: -50, maxHeight: 50 },
+  }),
   mcReadMetalLayout: async () => ({ spots: [] }),
   mcPackageList: async () => ({ files: [], missing: [] }),
   mcListTileSets: async () => ({ sets: [] }),
@@ -323,6 +332,17 @@ describe("a rule", () => {
     // The two samples at the water are 63 and 64.
     expect(m.view.shoreNear?.[127]).toBe(255);
     expect(m.view.shoreNear?.[20]).toBe(0);
+  });
+
+  it("goes by the ground with the rooms on it, as Compile does", async () => {
+    const shapes = [roomBox("a", [2, 2, 8, 8])];
+    m.doc = { ...ruled(), rooms: { height: 50, shapes } };
+    await setup();
+    await waitFor(() => expect(m.view.groundLift).toHaveLength(129 * 129));
+    expect(m.view.groundLift?.[10]).toBeCloseTo(100, 1);
+    expect(m.view.groundLift?.[100]).toBe(0);
+    await waitFor(() => expect(m.view.shoreNear).toHaveLength(256 * 256));
+    expect(m.view.shoreNear?.some((near) => near > 0)).toBe(false);
   });
 
   it("cannot be worked out with no Min height, and the section says so", async () => {

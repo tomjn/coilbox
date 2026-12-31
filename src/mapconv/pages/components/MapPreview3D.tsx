@@ -704,6 +704,7 @@ export function MapPreview3D({
   landformPaint = null,
   rulesOff = null,
   shoreNear = null,
+  groundLift = null,
   detailSrc,
   splats,
   minHeight: ownMin,
@@ -768,6 +769,8 @@ export function MapPreview3D({
   rulesOff?: PaintSquares | null;
   /** How close the waterline is, by `shore.ts`, for the Shore rule. */
   shoreNear?: Uint8Array | null;
+  /** What rooms add to each height of `heightWords`, in elmos, for the rules of `materials`. */
+  groundLift?: Float32Array | null;
   /**
    * The detail texture the engine would draw over this map, as a `data:` URL:
    * the map's own `resources.detailTex`, else the engine's default (issue
@@ -2637,6 +2640,15 @@ float dntsMix = 0.0;
     return () => clearTimeout(timer);
   }, [grid, reliefMin, reliefMax, layRelief]);
 
+  // Once the texture is there, which is made anew for each of the others.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: they are the triggers
+  useEffect(() => {
+    const every = laidRef.current?.every;
+    if (!stage || !every) return;
+    every.lift(groundLift);
+    stage.handle.render();
+  }, [groundLift, stage, gridSize, pictured]);
+
   // The colour, onto the stage as soon as it is here, with any terrain tiles on it.
   const picture = useTextures(
     async (keep) => {
@@ -2667,7 +2679,7 @@ float dntsMix = 0.0;
     if (!stage || (!groundArt && !hasRules)) return;
     const timer = setTimeout(() => stage.reflect(), HEIGHTS_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [stage, groundArt, hasRules, grid]);
+  }, [stage, groundArt, hasRules, grid, groundLift]);
   useEffect(() => {
     if (!stage || !picture) return;
     return () => {
