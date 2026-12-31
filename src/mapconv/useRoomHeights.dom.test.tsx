@@ -7,7 +7,7 @@ import { HEIGHTS_DELAY_MS } from "./heightsDelay";
 import { box } from "./layoutRooms";
 import { type Heights, heightsOf } from "./playability";
 import { type PlacedRooms, placedRooms } from "./roomGround";
-import { useRoomHeights } from "./useRoomHeights";
+import { liftOf, useRoomHeights } from "./useRoomHeights";
 
 interface Job {
   rooms: PlacedRooms;
@@ -65,6 +65,23 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+it("tells how much the rooms lift the land, and nothing where they do not", () => {
+  const grid = { width: 3, height: 1 };
+  const own = heightsOf(
+    { words: Uint16Array.of(0, 32768, 65535), ...grid },
+    0,
+    100,
+  );
+  // The same heights on a wider range, but for the last.
+  const words = Uint16Array.of(16384, 32768, 16384);
+  const [first, second, third] = liftOf(
+    own,
+    heightsOf({ words, ...grid }, -50, 150),
+  );
+  expect([first, second]).toEqual([0, 0]);
+  expect(third).toBeCloseTo(-100, 1);
+});
+
 it("is the land itself on a map without rooms", async () => {
   const heights = land(7);
   const { result } = show({ heights, rooms: undefined });
@@ -89,6 +106,7 @@ it("asks with the land and has no heights before the first answer", async () => 
   const { heights } = result.current;
   expect(heights).toMatchObject({ width: 129, minHeight: -5, maxHeight: 148 });
   expect(heights?.words[COUNT - 1]).toBe(9);
+  expect(result.current.land?.words[0]).toBe(7);
 });
 
 it("keeps the last answer while an edit is on its way, and takes no late one", async () => {
