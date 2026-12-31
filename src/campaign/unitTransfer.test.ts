@@ -24,15 +24,11 @@ vi.mock("./bindings", () => ({
       campaignId: string;
       unitName: string;
       json: string;
-      atlas: { pack: string; name: string } | null;
+      atlases: { pack: string; name: string }[];
     }) => {
       const files = new Map([["unit.json", uri(a.json)]]);
-      if (a.atlas) {
-        files.set(
-          a.atlas.name,
-          uri(packFiles.get(`${a.atlas.pack}/${a.atlas.name}`) ?? ""),
-        );
-      }
+      for (const { pack, name } of a.atlases)
+        files.set(name, uri(packFiles.get(`${pack}/${name}`) ?? ""));
       const units = disk.get(a.campaignId) ?? new Map();
       units.set(a.unitName, files);
       disk.set(a.campaignId, units);

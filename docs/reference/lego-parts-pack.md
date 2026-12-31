@@ -154,6 +154,8 @@ The unit builder and the Lego parts page show all of this in one way for every g
 
 An export writes both pictures into `unittextures/` as they are, with `coilbox_` in front of their names. The model names the second texture, and the unit definition names the normal map in `customparams.normaltex`, where Splinter Faction and other games with the same shader look for it. A pack with neither exports as it did before there were any.
 
+A unit that mixes parts with pieces of a game has one sheet made of both pictures. The second texture of the parts goes on it, so their lamps glow and their metal reflects beside the game's pieces. Such a unit gets no normal map, because the game's pieces have none.
+
 A part whose texture is mirrored on a face has its bumps lit from below in Splinter Faction, because the game's shader takes it that no texture is. The unit builder draws it as the game does, so you see it there too. The parts of the indoor library have none, but a part you mirror in a unit does.
 
 A file with a name that another texture of a library already has, or that is not a plain file name, is left out, and the Lego parts page says why. The rest of the pack still loads.

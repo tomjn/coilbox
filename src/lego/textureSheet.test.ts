@@ -236,6 +236,34 @@ describe("sheetSources", () => {
     });
   });
 
+  it("puts the second texture of an atlas on the sheet with it (#7491)", () => {
+    const own = pack();
+    const [atlas] = own.library.atlases;
+    const tex2 = {
+      name: "in-tex2.png",
+      folder: "indoor",
+      shipped: true,
+    } as const;
+    const shiny = {
+      ...own,
+      library: { ...own.library, atlases: [{ ...atlas, tex2 }] },
+    };
+    const found = sheetSources(mixed(), shiny, raw());
+    if (!found || !("sources" in found)) throw new Error("no sheet");
+    expect(found.sources.map(({ shading }) => shading)).toEqual([
+      {
+        atlas: {
+          name: "in-tex2.png",
+          pack: "indoor",
+          shipped: true,
+          writeAs: "coilbox_in-tex2.png",
+        },
+        flipY: false,
+      },
+      null,
+    ]);
+  });
+
   it("puts a generated shape on the atlas with the parts (#3325)", () => {
     const doc = mixed();
     const shaped = project([

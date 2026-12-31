@@ -197,28 +197,28 @@ fn scoped_units_root<R: Runtime>(
     Ok(units::scope_dir(&data, scope)?.join(id))
 }
 
-/// An atlas to carry with a copy, from an extension pack. The base pack's own
-/// atlas ships with coilbox, so it is never copied.
+/// An atlas or its second texture to carry with a copy, from an extension pack.
+/// What ships with coilbox is never copied.
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct AtlasCopy {
     /// The pack's folder under `<data_dir>/lego/packs/`.
     pack: String,
-    /// The atlas's file name in that pack.
+    /// The file's name in that pack.
     name: String,
 }
 
 /// Where a copy's textures are read from, in the unit builder's layout under
-/// the same data dir: an extension pack's atlas, and the texture store an
+/// the same data dir: an extension pack's files, and the texture store an
 /// imported unit's textures and a mixed unit's sheets live in.
 fn texture_sources<R: Runtime>(
     app: &AppHandle<R>,
-    atlas: Option<AtlasCopy>,
+    atlases: Vec<AtlasCopy>,
     stored: Vec<String>,
 ) -> Result<Vec<(PathBuf, String)>, String> {
     let lego = coilbox_portable::data_dir(app)?.join("lego");
     let mut sources = Vec::new();
-    if let Some(atlas) = atlas {
+    for atlas in atlases {
         if !units::is_file_name(&atlas.pack) || !units::is_file_name(&atlas.name) {
             return Err(format!("invalid atlas: {}/{}", atlas.pack, atlas.name));
         }
@@ -245,11 +245,11 @@ async fn campaign_unit_save<R: Runtime>(
     scope: Option<String>,
     unit_name: String,
     json: String,
-    atlas: Option<AtlasCopy>,
+    atlases: Vec<AtlasCopy>,
     stored: Vec<String>,
 ) -> CliResult {
     let saved = scoped_units_root(&app, scope.as_deref(), &campaign_id).and_then(|root| {
-        let sources = texture_sources(&app, atlas, stored)?;
+        let sources = texture_sources(&app, atlases, stored)?;
         units::save_unit(&root, &unit_name, &json, &sources)
     });
     match saved {

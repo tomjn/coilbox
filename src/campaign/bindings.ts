@@ -165,9 +165,9 @@ export type UnitsScope = "campaign" | "conquest" | "warpath";
 /**
  * Store a campaign's copy of one builder unit under
  * `units/<campaignId>/<unitName>/`, replacing an earlier copy whole (issue
- * #4516). `atlas` is an extension pack's atlas to carry, and `stored` the
- * texture store keys to carry. The base pack's atlas ships with coilbox and is
- * never carried. Answers the copy's folder.
+ * #4516). `atlases` is an extension pack's atlas and its second texture to
+ * carry, and `stored` the texture store keys to carry. What ships with coilbox
+ * is never carried. Answers the copy's folder.
  */
 export const campaignUnitSave = defineCommand<
   {
@@ -175,7 +175,7 @@ export const campaignUnitSave = defineCommand<
     scope?: UnitsScope;
     unitName: string;
     json: string;
-    atlas: { pack: string; name: string } | null;
+    atlases: { pack: string; name: string }[];
     stored: string[];
   },
   { dir: string }
