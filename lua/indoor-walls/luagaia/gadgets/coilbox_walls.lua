@@ -1040,10 +1040,8 @@ function gadget:UnitGiven(unitID)
 	local unit = units[unitID]
 	if unit then
 		unit.ally = Spring.GetUnitAllyTeam(unitID)
-		-- The engine has set the bits for its new ally team by itself.
-		if unit.hidden then
-			unit.hidden[unit.ally] = nil
-		end
+		-- The engine has set the bits for every ally team anew, so it is hidden from none.
+		unit.hidden = nil
 	end
 end
 
