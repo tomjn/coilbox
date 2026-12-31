@@ -163,12 +163,13 @@ export function generateSkyPanorama(
   app: MapAppearance | null | undefined,
   width: number,
   height: number,
+  colourAt = skyColourAt,
 ): Uint8ClampedArray<ArrayBuffer> {
   const sky = skyInputs(app);
   const px = new Uint8ClampedArray(width * height * 4);
   for (let row = 0; row < height; row++) {
     for (let col = 0; col < width; col++) {
-      const c = skyColourAt(panoramaDirection(col, row, width, height), sky);
+      const c = colourAt(panoramaDirection(col, row, width, height), sky);
       const o = (row * width + col) * 4;
       px[o] = Math.round(c[0] * 255);
       px[o + 1] = Math.round(c[1] * 255);

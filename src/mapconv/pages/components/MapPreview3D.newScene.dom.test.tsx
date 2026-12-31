@@ -17,8 +17,11 @@ import {
 } from "@testing-library/react";
 import { type DependencyList, useLayoutEffect } from "react";
 import {
+  type Fog,
+  LinearSRGBColorSpace,
   type Mesh,
   type MeshStandardMaterial,
+  SRGBColorSpace,
   Texture,
   TextureLoader,
   Vector3,
@@ -34,6 +37,8 @@ const m = vi.hoisted(() => ({
   /** What the ground had on it in each frame that was drawn. */
   frames: [] as { scene: number; map: unknown; relief: unknown }[],
   scenes: 0,
+  /** The sky behind the map each time its surroundings were drawn for the water. */
+  skies: [] as unknown[],
   /** What reading the texture's file gives, or null where it cannot be read. */
   file: "data:ground" as string | null,
 }));
@@ -93,7 +98,10 @@ vi.mock("@/lib/useCanvas3D", () => ({
 vi.mock("three", async (original) => ({
   ...(await original<typeof import("three")>()),
   PMREMGenerator: class {
-    fromScene = () => ({ texture: null, dispose: () => {} });
+    fromScene = (scene: { background: unknown }) => {
+      m.skies.push(scene.background);
+      return { texture: null, dispose: () => {} };
+    };
     dispose = () => {};
   },
 }));
@@ -147,6 +155,7 @@ let loaded: { src: string; tex: Texture<HTMLImageElement>; freed: number }[] =
 beforeEach(() => {
   loaded = [];
   m.frames = [];
+  m.skies = [];
   m.scenes = 0;
   m.file = "data:ground";
   vi.spyOn(TextureLoader.prototype, "loadAsync").mockImplementation(
@@ -321,4 +330,43 @@ it("still looks from above in a new scene, and goes back from there", async () =
   fireEvent.click(button("Look from above"));
   expect(button("Look from above").getAttribute("aria-pressed")).toBe("false");
   expect(next.camera.position.distanceTo(slanted)).toBeCloseTo(0);
+});
+
+it("draws the sky and the fog in the colours of the map as they are", async () => {
+  let scene: MapScene3D | null = null;
+  render(
+    <PersistentStoreProvider storage={memoryStorage()}>
+      <MapPreview3D
+        heightWords={HEIGHTS}
+        appearance={{
+          skyColor: [0.16, 0.13, 0.1],
+          fogColor: [0.2, 0.4, 0.6],
+        }}
+        minHeight={-20}
+        maxHeight={300}
+        worldWidth={512}
+        worldHeight={512}
+        stillWater
+        onScene={(on) => {
+          scene = on;
+        }}
+      />
+    </PersistentStoreProvider>,
+  );
+  await waitFor(() => expect(m.skies.length).toBeGreaterThan(0));
+  const { scene: shown, reflections } = scene as unknown as MapScene3D;
+  const sky = shown.background as Texture;
+  expect(sky.colorSpace).toBe(SRGBColorSpace);
+  const { r, g, b } = (shown.fog as Fog).color.getRGB(
+    { r: 0, g: 0, b: 0 },
+    SRGBColorSpace,
+  );
+  expect([r, g, b].map((c) => +c.toFixed(4))).toEqual([0.2, 0.4, 0.6]);
+  expect(m.skies.at(-1)).toBe(sky);
+
+  // Metal in a minimap mirrors the lighter sky it always did.
+  const back = reflections?.forMinimap();
+  expect((m.skies.at(-1) as Texture).colorSpace).toBe(LinearSRGBColorSpace);
+  expect(shown.background).toBe(sky);
+  back?.();
 });
