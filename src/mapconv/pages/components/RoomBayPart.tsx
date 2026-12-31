@@ -58,6 +58,7 @@ export function RoomBayPart() {
     wall: t({ message: "Wall", context: "a bay" }),
     deck: t({ message: "Deck edge", context: "a bay" }),
     hull: t({ message: "Hull", context: "a bay" }),
+    rampart: t({ message: "Outer armour", context: "a bay" }),
   };
   const family = names[kind];
   const now = bays.find((one) => one.value === piece)?.label;

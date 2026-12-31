@@ -44643,6 +44643,12 @@ msgstr "Resultado desconocido: no se pudo leer la repetición."
 msgid "Outcome unknown — the winner couldn't be determined."
 msgstr "Resultado desconocido: no se pudo determinar el ganador."
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Outer armour"
+msgstr "Blindaje exterior"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy

@@ -44643,6 +44643,12 @@ msgstr "Uitslag onbekend: de replay kon niet gelezen worden."
 msgid "Outcome unknown — the winner couldn't be determined."
 msgstr "Uitslag onbekend: de winnaar kon niet bepaald worden."
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Outer armour"
+msgstr "Buitenpantser"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy

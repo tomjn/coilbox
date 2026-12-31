@@ -44643,6 +44643,12 @@ msgstr "Άγνωστο αποτέλεσμα — δεν ήταν δυνατή η 
 msgid "Outcome unknown — the winner couldn't be determined."
 msgstr "Άγνωστο αποτέλεσμα — δεν ήταν δυνατό να προσδιοριστεί ο νικητής."
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Outer armour"
+msgstr "Εξωτερική θωράκιση"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy

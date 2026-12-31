@@ -26,6 +26,7 @@ import {
   type Chain,
   edgeKind,
   FLOOR,
+  isRampart,
   passageWidth,
   roomGrid,
   roomRuns,
@@ -61,14 +62,18 @@ const door = (over: Partial<RoomDoor>): RoomDoor => ({
   ...over,
 });
 
-const FAMILY = { wall: "wall", edge: "deck", hull: "hull" } as const;
+const FAMILY = {
+  ...{ wall: "wall", edge: "deck", hull: "hull", rampart: "rampart" },
+} as const;
+const kindOf = (run: Chain["runs"][number]) =>
+  isRampart(run) ? "rampart" : edgeKind(run);
 const LONG = [SQUARE / 2, SQUARE * Math.SQRT1_2];
 const wayOfTurn = (rot: number) => (8 - Math.round(rot / 45)) % 8;
 const isOnEdge = ({ as, piece }: RoomPiece) =>
   as === "bay" ||
   as === "half" ||
   piece.includes("-corner-") ||
-  /^hull-(start|end)-/.test(piece);
+  /^(hull|rampart)-(start|end)-/.test(piece);
 
 const near = ({ x, z }: MapPoint) =>
   [x, z].map((v) => Math.round(v * 10) / 10 + 0).join();
@@ -84,8 +89,8 @@ function stepsUnder({ piece, x, z, rot, as }: RoomPiece) {
   };
   if (as === "half") return [step(0.5)];
   if (as === "bay") return [step(0.5), step(1.5)];
-  if (piece.startsWith("hull-start")) return [step(0.5)];
-  if (piece.startsWith("hull-end")) return [step(-0.5)];
+  if (/^\w+-start-/.test(piece)) return [step(0.5)];
+  if (/^\w+-end-/.test(piece)) return [step(-0.5)];
   const [, io, turn] = piece.match(/-corner-(in|out)-[od]+(\d+)$/) ?? [];
   const by = (Number(turn) / 45) * (io === "in" ? 1 : -1);
   return [step(-0.5), step(0.5, (way + by + 8) % 8)];
@@ -94,7 +99,7 @@ function stepsUnder({ piece, x, z, rot, as }: RoomPiece) {
 const stepsOf = (chains: readonly Chain[]) =>
   chains.flatMap(({ runs }) =>
     runs.flatMap((run) => {
-      const kind = edgeKind(run);
+      const kind = kindOf(run);
       if (kind === "open" || kind === "cliff") return [];
       const way = wayOf(run);
       return Array.from({ length: run.steps }, (_, n) => {
@@ -140,7 +145,7 @@ describe("the pieces of the two layouts", () => {
         );
         const isTop = indoorPiece(piece).category === "Roof";
         expect(round, `${piece} at ${at.x},${at.z}`).toContain(
-          isTop || piece.startsWith("hull-") ? SOLID : FLOOR,
+          isTop || /^(hull|rampart)-/.test(piece) ? SOLID : FLOOR,
         );
       }
     },
@@ -177,9 +182,11 @@ describe("the pieces of random rooms", () => {
 
 /** The part of the plan that a piece takes, as strips along each of its edges: from `front` on
  *  the inner side to `back` on the other. */
-const DEPTH = { wall: [10, 14.5], deck: [6, 39], hull: [15, 44] } as const;
+const DEPTH = {
+  ...{ wall: [10, 14.5], deck: [6, 39], hull: [15, 44], rampart: [15, 24] },
+} as const;
 function stripsOf(run: Chain["runs"][number]) {
-  const kind = edgeKind(run) as keyof typeof DEPTH;
+  const kind = kindOf(run) as keyof typeof DEPTH;
   const way = wayOf(run);
   const [front, back] = DEPTH[kind];
   const long = run.steps * LONG[way & 1];
@@ -250,6 +257,13 @@ const cornerAt = ({ pieces }: Dressed, x: number, z: number) =>
     .map(({ piece, rot }) => `${piece} ${rot}`);
 
 describe("each corner", () => {
+  type Family = keyof typeof FAMILY;
+  const INNER: Record<Family, string> = {
+    ...{ wall: "floor", edge: "floor", hull: "solid", rampart: "solid" },
+  };
+  const OUTER: Record<Family, string> = {
+    ...{ wall: "solid", edge: "drop", hull: "drop", rampart: "land" },
+  };
   const solidAll = room(
     "solid",
     [
@@ -280,18 +294,18 @@ describe("each corner", () => {
     [12, 12],
   ];
   // A shape of floor in solid has the inward corners, and one of solid in a floor the outward.
-  const inwards = (is: string, corners: Pair[]) =>
+  const inwards = (is: Family, corners: Pair[]) =>
     dress([
-      { ...solidAll, is: is === "wall" ? "solid" : "drop" },
-      room("a", corners, { is: is === "hull" ? "solid" : "floor" }),
+      { ...solidAll, is: OUTER[is] },
+      room("a", corners, { is: INNER[is] }),
     ]);
-  const outwards = (is: string, corners: Pair[]) =>
+  const outwards = (is: Family, corners: Pair[]) =>
     dress([
-      { ...solidAll, is: is === "hull" ? "solid" : "floor" },
-      room("a", corners, { is: is === "wall" ? "solid" : "drop" }),
+      { ...solidAll, is: INNER[is] },
+      room("a", corners, { is: OUTER[is] }),
     ]);
 
-  it.each(["wall", "edge", "hull"])(
+  it.each(["wall", "edge", "hull", "rampart"] as const)(
     "of a %s has its own piece and turn",
     (is) => {
       const square = cut.slice(3, 5);
@@ -420,7 +434,7 @@ describe("the bays", () => {
           expect(mix).toContain(name.replace("wall-", ""));
         }
       }
-    for (const kind of ["wall", "deck", "hull"] as const)
+    for (const kind of ["wall", "deck", "hull", "rampart"] as const)
       for (const slanted of [false, true])
         for (const use of [undefined, ...ROOM_USES])
           for (const bay of mixFor(kind, slanted, "research", use))
@@ -844,8 +858,33 @@ describe("the hull and the deck edge", () => {
       .pieces.filter(({ as }) => as === "end")
       .map(({ piece }) => piece);
     expect(ends.toSorted()).toEqual([
-      ...["buttress", "buttress", "hull-post", "hull-post"],
+      ...["buttress", "buttress", "rampart-post", "rampart-post"],
     ]);
+  });
+
+  it("have armour beside land, and one post where it meets a hull", () => {
+    // The drop turns to land halfway down the sides, and then at two corners.
+    for (const [north, seams] of [
+      [8, ["3,8", "13,8"]],
+      [3, ["3,3", "13,3"]],
+    ] as const) {
+      const { pieces } = dress([
+        DROP_ALL(16, 16),
+        box("land", [0, north, 16, 16], { is: "land" }),
+        box("a", [4, 4, 12, 12], { border: SQUARE }),
+      ]);
+      const posts = pieces.filter(({ piece }) => piece.endsWith("-post"));
+      expect(
+        posts.map(({ piece, x, z }) => `${piece} ${x / 64},${z / 64}`),
+      ).toEqual(expect.arrayContaining(seams.map((at) => `hull-post ${at}`)));
+      expect(posts).toHaveLength(2);
+      for (const { piece, z } of pieces) {
+        if (piece.startsWith("rampart-"))
+          expect(z, piece).toBeGreaterThanOrEqual(north * SQUARE);
+        if (/^hull-(?!post|plate)/.test(piece))
+          expect(z, piece).toBeLessThanOrEqual(north * SQUARE);
+      }
+    }
   });
 
   it("go on from a drop to the end of the map", () => {

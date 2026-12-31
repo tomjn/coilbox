@@ -44643,6 +44643,12 @@ msgstr "Ukjent utfall – reprisen kunne ikke leses."
 msgid "Outcome unknown — the winner couldn't be determined."
 msgstr "Ukjent utfall – vinneren kunne ikke fastslås."
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Outer armour"
+msgstr "Ytre pansring"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy

@@ -552,6 +552,7 @@ The rooms are the `rooms` field of `coilbox-map.json`. What they come to is work
 - A corner piece takes one step of 32 elmos, or 45.25 on a slant, of each edge that meets there. A bay takes two. Whole bays and at most one half bay fill the rest. Where an edge is too short for the corners at both ends, one of them becomes a post.
 - Which bays there are comes from the style and the use of the room, in `src/mapconv/roomMixes.ts`. The choice hangs on the seed, the shape and the step of its side, so a room keeps its bays when another one moves.
 - A bay that the author chose does not change the pick for the others.
+- The outside of solid has hull pieces over a drop and armour beside land. Units walk past the armour, so it is not as deep, and one post stands where the two meet.
 - `src/mapconv/roomChains.ts` joins edges that look like one, such as a hull that goes on from a drop to land. Where two floors touch in a point it follows the solid between them.
 - `src/mapconv/pages/components/roomPiecesLayer.ts` draws them. It keeps the model of each piece, so a change writes only where the copies are. It also draws the plain floors, until the view has the ground of the rooms.
 - `placedRooms` in `src/mapconv/roomGround.ts` is what Compile gets for the ground: the grid, the style, the seed, and the places in doorways where the ground is as high as inside a wall.
@@ -713,6 +714,16 @@ Coilbox brings the indoor pieces itself, so a map with them needs no files of yo
 - A door is in the list once for each width and state. It goes down as a frame, its leaf or barrier and its lamps, and you select and move these together. A shut door that you place by hand does not raise the ground under it, and one of the Rooms tool does.
 - A door has posts that units cannot walk through, and a slanted console blocks in small squares. Coilbox adds these when it writes the map. They move with the piece, and you do not see them on the stage.
 - Pieces always go into the map with Lua, also with In the map file. A map file holds whole elmos, and walls at 45 degrees would have gaps.
+
+The parts of a ship go beside its hull, and each has its own place:
+
+| Piece | Where to put it | Angle |
+|---|---|---|
+| Main engine, hull fin | On the solid, 24 elmos inside its edge | 0 for one that points east, 90 for north, 180 for west and 270 for south |
+| Docking arm | On a deck, 8 or 16 elmos inside its edge, in the middle of a rail or a bench | The same |
+| Observatory dome | On solid that is at least 256 elmos wide | Any |
+
+An engine or a fin that you put over the drop itself falls to the bottom. An engine needs 128 elmos of the side for itself. A left and a right fin beside each other sweep apart.
 
 Compile puts the models, the definitions and three pictures of the pieces you used into the map. The pictures take 33.6 MB before the map is packed, however many pieces there are. Compile also adds a gadget that keeps the pieces standing, because some games delete features near a new building or let units walk through them. When the last piece goes, the next Compile takes all of this away again. It leaves a file or a definition of your own with the same name.
 

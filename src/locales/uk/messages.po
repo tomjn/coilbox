@@ -44643,6 +44643,12 @@ msgstr "Результат невідомий – не вдалося прочи
 msgid "Outcome unknown — the winner couldn't be determined."
 msgstr "Результат невідомий – не вдалося визначити переможця."
 
+#: src/mapconv/pages/components/RoomBayPart.tsx
+#, fuzzy
+msgctxt "a bay"
+msgid "Outer armour"
+msgstr "Зовнішня броня"
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy

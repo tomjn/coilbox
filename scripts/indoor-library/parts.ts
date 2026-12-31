@@ -173,6 +173,7 @@ const PLAIN_OF: Record<string, string> = {
   "machine-front": "c-face",
   "door-blast": "c-face",
   armour: "c-face",
+  "bay-vent": "c-face",
   "clamp-side": "c-face",
   "grille-strip": "c-hull",
   crate: "c-accent",
@@ -392,6 +393,42 @@ const STRIPS: StripFamily[] = [
     drawn: 3,
     on: { "+y": [-11, 54], "-y": [-26, -70] },
     tags: ["ship", "armour", "panel"],
+  },
+  // The outside of a base on land. Units walk beside it, so it stays within 18 of its line.
+  {
+    shape: "rampart-side",
+    category: "hull",
+    colourway: "face",
+    panel: "armour",
+    plain: "c-hull",
+    profile: [
+      [-10, 54, 0],
+      [-8, 49, 5],
+      [-13, 17, 38],
+      [2, 17],
+      [2, 54],
+    ],
+    drawn: 2,
+    on: { "+y": [-4, 54], "-y": [-4, 17] },
+    tags: ["base", "armour", "panel"],
+  },
+  {
+    shape: "rampart-foot",
+    category: "hull",
+    colourway: "trim",
+    panel: "run",
+    plain: "c-trim",
+    profile: [
+      [-12, 21, 19],
+      [-18, 15, 27],
+      [-18, 1, 41],
+      [-17, -30, 58],
+      [2, -30],
+      [2, 21],
+    ],
+    drawn: 3,
+    on: { "+y": [-4, 21], "-y": [-8, -30] },
+    tags: ["base", "plinth"],
   },
 ];
 
@@ -1656,6 +1693,59 @@ one(
     { chamfer: 1.5 },
   ),
   { turn: "rib", tags: ["ship", "end", "corner"] },
+);
+one(
+  "hull",
+  "face",
+  "rampart-buttress-80",
+  cutBox(26, 80, 26, 5, middle("buttress"), {
+    top: whole("cap"),
+    taper: [0.85, 0.7, 0, 5],
+  }),
+  { tags: ["base", "support", "corner"] },
+);
+one(
+  "hull",
+  "face",
+  "rampart-post-92",
+  cutBox(24, 92, 42, 5, middle("buttress"), { top: whole("cap") }),
+  { tags: ["base", "end", "corner"] },
+);
+one(
+  "hull",
+  "accent",
+  "rampart-plate-44",
+  cutBox(44, 24, 6, 2, plain("c-accent"), { chamfer: 2 }),
+  { joints: BOX, tags: ["base", "armour", "panel"] },
+);
+one(
+  "hull",
+  "face",
+  "rampart-vent-52",
+  box(52, 26, 7, middle("bay-vent"), {
+    top: plain("c-hull"),
+    bottom: plain("c-hull"),
+    ends: plain("c-hull"),
+    chamfer: 1.5,
+  }),
+  { joints: BOX, tags: ["base", "vent"] },
+);
+one(
+  "outside",
+  "face",
+  "engine-mount-116",
+  cutBox(44, 116, 128, 12, middle("armour"), { top: whole("machine-top") }),
+  { joints: BOX, tags: ["ship", "support"] },
+);
+one(
+  "outside",
+  "face",
+  "fin-root-36",
+  cutBox(46, 36, 126, 12, middle("armour"), {
+    top: plain("c-face"),
+    taper: [0.7, 0.9],
+  }),
+  { joints: BOX, tags: ["ship", "support"] },
 );
 one(
   "outside",
