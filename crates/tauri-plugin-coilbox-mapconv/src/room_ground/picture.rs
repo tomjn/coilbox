@@ -3,6 +3,7 @@
 //! for the mockup.
 
 use super::edges::Near;
+use super::laid::{self, PaintColour, Shape, ZoneKind};
 use super::plates::{Cut, Plate, Plates};
 use super::styles::{Metal, Palette};
 use super::{
@@ -45,6 +46,19 @@ const HOLE: f64 = 2.0;
 /// sides only, and then as a bright line that stops at the next seam. So some of it is colour. The first is for floors, where a darker
 /// one looks drawn with a pen.
 const SEAM: (f64, f64) = (0.05, 0.16);
+
+/// How far to each side of the middle of a seam it is darker.
+const SEAMS: f64 = 3.0;
+
+/// How much of a place is a hole of a grate. The bars are 8 elmos apart, so every square of the
+/// ground under a grate is the same.
+fn hole((x, z): Place) -> f64 {
+    let bar = |at: f64, apart: f64, half: f64| {
+        let off = at.rem_euclid(apart);
+        (off.min(apart - off) - half + 0.5).clamp(0.0, 1.0)
+    };
+    bar(x, 8.0, 2.0) * bar(z, 32.0, 2.5)
+}
 
 /// How rough water is. The sun's reflection is as wide as it can be there, so that a puddle has a
 /// sheen from more than one side.
@@ -235,6 +249,9 @@ pub(super) struct Picture<'a> {
     drops: Plates,
     /// Whether any floor has hexagons.
     has_hexagons: bool,
+    /// The zones and the paint near each square.
+    zones: laid::Near,
+    paint: laid::Near,
 }
 
 impl<'a> Picture<'a> {
@@ -248,7 +265,10 @@ impl<'a> Picture<'a> {
             solid: plates(&OF_SOLID),
             drops: plates(&OF_DROPS),
             has_hexagons: !rooms.spots.is_empty()
-                || rooms.floors.iter().any(|&laid| laid & HEXAGONS != 0),
+                || rooms.floors.iter().any(|&laid| laid & HEXAGONS != 0)
+                || rooms.zones.iter().any(|zone| zone.is == ZoneKind::Hexagons),
+            zones: laid::Near::new(&rooms.zones, (rooms.across, rooms.down)),
+            paint: laid::Near::new(&rooms.paint, (rooms.across, rooms.down)),
         }
     }
 
@@ -274,7 +294,13 @@ impl<'a> Picture<'a> {
         }
         let far = SPOT.0 + (SPOT.1 - SPOT.0) * own;
         let is_near = |spot: &Spot| (spot.x - one.middle.0).hypot(spot.z - one.middle.1) < far;
-        let there = self.rooms.floors[at] & HEXAGONS != 0 || self.rooms.spots.iter().any(is_near);
+        let there = self.rooms.floors[at] & HEXAGONS != 0
+            || self.rooms.spots.iter().any(is_near)
+            || self.zones.at(at / 4).iter().any(|&index| {
+                let zone = &self.rooms.zones[index];
+                // Some near the edge are left out, so that it looks no more regular than round a spot.
+                zone.is == ZoneKind::Hexagons && zone.inside(one.middle) > own * 30.0
+            });
         there.then_some((one, own))
     }
 
@@ -285,6 +311,57 @@ impl<'a> Picture<'a> {
 
     fn laid(&self, quarter: usize) -> u8 {
         self.rooms.floors[quarter] & !HEXAGONS
+    }
+
+    /// Each zone that a place of a floor is in or at the edge of, and how far inside it is. Hexagons
+    /// are not among them.
+    fn zones(&self, quarter: usize, place: Place) -> impl Iterator<Item = (ZoneKind, f64)> + '_ {
+        self.zones
+            .at(quarter / 4)
+            .iter()
+            .map(move |&index| &self.rooms.zones[index])
+            .filter(|zone| zone.is != ZoneKind::Hexagons)
+            .map(move |zone| (zone.is, zone.inside(place)))
+            .filter(|&(_, inside)| inside > -SEAMS)
+    }
+
+    /// A floor with the zones on it.
+    fn zoned(&self, mut look: Look, quarter: usize, place: Place) -> Look {
+        for (is, inside) in self.zones(quarter, place) {
+            let own = match is {
+                ZoneKind::Inlay => Look::from(self.palette.inlay),
+                ZoneKind::Grate => Look::from(self.palette.second).lit(1.0 - 0.6 * hole(place)),
+                ZoneKind::Metal | ZoneKind::Hexagons => self.palette.second.into(),
+            };
+            look = look.mix(own, (inside + 0.5).clamp(0.0, 1.0));
+            look = look.lit(1.0 - SEAM.0 * groove(SEAMS, inside.abs()));
+        }
+        look
+    }
+
+    /// A floor with the paint on it.
+    fn painted(&self, mut look: Look, quarter: usize, place: Place) -> Look {
+        let near = self.paint.at(quarter / 4);
+        if near.is_empty() {
+            return look;
+        }
+        // Worn off in patches, because a pattern in every pixel would make each square of the ground
+        // another.
+        let off = self.palette.worn * 0.68 * smooth(0.42, 0.7, cloud(place, 44.0, 23));
+        let left = 0.92 * (1.0 - off);
+        for &index in near {
+            let paint = &self.rooms.paint[index];
+            let share = (paint.inside(place) + 0.5).clamp(0.0, 1.0) * left;
+            if share > 0.0 {
+                let colour = self.palette.paint[match paint.colour {
+                    PaintColour::White => 0,
+                    PaintColour::Yellow => 1,
+                }];
+                look = look.mix(Look::from(Metal(colour, 0.0, 0.55)), share);
+                look.painted = look.painted.max(share);
+            }
+        }
+        look
     }
 
     /// How much of a place of a floor is under water. `distance` is that to the edge of the floor,
@@ -306,12 +383,14 @@ impl<'a> Picture<'a> {
         });
         let Plate { tint, edge } = self.floors.at(place);
         let tint = tint - 0.5;
-        look = look.lit((1.0 + tint * 0.06) * (1.0 - SEAM.0 * groove(3.0, edge)));
+        look = look.lit((1.0 + tint * 0.06) * (1.0 - SEAM.0 * groove(SEAMS, edge)));
         look.rough += tint * 0.1 + (cloud(place, 220.0, 7) - 0.5) * 0.2;
+        look = self.zoned(look, quarter, place);
         if let Some((_, own)) = self.hexagon(place) {
             look = look.mix(palette.second.into(), 0.6).lit(0.86 + own * 0.2);
             look.rough += 0.06 + own * 0.08;
         }
+        look = self.painted(look, quarter, place);
         let (distance, beyond) = near.nearest(FLOOR, place);
         if matches!(beyond, SOLID | DROP | END) {
             look = look.mix(palette.trim.into(), within(11.0, 21.0, distance));
@@ -377,6 +456,13 @@ impl<'a> Picture<'a> {
                     SECOND => 0.4,
                     _ => 0.0,
                 };
+                for (is, inside) in self.zones(quarter, place) {
+                    height -= 0.4 * (inside + 0.5).clamp(0.0, 1.0);
+                    height -= 0.3 * groove(1.6, inside.abs());
+                    if is == ZoneKind::Grate && inside > 0.0 {
+                        height -= hole(place);
+                    }
+                }
                 if let Some((one, _)) = self.hexagon(place) {
                     height -= 0.5 + 0.9 * groove(2.0, one.inside);
                 }

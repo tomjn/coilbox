@@ -4,31 +4,34 @@
  * the room and the seed, and saves none of that.
  *
  * The props of `furnish.ts` stand along the walls. So zones and markings leave a strip of
- * {@link STRIP} there, and a sign in front of a door lies where Furnish puts nothing. A marking that
- * something stands on is left out.
+ * {@link STRIP} there, and a sign in front of a door lies where Furnish puts nothing.
+ *
+ * Nothing that is painted here lies under a piece. A row of bays moves along its wall, then to
+ * another wall, and only then has fewer bays. A sign goes to another door. A lane and a border may go
+ * on under something small, and a zone may have a piece on it but not over its edge.
+
  *
  * Ties go by the ids of corners, which a mirrored copy has from its original. So both get the same
  * floor, mirrored.
  */
 
 import { hashString } from "@/conquest/rng";
-import { pieceOfFeature } from "@/lego/indoorPieces";
 import { isVent } from "./featureEdits";
-import { BAY_GAP, LINE, markSize } from "./floorPaint";
+import { type Cover, coversOf, isCovered, isCrossed } from "./floorCovers";
+import { BAY_GAP, LINE, markSize, paintFor, THIN } from "./floorPaint";
 import { AROUND_SPOT } from "./indoorSpots";
 import type {
   FloorMark,
   FloorZone,
   Hall,
   MapDoc,
-  MapFeature,
   MapPoint,
   Room,
   Rooms,
 } from "./mapDoc";
 import { gridOf } from "./roomDraw";
 import { FLOOR, isInside, laidBy, quarterAt, type RoomGrid } from "./roomGrid";
-import { type RoomStyle, styleOf } from "./roomGround";
+import { DARK, LIGHT, type RoomStyle, styleOf } from "./roomGround";
 import { ROOM_USES, type RoomUse } from "./roomMixes";
 import {
   boundsOf,
@@ -187,8 +190,10 @@ interface Place {
   isOwn: (at: MapPoint) => boolean;
   /** Whether nothing lies there that paint keeps clear of. */
   isFree: (at: MapPoint) => boolean;
-  /** Whether nothing stands on a round place. */
-  isBare: (at: MapPoint, radius: number) => boolean;
+  /** What stands or lies on the floors. */
+  covers: readonly Cover[];
+  /** Those of them that a lane or a border cannot go under. */
+  large: readonly Cover[];
   /** Where one comes in through a door: on the edge of the floor, and the way in from there. */
   doors: { at: MapPoint; inward: MapPoint; clear: number; name: string }[];
   /** From 0 to 1, by the seed. */
@@ -252,7 +257,7 @@ const offDoors = (place: Place): Place => ({
 /** How far a band can go on from a place, `half` to each side of its middle, before it comes to the
  *  strip along the next wall. */
 function reach(
-  { isOwn, isFree }: Place,
+  { isOwn, isFree, large }: Place,
   from: MapPoint,
   way: MapPoint,
   half: number,
@@ -266,11 +271,17 @@ function reach(
   let far = 0;
   // Half an elmo short, as a place on the line between two shapes counts for one of them only.
   while (far < 4096 && isOn(far + STRIP + 15.5)) far += 16;
-  return far;
+  // It stops before what is too large to go under.
+  while (
+    far > 0 &&
+    isCovered(large, turnedBox(plus(from, way, far / 2), way, far, half * 2))
+  )
+    far -= 16;
+  return Math.max(0, far);
 }
 
 function hangar(place: Place): Found {
-  const { doors, isOwn, isFree, chance } = place;
+  const { doors, isOwn, isFree, covers, large, chance } = place;
   const { outline, sides, isClockwise } = sidesOf(place.shape as Room);
   const out: Found = { zones: [], marks: [] };
   const flip = isClockwise ? {} : { flip: true as const };
@@ -286,25 +297,56 @@ function hangar(place: Place): Found {
         b.long - a.long ||
         chance(a.name) - chance(b.name),
     );
-  for (const side of walls) {
+  /** The bays that a wall has room for by its length. */
+  const most = ({ long }: (typeof sides)[number]) =>
+    Math.min(6, Math.floor((long - 2 * 48 + BAY_GAP) / (bay + BAY_GAP)));
+  const rowOf = (count: number) => count * (bay + BAY_GAP) - BAY_GAP;
+  /** The middle of a row of whole bays along a wall that nothing covers, as near to the middle of
+   *  the wall as there is one. */
+  const rowAt = (side: (typeof sides)[number], count: number) => {
     const way = { x: side.inward.z, z: 0 - side.inward.x };
     const middle = plus(side.from, {
       x: (side.to.x - side.from.x) / 2,
       z: (side.to.z - side.from.z) / 2,
     });
-    let count = Math.min(
-      6,
-      Math.floor((side.long - 2 * 48 + BAY_GAP) / (bay + BAY_GAP)),
-    );
-    const long = () => count * (bay + BAY_GAP) - BAY_GAP;
-    const at = plus(middle, side.inward, STRIP + bay / 2);
-    // Room to drive in has to be left in front of them.
-    const fits = () =>
-      along(turnedBox(plus(at, side.inward, 48), way, long(), bay + 96)).every(
-        (one) => isOwn(one) && isFree(one) && depthIn(outline, one) > 40,
-      );
-    while (count > 0 && !fits()) count--;
-    if (count <= 0) continue;
+    const long = rowOf(count);
+    const room = Math.max(0, (side.long - 2 * 48 - long) / 2);
+    // Both ways are the other way round in a mirrored copy.
+    const first = isClockwise ? 1 : -1;
+    for (let step = 0; step * 16 <= room; step += 1)
+      for (const by of step ? [first * step, -first * step] : [0]) {
+        const at = plus(
+          plus(middle, side.inward, STRIP + bay / 2),
+          way,
+          by * 16,
+        );
+        // Room to drive in has to be left in front of them.
+        const isHome = along(
+          turnedBox(plus(at, side.inward, 48), way, long, bay + 96),
+        ).every(
+          (one) =>
+            isOwn(one) &&
+            isFree(one) &&
+            depthIn(outline, one) > 40 &&
+            (by === 0 || offDoors(place).isFree(one)),
+        );
+        if (isHome && !isCovered(covers, turnedBox(at, way, long, bay)))
+          return { at, way };
+      }
+    return null;
+  };
+  /** Rather another place along the wall or another wall than fewer bays. */
+  const findRow = () => {
+    for (let count = Math.max(0, ...walls.map(most)); count > 0; count -= 1)
+      for (const side of walls) {
+        const row = most(side) >= count ? rowAt(side, count) : null;
+        if (row) return { side, count, ...row };
+      }
+    return null;
+  };
+  const row = findRow();
+  if (row) {
+    const { side, count, at, way } = row;
     const turn = turnFrom(side.inward);
     out.marks.push({
       ...{ id: "bays", is: "bays", ...at, turn, count, text: "1", ...flip },
@@ -328,31 +370,48 @@ function hangar(place: Place): Found {
     const [on, off] = [way, back].map((one) =>
       reach(offDoors(place), start, one, wide / 2),
     );
-    if (on + off >= 256) {
+    const isClear = !isCovered(
+      large,
+      turnedBox(plus(start, way, (on - off) / 2), way, on + off, wide),
+    );
+    if (on + off >= 256 && isClear) {
       const lane = {
         ...{ ...plus(start, way, (on - off) / 2), turn, ...flip },
         long: on + off,
       };
-      const count = Math.max(1, Math.floor((on + off) / 256));
+      // As many arrows as nothing covers, at even distances.
+      let count = Math.max(1, Math.floor((on + off) / 256));
+      const isHidden = () =>
+        Array.from({ length: count }, (_, n) =>
+          plus(lane, way, ((n + 0.5) / count - 0.5) * lane.long),
+        ).some((one) => isCovered(covers, turnedBox(one, way, 60, 40)));
+      while (count > 0 && isHidden()) count -= 1;
       out.zones.push(
         zoneOf("metal", turnedBox(lane, way, on + off, wide), "lane"),
       );
       out.marks.push(
         { id: "lane", is: "lane", ...lane, wide },
-        {
-          ...{ id: "arrows", is: "arrows", ...lane, count },
-          // They go the other way round in a mirrored copy.
-          ...(!isClockwise && { turn: (turn + 180) % 360 }),
-        },
+        ...(count > 0
+          ? [
+              {
+                ...{ id: "arrows", is: "arrows", ...lane, count },
+                // They go the other way round in a mirrored copy.
+                ...(!isClockwise && { turn: (turn + 180) % 360 }),
+              },
+            ]
+          : []),
       );
     }
-    break;
   }
-  for (const { at, inward, clear, name } of doors)
+  for (const { at, inward, clear, name } of doors) {
+    const middle = plus(at, inward, 48);
+    if (isCovered(covers, turnedBox(middle, rightOf(inward), clear, 40)))
+      continue;
     out.marks.push({
-      ...{ id: `stripes ${name}`, is: "stripes", ...plus(at, inward, 48) },
+      ...{ id: `stripes ${name}`, is: "stripes", ...middle },
       ...{ turn: turnFrom(inward), long: clear, wide: 40, ...flip },
     });
+  }
   return out;
 }
 
@@ -367,12 +426,32 @@ const signAt = (
   ...{ turn: turnFrom(inward), wide: 48, text, colour },
 });
 
+/** The box round a sign of two letters. A letter is nearly as wide as it is high. */
+const boxOfSign = ({ x, z, turn, wide = 48 }: FloorMark) => {
+  const angle = (turn * Math.PI) / 180;
+  const way = { x: Math.cos(angle), z: Math.sin(angle) };
+  return turnedBox({ x, z }, way, wide * 1.9, wide);
+};
+
+/** The signs of a room in front of its doors, but for those that something covers. */
+const signsOf = ({ doors, covers, sign }: Place) =>
+  doors
+    .map((door) => signAt(door, sign))
+    .filter((mark) => !isCovered(covers, boxOfSign(mark)));
+
 function command(place: Place, middle: MapPoint, depth: number): Found {
-  const { isOwn, isFree, isBare, doors, sign } = place;
+  const { isOwn, isFree, covers, large } = place;
   const out: Found = { zones: [], marks: [] };
   const outer = Math.min(208, depth - STRIP);
+  // A medallion can lie inside the ring. What is large and partly on the ring would cut it.
+  const isCut = large.some(
+    ({ corners }) =>
+      depthIn(corners, middle) > -outer &&
+      corners.some((at) => awayFrom(at, middle) > outer - 32),
+  );
   if (
     outer >= 128 &&
+    !isCut &&
     circle(middle, outer).every((at) => isOwn(at) && isFree(at))
   ) {
     const inner = outer - 32;
@@ -381,23 +460,27 @@ function command(place: Place, middle: MapPoint, depth: number): Found {
       ...{ x: middle.x, z: middle.z, outer, inner },
     });
     // The table of a furnished room stands there.
-    if (isBare(middle, 72))
+    if (!isCovered(covers, circle(middle, 72)))
       out.marks.push({
         ...{ id: "emblem", is: "emblem", x: middle.x, z: middle.z, turn: 0 },
         long: 144,
       });
   }
-  if (doors[0]) out.marks.push(signAt(doors[0], sign));
+  out.marks.push(...signsOf(place).slice(0, 1));
   return out;
 }
 
-function lab({ shape, isOwn, isFree, doors, sign }: Place): Found {
+function lab(place: Place): Found {
+  const { shape, isOwn, isFree, large } = place;
   const { outline } = sidesOf(shape as Room);
   const field = insetBy(outline, STRIP);
-  const isClear = field && along(field).every((at) => isOwn(at) && isFree(at));
+  const isClear =
+    field &&
+    !isCrossed(large, field) &&
+    along(field).every((at) => isOwn(at) && isFree(at));
   return {
     zones: isClear ? [zoneOf("metal", field, "field")] : [],
-    marks: doors[0] ? [signAt(doors[0], sign)] : [],
+    marks: signsOf(place).slice(0, 1),
   };
 }
 
@@ -415,16 +498,15 @@ function wayThrough(place: Place, middle: MapPoint, half: number) {
 }
 
 function storage(place: Place, middle: MapPoint): Found {
-  const { doors, sign } = place;
   const wide = 128;
   const { way, long, at } = wayThrough(offDoors(place), middle, wide / 2);
   return {
     zones: [],
     marks: [
-      ...(long >= 256
+      ...(long >= 256 && !isCovered(place.large, turnedBox(at, way, long, wide))
         ? [{ id: "lane", is: "lane", ...at, turn: way.x ? 0 : 90, long, wide }]
         : []),
-      ...doors.map((door) => signAt(door, sign)),
+      ...signsOf(place),
     ],
   };
 }
@@ -461,10 +543,13 @@ function plain({ shape, isOwn, isFree, chance }: Place): Found {
 
 function deck(place: Place, middle: MapPoint, depth: number): Found {
   const { shape, isOwn, isFree, chance, sign, style, doors } = place;
+  const { covers, large } = place;
   const { outline, sides, isClockwise } = sidesOf(shape as Room);
   const out: Found = { zones: [], marks: [] };
   const isClear = (corners: MapPoint[] | null): corners is MapPoint[] =>
-    !!corners && along(corners).every((at) => isOwn(at) && isFree(at));
+    !!corners &&
+    !isCrossed(large, corners) &&
+    along(corners).every((at) => isOwn(at) && isFree(at));
   const edge = insetBy(outline, 44);
   if (isClear(edge))
     out.marks.push({
@@ -477,6 +562,7 @@ function deck(place: Place, middle: MapPoint, depth: number): Found {
     ["military", "dim"].includes(style) &&
     depth >= 192 &&
     chance("landing") < 0.5 &&
+    !isCovered(covers, circle(middle, Math.min(192, depth - 64))) &&
     circle(middle, 128).every((at) => isOwn(at) && isFree(at));
   if (isPad) {
     out.marks.push({
@@ -485,30 +571,42 @@ function deck(place: Place, middle: MapPoint, depth: number): Found {
     });
     return out;
   }
-  const plate = insetBy(outline, Math.max(88, depth * 0.45));
+  const plate = insetBy(outline, Math.max(100, depth * 0.45));
   if (depth >= 160 && isClear(plate))
     out.zones.push(zoneOf("metal", plate, "plate"));
   // The sign lies between the edge line and the plate, at a side without a way in.
-  const side = sides
+  const boxAt = (
+    { at, inward }: { at: MapPoint; inward: MapPoint },
+    wide = 36,
+  ) => boxOfSign({ id: "", is: "code", ...at, turn: turnFrom(inward), wide });
+  const places = sides
     .filter(
       ({ from, to, isStraight, long }) =>
         isStraight &&
         long >= 128 &&
         !doors.some(({ at }) => toLine(at, from, to) < 40),
     )
-    .map((one) => ({
-      ...one,
-      at: plus(
-        plus(one.from, {
-          x: (one.to.x - one.from.x) * (isClockwise ? 0.25 : 0.75),
-          z: (one.to.z - one.from.z) * (isClockwise ? 0.25 : 0.75),
-        }),
-        one.inward,
-        78,
-      ),
-    }))
-    .filter(({ at }) => isOwn(at) && isFree(at) && place.isBare(at, 28))
-    .toSorted((a, b) => chance(a.name) - chance(b.name))[0];
+    .toSorted((a, b) => chance(a.name) - chance(b.name))
+    .flatMap((one) =>
+      [0.25, 0.75, 0.5].map((part) => {
+        const by = isClockwise ? part : 1 - part;
+        const on = {
+          x: (one.to.x - one.from.x) * by,
+          z: (one.to.z - one.from.z) * by,
+        };
+        return { ...one, at: plus(plus(one.from, on), one.inward, 78) };
+      }),
+    )
+    .filter((one) => {
+      const box = boxAt(one);
+      return (
+        !isCovered(covers, box) &&
+        [one.at, ...along(box)].every((at) => isOwn(at) && isFree(at))
+      );
+    });
+  // The camera looks from the side, so something high close to a sign hides part of it.
+  const side =
+    places.find((one) => !isCovered(covers, boxAt(one, 72))) ?? places[0];
   if (side)
     out.marks.push({
       ...{ id: "code", is: "code", ...side.at, turn: turnFrom(side.inward) },
@@ -569,7 +667,7 @@ function bandOf(
 }
 
 function hallway(place: Place): Found {
-  const { shape, isRoofed, isOwn, isFree } = place;
+  const { shape, isRoofed, isOwn, isFree, covers } = place;
   const line = ownLine(place);
   const out: Found = { zones: [], marks: [] };
   if (!line) return out;
@@ -585,13 +683,15 @@ function hallway(place: Place): Found {
     const inward = unit({ x: next.x - end.x, z: next.z - end.z });
     if (awayFrom(end, next) < 160) continue;
     const at = plus(end, inward, 40);
+    const across = Math.min(width, 256) - 2 * 34 - 2 * LINE;
+    if (isCovered(covers, turnedBox(at, inward, 80, across))) continue;
     out.marks.push({
       ...{ id: `chevrons ${id}`, is: "chevrons", ...at, long: 56 },
       // They point off the bridge.
       turn:
         (Math.round((Math.atan2(-inward.z, -inward.x) * 180) / Math.PI) + 360) %
         360,
-      wide: Math.min(width, 256) - 2 * 34 - 2 * LINE,
+      wide: across,
     });
   }
   return out;
@@ -663,16 +763,6 @@ export function floorsOf(rooms: Rooms, size: Size, on: OnMap): RoomFloor[] {
   return made;
 }
 
-/** How far a feature reaches from its middle. Nobody knows here how large another one is. */
-const reachOf = ({ name }: MapFeature) => {
-  const piece = pieceOfFeature(name);
-  if (!piece) return 48;
-  const all = (piece.blocks ?? []).map(({ at, size }) =>
-    Math.hypot(Math.abs(at[0]) + size[0] * 8, Math.abs(at[1]) + size[1] * 8),
-  );
-  return Math.max(0, ...all);
-};
-
 export function roomFloors(
   grid: RoomGrid,
   rooms: Rooms,
@@ -684,15 +774,13 @@ export function roomFloors(
     ...features.filter(({ name }) => isVent(name)),
   ];
   /** Whether nothing that stands round a spot is this close to a place. */
-  const isOffSpots = ({ x, z }: MapPoint, reach = 0) =>
+  const isOffSpots = ({ x, z }: MapPoint) =>
     spots.every(
       (spot) =>
-        Math.max(Math.abs(spot.x - x), Math.abs(spot.z - z)) >=
-        AROUND_SPOT + reach,
+        Math.max(Math.abs(spot.x - x), Math.abs(spot.z - z)) >= AROUND_SPOT,
     );
-  const props = features
-    .map((one) => ({ x: one.x, z: one.z, reach: reachOf(one) }))
-    .filter(({ reach }) => reach > 0);
+  const covers = coversOf({ features, metalSpots });
+  const large = covers.filter(({ isSmall }) => !isSmall);
   const counts = new Map<string, number>();
   const saved = new Map(
     rooms.shapes.flatMap((shape) =>
@@ -751,9 +839,7 @@ export function roomFloors(
       ...{ shape, style, use, isOwn, chance },
       isRoofed: roofed.has(index),
       isFree: (at) => isOffSpots(at),
-      isBare: (at, radius) =>
-        props.every((prop) => awayFrom(prop, at) >= prop.reach + radius) &&
-        isOffSpots(at, radius),
+      ...{ covers, large },
       doors: isRoom(shape)
         ? doors.toSorted((a, b) => chance(a.name) - chance(b.name))
         : [],
@@ -814,4 +900,29 @@ export function placedZone(
   );
   const inward = plus({ x: 0, z: 0 }, right, isRight ? width : -width);
   return { is, outline: [a, b, plus(b, inward), plus(a, inward)].map(pair) };
+}
+
+/** What Compile is given of the floors, in place of the plain ones of `placedRooms`. */
+export function placedFloors(rooms: Rooms, size: Size, on: OnMap) {
+  const grid = gridOf(rooms, size);
+  const made = new Map(
+    floorsOf(rooms, size, on).map((one) => [one.shape, one] as const),
+  );
+  const isDark = rooms.shapes.map(({ id }) => made.get(id)?.floor === "dark");
+  const wide = styleOf(rooms) === "research" ? THIN : LINE;
+  return {
+    floors: Array.from(grid.state, (state, n) =>
+      state === FLOOR && isDark[grid.shape[n]] ? DARK : LIGHT,
+    ),
+    zones: rooms.shapes.flatMap((shape) =>
+      isRoom(shape) || isHall(shape)
+        ? (made.get(shape.id)?.zones ?? []).flatMap(
+            (zone) => placedZone(shape, zone) ?? [],
+          )
+        : [],
+    ),
+    paint: [...made.values()].flatMap(({ marks }) =>
+      marks.flatMap((mark) => paintFor(mark, wide)),
+    ),
+  };
 }

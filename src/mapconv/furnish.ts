@@ -91,7 +91,8 @@ const WRECKS = [
 const SLOT = 224;
 /** From an edge to the back of a prop. The foot of a wall reaches 10. */
 const BEHIND = 14;
-const APART = 8;
+/** Between two props, and between paint and what is not painted. */
+export const APART = 8;
 /** How wide the way for a commander is. */
 const WAY = 96;
 const CELL = 16;

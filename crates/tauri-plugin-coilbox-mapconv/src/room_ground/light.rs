@@ -7,6 +7,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use super::laid::to_line;
 use super::picture::{Colour, Look};
 use super::styles::Palette;
 use super::{smooth, Place, Rooms, Spot, SpotKind, SOLID, SQUARE};
@@ -140,18 +141,6 @@ impl Lamp {
         };
         much * self.seen.at(place)
     }
-}
-
-/// How far a place is from a line.
-fn to_line((x, z): Place, from: Place, to: Place) -> f64 {
-    let (east, south) = (to.0 - from.0, to.1 - from.1);
-    let long = east * east + south * south;
-    let part = if long > 0.0 {
-        (((x - from.0) * east + (z - from.1) * south) / long).clamp(0.0, 1.0)
-    } else {
-        0.0
-    };
-    (x - from.0 - east * part).hypot(z - from.1 - south * part)
 }
 
 /// How much of a lamp each place sees, on a grid. It is soft between the places of the grid, so a

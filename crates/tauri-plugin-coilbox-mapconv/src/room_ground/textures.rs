@@ -29,10 +29,10 @@ pub const GLOW_FILE: &str = "coilbox_glow.dds";
 pub(crate) const GLOW_RECORD: &str = "coilbox-glow.txt";
 
 /// Raise this when the same rooms would give another glow than before.
-const GLOW_RULE: u32 = 2;
+const GLOW_RULE: u32 = 3;
 
 /// Raise this when the same rooms would give another relief than before.
-const RELIEF_RULE: u32 = 2;
+const RELIEF_RULE: u32 = 3;
 
 /// The elmos to a texel of the relief, and to one of shine and glow.
 const FINE: u32 = 2;
@@ -253,6 +253,7 @@ pub(crate) fn write_glow(
             size,
             (&rooms.state, &rooms.floors, rooms.style, rooms.seed),
             (&rooms.lights, &rooms.spots),
+            (&rooms.zones, &rooms.paint),
         ));
         let from = name_of(&from.map_err(|e| e.to_string())?);
         let is_same = last.as_ref().is_some_and(|last| {

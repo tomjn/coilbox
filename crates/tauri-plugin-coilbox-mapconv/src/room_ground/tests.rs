@@ -5,8 +5,9 @@ use serde_json::{json, Value};
 
 use super::edges::{Edges, REACH};
 use super::heights::{HEIGHT_FILE, RIDGE};
+use super::laid::{PaintColour, PaintShape, ZoneKind, ZoneShape};
 use super::light::LightColour;
-use super::picture::Picture;
+use super::picture::{Picture, HEXAGON};
 use super::textures::{
     gloss, glow, relief, relief_from, shown, write_glow, GLOW_FILE, GLOW_RECORD,
 };
@@ -52,6 +53,8 @@ fn empty() -> Rooms {
         clear: false,
         spots: Vec::new(),
         lights: Vec::new(),
+        zones: Vec::new(),
+        paint: Vec::new(),
         raised: Vec::new(),
         seed: 1,
         walls: None,
@@ -949,6 +952,204 @@ fn what_the_3d_view_is_shown_is_what_compile_draws() {
     let stopped = Cancel::default();
     stopped.0.store(true, std::sync::atomic::Ordering::SeqCst);
     assert!(shown(&rooms, size, &stopped).is_err());
+}
+
+fn zone(is: ZoneKind, outline: Vec<Place>) -> Zone {
+    let shape = ZoneShape::Outline { outline };
+    Zone { is, shape }
+}
+
+fn all_floor() -> Rooms {
+    let mut rooms = empty();
+    lay(&mut rooms, FLOOR, |_, _| true);
+    rooms
+}
+
+#[test]
+fn the_page_sends_zones_and_paint_in_these_shapes() {
+    let zones: Vec<Zone> = serde_json::from_value(json!([
+        { "is": "metal", "outline": [[0, 0], [10, 0], [10, 10]] },
+        { "is": "hexagons", "middle": [50, 60], "outer": 40, "inner": 0 },
+    ]))
+    .unwrap();
+    assert!(matches!(zones[0].shape, ZoneShape::Outline { .. }));
+    assert!(matches!(zones[1].shape, ZoneShape::Ring { .. }));
+    assert_eq!(zones[1].inside((50.0, 90.0)), 10.0);
+    let paint: Vec<Paint> = serde_json::from_value(json!([
+        { "line": [[0, 0], [100, 0]], "wide": 7, "colour": "white" },
+        { "fill": [[0, 0], [10, 0], [10, 10]], "colour": "yellow" },
+    ]))
+    .unwrap();
+    assert!(matches!(paint[0].shape, PaintShape::Line { .. }));
+    // Its ends are round.
+    assert_eq!(paint[0].inside((102.0, 0.0)), 1.5);
+    assert!(matches!(paint[1].shape, PaintShape::Fill { .. }));
+}
+
+#[test]
+fn shapes_that_cannot_be_drawn_are_refused() {
+    let line = |wide: f64, line: Vec<Place>| Paint {
+        colour: PaintColour::White,
+        shape: PaintShape::Line { line, wide },
+    };
+    let two = vec![(0.0, 0.0), (9.0, 0.0)];
+    let is_right = |zone: Option<Zone>, paint: Option<Paint>| {
+        let mut rooms = all_floor();
+        rooms.zones.extend(zone);
+        rooms.paint.extend(paint);
+        rooms.check((SIDE, SIDE)).is_ok()
+    };
+    let ring = |outer: f64, inner: f64| Zone {
+        is: ZoneKind::Metal,
+        shape: ZoneShape::Ring {
+            middle: (9.0, 9.0),
+            outer,
+            inner,
+        },
+    };
+    assert!(is_right(
+        Some(ring(20.0, 5.0)),
+        Some(line(7.0, two.clone()))
+    ));
+    assert!(!is_right(Some(ring(5.0, 20.0)), None));
+    assert!(!is_right(Some(zone(ZoneKind::Metal, two.clone())), None));
+    assert!(!is_right(None, Some(line(0.0, two))));
+    assert!(!is_right(None, Some(line(7.0, vec![(f64::NAN, 0.0); 2]))));
+}
+
+#[test]
+fn a_slanted_zone_has_an_edge_that_follows_its_line() {
+    let mut rooms = all_floor();
+    // Its north side falls by 1 in 3, which is on no line of the grid.
+    let north = |x: f64| 300.0 + x / 3.0;
+    rooms.zones = vec![zone(
+        ZoneKind::Metal,
+        vec![
+            (90.0, north(90.0)),
+            (900.0, north(900.0)),
+            (900.0, 800.0),
+            (90.0, 800.0),
+        ],
+    )];
+    let picture = Picture::new(&rooms, (SIDE, SIDE));
+    let edges = Edges::new(&rooms);
+    let second = picture.palette.second.0;
+    let light = picture.palette.light.0;
+    for x in (150..850).step_by(7) {
+        // From 3 elmos over the edge to 3 under it, along a line across.
+        for (off, is_second) in [(-3.2, false), (3.2, true)] {
+            let place = (f64::from(x), north(f64::from(x)) + off);
+            let near = edges.near(place.0 as usize / SQUARE, place.1 as usize / SQUARE);
+            let quarter = picture.quarter(place).unwrap();
+            let look = picture.floor(quarter, place, &near);
+            let far = |to: [f64; 3]| (0..3).map(|n| (look.colour[n] - to[n]).abs()).sum::<f64>();
+            assert_eq!(far(second) < far(light), is_second, "{place:?}");
+        }
+    }
+}
+
+#[test]
+fn a_zone_and_paint_are_on_floors_alone() {
+    let mut rooms = boxed();
+    let plain = drawn(&rooms);
+    let whole = vec![(0.0, 0.0), (1024.0, 0.0), (1024.0, 1024.0), (0.0, 1024.0)];
+    rooms.zones = vec![zone(ZoneKind::Inlay, whole.clone())];
+    rooms.paint = vec![Paint {
+        colour: PaintColour::Yellow,
+        shape: PaintShape::Fill { fill: whole },
+    }];
+    let made = drawn(&rooms);
+    for (x, y, pixel) in made.enumerate_pixels() {
+        let place = (f64::from(x) + 0.5, f64::from(y) + 0.5);
+        if rooms.state_at(place) != FLOOR && rooms.state_at((place.0 + 0.25, place.1)) != FLOOR {
+            assert_eq!(pixel, plain.get_pixel(x, y), "{place:?}");
+        }
+    }
+    assert_ne!(made.get_pixel(350, 260), plain.get_pixel(350, 260));
+}
+
+#[test]
+fn a_hexagon_is_whole_or_not_there() {
+    let mut rooms = all_floor();
+    rooms.zones = vec![Zone {
+        is: ZoneKind::Hexagons,
+        shape: ZoneShape::Ring {
+            middle: (512.0, 512.0),
+            outer: 150.0,
+            inner: 0.0,
+        },
+    }];
+    let picture = Picture::new(&rooms, (SIDE, SIDE));
+    let (mut with, mut without) = (0, 0);
+    for row in 8..26 {
+        for column in 8..22 {
+            // The middle of a hexagon, and places near each of its corners.
+            let off = if row & 1 == 1 { HEXAGON } else { 0.0 };
+            let middle = (
+                f64::from(column) * 2.0 * HEXAGON + off,
+                f64::from(row) * 2.0 * HEXAGON * 0.866_025_4,
+            );
+            let has = picture.has_hexagon(middle);
+            for eighth in 0..12 {
+                let angle = f64::from(eighth) * std::f64::consts::PI / 6.0;
+                let far = 0.95 * HEXAGON;
+                let place = (middle.0 + far * angle.cos(), middle.1 + far * angle.sin());
+                assert_eq!(picture.has_hexagon(place), has, "{place:?}");
+            }
+            if has {
+                with += 1;
+            } else {
+                without += 1;
+            }
+        }
+    }
+    assert!(with > 20 && without > 20, "{with} and {without}");
+}
+
+#[test]
+fn paint_takes_less_light_than_the_floor_beside_it() {
+    let mut rooms = all_floor();
+    rooms.style = Style::Research;
+    let mut red = lamp((500.0, 512.0), 300.0);
+    red.colour = LightColour::Alarm;
+    rooms.lights = vec![red];
+    let [bare] = glows(&rooms, [(500, 540)]);
+    rooms.paint = vec![Paint {
+        colour: PaintColour::White,
+        shape: PaintShape::Line {
+            line: vec![(400.0, 540.0), (600.0, 540.0)],
+            wide: 30.0,
+        },
+    }];
+    let [painted] = glows(&rooms, [(500, 540)]);
+    assert!(painted < bare * 3 / 4, "{painted} of {bare}");
+}
+
+#[test]
+fn a_changed_zone_draws_its_own_rows_again() {
+    let mut rooms = all_floor();
+    let folder = project("rooms-zone");
+    let box_at = |south: f64| {
+        let north = south - 100.0;
+        vec![
+            (200.0, north),
+            (400.0, north),
+            (400.0, south),
+            (200.0, south),
+        ]
+    };
+    let made = |rooms: &Rooms| {
+        let out = run(&folder, opts(json!({})), Some(rooms.clone())).unwrap();
+        image::open(out.maintexture).unwrap().into_rgba8()
+    };
+    rooms.zones = vec![zone(ZoneKind::Metal, box_at(300.0))];
+    let before = made(&rooms);
+    rooms.zones = vec![zone(ZoneKind::Metal, box_at(700.0))];
+    let after = made(&rooms);
+    assert_ne!(before, after);
+    let whole = project("rooms-zone-whole");
+    let out = run(&whole, opts(json!({})), Some(rooms.clone())).unwrap();
+    assert!(after == image::open(out.maintexture).unwrap().into_rgba8());
 }
 
 #[test]
