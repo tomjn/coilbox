@@ -36,6 +36,8 @@ export interface PlacedLight {
 interface Lamp {
   /** What the id of its lit part starts with. The height of the lamp is that of the part. */
   part: string;
+  /** The least height, where the part starts at the floor. */
+  high?: number;
   /** Half the length of a light bay. */
   half?: number;
   /** How far in front of the line of a wall it lights from, where that is not at its part. */
@@ -109,7 +111,7 @@ const LAMPS: Readonly<Record<string, Lamp>> = {
   pad: { ...SMALL, part: "", reach: 110, strength: 0.25 },
   "holo-table": { ...SMALL, part: "", reach: 170, strength: 0.4 },
   "ring-set": { ...SMALL, part: "", reach: 300, strength: 0.4 },
-  core: { ...SMALL, part: "", reach: 400, strength: 0.6 },
+  core: { ...SMALL, part: "crystal", high: 30, reach: 400, strength: 0.6 },
 };
 
 /** Light bays on one wall with at most two other bays between them make one line. A slanted bay
@@ -164,7 +166,7 @@ function placeIn(piece: string, lamp: Lamp) {
   const isMast = piece === "edge-mast";
   return {
     along: isPost && !isMast ? 0 : x,
-    height: Math.max(12, y),
+    height: Math.max(lamp.high ?? 12, y),
     front: lamp.front ?? z,
   };
 }
