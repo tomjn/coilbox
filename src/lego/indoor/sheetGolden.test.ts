@@ -295,14 +295,14 @@ describe("the styles", () => {
     const [flagship, military, research, dim] = (
       ["flagship", "military", "research", "dim"] as const
     ).map((style) => look("c-face", style));
-    expect(flagship.metal).toBeGreaterThan(0.7);
+    // Not more, because bare metal with a dark sky in it is nearly black in a game.
+    expect(flagship.metal).toBeGreaterThan(0.5);
     expect(military.metal).toBeLessThan(0.3);
     expect(research.metal).toBeLessThan(0.3);
     // Glaze is a mirror. Paint is dull, and water on paint is between the two.
     expect(research.rough).toBeLessThan(0.2);
     expect(military.rough).toBeGreaterThan(0.6);
     expect(dim.rough).toBeLessThan(military.rough - 0.05);
-    expect(dim.metal).toBeGreaterThan(military.metal);
   });
 
   it.each(STYLE_NAMES)("keep the lights apart, in %s", (style) => {

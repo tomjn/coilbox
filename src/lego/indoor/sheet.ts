@@ -268,7 +268,7 @@ export function paintPanel(
           const film = sstep(0.36, 0.74, noise(x, y, 0.05, 71, 2)) * 0.8;
           const water = clamp(Math.max(film, drip * 0.8, foot)) * style.wet;
           gloss = mix(gloss, Math.max(gloss, 0.86), water);
-          metal = mix(metal, Math.max(metal, 0.4), water);
+          metal = mix(metal, Math.max(metal, 0.2), water);
         }
       }
       colour[at * 4] = byte(r);

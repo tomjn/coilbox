@@ -139,15 +139,15 @@ socket-vent 8bb9937c b2d08350 719b37df
 team 8a8af602 58dc9e85 58ddeca3
 strip-team 73c1d8d0 711c6c85 38edc641
 indoor-normal.png 75e0281d
-indoor-flagship.png 70669992
-indoor-flagship-tex2.png 90a62856
-indoor-flagship-tex2-mips.png 79e80354
+indoor-flagship.png 9f440424
+indoor-flagship-tex2.png d52af6cb
+indoor-flagship-tex2-mips.png d2f17eb3
 indoor-military.png c90d3ba3
 indoor-military-tex2.png 293a0b6e
 indoor-military-tex2-mips.png 0e9b627a
 indoor-research.png e8c80c5b
 indoor-research-tex2.png 820b5277
 indoor-research-tex2-mips.png deda8348
-indoor-dim.png 865d74f9
-indoor-dim-tex2.png 78e450b7
-indoor-dim-tex2-mips.png 002756ba
+indoor-dim.png e2bcb8d9
+indoor-dim-tex2.png 71bc26e3
+indoor-dim-tex2-mips.png f6eb468d

@@ -8,27 +8,27 @@
     "wet": 0,
     "materials": {
       "hull": {
-        "colour": "#48423b",
-        "metal": 0.85,
-        "gloss": 0.6,
+        "colour": "#624a33",
+        "metal": 0.55,
+        "gloss": 0.55,
         "burnished": 0.35
       },
       "face": {
-        "colour": "#bd9759",
-        "metal": 0.8,
-        "gloss": 0.68,
+        "colour": "#b27d45",
+        "metal": 0.55,
+        "gloss": 0.62,
         "burnished": 0.8
       },
       "trim": {
-        "colour": "#cfa650",
-        "metal": 1,
-        "gloss": 0.8,
+        "colour": "#d2994c",
+        "metal": 0.62,
+        "gloss": 0.66,
         "burnished": 0.25
       },
       "accent": {
-        "colour": "#c9984b",
-        "metal": 0.85,
-        "gloss": 0.7,
+        "colour": "#bf8842",
+        "metal": 0.55,
+        "gloss": 0.62,
         "burnished": 0.7
       },
       "recess": {
@@ -73,8 +73,8 @@
       },
       "bare": {
         "colour": "#dccb9c",
-        "metal": 1,
-        "gloss": 0.8
+        "metal": 0.8,
+        "gloss": 0.72
       },
       "floorL": {
         "colour": "#c9ad72",
@@ -319,20 +319,20 @@
     "wet": 1,
     "materials": {
       "hull": {
-        "colour": "#30363b",
-        "metal": 0.5,
+        "colour": "#3a4147",
+        "metal": 0.35,
         "gloss": 0.5
       },
       "face": {
-        "colour": "#5c6652",
+        "colour": "#69745f",
         "metal": 0.15,
         "gloss": 0.3,
         "paint": true
       },
       "trim": {
-        "colour": "#6d7377",
-        "metal": 0.75,
-        "gloss": 0.55
+        "colour": "#7b8285",
+        "metal": 0.5,
+        "gloss": 0.5
       },
       "accent": {
         "colour": "#75603f",
@@ -363,7 +363,7 @@
         "paint": true
       },
       "light": {
-        "colour": "#d9a27e",
+        "colour": "#ecb68c",
         "metal": 0,
         "gloss": 0.5,
         "glow": 0.4
