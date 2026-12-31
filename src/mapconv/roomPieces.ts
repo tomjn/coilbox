@@ -273,9 +273,53 @@ function isRedSide(
   return false;
 }
 
+/** The sides of the ground that a door raises, each from the middle of the door to its end. */
+interface DoorGround {
+  /** Where the leaf ends and what fills the rest starts, and where that ends. */
+  beside: number;
+  long: number;
+  place: (along: number, front: number) => MapPoint;
+}
+
+/** The ground of a door from `a` to `b` along its line, and how far it goes to the front and to
+ *  the back of that. */
+const acrossDoor = (
+  { place }: DoorGround,
+  [a, b]: readonly [number, number],
+  [front, back]: readonly [number, number] = [RAISED, RAISED],
+): Corners => [
+  ...([place(a, front), place(b, front)] as const),
+  ...([place(b, -back), place(a, -back)] as const),
+];
+
+/** Whether a feature at a place would stand higher when that ground is up. The engine takes the
+ *  height at the feature's origin, between the four points of the heightmap round it. */
+function isLifted(corners: Corners, { x, z }: MapPoint): boolean {
+  // A map keeps two decimals of a place, so one on a line of points can be a little beside it.
+  const beside = 0.02;
+  const around = (v: number) => {
+    const low = Math.floor((v + beside) / 8) * 8;
+    return v - low > beside ? [low, low + 8] : [low];
+  };
+  return around(z).some((pz) =>
+    around(x).some((px) => {
+      const turns = corners.map((a, n) => {
+        const b = corners[(n + 1) % 4];
+        return (b.x - a.x) * (pz - a.z) - (b.z - a.z) * (px - a.x);
+      });
+      return turns.every((t) => t > -1e-3) || turns.every((t) => t < 1e-3);
+    }),
+  );
+}
+
+const featureOf = ({ piece, x, z, rot }: RoomPiece) =>
+  placedPiece(piece, { x, z }, rot)[0];
+
 interface Base {
   rooms: Rooms;
   grid: RoomGrid;
+  /** All ground that the doors raise. */
+  raised: Corners[];
   ways: Map<string, number[]>;
   shapes: ReadonlyMap<string, RoomShape>;
   looks: ReadonlyMap<string, string | undefined>;
@@ -284,7 +328,7 @@ interface Base {
 /** Adds the pieces of one chain. */
 function dressChain(
   chain: Chain,
-  { rooms, grid, ways, shapes, looks }: Base,
+  { rooms, grid, raised, ways, shapes, looks }: Base,
   out: RoomPieces,
 ) {
   const { closed, runs } = chain;
@@ -325,11 +369,17 @@ function dressChain(
       more: Partial<RoomPiece> = {},
     ) => {
       const shape = more.shape ?? ownerAt(run, along / size);
-      out.pieces.push({
+      const made: RoomPiece = {
         ...{ piece, ...placeAt(run.from, way, along), rot, as },
         ...(shape !== undefined && { shape }),
         ...more,
-      });
+      };
+      if (as === "bay" || as === "buttress") {
+        const at = featureOf(made);
+        if (raised.some((corners) => isLifted(corners, at))) return false;
+      }
+      out.pieces.push(made);
+      return true;
     };
 
     const corner = corners[n];
@@ -426,10 +476,18 @@ function dressChain(
       const as = slot.steps === 2 ? "bay" : "half";
       if (name) {
         const shape = ownerAt(run, slot.at + slot.steps / 2);
-        put(name, as, slot.at * size, {
+        const isPut = put(name, as, slot.at * size, {
           ...(side && { side }),
           ...(shape !== undefined && { shape }),
         });
+        // A door hides the middle of this one, and its ground would lift it. Those of two halves
+        // are beside that ground.
+        if (!isPut)
+          for (const at of [slot.at, slot.at + 1]) {
+            const own = sideAt(run, at);
+            const half = `${FAMILY[kind]}-${run.slanted ? "d-" : ""}half`;
+            put(half, "half", at * size, { ...(own && { side: own }) });
+          }
         continue;
       }
       if (side)
@@ -500,6 +558,30 @@ function fillersFor(gap: number): typeof FILLERS {
   return [];
 }
 
+/** The way that a door faces, and its ground. */
+function doorGround({ from, to, middle, slanted }: DoorPlace, width: number) {
+  let way = wayOf({ from, to });
+  // The middle of the line from end to end is in front of a frame in an opening.
+  const line = { x: (from.x + to.x) / 2, z: (from.z + to.z) / 2 };
+  const right = placeAt({ x: 0, z: 0 }, way, 0, 1);
+  const isBehind =
+    (middle.x - line.x) * right.x + (middle.z - line.z) * right.z > 1;
+  if (isBehind) way = (way + 4) % 8;
+  const frame = passageWidth(width);
+  const open = Math.hypot(to.x - from.x, to.z - from.z);
+  const filled = fillersFor((open - frame) / 2).reduce(
+    (sum, { long }) => sum + long,
+    0,
+  );
+  const ground: DoorGround = {
+    // The posts of a slanted door are behind its jambs, so ground keeps units out of those.
+    beside: slanted ? width / 2 + 8 : frame / 2,
+    long: frame / 2 + filled,
+    place: (along, front) => placeAt(middle, way, along, front),
+  };
+  return { way, frame, open, ground };
+}
+
 function dressDoor(
   door: DoorPlace,
   { name, width }: Pick<RoomDoor, "name" | "width">,
@@ -510,43 +592,48 @@ function dressDoor(
     out.missing.push({ door: door.id, why: "width" });
     return;
   }
-  const { from, to, middle } = door;
-  let way = wayOf({ from, to });
-  // The middle of the line from end to end is in front of a frame in an opening.
-  const line = { x: (from.x + to.x) / 2, z: (from.z + to.z) / 2 };
-  const right = placeAt({ x: 0, z: 0 }, way, 0, 1);
-  const isBehind =
-    (middle.x - line.x) * right.x + (middle.z - line.z) * right.z > 1;
-  if (isBehind) way = (way + 4) % 8;
+  const { middle } = door;
+  const { way, frame, open, ground } = doorGround(door, width);
+  const { beside, long } = ground;
+  const features = out.pieces
+    .map(featureOf)
+    .filter(({ x, z }) => Math.hypot(x - middle.x, z - middle.z) < long + 32);
+  /** The ground between two places on its line. A corner of the walls can be so close that it would
+   *  be lifted, and then the ground on that side of the line ends before it. Half of it always
+   *  stays, so that no way is left beside it. */
+  const groundOf = (span: readonly [number, number]) => {
+    const depth: [number, number] = [RAISED, RAISED];
+    const line = ground.place(0, 0);
+    const ahead = ground.place(0, 1);
+    for (const at of features) {
+      const front =
+        (at.x - line.x) * (ahead.x - line.x) +
+        (at.z - line.z) * (ahead.z - line.z);
+      const side = front > 0 ? 0 : 1;
+      while (depth[side] > 0 && isLifted(acrossDoor(ground, span, depth), at))
+        depth[side]--;
+    }
+    return acrossDoor(ground, span, depth);
+  };
   const rot = turnOf(way);
   const put = (piece: string, along: number) => {
     const at = placeAt(middle, way, along);
     out.pieces.push({ piece, ...at, rot, as: "door", shape: door.shape });
   };
-  const cornersOf = (a: number, b: number): Corners => [
-    placeAt(middle, way, a, RAISED),
-    placeAt(middle, way, b, RAISED),
-    placeAt(middle, way, b, -RAISED),
-    placeAt(middle, way, a, -RAISED),
-  ];
   const raise = (corners: Corners, as: "filler" | "leaf") =>
     out.raised.push({ corners, as, door: door.id });
   const state =
     DOOR_STATE_NAMES.find((known) => known === door.state) ?? "open";
   for (const piece of doorPieces(width, state)) put(piece, 0);
-  const frame = passageWidth(width);
-  // The posts of a slanted door are behind its jambs, so ground keeps units out of those.
-  const beside = door.slanted ? width / 2 + 8 : frame / 2;
-  const leaf = cornersOf(1 - beside, beside - 1);
+  const leaf = groundOf([1 - beside, beside - 1]);
   if (state === "shut") raise(leaf, "leaf");
-  const long = Math.hypot(to.x - from.x, to.z - from.z);
   const part = (kind: string) =>
     placedPiece(`door-${width}-${kind}`, middle, rot)[0];
   out.doors.push({
     ...{ id: door.id, ...(name !== undefined && { name }), state },
     ...{ clear: door.clear, top: door.top },
-    from: placeAt(middle, way, -long / 2),
-    to: placeAt(middle, way, long / 2),
+    from: placeAt(middle, way, -open / 2),
+    to: placeAt(middle, way, open / 2),
     leaf,
     parts: {
       ...{ leaf: part("leaf"), bar: part("bar") },
@@ -558,13 +645,13 @@ function dressDoor(
     },
   });
   let at = frame / 2;
-  for (const { piece, long: own } of fillersFor((long - frame) / 2)) {
+  for (const { piece, long: own } of fillersFor((open - frame) / 2)) {
     for (const side of [-1, 1]) put(piece, side * (at + own / 2));
     at += own;
   }
   if (at === beside) return;
-  raise(cornersOf(-at, -beside), "filler");
-  raise(cornersOf(beside, at), "filler");
+  raise(groundOf([-at, -beside]), "filler");
+  raise(groundOf([beside, at]), "filler");
 }
 
 /** The pieces for the rooms that a grid was made from. */
@@ -573,13 +660,6 @@ export function roomPieces(grid: RoomGrid, rooms: Rooms): RoomPieces {
     ...{ pieces: [], doors: [], noBays: [], raised: [], missing: [] },
   };
   const chains = roomRuns(grid, rooms);
-  const base: Base = {
-    ...{ rooms, grid, ways: openWays(chains) },
-    shapes: new Map(rooms.shapes.map((shape) => [shape.id, shape])),
-    looks: new Map(rooms.shapes.map((shape) => [shape.id, lookOf(shape)])),
-  };
-  for (const chain of joinedChains(chains, thinSolid(grid)))
-    dressChain(chain, base, out);
   const saved = new Map(
     rooms.shapes.flatMap((shape) =>
       isRoom(shape) || isHall(shape)
@@ -587,6 +667,19 @@ export function roomPieces(grid: RoomGrid, rooms: Rooms): RoomPieces {
         : [],
     ),
   );
+  const raised = grid.doors.flatMap((door) => {
+    const width = saved.get(door.id)?.width ?? 0;
+    if (door.trouble === "nowhere" || !DOOR_WIDTHS.includes(width)) return [];
+    const { ground } = doorGround(door, width);
+    return [acrossDoor(ground, [-ground.long, ground.long])];
+  });
+  const base: Base = {
+    ...{ rooms, grid, raised, ways: openWays(chains) },
+    shapes: new Map(rooms.shapes.map((shape) => [shape.id, shape])),
+    looks: new Map(rooms.shapes.map((shape) => [shape.id, lookOf(shape)])),
+  };
+  for (const chain of joinedChains(chains, thinSolid(grid)))
+    dressChain(chain, base, out);
   for (const door of grid.doors)
     dressDoor(door, saved.get(door.id) ?? { width: 0 }, out);
   const solid = chains
