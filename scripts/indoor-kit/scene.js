@@ -7,6 +7,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { rng } from "./field.mjs";
 import { buildGround, DEPTH, detailNormal } from "./ground.js";
+import { lightsOf } from "./lights.js";
 import { Batch, buildPiece, setLibrary, setPanels } from "./parts.js";
 import { MASS_H, PIECES, PROFS } from "./pieces.js";
 import { STYLES } from "./styles.mjs";
@@ -113,7 +114,8 @@ export function featureMaterial(sheet, o = {}) {
       )
       .replace(
         "#include <emissivemap_fragment>",
-        "totalEmissiveRadiance = diffuseColor.rgb * mt.r * glowK;",
+        // The tone mapping turns a strong pure red into orange, which no game does. So red is held back.
+        "totalEmissiveRadiance = diffuseColor.rgb * mt.r * glowK; float other = max(diffuseColor.g, diffuseColor.b) / max(diffuseColor.r, 0.001); totalEmissiveRadiance *= mix(0.2, 1.0, smoothstep(0.06, 0.2, other));",
       );
   };
   m.customProgramCacheKey = () => `feat${pbr}`;
@@ -136,6 +138,8 @@ export function fxMaterial(sheet, k = 2.2) {
     transparent: true,
   });
 }
+const glowOf = (style, o = {}) =>
+  (o.emissive ?? 2.2) * (style.scene.poolK ?? 1);
 export function groundMaterial(maps, style, o = {}) {
   const m = new THREE.MeshStandardMaterial({
     map: maps.color,
@@ -144,7 +148,7 @@ export function groundMaterial(maps, style, o = {}) {
     metalnessMap: maps.orm,
     emissiveMap: maps.emissive,
     emissive: 0xffffff,
-    emissiveIntensity: (o.emissive ?? 2.2) * (style.scene.poolK ?? 1),
+    emissiveIntensity: glowOf(style, o),
     roughness: 1,
     metalness: 1,
     envMapIntensity: o.env ?? 1,
@@ -391,20 +395,31 @@ export async function buildWorld(layout, styleName, o = {}) {
     sheet = await loadSheet(styleName);
   const grid = makeGrid(layout),
     chains = findChains(grid),
-    batch = new Batch();
+    batch = new Batch(),
+    placed = [];
   const sets = layout.pick?.[styleName] || PICK[styleName];
-  const emit = (name, x, z, rot, info = {}) =>
+  const emit = (name, x, z, rot, info = {}) => {
+    placed.push([name, x, z, rot]);
     batch.add(piece(name), name, [x, info.y || 0, z], rot);
+  };
   placeChains(chains, emit, (cat, kind, serial, x, z, info) => {
     const forced = layout.bay?.(cat, kind, x / CELL, z / CELL, info, styleName);
     if (forced) return `${cat}-${forced}`;
     const list = kind === "d" ? sets[`${cat}D`] || [`d-plain`] : sets[cat];
     return `${cat}-${list[serial % list.length]}`;
   });
-  const place = (name, cx, cz, rot = 0, y = 0, tilt) =>
+  const place = (name, cx, cz, rot = 0, y = 0, tilt) => {
+    placed.push([name, cx * CELL, cz * CELL, rot]);
     batch.add(piece(name), name, [cx * CELL, y, cz * CELL], rot, tilt);
+  };
   if (layout.props) layout.props(place, styleName);
-  const ground = buildGround(grid, layout, style);
+  const ground = buildGround(
+    grid,
+    layout,
+    style,
+    lightsOf(placed),
+    glowOf(style, o.ground),
+  );
   // dress the mass tops: raised plates and plant, kept clear of the rims
   if (layout.topDress !== false) {
     const r = rng((layout.seed || 1) + 40),

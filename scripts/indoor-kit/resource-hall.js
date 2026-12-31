@@ -11,16 +11,6 @@ const fill = (x, pts, colr, alpha = 1) => {
   x.fill();
   x.globalAlpha = 1;
 };
-const pool = (x, cx, cy, r, colr, a = 1) => {
-  const g = x.createRadialGradient(cx * C, cy * C, 0, cx * C, cy * C, r * C);
-  g.addColorStop(0, colr);
-  g.addColorStop(0.25, colr);
-  g.addColorStop(1, "#000");
-  x.globalAlpha = a;
-  x.fillStyle = g;
-  x.fillRect((cx - r) * C, (cy - r) * C, 2 * r * C, 2 * r * C);
-  x.globalAlpha = 1;
-};
 const stripes = (x, r, colr, a = 1, step = 0.3) => {
   x.save();
   x.beginPath();
@@ -138,23 +128,7 @@ export function miningHall(groundMarks) {
         x.restore();
       }
     },
-    pools(x, style) {
-      gm.pools(x);
-      const a = style.scene.pool;
-      for (const [cx, cy, r, k] of [
-        [14, 15, 2.6, 0.4],
-        [32, 15, 2.6, 0.4],
-        [23, 10, 2.2, 0.35],
-        [23, 20, 2.2, 0.35],
-        [6, 15, 3, 0.4],
-        [40, 15, 3, 0.4],
-        [23, 26.5, 3, 0.35],
-        [23, 3.5, 3, 0.35],
-        [19.75, 15, 2, 0.25],
-        [26.25, 15, 2, 0.25],
-      ])
-        pool(x, cx, cy, r, a, k);
-    },
+    pools: gm.pools,
     bay(cat, kind, cx, cy) {
       if (cat !== "wall" || kind !== "o") return null;
       if (

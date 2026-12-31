@@ -273,6 +273,69 @@
       ],
       "tris": 84
     },
+    "wall-alarm": {
+      "group": "wall",
+      "core": false,
+      "size": [70, 57, 25],
+      "blocks": "ridge",
+      "note": "straight bay",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 64,
+          "panel": "run",
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 64,
+          "panel": "run",
+          "u0": 64
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 64,
+          "panel": "bay-plain-b"
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 12, 8],
+          "y": [9, 40],
+          "side": "pilaster",
+          "pos": [0, 0, 1],
+          "noTop": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 46, 6],
+          "y": [30, 33],
+          "side": "trim",
+          "c": 1,
+          "pos": [35, 0, 0.5],
+          "bottom": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 46, 5],
+          "y": [15, 17.5],
+          "side": "trim",
+          "c": 1,
+          "pos": [35, 0, 0]
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 40, 3],
+          "y": [18.5, 29],
+          "side": "strip-red",
+          "pos": [35, 0, -1.5],
+          "noTop": true
+        }
+      ],
+      "tris": 92
+    },
     "wall-conduit": {
       "group": "wall",
       "core": true,
@@ -510,6 +573,61 @@
         }
       ],
       "tris": 66
+    },
+    "wall-d-alarm": {
+      "group": "wall",
+      "core": false,
+      "size": [97, 57, 25],
+      "blocks": "ridge",
+      "note": "red light bay for a 45 degree run, for a lockdown",
+      "parts": [
+        {
+          "g": "strip",
+          "prof": "plinth",
+          "len": 90.5097,
+          "panel": "run",
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "rim",
+          "len": 90.5097,
+          "panel": "run",
+          "u0": 32
+        },
+        {
+          "g": "strip",
+          "prof": "back",
+          "len": 90.5097,
+          "panel": "bay-wide-plain"
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 12, 8],
+          "y": [9, 40],
+          "side": "pilaster",
+          "pos": [0, 0, 1],
+          "noTop": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 70, 6],
+          "y": [30, 33],
+          "side": "trim",
+          "c": 1,
+          "pos": [48, 0, 0.5],
+          "bottom": true
+        },
+        {
+          "g": "prism",
+          "shape": ["box", 64, 3],
+          "y": [18.5, 29],
+          "side": "strip-red",
+          "pos": [48, 0, -1.5],
+          "noTop": true
+        }
+      ],
+      "tris": 74
     },
     "wall-d-half": {
       "group": "wall",

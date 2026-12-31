@@ -28,7 +28,9 @@ export const STYLES = {
       exposure: 1.0,
       fog: null,
       pool: "#ffe6b0",
-      pool2: "#58f2e2",
+      lamps: { ordinary: "#ffe6b0", energy: "#58f2e2", alarm: "#ff3a24" },
+      lampK: 1,
+      lampFade: 1.35,
     },
   },
   military: {
@@ -53,7 +55,9 @@ export const STYLES = {
       poolK: 1.5,
       fog: ["#2a221a", 0.0011],
       pool: "#ffb45e",
-      pool2: "#86d6ff",
+      lamps: { ordinary: "#ffb45e", energy: "#86d6ff", alarm: "#ff3a24" },
+      lampK: 2.2,
+      lampFade: 1.35,
     },
   },
   research: {
@@ -77,7 +81,9 @@ export const STYLES = {
       poolK: 0.3,
       fog: ["#0f3340", 0.0012],
       pool: "#dff8ff",
-      pool2: "#47f3ff",
+      lamps: { ordinary: "#dff8ff", energy: "#47f3ff", alarm: "#ff3a24" },
+      lampK: 0.8,
+      lampFade: 1.35,
     },
   },
   dim: {
@@ -91,6 +97,7 @@ export const STYLES = {
       inlay: ["#5c201b", 0.1, 0.4],
       deep: "#2a2024",
       rock: "#3a3430",
+      wet: true,
     },
     scene: {
       void: "depth",
@@ -102,7 +109,9 @@ export const STYLES = {
       poolK: 0.36,
       fog: ["#120606", 0.0013],
       pool: "#ff3a24",
-      pool2: "#35c8b4",
+      lamps: { ordinary: "#6b4a3c", energy: "#35c8b4", alarm: "#ff3a24" },
+      lampK: 4,
+      lampFade: 1,
     },
   },
 };

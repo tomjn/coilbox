@@ -14,12 +14,51 @@ import {
   sd,
   sstep,
 } from "./field.mjs";
+import { lightField } from "./lights.js";
 import { MASS_H } from "./pieces.js";
 import { CELL, ST } from "./world.js";
 
 export const DEPTH = 380;
 
-export function buildGround(grid, layout, style) {
+const LINEAR = Float32Array.from({ length: 256 }, (_, v) =>
+  v <= 10 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4,
+);
+// The sheen that the sky gives to water, seen from above.
+const WATER = [0.0008, 0.0012, 0.002];
+const bytes = (v) =>
+  255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+
+// How far inside a puddle a place is, in elmos. Below 0 it is dry.
+// A puddle is a long round shape. Two that touch flow into one, so no edge has a corner in it.
+const APART = 208;
+const puddle = (x, z) => {
+  const wx = x + (fbm(x * 0.013, z * 0.013, 51, 2) - 0.5) * 64,
+    wz = z + (fbm(x * 0.013, z * 0.013, 52, 2) - 0.5) * 64,
+    ci = Math.floor(x / APART),
+    cj = Math.floor(z / APART);
+  const broad = 0.55 + 1.1 * fbm(x * 0.02, z * 0.02, 67, 2);
+  let sum = 0;
+  for (let j = cj - 1; j <= cj + 1; j++)
+    for (let i = ci - 1; i <= ci + 1; i++) {
+      if (hash2(i, j, 61) > 0.5) continue;
+      const a = (Math.floor(hash2(i, j, 62) * 4) * Math.PI) / 4,
+        half = 34 + 60 * hash2(i, j, 63),
+        wide = 9 + 13 * hash2(i, j, 64);
+      const dx = wx - (i + 0.2 + 0.6 * hash2(i, j, 65)) * APART,
+        dz = wz - (j + 0.2 + 0.6 * hash2(i, j, 66)) * APART;
+      const along = dx * Math.cos(a) + dz * Math.sin(a),
+        t = clamp(along / half, -1, 1);
+      const away = Math.hypot(
+        along - t * half,
+        dz * Math.cos(a) - dx * Math.sin(a),
+      );
+      sum += Math.exp((wide * broad * (1.15 - 0.3 * t * t) - away) / 9);
+    }
+  return sum ? 9 * Math.log(sum) : -99;
+};
+
+// lights come from lightsOf in lights.js. glow is how much the material multiplies the emission picture.
+export function buildGround(grid, layout, style, lights = [], glow = 1) {
   const W = grid.W * CELL,
     H = grid.H * CELL,
     N = W * H;
@@ -123,6 +162,22 @@ export function buildGround(grid, layout, style) {
     if (layout.pools) layout.pools(x, style);
   }, "#000");
 
+  const lit = lightField(
+      lights,
+      W,
+      H,
+      (x, z) =>
+        S[clamp(z | 0, 0, H - 1) * W + clamp(x | 0, 0, W - 1)] === ST.mass,
+      Object.fromEntries(
+        Object.entries(SC.lamps).map(([k, c]) => [
+          k,
+          hexc(c).map((v) => (LINEAR[v] * SC.lampK) / glow),
+        ]),
+      ),
+      SC.lampFade,
+    ),
+    L = [0, 0, 0];
+
   const seed = layout.seed || 1;
   const floorTree = makePlates(seed + 1, 0, 0, W, H, {
     maxArea: layout.slab || 52000,
@@ -167,7 +222,10 @@ export function buildGround(grid, layout, style) {
         er = 0,
         eg = 0,
         eb = 0,
-        poolK = 0.25;
+        poolK = 0.25,
+        lampK = 0,
+        wet = 0,
+        painted = 0;
       if (s === ST.floor) {
         const zr = zone[k4] / 255,
           zg = zone[k4 + 1] / 255,
@@ -226,6 +284,15 @@ export function buildGround(grid, layout, style) {
           } else if (d > 24 && d < 26.5) h -= 0.35;
           if (lb === ST.mass) f *= 0.66 + 0.34 * sstep(2, 54, d);
         }
+        lampK = 1;
+        if (G.wet) {
+          const water = puddle(x, z);
+          wet = sstep(-2, 5, water) * (d > 24 ? 1 : 0);
+          f *= 1 - 0.16 * sstep(-16, 0, water) - 0.34 * wet;
+          h *= 1 - wet;
+          rg = mix(rg, 0.3, wet);
+          mt = mix(mt, 0, wet);
+        }
         r *= f;
         g *= f;
         b *= f;
@@ -271,6 +338,7 @@ export function buildGround(grid, layout, style) {
           rg = mix(rg, 0.6, e);
         }
         poolK = 0.8;
+        lampK = 1;
       } else {
         // the drop: haze with a little structure far below
         const p = plateAt(depthTree, x, z),
@@ -318,6 +386,7 @@ export function buildGround(grid, layout, style) {
               sstep(0.42, 0.7, fbm(x * 0.045, z * 0.045, 23, 3)) *
               0.85) *
           0.92;
+        painted = wv;
         r = mix(r, paint[k4], wv);
         g = mix(g, paint[k4 + 1], wv);
         b = mix(b, paint[k4 + 2], wv);
@@ -335,6 +404,21 @@ export function buildGround(grid, layout, style) {
       emi[k4] = Math.max(er, pools[k4] * poolK);
       emi[k4 + 1] = Math.max(eg, pools[k4 + 1] * poolK);
       emi[k4 + 2] = Math.max(eb, pools[k4 + 2] * poolK);
+      if (lampK) {
+        // Light times the floor's own colour, so that seams, zones and paint show in it. Water also throws back some of the light itself.
+        lit(x, z, L);
+        // White paint in red light would be as red as a red unit, so paint takes less of the light.
+        const takes = (1 + 0.5 * wet) * (1 - 0.7 * painted);
+        // Water throws back a lamp itself, but only close to it.
+        const shine =
+          (0.025 * wet * Math.max(L[0], L[1], L[2]) * glow) / SC.lampK;
+        for (let c = 0; c < 3; c++)
+          emi[k4 + c] = bytes(
+            LINEAR[emi[k4 + c]] +
+              (wet * WATER[c]) / glow +
+              L[c] * (LINEAR[col[k4 + c]] * takes + shine),
+          );
+      }
       emi[k4 + 3] = 255;
       Hf[k] = h;
     }
