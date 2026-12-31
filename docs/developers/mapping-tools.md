@@ -466,7 +466,7 @@ A door starts in the State you gave it. Nothing on the map moves it. A [mission]
 
 A map with rooms also gets gadgets in `LuaGaia/Gadgets/`, which run in every game:
 
-- `coilbox_walls.lua` stops sight, shots and blasts at a wall, however tall the unit is or however high the shot flies. A room with walls is closed from above.
+- `coilbox_walls.lua` stops sight, shots and blasts at a wall, however tall the unit is or however high the shot flies. A room with walls is closed from above. It also hides units behind a shut door, because the engine sees through one in games with a coarse map of sight.
 - `coilbox_walls_air.lua` keeps aircraft from crossing a wall. In a room, gunships and transports fly low and planes park on the floor. On an order a plane moves out through the doors and takes off outside.
 - `coilbox_walls_holds.lua` refuses buildings on a wall, over a drop and in a doorway, and keeps units that are thrown or pushed on their deck.
 - `coilbox_walls_doors.lua` opens and shuts the doors. A map without doors does not get it. Its top says how other Lua moves a door.
@@ -479,6 +479,7 @@ What they do not do:
 - Very tall radar towers show dots of units in a room.
 - A unit that is ordered to shoot at something behind a wall walks round the wall, and then it may shoot.
 - For an aircraft, the fog lifts over the floor of the next room. The units there stay hidden.
+- In a game with a coarse map of sight, such as Metal Factions, the fog lifts over the floor behind a shut door. The units there stay hidden.
 - A plane that is parked in a room does not fight.
 - A door of 320 has no frame yet, so it is an open way whatever its State is. Units still walk through a barrier.
 
