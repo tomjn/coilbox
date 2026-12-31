@@ -511,7 +511,7 @@ pub fn dims_elmos(dims: Option<(u32, u32)>) -> (Option<u32>, Option<u32>) {
 
 /// Bump when [`CachedDetail`] changes shape or the way it is read changes, so a
 /// record from an older build is read again instead of returning an old answer.
-pub const DETAIL_VERSION: u32 = 2;
+pub const DETAIL_VERSION: u32 = 3;
 
 /// Everything a map's page asks for beside its picture, stored under the same
 /// key (issue #3724).
@@ -563,6 +563,7 @@ impl CachedDetail {
             sky_color: app.sky_color,
             fog_color: app.fog_color,
             fog_start: app.fog_start,
+            fog_end: app.fog_end,
             cloud_color: app.cloud_color,
             cloud_density: app.cloud_density,
             sun_dir: app.sun_dir,
@@ -1072,6 +1073,25 @@ mod tests {
 
     fn write_blob(dir: &Path, key: &str, json: &str) {
         std::fs::write(dir.join(format!("{key}.json")), json).expect("write blob");
+    }
+
+    #[test]
+    fn a_kept_detail_gives_the_map_s_page_where_the_haze_starts_and_is_full() {
+        let detail = CachedDetail {
+            version: DETAIL_VERSION,
+            width_elmos: None,
+            height_elmos: None,
+            start_positions: Vec::new(),
+            wind: None,
+            tidal: None,
+            appearance: MapAppearance {
+                fog_start: Some(0.2),
+                fog_end: Some(0.6),
+                ..Default::default()
+            },
+        };
+        let page = detail.into_output();
+        assert_eq!((page.fog_start, page.fog_end), (Some(0.2), Some(0.6)));
     }
 
     #[test]
