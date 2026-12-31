@@ -4,7 +4,7 @@ import { lowerFirstMidSentence } from "@/i18n/midSentence";
 import { describeError } from "@/i18n/uiError";
 import { scenarioEvalMission, scenarioReadMission } from "./bindings";
 import { missionPath } from "./compile";
-import { builtInto, type MapRooms } from "./mapRooms";
+import { builtInto, doorLabels, type MapRooms } from "./mapRooms";
 import {
   amountVar,
   DIFFICULTIES,
@@ -527,7 +527,7 @@ function checkRooms(
     if (!rooms || !own) {
       issues.push({
         path: `${where}.door`,
-        message: t`no door called "${inMap}" on this map`,
+        message: t`this door is not on the map`,
       });
     } else if (moved.has(door.id) && !rooms.deformable) {
       issues.push({
@@ -539,10 +539,16 @@ function checkRooms(
         path: where,
         message: t`this door is broken on the map, so it does not move`,
       });
+    } else if (moved.has(door.id) && own.moves === false) {
+      issues.push({
+        path: where,
+        message: t`this door has no leaves on the map, so it does not move`,
+      });
     }
   });
   if (!rooms) return;
 
+  const labels = doorLabels(rooms.doors);
   const types = new Map(units?.map((unit) => [unit.name.toLowerCase(), unit]));
   const check = (
     path: string,
@@ -558,7 +564,7 @@ function checkRooms(
       deep: Math.max(1, type?.footprintZ ?? 1),
     });
     if (!into) return;
-    const name = into === "solid" ? "" : (into.name ?? String(into.id));
+    const name = into === "solid" ? "" : (labels.get(String(into.id)) ?? "");
     issues.push({
       path,
       message:
@@ -1220,6 +1226,7 @@ export async function validateCompiledMission(
   map?: MapExtent,
   units?: { name: string }[],
   features?: { name: string }[],
+  rooms?: MapRooms | null,
 ): Promise<MissionIssue[]> {
   const path = missionPath(scenarioId);
   let mission: unknown;
@@ -1229,7 +1236,7 @@ export async function validateCompiledMission(
     const message = describeError(err);
     return [{ path, message }];
   }
-  return validateMission(mission, map, units, features);
+  return validateMission(mission, map, units, features, rooms);
 }
 
 /**
@@ -1246,6 +1253,7 @@ export async function validateCompiledMissionText(
   map?: MapExtent,
   units?: { name: string }[],
   features?: { name: string }[],
+  rooms?: MapRooms | null,
 ): Promise<MissionIssue[]> {
   let mission: unknown;
   try {
@@ -1254,5 +1262,5 @@ export async function validateCompiledMissionText(
     const message = describeError(err);
     return [{ path: "mission.lua", message }];
   }
-  return validateMission(mission, map, units, features);
+  return validateMission(mission, map, units, features, rooms);
 }

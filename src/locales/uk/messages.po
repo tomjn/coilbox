@@ -2935,6 +2935,11 @@ msgstr "{count, plural, one {# діагностичне повідомлення
 msgid "{count, plural, one {# dialogue clip could not be read, so it is not in this share:} other {# dialogue clips could not be read, so they are not in this share:}}"
 msgstr "{count, plural, one {# кліп діалогу не вдалося прочитати, тому його немає в цьому поширенні:} few {# кліпи діалогу не вдалося прочитати, тому їх немає в цьому поширенні:} many {# кліпів діалогу не вдалося прочитати, тому їх немає в цьому поширенні:} other {# кліпу діалогу не вдалося прочитати, тому їх немає в цьому поширенні:}}"
 
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "{count, plural, one {# door} other {# doors}}"
+msgstr "{count, plural, one {# двері} few {# двері} many {# дверей} other {# дверей}}"
+
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
 msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
@@ -3373,6 +3378,11 @@ msgstr "Надіслано {done} з {total}"
 #, fuzzy
 msgid "{done} of {total}: {member}"
 msgstr "{done} з {total}: {member}"
+
+#: src/scenario/pages/components/selection.ts
+#, fuzzy
+msgid "{doorCount, plural, one {# door} other {# doors}}"
+msgstr "{doorCount, plural, one {# двері} few {# двері} many {# дверей} other {# дверей}}"
 
 #: src/downloads/pages/components/ProgressBar.tsx
 #, fuzzy
@@ -9511,6 +9521,11 @@ msgstr "{who}: прибрано власним скриптом гри о {when}
 msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
 msgstr "{wholeTableFiles, plural, one {# файл читає всю таблицю customParams, тому гаджет може використовувати її, не називаючи.} few {# файли читають усю таблицю customParams, тому гаджет може використовувати її, не називаючи.} many {# файлів читають усю таблицю customParams, тому гаджет може використовувати її, не називаючи.} other {# файлу читають усю таблицю customParams, тому гаджет може використовувати її, не називаючи.}}"
 
+#: src/scenario/mapRooms.ts
+#, fuzzy
+msgid "{wide} wide · x {across}, z {down}"
+msgstr "ширина {wide} · x {across}, z {down}"
+
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "{width} × {height} × {length} elmos"
 msgstr ""
@@ -10527,10 +10542,20 @@ msgstr "інший розмір, ніж мапа цієї сторінки"
 msgid "a different size from this page's map, so it is left out"
 msgstr "інший розмір, ніж мапа цієї сторінки, тому не враховано"
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "A door called {to} already exists"
+msgstr "Двері з назвою {to} вже є"
+
 #: src/mapconv/roomProblems.ts
 #, fuzzy
 msgid "A door has a state of a newer coilbox. This one makes it an open door."
 msgstr "Двері мають стан із новішого coilbox. Цей робить їх відчиненими."
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "A door needs a name"
+msgstr "Двері повинні мати назву"
 
 #: src/mapconv/roomProblems.ts
 #, fuzzy
@@ -12581,6 +12606,11 @@ msgstr "Додати умову"
 #, fuzzy
 msgid "Add a Content Folder so Coilbox can find the game."
 msgstr "Додайте папку вмісту, щоб Coilbox міг знайти гру."
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Add a door"
+msgstr "Додати двері"
 
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
@@ -14875,6 +14905,17 @@ msgstr ""
 msgid "as it dies"
 msgstr "під час знищення"
 
+#: src/scenario/mapRooms.ts
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "As on the map"
+msgstr "Як на карті"
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "As on the map: {state}"
+msgstr "Як на карті: {state}"
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "As team 1"
@@ -15762,6 +15803,7 @@ msgid "Barrel lift"
 msgstr "Підйом ствола"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Barrier"
@@ -16839,6 +16881,7 @@ msgid "broken"
 msgstr "зламані"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Broken"
@@ -24809,6 +24852,16 @@ msgctxt "an indoor piece"
 msgid "Door"
 msgstr "Двері"
 
+#: src/scenario/pages/components/mapKeyboard.ts
+#, fuzzy
+msgid "door {doorName}"
+msgstr "двері {doorName}"
+
+#: src/scenario/mapRooms.ts
+#, fuzzy
+msgid "Door {number}"
+msgstr "Двері {number}"
+
 #: src/mapconv/indoorNames.ts
 #, fuzzy
 msgctxt "an indoor piece"
@@ -24821,6 +24874,7 @@ msgid "Door in {name}"
 msgstr "Двері в {name}"
 
 #: src/lego/animPresets.ts
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Doors"
 msgstr "Двері"
@@ -31606,6 +31660,11 @@ msgstr "Зависає"
 #, fuzzy
 msgid "hovers over its target"
 msgstr "зависає над ціллю"
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "How {id} starts"
+msgstr "Початковий стан: {id}"
 
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #, fuzzy
@@ -38873,6 +38932,11 @@ msgstr "Назва містить не лише літери, цифри й пі
 msgid "Name of {guideLabel}"
 msgstr "Назва {guideLabel}"
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "Name of {id}"
+msgstr "Назва: {id}"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
 msgid "Name of {loadoutName}"
@@ -40117,11 +40181,6 @@ msgstr "Профіль дистрибуції не завантажено"
 #, fuzzy
 msgid "No domains are blocked."
 msgstr "Жоден домен не заблоковано."
-
-#: src/scenario/validate.ts
-#, fuzzy
-msgid "no door called \"{inMap}\" on this map"
-msgstr "на цій карті немає дверей із назвою «{inMap}»"
 
 #: src/downloads/pages/components/EngineInstaller.tsx
 #, fuzzy
@@ -42013,6 +42072,11 @@ msgstr "Ще нічого не отримано. Залишилося: {total}."
 msgid "none found"
 msgstr "нічого не знайдено"
 
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "None in use"
+msgstr "Жодні не використовуються"
+
 #: src/play/pages/components/EngineOverrideField.tsx
 #, fuzzy
 msgid "none installed"
@@ -42427,6 +42491,7 @@ msgid "not known"
 msgstr "невідомо"
 
 #: src/account/pages/SettingsSection.tsx
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Not known yet"
 msgstr "Ще невідомо"
@@ -42773,6 +42838,11 @@ msgstr "Нічого не вибрано"
 #, fuzzy
 msgid "Nothing counted yet"
 msgstr "Ще нічого не пораховано"
+
+#: src/scenario/pages/components/useMapKeyboard.ts
+#, fuzzy
+msgid "Nothing deleted."
+msgstr "Нічого не видалено."
 
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -44117,6 +44187,7 @@ msgid "Open"
 msgstr "Відкрити"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Open"
@@ -45921,6 +45992,11 @@ msgstr "Виберіть будівлю й клацніть на мапі. Кл�
 #, fuzzy
 msgid "Pick a collection"
 msgstr "Виберіть колекцію"
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Pick a door"
+msgstr "Виберіть двері"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
 #, fuzzy
@@ -49709,6 +49785,7 @@ msgid "Remove {dmPeer} from friends"
 msgstr "Прибрати {dmPeer} з друзів"
 
 #: src/content/pages/components/UnitPicker.tsx
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Remove {id}"
 msgstr "Прибрати {id}"
@@ -50041,6 +50118,11 @@ msgstr "прибрано грою"
 #, fuzzy
 msgid "Removed def tags in use"
 msgstr "Використовуються видалені теги def"
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Removed door \"{id}\"."
+msgstr "Двері «{id}» прибрано."
 
 #: src/content/compatReport.ts
 #, fuzzy
@@ -55156,6 +55238,7 @@ msgid "shut"
 msgstr "зачинені"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Shut"
@@ -59417,6 +59500,11 @@ msgstr "Власний вигляд дистрибуції"
 #, fuzzy
 msgid "The document and the compiled mission move into {gameName}. Coilbox keeps no second copy, so the game is where this mission is edited from now on. Take it out again to bring it back."
 msgstr "Документ і скомпільована місія переходять у {gameName}. Coilbox не зберігає другої копії, тож відтепер місія редагується з гри. Заберіть її з гри, щоб повернути."
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "The doors of this map could not be read."
+msgstr "Не вдалося прочитати двері цієї карти."
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -64057,8 +64145,18 @@ msgstr "Це не повертається. Юніти групи дивлять
 
 #: src/scenario/validate.ts
 #, fuzzy
+msgid "this door has no leaves on the map, so it does not move"
+msgstr "ці двері не мають стулок на карті, тому не рухаються"
+
+#: src/scenario/validate.ts
+#, fuzzy
 msgid "this door is broken on the map, so it does not move"
 msgstr "ці двері на карті зламані, тому вони не рухаються"
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this door is not on the map"
+msgstr "цих дверей немає на карті"
 
 #: src/operations/pages/OperationsPage.tsx
 #, fuzzy
@@ -68408,6 +68506,11 @@ msgstr "Застосувати до всіх точок"
 msgid "Use Host on LAN to pick a name."
 msgstr "Скористайтеся «Створити в LAN», щоб вибрати назву."
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "Use in the mission"
+msgstr "Використати в місії"
+
 #: src/challenge/SubstitutedMapNote.tsx
 #: src/deeplink/pages/ImportSection.tsx
 #, fuzzy
@@ -70307,6 +70410,11 @@ msgstr "Чи малюється каркасна анімація будівни
 #, fuzzy
 msgid "Whether this row would record a rule that follows the game, or a fixed number, once follow game updates is ticked."
 msgstr "Чи записав би цей рядок правило, що стежить за грою, чи фіксоване число, щойно позначено «Стежити за оновленнями гри»."
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Which door of the map {id} is"
+msgstr "Які двері карти — {id}"
 
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/pages/components/ReplayEventLayers.tsx

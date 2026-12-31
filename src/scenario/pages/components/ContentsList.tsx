@@ -20,6 +20,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
 import {
   Blocks,
+  DoorOpen,
   Factory,
   type LucideIcon,
   MapPin,
@@ -41,6 +42,7 @@ const ICONS: Record<ContentKind, LucideIcon> = {
   base: Factory,
   feature: TreePine,
   zone: Square,
+  door: DoorOpen,
 };
 
 export function ContentsList({

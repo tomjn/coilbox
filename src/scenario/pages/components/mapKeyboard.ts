@@ -32,6 +32,7 @@ import { headingDegrees } from "@/lib/scenarioEditing/heading";
 import type { Heading } from "@/placement/mapKeys";
 import { type Placement, parsePlacementKey } from "@/placement/placements";
 import { previewCount, unjudgedSentence } from "@/placement/preview";
+import { doorMiddle } from "../../mapRooms";
 import {
   baseBuildings,
   type Facing,
@@ -41,6 +42,12 @@ import {
 } from "../../model";
 import type { ContentEntry } from "./contents";
 import { contentsSelection } from "./contents";
+import {
+  missionDoor,
+  type NamedMapDoor,
+  parseDoorKey,
+  removeDoor,
+} from "./doors";
 import { orderWaypoints, parsePathKey, pathKey } from "./groups";
 import {
   movePathWaypoint,
@@ -61,6 +68,8 @@ export interface MapThings {
   placements: Placement[];
   /** Every path the map draws, for naming a selected point on one. */
   paths: PathSource[];
+  /** The doors of the map that a mission can use. */
+  doors?: readonly NamedMapDoor[];
 }
 
 /** How an edit to a base is written: as the layout every base placed from it
@@ -115,6 +124,11 @@ export function removeOnMap(
   const zone = parseZoneKey(key);
   if (zone) return removeZone(scenario, zone.id);
   if (parsePathKey(key)) return removePathWaypoint(scenario, key);
+  const door = parseDoorKey(key);
+  if (door) {
+    const own = missionDoor(scenario, door);
+    return own ? removeDoor(scenario, own.id) : scenario;
+  }
   return removePlacement(scenario, key, layoutEdit(parsePlacementKey(key)?.id));
 }
 
@@ -135,6 +149,12 @@ export function turnOnMap(
   );
 }
 
+/** The door of the map that a key names, or undefined. */
+function doorNamed(things: MapThings, key: string): NamedMapDoor | undefined {
+  const door = parseDoorKey(key);
+  return door ? things.doors?.find(({ id }) => id === door) : undefined;
+}
+
 /**
  * Where the thing a key names stands, read out of the document.
  *
@@ -147,11 +167,12 @@ export function turnOnMap(
  * pointing at something just deleted names.
  */
 export function positionIn(things: MapThings, key: string): Point | null {
-  return positionOn(things.scenario, key);
+  const door = doorNamed(things, key);
+  return door ? doorMiddle(door) : positionOn(things.scenario, key);
 }
 
-/** {@link positionIn} for a caller holding only the document, which is all
- *  either of them ever reads. */
+/** {@link positionIn} for a caller holding only the document. It has no doors,
+ *  because those stand where the map has them. */
 export function positionOn(scenario: Scenario, key: string): Point | null {
   const zone = parseZoneKey(key);
   if (zone) {
@@ -287,6 +308,12 @@ export function thingWords(things: MapThings, key: string): string {
     return total
       ? t`${label}, point ${point} of ${total}`
       : t`${label}, point ${point}`;
+  }
+
+  const door = doorNamed(things, key);
+  if (door) {
+    const doorName = missionDoor(things.scenario, door.id)?.id ?? door.label;
+    return t`door ${doorName}`;
   }
 
   const placement = things.placements.find((one) => one.key === key);

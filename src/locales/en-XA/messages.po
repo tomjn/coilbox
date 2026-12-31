@@ -2415,6 +2415,10 @@ msgstr ""
 msgid "{count, plural, one {# dialogue clip could not be read, so it is not in this share:} other {# dialogue clips could not be read, so they are not in this share:}}"
 msgstr ""
 
+#: src/scenario/pages/components/DoorPanel.tsx
+msgid "{count, plural, one {# door} other {# doors}}"
+msgstr ""
+
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
 msgstr ""
@@ -2767,6 +2771,10 @@ msgstr ""
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 msgid "{done} of {total}: {member}"
+msgstr ""
+
+#: src/scenario/pages/components/selection.ts
+msgid "{doorCount, plural, one {# door} other {# doors}}"
 msgstr ""
 
 #: src/downloads/pages/components/ProgressBar.tsx
@@ -7702,6 +7710,10 @@ msgstr ""
 msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
 msgstr ""
 
+#: src/scenario/mapRooms.ts
+msgid "{wide} wide · x {across}, z {down}"
+msgstr ""
+
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "{width} × {height} × {length} elmos"
 msgstr ""
@@ -8518,8 +8530,16 @@ msgstr ""
 msgid "a different size from this page's map, so it is left out"
 msgstr ""
 
+#: src/scenario/pages/components/DoorControls.tsx
+msgid "A door called {to} already exists"
+msgstr ""
+
 #: src/mapconv/roomProblems.ts
 msgid "A door has a state of a newer coilbox. This one makes it an open door."
+msgstr ""
+
+#: src/scenario/pages/components/DoorControls.tsx
+msgid "A door needs a name"
 msgstr ""
 
 #: src/mapconv/roomProblems.ts
@@ -10174,6 +10194,10 @@ msgstr ""
 
 #: src/profile/health.ts
 msgid "Add a Content Folder so Coilbox can find the game."
+msgstr ""
+
+#: src/scenario/pages/components/DoorPanel.tsx
+msgid "Add a door"
 msgstr ""
 
 #: src/content/pages/EnginesSection.tsx
@@ -12033,6 +12057,15 @@ msgstr ""
 msgid "as it dies"
 msgstr ""
 
+#: src/scenario/mapRooms.ts
+#: src/scenario/pages/components/DoorControls.tsx
+msgid "As on the map"
+msgstr ""
+
+#: src/scenario/pages/components/DoorControls.tsx
+msgid "As on the map: {state}"
+msgstr ""
+
 #: src/content/pages/components/MapRecords.tsx
 msgid "As team 1"
 msgstr ""
@@ -12754,6 +12787,7 @@ msgid "Barrel lift"
 msgstr ""
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 msgctxt "a door"
 msgid "Barrier"
 msgstr ""
@@ -13627,6 +13661,7 @@ msgid "broken"
 msgstr ""
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 msgctxt "a door"
 msgid "Broken"
 msgstr ""
@@ -20139,6 +20174,14 @@ msgctxt "an indoor piece"
 msgid "Door"
 msgstr ""
 
+#: src/scenario/pages/components/mapKeyboard.ts
+msgid "door {doorName}"
+msgstr ""
+
+#: src/scenario/mapRooms.ts
+msgid "Door {number}"
+msgstr ""
+
 #: src/mapconv/indoorNames.ts
 msgctxt "an indoor piece"
 msgid "Door filler"
@@ -20149,6 +20192,7 @@ msgid "Door in {name}"
 msgstr ""
 
 #: src/lego/animPresets.ts
+#: src/scenario/pages/components/DoorPanel.tsx
 msgid "Doors"
 msgstr ""
 
@@ -25662,6 +25706,10 @@ msgstr ""
 
 #: src/lego/pages/components/MovementSection.tsx
 msgid "hovers over its target"
+msgstr ""
+
+#: src/scenario/pages/components/DoorControls.tsx
+msgid "How {id} starts"
 msgstr ""
 
 #: src/lego/pages/components/DescribeUnitForm.tsx
@@ -31577,6 +31625,10 @@ msgstr ""
 msgid "Name of {guideLabel}"
 msgstr ""
 
+#: src/scenario/pages/components/DoorControls.tsx
+msgid "Name of {id}"
+msgstr ""
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 msgid "Name of {loadoutName}"
 msgstr ""
@@ -32579,10 +32631,6 @@ msgstr ""
 
 #: src/multiplayer/admin/EmailDomainsSection.tsx
 msgid "No domains are blocked."
-msgstr ""
-
-#: src/scenario/validate.ts
-msgid "no door called \"{inMap}\" on this map"
 msgstr ""
 
 #: src/downloads/pages/components/EngineInstaller.tsx
@@ -34114,6 +34162,10 @@ msgstr ""
 msgid "none found"
 msgstr ""
 
+#: src/scenario/pages/components/DoorPanel.tsx
+msgid "None in use"
+msgstr ""
+
 #: src/play/pages/components/EngineOverrideField.tsx
 msgid "none installed"
 msgstr ""
@@ -34448,6 +34500,7 @@ msgid "not known"
 msgstr ""
 
 #: src/account/pages/SettingsSection.tsx
+#: src/scenario/pages/components/DoorPanel.tsx
 msgid "Not known yet"
 msgstr ""
 
@@ -34727,6 +34780,10 @@ msgstr ""
 
 #: src/scenario/pages/components/VarPanel.tsx
 msgid "Nothing counted yet"
+msgstr ""
+
+#: src/scenario/pages/components/useMapKeyboard.ts
+msgid "Nothing deleted."
 msgstr ""
 
 #: src/downloads/pages/ActivityPage.tsx
@@ -35814,6 +35871,7 @@ msgid "Open"
 msgstr ""
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 msgctxt "a door"
 msgid "Open"
 msgstr ""
@@ -37278,6 +37336,10 @@ msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
 msgid "Pick a collection"
+msgstr ""
+
+#: src/scenario/pages/components/DoorPanel.tsx
+msgid "Pick a door"
 msgstr ""
 
 #: src/scenario/pages/components/FeaturePicker.tsx
@@ -40367,6 +40429,7 @@ msgid "Remove {dmPeer} from friends"
 msgstr ""
 
 #: src/content/pages/components/UnitPicker.tsx
+#: src/scenario/pages/components/DoorPanel.tsx
 msgid "Remove {id}"
 msgstr ""
 
@@ -40635,6 +40698,10 @@ msgstr ""
 
 #: src/content/compatReport.ts
 msgid "Removed def tags in use"
+msgstr ""
+
+#: src/scenario/pages/components/DoorPanel.tsx
+msgid "Removed door \"{id}\"."
 msgstr ""
 
 #: src/content/compatReport.ts
@@ -44794,6 +44861,7 @@ msgid "shut"
 msgstr ""
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 msgctxt "a door"
 msgid "Shut"
 msgstr ""
@@ -48251,6 +48319,10 @@ msgstr ""
 
 #: src/scenario/pages/components/MissionHomeActions.tsx
 msgid "The document and the compiled mission move into {gameName}. Coilbox keeps no second copy, so the game is where this mission is edited from now on. Take it out again to bring it back."
+msgstr ""
+
+#: src/scenario/pages/components/DoorPanel.tsx
+msgid "The doors of this map could not be read."
 msgstr ""
 
 #: src/i18n/uiError.ts
@@ -51992,7 +52064,15 @@ msgid "This does not turn. A group's units all face south."
 msgstr ""
 
 #: src/scenario/validate.ts
+msgid "this door has no leaves on the map, so it does not move"
+msgstr ""
+
+#: src/scenario/validate.ts
 msgid "this door is broken on the map, so it does not move"
+msgstr ""
+
+#: src/scenario/validate.ts
+msgid "this door is not on the map"
 msgstr ""
 
 #: src/operations/pages/OperationsPage.tsx
@@ -55518,6 +55598,10 @@ msgstr ""
 msgid "Use Host on LAN to pick a name."
 msgstr ""
 
+#: src/scenario/pages/components/DoorControls.tsx
+msgid "Use in the mission"
+msgstr ""
+
 #: src/challenge/SubstitutedMapNote.tsx
 #: src/deeplink/pages/ImportSection.tsx
 msgid "Use it"
@@ -57060,6 +57144,10 @@ msgstr ""
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 msgid "Whether this row would record a rule that follows the game, or a fixed number, once follow game updates is ticked."
+msgstr ""
+
+#: src/scenario/pages/components/DoorPanel.tsx
+msgid "Which door of the map {id} is"
 msgstr ""
 
 #: src/content/pages/components/MapAggregate.tsx
