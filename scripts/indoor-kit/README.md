@@ -60,6 +60,27 @@ To compare the styles on five pieces, draw `19-piece-styles`. With `&sky=dusk` i
 
 The blue and red blocks stand in for units, to show the scale. Add `&teams=1` to make every second one red, so that both teams stand on both floors. Grey shapes with a blue band stand in for buildings. Their sizes are in `units.js`.
 
+## Draw the moving energy
+
+The barriers, engine plumes and holograms of an indoor map are drawn in a game by the gadget in `lua/room-effects`. These pictures run the shader out of that file, over the pieces of the unit builder's library. Films need `ffmpeg`.
+
+1. Write the shader and the pieces to `data/effects.json`. Do this again after each change to the gadget.
+
+   ```sh
+   bun scripts/indoor-kit/effects-data.ts
+   ```
+
+2. With the server running, draw a picture or a film of five seconds.
+
+   ```sh
+   node scripts/indoor-kit/effects-shot.mjs "views=barrier,open,engines,core&across=2" energy.png
+   node scripts/indoor-kit/effects-shot.mjs "views=barrier,engines" energy.mp4
+   ```
+
+The views are at the end of `effects.js`. `x`, `z`, `dist`, `pitch`, `head` and `style` work as above.
+
+A game may refuse a shader that runs here, because the engine uses another version of the language. Check it in the engine too.
+
 ## After you change a piece
 
 1. Draw the picture of the whole kit. This also measures every piece and writes `pieces.json`.
