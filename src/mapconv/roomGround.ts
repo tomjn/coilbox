@@ -92,7 +92,6 @@ export function placedRooms(
     ),
     ...{ height: rooms.height, drop: DROP_BOTTOM, style: styleOf(rooms) },
     ...(rooms.seed !== undefined && { seed: seedOf(rooms.seed) }),
-    // No door moves in a game yet, so a shut one is as good as a wall (#7510).
     raised: pieces.raised.map(({ corners }) =>
       corners.map(({ x, z }: MapPoint): [number, number] => [x, z]),
     ),

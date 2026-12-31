@@ -462,13 +462,14 @@ In Zero-K, a support power that is aimed at a place cannot be aimed at protected
 
 The walls, deck edges, doors and roof parts are features that stand on this ground. Compile puts them on the map beside the features you placed. If you set Features to Do not write them, the rooms get no walls and no doors, and the list of problems says so.
 
-A door does not open or shut in a game yet. An open door is a frame that units walk through, and a shut one is as good as a wall.
+A door starts in the State you gave it. Nothing on the map moves it. A [mission](mission-runtime.md) can, or other Lua, and then its leaves sink into the floor or rise out of it. A broken door stays as it is.
 
-A map with rooms also gets three gadgets in `LuaGaia/Gadgets/`, which run in every game:
+A map with rooms also gets gadgets in `LuaGaia/Gadgets/`, which run in every game:
 
 - `coilbox_walls.lua` stops sight, shots and blasts at a wall, however tall the unit is or however high the shot flies. A room with walls is closed from above.
 - `coilbox_walls_air.lua` keeps aircraft from crossing a wall. In a room, gunships and transports fly low and planes park on the floor. On an order a plane moves out through the doors and takes off outside.
 - `coilbox_walls_holds.lua` refuses buildings on a wall, over a drop and in a doorway, and keeps units that are thrown or pushed on their deck.
+- `coilbox_walls_doors.lua` opens and shuts the doors. A map without doors does not get it. Its top says how other Lua moves a door.
 
 They read the rooms from `mapconfig/coilbox_rooms.lua`, which Compile writes too. The top of `coilbox_walls.lua` describes that file. A file of your own with one of these names stays, and the output of Compile says so. When the last room goes, the next Compile takes all of them away.
 
@@ -556,7 +557,7 @@ The rooms are the `rooms` field of `coilbox-map.json`. What they come to is work
 - `src/mapconv/roomChains.ts` joins edges that look like one, such as a hull that goes on from a drop to land. Where two floors touch in a point it follows the solid between them.
 - `src/mapconv/pages/components/roomPiecesLayer.ts` draws them. It keeps the model of each piece, so a change writes only where the copies are. It also draws the plain floors, until the view has the ground of the rooms.
 - `placedRooms` in `src/mapconv/roomGround.ts` is what Compile gets for the ground: the grid, the style, the seed, and the places in doorways where the ground is as high as inside a wall.
-- A door is several pieces with one origin: a frame, a leaf, the foot of a barrier, what is left of a broken leaf, and a pair of lamps for each state. `pieces` has what shows in the state that the author chose. `doors` lists every part that a mission can show, with the ground under the leaf, for the gadgets of the map.
+- A door is several pieces with one origin: a frame, a leaf, the foot of a barrier, what is left of a broken leaf, and a pair of lamps for each state. `pieces` has what shows in the state that the author chose. `doors` lists every part that a mission can show, with the ground under the leaf, for the gadgets of the map. `featuresOfRooms` in `indoorFeatures.ts` puts all of those parts on the map, because the gadget makes no features of its own. It hides what does not show before the match starts. So a door counts as six features beside its posts, or seven if it is broken. The list of features that the map viewers read, in `mapfeatures.rs`, leaves the hidden ones out.
 - `raised` is the ground under a shut leaf and beside a frame. On a slant it goes under the jambs too, because the posts of a slanted door stand behind them. No sample of the ground is in two of its places, so a leaf that opens takes nothing from the wall beside it.
 - A shape can hold `use` and `bays`, the bays that the author chose, and `rooms` can hold `style` and `seed`.
 

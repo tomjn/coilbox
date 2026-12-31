@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { featureName, INDOOR_PIECES } from "@/lego/indoorPieces";
+import {
+  DOOR_STATE_NAMES,
+  type DoorState,
+  doorPieces,
+  featureName,
+  INDOOR_PIECES,
+  placedPiece,
+} from "@/lego/indoorPieces";
 import {
   featureLabel,
+  featuresOfPieces,
+  featuresOfRooms,
   moveOf,
   placeOf,
   splitPieces,
@@ -11,6 +20,7 @@ import {
   withWholeDoors,
 } from "./indoorFeatures";
 import type { MapFeature } from "./mapDoc";
+import type { Corners } from "./roomPieces";
 
 const type = (name: string) => ({
   name,
@@ -163,4 +173,44 @@ it("lists the pieces apart, without what only blocks", () => {
   expect(rest.map((one) => one.name)).toEqual(["rock", "cbi_mine"]);
   expect(featureLabel("cbi_console")).toBe("Console");
   expect(featureLabel("rock")).toBe("rock");
+});
+
+describe("what rooms bring to a map", () => {
+  const AT = { x: 512, z: 256 };
+  const part = (kind: string) => placedPiece(`door-96-${kind}`, AT, 90)[0];
+  const doorIn = (state: DoorState) => ({
+    pieces: doorPieces(96, state).map((piece) => ({ piece, ...AT, rot: 90 })),
+    doors: [
+      {
+        ...{ id: "d", state, clear: 96, top: 57, from: AT, to: AT },
+        leaf: [AT, AT, AT, AT] as Corners,
+        parts: {
+          ...{ leaf: part("leaf"), bar: part("bar") },
+          lamps: {
+            open: part("lamp-open"),
+            shut: part("lamp-shut"),
+            broken: part("lamp-broken"),
+          },
+        },
+      },
+    ],
+  });
+
+  it("has the parts of every state of a door, each once", () => {
+    for (const state of DOOR_STATE_NAMES) {
+      const { pieces, doors } = doorIn(state);
+      const all = featuresOfRooms({ pieces, doors });
+      // What shows comes first, with the posts that block.
+      const shown = featuresOfPieces(pieces);
+      expect(all.slice(0, shown.length)).toEqual(shown);
+      const names = all
+        .map(({ name }) => name)
+        .filter((name) => !name.startsWith("cbi_block_"));
+      const parts = ["bar", "frame", "lamp_broken", "lamp_open", "lamp_shut"];
+      const wanted = [...parts, "leaf", ...(state === "broken" ? [state] : [])];
+      expect(names.sort()).toEqual(
+        wanted.map((kind) => `cbi_door_96_${kind}`).sort(),
+      );
+    }
+  });
 });

@@ -175,7 +175,7 @@ import { useCleanGround } from "../groundPictures";
 import { useHeightSource } from "../heightSource";
 import { getImageInfo, invalidateImage } from "../imageCache";
 import { refreshImages, useImageVersion } from "../imageFiles";
-import { featuresOfPieces, withBlocks } from "../indoorFeatures";
+import { featuresOfRooms, withBlocks } from "../indoorFeatures";
 import { landformsOf, raiseLandforms } from "../landformEdits";
 import { landformMaterials } from "../landformPaint";
 import { type LayerId, useCompileLayers } from "../layers";
@@ -2368,7 +2368,7 @@ export default function CompilePage() {
     [rooms, laidRooms, textureInfo],
   );
   const pieceFeatures = useMemo(
-    () => (madePieces ? featuresOfPieces(madePieces.pieces) : NO_PIECES),
+    () => (madePieces ? featuresOfRooms(madePieces) : NO_PIECES),
     [madePieces],
   );
   const roomsInWay = useMemo(
