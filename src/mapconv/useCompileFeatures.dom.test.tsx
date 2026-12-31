@@ -30,6 +30,9 @@ const m = vi.hoisted(() => ({
     gameArchive: "game.sdd" as string | undefined,
   },
   asked: [] as string[],
+  /** How the chosen game lights features, and the game that was asked about. */
+  light: { light: undefined as string | undefined, loading: false },
+  litGame: undefined as string | undefined,
   /** The style in which the pieces of indoor maps were asked for. */
   pieces: undefined as string | undefined,
   games: [{ name: "Alpha" }, { name: "Beta" }] as { name: string }[],
@@ -70,6 +73,12 @@ vi.mock("@/content/config", () => ({
     data: engine ? { games: m.games } : undefined,
     loading: false,
   }),
+}));
+vi.mock("@/lib/mapFeatures/gameLight", () => ({
+  useGameLight: (_engine: string, _data: string, game?: { name: string }) => {
+    m.litGame = game?.name;
+    return m.light;
+  },
 }));
 vi.mock("@/lib/generatedGames", () => ({
   withoutGeneratedGames: (games: unknown[]) => games,
@@ -135,6 +144,7 @@ afterEach(() => {
   m.read.mockReset();
   m.models.mockReset();
   m.asked = [];
+  m.light = { light: undefined, loading: false };
   m.custom = { features: [], models: {}, errors: [] };
   m.defs = {
     features: [],
@@ -178,6 +188,20 @@ describe("readTypes", () => {
   const game = (name: string) => ({
     name,
     primaryArchive: { name: `${name}.sdz` },
+  });
+
+  it("gives the view the light of the game with its features", async () => {
+    m.read.mockResolvedValue({ features: [spot("tree")], errors: [] });
+    m.models.mockResolvedValue(new Map());
+    m.light = { light: undefined, loading: true };
+    const { result, rerender } = run(true);
+    await waitFor(() => expect(result.current.placed).toHaveLength(1));
+    expect(m.litGame).toBe(result.current.gameName);
+    // They are not built twice.
+    expect(result.current.set).toBeNull();
+    m.light = { light: "engine", loading: false };
+    rerender({ on: true });
+    await waitFor(() => expect(result.current.set?.light).toBe("engine"));
   });
 
   it("offers the pieces of indoor maps only on a map with rooms", async () => {

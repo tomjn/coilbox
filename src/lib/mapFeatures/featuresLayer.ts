@@ -36,6 +36,7 @@ import type { MapScene3D } from "@/lib/mapScene";
 import { UNOWNED_COLOR } from "@/placement/placements";
 import { worldToScene } from "@/placement/scene";
 import { groundHeight, type HeightField } from "@/placement/terrain";
+import type { FeatureLight } from "./gameLight";
 
 /** How wide the stand-in for a feature with no readable model is, in elmos.
  *  About a tree's trunk and crown, so a forest of them reads as a forest of
@@ -71,6 +72,8 @@ export interface MapFeatureSet {
   types: ReadonlyMap<string, FeatureType>;
   /** Models by the `object` a type names. Null for one that did not read. */
   models: ReadonlyMap<string, UnitModelResult | null>;
+  /** How the game lights them, where that is known and wanted. */
+  light?: FeatureLight;
 }
 
 /** The ground the features stand on. */
@@ -375,7 +378,9 @@ export function createFeaturesLayer(
         if (!model?.root) return;
         const atlas = await prepareTextureAtlas(model);
         models.push({
-          model: buildModel(model, colour, { merge: true, atlas }),
+          model: buildModel(model, colour, {
+            ...{ merge: true, atlas, light: set.light },
+          }),
           features,
         });
       }),

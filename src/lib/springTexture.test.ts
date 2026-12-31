@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   CUT_OUT_ALPHA,
   cutOutHiddenPixels,
+  lightAsEngine,
   lightAsMetal,
   paintTeamColour,
   TEAM_COLOUR,
@@ -278,6 +279,110 @@ describe("cutOutHiddenPixels", () => {
     expect(fragmentShader).toMatch(
       /outgoingLight \/ most[\s\S]*opaque_fragment/,
     );
+  });
+
+  it("takes no bumps from a game without them", () => {
+    const material = new THREE.MeshStandardMaterial();
+    cutOutHiddenPixels(material, new THREE.Texture());
+    lightAsMetal(material);
+    expect(material.normalMap).toBeNull();
+    expect(compile(material).fragmentShader).toContain("metalnessFactor = tex");
+  });
+
+  it("lights as the engine does, in three's own shader", () => {
+    const material = new THREE.MeshStandardMaterial();
+    paintTeamColour(material);
+    cutOutHiddenPixels(material, new THREE.Texture());
+    const before = material.customProgramCacheKey();
+    lightAsEngine(material);
+    expect(material.customProgramCacheKey()).not.toBe(before);
+    const shader = {
+      ...{ uniforms: {}, vertexShader: "" },
+      fragmentShader: THREE.ShaderLib.standard.fragmentShader,
+    };
+    material.onBeforeCompile(
+      shader as unknown as THREE.WebGLProgramParametersWithUniforms,
+      null as unknown as THREE.WebGLRenderer,
+    );
+    const { fragmentShader } = shader;
+    // The surroundings come in by the green alone, and the glow is added once.
+    expect(fragmentShader).not.toContain("#include <lights_fragment_maps>");
+    expect(fragmentShader).not.toContain("totalEmissiveRadiance +=");
+    expect(fragmentShader).toMatch(
+      /teamColour, diffuseColor\.a[\s\S]*vec3 skin = [\s\S]*totalDiffuse =[\s\S]*engineLight \+= other\.r;[\s\S]*outgoingLight = pow\([\s\S]*#include <opaque_fragment>/,
+    );
+    expect(material.normalMap).toBeNull();
+  });
+
+  /** Unit pages, the unit builder and replays draw with these (issue #7508). */
+  it("keeps the shaders of the other model views as they were", () => {
+    const looks = [0, 1, 2].map((n) => {
+      const material = new THREE.MeshStandardMaterial();
+      paintTeamColour(material);
+      if (n > 0) cutOutHiddenPixels(material, new THREE.Texture());
+      if (n > 1) lightAsMetal(material, new THREE.Texture());
+      const { fragmentShader } = compile(material);
+      return [material.customProgramCacheKey(), fragmentShader];
+    });
+    expect(looks).toMatchInlineSnapshot(`
+      [
+        [
+          "coilbox-spring:team:",
+          "#include <common>
+      uniform vec3 teamColour;
+      void main() {
+        vec4 diffuseColor = vec4( diffuse, opacity );
+        #include <map_fragment>
+      diffuseColor.rgb = mix(diffuseColor.rgb, teamColour, diffuseColor.a);
+        #include <alphamap_fragment>
+        #include <alphatest_fragment>
+        #include <roughnessmap_fragment>
+        #include <metalnessmap_fragment>
+        #include <emissivemap_fragment>
+        #include <opaque_fragment>
+        gl_FragColor = vec4( diffuseColor.rgb, diffuseColor.a );
+      }",
+        ],
+        [
+          "coilbox-spring:team:cutout",
+          "#include <common>
+      uniform vec3 teamColour;
+      void main() {
+        vec4 diffuseColor = vec4( diffuse, opacity );
+        #include <map_fragment>
+      diffuseColor.rgb = mix(diffuseColor.rgb, teamColour, diffuseColor.a);
+        diffuseColor.a = texture2D( alphaMap, vAlphaMapUv ).a;
+        #include <alphatest_fragment>
+        #include <roughnessmap_fragment>
+        #include <metalnessmap_fragment>
+        #include <emissivemap_fragment>
+      totalEmissiveRadiance += diffuseColor.rgb * texture2D( alphaMap, vAlphaMapUv ).r;
+        #include <opaque_fragment>
+        gl_FragColor = vec4( diffuseColor.rgb, diffuseColor.a );
+      }",
+        ],
+        [
+          "coilbox-spring:team:cutout:metal",
+          "#include <common>
+      uniform vec3 teamColour;
+      void main() {
+        vec4 diffuseColor = vec4( diffuse, opacity );
+        #include <map_fragment>
+      diffuseColor.rgb = mix(diffuseColor.rgb, teamColour, diffuseColor.a);
+        diffuseColor.a = texture2D( alphaMap, vAlphaMapUv ).a;
+        #include <alphatest_fragment>
+        float roughnessFactor = texture2D( alphaMap, vAlphaMapUv ).b;
+        float metalnessFactor = texture2D( alphaMap, vAlphaMapUv ).g;
+        #include <emissivemap_fragment>
+      totalEmissiveRadiance += diffuseColor.rgb * texture2D( alphaMap, vAlphaMapUv ).r * 5.0;
+        float most = max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) );
+      if ( most > 1.0 ) outgoingLight = mix( outgoingLight / most, vec3( 1.0 ), min( 1.0, ( most - 1.0 ) * 0.06 ) );
+      #include <opaque_fragment>
+        gl_FragColor = vec4( diffuseColor.rgb, diffuseColor.a );
+      }",
+        ],
+      ]
+    `);
   });
 
   it("keys a masked program apart from a painted one", () => {

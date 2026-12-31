@@ -91,6 +91,7 @@ export function useFeatureToolState({
     | "types"
     | "typesLoading"
     | "source"
+    | "light"
     | "gameName"
     | "fromFiles"
     | "authorsOwn"
@@ -201,7 +202,7 @@ export function useFeatureToolState({
   );
   const previewFeatures = useFeaturePreview({
     ...{ handle, worldWidth, worldHeight, groundAt, type },
-    source: files.source,
+    ...{ source: files.source, light: files.light },
   });
   // The vents that a drag is turning, so that their marks show. A mark does not turn, so
   // the first ones stand until the drag is over.
