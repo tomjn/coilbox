@@ -30,7 +30,7 @@ import { keyProblem } from "./overlayEdits";
 import { isWaiting, whyLeft } from "./overlayFiles";
 import { planOverlays, unusedFiles } from "./overlayPlan";
 import { largestSide, patchesOf } from "./patchEdits";
-import type { CutOff, Heights } from "./playability";
+import { type CutOff, type Heights, lowestOf } from "./playability";
 import { kindOf } from "./pointKinds";
 import { roomProblems, type StartUnit } from "./roomProblems";
 import { SQUARE } from "./strokeHeights";
@@ -1054,6 +1054,7 @@ export function findProblems(inputs: ProblemInputs): Problem[] {
     ...roomProblems({
       ...{ doc: inputs.doc, texture: inputs.texture },
       groundAt: heights ? (at) => heightAt(heights, at) : null,
+      lowestGround: heights ? lowestOf(heights) : null,
       startUnit: inputs.startUnit,
       starts: placedStarts(
         effectiveStarts(

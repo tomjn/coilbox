@@ -48441,6 +48441,10 @@ msgstr "The downloaded file was not the track the hub described, so it was throw
 msgid "The drag used once the aircraft is going down. Clamped to 0 up to 1."
 msgstr "The drag used once the aircraft is going down. Clamped to 0 up to 1."
 
+#: src/mapconv/roomProblems.ts
+msgid "The drops are too shallow for lower decks and get plain haze. Raise the floors to {higher} or lower the land."
+msgstr "The drops are too shallow for lower decks and get plain haze. Raise the floors to {higher} or lower the land."
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 msgid "The earlier track was kept."
 msgstr "The earlier track was kept."

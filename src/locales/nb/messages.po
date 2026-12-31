@@ -59647,6 +59647,11 @@ msgstr "Den nedlastede filen var ikke sporet huben beskrev, så den ble kastet."
 msgid "The drag used once the aircraft is going down. Clamped to 0 up to 1."
 msgstr "Luftmotstanden som brukes når flyet går nedover. Begrenses til mellom 0 og 1."
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "The drops are too shallow for lower decks and get plain haze. Raise the floors to {higher} or lower the land."
+msgstr "Stupene er for grunne til lavere dekk og får bare dis. Hev gulvene til {higher} eller senk landet."
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "The earlier track was kept."

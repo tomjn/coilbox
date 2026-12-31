@@ -59647,6 +59647,11 @@ msgstr "O arquivo baixado não era a trilha que o hub descreveu, então foi desc
 msgid "The drag used once the aircraft is going down. Clamped to 0 up to 1."
 msgstr "O arrasto usado quando a aeronave está descendo. Limitado de 0 a 1."
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "The drops are too shallow for lower decks and get plain haze. Raise the floors to {higher} or lower the land."
+msgstr "Os vãos são rasos demais para conveses inferiores e têm só névoa. Eleve os pisos para {higher} ou abaixe o terreno."
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "The earlier track was kept."

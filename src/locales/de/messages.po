@@ -59647,6 +59647,11 @@ msgstr "Die heruntergeladene Datei war nicht die Spur, die der Hub beschrieben h
 msgid "The drag used once the aircraft is going down. Clamped to 0 up to 1."
 msgstr "Der Luftwiderstand, sobald das Flugzeug abstürzt. Begrenzt auf 0 bis 1."
 
+#: src/mapconv/roomProblems.ts
+#, fuzzy
+msgid "The drops are too shallow for lower decks and get plain haze. Raise the floors to {higher} or lower the land."
+msgstr "Die Abgründe sind für untere Decks zu flach und bekommen nur Dunst. Heben Sie die Böden auf {higher} an oder senken Sie das Land ab."
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "The earlier track was kept."

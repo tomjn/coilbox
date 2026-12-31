@@ -37,6 +37,13 @@ export interface Heights {
   maxHeight: number;
 }
 
+/** The height of the lowest ground, in elmos. */
+export function lowestOf({ words, minHeight, maxHeight }: Heights): number {
+  let word = 65535;
+  for (const one of words) if (one < word) word = one;
+  return minHeight + (word * (maxHeight - minHeight)) / 65536;
+}
+
 /**
  * {@link Heights} over a fetched grid, keeping `words` out of key enumeration
  * the way `placement/terrain.ts` `heightGrid` does, because the result is a

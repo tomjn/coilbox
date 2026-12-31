@@ -40,7 +40,7 @@ export interface PlacedRooms {
   height: number;
   drop: number;
   style: RoomStyle;
-  /** What is under the drops. Rust does not read it yet. */
+  /** What is under the drops, as `below.rs` has it. */
   below: Below;
   /** Which plates the floors and the solid are made of. Absent for 0. */
   seed?: number;

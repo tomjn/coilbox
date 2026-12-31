@@ -48440,6 +48440,10 @@ msgstr ""
 msgid "The drag used once the aircraft is going down. Clamped to 0 up to 1."
 msgstr ""
 
+#: src/mapconv/roomProblems.ts
+msgid "The drops are too shallow for lower decks and get plain haze. Raise the floors to {higher} or lower the land."
+msgstr ""
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 msgid "The earlier track was kept."
 msgstr ""
