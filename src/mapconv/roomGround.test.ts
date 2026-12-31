@@ -110,8 +110,7 @@ describe("placedRooms", () => {
   it("knows a map with a drop, which a shape over all of it takes away", () => {
     const whole = [0, 0, 16, 16];
     const drop = box("d", whole, { is: "drop" });
-    const has = (...all: RoomShape[]) =>
-      hasDrop(gridOf({ height: 80, shapes: all }, size));
+    const has = (...all: RoomShape[]) => hasDrop(gridOf({ shapes: all }, size));
     expect(has(...shapes)).toBe(false);
     expect(has(drop, ...shapes)).toBe(true);
     expect(has(drop, box("f", whole))).toBe(false);
