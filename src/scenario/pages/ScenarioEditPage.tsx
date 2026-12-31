@@ -65,6 +65,8 @@ import type { MissionIssue } from "../validate";
 import { missionProblemCount } from "../wording";
 import { BlueprintPanel } from "./components/BlueprintPanel";
 import { DialoguePanel } from "./components/DialoguePanel";
+import { DoorPanel } from "./components/DoorPanel";
+import { usableDoors } from "./components/doors";
 import { duplicateScenario } from "./components/duplicate";
 import { applyEdit, type ScenarioEdit } from "./components/edits";
 import { MissionLuaView } from "./components/MissionLuaView";
@@ -106,6 +108,7 @@ import {
   stepAt,
   stepLabel,
 } from "./components/triggers";
+import { useMapRooms } from "./components/useMapRooms";
 import { useMissionProblems } from "./components/useMissionProblems";
 import { useScenarioGate } from "./components/useScenarioGate";
 import { useScenarioMapExtent } from "./components/useScenarioMapExtent";
@@ -202,12 +205,15 @@ function ScenarioEditor({ id }: { id: string | undefined }) {
     scenario?.setup.mapName,
     (scenario?.features?.length ?? 0) > 0,
   );
+  const map = useMapRooms(scenario?.setup.mapName);
+  const mapDoors = useMemo(() => usableDoors(map.rooms?.doors), [map.rooms]);
   const problems = useMissionProblems(
     scenario,
     mapExtent,
     gameUnits.loading ? undefined : gameUnits.units,
     undefined,
     featureTypes.loading ? undefined : featureTypes.features,
+    map.rooms,
   );
   // The same problems, flattened for the panels that put one next to the
   // field it is about (issue #2287). The drawer keeps the split between what
@@ -264,14 +270,14 @@ function ScenarioEditor({ id }: { id: string | undefined }) {
     setShowProblems(false);
   }, []);
   const rowFocus = (
-    kind: "trigger" | "objective" | "variable" | "map",
+    kind: "trigger" | "objective" | "variable" | "door" | "map",
   ): RowFocus | null => {
     const target = problemFocus?.target;
     if (!target || target.kind !== kind) return null;
     const id =
       target.kind === "trigger"
         ? target.triggerId
-        : target.kind === "objective"
+        : target.kind === "objective" || target.kind === "door"
           ? target.id
           : target.kind === "variable"
             ? target.name
@@ -806,6 +812,7 @@ function ScenarioEditor({ id }: { id: string | undefined }) {
             ref={mapSceneRef}
             scenario={scenario}
             onChange={(next) => apply(next)}
+            doors={mapDoors}
             extensions={extensions}
             picking={picking}
             history={{
@@ -836,6 +843,17 @@ function ScenarioEditor({ id }: { id: string | undefined }) {
           onPick={setPick}
           onUndo={undo}
           focus={rowFocus("trigger")}
+        />
+        <DoorPanel
+          scenario={scenario}
+          onChange={(edit) => apply(edit)}
+          mapDoors={mapDoors}
+          reading={map.reading}
+          failed={map.failed}
+          extensions={extensions}
+          issues={missionIssues}
+          onUndo={undo}
+          focus={rowFocus("door")}
         />
         <ObjectivePanel
           scenario={scenario}

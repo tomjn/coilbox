@@ -17,12 +17,14 @@ import { countLine } from "@/blueprint/countLine";
 import type { TerrainStep } from "@/blueprint/model";
 import { GROUP_SPACING } from "@/lib/scenarioEditing/placements";
 import { parsePlacementKey, placementKey } from "@/placement/placements";
+import { doorMiddle, doorStateLabel } from "../../mapRooms";
 import {
   baseBuildings,
   type PlacedBuilding,
   type Point,
   type Scenario,
 } from "../../model";
+import { doorKey, type NamedMapDoor, parseDoorKey } from "./doors";
 import {
   baseLabels,
   groupLabels,
@@ -33,7 +35,13 @@ import {
 import { parseZoneKey, zoneCenter, zoneExtent, zoneKey } from "./zones";
 
 /** The kinds of thing the list holds, in the order it lists them. */
-export type ContentKind = "actor" | "group" | "base" | "feature" | "zone";
+export type ContentKind =
+  | "actor"
+  | "group"
+  | "base"
+  | "feature"
+  | "zone"
+  | "door";
 
 /** One thing the document put on the map. */
 export interface ContentEntry {
@@ -54,8 +62,8 @@ export interface ContentEntry {
   /** How far it reaches from `pos`, in elmos, so the camera can stand back far
    *  enough to show all of it. A zone is kilometres across. */
   span: number;
-  /** The participant it belongs to, or null for a zone or a feature, which
-   *  belong to nobody. */
+  /** The participant it belongs to, or null for a zone, a feature or a door,
+   *  which belong to nobody. */
   team: string | null;
 }
 
@@ -112,13 +120,17 @@ function baseSpan(
  *
  * A feature goes by the name an author gave it, and by its type until then
  * (issue #5843), the same way an unnamed actor goes by its unit type.
+ *
+ * Last come the doors of the map that the mission uses (issue #7510). One that
+ * the map does not have stands nowhere, so only the Doors panel lists it.
  */
 export function sceneContents(
   scenario: Pick<
     Scenario,
     "actors" | "groups" | "bases" | "blueprints" | "zones"
   > &
-    Partial<Pick<Scenario, "features">>,
+    Partial<Pick<Scenario, "features" | "doors">>,
+  mapDoors: readonly NamedMapDoor[] = [],
 ): ContentEntry[] {
   const actorLabels = uniqueLabels(
     scenario.actors.map((actor) => actor.state?.name?.trim() || actor.unitDef),
@@ -188,7 +200,21 @@ export function sceneContents(
     span: Math.max(...Object.values(zoneExtent(zone))),
     team: null,
   }));
-  return [...actors, ...groups, ...bases, ...features, ...zones];
+  const doors = (scenario.doors ?? []).flatMap<ContentEntry>((door) => {
+    const own = mapDoors.find(({ id }) => id === door.door);
+    if (!own) return [];
+    return {
+      key: doorKey(own.id),
+      kind: "door",
+      id: own.id,
+      label: door.id,
+      detail: doorStateLabel(door.starts ?? own.state),
+      pos: doorMiddle(own),
+      span: Math.hypot(own.x2 - own.x1, own.z2 - own.z1) / 2,
+      team: null,
+    };
+  });
+  return [...actors, ...groups, ...bases, ...features, ...zones, ...doors];
 }
 
 /** A layout the scenario holds that no base is placed from. */
@@ -270,5 +296,6 @@ export function contentsSelection(
       entries.find((entry) => entry.kind === "zone" && entry.id === zone.id)
         ?.key ?? null
     );
-  return null;
+  const door = parseDoorKey(selected);
+  return entries.find(({ key }) => door && key === selected)?.key ?? null;
 }

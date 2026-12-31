@@ -2935,6 +2935,11 @@ msgstr "{count, plural, other {# 个诊断}}"
 msgid "{count, plural, one {# dialogue clip could not be read, so it is not in this share:} other {# dialogue clips could not be read, so they are not in this share:}}"
 msgstr "{count, plural, other {# 个对白片段无法读取，因此不在此分享中：}}"
 
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "{count, plural, one {# door} other {# doors}}"
+msgstr "{count, plural, other {# 扇门}}"
+
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
 msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
@@ -3373,6 +3378,11 @@ msgstr "已发送 {done} / {total}"
 #, fuzzy
 msgid "{done} of {total}: {member}"
 msgstr "{done} / {total}：{member}"
+
+#: src/scenario/pages/components/selection.ts
+#, fuzzy
+msgid "{doorCount, plural, one {# door} other {# doors}}"
+msgstr "{doorCount, plural, other {# 扇门}}"
 
 #: src/downloads/pages/components/ProgressBar.tsx
 #, fuzzy
@@ -9511,6 +9521,11 @@ msgstr "{who}：于 {when} 被游戏自己的脚本移除"
 msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
 msgstr "{wholeTableFiles, plural, other {# 个文件读取了整个 customParams 表，因此 gadget 可能会在不提及名称的情况下使用它。}}"
 
+#: src/scenario/mapRooms.ts
+#, fuzzy
+msgid "{wide} wide · x {across}, z {down}"
+msgstr "宽 {wide} · x {across}, z {down}"
+
 #: src/lego/pages/components/ImportOptions.tsx
 msgid "{width} × {height} × {length} elmos"
 msgstr ""
@@ -10527,10 +10542,20 @@ msgstr "与此页面的地图大小不同"
 msgid "a different size from this page's map, so it is left out"
 msgstr "与此页面的地图大小不同，因此已排除"
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "A door called {to} already exists"
+msgstr "已有名为 {to} 的门"
+
 #: src/mapconv/roomProblems.ts
 #, fuzzy
 msgid "A door has a state of a newer coilbox. This one makes it an open door."
 msgstr "有一扇门的状态来自更新的 coilbox。此版本会将其视为打开的门。"
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "A door needs a name"
+msgstr "门需要一个名称"
 
 #: src/mapconv/roomProblems.ts
 #, fuzzy
@@ -12586,6 +12611,11 @@ msgstr "添加条件"
 #, fuzzy
 msgid "Add a Content Folder so Coilbox can find the game."
 msgstr "请添加内容文件夹，以便 Coilbox 找到游戏。"
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Add a door"
+msgstr "添加门"
 
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
@@ -14880,6 +14910,17 @@ msgstr ""
 msgid "as it dies"
 msgstr "死亡时"
 
+#: src/scenario/mapRooms.ts
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "As on the map"
+msgstr "与地图相同"
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "As on the map: {state}"
+msgstr "与地图相同：{state}"
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "As team 1"
@@ -15773,6 +15814,7 @@ msgid "Barrel lift"
 msgstr "炮管抬起"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Barrier"
@@ -16850,6 +16892,7 @@ msgid "broken"
 msgstr "损坏"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Broken"
@@ -24825,6 +24868,16 @@ msgctxt "an indoor piece"
 msgid "Door"
 msgstr "门"
 
+#: src/scenario/pages/components/mapKeyboard.ts
+#, fuzzy
+msgid "door {doorName}"
+msgstr "门 {doorName}"
+
+#: src/scenario/mapRooms.ts
+#, fuzzy
+msgid "Door {number}"
+msgstr "门 {number}"
+
 #: src/mapconv/indoorNames.ts
 #, fuzzy
 msgctxt "an indoor piece"
@@ -24837,6 +24890,7 @@ msgid "Door in {name}"
 msgstr "{name} 中的门"
 
 #: src/lego/animPresets.ts
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Doors"
 msgstr "门"
@@ -31622,6 +31676,11 @@ msgstr "悬浮"
 #, fuzzy
 msgid "hovers over its target"
 msgstr "在目标上空悬停"
+
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "How {id} starts"
+msgstr "{id} 的初始状态"
 
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #, fuzzy
@@ -38905,6 +38964,11 @@ msgstr "名称不只包含字母、数字和下划线"
 msgid "Name of {guideLabel}"
 msgstr "{guideLabel} 的名称"
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "Name of {id}"
+msgstr "{id} 的名称"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
 msgid "Name of {loadoutName}"
@@ -40149,11 +40213,6 @@ msgstr "未加载分发配置档案"
 #, fuzzy
 msgid "No domains are blocked."
 msgstr "没有被屏蔽的域名。"
-
-#: src/scenario/validate.ts
-#, fuzzy
-msgid "no door called \"{inMap}\" on this map"
-msgstr "此地图上没有名为“{inMap}”的门"
 
 #: src/downloads/pages/components/EngineInstaller.tsx
 #, fuzzy
@@ -42045,6 +42104,11 @@ msgstr "尚未获得。还有 {total} 个待获得。"
 msgid "none found"
 msgstr "未找到"
 
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "None in use"
+msgstr "未使用"
+
 #: src/play/pages/components/EngineOverrideField.tsx
 #, fuzzy
 msgid "none installed"
@@ -42465,6 +42529,7 @@ msgid "not known"
 msgstr "未知"
 
 #: src/account/pages/SettingsSection.tsx
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Not known yet"
 msgstr "尚不清楚"
@@ -42811,6 +42876,11 @@ msgstr "未选择任何内容"
 #, fuzzy
 msgid "Nothing counted yet"
 msgstr "还没有计数"
+
+#: src/scenario/pages/components/useMapKeyboard.ts
+#, fuzzy
+msgid "Nothing deleted."
+msgstr "未删除任何内容。"
 
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -44155,6 +44225,7 @@ msgid "Open"
 msgstr "打开"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Open"
@@ -45959,6 +46030,11 @@ msgstr "选择一个建筑并点击地图。每次点击都会添加到你选中
 #, fuzzy
 msgid "Pick a collection"
 msgstr "选择合集"
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Pick a door"
+msgstr "选择一扇门"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
 #, fuzzy
@@ -49753,6 +49829,7 @@ msgid "Remove {dmPeer} from friends"
 msgstr "将 {dmPeer} 从好友中移除"
 
 #: src/content/pages/components/UnitPicker.tsx
+#: src/scenario/pages/components/DoorPanel.tsx
 #, fuzzy
 msgid "Remove {id}"
 msgstr "移除 {id}"
@@ -50085,6 +50162,11 @@ msgstr "被游戏移除"
 #, fuzzy
 msgid "Removed def tags in use"
 msgstr "正在使用的已移除 def 标签"
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Removed door \"{id}\"."
+msgstr "已移除门“{id}”。"
 
 #: src/content/compatReport.ts
 #, fuzzy
@@ -55206,6 +55288,7 @@ msgid "shut"
 msgstr "关"
 
 #: src/mapconv/pages/components/RoomToolPanel.tsx
+#: src/scenario/mapRooms.ts
 #, fuzzy
 msgctxt "a door"
 msgid "Shut"
@@ -59467,6 +59550,11 @@ msgstr "分发版自己的外观"
 #, fuzzy
 msgid "The document and the compiled mission move into {gameName}. Coilbox keeps no second copy, so the game is where this mission is edited from now on. Take it out again to bring it back."
 msgstr "文档和编译后的任务会移入 {gameName}。Coilbox 不保留第二份副本，所以从现在起要在游戏中编辑此任务。再次取出即可将其带回。"
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "The doors of this map could not be read."
+msgstr "无法读取此地图的门。"
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -64117,8 +64205,18 @@ msgstr "这不会旋转。组内单位全部朝南。"
 
 #: src/scenario/validate.ts
 #, fuzzy
+msgid "this door has no leaves on the map, so it does not move"
+msgstr "这扇门在地图上没有门扇，因此不会移动"
+
+#: src/scenario/validate.ts
+#, fuzzy
 msgid "this door is broken on the map, so it does not move"
 msgstr "这扇门在地图上已损坏，因此不会移动"
+
+#: src/scenario/validate.ts
+#, fuzzy
+msgid "this door is not on the map"
+msgstr "地图上没有这扇门"
 
 #: src/operations/pages/OperationsPage.tsx
 #, fuzzy
@@ -68483,6 +68581,11 @@ msgstr "用于所有金属点"
 msgid "Use Host on LAN to pick a name."
 msgstr "使用“创建局域网房间”来选择名称。"
 
+#: src/scenario/pages/components/DoorControls.tsx
+#, fuzzy
+msgid "Use in the mission"
+msgstr "在任务中使用"
+
 #: src/challenge/SubstitutedMapNote.tsx
 #: src/deeplink/pages/ImportSection.tsx
 #, fuzzy
@@ -70387,6 +70490,11 @@ msgstr "此单位建造中是否绘制线框建造动画。"
 #, fuzzy
 msgid "Whether this row would record a rule that follows the game, or a fixed number, once follow game updates is ticked."
 msgstr "勾选“跟随游戏更新”后，此行会记录跟随游戏的规则，还是固定数值。"
+
+#: src/scenario/pages/components/DoorPanel.tsx
+#, fuzzy
+msgid "Which door of the map {id} is"
+msgstr "{id} 是地图上的哪扇门"
 
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/pages/components/ReplayEventLayers.tsx

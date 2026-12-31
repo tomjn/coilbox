@@ -45,6 +45,7 @@ import {
 } from "./bindings";
 import { compileScenario, missionPath } from "./compile";
 import { missionDrifted } from "./drift";
+import type { MapRooms } from "./mapRooms";
 import type { Difficulty, Scenario } from "./model";
 import { writeTestMutator } from "./mutator";
 import type { GameOrigin } from "./storage";
@@ -391,6 +392,11 @@ export interface ScenarioLaunchInput {
    */
   features?: { name: string }[];
   /**
+   * The rooms and doors of the map, or null for a map with none (issue #7510). Only the editor's
+   * test passes them, for the reason that `features` has.
+   */
+  rooms?: MapRooms | null;
+  /**
    * Where the scenario came from, when it is one of a game's own missions. The
    * game already holds the compiled mission, so that one is read out of the
    * archive rather than written into it, and the runtime is armed with the
@@ -570,6 +576,7 @@ async function readFromGame(
   map?: MapExtent,
   units?: { name: string }[],
   features?: { name: string }[],
+  rooms?: MapRooms | null,
 ): Promise<{ mission: string; issues: MissionIssue[] }> {
   const path = missionPath(origin.folder);
   let source: string;
@@ -583,7 +590,13 @@ async function readFromGame(
   if (!missionDrifted(scenario, source)) {
     return {
       mission: path,
-      issues: await validateCompiledMissionText(source, map, units, features),
+      issues: await validateCompiledMissionText(
+        source,
+        map,
+        units,
+        features,
+        rooms,
+      ),
     };
   }
 
@@ -612,6 +625,7 @@ async function readFromGame(
         map,
         units,
         features,
+        rooms,
       ),
     };
   }
@@ -621,6 +635,7 @@ async function readFromGame(
     map,
     units,
     features,
+    rooms,
   );
   const drifted = missionDriftedFromDocument(reader, origin.gameName);
   return {
@@ -642,6 +657,7 @@ async function writeIntoGame(
   map?: MapExtent,
   units?: { name: string }[],
   features?: { name: string }[],
+  rooms?: MapRooms | null,
 ): Promise<{ mission: string; issues: MissionIssue[] }> {
   await scenarioWriteMission({
     root,
@@ -656,6 +672,7 @@ async function writeIntoGame(
       map,
       units,
       features,
+      rooms,
     ),
   };
 }
@@ -681,6 +698,7 @@ export async function launchScenario(
     map,
     units,
     features,
+    rooms,
     origin,
     difficulty,
     campaignVars,
@@ -734,10 +752,18 @@ export async function launchScenario(
       map,
       units,
       features,
+      rooms,
     );
   } else if (adopted) {
     dir = adopted;
-    written = await writeIntoGame(adopted, scenario, map, units, features);
+    written = await writeIntoGame(
+      adopted,
+      scenario,
+      map,
+      units,
+      features,
+      rooms,
+    );
   } else {
     // A game's own mission may have no document to compile from, so on this
     // route it travels as the bytes the archive holds. A read that fails is a
@@ -768,6 +794,7 @@ export async function launchScenario(
       source,
       baseType,
       features,
+      rooms,
     );
     dir = mutator.dir;
     written = { mission: missionPath(scenario.id), issues: mutator.issues };
