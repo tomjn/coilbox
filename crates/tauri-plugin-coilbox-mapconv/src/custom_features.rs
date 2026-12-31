@@ -53,9 +53,30 @@ pub struct Definition {
     pub owned: bool,
     /// The file's path under the map's root.
     pub file: String,
+    pub light: Light,
     #[serde(skip)]
     pub keys: Keys,
 }
+
+/// How a definition asks a game to light its model.
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Light {
+    /// The normal map as the definition names it, a path under the map's root.
+    pub normal: Option<String>,
+    /// The second texture has glow, metal and roughness.
+    pub pbr: bool,
+    /// The game a map is played in decides it, so the form cannot.
+    pub by_game: bool,
+}
+
+/// The keys of a definition's custom parameters that Splinter Faction, Beyond All Reason and
+/// other games with their shader read.
+const PBR: &str = "cuspbr";
+const NORMAL: &str = "normaltex";
+
+/// The formats those games read a normal map from.
+const NORMAL_FORMATS: [&str; 5] = ["png", "dds", "tga", "jpg", "bmp"];
 
 /// What a definition coilbox wrote can say besides what the form shows. An edit
 /// keeps it.
@@ -224,6 +245,13 @@ pub struct Request {
     /// Save the first texture with its alpha set to 0.
     #[serde(default)]
     pub clear_alpha: bool,
+    /// The file of the normal map to copy in, empty for none. Absent keeps what the feature has.
+    #[serde(default)]
+    pub normal: Option<String>,
+    /// Whether the second texture has glow, metal and roughness. Absent keeps what the feature
+    /// has.
+    #[serde(default)]
+    pub pbr: Option<bool>,
     /// The name of the feature being edited, or none for a new one.
     #[serde(default)]
     pub replaces: Option<String>,
@@ -240,6 +268,29 @@ pub struct ModelInfo {
     /// to the model's, or in the map.
     pub found1: Option<String>,
     pub found2: Option<String>,
+    /// The normal map that the unit builder put beside its textures.
+    pub normal: Option<String>,
+    /// The second texture has glow, metal and roughness, which only the names that the unit
+    /// builder gives can tell.
+    pub pbr: bool,
+}
+
+/// The name of an atlas that the unit builder exported, without its extension.
+fn exported_atlas(texture1: &str) -> Option<&str> {
+    let stem = texture1.strip_suffix(".png")?;
+    stem.starts_with("coilbox_").then_some(stem)
+}
+
+/// What the normal map of an exported atlas can be called. Every style of a library shares one,
+/// so `coilbox_indoor-dim` has `coilbox_indoor-normal.png`.
+fn normal_names(texture1: &str) -> Vec<String> {
+    let mut stem = exported_atlas(texture1);
+    let mut out = Vec::new();
+    while let Some(name) = stem {
+        out.push(format!("{name}-normal.png"));
+        stem = name.rsplit_once('-').map(|(shorter, _)| shorter);
+    }
+    out
 }
 
 /// `name` in `dir`, ignoring case, as the engine's VFS does.
@@ -481,6 +532,20 @@ pub(crate) fn definition(name: &str, def: &Value, owned: bool, file: &str) -> De
         _ => or,
     };
     let text = |key: &str| def.get(key).and_then(Value::as_str).map(str::to_string);
+    let custom: BTreeMap<String, String> = match def.get("customparams") {
+        Some(Value::Object(custom)) => custom
+            .iter()
+            .filter_map(|(key, value)| {
+                let value = match value {
+                    Value::String(text) => text.clone(),
+                    Value::Number(_) | Value::Bool(_) => value.to_string(),
+                    _ => return None,
+                };
+                Some((key.clone(), value))
+            })
+            .collect(),
+        _ => BTreeMap::new(),
+    };
     Definition {
         name: name.to_lowercase(),
         description: text("description").unwrap_or_default(),
@@ -496,6 +561,11 @@ pub(crate) fn definition(name: &str, def: &Value, owned: bool, file: &str) -> De
         damage: number("damage", 0.0),
         owned,
         file: file.to_string(),
+        light: Light {
+            normal: custom.get(NORMAL).filter(|path| !path.is_empty()).cloned(),
+            pbr: custom.contains_key(PBR),
+            by_game: custom.contains_key(BY_GAME),
+        },
         keys: Keys {
             upright: flag("upright", false),
             floating: flag("floating", false),
@@ -510,20 +580,7 @@ pub(crate) fn definition(name: &str, def: &Value, owned: bool, file: &str) -> De
                     let across = side("buildinggrounddecalsizex");
                     (picture, across, side("buildinggrounddecalsizey"))
                 }),
-            custom: match def.get("customparams") {
-                Some(Value::Object(custom)) => custom
-                    .iter()
-                    .filter_map(|(key, value)| {
-                        let value = match value {
-                            Value::String(text) => text.clone(),
-                            Value::Number(_) | Value::Bool(_) => value.to_string(),
-                            _ => return None,
-                        };
-                        Some((key.clone(), value))
-                    })
-                    .collect(),
-                _ => BTreeMap::new(),
-            },
+            custom,
         },
     }
 }
@@ -737,8 +794,8 @@ fn piece(from: &coilbox_s3o::Piece, texture: Option<&str>, points: &mut Points) 
 /// The picture of the bumps of a feature that a game lights by its second texture. Splinter
 /// Faction does so for one with both of these keys.
 fn normal_of(custom: &BTreeMap<String, String>) -> Option<&str> {
-    custom.get("cuspbr").filter(|value| *value == "1")?;
-    in_textures(custom.get("normaltex")?)
+    custom.get(PBR).filter(|value| *value == "1")?;
+    in_textures(custom.get(NORMAL)?)
 }
 
 /// The `.s3o` that `feature` calls `object`, with the textures that `find` answers for the
@@ -891,6 +948,9 @@ pub fn inspect(root: &Path, path: &Path) -> Result<ModelInfo, String> {
         height: model.height,
         found1: find(&model.texture1),
         found2: find(&model.texture2),
+        normal: normal_names(&model.texture1).iter().find_map(|n| find(n)),
+        pbr: exported_atlas(&model.texture1)
+            .is_some_and(|stem| model.texture2 == format!("{stem}-tex2.png")),
         texture1: model.texture1,
         texture2: model.texture2,
     })
@@ -1234,6 +1294,42 @@ pub fn save(root: &Path, r: &Request, game_names: &[String]) -> Result<String, S
         // The author's own model is the same in every game.
         keys.custom.remove(BY_GAME);
     }
+    if let Some(picked) = &r.normal {
+        keys.custom.remove(NORMAL);
+        if !picked.is_empty() {
+            let source = Path::new(picked);
+            let file = source.file_name().map(|n| n.to_string_lossy());
+            let file = file
+                .filter(|n| NORMAL_FORMATS.contains(&extension(n).as_str()))
+                .ok_or_else(|| {
+                    let formats = NORMAL_FORMATS.join(", ");
+                    format!("A normal map is one of these: {formats}.")
+                })?;
+            let lower = file.to_lowercase();
+            if [&model.texture1, &model.texture2]
+                .map(|name| name.to_lowercase())
+                .contains(&lower)
+            {
+                return Err(format!(
+                    "{file} is a texture of the model, so it is not its normal map."
+                ));
+            }
+            let bytes = texture_bytes(source, &file, false)?;
+            writes.extend(plan(&textures, &file, bytes, replaceable(&file))?);
+            let path = format!("unittextures/{file}");
+            keys.custom.insert(NORMAL.to_string(), path);
+        }
+    }
+    // For a model that a game chooses, `lua_file` writes what the game says.
+    match r.pbr.filter(|_| !keys.custom.contains_key(BY_GAME)) {
+        Some(true) => {
+            keys.custom.insert(PBR.to_string(), "1".to_string());
+        }
+        Some(false) => {
+            keys.custom.remove(PBR);
+        }
+        None => {}
+    }
     writes.push(Write {
         target: lua_target.clone(),
         bytes: lua_file(r, &object, &keys).into_bytes(),
@@ -1328,8 +1424,128 @@ mod tests {
             texture1: at("rock.tga"),
             texture2: at("rock2.tga"),
             clear_alpha: false,
+            normal: None,
+            pbr: None,
             replaces: None,
         }
+    }
+
+    /// The same model as the unit builder exports it in a style of the indoor library.
+    fn exported(dir: &Path, atlas: &str) -> Request {
+        let mut request = source(dir);
+        let from = dir.join("source");
+        let mut model = read_model(Path::new(&request.model)).unwrap();
+        model.texture1 = format!("coilbox_{atlas}.png");
+        model.texture2 = format!("coilbox_{atlas}-tex2.png");
+        put(
+            from.join("objects3d/bay.s3o"),
+            &coilbox_s3o::write(&model).unwrap(),
+        );
+        let at = |name: &str| from.join("unittextures").join(name);
+        put(at(&model.texture1), b"colours");
+        put(at(&model.texture2), b"glow");
+        put(at("coilbox_indoor-normal.png"), b"bumps");
+        let text = |path: PathBuf| path.to_string_lossy().into_owned();
+        request.name = "bay".into();
+        request.model = text(from.join("objects3d/bay.s3o"));
+        request.texture1 = text(at(&model.texture1));
+        request.texture2 = text(at(&model.texture2));
+        request
+    }
+
+    #[test]
+    fn the_normal_map_of_an_export_is_found_in_every_style() {
+        for atlas in [
+            "indoor-military",
+            "indoor-dim",
+            "indoor-flagship",
+            "indoor-research",
+        ] {
+            let dir = dir(&format!("normal-{atlas}"));
+            let request = exported(&dir, atlas);
+            let info = inspect(&dir.join("map"), Path::new(&request.model)).unwrap();
+            let normal = info.normal.unwrap();
+            assert!(normal.ends_with("coilbox_indoor-normal.png"), "{normal}");
+            assert!(info.pbr, "{atlas}");
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+    }
+
+    /// Another game's second texture has a sheen in green and nothing in blue. So can the sheet
+    /// of a unit that has pieces of a game in it.
+    #[test]
+    fn no_other_model_is_taken_for_one_with_metal_and_roughness() {
+        let dir = dir("normal-others");
+        let request = source(&dir);
+        let map = dir.join("map");
+        let info = inspect(&map, Path::new(&request.model)).unwrap();
+        assert_eq!((info.normal, info.pbr), (None, false));
+        let mut model = read_model(Path::new(&request.model)).unwrap();
+        model.texture1 = "coilbox_tank_sheet.png".into();
+        model.texture2 = "coilbox_tank_sheet2.png".into();
+        put(
+            PathBuf::from(&request.model),
+            &coilbox_s3o::write(&model).unwrap(),
+        );
+        let info = inspect(&map, Path::new(&request.model)).unwrap();
+        assert_eq!((info.normal, info.pbr), (None, false));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_feature_is_lit_by_its_second_texture_and_normal_map_until_an_edit_says_not() {
+        let dir = dir("normal-edit");
+        let map = dir.join("map");
+        let mut request = exported(&dir, "indoor-dim");
+        let info = inspect(&map, Path::new(&request.model)).unwrap();
+        request.normal = info.normal;
+        request.pbr = Some(info.pbr);
+        save(&map, &request, &[]).unwrap();
+        let copy = map.join("unittextures/coilbox_indoor-normal.png");
+        assert_eq!(std::fs::read(&copy).unwrap(), b"bumps");
+        let light = |normal: Option<&str>, pbr| Light {
+            normal: normal.map(str::to_string),
+            pbr,
+            by_game: false,
+        };
+        let held = || definitions(&map).0.remove(0).light;
+        let lit = light(Some("unittextures/coilbox_indoor-normal.png"), true);
+        assert_eq!(held(), lit);
+        let project = read(&map, &dir.join("cache"), &dir.join("thumbs"), None);
+        assert!(project.models["bay.s3o"].normal_texture.is_some());
+
+        // An edit that says nothing of them keeps both.
+        request.replaces = Some("bay".into());
+        request.model.clear();
+        (request.texture1, request.texture2) = Default::default();
+        (request.normal, request.pbr) = (None, None);
+        request.metal = 25.0;
+        save(&map, &request, &[]).unwrap();
+        assert_eq!(held(), lit);
+        // One without the other.
+        request.normal = Some(String::new());
+        save(&map, &request, &[]).unwrap();
+        assert_eq!(held(), light(None, true));
+        request.pbr = Some(false);
+        save(&map, &request, &[]).unwrap();
+        assert_eq!(held(), light(None, false));
+        let lua = std::fs::read_to_string(map.join("features/bay.lua")).unwrap();
+        assert!(!lua.contains("customParams"), "{lua}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_normal_map_that_will_not_do_is_refused_before_anything_is_written() {
+        let dir = dir("normal-bad");
+        let map = dir.join("map");
+        let mut request = exported(&dir, "indoor-dim");
+        let gone = dir.join("gone.png").to_string_lossy().into_owned();
+        for bad in [request.texture1.clone(), request.model.clone(), gone] {
+            request.normal = Some(bad.clone());
+            assert!(save(&map, &request, &[]).is_err(), "{bad}");
+            assert!(!map.join("objects3d").exists(), "{bad}");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
@@ -1365,6 +1581,7 @@ mod tests {
                 damage: 100.0,
                 owned: true,
                 file: "features/my_rock.lua".into(),
+                light: Light::default(),
                 keys: Keys::default(),
             }]
         );

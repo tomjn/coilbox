@@ -844,6 +844,8 @@ Import features brings in placements from other tools: a PyMapConv feature map w
 
 Add your own makes a feature from an `.s3o` model of your own. [Make your own piece for an indoor map](make-an-indoor-piece.md) follows one from the unit builder to a room. The map carries the model, and the picker lists it under This map.
 
+Glow and metal from the second texture writes `cuspbr = "1"` into the definition, and Normal map copies a picture into `unittextures/` and names it in `normaltex`. Splinter Faction, Beyond All Reason and other games with their shader read both. Coilbox fills them in for a model that the unit builder exported, which it knows by the names of its textures: `coilbox_x.png` with `coilbox_x-tex2.png`, and a normal map called `coilbox_x-normal.png` or the same with the end of `x` left off. Leave the switch off for a model from another game. There the second texture has a sheen in green and no roughness, and it would look wrong.
+
 On a map with [rooms](#rooms), Pick a feature starts with a group called Indoor pieces. It has the walls, doors, deck edges, machines and other parts of a base or a starship. See [Indoor pieces](#indoor-pieces).
 
 Vent mark is a small picture Compile stamps onto the ground texture under each geothermal vent, so the vent has a mark on the ground. A vent on a map imported from Total Annihilation has its own picture, and that one is used in place of Vent mark. Mark on the ground changes it for the selected vent.
