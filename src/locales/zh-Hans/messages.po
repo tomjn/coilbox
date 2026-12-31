@@ -56673,6 +56673,11 @@ msgstr "点位 {0}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "Spot {number} at X {x}, Z {z} gives {metal} metal over so much ground that a game can find several spots there. Set Maximum metal to {needs} or more."
+msgstr "位于 X {x}、Z {z} 的点位 {number} 把 {metal} 金属铺得太广，游戏可能会在那里找到多个点位。请将最大金属量设为 {needs} 或更高。"
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} gives {metal} metal, and Extractor radius is too small for it."
 msgstr "位于 X {x}、Z {z} 的点位 {number} 提供 {metal} 金属，但开采器半径对它来说太小。"
 

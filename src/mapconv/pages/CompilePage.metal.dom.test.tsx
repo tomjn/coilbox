@@ -49,6 +49,9 @@ const m = vi.hoisted(() => ({
   /** Those of the start chosen in the table of the starts. */
   chosenSpots: null as object[] | null,
   compile: vi.fn(async (_args: unknown) => ({})),
+  /** What the map's `mapinfo.lua` says, or null while there is none. */
+  info: null as null | { maxMetal?: number },
+  write: vi.fn(async (_args: unknown) => ({})),
 }));
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
@@ -74,7 +77,7 @@ vi.mock("../bindings", () => ({
   mcReadMapinfoSettings: () => Promise.reject(new Error("not mocked")),
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => ({}),
-  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadMapinfoForm: async () => ({ form: m.info }),
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcSuggestSources: async () => ({}),
   mcCancel: async () => {},
@@ -83,7 +86,7 @@ vi.mock("../bindings", () => ({
   mcOpenPath: async () => {},
   mcPackMap: async () => ({}),
   mcReadTeams: async () => ({ teams: [] }),
-  mcWriteMapinfo: async () => ({}),
+  mcWriteMapinfo: (args: unknown) => m.write(args),
   mcAddPatch: m.add,
   mcCleanPatches: async () => ({ removed: [] }),
   mcReadMapDoc: async () => ({ text: m.docText }),
@@ -229,8 +232,13 @@ function metalGrid() {
   return { bytes, width: 64, height: 64 };
 }
 
-async function setup(opts: { doc?: object; layout?: typeof m.layout } = {}) {
-  m.draft = READY;
+async function setup(
+  opts: { doc?: object; layout?: typeof m.layout; maxMetal?: string } = {},
+) {
+  m.draft = {
+    ...READY,
+    mapinfo: { ...READY.mapinfo, maxMetal: opts.maxMetal ?? "" },
+  };
   m.docText = opts.doc ? JSON.stringify(opts.doc) : null;
   m.layout = opts.layout ?? [];
   render(
@@ -260,10 +268,12 @@ afterEach(() => {
   m.settings = {};
   m.editing = null;
   m.grid = null;
+  m.info = null;
   m.marks.mockReset();
   m.compared.mockReset();
   m.chosenSpots = null;
   m.compile.mockClear();
+  m.write.mockClear();
 });
 
 describe("the offer to use the map's spots", () => {
@@ -564,7 +574,7 @@ describe("Even out", () => {
 });
 
 describe("writing the spots as the metal map", () => {
-  const placed = { metalSpots: [{ x: 512, z: 512, metal: 0.002 }] };
+  const placed = { metalSpots: [{ x: 512, z: 512, metal: 2 }] };
   const imageSwitch = () =>
     panel().getByRole("switch", { name: "Metal map image" });
   const metalField = () =>
@@ -611,14 +621,10 @@ describe("writing the spots as the metal map", () => {
     ).metalImage;
     expect(image.folder).toBe("/m");
     expect(image.width).toBe(64);
-    // 0.002 metal at Max metal 0.02 is a sum of 100, over the four samples
-    // round the spot.
-    expect(image.cells.map(([at, byte]) => [at, byte]).sort()).toEqual(
-      [31 * 64 + 31, 31 * 64 + 32, 32 * 64 + 31, 32 * 64 + 32].map((at) => [
-        at,
-        25,
-      ]),
-    );
+    // 2 metal at the Max metal for spots, 1.4, is a sum of 1429, over the
+    // twelve samples nearest to the spot.
+    expect(image.cells).toHaveLength(12);
+    expect(image.cells.reduce((sum, [, byte]) => sum + byte, 0)).toBe(1429);
 
     fireEvent.click(imageSwitch());
     await waitFor(() =>
@@ -634,6 +640,67 @@ describe("writing the spots as the metal map", () => {
       metalImage: undefined,
       opts: { metalmap: "/m/metalmap.png" },
     });
+  });
+
+  const maxMetalField = () =>
+    screen.getByRole("spinbutton", {
+      name: "Maximum metal",
+      hidden: true,
+    }) as HTMLInputElement;
+  const drawnSum = () => {
+    const { metalImage } = m.compile.mock.calls[0][0] as {
+      metalImage: { cells: number[][] };
+    };
+    return metalImage.cells.reduce((sum, [, byte]) => sum + byte, 0);
+  };
+  const writeInfo = async () => {
+    fireEvent.click(await screen.findByRole("button", { name: "Write" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Write mapinfo.lua" }),
+    );
+    await waitFor(() => expect(m.write).toHaveBeenCalled());
+    return m.write.mock.lastCall?.[0] as {
+      opts: { info: { maxMetal?: number } };
+    };
+  };
+
+  it.each([
+    // Nobody chose one, so mapinfo.lua gets what the spots were drawn for.
+    ["", null, "1.4", 1429, 1.4],
+    // The file has one and keeps it.
+    ["", 0.5, "0.5", 4000, undefined],
+    ["1", 0.5, "0.5", 2000, 1],
+    ["1", null, "1.4", 2000, 1],
+    // The engine has 0.02 for a file that says nothing.
+    ["", undefined, "0.02", 100000, undefined],
+  ])(
+    "typed %j over a file with %s shows %s and writes what it drew",
+    async (maxMetal, inFile, empty, sum, written) => {
+      m.info = inFile === null ? null : { maxMetal: inFile };
+      m.compile.mockResolvedValueOnce({ smfPath: "/m/m.smf", outSuffix: "m" });
+      await setup({ doc: placed, maxMetal });
+      chooseMetal();
+      await waitFor(() =>
+        expect(imageSwitch().getAttribute("aria-checked")).toBe("true"),
+      );
+      openMetalSection();
+      await waitFor(() => expect(maxMetalField().placeholder).toBe(empty));
+      compile();
+      await waitFor(() => expect(m.compile).toHaveBeenCalled());
+      expect(drawnSum()).toBe(sum);
+      expect((await writeInfo()).opts.info.maxMetal).toBe(written);
+    },
+  );
+
+  it("leaves a metal map of the author's own at the engine's value", async () => {
+    m.grid = metalGrid();
+    m.compile.mockResolvedValueOnce({ smfPath: "/m/m.smf", outSuffix: "m" });
+    await setup();
+    openMetalSection();
+    expect(maxMetalField().placeholder).toBe("0.02");
+    compile();
+    await waitFor(() => expect(m.compile).toHaveBeenCalled());
+    expect((await writeInfo()).opts.info.maxMetal).toBeUndefined();
   });
 
   it("does not compile a spot Maximum metal is too low for", async () => {

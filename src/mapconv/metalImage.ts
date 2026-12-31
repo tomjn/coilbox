@@ -11,6 +11,9 @@
  * spot. Near a neighbour or a map edge a disc is narrowed on both sides of its
  * spot, so its centre stays where the spot is.
  *
+ * A disc must not be wide either, because a game that scans the metal map can
+ * find several spots in a wide one (issue #7583).
+ *
  * Pure arithmetic, so it tests against `findSpots`.
  */
 
@@ -26,6 +29,25 @@ export const MISREAD_BYTES: ReadonlySet<number> = new Set([91, 182, 203]);
 const HALF_GAP = 12;
 
 const FULL = 255;
+
+/**
+ * The `maxMetal` of a map whose metal is drawn from spots, where the author typed
+ * none and the map has no `mapinfo.lua` yet (issue #7583). Splinter Faction, Metal
+ * Factions, Beyond All Reason, Zero-K and Total Annihilation Recoil then find
+ * one spot for each of up to 10 metal, wherever it lies in its cells. At 1.25
+ * Splinter Faction finds two in some of 10. A higher value makes it likelier
+ * that Metal Factions passes over a small spot on a map with large ones, as it
+ * does with 0.5 among spots of 5. The bytes of a spot are within 0.0007 metal of
+ * its amount.
+ */
+export const SPOTS_MAX_METAL = 1.4;
+
+/**
+ * How far apart Splinter Faction takes two places with metal as two spots, in
+ * cells between their middles. No other of the games above splits a disc that
+ * it takes as one.
+ */
+const FINDER_REACH = 9;
 
 /** The map and the two `mapinfo.lua` numbers the drawing depends on. */
 export interface MetalImageRules {
@@ -47,15 +69,25 @@ export interface UnfitSpot {
   /** The spot's index in the list. */
   index: number;
   why: UnfitReason;
-  /** For `low`, the Max metal that the spot can be written with. Absent where no amount is
-   *  enough, because the radius covers no sample. */
+  /** For `low`, the Max metal that the spot can be written with, in a disc that is not wide.
+   *  Absent where no amount is enough, because the radius covers no sample. */
   needs?: number;
+}
+
+/** A spot whose disc is so wide that a game can find several spots in it. */
+export interface WideSpot {
+  /** The spot's index in the list. */
+  index: number;
+  /** The Max metal that makes it narrow enough. */
+  needs: number;
 }
 
 export interface MetalImage {
   grid: MetalGrid;
   /** The spots left out of the grid. */
   unfit: UnfitSpot[];
+  /** The spots in the grid that a game can find as several. */
+  wide: WideSpot[];
 }
 
 interface Cell {
@@ -208,18 +240,51 @@ function disc(
   return share(total, count).map((byte, i) => [cells[i].at, byte]);
 }
 
-/** The least Max metal that a spot on its own can be written with, rounded up to two
- *  digits. */
+/**
+ * Whether Splinter Faction finds more than one spot in these cells. It scans the
+ * columns from the west, each from the north, for a place with metal in the 3 by
+ * 3 cells round it. The next spot is a place `FINDER_REACH` or more from that.
+ */
+function isWide(cells: number[], width: number): boolean {
+  let west = Number.POSITIVE_INFINITY;
+  let north = 0;
+  for (const at of cells) {
+    const x = at % width;
+    const z = (at - x) / width;
+    if (x < west || (x === west && z < north)) [west, north] = [x, z];
+  }
+  // The first place has that cell at its south east corner, and the farthest
+  // one from it has some other cell at its opposite corner.
+  return cells.some((at) => {
+    const x = at % width;
+    const dz = (at - x) / width - (north - 1);
+    return Math.hypot(x - west + 2, Math.abs(dz) + 1) >= FINDER_REACH;
+  });
+}
+
+/** The least Max metal that a spot between `others` can be written with in a
+ *  disc that is not wide, rounded up to two digits. */
 function leastMaxMetal(
   spot: MetalSpot,
+  others: MetalSpot[],
   width: number,
   height: number,
   rules: MetalImageRules,
 ): number | undefined {
-  const reach = rules.extractorRadius;
-  const cells = cellsFor(spot, [], width, height, rules, reach).length;
-  if (cells === 0) return undefined;
-  const least = spot.metal / (EXTRACTS_METAL * cells * FULL);
+  // A disc that reaches this far is wide.
+  const reach = Math.min(rules.extractorRadius, FINDER_REACH * METAL_CELL);
+  const cells = cellsFor(spot, others, width, height, rules, reach);
+  if (cells.length === 0) return undefined;
+  let count = 0;
+  for (let end = 1; end <= cells.length; end++) {
+    // A disc has every cell as far out as its last one.
+    if (end < cells.length && cells[end].away - cells[end - 1].away < 1e-6)
+      continue;
+    const inDisc = cells.slice(0, end).map((c) => c.at);
+    if (count > 0 && isWide(inDisc, width)) break;
+    count = end;
+  }
+  const least = spot.metal / (EXTRACTS_METAL * count * FULL);
   const digit = 10 ** (1 - Math.floor(Math.log10(least)));
   return Number((Math.ceil(least * digit) / digit).toPrecision(2));
 }
@@ -233,6 +298,7 @@ export function drawMetalImage(
   const height = Math.floor(rules.worldHeight / METAL_CELL);
   const bytes = new Uint8Array(width * height);
   const unfit: UnfitSpot[] = [];
+  const wide: WideSpot[] = [];
   const onMap = (s: MetalSpot) =>
     s.x >= 0 && s.z >= 0 && s.x <= rules.worldWidth && s.z <= rules.worldHeight;
   const drawn = spots.filter((s) => s.metal > 0 && onMap(s));
@@ -264,6 +330,11 @@ export function drawMetalImage(
         : null;
     if (cells) {
       for (const [at, byte] of cells) bytes[at] = byte;
+      const at = cells.map(([cell]) => cell);
+      if (isWide(at, width)) {
+        const needs = leastMaxMetal(spot, others, width, height, rules);
+        if (needs !== undefined) wide.push({ index, needs });
+      }
       return;
     }
     const alone =
@@ -273,10 +344,10 @@ export function drawMetalImage(
       unfit.push({ index, why: "crowded" });
       return;
     }
-    const needs = leastMaxMetal(spot, width, height, rules);
+    const needs = leastMaxMetal(spot, [], width, height, rules);
     unfit.push({ index, why: "low", ...(needs !== undefined && { needs }) });
   });
-  return { grid: { bytes, width, height }, unfit };
+  return { grid: { bytes, width, height }, unfit, wide };
 }
 
 /** The grid's cells that hold metal, as `[index, byte]`, for the writer. */

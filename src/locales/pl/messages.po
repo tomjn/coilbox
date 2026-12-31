@@ -56673,6 +56673,11 @@ msgstr "Punkt {0}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "Spot {number} at X {x}, Z {z} gives {metal} metal over so much ground that a game can find several spots there. Set Maximum metal to {needs} or more."
+msgstr "Punkt {number} w miejscu X {x}, Z {z} rozkłada {metal} metalu na tak dużym terenie, że gra może znaleźć tam kilka punktów. Ustaw Maksimum metalu na co najmniej {needs}."
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} gives {metal} metal, and Extractor radius is too small for it."
 msgstr "Punkt {number} w miejscu X {x}, Z {z} daje {metal} metalu, a Promień ekstraktora jest dla niego za mały."
 
