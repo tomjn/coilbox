@@ -987,6 +987,25 @@ describe("the floor of a room", () => {
     choose("Alarm");
     await own((one) => expect(one.lights).toMatchObject([{ colour: "alarm" }]));
   });
+
+  it("moves the light taken in the list, though another lies on it", async () => {
+    await setup({
+      rooms: { height: 0, shapes: [room("a", [64, 64, 960, 960])] },
+    });
+    click(200, 200);
+    for (const _ of [1, 2]) {
+      fireEvent.pointerDown(button("Add to the floor"), { button: 0 });
+      fireEvent.click(await screen.findByRole("menuitem", { name: "Light" }));
+    }
+    fireEvent.click(await screen.findByRole("button", { name: "Light (1)" }));
+    drag([512, 512], [640, 384]);
+    await own((one) =>
+      expect(one.lights).toMatchObject([
+        { x: 640, z: 384 },
+        { x: 512, z: 512 },
+      ]),
+    );
+  });
 });
 
 describe("the ground of the rooms on the 3D view", () => {
