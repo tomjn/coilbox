@@ -40,6 +40,8 @@ const m = vi.hoisted(() => ({
   compiles: 0,
   /** The rooms that the last compile was given. */
   rooms: undefined as PlacedRooms | undefined,
+  /** Those that the 3D view asked the ground of. */
+  grounds: [] as (PlacedRooms | undefined)[],
   /** What `mapinfo.lua` has. */
   info: {} as Record<string, unknown>,
   skyBox: undefined as string | undefined,
@@ -100,6 +102,10 @@ vi.mock("../bindings", () => ({
     return { path: "/m/maps/generated_sky.dds" };
   },
   mcReadMapDoc: async () => ({ text: m.docText }),
+  mcRoomGround: async ({ rooms }: { rooms?: PlacedRooms }) => {
+    m.grounds.push(rooms);
+    return { ground: null };
+  },
   mcWriteMapDoc: async ({ text }: { text: string }) => {
     m.written = text;
   },
@@ -334,6 +340,7 @@ afterEach(() => {
   document.body.innerHTML = "";
   Object.assign(m, { settings: {}, written: null, info: {}, sky: null });
   m.skyBox = undefined;
+  m.grounds = [];
 });
 
 describe("what is under the rooms", () => {
@@ -361,6 +368,22 @@ describe("what is under the rooms", () => {
     expect(m.starry).toBe(true);
     set("Below", "The land");
     expect(m.starry).toBe(false);
+  });
+});
+
+describe("the ground of the rooms on the 3D view", () => {
+  it("is asked for with all that Compile gets, for each change", async () => {
+    await setup({ shapes: OVER_A_DROP.map((one) => ({ ...one, use: "lab" })) });
+    await waitFor(() => expect(m.grounds).toHaveLength(1), { timeout: 3000 });
+    set("Style", "Flagship");
+    await waitFor(() => expect(m.grounds).toHaveLength(2), { timeout: 3000 });
+    await compile();
+    expect(m.grounds[1]).toEqual(m.rooms);
+    expect(m.rooms).toMatchObject({
+      ...{ style: "flagship", below: "space" },
+      ...{ zones: expect.any(Array), paint: expect.any(Array) },
+    });
+    expect(m.grounds).toHaveLength(2);
   });
 });
 

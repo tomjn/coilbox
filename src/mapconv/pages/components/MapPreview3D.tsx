@@ -44,7 +44,7 @@ import {
   type FeaturesLayer,
   type MapFeatureSet,
 } from "@/lib/mapFeatures/featuresLayer";
-import type { MapScene3D } from "@/lib/mapScene";
+import type { MapScene3D, RoomGroundCut } from "@/lib/mapScene";
 import { useCanvas3D } from "@/lib/useCanvas3D";
 import { cancelViewFrame, requestViewFrame, viewNow } from "@/lib/viewHold";
 import { groundHeight, type HeightField } from "@/placement/terrain";
@@ -95,6 +95,14 @@ import {
   WALLS_DEFINE,
 } from "../../materialShader";
 import { COPIES_NAME, WATER_NAME } from "../../minimapRender";
+import {
+  CUT_DEFINE,
+  CUT_FRAGMENT_CHUNK,
+  CUT_FRAGMENT_HEAD,
+  CUT_VERTEX_HEAD,
+  cutVertexChunk,
+} from "../../roomCutShader";
+import { SQUARE } from "../../roomShapes";
 import { patternNumber } from "../../seaFloorShader";
 import {
   type SkyboxProblem,
@@ -563,6 +571,7 @@ function useStandingLayer(
     stage,
     ground,
     posts,
+    standOn,
     worldWidth,
     worldHeight,
   }: {
@@ -573,6 +582,7 @@ function useStandingLayer(
       max: number;
     } | null;
     posts: boolean;
+    standOn: ((pos: { x: number; z: number }) => number) | null;
     worldWidth: number;
     worldHeight: number;
   },
@@ -586,13 +596,15 @@ function useStandingLayer(
     if (!stage || !ground || !set) return;
     const built = createFeaturesLayer(
       stage.handle,
-      {
-        field: ground.field,
-        minHeight: ground.min,
-        maxHeight: ground.max,
-        worldWidth,
-        worldHeight,
-      },
+      standOn
+        ? { groundAt: standOn, worldWidth, worldHeight }
+        : {
+            field: ground.field,
+            minHeight: ground.min,
+            maxHeight: ground.max,
+            worldWidth,
+            worldHeight,
+          },
       { posts },
     );
     built.root.visible = visibleRef.current;
@@ -603,7 +615,7 @@ function useStandingLayer(
       setLayer(null);
       stage.handle.render();
     };
-  }, [stage, ground, set, posts, worldWidth, worldHeight]);
+  }, [stage, ground, set, posts, standOn, worldWidth, worldHeight]);
   useEffect(() => {
     layer?.setVisible(visible);
   }, [layer, visible]);
@@ -717,6 +729,7 @@ export function MapPreview3D({
   features,
   pointFeatures,
   featurePosts = false,
+  featuresStandOn = null,
   featureSwitch = true,
 }: {
   /** File path to the heightmap image (mapconv flow); resolved via `mc_image_info`. */
@@ -912,6 +925,9 @@ export function MapPreview3D({
    * map places.
    */
   featurePosts?: boolean;
+  /** The height that the features stand at, in elmos, where that is not the ground of the view, as
+   *  in the rooms of a map. */
+  featuresStandOn?: ((pos: { x: number; z: number }) => number) | null;
   /**
    * Offer the Features switch among the view's own, which hides what
    * `features` draws. A page with a switch of its own turns this off and
@@ -1262,6 +1278,13 @@ export function MapPreview3D({
         const splatOn = { value: 0 };
         const splatScales = { value: new THREE.Vector4() };
         const splatMults = { value: new THREE.Vector4() };
+        const roomsCut: { value: THREE.Texture | null } = { value: null };
+        const roomSquares = {
+          value: new THREE.Vector2(worldWidth, worldHeight).divideScalar(
+            SQUARE,
+          ),
+        };
+        const roomsBottom = { value: 0 };
         // three keeps every program it compiled for a material, but only the
         // uniforms of the last compile. So the ground without its picture is
         // given them too, or the picture's program has none when it returns.
@@ -1316,6 +1339,9 @@ export function MapPreview3D({
           shader.uniforms.ruleShore = ruleShore;
           shader.uniforms.patchOn = patchOn;
           shader.uniforms.patchMap = patchMap;
+          shader.uniforms.roomsCut = roomsCut;
+          shader.uniforms.roomSquares = roomSquares;
+          shader.uniforms.roomsBottom = roomsBottom;
           shader.uniforms.seaLight = { value: painted?.light ?? [1, 1, 1] };
           shader.uniforms.seaTint = { value: painted?.tint ?? [0, 0, 0] };
           shader.uniforms.seaCover = { value: painted?.cover ?? 0 };
@@ -1384,6 +1410,22 @@ if ( vGround.z < 0.5 && insideFineGrid( vGround.xy, groundPixel ) ) discard;`,
                 `#include <opaque_fragment>${ENGINE_FLOOR_CHUNK}`,
               );
           }
+          const place = fineGrid ? "vGround" : "uv";
+          shader.vertexShader = shader.vertexShader
+            .replace("#include <common>", `#include <common>${CUT_VERTEX_HEAD}`)
+            .replace(
+              "#include <project_vertex>",
+              `${cutVertexChunk(place)}#include <project_vertex>`,
+            );
+          shader.fragmentShader = shader.fragmentShader
+            .replace(
+              "#include <common>",
+              `#include <common>${CUT_FRAGMENT_HEAD}`,
+            )
+            .replace(
+              "#include <clipping_planes_fragment>",
+              `#include <clipping_planes_fragment>${CUT_FRAGMENT_CHUNK}`,
+            );
           if (!shader.map) return;
           shader.fragmentShader = shader.fragmentShader
             .replace(
@@ -2022,6 +2064,11 @@ float dntsMix = 0.0;
           animationFrame = requestViewFrame(animate);
         }
 
+        const cuts: RoomGroundCut[] = [];
+        /** Takes the sheet of a dry map, which lies under all of its land, off the view while
+         *  rooms take land away. The sea past the map is not part of it. */
+        const showSheet = () =>
+          waterMesh.layers.set(cuts.length > 0 && reliefLow >= 0 ? 1 : 0);
         /** Everything about the ground that hangs on the heights it is between. */
         const setRange = (low: number, high: number) => {
           reliefLow = low;
@@ -2038,6 +2085,7 @@ float dntsMix = 0.0;
           // Ground that is level with the sea and never under it lies on the
           // sheet, and the two would flicker. The engine draws no water there.
           waterMesh.position.y = low < 0 ? 0 : -DRY_SEA_DROP;
+          showSheet();
           // Whether the map has water, whatever the Water toggle says, for the
           // minimap.
           waterMesh.userData.onMap = reliefLive && !voidWater && low < 0;
@@ -2251,6 +2299,25 @@ float dntsMix = 0.0;
           captureReflection();
           render();
         };
+        const layCut = () => {
+          const cut = cuts.at(-1);
+          const { [CUT_DEFINE]: had, ...others } = material.defines ?? {};
+          if ((had === undefined) !== (cut === undefined)) {
+            material.defines = { ...others, ...(cut && { [CUT_DEFINE]: "" }) };
+            material.needsUpdate = true;
+          }
+          roomsCut.value = cut?.mask ?? null;
+          roomsBottom.value = (cut?.bottom ?? 0) * s;
+          showSheet();
+        };
+        const cutLand: MapScene3D["cutLand"] = (cut) => {
+          cuts.push(cut);
+          layCut();
+          return () => {
+            cuts.splice(cuts.indexOf(cut), 1);
+            layCut();
+          };
+        };
         const setPatches: Stage["setPatches"] = (patches) => {
           if (cancelled) return;
           patchMap.value = patches;
@@ -2296,8 +2363,13 @@ float dntsMix = 0.0;
             water: waterMesh,
             fineGrid,
             cover,
+            cutLand,
             reflections,
             sun,
+            groundLight: {
+              ambient: appearance?.groundAmbientColor ?? [0.5, 0.5, 0.5],
+              diffuse: appearance?.groundDiffuseColor ?? [0.5, 0.5, 0.5],
+            },
           },
           everyHeight:
             across && down
@@ -2780,6 +2852,7 @@ float dntsMix = 0.0;
     stage,
     ground: forceWireframe ? null : groundOn,
     posts: featurePosts,
+    standOn: featuresStandOn,
     worldWidth,
     worldHeight,
   };

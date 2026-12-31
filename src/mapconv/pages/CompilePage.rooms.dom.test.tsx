@@ -21,6 +21,7 @@ import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
 import type { Hall, Room, RoomShape, Rooms } from "../mapDoc";
+import type { PlacedRooms } from "../roomGround";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 
@@ -33,6 +34,9 @@ const m = vi.hoisted(() => ({
   writeBoxes: vi.fn(),
   removeBoxes: vi.fn(),
   handle: null as unknown,
+  /** The rooms that the 3D view asked the ground of. */
+  grounds: [] as (PlacedRooms | undefined)[],
+  groundFails: false,
 }));
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
@@ -69,6 +73,11 @@ vi.mock("../bindings", () => ({
   mcReadTeams: async () => ({ teams: [] }),
   mcWriteMapinfo: async () => ({}),
   mcReadMapDoc: async () => ({ text: m.docText }),
+  mcRoomGround: async (args: { rooms?: PlacedRooms }) => {
+    m.grounds.push(args.rooms);
+    if (m.groundFails) throw new Error("no memory is left");
+    return { ground: null };
+  },
   mcWriteMapDoc: async ({ text }: { text: string }) => {
     m.written = text;
   },
@@ -303,6 +312,7 @@ afterEach(() => {
   document.body.innerHTML = "";
   m.settings = {};
   m.written = null;
+  Object.assign(m, { grounds: [], groundFails: false });
 });
 
 const room = (id: string, [x, z, x1, z1]: number[], over = {}): Room => ({
@@ -704,9 +714,13 @@ describe("the walls", () => {
 
   it("of a room are off the view while it is dragged", async () => {
     await setup(TWO);
-    const floors = () =>
-      (layer()?.getObjectByName("map-room-floors") as THREE.Mesh | undefined)
-        ?.geometry.index?.count ?? 0;
+    /** The corners of the flat ground. How many sides there are goes by where the room is. */
+    const floors = () => {
+      const mesh = layer()?.getObjectByName("map-room-floors");
+      const { normal } = (mesh as THREE.Mesh).geometry.attributes;
+      const all = Array.from({ length: normal.count }, (_, n) => n);
+      return all.filter((n) => normal.getY(n) === 1).length;
+    };
     const both = floors();
     expect(both).toBeGreaterThan(0);
     pointer("pointerdown", 200, 250);
@@ -715,6 +729,39 @@ describe("the walls", () => {
     expect(floors()).toBeLessThan(both);
     pointer("pointerup", 260, 380);
     await waitFor(() => expect(floors()).toBe(both));
+  });
+});
+
+describe("the ground of the rooms on the 3D view", () => {
+  const asked = (times: number) =>
+    waitFor(() => expect(m.grounds).toHaveLength(times), { timeout: 3000 });
+
+  it("is asked for at the end of a drag and not for each move", async () => {
+    await setup(TWO);
+    await asked(1);
+    pointer("pointerdown", 200, 250);
+    for (let step = 1; step < 6; step++) {
+      pointer("pointermove", 200 + step * 20, 250 + step * 30);
+      await act(() => new Promise((done) => setTimeout(done, 100)));
+    }
+    expect(m.grounds).toHaveLength(1);
+    pointer("pointerup", 300, 400);
+    await asked(2);
+    expect(m.grounds[1]?.state).not.toEqual(m.grounds[0]?.state);
+  });
+
+  it("says once in the output that it could not be drawn", async () => {
+    m.groundFails = true;
+    await setup(TWO);
+    await asked(1);
+    const said = () => screen.queryAllByText(/no memory is left/);
+    drag([200, 250], [260, 380]);
+    await asked(2);
+    await act(async () => {});
+    fireEvent.click(
+      document.querySelector("[aria-controls=compile-output]") as HTMLElement,
+    );
+    await waitFor(() => expect(said()).toHaveLength(1));
   });
 });
 
