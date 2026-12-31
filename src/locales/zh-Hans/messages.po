@@ -29435,6 +29435,12 @@ msgstr "函数名称"
 msgid "Function to call"
 msgstr "要调用的函数"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "put props in a room"
+msgid "Furnish"
+msgstr "布置道具"
+
 #: src/content/pages/components/CompatMode.tsx
 #, fuzzy
 msgid "Gadgets enabled: {gadgets}"

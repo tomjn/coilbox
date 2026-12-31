@@ -29435,6 +29435,12 @@ msgstr "Functienaam"
 msgid "Function to call"
 msgstr "Aan te roepen functie"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "put props in a room"
+msgid "Furnish"
+msgstr "Inrichten"
+
 #: src/content/pages/components/CompatMode.tsx
 #, fuzzy
 msgid "Gadgets enabled: {gadgets}"

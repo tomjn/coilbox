@@ -29435,6 +29435,12 @@ msgstr "関数名"
 msgid "Function to call"
 msgstr "呼び出す関数"
 
+#: src/mapconv/pages/components/RoomToolPanel.tsx
+#, fuzzy
+msgctxt "put props in a room"
+msgid "Furnish"
+msgstr "小物を配置"
+
 #: src/content/pages/components/CompatMode.tsx
 #, fuzzy
 msgid "Gadgets enabled: {gadgets}"

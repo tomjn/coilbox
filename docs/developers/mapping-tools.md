@@ -520,6 +520,7 @@ These change many pieces at once:
 - Style is one look for all rooms: Military base, Flagship, Research outpost or Dim base. It sets which pieces the walls get and the colours of the floors.
 - Other pieces makes another pick for every bay you did not choose. The number beside it is how many pieces the rooms have.
 - Use says what the selected room is for, such as Lab or Storage, and gives it pieces that go with that.
+- Furnish puts props for that use along the walls of the selected room and of its mirrored copies, such as crates in Storage and tanks in a Lab. They are ordinary features from then on, so you move or delete them with the Features tool, and one undo takes all of them away. They stay where they are when you move the room. A way 96 elmos wide stays free from door to door, and no prop stands at a door, a metal spot or a start position. Furnish is off when no more fits. Choose a use first.
 
 A line turns red where a side or a corner cannot go, such as where an outline would cross itself. Letting go there leaves the room as it was.
 
@@ -558,6 +559,7 @@ The rooms are the `rooms` field of `coilbox-map.json`. What they come to is work
 - `placedRooms` in `src/mapconv/roomGround.ts` is what Compile gets for the ground: the grid, the style, the seed, and the places in doorways where the ground is as high as inside a wall.
 - A door is several pieces with one origin: a frame, a leaf, the foot of a barrier, what is left of a broken leaf, and a pair of lamps for each state. `pieces` has what shows in the state that the author chose. `doors` lists every part that a mission can show, with the ground under the leaf, for the gadgets of the map.
 - `raised` is the ground under a shut leaf and beside a frame. On a slant it goes under the jambs too, because the posts of a slanted door stand behind them. No sample of the ground is in two of its places, so a leaf that opens takes nothing from the wall beside it.
+- `src/mapconv/furnish.ts` works out what Furnish adds. It fills places at even distances along each edge of the room, and skips one that has something on it. It takes no prop that would cut off a way for a square of 96. The seed, the shape and the side decide what stands where.
 - A shape can hold `use` and `bays`, the bays that the author chose, and `rooms` can hold `style` and `seed`.
 
 ### Metal
