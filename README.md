@@ -35,7 +35,7 @@ Coilbox is a [Tauri](https://tauri.app) v2 app that composes
 
 Download the build for your OS from [Releases](https://github.com/tomjn/coilbox/releases).
 
-**macOS:** the app is ad-hoc signed but **not notarized** (no Apple Developer
+**macOS:** Coilbox needs macOS 15 or later on Apple Silicon. The app is ad-hoc signed but **not notarized** (no Apple Developer
 account), so Gatekeeper blocks it on first launch. After copying Coilbox to
 Applications, clear the download quarantine:
 

@@ -97,7 +97,7 @@ Click any shot to enlarge.
 
 ### macOS
 
-Download the <a :href="$frontmatter.downloads.macos">macOS disk image</a>. The app is ad-hoc signed but **not notarized** (no Apple Developer account), so Gatekeeper blocks it on first launch. After copying Coilbox to Applications, clear the download quarantine:
+Download the <a :href="$frontmatter.downloads.macos">macOS disk image</a>. It needs macOS 15 or later. The app is ad-hoc signed but **not notarized** (no Apple Developer account), so Gatekeeper blocks it on first launch. After copying Coilbox to Applications, clear the download quarantine:
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/Coilbox.app

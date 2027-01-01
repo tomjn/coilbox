@@ -18,13 +18,13 @@
 # asset-importer-sys also reruns its build script when the value changes, which
 # compiles Assimp again. The Tauri CLI overwrites the variable with
 # `bundle.macOS.minimumSystemVersion`, 10.13 if unset, so `src-tauri/tauri.conf.json`
-# has to say the same. 11.0 is what rustc already stamps on arm64 binaries, and only
-# Apple targets read the variable.
+# has to say the same. 15.0 is the oldest macOS that the bundled map converter runs
+# on. Only Apple targets read the variable.
 #
 # `[env]` does not override a value already set in the environment, so anyone who
 # needs a different toolchain file or macOS version can still pass their own.
 [env]
-MACOSX_DEPLOYMENT_TARGET = "11.0"
+MACOSX_DEPLOYMENT_TARGET = "15.0"
 CMAKE_TOOLCHAIN_FILE_aarch64_apple_darwin = { value = ".cargo/no-pkg-config.cmake", relative = true }
 CMAKE_TOOLCHAIN_FILE_x86_64_apple_darwin = { value = ".cargo/no-pkg-config.cmake", relative = true }
 CMAKE_TOOLCHAIN_FILE_aarch64_unknown_linux_gnu = { value = ".cargo/no-pkg-config.cmake", relative = true }
