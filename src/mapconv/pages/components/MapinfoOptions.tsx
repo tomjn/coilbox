@@ -3,6 +3,8 @@ import { Button, Input } from "@picoframe/frame";
 import { Plus, RotateCcw, X } from "lucide-react";
 import { CheckField, Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
+import { useHubAccount } from "@/hub/account";
+import { useHubUrl } from "@/hub/config";
 import { rgbToHex } from "../../../play/participants";
 import type { MapinfoRead } from "../../bindings";
 import {
@@ -202,13 +204,43 @@ function TriState({
  * default.
  */
 
+/** Puts the name of the hub account in the Author field. Nothing while signed out. */
+function HubAuthor({
+  onUse,
+  disabled,
+}: {
+  onUse: (name: string) => void;
+  disabled?: boolean;
+}) {
+  const name = useHubAccount(useHubUrl()).account?.name;
+  if (!name) return null;
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      className="max-w-full self-start"
+      onClick={() => onUse(name)}
+      disabled={disabled}
+    >
+      <span className="truncate">
+        <Trans>Use {name}</Trans>
+      </span>
+    </Button>
+  );
+}
+
 /** The map's name, description, author and version. */
 export function IdentityOptions({
   value,
   onChange,
   outSuffix,
   disabled,
-}: Props & { outSuffix: string }) {
+  offerAuthor = false,
+}: Props & {
+  outSuffix: string;
+  /** Offer the name of the hub account while Author is empty. */
+  offerAuthor?: boolean;
+}) {
   const { t } = useLingui();
   const set = (p: Partial<MapinfoDraft>) => onChange({ ...value, ...p });
   return (
@@ -239,13 +271,21 @@ export function IdentityOptions({
         />
       </Field>
       <div className="grid grid-cols-2 gap-4">
-        <Field label={t`Author`}>
-          <Input
-            value={value.author}
-            onChange={(e) => set({ author: e.target.value })}
-            disabled={disabled}
-          />
-        </Field>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Field label={t`Author`}>
+            <Input
+              value={value.author}
+              onChange={(e) => set({ author: e.target.value })}
+              disabled={disabled}
+            />
+          </Field>
+          {offerAuthor && value.author === "" && (
+            <HubAuthor
+              onUse={(author) => set({ author })}
+              disabled={disabled}
+            />
+          )}
+        </div>
         <Field label={t`Version`}>
           <Input
             value={value.version}

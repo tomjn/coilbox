@@ -54048,6 +54048,10 @@ msgstr "Send e-post for tilbakestilling"
 msgid "Send the map's details"
 msgstr "Send detaljene om kartet"
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Send the map's pictures"
+msgstr ""
+
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
 msgid "Send this change to the mutator"
@@ -54164,6 +54168,10 @@ msgstr "Sender bilder til huben. Åpne for å stoppe."
 #, fuzzy
 msgid "Sending the map's details to the hub…"
 msgstr "Sender detaljene om kartet til huben…"
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Sending the map's pictures to the hub…"
+msgstr ""
 
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
@@ -61138,6 +61146,10 @@ msgstr "Huben godtok ikke innloggingen din. Logg inn på nytt og last den opp ig
 #, fuzzy
 msgid "The hub did not answer with its list of tracks. Try again in a moment."
 msgstr "Huben svarte ikke med listen sin over spor. Prøv igjen om litt."
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "The hub did not get all of the map's pictures."
+msgstr ""
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -68942,6 +68954,10 @@ msgstr "Bruk"
 #, fuzzy
 msgid "Use \"{presetName}\""
 msgstr "Bruk «{presetName}»"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Use {name}"
+msgstr ""
 
 #: src/multiplayer/battles/GameVersionNotice.tsx
 #, fuzzy

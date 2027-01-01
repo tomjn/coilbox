@@ -54048,6 +54048,10 @@ msgstr "Надіслати лист для скидання"
 msgid "Send the map's details"
 msgstr "Надіслати відомості про мапу"
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Send the map's pictures"
+msgstr ""
+
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
 msgid "Send this change to the mutator"
@@ -54164,6 +54168,10 @@ msgstr "Надсилання зображень для хабу. Відкрий�
 #, fuzzy
 msgid "Sending the map's details to the hub…"
 msgstr "Надсилання відомостей про мапу на хаб…"
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Sending the map's pictures to the hub…"
+msgstr ""
 
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
@@ -61138,6 +61146,10 @@ msgstr "Хаб не прийняв ваш вхід. Увійдіть знову,
 #, fuzzy
 msgid "The hub did not answer with its list of tracks. Try again in a moment."
 msgstr "Хаб не надіслав списку доріжок. Спробуйте трохи пізніше."
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "The hub did not get all of the map's pictures."
+msgstr ""
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -68942,6 +68954,10 @@ msgstr "Призначення"
 #, fuzzy
 msgid "Use \"{presetName}\""
 msgstr "Використати «{presetName}»"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Use {name}"
+msgstr ""
 
 #: src/multiplayer/battles/GameVersionNotice.tsx
 #, fuzzy

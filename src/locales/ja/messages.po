@@ -54048,6 +54048,10 @@ msgstr "リセットメールを送信"
 msgid "Send the map's details"
 msgstr "マップの詳細を送信"
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Send the map's pictures"
+msgstr ""
+
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
 msgid "Send this change to the mutator"
@@ -54164,6 +54168,10 @@ msgstr "ハブ用の画像を送信中です。開くと停止できます。"
 #, fuzzy
 msgid "Sending the map's details to the hub…"
 msgstr "マップの詳細をハブに送信中…"
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Sending the map's pictures to the hub…"
+msgstr ""
 
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
@@ -61138,6 +61146,10 @@ msgstr "ハブがログインを受け付けませんでした。もう一度ロ
 #, fuzzy
 msgid "The hub did not answer with its list of tracks. Try again in a moment."
 msgstr "ハブがトラックの一覧を返しませんでした。しばらくしてから再試行してください。"
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "The hub did not get all of the map's pictures."
+msgstr ""
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -68942,6 +68954,10 @@ msgstr "用途"
 #, fuzzy
 msgid "Use \"{presetName}\""
 msgstr "「{presetName}」を使う"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Use {name}"
+msgstr ""
 
 #: src/multiplayer/battles/GameVersionNotice.tsx
 #, fuzzy

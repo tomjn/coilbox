@@ -54048,6 +54048,10 @@ msgstr "Enviar e-mail de redefinição"
 msgid "Send the map's details"
 msgstr "Enviar os detalhes do mapa"
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Send the map's pictures"
+msgstr ""
+
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
 msgid "Send this change to the mutator"
@@ -54164,6 +54168,10 @@ msgstr "Enviando imagens para o hub. Abra para parar."
 #, fuzzy
 msgid "Sending the map's details to the hub…"
 msgstr "Enviando os detalhes do mapa ao hub…"
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Sending the map's pictures to the hub…"
+msgstr ""
 
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
@@ -61138,6 +61146,10 @@ msgstr "O hub não aceitou o seu login. Entre de novo e envie de novo."
 #, fuzzy
 msgid "The hub did not answer with its list of tracks. Try again in a moment."
 msgstr "O hub não respondeu com a lista de trilhas. Tente de novo daqui a pouco."
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "The hub did not get all of the map's pictures."
+msgstr ""
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -68942,6 +68954,10 @@ msgstr "Uso"
 #, fuzzy
 msgid "Use \"{presetName}\""
 msgstr "Usar \"{presetName}\""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Use {name}"
+msgstr ""
 
 #: src/multiplayer/battles/GameVersionNotice.tsx
 #, fuzzy

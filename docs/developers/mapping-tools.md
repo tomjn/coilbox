@@ -1304,7 +1304,7 @@ The action bar runs the steps that turn the project into a map players can use. 
 - Compile builds the `.smf` and `.smt` in the output folder. It is off while the main texture, the output folder or the output name is missing. Its tooltip says which, and Show in the list of problems takes you there. It also writes the two lobby pictures beside them, `<name>.jpg` and a small `<name>.png`.
 - Write writes the map's other files into its folder: `mapinfo.lua`, a sky, the ground detail textures, and the features Lua, Zero-K layout file, start boxes and map options when you have chosen them, and the point overlays when the map has any.
 - Package puts the map into an archive in its output folder, named after the output name. The arrow beside it opens a menu with the package format, Publish, Install and Show in folder. The format is `.sd7` unless you pick `.sdz`. An `.sd7` is smaller and takes longer to write.
-- Publish sends the packaged map to the hub. It shows what will be sent and what the hub already has before anything is sent. You need to be signed in to the hub.
+- Publish sends the packaged map to the hub, with its details, minimap and height, metal and type pictures. It shows what will be sent and what the hub already has before anything is sent. You need to be signed in to the hub.
 - Install copies the package into your maps folder, so games can load it.
 - Show in folder opens the output folder.
 - Test play does every step it needs, compile, write, package and install, then starts a match on the map. The arrow beside it picks the Game, the AI to play Against, or Look around alone.

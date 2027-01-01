@@ -190,6 +190,7 @@ import {
 import { landformsOf, raiseLandforms } from "../landformEdits";
 import { landformMaterials } from "../landformPaint";
 import { type LayerId, useCompileLayers } from "../layers";
+import { withLogLine } from "../logLines";
 import {
   kindsOf,
   type Look,
@@ -1384,7 +1385,7 @@ export default function CompilePage() {
     // during a first compile. If this fails, the write says so.
     if (hasOverlays) void mapDoc.keepProjectId().catch(() => {});
     const onLog = new Channel<LogLine>();
-    onLog.onmessage = (line) => setLogLines((prev) => [...prev, line]);
+    onLog.onmessage = (line) => setLogLines((prev) => withLogLine(prev, line));
     // A picture changed since it was read is read again for the view and the checks.
     const changed = await refreshImages();
     if (writesRules && !job.stopped) {
@@ -5645,6 +5646,7 @@ export default function CompilePage() {
                       onChange={setMapinfo}
                       outSuffix={outSuffix}
                       disabled={running}
+                      offerAuthor={!folderInfo?.author}
                     />
                   </Section>
                   <Section
@@ -6234,239 +6236,247 @@ export default function CompilePage() {
                   max={maxRow}
                   clamp={clampRow}
                 />
-                <div className="flex min-h-0 flex-1 flex-col overflow-auto">
-                  {result && (
-                    <div className="border-b border-border bg-card/50 px-4 py-3">
-                      <div className="flex items-start gap-2 text-sm">
-                        <CheckCircle2
-                          size={15}
-                          className="mt-px shrink-0 text-emerald-600 dark:text-emerald-400"
-                        />
-                        <span className="min-w-0 break-all">
-                          <Trans>
-                            Compiled{" "}
-                            <span className="font-mono text-xs">{smfPath}</span>
-                          </Trans>
-                        </span>
-                      </div>
-                      {packResult && (
-                        <p className="mt-2 break-all text-sm">
-                          <Trans>
-                            Packaged{" "}
-                            <span className="font-mono text-xs">
-                              {packResult.path}
-                            </span>
-                          </Trans>
-                        </p>
-                      )}
-                      {packResult && !mapsRoot.loading && !mapsRoot.path && (
-                        <p className="mt-2 text-sm text-destructive">
-                          <Trans>
-                            No maps folder is set, so there is nowhere to
-                            install to. Add a content folder in Settings.
-                          </Trans>
-                        </p>
-                      )}
-                      {installResult && (
-                        <p className="mt-2 break-all text-sm">
-                          {installResult.replaced ? (
-                            <Trans>
-                              Replaced{" "}
-                              <span className="font-mono text-xs">
-                                {installResult.path}
-                              </span>
-                            </Trans>
-                          ) : (
-                            <Trans>
-                              Installed{" "}
-                              <span className="font-mono text-xs">
-                                {installResult.path}
-                              </span>
-                            </Trans>
-                          )}{" "}
-                          {!installResult.scanned && (
-                            <Trans>
-                              The engine sees it on its next archive scan. Press
-                              Rescan on the{" "}
-                              <Link
-                                className="underline underline-offset-4"
-                                to="/library/maps"
-                              >
-                                Maps page
-                              </Link>
-                              .
-                            </Trans>
-                          )}
-                        </p>
-                      )}
-                      <DrawerError message={packError} />
-                      <DrawerError message={installError} />
-                      {mapinfoResult && (
-                        <p className="mt-2 break-all text-sm">
-                          {mapinfoResult.created ? (
-                            <Trans>
-                              Created{" "}
-                              <span className="font-mono text-xs">
-                                {mapinfoResult.path}
-                              </span>
-                            </Trans>
-                          ) : mapinfoResult.changed ? (
-                            <Trans>
-                              Updated{" "}
-                              <span className="font-mono text-xs">
-                                {mapinfoResult.path}
-                              </span>
-                            </Trans>
-                          ) : (
-                            <Trans>
-                              Already up to date{" "}
-                              <span className="font-mono text-xs">
-                                {mapinfoResult.path}
-                              </span>
-                            </Trans>
-                          )}
-                        </p>
-                      )}
-                      {skyResult && (
-                        <p className="mt-2 break-all text-sm">
-                          <Trans>
-                            Wrote{" "}
-                            <span className="font-mono text-xs">
-                              {skyResult.path}
-                            </span>
-                          </Trans>
-                        </p>
-                      )}
-                      {writingSplats && converting && (
-                        <p
-                          role="status"
-                          className="mt-2 flex items-center gap-2 text-sm"
-                        >
-                          <Loader2
-                            size={14}
-                            className="shrink-0 motion-safe:animate-spin"
+                <div className="flex min-h-0 flex-1 flex-col @3xl:flex-row">
+                  {/* Apart from the log, so that no line here takes any of its height. */}
+                  <div className="max-h-1/2 shrink-0 overflow-auto empty:hidden @3xl:max-h-none @3xl:w-2/5 @3xl:border-r @3xl:border-border">
+                    {result && (
+                      <div className="border-b border-border bg-card/50 px-4 py-3">
+                        <div className="flex items-start gap-2 text-sm">
+                          <CheckCircle2
+                            size={15}
+                            className="mt-px shrink-0 text-emerald-600 dark:text-emerald-400"
                           />
-                          <span>
-                            {i18n._(CONVERTING[converting.image])}{" "}
+                          <span className="min-w-0 break-all">
                             <Trans>
-                              Image {converting.index} of {converting.total}.
+                              Compiled{" "}
+                              <span className="font-mono text-xs">
+                                {smfPath}
+                              </span>
                             </Trans>
                           </span>
-                        </p>
-                      )}
-                      {splatResult && (
-                        <p className="mt-2 break-all text-sm">
-                          <Trans>
-                            Wrote {splatCount} ground detail files to{" "}
-                            <span className="font-mono text-xs">
-                              {splatFolder}
-                            </span>
-                          </Trans>
-                        </p>
-                      )}
-                      {placer && placer.written.length > 0 && (
-                        <p className="mt-2 text-sm">
-                          {featureWay === "lua" ? (
-                            <Trans>Wrote the features as Lua</Trans>
-                          ) : (
-                            <Trans>Wrote some of the features as Lua</Trans>
-                          )}
-                        </p>
-                      )}
-                      {layoutFile && layoutFile.written.length > 0 && (
-                        <p className="mt-2 text-sm">
-                          <Trans>Wrote the Zero-K layout file</Trans>
-                        </p>
-                      )}
-                      {boxFile && boxFile.written.length > 0 && (
-                        <p className="mt-2 text-sm">
-                          <Trans>Wrote the start boxes</Trans>
-                        </p>
-                      )}
-                      {optionsFile && optionsFile.written.length > 0 && (
-                        <p className="mt-2 text-sm">
-                          <Trans>Wrote the map options</Trans>
-                        </p>
-                      )}
-                      {overlayFiles && overlayFiles.written.length > 0 && (
-                        <p className="mt-2 text-sm">
-                          <Trans>Wrote the point overlays</Trans>
-                        </p>
-                      )}
-                      {removedOverlays && (
-                        <p className="mt-2 break-words text-sm">
-                          {removedOverlays}
-                        </p>
-                      )}
-                      <DrawerError
-                        message={optionsError ?? optionsFile?.kept}
-                      />
-                      <DrawerError message={splatError} />
-                      <DrawerError message={skyError} />
-                      <DrawerError message={mapinfoError} />
-                    </div>
-                  )}
-                  {/* A file can fail to go without any compile. */}
-                  {fileErrors.length > 0 && (
-                    <div className="flex flex-col gap-2 border-b border-border px-4 py-3">
-                      {fileErrors.map(([file, message]) => (
-                        <p
-                          key={file}
-                          className="break-words text-sm text-destructive"
-                        >
-                          {message}
-                        </p>
-                      ))}
-                    </div>
-                  )}
-                  {test.state === "failed" && (
-                    <Alert
-                      variant="destructive"
-                      className="rounded-none border-x-0 border-t-0"
-                    >
-                      <AlertCircle size={15} />
-                      <AlertDescription className="break-words text-destructive">
-                        {testFailure} {test.message}
-                      </AlertDescription>
-                    </Alert>
-                  )}
-                  {runError && (
-                    <Alert
-                      variant="destructive"
-                      className="rounded-none border-x-0 border-t-0"
-                    >
-                      <AlertCircle size={15} />
-                      <AlertDescription className="text-destructive">
-                        {runError}
-                      </AlertDescription>
-                    </Alert>
-                  )}
-                  {make.busy === "write" && (
-                    <div className="flex items-center gap-2 border-b border-border px-4 py-2 text-sm">
-                      <Loader2
-                        size={14}
-                        className="shrink-0 motion-safe:animate-spin"
-                      />
-                      <span role="status" className="mr-auto min-w-0 break-all">
-                        {make.progress ? (
-                          <Trans>
-                            Mirroring image {make.progress.index} of{" "}
-                            {make.progress.total}, {make.progress.file}
-                          </Trans>
-                        ) : (
-                          <Trans>Mirroring the images</Trans>
+                        </div>
+                        {packResult && (
+                          <p className="mt-2 break-all text-sm">
+                            <Trans>
+                              Packaged{" "}
+                              <span className="font-mono text-xs">
+                                {packResult.path}
+                              </span>
+                            </Trans>
+                          </p>
                         )}
-                      </span>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={make.cancelWrite}
+                        {packResult && !mapsRoot.loading && !mapsRoot.path && (
+                          <p className="mt-2 text-sm text-destructive">
+                            <Trans>
+                              No maps folder is set, so there is nowhere to
+                              install to. Add a content folder in Settings.
+                            </Trans>
+                          </p>
+                        )}
+                        {installResult && (
+                          <p className="mt-2 break-all text-sm">
+                            {installResult.replaced ? (
+                              <Trans>
+                                Replaced{" "}
+                                <span className="font-mono text-xs">
+                                  {installResult.path}
+                                </span>
+                              </Trans>
+                            ) : (
+                              <Trans>
+                                Installed{" "}
+                                <span className="font-mono text-xs">
+                                  {installResult.path}
+                                </span>
+                              </Trans>
+                            )}{" "}
+                            {!installResult.scanned && (
+                              <Trans>
+                                The engine sees it on its next archive scan.
+                                Press Rescan on the{" "}
+                                <Link
+                                  className="underline underline-offset-4"
+                                  to="/library/maps"
+                                >
+                                  Maps page
+                                </Link>
+                                .
+                              </Trans>
+                            )}
+                          </p>
+                        )}
+                        <DrawerError message={packError} />
+                        <DrawerError message={installError} />
+                        {mapinfoResult && (
+                          <p className="mt-2 break-all text-sm">
+                            {mapinfoResult.created ? (
+                              <Trans>
+                                Created{" "}
+                                <span className="font-mono text-xs">
+                                  {mapinfoResult.path}
+                                </span>
+                              </Trans>
+                            ) : mapinfoResult.changed ? (
+                              <Trans>
+                                Updated{" "}
+                                <span className="font-mono text-xs">
+                                  {mapinfoResult.path}
+                                </span>
+                              </Trans>
+                            ) : (
+                              <Trans>
+                                Already up to date{" "}
+                                <span className="font-mono text-xs">
+                                  {mapinfoResult.path}
+                                </span>
+                              </Trans>
+                            )}
+                          </p>
+                        )}
+                        {skyResult && (
+                          <p className="mt-2 break-all text-sm">
+                            <Trans>
+                              Wrote{" "}
+                              <span className="font-mono text-xs">
+                                {skyResult.path}
+                              </span>
+                            </Trans>
+                          </p>
+                        )}
+                        {writingSplats && converting && (
+                          <p
+                            role="status"
+                            className="mt-2 flex items-center gap-2 text-sm"
+                          >
+                            <Loader2
+                              size={14}
+                              className="shrink-0 motion-safe:animate-spin"
+                            />
+                            <span>
+                              {i18n._(CONVERTING[converting.image])}{" "}
+                              <Trans>
+                                Image {converting.index} of {converting.total}.
+                              </Trans>
+                            </span>
+                          </p>
+                        )}
+                        {splatResult && (
+                          <p className="mt-2 break-all text-sm">
+                            <Trans>
+                              Wrote {splatCount} ground detail files to{" "}
+                              <span className="font-mono text-xs">
+                                {splatFolder}
+                              </span>
+                            </Trans>
+                          </p>
+                        )}
+                        {placer && placer.written.length > 0 && (
+                          <p className="mt-2 text-sm">
+                            {featureWay === "lua" ? (
+                              <Trans>Wrote the features as Lua</Trans>
+                            ) : (
+                              <Trans>Wrote some of the features as Lua</Trans>
+                            )}
+                          </p>
+                        )}
+                        {layoutFile && layoutFile.written.length > 0 && (
+                          <p className="mt-2 text-sm">
+                            <Trans>Wrote the Zero-K layout file</Trans>
+                          </p>
+                        )}
+                        {boxFile && boxFile.written.length > 0 && (
+                          <p className="mt-2 text-sm">
+                            <Trans>Wrote the start boxes</Trans>
+                          </p>
+                        )}
+                        {optionsFile && optionsFile.written.length > 0 && (
+                          <p className="mt-2 text-sm">
+                            <Trans>Wrote the map options</Trans>
+                          </p>
+                        )}
+                        {overlayFiles && overlayFiles.written.length > 0 && (
+                          <p className="mt-2 text-sm">
+                            <Trans>Wrote the point overlays</Trans>
+                          </p>
+                        )}
+                        {removedOverlays && (
+                          <p className="mt-2 break-words text-sm">
+                            {removedOverlays}
+                          </p>
+                        )}
+                        <DrawerError
+                          message={optionsError ?? optionsFile?.kept}
+                        />
+                        <DrawerError message={splatError} />
+                        <DrawerError message={skyError} />
+                        <DrawerError message={mapinfoError} />
+                      </div>
+                    )}
+                    {/* A file can fail to go without any compile. */}
+                    {fileErrors.length > 0 && (
+                      <div className="flex flex-col gap-2 border-b border-border px-4 py-3">
+                        {fileErrors.map(([file, message]) => (
+                          <p
+                            key={file}
+                            className="break-words text-sm text-destructive"
+                          >
+                            {message}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+                    {test.state === "failed" && (
+                      <Alert
+                        variant="destructive"
+                        className="rounded-none border-x-0 border-t-0"
                       >
-                        <Square /> <Trans>Cancel</Trans>
-                      </Button>
-                    </div>
-                  )}
-                  <div className="min-h-0 flex-1 overflow-auto bg-card/20 p-4">
+                        <AlertCircle size={15} />
+                        <AlertDescription className="break-words text-destructive">
+                          {testFailure} {test.message}
+                        </AlertDescription>
+                      </Alert>
+                    )}
+                    {runError && (
+                      <Alert
+                        variant="destructive"
+                        className="rounded-none border-x-0 border-t-0"
+                      >
+                        <AlertCircle size={15} />
+                        <AlertDescription className="text-destructive">
+                          {runError}
+                        </AlertDescription>
+                      </Alert>
+                    )}
+                    {make.busy === "write" && (
+                      <div className="flex items-center gap-2 border-b border-border px-4 py-2 text-sm">
+                        <Loader2
+                          size={14}
+                          className="shrink-0 motion-safe:animate-spin"
+                        />
+                        <span
+                          role="status"
+                          className="mr-auto min-w-0 break-all"
+                        >
+                          {make.progress ? (
+                            <Trans>
+                              Mirroring image {make.progress.index} of{" "}
+                              {make.progress.total}, {make.progress.file}
+                            </Trans>
+                          ) : (
+                            <Trans>Mirroring the images</Trans>
+                          )}
+                        </span>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={make.cancelWrite}
+                        >
+                          <Square /> <Trans>Cancel</Trans>
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-h-0 min-w-0 flex-1 overflow-auto bg-card/20 p-4">
                     <RunLog
                       lines={logLines}
                       endRef={logEndRef}

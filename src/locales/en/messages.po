@@ -43905,6 +43905,10 @@ msgstr "Send reset email"
 msgid "Send the map's details"
 msgstr "Send the map's details"
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Send the map's pictures"
+msgstr "Send the map's pictures"
+
 #: src/workshop/pages/components/UnitFieldRow.tsx
 msgid "Send this change to the mutator"
 msgstr "Send this change to the mutator"
@@ -43999,6 +44003,10 @@ msgstr "Sending pictures for the hub. Open to stop."
 #: src/mapconv/pages/components/PublishButton.tsx
 msgid "Sending the map's details to the hub…"
 msgstr "Sending the map's details to the hub…"
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Sending the map's pictures to the hub…"
+msgstr "Sending the map's pictures to the hub…"
 
 #: src/hub/assets/UploadRunBadge.tsx
 msgid "Sending to hub"
@@ -49649,6 +49657,10 @@ msgstr "The hub did not accept your sign-in. Sign in again, then upload it again
 #: src/i18n/uiError.ts
 msgid "The hub did not answer with its list of tracks. Try again in a moment."
 msgstr "The hub did not answer with its list of tracks. Try again in a moment."
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "The hub did not get all of the map's pictures."
+msgstr "The hub did not get all of the map's pictures."
 
 #: src/hub/upload/messages.ts
 msgid "The hub did not keep it. Its check may have found the replay did not match what Coilbox read from it, and the hub does not say why."
@@ -55962,6 +55974,10 @@ msgstr "Use"
 #: src/scenario/pages/components/SetupPanel.tsx
 msgid "Use \"{presetName}\""
 msgstr "Use \"{presetName}\""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Use {name}"
+msgstr "Use {name}"
 
 #: src/multiplayer/battles/GameVersionNotice.tsx
 msgid "Use {newest}"
