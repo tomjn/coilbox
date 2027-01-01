@@ -18,6 +18,7 @@ import { hubGameDownloadRequest } from "../hub/games/download";
 import { compareGameVersions } from "../play/installedGames";
 import type { LibraryGame, LibrarySource } from "./library";
 import { bareVersion, releaseSources } from "./updates";
+import type { CatalogueFailure, CatalogueRequest } from "./useLibrary";
 
 /**
  * The Games page's filter chips, in the order they are shown. The labels are
@@ -360,4 +361,30 @@ export async function updateRequest(
     };
   }
   return installRequest(g, writePath);
+}
+
+/**
+ * A line for each reason the Games page's indexes could not be read. GitHub
+ * refuses every repo at once when it limits requests, so repos that failed for
+ * one reason share a line.
+ */
+export function catalogueFailureLines(
+  failures: readonly CatalogueFailure[],
+): string[] {
+  const byReason = new Map<string, CatalogueRequest[]>();
+  for (const { request, reason } of failures) {
+    const key = `${request.source}\n${reason}`;
+    byReason.set(key, [...(byReason.get(key) ?? []), request]);
+  }
+  return [...byReason].map(([key, requests]) => {
+    const reason = key.slice(key.indexOf("\n") + 1);
+    const [first] = requests;
+    const label =
+      first.source !== "github"
+        ? first.source
+        : requests.length > 1
+          ? "GitHub"
+          : first.repo;
+    return `${label}: ${reason}`;
+  });
 }

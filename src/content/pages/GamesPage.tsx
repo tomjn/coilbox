@@ -24,6 +24,7 @@ import { useScanTargetSelection, useUnitsyncGameHeaders } from "../config";
 import { useScanWithLastKnown } from "../lastKnownScan";
 import type { LibraryGame } from "../library";
 import {
+  catalogueFailureLines,
   chipCounts,
   GAME_CHIPS,
   GAME_SORT_OPTIONS,
@@ -243,6 +244,16 @@ export default function GamesPage() {
           <span className="min-w-0 break-words">{hubFailure}</span>
         </p>
       )}
+      {catalogueFailureLines(library.catalogueFailures).map((line) => (
+        <p
+          key={line}
+          role="status"
+          className="flex items-center gap-1.5 text-xs text-muted-foreground"
+        >
+          <CloudOff className="size-3.5 shrink-0" />
+          <span className="min-w-0 break-words">{line}</span>
+        </p>
+      ))}
 
       {writeRoot && !writeRoot.loading && !writePath && records.length > 0 && (
         <p className="text-xs text-muted-foreground">
@@ -308,7 +319,11 @@ export default function GamesPage() {
           label={
             searchTerm
               ? t`No games match “${searchTerm}”.`
-              : t(EMPTY_CHIP[chip])
+              : chip === "updates" && !library.cataloguesRead
+                ? t`Loading…`
+                : chip === "updates" && library.catalogueFailures.length > 0
+                  ? t`Could not check every game for updates.`
+                  : t(EMPTY_CHIP[chip])
           }
         />
       ) : (

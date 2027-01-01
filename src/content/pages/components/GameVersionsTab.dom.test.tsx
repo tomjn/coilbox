@@ -12,7 +12,9 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BA_GAME, BA_RAPID, SF_GAME } from "../../fixtures/gamePage";
+import { LIBRARY_GAMES_INPUT } from "../../fixtures/libraryGames";
 import { gameVersionRows } from "../../gameVersionRows";
+import { buildLibrary } from "../../library";
 
 vi.mock("./DeleteArchiveButton", () => ({
   DeleteArchiveButton: ({ name }: { name: string }) => (
@@ -197,6 +199,28 @@ describe("Versions tab", () => {
     const [row] = bodyRows();
     expect(within(row).getByText("SplinterFaction_0.1.86.sdz")).toBeTruthy();
     expect(screen.getByText(reason)).toBeTruthy();
+  });
+
+  it("lists a version the player made, which no source has", () => {
+    const { scan } = LIBRARY_GAMES_INPUT;
+    const own = {
+      name: "SplinterFaction 9.9.9",
+      primaryArchive: { name: "SplinterFaction_mine.sdz" },
+      dependencyArchives: [],
+      info: { shortname: "SF", version: "9.9.9" },
+    };
+    const { games } = buildLibrary({
+      ...LIBRARY_GAMES_INPUT,
+      scan: { maps: [], games: [...(scan?.games ?? []), own] },
+    });
+    const sf = games.find((g) => g.id === "sf");
+    if (!sf) throw new Error("no record for sf");
+    renderTab(gameVersionRows(sf, [], "/data"));
+    const row = screen.getByText("9.9.9").closest("tr");
+    expect(row?.textContent).toContain("SplinterFaction_mine.sdz");
+    expect(row?.dataset.installed).toBe("true");
+    // The versions GitHub lists are still there, the installed one once.
+    expect(bodyRows()).toHaveLength(3);
   });
 
   it("only says that no source lists a version when every source answered", () => {

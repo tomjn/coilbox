@@ -58,7 +58,7 @@ To narrow the grid:
 - Type in Search games… to match part of a game's name.
 - Pick a sort from the list beside it: Featured first, Name A–Z or Name Z–A. Featured first is the default.
 
-If the hub could not be read, a line above the grid says why. Your installed games are still listed.
+If the hub, GitHub or a mirror could not be read, a line above the grid says why. Your installed games are still listed, but coilbox may not know about every update.
 
 ### Install a game
 

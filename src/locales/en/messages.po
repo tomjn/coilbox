@@ -17949,6 +17949,10 @@ msgstr "Could not be decoded: {error}"
 msgid "Could not be read at all ({unreadableCount})"
 msgstr "Could not be read at all ({unreadableCount})"
 
+#: src/content/pages/GamesPage.tsx
+msgid "Could not check every game for updates."
+msgstr "Could not check every game for updates."
+
 #: src/content/compatReport.ts
 msgid "Could not check everything"
 msgstr "Could not check everything"
@@ -29254,6 +29258,7 @@ msgid "Loading your campaign…"
 msgstr "Loading your campaign…"
 
 #: src/content/pages/components/GameVersionsTab.tsx
+#: src/content/pages/GamesPage.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx

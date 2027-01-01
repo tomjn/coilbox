@@ -17948,6 +17948,10 @@ msgstr ""
 msgid "Could not be read at all ({unreadableCount})"
 msgstr ""
 
+#: src/content/pages/GamesPage.tsx
+msgid "Could not check every game for updates."
+msgstr ""
+
 #: src/content/compatReport.ts
 msgid "Could not check everything"
 msgstr ""
@@ -29253,6 +29257,7 @@ msgid "Loading your campaign…"
 msgstr ""
 
 #: src/content/pages/components/GameVersionsTab.tsx
+#: src/content/pages/GamesPage.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx

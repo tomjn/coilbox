@@ -22125,6 +22125,10 @@ msgstr "Kunde inte avkodas: {error}"
 msgid "Could not be read at all ({unreadableCount})"
 msgstr "Kunde inte läsas alls ({unreadableCount})"
 
+#: src/content/pages/GamesPage.tsx
+msgid "Could not check every game for updates."
+msgstr ""
+
 #: src/content/compatReport.ts
 #, fuzzy
 msgid "Could not check everything"
@@ -36023,6 +36027,7 @@ msgid "Loading your campaign…"
 msgstr "Läser in din kampanj…"
 
 #: src/content/pages/components/GameVersionsTab.tsx
+#: src/content/pages/GamesPage.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx
