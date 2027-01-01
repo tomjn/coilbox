@@ -91,6 +91,15 @@ export const dlRapidReleaseArchives = defineCommand<
   { md5s: string[] }
 >("coilbox-downloads", "dl_rapid_release_archives");
 
+/**
+ * When the server published each package in one rapid repository, as an HTTP
+ * date keyed by md5. A package the server gives no date for is left out.
+ */
+export const dlRapidDates = defineCommand<
+  { repoUrl: string; md5s: string[] },
+  { dates: Record<string, string> }
+>("coilbox-downloads", "dl_rapid_dates");
+
 /** Raw start command WITHOUT the completion notification — for internal callers
  * that compose several attempts into one logical download (fallback chains),
  * which notify once themselves. Prefer the wrapped `dlDownload` elsewhere. */

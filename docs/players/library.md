@@ -94,17 +94,17 @@ The page has five tabs: Overview, Versions, Sources, Options and Compatibility. 
 
 ### Versions
 
-Versions lists every version of the game that coilbox can download, and the versions you have. A tick marks an installed version. Each row has:
+Versions lists every version of the game that coilbox can download, and the versions you have. The versions you have are listed first, under Installed. Each row has:
 
-- Version, the version's name.
+- Version, the version's name. If it needs other archives, they are listed under the name.
+- Released, the day it was published. Commit snapshots you have not installed have no date here.
 - Where from, the rapid tag or the GitHub repository it comes from.
-- Kind, which says release, branch or snapshot, with its date and its size when the source gives them.
+- Kind, which says release, branch or snapshot, with its size when the source gives it.
 - Package, the package or file it is.
-- Needs, the other archives it needs.
 
 Select Install on a row to download that version. An installed version has a Delete button instead, which removes it from your computer after you confirm.
 
-Some rapid games publish a version for every change. These commit snapshots are grouped under one row at the bottom. Its button says how many there are. Select it to list them, and select it again to hide them.
+Some rapid games publish a version for every change. The commit snapshots you have not installed are grouped under one row at the bottom. Its button says how many there are. Select it to list them, and select it again to hide them.
 
 The line under the table says when coilbox last read the rapid list, and from where.
 

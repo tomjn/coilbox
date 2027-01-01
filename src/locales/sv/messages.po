@@ -39456,15 +39456,14 @@ msgstr "Närmaste heltal"
 msgid "Nearly fits"
 msgstr "Passar nästan"
 
-#: src/content/pages/components/GameVersionsTab.tsx
-#, fuzzy
-msgid "Needs"
-msgstr "Kräver"
-
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
 msgid "Needs {name}"
 msgstr "Behöver {name}"
+
+#: src/content/pages/components/GameVersionsTab.tsx
+msgid "Needs {needs}"
+msgstr ""
 
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
@@ -42778,6 +42777,7 @@ msgstr "Inte i den här förinställningen"
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/career/pages/CareerPage.tsx
 #: src/content/compatReport.ts
+#: src/content/pages/components/GameVersionsTab.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
 #, fuzzy
@@ -49950,6 +49950,10 @@ msgstr "version"
 #, fuzzy
 msgid "Release"
 msgstr "Version"
+
+#: src/content/pages/components/GameVersionsTab.tsx
+msgid "Released"
+msgstr ""
 
 #: src/hub/pages/components/GameFactsControl.tsx
 #, fuzzy

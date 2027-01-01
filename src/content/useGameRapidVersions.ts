@@ -87,6 +87,7 @@ export function useGameRapidVersions(
               stale ||= index.stale;
               out.push({
                 repo: r.name,
+                repoUrl: r.url,
                 masterUrl,
                 versions: index.versions,
                 ageSecs: index.ageSecs,

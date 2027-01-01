@@ -55,6 +55,7 @@ const version = (
 export const BA_RAPID: RapidRepoVersions[] = [
   {
     repo: "ba",
+    repoUrl: "https://repos.springrts.com/ba",
     masterUrl: "https://repos.springrts.com",
     ageSecs: 180,
     versions: [

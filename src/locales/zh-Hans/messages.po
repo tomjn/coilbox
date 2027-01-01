@@ -39456,15 +39456,14 @@ msgstr "最接近的整数"
 msgid "Nearly fits"
 msgstr "接近适合"
 
-#: src/content/pages/components/GameVersionsTab.tsx
-#, fuzzy
-msgid "Needs"
-msgstr "需要"
-
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
 msgid "Needs {name}"
 msgstr "需要 {name}"
+
+#: src/content/pages/components/GameVersionsTab.tsx
+msgid "Needs {needs}"
+msgstr ""
 
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
@@ -42778,6 +42777,7 @@ msgstr "不在此预设中"
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/career/pages/CareerPage.tsx
 #: src/content/compatReport.ts
+#: src/content/pages/components/GameVersionsTab.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
 #, fuzzy
@@ -49950,6 +49950,10 @@ msgstr "发行版"
 #, fuzzy
 msgid "Release"
 msgstr "发行版"
+
+#: src/content/pages/components/GameVersionsTab.tsx
+msgid "Released"
+msgstr ""
 
 #: src/hub/pages/components/GameFactsControl.tsx
 #, fuzzy

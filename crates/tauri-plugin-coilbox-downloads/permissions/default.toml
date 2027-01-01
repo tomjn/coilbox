@@ -30,6 +30,7 @@ permissions = [
   "allow-dl-fetch-text",
   "allow-dl-fetch-preset-pack",
   "allow-dl-rapid-release-archives",
+  "allow-dl-rapid-dates",
   "allow-dl-inspect-archive",
   "allow-dl-install-archive",
 ]

@@ -1,7 +1,10 @@
 import { stripVersion } from "../career/games";
 import type { Version } from "../downloads/bindings";
 import type { EnqueueInput } from "../downloads/DownloadQueueProvider";
-import { isCommitTag } from "../downloads/rapidVersionOrder";
+import {
+  isCommitTag,
+  orderRapidVersions,
+} from "../downloads/rapidVersionOrder";
 import type { GameItem } from "./bindings";
 import type { LibraryGame } from "./library";
 import { sourceRequest } from "./libraryGames";
@@ -10,6 +13,8 @@ import { sourceRequest } from "./libraryGames";
 export interface RapidRepoVersions {
   /** The repository name, the part of a tag before the colon. */
   repo: string;
+  /** Where the repository's index and packages are. */
+  repoUrl: string;
   masterUrl: string;
   versions: Version[];
   /** Seconds since the index was fetched. */
@@ -24,6 +29,8 @@ export interface GameVersionRow {
   version: string;
   /** The rapid tag, or the GitHub repo. */
   from: string;
+  /** The rapid package, for asking its server when it was published. */
+  rapidPackage?: { repoUrl: string; md5: string };
   kind: VersionKind;
   /** The rapid package md5, or the release archive's file name. */
   pkg: string;
@@ -62,6 +69,11 @@ export function shortMd5(md5: string): string {
   return md5.length > 10 ? `${md5.slice(0, 4)}…${md5.slice(-4)}` : md5;
 }
 
+/** "byar:git:40ec00b" for a commit tag with a full hash. */
+export function shortTag(tag: string): string {
+  return tag.replace(/(:git:[0-9a-f]{7})[0-9a-f]+$/, "$1");
+}
+
 const fileOf = (path: string | undefined) =>
   path?.split(/[\\/]/).pop()?.toLowerCase();
 
@@ -91,7 +103,8 @@ export function afterVersionRemoved(
 
 /**
  * Every version the game's sources list: a row per named rapid tag, with the
- * commit snapshots set apart, then a row per GitHub release archive. A rapid row
+ * commit snapshots set apart and the newest builds first, then a row per GitHub
+ * release archive. A rapid row
  * is installed when the pool holds its package, and a GitHub row when its
  * archive is on disk.
  */
@@ -103,7 +116,7 @@ export function gameVersionRows(
   const rows: GameVersionRow[] = [];
   const snapshots: GameVersionRow[] = [];
   for (const repo of rapid) {
-    for (const v of repo.versions) {
+    for (const v of orderRapidVersions(repo.versions)) {
       const installedItem = v.md5
         ? game.installed.find(
             (g) =>
@@ -114,6 +127,7 @@ export function gameVersionRows(
         key: `rapid:${repo.masterUrl}:${v.tag}`,
         version: versionOf(v.name || v.tag),
         from: v.tag,
+        rapidPackage: v.md5 ? { repoUrl: repo.repoUrl, md5: v.md5 } : undefined,
         kind: rapidKind(v.tag),
         pkg: shortMd5(v.md5),
         needs: v.depends,

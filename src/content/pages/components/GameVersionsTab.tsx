@@ -2,7 +2,7 @@ import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { CheckCircle2, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import {
   Table,
   TableBody,
@@ -13,7 +13,12 @@ import {
 } from "@/components/ui/table";
 import { formatBytes, formatDate } from "@/lib/format";
 import { isDeletableArchive } from "../../format";
-import type { GameVersionRow, GameVersionTable } from "../../gameVersionRows";
+import {
+  type GameVersionRow,
+  type GameVersionTable,
+  shortTag,
+} from "../../gameVersionRows";
+import { useRapidDates } from "../../useRapidDates";
 import { DeleteArchiveButton } from "./DeleteArchiveButton";
 
 const dateOf = (iso: string) =>
@@ -37,7 +42,6 @@ function KindCell({
         ? t`branch`
         : t`snapshot`;
   const parts: string[] = installed ? [t`installed`, kind] : [kind];
-  if (row.date) parts.push(dateOf(row.date));
   if (row.size !== undefined) parts.push(formatBytes(row.size));
   return <>{parts.join(" · ")}</>;
 }
@@ -90,10 +94,86 @@ function Action({
   );
 }
 
+function GroupHeading({ children }: { children: ReactNode }) {
+  return (
+    <TableRow>
+      <TableHead colSpan={7} scope="rowgroup">
+        {children}
+      </TableHead>
+    </TableRow>
+  );
+}
+
+function VersionRow({
+  row,
+  date,
+  status,
+  canInstall,
+  onInstall,
+  onRemoved,
+}: {
+  row: GameVersionRow;
+  /** When the version was published, or undefined when that is not known. */
+  date: string | undefined;
+  status: RowStatus;
+  canInstall: boolean;
+  onInstall: (row: GameVersionRow) => void;
+  onRemoved: (row: GameVersionRow) => void;
+}) {
+  const { t } = useLingui();
+  const needs = row.needs.join(", ");
+  return (
+    <TableRow data-installed={row.installed || undefined}>
+      <TableCell>
+        {row.installed && (
+          <CheckCircle2
+            className="size-4 text-emerald-500"
+            aria-label={t`Installed`}
+          />
+        )}
+      </TableCell>
+      <TableCell className="max-w-72 whitespace-normal">
+        <div className="font-medium">{row.version}</div>
+        {needs && (
+          <div className="text-xs text-muted-foreground">
+            <Trans>Needs {needs}</Trans>
+          </div>
+        )}
+      </TableCell>
+      <TableCell className="text-xs">{date && dateOf(date)}</TableCell>
+      <TableCell
+        className="max-w-48 truncate font-mono text-xs"
+        title={row.from}
+      >
+        {shortTag(row.from)}
+      </TableCell>
+      <TableCell className="text-xs">
+        <KindCell row={row} installed={row.installed} />
+      </TableCell>
+      <TableCell
+        className="max-w-48 truncate font-mono text-xs"
+        title={row.pkg}
+      >
+        {row.pkg}
+      </TableCell>
+      <TableCell className="text-right">
+        <Action
+          row={row}
+          status={status}
+          canInstall={canInstall}
+          onInstall={onInstall}
+          onRemoved={onRemoved}
+        />
+      </TableCell>
+    </TableRow>
+  );
+}
+
 /**
- * The game page's Versions tab (issue #4580): a row per named rapid tag and per
- * GitHub release archive, with the commit snapshots folded behind one row, and
- * the age of the rapid index under the table.
+ * The game page's Versions tab (issue #4580): the installed versions first,
+ * commit snapshots included, then a row per other named rapid tag and GitHub
+ * release archive, with the other snapshots folded behind one row, and the age
+ * of the rapid index under the table.
  */
 export function GameVersionsTab({
   table,
@@ -116,11 +196,28 @@ export function GameVersionsTab({
   /** A version's archive was deleted from disk. */
   onRemoved: (row: GameVersionRow) => void;
 }) {
-  const { t } = useLingui();
   const [showSnapshots, setShowSnapshots] = useState(false);
-  const rows = showSnapshots ? [...table.rows, ...table.snapshots] : table.rows;
-  const snapshotCount = table.snapshots.length;
+  const installed = [...table.rows, ...table.snapshots].filter(
+    (row) => row.installed,
+  );
+  const named = table.rows.filter((row) => !row.installed);
+  const snapshots = table.snapshots.filter((row) => !row.installed);
+  const rows = showSnapshots ? [...named, ...snapshots] : named;
+  const snapshotCount = snapshots.length;
+  // Not the other snapshots, which can number over 12,000.
+  const dates = useRapidDates([...installed, ...named]);
   const empty = table.rows.length === 0 && table.snapshots.length === 0;
+  const versionRow = (row: GameVersionRow) => (
+    <VersionRow
+      key={row.key}
+      row={row}
+      date={row.date ?? dates.get(row.rapidPackage?.md5 ?? "")}
+      status={statusOf(row)}
+      canInstall={canInstall}
+      onInstall={onInstall}
+      onRemoved={onRemoved}
+    />
+  );
 
   return (
     <div className="flex flex-col gap-2">
@@ -145,6 +242,9 @@ export function GameVersionsTab({
                 <Trans>Version</Trans>
               </TableHead>
               <TableHead>
+                <Trans>Released</Trans>
+              </TableHead>
+              <TableHead>
                 <Trans>Where from</Trans>
               </TableHead>
               <TableHead>
@@ -154,77 +254,57 @@ export function GameVersionsTab({
                 <Trans>Package</Trans>
               </TableHead>
               <TableHead>
-                <Trans>Needs</Trans>
-              </TableHead>
-              <TableHead>
                 <span className="sr-only">
                   <Trans>Action</Trans>
                 </span>
               </TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
-            {rows.map((row) => (
-              <TableRow
-                key={row.key}
-                data-installed={row.installed || undefined}
-              >
-                <TableCell>
-                  {row.installed && (
-                    <CheckCircle2
-                      className="size-4 text-emerald-500"
-                      aria-label={t`Installed`}
-                    />
-                  )}
-                </TableCell>
-                <TableCell className="font-medium">{row.version}</TableCell>
-                <TableCell className="font-mono text-xs">{row.from}</TableCell>
-                <TableCell className="text-xs">
-                  <KindCell row={row} installed={row.installed} />
-                </TableCell>
-                <TableCell className="font-mono text-xs" title={row.pkg}>
-                  {row.pkg}
-                </TableCell>
-                <TableCell className="max-w-56 truncate font-mono text-xs">
-                  {row.needs.join(", ")}
-                </TableCell>
-                <TableCell className="text-right">
-                  <Action
-                    row={row}
-                    status={statusOf(row)}
-                    canInstall={canInstall}
-                    onInstall={onInstall}
-                    onRemoved={onRemoved}
-                  />
-                </TableCell>
-              </TableRow>
-            ))}
-            {table.snapshots.length > 0 && (
-              <TableRow>
-                <TableCell />
-                <TableCell colSpan={6}>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    className="text-muted-foreground"
-                    aria-expanded={showSnapshots}
-                    onClick={() => setShowSnapshots((v) => !v)}
-                  >
-                    {showSnapshots
-                      ? plural(snapshotCount, {
-                          one: "Hide # commit snapshot",
-                          other: "Hide # commit snapshots",
-                        })
-                      : plural(snapshotCount, {
-                          one: "Show # commit snapshot",
-                          other: "Show # commit snapshots",
-                        })}
-                  </Button>
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
+          {installed.length > 0 && (
+            <TableBody>
+              <GroupHeading>
+                <Trans>Installed</Trans>
+              </GroupHeading>
+              {installed.map(versionRow)}
+            </TableBody>
+          )}
+          {(rows.length > 0 || snapshotCount > 0) && (
+            <TableBody
+              className={installed.length > 0 ? "border-t" : undefined}
+            >
+              {installed.length > 0 && (
+                <GroupHeading>
+                  <Trans>Not installed</Trans>
+                </GroupHeading>
+              )}
+              {rows.map(versionRow)}
+              {snapshotCount > 0 && (
+                <TableRow>
+                  <TableCell />
+                  <TableCell colSpan={6}>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="text-muted-foreground"
+                      aria-expanded={showSnapshots}
+                      onClick={() => setShowSnapshots((v) => !v)}
+                    >
+                      {showSnapshots
+                        ? plural(snapshotCount, {
+                            one: "Hide # commit snapshot",
+                            other: "Hide # commit snapshots",
+                          })
+                        : plural(snapshotCount, {
+                            one: "Show # commit snapshot",
+                            other: "Show # commit snapshots",
+                          })}
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          )}
         </Table>
       )}
       {indexAge && <p className="text-xs text-muted-foreground">{indexAge}</p>}

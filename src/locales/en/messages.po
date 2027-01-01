@@ -32053,13 +32053,13 @@ msgstr "Nearest whole number"
 msgid "Nearly fits"
 msgstr "Nearly fits"
 
-#: src/content/pages/components/GameVersionsTab.tsx
-msgid "Needs"
-msgstr "Needs"
-
 #: src/scenario/pages/components/triggers.ts
 msgid "Needs {name}"
 msgstr "Needs {name}"
+
+#: src/content/pages/components/GameVersionsTab.tsx
+msgid "Needs {needs}"
+msgstr "Needs {needs}"
 
 #: src/scenario/pages/components/triggers.ts
 msgid "Needs a base that appears from a trigger"
@@ -34738,6 +34738,7 @@ msgstr "Not in this preset"
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/career/pages/CareerPage.tsx
 #: src/content/compatReport.ts
+#: src/content/pages/components/GameVersionsTab.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
 msgid "Not installed"
@@ -40564,6 +40565,10 @@ msgstr "release"
 #: src/downloads/pages/components/RapidBrowser.tsx
 msgid "Release"
 msgstr "Release"
+
+#: src/content/pages/components/GameVersionsTab.tsx
+msgid "Released"
+msgstr "Released"
 
 #: src/hub/pages/components/GameFactsControl.tsx
 msgid "Released games only. A game you are working on in a loose folder stays on this machine, and so do the games coilbox writes for itself."

@@ -30,6 +30,7 @@ const COMMANDS: &[&str] = &[
     "dl_fetch_text",
     "dl_fetch_preset_pack",
     "dl_rapid_release_archives",
+    "dl_rapid_dates",
     "dl_inspect_archive",
     "dl_install_archive",
 ];

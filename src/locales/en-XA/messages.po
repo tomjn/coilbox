@@ -32052,12 +32052,12 @@ msgstr ""
 msgid "Nearly fits"
 msgstr ""
 
-#: src/content/pages/components/GameVersionsTab.tsx
-msgid "Needs"
-msgstr ""
-
 #: src/scenario/pages/components/triggers.ts
 msgid "Needs {name}"
+msgstr ""
+
+#: src/content/pages/components/GameVersionsTab.tsx
+msgid "Needs {needs}"
 msgstr ""
 
 #: src/scenario/pages/components/triggers.ts
@@ -34737,6 +34737,7 @@ msgstr ""
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/career/pages/CareerPage.tsx
 #: src/content/compatReport.ts
+#: src/content/pages/components/GameVersionsTab.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
 msgid "Not installed"
@@ -40562,6 +40563,10 @@ msgstr ""
 
 #: src/downloads/pages/components/RapidBrowser.tsx
 msgid "Release"
+msgstr ""
+
+#: src/content/pages/components/GameVersionsTab.tsx
+msgid "Released"
 msgstr ""
 
 #: src/hub/pages/components/GameFactsControl.tsx
