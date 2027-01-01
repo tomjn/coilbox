@@ -81,10 +81,9 @@ const mapconvPlugin: FramePlugin = {
       crumb: lazyText(msg`Mapping projects`),
     },
     {
-      // The root of the group's breadcrumb trail. Compile lived here, so old
-      // links are sent on to it.
+      // The root of the group's breadcrumb trail, which opens Projects.
       path: "mapconv",
-      lazy: () => import("./pages/CompileRedirect"),
+      lazy: () => import("./pages/MappingRedirect"),
       crumb: lazyText(msg`Mapping tools`),
     },
     {

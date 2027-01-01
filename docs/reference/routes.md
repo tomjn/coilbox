@@ -88,7 +88,7 @@ Each of these is hidden until its switch is on under Tools in Settings > General
 
 (Mapping tools and animation also add a few external-link items, wiki/tool guides, that open in the browser rather than routing in-app.)
 
-The Mapping tools group keeps the nav group id `mapconv`, the `#/mapconv/*` paths and the `mapconv` settings section. Only the sidebar label and breadcrumb changed, because mapconv is the name of the tool itself. `#/mapconv` sends you on to Compile. Compile has no sidebar item, because each map project opens there from Projects at `#/mapconv/compile`, and its breadcrumb is the map's name.
+The Mapping tools group keeps the nav group id `mapconv`, the `#/mapconv/*` paths and the `mapconv` settings section. Only the sidebar label and breadcrumb changed, because mapconv is the name of the tool itself. `#/mapconv` sends you on to Projects. Compile has no sidebar item, because each map project opens there from Projects at `#/mapconv/compile`, and its breadcrumb is the map's name.
 
 **Campaign builder** is one sidebar group (nav group id `builder`), shared by the campaign and scenario plugins. It is not two separate "Campaign builder" and "Scenario builder" groups. `src/scenario/index.ts` registers its item into the same `builder` group under the label "Campaign builder", so the two items merge into one group in the sidebar.
 
