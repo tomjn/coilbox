@@ -134,21 +134,11 @@ const apart = (one: Surface, other: Surface, turn: number) =>
     off(other, (spot) => mirrored(turnedBy(turn)(spot)), one),
   );
 
-/** The posts of deck edge corners stand on one of the two sides that meet there (issue #7633).
- *  The rail and the girder have to meet those beside them, so the image goes by them. */
-const shape = (piece: IndoorPiece): IndoorPiece =>
-  piece.name.startsWith("edge-corner-")
-    ? {
-        ...piece,
-        parts: piece.parts.filter(({ part }) => /kerb|girder/.test(part)),
-      }
-    : piece;
-
 /** Each piece about its own origin, as an image is. */
 const own = new Map(
   INDOOR_PIECES.map((piece) => [
     piece.name,
-    surfaceOf({ ...shape(piece), along: 0, forward: 0 }),
+    surfaceOf({ ...piece, along: 0, forward: 0 }),
   ]),
 );
 
@@ -178,7 +168,7 @@ const turned = [...own].flatMap(([name, surface]) =>
  *  than the piece as it is. */
 function measured(piece: IndoorPiece, about: Surface) {
   // A piece without an image is turned about where its feature stands.
-  const feature = surfaceOf(shape(piece));
+  const feature = surfaceOf(piece);
   const asItIs = apart(feature, feature, 0);
   const reach = reachOf(about, mirrored);
   let best = { misses: 1, piece: piece.name, turn: 0 };
