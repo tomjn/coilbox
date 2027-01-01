@@ -212,6 +212,8 @@ interface Place {
   chance: (what: string) => number;
   /** The sign of the room, such as S2. */
   sign: string;
+  /** The markings that the author chose. Absent where coilbox picks them. */
+  given?: readonly FloorMark[];
   /** Whether hexagons lie at its corners where another dark deck beside it has a plate. */
   hasHexagons: boolean;
 }
@@ -463,6 +465,28 @@ export function outlineOfMark(mark: FloorMark): MapPoint[] {
   return turnedBox({ x, z }, wayOf(turn), all, wide);
 }
 
+/** Whether a marking lies wholly on a plate or wholly beside it. One that runs out over the edge looks
+ *  like a slip. */
+function isWholeOn(
+  mark: FloorMark,
+  plate: readonly MapPoint[],
+  inner: readonly MapPoint[] = [],
+): boolean {
+  const own = outlineOfMark(mark);
+  if (own.length < 3 || plate.length < 3) return true;
+  const isOn = (at: MapPoint) =>
+    isInside(plate, at) && !(inner.length > 2 && isInside(inner, at));
+  const first = isOn(own[0]);
+  return (
+    along(own).every((at) => isOn(at) === first) &&
+    // None of a small plate, or of a hole, lies inside the marking either.
+    ![...along(plate), ...along(inner)].some((at) => isInside(own, at))
+  );
+}
+
+/** What has to lie wholly on a plate or wholly beside it. */
+const WHOLE = new Set(["lane", "arrows", "code", "bays"]);
+
 /** The plates under a row of bays or a lane. */
 export function platesOf(mark: FloorMark, is: ZoneKind): FloorZone[] {
   const { id, x, z, turn } = mark;
@@ -548,12 +572,38 @@ function wayThrough(place: Place, middle: MapPoint, half: number) {
   return down.long > across.long ? down : across;
 }
 
+/** The longer way along a plate, a little in from its ends. */
+function alongPlate(plate: readonly MapPoint[], wide: number) {
+  const [xs, zs] = [plate.map(({ x }) => x), plate.map(({ z }) => z)];
+  const middle = {
+    x: (Math.min(...xs) + Math.max(...xs)) / 2,
+    z: (Math.min(...zs) + Math.max(...zs)) / 2,
+  };
+  const isOn = (way: MapPoint, long: number) =>
+    along(turnedBox(middle, way, long + 32, wide + 16)).every((at) =>
+      isInside(plate, at),
+    );
+  const [across, down] = [
+    { x: 1, z: 0 },
+    { x: 0, z: 1 },
+  ].map((way) => {
+    let long = 0;
+    while (long < 4096 && isOn(way, long + 16)) long += 16;
+    return { way, long, at: middle };
+  });
+  return down.long > across.long ? down : across;
+}
+
 function storage(place: Place, middle: MapPoint, depth: number): Found {
   const wide = 128;
-  const { way, long, at } = wayThrough(offDoors(place), middle, wide / 2);
+  const zones =
+    place.isRoofed || place.hasHexagons ? [] : plateOf(place, middle, depth);
+  const plate = zones[0]?.corners;
+  const { way, long, at } = plate
+    ? alongPlate(plate, wide)
+    : wayThrough(offDoors(place), middle, wide / 2);
   return {
-    zones:
-      place.isRoofed || place.hasHexagons ? [] : plateOf(place, middle, depth),
+    zones,
     marks: [
       ...(long >= 256 && !isCovered(place.large, turnedBox(at, way, long, wide))
         ? [{ id: "lane", is: "lane", ...at, turn: way.x ? 0 : 90, long, wide }]
@@ -625,7 +675,7 @@ function halfOf(
 /** The plate in the middle of a deck, or the half of it at one side where the whole would meet a
  *  metal spot or something large. */
 function plateOf(
-  { shape, isOwn, isFree, large, chance }: Place,
+  { shape, isOwn, isFree, large, chance, given = [] }: Place,
   middle: MapPoint,
   depth: number,
 ): FloorZone[] {
@@ -641,7 +691,8 @@ function plateOf(
   const found = [plate, ...halves].find(
     (one) =>
       !isCrossed(large, one) &&
-      along(one).every((at) => isOwn(at) && isFree(at)),
+      along(one).every((at) => isOwn(at) && isFree(at)) &&
+      given.every((mark) => !WHOLE.has(mark.is) || isWholeOn(mark, one)),
   );
   return found ? [zoneOf("metal", found, "plate")] : [];
 }
@@ -837,7 +888,10 @@ function automatic(place: Place): Found {
     } else if (!isRoofed) found = deck(place, at.middle, at.depth);
     // The field of a lab goes to all of its corners.
     if (use !== "lab" && found.zones.every(({ id }) => id !== "plate"))
-      found.zones = [...found.zones, ...hexagonsAt(place, found.marks)];
+      found.zones = [
+        ...found.zones,
+        ...hexagonsAt(place, place.given ?? found.marks),
+      ];
   }
   return {
     zones: found.zones,
@@ -1042,9 +1096,32 @@ export function roomFloors(
         ? doors.toSorted((a, b) => chance(a.name) - chance(b.name))
         : [],
       sign: `${letter}${((Math.max(1, number) - 1) % 9) + 1}`,
+      given: shape.marks,
       hasHexagons: hexagons.get(index) ?? false,
     };
     const own = automatic(place);
+    // Plates that the author laid, which coilbox did not know of when it picked the paint.
+    const plates = (shape.zones ?? [])
+      .filter(({ is }) => is !== "hexagons")
+      .flatMap((zone) => placedZone(shape, zone) ?? [])
+      .map((zone) =>
+        "outline" in zone
+          ? { outer: zone.outline.map(([x, z]) => ({ x, z })), inner: [] }
+          : {
+              outer: circle(
+                { x: zone.middle[0], z: zone.middle[1] },
+                zone.outer,
+              ),
+              inner:
+                zone.inner > 0
+                  ? circle({ x: zone.middle[0], z: zone.middle[1] }, zone.inner)
+                  : [],
+            },
+      );
+    const isCut = (mark: FloorMark) =>
+      (mark.is === "lane" || mark.is === "code") &&
+      !plates.every(({ outer, inner }) => isWholeOn(mark, outer, inner));
+    const cut = new Set(own.marks.filter(isCut).map(({ id }) => id));
     const isDark = isHall(shape)
       ? shape.floor !== "light"
       : (dark.get(index) ?? false);
@@ -1053,7 +1130,9 @@ export function roomFloors(
         shape: shape.id,
         floor: isDark ? "dark" : "light",
         zones: shape.zones ?? own.zones,
-        marks: shape.marks ?? own.marks,
+        marks:
+          shape.marks ??
+          own.marks.filter(({ id, with: lead }) => !cut.has(lead ?? id)),
       },
     ];
   });

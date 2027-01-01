@@ -16,6 +16,7 @@ import {
 import { symmetryCopies } from "./placedCopies";
 import { foldedShape, movedShape, withNewIds } from "./roomEdits";
 import {
+  outlineOfMark,
   placedFloors,
   placedZone,
   type RoomFloor,
@@ -192,6 +193,115 @@ describe("the floor that coilbox picks", () => {
           const own = docOf([usedRoom(use, { floor, border })]);
           expect(floorOf(own).floor).toBe(floor);
         }
+  });
+
+  describe("with a plate and paint", () => {
+    const inside = (plate: readonly MapPoint[], { x, z }: MapPoint) =>
+      plate.reduce((isIn, a, n) => {
+        const b = plate[(n + 1) % plate.length];
+        const isCrossed =
+          a.z > z !== b.z > z &&
+          x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x;
+        return isCrossed ? !isIn : isIn;
+      }, false);
+    /** The lanes and signs that lie over the edge of a plate that is not their own. */
+    const overEdges = ({ zones, marks }: RoomFloor) =>
+      marks
+        .filter(({ is }) => is === "lane" || is === "code")
+        .filter((mark) => {
+          const corners = outlineOfMark(mark);
+          const on = corners.flatMap((a, n) => {
+            const b = corners[(n + 1) % corners.length];
+            return [0, 0.25, 0.5, 0.75].map((part) => ({
+              x: a.x + (b.x - a.x) * part,
+              z: a.z + (b.z - a.z) * part,
+            }));
+          });
+          return zones.some(({ is, with: lead, corners: plate }) => {
+            if (is !== "metal" || lead || !plate) return false;
+            const count = on.filter((at) => inside(plate, at)).length;
+            return count > 0 && count < on.length;
+          });
+        });
+    const spots = [
+      [],
+      [{ x: 740, z: 560, metal: 2 }],
+      [{ x: 800, z: 736, metal: 2 }],
+      [{ x: 1160, z: 900, metal: 2 }],
+    ];
+    const everyRoom = (check: (floor: RoomFloor, name: string) => void) => {
+      for (const style of ROOM_STYLES)
+        for (const use of USES)
+          for (const border of [128, undefined])
+            for (const [n, metalSpots] of spots.entries())
+              for (const seed of [1, 2, 3]) {
+                const doc = docOf([usedRoom(use, { border })], { metalSpots });
+                check(
+                  floorOf(doc, style, seed),
+                  `${style} ${use} ${border} spots ${n} seed ${seed}`,
+                );
+              }
+    };
+
+    it("has every lane and sign wholly on it or wholly beside it", () => {
+      let both = 0;
+      everyRoom((floor, name) => {
+        expect(overEdges(floor), name).toEqual([]);
+        const has = (is: string) => floor.marks.some((one) => one.is === is);
+        if (has("lane") && floor.zones.some(({ id }) => id === "plate"))
+          both += 1;
+      });
+      expect(both).toBeGreaterThan(0);
+    });
+
+    const lane = {
+      id: "l",
+      is: "lane",
+      x: 960,
+      turn: 90,
+      long: 304,
+      wide: 128,
+    };
+    const sign = { id: "s", is: "code", turn: 0, wide: 64, text: "F1" };
+
+    it("lays its own plate so that paint of the author is whole", () => {
+      for (const style of ROOM_STYLES)
+        for (const x of [820, 900, 960, 1040, 1100]) {
+          const marks = [
+            { ...lane, z: 736 },
+            { ...sign, x, z: 560 },
+          ];
+          const deck = { border: undefined, doors: [], marks };
+          for (const use of ["storage", undefined])
+            expect(
+              overEdges(floorOf(docOf([usedRoom(use, deck)]), style)),
+            ).toEqual([]);
+        }
+    });
+
+    it("picks no lane or sign that a plate of the author would cut", () => {
+      const own = [
+        {
+          ...{ id: "z", is: "metal", kind: "outline" },
+          corners: [
+            { x: 700, z: 600 },
+            { x: 900, z: 600 },
+            { x: 900, z: 900 },
+            { x: 700, z: 900 },
+          ],
+        },
+      ];
+      for (const style of ROOM_STYLES)
+        for (const use of USES)
+          expect(
+            overEdges(
+              floorOf(
+                docOf([usedRoom(use, { zones: own, border: undefined })]),
+                style,
+              ),
+            ),
+          ).toEqual([]);
+    });
   });
 
   /** Rooms in a row, each with a hall to the next. */
