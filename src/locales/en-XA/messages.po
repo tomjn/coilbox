@@ -43897,6 +43897,10 @@ msgstr ""
 msgid "Send the map's details"
 msgstr ""
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Send the map's pictures"
+msgstr ""
+
 #: src/workshop/pages/components/UnitFieldRow.tsx
 msgid "Send this change to the mutator"
 msgstr ""
@@ -43990,6 +43994,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/PublishButton.tsx
 msgid "Sending the map's details to the hub…"
+msgstr ""
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Sending the map's pictures to the hub…"
 msgstr ""
 
 #: src/hub/assets/UploadRunBadge.tsx
@@ -49640,6 +49648,10 @@ msgstr ""
 
 #: src/i18n/uiError.ts
 msgid "The hub did not answer with its list of tracks. Try again in a moment."
+msgstr ""
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "The hub did not get all of the map's pictures."
 msgstr ""
 
 #: src/hub/upload/messages.ts
@@ -55953,6 +55965,10 @@ msgstr ""
 
 #: src/scenario/pages/components/SetupPanel.tsx
 msgid "Use \"{presetName}\""
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Use {name}"
 msgstr ""
 
 #: src/multiplayer/battles/GameVersionNotice.tsx

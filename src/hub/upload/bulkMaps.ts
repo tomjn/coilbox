@@ -14,6 +14,7 @@ import {
   cancelArchiveUpload,
   startArchiveUpload,
 } from "../archiveUploads";
+import { bindMapPictureTools } from "../manualSend/bind";
 import {
   beginManualSend,
   endManualSend,
@@ -26,6 +27,7 @@ import {
   sweepMapCatalog,
 } from "../maps/catalogSweep";
 import { fetchMapFacts, type LookupResult } from "../maps/lookup";
+import { mapPictureSkipSummary, sweepMapPictures } from "../maps/pictureSweep";
 import { describeUploadEnd } from "./messages";
 import {
   followArchiveUploads,
@@ -265,6 +267,35 @@ export async function sendMapFactsFirst(
   tools: Pick<BulkTools, "sendFacts"> = liveBulkTools,
 ): Promise<string | null> {
   return factsProblem(await tools.sendFacts(target, mapName, grant));
+}
+
+/**
+ * Send one map's minimap and its height, metal and type pictures under the grant
+ * its upload holds, once the hub has its facts. Answers why the hub is missing
+ * any, or null when it has them all. Never rejects, because the map's file can go
+ * up without them.
+ */
+export async function sendMapPictures(
+  target: BulkTarget,
+  mapName: string,
+  grant: string,
+): Promise<string | null> {
+  try {
+    const report = await sweepMapPictures(
+      { ...target, only: mapName },
+      () => {},
+      bindMapPictureTools({ grant, opId: crypto.randomUUID() }),
+    );
+    if (report.read > 0 && report.left === 0) return null;
+    return (
+      report.stopped ??
+      report.errors[0] ??
+      mapPictureSkipSummary(report.skipped) ??
+      t`Coilbox could not read the map.`
+    );
+  } catch (e) {
+    return describeError(e);
+  }
 }
 
 let run: BulkRun | null = null;

@@ -36,6 +36,8 @@ const m = vi.hoisted(() => ({
   /** How the upload ends, or null to leave it running. */
   outcome: null as unknown,
   conflict: false,
+  /** Why the hub did not take the map's pictures, or null when it did. */
+  noPictures: null as string | null,
   sent: undefined as unknown,
   update: (_state: unknown) => {},
   listener: undefined as ((state: unknown) => void) | undefined,
@@ -63,6 +65,7 @@ vi.mock("@/hub/account", () => ({
     loading: false,
     signedIn: m.signedIn,
     unknown: false,
+    account: m.signedIn ? { id: "1", name: "Ada", avatarUrl: null } : null,
   }),
 }));
 vi.mock("@/hub/config", async () => ({
@@ -90,6 +93,21 @@ vi.mock("@/hub/maps/catalogSweep", async () => ({
     return {
       read: 1,
       problems: m.conflict ? [{ outcome: "conflict" }] : [],
+      skipped: [],
+      errors: [],
+    };
+  },
+}));
+vi.mock("@/hub/maps/pictureSweep", async () => ({
+  ...(await vi.importActual<Record<string, unknown>>(
+    "@/hub/maps/pictureSweep",
+  )),
+  sweepMapPictures: async (target: { only?: string }) => {
+    m.calls.push(`pictures ${target.only}`);
+    return {
+      read: 1,
+      left: m.noPictures ? 1 : 0,
+      stopped: m.noPictures ?? undefined,
       skipped: [],
       errors: [],
     };
@@ -343,6 +361,7 @@ afterEach(() => {
   m.written = "";
   m.outcome = null;
   m.conflict = false;
+  m.noPictures = null;
   m.sent = undefined;
   m.docGate = null;
   m.docFails = false;
@@ -430,6 +449,27 @@ describe("Compile before the map document is read (issue #6238)", () => {
   });
 });
 
+describe("Author", () => {
+  const author = () =>
+    screen.getByRole("textbox", { name: "Author" }) as HTMLInputElement;
+
+  it("offers the name of the hub account while it is empty", async () => {
+    show();
+    fireEvent.click(screen.getByRole("button", { name: /^Map info/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Use Ada" }));
+    expect(author().value).toBe("Ada");
+    expect(screen.queryByRole("button", { name: "Use Ada" })).toBeNull();
+  });
+
+  it("offers nothing while signed out", () => {
+    m.signedIn = false;
+    show();
+    fireEvent.click(screen.getByRole("button", { name: /^Map info/ }));
+    expect(author().value).toBe("");
+    expect(screen.queryByRole("button", { name: /^Use / })).toBeNull();
+  });
+});
+
 describe("Publish", () => {
   it("shows what would be sent and sends nothing until the inner press", async () => {
     m.versions = ["0.9"];
@@ -444,16 +484,29 @@ describe("Publish", () => {
 
     await press(popover);
     await screen.findByRole("button", { name: "Show on hub" });
-    // The map's facts go before its file.
+    // The hub takes a map's pictures and its file only once it has its facts.
     expect(m.calls).toEqual([
       "write",
       "package",
       "install",
       "grant",
       "facts",
+      "pictures Tumbledown 1",
       "upload",
     ]);
     expect(m.sent).toEqual({ path: INSTALLED, filename: "m_1.sd7" });
+    expect(screen.queryByText(/pictures/)).toBeNull();
+  });
+
+  it("publishes the map without its pictures, and says so", async () => {
+    m.outcome = listed;
+    m.noPictures = "The hub is busy.";
+    show();
+    await press(await openPopover());
+    await screen.findByText(
+      /The hub did not get all of the map's pictures\. The hub is busy\./,
+    );
+    expect(m.calls).toContain("upload");
   });
 
   // happy-dom has no container queries, so this reads the class that hides a

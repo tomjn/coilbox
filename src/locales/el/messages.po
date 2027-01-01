@@ -54043,6 +54043,10 @@ msgstr "Αποστολή email επαναφοράς"
 msgid "Send the map's details"
 msgstr "Αποστολή των στοιχείων του χάρτη"
 
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Send the map's pictures"
+msgstr ""
+
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
 msgid "Send this change to the mutator"
@@ -54159,6 +54163,10 @@ msgstr "Αποστολή εικόνων για το hub. Ανοίξτε για �
 #, fuzzy
 msgid "Sending the map's details to the hub…"
 msgstr "Αποστολή των στοιχείων του χάρτη στο hub…"
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "Sending the map's pictures to the hub…"
+msgstr ""
 
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
@@ -61133,6 +61141,10 @@ msgstr "Το hub δεν δέχτηκε τη σύνδεσή σας. Συνδεθ�
 #, fuzzy
 msgid "The hub did not answer with its list of tracks. Try again in a moment."
 msgstr "Το hub δεν απάντησε με τη λίστα ιχνών του. Δοκιμάστε ξανά σε λίγο."
+
+#: src/mapconv/pages/components/PublishButton.tsx
+msgid "The hub did not get all of the map's pictures."
+msgstr ""
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -68937,6 +68949,10 @@ msgstr "Χρήση"
 #, fuzzy
 msgid "Use \"{presetName}\""
 msgstr "Χρήση του «{presetName}»"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "Use {name}"
+msgstr ""
 
 #: src/multiplayer/battles/GameVersionNotice.tsx
 #, fuzzy
