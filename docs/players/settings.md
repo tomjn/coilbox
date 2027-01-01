@@ -178,7 +178,7 @@ Some games are not single files. They come as rapid packages, which download onl
 
 1. Open Library > Rapid repositories in the sidebar.
 2. Pick a server from Select a rapid repository…. Coilbox loads the repositories it holds. Load repos reads them again.
-3. Select a repository on the left. Its versions appear on the right.
+3. Select a repository on the left. Its versions appear on the right. The ones you have are listed first.
 4. Select Download on the version you want.
 
 Type in Filter repositories… or Filter versions… to find one in a long list.
