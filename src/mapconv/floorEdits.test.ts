@@ -125,7 +125,8 @@ describe("a change to one thing on a floor", () => {
 
   it("gives all plates of a row the other kind", () => {
     const made = changeZone(doc, "room", MAP, shown, "bay1", "grate");
-    for (const zone of shownIn(made, "room").zones)
+    const { zones } = shownIn(made, "room");
+    for (const zone of zones.filter((one) => one.with))
       expect(zone.is).toBe(zone.with === "bays" ? "grate" : "metal");
     expect(changeZone(doc, "room", MAP, shown, "bay1", "metal")).toBe(doc);
   });
@@ -134,7 +135,8 @@ describe("a change to one thing on a floor", () => {
     const made = removeItem(doc, "room", MAP, shown, mark("lane"));
     const { zones, marks } = shownIn(made, "room");
     expect(marks.map(({ id }) => id)).not.toContain("arrows");
-    expect(zones.every((one) => one.with === "bays")).toBe(true);
+    // The hexagons at a corner belong to no marking.
+    expect(zones.every((one) => (one.with ?? "bays") === "bays")).toBe(true);
   });
 
   it("goes along when its room moves", () => {
