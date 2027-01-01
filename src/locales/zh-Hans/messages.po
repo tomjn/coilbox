@@ -36022,6 +36022,7 @@ msgstr "正在加载墙壁…"
 msgid "Loading your campaign…"
 msgstr "正在加载你的战役…"
 
+#: src/content/pages/components/GameVersionsTab.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx
@@ -49211,11 +49212,6 @@ msgstr "正在读取镜像站索引…"
 #, fuzzy
 msgid "Reading the model."
 msgstr "正在读取模型。"
-
-#: src/content/pages/components/GameVersionsTab.tsx
-#, fuzzy
-msgid "Reading the rapid index…"
-msgstr "正在读取 rapid 索引…"
 
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy

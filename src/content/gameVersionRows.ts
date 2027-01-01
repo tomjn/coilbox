@@ -27,11 +27,12 @@ export type VersionKind = "release" | "branch" | "snapshot";
 export interface GameVersionRow {
   key: string;
   version: string;
-  /** The rapid tag, or the GitHub repo. */
-  from: string;
+  /** The rapid tag, or the GitHub repo. Unset when no source lists it. */
+  from?: string;
   /** The rapid package, for asking its server when it was published. */
   rapidPackage?: { repoUrl: string; md5: string };
-  kind: VersionKind;
+  /** Unset when no source lists it. */
+  kind?: VersionKind;
   /** The rapid package md5, or the release archive's file name. */
   pkg: string;
   /** The tags or packages a rapid version pulls in. */
@@ -106,7 +107,8 @@ export function afterVersionRemoved(
  * commit snapshots set apart and the newest builds first, then a row per GitHub
  * release archive. A rapid row
  * is installed when the pool holds its package, and a GitHub row when its
- * archive is on disk.
+ * archive is on disk. An installed version that no source lists, or whose source
+ * could not be read, gets a row too.
  */
 export function gameVersionRows(
   game: LibraryGame,
@@ -159,6 +161,22 @@ export function gameVersionRows(
       installed: s.installed,
       installedItem,
       request: writePath ? sourceRequest(s, game.title, writePath) : null,
+    });
+  }
+  const listed = new Set(
+    [...rows, ...snapshots].map((row) => row.installedItem?.name),
+  );
+  for (const g of game.installed) {
+    if (listed.has(g.name)) continue;
+    rows.push({
+      key: `installed:${g.name}`,
+      version: versionOf(g.name),
+      pkg: g.primaryArchive.name,
+      needs: [],
+      size: g.primaryArchive.size,
+      installed: true,
+      installedItem: g,
+      request: null,
     });
   }
   return { rows, snapshots };

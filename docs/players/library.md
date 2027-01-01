@@ -106,7 +106,7 @@ Select Install on a row to download that version. An installed version has a Del
 
 Some rapid games publish a version for every change. The commit snapshots you have not installed are grouped under one row at the bottom. Its button says how many there are. Select it to list them, and select it again to hide them.
 
-The line under the table says when coilbox last read the rapid list, and from where.
+The line under the table says when coilbox last read the rapid list, and from where. If a source could not be read, the reason is there too, and the versions you have are still listed.
 
 ### Sources
 

@@ -29252,6 +29252,7 @@ msgstr ""
 msgid "Loading your campaign…"
 msgstr ""
 
+#: src/content/pages/components/GameVersionsTab.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx
@@ -39961,10 +39962,6 @@ msgstr ""
 
 #: src/lego/pages/components/ImportResult.tsx
 msgid "Reading the model."
-msgstr ""
-
-#: src/content/pages/components/GameVersionsTab.tsx
-msgid "Reading the rapid index…"
 msgstr ""
 
 #: src/content/pages/components/ReplayMapCard.tsx

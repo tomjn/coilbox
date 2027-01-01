@@ -36022,6 +36022,7 @@ msgstr "Chargement des murs…"
 msgid "Loading your campaign…"
 msgstr "Chargement de votre campagne…"
 
+#: src/content/pages/components/GameVersionsTab.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx
@@ -49211,11 +49212,6 @@ msgstr "Lecture des index des miroirs…"
 #, fuzzy
 msgid "Reading the model."
 msgstr "Lecture du modèle."
-
-#: src/content/pages/components/GameVersionsTab.tsx
-#, fuzzy
-msgid "Reading the rapid index…"
-msgstr "Lecture de l’index rapid…"
 
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy

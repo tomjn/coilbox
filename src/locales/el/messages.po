@@ -36022,6 +36022,7 @@ msgstr "Φόρτωση τοίχων…"
 msgid "Loading your campaign…"
 msgstr "Φόρτωση της εκστρατείας σας…"
 
+#: src/content/pages/components/GameVersionsTab.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx
@@ -49211,11 +49212,6 @@ msgstr "Ανάγνωση των ευρετηρίων καθρεφτών…"
 #, fuzzy
 msgid "Reading the model."
 msgstr "Ανάγνωση του μοντέλου."
-
-#: src/content/pages/components/GameVersionsTab.tsx
-#, fuzzy
-msgid "Reading the rapid index…"
-msgstr "Ανάγνωση του ευρετηρίου rapid…"
 
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy

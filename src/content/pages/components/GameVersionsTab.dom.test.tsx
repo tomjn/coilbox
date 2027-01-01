@@ -32,14 +32,17 @@ import { GameVersionsTab } from "./GameVersionsTab";
 
 afterEach(cleanup);
 
-function renderTab(table: ReturnType<typeof gameVersionRows>) {
+function renderTab(
+  table: ReturnType<typeof gameVersionRows>,
+  state: { loading?: boolean; errors?: string[] } = {},
+) {
   const onInstall = vi.fn();
   render(
     <GameVersionsTab
       table={table}
       indexAge="Rapid index refreshed 3 min ago from repos.springrts.com"
-      loading={false}
-      errors={[]}
+      loading={state.loading ?? false}
+      errors={state.errors ?? []}
       canInstall
       statusOf={() => null}
       onInstall={onInstall}
@@ -153,7 +156,13 @@ describe("Versions tab", () => {
       installed: true,
     });
     const versions = [snapshot(7, "aaaaaaa"), snapshot(7183, "bbbbbbb")];
-    renderTab(gameVersionRows(BA_GAME, [{ ...repo, versions }], "/data"));
+    renderTab(
+      gameVersionRows(
+        { ...BA_GAME, installed: [] },
+        [{ ...repo, versions }],
+        "/data",
+      ),
+    );
     expect(within(bodyRows()[0]).getByText("ba:git:bbbbbbb")).toBeTruthy();
     expect(within(bodyRows()[1]).getByText("ba:git:aaaaaaa")).toBeTruthy();
   });
@@ -177,6 +186,31 @@ describe("Versions tab", () => {
       repoUrl: "https://repos.springrts.com/ba",
       md5s: ["d1"],
     });
+  });
+
+  it("lists an installed version when its source could not be read, and says why", () => {
+    const reason = "splinterfaction/sf: GitHub is limiting requests";
+    renderTab(gameVersionRows({ ...SF_GAME, sources: [] }, [], "/data"), {
+      errors: [reason],
+    });
+    expect(groups()).toEqual(["Installed"]);
+    const [row] = bodyRows();
+    expect(within(row).getByText("SplinterFaction_0.1.86.sdz")).toBeTruthy();
+    expect(screen.getByText(reason)).toBeTruthy();
+  });
+
+  it("only says that no source lists a version when every source answered", () => {
+    const none = { rows: [], snapshots: [] };
+    const message = "No source lists a version.";
+    renderTab(none, { errors: ["o/n: down"] });
+    expect(screen.queryByText(message)).toBeNull();
+    cleanup();
+    renderTab(none, { loading: true });
+    expect(screen.queryByText(message)).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("Loading…");
+    cleanup();
+    renderTab(none);
+    expect(screen.getByText(message)).toBeTruthy();
   });
 
   it("has no group headings when nothing is installed", () => {

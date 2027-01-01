@@ -40,8 +40,11 @@ function KindCell({
       ? t`release`
       : row.kind === "branch"
         ? t`branch`
-        : t`snapshot`;
-  const parts: string[] = installed ? [t`installed`, kind] : [kind];
+        : row.kind === "snapshot"
+          ? t`snapshot`
+          : null;
+  const parts: string[] = installed ? [t`installed`] : [];
+  if (kind) parts.push(kind);
   if (row.size !== undefined) parts.push(formatBytes(row.size));
   return <>{parts.join(" · ")}</>;
 }
@@ -145,7 +148,7 @@ function VersionRow({
         className="max-w-48 truncate font-mono text-xs"
         title={row.from}
       >
-        {shortTag(row.from)}
+        {row.from && shortTag(row.from)}
       </TableCell>
       <TableCell className="text-xs">
         <KindCell row={row} installed={row.installed} />
@@ -222,13 +225,13 @@ export function GameVersionsTab({
   return (
     <div className="flex flex-col gap-2">
       {empty ? (
-        <p className="text-sm text-muted-foreground">
-          {loading ? (
-            <Trans>Reading the rapid index…</Trans>
-          ) : (
+        // With an error below, nobody knows yet whether a source lists one.
+        !loading &&
+        errors.length === 0 && (
+          <p className="text-sm text-muted-foreground">
             <Trans>No source lists a version.</Trans>
-          )}
-        </p>
+          </p>
+        )
       ) : (
         <Table>
           <TableHeader>
@@ -306,6 +309,11 @@ export function GameVersionsTab({
             </TableBody>
           )}
         </Table>
+      )}
+      {loading && named.length === 0 && snapshotCount === 0 && (
+        <p role="status" className="text-sm text-muted-foreground">
+          <Trans>Loading…</Trans>
+        </p>
       )}
       {indexAge && <p className="text-xs text-muted-foreground">{indexAge}</p>}
       {errors.map((e) => (

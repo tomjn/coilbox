@@ -29253,6 +29253,7 @@ msgstr "Loading walls…"
 msgid "Loading your campaign…"
 msgstr "Loading your campaign…"
 
+#: src/content/pages/components/GameVersionsTab.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx
@@ -39963,10 +39964,6 @@ msgstr "Reading the mirror indexes…"
 #: src/lego/pages/components/ImportResult.tsx
 msgid "Reading the model."
 msgstr "Reading the model."
-
-#: src/content/pages/components/GameVersionsTab.tsx
-msgid "Reading the rapid index…"
-msgstr "Reading the rapid index…"
 
 #: src/content/pages/components/ReplayMapCard.tsx
 msgid "Reading the recorded track."

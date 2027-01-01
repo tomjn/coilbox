@@ -36022,6 +36022,7 @@ msgstr "Laster vegger…"
 msgid "Loading your campaign…"
 msgstr "Laster kampanjen din…"
 
+#: src/content/pages/components/GameVersionsTab.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx
@@ -49211,11 +49212,6 @@ msgstr "Leser speilindeksene…"
 #, fuzzy
 msgid "Reading the model."
 msgstr "Leser modellen."
-
-#: src/content/pages/components/GameVersionsTab.tsx
-#, fuzzy
-msgid "Reading the rapid index…"
-msgstr "Leser rapid-indeksen…"
 
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy

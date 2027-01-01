@@ -36022,6 +36022,7 @@ msgstr "Läser in väggar…"
 msgid "Loading your campaign…"
 msgstr "Läser in din kampanj…"
 
+#: src/content/pages/components/GameVersionsTab.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx
@@ -49211,11 +49212,6 @@ msgstr "Läser speglarnas index…"
 #, fuzzy
 msgid "Reading the model."
 msgstr "Läser modellen."
-
-#: src/content/pages/components/GameVersionsTab.tsx
-#, fuzzy
-msgid "Reading the rapid index…"
-msgstr "Läser Rapid-indexet…"
 
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy

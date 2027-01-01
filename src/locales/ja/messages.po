@@ -36022,6 +36022,7 @@ msgstr "壁を読み込み中…"
 msgid "Loading your campaign…"
 msgstr "キャンペーンを読み込み中…"
 
+#: src/content/pages/components/GameVersionsTab.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx
@@ -49211,11 +49212,6 @@ msgstr "ミラーのインデックスを読み込み中…"
 #, fuzzy
 msgid "Reading the model."
 msgstr "モデルを読み込んでいます。"
-
-#: src/content/pages/components/GameVersionsTab.tsx
-#, fuzzy
-msgid "Reading the rapid index…"
-msgstr "rapid インデックスを読み込み中…"
 
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy

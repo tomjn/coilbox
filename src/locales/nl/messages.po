@@ -36022,6 +36022,7 @@ msgstr "Muren laden…"
 msgid "Loading your campaign…"
 msgstr "Je campagne laden…"
 
+#: src/content/pages/components/GameVersionsTab.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx
@@ -49211,11 +49212,6 @@ msgstr "De mirror-indexen lezen…"
 #, fuzzy
 msgid "Reading the model."
 msgstr "Het model lezen."
-
-#: src/content/pages/components/GameVersionsTab.tsx
-#, fuzzy
-msgid "Reading the rapid index…"
-msgstr "De Rapid-index lezen…"
 
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy

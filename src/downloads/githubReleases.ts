@@ -7,10 +7,12 @@ const cache = new Map<string, ReleaseArchive[]>();
 const pending = new Map<string, Promise<ReleaseArchive[]>>();
 /** When each held list was read, so an automatic refresh can skip a fresh one. */
 const readAt = new Map<string, number>();
+/** The repos whose last read failed, which pages show as having no releases. */
+const failed = new Set<string>();
 /** Bumped by an invalidation, so a read that started before it is not stored. */
 let generation = 0;
 
-/** Bumped when a held list changes, so pages showing one read it again. */
+/** Bumped when a held list changes or a failed one is read, so pages showing one read it again. */
 let version = 0;
 const listeners = new Set<() => void>();
 
@@ -56,12 +58,16 @@ export function loadGithubReleases(
   if (hit) return Promise.resolve(hit);
   return shareInFlight(pending, repo, async () => {
     const started = generation;
-    const { archives } = await dlGithubReleaseArchives({ repo });
+    const { archives } = await dlGithubReleaseArchives({ repo }).catch((e) => {
+      failed.add(repo);
+      throw e;
+    });
     if (started === generation) {
       const held = cache.get(repo);
       cache.set(repo, archives);
       readAt.set(repo, Date.now());
-      if (held && !sameArchives(held, archives)) changed();
+      const recovered = failed.delete(repo);
+      if (recovered || (held && !sameArchives(held, archives))) changed();
     }
     return archives;
   });
@@ -78,6 +84,7 @@ export function invalidateGithubReleases(): void {
   cache.clear();
   pending.clear();
   readAt.clear();
+  failed.clear();
 }
 
 /**
