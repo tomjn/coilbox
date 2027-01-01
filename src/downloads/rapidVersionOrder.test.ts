@@ -27,6 +27,22 @@ describe("orderRapidVersions", () => {
     ]);
   });
 
+  it("puts installed versions first, old snapshots included", () => {
+    const ordered = orderRapidVersions([
+      v("byar:stable"),
+      v("byar:git:aa11bb2", "Beyond All Reason test-11408-aa11bb2"),
+      {
+        ...v("byar:git:03b45b8", "Beyond All Reason test-407-03b45b8"),
+        installed: true,
+      },
+    ]);
+    expect(ordered.map((x) => x.tag)).toEqual([
+      "byar:git:03b45b8",
+      "byar:stable",
+      "byar:git:aa11bb2",
+    ]);
+  });
+
   // The long name of a named tag usually says "test-<n>-<sha>", so a sort that
   // read the name would push stable and test back down among the snapshots.
   it("reads the tag, not the long name", () => {

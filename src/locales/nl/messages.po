@@ -22125,6 +22125,10 @@ msgstr "Kan niet worden gedecodeerd: {error}"
 msgid "Could not be read at all ({unreadableCount})"
 msgstr "Helemaal niet te lezen ({unreadableCount})"
 
+#: src/content/pages/GamesPage.tsx
+msgid "Could not check every game for updates."
+msgstr ""
+
 #: src/content/compatReport.ts
 #, fuzzy
 msgid "Could not check everything"
@@ -36022,6 +36026,8 @@ msgstr "Muren laden…"
 msgid "Loading your campaign…"
 msgstr "Je campagne laden…"
 
+#: src/content/pages/components/GameVersionsTab.tsx
+#: src/content/pages/GamesPage.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx
@@ -39456,15 +39462,14 @@ msgstr "Dichtstbijzijnde gehele getal"
 msgid "Nearly fits"
 msgstr "Past bijna"
 
-#: src/content/pages/components/GameVersionsTab.tsx
-#, fuzzy
-msgid "Needs"
-msgstr "Vereist"
-
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
 msgid "Needs {name}"
 msgstr "Vereist {name}"
+
+#: src/content/pages/components/GameVersionsTab.tsx
+msgid "Needs {needs}"
+msgstr ""
 
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
@@ -42778,6 +42783,7 @@ msgstr "Niet in deze voorinstelling"
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/career/pages/CareerPage.tsx
 #: src/content/compatReport.ts
+#: src/content/pages/components/GameVersionsTab.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
 #, fuzzy
@@ -49212,11 +49218,6 @@ msgstr "De mirror-indexen lezen…"
 msgid "Reading the model."
 msgstr "Het model lezen."
 
-#: src/content/pages/components/GameVersionsTab.tsx
-#, fuzzy
-msgid "Reading the rapid index…"
-msgstr "De Rapid-index lezen…"
-
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy
 msgid "Reading the recorded track."
@@ -49950,6 +49951,10 @@ msgstr "release"
 #, fuzzy
 msgid "Release"
 msgstr "Release"
+
+#: src/content/pages/components/GameVersionsTab.tsx
+msgid "Released"
+msgstr ""
 
 #: src/hub/pages/components/GameFactsControl.tsx
 #, fuzzy

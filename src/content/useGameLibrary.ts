@@ -93,7 +93,7 @@ export function useGameLibrary(
     () => rapidReposOf(record, history),
     [record, history],
   );
-  const rapid = useGameRapidVersions(repoNames);
+  const rapid = useGameRapidVersions(repoNames, scan);
 
   const versions = useMemo(
     () =>
@@ -130,6 +130,18 @@ export function useGameLibrary(
         : [],
     [record, catalogRepo, history, prefs],
   );
+
+  // The sources the Versions tab lists that could not be read, and why.
+  const versionErrors = [
+    ...rapid.errors,
+    ...library.catalogueFailures.flatMap(({ request, reason }) =>
+      request.source === "github" &&
+      (request.repo === catalogRepo ||
+        hubRepoKey.split("\n").includes(request.repo))
+        ? [`${request.repo}: ${reason}`]
+        : [],
+    ),
+  ];
 
   const installedFrom = useMemo(
     () =>
@@ -203,8 +215,8 @@ export function useGameLibrary(
     library,
     versions,
     indexAge,
-    rapidLoading: rapid.loading,
-    rapidErrors: rapid.errors,
+    versionsLoading: rapid.loading || !library.cataloguesRead,
+    versionErrors,
     sources,
     installedFrom,
     prefKey,

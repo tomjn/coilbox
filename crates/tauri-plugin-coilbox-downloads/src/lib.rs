@@ -723,6 +723,56 @@ async fn dl_rapid_release_archives(data_dir: String) -> CliResult {
     CliResult::ok(json!({ "md5s": md5s }))
 }
 
+/// Most package dates asked for at once, the number of connections browsers
+/// open to one host.
+const DATE_REQUESTS: usize = 6;
+
+/// When the server published each package, as its `Last-Modified` header says.
+/// The rapid index has no dates.
+///
+/// A package the server gives no date for is left out.
+async fn rapid_dates(
+    client: &reqwest::Client,
+    repo_url: &str,
+    md5s: &[String],
+) -> HashMap<String, String> {
+    let base = repo_url.trim_end_matches('/');
+    let mut dates = HashMap::new();
+    for chunk in md5s.chunks(DATE_REQUESTS) {
+        let asked: Vec<_> = chunk
+            .iter()
+            .map(|md5| {
+                let request = client.head(format!("{base}/packages/{md5}.sdp"));
+                let md5 = md5.clone();
+                tauri::async_runtime::spawn(async move {
+                    let resp = request.send().await.ok()?.error_for_status().ok()?;
+                    let date = resp.headers().get(reqwest::header::LAST_MODIFIED)?;
+                    Some((md5, date.to_str().ok()?.to_string()))
+                })
+            })
+            .collect();
+        for answer in asked {
+            dates.extend(answer.await.ok().flatten());
+        }
+    }
+    dates
+}
+
+/// `dl_rapid_dates` - when each of these packages in one rapid repository was
+/// published, keyed by md5.
+#[tauri::command]
+async fn dl_rapid_dates(repo_url: String, md5s: Vec<String>) -> CliResult {
+    if repo_url.trim().is_empty() {
+        return CliResult::err("repo_url is required");
+    }
+    match timed_client() {
+        Ok(client) => CliResult::ok(json!({
+            "dates": rapid_dates(&client, repo_url.trim(), &md5s).await,
+        })),
+        Err(e) => CliResult::err(e),
+    }
+}
+
 /// `dl_download` — download a rapid tag via the sidecar, parsing its log output
 /// into a success/error envelope. `master_url` (optional) points pr-downloader at
 /// a specific rapid master, e.g. Beyond All Reason; absent, the sidecar's default
@@ -2316,6 +2366,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             dl_fetch_text,
             preset_pack::dl_fetch_preset_pack,
             dl_rapid_release_archives,
+            dl_rapid_dates,
             dl_inspect_archive,
             dl_install_archive
         ])
@@ -3908,5 +3959,44 @@ mod hub_engine_install_tests {
             "{said}"
         );
         assert_eq!(said.matches(HASH_MISMATCH_MSG).count(), 2, "{said}");
+    }
+}
+
+#[cfg(test)]
+mod rapid_dates_tests {
+    use super::*;
+    use std::io::Write;
+
+    /// The server has a date for package `aaa` and a 404 for anything else.
+    #[test]
+    fn a_package_without_a_date_is_left_out() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        let url = format!("http://{}/byar/", listener.local_addr().expect("address"));
+        let server = std::thread::spawn(move || {
+            for _ in 0..2 {
+                let (mut stream, _) = listener.accept().expect("accept");
+                let mut buf = [0; 2048];
+                let n = stream.read(&mut buf).expect("read");
+                let head = String::from_utf8_lossy(&buf[..n]).into_owned();
+                let answer = if head.starts_with("HEAD /byar/packages/aaa.sdp ") {
+                    "HTTP/1.1 200 OK\r\nLast-Modified: Wed, 30 Dec 2026 14:50:17 GMT\r\nConnection: close\r\n\r\n"
+                } else {
+                    "HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n"
+                };
+                stream.write_all(answer.as_bytes()).expect("write");
+            }
+        });
+        let client = timed_client().expect("client");
+        let dates = tauri::async_runtime::block_on(rapid_dates(
+            &client,
+            &url,
+            &["aaa".to_string(), "bbb".to_string()],
+        ));
+        server.join().expect("server");
+        let expected = HashMap::from([(
+            "aaa".to_string(),
+            "Wed, 30 Dec 2026 14:50:17 GMT".to_string(),
+        )]);
+        assert_eq!(dates, expected);
     }
 }

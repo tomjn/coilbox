@@ -397,8 +397,8 @@ export default function GameDetailPage() {
           <GameVersionsTab
             table={lib.versions}
             indexAge={lib.indexAge}
-            loading={lib.rapidLoading}
-            errors={lib.rapidErrors}
+            loading={lib.versionsLoading}
+            errors={lib.versionErrors}
             canInstall={!!lib.writePath}
             statusOf={lib.statusOf}
             onInstall={lib.install}

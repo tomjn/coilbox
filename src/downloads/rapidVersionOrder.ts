@@ -9,7 +9,8 @@ import type { Version } from "./bindings";
  * cares about, so the two or three tags anyone actually wants to download can
  * sit anywhere in the list.
  *
- * Named tags therefore come first, commit snapshots after. `stable` and
+ * Installed versions come first, so an old one is not lost among thousands of
+ * newer builds. Then named tags come first, commit snapshots after. `stable` and
  * `test` lead the named tags, as the two a player is most likely after. Within
  * each group the newest build comes first, read from the revision count in the
  * long name (`test-31677-a31a826`). Builds with no revision count keep the
@@ -26,6 +27,7 @@ export function orderRapidVersions(versions: Version[]): Version[] {
   }));
   keyed.sort(
     (a, b) =>
+      Number(b.v.installed) - Number(a.v.installed) ||
       a.group - b.group ||
       (b.revision ?? -1) - (a.revision ?? -1) ||
       a.index - b.index,

@@ -51,7 +51,11 @@ vi.mock("../lastKnownScan", () => ({
   }),
 }));
 vi.mock("../useLibrary", () => ({
-  useLibrary: () => buildLibrary(hoisted.input as LibraryInput),
+  useLibrary: () => ({
+    ...buildLibrary(hoisted.input as LibraryInput),
+    catalogueFailures: [],
+    cataloguesRead: true,
+  }),
 }));
 vi.mock("../branding", () => ({
   filterUninstalledGames: () => [],

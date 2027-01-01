@@ -17949,6 +17949,10 @@ msgstr "Could not be decoded: {error}"
 msgid "Could not be read at all ({unreadableCount})"
 msgstr "Could not be read at all ({unreadableCount})"
 
+#: src/content/pages/GamesPage.tsx
+msgid "Could not check every game for updates."
+msgstr "Could not check every game for updates."
+
 #: src/content/compatReport.ts
 msgid "Could not check everything"
 msgstr "Could not check everything"
@@ -29253,6 +29257,8 @@ msgstr "Loading walls…"
 msgid "Loading your campaign…"
 msgstr "Loading your campaign…"
 
+#: src/content/pages/components/GameVersionsTab.tsx
+#: src/content/pages/GamesPage.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx
@@ -32053,13 +32059,13 @@ msgstr "Nearest whole number"
 msgid "Nearly fits"
 msgstr "Nearly fits"
 
-#: src/content/pages/components/GameVersionsTab.tsx
-msgid "Needs"
-msgstr "Needs"
-
 #: src/scenario/pages/components/triggers.ts
 msgid "Needs {name}"
 msgstr "Needs {name}"
+
+#: src/content/pages/components/GameVersionsTab.tsx
+msgid "Needs {needs}"
+msgstr "Needs {needs}"
 
 #: src/scenario/pages/components/triggers.ts
 msgid "Needs a base that appears from a trigger"
@@ -34738,6 +34744,7 @@ msgstr "Not in this preset"
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/career/pages/CareerPage.tsx
 #: src/content/compatReport.ts
+#: src/content/pages/components/GameVersionsTab.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
 msgid "Not installed"
@@ -39963,10 +39970,6 @@ msgstr "Reading the mirror indexes…"
 msgid "Reading the model."
 msgstr "Reading the model."
 
-#: src/content/pages/components/GameVersionsTab.tsx
-msgid "Reading the rapid index…"
-msgstr "Reading the rapid index…"
-
 #: src/content/pages/components/ReplayMapCard.tsx
 msgid "Reading the recorded track."
 msgstr "Reading the recorded track."
@@ -40564,6 +40567,10 @@ msgstr "release"
 #: src/downloads/pages/components/RapidBrowser.tsx
 msgid "Release"
 msgstr "Release"
+
+#: src/content/pages/components/GameVersionsTab.tsx
+msgid "Released"
+msgstr "Released"
 
 #: src/hub/pages/components/GameFactsControl.tsx
 msgid "Released games only. A game you are working on in a loose folder stays on this machine, and so do the games coilbox writes for itself."

@@ -22125,6 +22125,10 @@ msgstr "Konnte nicht dekodiert werden: {error}"
 msgid "Could not be read at all ({unreadableCount})"
 msgstr "Gar nicht lesbar ({unreadableCount})"
 
+#: src/content/pages/GamesPage.tsx
+msgid "Could not check every game for updates."
+msgstr ""
+
 #: src/content/compatReport.ts
 #, fuzzy
 msgid "Could not check everything"
@@ -36022,6 +36026,8 @@ msgstr "Wände werden geladen…"
 msgid "Loading your campaign…"
 msgstr "Ihre Kampagne wird geladen…"
 
+#: src/content/pages/components/GameVersionsTab.tsx
+#: src/content/pages/GamesPage.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx
@@ -39456,15 +39462,14 @@ msgstr "Nächste ganze Zahl"
 msgid "Nearly fits"
 msgstr "Passt fast"
 
-#: src/content/pages/components/GameVersionsTab.tsx
-#, fuzzy
-msgid "Needs"
-msgstr "Benötigt"
-
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
 msgid "Needs {name}"
 msgstr "Benötigt {name}"
+
+#: src/content/pages/components/GameVersionsTab.tsx
+msgid "Needs {needs}"
+msgstr ""
 
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
@@ -42778,6 +42783,7 @@ msgstr "Nicht in dieser Vorlage"
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/career/pages/CareerPage.tsx
 #: src/content/compatReport.ts
+#: src/content/pages/components/GameVersionsTab.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
 #, fuzzy
@@ -49212,11 +49218,6 @@ msgstr "Mirror-Indizes werden gelesen…"
 msgid "Reading the model."
 msgstr "Modell wird gelesen."
 
-#: src/content/pages/components/GameVersionsTab.tsx
-#, fuzzy
-msgid "Reading the rapid index…"
-msgstr "Rapid-Index wird gelesen…"
-
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy
 msgid "Reading the recorded track."
@@ -49950,6 +49951,10 @@ msgstr "Release"
 #, fuzzy
 msgid "Release"
 msgstr "Release"
+
+#: src/content/pages/components/GameVersionsTab.tsx
+msgid "Released"
+msgstr ""
 
 #: src/hub/pages/components/GameFactsControl.tsx
 #, fuzzy

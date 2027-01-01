@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { Loader2, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { startTransition, useState } from "react";
 import {
   Popover,
   PopoverContent,
@@ -57,18 +57,21 @@ export function DeleteArchiveButton({
           : t`Deleted ${name}.`,
         level: "success",
       });
+      setOpen(false);
       // The scan caches still list it, and the root's counts are now stale. The
       // forced unitsync rescan is what takes it out of the grids. It is not
       // awaited because a rescan can run for minutes, and the page the user
-      // lands on joins the same in-flight scan.
-      invalidateScans(true);
+      // lands on joins the same in-flight scan. One transition, so a page about
+      // the deleted archive is left before it finds its content gone.
+      startTransition(() => {
+        onDeleted();
+        invalidateScans(path);
+      });
       if (selected)
         primeScan(selected.enginePath, selected.rootPath, true).catch(() => {});
       await contentRescan({ withCounts: true })
         .then((r) => setContentState(r.state))
         .catch(() => {});
-      setOpen(false);
-      onDeleted();
     } catch (e) {
       setError(msg(e));
     } finally {

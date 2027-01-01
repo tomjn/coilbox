@@ -373,10 +373,25 @@ function useScanToken(enginePath?: string, dataDir?: string): ScanToken {
 }
 
 /**
- * Told about every scan of a target as it starts, or `null` when what the
- * target's lists show has been deleted from.
+ * Told about every scan of a target as it starts, or the path of an archive
+ * that was deleted.
  */
-type ScanWatcher = (scan: Promise<ScanResult> | null) => void;
+type ScanWatcher = (scan: Promise<ScanResult> | string) => void;
+
+/**
+ * `scan` without the games in the archive deleted from `path`. Null when no
+ * game is in it: a map's archive has no path in the scan, so which entry went
+ * is not known until the rescan.
+ */
+function withoutArchive(
+  scan: ScanResult | null,
+  path: string,
+): ScanResult | null {
+  const games = scan?.games.filter((g) => g.primaryArchive.path !== path);
+  return scan && games && games.length < scan.games.length
+    ? { ...scan, games }
+    : null;
+}
 
 /** The mounted scan hooks of each target, keyed like the scan cache. */
 const scanWatchers = new Map<
@@ -567,14 +582,15 @@ export function rescanMounted(): void {
 
 /**
  * The library changed on disk: forget every scan and rescan for the lists on
- * screen. `removed` is for a delete. A mounted list then drops what it shows
- * until the rescan answers, where after an install it keeps showing it.
+ * screen. `removed` is the path of a deleted archive. A mounted list drops its
+ * games at once and keeps the rest, or drops everything until the rescan
+ * answers when it cannot tell what was in the archive.
  */
-export function invalidateScans(removed = false): void {
+export function invalidateScans(removed?: string): void {
   forgetScans();
   if (removed) {
     for (const { watchers } of scanWatchers.values())
-      for (const w of [...watchers]) w(null);
+      for (const w of [...watchers]) w(removed);
   }
   rescanMounted();
 }
@@ -701,8 +717,8 @@ export function useUnitsyncScan(enginePath?: string, dataDir?: string) {
     if (!enginePath || !dataDir) return;
     let live = true;
     const take: ScanWatcher = (scan) => {
-      if (!scan) {
-        setData(null);
+      if (typeof scan === "string") {
+        setData((held) => withoutArchive(held, scan));
         return;
       }
       scan.then(

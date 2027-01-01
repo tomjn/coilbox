@@ -17948,6 +17948,10 @@ msgstr ""
 msgid "Could not be read at all ({unreadableCount})"
 msgstr ""
 
+#: src/content/pages/GamesPage.tsx
+msgid "Could not check every game for updates."
+msgstr ""
+
 #: src/content/compatReport.ts
 msgid "Could not check everything"
 msgstr ""
@@ -29252,6 +29256,8 @@ msgstr ""
 msgid "Loading your campaign…"
 msgstr ""
 
+#: src/content/pages/components/GameVersionsTab.tsx
+#: src/content/pages/GamesPage.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx
@@ -32052,12 +32058,12 @@ msgstr ""
 msgid "Nearly fits"
 msgstr ""
 
-#: src/content/pages/components/GameVersionsTab.tsx
-msgid "Needs"
-msgstr ""
-
 #: src/scenario/pages/components/triggers.ts
 msgid "Needs {name}"
+msgstr ""
+
+#: src/content/pages/components/GameVersionsTab.tsx
+msgid "Needs {needs}"
 msgstr ""
 
 #: src/scenario/pages/components/triggers.ts
@@ -34737,6 +34743,7 @@ msgstr ""
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/career/pages/CareerPage.tsx
 #: src/content/compatReport.ts
+#: src/content/pages/components/GameVersionsTab.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
 msgid "Not installed"
@@ -39962,10 +39969,6 @@ msgstr ""
 msgid "Reading the model."
 msgstr ""
 
-#: src/content/pages/components/GameVersionsTab.tsx
-msgid "Reading the rapid index…"
-msgstr ""
-
 #: src/content/pages/components/ReplayMapCard.tsx
 msgid "Reading the recorded track."
 msgstr ""
@@ -40562,6 +40565,10 @@ msgstr ""
 
 #: src/downloads/pages/components/RapidBrowser.tsx
 msgid "Release"
+msgstr ""
+
+#: src/content/pages/components/GameVersionsTab.tsx
+msgid "Released"
 msgstr ""
 
 #: src/hub/pages/components/GameFactsControl.tsx

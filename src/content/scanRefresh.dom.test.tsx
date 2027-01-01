@@ -199,8 +199,8 @@ describe("a mounted list after the library changes", () => {
     expect(mapInScan(dir, ENGINE, "B")).toBe(true);
 
     setDisk("A");
-    act(() => invalidateScans(true));
-    // A delete drops the list at once, before the rescan has answered.
+    act(() => invalidateScans("/maps/b.sd7"));
+    // No game is in the archive, so the list goes at once, before the rescan has answered.
     expect(page.result.current.scan.data).toBeNull();
     expect(mapInScan(dir, ENGINE, "B")).toBeUndefined();
 
@@ -215,6 +215,20 @@ describe("a mounted list after the library changes", () => {
     expect((await primeScan(ENGINE, dir)).maps.map((m) => m.name)).toEqual([
       "A",
     ]);
+  });
+
+  it("drops only the deleted game and keeps the rest while it rescans", async () => {
+    const { page } = await mountedOn("A");
+    const rescan = held<ScanResult>();
+    bindings.unitsyncScan.mockImplementationOnce(() => rescan.promise);
+
+    act(() => invalidateScans("/games/game.sdz"));
+    expect(page.result.current.scan.data?.games).toEqual([]);
+    expect(page.result.current.scan.data?.maps).toHaveLength(1);
+    expect(page.result.current.scan.loading).toBe(false);
+
+    await act(async () => rescan.resolve({ ...scanOf("A"), games: [] }));
+    expect(page.result.current.scan.data?.games).toEqual([]);
   });
 
   it("reads again for an archive replaced by a file of the same name", async () => {
@@ -365,7 +379,7 @@ describe("the other caches a change clears", () => {
     expect((await readLastScan(ENGINE, dir))?.maps).toHaveLength(2);
 
     setDisk("A");
-    act(() => invalidateScans(true));
+    act(() => invalidateScans("/maps/b.sd7"));
     await waitFor(() =>
       expect(page.result.current.scan.data?.maps).toHaveLength(1),
     );
@@ -408,7 +422,7 @@ describe("a scan the library changed under", () => {
     expect(bindings.unitsyncScan).toHaveBeenCalledTimes(2);
 
     setDisk("A");
-    act(() => invalidateScans(true));
+    act(() => invalidateScans("/maps/b.sd7"));
     const from = seen.length;
     expect(page.result.current.scan.data).toBeNull();
 
@@ -488,7 +502,7 @@ describe("a rescan cancelled after a delete", () => {
 
     const running = held<ScanResult>();
     bindings.unitsyncScan.mockImplementationOnce(() => running.promise);
-    act(() => invalidateScans(true));
+    act(() => invalidateScans("/maps/b.sd7"));
     expect(first.result.current.data).toBeNull();
 
     // The page the user landed on cancels the rescan.

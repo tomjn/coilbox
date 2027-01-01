@@ -16,6 +16,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LIBRARY_GAMES_INPUT } from "../fixtures/libraryGames";
 import { buildLibrary, type LibraryInput } from "../library";
+import type { CatalogueFailure } from "../useLibrary";
 
 const SELECTED = {
   enginePath: "/engines/105",
@@ -27,6 +28,8 @@ const SELECTED = {
 const hoisted = vi.hoisted(() => ({
   input: null as LibraryInput | null,
   hubFailure: null as string | null,
+  catalogueFailures: [] as CatalogueFailure[],
+  cataloguesRead: true,
   enqueue: vi.fn(),
   cancel: vi.fn(),
   refreshReleases: vi.fn(async () => {}),
@@ -59,6 +62,8 @@ vi.mock("../useLibrary", () => ({
   useLibrary: () => ({
     ...buildLibrary(hoisted.input as LibraryInput),
     refreshReleases: hoisted.refreshReleases,
+    catalogueFailures: hoisted.catalogueFailures,
+    cataloguesRead: hoisted.cataloguesRead,
   }),
 }));
 vi.mock("../branding", () => ({
@@ -115,6 +120,8 @@ import GamesPage from "./GamesPage";
 beforeEach(() => {
   hoisted.input = LIBRARY_GAMES_INPUT;
   hoisted.hubFailure = null;
+  hoisted.catalogueFailures = [];
+  hoisted.cataloguesRead = true;
   hoisted.enqueue.mockReset();
   hoisted.cancel.mockReset();
   hoisted.refreshReleases.mockClear();
@@ -226,6 +233,34 @@ describe("Games page", () => {
     expect(
       screen.getByText("Every installed game is up to date."),
     ).toBeTruthy();
+  });
+
+  it("does not say every game is up to date when GitHub refused the check", () => {
+    hoisted.input = { ...LIBRARY_GAMES_INPUT, catalogues: [] };
+    const reason = "GitHub is limiting requests from this computer.";
+    hoisted.catalogueFailures = ["o/one", "o/two"].map((repo) => ({
+      request: { source: "github", kind: "game", repo },
+      reason,
+    }));
+    renderPage("/library/games?filter=updates");
+    expect(
+      screen.queryByText("Every installed game is up to date."),
+    ).toBeNull();
+    expect(
+      screen.getByText("Could not check every game for updates."),
+    ).toBeTruthy();
+    // One line for both repos.
+    expect(screen.getByText(`GitHub: ${reason}`)).toBeTruthy();
+  });
+
+  it("does not say every game is up to date before the check has finished", () => {
+    hoisted.input = { ...LIBRARY_GAMES_INPUT, catalogues: [] };
+    hoisted.cataloguesRead = false;
+    renderPage("/library/games?filter=updates");
+    expect(
+      screen.queryByText("Every installed game is up to date."),
+    ).toBeNull();
+    expect(screen.getByText("Loading…")).toBeTruthy();
   });
 
   it("queues the hub's sources, in the hub's order, when Install is pressed", async () => {

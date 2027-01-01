@@ -22125,6 +22125,10 @@ msgstr "Nie udało się zdekodować: {error}"
 msgid "Could not be read at all ({unreadableCount})"
 msgstr "Nie udało się odczytać w ogóle ({unreadableCount})"
 
+#: src/content/pages/GamesPage.tsx
+msgid "Could not check every game for updates."
+msgstr ""
+
 #: src/content/compatReport.ts
 #, fuzzy
 msgid "Could not check everything"
@@ -36022,6 +36026,8 @@ msgstr "Wczytywanie ścian…"
 msgid "Loading your campaign…"
 msgstr "Wczytywanie twojej kampanii…"
 
+#: src/content/pages/components/GameVersionsTab.tsx
+#: src/content/pages/GamesPage.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx
@@ -39456,15 +39462,14 @@ msgstr "Najbliższa liczba całkowita"
 msgid "Nearly fits"
 msgstr "Prawie pasuje"
 
-#: src/content/pages/components/GameVersionsTab.tsx
-#, fuzzy
-msgid "Needs"
-msgstr "Wymaga"
-
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
 msgid "Needs {name}"
 msgstr "Wymaga: {name}"
+
+#: src/content/pages/components/GameVersionsTab.tsx
+msgid "Needs {needs}"
+msgstr ""
 
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
@@ -42778,6 +42783,7 @@ msgstr "Nie ma w tym szablonie"
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/career/pages/CareerPage.tsx
 #: src/content/compatReport.ts
+#: src/content/pages/components/GameVersionsTab.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
 #, fuzzy
@@ -49212,11 +49218,6 @@ msgstr "Odczytywanie indeksów mirrorów…"
 msgid "Reading the model."
 msgstr "Odczytywanie modelu."
 
-#: src/content/pages/components/GameVersionsTab.tsx
-#, fuzzy
-msgid "Reading the rapid index…"
-msgstr "Odczytywanie indeksu rapid…"
-
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy
 msgid "Reading the recorded track."
@@ -49950,6 +49951,10 @@ msgstr "wydanie"
 #, fuzzy
 msgid "Release"
 msgstr "Wydanie"
+
+#: src/content/pages/components/GameVersionsTab.tsx
+msgid "Released"
+msgstr ""
 
 #: src/hub/pages/components/GameFactsControl.tsx
 #, fuzzy

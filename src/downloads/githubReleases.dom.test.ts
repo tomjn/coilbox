@@ -54,6 +54,16 @@ describe("a release list that changes", () => {
     await act(() => loadGithubReleases("o/n", true));
     expect(result.current).not.toBe(before);
   });
+
+  it("tells readers when a list that failed can be read again", async () => {
+    dlGithubReleaseArchives.mockRejectedValueOnce(new Error("rate limited"));
+    await loadGithubReleases("o/n").catch(() => {});
+    const { result } = renderHook(() => useGithubReleasesVersion());
+    const before = result.current;
+
+    await act(() => refreshGithubReleases(["o/n"]));
+    expect(result.current).not.toBe(before);
+  });
 });
 
 describe("refreshing release lists", () => {

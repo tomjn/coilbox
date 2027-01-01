@@ -32,8 +32,14 @@ export function rapidReposOf(
  * Every version in the game's rapid repositories, read from the index copies on
  * disk, which the Browse Rapid page reads too. A missing copy is fetched, and
  * a copy not fetched since the app started is shown and then fetched again.
+ *
+ * `scan` is the library the page shows. Which versions are installed is read
+ * again each time it changes, so a deleted one stops counting as installed.
  */
-export function useGameRapidVersions(repos: readonly string[]): {
+export function useGameRapidVersions(
+  repos: readonly string[],
+  scan: unknown,
+): {
   repos: RapidRepoVersions[];
   loading: boolean;
   errors: string[];
@@ -50,6 +56,7 @@ export function useGameRapidVersions(repos: readonly string[]): {
     errors: string[];
   }>({ repos: [], loading: false, errors: [] });
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new scan means the packages on disk may have changed
   useEffect(() => {
     const names = wanted ? wanted.split("\n") : [];
     if (names.length === 0 || !masters) {
@@ -80,6 +87,7 @@ export function useGameRapidVersions(repos: readonly string[]): {
               stale ||= index.stale;
               out.push({
                 repo: r.name,
+                repoUrl: r.url,
                 masterUrl,
                 versions: index.versions,
                 ageSecs: index.ageSecs,
@@ -106,7 +114,7 @@ export function useGameRapidVersions(repos: readonly string[]): {
     return () => {
       live = false;
     };
-  }, [wanted, masters, writePath]);
+  }, [wanted, masters, writePath, scan]);
 
   return state;
 }
