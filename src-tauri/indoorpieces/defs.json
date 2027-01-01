@@ -1040,12 +1040,12 @@
     "footprintz": 1,
     "collisionvolumetype": "box",
     "collisionvolumescales": [
-      80.4368,
+      56.9221,
       160,
       56.9221
     ],
     "collisionvolumeoffsets": [
-      8.2184,
+      -11.9757,
       0,
       -27.9757
     ],
@@ -1073,12 +1073,12 @@
     "footprintz": 1,
     "collisionvolumetype": "box",
     "collisionvolumescales": [
-      93.6916,
+      56.9221,
       160,
       56.9221
     ],
     "collisionvolumeoffsets": [
-      1.591,
+      -8.6621,
       0,
       -27.9757
     ],
@@ -1106,12 +1106,12 @@
     "footprintz": 1,
     "collisionvolumetype": "box",
     "collisionvolumescales": [
-      70.3909,
+      74.6333,
       160,
       65.7929
     ],
     "collisionvolumeoffsets": [
-      3.1954,
+      -1.0742,
       0,
       -34.6807
     ],
@@ -1139,12 +1139,12 @@
     "footprintz": 1,
     "collisionvolumetype": "box",
     "collisionvolumescales": [
-      83.6457,
+      72.125,
       160,
       63.0072
     ],
     "collisionvolumeoffsets": [
-      -3.4321,
+      2.1213,
       0,
       -33.2878
     ],

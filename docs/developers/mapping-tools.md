@@ -593,9 +593,9 @@ These change many pieces at once:
 
 #### The floor of a room
 
-Every floor starts with zones, painted markings and light that go with the style and the use of the room. A hangar has parking bays and a lane, for example. Select a room to change them:
+Every floor starts with zones, painted markings and light that go with the style and the use of the room. A hangar has parking bays and a lane, for example. Of two dark decks beside each other, one has a plate of the second metal in the middle and the next has hexagons at its corners. Select a room to change them:
 
-- Floor is Light or Dark. Automatic goes by the style and the use.
+- Floor is Light or Dark. Automatic goes by the use, so that rooms beside each other can be told apart. In Military base, Research outpost and Dim base the floors of Command, Storage and all open decks are dark, and those of Hangar, Lab and Hall are light. In Flagship, Command and Hangar are dark and the others are light, also on a deck. A room without a use gets the floor that the rooms beside it do not have. Halls are dark.
 - Zones are parts of the floor with another material. Markings are the paint. None turns all of them off in this room, and Automatic has coilbox pick them.
 - Lighting turns off the light that the lamps in the room throw on its floor. The lamps stay.
 
