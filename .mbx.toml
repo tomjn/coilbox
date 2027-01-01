@@ -1,0 +1,8 @@
+# Settings for mbx, the build cache some checkouts run cargo through. Without
+# mbx this file does nothing.
+
+[scheduler]
+# Rust tests take cores and memory from the pool that compiles on this machine
+# share. Two checkouts testing at once then run 8 tests between them on an
+# 8 core machine, where each used to run 8 of its own.
+tests = true
