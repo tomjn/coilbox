@@ -93,7 +93,7 @@ export function useGameLibrary(
     () => rapidReposOf(record, history),
     [record, history],
   );
-  const rapid = useGameRapidVersions(repoNames);
+  const rapid = useGameRapidVersions(repoNames, scan);
 
   const versions = useMemo(
     () =>
