@@ -46,6 +46,7 @@ import {
 } from "../bindings";
 import { useMapconvConfig } from "../config";
 import { type DecompileResult, useDecompileDraft } from "../drafts";
+import { withLogLine } from "../logLines";
 import { useMapProjects } from "../projects";
 import { DecompiledSections } from "./components/DecompiledSections";
 import { FolderResults, type FolderRow } from "./components/FolderResults";
@@ -276,7 +277,7 @@ export default function DecompilePage() {
     overwrite = false,
   ): Promise<DecompileResult | null> {
     const onLog = new Channel<LogLine>();
-    onLog.onmessage = (line) => setLogLines((prev) => [...prev, line]);
+    onLog.onmessage = (line) => setLogLines((prev) => withLogLine(prev, line));
     const res = await mcDecompile({
       inputPath: input,
       runId,

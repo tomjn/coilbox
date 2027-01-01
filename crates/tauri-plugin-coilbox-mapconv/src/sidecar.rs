@@ -44,6 +44,8 @@ pub fn resolve_sidecar(resource_dir: Option<&Path>, name: &str) -> Option<PathBu
 pub struct LogLine {
     pub stream: String, // "out" | "err"
     pub line: String,
+    /// The tool drew this over the last line of the same stream.
+    pub replaces: bool,
 }
 
 /// A `mapcompile` request from the frontend. One field per CLI flag; the output

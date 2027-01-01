@@ -36,6 +36,8 @@ import type { BlendWidth } from "./tileBlend";
 export interface LogLine {
   stream: "out" | "err";
   line: string;
+  /** The tool drew this over the last line of the same stream. */
+  replaces?: boolean;
 }
 
 export type CompressionType = 1 | 2 | 3 | 4;
