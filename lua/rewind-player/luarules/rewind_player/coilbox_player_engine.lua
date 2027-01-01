@@ -347,6 +347,17 @@ M.SYNCED = {
 		visible = false,
 	},
 	{
+		id = "dyingShots",
+		feature = "keeping a dying unit from catching shots",
+		calls = { "Spring.GetUnitRadius" },
+		how = "presence",
+		used = "coilbox_player_units.lua, Units:wake. It also needs Spring.SetUnitBlocking of the unitPool row and Spring.GetUnitPosition of the unitScripts row",
+		required = false,
+		since = "105.0",
+		without = "A unit dying while play runs faster than the match can be hit for longer than in the match, and catch a shot the player is holding in the air",
+		visible = false,
+	},
+	{
 		id = "hiddenBursts",
 		feature = "hiding the burst of a shot the engine ends while it is held",
 		calls = { "Script.SetWatchExplosion" },

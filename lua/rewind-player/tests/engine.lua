@@ -14,6 +14,10 @@
 -- UnitDestroyed before it returns. A unit destroyed with `reclaimed` false and
 -- already built asks AllowFeatureCreation for its wreck, as
 -- CFeatureHandler::CreateWreckage does. Spring.CreateFeature does not ask it.
+-- With `world.deathFrames` such a unit stays in the world, dead, for that many
+-- of `world.simulate`'s frames, as the engine keeps one while its death script
+-- runs (CUnit::KillUnit), and a shot can hit it as long as its projectile bit
+-- of Spring.SetUnitBlocking is on (CProjectileHandler::CheckUnitCollisions).
 --
 -- Spring.SetUnitHealth takes a number or a table. `health` is held to the
 -- maximum. `build` of 1 or more finishes the unit, and less turns it back into
@@ -120,6 +124,7 @@ function M.new(options)
 			isImmobile = def.isImmobile or false,
 			-- How far above its place the middle of the unit is.
 			midHeight = def.midHeight or 0,
+			radius = def.radius or 0,
 		}
 		-- The numbers of a COB script's functions, in the order of their names.
 		copy.cobNames = {}
@@ -589,6 +594,14 @@ function M.new(options)
 		end
 	end
 
+	--- A unit that is in the world, alive or still dying.
+	local function present(id)
+		local found = world.units[id]
+		if found and (not found.dead or (found.dying or 0) > 0) then
+			return found
+		end
+	end
+
 	function Spring.CreateUnit(def, x, y, z, facing, teamID, beingBuilt, flattenGround, unitID)
 		local found = type(def) == "number" and unitDefs[def] or unitDefNames[def]
 		if not found then
@@ -655,6 +668,9 @@ function M.new(options)
 		end
 		found.dead = true
 		found.loud = not reclaimed and not found.beingBuilt
+		if found.loud then
+			found.dying = world.deathFrames
+		end
 		world.teams[found.team].count = world.teams[found.team].count - 1
 		event(found.loud and "explode" or "remove", id)
 		call("UnitDestroyed", id, found.def.id, found.team)
@@ -669,7 +685,7 @@ function M.new(options)
 	end
 
 	function Spring.ValidUnitID(id)
-		return unit(id) ~= nil
+		return present(id) ~= nil
 	end
 
 	function Spring.GetUnitIsDead(id)
@@ -761,7 +777,7 @@ function M.new(options)
 	end
 
 	function Spring.SetUnitBlocking(id, ...)
-		local found = unit(id)
+		local found = present(id)
 		if not found then
 			return
 		end
@@ -1144,9 +1160,16 @@ function M.new(options)
 		return active.anim["move " .. piece .. " " .. axisOf(axis, "IsInMove")] == true
 	end
 
+	function Spring.GetUnitRadius(id)
+		local found = present(id)
+		if found then
+			return found.def.radius
+		end
+	end
+
 	--- A unit's place and, when asked, its middle (LuaSyncedRead::GetUnitPosition).
 	function Spring.GetUnitPosition(id, middle)
-		local found = unit(id)
+		local found = present(id)
 		if not found then
 			return
 		end
@@ -1494,6 +1517,22 @@ function M.new(options)
 							explode(found, nx, ny, nz, "target")
 						end
 					end
+					-- A dying unit, as a sphere of its radius round its middle, when
+					-- shots can hit it.
+					for _, other in next, world.units do
+						if world.projectiles[id] and other.dead and (other.dying or 0) > 0 and other.blocking[3] ~= false then
+							local mx, my, mz = other.x, other.y + other.def.midHeight, other.z
+							local along = 0
+							local length = found.vx ^ 2 + found.vy ^ 2 + found.vz ^ 2
+							if length > 0 then
+								along = math.max(0, math.min(1, ((mx - found.x) * found.vx + (my - found.y) * found.vy + (mz - found.z) * found.vz) / length))
+							end
+							local nx, ny, nz = found.x + found.vx * along, found.y + found.vy * along, found.z + found.vz * along
+							if (mx - nx) ^ 2 + (my - ny) ^ 2 + (mz - nz) ^ 2 <= other.def.radius ^ 2 then
+								explode(found, nx, ny, nz, "dying")
+							end
+						end
+					end
 				end
 			end
 			found = world.projectiles[id]
@@ -1535,6 +1574,12 @@ function M.new(options)
 						explode(found, found.x, found.y, found.z, "ttl")
 					end
 				end
+			end
+		end
+		-- The engine removes a dying unit when its death script ends.
+		for _, other in next, world.units do
+			if other.dead and (other.dying or 0) > 0 then
+				other.dying = other.dying - 1
 			end
 		end
 	end

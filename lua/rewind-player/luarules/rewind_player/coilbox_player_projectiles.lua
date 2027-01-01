@@ -405,6 +405,8 @@ function Projectiles:release(serial, id, d, x, y, z, vx, vy, vz)
 	if y - floor <= self.graze then
 		y = math.min(y, floor - self.lift)
 	end
+	-- A dying unit can be hit only by a shot let go (issue #4041).
+	self.units:wake(x, y, z, vx, vy, vz)
 	Spring.SetProjectilePosition(id, x, y, z)
 	Spring.SetProjectileVelocity(id, vx, vy, vz)
 	if self.setTimeToLive and self.ends[d] then
