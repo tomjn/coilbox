@@ -1,8 +1,8 @@
 /**
  * Publish in the Compile page's Package menu (issue #6099): shows what would be
  * sent, then compiles, writes, packages, installs and scans the map as Test
- * play does, sends the hub its facts and uploads the archive. Nothing leaves the
- * machine until the button inside the popover is pressed.
+ * play does, sends the hub its facts and pictures and uploads the archive. Nothing
+ * leaves the machine until the button inside the popover is pressed.
  */
 
 import type { MessageDescriptor } from "@lingui/core";
@@ -30,7 +30,11 @@ import {
 import { useHubUrl } from "@/hub/config";
 import { beginManualSend, endManualSend } from "@/hub/manualSend/grant";
 import { fetchMapVersions } from "@/hub/maps/versions";
-import { liveBulkTools, sendMapFactsFirst } from "@/hub/upload/bulkMaps";
+import {
+  liveBulkTools,
+  sendMapFactsFirst,
+  sendMapPictures,
+} from "@/hub/upload/bulkMaps";
 import { describeUploadEnd } from "@/hub/upload/messages";
 import {
   followArchiveUploads,
@@ -58,6 +62,7 @@ export type PublishStepId =
   | "install"
   | "scan"
   | "facts"
+  | "pictures"
   | "upload";
 
 export interface PublishEnding {
@@ -81,6 +86,7 @@ const STEP_RUNNING: Record<PublishStepId, MessageDescriptor> = {
   install: msg`Installing…`,
   scan: msg`Scanning for the map…`,
   facts: msg`Sending the map's details to the hub…`,
+  pictures: msg`Sending the map's pictures to the hub…`,
   upload: msg`Uploading…`,
 };
 
@@ -91,6 +97,7 @@ const STEP_NAME: Record<PublishStepId, MessageDescriptor> = {
   install: msg`Install`,
   scan: msg`Scan`,
   facts: msg`Send the map's details`,
+  pictures: msg`Send the map's pictures`,
   upload: msg`Upload`,
 };
 
@@ -264,6 +271,8 @@ export function PublishPopover<Compiled>({
     let path = "";
     let grant: string | null = null;
     let ending: PublishEnding | undefined;
+    /** Why the hub is missing some of the map's pictures. */
+    let noPictures: string | null = null;
     const release = async () => {
       const held = grant;
       grant = null;
@@ -314,6 +323,15 @@ export function PublishPopover<Compiled>({
       if (problem) throw new FactsRefused(problem, mapName, conflict);
     };
 
+    const sendPictures = async () => {
+      if (!grant) return;
+      noPictures = await sendMapPictures(
+        { hubUrl, enginePath, dataDir },
+        installed.scanned.mapName,
+        grant,
+      );
+    };
+
     const upload = async () => {
       if (!facts || !grant) return;
       const label = facts.internal_name;
@@ -342,6 +360,15 @@ export function PublishPopover<Compiled>({
         link: said.link,
         failed: outcome.kind === "stopped",
       };
+      if (outcome.kind === "listed" && noPictures) {
+        ending.body = sentences(
+          said.body,
+          sentences(
+            t`The hub did not get all of the map's pictures.`,
+            noPictures,
+          ),
+        );
+      }
       if (outcome.kind !== "stopped") return;
       if (outcome.code === "not_owner") {
         ending.body = t`This map belongs to another account on the hub, so its name must change.`;
@@ -363,6 +390,7 @@ export function PublishPopover<Compiled>({
         id: step.id as PublishStepId,
       })),
       { id: "facts" as const, run: sendFacts },
+      { id: "pictures" as const, run: sendPictures },
       { id: "upload" as const, run: upload },
     ].map((step) => ({
       ...step,

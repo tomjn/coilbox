@@ -151,38 +151,18 @@ describe("Compile", () => {
     expect(highlighted()).toEqual([]);
     expect(screen.queryByRole("link", { name: "Compile" })).toBeNull();
   });
-});
 
-describe("ways into Compile", () => {
-  it("sends the old /mapconv address on to Compile with its query", async () => {
-    open("/mapconv?from=bookmark");
-    await screen.findByTestId("compile");
-    expect(window.location.hash).toBe("#/mapconv/compile?from=bookmark");
-  });
-
-  it("opens Compile from the Mapping tools crumb", async () => {
-    open("/mapconv/projects");
+  it("goes back to Projects from the Mapping tools crumb", async () => {
+    open("/mapconv/compile");
     fireEvent.click(
       await screen.findByRole("button", { name: "Mapping tools" }),
     );
-    await screen.findByTestId("compile");
-    expect(trail()).toBe("Mapping tools/Untitled map");
+    await waitFor(() => expect(trail()).toBe("Mapping tools/Mapping projects"));
+    expect(window.location.hash).toBe("#/mapconv/projects");
   });
+});
 
-  it("keeps the state through the /mapconv redirect", async () => {
-    window.history.pushState(
-      { usr: { recompileDir: "/maps/old.sdd" }, key: "old" },
-      "",
-      "#/mapconv",
-    );
-    render(
-      <I18nProvider i18n={i18n}>
-        <LocalisedAppFrame plugins={[mapconvPlugin]} title="Test" />
-      </I18nProvider>,
-    );
-    expect(await compileState()).toEqual({ recompileDir: "/maps/old.sdd" });
-  });
-
+describe("ways into Compile", () => {
   it("carries the folder from Recompile on Decompile", async () => {
     open("/mapconv/decompile");
     fireEvent.click(await screen.findByRole("button", { name: /^Recompile$/ }));

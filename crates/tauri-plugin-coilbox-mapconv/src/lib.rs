@@ -207,23 +207,56 @@ fn base64_encode(data: &[u8]) -> String {
 /// Read one pipe line-by-line, forwarding each line to the frontend channel.
 /// Returns the last `Error: ...` line, which is the tool saying why it failed.
 fn stream_pipe<Rd: std::io::Read>(rd: Rd, stream: &str, log: Channel<LogLine>) -> Option<String> {
-    use std::io::BufRead;
     let mut error = None;
-    for line in std::io::BufReader::new(rd).lines() {
-        match line {
-            Ok(l) => {
-                if l.starts_with("Error:") {
-                    error = Some(l.clone());
+    each_line(rd, |line, replaces| {
+        if line.starts_with("Error:") {
+            error = Some(line.clone());
+        }
+        let _ = log.send(LogLine {
+            stream: stream.into(),
+            line,
+            replaces,
+        });
+    });
+    error
+}
+
+/// Calls `on_line` with each line as it arrives, and whether it is drawn over the
+/// one before. mapcompile ends each step of its progress with a bare `\r`, which
+/// takes a terminal back to the start of the same line.
+fn each_line<Rd: std::io::Read>(rd: Rd, mut on_line: impl FnMut(String, bool)) {
+    use std::io::Read;
+    let mut text = Vec::new();
+    let mut returned = false;
+    let mut send = |text: &mut Vec<u8>, replaces| {
+        on_line(
+            String::from_utf8_lossy(text).trim_end().to_string(),
+            replaces,
+        );
+        text.clear();
+    };
+    for byte in std::io::BufReader::new(rd).bytes() {
+        match byte {
+            Ok(b'\r') => {
+                if !text.is_empty() {
+                    send(&mut text, returned);
+                    returned = true;
                 }
-                let _ = log.send(LogLine {
-                    stream: stream.into(),
-                    line: l,
-                });
             }
+            Ok(b'\n') => {
+                // After a `\r` with nothing drawn since, this only ends that line.
+                if !text.is_empty() || !returned {
+                    send(&mut text, returned);
+                }
+                returned = false;
+            }
+            Ok(byte) => text.push(byte),
             Err(_) => break,
         }
     }
-    error
+    if !text.is_empty() {
+        send(&mut text, returned);
+    }
 }
 
 /// Synchronous run body (called on a blocking thread). Spawns a sidecar in
@@ -1770,6 +1803,7 @@ async fn mc_compile<R: Runtime>(
             let _ = on_log.send(LogLine {
                 stream: "err".into(),
                 line: "-smooth was left out, because it blurs the walls of rooms.".into(),
+                replaces: false,
             });
         }
         let own = [mapinfo_write::SHINE, mapinfo_write::GLOW];
@@ -1778,6 +1812,7 @@ async fn mc_compile<R: Runtime>(
             let _ = on_log.send(LogLine {
                 stream: "err".into(),
                 line: format!("mapinfo.lua names {name}, so the rooms have none of theirs."),
+                replaces: false,
             });
         }
         let root = archive::archive_root(&cwd);
@@ -1785,7 +1820,11 @@ async fn mc_compile<R: Runtime>(
         let features = tile_features.map_or_else(Vec::new, |placed| placed.names);
         for line in room_walls::write(root, rooms.as_ref(), &features)? {
             let stream = "err".into();
-            let _ = on_log.send(LogLine { stream, line });
+            let _ = on_log.send(LogLine {
+                stream,
+                line,
+                replaces: false,
+            });
         }
         let (opts, vents_left) = features::leave_vents(opts, root, without_vents.as_ref())?;
         let args = build_compile_args(&opts);
@@ -1798,6 +1837,7 @@ async fn mc_compile<R: Runtime>(
                 let _ = log.send(LogLine {
                     stream: "err".into(),
                     line: format!("The lobby pictures were not written: {e}"),
+                    replaces: false,
                 });
             }
             let is_protected = |x, z| {
@@ -1811,7 +1851,11 @@ async fn mc_compile<R: Runtime>(
                 };
             if let Some(line) = said {
                 let stream = "err".into();
-                let _ = log.send(LogLine { stream, line });
+                let _ = log.send(LogLine {
+                    stream,
+                    line,
+                    replaces: false,
+                });
             }
         }
         Ok::<_, String>((done.0, vents_left))
@@ -3737,6 +3781,7 @@ async fn mc_decompile<R: Runtime>(
             let _ = on_log.send(LogLine {
                 stream: "out".into(),
                 line,
+                replaces: false,
             });
         };
         let run = |dir: &Path, mapfile: &str| {
@@ -4327,6 +4372,46 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn lines_of(said: &str) -> Vec<(String, bool)> {
+        let mut lines = Vec::new();
+        each_line(said.as_bytes(), |line, replaces| {
+            lines.push((line, replaces))
+        });
+        lines
+    }
+
+    /// What mapcompile writes for a small map, cut down to three of its steps.
+    #[test]
+    fn progress_is_drawn_over_the_step_before() {
+        let said = concat!(
+            "Range : 15 -> 65535\n",
+            "\rCompressing   0/ 100   -   0 tiles          ",
+            "\rCompressing  50/ 100   -  50 tiles          ",
+            "\rCompressing 100/ 100   - 100 tiles          \n",
+            "Compress done , ratio: 100\n",
+        );
+        assert_eq!(
+            lines_of(said),
+            [
+                ("Range : 15 -> 65535", false),
+                ("Compressing   0/ 100   -   0 tiles", false),
+                ("Compressing  50/ 100   -  50 tiles", true),
+                ("Compressing 100/ 100   - 100 tiles", true),
+                ("Compress done , ratio: 100", false),
+            ]
+            .map(|(line, replaces)| (line.to_string(), replaces))
+        );
+    }
+
+    #[test]
+    fn a_windows_line_ending_is_one_line() {
+        assert_eq!(
+            lines_of("one\r\n\r\ntwo"),
+            [("one", false), ("", false), ("two", false)]
+                .map(|(line, replaces)| (line.to_string(), replaces))
+        );
+    }
 
     /// The variables belong to a whole process, so the check runs in one of its
     /// own, started with an AppImage's environment.
